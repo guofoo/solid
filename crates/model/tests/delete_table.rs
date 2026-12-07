@@ -530,9 +530,11 @@ fn close(a: &[Part], b: &[Part]) -> bool {
 }
 
 /// The tags that go, by hand, for each position: never read from the planner.
-fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>, &'static str), String> {
-    // An edge's end is not a reference between rows (N-142): its maker going leaves the row.
-    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+/// `held`: the edge's end is a reference between rows here (N-151): the Chamfer on it does not
+/// build once that row alone goes, read from the build, never from the planner.
+fn goes(r: Route, e: Entry, p: Position, c: &Cell, held: bool) -> Result<(Vec<&'static str>, &'static str), String> {
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd)
+        || e == Entry::EdgeEnd && held;
     let copies = matches!(r, Route::PatternCopy | Route::MirrorCopy);
     let cutter = |out: &mut Vec<&'static str>| {
         out.push("maker");
@@ -628,9 +630,17 @@ fn bar_against_build(bytes: &str, delete: ItemId, built_on: &[ItemId], names: &H
 fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let mut c = route(r, &HashSet::new());
     entry(&mut c, e).map_err(|why| format!("cannot be built: {why}"))?;
-    let (gone_tags, delete_tag) = goes(r, e, p, &c).map_err(|why| format!("cannot be built: {why}"))?;
+    let (_, delete_tag) = goes(r, e, p, &c, false).map_err(|why| format!("cannot be built: {why}"))?;
     let delete_tag = if p == Position::Maker { "maker" } else { delete_tag };
     let Some(delete) = c.id(delete_tag) else { return Err("cannot be built: no such row on this route".into()) };
+    // N-151: an edge's end holds the Chamfer when the build, with that row alone taken out, cannot
+    // find the edge again (its other end does not excuse the silent one).
+    let held = e == Entry::EdgeEnd && matches!(p, Position::StoodOn | Position::Maker) && c.id("dep").is_some_and(|dep| {
+        let mut alone = Document::from_json(&c.d.to_json()).unwrap();
+        let name = alone.item(dep).map(|i| i.name.clone()).unwrap_or_default();
+        alone.delete_rows(&[delete], &HashSet::new()).is_ok() && failed(&alone).iter().any(|f| f.starts_with(&format!("{name}: ")))
+    });
+    let (gone_tags, _) = goes(r, e, p, &c, held).map_err(|why| format!("cannot be built: {why}"))?;
     let label = format!("{e:?} by {r:?}, {p:?}, {a:?}");
     if a == Answer::Cancel {
         let bytes = c.d.to_json();
@@ -698,7 +708,8 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let mut skip = gone.clone();
     // With "only", what stood on the row stays and fails, passing its body on: the oracle leaves
     // it out, and keeps what does not stand on the row (a Tool's Cut, a Stock's finish).
-    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd)
+        || e == Entry::EdgeEnd && held;
     if a == Answer::Only {
         if breaks { skip.insert("dep"); }
         if r == Route::FinishBetween && matches!(p, Position::StoodOn | Position::Maker) {
@@ -713,8 +724,8 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     // A Chamfer on an edge where the Intersect met its operand has no edge left when the
     // Intersect goes: it fails and passes its body on, so the oracle leaves it out.
     if r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd) { skip.insert("dep"); }
-    // N-142 (3): the Chamfer on an edge whose end the maker made stays when the maker goes,
-    // with either answer, and is rebuilt. Where it builds, the oracle chamfers the edge its
+    // N-142 (3), N-151: the Chamfer on an edge whose end the maker made, where the end does not
+    // hold it, stays when the maker goes, with either answer, and is rebuilt. Where it builds, the oracle chamfers the edge its
     // lasting name finds there (N-135: an end whose face can no longer be made says nothing);
     // where it fails, the oracle is without it, and the bar's count below says so.
     let dep_stays = e == Entry::EdgeEnd && matches!(p, Position::StoodOn | Position::Maker) && c.id("dep").is_some_and(|id| c.d.item(id).is_some());

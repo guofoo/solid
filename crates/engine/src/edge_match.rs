@@ -4,8 +4,14 @@
 //!
 //! 1. The candidates are the edges between the same two faces. None: the edge is gone.
 //! 2. A face named at a stored end, that its own feature still makes (see [`Makers`]), must stand
-//!    at an end of a candidate; an end that names no face, or only faces that can no longer be
-//!    made, says nothing.
+//!    at an end of a candidate. An end that names no face, or only faces that can no longer be
+//!    made, is silent (N-151): (2a) it is excused for a candidate only when the name's other end
+//!    is found on that candidate at a face where one of the edge's own two faces stops (a face
+//!    of the same feature, next to it in the feature's own shape: [`Makers::stops`]), since
+//!    beyond such a face the edge's own face does not go on and no other piece of the edge lies
+//!    there; (2b) otherwise it speaks against the candidate. Another feature's face at an end (a
+//!    hole's wall, a cut's, a boss's, a blend) never excuses: two pieces of an edge split by a
+//!    crossing face both end on it (review AG, F1).
 //! 3. One candidate left: it is the edge.
 //! 4. Several left: the one whose ends are the stored ends exactly. That is the rule until
 //!    N-135, so a name found before is found on the same edge, and found first, at no cost.
@@ -27,18 +33,82 @@ use std::collections::HashSet;
 /// profile (not deleted or replaced). Read from the recipe's tags as the exact build lowers it:
 /// no document type, no build of its own.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Makers(HashSet<(u64, Option<u32>)>);
+pub struct Makers(HashSet<(u64, Option<u32>)>, std::collections::BTreeMap<u64, Vec<Vec<u32>>>);
 
 impl Makers {
     pub(crate) fn from_tags(tags: &[NodeTag]) -> Self {
         let mut made = HashSet::new();
+        let mut shapes: std::collections::BTreeMap<u64, Vec<Vec<u32>>> = Default::default();
         for tag in tags {
             made.insert((tag.item, None));
             for (curve, _) in tag.curves.iter().chain(tag.loops.iter().flatten()) {
                 made.insert((tag.item, Some(*curve)));
             }
+            // The profile's own loops; a tag's `curves` alone (a Rib's chain) when it has none.
+            // A whole profile's `curves` is its loops run together, not one loop.
+            let mine = shapes.entry(tag.item).or_default();
+            if tag.loops.is_empty() && !tag.curves.is_empty() { mine.push(tag.curves.iter().map(|c| c.0).collect()); }
+            for l in &tag.loops { mine.push(l.iter().map(|c| c.0).collect()); }
         }
-        Self(made)
+        Self(made, shapes)
+    }
+
+    /// The same reading from a document's rows without a build (Delete's bar): each row that
+    /// stays, and the curves of its profile loops in their order (a Rib's chain as one).
+    pub fn from_profiles(rows: impl IntoIterator<Item = (u64, Vec<Vec<u32>>)>) -> Self {
+        let mut made = HashSet::new();
+        let mut shapes: std::collections::BTreeMap<u64, Vec<Vec<u32>>> = Default::default();
+        for (item, loops) in rows {
+            made.insert((item, None));
+            for c in loops.iter().flatten() { made.insert((item, Some(*c))); }
+            shapes.entry(item).or_default().extend(loops);
+        }
+        Self(made, shapes)
+    }
+
+    /// Whether `g` is a face where the edge's own face `f` stops (N-151): a face of the same
+    /// feature, next to it in the feature's own shape. Two sides from neighbouring curves of one
+    /// profile loop; a cap (`top`, `bottom`, `start`, `end`) and a side; two faces of a primitive
+    /// that are not opposite (a wall and its caps). Read from the recipe's profile loops and the
+    /// faces' names: a feature whose shape is not read so (an imported body, a Combine, a Loft's
+    /// later sections, a blend) never excuses.
+    pub fn stops(&self, f: &SurfaceName, g: &SurfaceName) -> bool {
+        if f.item != g.item || f == g || !self.makes(g) { return false; }
+        let cap = |s: &SurfaceName| s.curve.is_none() && matches!(s.role.as_str(), "top" | "bottom" | "start" | "end" | "start cap" | "end cap");
+        match (f.curve, g.curve) {
+            (Some(a), Some(b)) => self.1.get(&f.item).is_some_and(|loops| loops.iter().any(|l| {
+                let n = l.len();
+                n > 1 && (0..n).any(|k| {
+                    let (x, y) = (l[k], l[(k + 1) % n]);
+                    (x == a && y == b) || (x == b && y == a)
+                })
+            })),
+            (Some(_), None) => cap(g),
+            (None, Some(_)) => cap(f),
+            (None, None) => {
+                let primitive = |s: &str| matches!(s, "top" | "bottom" | "front" | "back" | "left" | "right" | "wall" | "floor");
+                let opposite = matches!((f.role.as_str(), g.role.as_str()),
+                    ("top", "bottom") | ("bottom", "top") | ("front", "back") | ("back", "front")
+                    | ("left", "right") | ("right", "left") | ("top", "floor") | ("floor", "top"));
+                primitive(&f.role) && primitive(&g.role) && !opposite
+                    && self.1.get(&f.item).is_none_or(|loops| loops.is_empty())
+            }
+        }
+    }
+
+    /// Whether stored end `k` of an edge's name is silent: it names no face but the edge's own,
+    /// or only faces that can no longer be made (N-151).
+    pub fn silent(&self, name: &PickName, k: usize) -> bool {
+        !name.ends[k].iter().any(|f| !name.faces.contains(f) && self.makes(f))
+    }
+
+    /// Whether silent end `k` is excused by the name's other end (N-151, 2a): it names a face
+    /// still made where one of the edge's own faces stops, standing (where `at_end` is given, a
+    /// candidate's faces) at the candidate. Delete's bar asks it from the name alone.
+    pub fn excused(&self, name: &PickName, k: usize, at_end: Option<&dyn Fn(&SurfaceName) -> bool>) -> bool {
+        name.ends.len() == 2 && name.ends[1 - k].iter().any(|g| !name.faces.contains(g)
+            && name.faces.iter().any(|f| self.stops(f, g))
+            && at_end.is_none_or(|stands| stands(g)))
     }
 
     /// Whether the feature that named this face still makes it.
@@ -118,7 +188,12 @@ pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clon
     };
     let telling: Vec<&SurfaceName> = name.ends.iter().flatten()
         .filter(|f| !name.faces.contains(f) && makers.makes(f)).collect();
-    let kept: Vec<_> = pair.iter().filter(|(i, _)| (cx.whole)(*i) || telling.iter().all(|f| (cx.at_end)(*i, f))).copied().collect();
+    // A silent end speaks against a candidate unless the other end excuses it there (N-151). A
+    // candidate whose ends are the stored ends exactly is not spoken against.
+    let ends_hold = |i: usize| (0..name.ends.len()).all(|k| !makers.silent(name, k)
+        || makers.excused(name, k, Some(&|g: &SurfaceName| (cx.at_end)(i, g))));
+    let kept: Vec<_> = pair.iter().filter(|(i, _)| (cx.whole)(*i) || literal.iter().any(|(j, _)| j == i)
+        || (ends_hold(*i) && telling.iter().all(|f| (cx.at_end)(*i, f)))).copied().collect();
     match kept.as_slice() {
         [] => return EdgeMatch::Changed,
         [(i, _)] => return EdgeMatch::Found(*i),
