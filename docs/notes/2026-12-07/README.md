@@ -190,3 +190,22 @@ in after midnight is kept here.
 - **Waiting for a place:** reviewer AF's tenth read; reviewer AG's delta of `refgone`,
   then `redraw1` or its cut; reviewer AI's delta of `status1`; a review of `close1`.
   Decisions run to N-161.
+
+## 02:53 by the clock: `sketch10`'s engineer stopped on N-161 as asked; one arm of `relations.rs` is given to it
+
+- The engineer stopped before building (head still `1ce2d7a4`): the Centreline's and
+  the Slot's direction is added in `relations.rs`, in `relations()`, the arm
+  `Effect::Centreline(a, b) | Effect::Slot(a, b, _)` (lines 353 to 364 on `main`),
+  which gives a direction to any ends within two degrees unless the second click was
+  free. Without a change there, only "squaring always wins" could be built for those
+  two tools.
+- **Ruled**: that arm, and the test near line 752 where it speaks of those two tools,
+  are `sketch10`'s to change; nothing else in the file, no reformatting; `main` merged
+  in first. The arm decides as the Line's does (lines 428 to 434: "the direction its
+  cue showed", `made`, N-144) where the two tools record that, otherwise by exact ends;
+  either way a typed Centreline or Slot keeps the relation it has on `main` (an end
+  typed at 90 degrees is not exactly plumb), as rows of the table. The list of tools
+  now reads: the Line, the Path's straight stage, the Centreline, the Slot.
+- **`close1`'s engineer told** (queued to its next round): keep out of that arm and that
+  test, do not reformat the file, and say first if ruling 1 or 1b needs `square`,
+  `square_within` or `direction` changed.
