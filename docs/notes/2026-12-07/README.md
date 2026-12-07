@@ -440,7 +440,7 @@ in after midnight is kept here.
   the cue says degrees, nothing moves, and Return's receipt says so. Square already is
   ruling 1's case. The length that gives way is the longest of those that run back
   (the L: 52, 8160 after 60 to 70; the shaft: 12). The clicked-close table gains the
-  side before the last corner as a list. Sent to `close1`'s engineer at 07:43.
+  side before the last corner as a list. Sent to `close1`'s engineer by 07:44 (between two readings of the clock, 07:43 and 07:44).
 - `status1` committed N-165 at 07:27 (`29f2f423`) and is on its runs; `smalls1` has
   its repairs committed (`0c4c694f` at 07:32) and is on its runs; `refgone` is still
   on the runs of its 05:42 commit. The machine's load is about 50 on 18 cores with
@@ -448,3 +448,5 @@ in after midnight is kept here.
 - **Running, four places:** `close1` (N-168); `refgone` (N-162, runs); `status1`
   (N-165, runs); `smalls1` (N-166, runs). **Waiting for a hand-back:** reviewers Z,
   AG, AI and AJ. The box of v0.34.2 is 14:00 (N-167). Decisions run to N-168.
+
+- At 07:44: the four parts of review Z's sixth read are committed as `review-z6-parts/` (staged, then the model's file tests on `main`: `opens_as_main` 3 passed, `sketch_file_roundtrip` 7 passed).
