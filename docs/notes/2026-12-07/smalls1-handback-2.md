@@ -55,3 +55,27 @@ Still open:
 - Review AJ's second read (`review-aj-brief-2.md`) waits for a place: five are at work
   (reviews AG and AI, the engineers of `refgone` and `status1` on their runs, and
   `close1`'s engineer, released at 09:42 after holding since 08:58 for the cap).
+
+## A correction from the engineer (09:56): which count belongs to which repair
+
+Some of the repairs-out counts were credited to the wrong finding. The code and all the
+runs are unchanged.
+
+Only one count comes from a run with one repair out: F1's 48 of 624 table cells, with F1
+alone out. Every other app count comes from one run with F0, F1, F2 and F3 all out
+together (out2-run.log). By reading each failure's message, that run splits like this:
+- F0: 2 of the 13 repair cells ("Sketch: no button", "Plane: no button"). Also 1 row in
+  each lost-pick table: clamp Chamfer 1 says the advice, but its button is not shown.
+- F1: the other 3 of the 13 repair cells ("failed: no repair" for FixedSketch, and for
+  Midway twice). Also `a_repair_tells_its_order` (repairs.rs:10: a failed sketch's panel
+  has no advice), which I had credited to F0. Also 11 of 23 lost-pick rows, and C-on
+  Sketch 2 in the deleted-alone test.
+- The deleted-alone test had 2 of 3 rows wrong in that run, not 1: C-on Sketch 2 (F1) and
+  clamp Chamfer 1 (F0).
+- F2's 64 of 1100 and F3's 8 of 16 stand. Their tests read only their own repair.
+
+Not run: F0 out alone and F1 out alone for the app tests.
+
+**The architect's reading:** a correction made unasked, which is what the record is for.
+F0 alone out and F1 alone out are reviewer AJ's to run (item 7 of its brief asks for each
+repair out by the reviewer); it is told of this correction when it starts.

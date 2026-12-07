@@ -528,3 +528,37 @@ in after midnight is kept here.
 - **At work:** review AG (`refgone`); review AI (`status1`); `refgone`'s engineer
   (runs); `status1`'s engineer (runs); `smalls1`'s run; `close1`'s engineer holding.
   **Waiting for a place:** review AJ (`smalls1`). Decisions run to N-169.
+
+## State at 09:56 by the clock: review AG's third read of `refgone` not clean (N-171); review Z's eighth read of `close1` started; N-170
+
+- **`close1`**: its engineer held from 08:58 to 09:42 (the cap), asked before building
+  whether a move that reads "0 mm" under an angle that reads 0.001 degrees is square
+  already, and **decision N-170** states the order exactly: (a) on the axis; (b) where
+  the last corner can be moved alone it is moved, always, said only where the move
+  reads as more than nothing; (c) where it cannot, square already if the angle or the
+  distance reads as nothing, else not squared and said. One claim of N-169 withdrawn
+  (on a long side the hair the solver takes up can show in the third decimal). Code
+  settled at `5de03919` (09:44; the close tests 188, 18 and 10 cells), read by me.
+  **Review Z's eighth read** started at 09:53 (`review-z8-brief.md`), in the place
+  review AG left.
+- **`smalls1`** handed back at 09:42 (`smalls1-handback-2.md`, with a correction of
+  its rule-out counts the engineer sent unasked): 34 demos, the model's and the
+  engine's crates 1277; the app's whole crate not run on this head, as ruled; F5
+  listed, not built, accepted. Review AJ waits for a place.
+- **Review AG, third read of `refgone`: not clean** (`review-ag-refgone-3.md`; one
+  part in `review-ag-3-parts/`, the file tests 3 and 7 with it staged). The notice is
+  true in every real case and in six of 851 tracked parts, none a false alarm. H1: a
+  profile line deleted and drawn again in its place makes Sketch 4 say "ends
+  elsewhere" of an edge that is where it was, and it cannot be cleared. H2: picking
+  the edge again in one Edges session does not clear the notice; a Fillet of one edge
+  cannot take its edge away. H3: "Fillet 1: Fillet 1: ..." in the status; Use Pick
+  advised on the sketch; "a curve no longer in its sketch" for a sketch that is gone.
+- **Decision N-171**: the notice is said only of an end that named a face of another
+  feature than the edge's own two (a hole's wall, a cut's, a gusset's), following
+  N-151's distinction; an end on the edge's own feature follows its profile without a
+  word. The notice can be cleared in one Edges session by a door the panel shows,
+  tested through the panel. Sent at 09:55; the runs still owed on `bd24d89e` are
+  dropped since the head changes.
+- **At work, five:** review Z (`close1`); review AI (`status1`); the engineers of
+  `close1` (runs), `status1` (runs), `refgone` (N-171). **Waiting for a place:**
+  review AJ (`smalls1`). Decisions run to N-171. The load is about 85 on 18 cores.
