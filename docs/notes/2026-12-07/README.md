@@ -739,3 +739,22 @@ in after midnight is kept here.
 - **The box (N-167), 14:00:** nothing is merged yet today. `status1` is nearest;
   `refgone` needs a clean fifth read, the merge of `main` and its runs; `close1`
   needs a round, a read and its runs, and will most likely go to v0.34.3.
+
+## State at 12:10 by the clock: `status1`'s engineer found a red demo on the head its review called clean; a new head, `a6ef9e53`
+
+- **`status1`**: the engineer's run of the demos on `ec99dcb0` gave 33 of 34:
+  `demos/v0.31.sh` failed. The Hole made at a sketch's four points no longer said "4
+  of 4 holes cut" in its receipt: that count had come from the comparison N-165
+  removed. Repaired at `a6ef9e53` (12:09, 35 lines): a command that makes a row is
+  that row's own (`own_receipt`), so the receipt reads "Created Hole 1: at the 4
+  points of sketch 1. 4 of 4 holes cut". The crate had passed on `ec99dcb0`
+  (1057 + 2 + 5, none failed); it and the demos are run again on the new head.
+- **What it shows:** review AI's third read was clean with `demos/v0.31.sh` listed as
+  not run. N-130 again, and caught this time because the engineer ran every demo
+  before handing back. The clean of N-175 stands for `ec99dcb0` only; review AI was
+  given the delta at 12:10 (the demo, every door that makes a counted row, the
+  own-count switch and `own_receipt` taken out by it).
+- **At work, five:** review AG (`refgone`); review AI (`status1`: the switches, then
+  the delta); review AJ (`smalls1`); the engineers of `status1` (runs on
+  `a6ef9e53`) and `refgone`. **Waiting for a place:** the engineer of `close1`
+  (N-177, `close1-brief-5.md`).
