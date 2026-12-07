@@ -1,0 +1,7 @@
+pid 38876 63259ed6 Sun Dec  6 21:30:28 PST 2026
+  opened:
+    STATUS "Opened twofail.solid. Fillet 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Fillet 1 (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+  Part 2 hidden:
+    STATUS "Hidden Part 2. Fillet 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Fillet 1 (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']

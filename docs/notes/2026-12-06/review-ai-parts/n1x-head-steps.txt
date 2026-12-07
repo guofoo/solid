@@ -1,0 +1,14 @@
+pid 38928 63259ed6 Sun Dec  6 21:21:13 PST 2026
+    [open +0.0s] STATUS "Selected Part 1" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY ['being built', 'checking exact'] SETTLED True
+    [open +26.4s] STATUS "Selected Part 1" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2'] BUSY ['being built', 'checking exact'] SETTLED True
+    [open +35.6s] STATUS "Selected Part 1" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY ['being built', 'checking exact'] SETTLED True
+    [open +68.5s] STATUS "Selected Part 1" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY [] SETTLED True
+    [suppress +0.0s] STATUS "Hole 1 suppressed" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED True
+    [suppress +27.4s] STATUS "Hole 1 suppressed" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED False
+    [suppress +27.7s] STATUS "Hole 1 suppressed" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED True
+    [unsuppress +0.0s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED False
+    [unsuppress +0.2s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED True
+    [unsuppress +1.6s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2'] BUSY [] SETTLED True
+    [unsuppress +2.5s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY [] SETTLED True
+    [unsuppress +46.1s] STATUS "Hole 1 enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY [] SETTLED True
+done

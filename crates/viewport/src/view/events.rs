@@ -97,6 +97,7 @@ impl Widget for SolidViewport {
                 self.state.update_hover(abs);
             }
         }
+        if let Some(action) = self.state.sketch_rehover() { cx.widget_action(self.uid, action); }
         self.state.sync_overlays(cx);
         let dpi = cx.current_dpi_factor();
         let camera = &self.state.camera;

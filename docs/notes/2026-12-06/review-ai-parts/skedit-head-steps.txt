@@ -1,0 +1,36 @@
+pid 79676 63259ed6 Sun Dec  6 21:15:58 PST 2026
+  opened:
+    STATUS "Opened bracket.solid"
+    ROWS ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+    FIELDS #12e text_field ="Chamfer 1" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text] | #14a text_field ="1" focusable,editable 1154,256 156x22 [focus,set_value,set_text_selection,replace_text] | #19a text_field ="0" focusable,editable 1154,620 156x22 [focus,set_value,set
+    seen: "Size 15 mm"
+    seen: "Size 15 mm"
+    seen: "Size 15 mm. Chamfer 1 failed. The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. The features after it are being checked"
+  Chamfer 1 size 15:
+    STATUS "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built"
+    ROWS ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+    [Sketch 1 selected] "Selected Sketch 1. Chamfer 1 failed and is left out. Every other feature of Part 1 is built"
+    [Sketch 1 selected] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [Edit Sketch] "Pick: click an outline to edit it"
+    [Edit Sketch] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    BUTTONS ['Shaded', 'Wireframe', 'Line', 'Rectangle', 'Circle', 'Arc', 'Centreline', 'Slot', 'Path', 'Pick', 'Finish Sketch', 'Trim', 'Centre Rectangle', 'Point', 'Extrude', 'Extrude Cut', 'Revolve', 'Rib', 'Sweep', 'Loft', 'Hole', 'Horizontal', 'Vertical', 'Coincident', 'Parallel', 'Perpendicular', 'Tangent', 'Equal', 'Fix', 'Dimension', 'Sketch Fillet', 'Midpoint', 'Sketch Ring', 'Sketch Row', 'Offset', 'Sketch Mirror', 'Revolve Cut', 'Roll Back', 'Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2']
+    [Line pressed] "Line: click the corners. Return closes the outline"
+    [Line pressed] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [pointer at (-150,-150)] "Line: click the corners. Return closes the outline"
+    [pointer at (-150,-150)] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [click 1] "1 corner. A click here places nothing: move the pointer to the next corner"
+    [click 1] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [pointer +100] "Segment 22 mm, horizontal, 1 corner"
+    [pointer +100] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [click 2] "2 corners. A click here places nothing: move the pointer to the next corner"
+    [click 2] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [click 2 again] "2 corners. A click here places nothing: move the pointer to the next corner"
+    [click 2 again] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [Escape] "Kept as an open path. An outline must be closed to extrude"
+    [Escape] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [Finish Sketch] "Sketch 1: 1 closed outline and 1 path. Its feature uses this sketch. Chamfer 1 failed and is left out. Every other feature of Part 1 is built"
+    [Finish Sketch] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+    [Undo] "Undo edit to Sketch 1. Selected Sketch 1"
+    [Undo] "Undo edit to Sketch 1. Selected Sketch 1. Chamfer 1 failed and is left out. Every other feature of Part 1 is built"
+    [Undo] marked rows ['Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)']
+done

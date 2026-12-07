@@ -590,6 +590,12 @@ pub struct SurfaceIntersector<'s> {
     pub this_ang_tol_rad: f64,
     /// `m_dThisApproxTol3d`: largest distance between the curve and the surfaces.
     pub this_approx_tol_3d: f64,
+    /// Not upstream (step3, decision N-141): the measuring step after the fit holds each span
+    /// to `this_approx_tol_3d` alone, not to the kernel's approximation tolerance when that is
+    /// tighter. Set only for the cut of a fillet ending on a side face that a corner makes
+    /// (`CalcFilletIntSideFace`, reached from `calc_corner_edge_geom`): the ball-fit gate cannot solve its sections on a seam refined nearer its
+    /// faces (kept fault 7 in the facade's `kernel_faults.rs`).
+    pub fit_to_trace_tolerance: bool,
     /// `m_dSteppingParallelTolRadians`.
     pub stepping_parallel_tol_radians: f64,
     /// `m_dStartParallelTolRadians`.
@@ -717,6 +723,7 @@ impl<'s> SurfaceIntersector<'s> {
             use_surface_edges: [true, true],
             this_ang_tol_rad: 20.0 * (PI / 180.0),
             this_approx_tol_3d,
+            fit_to_trace_tolerance: false,
             stepping_parallel_tol_radians: EFF_ZERO,
             start_parallel_tol_radians: EFF_ZERO_RAD,
             curve_trace_direction: 1.0,

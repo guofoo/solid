@@ -511,5 +511,66 @@ press Save
 cmp -s "$FILE" "$OUT/bracket-saved.solid" || fail "the reopened document saves differently from the first save"
 step "9 reopen: the same tree, Cut 1 about $REOPENED mm3, the sketches' areas as saved; saved again byte for byte"
 
+CHECK="10 the cue after a resize under a still pointer"
+# N-153 (review AF's C1): what is under a still pointer is told again when the view changes (the
+# view's draw, events.rs), so the cue and a press there agree. The pointer rests 30 layout points
+# past the second corner, and the window is resized under it: the cue is made again for the place
+# now under the pointer, and a press with no move makes that segment.
+press "Sketch Top"
+expect_status "Line: click the corners. Return closes the outline"
+view_click 0 0
+view_click 100 0
+expect_status "2 corners. A click here places nothing: move the pointer to the next corner"
+set -- $(vxy 100 0)
+QX=$(($1 + 30)); QY=$2
+rc mouse k=move x="$QX" y="$QY" wait=1 >/dev/null || fail "pointer move"
+# The status line sits at the foot of the window, whatever its height.
+any_status() {
+    rc ui find role=static_text | awk '/ 11,7[0-9][0-9] / { sub(/^[^"]*"/, ""); sub(/" 11,[0-9]+ .*$/, ""); print; exit }'
+}
+# Waits for a cue "Segment ..., 2 corners" (with what its end goes on, if anything) other than $1.
+segment_cue() {
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
+        CUE=$(any_status)
+        case "$CUE" in "Segment "*", 2 corners" | "Segment "*", 2 corners. "*) [ "$CUE" != "$1" ] && return 0 ;; esac
+        sleep 0.1
+    done
+    fail "the status is \"$CUE\", expected a cue \"Segment ..., 2 corners\" other than \"$1\""
+}
+segment_cue ""
+BEFORE=$CUE
+rc resize w=1100 h=760 >/dev/null || fail "resizing the window"
+segment_cue "$BEFORE"
+# A press where the pointer rests, with no move: it makes the segment the cue measured.
+rc mouse k=click x="$QX" y="$QY" wait=1 >/dev/null || fail "click"
+deadline=$(demo_deadline)
+while demo_waiting "$deadline"; do
+    case "$(any_status)" in "3 corners. "*) break ;; esac
+    sleep 0.1
+done
+case "$(any_status)" in "3 corners. "*) ;; *) fail "the press after \"$CUE\" made no corner: \"$(any_status)\"" ;; esac
+key Escape
+deadline=$(demo_deadline)
+while demo_waiting "$deadline"; do
+    case "$(any_status)" in "Kept as an open path"*) break ;; esac
+    sleep 0.1
+done
+case "$(any_status)" in "Kept as an open path"*) ;; *) fail "Escape did not keep the path: \"$(any_status)\"" ;; esac
+press Save
+expect "the title" "bracket.solid - Solid" title
+MADE=$(python3 -I - "$FILE" <<'PY'
+import json, math, sys
+sk = [i for i in json.load(open(sys.argv[1]))['items'] if 'sketch' in i][-1]['sketch']
+at = {p['id']: p['at'] for p in sk['points']}
+lines = [c for c in sk['curves'] if not c.get('construction') and c.get('kind', 'line') == 'line' and 'a' in c and 'b' in c]
+a, b = at[lines[-1]['a']], at[lines[-1]['b']]
+print(f"{math.hypot(b[0] - a[0], b[1] - a[1]):.3f}")
+PY
+)
+SAID=$(printf '%s' "$CUE" | sed -n 's/^Segment \([0-9.]*\) mm.*/\1/p')
+within "$MADE" "$SAID" 0.01 || fail "the cue said \"$CUE\", the saved segment is $MADE mm long"
+step "10 Sketch Top, two corners, the window resized under the still pointer: \"$CUE\", and the press makes it ($MADE mm saved)"
+
 stop_app
 demo_passed

@@ -529,15 +529,17 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
 #[cfg(test)]
 pub(super) mod left_out {
     use solid_engine::{FacePick, Outline, Plane, Plane3, Segment, StepFile};
-    use solid_model::{Document, ShapeKind};
+    use solid_model::{CombineMode, Document, Shape, ShapeKind};
 
     /// The ways (rows): a failed last feature; a failed feature in the middle; two failed
     /// features; a failed sketch, and a Cut whose tool waits for it (review AB's part, with a
     /// failed Hole and Mirror too); an approximate body; a body that reads back as another,
     /// from a writer made wrong on purpose; a failed last feature whose part without it reads
     /// back as another; a designer's part that Solid's own writer cannot write so that it
-    /// reads back (by-hand 9's changed lever, review AE's finding 1).
-    pub const WAYS: [&str; 8] = [
+    /// reads back (a fillet ending on a slanted wall at a corner: the edge where it meets the
+    /// wall is fitted up to 2.5e-5 mm off the fillet, step3's kept fault 7); and by-hand 9's
+    /// changed lever, which did not read back before step3 (review AE's finding 1) and now does.
+    pub const WAYS: [&str; 9] = [
         "a failed last feature",
         "a failed feature in the middle",
         "two failed features",
@@ -546,6 +548,7 @@ pub(super) mod left_out {
         "a body that does not read back",
         "a failed last feature, and the part without it does not read back",
         "a designer's part that does not read back",
+        "the changed lever, which reads back since step3",
     ];
 
     /// Every point of a body's records moved out by 1%: a closed solid 3% larger, which the
@@ -586,7 +589,8 @@ pub(super) mod left_out {
                 // review AB's M-seedfail.solid (2026-12-06), a copy
                 doc = Document::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/export/seedfail.solid")).unwrap();
             }
-            "a designer's part that does not read back" => {
+            "a designer's part that does not read back" => corner_on_a_slanted_wall(&mut doc, true),
+            "the changed lever, which reads back since step3" => {
                 let lever = "../docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid";
                 doc = Document::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(lever)).unwrap();
             }
@@ -607,6 +611,29 @@ pub(super) mod left_out {
             }
         }
         (doc, name.contains("does not read back") && !name.starts_with("a designer's"))
+    }
+
+    /// The facade's cell "a boss 10 flush against a 10 degree wall R1" (kernel_fitted_edges.rs),
+    /// with Y up: a plate 80 x 6 x 60 (y -3..3), a boss of radius 10 on its edge z = 30, 4 above
+    /// it, cut by a wall through that edge at the plate's top leaning out 10 degrees, and the
+    /// boss's foot inside the plate rounded R1 (with `fillet`).
+    pub fn corner_on_a_slanted_wall(doc: &mut Document, fillet: bool) {
+        let plate = doc.add(ShapeKind::Box);
+        doc.set_shape(plate, Shape::Box { width: 80., height: 6., depth: 60. });
+        doc.set_position(plate, [0.; 3]);
+        let boss = doc.add(ShapeKind::Cylinder);
+        doc.set_shape(boss, Shape::Cylinder { radius: 10., height: 10. });
+        doc.set_position(boss, [0., 2., 30.]);
+        let body = doc.combine(CombineMode::Union, &[plate, boss]).unwrap();
+        let lean = 10f64.to_radians();
+        let wall = doc.add(ShapeKind::Box);
+        doc.set_shape(wall, Shape::Box { width: 200., height: 200., depth: 100. });
+        doc.set_position(wall, [0., 3. + 50. * lean.sin(), 30. + 50. * lean.cos()]);
+        doc.set_rotation(wall, [-10., 0., 0.]);
+        let cut = doc.combine(CombineMode::Cut, &[body, wall]).unwrap();
+        if fillet {
+            doc.fillet(cut, 1., vec![[0., 3., 20.]]).unwrap();
+        }
     }
 
     pub fn writer(wrong: bool) -> StepFile {

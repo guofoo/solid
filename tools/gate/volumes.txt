@@ -6,11 +6,11 @@ crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16 | exact | 85877.942
 crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15 | exact | 50774.977578 mm3 | 30627.9805 mm2 | 55 faces | 100 edges
 crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15 | exact | 61755.921458 mm3 | 36645.7768 mm2 | 56 faces | 102 edges
 crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15 | exact | 61755.921458 mm3 | 36645.7768 mm2 | 56 faces | 102 edges
-crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13 | exact | 21954.234547 mm3 | 5722.1272 mm2 | 33 faces | 71 edges
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13 | exact | 21954.234546 mm3 | 5722.1272 mm2 | 33 faces | 71 edges
 crates/model/tests/fixtures/coincident-label.solid | Hole 1 #2 | exact | 23803.650459 mm3 | 6917.8097 mm2 | 7 faces | 14 edges
 crates/model/tests/fixtures/cover-6x4.solid | Mirror 2 #14 | exact | 90936.681206 mm3 | 38887.5379 mm2 | 59 faces | 108 edges
 crates/model/tests/fixtures/cover-v1.solid | Mirror 2 #14 | exact | 50774.977578 mm3 | 30627.9805 mm2 | 55 faces | 100 edges
-crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13 | exact | 22036.265483 mm3 | 5639.1908 mm2 | 32 faces | 69 edges
+crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13 | exact | 22036.265482 mm3 | 5639.1908 mm2 | 32 faces | 69 edges
 crates/model/tests/fixtures/m4-countersink-v0.30.6.solid | Hole 1 #2 | exact | 23649.213429 mm3 | 5439.8978 mm2 | 8 faces | 15 edges
 crates/model/tests/fixtures/mirror-touch.solid | Hole 1 #2 | exact | 23803.650459 mm3 | 6917.8097 mm2 | 7 faces | 14 edges
 crates/model/tests/fixtures/nested-save-window.solid | Union 1 #6 | exact | 47987.433629 mm3 | 10425.1327 mm2 | 16 faces | 28 edges
@@ -34,7 +34,7 @@ tools/gate/parts/f9.solid | Cut 1 #5 | exact | 60000.000000 mm3 | 15200.0000 mm2
 tools/gate/parts/flange.solid | Cut 2 #15 | exact | 255840.376074 mm3 | 45479.3776 mm2 | 30 faces | 34 edges
 tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | exact | 25564.710214 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
 tools/gate/parts/knob.solid | Revolve 1 #2 | exact | 25564.710214 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
-tools/gate/parts/knob2.solid | Circular Pattern 1 #13 | exact | 22036.265483 mm3 | 5639.1908 mm2 | 32 faces | 69 edges
+tools/gate/parts/knob2.solid | Circular Pattern 1 #13 | exact | 22036.265482 mm3 | 5639.1908 mm2 | 32 faces | 69 edges
 tools/gate/parts/pb2.solid | Chamfer 1 #15 | exact | 248503.238908 mm3 | 42856.9523 mm2 | 34 faces | 74 edges
 tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | exact | 215555.397846 mm3 | 37939.6870 mm2 | 34 faces | 74 edges
 tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | exact | 222167.666255 mm3 | 36277.6825 mm2 | 33 faces | 72 edges
