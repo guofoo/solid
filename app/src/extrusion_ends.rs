@@ -19,7 +19,7 @@ pub(super) fn standalone_end(doc: &Document, id: ItemId) -> Option<&'static str>
 
 pub(super) fn fields(settings: ExtrusionSettings) -> Vec<(&'static str, String)> {
     let depth = match settings.end {
-        ExtrusionEnd::Blind => show_number(settings.height.abs()),
+        ExtrusionEnd::Blind => crate::fields::field_number(settings.height.abs()),
         _ => "Automatic".into(),
     };
     vec![("End", label(settings.end, settings.both).into()), ("Depth", depth)]

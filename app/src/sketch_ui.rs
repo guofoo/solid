@@ -741,15 +741,15 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
     if let Some(o) = picked {
         return match o {
             Outline::Rect { center, size } => vec![
-                ("Centre u", show_number(center[0])),
-                ("Centre v", show_number(center[1])),
-                ("Width", show_number(size[0])),
-                ("Height", show_number(size[1])),
+                ("Centre u", crate::fields::field_number(center[0])),
+                ("Centre v", crate::fields::field_number(center[1])),
+                ("Width", crate::fields::field_number(size[0])),
+                ("Height", crate::fields::field_number(size[1])),
             ],
             Outline::Circle { center, radius } => vec![
-                ("Centre u", show_number(center[0])),
-                ("Centre v", show_number(center[1])),
-                ("Diameter", show_number(*radius * 2.)),
+                ("Centre u", crate::fields::field_number(center[0])),
+                ("Centre v", crate::fields::field_number(center[1])),
+                ("Diameter", crate::fields::field_number(*radius * 2.)),
             ],
             Outline::Path { .. } => vec![("Corners", sketch_tools::path_text(o))],
         };
@@ -758,19 +758,19 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
         Kind::Shape(shape) => shape
             .params()
             .into_iter()
-            .map(|(caption, v)| (caption, show_number(v)))
+            .map(|(caption, v)| (caption, crate::fields::field_number(v)))
             .collect(),
-        Kind::Fillet { radius, .. } => vec![("Radius", show_number(*radius))],
-        Kind::Chamfer { size, .. } => vec![("Size", show_number(*size))],
-        Kind::Rib {thickness,..} | Kind::Shell { thickness, .. } => vec![("Thickness", show_number(*thickness))],
+        Kind::Fillet { radius, .. } => vec![("Radius", crate::fields::field_number(*radius))],
+        Kind::Chamfer { size, .. } => vec![("Size", crate::fields::field_number(*size))],
+        Kind::Rib {thickness,..} | Kind::Shell { thickness, .. } => vec![("Thickness", crate::fields::field_number(*thickness))],
         Kind::Hole { diameter, depth, to_next, .. } => vec![
-            ("Diameter", show_number(*diameter)),
-            ("Depth", if *to_next { super::finish::UP_TO_NEXT.into() } else { depth.map(show_number).unwrap_or_else(|| super::finish::THROUGH_ALL.into()) }),
+            ("Diameter", crate::fields::field_number(*diameter)),
+            ("Depth", if *to_next { super::finish::UP_TO_NEXT.into() } else { depth.map(crate::fields::field_number).unwrap_or_else(|| super::finish::THROUGH_ALL.into()) }),
         ],
         Kind::Pattern { .. } | Kind::Mirror { .. } => super::patterns::params(item),
         Kind::Plane(plane) => super::planes::params(plane),
-        Kind::Extrude { height, draft, .. } => vec![("Depth", show_number(height.abs())), ("Draft", show_number(*draft))],
-        Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
+        Kind::Extrude { height, draft, .. } => vec![("Depth", crate::fields::field_number(height.abs())), ("Draft", crate::fields::field_number(*draft))],
+        Kind::Revolve { angle, .. } => vec![("Angle", crate::fields::field_number(*angle))],
         _ => Vec::new(),
     }
 }

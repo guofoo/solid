@@ -14,6 +14,23 @@ pub(crate) fn show_number(v: f64) -> String {
     text
 }
 
+/// A length or an angle in a panel's field: the stored number in the shortest text that reads
+/// back as the same stored number, to at most six decimals, with no trailing zeros (smalls1
+/// item 4: "20" for 20, "20.00002" for 20.00002, "19.9996" for 19.9996, where the field read
+/// "20" for all three). The one function for every such field; a status or a receipt keeps its
+/// own three decimals ([`show_number`]).
+pub(crate) fn field_number(v: f64) -> String {
+    let shortest = format!("{v}");
+    let decimals = shortest.split_once('.').map_or(0, |(_, d)| d.len());
+    let mut text = if decimals <= 6 && !shortest.contains('e') { shortest } else {
+        let mut text = format!("{v:.6}");
+        while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) { text.pop(); }
+        text
+    };
+    if text == "-0" { text = "0".into(); }
+    text
+}
+
 /// A measure of an exact body that can be off by `error` (mm, mm2, mm3, g): written only to the
 /// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
 pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {

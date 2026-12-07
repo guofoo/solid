@@ -105,7 +105,7 @@ impl SectionSettings {
                     if self.face_normal.is_some() { "Face".into() } else { patterns::plane_name(self.plane).into() }
                 })
             }
-            SectionField::Offset => show_number(self.offset),
+            SectionField::Offset => crate::fields::field_number(self.offset),
         }
     }
 
@@ -121,7 +121,8 @@ impl SectionSettings {
             SectionField::Offset => {
                 self.offset = read_value(text, Quantity::Length)
                     .map_err(|error| error.explain(text, || "Section Offset must be a number".into()))?;
-                format!("Section Offset {} mm", self.field_text(field))
+                // A receipt keeps its own three decimals; the field shows the stored number.
+                format!("Section Offset {} mm", show_number(self.offset))
             }
         })
     }

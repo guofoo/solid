@@ -305,3 +305,119 @@ fn a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open() 
         "More than one row is named Box 1 or Cylinder 1: rename them so each name says which row it is");
     let _ = a;
 }
+
+/// smalls1 item 4: every panel field that shows a length or an angle shows the stored number
+/// in the shortest text that reads back as it, to at most six decimals, with no trailing zeros.
+/// The list of fields is made from the rows of real documents, every number of each row's kind
+/// set to the value (the match on `Kind` has no catch-all), by the panel's own builders.
+#[test]
+fn every_length_and_angle_field_shows_the_stored_number() {
+    use solid_model::{Item, Kind, PatternKind};
+    let values = [20., 20.00002, 20.0004, 19.9996, 0.1 + 0.2, 1e-7, 123456.789012];
+    let expected = |v: f64| match v {
+        v if v == 0.1 + 0.2 => "0.3",
+        v if v == 1e-7 => "0",
+        20.00002 => "20.00002",
+        20.0004 => "20.0004",
+        19.9996 => "19.9996",
+        123456.789012 => "123456.789012",
+        _ => "20",
+    };
+    let documents = [
+        include_str!("../edge_edit/clamp.solid"),
+        include_str!("../../../crates/model/tests/seed_off/review_ab/C-on.solid"),
+        include_str!("../../../crates/model/tests/digits/knob.solid"),
+        include_str!("../../../crates/model/tests/seed_off/review_ab/CM-on.solid"),
+        include_str!("../../../crates/model/tests/seed_off/review_ab/LM-on.solid"),
+    ];
+    let set = |kind: &Kind, v: f64| -> Kind {
+        let mut kind = kind.clone();
+        match &mut kind {
+            Kind::Imported(_) | Kind::Sketch(_) | Kind::Sweep { .. } | Kind::Loft { .. } | Kind::Combine { .. } => {}
+            // A shape's sizes are set one at a time below: one may refuse what another allows.
+            Kind::Shape(_) => {}
+            Kind::Plane(plane) => plane.offset = v,
+            Kind::Extrude { height, draft, .. } => { *height = v; *draft = v; }
+            Kind::Rib { thickness, .. } | Kind::Shell { thickness, .. } => *thickness = v,
+            Kind::Revolve { angle, .. } => *angle = v,
+            Kind::Fillet { radius, .. } => *radius = v,
+            Kind::Chamfer { size, .. } => *size = v,
+            Kind::Hole { spec, diameter, depth, .. } => {
+                *diameter = v;
+                if depth.is_some() { *depth = Some(v); }
+                match &mut spec.shape {
+                    solid_engine::HoleShape::Counterbore { diameter, depth } => { *diameter = v; *depth = v; }
+                    solid_engine::HoleShape::Countersink { diameter, angle } => { *diameter = v; *angle = v; }
+                    _ => {}
+                }
+            }
+            Kind::Pattern { pattern, .. } => match pattern {
+                PatternKind::Linear { spacing, .. } | PatternKind::LinearEdge { spacing, .. } | PatternKind::LinearCylinder { spacing, .. } => *spacing = v,
+                PatternKind::LinearGrid { spacing, second, .. } => { *spacing = v; second.spacing = v; }
+                PatternKind::CircularPick { angle, .. } => *angle = v,
+                PatternKind::Circular { center, angle, .. } => { *center = [v; 3]; *angle = v; }
+            },
+            Kind::Mirror { offset, .. } => *offset = v,
+        }
+        kind
+    };
+    let (mut wrong, mut cells, mut kinds) = (Vec::new(), 0, std::collections::BTreeSet::new());
+    // A size the shape itself refuses (a torus's tube as wide as its ring) is not shown.
+    let mut refused = Vec::new();
+    let mut check = |what: String, fields: Vec<(&'static str, String)>, v: f64, wrong: &mut Vec<String>| {
+        for (caption, text) in fields {
+            // A field of words (a kind, a plane, an end, "Through All") is not a number's, and
+            // a count is not a length.
+            if text.parse::<f64>().is_err() || caption == "Count" { continue; }
+            cells += 1;
+            if text != expected(v) { wrong.push(format!("{what}, {caption} = {v}: {text:?}, expected {:?}", expected(v))); }
+        }
+    };
+    // Every shape a part can start as, beside the rows of the documents.
+    let mut shapes = Document::new();
+    for kind in [ShapeKind::Box, ShapeKind::Cylinder, ShapeKind::Cone, ShapeKind::Sphere, ShapeKind::Torus] {
+        // A kind added to the list of shapes and not here stops the build.
+        match kind { ShapeKind::Box | ShapeKind::Cylinder | ShapeKind::Cone | ShapeKind::Sphere | ShapeKind::Torus => {} }
+        shapes.add(kind);
+    }
+    let documents: Vec<Document> = documents.iter().map(|text| Document::from_json(text).unwrap()).chain([shapes]).collect();
+    for doc in &documents {
+        for item in doc.items() {
+            for v in values {
+                let changed = Item { kind: set(&item.kind, v), ..item.clone() };
+                let kind = format!("{:?}", item.kind).split([' ', '(', '{']).next().unwrap().to_owned();
+                let name = format!("{} ({kind})", item.name);
+                kinds.insert(kind);
+                if let Kind::Shape(ref shape) = item.kind {
+                    for i in 0..shape.params().len() {
+                        let Some(shape) = shape.with_param(i, v) else { refused.push(format!("{name} {} = {v}", shape.params()[i].0)); continue };
+                        let one = crate::sketch_ui::params(&Item { kind: Kind::Shape(shape), ..item.clone() }, None);
+                        check(name.clone(), vec![one[i].clone()], v, &mut wrong);
+                    }
+                    continue;
+                }
+                check(name.clone(), crate::sketch_ui::params(&changed, None), v, &mut wrong);
+                if let Kind::Hole { mut spec, diameter, .. } = changed.kind {
+                    for shape in [solid_engine::HoleShape::Counterbore { diameter: v, depth: v },
+                        solid_engine::HoleShape::Countersink { diameter: v, angle: v }] {
+                        spec.shape = shape;
+                        check(format!("{name}, {shape:?}"), crate::finish::hole_spec::fields(spec, diameter), v, &mut wrong);
+                    }
+                }
+                if let Some(mut settings) = doc.extrusion_settings(item.id) {
+                    settings.height = v;
+                    check(format!("{name}, end"), crate::extrusion_ends::fields(settings), v, &mut wrong);
+                }
+            }
+        }
+    }
+    // The picked outlines of a sketch: a rectangle's and a circle's sizes.
+    for v in values {
+        let item = Item { kind: Kind::Sketch(solid_model::Sketch::new(solid_engine::Plane::Xy)), ..documents[1].items()[0].clone() };
+        check("a picked rectangle".into(), crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Rect { center: [v, v], size: [v, v] })), v, &mut wrong);
+        let circle = crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Circle { center: [v, v], radius: v / 2. }));
+        check("a picked circle".into(), circle, v, &mut wrong);
+    }
+    assert!(wrong.is_empty(), "{} of {cells} fields wrong:\n{}", wrong.len(), wrong.join("\n"));
+    println!("{cells} fields, kinds {kinds:?}; refused by the shape: {refused:?}");
+}

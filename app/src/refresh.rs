@@ -472,15 +472,15 @@ impl App {
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
                     let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
-                    params.push(("From end", finish::cylinder_coordinate(from_end)));
-                    params.push(("Angle", finish::cylinder_coordinate(place.angle)));
+                    params.push(("From end", crate::fields::field_number(from_end)));
+                    params.push(("Angle", crate::fields::field_number(place.angle)));
                     params.extend(finish::hole_spec::fields(*spec, *diameter));
                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
                     let edges=self.s.doc.hole_edge_distances(item.id);
                     let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
                     for (i,label) in (if edges.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]}).into_iter().enumerate() {
-                        params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
+                        params.push((label, uv.map(|v| crate::fields::field_number(v[i])).unwrap_or_default()));
                     }
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 }
@@ -650,10 +650,10 @@ impl App {
                 self.refresh_face_placement(cx,item.id);
             } else if !sketching {
                 for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-                    self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+                    self.show_field(cx, field, Field::Position(i), crate::fields::field_number(item.position[i]));
                 }
                 for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-                    self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+                    self.show_field(cx, field, Field::Rotation(i), crate::fields::field_number(item.rotation[i]));
                 }
             }
         }
@@ -677,7 +677,7 @@ impl App {
         for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
             .into_iter().zip(p.into_iter().chain(r)) {
             // Attached placement fields are read-only.
-            self.publish_panel_text(cx, field, None, &show_number(value));
+            self.publish_panel_text(cx, field, None, &crate::fields::field_number(value));
         }
     }
 
@@ -699,7 +699,7 @@ impl App {
         if let Some(guide) = guide {
             // A version-38 distance is displayed in the exact datum once the input
             // arrives. Preserve any text the person has started typing meanwhile.
-            let value = finish::cylinder_coordinate(guide.measured.from_end);
+            let value = crate::fields::field_number(guide.measured.from_end);
             if self.s.shown_fields.iter().any(|(key, _, shown)| *key == live_id!(param2) && *shown != value) {
                 self.show_field(cx, ids!(param2), Field::Size(2), value);
             }

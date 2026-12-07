@@ -129,11 +129,11 @@ impl FeaturePicker {
         match self {
             Self::Finish(tool) => {
                 let (name, value) = tool.starting_size().unwrap();
-                (name, show_number(value))
+                (name, crate::fields::field_number(value))
             }
             Self::Rib => ("Thickness", "6".into()),
             Self::Hole | Self::Revolve | Self::RevolveCut | Self::Sections(_) => ("", String::new()),
-            Self::Cut => ("Depth", show_number(solid_model::DEFAULT_EXTRUSION_DEPTH)),
+            Self::Cut => ("Depth", crate::fields::field_number(solid_model::DEFAULT_EXTRUSION_DEPTH)),
             Self::Pattern(PatternTool::Linear) => ("Spacing", String::new()),
             Self::Pattern(PatternTool::Circular) => ("Angle", "360".into()),
             Self::Pattern(PatternTool::Mirror) => ("Plane", String::new()),

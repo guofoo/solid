@@ -626,7 +626,7 @@ impl State {
         panel.fields = match e.picked.as_slice() {
             [Pick::Point(p)] => {
                 let [u, v] = point(&g, *p);
-                vec![("U", show_number(u)), ("V", show_number(v))]
+                vec![("U", crate::fields::field_number(u)), ("V", crate::fields::field_number(v))]
             }
             [Pick::Label(k)] => {
                 let mut fields = lookup(&g.constraints, *k)
