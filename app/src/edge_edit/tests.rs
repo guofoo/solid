@@ -999,3 +999,32 @@ fn one_edges_session_keeps_an_edge_that_ends_elsewhere_as_it_is_now() {
         assert_eq!(app.s.doc.finish_edges(f).unwrap().names[0].as_ref(), Some(&old), "one Undo brings the old name back");
     }
 }
+
+/// N-176 (3), review AG's F4: where the build fails, the names Return sends are what the file
+/// keeps (the build's answer names nothing), so `kept()` is what stores the edge as it is now.
+/// G1's Fillet made 30 mm, which the 20 mm block cannot take: Edges, Return: the row fails
+/// for its radius, and the file holds the edge's own name; one Undo brings the old one back.
+#[test]
+fn a_kept_edge_is_stored_as_it_is_now_when_the_fillet_cannot_be_built() {
+    let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = solid_model::Document::open(&parts.join("s1-h0-left-line-dragged-to-6.solid")).unwrap();
+    let f = app.s.doc.items().iter().find(|i| i.name == "Fillet 1").unwrap().id;
+    assert!(app.s.doc.set_fillet(f, 30.));
+    let input = app.s.doc.finish_edges(f).unwrap().input;
+    let old = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+    let mesh = exact_input(&mut app, input);
+    assert!(mesh.unheld_end(&old, &[]).is_some(), "the stored piece ends elsewhere");
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
+    finish_with_round(&mut app, &mut cx);
+    answered(&mut app, &mut cx);
+    let said = status(&app, &cx);
+    assert!(said.starts_with("Fillet 1 now has 1 edge, and it failed: "), "{said}");
+    let kept = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+    assert_ne!(kept, old);
+    assert!(mesh.unheld_end(&kept, &[]).is_none(), "the edge's own name: {kept:?}");
+    app.command(&mut cx, Command::Undo);
+    assert_eq!(app.s.doc.finish_edges(f).unwrap().names[0].as_ref(), Some(&old));
+}

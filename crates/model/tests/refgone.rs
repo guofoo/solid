@@ -1146,3 +1146,120 @@ fn an_edge_picked_again_says_nothing() {
     assert_eq!(after.says, Vec::<String>::new());
     assert!((after.volumes[0] - before.volumes[0]).abs() < 1e-6, "{after:?} {before:?}");
 }
+
+// Review AG's fourth read (N-176): its probes, as tests.
+
+/// The name of the edge at `p` on `body`'s built mesh, as a pick stores it.
+fn name_at(d: &Document, body: ItemId, p: [f64; 3]) -> PickName {
+    let m = history(d).rows[&body].mesh.clone().unwrap();
+    let e = m.edge_at(p).unwrap_or_else(|| panic!("no edge at {p:?}"));
+    m.edge_name(e as usize).unwrap_or_else(|| panic!("no name at {p:?}"))
+}
+
+/// F2 (N-176, 1): a web 100 x 20 x 10 and a boss r15, 20 high, made one; a 1 mm Fillet on the
+/// left arc of the boss's rim on the web's top, its ends on the web's two sides. The web made
+/// 40 wide: the rim is the whole circle and the Fillet rounds all of it, 21.892 mm to 94.248
+/// mm. The ends' faces are still made and no longer at the edge, so it is said, though the web
+/// is the feature of one of the edge's own two faces.
+#[test]
+fn ag4_rim_of_a_boss_on_a_web() {
+    use std::f64::consts::PI;
+    let mut d = Document::new();
+    let s1 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s1, Outline::Rect { center: [0., 0.], size: [100., 20.] }).unwrap();
+    let e1 = d.extrude(s1, 10.).unwrap();
+    let s2 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s2, Outline::Circle { center: [0., 0.], radius: 15. }).unwrap();
+    let e2 = d.extrude(s2, 20.).unwrap();
+    let u = d.combine(CombineMode::Union, &[e1, e2]).unwrap();
+    let at = [-15., 0., 10.];
+    let n = name_at(&d, u, at);
+    assert_eq!(n.ends.iter().map(|e| e.iter().map(|f| (f.item == e1, f.curve)).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        [[(true, Some(1))], [(true, Some(3))]], "its ends on the web's two sides: {n:?}");
+    let f = d.fillet(u, 1., vec![at]).unwrap();
+    d.set_pick_names(f, vec![Some(n)]);
+    // By hand: the round's section (1 - pi/4) r^2, its centroid (10 - 3 pi) / (12 - 3 pi) r off
+    // the wall, swept about the boss's axis (Pappus); on the arc, swept where |y| < 10, by
+    // Simpson's rule in r = 16 - sin t.
+    let section = 1. - PI / 4.;
+    let off = (10. - 3. * PI) / (12. - 3. * PI);
+    let arc_round = {
+        let g = |t: f64| { let r = 16. - t.sin(); (1. - t.cos()) * 2. * (10. / r).asin() * r * t.cos() };
+        let (n, h) = (2000, PI / 2. / 2000.);
+        (0..=n).map(|k| g(k as f64 * h) * if k == 0 || k == n { 1. } else if k % 2 == 1 { 4. } else { 2. }).sum::<f64>() * h / 3.
+    };
+    let web_20 = 20000. + PI * 225. * 20. - 10. * 2. * (10. * 125f64.sqrt() + 225. * (2f64 / 3.).asin());
+    let w0 = built(&d);
+    assert_eq!(w0.says, Vec::<String>::new());
+    assert!((w0.volumes[0] - (web_20 + arc_round)).abs() < 1e-3, "{} by hand {}", w0.volumes[0], web_20 + arc_round);
+    let g = d.sketch_geometry(s1).unwrap();
+    for (id, at) in g.points.iter().map(|p| (p.0, p.1)).collect::<Vec<_>>() {
+        d.sketch_move_point(s1, id, [at[0], if at[1] > 0. { 20. } else { -20. }]).unwrap();
+    }
+    let w1 = built(&d);
+    assert_eq!(w1.says, ["Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 no longer ends at the side of Extrude 1 along Line 1 and the side of Extrude 1 along Line 3 where it was picked; it is rounded from end to end, 94.248 mm"]);
+    let by_hand = 40000. + PI * 225. * 10. + section * 2. * PI * (15. + off);
+    assert!((w1.volumes[0] - by_hand).abs() < 1e-3, "{} by hand {by_hand}", w1.volumes[0]);
+}
+
+/// F3, a known limit (N-176, 4), recorded: a boss's rim cut by a pattern's copy of the same
+/// boss is stored with no ends, since a copy's faces carry its source's item; the copy moved
+/// off, the rim is whole and the Fillet rounds all of it without a word.
+#[test]
+fn ag4_rim_cut_by_a_pattern_copy_of_its_own_boss() {
+    use solid_model::{Axis, PatternKind};
+    use std::f64::consts::PI;
+    let mut d = Document::new();
+    let s1 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s1, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 5.).unwrap();
+    let s2 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s2, Outline::Circle { center: [-20., 0.], radius: 5. }).unwrap();
+    let e2 = d.extrude(s2, 15.).unwrap();
+    let p = d.pattern(e2, PatternKind::Linear { axis: Axis::X, spacing: 8., count: 2 }).unwrap();
+    let u = d.combine(CombineMode::Union, &[e1, p]).unwrap();
+    let at = [-25., 0., 5.];
+    let n = name_at(&d, u, at);
+    assert!(n.ends.is_empty(), "stored with no ends: {n:?}");
+    let f = d.fillet(u, 0.5, vec![at]).unwrap();
+    d.set_pick_names(f, vec![Some(n)]);
+    let cut = built(&d);
+    assert_eq!(cut.says, Vec::<String>::new());
+    // The two bosses' lens: 2 r^2 acos(d / 2r) - (d / 2) sqrt(4 r^2 - d^2).
+    let lens = 50. * 0.8f64.acos() - 4. * 36f64.sqrt();
+    let bare = 20000. + 10. * (2. * PI * 25. - lens);
+    assert!(cut.volumes[0] > bare && cut.volumes[0] - bare < 1.7, "the arc rounded: {} over {bare}", cut.volumes[0]);
+    assert!(d.set_pattern(p, PatternKind::Linear { axis: Axis::X, spacing: 12., count: 2 }));
+    let whole = built(&d);
+    assert_eq!(whole.says, Vec::<String>::new(), "the known limit: nothing is said");
+    let by_hand = 20000. + 2. * PI * 25. * 10. + (1. - PI / 4.) * 0.25 * 2. * PI * (5. + 0.5 * (10. - 3. * PI) / (12. - 3. * PI));
+    assert!((whole.volumes[0] - by_hand).abs() < 1e-3, "the whole rim rounded: {} by hand {by_hand}", whole.volumes[0]);
+}
+
+/// Review AG's fourth read, item 2 (i): an edge whose end is on a Fillet's or a Chamfer's face
+/// is stored with no ends (a blend's face is not an end), so with that row deleted the edge
+/// runs its whole length, by "an edge picked whole says nothing".
+#[test]
+fn ag4_end_on_a_fillet_face_then_the_fillet_deleted() {
+    for chamfer in [false, true] {
+        let mut d = Document::new();
+        let s = d.add_sketch(Plane::Xy);
+        d.sketch_add(s, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+        let e = d.extrude(s, 20.).unwrap();
+        let v = [-50., -20., 10.];
+        let nv = name_at(&d, e, v);
+        let f1 = if chamfer { d.chamfer(e, 5., vec![v]).unwrap() } else { d.fillet(e, 5., vec![v]).unwrap() };
+        d.set_pick_names(f1, vec![Some(nv)]);
+        let at = [0., -20., 20.];
+        let n = name_at(&d, f1, at);
+        assert!(n.ends.is_empty(), "{n:?}");
+        let f2 = d.fillet(f1, 1., vec![at]).unwrap();
+        d.set_pick_names(f2, vec![Some(n)]);
+        assert_eq!(built(&d).says, Vec::<String>::new());
+        d.delete_rows(&[f1], &HashSet::new()).unwrap();
+        let b = built(&d);
+        assert_eq!(b.says, Vec::<String>::new());
+        let by_hand = 80000. - 100. * (1. - std::f64::consts::PI / 4.);
+        assert!((b.volumes[0] - by_hand).abs() < 1e-3, "chamfer {chamfer}: {} by hand {by_hand}", b.volumes[0]);
+    }
+}

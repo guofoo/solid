@@ -32,10 +32,11 @@
 //! then takes the whole edge once what cut it no longer does (a bracket's gussets moved off its
 //! inside corner).
 //!
-//! And (N-162, N-171): an edge found here whose stored end, a face of another feature than the
-//! edge's own, no longer stands at it ([`unheld`]: the whole edge above, or a piece whose
-//! divider was deleted) is said on its row, by the end that is not there and the length now,
-//! for as long as it is so.
+//! And (N-162, N-176): an edge found here whose stored end no longer stands at it ([`unheld`]:
+//! the whole edge above, a piece whose divider was deleted or moved off) is said on its row, by
+//! the end that is not there and the length now, for as long as it is so. An end whose faces
+//! are no longer made, while another face of their feature stands at the edge, is the same end
+//! under another name (a line drawn again) and says nothing.
 use crate::names::NodeTag;
 use crate::{PickName, SurfaceName};
 use std::collections::HashSet;
@@ -246,21 +247,24 @@ pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clon
 }
 
 /// The faces a stored end named that no longer stand at either end of the edge `i` it was
-/// found on (N-162): each end of the name that named a face of another feature than those that
-/// make the edge's own two faces (a hole's wall, a cut's, a gusset's), none of which stands at
-/// `i`, gives those faces. An end on the edge's own feature (the next side of its profile) says
-/// nothing, whether its curve was edited, deleted or drawn again: the edge follows its own
-/// feature's profile, as every edge does (N-171, 1). Empty when the edge still ends where it
-/// was picked (a piece still between its stored ends, an edge picked whole). Asked only of an
-/// edge `find` found; the row's words then say which end is no longer there, and the length now.
+/// found on (N-162, N-176). A stored end that named a face besides the edge's own two is held
+/// where one of those faces stands at an end of `i`, or, with the body's recipe known, where
+/// none of them is made any more, their feature still stands, and another face of that feature
+/// (not one of the edge's own two) stands at an end of `i`: the same end under another name (a
+/// line drawn again, a notch taken out). Otherwise it gives its faces, whichever feature made
+/// them: a hole's wall, a gusset's, or the side of the web a boss stands on. Empty when the
+/// edge still ends where it was picked (a piece still between its stored ends, an edge picked
+/// whole). Asked only of an edge `find` found; the row's words then say which end is no longer
+/// there, and the length now.
 pub(crate) fn unheld(name: &PickName, i: usize, cx: &Context) -> Vec<SurfaceName> {
     let mut missing = Vec::new();
     for end in &name.ends {
-        let told: Vec<&SurfaceName> = end.iter()
-            .filter(|f| !name.faces.contains(f) && !name.faces.iter().any(|g| g.item == f.item)).collect();
-        if !told.is_empty() && !told.iter().any(|f| (cx.at_end)(i, f)) {
-            missing.extend(told.into_iter().cloned());
-        }
+        let told: Vec<&SurfaceName> = end.iter().filter(|f| !name.faces.contains(f)).collect();
+        if told.is_empty() || told.iter().any(|f| (cx.at_end)(i, f)) { continue; }
+        let renamed = cx.makers.is_some_and(|m| told.iter().all(|f| !m.makes(f))
+            && told.iter().any(|f| m.0.contains(&(f.item, None))
+                && (0..2).any(|k| (cx.end_faces)(i, k).iter().any(|g| g.item == f.item && !name.faces.contains(g)))));
+        if !renamed { missing.extend(told.into_iter().cloned()); }
     }
     missing
 }
@@ -379,12 +383,14 @@ mod tests {
     #[test]
     fn an_end_no_longer_at_the_edge_found_is_named_and_only_it() {
         let side = |c| face(2, "side", Some(c));
-        let unheld_of = |now: &PickName, stored: &PickName| {
+        let unheld_by = |now: &PickName, stored: &PickName, makers: Option<&Makers>| {
             let edges = [now.clone()];
             let at_end = |i: usize, f: &SurfaceName| edges[i].ends.iter().flatten().any(|g| g == f);
-            let cx = Context { same: &|a, b| a == b, makers: None, at_end: &at_end, others: &[], near: None, whole: &|_| false, end_faces: &|_, _| vec![] };
+            let end_faces = |i: usize, k: usize| edges[i].ends.get(k).cloned().unwrap_or_default();
+            let cx = Context { same: &|a, b| a == b, makers, at_end: &at_end, others: &[], near: None, whole: &|_| false, end_faces: &end_faces };
             unheld(stored, 0, &cx)
         };
+        let unheld_of = |now: &PickName, stored: &PickName| unheld_by(now, stored, None);
         let named = |ends: [Vec<SurfaceName>; 2]| {
             let mut n = PickName::new(vec![side(4), side(5)], String::new());
             n.ends = ends.into();
@@ -398,13 +404,27 @@ mod tests {
         assert_eq!(unheld_of(&still, &piece), vec![]);
         // An end that named only the edge's own faces tells nothing.
         assert_eq!(unheld_of(&whole, &named([vec![side(4)], vec![face(2, "bottom", None)]])), vec![]);
-        // N-171: an end on the edge's own feature (the next side of its profile, drawn again as
-        // curve 9) says nothing; the same end on another feature's face is named.
+        // N-176: the next side of the edge's own profile, curve 6, drawn again as curve 9: no
+        // longer made, its feature stands, and its curve 9 side stands at the edge: the same end
+        // under another name, silent. Without the recipe (bd24d89e's rule) it is named.
         let next_side = named([vec![face(2, "top", None)], vec![side(6)]]);
         let redrawn = named([vec![side(4), side(5), face(2, "top", None)], vec![side(4), side(5), side(9)]]);
-        assert_eq!(unheld_of(&redrawn, &next_side), vec![]);
+        let made = Makers::from_profiles([(2, vec![vec![4, 5, 9, 1]]), (7, vec![])]);
+        assert_eq!(unheld_by(&redrawn, &next_side, Some(&made)), vec![]);
+        assert_eq!(unheld_of(&redrawn, &next_side), vec![side(6)]);
+        // Still made (the web's side, which the edge's own feature or another makes) and no
+        // longer at the edge: named (F2), whoever made it.
+        let still_made = Makers::from_profiles([(2, vec![vec![4, 5, 6, 9]])]);
+        assert_eq!(unheld_by(&redrawn, &next_side, Some(&still_made)), vec![side(6)]);
+        // Its feature gone (a hole deleted): named, though a face of no feature stands there.
         let at_hole = named([vec![face(2, "top", None)], vec![face(7, "wall", None)]]);
-        assert_eq!(unheld_of(&redrawn, &at_hole), vec![face(7, "wall", None)]);
+        assert_eq!(unheld_by(&redrawn, &at_hole, Some(&Makers::from_profiles([(2, vec![vec![4, 5, 9]])]))), vec![face(7, "wall", None)]);
+        // Its feature standing but no face of it at the edge: named.
+        let hole_stands_elsewhere = named([vec![face(2, "top", None)], vec![face(8, "wall", None)]]);
+        assert_eq!(unheld_by(&redrawn, &hole_stands_elsewhere, Some(&Makers::from_profiles([(2, vec![vec![4, 5, 9]]), (8, vec![vec![3]])]))), vec![face(8, "wall", None)]);
+        // The other face standing at the edge is one of the edge's own two: not a stand-in.
+        let own_only = named([vec![side(4)], vec![side(5)]]);
+        assert_eq!(unheld_by(&own_only, &next_side, Some(&made)), vec![face(2, "top", None), side(6)]);
     }
 
     #[test]

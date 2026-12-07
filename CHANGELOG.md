@@ -445,30 +445,40 @@ engineer who did not write it before it merged (decision N-101).
   44 mm, is rounded (review AG, G1; 34662.230 mm3, by hand; `main` said "is gone"). One
   gusset moved off and one left: two pieces stand, and the Fillet says "has changed its
   ends" and rounds nothing.
-- *The row says so* (N-162, N-171). A Fillet's, a Chamfer's or a sketch's edge whose stored
-  end named a face of another feature than the edge's own (a hole's wall, a cut's, a
-  gusset's), no face of which stands at the edge found, says so on its row, as a notice and
-  not a failure, for as long as it is so (a reopened file says it too): the row reads
-  "Fillet 1 (ends elsewhere)", and its panel "Extrude 1 edge (Line 4 / Line 5) no longer
-  ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was
-  picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as
-  it is now", the status the same after the row's name; the slot's sketch, "... where it was
-  picked; the edge is 100 mm now". The same for G1 (44 mm, "no longer ends at the side of
-  Extrude 2 along Circle 1") and for a hole deleted ("no longer ends at Cylinder 1
-  (removed)", 100 mm): a face whose feature is gone is named by the feature. An end on the
-  edge's own feature (the next side of its profile) says nothing, whether its line was
-  edited, deleted or drawn again: the edge follows its own feature's profile, as every edge
-  does (review AG, H1: the link's line drawn again on its own ends, the part as saved, said
-  nothing more). A piece still between the ends it was picked at, and an edge picked whole,
-  say nothing. The words name the end that is not there and the length now; they do not
-  say the edge grew, which a name cannot tell from a divider deleted. *The door*: in Edges
-  the count says "1 edge, 1 ending elsewhere" and the status how Return keeps it as it is
-  now; Return stores each such edge by its own name as it is now, on a Fillet of one edge
-  too, and any edge taken away and clicked again is stored so at Return. The row is plain
-  after it, the volume the same, and one Undo brings the old name and the notice back.
-  A sketch's notice has no door: its line follows the edge. Its panel offers Use Pick, which
-  asks for the face the sketch lies on, not the edge ("Click the new flat face"), and no
-  Replace Reference; the notice stands for as long as the edge ends elsewhere.
+- *The row says so* (N-162, N-171, N-176). A Fillet's, a Chamfer's or a sketch's edge found
+  with a stored end that no longer stands at it says so on its row, as a notice and not a
+  failure, for as long as it is so (a reopened file says it too): the row reads "Fillet 1
+  (ends elsewhere)", and its panel "Extrude 1 edge (Line 4 / Line 5) no longer ends at the
+  end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is
+  rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now", the
+  status the same after the row's name; the slot's sketch, "... where it was picked; the
+  edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same
+  edge to keep it as it is now". The same for G1 (44 mm, "no longer ends at the side of
+  Extrude 2 along Circle 1"), for a hole deleted ("no longer ends at Cylinder 1 (removed)",
+  100 mm: a face whose feature is gone is named by the feature), and for a boss's rim on a
+  web made wider than the boss (review AG, F2: "edge at Extrude 1 end / Extrude 2 Circle 1
+  no longer ends at the side of Extrude 1 along Line 1 and the side of Extrude 1 along Line 3
+  where it was picked; it is rounded from end to end, 94.248 mm", 21.892 mm before): whose
+  feature the end's face is does not matter. An end whose faces are no longer made, while
+  another face of their feature stands at the edge, is the same end under another name and
+  says nothing: the link's line drawn again on its own ends (review AG, H1) and the notch
+  taken out of it. A piece still between the ends it was picked at, and an edge picked
+  whole, say nothing. The words name the end that is not there and the length now; they do
+  not say the edge grew, which a name cannot tell from a divider deleted. *The doors*: in
+  Edges the count says "1 edge, 1 ending elsewhere" and the status how Return keeps it as it
+  is now; Return stores each such edge by its own name as it is now, on a Fillet of one edge
+  too, and any edge taken away and clicked again is stored so at Return; it does so too
+  where the Fillet then cannot be built (the row fails for that reason, with the edge
+  kept). The row is plain after it, the volume the same, and one Undo brings the old name
+  and the notice back. A sketch's door is in the sketch: Edit Sketch, click the projected
+  line, Replace Reference in the sketch's toolbar, click the same edge: "Reference updated
+  to ...", the row plain, the volume the same. Release Reference clears it too, and frees
+  the line from the edge (the sketch gains degrees of freedom). The row's panel
+  offers Use Pick, which asks for the face the sketch lies on, not the edge. An edge kept as
+  it is now is the whole edge: a divider brought back afterwards (the bracket's Length 1 put
+  back to 50) splits it, and the Fillet fails with "has split" and rounds nothing, as any
+  edge picked whole does (95758.39 mm3, the part without the Fillet); Undo of that edit
+  brings it back.
 - *The designer's line drawn again, now.* "Delete Union 1 only": the window's sketch builds;
   Hole 1 and Chamfer 1 fail, which the bar names, and Fillet 1, which now finds its edges, is
   refused by the kernel ("cannot close the corner at (141.114, -3.000, -11.948)"). Line 2 of
@@ -522,15 +532,22 @@ engineer who did not write it before it merged (decision N-101).
   drawn again). With N-151's refusal taken out, the three cells of F1 and F2 fail; with the
   bar's reading of the ends taken out, F2's bar fails; with N-158 taken out, the bracket's
   two cells, the two gussets' cell and the cell of both lines drawn again fail. The table
-  records what each cell's rows say of an edge that ends elsewhere (N-162): none of its 96
-  cells says it (each end there is on the edge's own feature, N-171). Ten more cells hold
-  the notice against hand figures: the bracket at 50 (none) and at 60, G2's hole at 50
-  (none) and at 60, G1 and its Box form, the hole deleted, and saying none: a piece still a
-  piece, an edge picked whole, the link's line drawn again (H1); and one more, the edge
-  picked again (none). The door is held through the panel by review AG's steps (H2) and by
-  Edges and Return alone. With the notice taken out, these fail, and the window's tests of
-  the row's suffix and words and of the door; with the own-feature filter taken out, H1's
-  cell fails.
+  records what each cell's rows say of an edge that ends elsewhere (N-162, N-176): two cells
+  say it, the window's sketch on the boss's rim that became whole (the web's end made larger
+  than its boss, "the edge is 75.398 mm now"; the boss made smaller, 69.115 mm); the notch in
+  the line at the rim's end, and taken out, say nothing (the same end under another name).
+  Ten more cells hold the notice against hand figures: the bracket at 50 (none) and at 60,
+  G2's hole at 50 (none) and at 60, G1 and its Box form, the hole deleted, and saying none:
+  a piece still a piece, an edge picked whole, the link's line drawn again (H1); and one
+  more, the edge picked again (none). Review AG's fourth read adds three: the boss's rim on
+  a web 20 wide (none) and made 40 wide (said, 94.248 mm), both by hand; the rim cut by a
+  pattern's copy of its own boss (F3, recorded: none, the whole rim by hand); an edge ending
+  on a Fillet's or a Chamfer's face, that row deleted (none, by hand). The door is held
+  through the panel by review AG's steps (H2), by Edges and Return alone, and where the
+  Fillet then cannot be built. With the notice taken out, these fail, and the window's tests
+  of the row's suffix and words and of the doors; with the same end under another name not
+  read, H1's cell and the two notch cells fail; with N-171's filter by feature put back, the
+  web's cell and the two rim cells fail.
 - *Left as known*. A reference whose two ends are both silent is refused where two pieces
   stand between its faces: the link's half rim at Arc 1 after Line 2 is drawn again (above).
   Pick the edge again, or wait for `redraw1`. What is built from the end of a projected edge
@@ -542,7 +559,10 @@ engineer who did not write it before it merged (decision N-101).
   nothing, since its words come from a body built on it; a sketch on a free plane that
   projects the part says nothing either. A Hole placed by two edge distances, and a
   pattern's direction or axis taken from an edge, find their edges by the same rule and say
-  nothing when one ends elsewhere. Delete's bar reads N-151 from the rows' profiles but not N-158, which needs
+  nothing when one ends elsewhere. A boss's rim cut by a pattern's or a Mirror's copy of the same boss
+  is stored with no ends, since a copy's faces carry its source's item; when the copy moves
+  off, the rim is whole and the Fillet rounds all of it without a word (review AG, F3: 21572.519
+  mm3 by hand, the whole rim rounded). It waits for the naming of copies. Delete's bar reads N-151 from the rows' profiles but not N-158, which needs
   the body (how many edges stand between the two faces, and where the one left ends): it may
   name a row whose edge the build then finds whole. No cell of the delete table does so. An edge whose
   end a feature inserted before it has clipped is refused ("has changed its ends"). A
