@@ -228,7 +228,8 @@ engineer who did not write it before it merged (decision N-101).
   point, the origin, an end of the part's edge; the segment exactly square, within two degrees
   and not; the start on that thing, 1 mm off it and 20 mm off; horizontal and vertical), the
   answer worked out by hand and read from the cue, the drawing and the saved file; each of the
-  answer's conditions taken out alone fails cells of it. 96 cells through the window's click, each saving the document and reading the saved
+  answer's conditions taken out alone fails cells of it or a test named for it (another tool's
+  click on a line, the join at the last corner, the typed size a pixel off an axis). 96 cells through the window's click, each saving the document and reading the saved
   file (where the segment starts: the origin, a free place, a corner of the same chain, a point
   of another outline; horizontal or vertical; one degree over, one under, 2 mm off at 30 mm and
   exactly on the axis; then a click, a typed length or a close): the start where it was clicked,
