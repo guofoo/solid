@@ -646,3 +646,26 @@ in after midnight is kept here.
   one). **Waiting, in this order:** review Z's ninth read; review AJ's second read of
   `smalls1`. Decisions run to N-173. The load fell to 71 when the first engineer's
   run of the app's crate stopped.
+
+## State at 11:15 by the clock: the owner's instruction (N-174); review AI's third read of `status1` clean (N-175); review AK of `close1` started on Fable 5.2
+
+- **The owner at 10:50**: "how many reviewers do you have?" and then "change the
+  reviewer for the most important branch/task to use Fable 5.2 model". **Decision
+  N-174**, AGENTS.md and the memory. `close1` is the most important branch (N-167's
+  order) and its ninth read had not started: it goes to a fresh reviewer on Fable
+  5.2, **review AK**, briefed from reviewer Z's three reports (`review-ak-brief.md`),
+  in `.worktrees/reviewB` at `b5d4f334`. Reviewer Z (Opus 5.5) is not resumed for it;
+  `review-z9-brief.md` was written and not sent.
+- **`close1`**: the fresh engineer's changelog is `b5d4f334` (10:48) on the code
+  `55ecdec1`; its rule-outs and window runs are done by its account; the whole runs
+  started at 10:48.
+- **Review AI, third read of `status1`: clean** (`review-ai-status1-3.md`, handed
+  back at 11:12 after 2 h 16 min, most of it one run of the table at a load of 80 to
+  100). **Decision N-175**: a Revolve's notice is a report, as the engineer built it;
+  the reviewer's own rule-outs (four switches) were not run and are owed before the
+  merge; two cells and a comment owed to the table go to `smalls1`'s engineer.
+- **Review AK** started at 11:13 in the place review AI left.
+- **At work, five:** review AG (`refgone`, since 10:16); review AK (`close1`, Fable
+  5.2); the engineers of `status1` (runs since 08:55), `refgone` (runs), `close1`
+  (runs). **Waiting, in this order:** review AI's four rule-outs of `status1`; review
+  AJ's second read of `smalls1`. Decisions run to N-175.
