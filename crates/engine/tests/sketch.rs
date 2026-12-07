@@ -4,6 +4,7 @@ use std::f64::consts::PI;
 #[test]
 fn a_distance_to_the_centre_of_a_round_support_is_already_fixed_by_the_rim() {
     let geometry = || SketchGeometry {
+        origin: None,
         points: vec![(1, [0., 0.]), (2, [20., 0.]), (3, [0., 8.])],
         curves: vec![(1, Curve::Circle { center: 1, radius: 20. })],
         constraints: vec![(1, Constraint::PointOn(2, 1))],

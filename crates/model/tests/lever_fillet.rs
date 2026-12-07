@@ -22,7 +22,7 @@ const KERNEL_BUILDS_AT: &[f64] = &[
 // kernel the boss about 4e-11 mm off the web end's centre and the fillet magnifies that
 // to as much as 6.7e-3 mm3 (exact1-report, sections 2 and 6). `exact2` (N-119) makes
 // the centres one and takes this to 0.001.
-const LEVER_VOLUME_TOLERANCE: f64 = 0.01;
+const LEVER_VOLUME_TOLERANCE: f64 = 0.001;
 const WAIT: Duration = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
 
 fn points(doc: &Document) -> Vec<P3> {
@@ -152,8 +152,13 @@ fn assert_volume_within(body: &Mesh, hand: f64, tolerance: f64) {
 #[test]
 fn the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it() {
     let mut doc = Document::from_json(BUILT).unwrap();
-    assert_eq!(doc.to_json(), BUILT);
-    assert_eq!(Document::from_json(CHANGED).unwrap().to_json(), CHANGED);
+    // Old files (N-122): opening settles their sketches by less than the tolerance (N-119), so
+    // each saves to its own text but for those numbers.
+    for (text, saved) in [(BUILT, doc.to_json()), (CHANGED, Document::from_json(CHANGED).unwrap().to_json())] {
+        let ((saved, moved), (stored, was)) = (old_files::split(&saved), old_files::split(text));
+        assert_eq!(saved, stored);
+        assert!(moved.iter().all(|(k, v)| (v - was[k]).abs() < 1e-6));
+    }
     assert_volume(&build(&doc, 13).unwrap(), stock_volume(80., 15., 10.));
     assert_eq!(
         build(&doc, 14).unwrap_err(),
@@ -290,6 +295,8 @@ fn check_corner(body: Result<Arc<Mesh>, String>, radius: f64, stock: f64, distan
 
 #[path = "lever_fillet/compatibility.rs"]
 mod compatibility;
+#[path = "old_files/mod.rs"]
+mod old_files;
 #[path = "lever_fillet/widths.rs"]
 mod widths;
 #[path = "lever_fillet/words.rs"]

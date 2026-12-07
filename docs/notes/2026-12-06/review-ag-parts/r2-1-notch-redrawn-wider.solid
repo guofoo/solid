@@ -1,0 +1,91 @@
+{
+  "format": "solid-document",
+  "version": 13,
+  "units": "mm",
+  "next_id": 10,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [5, 5, 5], "points": [{"id": 1, "at": [-50.0, -20.0]}, {"id": 2, "at": [50.0, -20.0]}, {"id": 3, "at": [50.0, 20.0]}, {"id": 4, "at": [-50.0, 20.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xy", "next_ids": [2, 2, 1], "points": [{"id": 1, "at": [0.0, -20.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 5.0}], "constraints": [], "outlines": [{"id": 2, "curves": [1]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Extrude 2",
+      "extrude": {"sketch": 3, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [2, 4]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Sketch 3",
+      "sketch": {"plane": "xy", "next_ids": [9, 9, 9], "points": [{"id": 5, "at": [-50.0, -25.0]}, {"id": 6, "at": [-2.0, -25.0]}, {"id": 7, "at": [-2.0, -15.0]}, {"id": 8, "at": [-50.0, -15.0]}], "curves": [{"id": 5, "number": 1, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 2, "type": "line", "a": 6, "b": 7}, {"id": 7, "number": 3, "type": "line", "a": 7, "b": 8}, {"id": 8, "number": 4, "type": "line", "a": 8, "b": 5}], "constraints": [{"id": 5, "type": "horizontal", "curve": 5}, {"id": 6, "type": "vertical", "curve": 6}, {"id": 7, "type": "horizontal", "curve": 7}, {"id": 8, "type": "vertical", "curve": 8}], "outlines": [{"id": 4, "curves": [5, 6, 7, 8], "rectangle": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [122, 176, 176],
+      "visible": true
+    },
+    {
+      "id": 7,
+      "name": "Notch",
+      "extrude": {"sketch": 6, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 8,
+      "name": "Notch cut",
+      "combine": {"mode": "cut", "inputs": [5, 7]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 9,
+      "name": "Fillet 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":1},{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"Extrude 1 edge (Line 1 / end)","curve_labels":["Line 1",null],"ends":[[{"item":4,"role":"side","curve":1}],[{"item":7,"role":"side","curve":2}]]}],
+      "fillet": {"source": 8, "radius": 2.0, "edges": [[-20.0, -20.0, 20.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
