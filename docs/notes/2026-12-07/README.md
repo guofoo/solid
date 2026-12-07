@@ -108,3 +108,37 @@ in after midnight is kept here.
 - **Waiting for a place:** `close1` (after `solver1` merges; brief with ruling 1b);
   reviewer AG's delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of
   `status1`; a fresh reviewer for `smalls1`.
+
+## State at 02:40: `solver1` is merged; `close1` started
+
+- **A correction of times above**: the two sections before this one give times a few
+  minutes ahead of the clock (I wrote them before running `date`). By the clock:
+  `solver1`'s hand-back was in hand at 02:09 and reviewer Z's delta started about 02:10;
+  `sketch10`'s hand-back was in hand at 02:30 and review AF's ninth read started about
+  02:32; the state headed 02:38 was written at about 02:33.
+- **Review Z's delta of `solver1` is clean** (`review-z5-solver1.md`, at `d7dd3ad2`): the
+  quick way is taken on the hidden window (30.3 / 30.8 / 30.5 s of process CPU, 15.2 /
+  14.7 / 15.3 s on the clock, against `main`'s 41 s and 25 s); with the guard out three
+  of the model's four tests fail and the fourth takes a current copy; the reviewer's
+  stale copy of the last read is refused with bytes, revision and undo stack unchanged,
+  as are a copy of a copy, a copy cut before an Undo and its Redo, and another
+  document's; across 2526 logged closes no take that `baafda31` made is lost; the four
+  closes are the same on every observation; sketch tables 139, file tests 3 and 7, the
+  guard's 4, demos 34. One small finding, a comment: `take_sketch_edit` does not say it
+  takes one edit of sketch `id` only (a copy that edited another sketch returns true and
+  moves the id counters with no undo step). Not run: the engineer's own 20.4 / 13.6 s
+  test, the heavy close's Undo on the window, a per-thread split.
+- **Merged at 02:37: `82fe5eba`.** The merged tree differs from the reviewed head only
+  under `docs/`; on it `opens_as_main` 3, `sketch_file_roundtrip` 7, `take_sketch_edit`
+  4 (`premerge-solver1.out` in the scratchpad). `main` now holds `step2`,
+  `refreshflake2`, `exact2a`, `sketch9`, `sketch9d`, `step3`, `solver1`.
+- **`close1` started at 02:38** with the solver's engineer (`aab6fa6ab45807002`,
+  `.worktrees/v015`, a new branch `close1` from `main` at `82fe5eba`): the brief of the
+  6th with ruling 1b; review Z's comment finding as a commit of its own; out of
+  `sketch10`'s files until that branch is on `main` (ruling 1b's cue words wait for it).
+- **Trial merges against the new `main`**: `sketch10`, `status1`, `refgone` clean;
+  `smalls1` conflicts in the changelog only (mine to resolve at its merge).
+- **Running, five places:** review AF's ninth read of `sketch10`; `close1`; `status1`
+  (N-159); `refgone` (N-158); `smalls1`.
+- **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
+  reviewer AI's delta of `status1`; a fresh reviewer for `smalls1`; a review of `close1`.
