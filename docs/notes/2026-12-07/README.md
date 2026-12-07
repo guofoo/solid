@@ -758,3 +758,20 @@ in after midnight is kept here.
   the delta); review AJ (`smalls1`); the engineers of `status1` (runs on
   `a6ef9e53`) and `refgone`. **Waiting for a place:** the engineer of `close1`
   (N-177, `close1-brief-5.md`).
+
+## State at 12:22 by the clock: `refgone`'s old chain of whole runs is still going and is used; whichever of `refgone` and `status1` is ready first merges first
+
+- A whole run of the app's crate was going in `refgone`'s worktree, against my word
+  of 11:19 and 11:42. The engineer's answer: it is the chain it started at 10:12 on
+  `7f81a2c0` (`final.sh`, a detached script: the model's crate, the engine's, the
+  app's, the volumes, the demos), which builds the tree as it stands at each step. It
+  cannot be ended by a task's stop and the engineer will not kill it: right. The
+  model's crate went green at 12:06 **from binaries built before the N-176 edits**
+  (so of `7f81a2c0`); the engine's (green 12:14) and the app's (914 passed so far)
+  were built after `6a63bd06`.
+- **Changed plan:** the chain runs to its end and is used. If review AG's fifth read
+  of `6a63bd06` is clean before `status1` is on `main`, `refgone` merges as it
+  stands (after the model's whole crate once more on this head) and `status1` merges
+  `main` and resolves `patterns.rs`; otherwise the order of 11:19 holds.
+- The load is back at 86 (two whole runs of the app's crate again: `status1`'s on
+  `a6ef9e53` and this one).
