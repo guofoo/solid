@@ -350,7 +350,7 @@ engineer who did not write it before it merged (decision N-101).
   - A hidden part is not said to show anything: "Hidden Part 2. Fillet 2 failed. The face of
     Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Part 2 is hidden" where
     the status said "... Showing Box 2" (review AI, finding 2).
-  - While a sketch is open, or Delete's question or a discard question stands, the bar is
+  - While a sketch is open or Delete's question stands, the bar is
     theirs: no part's health follows a sketch's words or a question. The tree marks the rows
     throughout, and the command that ends the sketch or answers the question says the health
     again (N-159, an exception to N-137 (ii); before, every part but the one being sketched

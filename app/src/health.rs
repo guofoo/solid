@@ -81,7 +81,7 @@ impl State {
         // While a sketch is open or a question stands, the bar is theirs: the tree marks the
         // rows, and the command that ends the sketch or answers the question says the health
         // again (N-159, an exception to N-137 (ii)).
-        if self.editor.is_some() || self.delete_question.is_some() || self.confirm_discard.is_some() { return Vec::new(); }
+        if self.editor.is_some() || self.delete_question.is_some() { return Vec::new(); }
         let mut sentences = Vec::new();
         let mut more = 0;
         for (part, list) in parts.iter() {
