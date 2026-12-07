@@ -72,6 +72,8 @@ impl App {
                 return true;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
+                // The receipt's own row (N-165, point 4).
+                self.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.s.receipt_holds.get() });
                 message = Some(status);
             }
         }
@@ -159,12 +161,19 @@ impl App {
         }
         self.pending_face_sketch=None;
         self.pending_plane=None;
+        // What a receipt holds of a row is set where the receipt is made, in this command.
+        self.s.receipt_holds.take();
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         let handled = self.execute_command(cx, command);
-        if picking::FeaturePicker::from_command(command).is_some() && self.edit_status.is_none() {
-            self.edit_status = Some(EditStatus {
-                revision: self.s.doc.revision(), answer: self.ui.label(cx, ids!(status)).text(), consequence: None,
-            });
+        // A feature tool's words stand for this revision as an edit's receipt does.
+        if picking::FeaturePicker::from_command(command).is_some() {
+            let shown = self.ui.label(cx, ids!(status)).text();
+            match self.edit_status.as_mut() {
+                Some(edit) if edit.edit => {}
+                // The tool's words are the receipt that stands (a whole status compared).
+                Some(edit) if edit.message() == shown => { edit.edit = true; edit.revision = self.s.doc.revision(); }
+                _ => self.edit_status = Some(EditStatus::new(self.s.doc.revision(), shown, true, Default::default())),
+            }
         }
         if !failures.is_empty() {
             self.build_status(cx, failures.join(" "));

@@ -1,0 +1,18 @@
+press Sketch Front
+press Line
+click 80 -30
+move 86 -30
+size "35"
+move 115 -24
+size "42.135"
+move 112 12.135
+size "5"
+pxalt 300 410
+status
+sizealt "30"
+px 400 300
+move 80 -30
+status
+click 80 -30
+status
+props

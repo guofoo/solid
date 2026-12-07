@@ -134,7 +134,9 @@ fn a_notice_follows_the_receipt_of_save_undo_and_redo() {
             let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
             let notice = format!("Row 5: {}", app.s.copies_cut(row).unwrap().1);
             assert!(notice.starts_with("Row 5: 1 of 2 holes cut"), "{notice}");
-            app.publish_build_notices(&mut cx, vec![row], failed, Vec::new(), false);
+            // The row's count is new against what the window showed before the receipt: it is
+            // said in the take that shows it, whatever else is still being built (N-159).
+            app.publish_build_notices(&mut cx, failed);
             let shown = app.ui.label(&cx, ids!(status)).text();
             assert_eq!(shown, refresh::join_status(&[stands, notice]));
         });
@@ -165,7 +167,7 @@ fn the_receipt_invariant_runs_while_a_save_is_in_progress() {
     let before = crate::tests::status::receipts_checked();
     let result = solid_engine::Engine::build(&mut MeshEngine::new(), &app.s.doc.tagged_solid_of(row).unwrap());
     let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
-    app.publish_build_notices(&mut cx, vec![row], failed, Vec::new(), false);
+    app.publish_build_notices(&mut cx, failed);
     assert_eq!(crate::tests::status::receipts_checked(), before + 1, "the notice during Save was not checked");
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
     release.send(()).unwrap();

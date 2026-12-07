@@ -33,11 +33,24 @@ pub(crate) struct AnswerGate {
     previews: VecDeque<Built>,
     /// The history request whose answers were last let through.
     released: Option<(u64, u64, Vec<ItemId>)>,
+    /// Bodies whose final answers stay in the gate while every other answer is let through: a
+    /// long exact build the window is still waiting for (review AI, finding 1; N-159).
+    pub(crate) withheld: HashSet<ItemId>,
 }
 
 impl AnswerGate {
     pub(crate) fn holding_all() -> Self {
         Self { held: ANSWERS.into_iter().collect(), ..Default::default() }
+    }
+
+    /// A final answer for a withheld body: kept until the body is no longer withheld.
+    fn kept(&self, built: &Built, last: bool) -> bool {
+        last && built.bodies.iter().any(|(id, _)| self.withheld.contains(id))
+    }
+
+    /// The first answer in this queue that may be let through.
+    fn next(&self, queue: &VecDeque<(Built, bool)>) -> Option<usize> {
+        queue.iter().position(|(built, last)| !self.kept(built, *last))
     }
 
     /// One message of this kind was let through: count it against the kind's budget.
@@ -70,7 +83,8 @@ impl State {
         self.fill_gate();
         if !self.gate_open(Answer::Display) { return None; }
         let gate = self.gate.as_mut().unwrap();
-        let reply = gate.display.pop_front()?;
+        let at = gate.next(&gate.display)?;
+        let reply = gate.display.remove(at)?;
         gate.spent(Answer::Display);
         Some(reply)
     }
@@ -79,7 +93,8 @@ impl State {
         self.fill_gate();
         if !self.gate_open(Answer::Nested) { return None; }
         let gate = self.gate.as_mut().unwrap();
-        let reply = gate.nested.pop_front()?;
+        let at = gate.next(&gate.nested)?;
+        let reply = gate.nested.remove(at)?;
         gate.spent(Answer::Nested);
         Some(reply)
     }
@@ -133,8 +148,8 @@ impl State {
         self.fill_gate();
         let gate = self.gate.as_ref().unwrap();
         ANSWERS.into_iter().filter(|answer| match answer {
-            Answer::Display => !gate.display.is_empty(),
-            Answer::Nested => !gate.nested.is_empty(),
+            Answer::Display => gate.next(&gate.display).is_some(),
+            Answer::Nested => gate.next(&gate.nested).is_some(),
             Answer::History => !gate.history.is_empty() || !gate.previews.is_empty(),
         }).collect()
     }

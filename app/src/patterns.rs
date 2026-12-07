@@ -61,6 +61,14 @@ pub(super) struct PatternPick {
     selector: Option<PickedPart>,
 }
 
+/// A row's count (`State::counted`): the tree's caption ("3 of 4 cut"), the words for its panel
+/// and the status, and whether it says that something is missing (N-165).
+pub(super) struct Counted {
+    pub(super) caption: String,
+    pub(super) words: String,
+    pub(super) short: bool,
+}
+
 // With the original retained, copies of one seed can only add material or only remove it.
 fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after: f64) -> Option<&'static str> {
     if (before - after).abs() > 64. * f64::EPSILON * before { return None; }
@@ -691,27 +699,10 @@ impl State {
         Some(seed.id)
     }
 
-    /// The old name of [`State::row_notes`], which once returned only a count. Its callers
-    /// (combine.rs, combine/tree.rs, history.rs, replies.rs) keep it until the branch in review
-    /// there has merged (N-162); a new caller asks `row_notes`.
-    pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
-        self.row_notes(id)
-    }
-
     /// What a row's last build says of it beside its volume, as the row's suffix and the words
-    /// for its panel and the status: the entries it left out because they have nothing to cut
-    /// ("3 of 4 cut"), and a stored edge it follows found with an end it was picked at no
-    /// longer at it ("ends elsewhere", or "end face gone" where no face of that end is made any
-    /// more: N-162, N-180). A row with both says both.
+    /// for its panel and the status ([`State::counted`]).
     pub(super) fn row_notes(&self, id: ItemId) -> Option<(String, String)> {
-        let counted = self.counted_copies(id);
-        let unheld = self.unheld_notice(id);
-        match (counted, unheld) {
-            (None, None) => None,
-            (Some(counted), None) => Some(counted),
-            (None, Some((kind, words))) => Some((kind.into(), words)),
-            (Some((caption, count)), Some((kind, words))) => Some((format!("{caption}, {kind}"), format!("{count}. {words}"))),
-        }
+        self.copies_cut(id)
     }
 
     /// The words for each stored edge of this row (a Fillet's, a Chamfer's, a sketch's line)
@@ -759,10 +750,33 @@ impl State {
         Some((kind, words.join(". ") + door))
     }
 
+    /// The row's suffix and the words for its panel and the status ([`State::counted`]).
+    pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
+        self.counted(id).map(|count| (count.caption, count.words))
+    }
+
+    /// The row's note as `copies_cut` makes it, classed where it is made (N-165): its count
+    /// ([`State::counted_copies`]) and a stored edge it follows found with an end it was picked
+    /// at no longer at it ("ends elsewhere", or "end face gone" where no face of that end is
+    /// made any more: N-162, N-180). A row with both says both. An edge that ends elsewhere or
+    /// whose end face is gone is health: `short` (N-165's first kind).
+    pub(super) fn counted(&self, id: ItemId) -> Option<Counted> {
+        let count = self.counted_copies(id);
+        let unheld = self.unheld_notice(id);
+        match (count, unheld) {
+            (count, None) => count,
+            (None, Some((kind, words))) => Some(Counted { caption: kind.into(), words, short: true }),
+            (Some(count), Some((kind, words))) => Some(Counted {
+                caption: format!("{}, {kind}", count.caption), words: format!("{}. {words}", count.words), short: true,
+            }),
+        }
+    }
+
     /// The entries this row made that its last build left out because they have nothing to
     /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
-    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
-    fn counted_copies(&self, id: ItemId) -> Option<(String, String)> {
+    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ..."); short when
+    /// fewer were cut than the row makes or a copy was left out, from the counts, not the words.
+    fn counted_copies(&self, id: ItemId) -> Option<Counted> {
         let item = self.doc.item(id)?;
         if item.suppressed || self.doc.repeats_nothing(id) { return None; }
         let failed = self.failures.get(&id);
@@ -787,17 +801,18 @@ impl State {
             };
             let (cut, of) = report?.copies_cut.filter(|(cut, of)| cut < of)?;
             let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
-            return Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} change the part")));
+            return Some(Counted { caption: format!("{cut} of {of} cut"), words: format!("{cut} of {of} {unit} change the part"), short: true });
         }
         Some(self.hole_count_words(item, holes?, all))
     }
 
-    fn hole_count_words(&self, item: &Item, count: solid_engine::HoleCount, all: &[solid_engine::LeftOutCopy]) -> (String, String) {
+    fn hole_count_words(&self, item: &Item, count: solid_engine::HoleCount, all: &[solid_engine::LeftOutCopy]) -> Counted {
         let solid_engine::HoleCount { cut, of, .. } = count;
         let words = self.omission_words(item, all);
+        let short = cut < of || !words.is_empty();
         let mut detail = format!("{cut} of {of} holes cut");
         if !words.is_empty() { detail.push_str(". "); detail.push_str(&words.join(". ")); }
-        (format!("{cut} of {of} cut"), detail)
+        Counted { caption: format!("{cut} of {of} cut"), words: detail, short }
     }
 
     fn omission_words(&self, item: &Item, all: &[solid_engine::LeftOutCopy]) -> Vec<String> {
@@ -920,6 +935,8 @@ impl State {
             if mesh.hole_counts.iter().any(|c| c.owner == body && c.cut == 0) {
                 let mut reason = vec![format!("{} cuts no hole", item.name)];
                 reason.extend(self.omission_words(&item, &mesh.left_out));
+                // These words say the seed row's count themselves (status1, N-139 (a)).
+                self.receipt_holds.set(crate::health::Holds { notice: Some(item.id), ..self.receipt_holds.get() });
                 return Some(Progress::Status(format!("{} was not made: {}", tool.label(), reason.join(". "))));
             }
         }
@@ -1011,6 +1028,8 @@ impl State {
                     if let Some((_, holes)) = self.copies_cut(id) {
                         message.push_str(". ");
                         message.push_str(&holes);
+                        // The receipt holds this row's count (N-139, a).
+                        self.receipt_holds.set(crate::health::Holds { notice: Some(id), ..self.receipt_holds.get() });
                     }
                 }
                 Progress::Status(message)

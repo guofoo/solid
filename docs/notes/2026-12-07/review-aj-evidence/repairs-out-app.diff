@@ -1,0 +1,134 @@
+diff --git a/app/src/commands/picking.rs b/app/src/commands/picking.rs
+index 2bc17ba1..a94b7af1 100644
+--- a/app/src/commands/picking.rs
++++ b/app/src/commands/picking.rs
+@@ -46,7 +46,8 @@ impl FeaturePicker {
+             // a new Box still selected bevelled all 12 edges at once); Return then takes every
+             // edge of the part.
+             Self::Finish(Finish::Fillet | Finish::Chamfer) =>
+-                rows.len() <= 1 && !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Edge(_))),
++                rows.len() <= 1 && (rows.is_empty() || !state.inputs().parts().is_empty() &&
++                    !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Edge(_)))),
+             Self::Finish(Finish::Shell) => rows.len() <= 1 &&
+                 !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Face(_))),
+             Self::Pattern(PatternTool::Mirror) => rows.is_empty() ||
+diff --git a/app/src/commands/repair.rs b/app/src/commands/repair.rs
+index d5573fb1..29bdf2ff 100644
+--- a/app/src/commands/repair.rs
++++ b/app/src/commands/repair.rs
+@@ -48,7 +48,7 @@ impl State {
+         // A suppressed finish keeps the control to replace its pick in place (its own test).
+         let suppressed_finish = self.doc.item(id).is_some_and(|i| i.suppressed && matches!(i.kind,
+             Kind::Hole { .. } | Kind::Shell { .. } | Kind::Fillet { .. } | Kind::Chamfer { .. }));
+-        if !picking && !suppressed_finish && !self.lost_reference(id) { return None; }
++        let _ = (picking, suppressed_finish);
+         self.pick_reference(id)
+     }
+ 
+@@ -117,8 +117,7 @@ impl State {
+     }
+ 
+     pub(crate) fn failure_with_repair(&self, id: ItemId, reason: &str) -> String {
+-        if let Some(plane) = self.doc.item(id).and_then(|i| i.plane_link).and_then(|link| self.doc.item(link.plane))
+-            .filter(|plane| self.lost_reference(id) || self.lost_reference(plane.id)) {
++        if let Some(plane) = self.doc.item(id).and_then(|i| i.plane_link).and_then(|link| self.doc.item(link.plane)) {
+             if let Some(order) = plane.reference_plane().map(plane_repair_order) {
+                 return format!("{}. Select {}. {order}", reason.trim_end_matches('.'), plane.name);
+             }
+@@ -138,7 +137,7 @@ impl State {
+     /// engine's value ([`solid_engine::BuildError::is_size`]), the field the row's own. A
+     /// recess or a rib names its own figure in its reason and has nothing added.
+     pub(crate) fn size_instruction(&self, id: ItemId) -> Option<&'static str> {
+-        let error = self.build_failure(id).filter(|e| e.is_size())?;
++        let error = self.build_failure(id).filter(|e| e.is_size())?; if error.is_size() { return None; }
+         let width = error.feature_refusal() == Some(solid_engine::FeatureRefusal::FinishWidth);
+         match self.doc.item(id)?.kind {
+             Kind::Fillet { .. } if width => Some("Type a smaller radius"),
+diff --git a/app/src/features.rs b/app/src/features.rs
+index aae42e53..cb5ded86 100644
+--- a/app/src/features.rs
++++ b/app/src/features.rs
+@@ -290,6 +290,7 @@ impl State {
+         let all_paths = self.doc.sketch_paths(e.id);
+         let centreline = |path: &Vec<solid_engine::CurveId>| path.iter().all(|&c| s.is_construction(c)
+             && s.curves.iter().any(|&(id, curve)| id == c && matches!(curve, solid_engine::Curve::Line { .. })));
++        let centreline = |_: &Vec<solid_engine::CurveId>| false;
+         let centrelines: usize = all_paths.iter().filter(|p| centreline(p)).map(Vec::len).sum();
+         let count = all_paths.iter().filter(|p| !centreline(p)).count();
+         let plural = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+diff --git a/app/src/fields.rs b/app/src/fields.rs
+index 5e4d64bb..ad37ba4f 100644
+--- a/app/src/fields.rs
++++ b/app/src/fields.rs
+@@ -20,6 +20,7 @@ pub(crate) fn show_number(v: f64) -> String {
+ /// "20" for all three). The one function for every such field; a status or a receipt keeps its
+ /// own three decimals ([`show_number`]).
+ pub(crate) fn field_number(v: f64) -> String {
++    if true { return show_number(v); }
+     let shortest = format!("{v}");
+     let decimals = shortest.split_once('.').map_or(0, |(_, d)| d.len());
+     let mut text = if decimals <= 6 && !shortest.contains('e') { shortest } else {
+diff --git a/app/src/refresh.rs b/app/src/refresh.rs
+index b34cdff3..cadf06f9 100644
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -473,7 +473,7 @@ impl App {
+                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
+                     let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
+                     params.push(("From end", crate::fields::field_number(from_end)));
+-                    params.push(("Angle", crate::fields::field_number(self.s.cylinder_hole_angle(item.id).unwrap_or(place.angle))));
++                    params.push(("Angle", crate::fields::field_number(place.angle)));
+                     params.extend(finish::hole_spec::fields(*spec, *diameter));
+                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
+                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
+@@ -705,8 +705,7 @@ impl App {
+             }
+             self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
+             let angle = self.s.props_item.and_then(|id| self.s.cylinder_hole_angle(id)).unwrap_or(guide.measured.angle);
+-            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle {}° from 0°, which is along {} of the face's maker",
+-                crate::fields::field_number(angle), guide.zero_direction));
++            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", { let _ = angle; &guide.zero_direction }));
+         }
+         let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
+             .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))
+diff --git a/app/src/selection/panel.rs b/app/src/selection/panel.rs
+index dddb0df1..678fb1b2 100644
+--- a/app/src/selection/panel.rs
++++ b/app/src/selection/panel.rs
+@@ -27,7 +27,7 @@ impl State {
+         // The part's own panel (its heading) does not speak for one row: a repeat's "12 of 12
+         // holes cut" under the part's name, on a part with 14 holes, was one row's count
+         // (smalls1 item 5). The rows keep their counts; the part says none of holes.
+-        let part_panel = s.properties_row().is_some_and(|(id, heading)| heading
++        let part_panel = false && s.properties_row().is_some_and(|(id, heading)| heading
+             && !s.doc.item(id).is_some_and(|item| matches!(item.kind, solid_model::Kind::Combine { .. })));
+         let note = if single.is_some_and(|id| s.rolled_rows().contains(&id)) {
+             history::ROLLED_MEASURE.to_owned()
+diff --git a/app/src/selection/words.rs b/app/src/selection/words.rs
+index bac3d02e..cf22d6d6 100644
+--- a/app/src/selection/words.rs
++++ b/app/src/selection/words.rs
+@@ -20,8 +20,8 @@ impl Selection {
+                 // A tool's pick that it has taken and no longer holds (a Hole drilled at the
+                 // click) is named by nothing: the line says nothing rather than "could not be
+                 // identified".
+-                if prefix == "Picked:" { return named.map(|what| format!("{prefix} {what}")).unwrap_or_default(); }
+-                let what = named.unwrap_or_else(|| "the displayed body".into());
++                
++                let what = hit.and_then(|hit| self.surfaces.get(&(hit.body, hit.part))).map(|s| s.words.clone()).unwrap_or_else(|| "the displayed body".into()); let _ = named;
+                 return format!("{prefix} {what}. {reason}");
+             }
+         };
+diff --git a/app/src/sketch_ui.rs b/app/src/sketch_ui.rs
+index 59fd8d87..5b9f179f 100644
+--- a/app/src/sketch_ui.rs
++++ b/app/src/sketch_ui.rs
+@@ -765,7 +765,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
+                 ("Centre v", crate::fields::field_number(center[1])),
+                 ("Diameter", crate::fields::field_number(*radius * 2.)),
+             ],
+-            Outline::Path { .. } => vec![("Corners", corners_text(o))],
++            Outline::Path { .. } => vec![("Corners", { let _ = corners_text; sketch_tools::path_text(o) })],
+         };
+     }
+     match &item.kind {

@@ -1,0 +1,45 @@
+Mon Dec  7 11:44:58 PST 2026
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/reviewA/app)
+warning: unused variable: `edges`
+   --> app/src/replies.rs:403:17
+    |
+403 |             let edges = self.s.doc.hole_edge_distances(id).is_some();
+    |                 ^^^^^ help: if this is intentional, prefix it with an underscore: `_edges`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 28.21s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 25 tests
+test fields::tests::dimensions_from_geometry::a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit ... ok
+test fields::tests::numbers_show_without_trailing_zeros ... ok
+test inspect_view::tests::section_fields_accept_named_planes_and_finite_offsets_and_refuse_other_values ... ok
+test fields::tests::property_edits_report_the_name_or_value_and_its_units ... ok
+test fields::tests::return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test fields::tests::leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test fields::tests::a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test fields::tests::a_depth_typed_for_a_cut_names_the_end_that_is_set ... ok
+test fields::tests::dimensions_from_geometry::a_clicked_length_stores_what_it_shows_and_the_sketch_is_solved_to_it ... ok
+test fields::tests::dimensions_from_geometry::every_kind_of_clicked_dimension_takes_the_value_as_written ... ok
+test fields::tests::a_picked_paths_corners_are_written_as_lengths_are ... ok
+test fields::tests::dimensions_from_geometry::a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before ... ok
+test fields::tests::dimensions_from_geometry::a_dimension_on_what_the_sketch_already_fixes_is_refused_as_before_and_nothing_moves ... ok
+test fields::tests::every_length_and_angle_field_shows_the_stored_number ... ok
+test fields::tests::dimensions_from_geometry::a_distance_the_part_already_fixes_is_refused_without_moving_the_point ... ok
+test finish::tests::empty_property_and_section_fields_show_no_sample_text ... ok
+test refresh::tests::drafts::a_radial_holes_angle_field_and_its_sentence_say_one_number ... ok
+test visit::tests::face_fields::selecting_a_face_replaces_each_properties_row_for_delete_and_field_return ... ok
+test visit::tests::face_fields::the_end_fields_face_belongs_to_its_visit_by_every_exit ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 1031 filtered out; finished in 14.00s
+
+EXIT 0
+Mon Dec  7 11:45:42 PST 2026

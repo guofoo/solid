@@ -758,18 +758,16 @@ fn the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen(
             .unwrap();
         let shown = history.rows[&f].mesh.clone().unwrap();
         let view = Some(Arc::new(view_mesh(&shown)));
-        let note = s
-            .install_history(history::EvaluatedPart {
-                revision: s.root_builds.revision,
-                document: s.doc.revision(),
-                root: f,
-                history,
-                view,
-            })
-            .unwrap();
+        s.install_history(history::EvaluatedPart {
+            revision: s.root_builds.revision,
+            document: s.doc.revision(),
+            root: f,
+            history,
+            view,
+        });
         assert_eq!(
-            note,
-            "Hole 1 failed and is left out. Every other feature of Part 1 is built"
+            s.health(&s.marked_rows(), Default::default()),
+            ["Hole 1 failed and is left out. Every other feature of Part 1 is built"]
         );
         let snap = s.export_snapshot().unwrap();
         assert!(Arc::ptr_eq(&shown, &snap.bodies[0].0));

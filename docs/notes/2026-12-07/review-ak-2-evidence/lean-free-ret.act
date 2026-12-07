@@ -1,0 +1,17 @@
+press Sketch Front
+press Line
+click -70 -30
+move -64 -30
+size "30 0"
+size "40 93"
+size "27.907 180"
+move -64 -21
+move -70 -30
+status
+key ReturnKey
+status
+props
+press Length 1 = 30 mm
+field 30 32
+waitnot Solving
+status

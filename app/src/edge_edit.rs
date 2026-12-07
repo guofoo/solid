@@ -101,7 +101,7 @@ impl EdgeEdit {
 /// What the feature being changed stands on, as the build answers it (N-050: a failed finish
 /// passes its body on, so a feature on it has a body).
 #[derive(Debug, PartialEq)]
-enum StandsOn { Body, NoBody(String), Waiting }
+enum StandsOn { Body, NoBody(ItemId, String), Waiting }
 
 impl State {
     /// The body `input` gives the feature on it, by the part's history: no body when the
@@ -111,7 +111,7 @@ impl State {
         let Some(edit) = self.edge_edit.as_ref() else { return StandsOn::Body };
         if let Some(row) = self.history.row(edit.id) {
             return match row.waiting_for.and_then(|cause| self.doc.item(cause)) {
-                Some(cause) => StandsOn::NoBody(cause.name.clone()),
+                Some(cause) => StandsOn::NoBody(cause.id, cause.name.clone()),
                 None => StandsOn::Body,
             };
         }
@@ -219,7 +219,7 @@ impl State {
     fn edges_line(&self) -> String {
         let (Some(edges), Some(edit)) = (self.edited_edges(), self.edge_edit.as_ref()) else { return String::new() };
         match self.stands_on(edges.input) {
-            StandsOn::NoBody(cause) => return edges.input_failed(&cause),
+            StandsOn::NoBody(id, cause) => return self.says_failure(id, edges.input_failed(&cause)),
             StandsOn::Waiting => return edges.status_checking(edit.set().len(), edit.set().len()),
             StandsOn::Body => {}
         }
@@ -283,7 +283,7 @@ impl State {
         if hit.body != edges.input { return edges.other_part(); }
         let Part::Edge(edge) = hit.part else { return edges.not_an_edge() };
         match self.stands_on(edges.input) {
-            StandsOn::NoBody(cause) => return edges.input_failed(&cause),
+            StandsOn::NoBody(id, cause) => return self.says_failure(id, edges.input_failed(&cause)),
             StandsOn::Waiting => return edges.checking_click(),
             StandsOn::Body => {}
         }
