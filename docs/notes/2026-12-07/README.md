@@ -109,7 +109,7 @@ in after midnight is kept here.
   reviewer AG's delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of
   `status1`; a fresh reviewer for `smalls1`.
 
-## State at 02:40: `solver1` is merged; `close1` started
+## State at 02:38 by the clock: `solver1` is merged; `close1` started
 
 - **A correction of times above**: the two sections before this one give times a few
   minutes ahead of the clock (I wrote them before running `date`). By the clock:
