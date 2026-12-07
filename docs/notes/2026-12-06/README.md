@@ -823,3 +823,36 @@ are clean.
 - **Waiting for a place:** review AI of `status1` (`review-ai-brief.md`, `.worktrees/v016`)
   when `status1` hands back. Idle with context: reviewers AF (delta of `sketch9d`), AG
   (delta of `refgone`), AH, Z (for `solver1`). Decisions run to N-153.
+
+## State at 19:55: N-151 being built; `redraw1` designed; `solver1` under N-156; `sketch9d` in review
+
+- **`refgone`**: the first word's counts (`refgone-round3.md`): the head's rule 807 found,
+  N-151 798, no excuse 763; the wrong piece refused under N-151; the designer's first
+  case at four rows. **N-154**: N-151 as written is built (the engineer is on it, with
+  F2's bar, F3, F4 and one more merge of `main`). **N-155**: `redraw1` designed (a curve
+  drawn in the place of one removed takes its name: joints, not places; the memory in
+  the open document only; no file change), `redraw1-brief.md`, to the same engineer on a
+  branch from `refgone`'s head when that is handed back.
+- **`solver1`**: the first word in counts (`solver1-brief.md`): a close since `sketch9` is
+  three whole edits (two trials and the insert, 6 to 7.5 s each) where there was one;
+  the settle is 0.35 s of each; 5.4 s of each is a first attempt that holds every old
+  point and fails (older than `sketch9`). **N-156**: the insert takes the trial's result;
+  one solved copy answers the trial if every table holds; the failed attempt is
+  diagnosed, not repaired here.
+- **`sketch9d`** handed back Yes at `d81ef4f2` (`sketch9d-handback.md`): the view tells
+  what is under a still pointer again when its rectangle, camera or the place changed;
+  a test of the window's reach that fails at 16 px for 8. Reviewer AF's seventh read
+  (`review-af-brief-7.md`) since 19:55.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, seventh read (`sketch9d`) | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `d81ef4f2` |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+| `status1`, its evidence on a head that holds `main` (since 17:20) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `step3`, review AH's items, fault 8, the runs (since 18:08) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
+  (Z); reviewer AG's delta of `refgone`. Idle with context: engineer `sketch9c`
+  (`aecaea091ffab9bcf`). Decisions run to N-156.
