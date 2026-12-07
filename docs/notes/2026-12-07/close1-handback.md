@@ -204,3 +204,52 @@ all of them over 60 seconds. The demos and the model's file tests were not run.
 **The architect's reading:** the whole crate was 1022 passed and none failed when
 stopped, which is a fair baseline for the next engineer and not a pass. The engineer
 built three rounds to rulings of mine that each left an edge; F2 was its own. Released.
+
+## The fresh engineer's hand-back of the fourth round (received by 11:37): `55ecdec1` and `b5d4f334` (N-172, N-173)
+
+**Can this be merged:** yes, once review Z reads it. Code is `55ecdec1` and the
+changelog is `b5d4f334`, on `close1`. The worktree is clean and no app is running.
+
+**F1 (harness, review Z's steps, 1000 mm):** the cue is "Segment 1000 mm, 0.008 mm off
+vertical, 4 corners. A click here closes the outline". By Return the receipt adds "The
+closing side is 0.008 mm off vertical and was not squared". The saved file keeps every
+corner as drawn and has no Vertical.
+- **F1 on the hidden window:** run on a crafted fixed line, 0.001 mm off over 120 mm.
+  The cue and the receipt read as above with those figures, and the corners are saved
+  as clicked.
+- **F1b (harness):** same words and file as F1.
+- **F1b on the window:** not reached. The click lands on the Vertical axis, not on the
+  fixed line.
+
+**F2 on the window:**
+- **Two corners:** the cue is "Segment 30 mm, horizontal, 2 corners", the same as the
+  `3f7afaa3` code's binary. The click says "A path needs at least three different
+  corners" (before: "Outline 1: …") and the path goes on.
+- **An arc and two corners:** closes a D, as you ruled.
+- **Three corners:** closes.
+- The cue and the click now ask one test: the engine's `validate` of the outline the
+  click makes.
+
+**F3:** `rz9_rounding_edge` covers 96024 closes, with no disagreement.
+
+**Each rule taken out, counted in failure lines:**
+- **(1) back to the angle rule:** 164 of 182 hair cells, 8 lines of the 12 band cells,
+  10 window lines, 41484 rounding positions.
+- **(2) the cue's distance words out:** 36, 2, 4 and 41490.
+- **(3) the old two-corner rule back:** the Path cell, plus 28 hair cells (a close that
+  would retrace its side is promised).
+
+**Expectations:** no old value changed. The band table moves from 10 to 12 cells with
+the cue checked word for word. **Tests added:** five; none lost by name.
+
+**Runs on the final head:** app crate 1046 passed, 0 failed. Demos: 34 passed. Model
+file tests: 3 and 7 passed. Sketch module on `55ecdec1`: 300 passed.
+
+**Open:** the changelog's older rule-out counts are not reruns of mine.
+
+**The architect's reading:** from the brief to the settled code in 22 minutes and to
+the whole runs done in 75, with one question asked before building (N-173). Two things
+it mentions that nobody ruled on went to the reviewer: the Path's refusal lost its
+"Outline 1:" prefix, and the one test changed the Line's cue where a close would
+retrace its side (28 cells). The review is review AK's (Fable 5.2, N-174), not review
+Z's as the hand-back says; it has run since 11:13.

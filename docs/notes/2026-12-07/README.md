@@ -695,3 +695,17 @@ in after midnight is kept here.
   (`status1`'s rule-outs); the engineers of `status1` (demos), `refgone` (N-176),
   `close1` (demos). **Waiting:** review AJ's second read of `smalls1`; review AG's
   fifth read when `refgone`'s code is settled. Decisions run to N-176.
+
+## State at 11:37 by the clock: `close1`'s fresh engineer handed back (mergeable after its review); review AJ's second read of `smalls1` started
+
+- **`close1`**: the fresh engineer handed back on `b5d4f334` (`close1-handback.md`,
+  its last section): the app's crate 1046 passed and none failed, 34 demos, the file
+  tests 3 and 7; F1, F1b, F2 and F3 answered, each rule out failing cells. It waits
+  only for **review AK** (Fable 5.2), running since 11:13.
+- **Review AJ's second read of `smalls1`** started at 11:38 at `0c4c694f`, in the
+  place the engineer of `close1` left; it was told of the engineer's correction (F0
+  alone and F1 alone were not run) and that the app's whole crate waits for the head
+  that holds `status1`.
+- **At work, five:** review AK (`close1`); review AI (`status1`'s rule-outs, since
+  11:17); review AJ (`smalls1`); the engineers of `status1` (demos) and `refgone`
+  (N-176). **Waiting:** review AG's fifth read when `refgone`'s code is settled.
