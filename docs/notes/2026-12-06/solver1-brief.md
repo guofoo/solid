@@ -45,3 +45,47 @@ redundant: N-145), each now paying the settle.
 
 Box: about ninety minutes after the first word. What does not fit is listed with its
 figures. A fresh reviewer reads it before the merge.
+
+## The first word (in hand by 19:18) and the ruling (decision N-156)
+
+First word on solver1 (branch at ef40dccc; nothing changed yet). I measured one close in
+counts: a temporary probe, now removed, drew the reviewer's 21 sides in the channel's
+Sketch 2 and closed with Return. The receipt was 11 H, 10 V; 21 freedoms left. CPU is the
+probe thread's own; the probe ran Drawing::commit inside edit_on_part, not on the window.
+The diff is at `exact2/f8/zz-probe.diff` in the scratchpad.
+
+| Step (main, ef40dccc) | Stores? | Solver calls / iterations / rows | Settles | CPU |
+|---|---|---|---|---|
+| Trial 1: the whole edit on a copy (20 relations) | no, copy thrown away | 12 / 45 / 26,381 | 1 | 5.9 to 7.5 s |
+| Inspection of that copy | no, answers freedom | 1 / 0 / 407 | 0 | 0.03 s |
+| Trial 2 (21 relations) | no | 12 / 45 / 26,432 | 1 | 6.1 to 7.6 s |
+| Inspection of that copy | no | 1 / 0 / 408 | 0 | 0.03 s |
+| Final insert (the same 21 relations) | yes | 12 / 45 / 26,432 | 1 | 6.5 to 7.7 s |
+| Display inspection | no | 1 / 0 / 408 | 0 | 0.03 s |
+| **1a6a9598**: final insert only | yes | 12 / 45 / 26,432 | 1 | 6.6 s |
+
+v0.34.1: not run.
+
+**Inside each 6 to 7 s edit:** the first attempt holds every old point, fails after 38
+iterations (4 calls, about 21,900 rows) and costs about 5.4 s. The fallback solve that is
+taken costs 0.05 s. The settle costs 0.33 to 0.37 s (7 calls, 6 iterations, about 4,100
+rows).
+
+**What the table supports:**
+- Not settling the trials saves only about 0.7 s. The reviewer's reading (the settle)
+  explains about 5%; the trials themselves are the cost.
+- Reusing trial 2's copy for the final insert, since it solves the same system with the
+  same inputs, saves about 6.5 s.
+- The failed held-points attempt (about 5.4 s an edit) is the old item, and is on
+  1a6a9598 too. Repairing it would change the solver's first try, so that waits for your
+  word.
+
+### Ruled (N-156)
+
+1. The final insert takes the result of the trial that solved the same relations.
+2. One solved copy answers the trial: solved with the direction, inspected with and
+   without its rows; a second solve only when the direction is dropped. Built only if
+   every table of `sketch9` holds; the cells that turn, if any, are named.
+3. Not settling a trial: dropped.
+4. The failed first attempt: a few lines of diagnosis, not repaired here; the solver's
+   first piece after v0.34.2.
