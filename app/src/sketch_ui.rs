@@ -437,7 +437,11 @@ impl App {
     /// rule, asked with the points it is given when the field is blank; where it has no pointer
     /// (no window), its last report stands in.
     pub(super) fn place_the_cue(&mut self, cx: &mut Cx) {
-        let Some(e) = self.s.editor.as_ref().filter(|e| e.drawing.in_progress()) else { return };
+        let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else { return };
+        e.drawing.blank_held = false;
+        e.drawing.blank_decided = false;
+        e.drawing.blank_joins = false;
+        let e = &*e;
         let view = self.ui.solid_viewport(cx, ids!(viewport));
         let reported = e.reported;
         // Rule 1: the pointer leaves the last click's reach where the view no longer snaps it
@@ -457,16 +461,74 @@ impl App {
             None => reported.map(|(raw, point, snap, reach)| if alt { (raw, raw, solid_viewport::Snap::Free, reach) } else { (raw, point, snap, reach) }),
         };
         let Some((raw, point, snap, reach)) = hit else { return };
-        let e = self.s.editor.as_ref().unwrap();
-        // A corner of the chain is not in the document yet: a click there is the drawing's.
-        let on = if e.drawing.is_corner(point) { None } else { self.s.on_curve_at(raw, point, reach, snap) };
-        let at = on.as_ref().map_or(point, |on| on.at);
+        let (at, on, held) = self.land_click(raw, point, reach, snap);
         let e = self.s.editor.as_mut().unwrap();
         // With the field blank the pointer is where that click lands; a typed size keeps the
-        // pointer the view reported, which shows only a direction.
+        // pointer the view reported, which shows only a direction. Where that report is the Line's
+        // last corner itself (within its 8 pixels, the view snaps to it), the pointer's own place
+        // shows the direction (N-157, ruling 5), once it is 2 of those pixels away: nearer, the
+        // pointer still rests where it clicked, and the rounding of that click is no direction.
         if !e.drawing.field_makes_next() && e.drawing.next_click_places_point() { e.drawing.hover(at); }
+        else if e.drawing.tool == SketchTool::Line && e.drawing.field_makes_next() && e.drawing.last_corner() == e.drawing.pointer()
+            && e.drawing.last_corner().is_some_and(|c| (raw[0] - c[0]).hypot(raw[1] - c[1]) > reach / 4.) {
+            e.drawing.hover(raw);
+        }
         e.drawing.set_blank_at(Some(at));
+        // The click takes this answer as it is (N-160): where, on what, squared or not.
+        e.drawing.blank_on = on.clone();
+        e.drawing.blank_decided = true;
+        e.drawing.blank_held = held;
+        // Something point-like where the last corner lies: a click there joins them (ruling 4).
+        e.drawing.blank_joins = !e.drawing.pointer_free() && snap != solid_viewport::Snap::Free && on.as_ref().is_some_and(|on| joinable(on) && e.drawing.click_joins(on.at));
         e.on_curve = on.filter(|_| !e.drawing.cue_refuses());
+    }
+
+    /// Where a click with the field blank lands, what it is tied to there, and whether it is
+    /// held off the two degrees' square: the one answer the cue says and draws and the click
+    /// stores (N-160). `raw` is the pointer's own place, `point` the view's snap of it.
+    ///
+    /// - On nothing, the click is squared within two degrees of an axis through the last corner.
+    /// - On something point-like (a point of the sketch, the origin, an end or the centre of the
+    ///   part's edge), it lands there and is not squared.
+    /// - On something long (an axis, a curve of the sketch, the part's edge), where the square
+    ///   place lies on it too, both; otherwise the nearer to the pointer's own place answers:
+    ///   the squared line (squared, tied to nothing) or the thing (on it, not squared).
+    pub(super) fn land_click(&self, raw: solid_engine::P2, point: solid_engine::P2, reach: f64, snap: solid_viewport::Snap) -> (solid_engine::P2, Option<sketch_tools::on_curve::OnCurve>, bool) {
+        let Some(e) = self.s.editor.as_ref() else { return (point, None, false) };
+        let d = &e.drawing;
+        // A corner of the chain is not in the document yet: a click there is the drawing's, save
+        // on something point-like where the last corner lies, which the click joins (ruling 4).
+        // The view may have snapped to the corner itself, the nearer of the two by rounding: the
+        // document is asked for what lies there as on the grid.
+        if d.is_corner(point) {
+            let last = d.last_corner() == Some(point);
+            let on = self.s.on_curve_at(raw, point, reach, solid_viewport::Snap::Grid)
+                .filter(|on| last && joinable(on) && d.click_joins(on.at));
+            return (on.as_ref().map_or(point, |on| on.at), on, false);
+        }
+        let on = self.s.on_curve_at(raw, point, reach, snap);
+        // Where the two degrees put the click (the place itself where they do not).
+        let free = snap == solid_viewport::Snap::Free || d.pointer_free();
+        let squared = d.squared_click(point, free);
+        let Some(on) = on else { return (squared, None, false) };
+        // No square to weigh: the thing's place, as every tool but the Line's and the Path's
+        // straight stage takes it (Alt held, the view finds nothing under the pointer).
+        if !d.squares_clicks() { return (on.at, Some(on), false); }
+        if point_like(&on) { return (on.at, Some(on), true); }
+        // Does the square place lie on the thing too (the thing's own place among them)? Asked
+        // of the document at that place.
+        let there = self.s.on_curve_at(squared, squared, 1e-6, solid_viewport::Snap::Grid)
+            .filter(|t| near(t.at, squared) && on.ties.iter().all(|tie| t.ties.contains(tie)));
+        if let Some(there) = there { return (squared, Some(there), false); }
+        // The nearer to the pointer's own place: the squared line through the last corner, or
+        // the thing (N-160, 2). Not squared, there is no line to be nearer to.
+        let to_square = match d.last_corner() {
+            Some(from) if squared[1] == from[1] => (raw[1] - from[1]).abs(),
+            Some(from) if squared[0] == from[0] => (raw[0] - from[0]).abs(),
+            _ => f64::INFINITY,
+        };
+        let to_thing = (raw[0] - on.at[0]).hypot(raw[1] - on.at[1]);
+        if to_square <= to_thing { (squared, None, false) } else { (on.at, Some(on), true) }
     }
     /// What the next act ties its point to, said by the status's tail and lit as the marker:
     /// what the pointer is on, where that act is a click; nothing where the field's size makes
@@ -480,6 +542,12 @@ impl App {
     /// tied to nothing (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
+        // A click on a point where the last corner lies puts the corner on it and ends the line.
+        if let (true, Some(on)) = (e.drawing.blank_joins && e.drawing.in_progress() && !e.drawing.field_makes_next(), e.on_curve.as_ref()) {
+            let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
+            let n = e.drawing.corner_count();
+            return format!("{n} {}. A click here puts the last corner {words}, and ends the line", if n == 1 { "corner" } else { "corners" });
+        }
         // Where a click with the field blank makes nothing, neither form of the tail is said
         // (N-149, rule 2): `place_the_cue` ties nothing there, and the close and the typed
         // start are not offered (`blank_click_closes`, `typed_passes_the_start`).
@@ -492,6 +560,9 @@ impl App {
             let status = status.trim_end_matches('.');
             if e.drawing.typed_passes_the_start() {
                 return format!("{status}. {TYPED_SIZE_USED} close the outline on its first corner");
+            }
+            if e.drawing.typed_closes() {
+                return format!("{status}. The typed size closes the outline on its first corner");
             }
             if let Some(on) = e.on_curve.as_ref() {
                 let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
@@ -633,8 +704,16 @@ impl App {
         if e.drag.is_some() || e.drawing.tool == SketchTool::Dimension {
             return false;
         }
+        let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+        if matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter) && e.drawing.reads_field() && e.pending_copy.is_none()
+            && !field.trim().is_empty() {
+            // Return answers for the field's text wherever the key focus is, as Escape does.
+            self.size_returned(cx, &field, alt);
+            return true;
+        }
+        let Some(e) = &mut self.s.editor else { return false };
         if key == KeyCode::Escape && e.drawing.reads_field()
-            && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty() {
+            && !field.trim().is_empty() {
             // A text in the field is taken back first, wherever the key focus is; the chain
             // stays (N-148). The cue reads the empty field.
             self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
@@ -663,6 +742,22 @@ impl App {
         };
         self.drawing_effect(cx, effect);
         true
+    }
+
+    /// Return for the Size field's text, from the field or from wherever the key focus is
+    /// (N-157, ruling 3): the size it reads is made, and text it cannot read makes nothing and
+    /// says why.
+    pub(super) fn size_returned(&mut self, cx: &mut Cx, text: &str, alt: bool) {
+        let Some(e) = &mut self.s.editor else { return };
+        let effect = e.drawing.typed_with(text, alt);
+        e.drawing.record_return(alt);
+        let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
+        if cleared {
+            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+            e.drawing.set_field("");
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        }
+        self.drawing_effect(cx, effect);
     }
 
     /// Start numeric entry without taking the pointer off the intended heading.
@@ -695,15 +790,7 @@ impl App {
                 self.sketch_command(cx, SketchCommand::Copy(tool));
                 return;
             }
-            let effect = e.drawing.typed_with(&text, modifiers.alt);
-            e.drawing.record_return(modifiers.alt);
-            let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
-            if cleared {
-                input.set_text(cx, "");
-                e.drawing.set_field("");
-                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-            }
-            self.drawing_effect(cx, effect);
+            self.size_returned(cx, &text, modifiers.alt);
         } else if input.changed(actions).is_some() {
             // The cue follows the act the field now makes next (N-140).
             self.show_drawing_cue(cx);
@@ -773,6 +860,23 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
         Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
         _ => Vec::new(),
     }
+}
+
+/// Whether what a click lands on holds a point of its own (a point of the sketch, the origin, an
+/// end or the centre of the part's edge, a crossing of two curves): the click goes there.
+fn point_like(on: &sketch_tools::on_curve::OnCurve) -> bool {
+    joinable(on) || on.ties.len() >= 2
+}
+
+/// Whether a corner can be put on what a click lands on by identity or a coincidence: a point of
+/// the sketch, the origin, an end or the centre of the part's edge (N-160, 3).
+pub(super) fn joinable(on: &sketch_tools::on_curve::OnCurve) -> bool {
+    use sketch_tools::on_curve::Tie;
+    on.ties.iter().any(|t| matches!(t, Tie::Point(_) | Tie::Origin | Tie::Edge(_, solid_model::EdgeAnchor::First | solid_model::EdgeAnchor::Last | solid_model::EdgeAnchor::Center)))
+}
+
+fn near(p: solid_engine::P2, q: solid_engine::P2) -> bool {
+    (p[0] - q[0]).abs() <= 1e-9 && (p[1] - q[1]).abs() <= 1e-9
 }
 
 fn typed_outlines(doc: &Document, id: ItemId, sk: &solid_model::Sketch) -> Vec<(solid_model::OutlineId, Outline)> {

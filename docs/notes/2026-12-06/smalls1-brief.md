@@ -1,11 +1,14 @@
-# `smalls1`: the small ones of the eleventh by-hand session (v0.34.2, repairs; draft, starts when a place is free)
+# `smalls1`: the small ones of the eleventh and twelfth by-hand sessions (v0.34.2, repairs)
 
 To a fresh engineer. You are an engineer on "Solid", a SolidWorks-class 3D CAD application
 in Rust on the Makepad framework. A designer with ten years of SolidWorks used the tagged
 build and listed small things that are wrong or untrue on the window. None loses work.
-Each is a repair of a command that exists: no new command. They are six, each with a rule
-written by the architect (decision N-136, point 4); you build the rules and say where the
-code cannot keep one.
+Each is a repair of a command that exists: no new command. They are eleven (six of the
+morning's visit, five of the evening's), each with a rule written by the architect
+(decisions N-136, point 4, and N-157); you build the rules and say where the code cannot
+keep one. **Order: 7, 2 with 9, 1, 11, 8, then the rest**; if the time runs out, say
+which are not done: a piece handed back with eight built and reviewed is worth more
+than eleven half built.
 
 Read first, whole: /Users/edwardtan/git/solid-new/AGENTS.md ; decisions N-103, N-130 and
 N-136 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md ; and the designer's report,
@@ -155,8 +158,15 @@ commit at the top; never cut a run's output with `head`.
 
 ## Where
 
-- Worktree: @WORKTREE@ , on the new branch `smalls1` cut from `main` (it is made and
-  checked out for you: `git branch --show-current` says `smalls1`).
+- Worktree: /Users/edwardtan/git/solid-new/.worktrees/v019 , on the new branch `smalls1`
+  (it is made and checked out for you: `git branch --show-current` says `smalls1`).
+- **Your base is not `main`: it is `status1` at `63259ed6`** (`main` with the branch that
+  rebuilds what the status says of failures). `status1` is in its review and its
+  engineer is still changing `app/src/health.rs`, the status code of `refresh.rs`,
+  `combine/` and the tables under `app/src/refresh/tests/`. You are based on it because
+  it moved the code your advice texts live beside; stay out of those files' status
+  functions, and when I tell you its head has moved, `git merge status1`. The change you
+  hand back is `git diff status1...smalls1`.
 - Scratch: /private/tmp/claude-501/s/283008210176/scratchpad/smalls1 (make it).
 - The frozen build of the tag v0.34.1, to see each fault as the designer saw it:
   /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-v0.34.1 .
@@ -198,7 +208,7 @@ is handed back as "not built" with where and why, and the others go on.
 ## What to hand back
 
 At most 350 words, leading with **"Can this be merged: Yes"** or **"No"** and why: the
-commits, one for each of the six; for each, its cause in a sentence with file and line,
+commits, one for each item built; for each, its cause in a sentence with file and line,
 what was built or why not, and its test's count with the repair out; the answer to rule
 6's question; the demos and tests whose expectation changed, each in a line; the words
 on the window; the suites and the demos with counts from the logs; what is left.
