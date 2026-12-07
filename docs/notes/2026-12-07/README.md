@@ -669,3 +669,29 @@ in after midnight is kept here.
   5.2); the engineers of `status1` (runs since 08:55), `refgone` (runs), `close1`
   (runs). **Waiting, in this order:** review AI's four rule-outs of `status1`; review
   AJ's second read of `smalls1`. Decisions run to N-175.
+
+## State at 11:20 by the clock: review AG's fourth read of `refgone` not clean (N-176); review AI runs `status1`'s rule-outs; the machine quiet
+
+- **The machine went quiet at about 11:13** (load 90 to 10): the three whole runs of
+  the app's crate ended within minutes of each other; the engineers of `status1` and
+  `close1` went on to their demos.
+- **Review AG, fourth read of `refgone`: not clean** (`review-ag-refgone-4.md`; five
+  parts in `review-ag-4-parts/`, the file tests 3 and 7 with them staged). The door
+  of N-171 (2) holds in every form; H1 silent; the corpus's same six of 851. F1: the
+  changelog's "a sketch's notice has no door" is false (Replace Reference on the same
+  edge clears it). F2: a Fillet on an arc of a boss's rim whose ends are on the web's
+  sides grows from 21.892 to 94.248 mm without a word when the web is widened:
+  N-171 (1)'s letter, my rule. F3: a rim cut by a pattern's copy of its own boss has no
+  ends stored (older). F4: Return's `kept()` taken out fails nothing.
+- **Decision N-176**: N-171 (1) withdrawn. An end is held by its face at the edge's
+  end, or, when none of its faces is made any more, by another face of the same
+  feature standing there (the curve drawn again: H1); otherwise it is said, whoever's
+  feature it is. The sketch's door said in the changelog and on the row; no part whose
+  removal fails nothing; F3 listed. Third round on the notice for this engineer. Sent
+  at 11:19; this round is built to merge after `status1` (the engineer merges `main`
+  when told, resolves `patterns.rs`, and makes the whole runs once on that head).
+- **Review AI** resumed at 11:17 to run `status1`'s four switches itself (N-175).
+- **At work, five:** review AK (`close1`, Fable 5.2, since 11:13); review AI
+  (`status1`'s rule-outs); the engineers of `status1` (demos), `refgone` (N-176),
+  `close1` (demos). **Waiting:** review AJ's second read of `smalls1`; review AG's
+  fifth read when `refgone`'s code is settled. Decisions run to N-176.
