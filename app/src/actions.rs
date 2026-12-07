@@ -359,8 +359,11 @@ impl App {
                         let straight = !e.drawing.arc_armed();
                         // A click on a point where the last corner lies puts the corner on it
                         // and ends the line, as its cue said (N-157, ruling 4).
-                        if !free && e.drawing.click_joins(point, existing) {
-                            let effect = e.drawing.join_last(point, existing.unwrap());
+                        // As the cue found it (`place_the_cue`, just now): the view may have
+                        // snapped to the corner itself, not to the point lying there.
+                        if let Some(id) = e.drawing.blank_joins.filter(|_| !free) {
+                            let at = e.drawing.blank_point();
+                            let effect = e.drawing.join_last(at, id);
                             self.drawing_effect(cx, effect);
                             continue;
                         }

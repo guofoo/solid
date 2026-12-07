@@ -206,7 +206,9 @@ engineer who did not write it before it merged (decision N-101).
   line", and the click does: the corner is tied to the point and the line ends (it closes the
   outline where the point is the outline's other open end). Before, the cue said "Segment 0 mm
   ... The point goes on Point 7 ..., and the line ends there" and the click answered "Outline 1:
-  A path needs at least three different corners", or the cue said a click places nothing. The
+  A path needs at least three different corners" (or closed the outline with a fourth side of
+  0 mm), or, where the view snapped to the corner itself, the cue said a click places nothing
+  and the click placed nothing. The
   Coincident tool's second click where two points lie at one place takes the one not yet
   picked, the origin included (it said "No outline selected").
 - Held by: 96 cells through the window's click, each saving the document and reading the saved
@@ -218,7 +220,8 @@ engineer who did not write it before it merged (decision N-101).
   Return in the field (five tools by a size and a text the field cannot read; 10 failed); 10
   cells of every cue that says a click ends the line or closes the outline (on a point; on a
   point at the last corner, exactly and within rounding; on the first corner; a typed size that
-  closes), after a clicked and after a typed last corner, read from the document; the Coincident
+  closes), after a clicked and after a typed last corner, read from the document, and the join
+  where the view snapped to the corner itself; the Coincident
   pick at one place (two ends, a point on the origin); the typed close and the typed size near
   the corner by name. The 135 cells' squared row now holds the corner to 1e-6 where it allowed
   1 mm for the move. Each fails with its repair taken out.

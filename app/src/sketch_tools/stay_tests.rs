@@ -748,3 +748,20 @@ fn within_reach_of_the_last_corner_a_typed_size_goes_the_pointer_s_way() {
     assert!(near(chain[1].1, [20., -22.], 1e-9), "{chain:?}");
 }
 
+
+/// Ruling 4 on the window, where the view snaps the pointer to the chain's own last corner (the
+/// point lying there is as near, or farther by rounding): the cue still finds the point and the
+/// click joins it. By-hand finding 4 again on the hidden window: the cue said a click places
+/// nothing there, and it did.
+#[test]
+fn a_point_under_the_last_corner_is_joined_where_the_view_snapped_to_the_corner() {
+    let (mut cx, mut app, id, _) = promise_set_up(Promise::JoinsExact, Made::Typed);
+    let corner = Snap::Point(drawing(&app).corners.len() + 50);
+    hover(&mut cx, &mut app, AWAY);
+    let said = hover_as(&mut cx, &mut app, POINT, corner);
+    assert!(said.ends_with("A click here puts the last corner on Point 1, at (30, 2), and ends the line"), "{said}");
+    let done = press_as(&mut cx, &mut app, POINT, corner, false);
+    assert!(!in_progress(&app), "{done}");
+    let (_, end, held) = *lines(&app, id).last().unwrap();
+    assert!(near(end, POINT, 1e-9) && held, "{end:?} {held}");
+}
