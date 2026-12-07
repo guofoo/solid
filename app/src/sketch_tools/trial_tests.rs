@@ -205,18 +205,22 @@ fn a_typed_chain_asks_a_fixed_few_inspections_whatever_its_length() {
             let (rule, every, built) = inspections(steps, close);
             let made = if how == "open" { built.receipt.starts_with("Kept as an open path") } else { built.receipt.starts_with("Outline added") };
             assert!(made, "{n}, {how}: {}", built.receipt);
-            assert_eq!(built.all.iter().filter(|c| matches!(c, Constraint::Length(..))).count(), n, "{n}, {how}: {:?}", built.all);
+            // Closed, the level side back to the origin is held horizontal and the last typed
+            // length, the last step down, follows from it (N-157, ruling 1).
+            let lengths = if how == "open" { n } else { n - 1 };
+            assert_eq!(built.all.iter().filter(|c| matches!(c, Constraint::Length(..))).count(), lengths, "{n}, {how}: {:?}", built.all);
             assert_eq!(built.freedom, 0, "{n}, {how}: {}", built.receipt);
             rows.push((n, how, rule, every));
         }
     }
-    // With the rule: the closing side alone is tried (the trial with none of it, and with it): 2
-    // for a closed chain, none for an open one, whatever the length. Every direction tried: one
-    // more than the directions, which grows with the length.
+    // With the rule: the closing side alone is tried (the trial with none of it, and with it),
+    // and its trade with the last length (N-157): 3 for a closed chain, none for an open one,
+    // whatever the length. Every direction tried: one more than the directions, which grows
+    // with the length, and the trade.
     for &(n, how, rule, every) in &rows {
-        let want = if how == "open" { 0 } else { 2 };
+        let want = if how == "open" { 0 } else { 3 };
         assert_eq!(rule, want, "{n} segments, {how}: {rows:?}");
-        assert_eq!(every, n + if how == "open" { 1 } else { 2 }, "{n} segments, {how}: {rows:?}");
+        assert_eq!(every, n + if how == "open" { 1 } else { 3 }, "{n} segments, {how}: {rows:?}");
     }
 }
 
@@ -321,14 +325,17 @@ fn the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times() {
     assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2, held: 2 });
 }
 
-/// A close whose direction is dropped: the designer's stepped profile, whose closing side along
-/// the axis is held by the steps. The edit is the trial with none of it: that copy is taken.
+/// A close whose direction the typed lengths hold: the designer's stepped profile, whose closing
+/// side along the axis is held by the steps. The direction is kept and the last step's length
+/// left out (N-157, ruling 1): one trial more than `solver1` left (3 edits where it was 2), and
+/// the edit takes the trade's copy.
 #[test]
-fn a_close_whose_direction_is_dropped_takes_the_trial_without_it() {
+fn a_close_whose_direction_a_typed_length_holds_trades_it_in_one_more_trial() {
     let ([before, now], receipt, _) = commit_both_ways(the_designers_profile);
-    assert_eq!(receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
-    assert_eq!(before, CloseCost { edits: 3, taken: 0, inspections: 2, settles: 3, held: 2 });
-    assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2, held: 2 });
+    assert_eq!(receipt, "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. \
+        The last length, 12 mm, follows from the close and was not added");
+    assert_eq!(before, CloseCost { edits: 4, taken: 0, inspections: 3, settles: 4, held: 2 });
+    assert_eq!(now, CloseCost { edits: 3, taken: 1, inspections: 3, settles: 3, held: 2 });
     // The designer's profile: area 1200 on the sketch, as by hand.
     let (mut doc, id, mut d, effect) = the_designers_profile();
     d.commit(&mut doc, id, effect);

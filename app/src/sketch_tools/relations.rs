@@ -58,6 +58,36 @@ struct Chain {
     /// The corner each segment ends at, by segment: the next corner, or the first for the side
     /// that closes the chain.
     far_corners: Vec<usize>,
+    /// The axis each segment lies along within two degrees, by segment (none for an arc).
+    axes: Vec<Option<Axis>>,
+}
+
+/// What a close said of its closing side's direction beside the relations made (N-157, ruling 1).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum CloseNote {
+    /// The direction was kept and this typed length left out: segment `side`'s, `length` mm,
+    /// the chain's last typed length if `last`.
+    Traded { side: usize, length: f64, last: bool },
+    /// The direction was left out: the lengths before it hold the closing side.
+    Held,
+}
+
+impl CloseNote {
+    fn words(self) -> String {
+        match self {
+            CloseNote::Traded { length, last: true, .. } =>
+                format!("The last length, {} mm, follows from the close and was not added", crate::fields::show_number(length)),
+            CloseNote::Traded { side, length, last: false } =>
+                format!("The length of side {}, {} mm, follows from the close and was not added", side + 1, crate::fields::show_number(length)),
+            CloseNote::Held => "The closing side follows from the lengths".into(),
+        }
+    }
+}
+
+/// Whether `r` ties corner `corner` to something (a point, the origin, a curve, an axis, a fix).
+fn ties_corner(r: &DrawRelation, corner: usize) -> bool {
+    matches!(*r, DrawRelation::Fix(k) | DrawRelation::Coincident(k, _) | DrawRelation::Origin(k)
+        | DrawRelation::PointOn(k, _) | DrawRelation::OnAxis(k, _) | DrawRelation::Shared(k, _) if k == corner)
 }
 
 impl Chain {
@@ -161,6 +191,7 @@ struct Relations {
     rectangle: bool,
     slot: bool,
     chain: Option<Chain>,
+    close: Option<CloseNote>,
 }
 
 impl Relations {
@@ -177,7 +208,14 @@ impl Relations {
     /// cannot be redundant. A chain typed by lengths alone tries only its closing side: at most
     /// two inspections, whatever its length. If the trial with none is refused, nothing is left
     /// out here: the document's own answer and the fallback that keeps the snapped joints stand.
-    fn add_only_what_holds(&mut self, trial_of: impl Fn(&Relations) -> Option<(usize, usize)>) {
+    ///
+    /// At the close a direction outranks a typed length (N-157, ruling 1): when the closing side's
+    /// direction is left out, the trial is made once more with it kept and the last typed length
+    /// of the chain whose segment is not parallel to it left out, and that trade is taken if the
+    /// sketch has the same freedom and ties after it as before. The receipt says which length,
+    /// or that the closing side follows from the lengths. `trial_of` is also given the relations
+    /// accepted so far, whose copy the edit may yet take (the others need not be kept).
+    fn add_only_what_holds(&mut self, trial_of: impl Fn(&Relations, &[DrawRelation]) -> Option<(usize, usize)>) {
         let Some(chain) = &self.chain else { return };
         let every = try_every_direction();
         let asked: Vec<usize> = (0..self.inferred.len()).filter(|&k| match self.inferred[k] {
@@ -185,10 +223,10 @@ impl Relations {
                 !chain.typed.contains(&i) && (every || !chain.brings_only_its_direction(i, &self.inferred)),
             _ => false,
         }).collect();
-        let trial_of = |trial: &Relations| {
+        let trial_of = |trial: &Relations, kept: &Relations| {
             #[cfg(test)]
             INSPECTIONS.with(|c| c.set(c.get() + 1));
-            trial_of(trial)
+            trial_of(trial, &kept.inferred)
         };
         if asked.is_empty() { return; }
         // Each trial holds its relations in the order the edit would store them, so the trial
@@ -199,16 +237,49 @@ impl Relations {
             inferred: (0..self.inferred.len()).filter(|&k| chosen[k]).map(|k| self.inferred[k]).collect(),
             ..Relations::default()
         };
-        let Some(mut left) = trial_of(&with(&chosen)) else { return };
+        let Some(mut left) = trial_of(&with(&chosen), &Relations::default()) else { return };
         for &k in &asked {
+            let kept = with(&chosen);
             chosen[k] = true;
-            match trial_of(&with(&chosen)) {
+            match trial_of(&with(&chosen), &kept) {
                 Some((freedom, ties)) if freedom + 1 == left.0 || (freedom == left.0 && ties + 1 == left.1) => left = (freedom, ties),
                 _ => chosen[k] = false,
             }
         }
+        if let Some((closing, length)) = self.trade(&chosen, &asked) {
+            let kept = with(&chosen);
+            chosen[closing] = true;
+            chosen[length] = false;
+            let DrawRelation::Length(side, mm) = self.inferred[length] else { unreachable!() };
+            let last = !self.inferred.iter().any(|r| matches!(*r, DrawRelation::Length(j, _) if j > side));
+            if trial_of(&with(&chosen), &kept) == Some(left) {
+                self.close = Some(CloseNote::Traded { side, length: mm, last });
+            } else {
+                chosen[closing] = false;
+                chosen[length] = true;
+                self.close = Some(CloseNote::Held);
+            }
+        }
         let mut k = 0;
         self.inferred.retain(|_| { k += 1; chosen[k - 1] });
+    }
+
+    /// The trade ruling 1 asks for, if any: the closing side's direction (an index into
+    /// `inferred`), asked and left out, and the last typed length of the chain whose segment is
+    /// not parallel to it.
+    fn trade(&self, chosen: &[bool], asked: &[usize]) -> Option<(usize, usize)> {
+        let chain = self.chain.as_ref()?;
+        let c = chain.far_corners.len().checked_sub(1)?;
+        if chain.far_corners[c] != 0 { return None; }
+        let (closing, axis) = asked.iter().filter(|&&k| !chosen[k]).find_map(|&k| match self.inferred[k] {
+            DrawRelation::Horizontal(i) if i == c => Some((k, Axis::Horizontal)),
+            DrawRelation::Vertical(i) if i == c => Some((k, Axis::Vertical)),
+            _ => None,
+        })?;
+        let length = (0..self.inferred.len()).filter(|&k| chosen[k]).filter(|&k| matches!(self.inferred[k],
+            DrawRelation::Length(j, _) if j != c && chain.axes.get(j).is_some_and(|a| *a != Some(axis))))
+            .max_by_key(|&k| match self.inferred[k] { DrawRelation::Length(j, _) => j, _ => 0 })?;
+        Some((closing, length))
     }
 
     fn snap(&mut self, i: usize, click: Option<&(P2, Placement)>, on: Ties) {
@@ -396,6 +467,7 @@ impl Drawing {
                 let mut from = *start;
                 let mut tangents = Vec::new();
                 let mut typed = Vec::new();
+                let mut axes = Vec::new();
                 plan.snap(0, self.placements.first(), self.tie(0));
                 for (i, edge) in edges.iter().enumerate() {
                     let to = end(edge);
@@ -434,9 +506,11 @@ impl Drawing {
                                 }
                             }
                             let v = [to[0] - from[0], to[1] - from[1]];
+                            axes.push(square(from, to));
                             SegmentDirections { start: v, end: v, curved: false, free: at.free }
                         }
                         Segment::Arc { through, .. } => {
+                            axes.push(None);
                             let free = at.free || mark(click).free;
                             click += 1;
                             let (c, cw) = solid_engine::arc_center(from, through, to).expect("validated arc");
@@ -462,7 +536,7 @@ impl Drawing {
                     }
                 }
                 let far_corners = (0..edges.len()).map(|i| if closed && i + 1 == edges.len() { 0 } else { i + 1 }).collect();
-                plan.chain = Some(Chain { typed, far_corners });
+                plan.chain = Some(Chain { typed, far_corners, axes });
             }
             _ => unreachable!(),
         }
@@ -471,6 +545,59 @@ impl Drawing {
         }
         plan.inferred.sort_by_key(|r| matches!(r, DrawRelation::Origin(_)));
         plan
+    }
+
+    /// A close whose closing side is squared moves no corner the cue did not name (N-157,
+    /// ruling 1b): the last corner alone is moved, before the relations are added, to where the
+    /// closing side's axis through the first corner meets the line of the side before it (its
+    /// axis, if it was drawn square), so that the solver has nothing to move. Where the side
+    /// before it is parallel to the closing axis or its length was typed, ruling 1 decides at the
+    /// trial (`Relations::trade`). Where the last corner cannot be so moved (it is tied to
+    /// something, or the side before it is an arc), the closing side is not squared. True if the
+    /// corner was moved: the relations are then made again from the moved outline.
+    fn square_the_close(&self, effect: &mut Effect, plan: &mut Relations, links: &[DrawRelation]) -> bool {
+        let Effect::Add(Outline::Path { start, segments }) = effect else { return false };
+        let n = segments.len();
+        let end = |s: &Segment| match *s { Segment::Line { to } | Segment::Arc { to, .. } => to };
+        let Some(&last) = segments.last().map(end).as_ref() else { return false };
+        if n < 2 || last == *start { return false; }
+        let Some((k, axis)) = plan.inferred.iter().enumerate().find_map(|(k, r)| match *r {
+            DrawRelation::Horizontal(i) if i == n => Some((k, Axis::Horizontal)),
+            DrawRelation::Vertical(i) if i == n => Some((k, Axis::Vertical)),
+            _ => None,
+        }) else { return false };
+        let (a, b) = match axis { Axis::Horizontal => (1, 0), Axis::Vertical => (0, 1) };
+        if last[a] == start[a] { return false; }
+        let from = if n >= 2 { end(&segments[n - 2]) } else { *start };
+        let tied = plan.inferred.iter().chain(links).any(|r| ties_corner(r, n));
+        let before_axis = plan.inferred.iter().find_map(|r| match *r {
+            DrawRelation::Horizontal(i) if i == n - 1 => Some(Axis::Horizontal),
+            DrawRelation::Vertical(i) if i == n - 1 => Some(Axis::Vertical),
+            _ => None,
+        });
+        if tied || matches!(segments[n - 1], Segment::Arc { .. }) {
+            plan.inferred.remove(k);
+            return false;
+        }
+        let typed = self.made.iter().any(|(i, line)| *i == n - 1 && line.length.is_some());
+        if typed || before_axis == Some(axis) { return false; }
+        // Along the side before: its axis through its start, or its own line.
+        let moved = match before_axis {
+            Some(_) => { let mut p = [0.; 2]; p[a] = start[a]; p[b] = from[b]; p }
+            None => {
+                let d = [last[0] - from[0], last[1] - from[1]];
+                if d[a].abs() < 1e-9 { return false; }
+                let t = (start[a] - from[a]) / d[a];
+                let mut p = [from[0] + t * d[0], from[1] + t * d[1]];
+                p[a] = start[a];
+                p
+            }
+        };
+        match &mut segments[n - 1] {
+            Segment::Line { to } => *to = moved,
+            Segment::Arc { .. } => unreachable!(),
+        }
+        true
     }
 
     fn rectangle_sizes(&self, size: P2, relations: &mut Vec<DrawRelation>) {
@@ -563,7 +690,7 @@ impl Drawing {
         message
     }
 
-    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
+    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, mut effect: Effect, links: &[DrawRelation]) -> String {
         let Some(draft) = self.completed.take() else { return "No drawing in progress".into() };
         if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
             self.restore_draft(*draft);
@@ -591,6 +718,9 @@ impl Drawing {
             }
         }
         let mut plan = draft.relations(&effect);
+        if draft.square_the_close(&mut effect, &mut plan, links) {
+            plan = draft.relations(&effect);
+        }
         if let Effect::Add(Outline::Rect { size, .. }) = effect {
             draft.rectangle_sizes(size, &mut plan.inferred);
         }
@@ -643,20 +773,16 @@ impl Drawing {
         // the edit takes the one that solved the relations it stores, in their order, from the
         // same document: the same computation, not made again (N-156).
         let tried = std::cell::RefCell::new(Vec::new());
-        plan.add_only_what_holds(|trial| {
+        plan.add_only_what_holds(|trial, kept| {
             let mut copy = doc.build_snapshot();
             #[cfg(test)]
             EDITS.with(|c| c.set(c.get() + 1));
             insert(&mut copy, trial).ok()?;
             let ties = copy.sketch_geometry(id)?.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
             let freedom = copy.sketch_state(id)?.freedom;
-            // The edit takes the last trial kept (its relations are within every later trial's),
-            // so that one and this one are all that need holding.
+            // The edit takes the copy of the relations kept so far or this one: the two held.
             let mut tried = tried.borrow_mut();
-            let within = |a: &[DrawRelation], b: &[DrawRelation]| { let mut b = b.iter(); a.iter().all(|x| b.any(|y| y == x)) };
-            let kept = tried.iter().rposition(|(r, _): &(Vec<DrawRelation>, Document)| within(r, &trial.inferred)).map(|k| tried.swap_remove(k));
-            tried.clear();
-            tried.extend(kept);
+            tried.retain(|(r, _): &(Vec<DrawRelation>, Document)| r.as_slice() == kept);
             tried.push((trial.inferred.clone(), copy));
             #[cfg(test)]
             HELD.with(|c| c.set(c.get().max(tried.len())));
@@ -696,8 +822,9 @@ impl Drawing {
             Some(sk) if result.is_ok() && !summary.is_empty() => plan.summary_of_made(&before, &sk.constraints),
             _ => summary,
         };
+        let note = plan.close.map(|note| format!(". {}", note.words())).unwrap_or_default();
         match result {
-            Ok(()) if !summary.is_empty() => format!("{name} added: {summary}"),
+            Ok(()) if !summary.is_empty() => format!("{name} added: {summary}{note}"),
             Ok(()) if name == "Outline" => "Added closed outline".into(),
             Ok(()) => format!("{name} added"),
             Err(reason) => {
@@ -735,6 +862,10 @@ impl Drawing {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "close_tests.rs"]
+mod close_tests;
 
 #[cfg(test)]
 mod tests {
