@@ -1,0 +1,6 @@
+pid 85958 c5cd124c Mon Dec  7 05:28:32 PST 2026
+    [rename right after open +0.0s] cpu 0:00.28 STATUS "Renamed to Sketch Z"  MARKED ['Hole 1 (M3 tapped)']
+    [rename right after open +39.0s] cpu 0:08.07 STATUS "Renamed to Sketch Z. Mirror 1: 2 of 2 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)']
+    [rename right after open +53.0s] cpu 0:10.87 STATUS "Renamed to Sketch Z. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [rename right after open end +100.0s] cpu 0:20.23
+done

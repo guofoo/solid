@@ -1,0 +1,13 @@
+pid 39367 c5cd124c Mon Dec  7 05:53:24 PST 2026
+    [open +0.0s] cpu 0:00.19 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)']
+    [open +29.7s] cpu 0:07.91 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)']
+    [open end +35.1s] cpu 0:09.28
+    [suppress +0.0s] cpu 0:09.36 STATUS "Hole 1 suppressed"  MARKED ['Hole 1 (suppressed)']
+    [suppress end +35.1s] cpu 0:18.37
+  counts on the tree after 8.0s: STATUS "Hole 1 enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"
+    [Sketch 6 selected +0.0s] cpu 0:20.68 STATUS "Selected Sketch 6"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [Sketch 6 selected +8.7s] cpu 0:23.08 STATUS "Selected Sketch 6. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [Sketch 6 selected end +90.1s] cpu 0:36.46
+    [Hole 2 selected +0.0s] cpu 0:36.48 STATUS "Selected Hole 2"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [Hole 2 selected end +20.2s] cpu 0:36.63
+done

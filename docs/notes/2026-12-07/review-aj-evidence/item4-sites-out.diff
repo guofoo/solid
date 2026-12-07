@@ -1,0 +1,101 @@
+diff --git a/app/src/dimensions.rs b/app/src/dimensions.rs
+index 1145f1c6..8b97e39c 100644
+--- a/app/src/dimensions.rs
++++ b/app/src/dimensions.rs
+@@ -626,7 +626,7 @@ impl State {
+         panel.fields = match e.picked.as_slice() {
+             [Pick::Point(p)] => {
+                 let [u, v] = point(&g, *p);
+-                vec![("U", crate::fields::field_number(u)), ("V", crate::fields::field_number(v))]
++                vec![("U", show_number(u)), ("V", show_number(v))]
+             }
+             [Pick::Label(k)] => {
+                 let mut fields = lookup(&g.constraints, *k)
+diff --git a/app/src/inspect_view.rs b/app/src/inspect_view.rs
+index 3df4c916..c8cf2610 100644
+--- a/app/src/inspect_view.rs
++++ b/app/src/inspect_view.rs
+@@ -105,7 +105,7 @@ impl SectionSettings {
+                     if self.face_normal.is_some() { "Face".into() } else { patterns::plane_name(self.plane).into() }
+                 })
+             }
+-            SectionField::Offset => crate::fields::field_number(self.offset),
++            SectionField::Offset => show_number(self.offset),
+         }
+     }
+ 
+diff --git a/app/src/refresh.rs b/app/src/refresh.rs
+index b34cdff3..85af60e6 100644
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -472,15 +472,15 @@ impl App {
+                     params.extend(finish::hole_spec::fields(spec, diameter));
+                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
+                     let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
+-                    params.push(("From end", crate::fields::field_number(from_end)));
+-                    params.push(("Angle", crate::fields::field_number(self.s.cylinder_hole_angle(item.id).unwrap_or(place.angle))));
++                    params.push(("From end", show_number(from_end)));
++                    params.push(("Angle", show_number(self.s.cylinder_hole_angle(item.id).unwrap_or(place.angle))));
+                     params.extend(finish::hole_spec::fields(*spec, *diameter));
+                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
+                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
+                     let edges=self.s.doc.hole_edge_distances(item.id);
+                     let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
+                     for (i,label) in (if edges.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]}).into_iter().enumerate() {
+-                        params.push((label, uv.map(|v| crate::fields::field_number(v[i])).unwrap_or_default()));
++                        params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
+                     }
+                     params.extend(finish::hole_spec::fields(spec, diameter));
+                 }
+@@ -650,10 +650,10 @@ impl App {
+                 self.refresh_face_placement(cx,item.id);
+             } else if !sketching {
+                 for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
+-                    self.show_field(cx, field, Field::Position(i), crate::fields::field_number(item.position[i]));
++                    self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+                 }
+                 for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
+-                    self.show_field(cx, field, Field::Rotation(i), crate::fields::field_number(item.rotation[i]));
++                    self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+                 }
+             }
+         }
+@@ -677,7 +677,7 @@ impl App {
+         for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
+             .into_iter().zip(p.into_iter().chain(r)) {
+             // Attached placement fields are read-only.
+-            self.publish_panel_text(cx, field, None, &crate::fields::field_number(value));
++            self.publish_panel_text(cx, field, None, &show_number(value));
+         }
+     }
+ 
+@@ -699,14 +699,14 @@ impl App {
+         if let Some(guide) = guide {
+             // A version-38 distance is displayed in the exact datum once the input
+             // arrives. Preserve any text the person has started typing meanwhile.
+-            let value = crate::fields::field_number(guide.measured.from_end);
++            let value = show_number(guide.measured.from_end);
+             if self.s.shown_fields.iter().any(|(key, _, shown)| *key == live_id!(param2) && *shown != value) {
+                 self.show_field(cx, ids!(param2), Field::Size(2), value);
+             }
+             self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
+             let angle = self.s.props_item.and_then(|id| self.s.cylinder_hole_angle(id)).unwrap_or(guide.measured.angle);
+             self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle {}° from 0°, which is along {} of the face's maker",
+-                crate::fields::field_number(angle), guide.zero_direction));
++                show_number(angle), guide.zero_direction));
+         }
+         let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
+             .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))
+diff --git a/app/src/replies.rs b/app/src/replies.rs
+index ddba4143..6939626f 100644
+--- a/app/src/replies.rs
++++ b/app/src/replies.rs
+@@ -402,7 +402,7 @@ impl App {
+             let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
+             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
+                 self.ui.widget(cx, path).set_visible(cx, true);
+-                self.show_field(cx, path, Field::Size(i + 2), crate::fields::field_number(uv[i]));
++                self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
+             }
+             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
+             self.s.shown_hole_face = Some(face);
