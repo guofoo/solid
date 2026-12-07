@@ -122,23 +122,45 @@ fn a_change_of_the_view_under_a_still_pointer_makes_the_cue_again() {
     }
 }
 
+/// How the view looks when the chain is drawn: as the sketch was entered (about 3.7 pixels to
+/// the millimetre), closer (about 13: a reach fixed in millimetres, say 2.433 or 1, says the
+/// pointer is still on the corner at 12 pixels there), and turned (Isometric), where the pixels
+/// of a millimetre differ along the plane's two directions.
+#[derive(Clone, Copy, Debug)]
+enum Look { AsEntered, Closer, Turned }
+
 #[test]
 fn the_pointer_leaves_the_last_click_where_the_view_no_longer_snaps_it_there() {
-    let (mut cx, mut app) = open();
-    click(&mut cx, &mut app, [0., 0.]);
-    let px = click(&mut cx, &mut app, [20., 0.]);
-    assert_eq!(status(&cx, &app), stay(2));
-    // Within the view's 8 px the pointer is still on the last click.
-    for by in [3., 7.] {
-        assert_eq!(hover(&mut cx, &mut app, px + dvec2(by, 0.)), stay(2), "{by} px");
-        assert_eq!(press(&mut cx, &mut app, px + dvec2(by, 0.)), stay(2), "{by} px");
-        assert_eq!(corners(&app).len(), 2, "{by} px");
+    for look in [Look::AsEntered, Look::Closer, Look::Turned] {
+        let (mut cx, mut app) = open();
+        let view = app.ui.solid_viewport(&mut cx, ids!(viewport));
+        let told = match look {
+            Look::AsEntered => None,
+            // A taller view at the same framing: more pixels to the millimetre.
+            Look::Closer => view.lay_out_for_test(rect(838. * 3.5, 738. * 3.5)),
+            Look::Turned => {
+                assert!(app.command(&mut cx, Command::View(StandardView::Isometric)));
+                view.lay_out_for_test(rect(838., 738.))
+            }
+        };
+        tell(&mut cx, &mut app, told.into_iter().collect());
+        let per_mm = (at(&mut cx, &app, [1., 0.]) - at(&mut cx, &app, [0., 0.])).length();
+        if matches!(look, Look::Closer) { assert!(per_mm > 12.5, "{look:?}: {per_mm} px to the mm"); }
+        click(&mut cx, &mut app, [0., 0.]);
+        let px = click(&mut cx, &mut app, [20., 0.]);
+        assert_eq!(status(&cx, &app), stay(2), "{look:?}");
+        // Within the view's 8 px the pointer is still on the last click.
+        for by in [3., 7.] {
+            assert_eq!(hover(&mut cx, &mut app, px + dvec2(by, 0.)), stay(2), "{look:?}, {by} px");
+            assert_eq!(press(&mut cx, &mut app, px + dvec2(by, 0.)), stay(2), "{look:?}, {by} px");
+            assert_eq!(corners(&app).len(), 2, "{look:?}, {by} px");
+        }
+        // At 12 px it has left, without Alt: the cue measures to where the click then lands.
+        let cue = hover(&mut cx, &mut app, px + dvec2(12., 0.));
+        assert!(cue.starts_with("Segment "), "{look:?} ({per_mm} px to the mm): {cue}");
+        let lands = blank_point(&app);
+        assert_ne!(lands, [20., 0.], "{look:?}");
+        press(&mut cx, &mut app, px + dvec2(12., 0.));
+        assert_eq!(corners(&app), vec![[0., 0.], [20., 0.], lands], "{look:?}");
     }
-    // At 12 px it has left, without Alt: the cue measures to where the click then lands.
-    let cue = hover(&mut cx, &mut app, px + dvec2(12., 0.));
-    assert!(cue.starts_with("Segment "), "{cue}");
-    let lands = blank_point(&app);
-    assert_ne!(lands, [20., 0.]);
-    press(&mut cx, &mut app, px + dvec2(12., 0.));
-    assert_eq!(corners(&app), vec![[0., 0.], [20., 0.], lands]);
 }
