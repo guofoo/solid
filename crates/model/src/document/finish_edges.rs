@@ -166,3 +166,50 @@ impl Document {
         })
     }
 }
+
+/// A length as the panels show it: up to three decimals, no trailing zeros.
+fn millimetres(v: f64) -> String {
+    let mut text = format!("{v:.3}");
+    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) { text.pop(); }
+    text
+}
+
+impl Document {
+    /// What a row says of a stored edge found with an end it was picked at no longer at it
+    /// (N-162): "Fillet 1: Extrude 1 edge (Line 4 / Line 5) no longer ends at the top of Box 2
+    /// where it was picked; it is rounded from end to end, 100 mm". The end named, and the
+    /// length now; true whether the edge grew (N-158) or only that end's face is no longer
+    /// made (N-151). A sketch's says only the edge's length now ("the edge is 100 mm now"): a
+    /// line drawn on a whole edge runs its length, an arc on a rim that became whole keeps its
+    /// extent (N-142). None for a row that is not a Fillet, a Chamfer or a sketch.
+    pub fn unheld_end_words(&self, end: &solid_engine::UnheldEnd) -> Option<String> {
+        let item = self.item(end.owner)?;
+        let length = millimetres(end.length);
+        let now = match &item.kind {
+            Kind::Fillet { .. } => format!("it is rounded from end to end, {length} mm"),
+            Kind::Chamfer { .. } => format!("it is bevelled from end to end, {length} mm"),
+            Kind::Sketch(_) => format!("the edge is {length} mm now"),
+            _ => return None,
+        };
+        let mut edge = end.name.clone();
+        self.describe_pick(&mut edge);
+        let mut at: Vec<String> = end.missing.iter().map(|face| {
+            if self.item(face.item).is_none() && !end.name.removed_owners.contains_key(&face.item) {
+                return "a face that is no longer made".to_owned();
+            }
+            let mut one = PickName::new(vec![face.clone()], String::new());
+            one.removed_owners = end.name.removed_owners.clone();
+            let words = self.pick_description(&one);
+            // A curve its sketch no longer has (deleted, or drawn again as a new curve) has no
+            // name to give: "Curve 5" is the words' stand-in.
+            match face.curve.map(|c| format!(" along Curve {c}")) {
+                Some(stand_in) if words.ends_with(&stand_in) =>
+                    format!("{} along a curve no longer in its sketch", &words[..words.len() - stand_in.len()]),
+                _ => words,
+            }
+        }).collect();
+        at.dedup();
+        Some(format!("{}: {} no longer ends at {} where it was picked; {now}",
+            item.name, edge.description, at.join(" and ")))
+    }
+}

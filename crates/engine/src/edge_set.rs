@@ -70,6 +70,33 @@ impl StoredEdge {
     }
 }
 
+/// A stored edge found on a body with an end it was picked at no longer at it (N-162,
+/// `edge_match::unheld`): the edge it follows now runs past where it was picked, or that end's
+/// face is no longer made. The row says so, for as long as it is so, until the edge is picked
+/// again.
+#[derive(Clone, Debug, PartialEq)]
+pub struct UnheldEnd {
+    /// The row whose stored edge it is (0 when asked of a body directly).
+    pub owner: u64,
+    /// The stored name.
+    pub name: PickName,
+    /// The faces at its stored ends that no longer stand at the edge found.
+    pub missing: Vec<crate::SurfaceName>,
+    /// The length of the edge found, mm.
+    pub length: f64,
+}
+
+impl Mesh {
+    /// Whether the edge stored as `name` is found on this exact body, by the one rule, with an
+    /// end it was picked at no longer at it; `others` as for the build.
+    pub fn unheld_end(&self, name: &PickName, others: &[&PickName]) -> Option<UnheldEnd> {
+        if !self.exact { return None; }
+        let (i, missing) = crate::bindings::index_of_edge_ends(self, name, "Edge", "", others).ok()?;
+        if missing.is_empty() { return None; }
+        Some(UnheldEnd { owner: 0, name: name.clone(), missing, length: self.edge_info.get(i)?.length })
+    }
+}
+
 /// Two lasting names of one edge: the faces it lies between and the faces at its ends. A set of
 /// a Fillet's or a Chamfer's edges never holds one edge twice (review L, finding 2).
 pub fn same_edge_name(a: Option<&PickName>, b: Option<&PickName>) -> bool {

@@ -13,7 +13,7 @@ mod display;
 pub mod measurement;
 mod combination;
 pub use combination::CombinationReport;
-pub use edge_set::{same_edge_name, LostAs, NamedEdge, StoredEdge};
+pub use edge_set::{same_edge_name, LostAs, NamedEdge, StoredEdge, UnheldEnd};
 mod exact;
 mod exact_cost;
 mod digits;
@@ -376,6 +376,9 @@ pub struct Mesh {
     /// The entries of Hole rows in this body's history that were left out because they have
     /// nothing to cut (`hole_copies`), with their words.
     pub left_out: Vec<LeftOutCopy>,
+    /// The stored edges of this body's rows found with an end they were picked at no longer
+    /// at them (N-162): a Fillet's or a Chamfer's edge, a sketch's projected line.
+    pub unheld_ends: Vec<UnheldEnd>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     // Apply STL placement before narrowing tessellation coordinates to f32.

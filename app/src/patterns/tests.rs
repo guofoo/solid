@@ -1925,3 +1925,33 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
 mod source_timing;
 
 mod circular_axis;
+
+/// N-162: a row whose stored edge its build found with an end it was picked at no longer at
+/// it says so by the path a row's count takes: its row's suffix, and its panel's and the
+/// status's words; a sketch's row, from the body built on it (review AG's G1 and G2 parts).
+#[test]
+fn a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice() {
+    let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
+    for (file, rows) in [
+        ("s1-h0-left-line-dragged-to-6.solid", vec![("Fillet 1", "Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm")]),
+        ("b1-bracket-circle-60.solid", vec![
+            ("Sketch 4", "Sketch 4: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now"),
+            ("Fillet 1", "Fillet 1: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm")]),
+        ("b0-bracket-circle-50.solid", vec![]),
+    ] {
+        let mut s = State::default();
+        s.doc = solid_model::Document::open(&parts.join(file)).unwrap();
+        let root = s.doc.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+        let built = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+        assert!(built.exact, "{file}");
+        s.accept_body(root, Ok(built));
+        let named = |name: &str| s.doc.items().iter().find(|i| i.name == name).unwrap().id;
+        // In the tree's order: the slot's sketch comes before the Fillet.
+        let suffixed: Vec<String> = s.tree_rows().iter().filter(|r| r.name.ends_with("(ends elsewhere)")).map(|r| r.name.clone()).collect();
+        let expected: Vec<String> = rows.iter().map(|(row, _)| format!("{row} (ends elsewhere)")).collect();
+        assert_eq!(suffixed, expected, "{file}");
+        for (row, words) in &rows {
+            assert_eq!(s.change_notice(named(row)).as_deref(), Some(*words), "{file}: {row}");
+        }
+    }
+}

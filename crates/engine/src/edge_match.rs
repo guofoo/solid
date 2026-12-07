@@ -31,6 +31,10 @@
 //! piece that ever lay between them lay on it, and the stored ends are not asked. A piece picked
 //! then takes the whole edge once what cut it no longer does (a bracket's gussets moved off its
 //! inside corner).
+//!
+//! And (N-162): an edge found here whose stored end no longer stands at it ([`unheld`]: the
+//! whole edge above, or a piece whose silent end was excused) is said on its row, by the end
+//! that is not there and the length now, for as long as it is so.
 use crate::names::NodeTag;
 use crate::{PickName, SurfaceName};
 use std::collections::HashSet;
@@ -240,6 +244,22 @@ pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clon
     EdgeMatch::Split
 }
 
+/// The faces a stored end named that no longer stand at either end of the edge `i` it was
+/// found on (N-162): each end of the name that named a face beside the edge's own two, none of
+/// which stands at `i`, gives its faces. Empty when the edge still ends where it was picked (a
+/// piece still between its stored ends, an edge picked whole). Asked only of an edge `find`
+/// found; the words of the row then say which end is no longer there, and the length now.
+pub(crate) fn unheld(name: &PickName, i: usize, cx: &Context) -> Vec<SurfaceName> {
+    let mut missing = Vec::new();
+    for end in &name.ends {
+        let told: Vec<&SurfaceName> = end.iter().filter(|f| !name.faces.contains(f)).collect();
+        if !told.is_empty() && !told.iter().any(|f| (cx.at_end)(i, f)) {
+            missing.extend(told.into_iter().cloned());
+        }
+    }
+    missing
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -347,6 +367,32 @@ mod tests {
         let mut far_edge = piece(face(2, "top", None), face(2, "bottom", None));
         far_edge.faces = far.faces.clone();
         assert_eq!(run(&[far_edge], &far, Some(&m), &[]), EdgeMatch::Changed);
+    }
+
+    /// N-162: an edge found whose stored end no longer stands at it names that end; a piece
+    /// still between its stored ends, and an edge picked whole, name none.
+    #[test]
+    fn an_end_no_longer_at_the_edge_found_is_named_and_only_it() {
+        let side = |c| face(2, "side", Some(c));
+        let unheld_of = |now: &PickName, stored: &PickName| {
+            let edges = [now.clone()];
+            let at_end = |i: usize, f: &SurfaceName| edges[i].ends.iter().flatten().any(|g| g == f);
+            let cx = Context { same: &|a, b| a == b, makers: None, at_end: &at_end, others: &[], near: None, whole: &|_| false, end_faces: &|_, _| vec![] };
+            unheld(stored, 0, &cx)
+        };
+        let named = |ends: [Vec<SurfaceName>; 2]| {
+            let mut n = PickName::new(vec![side(4), side(5)], String::new());
+            n.ends = ends.into();
+            n
+        };
+        let whole = named([vec![side(4), side(5), face(2, "top", None)], vec![side(4), side(5), face(2, "bottom", None)]]);
+        let piece = named([vec![face(2, "top", None)], vec![face(7, "wall", None)]]);
+        assert_eq!(unheld_of(&whole, &piece), vec![face(7, "wall", None)]);
+        assert_eq!(unheld_of(&whole, &whole), vec![]);
+        let still = named([vec![side(4), side(5), face(2, "top", None)], vec![side(4), side(5), face(7, "wall", None)]]);
+        assert_eq!(unheld_of(&still, &piece), vec![]);
+        // An end that named only the edge's own faces tells nothing.
+        assert_eq!(unheld_of(&whole, &named([vec![side(4)], vec![face(2, "bottom", None)]])), vec![]);
     }
 
     #[test]

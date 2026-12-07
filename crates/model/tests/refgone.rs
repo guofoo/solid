@@ -26,7 +26,7 @@ fn by_name(d: &Document, name: &str) -> ItemId {
 /// What a document builds: each failing or waiting row with its sentence (tree order), and
 /// the volume of each part.
 #[derive(Clone, Debug, PartialEq)]
-struct Built { failing: Vec<(String, String)>, volumes: Vec<f64>, written: Vec<String> }
+struct Built { failing: Vec<(String, String)>, volumes: Vec<f64>, written: Vec<String>, says: Vec<String> }
 
 fn built(d: &Document) -> Built { built_with(d).0 }
 
@@ -52,7 +52,8 @@ fn built_with(d: &Document) -> (Built, Vec<HistoryBuild>) {
         }
         histories.push(history);
     }
-    (Built { failing, volumes, written }, histories)
+    let says = histories.iter().flat_map(|h| unheld_in(d, h)).collect::<Vec<_>>();
+    (Built { failing, volumes, written, says }, histories)
 }
 
 /// The diagnosis's three counts over the stored edge references (two faces) of every row:
@@ -104,7 +105,9 @@ impl Built {
     fn line(&self, cell: &str) -> String {
         let volumes: Vec<_> = self.written.iter().zip(&self.volumes).map(|(w, v)| format!("{w} ({v:.4})")).collect();
         let rows: Vec<_> = self.failing.iter().map(|(n, w)| format!("{n}: {w}")).collect();
-        format!("{cell} | {} | {}", volumes.join(" "), rows.join(" ; "))
+        let line = format!("{cell} | {} | {}", volumes.join(" "), rows.join(" ; "));
+        // What the rows say of an edge found with an end it was picked at no longer at it (N-162).
+        if self.says.is_empty() { line } else { format!("{line} | says: {}", self.says.join(" ; ")) }
     }
 }
 
@@ -1043,4 +1046,88 @@ fn bracket_a_point_on_the_end_of_the_projected_corner_goes_with_the_end() {
         b.failing, pt(&d.sketch_geometry(sketch4).unwrap(), p));
     assert!(b.failing.is_empty(), "{b:?}");
     assert!((p_60[0] - end_60[0]).hypot(p_60[1] - end_60[1]) < 1e-6, "the point keeps to the end");
+}
+
+// ---------------------------------------------------------------- the row says it (N-162)
+
+/// What the rows of one part's history say of their stored edges found with an end they were
+/// picked at no longer at them (N-162), from every row's body the build made: each sentence
+/// once, sorted.
+fn unheld_in(d: &Document, h: &HistoryBuild) -> Vec<String> {
+    let mut words: Vec<String> = vec![];
+    for row in h.rows.values() {
+        for end in row.mesh.iter().flat_map(|m| &m.unheld_ends) {
+            if let Some(w) = d.unheld_end_words(end).filter(|w| !words.contains(w)) { words.push(w); }
+        }
+    }
+    words.sort();
+    words
+}
+
+fn open_07(file: &str) -> Document { open_at(&format!("../2026-12-07/review-ag-2-parts/{file}")) }
+
+/// The round of a 2 mm Fillet on a square edge, per mm of its length, by hand.
+const ROUND_2: f64 = 4. - std::f64::consts::PI;
+
+const BRACKET_FILLET: &str = "Fillet 1: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm";
+const BRACKET_SKETCH: &str = "Sketch 4: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now";
+
+/// N-162, by cell: a stored edge found with an end it was picked at no longer at it says so
+/// on its row (the end named, the length now), for as long as it is so and until it is picked
+/// again; a piece still between its stored ends and an edge picked whole say nothing. Each
+/// cell: the document, what its rows say, its volume against the hand figure.
+#[test]
+fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
+    let bracket_at = |length: f64| {
+        let mut d = open_at("by-hand-11/parts/bracket.solid");
+        d.sketch_set_dimension(by_name(&d, "Sketch 1"), 7, length).unwrap();
+        d
+    };
+    let hole_deleted = || {
+        let mut b = block(&[LEFT]);
+        let cut1 = b.d.inputs_of(b.cut2)[0].id;
+        b.d.delete_unasked(&[cut1], &Default::default()).unwrap();
+        b
+    };
+    let (g1, g1_box) = ("Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm",
+        "Fillet 1: Box 1 edge (front / top) no longer ends at the wall of Cylinder 1 where it was picked; it is rounded from end to end, 44 mm");
+    let gone = "Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the wall of Cylinder 1 (removed) where it was picked; it is rounded from end to end, 100 mm";
+    // (cell, document, what its rows say, its volume, by hand)
+    let cells: Vec<(&str, Document, Vec<&str>, f64)> = vec![
+        ("the bracket as made (Length 1 50)", bracket_at(50.), vec![], 96115.921),
+        ("the bracket, Length 1 60", bracket_at(60.), vec![BRACKET_FILLET, BRACKET_SKETCH], 106177.726),
+        ("G2: the bracket's hole from the corner's end, at 50", open_07("b0-bracket-circle-50.solid"), vec![], 96115.921 - std::f64::consts::PI * 9. * 8.),
+        ("G2: the same at 60", open_07("b1-bracket-circle-60.solid"), vec![BRACKET_FILLET, BRACKET_SKETCH], 106177.726 - std::f64::consts::PI * 9. * 8.),
+        ("G1: the block's left line dragged to x 6", open_07("s1-h0-left-line-dragged-to-6.solid"), vec![g1], 44. * 40. * 20. - 500. - 44. * ROUND_2),
+        ("G1: the Box form", open_07("p1-1-block-left-end-past-hole.solid"), vec![g1_box], 35200. - 44. * ROUND_2),
+        ("the hole deleted", hole_deleted().d, vec![gone], 80000. - 500. - 100. * ROUND_2),
+        ("a piece still a piece", block(&[LEFT]).d, vec![], f64::NAN),
+        ("an edge picked whole", block(&[[0., -20., 0.]]).d, vec![], 80000. - 500. - std::f64::consts::PI * 25. * 20. / 2. - 100. * ROUND_2),
+    ];
+    let mut differ = vec![];
+    for (cell, d, says, by_hand) in &cells {
+        let b = built(d);
+        assert!(b.failing.is_empty(), "{cell}: {b:?}");
+        if b.says != *says { differ.push(format!("{cell}:\n  says     {:?}\n  expected {says:?}", b.says)); }
+        assert!(by_hand.is_nan() || (b.volumes[0] - by_hand).abs() < 1e-3, "{cell}: {} by hand {by_hand}", b.volumes[0]);
+    }
+    assert!(differ.is_empty(), "{}", differ.join("\n"));
+}
+
+/// Until the edge is picked again (N-162): the hole deleted, the edge picked again on the body
+/// before the Fillet. It says nothing, and the volume is the same.
+#[test]
+fn an_edge_picked_again_says_nothing() {
+    let mut b = block(&[LEFT]);
+    let cut1 = b.d.inputs_of(b.cut2)[0].id;
+    b.d.delete_unasked(&[cut1], &Default::default()).unwrap();
+    let before = built(&b.d);
+    assert_eq!(before.says.len(), 1, "{before:?}");
+    let input = b.d.inputs_of(b.fillet)[0].id;
+    let stock = stock_mesh(&b.d, input);
+    let name = stock.edge_name(stock.edge_at(LEFT).unwrap() as usize);
+    b.d.set_pick_names(b.fillet, vec![name]);
+    let after = built(&b.d);
+    assert_eq!(after.says, Vec::<String>::new());
+    assert!((after.volumes[0] - before.volumes[0]).abs() < 1e-6, "{after:?} {before:?}");
 }

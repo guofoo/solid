@@ -691,10 +691,57 @@ impl State {
         Some(seed.id)
     }
 
+    /// The old name of [`State::row_notes`], which once returned only a count. Its callers
+    /// (combine.rs, combine/tree.rs, history.rs, replies.rs) keep it until the branch in review
+    /// there has merged (N-162); a new caller asks `row_notes`.
+    pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
+        self.row_notes(id)
+    }
+
+    /// What a row's last build says of it beside its volume, as the row's suffix and the words
+    /// for its panel and the status: the entries it left out because they have nothing to cut
+    /// ("3 of 4 cut"), and a stored edge it follows found with an end it was picked at no
+    /// longer at it ("ends elsewhere", N-162). A row with both says both.
+    pub(super) fn row_notes(&self, id: ItemId) -> Option<(String, String)> {
+        let counted = self.counted_copies(id);
+        let unheld = self.unheld_end_words(id);
+        match (counted, unheld) {
+            (None, None) => None,
+            (Some(counted), None) => Some(counted),
+            (None, Some(words)) => Some(("ends elsewhere".into(), words)),
+            (Some((caption, count)), Some(words)) => Some((format!("{caption}, ends elsewhere"), format!("{count}. {words}"))),
+        }
+    }
+
+    /// The words for each stored edge of this row (a Fillet's, a Chamfer's, a sketch's line)
+    /// that its build found with an end it was picked at no longer at it (N-162), from the
+    /// row's own body or, for a sketch, from a body built on it. None while the row has failed
+    /// (its failure speaks) or is switched off.
+    pub(super) fn unheld_end_words(&self, id: ItemId) -> Option<String> {
+        let item = self.doc.item(id)?;
+        if item.suppressed || self.failures.contains_key(&id) { return None; }
+        let own = match self.bodies.get(&id) {
+            Some(body) if body.current => Some(&body.mesh.unheld_ends),
+            Some(_) => return None,
+            None => self.nested_measures.get(&id).map(|m| &m.unheld_ends),
+        };
+        let mine = |ends: &Vec<solid_engine::UnheldEnd>| ends.iter().any(|u| u.owner == id);
+        let ends = own.or_else(|| {
+            // A sketch has no body of its own: a body built on it carries its lines.
+            self.bodies.values().filter(|b| b.current).map(|b| &b.mesh.unheld_ends)
+                .chain(self.nested_measures.values().map(|m| &m.unheld_ends)).find(|e| mine(e))
+        })?;
+        let mut words: Vec<String> = Vec::new();
+        for end in ends.iter().filter(|u| u.owner == id) {
+            if let Some(w) = self.doc.unheld_end_words(end).filter(|w| !words.contains(w)) { words.push(w); }
+        }
+        (!words.is_empty()).then(|| words.join(". "))
+    }
+
     /// The entries this row made that its last build left out because they have nothing to
     /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
     /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
-    pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
+    fn counted_copies(&self, id: ItemId) -> Option<(String, String)> {
         let item = self.doc.item(id)?;
         if item.suppressed || self.doc.repeats_nothing(id) { return None; }
         let failed = self.failures.get(&id);

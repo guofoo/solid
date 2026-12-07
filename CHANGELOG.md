@@ -399,7 +399,7 @@ engineer who did not write it before it merged (decision N-101).
   - The table of two parts that fail alike cannot see a sentence folded into another: it
     passes with the old folding put back.
 
-**An edge that is on the screen is found again** (decisions N-135, N-142, N-146, N-151, N-154, N-158, branch `refgone`)
+**An edge that is on the screen is found again** (decisions N-135, N-142, N-146, N-151, N-154, N-158, N-162, branch `refgone`)
 
 - *What the designer did and saw* (the tenth by-hand session's worst finding; v0.34.1's
   known problem "A sketch calls an edge of the part 'gone' that is on the screen" is
@@ -426,13 +426,6 @@ engineer who did not write it before it merged (decision N-101).
   asked by a sketch's references to the part, by Fillet and Chamfer, by a pattern's
   direction or axis and by every other build that finds an edge by its name, and Delete's
   bar reads it too.
-- *Not on a piece that was not picked* (review AG, F1). A Fillet on the piece of an edge
-  between a notch and a hole, the notch's rectangle drawn again wider past the hole: the
-  Fillet now says "Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved
-  pick needs a replacement." and nothing is rounded (74612.770 mm3, by hand). Before, it
-  rounded the other piece, from the hole to the block's far end, without a word. The same
-  for a piece whose end line was drawn again and which a later cut then took away
-  (41726.426 mm3).
 - *A length changed: the whole edge of one feature* (N-158, by-hand session 12). The
   bracket: Sketch 1's Length 1 from 50 to 60. The upright moves 10 mm out; the two gussets,
   fixed where they were drawn, now stand on the base short of it, and the inside corner
@@ -446,8 +439,25 @@ engineer who did not write it before it merged (decision N-101).
   the slot stays where it was, 22 mm above the corner, and Fillet 1 rounds the whole corner:
   106177.726 mm3, by hand. The price: a piece picked becomes the whole edge once what cut it
   no longer does. Fillet 1 rounds 100 mm of the corner, not the 68 mm between the gussets,
-  as when the feature that cut an edge is deleted. One gusset moved off and one left: two
-  pieces stand, and the Fillet says "has changed its ends" and rounds nothing.
+  as when the feature that cut an edge is deleted. The whole edge can lie where the piece
+  that was not picked stood: a block with a hole through its front, Fillet 1 on the piece
+  left of the hole, the block's left line dragged past the hole to x 6; the one edge left,
+  44 mm, is rounded (review AG, G1; 34662.230 mm3, by hand; `main` said "is gone"). One
+  gusset moved off and one left: two pieces stand, and the Fillet says "has changed its
+  ends" and rounds nothing.
+- *The row says so* (N-162). A Fillet's, a Chamfer's or a sketch's edge found with an end it
+  was picked at no longer at it says so on its row, as a notice and not a failure, for as
+  long as it is so (a reopened file says it too) and until the edge is picked again: the
+  row reads "Fillet 1 (ends elsewhere)", and its panel and the status "Fillet 1: Extrude 1
+  edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2,
+  copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm"; the
+  slot's sketch, "Sketch 4: ... where it was picked; the edge is 100 mm now". The same for
+  G1 (44 mm, "no longer ends at the side of Extrude 2 along Circle 1") and for a hole
+  deleted ("no longer ends at the wall of Cylinder 1 (removed)", 100 mm). The Edges panel
+  says it in its count ("1 edge, 1 ending elsewhere") and its status line. A piece still
+  between the ends it was picked at, and an edge picked whole, say nothing. The words name
+  the end that is not there and the length now; they do not say the edge grew, which a
+  name cannot tell from an end's face no longer made.
 - *The designer's line drawn again, now.* "Delete Union 1 only": the window's sketch builds;
   Hole 1 and Chamfer 1 fail, which the bar names, and Fillet 1, which now finds its edges, is
   refused by the kernel ("cannot close the corner at (141.114, -3.000, -11.948)"). Line 2 of
@@ -500,17 +510,28 @@ engineer who did not write it before it merged (decision N-101).
   (798, 6 and 23 under N-151 alone: the one cell that changes is both lines beside Arc 1
   drawn again). With N-151's refusal taken out, the three cells of F1 and F2 fail; with the
   bar's reading of the ends taken out, F2's bar fails; with N-158 taken out, the bracket's
-  two cells, the two gussets' cell and the cell of both lines drawn again fail.
+  two cells, the two gussets' cell and the cell of both lines drawn again fail. The table
+  records what each cell's rows say of an edge that ends elsewhere (N-162): four cells say
+  it, all of them the window's sketch on the boss's rim: the web's end made larger than its
+  boss, and the boss made smaller (the rim became whole, N-142: "the edge is 75.398 mm
+  now"), and a notch in the line at the rim's end, and taken out again (that line is a new
+  curve: "no longer ends at the side of Extrude 1 along a curve no longer in its sketch"). Nine more cells hold the notice against hand figures: the bracket at 50
+  (none) and at 60, G2's hole at 50 (none) and at 60, G1 and its Box form, the hole
+  deleted, and saying none: a piece still a piece, an edge picked whole; and one more, the
+  edge picked again (none). With the notice taken out, these fail, and the window's test of
+  the row's suffix and words.
 - *Left as known*. A reference whose two ends are both silent is refused where two pieces
   stand between its faces: the link's half rim at Arc 1 after Line 2 is drawn again (above).
-  Pick the edge again, or wait for `redraw1`. A sketch point tied to the end of a projected
-  edge whose piece became the whole edge goes with the end, without a word: on the
-  bracket, a point on the end of the projected corner moves 16 mm, from the gusset to the
-  part's end. Delete's bar reads N-151 from the rows' profiles but not N-158, which needs
+  Pick the edge again, or wait for `redraw1`. What is built from the end of a projected edge
+  whose piece became the whole edge moves with that end: on the bracket, a point on the end
+  of the projected corner moves 16 mm, from the gusset to the part's end, and a hole drawn
+  from that point moves with it (review AG, G2: 95889.726 mm3 at 50, 105951.531 at 60, the
+  same hole 16 mm to the left). The sketch's row says that its line no longer ends where it
+  was picked, not that the point or the hole moved. A sketch that no feature uses says
+  nothing, since its words come from a body built on it; a sketch on a free plane that
+  projects the part says nothing either. Delete's bar reads N-151 from the rows' profiles but not N-158, which needs
   the body (how many edges stand between the two faces, and where the one left ends): it may
-  name a row whose edge the build then finds whole. No cell of the delete table does so. A Fillet on a piece whose far end's face is gone and whose
-  near end is the block's own side takes the whole edge once the piece's other end goes
-  (a hole deleted: the round runs the length of the edge), without a word. An edge whose
+  name a row whose edge the build then finds whole. No cell of the delete table does so. An edge whose
   end a feature inserted before it has clipped is refused ("has changed its ends"). A
   closed rim between other kinds of faces (a flat face and a fillet's round, two cylinders)
   is refused as "has changed its ends" when it became whole. A face named by a curve that

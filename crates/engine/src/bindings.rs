@@ -13,6 +13,9 @@ pub(crate) struct Hint {
     names: Vec<Option<PickName>>,
     clicks: Vec<FacePick>,
     resolved: Vec<FacePick>,
+    /// A finishing row's edges found with an end they were picked at no longer at them
+    /// (N-162), said again whenever the hint is reused.
+    unheld: Vec<crate::UnheldEnd>,
 }
 
 pub(crate) type DrillHits = Vec<(f64, FacePick, bool)>;
@@ -53,6 +56,7 @@ pub(crate) struct Bindings {
     /// Entries of Hole rows left out because they have nothing to cut (`hole_copies`).
     pub left_out: Vec<crate::LeftOutCopy>,
     pub hole_counts: Vec<crate::HoleCount>,
+    pub unheld_ends: Vec<crate::UnheldEnd>,
     // The Hole row tagged next is Up to Next: its entries land with their depths.
     to_next: bool,
 }
@@ -86,17 +90,28 @@ pub(crate) struct EdgeAsk<'a> {
     whole: &'a dyn Fn(usize) -> bool,
     end_faces: &'a dyn Fn(usize, usize) -> Vec<crate::SurfaceName>,
     others: &'a [&'a PickName],
+    /// Filled when the one rule finds the edge: its stored ends no longer at it (N-162).
+    unheld: &'a std::cell::RefCell<Vec<crate::SurfaceName>>,
 }
 
 /// An edge of `mesh` by its stored name: the lookup behind [`Mesh::named_edge`] alone.
 pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &str, others: &[&PickName]) -> Result<usize, BuildError> {
+    index_of_edge_ends(mesh, name, label, help, others).map(|(i, _)| i)
+}
+
+/// [`index_of_edge`], and the faces of the stored ends that no longer stand at the edge found
+/// (`edge_match::unheld`, N-162): empty unless the one rule found it so.
+pub(crate) fn index_of_edge_ends(mesh: &Mesh, name: &PickName, label: &str, help: &str, others: &[&PickName])
+    -> Result<(usize, Vec<crate::SurfaceName>), BuildError> {
     let part = |i: usize| mesh.part_edges.iter().find(|p| p.display_edge == Some(i));
     // The faces met at each end of a display edge, from the part edge it shows.
     let at_end = |i: usize, f: &crate::SurfaceName| part(i).is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
     let whole = |i: usize| part(i).is_some_and(|p| mesh.whole_rim(p));
     let end_faces = |i: usize, k: usize| part(i).map(|p| p.corner_faces[k].clone()).unwrap_or_default();
-    let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, end_faces: &end_faces, others };
-    index(mesh.edge_candidates(), name, label, help, Some(ask))
+    let unheld = std::cell::RefCell::new(Vec::new());
+    let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, end_faces: &end_faces, others, unheld: &unheld };
+    let i = index(mesh.edge_candidates(), name, label, help, Some(ask))?;
+    Ok((i, unheld.into_inner()))
 }
 
 /// A face (`edge` None) or an edge by its stored name. An edge that its literal name and the
@@ -166,10 +181,14 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
     if let Some(ask) = edge.filter(|_| name.faces.len() == 2 && name.corner_first().is_none()) {
         use crate::edge_match::{find, Context, EdgeMatch};
         let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
-        let found = find(names.clone(), name, &Context { same: &same, makers: ask.makers, at_end: ask.at_end,
-            others: ask.others, near: None, whole: ask.whole, end_faces: ask.end_faces });
+        let cx = Context { same: &same, makers: ask.makers, at_end: ask.at_end,
+            others: ask.others, near: None, whole: ask.whole, end_faces: ask.end_faces };
+        let found = find(names.clone(), name, &cx);
         let words = match found {
-            EdgeMatch::Found(i) => return Ok(i),
+            EdgeMatch::Found(i) => {
+                *ask.unheld.borrow_mut() = crate::edge_match::unheld(name, i, &cx);
+                return Ok(i);
+            }
             EdgeMatch::Split => return Err(BuildError::new(format!("{} {split_help}", found.words(&name.description).unwrap_or_default())).with_feature(label)),
             other => other.words(&name.description).unwrap_or_default(),
         };
@@ -600,6 +619,7 @@ impl Bindings {
                 names: vec![Some(on.name.clone())],
                 clicks: vec![],
                 resolved: vec![],
+                unheld: vec![],
                 plane: Some((on.grid, frame, on.outline_bounds)),
             });
         }
@@ -952,6 +972,7 @@ impl Bindings {
 
             let mut resolved = clicks.clone();
             let mut names = Vec::new();
+            let mut unheld = Vec::new();
             for (i, &click) in clicks.iter().enumerate() {
                 let saved = tag.picks.get(i).and_then(Option::as_ref);
                 let mut name = if tag.capture {
@@ -988,7 +1009,12 @@ impl Bindings {
                     // An edge's name is resolved by the one answer Edges also shows (review I3).
                     let id = if edge {
                         let others: Vec<&PickName> = tag.picks.iter().flatten().collect();
-                        mesh.require_finish_edge(n, click.point, &tag.label, &others)?
+                        let id = mesh.require_finish_edge(n, click.point, &tag.label, &others)?;
+                        // Found with an end it was picked at no longer at it: the row says so (N-162).
+                        if let Some(end) = mesh.unheld_end(n, &others) {
+                            unheld.push(crate::UnheldEnd { owner: tag.item, ..end });
+                        }
+                        id
                     } else {
                         mesh.pick_index(n, edge, &tag.label)?
                     };
@@ -1024,8 +1050,12 @@ impl Bindings {
                 names,
                 clicks,
                 resolved,
+                unheld,
             }
         };
+        for end in &hint.unheld {
+            if !self.unheld_ends.iter().any(|u| u.owner == end.owner && u.name == end.name) { self.unheld_ends.push(end.clone()); }
+        }
         match feature {
             Solid::Fillet { edges, .. } | Solid::Chamfer { edges, .. } => {
                 for (p, r) in edges.iter_mut().zip(&hint.resolved) {

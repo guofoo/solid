@@ -348,6 +348,37 @@ impl ReferenceSketch {
     /// curve as this sketch last held it (stored, so two builds of one document agree).
     fn find_edge<'e>(&self, edges: &'e [ProjectedEdge], source: Option<u64>, curve: CurveId, name: &PickName,
         others: &[&PickName]) -> Result<(&'e ProjectedEdge, bool), String> {
+        self.find_edge_ends(edges, source, curve, name, others, &mut Vec::new())
+    }
+
+    /// The stored lines of this sketch found on `edges` with an end they were picked at no
+    /// longer at them (N-162, `edge_match::unheld`), for the sketch's row; `owner` is the
+    /// sketch. A corner, read by its own stored ends, is not one.
+    pub(crate) fn unheld_ends(&self, edges: &[ProjectedEdge], owner: u64) -> Vec<crate::UnheldEnd> {
+        let others: Vec<&PickName> = self.curves.iter().map(|r| &r.2).collect();
+        self.curves.iter().filter(|(_, _, name)| name.corner_first().is_none() && name.faces.len() == 2)
+            .filter_map(|(curve, _, name)| {
+                let source = self.sources.iter().find(|r| r.0 == *curve).map(|r| r.1);
+                let mut missing = Vec::new();
+                let (edge, _) = self.find_edge_ends(edges, source, *curve, name, &others, &mut missing).ok()?;
+                let length = match edge.curve {
+                    // A sketch projects only edges parallel to its plane: their own length.
+                    Some(crate::ProjectedCurve::Line { a, b }) => (b[0] - a[0]).hypot(b[1] - a[1]),
+                    Some(crate::ProjectedCurve::Circle { radius, .. }) => std::f64::consts::TAU * radius,
+                    Some(crate::ProjectedCurve::Arc { center, start, end, clockwise }) => {
+                        let at = |p: P2| (p[1] - center[1]).atan2(p[0] - center[0]);
+                        let sweep = (at(end) - at(start)).rem_euclid(std::f64::consts::TAU);
+                        let sweep = if clockwise { std::f64::consts::TAU - sweep } else { sweep };
+                        (start[0] - center[0]).hypot(start[1] - center[1]) * sweep
+                    }
+                    None => edge.trace.windows(2).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum(),
+                };
+                (!missing.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing, length })
+            }).collect()
+    }
+
+    fn find_edge_ends<'e>(&self, edges: &'e [ProjectedEdge], source: Option<u64>, curve: CurveId, name: &PickName,
+        others: &[&PickName], unheld: &mut Vec<crate::SurfaceName>) -> Result<(&'e ProjectedEdge, bool), String> {
         use crate::edge_match::{find, Context, EdgeMatch};
         let pool = || edges.iter().enumerate().filter(|(_, e)| e.source == source).map(|(i, e)| (i, &e.name));
         let Some((_, probe)) = edges.iter().enumerate().find(|(_, e)| e.source == source) else {
@@ -365,8 +396,12 @@ impl ReferenceSketch {
             .any(|g| probe.same_faces(std::slice::from_ref(g), std::slice::from_ref(f)));
         let whole = |i: usize| edges[i].whole;
         let end_faces = |i: usize, k: usize| edges[i].corner_faces[k].clone();
-        match find(pool(), name, &Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near), whole: &whole, end_faces: &end_faces }) {
-            EdgeMatch::Found(i) => Ok((&edges[i], false)),
+        let cx = Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near), whole: &whole, end_faces: &end_faces };
+        match find(pool(), name, &cx) {
+            EdgeMatch::Found(i) => {
+                *unheld = crate::edge_match::unheld(name, i, &cx);
+                Ok((&edges[i], false))
+            }
             EdgeMatch::Gone => Err("is gone".into()),
             EdgeMatch::Split => Err("has split".into()),
             EdgeMatch::Changed => Err("has changed its ends".into()),
