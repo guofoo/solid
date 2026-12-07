@@ -1,7 +1,7 @@
-# Review Z, `solver1` at `@HEAD@`: the close of a heavy sketch takes a trial's result (decision N-156, point 1)
+# Review Z, `solver1` at `baafda31`: the close of a heavy sketch takes a trial's result (decision N-156, point 1)
 
 To reviewer Z (the same reviewer; you wrote none of this code), resumed in
-/Users/edwardtan/git/solid-new/.worktrees/reviewB , which is detached at `@HEAD@`: the
+/Users/edwardtan/git/solid-new/.worktrees/reviewB , which is detached at `baafda31`: the
 branch `solver1` with `main` merged into it. You know this solver from `exact2a`. A
 repair is reviewed on its branch before it merges (N-101); a review is **clean** when it
 confirms no loss of work, no wrong part or number and no false sentence. You change and
