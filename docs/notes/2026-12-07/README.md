@@ -1083,3 +1083,18 @@ tree) count for `6a63bd06`.
 - **Review AG's sixth read of `refgone2`** (`review-ag-refgone-6.md`): clean on
   everything it ran; the rule-outs, the head's runs and the merged build are still to
   do.
+
+## State at 15:16 by the clock: the owner moved every worker to Fable 5.2 (N-184); agents stay paused
+
+- **The owner, about 15:14: "change all agents who are using models to switch to fable
+  5.2".** Decision N-184; `AGENTS.md` ("Who does what") says it now. Every engineer,
+  reviewer and by-hand tester is started on Fable 5.2 at high effort or above. An agent
+  cannot change its model, so the three stopped Opus engineers are not resumed: a
+  fresh agent on Fable 5.2 takes each branch from the notes in `handover/`
+  (`refgone2-handover.md`, `close2-handover.md`, `smalls1-handover.md`, with what
+  each had changed and not committed).
+- **The pause of 15:12 stands** (my reading: the change of model does not lift it).
+  Nothing is started until the owner says so. The owner was told.
+- **Still running:** the release check of v0.34.2 (a shell task, no agent). When it
+  ends its result is recorded and the tag waits for the owner, as the owner was told
+  at 15:13.
