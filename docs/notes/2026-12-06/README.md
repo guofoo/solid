@@ -916,3 +916,40 @@ are clean.
 - **For v0.34.2's changelog at integration**, added by `step3`: the kernel's fault 8;
   the corner cut of a fillet by a slanted or a round wall lies up to 2.53e-5 mm off its
   torus (18 edges of the table over the 1e-5 a STEP file states; kept fault 7).
+
+## State at 21:06: the twelfth by-hand session is in; N-157; `sketch10` started
+
+- **By-hand 12** (`by-hand-12/by-hand-12.md`, 24 parts, 62 pictures; 20:22 to 21:00):
+  "Yes, mostly" for drawing without a guide; every volume the hand figure for what the
+  sketch held; nothing lost; **20 of 25, 17 of 25, 14 of 20** for sketching. Its worst:
+  the closing side of a typed outline is not held square, so the first edit of a typed
+  length slants it (the changelog's own stepped shaft becomes a shaft with a cone-shaped
+  hole, 64884.36 for 65281.42). The cause is my rule 2 of N-136.
+- **N-157** rules on each finding. (1) at the close a direction outranks a typed length,
+  said in the receipt: `close1` (`close1-brief.md`), to the solver's engineer on
+  `solver1`'s head after its review, because it is in `relations.rs`. (2) to (5): a
+  squared click lands where the cue drew it; Return reads the Size field wherever the
+  focus is; what the cue promises the click does; two small ones: `sketch10`
+  (`sketch10-brief.md`), started 21:06 with the engineer of `sketch9c`. "Edge is gone"
+  after a plain dimension change on the morning's bracket: to `refgone` as a named cell
+  (message queued). Five small ones added to `smalls1-brief.md` (items 7 to 11). The
+  solve that throws a free arc 64.6 mm: the solver's list.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch10` (N-157, 2 to 5; since 21:06) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch10` |
+| Review AI of `status1` (since 20:58) | reviewer `a43765004896a2276` | `.worktrees/v016`, detached at `63259ed6` |
+| `status1`, its runs on the merged head | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, N-151 built, F2 to F4, the bracket's cell, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+
+- **Waiting for a place:** a reviewer for `solver1` (Z), then `close1`; reviewer AG's
+  delta of `refgone`, then `redraw1`; `smalls1` (after `status1`); a review of
+  `sketch10`. Decisions run to N-157.
+- **For v0.34.2's changelog at integration**, from by-hand 12, if not repaired by then: no
+  Midpoint inferred while drawing; a sketch point cannot be made Coincident with a model
+  edge; a drag in the Line tool orbits; a tangent arc has no preview before its end; a
+  1 km segment typed as "1e6" is made without a question; while "Solving sketch" a row
+  press is held and done after, and the chain's own receipt is then not shown; the close
+  of the heavy sketch cannot be cancelled.
