@@ -395,11 +395,26 @@ in after midnight is kept here.
   `main` offered; a field's text can be made only by the field's function; the
   Chamfer's sentence names the part; F5 sized first. Sent by 06:54; it merges `main`
   first (one conflict, the changelog: both sides kept) and does **not** merge
-  `status1` (a change from the row's last sentence: whichever of the two is clean
-  second merges `main` again).
+  `status1` while that is in its round. **Corrected at once:** I first wrote here that
+  whichever of the two is clean second merges `main` again. That was wrong:
+  `smalls1` sits on `status1`'s first head (`63259ed6`), so it cannot merge before
+  `status1`, and N-166's last sentence stands: after `status1` is in, `smalls1` merges
+  `main`, and the app's whole crate is run once, on that head.
 - The parts the two reviewers left are not kept: each is a tracked part after steps the
   report gives. Their step logs and diffs are.
 - **Running, five places:** review Z (`close1`); `close1`'s engineer (runs of
   `48df4d13`); `refgone` (N-162, runs); `status1` (N-165); `smalls1` (N-166).
 - **Waiting for a place:** reviewer AG's third read of `refgone`; reviewer AI's third
   read of `status1`; reviewer AJ's read of `smalls1`'s repairs. Decisions run to N-166.
+
+## State at 06:56 by the clock: the box of v0.34.2 (N-167); both merges of `main` made
+
+- **Decision N-167**: v0.34.2 is tagged at 14:00 today with what is merged by then, or
+  sooner if all four branches are in; a branch still out goes to v0.34.3. No box had
+  been written since v0.34.1's tag (08:28 on the 6th). Order of what is worth waiting
+  for: `close1`, `refgone`, `status1`, `smalls1`. The roadmap's line says it.
+- `status1` merged `main` as `5be8dffa` (clean) and builds N-165 on top.
+- `smalls1` merged `main` as `dd2ef1c0` (the changelog: both sides whole) and builds
+  F0 to F5 on top. It sits on `status1`'s first head, so it merges after `status1`;
+  its whole run of the app's crate is made once, on the head that holds `status1`'s
+  last.
