@@ -101,6 +101,31 @@ fn try_every_direction() -> bool {
     false
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Test switch: the edit solves its relations again instead of taking the trial that solved
+    /// them (N-156), to show both give the same bytes and to count what taking one saves.
+    pub(crate) static SOLVE_AGAIN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// The closes that took a trial's copy as the edit.
+    pub(crate) static TAKEN: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// The whole edits a chain's commit solved: each trial's, and the edit's own when it did not
+    /// take a trial's (the check above, made again in tests only, is not counted).
+    pub(crate) static EDITS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// A test that counts the solver's work leaves out the check above (it compares the bytes
+    /// itself).
+    /// The most trial copies held at once in a close.
+    pub(crate) static HELD: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub(crate) static COUNTING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+#[cfg(test)]
+fn take_a_trial() -> bool {
+    !SOLVE_AGAIN.with(std::cell::Cell::get)
+}
+#[cfg(not(test))]
+fn take_a_trial() -> bool {
+    true
+}
+
 fn rectangle_corners(outline: &Outline) -> [P2; 4] {
     let [[l, b], [r, t]] = outline.bounds();
     [[l, b], [r, b], [r, t], [l, t]]
@@ -166,22 +191,24 @@ impl Relations {
             trial_of(trial)
         };
         if asked.is_empty() { return; }
-        let mut trial = Relations { rectangle: self.rectangle, slot: self.slot, ..Relations::default() };
-        trial.inferred = (0..self.inferred.len()).filter(|k| !asked.contains(k)).map(|k| self.inferred[k]).collect();
-        let Some(mut left) = trial_of(&trial) else { return };
-        let mut kept = Vec::new();
+        // Each trial holds its relations in the order the edit would store them, so the trial
+        // that holds what the edit keeps is that edit, and the edit takes it (N-156).
+        let mut chosen: Vec<bool> = (0..self.inferred.len()).map(|k| !asked.contains(&k)).collect();
+        let with = |chosen: &[bool]| Relations {
+            rectangle: self.rectangle, slot: self.slot,
+            inferred: (0..self.inferred.len()).filter(|&k| chosen[k]).map(|k| self.inferred[k]).collect(),
+            ..Relations::default()
+        };
+        let Some(mut left) = trial_of(&with(&chosen)) else { return };
         for &k in &asked {
-            trial.inferred.push(self.inferred[k]);
-            match trial_of(&trial) {
-                Some((freedom, ties)) if freedom + 1 == left.0 || (freedom == left.0 && ties + 1 == left.1) => {
-                    left = (freedom, ties);
-                    kept.push(k);
-                }
-                _ => { trial.inferred.pop(); }
+            chosen[k] = true;
+            match trial_of(&with(&chosen)) {
+                Some((freedom, ties)) if freedom + 1 == left.0 || (freedom == left.0 && ties + 1 == left.1) => left = (freedom, ties),
+                _ => chosen[k] = false,
             }
         }
         let mut k = 0;
-        self.inferred.retain(|_| { k += 1; !asked.contains(&(k - 1)) || kept.contains(&(k - 1)) });
+        self.inferred.retain(|_| { k += 1; chosen[k - 1] });
     }
 
     fn snap(&mut self, i: usize, click: Option<&(P2, Placement)>, on: Ties) {
@@ -612,15 +639,59 @@ impl Drawing {
             Effect::Point(p) => doc.sketch_add_point(id, *p, &plan.inferred).map(|_| ()),
             _ => unreachable!(),
         };
+        // Each trial is the whole edit, made on a copy of the document; the copies are kept, and
+        // the edit takes the one that solved the relations it stores, in their order, from the
+        // same document: the same computation, not made again (N-156).
+        let tried = std::cell::RefCell::new(Vec::new());
         plan.add_only_what_holds(|trial| {
             let mut copy = doc.build_snapshot();
+            #[cfg(test)]
+            EDITS.with(|c| c.set(c.get() + 1));
             insert(&mut copy, trial).ok()?;
             let ties = copy.sketch_geometry(id)?.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
-            Some((copy.sketch_state(id)?.freedom, ties))
+            let freedom = copy.sketch_state(id)?.freedom;
+            // The edit takes the last trial kept (its relations are within every later trial's),
+            // so that one and this one are all that need holding.
+            let mut tried = tried.borrow_mut();
+            let within = |a: &[DrawRelation], b: &[DrawRelation]| { let mut b = b.iter(); a.iter().all(|x| b.any(|y| y == x)) };
+            let kept = tried.iter().rposition(|(r, _): &(Vec<DrawRelation>, Document)| within(r, &trial.inferred)).map(|k| tried.swap_remove(k));
+            tried.clear();
+            tried.extend(kept);
+            tried.push((trial.inferred.clone(), copy));
+            #[cfg(test)]
+            HELD.with(|c| c.set(c.get().max(tried.len())));
+            Some((freedom, ties))
         });
         let summary = plan.summary();
         let before = crate::features::sketch(doc, id).map(|sk| sk.constraints.clone()).unwrap_or_default();
-        let result = insert(doc, &plan);
+        let solved = tried.into_inner().into_iter().rev().find(|(relations, _)| *relations == plan.inferred && take_a_trial());
+        let taken = match solved {
+            Some((_, copy)) => {
+                // Tests: the edit made again on the document gives the same file, byte for byte.
+                #[cfg(test)]
+                let fresh = (!COUNTING.with(std::cell::Cell::get))
+                    .then(|| { let mut fresh = doc.build_snapshot(); insert(&mut fresh, &plan).map(|_| fresh) });
+                // A copy that is not of the document as it stands is refused, and the edit is
+                // solved again below.
+                let taken = doc.take_sketch_edit(id, copy);
+                #[cfg(test)]
+                if taken {
+                    TAKEN.with(|c| c.set(c.get() + 1));
+                    let bytes = |d: &Document| d.save_snapshot().into_document().to_json();
+                    if let Some(fresh) = fresh {
+                        let fresh = fresh.expect("the edit a trial made is refused when made again");
+                        assert!(bytes(doc) == bytes(&fresh), "the trial's copy taken differs from the edit made again");
+                    }
+                }
+                taken
+            }
+            None => false,
+        };
+        let result = if taken { Ok(()) } else {
+            #[cfg(test)]
+            EDITS.with(|c| c.set(c.get() + 1));
+            insert(doc, &plan)
+        };
         let summary = match crate::features::sketch(doc, id) {
             Some(sk) if result.is_ok() && !summary.is_empty() => plan.summary_of_made(&before, &sk.constraints),
             _ => summary,
