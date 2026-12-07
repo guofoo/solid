@@ -233,3 +233,18 @@ in after midnight is kept here.
 - **Waiting for a place:** reviewer AF's tenth read of `sketch10`; reviewer AI's delta
   of `status1`; a review of `close1`; `redraw1` (N-155) or its cut, decided when
   `refgone` is in.
+
+## State at 04:25 by the clock: `sketch10`'s N-161 repair is in review AF's tenth read
+
+- **`sketch10`** (`sketch10-handback-3.md`, with my reading): head `e2b68396`, `main`
+  merged in. The Centreline and the Slot take the direction their cue showed, recorded
+  with the click (the first of the two ways); G1 saves (1,60)-(0,90) with no Vertical;
+  the table is 1440 cells (8 tools x 180), the tools by an exhaustive match; G2 fixed in
+  one line. The app's crate 1027 + 7, 34 demos, the file tests 3 and 7.
+- **Review AF's tenth read** started at 04:25 (`review-af-brief-10.md`, `.worktrees/v017`
+  at `e2b68396`): the arm's fallback where there is no record; the Slot whole; the
+  table's lists; the Arc's ends.
+- **Running, five places:** review AF (`sketch10`); review AG (`refgone`); review AJ
+  (`smalls1`); `close1` (commits to 03:01; its runs); `status1` (N-159; its last runs).
+- **Waiting for a place:** reviewer AI's delta of `status1`; a review of `close1`;
+  `redraw1` or its cut.
