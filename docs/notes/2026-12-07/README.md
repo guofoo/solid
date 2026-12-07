@@ -356,3 +356,50 @@ in after midnight is kept here.
 - **Running, five places:** review AI (`status1`); review AJ (`smalls1`); review Z
   (`close1`); `close1`'s engineer (N-164, one commit); `refgone` (N-162, its runs).
 - **Waiting for a place:** reviewer AG's third read of `refgone`. Decisions run to N-164.
+
+## State at 06:54 by the clock: two reviews back, both not clean; N-165 and N-166; both repairs out
+
+- **`close1`**: the N-164 commit is `48df4d13` (06:32), read by me (the untraded
+  close's receipt has three forms: "follows from the lengths" only where the chain has
+  nothing but lengths and directions; "is already held, its last corner tied to <name>"
+  where the last corner has a tie to a curve or an axis; else only that it is held; a
+  close by Return says the move). Passed to reviewer Z to read last. Its engineer is on
+  the runs of that head.
+- **Review AI, second read of `status1`: not clean** (`review-ai-status1-2.md`, step
+  logs in `review-ai-2-runs/`). Its first finding is repaired on its own steps, hidden
+  parts are true, the failure waits behind a sketch and both questions. Four findings
+  of one class: A, open and rename at once: the rename is given both Mirrors' counts
+  (new with the branch); B, an edit made before the last edit's counts arrive gets
+  them; C, a selection or a Cancel gets the counts again, only if a take follows; D,
+  counts added to a sketch's cue and to a question.
+- **Decision N-165**: the cause is my rule. N-137 took the memory out of the health
+  and N-139 (b) put one back for the notices; N-159 moved it. Withdrawn: the status
+  keeps no memory of what a notice was. A notice that says something is missing is
+  health (said as state, every take, waits like health); a full count is the tree's,
+  and the bar's only in the receipt of the command whose own row it is. The table is
+  N-137's oracle at every take; A to D are cells. Third round for the same engineer on
+  the same branch; a fourth goes to a fresh one. Sent at 06:55; it merges `main`
+  first as a commit of its own (a trial merge is clean).
+- **Review AJ of `smalls1`: not clean** (`review-aj-smalls1.md`, diffs and logs in
+  `review-aj-evidence/`). The whole app crate, which its engineer could not get: 1040
+  passed, 0 failed, 4 ignored, 91 minutes. Every repair fails with itself out. F0:
+  three of the fourteen demos not run are red: two read a field that now shows six
+  decimals; v0.15 fails because my rule for items 2 and 9 took away Use Pick on a
+  healthy sketch, which is how a sketch is moved onto a face. F1: a lost reference
+  still made as `General` loses the advice and the button. F2: twelve field sites can
+  go back to three decimals with the table green. F3: Chamfer says "every edge of Hole
+  1" and takes Part 1's. F4: three changelog sentences. F5: a typed length says
+  nothing of what it moved.
+- **Decision N-166**: the button stays wherever `main` shows it and only a repair's
+  advice goes from a row that has not failed; `General` means not known and keeps what
+  `main` offered; a field's text can be made only by the field's function; the
+  Chamfer's sentence names the part; F5 sized first. Sent at 06:55; it merges `main`
+  first (one conflict, the changelog: both sides kept) and does **not** merge
+  `status1` (a change from the row's last sentence: whichever of the two is clean
+  second merges `main` again).
+- The parts the two reviewers left are not kept: each is a tracked part after steps the
+  report gives. Their step logs and diffs are.
+- **Running, five places:** review Z (`close1`); `close1`'s engineer (runs of
+  `48df4d13`); `refgone` (N-162, runs); `status1` (N-165); `smalls1` (N-166).
+- **Waiting for a place:** reviewer AG's third read of `refgone`; reviewer AI's third
+  read of `status1`; reviewer AJ's read of `smalls1`'s repairs. Decisions run to N-166.
