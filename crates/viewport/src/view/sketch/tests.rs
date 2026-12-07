@@ -851,3 +851,34 @@ fn a_pick_waiting_behind_an_edit_keeps_its_projection_during_navigation() {
     assert_eq!(projection.hit(*hit), before);
     assert_eq!(projection.project(point), Some([at.x, at.y]));
 }
+
+/// N-150: what the pointer snaps to is one rule. Asked where the pointer last was with another
+/// list of points, it answers what the hover and the click answer once the view is given that
+/// list; and after a click the pointer is the click's place.
+#[test]
+fn the_pointer_asked_with_another_list_snaps_as_the_click_would_with_it() {
+    let mut s = viewport();
+    let plane = planes()[0];
+    s.enter_sketch(plane);
+    let corner = [10., 20.];
+    let at = window(&s, plane.world([10.4, 20.6]));
+    let none = s.sketch_hover(at, false);
+    assert!(matches!(none, Some(ViewportAction::SketchHover { snap: Snap::Grid, point: [10., 21.], .. })), "{none:?}");
+    for alt in [false, true] {
+        let asked = s.pointer_hit(&[[0., 0.], corner], alt).unwrap();
+        s.sketch.as_mut().unwrap().points = vec![[0., 0.], corner];
+        let given = s.sketch_hit(at, alt).unwrap();
+        assert_eq!((asked.point, asked.snap, asked.reach), (given.point, given.snap, given.reach));
+        s.sketch.as_mut().unwrap().points.clear();
+    }
+    assert_eq!(s.pointer_hit(&[corner], false).unwrap().snap, Snap::Point(0));
+    // Far from the corner the same question gives the grid; the click moves the pointer.
+    let far = window(&s, plane.world([40., 40.]));
+    s.pointer_down(far, true, false, false);
+    let mut clicks = Vec::new();
+    s.pointer_up(far, far, false, true, &mut |a| clicks.push(a));
+    assert!(matches!(clicks.as_slice(), [ViewportAction::SketchClick { point: [40., 40.], snap: Snap::Grid, .. }]), "{clicks:?}");
+    let after = s.pointer_hit(&[corner], false).unwrap();
+    assert_eq!((after.point, after.snap), ([40., 40.], Snap::Grid));
+    assert_eq!(s.pointer_hit(&[[40., 40.]], false).unwrap().snap, Snap::Point(0));
+}

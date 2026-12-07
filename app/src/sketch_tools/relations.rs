@@ -10,17 +10,95 @@ pub struct Placement {
 /// The curves a click landed on (N-093), tied to the new point in the same step.
 pub type Ties = Vec<super::on_curve::Tie>;
 
-fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
-    let angle = (b[1] - a[1]).abs().atan2((b[0] - a[0]).abs()).to_degrees();
-    if a == b {
-        None
-    } else if angle <= 2. {
-        Some(DrawRelation::Horizontal(i))
-    } else if angle >= 88. {
-        Some(DrawRelation::Vertical(i))
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Axis {
+    Horizontal,
+    Vertical,
+}
+
+/// The one rule for a segment drawn square (sketch9): from `a` towards `b`, within two degrees
+/// of the sketch's horizontal or vertical, or within `reach` (in the sketch's millimetres) of the
+/// axis through `a`, whichever is wider. A clicked segment has no reach (its end is where it was
+/// clicked); a typed one has the Line tool's snap reach for the pointer that shows its direction
+/// (`Drawing::next_line`). Within the reach of both axes, the pointer is too near the start to
+/// tell an axis from a slope by the reach, and only the two degrees count.
+pub fn square_within(a: P2, b: P2, reach: f64) -> Option<Axis> {
+    let (dx, dy) = ((b[0] - a[0]).abs(), (b[1] - a[1]).abs());
+    let angle = dy.atan2(dx).to_degrees();
+    if dx > dy && (angle <= 2. || (dy <= reach && dx > reach)) {
+        Some(Axis::Horizontal)
+    } else if dy > dx && (angle >= 88. || (dx <= reach && dy > reach)) {
+        Some(Axis::Vertical)
     } else {
         None
     }
+}
+
+/// A clicked segment's rule: [`square_within`] with no reach.
+pub fn square(a: P2, b: P2) -> Option<Axis> {
+    square_within(a, b, 0.)
+}
+
+fn relation(i: usize, axis: Axis) -> DrawRelation {
+    match axis {
+        Axis::Horizontal => DrawRelation::Horizontal(i),
+        Axis::Vertical => DrawRelation::Vertical(i),
+    }
+}
+
+fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
+    square(a, b).map(|axis| relation(i, axis))
+}
+
+/// A chain, whose directions are asked of the sketch before they are added (rule 2).
+struct Chain {
+    /// Segments whose direction was typed as an angle: kept as typed, not asked (the document
+    /// then leaves out a length it implies).
+    typed: Vec<usize>,
+    /// The corner each segment ends at, by segment: the next corner, or the first for the side
+    /// that closes the chain.
+    far_corners: Vec<usize>,
+}
+
+impl Chain {
+    /// Whether segment `i` brings nothing but its join to the one before, its length and its
+    /// direction (N-145): its far end is a new point tied to nothing (no point, origin, curve,
+    /// axis or part edge it lands on, and not the chain's own first corner), and the tool infers
+    /// nothing else of the segment. What the Line tool infers of a segment beside its join, its
+    /// Length and its Horizontal or Vertical: a Tangent at either joint, a typed angle (Heading,
+    /// or CornerAngle with the segment before or after). Its far end's two freedoms are then
+    /// taken by its length (or left free) and its direction only, so the direction cannot be
+    /// redundant: it is kept without a trial.
+    fn brings_only_its_direction(&self, i: usize, inferred: &[DrawRelation]) -> bool {
+        let Some(&end) = self.far_corners.get(i) else { return false };
+        if end == 0 { return false; }
+        !inferred.iter().any(|r| match *r {
+            DrawRelation::Fix(k) | DrawRelation::Coincident(k, _) | DrawRelation::Origin(k)
+            | DrawRelation::PointOn(k, _) | DrawRelation::OnAxis(k, _) | DrawRelation::Shared(k, _) => k == end,
+            DrawRelation::Tangent(a, b) | DrawRelation::CornerAngle(a, b) => a == i || b == i,
+            DrawRelation::Heading(k, _) => k == i,
+            DrawRelation::Horizontal(_) | DrawRelation::Vertical(_) | DrawRelation::Length(..) | DrawRelation::Diameter(..) => false,
+        })
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Tests only: every direction of a chain is tried, as before N-144's second rule, so that
+    /// the tables can be run both ways and compared.
+    pub(crate) static TRY_EVERY_DIRECTION: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Tests only: the inspections of a copy of the document the trial has asked.
+    pub(crate) static INSPECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+fn try_every_direction() -> bool {
+    TRY_EVERY_DIRECTION.with(|c| c.get())
+}
+
+#[cfg(not(test))]
+fn try_every_direction() -> bool {
+    false
 }
 
 fn rectangle_corners(outline: &Outline) -> [P2; 4] {
@@ -57,9 +135,55 @@ struct Relations {
     corners: Vec<(P2, usize)>,
     rectangle: bool,
     slot: bool,
+    chain: Option<Chain>,
 }
 
 impl Relations {
+    /// Rule 2 of sketch9: a Horizontal or Vertical a chain would get by itself is added only if
+    /// the sketch has one freedom fewer with it, so a chain is never given a direction it already
+    /// holds or one that conflicts. `trial_of` is made on a copy of the document: the freedom
+    /// left with these relations and the points' ties to curves and axes kept, or none if they
+    /// are refused. A direction for which the document leaves out a tie it implies (a line drawn
+    /// on an axis) holds what that tie held, and is kept, as before. The chain is asked once
+    /// with none of the directions it tries and once more for each, in the order drawn (the
+    /// closing side last): k + 1 inspections for k directions tried. A direction typed as an
+    /// angle is kept, not asked; so is the direction of a segment that brings nothing but its
+    /// join, its length and its direction (N-145, `Chain::brings_only_its_direction`), which
+    /// cannot be redundant. A chain typed by lengths alone tries only its closing side: at most
+    /// two inspections, whatever its length. If the trial with none is refused, nothing is left
+    /// out here: the document's own answer and the fallback that keeps the snapped joints stand.
+    fn add_only_what_holds(&mut self, trial_of: impl Fn(&Relations) -> Option<(usize, usize)>) {
+        let Some(chain) = &self.chain else { return };
+        let every = try_every_direction();
+        let asked: Vec<usize> = (0..self.inferred.len()).filter(|&k| match self.inferred[k] {
+            DrawRelation::Horizontal(i) | DrawRelation::Vertical(i) =>
+                !chain.typed.contains(&i) && (every || !chain.brings_only_its_direction(i, &self.inferred)),
+            _ => false,
+        }).collect();
+        let trial_of = |trial: &Relations| {
+            #[cfg(test)]
+            INSPECTIONS.with(|c| c.set(c.get() + 1));
+            trial_of(trial)
+        };
+        if asked.is_empty() { return; }
+        let mut trial = Relations { rectangle: self.rectangle, slot: self.slot, ..Relations::default() };
+        trial.inferred = (0..self.inferred.len()).filter(|k| !asked.contains(k)).map(|k| self.inferred[k]).collect();
+        let Some(mut left) = trial_of(&trial) else { return };
+        let mut kept = Vec::new();
+        for &k in &asked {
+            trial.inferred.push(self.inferred[k]);
+            match trial_of(&trial) {
+                Some((freedom, ties)) if freedom + 1 == left.0 || (freedom == left.0 && ties + 1 == left.1) => {
+                    left = (freedom, ties);
+                    kept.push(k);
+                }
+                _ => { trial.inferred.pop(); }
+            }
+        }
+        let mut k = 0;
+        self.inferred.retain(|_| { k += 1; !asked.contains(&(k - 1)) || kept.contains(&(k - 1)) });
+    }
+
     fn snap(&mut self, i: usize, click: Option<&(P2, Placement)>, on: Ties) {
         let Some(&(p, placement)) = click else { return };
         self.corners.push((p,i));
@@ -95,10 +219,11 @@ impl Relations {
         for (_, c) in new {
             match c {
                 C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) => made[3] += 1,
-                C::PointOn(..) => made[2] += 1, _ => {}
+                C::PointOn(..) => made[2] += 1, C::Length(..) => made[6] += 1, C::Angle(..) => made[7] += 1, _ => {}
             }
         }
-        for k in [0, 1, 3] { counts[k] = counts[k].min(made[k]); }
+        // A size the document left out as implied by the others is not counted (sketch9).
+        for k in [0, 1, 3, 6, 7] { counts[k] = counts[k].min(made[k]); }
         let ties = self.inferred.iter().filter(|r| r.is_on_curve()).count();
         counts[2] -= ties.saturating_sub(made[2]).min(counts[2]);
         Self::words(counts)
@@ -151,6 +276,7 @@ impl Drawing {
     /// Place a point that lands on the curves `on`; the point is tied to them when the
     /// drawing is added (N-093).
     pub fn place_tied(&mut self, p: P2, reach: f64, at: Placement, on: Ties) -> Effect {
+        if let Some(effect) = self.typed_click(p, at) { return effect; }
         let i = self.placements.len();
         self.ties.retain(|(k, _)| *k < i);
         if !on.is_empty() { self.ties.push((i, on)); }
@@ -166,7 +292,20 @@ impl Drawing {
         self.placements.push((p, at));
         let arc_end = matches!(self.arc_stage, ArcStage::Through(_))
             .then(|| self.placements.iter().rev().nth(1).copied()).flatten();
+        // The straight segment a click here makes, as the cue showed it (N-144): kept with the
+        // segment, whose direction it gives.
+        let index = self.segments.len();
+        let pointer = self.pointer.replace(p);
+        let clicked = if self.in_progress() { self.next_line("", at.free) } else { None };
+        self.pointer = pointer;
         let mut effect = self.click_at(p, reach);
+        if let Some(super::next::Next::Line(line)) = clicked {
+            if let Some(draft) = self.completed.as_mut().filter(|_| matches!(effect, Effect::Add(_) | Effect::Path { .. })) {
+                draft.made.push((index, line));
+            } else if self.segments.len() > index {
+                self.made.push((index, line));
+            }
+        }
         let end = arc_end.map_or(at, |(_, at)| at);
         if self.tool == SketchTool::Line && end.point.is_some() && !end.free
             && effect == Effect::Preview && !self.arc_armed() && !self.segments.is_empty() {
@@ -229,26 +368,30 @@ impl Drawing {
                 let mut click = 1;
                 let mut from = *start;
                 let mut tangents = Vec::new();
+                let mut typed = Vec::new();
                 plan.snap(0, self.placements.first(), self.tie(0));
                 for (i, edge) in edges.iter().enumerate() {
                     let to = end(edge);
                     let mut at = mark(click);
-                    if let Some(&(_, length, angle)) = self.line_sizes.iter().find(|(index, _, _)| *index == i) {
+                    // The value the act committed for this segment, as its cue showed it (N-144).
+                    let made = self.made.iter().find(|(index, _)| *index == i).map(|(_, line)| *line);
+                    if let Some(line @ super::next::NextLine { length: Some(length), angle, .. }) = made {
                         // The typed direction wins over a nearby automatic snap.
                         at.free = true;
                         let closing = closed && i + 1 == edges.len();
                         if !closing {
                             plan.inferred.push(DrawRelation::Length(i, crate::fields::without_noise(length)));
                         }
-                        match angle {
-                            Some(0. | 180.) => plan.inferred.push(DrawRelation::Horizontal(i)),
-                            Some(90. | 270.) => plan.inferred.push(DrawRelation::Vertical(i)),
-                            Some(_) if closing => {}
-                            Some(_) if i > 0 => {
+                        if angle.is_some() { typed.push(i); }
+                        match (line.axis, angle) {
+                            // Drawn square by the pointer or typed along an axis.
+                            (Some(axis), _) => plan.inferred.push(relation(i, axis)),
+                            (None, Some(_)) if closing => {}
+                            (None, Some(_)) if i > 0 => {
                                 plan.inferred.push(DrawRelation::CornerAngle(i - 1, i));
                             }
-                            Some(a) => plan.inferred.push(DrawRelation::Heading(i, crate::fields::without_noise(a))),
-                            None => {}
+                            (None, Some(a)) => plan.inferred.push(DrawRelation::Heading(i, crate::fields::without_noise(a))),
+                            (None, None) => {}
                         }
                     }
                     plan.snap(if closed && i + 1 == edges.len() { 0 } else { i + 1 }, self.placements.get(click), self.tie(click));
@@ -256,7 +399,12 @@ impl Drawing {
                     let data = match *edge {
                         Segment::Line { .. } => {
                             if !at.free {
-                                plan.inferred.extend(direction(i, from, to));
+                                // A clicked segment: the direction its cue showed; the closing side
+                                // Return draws has no cue and takes the same rule from its ends.
+                                match made {
+                                    Some(line) => plan.inferred.extend(line.axis.map(|axis| relation(i, axis))),
+                                    None => plan.inferred.extend(direction(i, from, to)),
+                                }
                             }
                             let v = [to[0] - from[0], to[1] - from[1]];
                             SegmentDirections { start: v, end: v, curved: false, free: at.free }
@@ -286,6 +434,8 @@ impl Drawing {
                         plan.inferred.push(DrawRelation::Tangent(i, next));
                     }
                 }
+                let far_corners = (0..edges.len()).map(|i| if closed && i + 1 == edges.len() { 0 } else { i + 1 }).collect();
+                plan.chain = Some(Chain { typed, far_corners });
             }
             _ => unreachable!(),
         }
@@ -307,7 +457,7 @@ impl Drawing {
         *self = draft;
         self.free_return = false;
         self.typed_size = false;
-        self.line_sizes.retain(|(i, _, _)| *i < self.segments.len());
+        self.made.retain(|(i, _)| *i < self.segments.len());
         if by_click {
             self.placements.pop();
         }
@@ -347,6 +497,7 @@ impl Drawing {
     /// Place a point the document decided (N-095): at `p`, tied to the sketch's curves `on` and
     /// to the part's edges `part` (converted into the sketch when the drawing is added).
     pub(crate) fn place_landed(&mut self, p: P2, reach: f64, placement: Placement, on: Ties, part: Vec<crate::part_sketch::Snap>) -> Effect {
+        if let Some(effect) = self.typed_click(p, placement) { return effect; }
         let i = self.placements.len();
         self.part_snaps.retain(|(k, _)| *k < i);
         self.part_snaps.extend(part.into_iter().map(|snap| (i, snap)));
@@ -355,10 +506,21 @@ impl Drawing {
 
     fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
         let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
+        // A last length typed back to the chain's own first corner closes it as Return does.
+        let typed_close = matches!(&effect, Effect::Path { start, segments }
+            if matches!(segments.last(), Some(Segment::Line { to } | Segment::Arc { to, .. }) if to == start));
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
         let message = self.commit_completed(doc,id,effect,links);
         if retained && !self.in_progress() {
             let sk = crate::features::sketch(doc, id).unwrap();
+            if typed_close && sk.outlines.len() > before && !message.contains("without automatic") && !message.contains("were dropped") {
+                // The receipt says what was added, as for the other ways of closing (sketch9).
+                return match message.strip_prefix("Path added") {
+                    Some("") => "Added closed outline".into(),
+                    Some(rest) => format!("Outline added{rest}"),
+                    None => message,
+                };
+            }
             let kept = if sk.outlines.len() > before {
                 "Closed outline".to_owned()
             } else if !sk.outline_marks().1.is_empty() {
@@ -450,6 +612,12 @@ impl Drawing {
             Effect::Point(p) => doc.sketch_add_point(id, *p, &plan.inferred).map(|_| ()),
             _ => unreachable!(),
         };
+        plan.add_only_what_holds(|trial| {
+            let mut copy = doc.build_snapshot();
+            insert(&mut copy, trial).ok()?;
+            let ties = copy.sketch_geometry(id)?.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
+            Some((copy.sketch_state(id)?.freedom, ties))
+        });
         let summary = plan.summary();
         let before = crate::features::sketch(doc, id).map(|sk| sk.constraints.clone()).unwrap_or_default();
         let result = insert(doc, &plan);

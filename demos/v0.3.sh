@@ -377,7 +377,7 @@ for p in "0 0" "300 0" "300 -100" "100 -100" "100 -200" "0 -200"; do
     set -- $p
     view_click "$1" "$2"
     corners=$((corners + 1))
-    expect_status "Segment 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
+    expect_status "$corners corner$([ "$corners" -eq 1 ] || printf s). A click here places nothing: move the pointer to the next corner"
 done
 view_click 0 0
 expect_status "Outline added: 3 horizontal, 3 vertical, 1 coincident with the origin"
