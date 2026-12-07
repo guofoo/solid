@@ -217,13 +217,18 @@ fn a_square_chain_is_never_given_a_direction_it_already_holds() {
                     }
                 });
                 // By hand. Clicked: four directions, nothing typed holds the closing side. Typed:
-                // three sides with lengths hold the fourth, which is left without a relation.
+                // three sides with lengths hold the fourth; at the close its direction outranks a
+                // typed length (N-157, ruling 1), so it is vertical and the last length not
+                // parallel to it, the top's 20, follows from the close and is left out.
                 let shared = start == Start::LineEnd;
                 let origin = usize::from(start == Start::Origin);
-                let (h, v, lengths) = if way == Way::Typed { (2, 1, 3) } else { (2, 2, 0) };
+                let (h, v, lengths) = if way == Way::Typed { (2, 2, 2) } else { (2, 2, 0) };
                 let list = words(&[(h, "horizontal"), (v, "vertical"), (usize::from(shared), "coincident"),
                     (lengths, "length dimension"), (origin, "coincident with the origin")]);
-                let receipt = format!("Outline added: {list}");
+                // The top is the outline's third line (the fourth where a line was drawn before).
+                let top = 3 + usize::from(shared);
+                let note = if way == Way::Typed { format!(". The length of Line {top}, 20 mm, follows from the close and was not added") } else { String::new() };
+                let receipt = format!("Outline added: {list}{note}");
                 // The shape's freedom by hand: a 20 x 10 rectangle held whole by its three typed
                 // sides and square, so it adds only what its first corner adds (2 at a free
                 // point; none at the origin, or at a line's end already counted before);
@@ -255,10 +260,12 @@ fn the_designers_stepped_profile_typed_square_ends_fully_constrained() {
         d.hover([corner[0] - 6., corner[1]]);
         d.close()
     });
-    assert_eq!(built.receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
+    assert_eq!(built.receipt, "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. \
+        The length of Line 7, 12 mm, follows from the close and was not added");
     assert_eq!(built.freedom, 0);
-    // The closing side along the axis is held by the steps and gets nothing.
-    assert_eq!(built.relations.len(), 7);
+    // The closing side along the axis is held horizontal; the last step's 12 follows from it
+    // (N-157, ruling 1: it was left without a relation, and the axis tilted at the first edit).
+    assert_eq!(built.relations.len(), 8);
 }
 
 #[test]
@@ -479,7 +486,8 @@ fn the_reviewers_run_one_grid_step_off_ends_fully_constrained_with_area_1200() {
         d.hover([corner[0] - 6., corner[1]]);
         d.close()
     });
-    assert_eq!(built.receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
+    assert_eq!(built.receipt, "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. \
+        The length of Line 7, 12 mm, follows from the close and was not added");
     assert_eq!(built.freedom, 0);
 }
 

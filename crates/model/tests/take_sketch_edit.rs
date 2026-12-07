@@ -88,3 +88,47 @@ fn another_documents_copy_is_refused_and_changes_nothing() {
     assert!(!doc.take_sketch_edit(a, fresh));
     assert_eq!(bytes(&doc), before.0);
 }
+
+/// Review Z's step to the side (`rz_side_steps`): a copy on which another sketch was edited
+/// was taken for this one (true), that edit dropped while its ids were kept, with no undo step.
+#[test]
+fn a_copy_that_changed_another_sketch_is_refused_and_changes_nothing() {
+    let (mut doc, a, b) = two_sketches();
+    let mut copy = doc.build_snapshot();
+    copy.sketch_add(b, Outline::Circle { center: [9., 9.], radius: 2. }).unwrap();
+    let before = (bytes(&doc), doc.undo_description(), doc.revision());
+    assert!(!doc.take_sketch_edit(a, copy));
+    assert_eq!((bytes(&doc), doc.undo_description(), doc.revision()), before);
+}
+
+/// The same with this sketch edited too, and a copy holding two edits of this sketch alone: the
+/// step would have been named after the last edit only.
+#[test]
+fn a_copy_holding_two_edits_is_refused_and_changes_nothing() {
+    let (mut doc, a, b) = two_sketches();
+    let mut both = doc.build_snapshot();
+    triangle(&mut both, a);
+    both.sketch_add(b, Outline::Circle { center: [9., 9.], radius: 2. }).unwrap();
+    let mut twice = doc.build_snapshot();
+    triangle(&mut twice, a);
+    twice.sketch_add(a, Outline::Circle { center: [40., 40.], radius: 2. }).unwrap();
+    let before = (bytes(&doc), doc.undo_description(), doc.revision());
+    assert!(!doc.take_sketch_edit(a, both));
+    assert!(!doc.take_sketch_edit(a, twice));
+    assert_eq!((bytes(&doc), doc.undo_description(), doc.revision()), before);
+}
+
+/// An edit on the displayed pose that changes another row is said and not made, rather than
+/// made with the other change dropped.
+#[test]
+fn an_edit_on_the_pose_that_changes_another_sketch_is_not_made() {
+    let (mut doc, a, b) = two_sketches();
+    let before = bytes(&doc);
+    let made = doc.edit_on_part(a, None, |d| {
+        triangle(d, a);
+        d.sketch_add(b, Outline::Circle { center: [9., 9.], radius: 2. }).ok_or("refused")?;
+        Ok(())
+    });
+    assert_eq!(made, Err("The edit changed more than this sketch, and was not made.".to_string()));
+    assert_eq!(bytes(&doc), before);
+}
