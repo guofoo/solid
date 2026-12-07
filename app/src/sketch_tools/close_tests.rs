@@ -10,7 +10,7 @@
 //! and the Extrude against the hand figure.
 use super::*;
 use solid_engine::{Constraint, MeshEngine, Plane};
-use solid_model::{Document, ItemId, LooseCurve, RevolveAxis, SketchPoint, SketchTie};
+use solid_model::{Document, ItemId, LooseCurve, RevolveAxis, SketchDatum, SketchPoint, SketchTie};
 
 /// A typed segment: its direction in degrees, its length, and whether the angle is typed with it
 /// ("52 180") rather than shown by the pointer.
@@ -125,6 +125,18 @@ fn turned(segments: &[Typed]) -> Vec<Typed> {
 
 /// Draw the chain through the tool from the origin and close it.
 fn draw(segments: &[Typed], close: Close) -> (Document, ItemId, String) {
+    let (doc, id, receipt, _, _) = draw_read(segments, close);
+    (doc, id, receipt)
+}
+
+/// The cue of a close, read before it: what the closing side is drawn from, along which axis,
+/// and the words.
+type CloseCue = (P2, Option<Axis>, String);
+
+/// [`draw`], with the corners as drawn and the cue of the close read before it: with the pointer
+/// on the first corner for Return and a click (a click there would close it), and the typed
+/// segment's for a typed length that lands there.
+fn draw_read(segments: &[Typed], close: Close) -> (Document, ItemId, String, Vec<P2>, CloseCue) {
     let mut doc = Document::new();
     let id = doc.add_sketch(Plane::Xy);
     let mut d = Drawing::default();
@@ -138,23 +150,87 @@ fn draw(segments: &[Typed], close: Close) -> (Document, ItemId, String) {
         assert_eq!(d.typed(&text), Effect::Preview, "{text}");
         corner = *d.corners.last().unwrap();
     }
+    let drawn = d.corners.clone();
+    let l = corner[0].hypot(corner[1]);
+    let away = [corner[0] * (1. - 6. / l), corner[1] * (1. - 6. / l)];
+    let cue = if close == Close::TypedBack {
+        d.hover(away);
+        let text = crate::fields::show_number(l);
+        let Some(super::super::next::Next::Line(line)) = d.next_line(&text, false) else { panic!("no typed side cued") };
+        (line.from, line.axis, super::super::next::words(&line, d.corners.len()))
+    } else {
+        closing_cue(&mut d, [0., 0.])
+    };
     let effect = match close {
         Close::Return => {
-            let l = corner[0].hypot(corner[1]);
-            d.hover([corner[0] * (1. - 6. / l), corner[1] * (1. - 6. / l)]);
+            d.hover(away);
             d.close()
         }
         Close::Click => d.place([0., 0.], 0.1, Placement { point: None, free: false }),
         Close::TypedBack => {
-            let l = corner[0].hypot(corner[1]);
-            d.hover([corner[0] * (1. - 6. / l), corner[1] * (1. - 6. / l)]);
+            d.hover(away);
             d.typed(&crate::fields::show_number(l))
         }
     };
     let shown = format!("{effect:?}");
     let receipt = d.commit(&mut doc, id, effect);
     assert!(!d.in_progress(), "{segments:?} {close:?}: {shown}: {receipt}");
-    (doc, id, receipt)
+    (doc, id, receipt, drawn, cue)
+}
+
+/// The cue with the pointer on the first corner `first`, where a click closes the chain: the
+/// side it draws, from where and along what, and the words. The pointer is left there.
+fn closing_cue(d: &mut Drawing, first: P2) -> CloseCue {
+    d.hover(first);
+    assert!(d.blank_click_closes(), "a click on the first corner closes: {}", d.status());
+    let Some(super::super::next::Next::Line(line)) = d.next_line("", false) else { panic!("no closing side cued") };
+    assert_eq!(line.to, first);
+    (line.from, line.axis, d.status())
+}
+
+/// N-172 (3) and (5): one check over a close, from its saved document. `drawn`: the corners in
+/// the order drawn; `cue`: the cue with the pointer on the first corner (for a close by Return
+/// too: a click there would have closed it by the same function); `by_click`: whether that cue
+/// was the act's. (i) Every corner is where it was drawn, to what reads as nothing, but the last
+/// corner where the act said it moved (the click's cue drew from where it is saved; Return's
+/// receipt says the move to the digit) and a corner that follows a typed length the receipt
+/// names. (iii) Wherever the cue named an axis, the saved closing side reads on it, and the
+/// document holds its direction or the receipt says it is already held. (iv) No cue and no
+/// receipt says a difference that reads as nothing.
+fn close_claims(doc: &Document, id: ItemId, drawn: &[P2], cue: &CloseCue, by_click: bool, receipt: &str) -> Vec<String> {
+    let n = crate::fields::show_number;
+    let mut out = Vec::new();
+    let ends = saved_ends(doc, id, None);
+    let saved: Vec<P2> = drawn.iter().map(|&p| *ends.iter().min_by(|a, b| distance(**a, p).total_cmp(&distance(**b, p))).unwrap()).collect();
+    let named = receipt.find("The length of Line ").and_then(|k| receipt[k + 19..].split(',').next()?.parse::<usize>().ok());
+    let last = drawn.len() - 1;
+    for (k, (&p, &q)) in drawn.iter().zip(&saved).enumerate() {
+        let moved = distance(p, q);
+        if reads_as_nothing(moved) { continue; }
+        let said = k == last && if by_click { distance(cue.0, q) < 1e-6 } else {
+            receipt.contains(&format!("The last corner moved {} mm to ({}, {})", n(moved), n(q[0]), n(q[1])))
+        };
+        let follows = k > 0 && named.is_some_and(|j| k >= j);
+        if !said && !follows {
+            out.push(format!("corner {k} drawn at {p:?} is saved at {q:?}, {} mm away, and nothing says so", n(moved)));
+        }
+    }
+    if let Some(axis) = cue.1 {
+        let a = if axis == Axis::Vertical { 0 } else { 1 };
+        let (first, end) = (saved[0], saved[last]);
+        if !reads_as_nothing((end[a] - first[a]).abs()) {
+            out.push(format!("the cue named {axis:?} and the saved closing side is {} mm off it", n((end[a] - first[a]).abs())));
+        }
+        if direction_on(doc, id, end, first) != Some(axis) && !receipt.contains("already held") {
+            out.push(format!("the cue named {axis:?}; the document holds no direction on the closing side and the receipt does not say it is held"));
+        }
+    }
+    for words in [cue.2.as_str(), receipt] {
+        if words.contains(" 0 mm") || words.contains(" 0 degree") {
+            out.push(format!("{words:?} says a difference that reads as nothing"));
+        }
+    }
+    out
 }
 
 /// The saved file, opened again.
@@ -233,8 +309,10 @@ fn at_the_close_a_direction_outranks_a_typed_length_in_every_chain_close_directi
             let j = traded(&segments);
             for &close in chain.closes {
                 let cell = format!("{}, {}, closed by {close:?}", chain.name, if across == 1 { "closing side horizontal" } else { "closing side vertical" });
-                let (doc, id, receipt) = draw(&segments, close);
+                let (doc, id, receipt, drawn, cue) = draw_read(&segments, close);
                 let doc = saved(&doc);
+                // N-172 (5): the one check, on the close as saved.
+                failures.extend(close_claims(&doc, id, &drawn, &cue, close != Close::Return, &receipt).into_iter().map(|f| format!("{cell}: {f}")));
                 let typed_lengths = segments.len() - 1;
                 let note = format!("The length of Line {}, {} mm, follows from the close and was not added", j + 1, crate::fields::show_number(segments[j].length));
                 if !receipt.ends_with(&note) {
@@ -495,7 +573,7 @@ fn chain_before(s: P2, before: Before) -> (Vec<P2>, P2, Option<P2>) {
 
 /// Draw the clicked chain and close it; for a click on the first corner, also what its cue said
 /// with the pointer there: the closing side it drew (from, axis) and its words.
-fn draw_clicked(doc: &mut Document, id: ItemId, tool: SketchTool, corners: &[P2], last: P2, before: Before, close: Close, tie: Option<u32>) -> (String, Option<(P2, Option<Axis>, String)>) {
+fn draw_clicked(doc: &mut Document, id: ItemId, tool: SketchTool, corners: &[P2], last: P2, before: Before, close: Close, tie: Option<u32>) -> (String, Option<CloseCue>, Vec<P2>, CloseCue) {
     let mut d = Drawing::default();
     d.choose(tool);
     d.set_reach(8. / 3.29, false);
@@ -522,19 +600,16 @@ fn draw_clicked(doc: &mut Document, id: ItemId, tool: SketchTool, corners: &[P2]
         }
         _ => assert_eq!(d.place_tied(last, 0.1, place, tie.map(SketchTie::Curve).into_iter().collect()), Effect::Preview),
     }
-    let mut cue = None;
+    let drawn = d.corners.clone();
+    // The cue with the pointer on the first corner, read for Return too (N-172, 5).
+    let read = closing_cue(&mut d, corners[0]);
     let effect = match close {
-        Close::Return => d.close(),
-        Close::Click => {
-            d.hover(corners[0]);
-            let Some(super::super::next::Next::Line(line)) = d.next_line("", false) else { panic!("no closing side cued") };
-            assert_eq!(line.to, corners[0]);
-            cue = Some((line.from, line.axis, d.status()));
-            d.place(corners[0], 0.1, place)
-        }
+        Close::Return => { d.hover(last); d.close() }
+        Close::Click => d.place(corners[0], 0.1, place),
         Close::TypedBack => unreachable!(),
     };
-    (d.commit(doc, id, effect), cue)
+    let cue = (close == Close::Click).then(|| read.clone());
+    (d.commit(doc, id, effect), cue, drawn, read)
 }
 
 /// The direction the saved file gives the side from `p` to `q`, if any.
@@ -542,13 +617,14 @@ fn direction_on(doc: &Document, id: ItemId, p: P2, q: P2) -> Option<Axis> {
     let g = doc.sketch_geometry(id).unwrap();
     let at = |k: u32| g.points.iter().find(|r| r.0 == k).unwrap().1;
     let near = |a: P2, b: P2| distance(a, b) < 1e-6;
-    let curve = g.curves.iter().find_map(|(cid, c)| {
+    // Every curve between the two (a D's arc shares both ends with its closing line).
+    let curves: Vec<u32> = g.curves.iter().filter_map(|(cid, c)| {
         let (a, b) = c.ends()?;
         ((near(at(a), p) && near(at(b), q)) || (near(at(a), q) && near(at(b), p))).then_some(*cid)
-    })?;
+    }).collect();
     g.constraints.iter().find_map(|(_, c)| match *c {
-        Constraint::Horizontal(k) if k == curve => Some(Axis::Horizontal),
-        Constraint::Vertical(k) if k == curve => Some(Axis::Vertical),
+        Constraint::Horizontal(k) if curves.contains(&k) => Some(Axis::Horizontal),
+        Constraint::Vertical(k) if curves.contains(&k) => Some(Axis::Vertical),
         _ => None,
     })
 }
@@ -586,13 +662,15 @@ fn a_close_is_squared_only_by_moving_its_last_corner_alone_and_a_little() {
                             for p in points { doc.sketch_constrain(id, Constraint::Fix(p)).unwrap(); }
                             line
                         });
-                        let (receipt, cue) = draw_clicked(&mut doc, id, tool, &corners, last, before, close, tie);
+                        let (receipt, cue, drawn, read) = draw_clicked(&mut doc, id, tool, &corners, last, before, close, tie);
                         let added = if tool == SketchTool::Path { "Path added" } else { "Outline added" };
                         if !receipt.starts_with(added) && !receipt.starts_with("Added closed outline") {
                             failures.push(format!("{cell}: {receipt}"));
                             continue;
                         }
                         let doc = saved(&doc);
+                        // N-172 (5): the one check, on the close as saved.
+                        failures.extend(close_claims(&doc, id, &drawn, &read, close == Close::Click, &receipt).into_iter().map(|f| format!("{cell}: {f}")));
                         let made_last = squared.unwrap_or(last);
                         let mut want = corners.clone();
                         want.push(made_last);
@@ -744,34 +822,40 @@ fn the_closing_click_s_cue_says_where_the_last_corner_goes_and_the_file_has_it_t
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
 
-/// N-169, 3 and N-170 (c): a close whose last corner cannot be moved alone (the side before it
-/// typed) is square already where the closing side's angle off its axis, or the last corner's
-/// distance from it, reads as nothing at the digits the cue and the receipt say them in. The
-/// direction is kept and the length that gives way takes up the hair, named with the value
-/// typed; outside that band the side is left as drawn and said in degrees. Review Z's seventh
-/// read, F3: the rectangle typed 20, 10 and a hair over 20 back, and the shaft with its last step
-/// a hair over 12; each closed by Return and by a click on the first corner, and each with the
-/// designer's edit after it (the first length +2). By the saved file: the closing side keeps its
-/// direction inside the band, before and after the edit; no sentence says a difference that
-/// reads as nothing.
+/// N-169, 3 and N-172 (1, 2): a close whose last corner cannot be moved alone (the side before
+/// it typed) is square already where the last corner's distance from the closing axis reads as
+/// nothing at the digits the cue and the receipt say it in. The direction is kept and the length
+/// that gives way takes up the hair, named with the value typed; outside that band the side is
+/// left as drawn and said: in degrees where they read as more than nothing, otherwise in
+/// millimetres, and the cue never reads as the axis. Review Z's seventh read, F3: the rectangle
+/// typed 20, 10 and a hair over 20 back, and the shaft with its last step a hair over 12; review
+/// Z's eighth: 1000, 500, 1000.001, left unsquared as 20, 10, 20.001 is (its angle reads 0
+/// degrees, its distance 0.001 mm). Each closed by Return and by a click on the first corner,
+/// and each with the designer's edit after it (the first length +2). By the saved file: the
+/// closing side keeps its direction inside the band, before and after the edit; the cue word for
+/// word; no sentence says a difference that reads as nothing; and N-172's one check.
 #[test]
 fn square_already_is_square_as_the_words_show_it() {
-    struct Case { name: &'static str, segments: Vec<Typed>, inside: bool, not_squared: &'static str }
-    let rect = |x: f64| vec![t(0., 20.), t(90., 10.), t(180., x)];
+    struct Case { name: &'static str, segments: Vec<Typed>, inside: bool, cue: &'static str, not_squared: &'static str }
+    let rect = |w: f64, h: f64, x: f64| vec![t(0., w), t(90., h), t(180., x)];
     let shaft = |y: f64| vec![t(90., 10.), t(0., 30.), t(90., 5.), t(0., 40.), t(270., 3.), t(0., 25.), t(270., y)];
     let cases = [
-        Case { name: "rectangle 20.00001", segments: rect(20.00001), inside: true, not_squared: "" },
-        Case { name: "rectangle 20.0001", segments: rect(20.0001), inside: true, not_squared: "" },
-        Case { name: "rectangle 20.001", segments: rect(20.001), inside: false, not_squared: ". The closing side is 0.006 degrees off vertical and was not squared" },
-        Case { name: "shaft 12.0001", segments: shaft(12.0001), inside: true, not_squared: "" },
-        Case { name: "shaft 12.001", segments: shaft(12.001), inside: false, not_squared: ". The closing side is 0.001 degrees off horizontal and was not squared" },
+        Case { name: "rectangle 20.00001", segments: rect(20., 10., 20.00001), inside: true, cue: "Segment 10 mm, vertical, 4 corners", not_squared: "" },
+        Case { name: "rectangle 20.0001", segments: rect(20., 10., 20.0001), inside: true, cue: "Segment 10 mm, vertical, 4 corners", not_squared: "" },
+        Case { name: "rectangle 20.001", segments: rect(20., 10., 20.001), inside: false, cue: "Segment 10 mm at -89.994 degrees, 4 corners",
+            not_squared: ". The closing side is 0.006 degrees off vertical and was not squared" },
+        Case { name: "rectangle 1000.001", segments: rect(1000., 500., 1000.001), inside: false, cue: "Segment 500 mm, 0.001 mm off vertical, 4 corners",
+            not_squared: ". The closing side is 0.001 mm off vertical and was not squared" },
+        Case { name: "shaft 12.0001", segments: shaft(12.0001), inside: true, cue: "Segment 95 mm, horizontal, 8 corners", not_squared: "" },
+        Case { name: "shaft 12.001", segments: shaft(12.001), inside: false, cue: "Segment 95 mm at 179.999 degrees, 8 corners",
+            not_squared: ". The closing side is 0.001 degrees off horizontal and was not squared" },
     ];
     let mut failures = Vec::new();
     let mut cells = 0;
     for case in &cases {
         let segments = &case.segments;
         let across = closing_across(segments);
-        let (axis, word) = if across == 0 { (Axis::Vertical, "vertical") } else { (Axis::Horizontal, "horizontal") };
+        let axis = if across == 0 { Axis::Vertical } else { Axis::Horizontal };
         let j = traded(segments);
         for close in [Close::Return, Close::Click] {
             cells += 1;
@@ -790,22 +874,18 @@ fn square_already_is_square_as_the_words_show_it() {
                 assert_eq!(d.typed(&s.length.to_string()), Effect::Preview);
                 corner = *d.corners.last().unwrap();
             }
+            let drawn = d.corners.clone();
+            let read = closing_cue(&mut d, [0., 0.]);
+            if read.1 != case.inside.then_some(axis) || read.2 != case.cue {
+                failures.push(format!("{cell}: the cue drew along {:?} and said {:?}; want {:?}", read.1, read.2, case.cue));
+            }
             let effect = match close {
                 Close::Return => {
                     let l = corner[0].hypot(corner[1]);
                     d.hover([corner[0] * (1. - 6. / l), corner[1] * (1. - 6. / l)]);
                     d.close()
                 }
-                _ => {
-                    d.hover([0., 0.]);
-                    let Some(super::super::next::Next::Line(line)) = d.next_line("", false) else { panic!("no closing side cued") };
-                    let words = d.status();
-                    let good = if case.inside { line.axis == Some(axis) && words.contains(word) } else { line.axis.is_none() && words.contains("degrees") && !words.contains(word) };
-                    if !good || words.contains(" 0 degrees") || words.contains("at 0 degrees") {
-                        failures.push(format!("{cell}: the cue drew along {:?} and said {words:?}", line.axis));
-                    }
-                    d.place([0., 0.], 0.1, place)
-                }
+                _ => d.place([0., 0.], 0.1, place),
             };
             let receipt = d.commit(&mut doc, id, effect);
             let note = format!(". The length of Line {}, {} mm, follows from the close and was not added", j + 1, crate::fields::full_number(segments[j].length));
@@ -818,7 +898,8 @@ fn square_already_is_square_as_the_words_show_it() {
                 || (want_end.is_empty() && (receipt.contains(". The") || receipt.contains("follows from"))) {
                 failures.push(format!("{cell}: receipt {receipt:?}, want it to end {want_end:?}"));
             }
-            // As closed, then the first length +2 (20 -> 22, 10 -> 12).
+            failures.extend(close_claims(&saved(&doc), id, &drawn, &read, close == Close::Click, &receipt).into_iter().map(|f| format!("{cell}: {f}")));
+            // As closed, then the first length +2 (20 -> 22, 10 -> 12, 1000 -> 1002).
             for changed in [None, Some(0)] {
                 let mut doc = saved(&doc);
                 let cell = format!("{cell}, {}", if changed.is_some() { "the first length +2" } else { "as closed" });
@@ -850,7 +931,7 @@ fn square_already_is_square_as_the_words_show_it() {
             }
         }
     }
-    assert_eq!(cells, 10);
+    assert_eq!(cells, 12);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
 
@@ -863,4 +944,410 @@ fn one_degree_is_said_as_one() {
     assert_eq!(degrees_words(0.99999), "1 degree");
     assert_eq!(degrees_words(1.432), "1.432 degrees");
     assert_eq!(degrees_words(-91.432), "-91.432 degrees");
+}
+
+/// What holds the last corner of a close a hair off its axis (review Z's eighth read, F1 and
+/// F1b; N-172, 4): a clicked square side before (the last corner moves alone, case (b)); a fixed
+/// line through it; a fixed point it lies on; one arc and its closing line (a D); an arc as the
+/// last side; a parallel side before placed free (Alt); the last corner on the Horizontal axis
+/// with the start free a hair above it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Hold { ClickedSquare, FixedLine, FixedPoint, OneArc, ArcLast, ParallelFree, OnAxis }
+
+const HOLDS: [Hold; 7] = [Hold::ClickedSquare, Hold::FixedLine, Hold::FixedPoint, Hold::OneArc, Hold::ArcLast, Hold::ParallelFree, Hold::OnAxis];
+
+/// A step of a drawing: a click, a click tied to something, a click placed free (Alt), an arc
+/// (its end, then a point it passes through).
+#[derive(Clone, Copy, Debug)]
+enum Step { P(P2), Tied(P2, SketchTie), Free(P2), Arc(P2, P2) }
+
+/// A fixed line from `a` to `b`: its id and the id of its end at `a`.
+fn fixed_line(doc: &mut Document, id: ItemId, a: P2, b: P2) -> (u32, u32) {
+    let line = doc.sketch_add_curve(id, LooseCurve::Line { a: SketchPoint::At(a), b: SketchPoint::At(b) }).unwrap();
+    let g = doc.sketch_geometry(id).unwrap();
+    let at = |p: u32| g.points.iter().find(|r| r.0 == p).unwrap().1;
+    let (p, q) = g.curves.iter().find(|c| c.0 == line).unwrap().1.ends().unwrap();
+    for k in [p, q] { doc.sketch_constrain(id, Constraint::Fix(k)).unwrap(); }
+    (line, if distance(at(p), a) < 1e-12 { p } else { q })
+}
+
+/// Draw `steps` with the Line tool, read the cue with the pointer on the first corner, close by
+/// a click there or by Return: the receipt, the corners as drawn, the cue.
+fn draw_steps(doc: &mut Document, id: ItemId, steps: &[Step], close: Close) -> (String, Vec<P2>, CloseCue) {
+    let mut d = Drawing::default();
+    d.set_reach(8. / 3.29, false);
+    let place = Placement { point: None, free: false };
+    for &step in steps {
+        let e = match step {
+            Step::P(p) => d.place(p, 0.1, place),
+            Step::Tied(p, tie) => d.place_tied(p, 0.1, place, vec![tie]),
+            Step::Free(p) => d.place(p, 0.1, Placement { point: None, free: true }),
+            Step::Arc(end, through) => { d.arc(); assert_eq!(d.place(end, 0.1, place), Effect::Preview); d.place(through, 0.1, place) }
+        };
+        assert_eq!(e, Effect::Preview, "{step:?}");
+    }
+    let drawn = d.corners.clone();
+    let (first, last) = (drawn[0], *drawn.last().unwrap());
+    let read = closing_cue(&mut d, first);
+    let effect = match close {
+        Close::Click => d.place(first, 0.1, place),
+        _ => { d.hover(last); d.close() }
+    };
+    (d.commit(doc, id, effect), drawn, read)
+}
+
+/// Where the engine takes no closed outline from the chain `steps` draws: the cue with the
+/// pointer on the first corner promises no close, the act (a click there, or Return) says the
+/// engine's words, nothing is added and the chain goes on.
+fn no_close(doc: &mut Document, id: ItemId, steps: &[Step], close: Close) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut d = Drawing::default();
+    d.set_reach(8. / 3.29, false);
+    let place = Placement { point: None, free: false };
+    for &step in steps {
+        match step {
+            Step::P(p) => d.place(p, 0.1, place),
+            Step::Tied(p, tie) => d.place_tied(p, 0.1, place, vec![tie]),
+            Step::Free(p) => d.place(p, 0.1, Placement { point: None, free: true }),
+            Step::Arc(end, through) => { d.arc(); d.place(end, 0.1, place); d.place(through, 0.1, place) }
+        };
+    }
+    let first = d.corners[0];
+    let corners = d.corners.len();
+    d.hover(first);
+    let why = match d.closing_click(first) { Some(Err(why)) => why, other => return vec![format!("the engine takes the close: {other:?}")] };
+    if d.blank_click_closes() { out.push(format!("the cue promises a close: {}", d.status())); }
+    let effect = match close { Close::Click => d.place(first, 0.1, place), _ => d.close() };
+    if effect != Effect::Say(why.clone()) { out.push(format!("the act gave {effect:?}, want it to say {why:?}")); }
+    if d.corners.len() != corners { out.push(format!("the chain did not go on: {} corners, had {corners}", d.corners.len())); }
+    if !saved_ends(doc, id, None).iter().all(|p| !d.corners.contains(p)) { out.push("a curve of the chain was added".into()); }
+    out
+}
+
+/// Review Z's probe `rz9_held_hairs`, kept as a test (N-029) and grown into N-172 (4)'s cells:
+/// the last corner held a hair off the closing axis, 0.0003 mm and 0.008 mm, on a closing side of
+/// 40 mm and of 1000 mm (and the reviewer's 0.0004 on 1000, 0.00087 and 0.00088 on 100), by each
+/// [`Hold`], from a free start and from the origin, closed by a click on the first corner and by
+/// Return. By N-172 (1): moved alone where it can be (b); otherwise square already only where
+/// the distance reads as nothing, else left as drawn, with no direction, and said by the
+/// distance where the angle reads as nothing (2). Each cell asserts on the saved document: every
+/// corner, the closing side's direction, the cue word for word, the receipt whole; and N-172's
+/// one check.
+#[test]
+fn rz9_held_hairs() {
+    let n = crate::fields::show_number;
+    let mut cells = 0;
+    let mut failures = Vec::new();
+    for (l, h) in [(40., 0.0003), (40., 0.008), (1000., 0.0003), (1000., 0.008), (1000., 0.0004), (100., 0.00087), (100., 0.00088)] {
+        for hold in HOLDS {
+            let starts: &[P2] = if hold == Hold::OnAxis { &[[f64::NAN; 2]] } else { &[[-70., -30.], [0., 0.]] };
+            for &s in starts {
+                for close in [Close::Click, Close::Return] {
+                    cells += 1;
+                    let origin = s == [0., 0.];
+                    let cell = format!("{hold:?}, {h} off over {l}, {}, {close:?}", if hold == Hold::OnAxis { "start free on the axis's side" } else if origin { "from the origin" } else { "free start" });
+                    let at = |x: f64, y: f64| [s[0] + x, s[1] + y];
+                    let mut doc = Document::new();
+                    let id = doc.add_sketch(Plane::Xy);
+                    let last = at(-h, l);
+                    let (steps, axis, squared) = match hold {
+                        Hold::ClickedSquare => (vec![Step::P(s), Step::P(at(30., 0.)), Step::P(at(30., l)), Step::P(last)], Axis::Vertical, Some(at(0., l))),
+                        Hold::FixedLine => {
+                            let (line, _) = fixed_line(&mut doc, id, [last[0], last[1] - 20.], [last[0], last[1] + 20.]);
+                            (vec![Step::P(s), Step::P(at(30., 0.)), Step::P(at(30., l)), Step::Tied(last, SketchTie::Curve(line))], Axis::Vertical, None)
+                        }
+                        Hold::FixedPoint => {
+                            let (_, point) = fixed_line(&mut doc, id, last, [last[0] - 20., last[1] + 20.]);
+                            (vec![Step::P(s), Step::P(at(30., 0.)), Step::P(at(30., l)), Step::Tied(last, SketchTie::Point(point))], Axis::Vertical, None)
+                        }
+                        Hold::OneArc => (vec![Step::P(s), Step::Arc(last, at(l / 3., l / 2.))], Axis::Vertical, None),
+                        Hold::ArcLast => (vec![Step::P(s), Step::P(at(30., 0.)), Step::P(at(30., l)), Step::Arc(last, at(15., l + 8.))], Axis::Vertical, None),
+                        Hold::ParallelFree => (vec![Step::P(s), Step::P(at(30., 0.)), Step::Free(at(-h, l / 4.)), Step::Free(last)], Axis::Vertical, None),
+                        Hold::OnAxis => (vec![Step::P([10. - l, h]), Step::P([10. - l, 30.]), Step::P([10., 30.]),
+                            Step::Tied([10., 0.], SketchTie::Axis(SketchDatum::HorizontalAxis))], Axis::Horizontal, None),
+                    };
+                    if hold == Hold::ParallelFree {
+                        // The closing side would retrace the side before it: the engine takes no
+                        // such outline, so the cue promises no close and the click and Return say
+                        // why, the chain going on (N-172, 4: one test for the cue and the act).
+                        failures.extend(no_close(&mut doc, id, &steps, close).into_iter().map(|f| format!("{cell}: {f}")));
+                        continue;
+                    }
+                    let (receipt, drawn, read) = draw_steps(&mut doc, id, &steps, close);
+                    let doc = saved(&doc);
+                    failures.extend(close_claims(&doc, id, &drawn, &read, close == Close::Click, &receipt).into_iter().map(|f| format!("{cell}: {f}")));
+                    let (first, end) = (drawn[0], *drawn.last().unwrap());
+                    let word = if axis == Axis::Vertical { "vertical" } else { "horizontal" };
+                    // N-172 (1), by hand: moved alone (b); else square already where the hair
+                    // reads 0 mm; else not squared.
+                    let state = if squared.is_some() { "moves" } else if n(h) == "0" { "already" } else { "not" };
+                    // The saved corners: where drawn, the last where (b) puts it; square already,
+                    // within what reads as nothing.
+                    let mut want = drawn.clone();
+                    if let Some(p) = squared { *want.last_mut().unwrap() = p; }
+                    let got = saved_ends(&doc, id, None);
+                    let near = |p: P2| got.iter().map(|q| distance(*q, p)).fold(f64::INFINITY, f64::min);
+                    let bad = want.iter().find(|&&p| if state == "already" { n(near(p)) != "0" } else { near(p) > 1e-6 });
+                    if let Some(p) = bad {
+                        failures.push(format!("{cell}: no saved corner at {p:?} ({} mm off); saved {got:?}; {receipt}", near(*p)));
+                    }
+                    // The closing side's direction: kept, unless the receipt says it is held.
+                    let closest = |p: P2| *got.iter().min_by(|a, b| distance(**a, p).total_cmp(&distance(**b, p))).unwrap();
+                    let made = direction_on(&doc, id, closest(*want.last().unwrap()), closest(first));
+                    // Held already only where a first corner that cannot move meets a last corner
+                    // tied off the axis by a hair that reads as nothing.
+                    let held = origin && state == "already" && matches!(hold, Hold::FixedLine | Hold::FixedPoint);
+                    let want_dir = match state { "not" => None, _ if held => None, _ => Some(axis) };
+                    if made != want_dir {
+                        failures.push(format!("{cell}: the closing side saved with {made:?}, want {want_dir:?}; {receipt}"));
+                    }
+                    // The cue word for word, by hand: the side's length, its direction or its
+                    // words (N-172, 2), the corners.
+                    let from = squared.unwrap_or(end);
+                    let length = n(distance(from, first));
+                    let tail = match state {
+                        "not" => {
+                            let degrees = (first[1] - from[1]).atan2(first[0] - from[0]).to_degrees();
+                            if ["90", "-90", "180", "-180", "0"].contains(&n(degrees).as_str()) { format!(", {} mm off {word}", n(h)) } else { format!(" at {} degrees", n(degrees)) }
+                        }
+                        _ => format!(", {word}"),
+                    };
+                    let cue = format!("Segment {length} mm{tail}, {} corners", drawn.len());
+                    if read.2 != cue || read.1 != (state != "not").then_some(axis) || distance(read.0, from) > 1e-9 {
+                        failures.push(format!("{cell}: the cue said {:?} along {:?} from {:?}; want {cue:?} from {from:?}", read.2, read.1, read.0));
+                    }
+                    // The receipt whole, by hand: the relations made (the closing side's
+                    // direction where it is kept), then what no cue said: a move that reads as
+                    // more than nothing, or a side left unsquared, by Return; that the closing
+                    // side is already held, by either.
+                    let kept = state != "not" && !held;
+                    let (hs, vs, ties) = match hold {
+                        Hold::ClickedSquare => (2, 2, 0),
+                        Hold::FixedLine | Hold::FixedPoint => (2, 1 + kept as usize, 1),
+                        Hold::ArcLast => (1, 1 + kept as usize, 0),
+                        Hold::OneArc => (0, kept as usize, 0),
+                        Hold::OnAxis => (1 + kept as usize, 2, 1),
+                        Hold::ParallelFree => unreachable!(),
+                    };
+                    let made: Vec<String> = [(hs, "horizontal"), (vs, "vertical"), (ties, "coincident"), (origin as usize, "coincident with the origin")]
+                        .into_iter().filter(|(k, _)| *k > 0).map(|(k, name)| format!("{k} {name}")).collect();
+                    let made = if made.is_empty() { "Added closed outline".to_owned() } else { format!("Outline added: {}", made.join(", ")) };
+                    let sentence = match (close, state) {
+                        _ if held && hold == Hold::FixedLine => ". The closing side is already held, its last corner tied to Line 1, and was given no direction".to_owned(),
+                        _ if held => ". The closing side is already held, and was given no direction".to_owned(),
+                        (Close::Return, "moves") if n(h) != "0" => format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {word}", n(h), n(from[0]), n(from[1])),
+                        (Close::Return, "not") => {
+                            let off = (h / l).atan().to_degrees();
+                            if n(off) == "0" { format!(". The closing side is {} mm off {word} and was not squared", n(h)) } else { format!(". The closing side is {} degrees off {word} and was not squared", n(off)) }
+                        }
+                        _ => String::new(),
+                    };
+                    if receipt != format!("{made}{sentence}") {
+                        failures.push(format!("{cell}: receipt {receipt:?}, want {:?}", format!("{made}{sentence}")));
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(cells, 7 * (6 * 2 + 1) * 2);
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// Review Z's probe `rz9_rounding_edge`, kept as a test (N-029), against N-172: the band and the
+/// words read one rounding. Closes on sides of 57.3, 100 and 1000 mm, in four directions, at
+/// angles off the axis on both sides of 0.0005 degrees (where the angle's own words change), and
+/// at distances on both sides of 0.0005 mm (where the band's): a close that is not squared is
+/// one whose distance reads as more than nothing, and its words (the cue's and the receipt's,
+/// from the one function) never read as nothing and never read as the axis; a close square
+/// already is one whose distance reads as nothing.
+#[test]
+fn rz9_rounding_edge() {
+    let n = crate::fields::show_number;
+    let mut count = 0;
+    let mut odd = Vec::new();
+    for l in [57.3, 100., 1000.] {
+        let hairs = (-2000..=2000).map(|k| l * (0.0005 + k as f64 * 1e-10_f64).to_radians().tan())
+            .chain((-2000..=2000).map(|k| 0.0005 + k as f64 * 1e-12));
+        for h in hairs {
+            for (start, last, axis) in [([0., 0.], [-h, l], Axis::Vertical), ([0., 0.], [h, -l], Axis::Vertical), ([0., 0.], [l, h], Axis::Horizontal), ([0., 0.], [-l, -h], Axis::Horizontal)] {
+                count += 1;
+                let answer = close_square(start, last, axis, true, None);
+                let across = n(h);
+                let cue = unsquared_words(start, last, axis, Said::Cue);
+                let receipt = unsquared_words(start, last, axis, Said::Receipt);
+                let reads_axis = |words: &str| ["at 90 ", "at -90 ", "at 0 ", "at 180 ", "at -180 "].iter().any(|w| words.contains(w));
+                let nothing = |words: &str| words.contains(" 0 mm") || words.starts_with("0 ") || words.contains(" 0 degree");
+                match answer {
+                    CloseSquare::Not if across == "0" || reads_axis(&cue) || nothing(&cue) || nothing(&receipt) =>
+                        odd.push(format!("l {l} h {h:e}: Not, the cue {cue:?}, the receipt {receipt:?}")),
+                    CloseSquare::Already if across != "0" => odd.push(format!("l {l} h {h:e}: Already at {across} mm")),
+                    CloseSquare::Moves(_) => odd.push(format!("l {l} h {h:e}: moved with nothing to move it along")),
+                    _ => {}
+                }
+            }
+        }
+    }
+    assert_eq!(count, 3 * 2 * 4001 * 4);
+    assert!(odd.is_empty(), "{} of {count} closes where the band and the words disagree:\n{}", odd.len(), odd.iter().take(12).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+/// The limit N-172 (3) accepts, recorded: a last corner tied to a fixed line that slants to the
+/// closing axis, the first corner unable to move (on the origin), a hair that reads as nothing
+/// (0.0004 mm): the close is square already, the direction is kept, and the corner slides along
+/// its line by the hair over the sine of the slant, the corner before it following across: 0.0008
+/// mm at 30 degrees (it reads 0.001), 0.0046 mm at 5 degrees (0.005). It stays on its line and
+/// the side is square; nothing says the slide. Not repaired; the changelog says it. A change here
+/// is a change of what the changelog says.
+#[test]
+fn the_limit_n172_accepts_a_tied_last_corner_slides_along_a_slanted_fixed_line() {
+    let n = crate::fields::show_number;
+    let h = 0.0004;
+    let mut seen = Vec::new();
+    for (slant, slide, before) in [(30., "0.001", "0.001"), (5., "0.005", "0.005")] {
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        let last = [-h, 40.];
+        let u = [f64::sin(f64::to_radians(slant)), f64::cos(f64::to_radians(slant))];
+        let (line, _) = fixed_line(&mut doc, id, [last[0] - 20. * u[0], last[1] - 20. * u[1]], [last[0] + 20. * u[0], last[1] + 20. * u[1]]);
+        let steps = [Step::P([0., 0.]), Step::P([30., 0.]), Step::P([30., 40.]), Step::Tied(last, SketchTie::Curve(line))];
+        let (receipt, _, read) = draw_steps(&mut doc, id, &steps, Close::Return);
+        let doc = saved(&doc);
+        let got = saved_ends(&doc, id, Some(line));
+        let closest = |p: P2| *got.iter().min_by(|a, b| distance(**a, p).total_cmp(&distance(**b, p))).unwrap();
+        let (saved_last, saved_before) = (closest(last), closest([30., 40.]));
+        let on_line = ((saved_last[0] - last[0]) * u[1] - (saved_last[1] - last[1]) * u[0]).abs();
+        seen.push(format!("{slant} degrees: cue {:?}; receipt {receipt:?}; the last corner {} mm to ({:e}, {}), {:e} mm off its line; the corner before {} mm; the closing side {:?}",
+            read.2, n(distance(saved_last, last)), saved_last[0], n(saved_last[1]), on_line, n(distance(saved_before, [30., 40.])), direction_on(&doc, id, saved_last, [0., 0.])));
+        assert_eq!(read.2, "Segment 40 mm, vertical, 4 corners", "{slant}");
+        assert_eq!(receipt, "Outline added: 2 horizontal, 2 vertical, 1 coincident, 1 coincident with the origin", "{slant}");
+        assert_eq!(direction_on(&doc, id, saved_last, [0., 0.]), Some(Axis::Vertical), "{slant}");
+        assert!(saved_last[0].abs() < 1e-9 && on_line < 1e-9, "{slant}: {saved_last:?}");
+        assert_eq!(n(distance(saved_last, last)), slide, "{slant}: the slide, {}", distance(saved_last, last));
+        assert!((distance(saved_last, last) - h / slant.to_radians().sin()).abs() < 1e-9, "{slant}: hair over the sine of the slant");
+        assert_eq!(n(distance(saved_before, [30., 40.])), before, "{slant}: the corner before follows across");
+    }
+    println!("{}", seen.join("\n"));
+}
+
+/// N-172 (4): the Path's cue promises a close only where its click makes one (N-140, the cue is
+/// the act), both asking one test (`closing_click`). Straight, two corners: the cue is word for
+/// word as at `3f7afaa3`, the click says the engine's "A path needs at least three different
+/// corners" and the path goes on; an arc and two corners: the cue promises, the click closes the
+/// D, and its closing side in the band reaches `close_square` as the Line's does (1 mm off over
+/// 40: not squared, as drawn); three corners: the cue promises and the click closes. Through the
+/// window's own handler, by the saved file.
+#[test]
+fn the_path_s_cue_promises_a_close_only_where_its_click_makes_one() {
+    use super::super::stay_tests::{click, cue, hover, open, press, status};
+    use crate::Command;
+    use crate::features::SketchCommand;
+    let mut failures = Vec::new();
+    let save = |cx: &mut makepad_widgets::Cx, app: &mut crate::App, name: &str| {
+        let place = crate::tests::temp_place::TempPlace::new(name);
+        let path = place.join("path.solid");
+        app.s.path = Some(path.clone());
+        assert!(app.command(cx, Command::Save));
+        crate::tests::wait_for_file(cx, app);
+        Document::open(&path).unwrap()
+    };
+    // Straight, two corners.
+    {
+        let (mut cx, mut app, id) = open();
+        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Path))));
+        click(&mut cx, &mut app, [-70., -30.]);
+        click(&mut cx, &mut app, [-40., -30.]);
+        hover(&mut cx, &mut app, [-60., -10.]);
+        hover(&mut cx, &mut app, [-70., -30.]);
+        let said = cue(&cx, &app).status;
+        // As at 3f7afaa3 (`git show 3f7afaa3:app/src/sketch_tools/next.rs`): the segment to the
+        // pointer, and no close.
+        if said != "Segment 30 mm, horizontal, 2 corners" { failures.push(format!("two corners: the cue said {said:?}")); }
+        let answer = press(&mut cx, &mut app, [-70., -30.], false);
+        if answer != "A path needs at least three different corners" { failures.push(format!("two corners: the click said {answer:?}")); }
+        // The path goes on: the next click makes its third corner, and Escape keeps it.
+        click(&mut cx, &mut app, [-40., 10.]);
+        if super::super::stay_tests::drawing(&app).corner_count() != 3 { failures.push(format!("two corners: the path did not go on: {}", status(&cx, &app))); }
+        if !saved_ends(&app.s.doc, id, None).is_empty() { failures.push("two corners: the refused click added a curve".into()); }
+    }
+    // An arc and two corners (a D), then three corners.
+    for (name, arc) in [("an arc and two corners", true), ("three corners", false)] {
+        let (mut cx, mut app, id) = open();
+        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Path))));
+        click(&mut cx, &mut app, [-70., -30.]);
+        let drawn: Vec<P2> = if arc {
+            assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Arc)));
+            click(&mut cx, &mut app, [-69., 10.]);
+            click(&mut cx, &mut app, [-64., -10.]);
+            vec![[-70., -30.], [-69., 10.]]
+        } else {
+            click(&mut cx, &mut app, [-40., -30.]);
+            click(&mut cx, &mut app, [-40., 10.]);
+            vec![[-70., -30.], [-40., -30.], [-40., 10.]]
+        };
+        hover(&mut cx, &mut app, [-60., -10.]);
+        hover(&mut cx, &mut app, [-70., -30.]);
+        let said = cue(&cx, &app).status;
+        let want = if arc { "Segment 40.012 mm at -91.432 degrees, 2 corners. A click here closes the path" } else { "Segment 50 mm at -126.87 degrees, 3 corners. A click here closes the path" };
+        if said != want { failures.push(format!("{name}: the cue said {said:?}, want {want:?}")); }
+        let answer = press(&mut cx, &mut app, [-70., -30.], false);
+        if !answer.starts_with("Path added") { failures.push(format!("{name}: the click said {answer:?}")); }
+        let doc = save(&mut cx, &mut app, if arc { "path-d" } else { "path-three" });
+        let got = saved_ends(&doc, id, None);
+        if !same_places(&got, &drawn) || direction_on(&doc, id, *drawn.last().unwrap(), drawn[0]).is_some() {
+            failures.push(format!("{name}: saved {got:?}, want {drawn:?}, the closing side with no direction"));
+        }
+        if crate::features::sketch(&doc, id).unwrap().outline_marks().1.len() != 0 || doc.profile_of(id).map_or(0, |p| p.outlines.len()) != 1 {
+            failures.push(format!("{name}: not one closed outline"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// N-172 (2) on the window: review Z's eighth read, F1 and F1b, word for word. A last corner
+/// clicked onto a fixed vertical line 0.008 mm off the closing axis over 1000 mm: from a free
+/// start, where the first corner was moved 0.008 mm under a cue that said "vertical"; and from
+/// the origin, where the cue said "vertical" and the file held none. Now the cue says the
+/// distance, a click and Return leave every corner as drawn with no direction, and Return says
+/// the distance.
+#[test]
+fn a_held_last_corner_a_hair_off_on_a_metre_is_said_by_its_distance_on_the_window() {
+    use super::super::stay_tests::{click, cue, hover, open, press, status};
+    use crate::Command;
+    let mut failures = Vec::new();
+    for (name, s) in [("F1, free start", [-70., -30.]), ("F1b, from the origin", [0., 0.])] {
+        for by_return in [false, true] {
+            let cell = format!("{name}, {}", if by_return { "Return" } else { "a click" });
+            let (mut cx, mut app, id) = open();
+            let last = [s[0] - 0.008, s[1] + 1000.];
+            let (line, _) = fixed_line(&mut app.s.doc, id, [last[0], last[1] - 20.], [last[0], last[1] + 20.]);
+            let drawn = [s, [s[0] + 30., s[1]], [s[0] + 30., s[1] + 1000.], last];
+            for p in drawn { click(&mut cx, &mut app, p); }
+            hover(&mut cx, &mut app, [s[0] + 7., s[1] + 9.]);
+            hover(&mut cx, &mut app, s);
+            let said = cue(&cx, &app).status;
+            let want = "Segment 1000 mm, 0.008 mm off vertical, 4 corners. A click here closes the outline";
+            if said != want { failures.push(format!("{cell}: the cue said {said:?}, want {want:?}")); }
+            let answer = if by_return {
+                hover(&mut cx, &mut app, [s[0] + 7., s[1] + 500.]);
+                app.sketch_key(&mut cx, makepad_widgets::KeyCode::ReturnKey, false);
+                status(&cx, &app)
+            } else {
+                press(&mut cx, &mut app, s, false)
+            };
+            let made = if s == [0., 0.] { "Outline added: 2 horizontal, 1 vertical, 1 coincident, 1 coincident with the origin" } else { "Outline added: 2 horizontal, 1 vertical, 1 coincident" };
+            let want = if by_return { format!("{made}. The closing side is 0.008 mm off vertical and was not squared") } else { made.to_owned() };
+            if answer != want { failures.push(format!("{cell}: the act said {answer:?}, want {want:?}")); }
+            let place = crate::tests::temp_place::TempPlace::new(&format!("held-hair-{}", failures.len()));
+            let path = place.join("hair.solid");
+            app.s.path = Some(path.clone());
+            assert!(app.command(&mut cx, Command::Save));
+            crate::tests::wait_for_file(&mut cx, &mut app);
+            let doc = Document::open(&path).unwrap();
+            let got = saved_ends(&doc, id, Some(line));
+            if !same_places(&got, &drawn) || direction_on(&doc, id, last, s).is_some() {
+                failures.push(format!("{cell}: saved {got:?} with {:?} on the closing side; want {drawn:?} with none", direction_on(&doc, id, last, s)));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

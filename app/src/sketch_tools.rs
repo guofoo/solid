@@ -206,11 +206,12 @@ impl Drawing {
                 ArcStage::End => return Effect::Say("Choose a different arc end".into()),
                 ArcStage::Straight => {}
             }
-            if self.tool == SketchTool::Path {
-                if p == from { return self.finish_path(None); }
-                if p == a { return self.finish_path(Some(Segment::Line { to: a })); }
-            }
+            if self.tool == SketchTool::Path && p == from { return self.finish_path(None); }
             if p == a {
+                // The one test the cue asks too (N-172, 4): where the engine does not take the
+                // closed outline, the click says why and the chain goes on.
+                if let Some(Err(why)) = self.closing_click(a) { return Effect::Say(why); }
+                if self.tool == SketchTool::Path { return self.finish_path(Some(Segment::Line { to: a })); }
                 return self.close();
             }
             self.segments.push(Segment::Line { to: p });

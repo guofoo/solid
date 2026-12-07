@@ -23,6 +23,9 @@ pub(crate) struct NextLine {
     /// The typed angle from the horizontal axis, in [0, 360): 0, 90, 180 and 270 are made as
     /// the `axis`, any other as an angle dimension.
     pub angle: Option<f64>,
+    /// A close inside this axis's squaring band that is left unsquared (N-172, 2): its words
+    /// are [`relations::unsquared_words`].
+    pub unsquared: Option<Axis>,
 }
 
 /// What the next act does.
@@ -62,7 +65,7 @@ impl Drawing {
             // Where what holds the click's point lies off that axis, the click goes there at its
             // own angle (N-157, ruling 2); lying on it, the direction holds as before.
             let (to, axis) = if self.blank_held && to != pointer { (pointer, None) } else { (to, axis) };
-            return Some(Next::Line(NextLine { from, to, axis, length: None, angle: None }));
+            return Some(Next::Line(NextLine { from, to, axis, length: None, angle: None, unsquared: None }));
         }
         let (length, angle) = match read_line_size(text) {
             Ok(size) => size,
@@ -105,7 +108,7 @@ impl Drawing {
         } else if self.corners.contains(&to) {
             return Some(Next::Say("That corner is already in this chain. Choose a different length or angle.".into()));
         }
-        Some(Next::Line(NextLine { from, to, axis, length: Some(length), angle }))
+        Some(Next::Line(NextLine { from, to, axis, length: Some(length), angle, unsquared: None }))
     }
 
     /// Whether the field's text makes the next act (N-147): a click there is the Return the
@@ -316,15 +319,24 @@ impl Drawing {
         }
     }
 
-    /// Whether a click at `p` in the straight stage closes the chain on its first corner, as
-    /// `click_at` does: the Line's with three corners or an arc (fewer, it refuses), the Path's
-    /// with a segment.
+    /// Whether a click at `p` in the straight stage closes the chain on its first corner: the
+    /// cue promises a close only where its click makes one (N-172, 4), by [`Self::closing_click`].
     pub(crate) fn click_closes_at(&self, p: P2) -> bool {
-        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
-        self.closes_on_first_corner() && self.corners.first() == Some(&p) && match self.tool {
-            SketchTool::Path => self.corners.len() >= 2,
-            _ => curved || self.corners.len() >= 3,
-        }
+        matches!(self.closing_click(p), Some(Ok(_)))
+    }
+
+    /// The one test, for the cue and the click, of a click at `p` on the chain's first corner
+    /// (N-172, 4): none where `p` is not the first corner or the tool does not close a chain
+    /// there; else the closed outline the click makes, as the engine takes it, or the engine's
+    /// words for why not ("A path needs at least three different corners": the Path's two
+    /// corners; an arc and two corners close). The Line's click makes its outline closed by
+    /// the side it draws; the Path's adds that side as a line to the first corner.
+    pub(crate) fn closing_click(&self, p: P2) -> Option<Result<Outline, String>> {
+        if !self.closes_on_first_corner() || self.corners.first() != Some(&p) { return None; }
+        let mut segments = self.segments.clone();
+        if self.tool == SketchTool::Path { segments.push(Segment::Line { to: p }); }
+        let outline = Outline::Path { start: p, segments };
+        Some(outline.validate().map(|()| outline).map_err(|e| e.message))
     }
 
     /// The chain's last corner, if a chain is in work.
@@ -376,7 +388,7 @@ impl Drawing {
         let from = self.corners[0];
         let (end, axis) = click_line(from, to, free);
         let (end, axis) = if self.blank_held && end != to { (to, None) } else { (end, axis) };
-        Some(NextLine { from, to: end, axis, length: None, angle: None })
+        Some(NextLine { from, to: end, axis, length: None, angle: None, unsquared: None })
     }
 
     /// The Centreline's or the Slot's line, recorded with its click as the cue showed it: what
@@ -525,6 +537,9 @@ pub(crate) fn words(line: &NextLine, corners: usize) -> String {
         Some(Axis::Horizontal) => format!("Segment {length} mm, horizontal, {corners} {noun}"),
         Some(Axis::Vertical) => format!("Segment {length} mm, vertical, {corners} {noun}"),
         None if line.to == line.from => format!("Segment 0 mm, {corners} {noun}"),
+        // A close left unsquared: never as nothing, never as the axis (N-172, 2).
+        None if line.unsquared.is_some() => format!("Segment {length} mm{}, {corners} {noun}",
+            relations::unsquared_words(line.to, line.from, line.unsquared.unwrap(), relations::Said::Cue)),
         None => {
             let angle = (line.to[1] - line.from[1]).atan2(line.to[0] - line.from[0]).to_degrees();
             format!("Segment {length} mm at {}, {corners} {noun}", relations::degrees_words(angle))

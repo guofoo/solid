@@ -129,20 +129,19 @@ fn squared_last(start: P2, from: P2, last: P2, axis: Axis, before_axis: Option<A
     Some(p)
 }
 
-/// What a close inside the squaring band does with its closing side (N-168, 1; N-169, 3).
+/// What a close inside the squaring band does with its closing side (N-168, 1; N-172, 1).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum CloseSquare {
     /// Square already: the last corner on the closing axis through the first corner to the
-    /// model's smallest length; or, where it cannot be moved alone, square as the words show it
-    /// (its angle off the axis, or its distance from the axis, reads as nothing). The direction
-    /// is kept and ruling 1 answers: where typed lengths hold the side, the one that gives way
-    /// takes up the hair.
+    /// model's smallest length; or, where it cannot be moved alone, its distance from that axis
+    /// reads as nothing at the digits the words use. The direction is kept and ruling 1
+    /// answers: where typed lengths hold the side, the one that gives way takes up the hair.
     Already,
     /// The last corner moves alone to this place, however little, and the closing side is
     /// squared: the solver has nothing to move. Said where the move reads as more than nothing.
     Moves(P2),
-    /// Not squared: no corner moves and the closing side gets no direction. Its angle off the
-    /// axis reads as more than nothing.
+    /// Not squared: no corner moves and the closing side gets no direction. The last corner's
+    /// distance from the closing axis reads as more than nothing; [`unsquared_words`] say it.
     Not,
 }
 
@@ -167,16 +166,17 @@ pub(crate) struct SideBefore {
 /// which keeps its direction and a length; the last corner tied to nothing; the move no more
 /// than a click squared at the band's edge would make, the closing side's length times tan 2
 /// degrees), it is moved, always;
-/// (c) where it cannot, square already if the closing side's angle off the axis or the last
-/// corner's distance from it reads as nothing at the digits the words use; otherwise not
-/// squared. The band and the words come from one rounding, [`crate::fields::show_number`].
+/// (c) where it cannot, square already only where the last corner's distance from the closing
+/// axis reads as nothing at the digits the words use; otherwise not squared (N-172, 1). No
+/// answer here reads an angle: an angle that reads as nothing on a long side is a distance that
+/// does not. The band and the words come from one rounding, [`crate::fields::show_number`].
 pub(crate) fn close_square(start: P2, last: P2, axis: Axis, tied: bool, before: Option<SideBefore>) -> CloseSquare {
     let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
     if (last[a] - start[a]).abs() <= solid_engine::SMALLEST_LENGTH { return CloseSquare::Already; }
     if let Some(moved) = before.and_then(|before| moved_alone(start, last, axis, tied, before)) {
         return CloseSquare::Moves(moved);
     }
-    if reads_as_nothing(degrees_off(start, last, axis)) || reads_as_nothing((last[a] - start[a]).abs()) {
+    if reads_as_nothing((last[a] - start[a]).abs()) {
         return CloseSquare::Already;
     }
     CloseSquare::Not
@@ -211,13 +211,50 @@ pub(crate) fn degrees_off(start: P2, last: P2, axis: Axis) -> f64 {
     match axis { Axis::Horizontal => dy.atan2(dx), Axis::Vertical => dx.atan2(dy) }.to_degrees()
 }
 
+/// Where the words of a close left unsquared are said.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Said {
+    /// The cue, after "Segment 40.012 mm": " at -91.432 degrees", or ", 0.008 mm off vertical".
+    Cue,
+    /// Return's receipt, after "The closing side is ": "0.006 degrees off vertical", or "0.008
+    /// mm off vertical".
+    Receipt,
+}
+
+/// The one function for the words of a close left unsquared, from `last` to `start` inside
+/// the band of `axis` (N-172, 2): they never read as nothing and never read as the axis. The
+/// receipt says the angle off the axis where it reads as more than nothing, otherwise the last
+/// corner's distance from the axis, which reads as more than nothing wherever the close is not
+/// squared ([`close_square`]). The cue says the side's own angle, as every segment's cue does,
+/// except where that angle reads as an axis's (0, 90, -90, 180, -180): there the distance.
+pub(crate) fn unsquared_words(start: P2, last: P2, axis: Axis, said: Said) -> String {
+    let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
+    let name = match axis { Axis::Horizontal => "horizontal", Axis::Vertical => "vertical" };
+    let by_distance = format!("{} mm off {name}", crate::fields::show_number((last[a] - start[a]).abs()));
+    match said {
+        Said::Cue => {
+            let angle = (start[1] - last[1]).atan2(start[0] - last[0]).to_degrees();
+            if ["0", "90", "-90", "180", "-180"].contains(&crate::fields::show_number(angle).as_str()) {
+                format!(", {by_distance}")
+            } else {
+                format!(" at {}", degrees_words(angle))
+            }
+        }
+        Said::Receipt => {
+            let off = degrees_off(start, last, axis);
+            if reads_as_nothing(off) { by_distance } else { format!("{} off {name}", degrees_words(off)) }
+        }
+    }
+}
+
 /// What a close by Return did that no cue at the pointer said (N-164, N-168).
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum CloseMade {
     /// The last corner moved from, to; the closing side squared along the axis.
     Moved(P2, P2, Axis),
-    /// The closing side lies so many degrees off the axis and was not squared.
-    NotSquared(f64, Axis),
+    /// The closing side, from the last corner to the first, lies off the axis and was not
+    /// squared.
+    NotSquared { start: P2, last: P2, axis: Axis },
 }
 
 impl CloseMade {
@@ -229,7 +266,7 @@ impl CloseMade {
             CloseMade::Moved(from, to, _) if reads_as_nothing(distance(from, to)) => String::new(),
             CloseMade::Moved(from, to, axis) => format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {}",
                 n(distance(from, to)), n(to[0]), n(to[1]), name(axis)),
-            CloseMade::NotSquared(degrees, axis) => format!(". The closing side is {} off {} and was not squared", degrees_words(degrees), name(axis)),
+            CloseMade::NotSquared { start, last, axis } => format!(". The closing side is {} and was not squared", unsquared_words(start, last, axis, Said::Receipt)),
         }
     }
 }
@@ -767,7 +804,7 @@ impl Drawing {
             }
             CloseSquare::Not => {
                 plan.inferred.remove(k);
-                Some(CloseMade::NotSquared(degrees_off(*start, last, axis), axis))
+                Some(CloseMade::NotSquared { start: *start, last, axis })
             }
         }
     }
@@ -778,7 +815,7 @@ impl Drawing {
     /// is squared, along none where it is not.
     pub(crate) fn closing_line(&self, axis: Option<Axis>) -> super::next::NextLine {
         let (start, last) = (self.corners[0], *self.corners.last().unwrap());
-        let line = |from: P2, axis: Option<Axis>| super::next::NextLine { from, to: start, axis, length: None, angle: None };
+        let line = |from: P2, axis: Option<Axis>| super::next::NextLine { from, to: start, axis, length: None, angle: None, unsquared: None };
         let n = self.segments.len();
         let Some(axis) = axis else { return line(last, None) };
         let made = |i: usize| self.made.iter().find(|(k, _)| *k == i).map(|(_, line)| *line);
@@ -797,7 +834,7 @@ impl Drawing {
         match close_square(start, last, axis, tied, before) {
             CloseSquare::Already => line(last, Some(axis)),
             CloseSquare::Moves(moved) => line(moved, Some(axis)),
-            CloseSquare::Not => line(last, None),
+            CloseSquare::Not => super::next::NextLine { unsquared: Some(axis), ..line(last, None) },
         }
     }
 
