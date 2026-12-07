@@ -932,3 +932,37 @@ tree) count for `6a63bd06`.
   `close1` (whole runs on `e2c44c40`) and `refgone2`; `refgone`'s chain.
   **Waiting for a place:** review AG (`refgone2`, when its hash comes); the engineer
   of `smalls1` (N-178; `status1` on `main` first).
+
+## State at 14:53 by the clock: review AK's third read of `close1` not clean on a fault older than its rounds (N-182); review AG's sixth read (`refgone2`) started
+
+- **Review AK, third read of `close1` at `e2c44c40`: not clean on AK-3**
+  (`review-ak-close1.md`, "Third read", 14:18 to 14:49; scripts in
+  `review-ak-3-evidence/`). Everything N-181 ruled holds as built. **AK-3** is in
+  rule (a), which the branch has had since its first round: a close within the
+  model's smallest length of the axis is square already whatever holds the last
+  corner; a last side typed with Alt within a fraction of a pixel of square: the last
+  corner saved 0.0022 mm off, the others 0.0006, unsaid. The same on `close1`'s head
+  of 08:18; **not yet run on `main`** (I had first read "before the branch" as
+  `main`: it is not).
+- **Decision N-182.** The sixth round and the fourth door of one class, each answered
+  by one more clause that predicts the solver. No seventh. (1) `close2`: the commit
+  keeps a closing side's direction only where the trial that holds it moved nothing
+  that reads; the cue stays a prediction; a fresh engineer; v0.34.3. (2) `close1`
+  merges for v0.34.2 at N-181's head with a commit of the changelog alone (AK-3 as
+  known, the claim with its exception) **if review AK's fourth read finds no chain it
+  leaves worse than `main` does** (`review-ak-brief-4.md`). The review's verdict
+  stays recorded as given.
+- **`close1`'s engineer** was told at 14:53 (its last task on the branch: the
+  changelog's commit after its whole runs; the app's crate has ended, the demos are
+  running).
+- **Review AG's sixth read** (`refgone2` at `07120081`) started at 14:49 in the
+  place review AK left (`review-ag-brief-6.md`).
+- **`refgone`'s chain**: the model's crate ended at about 14:36 (108 minutes); it is
+  on the app's crate; the volumes, a build and the demos follow.
+- Trial merges at 14:52: `close1` and `status1` merge together without a conflict
+  in either order; `refgone2` after `status1` conflicts in the changelog and
+  `app/src/patterns.rs`, as ruled.
+- **At work, five:** review AG (`refgone2`); review AI (`status1`, still the switch
+  runs); the engineers of `close1` and `refgone2`; `refgone`'s chain. **Waiting
+  for a place:** review AK's fourth read (`close1`); the engineer of `smalls1`;
+  the fresh engineer of `close2` (not yet briefed). Decisions run to N-182.
