@@ -619,3 +619,78 @@ fn leaving_a_command_first_mirrors_wait_for_a_plane_drops_its_picks() {
     app.cancel_pattern_pick(&mut cx);
     assert_eq!(app.s.inputs().rows(), [f.body]);
 }
+
+/// smalls1 item 1: Fillet and Chamfer act at once only on picked edges. With a part, a
+/// feature's row or nothing selected the tool opens, builds nothing and says what it wants
+/// and what Return does; Return with nothing clicked takes every edge of the part; Escape
+/// leaves the document as it was with no step to undo. The table is the two tools by what
+/// is selected when the tool is pressed.
+#[test]
+fn fillet_and_chamfer_act_at_once_only_on_picked_edges() {
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Selected { Part, FeatureRow, Nothing, Edge }
+    let mut wrong = Vec::new();
+    let mut cells = 0;
+    for finish in [Finish::Fillet, Finish::Chamfer] {
+        let name = if finish == Finish::Fillet { "Fillet" } else { "Chamfer" };
+        for selected in [Selected::Part, Selected::FeatureRow, Selected::Nothing, Selected::Edge] {
+            for leave in [KeyCode::Escape, KeyCode::ReturnKey] {
+                cells += 1;
+                let cell = format!("{name}, {selected:?} selected, {leave:?}");
+                let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+                // A 40 x 20 x 30 box with a hole in it: the part is Hole 1, its first row Box 1.
+                let stock = app.s.doc.add(ShapeKind::Box);
+                app.s.doc.set_shape(stock, Shape::Box { width: 40., height: 20., depth: 30. });
+                let part = app.s.doc.hole(stock, 10., Some(5.), solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+                let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(part).unwrap()).unwrap();
+                app.s.accept_body(part, Ok(mesh.clone()));
+                app.document_changed(&mut cx);
+                match selected {
+                    Selected::Part => { app.command(&mut cx, Command::Pick(Some(part), false)); }
+                    Selected::FeatureRow => { app.command(&mut cx, Command::Pick(Some(stock), false)); }
+                    Selected::Nothing => {}
+                    Selected::Edge => { app.command(&mut cx, Command::Part(Some(PickedPart {
+                        body: part, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.; 3] }), false)); }
+                }
+                let (before, revision, undo) = (app.s.doc.to_json(), app.s.doc.revision(), app.s.doc.undo_description());
+                app.command(&mut cx, Command::Finish(finish));
+                if selected == Selected::Edge {
+                    // A picked edge: built at once, as before.
+                    let message = app.s.modifier_reply(next_reply(app.s.modifier_worker.as_ref().unwrap(), &cell)).unwrap();
+                    if !message.contains(&format!("Created {name} 1")) { wrong.push(format!("{cell}: {message}")); }
+                    continue;
+                }
+                let status = app.ui.label(&cx, ids!(status)).text();
+                let words = if selected == Selected::Nothing {
+                    format!("Pick edges on one body to {}, or select the body for all sharp edges. Press Return or Apply.",
+                        if finish == Finish::Fillet { "round" } else { "bevel" })
+                } else {
+                    format!("{name}: click the edges. Return takes every edge of Hole 1")
+                };
+                if app.s.doc.revision() != revision || app.s.pending_feature_name().is_some()
+                    || !app.ui.widget(&cx, ids!(feature_pick_panel)).visible() || status != words {
+                    wrong.push(format!("{cell}: built or did not ask: {status:?}"));
+                    continue;
+                }
+                app.feature_pick_key(&mut cx, leave);
+                if leave == KeyCode::Escape || selected == Selected::Nothing {
+                    if app.s.doc.to_json() != before || app.s.doc.undo_description() != undo || app.s.pending_feature_name().is_some() {
+                        wrong.push(format!("{cell}: the document changed"));
+                    }
+                    continue;
+                }
+                // Return with nothing clicked takes every edge of the part.
+                let message = app.s.modifier_reply(next_reply(app.s.modifier_worker.as_ref().unwrap(), &cell)).unwrap();
+                let made = app.s.properties_row().and_then(|row| app.s.doc.item(row.0)).map(|item| item.kind.clone());
+                let every = match made {
+                    Some(Kind::Fillet { source, ref edges, .. }) | Some(Kind::Chamfer { source, ref edges, .. }) => source == part && edges.is_empty(),
+                    _ => false,
+                };
+                if !message.contains(&format!("Created {name} 1")) || !every {
+                    wrong.push(format!("{cell}: {message}, {made:?}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} of {cells} cells wrong:\n{}", wrong.len(), wrong.join("\n"));
+}

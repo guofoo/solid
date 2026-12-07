@@ -41,9 +41,12 @@ impl FeaturePicker {
     fn needs_picks(self, state: &State) -> bool {
         let rows = state.inputs().rows();
         match self {
+            // Fillet and Chamfer act at once only on picked edges. With a part, a feature's row
+            // or nothing selected the tool opens and asks (smalls1 item 1: Chamfer pressed with
+            // a new Box still selected bevelled all 12 edges at once); Return then takes every
+            // edge of the part.
             Self::Finish(Finish::Fillet | Finish::Chamfer) =>
-                rows.len() <= 1 && (rows.is_empty() || !state.inputs().parts().is_empty() &&
-                    !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Edge(_)))),
+                rows.len() <= 1 && !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Edge(_))),
             Self::Finish(Finish::Shell) => rows.len() <= 1 &&
                 !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Face(_))),
             Self::Pattern(PatternTool::Mirror) => rows.is_empty() ||
@@ -108,6 +111,20 @@ impl FeaturePicker {
         }
     }
 
+    /// What Fillet or Chamfer asks while no edge is picked, and what Return would do: take
+    /// every edge of the part selected when the tool opened (smalls1 item 1).
+    pub(crate) fn next_pick_words(self, state: &State) -> String {
+        let Self::Finish(finish @ (Finish::Fillet | Finish::Chamfer)) = self else { return self.next_pick(state).into() };
+        let tool = if finish == Finish::Fillet { "Fillet" } else { "Chamfer" };
+        if !state.inputs().parts().is_empty() { return self.next_pick(state).into(); }
+        match state.inputs().rows() {
+            [body] if state.doc.item(*body).is_some_and(|i| i.is_body()) =>
+                format!("{tool}: click the edges. Return takes every edge of {}", state.doc.item(*body).unwrap().name),
+            // With nothing selected the tool's own prompt says it: pick edges, or select the body.
+            _ => self.next_pick(state).into(),
+        }
+    }
+
     fn field(self) -> (&'static str, String) {
         match self {
             Self::Finish(tool) => {
@@ -168,13 +185,21 @@ impl App {
             self.s.set_tool_rows(Vec::new());
             self.s.clear_tool_topology();
         }
+        // A feature's row stands for its part: Return takes every edge of the part.
+        if matches!(tool, FeaturePicker::Finish(Finish::Fillet | Finish::Chamfer)) && self.s.rollback.is_none() {
+            if let [row] = self.s.inputs().rows()[..] {
+                if let Some(root) = crate::combine::root_of(&self.s.doc, row).filter(|r| r.id != row && r.is_body()).map(|r| r.id) {
+                    self.s.set_tool_rows(vec![root]);
+                }
+            }
+        }
         if let Some(visit) = &mut self.s.visit { visit.set_tool(tool); }
         self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
         let (_, text) = tool.field();
         self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
         self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, tool.next_pick(&self.s));
+        self.status(cx, &tool.next_pick_words(&self.s));
         self.document_changed(cx);
     }
 
@@ -350,7 +375,7 @@ impl App {
             };
             self.ui.label(cx, ids!(feature_pick_caption)).set_text(cx, caption);
             self.ui.widget(cx, ids!(feature_pick_caption)).set_visible(cx, !caption.is_empty());
-            self.ui.label(cx, ids!(feature_pick_help)).set_text(cx, pick.tool.next_pick(&self.s));
+            self.ui.label(cx, ids!(feature_pick_help)).set_text(cx, &pick.tool.next_pick_words(&self.s));
             let input = self.ui.text_input(cx, ids!(feature_pick_value));
             input.set_visible(cx, !caption.is_empty());
             if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
@@ -408,7 +433,7 @@ impl App {
         if self.s.inputs().rows().is_empty() && self.s.inputs().parts().is_empty() && pick.revision == self.s.doc.revision() {
             // Nothing picked yet: the tool asks once for its first pick and stays open.
             self.s.feature_pick = Some(pick);
-            self.status(cx, pick.tool.next_pick(&self.s));
+            self.status(cx, &pick.tool.next_pick_words(&self.s));
             return true;
         }
         if pick.revision != self.s.doc.revision() {

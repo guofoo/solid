@@ -1186,6 +1186,8 @@ fn a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request() {
     app.document_changed(&mut cx);
     let command = Command::Finish(Finish::Fillet);
     assert!(app.command(&mut cx, command));
+    // Fillet with the part selected opens and asks; Return takes every edge (smalls1 item 1).
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     let close = Command::Discard(Discard::Close);
     assert!(!app.command(&mut cx, close));
     // The already-rendered field is committed by the reply, which retries the original command.
