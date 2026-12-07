@@ -748,6 +748,30 @@ fn within_reach_of_the_last_corner_a_typed_size_goes_the_pointer_s_way() {
     assert!(near(chain[1].1, [20., -22.], 1e-9), "{chain:?}");
 }
 
+/// Ruling 5b's edge: nearer than 2 of the 8 pixels the pointer still rests where it clicked, and
+/// the rounding of that click is no direction: a size typed there goes at 0 degrees, as before.
+/// Nor does the rule turn a Rectangle typed at its first corner (the v0.10 demo's funnel: "20 20"
+/// at (-10, -10) is drawn up and to the right).
+#[test]
+fn a_size_typed_where_the_pointer_rests_on_the_corner_goes_as_before() {
+    let (mut cx, mut app, _) = open();
+    click(&mut cx, &mut app, [0., -20.]);
+    click(&mut cx, &mut app, [20., -20.]);
+    app.sketch_hover_at(&mut cx, [20.3, -20.2], [20., -20.], Snap::Grid, REACH);
+    type_in(&mut cx, &mut app, "2");
+    assert_eq!(status(&cx, &app), "Segment 2 mm at 0 degrees, 2 corners");
+    let (mut cx, mut app, id) = open();
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(crate::SketchTool::Rectangle))));
+    click(&mut cx, &mut app, [-10., -10.]);
+    app.sketch_hover_at(&mut cx, [-11., -11.], [-10., -10.], Snap::Grid, REACH);
+    type_in(&mut cx, &mut app, "20 20");
+    return_in_field(&mut cx, &mut app, "20 20");
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    let mut corners: Vec<P2> = g.points.iter().filter(|(k, _)| !crate::features::sketch(&app.s.doc, id).unwrap().is_datum_point(*k)).map(|(_, p)| *p).collect();
+    corners.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    assert_eq!(corners, [[-10., -10.], [-10., 10.], [10., -10.], [10., 10.]]);
+}
+
 
 /// Ruling 4 on the window, where the view snaps the pointer to the chain's own last corner (the
 /// point lying there is as near, or farther by rounding): the cue still finds the point and the

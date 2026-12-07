@@ -474,11 +474,13 @@ impl App {
         let at = on.as_ref().map_or(point, |on| on.at);
         let e = self.s.editor.as_mut().unwrap();
         // With the field blank the pointer is where that click lands; a typed size keeps the
-        // pointer the view reported, which shows only a direction. Where that report is the last
-        // corner itself (within its 8 pixels, the view snaps to it), the pointer's own place
-        // shows the direction (N-157, ruling 5).
+        // pointer the view reported, which shows only a direction. Where that report is the Line's
+        // last corner itself (within its 8 pixels, the view snaps to it), the pointer's own place
+        // shows the direction (N-157, ruling 5), once it is 2 of those pixels away: nearer, the
+        // pointer still rests where it clicked, and the rounding of that click is no direction.
         if !e.drawing.field_makes_next() && e.drawing.next_click_places_point() { e.drawing.hover(at); }
-        else if e.drawing.field_makes_next() && e.drawing.last_corner() == e.drawing.pointer() && Some(raw) != e.drawing.last_corner() {
+        else if e.drawing.tool == SketchTool::Line && e.drawing.field_makes_next() && e.drawing.last_corner() == e.drawing.pointer()
+            && e.drawing.last_corner().is_some_and(|c| (raw[0] - c[0]).hypot(raw[1] - c[1]) > reach / 4.) {
             e.drawing.hover(raw);
         }
         e.drawing.set_blank_at(Some(at));

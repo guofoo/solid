@@ -77,7 +77,9 @@ engineer who did not write it before it merged (decision N-101).
   "Segment 0 mm, 2 corners"; until sketch10, "... move the pointer to the next corner"). A
   size typed there goes the way the pointer is from the corner, though the view snaps the
   pointer onto it: the pointer 2 mm below (20, -20) and "2" makes (20, -22), "Segment 2 mm,
-  vertical" (before, "at 0 degrees", and (22, -20)).
+  vertical" (before, "at 0 degrees", and (22, -20)). Nearer than 2 pixels, where the pointer
+  still rests on the click, it goes at 0 degrees as before; the Rectangle and the other shapes
+  are as before.
   The same is said, with no segment drawn to the pointer, where the pointer rests on the last
   corner. Before, with a size typed, a slow second click where the first was drew a segment
   back over the typed one (two clicks at (20, 30) after a typed 50 made (20, 0)-(20, 50) and
@@ -225,8 +227,8 @@ engineer who did not write it before it merged (decision N-101).
   pick at one place (two ends, a point on the origin); the typed close and the typed size near
   the corner by name. The 135 cells' squared row now holds the corner to 1e-6 where it allowed
   1 mm for the move. Each fails with its repair taken out.
-- Known (sketch10): within 8 pixels of the last corner with the pointer exactly on it, a typed
-  size goes at 0 degrees: the pointer shows no way. A close on the first corner within two
+- Known (sketch10): within 2 pixels of the last corner, a typed size goes at 0 degrees: the
+  pointer shows no way there. A close on the first corner within two
   degrees of an axis is drawn to the corner and given the direction when the chain is added, as
   before.
 
