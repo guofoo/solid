@@ -966,3 +966,29 @@ tree) count for `6a63bd06`.
   runs); the engineers of `close1` and `refgone2`; `refgone`'s chain. **Waiting
   for a place:** review AK's fourth read (`close1`); the engineer of `smalls1`;
   the fresh engineer of `close2` (not yet briefed). Decisions run to N-182.
+
+## State at 14:57 by the clock: `status1` is merged (`8b4b1125`, 14:57), the first merge of the day; review AK's fourth read of `close1` started
+
+- **Review AI's read of `status1`'s delta at `a6ef9e53`: clean** (handed back 14:55;
+  `review-ai-status1-3.md`, its last sections). Making a row is that row's own
+  command; a Linear Pattern says its count once; `demos/v0.31.sh` passes; each switch
+  out fails cells (class 11 tests; own count 44 faults; `own_receipt` out 22; short
+  notices 44; the hold 22 in the sketch-opened cell); the health table with no switch
+  31 of 31. **One table finding, not a blocker:** the hold's switch out fails none of
+  D's three cells, which commit `ec99dcb0` names for it; one other cell holds it.
+  Not run: Mirror, Circular Pattern, the wizard's and the radial Hole made on the
+  window; `orders` on `a6ef9e53`.
+- **`status1` merged into `main` at 14:57, `8b4b1125`**: no conflict; the merged
+  tree differs from the reviewed head outside `docs/` in `AGENTS.md` alone (N-174's
+  line); the model's file tests 3 and 7 on the merged tree before the commit. The
+  engineer's hand-back is `status1-handback-3.md`.
+- **Told:** the engineer of `refgone2` (merge `main`, resolve `patterns.rs`: both
+  captions are health, short; no cell of either side dropped).
+- **Review AK's fourth read of `close1`** (N-182, 2: `close1` against `main`)
+  started at 14:56 in the place review AI left; it builds `main` first.
+- **For `smalls1`'s engineer when a place is free** (N-178, N-175 (4), and now): the
+  hold's switch held by D's cells too, or the commit's claim corrected.
+- **At work, five:** review AK (`close1`); review AG (`refgone2`); the engineers of
+  `close1` (the demos, then the changelog's commit) and `refgone2`; `refgone`'s
+  chain (the app's crate). **Waiting for a place:** the engineer of `smalls1`; the
+  fresh engineer of `close2` (`close2-brief.md`).
