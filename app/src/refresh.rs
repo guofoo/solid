@@ -124,8 +124,10 @@ impl App {
     /// receipt changed.
     pub(crate) fn compose_status(&mut self, cx: &mut Cx) {
         #[cfg(test)]
+        // The command's own words stay at the start (Delete's hint, said only while nothing
+        // follows them, may go when the health comes).
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() && !e.answer.is_empty()
-            && self.ui.label(cx, ids!(status)).text().starts_with(&e.receipt())).map(|e| e.receipt());
+            && self.ui.label(cx, ids!(status)).text().starts_with(&e.answer)).map(|e| e.answer.clone());
         let rows = self.s.marked_rows();
         let holds = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
         let notices = self.s.own_notice(&rows, holds);

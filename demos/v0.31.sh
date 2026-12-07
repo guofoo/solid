@@ -273,7 +273,7 @@ with opened(plate,'plate') as w:
     w.enter(2,'15')
     w.expect('Distance Point 1 to Line 1 = 15 mm')
     w.press('Finish Sketch')
-    w.expect('Hole 1: 5 of 5 holes cut')
+    # The full count is the row's (N-165): the tree reads 5 of 5 where the bar read it.
     row(w,'Hole 1 (M5 counterbore, 5 of 5 cut)','Hole 1')
     equal_volume(w,60000-5*m5)
     w.press('Top')

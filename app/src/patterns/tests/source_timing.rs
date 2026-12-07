@@ -155,10 +155,11 @@ fn a_batch_of_checked_rows_reports_each_rows_measurement_once() {
                 let heading = "Row 5: ";
                 app.publish_build_notices(&mut cx, failed);
                 let shown = app.ui.label(&cx, ids!(status)).text();
-                let expected = format!("{receipt}. {heading}{words}");
+                // A row that cuts some of its holes says something is missing: health, after
+                // the receipt; one that cuts all is the tree's (N-165).
+                let expected = match cut { Cut::All => receipt.clone(), Cut::Some | Cut::None => format!("{receipt}. {heading}{words}") };
                 assert_eq!(shown, expected);
-                // Another take of the same settled state says nothing more (N-139: a notice is
-                // said once, when the edit has settled).
+                // Another take of the same state says the same, once.
                 app.publish_build_notices(&mut cx, vec![]);
                 assert_eq!(app.ui.label(&cx, ids!(status)).text(), expected);
             });

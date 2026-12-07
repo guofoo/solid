@@ -505,9 +505,11 @@ engineer who did not write it before it merged (decision N-101).
   loses findings 1, 2 and 3 before any answer (each in all 11 orders).
 - One edit of a 31-row part costs the window's thread 75 walks of the tree's marks and 2
   parts' sentences, over 36 takes of answers. No build and no solve.
-- Tests whose expected status changed: deleting the bushing's Fillet no longer says Cut 1's
-  unchanged "The cut removes no material", so Delete's hint stays; moving a Union's tool
-  from 60 to 65 mm no longer repeats "The bodies do not touch"; a suppressed Union beside a
+- Tests whose expected status changed: deleting the bushing's Fillet says "Removed Fillet 1.
+  Cut 1: The cut removes no material", where it said Delete's hint after the receipt (the
+  notice is health; the hint is said only while nothing follows); moving a Union's tool from
+  60 to 65 mm says "The bodies do not touch" again, once; a pattern's seed row that cuts all
+  its holes is not said after the pattern's receipt, one that cuts some is; a suppressed Union beside a
   lost bore reads "that is not suppressed"; a worker's report after a new selection follows
   that selection's words; Rebuild no longer says the timed-out failure it is rebuilding.
   The demo of v0.10 reads "Draft 45 degrees. Extrude 1 failed. This draft closes or
@@ -516,14 +518,14 @@ engineer who did not write it before it merged (decision N-101).
   failed with nothing built before it is said to show nothing only when the window does
   not keep its last good body.
 - Known problems: every part's health follows each receipt, and the status bar is one line:
-  with three or more failing parts, or two and changed notices, the end of the status is off
+  with three or more failing parts, or two and rows with notices, the end of the status is off
   the window (review AI, finding 8; the same cut is on `main` when such a file is opened).
   Every failed row is marked in the tree. A bar that shows its whole text is a piece of its
   own, after v0.34.2. A first Extrude whose draft fails shows the straight extrusion of its
   profile at its height, the draft left out (the repair preview, `draft_preview`), and the
-  status does not say what is shown (older; `review-ai-parts/lone-draft60.solid`). A notice
-  that changes only through a revolve or a sketch drag is said once, as a report of that
-  edit, not by the comparison with what the window showed before it.
+  status does not say what is shown (older; `review-ai-parts/lone-draft60.solid`). A
+  Revolve's notice and a sketch drag's are said once, as a report of that edit; they are
+  not health.
 
 **What the relations make one is stored as one** (`exact2a`; decisions N-117, N-119, N-132)
 

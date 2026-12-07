@@ -1433,9 +1433,8 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
     let combination = app.s.doc.combine(CombineMode::Union, &[a,b]).unwrap();
     app.s.set_input_rows(vec![combination]);
     app.s.worker = Some(display_worker());
-    // The status says the Union's notice when it is new against the last settled edit (status1,
-    // N-139): at 65 it is what it was at 60, so only the panel and the Union's selection say it.
-    let mut before = "";
+    // The Union's notice says something did nothing or is apart, so it is health (N-165): the
+    // status says it after every edit while it stands, at 65 as at 60, and on the selection.
     for (x, notice) in [(60., "The bodies do not touch"), (65., "The bodies do not touch"), (0., "The tool adds no material"), (20., "")] {
         app.s.doc.set_position(b,[x,0.,0.]);
         app.status(&mut cx,"Changed position");
@@ -1449,10 +1448,9 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
             std::thread::yield_now();
         }
         if !notice.is_empty() {
-            assert_eq!(app.ui.label(&cx,ids!(status)).text().contains(notice), notice != before, "at {x}");
-            before = notice;
+            assert_eq!(app.ui.label(&cx,ids!(status)).text().matches(notice).count(), 1, "at {x}");
             app.pick(&mut cx,Some(combination),false);
-            assert!(app.ui.label(&cx,ids!(status)).text().contains(notice),"selecting the Union lost its notice");
+            assert_eq!(app.ui.label(&cx,ids!(status)).text().matches(notice).count(), 1, "selecting the Union says its notice once");
         }
     }
 }
