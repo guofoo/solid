@@ -766,3 +766,28 @@ are clean.
   for the delta of `refgone`), AH (`ab5cc1f4b8aa42516`, `.worktrees/reviewA`), AF
   (`a5d80eb556306b0e9`, `.worktrees/v017`, for the delta of `sketch9`), Z. Decisions run
   to N-151.
+
+## State at 18:45: `sketch9` in its sixth read; `step3` on its items under N-152
+
+- **`sketch9`**: `sketch9c` handed back Yes at `9c843b31`, which holds `main`
+  (`sketch9c-handback.md`): app 1006/0, 34 demos, the model's file tests 3 and 7, the
+  designer's profile 49008.845 unchanged; the one function that decides a snap is the
+  view's. Open: closing the channel sketch costs 24.4 s of CPU there and the new `main`
+  was not measured. **Reviewer AF's sixth read** (`review-af-brief-6.md`) since 18:45.
+- **`step3`**: merged `main` (`8db2deb3`; volumes as recorded with both sides' lines),
+  then stopped on a finding of its own: **the kernel's answer to one fillet changes with
+  where the body stands** (the same on `main`'s kernel). **Decision N-152**: fault 8, an
+  ignored test as a commit of its own, listed in the changelog, not repaired in this
+  batch (`step3-handback-4.md`). The engineer goes on with review AH's three items and
+  the runs.
+- **Running, four places** (the fifth is for review AI of `status1`):
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, sixth read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `9c843b31` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, review AH's items, fault 8, the runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` at `8db2deb3` |
+
+- Idle with context: engineer `sketch9c` (`aecaea091ffab9bcf`, `.worktrees/tester`);
+  reviewers AG, AH, Z. Decisions run to N-152.
