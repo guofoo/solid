@@ -372,3 +372,83 @@ fn a_corner_seam_between_two_rounds_lies_on_both_within_the_kernels_tolerance() 
         Ok(())
     });
 }
+
+/// The cell "a boss {boss} flush against a 10 degree wall" of kernel_fitted_edges.rs (a plate
+/// 80 x 60 x 6, a boss of radius `boss` on its edge y = 30, 4 above it, cut by a wall through
+/// that edge at the plate's top leaning 10 degrees), placed by one of `PLACEMENTS`, and its
+/// foot inside the plate rounded `radius`: whether the fillet builds, or the kernel's words.
+fn slanted_boss(boss: f64, radius: f64, placement: usize) -> Result<Result<(), String>, BrepError> {
+    let mut k = new_kernel();
+    let rect = |size: [f64; 2]| Sketch::new(vec![Shape::Rect { center: [0., 0.], size, corner: 0., chamfer: 0. }]);
+    let at = |z0: f64| Frame { origin: [0., 0., z0], u: [1., 0., 0.], v: [0., 1., 0.] };
+    let plate = ops::extrude(&mut k, &rect([80., 60.]), &at(-3.), [0., 0., 1.], 6.)?;
+    let post = ops::extrude(&mut k, &Sketch::new(vec![Shape::Circle { center: [0., 30.], r: boss }]), &at(-3.), [0., 0., 1.], 10.)?;
+    let body = ops::boolean(&mut k, ops::BoolMode::Union, plate, post)?;
+    let lean = 10f64.to_radians();
+    let wall = Frame { origin: [0., 30., 3.], u: [1., 0., 0.], v: [0., -lean.sin(), lean.cos()] };
+    let cutter = ops::extrude(&mut k, &rect([200., 200.]), &wall, [0., lean.cos(), lean.sin()], 100.)?;
+    let mut body = ops::boolean(&mut k, ops::BoolMode::Difference, body, cutter)?;
+    let (shift, turn, to) = PLACEMENTS[placement].1;
+    ops::place(&mut k, &mut body, shift, turn)?;
+    // the boss's foot inside the plate, its middle at (0, 30 - boss, 3) as built
+    let foot = to([0., 30. - boss, 3.]);
+    let edge = query::edges(&k, &mut body)?.into_iter().find(|e| far(e.mid, foot) < 1e-6).map(|e| e.id);
+    let edge = edge.ok_or_else(|| BrepError::Kernel(format!("no edge at {foot:?}")))?;
+    Ok(ops::fillet(&mut k, &mut body, &[edge], radius).map_err(|e| e.to_string()))
+}
+
+/// Where the body stands: its name, and the move and the turn (`ops::place`), with what they do
+/// to a point.
+type Placement = (&'static str, ([f64; 3], [f64; 3], fn([f64; 3]) -> [f64; 3]));
+const PLACEMENTS: [Placement; 4] = [
+    ("as built", ([0.; 3], [0.; 3], |p| p)),
+    ("moved by (7, -5, 11)", ([7., -5., 11.], [0.; 3], |p| [p[0] + 7., p[1] - 5., p[2] + 11.])),
+    ("turned 90 degrees about z", ([0.; 3], [0., 0., 90.], |p| [-p[1], p[0], p[2]])),
+    ("turned -90 degrees about x", ([0.; 3], [-90., 0., 0.], |p| [p[0], p[2], -p[1]])),
+];
+
+/// Each radius's answer in every placement: the placements that built and those refused.
+fn answers(boss: f64, radius: f64) -> Result<(Vec<&'static str>, Vec<String>), BrepError> {
+    let (mut built, mut refused) = (Vec::new(), Vec::new());
+    for (i, (name, _)) in PLACEMENTS.iter().enumerate() {
+        match slanted_boss(boss, radius, i)? {
+            Ok(()) => built.push(*name),
+            Err(words) => refused.push(format!("{name} ({words})")),
+        }
+    }
+    Ok((built, refused))
+}
+
+/// Fault 8 (not repaired; step3, review AH, decision N-152): one body, the boss of radius 15
+/// flush against the 10 degree slanted wall, gets different answers to one fillet by where it
+/// stands in space. As the table places it, R1, R2 and R3 are all refused ("Fillet Merge
+/// Failure: Result Is Not A Closed Manifold Solid"); moved by (7, -5, 11) it builds R3; turned 90
+/// degrees about z it builds R1; turned -90 degrees about x (as a document made with Y up places
+/// it) it builds R1 and R3. R2 is refused in every placement. The same on main's kernel.
+#[test]
+#[ignore = "fault 8, not repaired: a fillet at a boss on a slanted wall builds or is refused by where the part stands"]
+fn a_fillet_gets_one_answer_wherever_the_part_stands() {
+    run(|| {
+        let mut wrong = Vec::new();
+        for radius in [1., 2., 3.] {
+            let (built, refused) = answers(15., radius)?;
+            let line = format!("boss 15 R{radius}: built {built:?}; refused {refused:?}");
+            println!("{line}");
+            if !built.is_empty() && !refused.is_empty() {
+                wrong.push(line);
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        Ok(())
+    });
+}
+
+/// Fault 8's control: the boss of radius 10 on the same wall builds its R1 in every placement.
+#[test]
+fn a_fillet_at_a_smaller_boss_builds_wherever_the_part_stands() {
+    run(|| {
+        let (built, refused) = answers(10., 1.)?;
+        assert!(refused.is_empty(), "boss 10 R1: built {built:?}; refused {refused:?}");
+        Ok(())
+    });
+}
