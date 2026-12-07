@@ -323,3 +323,132 @@ fn a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face() {
         .collect();
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Fault 7 (not repaired; step3, decision N-141): the ball-fit gate on a seam refined to the
+/// kernel's tolerance. A box 60 x 40 x 20, its top edge at y = 40 rounded r5, then its top edge
+/// at x = 60 rounded r3 (the kernel's `ball_fit_tests`): the r3 round ends on the r5 round, and
+/// the seam between them is cut by `CalcFilletIntSideFace` (blend/fillet_geom/p5.rs) and fitted
+/// at the fillet solver's tolerance (4e-5 mm). Measured after its fit to the kernel's own (5e-6),
+/// it takes 8 points more (11 to 19), and the ball-fit gate (`ball_fits_its_faces`,
+/// blend/fillet_solver/ball_fit.rs) then solves none of its nine sections along the seam, where
+/// it solves one on the seam as fitted (the first, at (59.9816, 39.4229, 17.3320), where the r5
+/// face is narrower than an r3.1 ball). A section it cannot solve judges nothing (ball_fit.rs:
+/// `if !ops.point_on_plane_solve(..)? { continue; }`), so an r3.1 round of the seam passed the
+/// gate and failed later at its corner (VertexProblem) instead of NoRoom. That cut is held to
+/// the solver's tolerance after its fit (`SurfaceIntersector::fit_to_trace_tolerance`), so the
+/// seam is as on main: it lies 1.975e-5 mm off its rounds (2001 points, each round in closed
+/// form), over the 1e-5 a STEP file states. The switch is inside the kernel; this test cannot
+/// turn it, and holds the seam to the kernel's tolerance, which it is not.
+#[test]
+#[ignore = "fault 7, not repaired: a corner's side-face cut is fitted to 4e-5 mm, as the ball-fit gate needs"]
+fn a_corner_seam_between_two_rounds_lies_on_both_within_the_kernels_tolerance() {
+    run(|| {
+        let mut k = new_kernel();
+        let mut b = ops::make_box(&mut k, [60., 40., 20.])?;
+        ops::place(&mut k, &mut b, [30., 20., 10.], [0.; 3])?;
+        // the top edge along x at y = 40, then the top edge along y at x = 60 (by then shortened
+        // by the first round)
+        for (along, r) in [([0., 40., 20.], 5.), ([60., 0., 20.], 3.)] {
+            let on = |m: [f64; 3]| (0..3).all(|i| along[i] == 0. || (m[i] - along[i]).abs() < 1e-6);
+            let e = query::edges(&k, &mut b)?.into_iter().find(|e| on(e.mid)).map(|e| e.id);
+            let e = e.ok_or_else(|| BrepError::Kernel(format!("no edge along {along:?}")))?;
+            ops::fillet(&mut k, &mut b, &[e], r)?;
+        }
+        // the r5 round about the line y = 35, z = 15 (along x); the r3 round about x = 57,
+        // z = 17 (along y)
+        let off5 = |p: [f64; 3]| ((p[1] - 35.).hypot(p[2] - 15.) - 5.).abs();
+        let off3 = |p: [f64; 3]| ((p[0] - 57.).hypot(p[2] - 17.) - 3.).abs();
+        let mut seams = Vec::new();
+        for e in query::edges(&k, &mut b)? {
+            let Some(points) = query::sampled(&k, &b, e.id, 2000)? else { continue };
+            if points.iter().all(|&p| off5(p) < 1e-3 && off3(p) < 1e-3) {
+                let worst = points.iter().map(|&p| off5(p).max(off3(p))).fold(0., f64::max);
+                println!("the seam {:.4?} -> {:.4?} ({}) lies {worst:.3e} mm off its rounds", points[0], points[2000], curve_kind(&b, e.id));
+                seams.push(worst);
+            }
+        }
+        assert_eq!(seams.len(), 1, "seams {seams:?}");
+        assert!(seams[0] <= 5e-6, "the seam lies {:.3e} mm off its rounds", seams[0]);
+        Ok(())
+    });
+}
+
+/// The cell "a boss {boss} flush against a 10 degree wall" of kernel_fitted_edges.rs (a plate
+/// 80 x 60 x 6, a boss of radius `boss` on its edge y = 30, 4 above it, cut by a wall through
+/// that edge at the plate's top leaning 10 degrees), placed by one of `PLACEMENTS`, and its
+/// foot inside the plate rounded `radius`: whether the fillet builds, or the kernel's words.
+fn slanted_boss(boss: f64, radius: f64, placement: usize) -> Result<Result<(), String>, BrepError> {
+    let mut k = new_kernel();
+    let rect = |size: [f64; 2]| Sketch::new(vec![Shape::Rect { center: [0., 0.], size, corner: 0., chamfer: 0. }]);
+    let at = |z0: f64| Frame { origin: [0., 0., z0], u: [1., 0., 0.], v: [0., 1., 0.] };
+    let plate = ops::extrude(&mut k, &rect([80., 60.]), &at(-3.), [0., 0., 1.], 6.)?;
+    let post = ops::extrude(&mut k, &Sketch::new(vec![Shape::Circle { center: [0., 30.], r: boss }]), &at(-3.), [0., 0., 1.], 10.)?;
+    let body = ops::boolean(&mut k, ops::BoolMode::Union, plate, post)?;
+    let lean = 10f64.to_radians();
+    let wall = Frame { origin: [0., 30., 3.], u: [1., 0., 0.], v: [0., -lean.sin(), lean.cos()] };
+    let cutter = ops::extrude(&mut k, &rect([200., 200.]), &wall, [0., lean.cos(), lean.sin()], 100.)?;
+    let mut body = ops::boolean(&mut k, ops::BoolMode::Difference, body, cutter)?;
+    let (shift, turn, to) = PLACEMENTS[placement].1;
+    ops::place(&mut k, &mut body, shift, turn)?;
+    // the boss's foot inside the plate, its middle at (0, 30 - boss, 3) as built
+    let foot = to([0., 30. - boss, 3.]);
+    let edge = query::edges(&k, &mut body)?.into_iter().find(|e| far(e.mid, foot) < 1e-6).map(|e| e.id);
+    let edge = edge.ok_or_else(|| BrepError::Kernel(format!("no edge at {foot:?}")))?;
+    Ok(ops::fillet(&mut k, &mut body, &[edge], radius).map_err(|e| e.to_string()))
+}
+
+/// Where the body stands: its name, and the move and the turn (`ops::place`), with what they do
+/// to a point.
+type Placement = (&'static str, ([f64; 3], [f64; 3], fn([f64; 3]) -> [f64; 3]));
+const PLACEMENTS: [Placement; 4] = [
+    ("as built", ([0.; 3], [0.; 3], |p| p)),
+    ("moved by (7, -5, 11)", ([7., -5., 11.], [0.; 3], |p| [p[0] + 7., p[1] - 5., p[2] + 11.])),
+    ("turned 90 degrees about z", ([0.; 3], [0., 0., 90.], |p| [-p[1], p[0], p[2]])),
+    ("turned -90 degrees about x", ([0.; 3], [-90., 0., 0.], |p| [p[0], p[2], -p[1]])),
+];
+
+/// Each radius's answer in every placement: the placements that built and those refused.
+fn answers(boss: f64, radius: f64) -> Result<(Vec<&'static str>, Vec<String>), BrepError> {
+    let (mut built, mut refused) = (Vec::new(), Vec::new());
+    for (i, (name, _)) in PLACEMENTS.iter().enumerate() {
+        match slanted_boss(boss, radius, i)? {
+            Ok(()) => built.push(*name),
+            Err(words) => refused.push(format!("{name} ({words})")),
+        }
+    }
+    Ok((built, refused))
+}
+
+/// Fault 8 (not repaired; step3, review AH, decision N-152): one body, the boss of radius 15
+/// flush against the 10 degree slanted wall, gets different answers to one fillet by where it
+/// stands in space. As the table places it, R1, R2 and R3 are all refused ("Fillet Merge
+/// Failure: Result Is Not A Closed Manifold Solid"); moved by (7, -5, 11) it builds R3; turned 90
+/// degrees about z it builds R1; turned -90 degrees about x (as a document made with Y up places
+/// it) it builds R1 and R3. R2 is refused in every placement. The same on main's kernel.
+#[test]
+#[ignore = "fault 8, not repaired: a fillet at a boss on a slanted wall builds or is refused by where the part stands"]
+fn a_fillet_gets_one_answer_wherever_the_part_stands() {
+    run(|| {
+        let mut wrong = Vec::new();
+        for radius in [1., 2., 3.] {
+            let (built, refused) = answers(15., radius)?;
+            let line = format!("boss 15 R{radius}: built {built:?}; refused {refused:?}");
+            println!("{line}");
+            if !built.is_empty() && !refused.is_empty() {
+                wrong.push(line);
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        Ok(())
+    });
+}
+
+/// Fault 8's control: the boss of radius 10 on the same wall builds its R1 in every placement.
+#[test]
+fn a_fillet_at_a_smaller_boss_builds_wherever_the_part_stands() {
+    run(|| {
+        let (built, refused) = answers(10., 1.)?;
+        assert!(refused.is_empty(), "boss 10 R1: built {built:?}; refused {refused:?}");
+        Ok(())
+    });
+}

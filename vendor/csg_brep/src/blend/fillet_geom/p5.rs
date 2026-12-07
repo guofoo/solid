@@ -1115,7 +1115,12 @@ impl FilletBrep {
             let ang_tol = fs1.ang_tol_rad;
             let mut dir = end_pnt - start_pnt;
             let intersection = match &surface {
-                Some(surface) => srf_srf_intersection(
+                // not upstream (step3, decision N-141): this cut (a corner's seam where a
+                // fillet ends on a side face) is held after its fit to the trace's own
+                // tolerance, as on main, not to the kernel's: the ball-fit gate cannot solve
+                // its sections on a seam refined nearer its faces (kept fault 7 in the
+                // facade's kernel_faults.rs)
+                Some(surface) => super::p4::srf_srf_intersection_with_options(
                     k,
                     self,
                     Some(start_fv),
@@ -1126,8 +1131,11 @@ impl FilletBrep {
                     surface,
                     approx_tol,
                     ang_tol,
-                    false,
-                    None,
+                    super::p2::SrfSrfOptions {
+                        skip_two_pnts_intersection: false,
+                        ref_point: None,
+                        fit_to_trace_tolerance: true,
+                    },
                 ),
                 // NER(pSurf2)
                 None => Err(SolidError::null_pointer(OP_SIDE)),

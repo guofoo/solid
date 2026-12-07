@@ -773,6 +773,10 @@ pub struct SrfSrfOptions {
     pub skip_two_pnts_intersection: bool,
     /// `pOptRefPoint`: with neither end point, the curve nearest to this point wins.
     pub ref_point: Option<Point3>,
+    /// Not upstream (step3, decision N-141): the two-point intersection's curve is held after
+    /// its fit to the trace's own tolerance (`SurfaceIntersector::fit_to_trace_tolerance`):
+    /// set only by `CalcFilletIntSideFace` (a corner's seam), kept fault 7.
+    pub fit_to_trace_tolerance: bool,
 }
 
 /// One candidate curve of the selection loop.
@@ -899,6 +903,7 @@ pub fn srf_srf_intersection(
                 surf1,
                 surf2,
                 ssi_tol,
+                opts.fit_to_trace_tolerance,
             ))?;
             if let Some(pi) = r {
                 if let Some(curve_3d) = pi.curve_3d {

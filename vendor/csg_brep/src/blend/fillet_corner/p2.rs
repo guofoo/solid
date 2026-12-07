@@ -1487,6 +1487,7 @@ impl FilletCorner {
                     SrfSrfOptions {
                         skip_two_pnts_intersection: false,
                         ref_point: None,
+                        fit_to_trace_tolerance: false,
                     },
                 )?;
 

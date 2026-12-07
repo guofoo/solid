@@ -2719,7 +2719,9 @@ fn is_closed(
 /// point (and optionally an end point) known to be on both surfaces, headed along
 /// `direction`. The points are dropped onto both surfaces (on a closed surface, the
 /// seam copy on the side `direction` points to), then `PointBasedSurfaceIntersect` traces
-/// the curve at `tol_3d` with a 30 degree angle tolerance.
+/// the curve at `tol_3d` with a 30 degree angle tolerance. Not upstream (step3, decision
+/// N-141): `fit_to_trace_tolerance` holds the curve after its fit to `tol_3d` alone
+/// (`SurfaceIntersector::fit_to_trace_tolerance`).
 ///
 /// The drops' solutions name their surface ([`SurfaceHandle`]), as upstream's do
 /// (`sm_SurfaceDropPoint`, SmFilletGeom.cpp:161): `SmGlobalSolver::IdenticalSolutions`
@@ -2742,6 +2744,7 @@ pub fn two_pnts_intersection(
     surf1: &Surface,
     surf2: &Surface,
     tol_3d: f64,
+    fit_to_trace_tolerance: bool,
 ) -> Result<PointIntersection> {
     // surface size locals
     let domain1 = surf1.natural_uv_domain_with_nurb(k)?;
@@ -2862,6 +2865,7 @@ pub fn two_pnts_intersection(
         [Some(*direction), opt_end_direction],
         Some(ssi_tol),
         Some(angle_tol),
+        fit_to_trace_tolerance,
     )
 }
 
