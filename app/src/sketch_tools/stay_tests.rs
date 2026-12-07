@@ -18,66 +18,66 @@ use solid_model::ItemId;
 use solid_viewport::{Snap, SolidViewportWidgetRefExt, ViewportAction};
 use super::next::stay;
 
-const REACH: f64 = 8. / 3.288;
+pub(super) const REACH: f64 = 8. / 3.288;
 const KEY: &str = "; hold Alt to place it free";
 
-fn viewport(cx: &mut Cx, app: &mut App, action: ViewportAction) {
+pub(super) fn viewport(cx: &mut Cx, app: &mut App, action: ViewportAction) {
     let view = app.ui.solid_viewport(cx, ids!(viewport));
     let actions = cx.capture_actions(|cx| cx.widget_action(view.widget_uid(), action));
     app.handle_actions(cx, &actions);
 }
 
-fn status(cx: &Cx, app: &App) -> String {
+pub(super) fn status(cx: &Cx, app: &App) -> String {
     app.ui.label(cx, ids!(status)).text()
 }
 
-fn hover_as(cx: &mut Cx, app: &mut App, at: P2, snap: Snap) -> String {
+pub(super) fn hover_as(cx: &mut Cx, app: &mut App, at: P2, snap: Snap) -> String {
     viewport(cx, app, ViewportAction::SketchHover { point: at, snap, reach: REACH });
     status(cx, app)
 }
 
-fn hover(cx: &mut Cx, app: &mut App, at: P2) -> String {
+pub(super) fn hover(cx: &mut Cx, app: &mut App, at: P2) -> String {
     hover_as(cx, app, at, Snap::Grid)
 }
 
 /// A press where the pointer rests, without a move: `double` is the event's own count.
-fn press_as(cx: &mut Cx, app: &mut App, at: P2, snap: Snap, double: bool) -> String {
+pub(super) fn press_as(cx: &mut Cx, app: &mut App, at: P2, snap: Snap, double: bool) -> String {
     viewport(cx, app, ViewportAction::SketchClick { point: at, raw: at, reach: REACH, snap, additive: false, double });
     status(cx, app)
 }
 
-fn press(cx: &mut Cx, app: &mut App, at: P2, double: bool) -> String {
+pub(super) fn press(cx: &mut Cx, app: &mut App, at: P2, double: bool) -> String {
     press_as(cx, app, at, Snap::Grid, double)
 }
 
 /// A click as a hand makes it: the move, then the press.
-fn click(cx: &mut Cx, app: &mut App, at: P2) -> String {
+pub(super) fn click(cx: &mut Cx, app: &mut App, at: P2) -> String {
     hover(cx, app, at);
     press(cx, app, at, false)
 }
 
-fn type_in(cx: &mut Cx, app: &mut App, text: &str) {
+pub(super) fn type_in(cx: &mut Cx, app: &mut App, text: &str) {
     let input = app.ui.text_input(cx, ids!(sketch_size));
     input.set_text(cx, text);
     let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::Changed(text.into())));
     app.handle_actions(cx, &actions);
 }
 
-fn return_in_field(cx: &mut Cx, app: &mut App, text: &str) {
+pub(super) fn return_in_field(cx: &mut Cx, app: &mut App, text: &str) {
     let input = app.ui.text_input(cx, ids!(sketch_size));
     let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default())));
     app.handle_actions(cx, &actions);
 }
 
-fn field(cx: &mut Cx, app: &App) -> String {
+pub(super) fn field(cx: &mut Cx, app: &App) -> String {
     app.ui.text_input(cx, ids!(sketch_size)).text()
 }
 
-fn line_tool(cx: &mut Cx, app: &mut App) {
+pub(super) fn line_tool(cx: &mut Cx, app: &mut App) {
     assert!(app.command(cx, Command::Sketch(SketchCommand::Tool(SketchTool::Line))));
 }
 
-fn open() -> (Cx, App, ItemId) {
+pub(super) fn open() -> (Cx, App, ItemId) {
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.s.new_sketch(Plane::Xy);
     line_tool(&mut cx, &mut app);
@@ -85,16 +85,16 @@ fn open() -> (Cx, App, ItemId) {
     (cx, app, id)
 }
 
-fn drawing(app: &App) -> &super::Drawing {
+pub(super) fn drawing(app: &App) -> &super::Drawing {
     &app.s.editor.as_ref().unwrap().drawing
 }
 
-fn in_progress(app: &App) -> bool {
+pub(super) fn in_progress(app: &App) -> bool {
     app.s.editor.as_ref().is_some_and(|e| e.drawing.in_progress())
 }
 
 /// Escape until no chain is in work: a text first, then the chain kept as an open path.
-fn finish(cx: &mut Cx, app: &mut App) {
+pub(super) fn finish(cx: &mut Cx, app: &mut App) {
     for _ in 0..3 {
         if !in_progress(app) && field(cx, app).is_empty() { return; }
         app.sketch_key(cx, KeyCode::Escape, false);
@@ -124,7 +124,7 @@ fn lines(app: &App, id: ItemId) -> Vec<(P2, P2, bool)> {
     out
 }
 
-fn near(p: P2, q: P2, by: f64) -> bool {
+pub(super) fn near(p: P2, q: P2, by: f64) -> bool {
     (p[0] - q[0]).abs() <= by && (p[1] - q[1]).abs() <= by
 }
 
@@ -181,12 +181,12 @@ fn set_up(place: Place) -> (Cx, App, ItemId, P2, usize) {
 
 /// What the cue said before the act: the status, and the end of the segment it drew to the
 /// pointer, if it drew one.
-struct Cue {
-    status: String,
-    end: Option<P2>,
+pub(super) struct Cue {
+    pub(super) status: String,
+    pub(super) end: Option<P2>,
 }
 
-fn cue(cx: &Cx, app: &App) -> Cue {
+pub(super) fn cue(cx: &Cx, app: &App) -> Cue {
     let d = drawing(app);
     let outlines = d.preview().outlines;
     let end = (outlines.len() > d.segments.len()).then(|| match outlines.last() {
@@ -272,9 +272,9 @@ fn cell(text: Field, place: Place, act: Act) -> Result<(), String> {
             if made != 1 { return fail(format!("{made} lines made")); }
             let (a, b, held) = *chain.last().unwrap();
             let end = cue.end.unwrap();
-            // The two-degree corner is moved onto its axis when the chain is added (known, N-150).
-            let slack = if place == Place::AfterSquared { 1. } else { 1e-6 };
-            if !near(a, from, slack) || !near(b, end, slack) { return fail(format!("made {a:?}-{b:?}, cued {from:?}-{end:?}")); }
+            // The two-degree corner is stored on its axis, where its cue drew it, and stays there
+            // (N-157, ruling 2; N-150 allowed it 1 mm for the move the chain's adding made).
+            if !near(a, from, 1e-6) || !near(b, end, 1e-6) { return fail(format!("made {a:?}-{b:?}, cued {from:?}-{end:?}")); }
             if held != tied { return fail(format!("the end is held: {held}")); }
             if open_after_first == ends { return fail(format!("the chain is open after the click: {open_after_first}")); }
             // A double click ends the chain; a slow second click where the first was makes nothing.
@@ -490,3 +490,261 @@ fn alt_over_a_point_takes_the_tie_away_and_brings_it_back() {
     assert!(app.next_point_on().is_some());
     let _ = pointer;
 }
+
+
+/// N-157, ruling 3: Return answers for the Size field wherever the key focus is, as Escape does.
+/// For every tool that reads the field, at the stage it reads it, a text it reads and one it
+/// cannot: Return from the view (the key focus off the field, as a refused click leaves it) does
+/// what Return in the field does, word for word and in the document. `main` closed the Line's
+/// outline with "2O" in the field (by-hand session 12, finding 3).
+#[test]
+fn return_answers_for_the_size_field_wherever_the_key_focus_is() {
+    use crate::SketchTool as T;
+    let tools: [(T, &[P2]); 5] = [
+        (T::Line, &[[0., 0.], [20., 0.], [20., 20.]]),
+        (T::Rectangle, &[[0., 0.]]),
+        (T::CentreRectangle, &[[0., 0.]]),
+        (T::Circle, &[[0., 0.]]),
+        (T::Slot, &[[0., 0.], [20., 0.]]),
+    ];
+    let mut cells = 0;
+    let mut failures = Vec::new();
+    for (tool, clicks) in tools {
+        for text in ["20", "2O"] {
+            cells += 1;
+            let run = |from_view: bool| {
+                let (mut cx, mut app, id) = open();
+                assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(tool))));
+                for &p in clicks { click(&mut cx, &mut app, p); }
+                hover(&mut cx, &mut app, [0., 20.]);
+                type_in(&mut cx, &mut app, text);
+                assert!(drawing(&app).reads_field(), "{tool:?}");
+                if from_view {
+                    // A refused click first, as the designer's: it said the field's refusal.
+                    if text == "2O" { press(&mut cx, &mut app, [0., 20.], false); }
+                    assert!(app.sketch_key(&mut cx, KeyCode::ReturnKey, false));
+                } else {
+                    return_in_field(&mut cx, &mut app, text);
+                }
+                let said = status(&cx, &app);
+                let outlines = app.s.doc.profile_of(id).map_or(0, |p| p.outlines.len());
+                (said, outlines, in_progress(&app), drawing(&app).corners.len(), field(&mut cx, &app))
+            };
+            let (in_field, from_view) = (run(false), run(true));
+            let reads = text == "20";
+            // What the field's Return does: the size makes its act; a text it cannot read makes
+            // nothing and stays.
+            let right = in_field == from_view && (reads || (in_field.1 == 0 && in_field.2 && in_field.4 == text));
+            if !right { failures.push(format!("{tool:?} {text:?}: in the field {in_field:?}, from the view {from_view:?}")); }
+        }
+    }
+    assert_eq!(cells, 10);
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// How the chain's last corner was made, in the table of N-157's ruling 4.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Made { Clicked, Typed }
+
+/// What the cue promises, in the table of N-157's ruling 4: every cue ending that says a click
+/// ends the line or closes the outline.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Promise {
+    /// On a point of another outline: "... The point goes on Point N ..., and the line ends there".
+    EndsOnPoint,
+    /// On a point of another outline where the last corner lies exactly: "... A click here puts
+    /// the last corner on Point N ..., and ends the line".
+    JoinsExact,
+    /// The same where it lies within rounding (a typed length and angle from the outline's other
+    /// open end, as the designer's).
+    JoinsNear,
+    /// On the first corner, the field blank: "... A click here closes the outline".
+    Closes,
+    /// A size typed whose end is the first corner: "... The typed size closes the outline on its
+    /// first corner"; the click is its Return (N-147).
+    TypedCloses,
+}
+
+const A4: P2 = [-10., 20.];
+const POINT: P2 = [30., 2.];
+const OTHER_END: P2 = [50., -10.];
+
+/// A path (30, 2), (40, 10), (50, -10), kept open; a chain from A4 (from its other open end for
+/// `JoinsNear`) whose last corner is made as `made`
+/// says, and the pointer and field brought to where the cue says `promise`. Returns the window
+/// and the place the act's corner goes.
+fn promise_set_up(promise: Promise, made: Made) -> (Cx, App, ItemId, P2) {
+    let (mut cx, mut app, id) = open();
+    click(&mut cx, &mut app, POINT);
+    click(&mut cx, &mut app, [40., 10.]);
+    click(&mut cx, &mut app, OTHER_END);
+    app.sketch_key(&mut cx, KeyCode::Escape, false);
+    line_tool(&mut cx, &mut app);
+    // The designer's chain ran from one open end of an outline to the other: there the click's
+    // segment of 0 mm left the outline too few different corners.
+    if promise == Promise::JoinsNear {
+        click(&mut cx, &mut app, OTHER_END);
+    } else {
+        click(&mut cx, &mut app, A4);
+        click(&mut cx, &mut app, [10., 20.]);
+    }
+    // The last corner: clicked there, or typed to land there from (10, 20) with the pointer `toward`.
+    let last = |cx: &mut Cx, app: &mut App, at: P2, typed: &str, toward: P2| match made {
+        Made::Clicked => { press_as(cx, app, at, Snap::Free, false); }
+        Made::Typed => {
+            hover(cx, app, toward);
+            type_in(cx, app, typed);
+            return_in_field(cx, app, typed);
+        }
+    };
+    let target = match promise {
+        Promise::EndsOnPoint | Promise::Closes => {
+            last(&mut cx, &mut app, [10., 40.], "20", [10., 30.]);
+            let target = if promise == Promise::Closes { A4 } else { POINT };
+            hover(&mut cx, &mut app, AWAY);
+            hover(&mut cx, &mut app, target);
+            target
+        }
+        Promise::JoinsExact => {
+            click(&mut cx, &mut app, [10., 2.]);
+            hover(&mut cx, &mut app, [10., 2.]);
+            last(&mut cx, &mut app, POINT, &(POINT[0] - 10.).to_string(), [20., 2.]);
+            hover(&mut cx, &mut app, AWAY);
+            hover(&mut cx, &mut app, POINT);
+            POINT
+        }
+        Promise::JoinsNear => {
+            // From the other open end to (30, 2) by a length and an angle: within rounding of
+            // the point.
+            let (dx, dy) = (POINT[0] - OTHER_END[0], POINT[1] - OTHER_END[1]);
+            let typed = format!("{} {}", dx.hypot(dy), dy.atan2(dx).to_degrees());
+            let at = match made { Made::Clicked => [POINT[0] + 1e-9, POINT[1]], Made::Typed => POINT };
+            last(&mut cx, &mut app, at, &typed, [40., -4.]);
+            hover(&mut cx, &mut app, AWAY);
+            hover(&mut cx, &mut app, POINT);
+            POINT
+        }
+        Promise::TypedCloses => {
+            last(&mut cx, &mut app, [10., 40.], "20", [10., 30.]);
+            click(&mut cx, &mut app, [-10., 40.]);
+            hover(&mut cx, &mut app, [-10., 30.]);
+            type_in(&mut cx, &mut app, "20");
+            A4
+        }
+    };
+    (cx, app, id, target)
+}
+
+/// N-157, ruling 4: what the cue promises the click does. Every cue ending that says a click
+/// ends the line or closes the outline, after a clicked and after a typed last corner, against
+/// the click, read from the document. `main` cued "Segment 0 mm ... and the line ends there"
+/// after a typed end on a point and the click refused "A path needs at least three different
+/// corners" (by-hand session 12, finding 4).
+#[test]
+fn every_cue_that_ends_or_closes_is_what_its_click_does() {
+    let promises = [Promise::EndsOnPoint, Promise::JoinsExact, Promise::JoinsNear, Promise::Closes, Promise::TypedCloses];
+    let mut cells = 0;
+    let mut failures = Vec::new();
+    for promise in promises {
+        for made in [Made::Clicked, Made::Typed] {
+            cells += 1;
+            let result = std::panic::catch_unwind(|| {
+                let (mut cx, mut app, id, target) = promise_set_up(promise, made);
+                let said = status(&cx, &app);
+                let words = match promise {
+                    Promise::EndsOnPoint => ", and the line ends there",
+                    Promise::JoinsExact | Promise::JoinsNear => ", and ends the line",
+                    Promise::Closes => "A click here closes the outline",
+                    Promise::TypedCloses => "The typed size closes the outline on its first corner",
+                };
+                if !said.contains(words) { return Err(format!("the cue {said:?}")); }
+                let pointer = drawing(&app).pointer().unwrap();
+                let done = press(&mut cx, &mut app, pointer, false);
+                if in_progress(&app) { return Err(format!("the chain is open after the click: {done:?}")); }
+                let chain = lines(&app, id);
+                let (_, end, held) = *chain.last().unwrap();
+                match promise {
+                    Promise::Closes | Promise::TypedCloses => {
+                        if !(done.starts_with("Outline added") || done == "Added closed outline") || !near(end, target, 1e-6) {
+                            return Err(format!("the click said {done:?}; last side ends at {end:?}"));
+                        }
+                    }
+                    _ => if !near(end, target, 1e-6) || !held {
+                        return Err(format!("the click said {done:?}; last side ends at {end:?}, held {held}"));
+                    }
+                }
+                Ok(())
+            }).unwrap_or_else(|_| Err("panicked".into()));
+            if let Err(why) = result { failures.push(format!("{promise:?} after a {made:?} corner: {why}")); }
+        }
+    }
+    assert_eq!(cells, 10);
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// N-157, ruling 4: the Coincident tool's second click where two points lie takes the one not
+/// yet picked. Two ends at one place (a typed end on a point, not joined), and a free point on the
+/// origin. `main` answered the second click "No outline selected".
+#[test]
+fn coincident_s_second_click_at_one_place_takes_the_other_point() {
+    for (case, at) in [("two ends", [30., 0.]), ("the origin", [0., 0.])] {
+        let (mut cx, mut app, id) = open();
+        if case == "two ends" {
+            click(&mut cx, &mut app, [30., 0.]);
+            click(&mut cx, &mut app, [40., 10.]);
+            app.sketch_key(&mut cx, KeyCode::Escape, false);
+            line_tool(&mut cx, &mut app);
+            click(&mut cx, &mut app, [0., 40.]);
+            hover(&mut cx, &mut app, [20., 20.]);
+            type_in(&mut cx, &mut app, "50 -53.13010235415598");
+            return_in_field(&mut cx, &mut app, "50 -53.13010235415598");
+            finish(&mut cx, &mut app);
+        } else {
+            assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(crate::SketchTool::Point))));
+            press_as(&mut cx, &mut app, at, Snap::Free, false);
+        }
+        let count = |app: &App| app.s.doc.sketch_geometry(id).unwrap().constraints.iter()
+            .filter(|(_, c)| matches!(c, Constraint::Coincident(..))).count();
+        let before = count(&app);
+        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Constrain(crate::dimensions::Command::Coincident))));
+        let first = press_as(&mut cx, &mut app, at, Snap::Free, false);
+        assert!(first.starts_with("Selected "), "{case}: {first}");
+        let second = press_as(&mut cx, &mut app, at, Snap::Free, false);
+        assert!(second.starts_with("Coincident added"), "{case}: {second}");
+        assert_eq!(count(&app), before + 1, "{case}");
+    }
+}
+
+/// N-157, ruling 5a: a size typed with the pointer on the first corner, whose end is that corner:
+/// the cue says so (the changelog's claim), and the click closes the outline. `main` said only
+/// "Segment 30 mm, vertical, 4 corners".
+#[test]
+fn a_size_typed_on_the_first_corner_says_it_closes_the_outline() {
+    let (mut cx, mut app, _) = open();
+    for p in [[0., 0.], [40., 0.], [40., 30.], [0., 30.]] { click(&mut cx, &mut app, p); }
+    hover(&mut cx, &mut app, [0., 0.]);
+    type_in(&mut cx, &mut app, "30");
+    assert_eq!(status(&cx, &app), "Segment 30 mm, vertical, 4 corners. The typed size closes the outline on its first corner");
+    assert!(press(&mut cx, &mut app, [0., 0.], false).starts_with("Outline added"));
+}
+
+/// N-157, ruling 5b: within the view's 8 px of the last corner the words say how to go on, and a
+/// size typed there goes the way the pointer is from the corner. The view reports the snapped
+/// place (the corner) and the pointer's own. `main` said "move the pointer to the next corner"
+/// and made the 2 mm at 0 degrees, (22, -20).
+#[test]
+fn within_reach_of_the_last_corner_a_typed_size_goes_the_pointer_s_way() {
+    let (mut cx, mut app, id) = open();
+    click(&mut cx, &mut app, [0., -20.]);
+    click(&mut cx, &mut app, [20., -20.]);
+    hover(&mut cx, &mut app, AWAY);
+    app.sketch_hover_at(&mut cx, [20., -22.], [20., -20.], Snap::Grid, REACH);
+    assert_eq!(status(&cx, &app), "2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length");
+    type_in(&mut cx, &mut app, "2");
+    assert_eq!(status(&cx, &app), "Segment 2 mm, vertical, 2 corners");
+    return_in_field(&mut cx, &mut app, "2");
+    finish(&mut cx, &mut app);
+    let chain = lines(&app, id);
+    assert!(near(chain[1].1, [20., -22.], 1e-9), "{chain:?}");
+}
+

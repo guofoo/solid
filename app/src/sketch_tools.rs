@@ -75,6 +75,13 @@ pub struct Drawing {
     /// Where a click with the field blank would put its point, as the view answers for the
     /// pointer now (N-150); none where it was not asked, and then the pointer.
     blank_at: Option<P2>,
+    /// The sketch's point a click with the field blank would put the last corner on, ending
+    /// the line (N-157, ruling 4), as the cue found it.
+    pub(crate) blank_joins: Option<u32>,
+    /// A click with the field blank lands on something that holds its point (a point of the
+    /// sketch or the part, the origin, a curve or an edge; an axis does not): it is not squared,
+    /// so that its corner is where the cue said it goes (N-157, ruling 2), as the cue found it.
+    pub(crate) blank_held: bool,
 }
 
 fn distance(a: P2, b: P2) -> f64 {
@@ -129,6 +136,8 @@ impl Drawing {
     }
     #[cfg(test)]
     pub fn click(&mut self, p: P2, reach: f64) -> Effect {
+        // As the window's click: a squared corner is stored where the cue drew it (N-157, 2).
+        let p = self.squared_click(p, false);
         self.place(p, reach, Placement::default())
     }
     fn click_at(&mut self, p: P2, reach: f64) -> Effect {
@@ -206,6 +215,7 @@ impl Drawing {
     pub fn hover(&mut self, p: P2) {
         self.pointer = Some(p);
         self.blank_at = None;
+        self.blank_joins = None;
     }
     /// The snap reach the view reports at the pointer, and whether the pointer is free (Alt).
     pub fn set_reach(&mut self, reach: f64, free: bool) {

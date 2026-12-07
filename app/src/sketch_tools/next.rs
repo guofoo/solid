@@ -52,10 +52,8 @@ impl Drawing {
         let pointer = self.pointer.unwrap_or(from);
         let text = text.trim();
         if text.is_empty() || self.tool != SketchTool::Line {
-            // A click lands at the pointer; within 2 degrees of an axis it gets that direction,
-            // which brings its end onto the axis through the corner.
-            let axis = if free { None } else { relations::square(from, pointer) };
-            return Some(Next::Line(NextLine { from, to: on_axis(from, pointer, axis), axis, length: None, angle: None }));
+            let (to, axis) = click_line(from, pointer, free || self.blank_held);
+            return Some(Next::Line(NextLine { from, to, axis, length: None, angle: None }));
         }
         let (length, angle) = match read_line_size(text) {
             Ok(size) => size,
@@ -267,6 +265,8 @@ impl Drawing {
     pub(crate) fn blank_click_refusal(&self, at: P2) -> Option<String> {
         if self.tool != SketchTool::Line || !matches!(self.arc_stage, ArcStage::Straight) { return None; }
         let (&start, &last) = self.corners.first().zip(self.corners.last())?;
+        // A point of the sketch lying where the last corner is: the click joins them (ruling 4).
+        if !self.near_last_click && at == last && self.blank_joins.is_some() { return None; }
         if self.near_last_click || at == last {
             return Some(stay(self.corners.len()));
         }
@@ -292,6 +292,68 @@ impl Drawing {
             && !self.cue_refuses()
     }
 
+    /// The chain's last corner, if a chain is in work.
+    pub(crate) fn last_corner(&self) -> Option<P2> {
+        self.corners.last().copied()
+    }
+
+    /// Where the pointer is, as the drawing was last told.
+    pub(crate) fn pointer(&self) -> Option<P2> {
+        self.pointer
+    }
+
+    /// The count of the chain's corners.
+    pub(crate) fn corner_count(&self) -> usize {
+        self.corners.len()
+    }
+
+    /// Where a click with the field blank at `p` stores its corner (N-157, ruling 2): the end
+    /// of the segment the cue drew, on the axis through the last corner where the click is
+    /// squared, so that the corner it started from does not move; `p` where it is not squared,
+    /// on a corner of the chain (a close, or a refusal), or where no straight segment is next.
+    pub(crate) fn squared_click(&self, p: P2, free: bool) -> P2 {
+        if !matches!(self.tool, SketchTool::Line | SketchTool::Path) || !matches!(self.arc_stage, ArcStage::Straight)
+            || self.is_corner(p) || self.blank_held {
+            return p;
+        }
+        match self.corners.last() {
+            Some(&from) => click_line(from, p, free).0,
+            None => p,
+        }
+    }
+
+    /// Whether a click with the field blank on the sketch's point `point`, at `at`, puts the
+    /// chain's last corner on it and ends the line (N-157, ruling 4): the point lies where the
+    /// last corner is (a typed end that landed on it is not tied to it, N-147) and is not that
+    /// corner's own.
+    pub(crate) fn click_joins(&self, at: P2, point: Option<u32>) -> bool {
+        let (Some(point), Some(&last)) = (point, self.corners.last()) else { return false };
+        self.tool == SketchTool::Line && matches!(self.arc_stage, ArcStage::Straight) && !self.segments.is_empty()
+            && !self.near_last_click && distance(at, last) <= JOIN_DISTANCE
+            && self.placements.last().is_none_or(|(_, placement)| placement.point != Some(point))
+    }
+
+    /// The click of `click_joins`: the last corner goes on `point` (tied to it when the chain is
+    /// added) and the chain ends there, as a double click ends it.
+    pub(crate) fn join_last(&mut self, at: P2, point: u32) -> Effect {
+        let last = self.corners.len() - 1;
+        self.corners[last] = at;
+        if let Some(Segment::Line { to } | Segment::Arc { to, .. }) = self.segments.last_mut() { *to = at; }
+        let index = self.segments.len() - 1;
+        if let Some((_, line)) = self.made.iter_mut().find(|(i, _)| *i == index) { line.to = at; }
+        if let Some(placement) = self.placements.last_mut() {
+            *placement = (at, Placement { point: Some(point), free: false });
+        }
+        self.finish_path(None)
+    }
+
+    /// Whether the typed size's segment ends on the chain's first corner: Return or a click
+    /// then closes the outline there (N-157, ruling 5).
+    pub(crate) fn typed_closes(&self) -> bool {
+        self.tool == SketchTool::Line && self.typed_next_makes()
+            && matches!(self.shown_next(), Some(Next::Line(line)) if Some(&line.to) == self.corners.first())
+    }
+
     /// The next segment as the cue shows it: by the field's text and Alt as they are now.
     pub(crate) fn shown_next(&self) -> Option<Next> {
         self.next_line(if self.takes_line_size() { &self.field } else { "" }, self.pointer_free)
@@ -300,7 +362,11 @@ impl Drawing {
 
 /// What a click says, and its cue before it, where the pointer has not left the place of the
 /// chain's last click or rests on the last corner: it places nothing (N-149, rule 1).
-pub(crate) const STAY: &str = "A click here places nothing: move the pointer to the next corner";
+pub(crate) const STAY: &str = "A click here places nothing: move the pointer farther from the corner, zoom in, or type a length";
+
+/// How near a point must lie to the chain's last corner for a click on it to join the two
+/// (N-157, ruling 4): a typed end computed by trigonometry lands within rounding of it.
+const JOIN_DISTANCE: f64 = 1e-6;
 
 /// The words of `STAY` after the count of corners, as the status counts them while a chain is
 /// drawn ("2 corners. A click here places nothing: ...").
@@ -335,6 +401,14 @@ pub(crate) fn shape_words(tool: SketchTool, shape: &Shape) -> String {
 }
 
 /// Where a segment from `from` towards `p` ends once its direction holds.
+/// Where a click at `pointer` puts a straight segment's end from the corner `from`, and the
+/// direction it gets: within 2 degrees of an axis, that direction, its end on the axis through
+/// the corner (the cue draws it so, and the click stores it so: N-157, ruling 2).
+fn click_line(from: P2, pointer: P2, free: bool) -> (P2, Option<Axis>) {
+    let axis = if free { None } else { relations::square(from, pointer) };
+    (on_axis(from, pointer, axis), axis)
+}
+
 fn on_axis(from: P2, p: P2, axis: Option<Axis>) -> P2 {
     match axis {
         Some(Axis::Horizontal) => [p[0], from[1]],

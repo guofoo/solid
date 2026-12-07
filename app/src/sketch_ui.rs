@@ -437,7 +437,9 @@ impl App {
     /// rule, asked with the points it is given when the field is blank; where it has no pointer
     /// (no window), its last report stands in.
     pub(super) fn place_the_cue(&mut self, cx: &mut Cx) {
-        let Some(e) = self.s.editor.as_ref().filter(|e| e.drawing.in_progress()) else { return };
+        let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else { return };
+        e.drawing.blank_held = false;
+        let e = &*e;
         let view = self.ui.solid_viewport(cx, ids!(viewport));
         let reported = e.reported;
         // Rule 1: the pointer leaves the last click's reach where the view no longer snaps it
@@ -458,14 +460,27 @@ impl App {
         };
         let Some((raw, point, snap, reach)) = hit else { return };
         let e = self.s.editor.as_ref().unwrap();
-        // A corner of the chain is not in the document yet: a click there is the drawing's.
-        let on = if e.drawing.is_corner(point) { None } else { self.s.on_curve_at(raw, point, reach, snap) };
+        // A corner of the chain is not in the document yet: a click there is the drawing's, save
+        // on a point of the sketch where the last corner lies, which the click joins (ruling 4).
+        let on = self.s.on_curve_at(raw, point, reach, snap).filter(|on| !e.drawing.is_corner(point)
+            || on.point().is_some_and(|id| e.drawing.last_corner() == Some(point) && e.drawing.click_joins(point, Some(id))));
         let at = on.as_ref().map_or(point, |on| on.at);
         let e = self.s.editor.as_mut().unwrap();
         // With the field blank the pointer is where that click lands; a typed size keeps the
-        // pointer the view reported, which shows only a direction.
+        // pointer the view reported, which shows only a direction. Where that report is the last
+        // corner itself (within its 8 pixels, the view snaps to it), the pointer's own place
+        // shows the direction (N-157, ruling 5).
         if !e.drawing.field_makes_next() && e.drawing.next_click_places_point() { e.drawing.hover(at); }
+        else if e.drawing.field_makes_next() && e.drawing.last_corner() == e.drawing.pointer() && Some(raw) != e.drawing.last_corner() {
+            e.drawing.hover(raw);
+        }
         e.drawing.set_blank_at(Some(at));
+        // A point of the sketch where the last corner lies: a click there joins them (ruling 4).
+        let joins = on.as_ref().and_then(|on| on.point()).filter(|&id| e.drawing.click_joins(at, Some(id)));
+        e.drawing.blank_joins = joins;
+        // What holds a click's point there: such a click is not squared (ruling 2).
+        e.drawing.blank_held = !e.drawing.pointer_free() && on.as_ref().is_some_and(|on| on.point().is_some()
+            || on.ties.iter().any(|t| !matches!(t, sketch_tools::on_curve::Tie::Axis(_))));
         e.on_curve = on.filter(|_| !e.drawing.cue_refuses());
     }
     /// What the next act ties its point to, said by the status's tail and lit as the marker:
@@ -480,6 +495,12 @@ impl App {
     /// tied to nothing (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
+        // A click on a point where the last corner lies puts the corner on it and ends the line.
+        if let (Some(_), Some(on)) = (e.drawing.blank_joins.filter(|_| e.drawing.in_progress() && !e.drawing.field_makes_next()), e.on_curve.as_ref()) {
+            let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
+            let n = e.drawing.corner_count();
+            return format!("{n} {}. A click here puts the last corner {words}, and ends the line", if n == 1 { "corner" } else { "corners" });
+        }
         // Where a click with the field blank makes nothing, neither form of the tail is said
         // (N-149, rule 2): `place_the_cue` ties nothing there, and the close and the typed
         // start are not offered (`blank_click_closes`, `typed_passes_the_start`).
@@ -492,6 +513,9 @@ impl App {
             let status = status.trim_end_matches('.');
             if e.drawing.typed_passes_the_start() {
                 return format!("{status}. {TYPED_SIZE_USED} close the outline on its first corner");
+            }
+            if e.drawing.typed_closes() {
+                return format!("{status}. The typed size closes the outline on its first corner");
             }
             if let Some(on) = e.on_curve.as_ref() {
                 let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
@@ -633,8 +657,16 @@ impl App {
         if e.drag.is_some() || e.drawing.tool == SketchTool::Dimension {
             return false;
         }
+        let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+        if matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter) && e.drawing.reads_field() && e.pending_copy.is_none()
+            && !field.trim().is_empty() {
+            // Return answers for the field's text wherever the key focus is, as Escape does.
+            self.size_returned(cx, &field, alt);
+            return true;
+        }
+        let Some(e) = &mut self.s.editor else { return false };
         if key == KeyCode::Escape && e.drawing.reads_field()
-            && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty() {
+            && !field.trim().is_empty() {
             // A text in the field is taken back first, wherever the key focus is; the chain
             // stays (N-148). The cue reads the empty field.
             self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
@@ -663,6 +695,22 @@ impl App {
         };
         self.drawing_effect(cx, effect);
         true
+    }
+
+    /// Return for the Size field's text, from the field or from wherever the key focus is
+    /// (N-157, ruling 3): the size it reads is made, and text it cannot read makes nothing and
+    /// says why.
+    pub(super) fn size_returned(&mut self, cx: &mut Cx, text: &str, alt: bool) {
+        let Some(e) = &mut self.s.editor else { return };
+        let effect = e.drawing.typed_with(text, alt);
+        e.drawing.record_return(alt);
+        let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
+        if cleared {
+            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+            e.drawing.set_field("");
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        }
+        self.drawing_effect(cx, effect);
     }
 
     /// Start numeric entry without taking the pointer off the intended heading.
@@ -695,15 +743,7 @@ impl App {
                 self.sketch_command(cx, SketchCommand::Copy(tool));
                 return;
             }
-            let effect = e.drawing.typed_with(&text, modifiers.alt);
-            e.drawing.record_return(modifiers.alt);
-            let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
-            if cleared {
-                input.set_text(cx, "");
-                e.drawing.set_field("");
-                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-            }
-            self.drawing_effect(cx, effect);
+            self.size_returned(cx, &text, modifiers.alt);
         } else if input.changed(actions).is_some() {
             // The cue follows the act the field now makes next (N-140).
             self.show_drawing_cue(cx);

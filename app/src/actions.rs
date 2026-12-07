@@ -357,8 +357,27 @@ impl App {
                         let ties = on.map_or_else(Vec::new, |on| on.ties.into_iter()
                             .filter(|t| matches!(t, sketch_tools::on_curve::Tie::Curve(_) | sketch_tools::on_curve::Tie::Axis(_))).collect());
                         let straight = !e.drawing.arc_armed();
+                        // A click on a point where the last corner lies puts the corner on it
+                        // and ends the line, as its cue said (N-157, ruling 4).
+                        if !free && e.drawing.click_joins(point, existing) {
+                            let effect = e.drawing.join_last(point, existing.unwrap());
+                            self.drawing_effect(cx, effect);
+                            continue;
+                        }
+                        // A squared click stores its corner where the cue drew it, on the axis
+                        // through the last corner, so that corner does not move (N-157, ruling 2):
+                        // where nothing ties it elsewhere (a point, the part, a curve it would leave).
+                        let squared = e.drawing.squared_click(point, free);
+                        let keeps = |tie: &sketch_tools::on_curve::Tie| match tie {
+                            sketch_tools::on_curve::Tie::Axis(solid_model::SketchDatum::HorizontalAxis) => squared[1] == 0.,
+                            sketch_tools::on_curve::Tie::Axis(solid_model::SketchDatum::VerticalAxis) => squared[0] == 0.,
+                            _ => false,
+                        };
+                        let clicked = point;
+                        let point = if !e.drawing.blank_held && existing.is_none() && !at_origin && part.is_empty() && ties.iter().all(keeps) { squared } else { point };
                         let effect=e.drawing.place_landed(point,reach,placement,ties,part);
-                        if effect == Effect::Preview && straight { e.drawing.clicked_at(point); }
+                        // The pointer's place is the click's, whichever corner it stored.
+                        if effect == Effect::Preview && straight { e.drawing.clicked_at(clicked); }
                         self.drawing_effect(cx, effect);
                     } else if self.replaying_input() {
                         self.status(cx, "The sketch has been closed. Edit it to use the sketch click");

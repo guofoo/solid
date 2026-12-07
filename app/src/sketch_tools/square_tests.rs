@@ -561,3 +561,199 @@ fn the_tables_give_the_same_both_ways() {
     assert_eq!(cells, 216 + 15 + 2);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
+
+/// N-157, ruling 2, through the window's own click: a squared click stores its corner where the
+/// cue drew it, on the axis through the last corner, and the corner it started from does not
+/// move. The table is generated from the lists that define the class: where the segment starts
+/// (the origin; a free place; a corner of the same chain; a point of another outline), its
+/// direction (horizontal, vertical), how the click misses the axis (one degree either way; 2 mm
+/// off at 30 mm, within the view's snap reach but past two degrees, so not squared; exactly on
+/// it), and what follows (a click, a typed length, a close on the first corner). Each cell saves
+/// the document and reads the saved file: the start where it was clicked, the corner at the
+/// cue's point, and the next side as long as its cue said. `main` stored both ends at their
+/// mean: (-70, -30) then (-40, -29) was saved at (-70, -29.5).
+mod squared_clicks {
+    use super::super::stay_tests::{click, cue, finish, hover, line_tool, open, press, return_in_field, status, type_in};
+    use crate::{App, Command};
+    use makepad_widgets::*;
+    use solid_engine::{Curve, P2};
+    use solid_model::{Document, ItemId};
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum From { Origin, Free, ChainCorner, OtherPoint }
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Dir { Horizontal, Vertical }
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Miss { DegreeOver, DegreeUnder, InReach, On }
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Then { Click, Typed, Close }
+
+    const FROMS: [From; 4] = [From::Origin, From::Free, From::ChainCorner, From::OtherPoint];
+    const DIRS: [Dir; 2] = [Dir::Horizontal, Dir::Vertical];
+    const MISSES: [Miss; 4] = [Miss::DegreeOver, Miss::DegreeUnder, Miss::InReach, Miss::On];
+    const THENS: [Then; 3] = [Then::Click, Then::Typed, Then::Close];
+
+    fn saved_lines(doc: &Document, id: ItemId) -> Vec<(P2, P2)> {
+        let g = doc.sketch_geometry(id).unwrap();
+        let sk = crate::features::sketch(doc, id).unwrap();
+        let at = |k| g.points.iter().find(|(p, _)| *p == k).unwrap().1;
+        g.curves.iter().filter(|(k, c)| matches!(c, Curve::Line { .. }) && sk.datum_axis(*k).is_none())
+            .filter_map(|(_, c)| c.ends()).map(|(a, b)| (at(a), at(b))).collect()
+    }
+
+    /// The length a cue says: "Segment 12.5 mm ...".
+    fn said_length(status: &str) -> Option<String> {
+        Some(status.strip_prefix("Segment ")?.split(" mm").next()?.to_owned())
+    }
+
+    fn save(cx: &mut Cx, app: &mut App, name: &str) -> Document {
+        let place = crate::tests::temp_place::TempPlace::new(name);
+        let path = place.join(format!("{name}.solid"));
+        app.s.path = Some(path.clone());
+        assert!(app.command(cx, Command::Save));
+        crate::tests::wait_for_file(cx, app);
+        Document::open(&path).unwrap()
+    }
+
+    fn cell(from: From, dir: Dir, miss: Miss, then: Then) -> Result<(), String> {
+        let (mut cx, mut app, id) = open();
+        let start: P2 = if from == From::Origin { [0., 0.] } else { [-70., -30.] };
+        let mut first = start;
+        if from == From::OtherPoint {
+            click(&mut cx, &mut app, [-100., -60.]);
+            click(&mut cx, &mut app, start);
+            app.sketch_key(&mut cx, KeyCode::Escape, false);
+            line_tool(&mut cx, &mut app);
+        }
+        if from == From::ChainCorner {
+            first = [-90., -10.];
+            click(&mut cx, &mut app, first);
+        }
+        click(&mut cx, &mut app, start);
+        let (along, across): (P2, P2) = match dir { Dir::Horizontal => ([1., 0.], [0., 1.]), Dir::Vertical => ([0., 1.], [1., 0.]) };
+        let off = match miss {
+            Miss::DegreeOver => 30. * 1f64.to_radians().tan(),
+            Miss::DegreeUnder => -30. * 1f64.to_radians().tan(),
+            Miss::InReach => 2.,
+            Miss::On => 0.,
+        };
+        let pointer = [start[0] + 30. * along[0] + off * across[0], start[1] + 30. * along[1] + off * across[1]];
+        hover(&mut cx, &mut app, pointer);
+        let squared = cue(&cx, &app);
+        let corner = squared.end.ok_or_else(|| format!("no segment cued: {:?}", squared.status))?;
+        press(&mut cx, &mut app, pointer, false);
+        let next = [corner[0] + 10., corner[1] + 15.];
+        hover(&mut cx, &mut app, next);
+        let mut cues = Vec::new();
+        match then {
+            Then::Click => {
+                cues.push((corner, cue(&cx, &app)));
+                press(&mut cx, &mut app, next, false);
+                finish(&mut cx, &mut app);
+            }
+            Then::Typed => {
+                type_in(&mut cx, &mut app, "12");
+                cues.push((corner, cue(&cx, &app)));
+                return_in_field(&mut cx, &mut app, "12");
+                finish(&mut cx, &mut app);
+            }
+            Then::Close => {
+                cues.push((corner, cue(&cx, &app)));
+                press(&mut cx, &mut app, next, false);
+                hover(&mut cx, &mut app, [first[0] + 30., first[1] + 30.]);
+                hover(&mut cx, &mut app, first);
+                let close = cue(&cx, &app);
+                if !close.status.contains("A click here closes the outline") { return Err(format!("the close cue {:?}", close.status)); }
+                cues.push((next, close));
+                let done = press(&mut cx, &mut app, first, false);
+                if !done.starts_with("Outline added") && done != "Added closed outline" { return Err(format!("the close said {done:?}")); }
+            }
+        }
+        let name = format!("squared-{from:?}-{dir:?}-{miss:?}-{then:?}");
+        let saved = save(&mut cx, &mut app, &name);
+        let lines = saved_lines(&saved, id);
+        let same = |p: P2, q: P2| (p[0] - q[0]).abs() <= 1e-9 && (p[1] - q[1]).abs() <= 1e-9;
+        // The squared side: from the start, unmoved, to the cue's point.
+        if !lines.iter().any(|&(a, b)| same(a, start) && same(b, corner)) {
+            return Err(format!("no saved side {start:?}-{corner:?} (cued {:?}); saved {lines:?}", squared.status));
+        }
+        // The squared side's cue said its length to its last digit.
+        let n = crate::fields::show_number;
+        let squared_length = (corner[0] - start[0]).hypot(corner[1] - start[1]);
+        if said_length(&squared.status) != Some(n(squared_length)) {
+            return Err(format!("the cue {:?} for a side of {}", squared.status, n(squared_length)));
+        }
+        // Each side after it: from its corner, as long as its cue said.
+        for (from, cued) in cues {
+            let side = lines.iter().find(|(a, _)| same(*a, from)).ok_or_else(|| format!("no saved side from {from:?}; saved {lines:?}"))?;
+            let length = (side.1[0] - side.0[0]).hypot(side.1[1] - side.0[1]);
+            if said_length(&cued.status) != Some(n(length)) {
+                return Err(format!("the cue {:?} for a saved side of {} from {from:?}", cued.status, n(length)));
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_squared_click_is_saved_where_its_cue_drew_it_and_its_start_stays() {
+        let mut cells = 0;
+        let mut failures = Vec::new();
+        for from in FROMS {
+            for dir in DIRS {
+                for miss in MISSES {
+                    for then in THENS {
+                        cells += 1;
+                        let result = std::panic::catch_unwind(|| cell(from, dir, miss, then))
+                            .unwrap_or_else(|_| Err("panicked".into()));
+                        if let Err(why) = result { failures.push(format!("{from:?} {dir:?} {miss:?} {then:?}: {why}")); }
+                    }
+                }
+            }
+        }
+        assert_eq!(cells, 96);
+        assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+    }
+
+    /// A click within the two degrees that lands on what holds its point (a point of another
+    /// outline, a slanted line) is not squared: the cue draws the segment to that place at its
+    /// angle and the click puts the corner there, tied, and the start stays. Before, the cue drew
+    /// the end on the axis and said "The point goes on Point 1, at (-40, -29)", and the saved
+    /// chain started at (-70, -29).
+    #[test]
+    fn a_click_held_by_a_point_or_a_line_is_not_squared() {
+        for (case, other, at) in [("a point", [[-40., -29.], [-20., -10.]], [-40., -29.]), ("a line", [[-50., -40.], [-30., -18.]], [-40., -29.])] {
+            let (mut cx, mut app, id) = open();
+            click(&mut cx, &mut app, other[0]);
+            click(&mut cx, &mut app, other[1]);
+            app.sketch_key(&mut cx, KeyCode::Escape, false);
+            line_tool(&mut cx, &mut app);
+            click(&mut cx, &mut app, [-70., -30.]);
+            hover(&mut cx, &mut app, at);
+            let cued = cue(&cx, &app);
+            assert!(cued.status.starts_with("Segment 30.017 mm at 1.909 degrees, 1 corner. The point goes on "), "{case}: {}", cued.status);
+            assert_eq!(cued.end, Some(at), "{case}");
+            press(&mut cx, &mut app, at, false);
+            finish(&mut cx, &mut app);
+            let saved = save(&mut cx, &mut app, &format!("held-{}", case.replace(' ', "-")));
+            let lines = saved_lines(&saved, id);
+            let near = |p: P2, q: P2| (p[0] - q[0]).abs() <= 1e-9 && (p[1] - q[1]).abs() <= 1e-9;
+            assert!(lines.iter().any(|&(a, b)| near(a, [-70., -30.]) && near(b, at)), "{case}: {lines:?}");
+        }
+    }
+
+    /// The designer's three clicks (by-hand session 12, finding 2): (-70, -30), (-40, -29),
+    /// (-39, -10), Escape. Saved as the cues drew them; `main` saved (-70, -29.5), (-40, -29.5).
+    #[test]
+    fn the_designers_squared_clicks_are_saved_where_the_cues_drew_them() {
+        let (mut cx, mut app, id) = open();
+        click(&mut cx, &mut app, [-70., -30.]);
+        assert_eq!(hover(&mut cx, &mut app, [-40., -29.]), "Segment 30 mm, horizontal, 1 corner");
+        press(&mut cx, &mut app, [-40., -29.], false);
+        assert_eq!(hover(&mut cx, &mut app, [-39., -10.]), "Segment 20.025 mm at 87.138 degrees, 2 corners");
+        press(&mut cx, &mut app, [-39., -10.], false);
+        finish(&mut cx, &mut app);
+        let _ = status(&cx, &app);
+        let saved = save(&mut cx, &mut app, "designers-squared");
+        assert_eq!(saved_lines(&saved, id), [([-70., -30.], [-40., -30.]), ([-40., -30.], [-39., -10.])]);
+    }
+}
