@@ -67,13 +67,23 @@ engineer who did not write it before it merged (decision N-101).
   with the field empty would tie the point to (a point, a line, an axis) or on the chain's first
   corner, and a size is typed, the status adds "The typed size is used; empty the Size field to
   place the point on Line 1, at (35, 6)" (or "... to close the outline on its first corner").
-  After a typed click the pointer stays where it was clicked: the next cue measures to it.
+  Where the typed size's own end is the first corner, the status says "The typed size closes
+  the outline on its first corner", and Return or a click closes it (sketch10; before, it said
+  only "Segment 30 mm, vertical, 4 corners"). After a typed click the pointer stays where it was clicked: the next cue measures to it.
 - Where the pointer is after a click is said whole (N-149, N-150; `sketch9c`). A Line click
   with the field empty whose pointer has not left the place of the chain's last click (the
   8 pixels the view snaps to a point within, the reach that already made a click on the last
   corner a click on that corner) places nothing, with Alt held or not, and the status says
   so before it and after, after the count of corners: "2 corners. A click here places
-  nothing: move the pointer to the next corner" (it said "Segment 0 mm, 2 corners").
+  nothing: move the pointer farther from the corner, zoom in, or type a length" (it said
+  "Segment 0 mm, 2 corners"; until sketch10, "... move the pointer to the next corner"). A
+  size typed there goes the way the pointer is from the corner, though the view snaps the
+  pointer onto it, and along an axis through the corner where the pointer is within a pixel of
+  it: the pointer 2 mm below (20, -20), a fraction of a pixel to the side, and "2" makes
+  (20, -22), "Segment 2 mm, vertical" (before, "at 0 degrees", and (22, -20); in review AF's
+  eighth read of sketch10, "at -87.18 degrees"). Nearer than 2 pixels, where the pointer still
+  rests on the click, it goes at 0 degrees as before; the Rectangle and the other shapes are as
+  before.
   The same is said, with no segment drawn to the pointer, where the pointer rests on the last
   corner. Before, with a size typed, a slow second click where the first was drew a segment
   back over the typed one (two clicks at (20, 30) after a typed 50 made (20, 0)-(20, 50) and
@@ -158,7 +168,8 @@ engineer who did not write it before it merged (decision N-101).
   where the cue had said "horizontal".
 - Known: a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes,
   but its receipt does not count the sizes; nor does a typed Circle's or Slot's. A typed segment's end, or a typed shape's corner,
-  that lands exactly on a point or a line is not tied to it (N-147): tie it by hand. Alt held
+  that lands exactly on a point or a line is not tied to it by its Return (N-147): a click on
+  that point then ties the end to it and ends the line (sketch10); on a line, tie it by hand. Alt held
   only with the Return (not pressed before it) draws free where the cue had said "horizontal":
   the cue cannot show a key it has not been told of. A Rectangle, Circle or Slot clicked with
   the field empty still says "Rectangle 0 x 0 mm" before a click on its first corner, and the
@@ -169,10 +180,7 @@ engineer who did not write it before it merged (decision N-101).
   second, as on main.
 - Known (N-150): a very short free segment (Alt held, its end within 8 pixels of the corner
   just placed) is placed by moving the pointer away and back before the click; on `main` it
-  could be placed at once. After a click the two degrees square, the chain being drawn shows
-  that corner where it was clicked until the chain is added, where the cue had drawn it on the
-  axis (Line, click (0, 0), click (30, 1): the drawn segment ends at (30, 1), the added one at
-  (30, 0)); on `main` too. Right after a typed click with the pointer resting on a point, a
+  could be placed at once. Right after a typed click with the pointer resting on a point, a
   click there places nothing: move away and back to join it. The rule of the last click is the
   Line's in its straight stage: an arc's clicks and the Path tool are as before.
 - The cue is made again when the view changes under a still pointer (N-153, review AF's C1): a
@@ -184,6 +192,82 @@ engineer who did not write it before it merged (decision N-101).
   under the pointer. Held by the view's table of every change and, on the app's paths, by the
   cue and the click after a resize, Fit and two standard views, and by the leave of the last
   click measured at 3, 7 and 12 pixels (it failed nothing when broken before, T1).
+
+- A click with the field empty is stored where its cue drew it, tied to what the cue named and
+  to nothing else, and the corner it starts from stays where it was (sketch10, N-157, N-160,
+  N-161): in every tool whose add gives a straight segment a Horizontal or a Vertical (the
+  Line and the Path's straight stage between corners, the Centreline between its ends, the
+  Slot between its centres). One answer serves the cue and the click. On nothing, a click
+  within two degrees of an axis through the last corner goes on that axis. On a point, the origin or an end of the
+  part's edge, it goes there, tied, at its own angle. On an axis, a line of the sketch or the
+  part's edge, where the place on the axis lies on it too, it goes there, squared and tied;
+  otherwise the nearer of the two to the pointer answers: nearer the square, the click is
+  squared and tied to nothing; nearer the thing, it goes on the thing, tied, at its own angle.
+  Before, the chain was drawn with the corner where it was clicked and, when it was added, its
+  Horizontal or Vertical moved both ends to their mean: (-70, -30) then (-40, -29) was saved at
+  (-70, -29.5) and (-40, -29.5), and in the designer's L the cues said 7, 52 and 31 mm where the
+  sides were made 8.5, 51.5 and 31.5. From (5, 1) with the pointer on the Horizontal axis at
+  (35, 0), `main` said "Segment 30 mm, horizontal ... goes on the Horizontal axis, at (35, 0)",
+  drew (5, 1)-(35, 1) and saved (5, 0)-(35, 0); it now says "Segment 30.017 mm at -1.909
+  degrees ... goes on the Horizontal axis, at (35, 0)" and saves (5, 1)-(35, 0). The next cue
+  measures from the corner as it is saved. The Centreline and the Slot say the direction their
+  line is given ("Centreline 30 mm, vertical", "Slot centres 30 mm, horizontal. Click the other
+  centre") and the add gives it from the cue's answer, not again from the ends: from (1, 60) to
+  the Vertical axis at (0, 90), `main` said "Centreline 30.017 mm ... goes on the Vertical axis",
+  answered "1 vertical, 1 coincident" and saved (0, 60)-(0, 90); it now saves (1, 60)-(0, 90),
+  on the axis, with no Vertical. The Rectangle, the Centre Rectangle, the Circle and an arc's
+  ends near square are as before: their clicks stay where they were placed. A click whose Alt
+  differs from the cue's (no key event told the cue of it, as through the remote control) makes
+  the cue again with its own before it stores (review AF's G2).
+- Return answers for the Size field wherever the key focus is, as Escape does (sketch10). With
+  "2O" typed and a refused click having taken the focus to the view, Return closed the Line's
+  outline; it now says the field's refusal and makes nothing, and with a size typed it makes the
+  size, in every tool that reads the field.
+- What the cue promises, the click does (sketch10). Where a point of the sketch, the origin or
+  an end of the part's edge lies at the chain's last corner (a typed end landed on it, or an
+  Alt click placed it there), the cue says
+  "3 corners. A click here puts the last corner on Point 7, at (59.119, 8.32), and ends the
+  line", and the click does: the corner is tied to the point and the line ends (it closes the
+  outline where the point is the outline's other open end). Before, the cue said "Segment 0 mm
+  ... The point goes on Point 7 ..., and the line ends there" and the click answered "Outline 1:
+  A path needs at least three different corners" (or closed the outline with a fourth side of
+  0 mm), or, where the view snapped to the corner itself, the cue said a click places nothing
+  and the click placed nothing; on the origin or a corner of the part, the click added a side
+  of 0 mm. The
+  Coincident tool's second click where two points lie at one place takes the one not yet
+  picked, the origin included (it said "No outline selected").
+- Held by: 1440 cells of every click with the field empty, in each tool that draws from one
+  click to the next (the Line, the Path, the Centreline, the Slot, the Rectangle, the Centre
+  Rectangle, the Circle, and the Line's arc; which of them the add gives a direction is read
+  from the saved files, and is exactly those the answer squares), by (what the pointer lands on: nothing,
+  an axis, a line of the sketch and the part's edge, each along the segment and across it, a
+  point, the origin, an end of the part's edge; the segment exactly square, within two degrees
+  and not; the start on that thing, 1 mm off it and 20 mm off; horizontal and vertical), the
+  answer worked out by hand and read from the cue, the drawing and the saved file; each of the
+  answer's conditions taken out alone fails cells of it or a test named for it (another tool's
+  click on a line, the join at the last corner, the typed size a pixel off an axis). 96 cells through the window's click, each saving the document and reading the saved
+  file (where the segment starts: the origin, a free place, a corner of the same chain, a point
+  of another outline; horizontal or vertical; one degree over, one under, 2 mm off at 30 mm and
+  exactly on the axis; then a click, a typed length or a close): the start where it was clicked,
+  the corner at the cue's point, and each next side as long as its cue said (46 failed with the
+  repair out); the designer's three clicks and a click held by a point and by a line by name; 10 cells of Return from the view against
+  Return in the field (five tools by a size and a text the field cannot read; 10 failed); 10
+  cells of every cue that says a click ends the line or closes the outline (on a point; on a
+  point at the last corner, exactly and within rounding; on the first corner; a typed size that
+  closes), after a clicked and after a typed last corner, read from the document, and the join
+  where the view snapped to the corner itself; the Coincident
+  pick at one place (two ends, a point on the origin); the typed close and the typed size near
+  the corner by name; the join on the origin and on the part's corner, after a clicked and a
+  typed last corner. The 135 cells' squared row now holds the corner to 1e-6 where it allowed
+  1 mm for the move. Each fails with its repair taken out.
+- Known (sketch10): within 2 pixels of the last corner, a typed size goes at 0 degrees: the
+  pointer shows no way there. A close on the first corner within two
+  degrees of an axis is drawn to the corner and given the direction when the chain is added, as
+  before. Two ends made Coincident where they lie at one place (a typed end on another
+  outline's open end) leave the outline open: closing it needs the sketch to merge the two
+  points into one, every curve and relation taking the one kept (review AF's F3). A double click
+  whose first click joins a point at the last corner begins a new chain with its second, as one
+  whose first click closes an outline does (F6).
 
 **The link and the lever go to STEP and read back** (step3, decisions N-138, N-141)
 

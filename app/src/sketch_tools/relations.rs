@@ -427,9 +427,15 @@ impl Drawing {
                 let slot = matches!(effect, Effect::Slot(..));
                 plan.slot = slot;
                 if !mark(1).free {
-                    plan.inferred.extend(direction(0, *a, *b));
+                    // The direction its cue showed, kept with the click (N-144, N-161); a draft
+                    // with none takes the rule from its ends.
+                    let axis = match self.made.iter().find(|(i, _)| *i == 0) {
+                        Some((_, line)) => line.axis,
+                        None => square(*a, *b),
+                    };
+                    plan.inferred.extend(axis.map(|axis| relation(0, axis)));
                     if slot {
-                        plan.inferred.extend(direction(2, *b, *a));
+                        plan.inferred.extend(axis.map(|axis| relation(2, axis)));
                     }
                 }
             }

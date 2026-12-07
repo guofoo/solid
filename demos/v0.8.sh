@@ -476,7 +476,7 @@ corners=0
 for p in "0 0" "60 0" "60 40" "0 40"; do
     plate_click $p
     corners=$((corners + 1))
-    expect_status "$corners corner$([ "$corners" -eq 1 ] || printf s). A click here places nothing: move the pointer to the next corner"
+    expect_status "$corners corner$([ "$corners" -eq 1 ] || printf s). A click here places nothing: move the pointer farther from the corner, zoom in, or type a length"
 done
 plate_click 0 0
 expect_status "Outline added: 2 horizontal, 2 vertical, 1 coincident with the origin"

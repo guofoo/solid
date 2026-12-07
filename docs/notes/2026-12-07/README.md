@@ -108,3 +108,209 @@ in after midnight is kept here.
 - **Waiting for a place:** `close1` (after `solver1` merges; brief with ruling 1b);
   reviewer AG's delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of
   `status1`; a fresh reviewer for `smalls1`.
+
+## State at 02:38 by the clock: `solver1` is merged; `close1` started
+
+- **A correction of times above**: the two sections before this one give times a few
+  minutes ahead of the clock (I wrote them before running `date`). By the clock:
+  `solver1`'s hand-back was in hand at 02:09 and reviewer Z's delta started about 02:10;
+  `sketch10`'s hand-back was in hand at 02:30 and review AF's ninth read started about
+  02:32; the state headed 02:38 was written at about 02:33.
+- **Review Z's delta of `solver1` is clean** (`review-z5-solver1.md`, at `d7dd3ad2`): the
+  quick way is taken on the hidden window (30.3 / 30.8 / 30.5 s of process CPU, 15.2 /
+  14.7 / 15.3 s on the clock, against `main`'s 41 s and 25 s); with the guard out three
+  of the model's four tests fail and the fourth takes a current copy; the reviewer's
+  stale copy of the last read is refused with bytes, revision and undo stack unchanged,
+  as are a copy of a copy, a copy cut before an Undo and its Redo, and another
+  document's; across 2526 logged closes no take that `baafda31` made is lost; the four
+  closes are the same on every observation; sketch tables 139, file tests 3 and 7, the
+  guard's 4, demos 34. One small finding, a comment: `take_sketch_edit` does not say it
+  takes one edit of sketch `id` only (a copy that edited another sketch returns true and
+  moves the id counters with no undo step). Not run: the engineer's own 20.4 / 13.6 s
+  test, the heavy close's Undo on the window, a per-thread split.
+- **Merged at 02:37: `82fe5eba`.** The merged tree differs from the reviewed head only
+  under `docs/`; on it `opens_as_main` 3, `sketch_file_roundtrip` 7, `take_sketch_edit`
+  4 (`premerge-solver1.out` in the scratchpad). `main` now holds `step2`,
+  `refreshflake2`, `exact2a`, `sketch9`, `sketch9d`, `step3`, `solver1`.
+- **`close1` started at 02:38** with the solver's engineer (`aab6fa6ab45807002`,
+  `.worktrees/v015`, a new branch `close1` from `main` at `82fe5eba`): the brief of the
+  6th with ruling 1b; review Z's comment finding as a commit of its own; out of
+  `sketch10`'s files until that branch is on `main` (ruling 1b's cue words wait for it).
+- **Trial merges against the new `main`**: `sketch10`, `status1`, `refgone` clean;
+  `smalls1` conflicts in the changelog only (mine to resolve at its merge).
+- **Running, five places:** review AF's ninth read of `sketch10`; `close1`; `status1`
+  (N-159); `refgone` (N-158); `smalls1`.
+- **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
+  reviewer AI's delta of `status1`; a fresh reviewer for `smalls1`; a review of `close1`.
+
+## State at 02:45 by the clock: `smalls1` handed back "No" and is with a fresh reviewer
+
+- **`smalls1`** (`smalls1-handback.md`, with my reading): head `66a1b622`. Nine items
+  built, each with a table or a test that fails with its repair out (7, 8, 2 with 9, 1,
+  4, 3a, 3b, 5, 10a, 10c); item 6 not built (the Mirror's place is on purpose, N-050),
+  item 11 not reproduced, 10b left in `relations.rs`, 3c reported. **No whole pass of
+  the app's crate on the final head**: the one whole run was stopped at 1019 ok and 10
+  failed under the load; the ten were repaired and pass alone; three of `status1`'s
+  `health_table` tests never finished. The engine gains two kinds of failure and the
+  questions `is_lost_reference` and `is_size` (read by me: the seam's to say).
+- **Review AJ** (a fresh Claude reviewer, `a7c41ab825f104213`, `.worktrees/reviewA` at
+  `66a1b622`, brief `review-aj-brief.md`) started at 02:45: the whole run of the app's
+  crate first, the ten "fixed" tests, each repair out, each item on the hidden window
+  before and after, one step to the side of each, the fourteen demos the engineer did
+  not run.
+- **After it**: when `status1` is reviewed and merged, `smalls1` merges `main`, its
+  engineer runs the app's crate on that head and the reviewer reads the delta.
+- **Running, five places:** review AF's ninth read of `sketch10`; `close1`; review AJ
+  of `smalls1`; `status1` (N-159); `refgone` (N-158).
+- **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
+  reviewer AI's delta of `status1`; a review of `close1`.
+
+## State at 02:51 by the clock: review AF's ninth read is not clean, for the Centreline; N-161
+
+- **Review AF, ninth read** (`review-af-sketch10-9.md`, parts in `review-af-9-parts/`,
+  at `1ce2d7a4`): the Line's and the Path's repair held every probe (F1 one answer in
+  the cue, the preview, the chain and the file; at the opening zoom the level side has 5
+  pixel rows and the axis 3; the same against a sketch line and a part's edge; no stale
+  answer; each condition out fails 7, 9, 6, 36, 41, 22 cells and 1 test; no test lost,
+  1029 against 1025 with four added; one answer at 4x in, 4x out and in a turned view;
+  Return in a dimension's Value field does its own work). **Not clean for G1**, on
+  `main` too: a Centreline clicked near-square onto an axis moves its start 1 mm and
+  makes 30 mm where the cue said 30.017. G2 (remote only): a mouse event carrying Alt
+  with no key event stores by the event, not the cue. G3: a typed size is stored to six
+  decimals (older; the solver's list). Not run: an edge at a slant, the Hole's fields
+  with a chain open (not reachable), the Arc's ends near-square, Undo as a stale-answer
+  probe, the whole crate and the demos (the engineer's relied on).
+- **Decision N-161**: N-160's one answer is for every tool that can give a straight
+  segment a direction when it is added; the list of tools is made from the code and is
+  a list of the table; back on the same branch with the same engineer at 02:51 (the second
+  round on this class; a third goes to a fresh engineer). Rejected: merging now and
+  repairing the Centreline after.
+- **Running, five places:** `sketch10` (N-161); `close1`; review AJ of `smalls1`;
+  `status1` (N-159); `refgone` (N-158).
+- **Waiting for a place:** reviewer AF's tenth read; reviewer AG's delta of `refgone`,
+  then `redraw1` or its cut; reviewer AI's delta of `status1`; a review of `close1`.
+  Decisions run to N-161.
+
+## 02:53 by the clock: `sketch10`'s engineer stopped on N-161 as asked; one arm of `relations.rs` is given to it
+
+- The engineer stopped before building (head still `1ce2d7a4`): the Centreline's and
+  the Slot's direction is added in `relations.rs`, in `relations()`, the arm
+  `Effect::Centreline(a, b) | Effect::Slot(a, b, _)` (lines 353 to 364 on `main`),
+  which gives a direction to any ends within two degrees unless the second click was
+  free. Without a change there, only "squaring always wins" could be built for those
+  two tools.
+- **Ruled**: that arm, and the test near line 752 where it speaks of those two tools,
+  are `sketch10`'s to change; nothing else in the file, no reformatting; `main` merged
+  in first. The arm decides as the Line's does (lines 428 to 434: "the direction its
+  cue showed", `made`, N-144) where the two tools record that, otherwise by exact ends;
+  either way a typed Centreline or Slot keeps the relation it has on `main` (an end
+  typed at 90 degrees is not exactly plumb), as rows of the table. The list of tools
+  now reads: the Line, the Path's straight stage, the Centreline, the Slot.
+- **`close1`'s engineer told** (queued to its next round): keep out of that arm and that
+  test, do not reformat the file, and say first if ruling 1 or 1b needs `square`,
+  `square_within` or `direction` changed.
+
+## State at 04:17 by the clock: `refgone` handed back "Yes" and is in review AG's second read
+
+- **`refgone`** (`refgone-handback-3.md`, with my reading): head `c551a069`, N-151 and
+  N-158 built. The bracket at 60 builds every row at 106177.726 by a hand figure; F1
+  (both routes), F2 and case 1 still refused; counts 804 found / 6 refused while an
+  edge stands / 21 rightly gone (N-151: 798 / 6 / 23); 28 link cells re-recorded in
+  their fourth decimal (laid to `step3`'s kernel). Runs: `refgone` 18, the model 843
+  (also with `SOLID_SKETCH_COMPARE=1`), the engine 457, the app 1015, volumes 39, demos
+  34. The engineer's own side finding: the file stores Sketch 4 2 mm lower than the
+  build solves it.
+- **Review AG's second read** started at 04:17 (`review-ag-brief-2.md`, reviewer
+  `addda5ce6282f97bb`, `.worktrees/audit` at `c551a069`): N-158's three conditions each
+  broken alone; the price on the window (100 mm where 68 was picked; a sketch point
+  that moves 16 mm with no word); the stored pose of Sketch 4; the re-recorded cells.
+- The head holds `main` as of 22:01 on the 6th, without `solver1`. A trial merge is
+  clean; the two meet only in the model's `document.rs`, in different places. At the
+  merge I run the model's `refgone`, `delete_table`, `take_sketch_edit` and the two
+  file tests on the merged tree.
+- **Running, five places:** review AG (`refgone`); review AJ (`smalls1`); `sketch10`
+  (N-161, with one arm of `relations.rs`); `close1`; `status1` (N-159).
+- **Waiting for a place:** reviewer AF's tenth read of `sketch10`; reviewer AI's delta
+  of `status1`; a review of `close1`; `redraw1` (N-155) or its cut, decided when
+  `refgone` is in.
+
+## State at 04:25 by the clock: `sketch10`'s N-161 repair is in review AF's tenth read
+
+- **`sketch10`** (`sketch10-handback-3.md`, with my reading): head `e2b68396`, `main`
+  merged in. The Centreline and the Slot take the direction their cue showed, recorded
+  with the click (the first of the two ways); G1 saves (1,60)-(0,90) with no Vertical;
+  the table is 1440 cells (8 tools x 180), the tools by an exhaustive match; G2 fixed in
+  one line. The app's crate 1027 + 7, 34 demos, the file tests 3 and 7.
+- **Review AF's tenth read** started at 04:25 (`review-af-brief-10.md`, `.worktrees/v017`
+  at `e2b68396`): the arm's fallback where there is no record; the Slot whole; the
+  table's lists; the Arc's ends.
+- **Running, five places:** review AF (`sketch10`); review AG (`refgone`); review AJ
+  (`smalls1`); `close1` (commits to 03:01; its runs); `status1` (N-159; its last runs).
+- **Waiting for a place:** reviewer AI's delta of `status1`; a review of `close1`;
+  `redraw1` or its cut.
+
+## State at 04:56 by the clock: `sketch10` is merged
+
+- **Review AF's tenth read is clean** (`review-af-sketch10-10.md`, at `e2b68396`): G1
+  saves (1,60)-(0,90) with no Vertical and its twin (31,60)-(31,90) with one; the cue,
+  the preview and the file agree in all 13 Centreline and Slot rows, where `main` moves
+  the start in 8; the arm's fallback not reached by any of seven paths; the Slot whole
+  (lines parallel, four tangents, centres stay, also at 1.9 degrees; the typed width as
+  cued); pieces out fail 240, 26, 26 cells as claimed and 214 for the cue's words (the
+  engineer counted 110); the arm put back fails 26; G2 both ways; no test lost (1038);
+  F1, F2, F5 hold; the changelog true. Runs: the sketch tools 155, the table of 1440
+  cells, the file tests 3 and 7; the engineer's whole crate and 34 demos relied on.
+- **Two small things it lists, neither a fault on the window; after the tag, with the
+  next sketch piece:** *L1* (latent): `restore_draft` keeps of `made` only what has a
+  segment, and a Slot has none, so a Slot whose commit is refused wholly loses its
+  record and its next add takes the fallback (both centres moved to y 0.5 in a unit
+  probe); the only refusals that lead there are exhausted ids and a failed insert, not
+  reached on the window. *T1*: the assertion that the tools given a direction are those
+  the click squares passes with the Slot taken out of `squares_clicks` (120 cells fail,
+  the assertion alone does not): it fails alone only when every cell passes. Not run:
+  a window path to L1, a deferred click, the part's edge for these two tools, zoomed
+  views on this head.
+- **Merged at 04:56: `dce2db5a`.** The merged tree is the reviewed head but for
+  `docs/`; on it `opens_as_main` 3 and `sketch_file_roundtrip` 7
+  (`premerge-sketch10.out`). `main` now holds `step2`, `refreshflake2`, `exact2a`,
+  `sketch9`, `sketch9d`, `step3`, `solver1`, `sketch10`.
+- **`close1`'s engineer told** (queued): merge `main`, then ruling 1b's cue words; the
+  closing click's cue says the move of the last corner, and `sketch10`'s table gains
+  the closing click as a row; the known problem "a close within 2 degrees is still
+  squared when the chain is added" comes out when 1b is built.
+- **Running, four places:** review AG (`refgone`); review AJ (`smalls1`); `close1`;
+  `status1` (N-159). The fifth place is left empty on purpose for now: the load is
+  about 45 on 18 cores and what could take it (`redraw1`) waits for `refgone`'s merge.
+- **Still out for the tag:** `status1` then `smalls1`; `refgone`; `close1`.
+
+## State at 05:08 by the clock: review AG's second read of `refgone` not clean (N-162); `status1` back and in review AI's second read (N-163)
+
+- **Review AG, second read** (`review-ag-refgone-2.md`, parts in `review-ag-2-parts/`,
+  at `c551a069`): F1, F2, F3 repaired on the window and in tests (N-151 out: 3 and 5
+  tests fail); N-158's three conditions each broken alone refused against a hand
+  figure; a piece between two cuts that both stay remains that piece; the bracket at 60
+  (106177.726), 70 (116177.726) and back at 50 (96115.921), Undo, Redo and a reopened
+  file the same; 95 of 96 cells the same with N-158 out; Sketch 4's stored pose lags its
+  reference and misleads no one; counts 804 / 6 / 21. **Not clean:** *G1*: a block
+  shortened past a hole: the Fillet stored on the left piece rounds the 44 mm that is
+  left, where the unpicked piece stood, with no word (`main`: "is gone"); *G2*: on the
+  bracket a hole drawn from the end of the projected corner lands 16 mm away, no word;
+  *G3*: the changelog's "Not on a piece that was not picked" is false. Not run: P2 to P4
+  on the window (tests only); G1's drag was made in the file and built on both windows.
+- **Decision N-162**: the build's answer stands (by the names G1 is the hole deleted);
+  the silence does not, and N-158 was wrong to leave it: a reference stored as a piece
+  and found as the whole edge says so on its row, in the Edges panel, and through the
+  rows' notices in the status. Sized first by the engineer: built on this branch if the
+  engine's answer can carry it by a path that exists; otherwise the changelog and the
+  known list made true now and the notice a piece after the tag. Sent to `refgone`'s
+  engineer at 05:08 (merge `main` first).
+- **`status1`** (`status1-handback-3.md`): N-159 built at `c5cd124c`; the cause of the
+  late notices found (the status waited for every pending build, +67.7 s; the counts
+  were on the tree at +3.0 and +4.8 s); the app's crate 1028, demos 34 on `ce31ef25`.
+  **Review AI's second read** started at 05:07 (`review-ai-brief-2.md`,
+  `.worktrees/v016`). **Decision N-163**: New's question to discard is a question; one
+  commit on top by the engineer, read last by the reviewer.
+- **Running, five places:** review AI (`status1`); `status1`'s engineer (N-163, one
+  commit); `refgone` (N-162, sizing); review AJ (`smalls1`); `close1`.
+- **Waiting for a place:** reviewer AG's third read; a review of `close1`; `redraw1` or
+  its cut. Decisions run to N-163.
