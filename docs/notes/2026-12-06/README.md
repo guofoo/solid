@@ -1007,3 +1007,50 @@ are clean.
   until the review; `close1` (`close1-brief.md`) is its next piece.
 - **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1`; reviewer
   AI's delta of `status1`; a review of `sketch10`; `close1`.
+
+## State at 23:25: all five at work; what is left for v0.34.2, and what the changelog still needs
+
+- **Running, five places, none handed back since 22:46:** review Z of `solver1` (its
+  app-crate run going); `sketch10` (3 commits, last 22:21); `status1` (N-159's
+  repairs; no commit yet since `63259ed6`); `refgone` (N-158 built and in its
+  changelog, `c551a069` at 22:37; its runs going); `smalls1` (item 7 committed 22:32).
+- **The order from here.** Each needs a clean read before it merges (N-101):
+  1. `solver1` (review Z) → merge → `close1` on it (the solver's engineer) → a read.
+  2. `refgone` → reviewer AG's delta → merge.
+  3. `status1` → reviewer AI's delta → merge → `smalls1` merges it → a read → merge.
+  4. `sketch10` → a read (reviewer AF knows the tables) → merge.
+  5. The release check alone on the merged tree (every worker stands still), the
+     changelog's entry, the tag `v0.34.2`, the grade.
+- **The cut, if the box runs out (AGENTS.md rule 1):** `redraw1` (N-155) is the piece
+  that has not started and is the largest; if 1 to 4 are in and it is not built and
+  read, v0.34.2 is tagged without it, and what N-151 refuses again (a reference whose
+  two ends are both silent: the link's half rim after a redraw) is listed as known.
+  `close1` is not cut: the changelog's own stepped shaft must not turn into another
+  part at its first edit (N-157).
+- **Known problems that no branch writes into the changelog (mine to add at
+  integration):**
+  - the kernel's fault 8: a fillet at a boss on a slanted wall builds or is refused by
+    where the part stands (ignored test in the facade; N-152);
+  - a corner round over a chamfer and a round is left out of STEP, and the fillet of a
+    cylinder on a slanted plane, each with the export's words (`step3` lists them:
+    check they are there);
+  - the close of a heavy sketch: the figure review Z measures on the window; it cannot
+    be cancelled; a row pressed meanwhile is done after and the chain's receipt is then
+    not shown;
+  - the attempt that holds every old point fails after 38 rounds on the channel's
+    sketch (5.4 s an edit; older than `sketch9`);
+  - a redraw after the sketch was closed and opened again is a new curve, and a shape
+    deleted whole and drawn again is new (until `redraw1`);
+  - two edges between the same faces with the same end faces share one name (older);
+  - a hole deleted, or a feature that cut an edge moved away: the Fillet takes the whole
+    edge without a word (N-158; `refgone` writes it: check);
+  - the status bar is one line and cuts a long status; a first Extrude whose draft
+    fails shows the extrude without its draft (N-159; `status1` writes them: check);
+  - from by-hand 12, not repaired: no Midpoint inferred while drawing; a sketch point
+    cannot be made Coincident with a model edge; a drag in the Line tool orbits; a
+    tangent arc has no preview before its end; "1e6" makes a 1 km segment unasked; a
+    radius typed on a free arc can throw it far (the solver's list);
+  - one Undo for a whole visit to a sketch is not there (each sketch step is a step);
+  - noted, not listed unless met again: the status after Undo under a still pointer; a
+    resize while the button is held; after typing a dimension's value and Return,
+    Dimension pressed once left Pick active (seen once).
