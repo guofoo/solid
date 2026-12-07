@@ -539,7 +539,7 @@ impl Mesh {
         let f = self
             .face_info
             .get(face)
-            .ok_or_else(|| BuildError::new("Pick the hole face again."))?;
+            .ok_or_else(|| BuildError::stale_pick("Pick the hole face again."))?;
         let normal = f
             .normal
             .ok_or_else(|| BuildError::new("Two edge distances need a flat hole face."))?;
@@ -562,13 +562,13 @@ impl Mesh {
             e.name.faces == name.faces && (name.ends.is_empty() || name.ends == e.name.ends)
         });
         let Some(e) = lines.next() else {
-            return Err(BuildError::new(format!(
+            return Err(BuildError::stale_pick(format!(
                 "{} is missing from the part. Pick two edges again.",
                 name.description
             )));
         };
         if lines.next().is_some() {
-            return Err(BuildError::new(format!(
+            return Err(BuildError::split_pick(format!(
                 "{} has split. Pick two edges again.",
                 name.description
             )));
@@ -588,7 +588,7 @@ impl Mesh {
             self.boundary_line(name, frame).and_then(|l| {
                 name.edge_distance()
                     .map(|d| l.offset(d))
-                    .ok_or_else(|| BuildError::new("Pick two edges for the hole again."))
+                    .ok_or_else(|| BuildError::stale_pick("Pick two edges for the hole again."))
             })
         });
         let p = a?.meet(b?).ok_or_else(|| BuildError::new(format!(

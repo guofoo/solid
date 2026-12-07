@@ -37,12 +37,14 @@ pub(crate) fn plane_repair_order(plane: &solid_model::ReferencePlane) -> String 
 }
 
 impl State {
-    /// The repair a row offers (smalls1 item 2): a new pick, only for a failure whose kind is a
-    /// lost reference (an edge or a face that is gone, has split or cannot be found:
-    /// [`solid_engine::BuildError::is_lost_reference`]), while that pick is being made, or on a
-    /// suppressed finish (replaced in place before it is switched on). A row that has not
-    /// failed, or failed for its size, offers none. This one function decides the panel's
-    /// words, a failure's words and the Use Pick button.
+    /// The repair a row offers (smalls1 item 2, N-166): a new pick, for a failure that may be a
+    /// lost reference ([`solid_engine::BuildError::may_be_lost_reference`]: an edge or a face
+    /// that is gone, has split or is off its stored point, or a failure whose kind is not known),
+    /// while that pick is being made, or on a suppressed finish (replaced in place before it is
+    /// switched on). A row that has not failed, or failed of a kind known not to be a lost
+    /// reference (its size, a Boolean that leaves nothing, a refusal), is offered none. This
+    /// decides the panel's words and a failure's words; the Use Pick button is the command's,
+    /// shown where `main` showed it (`repair_button`).
     fn repair_reference(&self, id: ItemId) -> Option<Reference> {
         let picking = self.sketch_pick_target == Some(id) && self.repairing();
         // A suppressed finish keeps the control to replace its pick in place (its own test).
@@ -52,10 +54,12 @@ impl State {
         self.pick_reference(id)
     }
 
-    /// The row's own failure is a lost reference that a new pick replaces. A sketch's lost
-    /// curve is a lost reference too, but it is repaired in the sketch (delete4, ruling 2).
+    /// The row's own failure may be a lost reference that a new pick replaces: one of that kind,
+    /// or one whose kind the engine does not know, which keeps what `main` offered (N-166). A
+    /// sketch's lost curve is a lost reference too, but it is repaired in the sketch (delete4,
+    /// ruling 2).
     pub(crate) fn lost_reference(&self, id: ItemId) -> bool {
-        self.build_failure(id).is_some_and(|error| error.is_lost_reference() && !error.is_lost_curve())
+        self.build_failure(id).is_some_and(|error| error.may_be_lost_reference() && !error.is_lost_curve())
     }
 
     /// What a new pick replaces for this row, offered or not: what Use Pick works on once it is
@@ -308,8 +312,12 @@ mod tests {
                 for error in &failures {
                     s.failures.clear();
                     s.failures.insert(id, error.clone());
-                    // A lost curve is repaired in its sketch: no new pick (delete4, ruling 2).
-                    let lost = error.is_lost_reference() && !error.is_lost_curve();
+                    // A lost reference, or a failure of a kind not known, is offered a new pick
+                    // (N-166); a lost curve is repaired in its sketch (delete4, ruling 2). The
+                    // kinds known not to be a lost reference are listed here, by the name each
+                    // failure of the list is made with, not read from the function under test.
+                    let known_not = ["EmptyResult", "MeshFinish", "InvalidFeature", "Cancelled", "Refused", "LostCurve"];
+                    let lost = !known_not.iter().any(|kind| error.message.contains(&format!("kind {kind}")));
                     let words = s.failure_with_repair(id, "The reason.");
                     let picks = words.contains("Press Use Pick, then") || words.contains("Press Replace Reference, then");
                     // A failure of size says what to type, where the row has a size of that kind.

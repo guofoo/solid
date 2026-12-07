@@ -430,6 +430,9 @@ enum BuildErrorKind {
     MissingPick,
     /// A picked face that is now in several pieces: a lost reference, as one that is gone.
     SplitPick,
+    /// A pick that is not where it was stored: gone, off its stored point, or no longer flat or
+    /// round (N-166). Made where the failure was `General` before, it keeps `General`'s retry.
+    StalePick,
     /// A Boolean that leaves nothing ("The cut removes the entire base body"): for a Hole, a
     /// failure of its size.
     EmptyResult,
@@ -488,14 +491,16 @@ impl BuildError {
         matches!(self.kind, BuildErrorKind::MissingPick)
     }
 
-    /// A lost reference: a picked edge or face that is gone, has split or cannot be found, or a
-    /// sketch's curve brought in from such an edge. The one kind whose repair is a new pick
-    /// (smalls1, item 2); every kind answers here, with no catch-all, so a new kind must say.
-    pub fn is_lost_reference(&self) -> bool {
+    /// Whether a new pick may repair this failure (N-166): a lost reference, or a failure whose
+    /// kind is not known (`General`), which keeps the repair it was offered before kinds were
+    /// named. Only a kind known not to be a lost reference answers no: a failure of size, a
+    /// Boolean that leaves nothing, a finish the triangle model could not verify, a refusal, a
+    /// cancelled build. Every kind answers here, with no catch-all.
+    pub fn may_be_lost_reference(&self) -> bool {
         use BuildErrorKind::*;
         match self.kind {
-            MissingPick | SplitPick | LostCurve => true,
-            General | EmptyResult | MeshFinish | InvalidFeature(_) | Cancelled | Refused(_) => false,
+            General | MissingPick | SplitPick | StalePick | LostCurve => true,
+            EmptyResult | MeshFinish | InvalidFeature(_) | Cancelled | Refused(_) => false,
         }
     }
 
@@ -509,7 +514,7 @@ impl BuildError {
             EmptyResult => true,
             InvalidFeature(refusal) => matches!(refusal, FeatureRefusal::FinishWidth | FeatureRefusal::RecessDiameter
                 | FeatureRefusal::RecessDepth | FeatureRefusal::RibThickness),
-            General | MeshFinish | MissingPick | SplitPick | LostCurve | Cancelled | Refused(_) => false,
+            General | MeshFinish | MissingPick | SplitPick | StalePick | LostCurve | Cancelled | Refused(_) => false,
         }
     }
 
@@ -530,12 +535,12 @@ impl BuildError {
                 | RibLastEndOpen => {}
             }
         }
-        let kinds = [General, EmptyResult, MeshFinish, MissingPick, SplitPick, LostCurve, Cancelled,
+        let kinds = [General, EmptyResult, MeshFinish, MissingPick, SplitPick, StalePick, LostCurve, Cancelled,
             Refused(approximation::Approximation::TimedOut)].into_iter()
             .chain(refusals.into_iter().map(InvalidFeature)).collect::<Vec<_>>();
         for kind in &kinds {
             // A kind added to the type and not to the list above stops the build here.
-            match kind { General | EmptyResult | MeshFinish | InvalidFeature(_) | MissingPick | SplitPick | LostCurve | Cancelled | Refused(_) => {} }
+            match kind { General | EmptyResult | MeshFinish | InvalidFeature(_) | MissingPick | SplitPick | StalePick | LostCurve | Cancelled | Refused(_) => {} }
         }
         kinds.into_iter().map(|kind| { let message = format!("A failure of the kind {kind:?}."); Self { kind, ..Self::new(message) } }).collect()
     }
@@ -565,8 +570,12 @@ impl BuildError {
         Self { kind: BuildErrorKind::EmptyResult, ..Self::new(message) }
     }
 
-    fn split_pick(message: impl Into<String>) -> Self {
+    pub(crate) fn split_pick(message: impl Into<String>) -> Self {
         Self { kind: BuildErrorKind::SplitPick, ..Self::new(message) }
+    }
+
+    pub(crate) fn stale_pick(message: impl Into<String>) -> Self {
+        Self { kind: BuildErrorKind::StalePick, ..Self::new(message) }
     }
 
     /// A command was superseded or cancelled before evaluation completed.
