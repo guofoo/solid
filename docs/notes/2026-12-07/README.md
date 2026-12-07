@@ -788,3 +788,19 @@ clean at `6a63bd06` since 12:22; when the chain ends it runs the model's crate, 
 app's crate and the two file tests once on that head with no edit in the tree. So of
 the chain only the engine's crate, the volumes and the demos (built from the clean
 tree) count for `6a63bd06`.
+
+## State at 12:44 by the clock: review AJ's second read of `smalls1` not clean on one finding (N-178); the engineer of `close1` started its fifth round
+
+- **Review AJ, second read of `smalls1`: not clean** (`review-aj-smalls1-2.md`,
+  handed back at 12:41; its diff and log in `review-aj-2-evidence/`). F0, F1, F3, F4
+  and F5 hold on the window and by each repair taken out alone. **F2b**: the twelve
+  field sites put back to `show_number` still compile and pass all 25 field tests:
+  the table calls the functions, not the fields. **Decision N-178**: N-166 (3) stands;
+  a type or a table that reads the panel. `smalls1` waits for a place and for
+  `status1` on `main`; it goes to v0.34.3.
+- **The engineer of `close1`** was resumed at 12:42 for N-177 (`close1-brief-5.md`),
+  in the place review AJ left.
+- **At work, five:** review AG (`refgone`, since 12:00); review AI (`status1`: the
+  switches, then `a6ef9e53`); the engineers of `status1` (runs on `a6ef9e53`),
+  `refgone` (its chain, then the runs on `6a63bd06`) and `close1` (N-177).
+  **Waiting for a place:** the engineer of `smalls1` (N-178). Decisions run to N-178.
