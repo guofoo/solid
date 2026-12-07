@@ -589,3 +589,186 @@ runs back by less than it runs along; a chain that fails either is (d), said.
 - A length typed and then cleared; a side whose cue squared it and whose relation the commit
   leaves out; a typed-in-full chain with an interior corner tied.
 - `tools/gate/volumes.sh`, the model's `every_tracked_part_round_trips`.
+
+---
+
+# Third read: `close1` at `e2c44c40` (decision N-181)
+
+**Not clean, on one finding (AK-3), which is not in N-181's delta and is the same on the build
+from before the branch: (a) has the lever too.** Everything N-181 ruled is built as ruled and
+holds: AK-2 is repaired word for word on the window, the pick is one function with one answer
+for the cue and the commit in every chain I drew, (c) moves no corner by more than reads as
+nothing in 722 closes of mine at its edges, no older cell changes, and every count of the
+engineer's is mine. What breaks is the claim N-181 (3) states without an exception, and I have
+to say first that my second read was wrong about it: I wrote that under (a) "nothing is asked
+that reads (a hair of 0.000001)", and never put a lever under that hair.
+
+Read-only, 14:18 to 14:49 PST. Worktree `.worktrees/reviewB` detached at `e2c44c40`, `git status
+--short` empty at the end; its release binary built by me at 14:22. Private copy `hz3` (the tree
+of `e2c44c40`, my probes with `rak3_*` added, switches `RAK_P1`, `RAK_M2`, `RAK_CUE`,
+`RAK_PICKS`). Logs `logs/rak3-*.log`, `logs/win3-*.log`, `logs/tables3-*.log`,
+`logs/picks3*.log`; parts `parts3/`.
+
+## AK-3. A close within the model's smallest length of the axis is called square already whatever holds the last corner; where that runs almost along the axis the solver moves corners by what reads, and nothing says so
+
+`close_square` answers (a) first: d <= 0.000001 mm is square already. Then the closing side's
+direction is added and the solver takes up d through whatever holds the last corner: d over
+the sine of the angle between that and the closing axis. For a last side typed with Alt (a
+length and no held direction) drawn almost square to the axis, d is second order (L e^2 / 2 for
+a side of length L drawn an angle e off square) and the move the solver makes is first order
+(L e): up to the square root of 0.000002 L, 0.0077 mm for 30 mm, with (b)'s swing, which would
+have said it, never asked.
+
+**Steps (hidden window, head binary; `act/alever30-ret.act`, `alever30-click.act`; logs
+`logs/win3-alever30-*.log`):** Sketch Front, Line; click (80, -30); type `35`, Return (pointer
+to the right); `42.135`, Return (pointer above); `5`, Return (pointer to the left): the corner
+is (110, 12.135). Hold Alt, pointer far to the left on the pixel row nearest the corner's
+height (window pixel 300, 410: the cue reads "Segment 216.383 mm at 179.994 degrees"), type
+`30`, Return with Alt. Pointer on the first corner; Return, or a click.
+
+- Cue: "Segment 42.138 mm, vertical, 5 corners. A click here closes the outline".
+- Receipt, Return and the click alike: "Outline added: 2 horizontal, 2 vertical, 4 length
+  dimension".
+- Saved (`parts3/window-n181-alever30-ret.solid`, `-click.solid`): (80, -29.999428) (115,
+  -29.999428) (115, 12.135572) (110, 12.135572) (80, 12.135908). The last corner was drawn at
+  (80, 12.138) and is saved 0.0022 mm from there; the four others 0.0006 mm from where they
+  were drawn; the closing side the cue called 42.138 mm is 42.135. Nothing says any of it.
+- The same script on `3f7afaa3`'s binary, from before the branch: the same cue, receipt and
+  file (`parts3/window-a243-alever30-ret.solid`). **It is not this branch's doing.**
+- With a 2 mm last side at 179.958 degrees (`act/alever-ret.act`): "Segment 42.001 mm,
+  vertical", the same receipt, the last corner saved 0.0011 mm from where it was drawn.
+- How likely by hand: with Alt the pointer is taken as it is (without it the same pointer read
+  "Segment 217 mm, horizontal"), so the side's angle is the pointer's pixel row against the
+  corner's height; for a 30 mm side 700 pixels away the close is within
+  the smallest length when the two are within 0.18 of a pixel.
+
+**In the harness** (`rak3_a_lever`, `logs/rak3-2.log`, parts `parts3/a-lever*`), by Return and
+by a click, the branch's own check saying "... and nothing says so" of each:
+
+| the last corner | d | moved, unsaid |
+| --- | --- | --- |
+| typed 30 with Alt from (30, 40) toward (0, 40.007), from the origin | 0.0000008 | the last corner 0.0067 mm (cue "Segment 40.007 mm, vertical"; saved (0, 40.00027)) |
+| the same toward (0, 40.004) | 0.0000003 | 0.0036 mm |
+| typed 30.0000005 with Alt toward (0, 40.003) | 0.0000004 | 0.0027 mm |
+| tied to a fixed line 0.01 degrees off the axis, from the origin | 0.0000009 | the last corner and the one before it 0.0051 mm (receipt "... 2 horizontal, 2 vertical, 1 coincident, 1 coincident with the origin") |
+| the same, 0.05 degrees off | 0.0000009 | 0.0010 mm |
+| the same, 1 degree off; any of them from a free start | | nothing that reads |
+| typed 30.000001 with Alt, on the axis's height (d just over the smallest length) | 0.000001 | (b) answers: "The last corner moved 0.008 mm to (0, 40.008) so that the closing side is vertical" |
+
+The last row is the rule working: a hair farther off and the swing moves the corner alone and
+says so. The tied rows need a click that lands within 0.000001 mm of the axis on such a line:
+harness only, I do not think a hand reaches them.
+
+**What is false.** N-181 (3): "at a close no corner is saved farther than reads as nothing from
+where it was drawn, except the last corner moved alone under (b), which is said", and "the
+check over every cell asserts that" (no cell holds a close under (a) with something to lever
+it). N-177's and the changelog's "A close hands the solver nothing it has not been told the
+size of". The cue's length against the file's.
+
+**For the ruling, not mine.** (a) is the same class as AK-1, AK-2 and the withdrawn limit: the
+hair over a sine, here with the hair at most 0.000001 and the sine under 0.002 (a holder within
+0.115 degrees of the closing axis). Two ways I can see: ask (b) before (a) wherever the last
+corner is tied to nothing (its two arms move the last corner alone and say what reads; an exact
+close moves by nothing and says nothing), with (a) as it is for the rest; or keep the order and
+call (a) square only where the last corner is tied to nothing and its side before is held or
+untyped. A tied corner within the smallest length would then go the way N-177 sent a tied
+corner a hair off: not squared unless exactly on the axis.
+
+## Items
+
+1. **AK-2, by my four window scripts** (`logs/win3-lean-*.log`): cue "Segment 39.945 mm,
+   vertical, 4 corners. A click here closes the outline"; Return and the click: "Outline added:
+   2 horizontal, 1 vertical, 2 length dimension, 1 angle dimension, 1 coincident with the
+   origin. The length of Line 3, 27.907 mm, follows from the close and was not added"; saved (0,
+   0) (30, 0) (27.906562, 39.945181) (0, 39.945181), length(1) = 30, length(2) = 40, angle 87;
+   "Fully constrained". Length 1 at 32: "Length 1 = 32 mm. Sketch 1 is fully constrained", (32,
+   0) (29.906562, 39.945181) (0, 39.945181): the part a designer expects. From a free start the
+   same words; saved (-70.00011, -30) (-40.00011, -30) (-42.093548, 9.945181) (-70.00011,
+   9.945181); at 32 the wall and the height kept. **Every row of my table** (`rak3_table`, 80
+   closes: four starts, Return and a click): 27.907 and 27.9066: Line 3 follows, largest move
+   0.000438; 27.91: "0.005 degrees off vertical and was not squared"; the wall at 100 degrees:
+   Line 3, 23.054; at 91 and 87 degrees and the wide one: as before; the triangles at 93 and
+   100 degrees: "Segment 572.442 mm, less than 0.001 mm off vertical, 3 corners", "... less than
+   0.001 mm off vertical and was not squared", nothing moves; the rectangle with 20.0004: Line
+   3. The one check says nothing in all 80.
+2. **Claim (3), tried to break.** Under (c) it holds: a picked side at 46, 50, 60, 75 and 89
+   degrees to the axis with the typed length stepped 0.0001 mm at a time across the edge of what
+   reads, as a triangle, as a quadrilateral, turned to a horizontal closing axis, from the
+   origin, a free start and an older free corner (480 closes); the first side at a typed heading
+   with nothing square in the chain (54: its direction is held by an angle to a fixed reference
+   line, so nothing turns); 722 closes in all, largest unsaid move 0.000492 mm, the one check
+   silent. Under (b): as the second read. **Under (a) it breaks: AK-3.**
+3. **The pick.** One function, `gives_way`, asked by the cue from the chain's record and by the
+   commit's `trade` from its relations; my harness runs the engineer's check, which holds the
+   two to one answer, on every close of mine: never parted. Exactly 45 degrees: kept (`30 0`,
+   `42.4264 135`: Line 2 follows); 135.00001: kept; 134.99999: left out, "less than 0.001 mm off
+   vertical and was not squared"; 135.0005 with a hair of 0.0003: follows, moved 0.000463;
+   134.9995: not squared. The leaning side typed first (`40 93`, `27.907 180`, `39.945 270`, a
+   horizontal close; `40 93`, `30 0`, `20 270`, `27.907 180`): forward is the first side that
+   remains, the last side running back follows, and the edit after keeps the wall (before
+   N-181 the second would have given way its 30). Two equal: the later (Line 5). No side left:
+   an exact close (`30 0`, `50` at 126.8699 degrees) reads "vertical" and "The closing side is
+   already held, and was given no direction"; a hair off, "less than 0.001 mm off vertical and
+   was not squared". The same triangle the other way up (`40 0`, `50` at 143.1301 degrees, 53
+   degrees to the axis): "The length of Line 2, 50 mm, follows from the close". An arc among
+   the sides: exact, squared with no trade; a hair off, not squared. A typed length given no
+   relation: I found no way to make one (a typed corner takes no tie, so every typed length
+   takes a freedom until the close).
+4. **Older cells.** Every test with "sketch" in its name (304, all passing) run with the old
+   pick computed beside the new at every ask: 2064 asks, 108 differ, every one of them a chain
+   of N-181's own two tests (the walls at 93 and 100 degrees, the two triangles, 44.999
+   degrees). Nineteen window scripts of the earlier rounds (the shaft, the rectangles with
+   20.00001, 20.0001 and 20.001, the diagonals, the D three ways, AF's Path, AK-1, the Path's
+   and the Line's refusals) replayed on this binary: every status line and every saved sketch
+   the same as on `89561224`. The L, review Z's F1 and the fixed line at -70.001: by the tables,
+   not by hand this time.
+5. **Each out, by me** (four sketch tables in `hz3`; plain: 62 passed):
+
+   | out | fails | the engineer's count |
+   | --- | --- | --- |
+   | the pick as before (`RAK_P1`) | `n181_the_pick`; 16 of the 56 cells (56 lines): the wall with 27.907 and 27.9066, at 100 degrees, 44.999 degrees | the same |
+   | (2)'s measure (`RAK_M2`) | 4 of the 56 (20 lines): 50 degrees with 0.0004 | the same |
+   | both (AK-2 put back) | 28 of the 56 (156 lines), 34 lines of them the one check's "... and nothing says so"; `n181_the_pick` | the same |
+   | the cue's pick as before, the trade's new (`RAK_CUE`) | 16 of the 56 (48 lines), 8 lines of them "the trade picks ... the cue ..." | the same |
+
+   Expectations changed against `89561224`: none in a cell. The hand figure `traded` gained the
+   rule of (1), `close_claims` lost its exception and gained the picks, `rz9_rounding_edge`
+   passes `Some(1.)` where it passed `true`: each required by N-181. Tests by name: 14 to 16,
+   none lost.
+6. **The changelog.** The two sentences I found false are true now ("no corner moves by more
+   than reads as nothing (less than 0.0005 mm)" of the length that gives way: 0.000492 at most
+   in my rows; "the one freedom the close leaves is that length, on a side that runs back").
+   Reproduced word for word: the wall before and after on the window, the triangle, 39.1617
+   ("Segment 25.173 mm at -90.001 degrees", "0.001 degrees off vertical") and 39.1618 (Line 2),
+   the four counts. **One figure wrong:** "from a free start every corner is saved 0.0001 mm from
+   where it was drawn": three are (0.00011); the last corner is 0.0003 (0.000329). **And by
+   AK-3** "A close hands the solver nothing it has not been told the size of" is not yet true of
+   (a).
+7. **In two lines.** (c) is now one a designer can predict: the side that runs back gives way,
+   the wall is kept, and where nothing can give way the words say so. The sixth door is (a):
+   AK-3.
+
+## Runs, third read
+
+| run | where | result |
+| --- | --- | --- |
+| the release build of the app and the remote client | worktree, `e2c44c40` | built (14:22) |
+| `cargo test --release --offline -p solid --bin solid -- close sketch_tools::square_tests sketch_tools::stay_tests sketch_tools::trial_tests` | worktree | 74 passed, 0 failed (971 filtered out) |
+| `cargo test --release --offline -p solid-model --test opens_as_main --test sketch_file_roundtrip` | worktree | 3 passed and 7 passed, 0 failed |
+| the four sketch tables, plain | `hz3` | 62 passed, 0 failed |
+| the same with `RAK_P1`, `RAK_M2`, both, `RAK_CUE` | `hz3` | 2, 1, 2 and 1 tests failed, as item 5 |
+| every test with "sketch" in its name, the old pick beside the new (`RAK_PICKS`) | `hz3` | 304 passed; 2064 asks, 108 differ, all N-181's own chains |
+| my probes `rak::` (21 tests; `rak3_table`, `rak3_pick`, `rak3_first`, `rak3_edge`, `rak3_more`, `rak3_a_lever` new) | `hz3` | they print; 722 closes under (c) with the one check silent; `rak3_a_lever`'s rows as AK-3 |
+| hidden-window sessions on the head's binary: the leaning wall six ways; nineteen scripts of the earlier rounds; AK-3 three ways | scratch | as quoted; each app quit by the client, `pgrep` empty after |
+| AK-3 on `3f7afaa3`'s binary | scratch | the same cue, receipt and file |
+
+`git status --short` in the worktree: empty at 14:48. No app of mine running.
+
+## Not run, third read
+
+- The whole app crate and the demos on `e2c44c40`: the engineer's, relied on (not seen).
+- AK-3 at `89561224` and `b5d4f334` ((a) is the same code); AK-3's tied rows on the window.
+- The L, F1 and the fixed line at -70.001 by hand; the swing's rows on the window.
+- A length typed and then cleared; a chain typed in full with an interior corner tied (I know
+  no way to tie a typed corner).
+- `tools/gate/volumes.sh`, the model's `every_tracked_part_round_trips`.
