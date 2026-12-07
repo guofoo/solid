@@ -9,12 +9,12 @@ use solid_engine::{Constraint, Outline, Plane, Segment, SketchState, P2};
 use solid_model::{Document, ItemId, LooseCurve, SketchPoint};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Kind { Length, Angle, Distance, CentrelineRadius, DrawnRadius }
+enum Kind { Length, Angle, Distance, CentrelineRadius, DrawnRadius, DrawnDiameter }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum After { Full, FreeMovedFree, FreeMovedHeld }
 
-const KINDS: [Kind; 4] = [Kind::Length, Kind::Angle, Kind::Distance, Kind::CentrelineRadius];
+const KINDS: [Kind; 6] = [Kind::Length, Kind::Angle, Kind::Distance, Kind::CentrelineRadius, Kind::DrawnRadius, Kind::DrawnDiameter];
 const AFTERS: [After; 3] = [After::Full, After::FreeMovedFree, After::FreeMovedHeld];
 
 fn point_at(doc: &Document, sketch: ItemId, at: P2) -> u32 {
@@ -84,7 +84,7 @@ fn build(kind: Kind, after: After) -> (Document, ItemId, u32, f64, Vec<u32>) {
             if !free { c(&mut doc, s, Constraint::HorizontalPoints(p, q)); }
             (c(&mut doc, s, Constraint::Distance(p, q, 20.)), 30., vec![q])
         }
-        Kind::CentrelineRadius | Kind::DrawnRadius => {
+        Kind::CentrelineRadius | Kind::DrawnRadius | Kind::DrawnDiameter => {
             // A fixed vertical line and a circle of radius 10 tangent to it, centre at (10, 0).
             doc.sketch_add_path(s, [0., 0.], &[Segment::Line { to: [0., 20.] }], &[]).unwrap();
             let (a, b) = (point_at(&doc, s, [0., 0.]), point_at(&doc, s, [0., 20.]));
@@ -101,7 +101,8 @@ fn build(kind: Kind, after: After) -> (Document, ItemId, u32, f64, Vec<u32>) {
             let centre = curve.center().unwrap();
             c(&mut doc, s, Constraint::Tangent(wall, circle));
             if !free { c(&mut doc, s, Constraint::HorizontalPoints(centre, a)); }
-            (c(&mut doc, s, Constraint::Radius(circle, 10.)), 20., vec![centre])
+            if kind == Kind::DrawnDiameter { (c(&mut doc, s, Constraint::Diameter(circle, 20.)), 40., vec![centre]) }
+            else { (c(&mut doc, s, Constraint::Radius(circle, 10.)), 20., vec![centre]) }
         }
     };
     if after == After::FreeMovedHeld {

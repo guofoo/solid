@@ -373,7 +373,7 @@ impl Sketch {
             let distance = distance.trim_end_matches('0').trim_end_matches('.');
             Some((name, distance.to_owned(), could_hold))
         };
-        let mut notices: Vec<_> = subjects.into_iter().filter(|c| !self.is_part_curve(*c)).filter_map(|curve| {
+        let mut notices: Vec<_> = subjects.iter().copied().filter(|c| !self.is_part_curve(*c)).filter_map(|curve| {
             let displacement = loops::curve_points(self.curve(curve)?)
                 .filter_map(travel).fold(0., f64::max);
             let mut name = self.curve_name(curve)?;
@@ -382,7 +382,17 @@ impl Sketch {
             }
             notice(name, displacement, free_curve(curve))
         }).collect();
-        if let Constraint::Distance(_, reference, _) = constraint {
+        // The point a size is measured from: a distance's second point, and the centre of a
+        // round curve whose radius or diameter is typed (smalls1 item 8: a radius typed on a
+        // free arc threw its centre 64.6 mm away without a word). A centreline circle is
+        // named above, as a curve.
+        let reference = match constraint {
+            Constraint::Distance(_, reference, _) => Some(reference),
+            Constraint::Radius(curve, _) | Constraint::Diameter(curve, _) if !subjects.contains(&curve) =>
+                self.curve(curve).and_then(|c| c.center()),
+            _ => None,
+        };
+        if let Some(reference) = reference {
             if let Some(note) = travel(reference).filter(|_| !self.is_part_point(reference))
                 .and_then(|d| notice(self.point_name(reference), d, free_point(reference))) {
                 notices.push(note);
