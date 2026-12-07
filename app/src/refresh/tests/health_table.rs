@@ -666,6 +666,16 @@ fn every_order(named: &Named) -> Vec<String> {
         app.s.gate_hold_all();
         let words = (named.edit)(&mut app, &mut cx);
         if words.is_empty() { faults.push(format!("{}, {order:?}: the edit has no receipt", named.name)); }
+        // The status the edit leaves before any answer is taken: a row it says failed is one
+        // the tree marks failed then (review AD, finding 3: an edit that writes nothing leaves
+        // the old sentence; held by the status made after an edit).
+        let left = app.ui.label(&cx, ids!(status)).text();
+        for row in app.s.tree_rows().into_iter().filter(|r| !r.heading) {
+            let name = row.name.split(" (").next().unwrap_or_default().to_owned();
+            if left.contains(&format!("{name} failed")) && !row.name.contains("(failed") {
+                faults.push(format!("{}, {order:?}: before any answer the status says {name} failed and the tree shows \"{}\": {left}", named.name, row.name));
+            }
+        }
         let taken = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| orders::round_in_order(&mut app, &mut cx, order, 1)));
         if taken.is_err() { faults.push(format!("{}, {order:?}: the round panicked", named.name)); continue; }
         settled(&mut app, &mut cx);

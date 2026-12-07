@@ -375,7 +375,8 @@ engineer who did not write it before it merged (decision N-101).
   command is there once (an empty receipt fails), "Showing X" names an unmarked row whose
   body is on the screen, and a hidden part is said to be hidden, never to show anything.
   The review's four findings and the three cases of N-139 are cells by name, taken in every
-  order of the answers, and each settles on one string. N-139's three cases are also taken
+  order of the answers, and each settles on one string; before any answer is taken, a row
+  the status says failed is one the tree marks failed. N-139's three cases are also taken
   with a long build pending (the gate keeps the final answers of every row that counts no
   holes, as the exact checks stay pending on the window), in twelve orders: after every
   take the status says a changed count in the take the tree shows it, and a rename made
@@ -389,7 +390,8 @@ engineer who did not write it before it merged (decision N-101).
   Box 1" of a hidden part, in 14 of 14 orders; the round that was to hold it hid the Box
   under the Fillet, which hides nothing). With each piece put back out: the health of every
   part loses finding 1, the true claim loses finding 2, the comparison of notices loses
-  N-139's case 2, and the status made again after an edit loses finding 3.
+  N-139's case 2 and the three long-build cells, and the status made again after an edit
+  loses findings 1, 2 and 3 before any answer (each in all 11 orders).
 - One edit of a 31-row part costs the window's thread 75 walks of the tree's marks and 2
   parts' sentences, over 36 takes of answers. No build and no solve.
 - Tests whose expected status changed: deleting the bushing's Fillet no longer says Cut 1's
