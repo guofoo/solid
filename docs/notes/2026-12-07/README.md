@@ -840,3 +840,32 @@ tree) count for `6a63bd06`.
 - **At work, five:** review AG (`refgone`); review AI (`status1`, `a6ef9e53`); the
   engineers of `status1`, `refgone` (waiting on its chain) and `close1`.
   **Waiting for a place:** review AK (`close1`), then the engineer of `smalls1`.
+
+## State at 13:30 by the clock: review AG's fifth read of `refgone` not clean (N-180); review AK's second read of `close1` started
+
+- **Review AG, fifth read of `refgone` at `6a63bd06`: not clean**
+  (`review-ag-refgone-5.md`, handed back 13:24; probes in `review-ag-5-evidence/`).
+  The web made wider is now said and cleared; every true case still said; the corpus
+  the same six of 851. **F1**: two circles in one Cut, a Fillet on the left piece of
+  the edge (25 mm); circle A deleted: the Fillet rounds 65 mm without a word, because
+  circle B's wall is "another face of that feature at the edge's end": N-176 (1)'s
+  second clause by its letter. **F2**: a failed Fillet's Edges status says "it is
+  rounded from end to end". F3: a sentence begins with a small letter.
+- **Decision N-180**: the clause is withdrawn. A stored end is held by its own face
+  at the edge and by nothing else. A face still made and not at the end: "ends
+  elsewhere", as today. No face of the end made any more: "end face gone", a sentence
+  that claims only that, the length now, and the same door. H1 (a line drawn again in
+  its place) is then said, truly, and cleared in one session, until `redraw1` gives
+  the line its old name. **My third wrong rule on this notice**: each tried to keep
+  H1 silent by guessing from names what they do not hold.
+- **Who:** a fresh engineer (N-103), on a branch `refgone2` from `6a63bd06` in a
+  worktree of its own (`refgone-brief-6.md`); `refgone`'s tree is held by its
+  chain until about 16:00, and the chain's runs are now of a head that will change.
+  **It waits for a place.**
+- **Review AK's second read of `close1`** (Fable 5.2) started at 13:25 at
+  `89561224` (code `b76d8926`, cells `d4e2386b`, changelog `89561224`), in the
+  place review AG left. The engineer's whole runs on that head are going.
+- **At work, five:** review AK (`close1`); review AI (`status1`, `a6ef9e53`); the
+  engineers of `status1`, `close1` and `refgone` (its chain). **Waiting for a
+  place, in this order:** the fresh engineer of `refgone2` (N-180); the engineer of
+  `smalls1` (N-178, and `status1` on `main`). Decisions run to N-180.
