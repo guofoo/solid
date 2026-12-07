@@ -125,3 +125,49 @@ corner, or by a coincidence with another outline, gets the third form ("already 
 and was given no direction"), which is true but names nothing; and a chain of lengths
 and directions with such a tie elsewhere must not get "follows from the lengths". The
 engineer's place is free.
+
+## The N-168 repair: hand-back (in hand at 08:51; head `3f7afaa3`)
+
+**Can this be merged: Yes.** `close1` is clean at 3f7afaa3. Commits: a24327c1 (code and
+tables), 3f7afaa3 (changelog).
+
+**F1 and F2 now, through the window's click:**
+- **F1, typed side before:** cue "Segment 40.012 mm at -88.568 degrees, 4 corners. A
+  click here closes the outline". Saved (-70,-30) (-40,-30) (-40,10) (-71,10). By
+  Return: "… The closing side is 1.432 degrees off vertical and was not squared".
+- **F1, parallel:** cue "Segment 40.012 mm at -91.432 degrees …". Saved as clicked.
+- **F2:** cue "Segment 40.012 mm at -91.432 degrees …". Saved (0,0) (30,0) (2,20) (1,40).
+
+**The L:** "Outline added: 3 horizontal, 3 vertical, 4 length dimension, 1 coincident
+with the origin. The length of Line 3, 52 mm, follows from the close and was not
+added". On the window, 60 → 70 gives 8160 mm3; the shaft stays 65282.2953.
+
+**Each condition out, failing cells:**
+- Clicked-close table (88): typed 8, line 8, tied 8, keeps direction and length 8,
+  bound 24, square-already resolution 4. Parallel 0: the bound and the kept-direction
+  check each catch it too.
+- Window table (12): typed out 4, bound out 2.
+- Old pick: 42 failure lines of 236 (all in the L and the U), plus the L's 8160 test.
+
+**Expectations changed:**
+- Every traded receipt: "The last length, X" → "The length of Line N, X".
+- Traded length: the L's 8 → 52, the U's 10 → 30; the L 11360 → 8160.
+- The 32 clicked cells are replaced by 88; the window table grows from 4 to 12.
+
+**Runs on 3f7afaa3:**
+- App crate: 1039 passed, 0 failed, 4 ignored.
+- Demos: 34 passed, 0 did not.
+- File tests: 3 and 7 passed.
+- Model crate not run; it was not touched.
+
+**Open:** the parallel condition, which no cell tests on its own.
+
+### The architect's reading (08:51)
+
+Built as N-168 rules, and the L now gives what the designer wrote (52 gives way, 8160).
+The parallel check: by my reading of `close_square` it is what keeps
+`squared_last` from dividing by nothing when the side before is exactly parallel
+and carries no direction; with a direction on it the kept-direction check answers
+first, which is why no cell needs it. A guard with no cell of its own is acceptable if
+that is all it is; reviewer Z has been asked to find a chain only it catches. Review Z
+has `3f7afaa3` to read last. The engineer's place is free.
