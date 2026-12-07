@@ -363,15 +363,18 @@ impl Sketch {
             _ => None,
         };
         let subjects = self.construction_curves().chain(reference_line).collect::<BTreeSet<_>>();
-        let solved = self.inspect().filter(|s| s.freedom > 0);
-        let free_point = |point: PointId| solved.is_some_and(|s| s.free_points.contains(&point));
-        let free_curve = |curve: CurveId| solved.is_some_and(|s| s.free_radii.contains(&curve))
+        // The sketch is inspected only when something moved enough to be said: an edit that
+        // moves nothing costs the solver no more than before (settle_cost).
+        let solved = std::cell::OnceCell::new();
+        let solved = || solved.get_or_init(|| self.inspect().filter(|s| s.freedom > 0)).as_ref();
+        let free_point = |point: PointId| solved().is_some_and(|s| s.free_points.contains(&point));
+        let free_curve = |curve: CurveId| solved().is_some_and(|s| s.free_radii.contains(&curve))
             || self.curve(curve).is_some_and(|c| loops::curve_points(c).any(free_point));
-        let notice = |name: String, displacement: f64, could_hold: bool| {
+        let notice = |name: String, displacement: f64, could_hold: &dyn Fn() -> bool| {
             if displacement <= solid_engine::SMALLEST_LENGTH { return None; }
             let distance = format!("{displacement:.6}");
             let distance = distance.trim_end_matches('0').trim_end_matches('.');
-            Some((name, distance.to_owned(), could_hold))
+            Some((name, distance.to_owned(), could_hold()))
         };
         let mut notices: Vec<_> = subjects.iter().copied().filter(|c| !self.is_part_curve(*c)).filter_map(|curve| {
             let displacement = loops::curve_points(self.curve(curve)?)
@@ -380,7 +383,7 @@ impl Sketch {
             if self.is_construction(curve) && matches!(self.curve(curve), Some(Curve::Line { .. })) {
                 name.push_str(", a centreline,");
             }
-            notice(name, displacement, free_curve(curve))
+            notice(name, displacement, &|| free_curve(curve))
         }).collect();
         // The point a size is measured from: a distance's second point, and the centre of a
         // round curve whose radius or diameter is typed (smalls1 item 8: a radius typed on a
@@ -394,7 +397,7 @@ impl Sketch {
         };
         if let Some(reference) = reference {
             if let Some(note) = travel(reference).filter(|_| !self.is_part_point(reference))
-                .and_then(|d| notice(self.point_name(reference), d, free_point(reference))) {
+                .and_then(|d| notice(self.point_name(reference), d, &|| free_point(reference))) {
                 notices.push(note);
             }
         }
