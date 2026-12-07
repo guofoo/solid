@@ -172,6 +172,15 @@ engineer who did not write it before it merged (decision N-101).
   (30, 0)); on `main` too. Right after a typed click with the pointer resting on a point, a
   click there places nothing: move away and back to join it. The rule of the last click is the
   Line's in its straight stage: an arc's clicks and the Path tool are as before.
+- The cue is made again when the view changes under a still pointer (N-153, review AF's C1): a
+  resized window, Fit, a standard view, a zoom with the wheel, a turn or a pan (at its release).
+  Line, click (0, 0) and (20, 0), the window resized without a move: the status said "2
+  corners. A click here places nothing" (on `main` before, "Segment 0 mm, 2 corners") while a
+  click there made (20, 0)-(59, -10); now it says "Segment 40.262 mm at -14.381 degrees, 2
+  corners", and the click makes that. Fit's words give way to the cue where Fit changed what is
+  under the pointer. Held by the view's table of every change and, on the app's paths, by the
+  cue and the click after a resize, Fit and two standard views, and by the leave of the last
+  click measured at 3, 7 and 12 pixels (it failed nothing when broken before, T1).
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
