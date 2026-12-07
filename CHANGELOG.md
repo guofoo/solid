@@ -168,6 +168,33 @@ engineer who did not write it before it merged (decision N-101).
   Intersect made is not named (1 cell); a row the kernel then refuses for its own reason
   (the link's Fillet 1 after "Delete Union 1 only", "cannot close the corner").
 
+**What the relations make one is stored as one** (`exact2a`; decisions N-117, N-119, N-132)
+
+- Points that a Coincident ties together are now stored with the same numbers, and so are circles
+  that an Equal ties together. A typed diameter is stored as typed. Where a sketch's origin, a Fix
+  or a held edge of the part are tied to one place, that place takes the numbers of the first of
+  them, in that order. The pose is then solved on to the floor of the arithmetic. A body built
+  from such a sketch no longer has two places a hair apart where it should have one: the
+  pillows' split edges are whole (74 edges where there were 76), and seven volumes in the table
+  move in the sixth decimal.
+- Opening a file settles its sketches the same way. No number moves by as much as 0.000001 mm,
+  and a file whose pose already met its tolerance opens unmarked, with no note. Fixed points tied
+  together but farther apart than the tolerance are refused in the words v0.34 uses.
+- The settle runs only for a pose that is kept: an edit that is taken, the end of a drag,
+  opening, and the pose that follows the part. A drag's moves, an inspection, a trial and a
+  refused edit do the solver work they did in v0.34. That is counted, never timed, on the
+  channel, the bracket, the bushing and a trimmed cell (`settle_cost`, beside a counted build
+  of v0.34.1's `main`). A settle that cannot reach the floor stops once a round of 10 iterations
+  no longer halves what is left.
+- Held by `one_pose`, `fixed_places`, `opening_quietly`, `settle_cost`, trim2's tables, and the
+  record of how v0.34.1 opens every tracked file (`opens_as_main`, with each movement listed).
+  Of the 288 cells that trim2 records, the 12 whose save moves a number (by at most 9.04e-10 mm)
+  are held to their own text, and the other 276 keep their byte check.
+- Known problem, kept as a named fault in `fully_fixed_edits`: on the channel, Angle 5 set 10%
+  lower is refused with a sentence that also names "Length 7 = 3 mm", which plays no part in the
+  conflict. v0.34 names only Angle 1, Angle 5 and the Parallel. The test fails when the
+  sentence goes back to v0.34's, so the list gets emptied rather than forgotten.
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole

@@ -555,3 +555,130 @@ are clean.
 - **For the integration (N-069):** once `exact2a` is in, a `.solid` fixture saved by a
   build without the settle and added under a folder the model's corpus tests read fails
   the bytes check. `step3`, `refgone` and `status1` each add fixtures.
+
+## State at 14:36: `sketch9` back for a second round with its fresh engineer (N-147); four branches in their final runs
+
+- **`sketch9`**: `sketch9b` came back Yes at `16472f76` (14:18; `sketch9b-handback.md`).
+  Review AF's third read (`review-af-sketch9-3.md`, parts in `review-af-3-parts/`): the
+  branch's repairs hold; three places left where the screen and the line differ. F3 is
+  my ruling's and is worse than `main` for a designer who types a length and then
+  clicks. **Decision N-147**: a size in the field is the size whichever act follows (a
+  click makes what Return makes and empties the field); the tail and the snap marker
+  come from the act's value (F1); the same for the other tools that read the field
+  (F2), cut to a piece of its own if the box runs out. Round 2 sent at 14:36
+  (`sketch9b-round2.md`), about two hours; then reviewer AF's delta read.
+- **`refgone`**: code done at `737e129f` (`main` merged in); final runs to about 16:20
+  (`refgone-round2.md`, the progress word). Then review AG from `review-ag-brief.md`.
+- **`exact2a`**: its engineer merges `main`, holds `step2`'s fixture like the 12 moving
+  cells and reruns; I read the delta and merge.
+- **`step3`** round 3 (N-141) and **`status1`** (N-137, N-139): in their test runs.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9b`, round 2 (N-147; since 14:36) | engineer `af9029c57537ab25d` | `.worktrees/tester`, branch `sketch9` |
+| `refgone`, round 2, final runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle: reviewers AF (`a5d80eb556306b0e9`, `.worktrees/v017` at `16472f76`) and Z
+  (`ac89de48a37c80db8`, `.worktrees/reviewB`). Decisions run to N-147.
+- This session's shell now starts in `.worktrees/tester` (a `cd` of mine carried): every
+  command of mine uses absolute paths and `git -C` on the shared checkout, and cargo is
+  run with `--manifest-path` and the runner given by its absolute path.
+
+## State at 15:45: `sketch9` in a third short round (N-148); `step3` repairing one app test; three more in their runs
+
+- **`sketch9`**: round 2 came back Yes at `bcbab7e7` (15:34, `sketch9b-handback-2.md`).
+  Review AF's fourth read (`review-af-sketch9-4.md`, part in `review-af-4-parts/`): F1,
+  F2, F3 repaired; one new fault of the branch's, D1 (a double click with a size typed
+  folds a second segment back over the first; `main` ends the chain). **Decision N-148**:
+  the second click of a double click ends the chain and makes nothing; Escape takes back
+  the field's text before it ends the chain (D3); the status says where a typed size sets
+  aside what a click would tie to (D2 stays). Round 3 sent at 15:45
+  (`sketch9b-round3.md`), about an hour; then the reviewer's read of that delta.
+- **`step3`**: round 3 back (`step3-handback-3.md`). My own read of its kernel commits
+  (N-085) is done and in that note: the switch as ruled, 2589 kernel tests by the same
+  names, three volume lines in their last digit. The app's crate was red on one test
+  (the export test's cells used the changed lever as "a part that does not read back";
+  the lever is now written): its engineer changes those cells (the lever exported whole;
+  a part with a corner cut still over 1e-5 mm as the one left out) and then runs the
+  app's crate, every demo and the volumes. Review AH's brief is drafted
+  (`review-ah-brief.md`: fill `@HEAD@`, `@CLAIMS@`; worktree `reviewA`).
+- **`refgone`** final runs (to about 16:20), **`status1`**, **`exact2a`** (merge of `main`
+  and reruns): running.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9b`, round 3 (N-148) | engineer `af9029c57537ab25d` | `.worktrees/tester`, branch `sketch9` |
+| `step3`, the export test and the last runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `refgone`, round 2, final runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle: reviewers AF (`a5d80eb556306b0e9`, `.worktrees/v017` at `bcbab7e7`) and Z
+  (`ac89de48a37c80db8`). Waiting for a place: review AG (`refgone`), review AH (`step3`),
+  a reviewer for `status1`. Decisions run to N-148.
+
+## State at 16:34: three reviews running (`sketch9`, `step3`, `refgone`); `status1` and `exact2a` in their runs
+
+- **`sketch9`**: round 3 back Yes at `d491db9b` (16:28, `sketch9b-handback-3.md`): the
+  double click by the event's own count, Escape, the typed size's sentence. Reviewer AF's
+  fifth read is running (`review-af-brief-5.md`, about forty minutes). The trial merge
+  with `main` is clean.
+- **`step3`**: Yes at `594bfe5a` (`step3-handback-3.md`, last section): the app's export
+  test repaired (the lever exported whole; a boss against a slanted wall as the part
+  left out, its words asserted); app 952 and 0, 34 demos, 39 volumes as recorded. My
+  N-085 read is in that note. **Review AH** started at 16:34 (`review-ah-brief.md`),
+  about ninety minutes. The trial merge with `main` is clean.
+- **`refgone`**: Yes at `334ce732` (`refgone-handback-2.md`): counts 803 found, 3 lost
+  while there, 21 rightly gone; the designer's first case ends with one row asking for
+  its pick. Owed, to go back with the review's findings in one round: the app's whole
+  crate was not run (the reviewer runs it first); the Edges panel's status says "is
+  gone" of an edge whose row says "has split". **Review AG** started at 16:34
+  (`review-ag-brief.md`), about ninety minutes. The trial merge with `main` is clean.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, fifth read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `d491db9b` |
+| Review AH of `step3` | reviewer `ab5cc1f4b8aa42516` | `.worktrees/reviewA` at `594bfe5a` |
+| Review AG of `refgone` | reviewer `addda5ce6282f97bb` | `.worktrees/audit` at `334ce732` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle engineers, each with its context: `sketch9b` (`af9029c57537ab25d`,
+  `.worktrees/tester`), `step3` (`a16659858ed7c886b`, `.worktrees/v019`), `refgone`
+  (`a22e52ff0dbc17ed4`, `.worktrees/fixhist`). Waiting for a place: a reviewer for
+  `status1` when it comes back; `smalls1`. Decisions run to N-148.
+- **At integration (N-069):** `sketch9`, `step3` and `refgone` each merge cleanly with
+  `main` on their own; `exact2a` holds `step2`'s fixture by name; a `.solid` fixture
+  saved by a build without the settle fails the bytes check once `exact2a` is in
+  (`refgone` adds `crates/model/tests/refgone/`; `step3` makes its new part by commands).
+
+## State at 16:40: `sketch9` to a fresh engineer (`sketch9c`, N-149); reviews AH and AG running
+
+- **`sketch9`**: review AF's fifth read (`review-af-sketch9-5.md`, part in
+  `review-af-5-parts/`): D1 and D3 hold; three narrow faults with one root (E1 a false
+  sentence on the last corner; E2 a tie the cue does not say after a typed click; E3 two
+  slow clicks fold a segment back, which `main` refuses). **Decision N-149** says the
+  state whole (a blank click that has not left the reach of the last click makes
+  nothing; the cue's tie is made anew by the click's own placement). To a **fresh
+  engineer, `sketch9c`** (N-103: three rounds by `sketch9b`'s), started 16:40 from
+  `sketch9c-brief.md`, about two hours, with a first word at thirty minutes on whether
+  the rule holds against the code. Then reviewer AF's read of that delta.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9c` (N-149) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9` at `d491db9b` |
+| Review AH of `step3` (since 16:34) | reviewer `ab5cc1f4b8aa42516` | `.worktrees/reviewA` at `594bfe5a` |
+| Review AG of `refgone` (since 16:34) | reviewer `addda5ce6282f97bb` | `.worktrees/audit` at `334ce732` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle, each with its context: reviewer AF (`a5d80eb556306b0e9`, `.worktrees/v017`);
+  engineers `sketch9b` (`af9029c57537ab25d`), `step3` (`a16659858ed7c886b`), `refgone`
+  (`a22e52ff0dbc17ed4`). Decisions run to N-149.
