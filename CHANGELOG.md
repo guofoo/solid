@@ -133,7 +133,21 @@ engineer who did not write it before it merged (decision N-101).
   names an unmarked row whose body is on the screen. The review's four findings and the
   three cases of N-139 are cells by name, taken in every order of the answers, and each
   settles on one string. The order tables now compare the whole settled status, with
-  nothing stripped.
+  nothing stripped. On `main`'s status code, 200 of the 317 cells of six of the documents
+  fail, and findings 1, 2 and 3 and N-139's cases 1 and 2 fail in every order. Finding 4
+  passes on `main` too, because `main` names both alike parts. With each piece put back
+  out: the health of every part loses finding 1, the true claim loses finding 2, and the
+  settled notice loses N-139's case 2.
+- One edit of a 31-row part costs the window's thread 75 walks of the tree's marks and 2
+  parts' sentences, over 36 takes of answers. No build and no solve.
+- Tests whose expected status changed: deleting the bushing's Fillet no longer says Cut 1's
+  unchanged "The cut removes no material", so Delete's hint stays; moving a Union's tool
+  from 60 to 65 mm no longer repeats "The bodies do not touch"; a suppressed Union beside a
+  lost bore reads "that is not suppressed"; a worker's report after a new selection follows
+  that selection's words; Rebuild no longer says the timed-out failure it is rebuilding.
+- Known problems: every part's health follows each receipt, so a long status can name
+  three parts. A notice that changes only through a revolve or a sketch drag is said once,
+  as a report of that edit, not by the comparison with the last settled edit.
 
 ## v0.34.1: repairs only (2026-12-06)
 
