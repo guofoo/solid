@@ -507,8 +507,8 @@ impl App {
             }
             let repair_button = self.s.repair_button(item.id);
             self.ui.button(cx, ids!(use_pick)).set_text(cx, repair_button.unwrap_or("Use Pick"));
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing && self.s.offers_use_pick(item.id)
-                && (self.s.selected_repair() == Some(item.id) || !sketching));
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing &&
+                (self.s.selected_repair() == Some(item.id) || !sketching && repair_button.is_some()));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));
             if modifier || repeated || item.suppressed {

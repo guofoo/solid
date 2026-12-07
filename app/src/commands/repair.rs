@@ -92,17 +92,11 @@ impl State {
         }
     }
 
+    /// The Use Pick button's words, where the row has a pick that Use Pick replaces, failed or
+    /// not: a command, not only a repair (N-166). A sketch on a base plane is moved onto a face
+    /// by it (the v0.15 demo), a plane on picked faces is given new faces by it.
     pub(crate) fn repair_button(&self, id: ItemId) -> Option<&'static str> {
         Some(self.pick_reference(id)?.button())
-    }
-
-    /// The Use Pick button is shown where a repair is offered, on a plane made on picked
-    /// faces, whose From is changed by a new pick (its field says so when typed in), and on a
-    /// sketch fixed on a triangle body's face, whose panel says "Use Replace Reference" to attach
-    /// it to a named face (the v0.22 demo).
-    pub(crate) fn offers_use_pick(&self, id: ItemId) -> bool {
-        self.repair_reference(id).is_some() || self.doc.item(id).is_some_and(|i| i.is_fixed_face_sketch()
-            || i.reference_plane().is_some_and(|plane| !matches!(plane.support, solid_model::PlaneSupport::Base(_))))
     }
 
     pub(crate) fn failure_text(&self, id: ItemId) -> Option<String> {
@@ -300,14 +294,15 @@ mod tests {
                 let Some(kind) = row_kind(&s, id) else { continue };
                 kinds.insert(kind.clone());
                 let name = s.doc.item(id).unwrap().name.clone();
-                // Not failed: no repair in the panel, none in the words, no button (a plane on
-                // picked faces keeps its button: its From is changed by a new pick).
+                // Not failed: no repair in the panel nor in the words (item 9). The button is a
+                // command and stays where `main` shows it (N-166): every sketch and plane keeps
+                // Use Pick, by which a sketch on a base plane is moved onto a face (v0.15).
                 s.failures.clear();
                 s.set_input_rows(vec![id]);
-                let plane = kind.starts_with("plane") || kind == "sketch on a named face";
-                if s.repair_instruction(id).is_some() || s.offers_use_pick(id) != plane
+                let command = kind.starts_with("plane") || kind.starts_with("sketch");
+                if s.repair_instruction(id).is_some() || command && s.repair_button(id).is_none()
                     || s.operand_panel_note("").contains("Press Use Pick, then") || s.operand_panel_note("").contains("Press Replace Reference, then") {
-                    wrong.push(format!("{name} ({kind}), not failed: {:?}, button {}", s.operand_panel_note(""), s.offers_use_pick(id)));
+                    wrong.push(format!("{name} ({kind}), not failed: {:?}, button {:?}", s.operand_panel_note(""), s.repair_button(id)));
                 }
                 cells += 1;
                 for error in &failures {
@@ -328,9 +323,9 @@ mod tests {
                         wrong.push(format!("{name} ({kind}), {:?}: words {words:?}, wanted {size:?}", error.message));
                     }
                     let offered = s.repair_instruction(id).is_some();
-                    let button = s.offers_use_pick(id);
+                    let button = s.repair_button(id).is_some();
                     // A sketch's lost curve is repaired in the sketch (delete4), not by a new face.
-                    if picks != lost || offered != lost || button != (lost || plane) {
+                    if picks != lost || offered != lost || lost && !button || command && !button {
                         wrong.push(format!("{name} ({kind}), {:?}: words {words:?}, offered {offered}, button {button}", error.message));
                     }
                     cells += 1;
