@@ -1,0 +1,359 @@
+# Review AK: `close1` at `b5d4f334` (code `55ecdec1`; N-172, N-173)
+
+**Not clean, on one finding at a new edge of the same rule.** Everything review Z found is
+repaired as claimed, in the harness and on the hidden window, and nothing of the earlier rounds
+is undone. The finding (AK-1) is a counter-example to N-172 (3)(i) that is not the accepted
+limit: the limit's lever through a holder the limit does not name, a typed length, reached on
+the hidden window by typing 30, 40 and 30.15. No part is wrong and no work is lost; what fails
+is a claim of the decision, a sentence of the changelog and the cue's number.
+
+Read-only. Worktree `.worktrees/reviewB` detached at `b5d4f334`; `git status --short` empty at
+the end. Times from `date`: 11:14 to 12:00. Window runs: the worktree's release binary built
+by me at 11:15 (`logs/build-wt.log`), and review Z's kept binary of `3f7afaa3`'s code
+(`reviewZ/z8/bin-a243`, the tree before the branch) for comparisons. Every app was started
+hidden with private data and lock folders, on a new path or on a copy of a file of mine, as
+`w/<label>/doc.solid`, and stopped with `quit`; `pgrep` after the runs found none left. Harness
+probes ran in my private copy `hz` (the tree of `b5d4f334` by `git archive`, plus
+`app/src/sketch_tools/rak_tests.rs` and environment switches for the rule-outs), target
+`target-hz`. Every path below is under
+/private/tmp/claude-501/s/283008210176/scratchpad/reviewAK/ .
+
+## Findings, worst first
+
+### AK-1. A typed side before the last corner, at a slant: the close reads "vertical", the last corner is moved by an amount that shows, the cue's length is not the file's, and nothing says so
+
+A counter-example to N-172 (3)(i), beyond the accepted limit (which names a last corner *tied
+to a fixed line*). The holder here is a typed length whose direction was the pointer's: the
+last corner is left one freedom, a circle about the corner before it. Rule (c) calls the close
+square already because the hair reads as nothing; the Vertical takes that one freedom, so no
+length gives way and none is named; and the solver takes up the hair along the circle: the
+hair over the sine of the side's slant to the across direction. It is the limit's lever by
+another door, and it needs no crafted file.
+
+**Steps (hidden window; `act/slant3015-ret.act`, `act/slant3015-click.act`; logs
+`logs/win-head-slant3015-*.log`):** Sketch Front, Line; click (0, 0); pointer to the right,
+type 30, Return; pointer up, type 40, Return; pointer on the Vertical axis at (0, 37), type
+30.15, Return (30.15 is the diagonal of 30 by 3 to two decimals; exact 30.1496); pointer on the
+first corner; Return, or a click there.
+
+- The typed corner is drawn at (-0.000371, 36.999963): 0.00037 mm off the closing axis.
+- Cue: "Segment 37 mm, vertical, 4 corners. A click here closes the outline".
+- Receipt, by Return and by the click alike: "Outline added: 1 horizontal, 2 vertical, 3 length
+  dimension, 1 coincident with the origin". No other sentence. "Fully constrained".
+- Saved: (0, 0) (30, 0) (30, 40) **(0, 36.996252)**; horizontal(1) vertical(2) vertical(4),
+  lengths 30, 40, 30.15. Files: `parts/window-30-40-30.15-click.solid` and
+  `parts/window-30-40-30.15-return-then-32-refused.solid`.
+- So the last corner moved 0.003729 mm (it reads 0.004) from where it was drawn, unsaid, and the
+  closing side the cue called 37 mm is saved 36.996 mm long.
+- The edit after, Length 1 from 30 to 32: "Refused: the constraints cannot all hold. Conflicts
+  with Vertical: Line 2, Vertical: Line 4, Length 1 = 32 mm, Length 3 = 30.15 mm." True of what
+  the file holds (a side of 30.15 cannot span 32).
+- **Before the branch** (the same script on `3f7afaa3`'s binary, `logs/win-a243-slant3015-*.log`,
+  `parts/window-30-40-30.15-click-before-the-branch-3f7afaa3.solid`): cue "Segment 37 mm at
+  -89.999 degrees, 4 corners. A click here closes the outline"; Return "... 1 horizontal, 1
+  vertical, 3 length dimension, 1 coincident with the origin. The closing side is 0.001 degrees
+  off vertical and was not squared"; the corner saved where drawn, (-0.000371, 36.999963). So
+  the silent move comes with this branch's "square already where the distance reads as
+  nothing". (`main` not run.)
+
+**The same in the harness** (`rak_typed_slant_far`, `rak_more`; `logs/rak-2.log`,
+`logs/rak-3.log`; parts under `parts/`). The first two sides typed 30 and 40 from the origin,
+then the third typed with the pointer far along the slant; by Return and by a click the same
+figures. "The one check" is the branch's own `close_claims`, which flags every row:
+
+| the third side | typed | hair off the axis | last corner moved | the one check |
+| --- | --- | --- | --- | --- |
+| 2.5 degrees below horizontal | 30.0282 | 0.00038 | 0.008745 (reads 0.009) | "corner 3 ... 0.009 mm away, and nothing says so" |
+| 2.5 degrees | 30.0290 | -0.00042 | 0.009572 (0.01) | the same |
+| 3 degrees | 30.0408 | 0.00037 | 0.007083 (0.007) | the same |
+| toward (0, 37) | 30.15 | 0.00037 | 0.003729 (0.004) | the same |
+| toward (0, 30) | 31.623 | 0.00021 | 0.000670 (0.001) | the same |
+| 30 degrees | 34.6406 | 0.00036 | 0.000721 (0.001) | the same |
+| 45 degrees | 42.4258 | 0.00043 | 0.000607 (0.001) | the same |
+| **with Alt**, 0.5 degrees | 30.0015 | -0.00036 | **0.038196** | "0.038 mm away, and nothing says so" |
+| **with Alt**, 0.05 degrees | 30.0004 | -0.00039 | **0.128740** | "0.129 mm away, and nothing says so" |
+
+Without Alt a typed side is squared inside 2 degrees, so the lever stops near 0.0005 / sin 2
+degrees = 0.014 mm. With Alt held at the typed size (`typed_with(.., true)`: a typed line where
+the pointer shows, square or not) there is no such floor: at 0.05 degrees the cue says "Segment
+39.974 mm, vertical, 4 corners", the receipt is "Outline added: 1 horizontal, 2 vertical, 3
+length dimension, 1 coincident with the origin", and the last corner is saved at (0, 39.845080),
+0.129 mm from where it was drawn at (-0.000389, 39.973820). The Alt rows are harness runs only.
+
+Where it does not happen: with the hair on the other side of the axis (Alt, 29.9996, +0.00041)
+the lengths hold the side, the trade answers ("The length of Line 3, 29.9996 mm, follows from
+the close and was not added") and nothing moves that shows. With both sides before clicked, or
+from a free start, every move reads 0. With the 40 clicked and only the 30 typed, the corner
+before follows as well (0.0044 each at 2.5 degrees) and it is flagged the same.
+
+**What is and is not wrong.** The saved sketch holds every typed length and the direction the
+cue named; no volume is wrong; no work is lost. What is false:
+- N-172 (3)(i): "a corner moved by a close by more than reads as nothing is the last corner
+  moved alone, and said, or a corner that follows a typed length the receipt names".
+- The changelog, line 524: "A typed length is the designer's word: an inference does not change
+  it or move a corner to keep it." Here the inferred Vertical moves a corner to keep the typed
+  30.15.
+- The cue's "Segment 37 mm" against a saved 36.996 mm.
+- The changelog's limit names a fixed line and nothing else.
+
+The engineer's check catches it the moment a cell draws it. No cell does: the 236 type their
+slanted sides with an angle, so a length is traded and named; the 188's typed side before is
+1 mm off the axis, outside what reads as nothing; the 182 hold the last corner by ties and arcs.
+
+**For the ruling, which is not mine:** here, unlike the fixed line, the slide can be had
+without a solve (the circle about the corner before meets the closing axis in closed form), so
+the rule can (1) leave such a close unsquared and say its distance, as it does a tied corner
+0.008 off; (2) move the last corner there and say it where it reads as more than nothing; or
+(3) widen the accepted limit in N-172 and the changelog to "whatever leaves the last corner one
+freedom at a slant to the closing axis: a fixed line, a circle, a typed length". (3) costs
+nothing but leaves the Alt rows.
+
+### Smaller; none stops the branch alone
+
+- **S1. The limit has a sibling the changelog does not name: a last corner on a fixed
+  circle.** Crossing the closing axis at 30 degrees, hair 0.0004, from the origin: the corner
+  slides 0.0008 along the circle and the corner before follows 0.0007; cue "Segment 40 mm,
+  vertical"; no sentence (`parts/circle_crossing_at_30_degrees-*.solid`). The line's figure.
+  Nearly tangent (the axis 0.0004 inside the circle): nothing moves, no Vertical, "The closing
+  side is already held, its last corner tied to Circle 1, and was given no direction": (iii)
+  holds by its second arm.
+- **S2. A changed sentence the changelog does not list** (the coordinator's a, below): every
+  refusal of the Path's click on its first corner lost its "Outline 1: ".
+- **S3. A true sentence that can mislead: a short side reads "vertical" at an angle that
+  shows.** A closing side of 0.5 mm, its last corner held 0.0004 mm off: cue "Segment 0.5 mm,
+  vertical"; the side is 0.046 degrees off; from the origin the file holds no Vertical ("already
+  held ... given no direction"). The rule as ruled (the distance alone), the mirror of review
+  Z's F1; listed so that it is chosen and not found.
+- **S5. Rule (a) is held by no test** (item 7): with "a last corner on the closing axis to
+  0.000001 mm is square already" taken out, the four tables pass 58 of 58 and every test named
+  close or square 49 of 49. Since N-172 (1), (b) and (c) cover what it covered; the changelog's
+  "square already to the smallest length 4 (counted at N-168)" is a count of an older tree. Either
+  the rule goes, or a cell holds what only it does (if anything is left: I found nothing).
+- **S4. Test hygiene** (item 8): `no_close` repeats `draw_steps`' stepping loop; `fixed_line`
+  repeats what two older tests do inline; `rz9_held_hairs` builds its expected cue from the
+  same list of axis readings as the code (the rule's own list, N-172 (2), not a reading of the
+  output); the window test names its `TempPlace` by `failures.len()`, the same name four times
+  when nothing fails (each is dropped before the next: harmless).
+
+## The coordinator's two questions
+
+**(a) "A path needs at least three different corners" where it was "Outline 1: A path needs
+...".** It is a consequence of asking `validate` before the add. Before, the Path's click on
+its first corner went straight to `finish_path`, the document refused the outline, and the
+model prefixes that refusal (`crates/model/src/document/sketch.rs:482`, `format!("Outline
+{id}: {e}")`). Now `click_at` asks `closing_click` first and says the engine's message bare.
+On the hidden window, head against `3f7afaa3`'s binary, the same script each
+(`logs/win-head-*.log`, `logs/win-path2.log`, `logs/win-a243-*.log`):
+
+| the Path's click on its first corner | `3f7afaa3` | head |
+| --- | --- | --- |
+| two corners | "Outline 1: A path needs at least three different corners" | "A path needs at least three different corners" |
+| three collinear | "Outline 1: The outline encloses no usable area" | "The outline encloses no usable area" |
+| a bow tie | "Outline 1: The outline crosses itself" | "The outline crosses itself" |
+| a close that retraces a side | "Outline 1: Two sides of the outline overlap." | "Two sides of the outline overlap." |
+
+So it is the same on all four of the Path's refusals; in every row the chain goes on, on both
+binaries, and the next click adds a corner. The Line's refusals never had the prefix (its close
+has always asked `validate` in `complete`) and read the same on both binaries, so the two tools
+now say the same words. Nothing else is said differently by it: the Path's cues for clicks that
+do not close are word for word the same on both binaries (`logs/win-path-cues.log`,
+`logs/win-a243-path-cues.log`), and a Path that Save finishes reads "Path added: 2 horizontal"
+on both. Not looked for: a refusal of a closed Path that only the document can make (it would
+still carry the prefix). The changelog does not record the change of words (S2).
+
+**(b) The Line's cue where the close would retrace a side.** Hidden window, (-70, -30) (-40,
+-30) (-40, 10) (-70, 10) (-70, -50), pointer on the first corner (`act/retrace-Line-*.act`):
+
+| | `3f7afaa3` (and `38709520`, by its code: `curved \|\| corners >= 3`) | head |
+| --- | --- | --- |
+| cue | "Segment 20 mm, vertical, 5 corners. A click here closes the outline" | "Segment 20 mm, vertical, 5 corners" |
+| the click | "Two sides of the outline overlap." | the same |
+| Return | "Two sides of the outline overlap." | the same |
+
+The chain goes on in all four, with five corners. Three collinear corners the same: `3f7afaa3`
+promised "A click here closes the outline" over "The outline encloses no usable area", and the
+bow tie over "The outline crosses itself"; the head promises none of the three. The engineer's
+28 cells are these (its chain with a hair says "The outline crosses itself", with none "Two
+sides of the outline overlap."; `rak_retrace`, `logs/rak-3.log`); with the old cue put back I
+get its 28 of the 182 and the Path's cell (item 7). **Is the new cue true of the click?** It no
+longer promises what the click refuses, so the false sentence is gone. It still draws and names
+a segment ("Segment 20 mm, vertical") that the click will not make, and says nothing of why
+until the click; the Line's own two-corner cue shows the fuller answer ("A line outline needs
+at least three corners" is said by the cue itself). That is how the Path's two corners read
+too, as N-173 has it: a note for a later round, not a fault of this one.
+
+## Items
+
+1. **Review Z's F1, F1b, F2, F3.**
+   - **F1 on the hidden window** (`tools/cal.py`, a copy of my crafted file
+     `parts/fixed-70.008.solid`, zoomed out 15 steps, pixels found from the cue's own length
+     and angle; `logs/win-f1-70008-*.log`; the grid at that zoom gave (-70, -28) (-38, -28) (-38,
+     968) and the last corner on the fixed line at (-70.008, 971)): cue "Segment 999 mm, 0.008
+     mm off vertical, 4 corners. A click here closes the outline"; the click "Outline added: 1
+     horizontal, 1 vertical, 1 coincident"; Return adds ". The closing side is 0.008 mm off
+     vertical and was not squared"; saved every corner as clicked, no Vertical on the closing
+     side (`parts/window-f1-70008-ret.solid`, `-click.solid`).
+   - **F1 in the harness** (`rak_f1`, `logs/rak-1.log`; (-70,-30) (-40,-30) (-40,970), the last
+     held at (-70.008, 970) by a fixed line or a fixed point): cue "Segment 1000 mm, 0.008 mm off
+     vertical, 4 corners"; every corner saved as drawn (0.000000 moved); no Vertical. The D:
+     "Added closed outline[. The closing side is 0.008 mm off vertical and was not squared]". An
+     arc as the last side: as drawn. The last corner on the Horizontal axis, start free at
+     (-1000, 0.008): "Segment 1010 mm, 0.008 mm off horizontal", as drawn.
+   - **F1b** (from the origin), harness: the same words, as drawn, no Vertical, and no "already
+     held". **On the window it was not reached**, as the engineer says: with the fixed line at x
+     = -0.008 the fourth click lands on x = 0 (saved (0, 1000), "2 horizontal, 2 vertical"),
+     `logs/win-f1b-0008-ret.log`. The engineer's test through the window's handler holds it and
+     passed in my run.
+   - At 0.0003 mm: cue "Segment 1000 mm, vertical"; free start: the first corner moved 0.0003
+     (reads 0), Vertical held; the D 0.00015 at each end; from the origin with a fixed line or
+     point: nothing moves, no Vertical, "The closing side is already held, its last corner tied
+     to Line 1, and was given no direction".
+   - **F2** on the window (`logs/win-path2.log`, `logs/win-a243-path2.log`): cue "Segment 30 mm,
+     horizontal, 2 corners", the same words on `3f7afaa3`; the click "A path needs at least three
+     different corners"; the next click makes the third corner.
+   - **F3**: 867570 closes swept (`rak_words`): none where a close left unsquared reads as
+     nothing or as an axis; 16 where the cue is in millimetres and the receipt in degrees (",
+     0.001 mm off vertical" with "0.001 degrees off vertical"), both true; none the other way.
+2. **The four claims.** (i) **fails: AK-1.** (ii) holds by construction (the only two doors to
+   "square already" are 0.000001 mm and a distance that reads 0) and in every chain I drew.
+   (iii) holds in every chain, the nearly tangent circle by its second arm. (iv) holds: the
+   sweep, and no "0 mm" or "0 degrees" in any cue or receipt of `logs/rak-*.log`.
+3. **The limit** is as stated: hair 0.0004, a fixed line at 30, 5, 1 and 0.1 degrees to the
+   axis: the last corner slides 0.000800, 0.004589, 0.022919, 0.229183 (the hair over the sine),
+   the corner before follows across, the side is Vertical, nothing is said. Other ways to it:
+   **a typed side at a slant: yes, AK-1.** An arc before (flat, tall, small; the sides before
+   typed): the last corner moves 0.00040 to 0.00041, reads 0. A tangent semicircle: 0.00045,
+   reads 0. A D with its last corner held: nothing moves ("already held"), or the free start
+   moves 0.0003. A last corner on a circle: S1.
+4. **The words.** `unsquared_words` at its edges: F3 above. Sides of 0.5, 57.3 and 1000 mm
+   held 0.0006 off: "at -89.931 degrees" / "0.069 degrees off vertical"; "at -89.999 degrees" /
+   "0.001 degrees off vertical"; ", 0.001 mm off vertical" / "0.001 mm off vertical". "The
+   closing side is 1 degree off vertical" (a D, 40 mm). The typed pair on the hidden window, by
+   Return and by a click each:
+   - 20, 10, 20.001: cue "Segment 10 mm at -89.994 degrees, 4 corners. A click here closes the
+     outline"; Return "... The closing side is 0.006 degrees off vertical and was not squared";
+     Length 1 at 22 saves (22, 0) (22, 10) (1.999, 10).
+   - 1000, 500, 1000.001 (typed with angles as the changelog has it, and again by the pointer on
+     a view zoomed out 13 steps): cue "Segment 500 mm, 0.001 mm off vertical, 4 corners. A click
+     here closes the outline"; Return "Outline added: 2 horizontal, 1 vertical, 3 length
+     dimension, 1 coincident with the origin. The closing side is 0.001 mm off vertical and was
+     not squared"; saved (-0.001, 500) (`parts/window-1000-500-1000.001-return.solid`); Length 1
+     at 1002 saves (1002, 0) (1002, 500) (1.999, 500), fully constrained.
+   - The two sizes now answer alike, and the edit after gives what was typed and said. A
+     designer who slipped is told once: by Return in the receipt, by a click only in the cue.
+   - Harness (`rak_typed_pair`): the same pair, and 19.999, 999.999, 20.0004, 1000.0004 with
+     both lengths edited: as the rule says; 1000.0004 names "Line 3, 1000.0004 mm" and stays
+     square at 1002.
+5. **F2 and N-173: it is one test.** The cue (`blank_click_closes` and `next_line`, through
+   `click_closes_at`) and the click (`click_at`) both ask `closing_click`, which builds the
+   outline the click would make and asks the engine's `validate`; the Line's Return asks the
+   same `validate` in `complete`. I could not make them part (`rak_one_test`, and the window
+   runs above): Path with two straight corners (no promise; refused; goes on), an arc and two
+   corners (promise "Segment 40.012 mm at -91.432 degrees, 2 corners. A click here closes the
+   path"; "Path added"; saved as drawn, no direction), three corners, three collinear, a bow
+   tie, a retrace; the Line's two corners, its D, its bow tie, its retrace. Nothing that closed
+   on `3f7afaa3` is refused now: every close refused now was refused there by the document.
+6. **Nothing undone** (window, review Z's scripts replayed, `logs/win-*.log`): the D by a click
+   ("Added closed outline") and by Return ("... 1.432 degrees off vertical and was not squared"),
+   saved (-70,-30) (-69,10); from the origin the same at (1, 40); AF's chain in the Path tool:
+   "... closes the path and moves the last corner 1 mm to (-70, 10)", "Path added: 2 horizontal,
+   2 vertical", saved square; 20.00001 and 20.0001: cue "Segment 10 mm, vertical", "The length of
+   Line 3, 20.00001 mm [20.0001 mm], follows from the close and was not added", (22,0) (22,10)
+   (0,10) at 22; the shaft with 12.0001: "Line 7, 12.0001 mm", 10 to 12, Revolve "volume
+   65282.295 mm3"; the diagonals: cue "Segment 40 mm, horizontal", "Line 3, 14.1421 mm", Length 2
+   at 22 fully constrained. The L (Line 3, 52; 8160 mm3) and the moves of 0.0004 and 0.001 are
+   held by the branch's tables, which pass; not replayed by hand.
+7. **Each rule out, by me** (environment switches in my copy; the four sketch tables, 58 tests,
+   58 pass with none set, `logs/tables-PLAIN.log`; each row is `logs/tables-<name>.log`).
+   One rule's removal fails nothing: (a), the last row (S5).
+
+   | out | tests failing | failure lines | the changelog's count |
+   | --- | --- | --- | --- |
+   | (c) back as at N-170, the angle that reads 0 also square (`RAK_R1`) | 4 | 164 of the 182; 8 of the twelve; 10 of the window's; 41484 of 96024. Of them the one check: 28 "... and nothing says so", 8 "the cue named ..." | 164, 8, 10, 41484: the same |
+   | the cue's distance words (`RAK_R2`) | 4 | 36; 2; 4; 41490 | 36, 2, 4, 41490: the same |
+   | the receipt's distance words (`RAK_R3`) | 4 | 36; 2; 2; 41484 | not in the changelog |
+   | the whole old cue, both tools (`RAK_OLDCUE`) | 2 | the Path's cell; 28 of the 182, all "the cue promises a close" | the Path's cell and 28: the same |
+   | the Path's cue and click alone (`RAK_R4`) | 1 | the Path's cell (cue and click) | |
+   | the first corner moved 0.008 behind the check (`RAK_R5`) | 9 | 277 lines "... and nothing says so"; 265 lines of the 188, 192 of the 182, 8 of the 18, 4 of the 236, and three older tables | (the check is not decoration) |
+   | the trade's pick back to the last not parallel (`RAK_TRADELAST`) | 2 | 42 of the 236, and the L's 8160 test | 42, and the L's 8160: the same |
+   | (b) typed: a typed side before may be moved (`RAK_TYPED`) | 3 | 32 of the 188; 8 of the 18; 24 lines of the twelve | 8 and 4 (N-168) |
+   | (b) tied: a tied last corner may be moved (`RAK_TIED`) | 3 | 28 of the 188; 198 lines of the 182; the window's F1 | 8 (N-168) |
+   | (b) a line: an arc before may be moved (`RAK_LINE`) | 2 | 54 of the 188; 92 of the 182 | 8 (N-168) |
+   | (b) keeps its direction and a length (`RAK_KEEPS`) | 1 | 12 of the 188 | 8 (N-168) |
+   | (b) the bound (`RAK_BOUND`) | 2 | 36 of the 188; 4 of the 18 | 24 and 2 (N-168) |
+   | **(a) square already to the smallest length (`RAK_SMALLEST`)** | **0** | **none: 58 of 58 pass; and every test named close or square, 49 of 49 (`logs/smallest-close.log`)** | **4 (N-168): no longer true** |
+
+   The older counts in the changelog are the first engineer's, counted at N-168 on a smaller
+   table; mine are counted today on 188 cells with the one check's lines added, and my switch
+   may not be cut where theirs was, so a larger figure is not a false sentence. Each condition of (b) out still
+   fails cells of it, the trade's 42 and the L's 8160 are exact, and so the sentences stand.
+   **One is now false: "square already to the smallest length 4".** With (a) out nothing
+   fails, because (b) and (c) now answer every close (a) answered: a corner within 0.000001 mm
+   of the axis is moved by less than that under (b), unsaid as a move that reads 0, or is square
+   already under (c) as a distance that reads 0. Not rerun: see the end.
+8. **Expectations changed** against `38709520`: none changed in value. In
+   `square_already_is_square_as_the_words_show_it` the five old cases keep `inside` and their
+   receipt; each gains its cue word for word (the old check, "holds degrees and not the axis's
+   word", could not pass 1000.001's cue: N-172 (2) requires the change), and one case is added
+   (10 cells to 12). `draw_clicked` now reads the cue for Return too and puts the pointer back
+   on the last corner before it; `direction_on` takes every curve between two points (the D).
+   Tests by name in `close_tests.rs`: 7 to 12, none lost (`logs/names-*.txt`); the other three
+   changed files hold no test; no other file is touched (`git diff --stat`: four files), so the
+   236-cell table and `sketch10`'s tables are as they were but for the added call of the one
+   check. The app crate lists 1050 tests on the head (1041 + 1 + 3 + 5), 4 of them ignored: the
+   engineer's 1046. Hazards: S4.
+9. **The changelog** (`55ecdec1..b5d4f334`, and the whole `close1` part, lines 460 to 652).
+   Reproduced word for word: the rule by the distance; 1000, 500, 1000.001 on the window (cue,
+   receipt, (-0.001, 500)); 20, 10, 20.001; F1's and F1b's cue, receipt and corners; "the same
+   0.008 mm on 40 mm is said 'at -89.989 degrees' and '0.011 degrees off vertical'"
+   (`logs/rak-3.log`); **the window's fixed line at x = -70.001** (`logs/win-fixed70001-*.log`,
+   `parts/window-fixed70001-ret.solid`: cue "Segment 120 mm, 0.001 mm off vertical, 4 corners. A
+   click here closes the outline"; Return "Outline added: 1 horizontal, 1 coincident. The
+   closing side is 0.001 mm off vertical and was not squared"; the click "Outline added: 1
+   horizontal, 1 coincident"; saved (-70, -60) (-40, -60) (-50, 50) (-70.001, 60), no Vertical);
+   the limit's 0.001 and 0.005 with the corner before following 0.001; the Path's two-corner and
+   D cues; 182 cells; 96024 closes; every rule-out count of N-172's (item 7). No "taken up by
+   the length the receipt names" is left; "the Path, by its click on the first corner, where
+   that click closes the path" stands in both places. **Not true:** line 524 (AK-1). **Left
+   out:** the limit's bullet owns one silent slide and AK-1 and S1 are two more; the Path's
+   refusals lost "Outline 1: " (S2). The cost paragraph's timings and the paragraph on
+   `take_sketch_edit` are older and were not rerun.
+10. **What a ninth pair of eyes sees.** AK-1, S1 and S3 are one thing: (c) hands a hair to the
+    solver wherever it calls a close square already, and what the solver does with it is the
+    hair over the sine of whatever leaves the last corner a single freedom. N-172 named one
+    such holder, a fixed line; a typed length is a second, a circle a third, and a point of an
+    older curve that can swing would be a fourth (not tried). The engineer built the check that
+    sees it and no cell that draws it. **Can a designer predict the rule?** Its words, yes: a
+    close reads "vertical" only where the last corner is on the axis to the third decimal, and
+    otherwise says how far off. What it does to the corner, not yet: "vertical" with no other
+    sentence should mean nothing moved that shows, and through a typed slant it does not.
+11. **Runs** (worktree at `b5d4f334`, `logs/wt-*.log`): `cargo test --release --offline -p solid
+    close`: 29 passed and 1 (`step_exchange`), 0 failed. The four sketch tables (`close_tests`,
+    `square_tests`, `stay_tests`, `trial_tests`): 58 passed, 0 failed. The model's
+    `opens_as_main` 3 passed and `sketch_file_roundtrip` 7 passed. My copy: the same four
+    tables 58 passed with no switch; thirteen runs of them with a switch as in item 7, and one of every test named close or square with (a) out (49 passed); my probes
+    (`rak_*`, ten tests, `logs/rak-1.log` to `rak-3.log`) print and assert nothing. Window
+    sessions: about fifty, all hidden, all quit (`logs/win-*.log`, 43 logs). **Relied on, not run
+    by me:** the engineer's whole app crate on this head, 1046 passed and 0 failed, and its 34
+    demos.
+
+## Not run
+
+- The whole app crate and the demos (the engineer's, above); `tools/gate/volumes.sh`; the
+  model's `every_tracked_part_round_trips`; the engine's and the model's whole crates.
+- AK-1 on `main`; AK-1 with Alt on the hidden window (the Alt rows are harness runs).
+- F1b on the hidden window: tried, not reached (item 1).
+- A holder of the fourth kind (the last corner on a point of an older curve that can swing); a
+  last corner on a slanted fixed line and a typed side before it together.
+- A build of `38709520`: its cue rule is read from its code, and `3f7afaa3`'s binary stands in
+  for it on the window (the Line's arm of the cue is the same in both).
+- The L and the moves of 0.0004 and 0.001 by hand on the window (the tables hold them).
+- Of the changelog's older rule-outs: the D's close let past the one answer (4), a move
+  that reads 0 mm said (8) or left to the solver (20), not parallel (none), the Path's close
+  outside the one answer and the Path off the list (2 and 2), the window table's 0 mm rows (2 and
+  2), N-170's band out (6) and by the angle alone (2). Rerun: typed, tied, a line, keeps, the
+  bound, the smallest length, the trade's pick (item 7).
+- The changelog's timings (17.6 to 17.8 s against 11.7 to 12.3 s); `take_sketch_edit`.
+- A refusal of a closed Path that only the document can make (whether it still says "Outline
+  N: ").
+- No command of mine was refused by the permission check.
