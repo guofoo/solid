@@ -798,7 +798,7 @@ tree) count for `6a63bd06`.
   the table calls the functions, not the fields. **Decision N-178**: N-166 (3) stands;
   a type or a table that reads the panel. `smalls1` waits for a place and for
   `status1` on `main`; it goes to v0.34.3.
-- **The engineer of `close1`** was resumed at 12:42 for N-177 (`close1-brief-5.md`),
+- **The engineer of `close1`** was resumed by 12:43 for N-177 (the clock read 12:43 just after the message went) (`close1-brief-5.md`),
   in the place review AJ left.
 - **At work, five:** review AG (`refgone`, since 12:00); review AI (`status1`: the
   switches, then `a6ef9e53`); the engineers of `status1` (runs on `a6ef9e53`),
