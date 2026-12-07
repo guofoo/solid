@@ -18,9 +18,11 @@ engineer who did not write it before it merged (decision N-101).
   step off near a corner still draws square. Before, a typed segment got no direction at all:
   the designer's stepped shaft typed as 10, 30, 5, 40, 3, 25, 12 and Return opened with "Outline
   added: 1 horizontal, 7 length dimension, 1 coincident with the origin" and 6 degrees of
-  freedom. It now reads "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1
-  coincident with the origin", fully constrained, with nothing added by hand. A clicked
-  segment's rule is unchanged (within 2 degrees).
+  freedom. It now reads "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1
+  coincident with the origin. The last length, 12 mm, follows from the close and was not
+  added", fully constrained, with nothing added by hand (`close1`, below: sketch9 had left the
+  closing side on the axis without its Horizontal). A clicked segment's rule is unchanged
+  (within 2 degrees).
 - The cue is the segment the next act makes (N-140, N-144). With the Size field empty the next
   act is a click: within 2 degrees of an axis the preview is drawn along it and the status says
   so ("Segment 18 mm, horizontal, 2 corners"); outside, the preview goes through the pointer and
@@ -100,15 +102,16 @@ engineer who did not write it before it merged (decision N-101).
   brings nothing but its join, its length and its direction (its far end is new and tied to
   nothing, and it has no tangency or typed angle beside it), its direction cannot be redundant
   and is kept without asking; every other is asked (one inspection with none of those and one
-  more for each). So the closing side of a square chain whose other sides carry typed lengths, a
-  line between two ends already held on an axis, a segment between two held points 0.2 mm off
-  level, or a level line leaving an arc whose shape is held, tangent to it, gets no Horizontal or
-  Vertical, and nothing is said of it. A line drawn on an axis keeps its Horizontal and one tie
+  more for each). So a line between two ends already held on an axis, a segment between two
+  held points 0.2 mm off level, or a level line leaving an arc whose shape is held, tangent to
+  it, gets no Horizontal or Vertical, and nothing is said of it. The closing side is the
+  exception (`close1`, below): where typed lengths hold it, its direction is kept and a length
+  gives way, and the receipt says so. A line drawn on an axis keeps its Horizontal and one tie
   to the axis, as before. A direction typed as an angle ("40 270") is kept as typed. A typed
-  chain asks at most two inspections at its close whatever its length (2 closed, 0 open, for 5,
-  20 and 40 segments; it was one more than its directions); a clicked chain asks one more for
-  each tangent line. Review AF's chain of 20 typed lengths in the channel's Sketch 2 (98 curves,
-  291 relations) asked 22 inspections and now asks 2.
+  chain asks at most three inspections at its close whatever its length (3 closed with the
+  trade of `close1`, 0 open, for 5, 20 and 40 segments; it was one more than its directions); a
+  clicked chain asks one more for each tangent line. Review AF's chain of 20 typed lengths in
+  the channel's Sketch 2 (98 curves, 291 relations) asked 22 inspections, then 2.
 - A chain closed by typing its last length back to its first corner now says what was added
   ("Outline added: ..."), as Return and a click on the first corner do, and a receipt no longer
   counts a typed length the sketch left out as implied by the others.
@@ -357,8 +360,8 @@ engineer who did not write it before it merged (decision N-101).
   29.13 and 29.06 s now; 25.2, 24.7 and 24.6 s on the clock on `main`, 16.1, 16.2 and 16.2 s now.
   A test on the sketch worker's path alone measures 20.4 s of CPU on `main` and 13.6 s now. A chain whose every corner snaps to what is there
   asks every segment: n + 2 whole edits for n segments are now n + 1.
-- Held by counts in `trial_tests` of the reviewer's close, the designer's profile (whose closing
-  side is held by the steps, so the copy without it is taken) and a chain of 4 and 20 segments
+- Held by counts in `trial_tests` of the reviewer's close, the designer's profile (now three
+  edits, the third the trade of `close1`, whose copy is taken) and a chain of 4 and 20 segments
   that snaps at every corner, and in the model by `take_sketch_edit` (a stale copy, a copy cut
   before an Undo and its Redo, and another document's, each refused with nothing changed). In
   tests, every close that takes a copy also makes the edit again and compares the file, or, where
@@ -368,6 +371,52 @@ engineer who did not write it before it merged (decision N-101).
   attempt that holds every old point and fails (about 5.4 s of the 6.8 s the test measures for
   one edit); the attempt that is then taken costs 0.05 s. That is the solver's next piece. Asking one solved copy each question in place of
   a solve per question (N-156, point 2) is not built.
+
+**A side drawn square stays square after a length is changed** (`close1`; decision N-157,
+rulings 1 and 1b; the twelfth by-hand session's finding 1)
+
+- The designer typed the changelog's own stepped shaft (10, 30, 5, 40, 3, 25, 12, Return). It
+  read "fully constrained", and changing Length 1 from 10 to 12 tilted the line on the axis to
+  (95, 2): the Revolve was 64884.36 mm3 where the shaft meant is 65281.42, a cone-shaped hole
+  that only a section shows. The L bracket's back slanted the same way at its first edit. The
+  cause was sketch9's rule: a direction is added only if it takes a freedom, and in a chain
+  typed by lengths the closing side is always held by the lengths before it.
+- At the close a direction now outranks a typed length. When the closing side's Horizontal or
+  Vertical would be left out, the last typed length of the chain whose side is not parallel to
+  it is left out in its place, if the sketch then has the same freedom (one more trial). The
+  receipt says which: "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1
+  coincident with the origin. The last length, 12 mm, follows from the close and was not
+  added". Length 1 from 10 to 12 then makes the last step 14 and the Revolve pi x 20780 =
+  65281.42 mm3. The L reads 3 horizontal, 3 vertical, 4 lengths, and 60 to 70 keeps the back
+  vertical and makes the top 18. Where the trade does not hold, the closing side is left as
+  before and the receipt ends "The closing side follows from the lengths".
+- A clicked close within 2 degrees of an axis (a click on the first corner, or Return) now moves
+  the last corner alone, before the relations are added, to where the closing side's axis
+  through the first corner meets the side before it. Review AF's (-70,-30), (-40,-30), (-40,10),
+  (-71,10) closed on the first corner is saved with the last corner at (-70, 10) and every
+  other where it was clicked; before, the first and the last both went to x = -70.5. From the
+  origin, (30,0), (30,40), (-1,40) puts the last corner at (0, 40). Where the last corner is
+  tied to something, or the side before it is an arc, the closing side is not squared.
+- Held by a table of 236 cells on the saved file: the shaft, the L, a U, a staircase of 20 and a
+  chain with a typed angle, by the close (Return, a click on the first corner, a typed length
+  that lands on it), by the closing side's axis (as drawn and turned a quarter), as closed and
+  with each kept length changed by 2 mm: every corner where the hand puts it, fully
+  constrained, and the Revolve's and the Extrude's built volume the hand figure. 162 of its
+  lines fail with the trade taken out. A table of 32 clicked closes fails 16 cells with the
+  move taken out, review AF's -70.5 among them.
+- Changed receipts: the typed square chain of sketch9's 15 ("2 horizontal, 1 vertical, 3 length
+  dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The last length, 20 mm,
+  follows from the close and was not added", 9 cells), and the designer's stepped profile (two
+  named cells and the count test), as above.
+- The cost: a typed close whose closing side its lengths hold is one whole edit more (the
+  trade's trial, whose copy the edit takes: 3 where `solver1` left 2). Review AF's clicked close
+  in the channel asks no trade and stays at 2.
+- `take_sketch_edit` (review Z's small finding on `solver1`) now refuses, changing nothing, a
+  copy on which another row or another sketch's ids changed, or that holds more than one step.
+  An edit on a sketch's displayed pose that changes more than its sketch is said and not made.
+- Not built: the cue of the closing click does not yet say the side as the close makes it (the
+  last corner moved, or no direction where it is tied). That is in the cue's code, which
+  `sketch10` is changing.
 
 ## v0.34.1: repairs only (2026-12-06)
 
