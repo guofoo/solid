@@ -315,7 +315,7 @@ engineer who did not write it before it merged (decision N-101).
   - The table of two parts that fail alike cannot see a sentence folded into another: it
     passes with the old folding put back.
 
-**An edge that is on the screen is found again** (decisions N-135, N-142, N-146, N-151, N-154, branch `refgone`)
+**An edge that is on the screen is found again** (decisions N-135, N-142, N-146, N-151, N-154, N-158, branch `refgone`)
 
 - *What the designer did and saw* (the tenth by-hand session's worst finding; v0.34.1's
   known problem "A sketch calls an edge of the part 'gone' that is on the screen" is
@@ -349,13 +349,30 @@ engineer who did not write it before it merged (decision N-101).
   rounded the other piece, from the hole to the block's far end, without a word. The same
   for a piece whose end line was drawn again and which a later cut then took away
   (41726.426 mm3).
+- *A length changed: the whole edge of one feature* (N-158, by-hand session 12). The
+  bracket: Sketch 1's Length 1 from 50 to 60. The upright moves 10 mm out; the two gussets,
+  fixed where they were drawn, now stand on the base short of it, and the inside corner
+  between base and upright is one edge from end to end. The slot's sketch on the upright and
+  Fillet 1 hold the piece of that corner between the gussets: on main both failed, "Extrude
+  1 edge (Line 4 / Line 5) is gone", and the slot's Extrude and Cut waited. Now, when the two
+  faces of an edge are next to each other in one feature (two neighbouring sides of one
+  sketch outline, or a side and an end), only one edge stands between them, and it runs from
+  that feature's own boundary to its own boundary, it is everything the two faces have in
+  common, and it is found whatever stood at the ends of the piece picked. Every row builds,
+  the slot stays where it was, 22 mm above the corner, and Fillet 1 rounds the whole corner:
+  106177.726 mm3, by hand. The price: a piece picked becomes the whole edge once what cut it
+  no longer does. Fillet 1 rounds 100 mm of the corner, not the 68 mm between the gussets,
+  as when the feature that cut an edge is deleted. One gusset moved off and one left: two
+  pieces stand, and the Fillet says "has changed its ends" and rounds nothing.
 - *The designer's line drawn again, now.* "Delete Union 1 only": the window's sketch builds;
   Hole 1 and Chamfer 1 fail, which the bar names, and Fillet 1, which now finds its edges, is
   refused by the kernel ("cannot close the corner at (141.114, -3.000, -11.948)"). Line 2 of
   the link deleted and drawn again: the bosses and the holes build; four rows do not, the
   window's sketch and Fillet 1, "Extrude 1 edge (Arc 1 / top) has changed its ends", and the
   window's Extrude and Cut behind it (60041.867 mm3, the part without the window and
-  without Fillet 1). Before, thirteen rows failed with "is gone". The half rim they hold
+  without Fillet 1). Before, thirteen rows failed with "is gone". Both lines beside Arc 1
+  drawn again (curves 4 and 5): the same four rows, at the same volume; under N-151 alone the
+  bosses' sketches failed too, and thirteen rows with them. The half rim they hold
   ends at the flush boss's seam, which names no face, and at the line that was drawn again:
   neither end can tell which half it was. A line drawn again keeping its name (`redraw1`,
   next) is to give these four back.
@@ -392,15 +409,22 @@ engineer who did not write it before it merged (decision N-101).
   N-135 adds (a piece cut away with the face at its end: refused, nothing rounded; an end
   clipped; a telling end redrawn; two picks that find one edge; a save and reopen in the
   middle of five edits); and by `crates/model/tests/silent_ends.rs`, review AG's F1 by both
-  routes and F2, each against its hand figure. Of the edge references in the 96 cells, 798
-  are found, 6 are refused while an edge between their faces stands (the window's sketch
-  and Fillet 1 in three cells of the line drawn again), 23 are rightly gone. With N-151's
-  refusal taken out, the three cells of `silent_ends.rs` fail; with the bar's reading of
-  the ends taken out, F2's bar fails.
-- *Left as known*. A reference whose two ends are both silent is refused, though one edge
-  may stand between its faces: the link's half rim at Arc 1 after Line 2 is drawn again
-  (above), and an arc whose two neighbouring lines were both drawn again. Pick the edge
-  again, or wait for `redraw1`. A Fillet on a piece whose far end's face is gone and whose
+  routes, F2, and the corner with one gusset moved off and with both, each against its hand
+  figure; the bracket's Length 1 to 60 against its hand figure. Of the edge references in
+  the 96 cells, 804 are found, 6 are refused while an edge between their faces stands (the
+  window's sketch and Fillet 1 in three cells of the line drawn again), 21 are rightly gone
+  (798, 6 and 23 under N-151 alone: the one cell that changes is both lines beside Arc 1
+  drawn again). With N-151's refusal taken out, the three cells of F1 and F2 fail; with the
+  bar's reading of the ends taken out, F2's bar fails; with N-158 taken out, the bracket's
+  two cells, the two gussets' cell and the cell of both lines drawn again fail.
+- *Left as known*. A reference whose two ends are both silent is refused where two pieces
+  stand between its faces: the link's half rim at Arc 1 after Line 2 is drawn again (above).
+  Pick the edge again, or wait for `redraw1`. A sketch point tied to the end of a projected
+  edge whose piece became the whole edge goes with the end, without a word: on the
+  bracket, a point on the end of the projected corner moves 16 mm, from the gusset to the
+  part's end. Delete's bar reads N-151 from the rows' profiles but not N-158, which needs
+  the body (how many edges stand between the two faces, and where the one left ends): it may
+  name a row whose edge the build then finds whole. No cell of the delete table does so. A Fillet on a piece whose far end's face is gone and whose
   near end is the block's own side takes the whole edge once the piece's other end goes
   (a hole deleted: the round runs the length of the edge), without a word. An edge whose
   end a feature inserted before it has clipped is refused ("has changed its ends"). A
