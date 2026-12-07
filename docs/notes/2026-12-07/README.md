@@ -30,3 +30,25 @@ in after midnight is kept here.
 - **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
   delta of `refgone`, then `redraw1`; reviewer AI's delta of `status1`; a review of
   `sketch10`. Decisions run to N-159.
+
+## State at 00:52: `sketch10` handed back and is in review AF's eighth read
+
+- **`sketch10`** (`sketch10-handback.md`, with my reading): "Yes" at `db7ff239`; rulings
+  2 to 5 of N-157 built as ruled, each with a test that fails with it out (the squared
+  click: 96 cells on the saved file, 46 fail); the app's whole crate 1025, every demo
+  34, the file tests 3 and 7. New with it: a near-square click that lands on a point, a
+  line, the origin or an edge is not squared. Left: a close within 2 degrees is still
+  squared after the fact (finding 3 again, at the close).
+- **Review AF**, eighth read, started 00:52 at that head (`review-af-brief-8.md`;
+  reviewer `a5d80eb556306b0e9`, `.worktrees/v017`): the designer's steps before and
+  after; which path the tables drive (the squared decision is made in two places); the
+  cue's memory read stale at a click; a Return typed into another field while a chain
+  is open; the designer's finding 4 exactly, which the engineer did not replay; the
+  size of what is left at the close.
+- **`close1`'s brief gained ruling 1b** (`docs/notes/2026-12-06/close1-brief.md`): a
+  clicked close that is squared moves the last corner alone, before the relations are
+  added, to where the closing axis through the first corner meets the side before it.
+- **Running, five places:** review AF of `sketch10`; `solver1`'s repair of review Z's
+  three items; `status1` (N-159); `refgone` (N-158); `smalls1`.
+- **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
+  delta of `refgone`, then `redraw1`; reviewer AI's delta of `status1`.

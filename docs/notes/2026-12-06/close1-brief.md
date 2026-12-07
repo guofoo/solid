@@ -50,6 +50,27 @@ horizontal, 3 vertical, 4 lengths; 60 to 70 leaves the back vertical and makes t
 This is what SolidWorks does with the dimension that over-defines a sketch: the relation
 stays and the dimension becomes driven.
 
+### 1b, added 2026-12-07 00:50: a clicked close that is squared moves no corner the cue did not name
+
+`sketch10` (another engineer; `docs/notes/2026-12-07/sketch10-handback.md`) made a squared
+click store its corner where the cue drew it, so that the solver has nothing to move. It
+left one case, which is in your file: **"a close within 2 degrees of an axis is still
+squared when the chain is added"**. The closing side's two ends are corners that exist,
+so the direction added after the fact makes the solver move them (the twelfth by-hand
+session's finding 3: both ends to their mean, a corner clicked on the grid half a
+millimetre off it). Review AF is measuring its size on `sketch10`'s head.
+
+*Ruled, to be checked against the code like ruling 1:* when the closing side is squared,
+**the last corner alone is moved, before the relations are added, to where the closing
+side's axis through the first corner meets the line of the side before it**; the first
+corner and every earlier corner stay where the cues drew them, and the solver has nothing
+to move. Where the side before it is parallel to the closing axis, or its length was
+typed, ruling 1 decides (the typed length gives way and the receipt says it). The cue of
+the closing click says the side as it will be made. If that corner cannot be so moved
+(it is tied to something), the closing side is not squared and the cue does not call it
+horizontal or vertical. Held by the same table as ruling 1, with clicked chains added:
+after the close every corner but the last is where its cue drew it, in the saved file.
+
 ## Check the ruling against the code first
 
 Before building, at most 200 words back to me if any of these is so: the last typed
