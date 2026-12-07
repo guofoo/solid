@@ -113,6 +113,8 @@ thread_local! {
     pub(crate) static EDITS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// A test that counts the solver's work leaves out the check above (it compares the bytes
     /// itself).
+    /// The most trial copies held at once in a close.
+    pub(crate) static HELD: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub(crate) static COUNTING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 #[cfg(test)]
@@ -648,21 +650,32 @@ impl Drawing {
             insert(&mut copy, trial).ok()?;
             let ties = copy.sketch_geometry(id)?.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
             let freedom = copy.sketch_state(id)?.freedom;
-            tried.borrow_mut().push((trial.inferred.clone(), copy));
+            // The edit takes the last trial kept (its relations are within every later trial's),
+            // so that one and this one are all that need holding.
+            let mut tried = tried.borrow_mut();
+            let within = |a: &[DrawRelation], b: &[DrawRelation]| { let mut b = b.iter(); a.iter().all(|x| b.any(|y| y == x)) };
+            let kept = tried.iter().rposition(|(r, _): &(Vec<DrawRelation>, Document)| within(r, &trial.inferred)).map(|k| tried.swap_remove(k));
+            tried.clear();
+            tried.extend(kept);
+            tried.push((trial.inferred.clone(), copy));
+            #[cfg(test)]
+            HELD.with(|c| c.set(c.get().max(tried.len())));
             Some((freedom, ties))
         });
         let summary = plan.summary();
         let before = crate::features::sketch(doc, id).map(|sk| sk.constraints.clone()).unwrap_or_default();
         let solved = tried.into_inner().into_iter().rev().find(|(relations, _)| *relations == plan.inferred && take_a_trial());
-        let result = match solved {
+        let taken = match solved {
             Some((_, copy)) => {
                 // Tests: the edit made again on the document gives the same file, byte for byte.
                 #[cfg(test)]
                 let fresh = (!COUNTING.with(std::cell::Cell::get))
                     .then(|| { let mut fresh = doc.build_snapshot(); insert(&mut fresh, &plan).map(|_| fresh) });
-                doc.take_sketch_edit(id, copy);
+                // A copy that is not of the document as it stands is refused, and the edit is
+                // solved again below.
+                let taken = doc.take_sketch_edit(id, copy);
                 #[cfg(test)]
-                {
+                if taken {
                     TAKEN.with(|c| c.set(c.get() + 1));
                     let bytes = |d: &Document| d.save_snapshot().into_document().to_json();
                     if let Some(fresh) = fresh {
@@ -670,13 +683,14 @@ impl Drawing {
                         assert!(bytes(doc) == bytes(&fresh), "the trial's copy taken differs from the edit made again");
                     }
                 }
-                Ok(())
+                taken
             }
-            None => {
-                #[cfg(test)]
-                EDITS.with(|c| c.set(c.get() + 1));
-                insert(doc, &plan)
-            }
+            None => false,
+        };
+        let result = if taken { Ok(()) } else {
+            #[cfg(test)]
+            EDITS.with(|c| c.set(c.get() + 1));
+            insert(doc, &plan)
         };
         let summary = match crate::features::sketch(doc, id) {
             Some(sk) if result.is_ok() && !summary.is_empty() => plan.summary_of_made(&before, &sk.constraints),

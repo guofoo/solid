@@ -254,17 +254,19 @@ struct CloseCost {
     taken: usize,
     inspections: usize,
     settles: usize,
+    /// The most trial copies held at once.
+    held: usize,
 }
 
 /// Make the drawing with `make` and commit it both ways (the edit made again, and the trial's
 /// copy taken): the counts of each and the file each leaves, which must be the same bytes.
 fn commit_both_ways(make: impl Fn() -> (Document, ItemId, Drawing, Effect)) -> ([CloseCost; 2], String, String) {
-    use super::relations::{COUNTING, EDITS, SOLVE_AGAIN, TAKEN};
+    use super::relations::{COUNTING, EDITS, HELD, SOLVE_AGAIN, TAKEN};
     let run = |again: bool| {
         let (mut doc, id, mut d, effect) = make();
         SOLVE_AGAIN.with(|c| c.set(again));
         COUNTING.with(|c| c.set(true));
-        for c in [&EDITS, &TAKEN, &INSPECTIONS] { c.with(|c| c.set(0)); }
+        for c in [&EDITS, &TAKEN, &INSPECTIONS, &HELD] { c.with(|c| c.set(0)); }
         solid_engine::solver_work::take();
         let receipt = d.commit(&mut doc, id, effect);
         let settles = solid_engine::solver_work::take().settles;
@@ -272,6 +274,7 @@ fn commit_both_ways(make: impl Fn() -> (Document, ItemId, Drawing, Effect)) -> (
         COUNTING.with(|c| c.set(false));
         let cost = CloseCost {
             edits: EDITS.with(|c| c.get()), taken: TAKEN.with(|c| c.get()), inspections: INSPECTIONS.with(|c| c.get()), settles,
+            held: HELD.with(|c| c.get()),
         };
         (cost, receipt, doc.save_snapshot().into_document().to_json())
     };
@@ -314,8 +317,8 @@ fn the_reviewers_staircase() -> (Document, ItemId, Drawing, Effect) {
 fn the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times() {
     let ([before, now], receipt, _) = commit_both_ways(the_reviewers_staircase);
     assert_eq!(receipt, "Outline added: 11 horizontal, 10 vertical");
-    assert_eq!(before, CloseCost { edits: 3, taken: 0, inspections: 2, settles: 3 });
-    assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2 });
+    assert_eq!(before, CloseCost { edits: 3, taken: 0, inspections: 2, settles: 3, held: 2 });
+    assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2, held: 2 });
 }
 
 /// A close whose direction is dropped: the designer's stepped profile, whose closing side along
@@ -324,8 +327,8 @@ fn the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times() {
 fn a_close_whose_direction_is_dropped_takes_the_trial_without_it() {
     let ([before, now], receipt, _) = commit_both_ways(the_designers_profile);
     assert_eq!(receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
-    assert_eq!(before, CloseCost { edits: 3, taken: 0, inspections: 2, settles: 3 });
-    assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2 });
+    assert_eq!(before, CloseCost { edits: 3, taken: 0, inspections: 2, settles: 3, held: 2 });
+    assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2, held: 2 });
     // The designer's profile: area 1200 on the sketch, as by hand.
     let (mut doc, id, mut d, effect) = the_designers_profile();
     d.commit(&mut doc, id, effect);
@@ -363,7 +366,9 @@ fn the_designers_profile() -> (Document, ItemId, Drawing, Effect) {
 /// rising step's Vertical is held by its two ends on one line and is dropped (the receipt is the
 /// open path's, which names no relation). Before: a trial
 /// with none and one for each of the n directions, and the edit again: n + 2 edits. Now the edit
-/// takes the last trial that holds what it stores: n + 1.
+/// takes the last trial that holds what it stores: n + 1. Two trial copies are held at once
+/// whatever n is: the last one kept and the one being asked (review Z, finding 4: every copy was
+/// held until the take, n + 1 of them).
 #[test]
 fn a_chain_that_snaps_at_every_corner_solves_one_edit_for_each_segment_and_one() {
     for n in [4usize, 20] {
@@ -376,8 +381,8 @@ fn a_chain_that_snaps_at_every_corner_solves_one_edit_for_each_segment_and_one()
         assert_eq!(count(|c| matches!(c, Constraint::Horizontal(_))), n / 2, "{n}: {:?}", g.constraints);
         assert_eq!(count(|c| matches!(c, Constraint::Vertical(_))), 0, "{n}: {:?}", g.constraints);
         // Each edit here settles twice (held, then free: N-119's second stage).
-        assert_eq!(before, CloseCost { edits: n + 2, taken: 0, inspections: n + 1, settles: 2 * (n + 2) }, "{n}");
-        assert_eq!(now, CloseCost { edits: n + 1, taken: 1, inspections: n + 1, settles: 2 * (n + 1) }, "{n}");
+        assert_eq!(before, CloseCost { edits: n + 2, taken: 0, inspections: n + 1, settles: 2 * (n + 2), held: 2 }, "{n}");
+        assert_eq!(now, CloseCost { edits: n + 1, taken: 1, inspections: n + 1, settles: 2 * (n + 1), held: 2 }, "{n}");
     }
 }
 
