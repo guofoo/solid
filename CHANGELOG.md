@@ -346,20 +346,27 @@ engineer who did not write it before it merged (decision N-101).
 
 - A chain's close asks, for each direction it is not sure of, whether the sketch has one freedom
   fewer with it (sketch9). Each question was the whole edit solved on a copy, and the edit was
-  then solved a third time with the same relations. The edit now takes the copy that already
-  holds what it stores, in the same order, from the same document. The file is the same byte for
-  byte, and so are the receipt and the relations.
+  then solved once more with the same relations (a third time for a close that asks one
+  direction). The edit now takes the copy that already holds what it stores, in the same order,
+  from the same document. The file is the same byte for byte, and so are the receipt and the
+  relations. A copy that is not of the document as it now stands is refused and the edit is
+  solved again; only the last copy kept and the one being asked are held, not one per question.
 - Review AF's close in the channel's second sketch (20 segments clicked square, then Return):
-  three whole edits are now two, and 20.4 s of CPU is now 13.6 s. That was measured by a test on
-  the sketch worker's path, not on the window. A chain whose every corner snaps to what is there
+  three whole edits are now two. On the hidden window, by review AF's probe, three runs each (review
+  Z): 41.56, 41.87 and 41.27 s of process CPU from the Return to the answer on `main`, 27.97,
+  29.13 and 29.06 s now; 25.2, 24.7 and 24.6 s on the clock on `main`, 16.1, 16.2 and 16.2 s now.
+  A test on the sketch worker's path alone measures 20.4 s of CPU on `main` and 13.6 s now. A chain whose every corner snaps to what is there
   asks every segment: n + 2 whole edits for n segments are now n + 1.
 - Held by counts in `trial_tests` of the reviewer's close, the designer's profile (whose closing
   side is held by the steps, so the copy without it is taken) and a chain of 4 and 20 segments
-  that snaps at every corner. In tests, every close that takes a copy also makes the edit again
-  and compares the file.
-- Known problem: each whole edit of such a sketch still costs about 6 s of CPU. About 5.4 s of
-  that is a first attempt that holds every old point and fails; the attempt that is then taken
-  costs 0.05 s. That is the solver's next piece. Asking one solved copy each question in place of
+  that snaps at every corner, and in the model by `take_sketch_edit` (a stale copy, a copy cut
+  before an Undo and its Redo, and another document's, each refused with nothing changed). In
+  tests, every close that takes a copy also makes the edit again and compares the file, or, where
+  a count test runs it, compares the two paths' files itself.
+- Known problem: the close is still two whole edits of the sketch, 28.7 s of process CPU and
+  16 s on the clock on the hidden window. By the engineer's probe, most of each edit is a first
+  attempt that holds every old point and fails (about 5.4 s of the 6.8 s the test measures for
+  one edit); the attempt that is then taken costs 0.05 s. That is the solver's next piece. Asking one solved copy each question in place of
   a solve per question (N-156, point 2) is not built.
 
 ## v0.34.1: repairs only (2026-12-06)
