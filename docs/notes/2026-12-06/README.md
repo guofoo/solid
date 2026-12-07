@@ -991,3 +991,19 @@ are clean.
 - **Waiting for a place:** reviewer Z for `solver1`, then `close1`; reviewer AG's delta
   of `refgone`, then `redraw1`; reviewer AI's delta of `status1`; a review of
   `sketch10`. Decisions run to N-159.
+
+## State at 22:45: `solver1` handed back and is in review Z
+
+- **`solver1`** (`solver1-handback.md`): point (1) of N-156 built (a close is two whole
+  edits where it was three; 13.6 s of CPU for 20.4 by the engineer's test); point (2)
+  cut by the timebox, to the solver's list after the tag. `main` merged (`baafda31`).
+  **Review Z** started 22:45 on that head (`review-z4-brief.md`; reviewer
+  `ac89de48a37c80db8`, `.worktrees/reviewB`): Undo and the ids after a taken copy, a
+  stale copy given to the new public function, the trials' changed order, the copies
+  held at once, the cost on the window by review AF's probe, and the app's whole crate
+  and every demo, which the engineer did not run.
+- **Running, five places:** review Z; `sketch10`; `status1` (N-159's repairs);
+  `refgone` (N-158); `smalls1`. The solver's engineer (`aab6fa6ab45807002`) is idle
+  until the review; `close1` (`close1-brief.md`) is its next piece.
+- **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1`; reviewer
+  AI's delta of `status1`; a review of `sketch10`; `close1`.

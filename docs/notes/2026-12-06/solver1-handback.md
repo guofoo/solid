@@ -65,3 +65,24 @@ Logs are in `exact2/f8/` in the scratchpad (the files whose names start with `s-
   reviewer runs the app's crate and the demos on that head.
 - Point (2) of N-156 is not built: asked why.
 - Point 5's diagnosis goes on the solver's list after v0.34.2 as written.
+
+## The merge of `main` and the answer on point (2) (in hand by 22:45)
+
+I merged main into `solver1` as baafda31. The merge was clean.
+
+On the merge, the app's release build succeeded, and its sketch tables passed: 139 passed,
+0 failed. That is 137 plus 2 that came with main. The app's whole crate and the demos
+were not run.
+
+Point (2) was not built because of time, not a turned cell. The runs for (1) used up the
+box, so no `sketch9` table was run against (2).
+
+Logs: `exact2/f8/m-tables.log` and `exact2/f8/m-build.log` in the scratchpad.
+
+**The architect (22:45):** point (2) of N-156 is cut from v0.34.2 by its timebox (AGENTS.md
+rule 1) and goes on the solver's list after the tag, with point 5's diagnosis (the
+attempt that holds every old point: stop after a round that does not halve the
+residual). What the close costs then is what review Z measures on the window, and the
+changelog's known problem says that figure. Review Z started at 22:45 on `baafda31`
+(`review-z4-brief.md`); it runs the app's whole crate and every demo, which the
+engineer did not.
