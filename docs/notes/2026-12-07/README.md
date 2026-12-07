@@ -52,3 +52,38 @@ in after midnight is kept here.
   three items; `status1` (N-159); `refgone` (N-158); `smalls1`.
 - **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
   delta of `refgone`, then `redraw1`; reviewer AI's delta of `status1`.
+
+## State at 01:10: review AF's eighth read of `sketch10` is not clean; N-160
+
+- **Review AF, eighth read** (`review-af-sketch10-8.md`, parts in `review-af-8-parts/`,
+  at `db7ff239`): the designer's four findings are repaired on the window (the fourth
+  replayed exactly on the designer's channel), the tables drive the window's handler, no
+  stale cue memory, Return does a rename field's own work. **Not clean for F1** (on
+  `main` too): a near-square click that lands on an axis: the cue says horizontal and
+  "goes on the Horizontal axis", the preview draws (5,1) to (35,1), the chain shows
+  (5,1) to (35,0), the file holds (5,0) to (35,0); the changelog now says "that corner
+  does not move". F4: each of the five conditions after the squaring can be dropped with
+  146 of 146 green. Smaller: F2 a 0 mm line where the last corner is on the origin; F3
+  two ends made Coincident leave the outline open; F5 a size typed 2 mm below went at
+  -87.18 degrees; F6 a double click that joins begins a new chain.
+- **Decision N-160**: one answer for a click (the cue's words, its preview, the stored
+  corner, the file) and the start never moves, held by a table generated over what the
+  pointer lands on by segment by start by axis, each of the handler's conditions failing
+  a cell when dropped. Where squaring and a hold disagree, the nearer decides for
+  something long and a point holds (a preference: the engineer checks it against the
+  code first). No click makes a line of no length. Back with the same engineer on the
+  same branch at 01:07; then reviewer AF reads the delta (a ninth read; this is the
+  first round on this class for `sketch10`).
+- **Measured for `close1`**: a close within 2 degrees moves a corner by up to L tan 2
+  degrees (1.0 mm on the last corner with the start at the origin; 0.5 mm at each end
+  when both are free). Ruling 1b of `close1`'s brief stands.
+- **Not run by the reviewer**: an edge of the part as the landing, a zoomed or turned
+  view, Return in the Value, Hole and rename fields beyond Name, the four other tools on
+  the window. The table of N-160 covers the edge; the fields go to the ninth read.
+- **Running, five places:** `sketch10` (N-160); `solver1`'s repair (changelog figure
+  committed 00:21, `d7dd3ad2`; the guard and its runs); `status1` (N-159, last commit
+  00:50, the app's crate running); `refgone` (N-158, its runs); `smalls1` (changelog
+  committed 00:39, `deba9d7f`; its runs).
+- **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
+  delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of `status1`; a
+  fresh reviewer for `smalls1`; reviewer AF's ninth read. Decisions run to N-160.
