@@ -492,7 +492,8 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   Line, by a click, by Return or by a typed length that lands there, and the Path, by its click
   on the first corner, where that click closes the path; the Path's Return keeps the path open),
   whatever the number of sides, an arc among them or not.
-  A close hands the solver nothing it has not been told the size of (N-177). In this order,
+  A close hands the solver nothing it has not been told the size of (N-177), under (b), (c) and
+  (d) below; (a) is the exception, a known problem below (AK-3). In this order,
   with the last corner's distance from the closing axis through the first corner: (a) within
   the model's smallest length, 0.000001 mm, the close is square already; (b) where the last
   corner can be moved alone onto the closing axis, to a place found without a solve, no
@@ -513,7 +514,8 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   reads 0.000 degrees on a metre is 0.008 mm). Square already, the direction is kept and
   ruling 1 answers: where typed lengths hold the side, the long one running back gives way,
   named with the value typed, and no corner moves by more than reads as nothing (less than
-  0.0005 mm). No sentence says
+  0.0005 mm); that holds where (b), (c) or (d) answers, and (a) is the exception (AK-3, below).
+  No sentence says
   a difference that reads as nothing: a move that reads 0 mm is made and not said, and the cue
   then says only the axis. Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
   the first corner is saved with the last corner at (-70, 10) and every other where it was
@@ -549,7 +551,9 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   Line 3, 27.907 mm, follows from the close and was not added", saves (0, 0) (30, 0)
   (27.906562, 39.945181) (0, 39.945181), the last corner 0.0004 mm from where it was drawn, and
   Length 1 at 32 saves (32, 0) (29.906562, 39.945181) (0, 39.945181), fully constrained; from a
-  free start every corner is saved 0.0001 mm from where it was drawn. A triangle `30 0`,
+  free start (-70, -30), by Return, three corners are saved 0.0001 mm from where they were drawn
+  (0.000110) and the last 0.0003 mm (0.000329: drawn at (-70.000438, 9.945181), saved at
+  (-70.00011, 9.945181)). A triangle `30 0`,
   `573.2273 93` has no length that can give way and is not squared: "Segment 572.442 mm, less
   than 0.001 mm off vertical, 3 corners", "... The closing side is less than 0.001 mm off
   vertical and was not squared". `30 0`, `39.1617 140`, its side 50 degrees off the axis, 0.0004
@@ -735,6 +739,28 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
 - `take_sketch_edit` (review Z's small finding on `solver1`) now refuses, changing nothing, a
   copy on which another row or another sketch's ids changed, or that holds more than one step.
   An edit on a sketch's displayed pose that changes more than its sketch is said and not made.
+- Known problems:
+  - AK-3, review AK's third read: a close whose last corner is within the model's smallest
+    length (0.000001 mm) of the closing axis is called square already ((a)) whatever holds that
+    corner, and where the last side runs almost along the axis the solver moves corners by
+    what reads, and nothing says so. The steps: Sketch Front, Line; click (80, -30); with the
+    pointer to the right type 35 and Return; with the pointer above, 42.135 and Return; with
+    the pointer to the left, 5 and Return, which puts the corner at (110, 12.135). Hold Alt
+    with the pointer far to the left on the pixel row nearest that corner's height (the cue
+    reads "Segment 216.383 mm at 179.994 degrees"), type 30 and Return with Alt held. Put the
+    pointer on the first corner: the cue reads "Segment 42.138 mm, vertical, 5 corners. A
+    click here closes the outline". Return, or a click there, reads "Outline added: 2
+    horizontal, 2 vertical, 4 length dimension" and saves (80, -29.999428) (115, -29.999428)
+    (115, 12.135572) (110, 12.135572) (80, 12.135908): the last corner, drawn at (80,
+    12.138196), is saved 0.0023 mm from there (0.002288), the four others 0.0006 mm from where
+    they were drawn (0.000572), and the closing side the cue called 42.138 mm is 42.135. (On
+    the hidden window, by review AK's two scripts, on this branch's binary; the drawn corners
+    by the same steps kept as an open path by Escape.) It needs Alt (without it the same
+    pointer reads "Segment 216 mm, horizontal, 4 corners") and a pointer within a fraction of a
+    pixel of the corner's height: a 30 mm side closes within the smallest length when it is
+    drawn within 0.00026 radians of square, which for a pointer 712 pixels away is 0.18 of a
+    pixel. The next release keeps a closing side's direction only where the solve moved
+    nothing that reads.
 
 ## v0.34.1: repairs only (2026-12-06)
 
