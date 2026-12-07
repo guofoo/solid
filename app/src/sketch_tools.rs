@@ -79,8 +79,9 @@ pub struct Drawing {
     /// the line (N-157, ruling 4), as the cue found it.
     pub(crate) blank_joins: Option<u32>,
     /// A click with the field blank lands on something that holds its point (a point of the
-    /// sketch or the part, the origin, a curve or an edge; an axis does not): it is not squared,
-    /// so that its corner is where the cue said it goes (N-157, ruling 2), as the cue found it.
+    /// sketch or the part, the origin, a curve or an edge; an axis does not): it is not squared
+    /// off that place, so that its corner is where the cue said it goes (N-157, ruling 2), as
+    /// the cue found it.
     pub(crate) blank_held: bool,
 }
 

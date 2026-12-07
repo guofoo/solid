@@ -192,8 +192,8 @@ engineer who did not write it before it merged (decision N-101).
   to their mean: (-70, -30) then (-40, -29) was saved at (-70, -29.5) and (-40, -29.5), and in
   the designer's L the cues said 7, 52 and 31 mm where the sides were made 8.5, 51.5 and 31.5.
   Now the next cue measures from the corner as it is saved. A click within the two degrees that
-  lands on what holds its point (a point, the origin, a line, the part's edge) is not squared:
-  the cue draws the segment to that place at its angle ("Segment 30.017 mm at 1.909 degrees, 1
+  lands on what holds its point (a point, the origin, a line, the part's edge) off the axis is
+  not squared (on the axis it keeps its direction, as on a centreline): the cue draws the segment to that place at its angle ("Segment 30.017 mm at 1.909 degrees, 1
   corner. The point goes on Point 1, at (-40, -29) ..."), and the corner goes there, tied, with
   no Horizontal. Before, the cue drew the end on the axis and the start was moved 1 mm.
 - Return answers for the Size field wherever the key focus is, as Escape does (sketch10). With

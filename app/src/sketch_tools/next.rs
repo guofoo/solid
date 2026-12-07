@@ -52,7 +52,10 @@ impl Drawing {
         let pointer = self.pointer.unwrap_or(from);
         let text = text.trim();
         if text.is_empty() || self.tool != SketchTool::Line {
-            let (to, axis) = click_line(from, pointer, free || self.blank_held);
+            let (to, axis) = click_line(from, pointer, free);
+            // Where what holds the click's point lies off that axis, the click goes there at its
+            // own angle (N-157, ruling 2); lying on it, the direction holds as before.
+            let (to, axis) = if self.blank_held && to != pointer { (pointer, None) } else { (to, axis) };
             return Some(Next::Line(NextLine { from, to, axis, length: None, angle: None }));
         }
         let (length, angle) = match read_line_size(text) {
