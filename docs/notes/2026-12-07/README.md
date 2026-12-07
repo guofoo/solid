@@ -992,3 +992,28 @@ tree) count for `6a63bd06`.
   `close1` (the demos, then the changelog's commit) and `refgone2`; `refgone`'s
   chain (the app's crate). **Waiting for a place:** the engineer of `smalls1`; the
   fresh engineer of `close2` (`close2-brief.md`).
+
+## State at 15:04 by the clock: `close1`'s changelog commit is in (`3543fbbe`) and with review AK; `close2` started; the release check's hour (N-183)
+
+- **`close1`**: the engineer handed back at 15:03 (`close1-handback-6.md`): the
+  changelog's commit `3543fbbe` (the changelog alone), the whole runs on `e2c44c40`
+  green (the app's crate 1050, 34 demos, the file tests 3 and 7). It is released.
+  **Review AK's fourth read** (started 14:56; it builds `main` to compare) has the
+  hash; `close1` merges on "clean to merge" and stays out on "not clean to merge".
+- **`close2`** (N-182, 1): a fresh engineer (Opus 5.5) started at 15:04 on the branch
+  `close2` cut at `3543fbbe`, in `.worktrees/v015` (`close2-brief.md`).
+- **Decision N-183**: the release check starts when the old chain has ended and
+  `close1` is merged or refused, and at 16:00 at the latest. The script is
+  `release-check-v0.34.2.sh` (v0.34.1's steps: build, 34 demos, the whole suite, four
+  more runs of v0.34's demo, the model's crate with the solver comparison, the
+  volumes), run as a task of mine in `.worktrees/gate`. v0.34.1's took 113 minutes
+  alone. While it runs a worker may read and write and starts no build, test or app.
+- **What v0.34.2 will not hold:** `refgone2` (so the tenth by-hand session's worst
+  finding, an edge called gone, is not repaired in it: **the changelog's intro says it
+  is and must be corrected at the tag**), `smalls1`, `close2`, `redraw1`. My draft
+  of the release's known problems is in the scratchpad (`v0342-known-draft.md`).
+- **`refgone2`'s engineer** was told at 15:01 to start no whole run of a crate before
+  the check.
+- **At work, five:** review AK (`close1` against `main`); review AG (`refgone2`);
+  the engineers of `refgone2` and `close2`; `refgone`'s chain (its demos).
+  **Waiting for a place:** the engineer of `smalls1`. Decisions run to N-183.
