@@ -486,31 +486,52 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   Line 1, and was given no direction" where its last corner is on a line or an axis; otherwise
   only that it is already held.
 - A close within 2 degrees of an axis is answered by one function for the cue, the click and
-  Return (N-168, N-169, N-170, N-172), in every tool that closes a chain on its first corner (the
+  Return (N-168, N-169, N-170, N-172, N-177), in every tool that closes a chain on its first corner (the
   Line, by a click, by Return or by a typed length that lands there, and the Path, by its click
   on the first corner, where that click closes the path; the Path's Return keeps the path open),
   whatever the number of sides, an arc among them or not.
-  In this order: (a) a last corner on the closing axis to the model's smallest length, 0.000001
-  mm, is square already; (b) where the last corner can be moved alone and a little, it is
-  moved, however little, so that the solver has nothing to move: along the side before it,
-  which must be a clicked line (no typed length), not parallel to the closing axis, keeping its
-  direction and a length, the last corner tied to nothing, and the move no more than a click
-  squared at the band's edge would make, the closing side's length x tan 2 degrees (1.4 mm on
-  40); (c) where it cannot be so moved, the close is square already only where the last
-  corner's distance from the closing axis through the first corner reads as nothing at the
-  digits the cue and the receipt use (0.000 mm), and otherwise not squared (N-172: no decision
-  of the band reads an angle; an angle that reads 0.000 degrees on a metre is 0.008 mm). Square
-  already, the direction is kept and ruling 1 answers: where typed lengths hold the side, the
-  long one running back gives way, named with the value typed. A close square already asks the
-  solver for less than 0.0005 mm across the axis, and what takes it up is not said. No sentence
-  says a difference that reads as nothing: a move that reads 0 mm is made and not said, and the
-  cue then says only the axis. Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
+  A close hands the solver nothing it has not been told the size of (N-177). In this order,
+  with the last corner's distance from the closing axis through the first corner: (a) within
+  the model's smallest length, 0.000001 mm, the close is square already; (b) where the last
+  corner can be moved alone onto the closing axis, to a place found without a solve, no
+  further than a click squared at the band's edge would move it (the closing side's length x
+  tan 2 degrees, 1.4 mm on 40), it is moved, however little, so that the solver has nothing to
+  move, the last corner tied to nothing: along the side before it, where that is a clicked line
+  (no typed length), not parallel to the closing axis, keeping its direction and a length; or,
+  only where the distance reads as nothing at the digits the cue and the receipt use (0.000
+  mm), swung about the corner before it where the side before has a typed length and no held
+  direction (not squared, no typed angle), to the nearer place on the axis at that length;
+  (c) otherwise the close is square already only where the distance reads as nothing, the last
+  corner is tied to nothing and the chain is typed in full (every side before the closing one
+  with its typed length and a held direction, squared or a typed angle), so that nothing has a
+  freedom to slide with; (d) otherwise it is not squared. No decision of the band reads an
+  angle (an angle that reads 0.000 degrees on a metre is 0.008 mm). Square already, the
+  direction is kept and ruling 1 answers: where typed lengths hold the side, the long one
+  running back gives way, named with the value typed, by less than 0.0005 mm. No sentence says
+  a difference that reads as nothing: a move that reads 0 mm is made and not said, and the cue
+  then says only the axis. Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
   the first corner is saved with the last corner at (-70, 10) and every other where it was
   clicked (before, the first and the last both went to x = -70.5), and from the origin, (30,0),
   (30,40), (-1,40) puts the last corner at (0, 40). The closing click's cue says it: "Segment
   40 mm, vertical, 4 corners. A click here closes the outline and moves the last corner 1 mm
   to (-70, 10)", and a close by Return says it in its receipt: "... The last corner moved 1 mm
-  to (-70, 10) so that the closing side is vertical".
+  to (-70, 10) so that the closing side is vertical". Review AK's AK-1, on the hidden window
+  (its own script): from the origin, 30 typed to the right, 40 up, 30.15 typed with the pointer
+  at (0, 37), and the pointer on the first corner, read "Segment 37 mm, vertical, 4 corners. A
+  click here closes the outline" on `b5d4f334`'s build, said nothing more by Return, and saved
+  the last corner at (0, 36.996252), 0.004 mm from where it was drawn (in the harness, with Alt
+  held at 0.05 degrees, 0.129 mm): (c) had called it square already and the solver swung it. It now reads "Segment 36.996 mm,
+  vertical, 4 corners. A click here closes the outline and moves the last corner 0.004 mm to
+  (0, 36.996)", Return reads "Outline added: 1 horizontal, 2 vertical, 3 length dimension, 1
+  coincident with the origin. The last corner moved 0.004 mm to (0, 36.996) so that the closing
+  side is vertical" (the click the same without the sentence), and the file holds (0,
+  36.996252) and the typed 30.15; Length 1 from 30 to 32 is then refused, by Return and by a
+  click: "Refused: the constraints cannot all hold. Conflicts with Vertical: Line 2, Vertical:
+  Line 4, Length 1 = 32 mm, Length 3 = 30.15 mm". With Alt at 0.05 degrees the cue reads
+  "Segment 39.845 mm, vertical" and Return "... The last corner moved 0.129 mm to (0, 39.845)
+  so that the closing side is vertical". Where the circle of the typed length does not reach
+  the axis (29.9996 with Alt), or the swing is beyond the bound (a closing side of 2 mm, a
+  swing of 0.152 mm), the close is not squared and said.
 - In every other case the close is not squared: no corner moves, the closing side gets no
   direction, its cue says its angle, and a close by Return says "... The closing side is 1.432
   degrees off vertical and was not squared". Review Z's chains: 31 typed to the left from
@@ -521,10 +542,15 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   (-40, -30) (-69, -20) (-69, 10), saved the first corner at -69.333; it now saves the corners
   as clicked, with the cue "Segment 40.012 mm at -91.432 degrees". (0, 0) (30, 0) (2, 20) (1,
   40) moved the last corner 20 mm to (0, 60) and said so; it is now left as clicked, at -91.432
-  degrees. A typed length is the designer's word: an inference does not change it or move a
-  corner to keep it. Where the last corner is tied to something, or the side before it is an
-  arc (one arc and its closing side, a D, included), the close is not squared either, by a
-  click and by Return alike. Review Z's seventh read: the D, (-70, -30), an arc to (-69, 10)
+  degrees. A typed length is the designer's word: an inference does not change it, and where
+  the close swings the last corner to keep it ((b) above), the cue and the receipt say so
+  wherever the move reads as more than nothing. Where the last corner is tied to something,
+  or the side before it is an arc (one arc and its closing side, a D, included), or a side of
+  the chain was clicked, the close is not squared either (unless (a) or (b) answers), by a
+  click and by Return alike; a hair that reads as nothing included (N-177: N-172 called that
+  square already). Typed 20, 10 and 20.0001 back is square already (typed in full), and with
+  the 10 clicked it reads "Segment 10 mm at -89.999 degrees, 4 corners" and by Return "...
+  The closing side is 0.001 degrees off vertical and was not squared". Review Z's seventh read: the D, (-70, -30), an arc to (-69, 10)
   through (-64, -10), and Return, read "Outline added: 1 vertical" and moved the first corner
   0.59 mm; it now reads "Added closed outline. The closing side is 1.432 degrees off vertical
   and was not squared" and saves (-70, -30) and (-69, 10), as its click does (cue "Segment
@@ -545,9 +571,15 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   10), and at 22 at (1.999, 10), as typed. "1 degree" is said so.
 - The words of a close left unsquared (N-172) never read as nothing and never read as the
   axis: Return's receipt gives the angle off the axis where it reads as more than nothing, and
-  otherwise the last corner's distance from the axis; the cue gives the side's angle, except
-  where that angle reads as an axis's (0, 90, -90, 180, -180), where it gives the distance. One
-  function makes both. Typed 1000, 500 and 1000.001 back is left unsquared as 20, 10 and 20.001
+  otherwise the last corner's distance from the axis where that reads as more than nothing,
+  and otherwise "less than 0.001 mm off vertical" (N-177); the cue gives the side's angle,
+  except where that angle reads as an axis's (0, 90, -90, 180, -180), where it gives the
+  distance, or "less than 0.001 mm". One function makes both. A last corner tied to a fixed
+  line 0.0003 mm off over 1000 mm, from a free start, reads "Segment 1000 mm, less than 0.001
+  mm off vertical, 4 corners" and by Return "Outline added: 2 horizontal, 1 vertical, 1
+  coincident. The closing side is less than 0.001 mm off vertical and was not squared"; a
+  closing side of 0.5 mm held 0.0004 mm off by a fixed point read "vertical" and now reads "at
+  -89.954 degrees" and "0.046 degrees off vertical". Typed 1000, 500 and 1000.001 back is left unsquared as 20, 10 and 20.001
   is (before, its angle, 0.0001 degrees, read 0 and it was taken as square): on the hidden
   window, typed "1000 0", "500 90" and "1000.001 180", the cue on the first corner reads
   "Segment 500 mm, 0.001 mm off vertical, 4 corners. A click here closes the outline", Return
@@ -573,13 +605,19 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   before `close1` (`3f7afaa3`), the click says "A path needs at least three different corners"
   and the path goes on; an arc and two corners close a D ("Segment 40.012 mm at -91.432
   degrees, 2 corners. A click here closes the path"), answered by the same rule as the Line's.
-- The limit N-172 accepts: a last corner tied to a fixed line that slants to the closing axis,
-  the first corner unable to move (on the origin), off the axis by a hair that reads as nothing,
-  is square already, and the solver slides it along its line by the hair over the sine of the
-  slant: 0.0004 mm off, with the line at 30 degrees it moves 0.001 mm (the corner before it
-  following across by 0.001 mm), at 5 degrees 0.005 mm. It stays on its line, the closing side
-  is vertical, and nothing says the slide. Not repaired: a rule that knew the slant would cost
-  the cue a solve.
+- The limit N-172 accepted is withdrawn (N-177): a last corner tied to a fixed line that
+  slants to the closing axis, from the origin, a hair off that reads as nothing, was square
+  already and the solver slid it along its line, unsaid (0.0004 mm off: 0.001 mm at 30
+  degrees, 0.005 mm at 5); a typed side at a slant (AK-1) and a fixed circle did the same. A
+  tied last corner a hair off is now left unsquared and said, and no corner moves: the line at
+  30 and at 5 degrees, 0.0004 mm off over 40, reads "Segment 40 mm at -89.999 degrees, 4
+  corners" and by Return "Outline added: 2 horizontal, 1 vertical, 1 coincident, 1 coincident
+  with the origin. The closing side is 0.001 degrees off vertical and was not squared", every
+  corner saved where it was drawn; a fixed circle crossing the axis at 30 degrees the same.
+- The Path's refusals of a click on its first corner are said in the engine's words, without
+  "Outline 1: ", as the Line's always were (the click asks the engine's test before the add,
+  N-173): "A path needs at least three different corners", "The outline encloses no usable
+  area", "The outline crosses itself", "Two sides of the outline overlap."; the path goes on.
 - Held by a table of 236 cells on the saved file: the shaft, the L, a U, a staircase of 20 and a
   chain with a typed angle, by the close (Return, a click on the first corner, a typed length
   that lands on it), by the closing side's axis (as drawn and turned a quarter), as closed and
@@ -598,7 +636,7 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   (free, the origin): the saved corners the cue's, every corner but the last where it was, the
   closing side's direction the one the cue named, and Return's sentence. Each condition out
   fails cells of it: typed 8, a line 8, tied 8, keeps its direction and a length 8, the bound
-  24, square already to the smallest length 4 (counted at N-168); the D's close let past the
+  24 (counted at N-168); the D's close let past the
   one answer 4 (the D by Return); a move that reads 0 mm said 8, or left to the solver 20.
   Not parallel fails none, as the bound and the kept direction each hold that case too. 18
   cells through the window's click (review AF's two cases; review Z's typed, typed from the
@@ -627,7 +665,18 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   that reads 0 as square) fails 164 of the 182, 8 of the twelve, 10 of the window's four cells'
   and 41484 of the 96024; the cue's distance words out fails 36, 2, 4 and 41490; the cue's
   promise back to two corners for the Path fails the Path's cell and 28 of the 182 (the
-  retracing close promised).
+  retracing close promised); counted on N-172's tree. N-177 adds 50 cells (AK-1's rows: 30.15
+  toward (0, 37), sides typed at 2.5, 3, 30 and 45 degrees a hair either side of the axis,
+  toward (0, 30), with Alt at 0.5 and 0.05 degrees, the circle short of the axis, the swing
+  beyond the bound, the 40 clicked, both clicked; a side before typed with its angle; 20, 10,
+  20.0001 typed in full beside the 10 clicked; a fixed point, a fixed circle and a 0.5 mm side
+  held a hair off; (a) alone, from a free start and the origin; by a click and by Return: the
+  corners, the direction, the cue and the receipt word for word, the one check), the withdrawn
+  limit's four cells, and the Path's and the Line's refusals; the 182 and the 96024 now ask (c)
+  and (d). Each out, on N-177's tree: (a) fails 4 of the 50 (12 lines) and an older test's last
+  corner tied on the axis from the origin; (b)'s swing 28 of the 50 (112 lines); (c)'s "typed in full" 6
+  of the 50 (26 lines) and 24 of the 182 (96 lines); (d)'s "less than" 54 of the 182 (162
+  lines) and 30528 of the 96024; a typed angle as a held direction 4 of the 50 (10 lines).
 - Changed receipts: the typed square chain of sketch9's 15 ("2 horizontal, 1 vertical, 3 length
   dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The length of Line 3, 20 mm,
   follows from the close and was not added", Line 4 where a line was drawn before; 9 cells),
