@@ -107,12 +107,14 @@ fn closing_across(segments: &[Typed]) -> usize {
     if end[0].abs() > end[1].abs() { 1 } else { 0 }
 }
 
-/// N-168, 3, by hand: of the segments not parallel to the closing side, those that run back
-/// across it (against the first of them), the longest, the later of two equal.
+/// N-168, 3 and N-181, 1, by hand: of the segments that run across the closing side by at least
+/// as much as they run along it, those that run back (against the first of them), the longest,
+/// the later of two equal.
 fn traded(segments: &[Typed]) -> usize {
     let across = closing_across(segments);
     let run = |k: usize| unit(segments[k].degrees)[across] * segments[k].length;
-    let crossing: Vec<usize> = (0..segments.len()).filter(|&k| run(k).abs() > 1e-9).collect();
+    let run_along = |k: usize| unit(segments[k].degrees)[1 - across] * segments[k].length;
+    let crossing: Vec<usize> = (0..segments.len()).filter(|&k| run(k).abs() > 1e-9 && run(k).abs() >= run_along(k).abs() * (1. - 1e-9)).collect();
     let forward = run(crossing[0]).signum();
     let mut back: Vec<usize> = crossing.into_iter().filter(|&k| run(k) * forward < 0.).collect();
     back.sort_by(|&x, &y| segments[x].length.total_cmp(&segments[y].length).then(x.cmp(&y)));
@@ -181,6 +183,7 @@ fn draw_read(segments: &[Typed], close: Close) -> (Document, ItemId, String, Vec
 /// The cue with the pointer on the first corner `first`, where a click closes the chain: the
 /// side it draws, from where and along what, and the words. The pointer is left there.
 fn closing_cue(d: &mut Drawing, first: P2) -> CloseCue {
+    super::PICKS.with(|p| p.borrow_mut().clear());
     d.hover(first);
     assert!(d.blank_click_closes(), "a click on the first corner closes: {}", d.status());
     let Some(super::super::next::Next::Line(line)) = d.next_line("", false) else { panic!("no closing side cued") };
@@ -188,13 +191,14 @@ fn closing_cue(d: &mut Drawing, first: P2) -> CloseCue {
     (line.from, line.axis, d.status())
 }
 
-/// N-172 (3) and (5), N-177: one check over a close, from its saved document. `drawn`: the corners in
-/// the order drawn; `cue`: the cue with the pointer on the first corner (for a close by Return
-/// too: a click there would have closed it by the same function); `by_click`: whether that cue
-/// was the act's. (i) Every corner is where it was drawn, to what reads as nothing, but the last
-/// corner where the act said it moved (the click's cue drew from where it is saved; Return's
-/// receipt says the move to the digit) and a corner that follows a typed length the receipt
-/// names. (iii) Wherever the cue named an axis, the saved closing side reads on it, and the
+/// N-172 (3) and (5), N-177, N-181 (3): one check over a close, from its saved document.
+/// `drawn`: the corners in the order drawn; `cue`: the cue with the pointer on the first corner
+/// (for a close by Return too: a click there would have closed it by the same function);
+/// `by_click`: whether that cue was the act's. (i) Every corner is where it was drawn, to what
+/// reads as nothing, but the last corner where the act said it moved (the click's cue drew from
+/// where it is saved; Return's receipt says the move to the digit); no exception for a corner
+/// that follows a length the receipt names (N-181, 3). (ii) The cue and the commit's trade pick
+/// one length to give way. (iii) Wherever the cue named an axis, the saved closing side reads on it, and the
 /// document holds its direction or the receipt says it is already held. (iv) No cue and no
 /// receipt says a difference that reads as nothing.
 fn close_claims(doc: &Document, id: ItemId, drawn: &[P2], cue: &CloseCue, by_click: bool, receipt: &str) -> Vec<String> {
@@ -202,7 +206,6 @@ fn close_claims(doc: &Document, id: ItemId, drawn: &[P2], cue: &CloseCue, by_cli
     let mut out = Vec::new();
     let ends = saved_ends(doc, id, None);
     let saved: Vec<P2> = drawn.iter().map(|&p| *ends.iter().min_by(|a, b| distance(**a, p).total_cmp(&distance(**b, p))).unwrap()).collect();
-    let named = receipt.find("The length of Line ").and_then(|k| receipt[k + 19..].split(',').next()?.parse::<usize>().ok());
     let last = drawn.len() - 1;
     for (k, (&p, &q)) in drawn.iter().zip(&saved).enumerate() {
         let moved = distance(p, q);
@@ -210,8 +213,7 @@ fn close_claims(doc: &Document, id: ItemId, drawn: &[P2], cue: &CloseCue, by_cli
         let said = k == last && if by_click { distance(cue.0, q) < 1e-6 } else {
             receipt.contains(&format!("The last corner moved {} mm to ({}, {})", n(moved), n(q[0]), n(q[1])))
         };
-        let follows = k > 0 && named.is_some_and(|j| k >= j);
-        if !said && !follows {
+        if !said {
             out.push(format!("corner {k} drawn at {p:?} is saved at {q:?}, {} mm away, and nothing says so", n(moved)));
         }
     }
@@ -228,6 +230,15 @@ fn close_claims(doc: &Document, id: ItemId, drawn: &[P2], cue: &CloseCue, by_cli
     for words in [cue.2.as_str(), receipt] {
         if words.contains(" 0 mm") || words.contains(" 0 degree") {
             out.push(format!("{words:?} says a difference that reads as nothing"));
+        }
+    }
+    // N-181 (2): the cue and the commit's trade ask one function for the length that gives way,
+    // and give one answer.
+    let picks = super::PICKS.with(|p| std::mem::take(&mut *p.borrow_mut()));
+    let cue_picks: Vec<Option<usize>> = picks.iter().filter(|p| p.0 == "cue").map(|p| p.1).collect();
+    if let Some(&first) = cue_picks.first() {
+        for (by, pick) in &picks {
+            if *pick != first { out.push(format!("the {by} picks {pick:?} to give way, the cue {first:?}")); }
         }
     }
     out
@@ -1183,7 +1194,7 @@ fn rz9_rounding_edge() {
                 let third = across == "0" && angle_nothing;
                 if third { less += 1; }
                 let says_less = |words: &str| words.contains("less than 0.001 mm off");
-                match close_square(start, last, axis, true, None, false) {
+                match close_square(start, last, axis, true, None, None) {
                     CloseSquare::Not if reads_axis(&cue) || nothing(&cue) || nothing(&receipt) =>
                         odd.push(format!("l {l} h {h:e}: Not, the cue {cue:?}, the receipt {receipt:?}")),
                     CloseSquare::Not if says_less(&receipt) != third || (says_less(&cue) && !third) =>
@@ -1191,7 +1202,7 @@ fn rz9_rounding_edge() {
                     CloseSquare::Not => {}
                     other => odd.push(format!("l {l} h {h:e}: tied, {other:?}")),
                 }
-                match close_square(start, last, axis, false, None, true) {
+                match close_square(start, last, axis, false, None, Some(1.)) {
                     CloseSquare::Already if across != "0" => odd.push(format!("l {l} h {h:e}: Already at {across} mm")),
                     CloseSquare::Not if across == "0" => odd.push(format!("l {l} h {h:e}: typed in full, Not at a distance that reads 0")),
                     CloseSquare::Moves(_) => odd.push(format!("l {l} h {h:e}: moved with nothing to move it along")),
@@ -1589,4 +1600,155 @@ fn the_path_s_refusals_on_its_first_corner_are_said_as_the_line_s() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// N-181: ruling 1's pick takes a typed length only on a side that runs back across the closing
+/// axis by at least as much as it runs along it, and (c) calls a hair square only where the
+/// length so picked takes it up by a move that reads as nothing (the hair times its side's
+/// length over its run across). Review AK's second read, every row of its table, typed in full
+/// with `<length> <angle>`: the wall leaning in 3 degrees (AK-2) with 27.907, 27.9066 and 27.91
+/// back; at 10 degrees; at 91 and 87 degrees; the wide one; two triangles (nothing can give way);
+/// the rectangle with 20.0004; a side at 45 degrees to the closing axis (kept, the measure
+/// decides) and one at 44.999 (left out); a side at 50 degrees with a hair the measure refuses
+/// and one it takes. From the origin and from a free start, by a click and by Return, on the
+/// saved document: every corner where it was drawn, to what reads as nothing; the closing
+/// side's direction; the cue and the receipt word for word; the one check; and the edit after
+/// (Length 1 two longer): every corner by hand from the lengths the file holds.
+#[test]
+fn n181_a_length_gives_way_only_on_a_side_that_runs_back_and_a_hair_only_where_it_takes_it_up() {
+    let n = crate::fields::show_number;
+    let c50 = |hair: f64| format!("{:.4} 140", (30. - hair) / 40f64.to_radians().cos());
+    // (the chain, the line that gives way: none where the close is not squared)
+    let rows: Vec<(Vec<String>, Option<usize>)> = [
+        (&["30 0", "40 93", "27.907 180"][..], Some(3)),
+        (&["30 0", "40 93", "27.9066 180"], Some(3)),
+        (&["30 0", "40 93", "27.91 180"], None),
+        (&["30 0", "40 100", "23.054 180"], Some(3)),
+        (&["30 0", "40 91", "29.302 180"], Some(3)),
+        (&["60 0", "20 93", "58.953 180"], Some(3)),
+        (&["30 0", "40 87", "32.093 180"], Some(3)),
+        (&["30 0", "573.2273 93"], None),
+        (&["30 0", "172.7654 100"], None),
+        (&["20 0", "10 90", "20.0004 180"], Some(3)),
+        (&["30 0", "42.4264 135"], Some(2)),
+        (&["30 0", "42.4271 134.999"], None),
+    ].into_iter().map(|(t, g)| (t.iter().map(|s| s.to_string()).collect(), g))
+        // At 50 degrees to the axis: a hair of 0.0004 the measure refuses (0.0004 / sin 50 reads
+        // 0.001), and 0.0003 it takes.
+        .chain([(vec!["30 0".to_owned(), c50(0.0004)], None), (vec!["30 0".to_owned(), c50(0.0003)], Some(2))])
+        .collect();
+    let unit = |h: f64| { let (s, c) = h.to_radians().sin_cos(); let clean = |v: f64| if v.abs() < 1e-12 { 0. } else { v }; [clean(c), clean(s)] };
+    let parse = |t: &str| { let mut it = t.split(' ').map(|v| v.parse::<f64>().unwrap()); (it.next().unwrap(), it.next().unwrap()) };
+    let mut failures = Vec::new();
+    let mut cells = 0;
+    let mut seen = Vec::new();
+    for (texts, gives) in &rows {
+        let sides: Vec<(f64, f64)> = texts.iter().map(|t| parse(t)).collect();
+        for s in [[0., 0.], [-70., -30.]] {
+            for close in [Close::Click, Close::Return] {
+                cells += 1;
+                let origin = s == [0., 0.];
+                let cell = format!("{}, {}, {close:?}", texts.join(", "), if origin { "from the origin" } else { "free start" });
+                let mut doc = Document::new();
+                let id = doc.add_sketch(Plane::Xy);
+                let mut steps = vec![Step::P(s)];
+                steps.extend(sides.iter().map(|&(l, h)| Step::TypedAngle(l, h)));
+                let (receipt, drawn, read) = draw_steps(&mut doc, id, &steps, close);
+                let doc = saved(&doc);
+                failures.extend(close_claims(&doc, id, &drawn, &read, close == Close::Click, &receipt).into_iter().map(|f| format!("{cell}: {f}")));
+                let (first, last) = (drawn[0], *drawn.last().unwrap());
+                // Every corner where it was drawn, to what reads as nothing.
+                let got = saved_ends(&doc, id, None);
+                let closest = |p: P2| *got.iter().min_by(|a, b| distance(**a, p).total_cmp(&distance(**b, p))).unwrap();
+                for p in &drawn {
+                    if n(distance(closest(*p), *p)) != "0" { failures.push(format!("{cell}: the corner drawn at {p:?} is saved at {:?}", closest(*p))); }
+                }
+                let squared = gives.is_some();
+                let direction = direction_on(&doc, id, closest(last), closest(first));
+                if direction != squared.then_some(Axis::Vertical) { failures.push(format!("{cell}: the closing side holds {direction:?}")); }
+                // The cue, by hand.
+                let (dx, dy) = (first[0] - last[0], first[1] - last[1]);
+                let tail = if squared { ", vertical".to_owned() } else {
+                    let degrees = dy.atan2(dx).to_degrees();
+                    if !["90", "-90"].contains(&n(degrees).as_str()) { format!(" at {} degrees", n(degrees)) }
+                    else if n(dx.abs()) == "0" { ", less than 0.001 mm off vertical".to_owned() } else { format!(", {} mm off vertical", n(dx.abs())) }
+                };
+                let cue = format!("Segment {} mm{tail}, {} corners", n(dx.hypot(dy)), drawn.len());
+                if read.2 != cue || read.1 != squared.then_some(Axis::Vertical) { failures.push(format!("{cell}: the cue {:?} along {:?}; want {cue:?}", read.2, read.1)); }
+                // The receipt, by hand: the sides' directions and sizes, the closing side's, then
+                // the length that gives way, or the close left unsquared (by Return).
+                let along = |h: f64, a: f64| (h - a).rem_euclid(180.) == 0.;
+                let horizontal = sides.iter().filter(|s| along(s.1, 0.)).count();
+                let vertical = sides.iter().filter(|s| along(s.1, 90.)).count() + squared as usize;
+                let angles = sides.iter().filter(|s| !along(s.1, 0.) && !along(s.1, 90.)).count();
+                let lengths = sides.len() - squared as usize;
+                let made: Vec<String> = [(horizontal, "horizontal"), (vertical, "vertical"), (lengths, "length dimension"), (angles, "angle dimension"), (origin as usize, "coincident with the origin")]
+                    .into_iter().filter(|(k, _)| *k > 0).map(|(k, name)| format!("{k} {name}")).collect();
+                let sentence = match (gives, close) {
+                    (Some(j), _) => format!(". The length of Line {j}, {} mm, follows from the close and was not added", crate::fields::full_number(sides[j - 1].0)),
+                    (None, Close::Return) => {
+                        let off = (dx.abs() / dy.abs()).atan().to_degrees();
+                        format!(". The closing side is {} and was not squared", if n(off) != "0" { format!("{} degrees off vertical", n(off)) }
+                            else if n(dx.abs()) != "0" { format!("{} mm off vertical", n(dx.abs())) } else { "less than 0.001 mm off vertical".to_owned() })
+                    }
+                    _ => String::new(),
+                };
+                let want = format!("Outline added: {}{sentence}", made.join(", "));
+                if receipt != want { failures.push(format!("{cell}: receipt {receipt:?}, want {want:?}")); }
+                // The edit after: Length 1 two longer. By hand from the saved first corner: the
+                // typed lengths walked, the one that gave way solved so that the last corner is
+                // on the vertical through the first; unsquared, every length as typed.
+                let mut doc = doc;
+                let Some((cid, v)) = length_on(&doc, id, closest(first), closest(drawn[1])) else { failures.push(format!("{cell}: no Length 1")); continue };
+                let result = doc.sketch_set_dimension(id, cid, v + 2.);
+                let doc = saved(&doc);
+                let ends = saved_ends(&doc, id, None);
+                let start = *ends.iter().min_by(|a, b| distance(**a, first).total_cmp(&distance(**b, first))).unwrap();
+                let mut lengths: Vec<f64> = sides.iter().map(|s| s.0).collect();
+                lengths[0] += 2.;
+                if let Some(j) = gives {
+                    let sum: f64 = (0..sides.len()).filter(|&i| i != j - 1).map(|i| lengths[i] * unit(sides[i].1)[0]).sum();
+                    lengths[j - 1] = -sum / unit(sides[j - 1].1)[0];
+                }
+                let mut want = vec![start];
+                for (i, &(_, h)) in sides.iter().enumerate() {
+                    let p = *want.last().unwrap();
+                    want.push([p[0] + lengths[i] * unit(h)[0], p[1] + lengths[i] * unit(h)[1]]);
+                }
+                let bad: Vec<String> = want.iter().filter(|p| ends.iter().all(|q| distance(*q, **p) > 1e-6)).map(|p| format!("{p:?}")).collect();
+                if result.is_err() || !bad.is_empty() {
+                    failures.push(format!("{cell}: Length 1 at {}: {result:?}; no saved corner at {}; saved {ends:?}", v + 2., bad.join(" ")));
+                }
+                seen.push(format!("{cell}: cue {:?}; receipt {receipt:?}; then Length 1 at {}: {}", read.2, v + 2., ends.iter().map(|p| format!("({}, {})", n(p[0]), n(p[1]))).collect::<Vec<_>>().join(" ")));
+            }
+        }
+    }
+    println!("{}", seen.join("\n"));
+    assert_eq!(cells, 14 * 4);
+    assert!(failures.is_empty(), "{} lines of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// N-181 (1), the pick alone: each side its typed length (none for a click) and its run; the
+/// closing axis vertical. A side at 45 degrees is kept whatever its last bit; one at 44.999 (heading 134.999) is
+/// left out; a side along the axis never gives way; the first that remains says forward.
+#[test]
+fn n181_the_pick() {
+    let at = |l: f64, h: f64| { let (s, c) = h.to_radians().sin_cos(); (Some(l), [l * c, l * s]) };
+    let click = |run: P2| (None, run);
+    let cases: Vec<(&str, Vec<(Option<f64>, P2)>, Option<usize>)> = vec![
+        ("the leaning wall: the top", vec![at(30., 0.), at(40., 93.), at(27.907, 180.)], Some(2)),
+        ("a triangle: none", vec![at(30., 0.), at(573.2273, 93.)], None),
+        ("45 degrees: kept", vec![at(30., 0.), at(42.4264, 135.)], Some(1)),
+        ("45 degrees the other way: kept", vec![at(30., 0.), at(42.4264, 225.)], Some(1)),
+        ("44.999 degrees: left out", vec![at(30., 0.), at(42.4271, 134.999)], None),
+        ("the longest of two running back", vec![at(30., 0.), at(10., 90.), at(10., 180.), at(5., 90.), at(20., 180.)], Some(4)),
+        ("the later of two equal", vec![at(30., 0.), at(15., 180.), at(5., 90.), at(15., 180.)], Some(3)),
+        ("a clicked side gives nothing way", vec![at(30., 0.), at(40., 90.), click([-30., 0.])], None),
+        ("the first remaining says forward", vec![at(40., 93.), at(30., 180.), at(40., 90.), at(30., 0.)], Some(3)),
+    ];
+    for (name, sides, want) in cases {
+        assert_eq!(gives_way(&sides, Axis::Vertical), want, "{name}");
+        let turned: Vec<(Option<f64>, P2)> = sides.iter().map(|&(l, r)| (l, [-r[1], r[0]])).collect();
+        assert_eq!(gives_way(&turned, Axis::Horizontal), want, "{name}, turned");
+    }
 }
