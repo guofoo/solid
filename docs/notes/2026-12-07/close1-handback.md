@@ -171,3 +171,36 @@ and carries no direction; with a direction on it the kept-direction check answer
 first, which is why no cell needs it. A guard with no cell of its own is acceptable if
 that is all it is; reviewer Z has been asked to find a chain only it catches. Review Z
 has `3f7afaa3` to read last. The engineer's place is free.
+
+## The first engineer's last hand-back (10:22): released after the third round (N-172)
+
+`.worktrees/v015` is clean at `38709520`. Nothing it started is running: it stopped
+its app-crate run with its own task's stop.
+
+**App crate on `38709520`:** stopped with 1022 of about 1036 tests passed and none
+failed (log `scratchpad/exact2/f8/n169-app.log`). About 14 tests were still running,
+all of them over 60 seconds. The demos and the model's file tests were not run.
+
+**On `5de03919`:**
+- **Rule-outs** (failing cells): D bypass: 4 of 188. Path outside the one answer: 2 of
+  18, and the 188 table stops at its first Path cell. Path off the list: 2 of 18, and
+  the 188 table stops at its list check. Band out: 6 of 10; band by the angle alone: 2
+  of 10. A move that reads 0 mm said: 8+2; not made: 20+2.
+- **Window:** the D, the Path tool and 20.00001 / 20.0001 / 20.001 with the edit after
+  all came out as the changelog says.
+
+**For the next engineer:**
+- **Cue:** for the Line and the Path it comes from `next_line`, then
+  `click_closes_at`, then `closing_line`. The words are `on_curve_status` in
+  `sketch_ui.rs`. `square_the_close` serves the add.
+- **Tables in `close_tests.rs`:** 236 from `chains()`, 188 from `closing_tools()` ×
+  `BEFORES`, 18 from the window table's `cases`. A cell is a new entry in one of
+  those lists. The 7 close tests take about 6 s; the sketch module takes about 2 min.
+- **Traps:** the Path's Return keeps the path open, so it is not a close. Window
+  clicks land on whole pixels, about 0.3 mm, so a hair-off corner can only be typed.
+  `run2.py` (the rule-out runner) edits the source files and restores them, so commit
+  nothing while it runs.
+
+**The architect's reading:** the whole crate was 1022 passed and none failed when
+stopped, which is a fair baseline for the next engineer and not a pass. The engineer
+built three rounds to rulings of mine that each left an edge; F2 was its own. Released.
