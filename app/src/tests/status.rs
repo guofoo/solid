@@ -14,29 +14,32 @@ impl Drop for Count {
 
 thread_local! { static COUNT: Count = Count::default(); }
 
-thread_local! { static PARTS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
+thread_local! { static PIECES: std::cell::RefCell<Option<(Vec<String>, Vec<String>)>> = const { std::cell::RefCell::new(None) }; }
 
-/// The failing parts' sentences about to be written, one value a part (refreshflake2): two
-/// parts may say the same words (two boxes made alike, failing alike), each once.
-pub(crate) fn parts_said(parts: &[String]) {
-    PARTS.with(|p| *p.borrow_mut() = parts.to_vec());
+/// The status about to be written, as its pieces (status1, N-137): each part's sentence of the
+/// health, and the rest (the receipt, the notices, what workers reported). Two parts may say
+/// the same words (two boxes made alike, failing alike): each piece is checked alone, with
+/// nothing cut out of the joined text.
+pub(crate) fn composed<'a>(health: &[String], rest: impl Iterator<Item = &'a str>) {
+    PIECES.with(|p| *p.borrow_mut() = Some((health.to_vec(), rest.map(str::to_owned).collect())));
 }
 
 pub(crate) fn check(text: &str) {
     COUNT.with(|n| n.0.set(n.0.get() + 1));
-    let parts = PARTS.with(|p| p.borrow().clone());
-    // Each part's sentence is checked alone, and the rest of the status alone.
-    let mut rest = text.to_owned();
-    for part in parts.iter().filter(|p| !p.is_empty()) {
-        no_sentence_twice(part, text);
-        rest = rest.replacen(part.as_str(), "\u{1}", 1);
-    }
     let mut seen = std::collections::HashSet::new();
-    for piece in rest.split('\u{1}') { sentences(piece, text, &mut seen); }
-}
-
-fn no_sentence_twice(piece: &str, text: &str) {
-    sentences(piece, text, &mut std::collections::HashSet::new());
+    match PIECES.with(|p| p.borrow_mut().take()) {
+        Some((health, rest)) => {
+            // Each piece repeats nothing of itself. Two rows can say the same words of
+            // themselves (a seed's omission and its repeat's); which row a piece speaks of is a
+            // value (`Holds`, the tree's order), not text.
+            for piece in &rest { sentences(piece, text, &mut Default::default()); }
+            // A part's sentence repeats nothing of itself. Two parts, or the receipt and a part,
+            // can say the same words of different rows (two alike parts; Fillet 1 selected beside
+            // Fillet 2 failing alike): which row each speaks of is a value (`Holds`), not text.
+            for part in health.iter().filter(|p| !p.is_empty()) { sentences(part, text, &mut Default::default()); }
+        }
+        None => sentences(text, text, &mut seen),
+    }
 }
 
 fn sentences<'a>(piece: &'a str, text: &str, seen: &mut std::collections::HashSet<&'a str>) {

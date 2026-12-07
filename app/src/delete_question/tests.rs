@@ -187,11 +187,11 @@ fn the_bushings_fillet_goes_alone_and_its_receipt_stays_when_the_part_is_built_a
     let volume = built(&mut app, &mut cx, "the Fillet deleted");
     assert!((volume - 48974.71).abs() < 0.01, "{volume}");
     assert!(id(&app, "Hole 2").is_some() && id(&app, "Fillet 1").is_none());
-    // The receipt stands; a build's notice follows it, never in its place (holes6's one rule,
-    // `App::build_status`).
+    // The receipt stands. Cut 1 removes no material: a notice that says something did nothing
+    // is health and follows the receipt while it stands (N-165), so Delete's hint, said only
+    // while nothing follows the receipt, is not.
     let settled = app.ui.label(&cx, ids!(status)).text();
-    // The hint after the receipt gives way to the notice (`EditStatus::receipt`).
-    let receipt = receipt.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&receipt);
-    crate::tests::status::receipt(receipt, &settled);
+    assert_eq!(receipt, "Removed Fillet 1. Shift+Delete removes the whole part");
+    crate::tests::status::receipt("Removed Fillet 1", &settled);
     assert_eq!(settled, "Removed Fillet 1. Cut 1: The cut removes no material");
 }

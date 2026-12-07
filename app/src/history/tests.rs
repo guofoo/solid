@@ -549,10 +549,13 @@ fn check_command_before_failed_hole(command: Command, click_face: bool) {
     let status = app.ui.label(&cx, ids!(status)).text();
     assert!(app.s.history.row(bore).unwrap().reason().is_some());
     assert!(app.s.history.row(last).unwrap().reason().is_none());
+    // Union 1 suppressed is not built: the claim says so (status1, review AD finding 2).
+    let built = if matches!(command, Command::Delete) { "Every other feature of Part 1 is built" }
+        else { "Every other feature of Part 1 that is not suppressed is built" };
     assert!(
         status.starts_with(receipt)
             && status.contains("Hole 1 lost its face and failed")
-            && status.contains("and is left out. Every other feature of Part 1 is built"),
+            && status.contains(&format!("and is left out. {built}")),
         "{status} ({:?})",
         app.s.failures
     );
@@ -583,9 +586,12 @@ fn successive_build_reports_replace_the_detail_and_a_new_selection_ends_the_edit
         app.ui.label(&cx, ids!(status)).text(),
         "Added Box 1. Settled build detail"
     );
+    // A new command's words are the receipt the report follows (status1, N-137: the receipt
+    // lives until the next command writes one).
     app.command(&mut cx, Command::Pick(None, false));
+    let words = app.edit_status.as_ref().unwrap().answer.clone();
     app.build_status(&mut cx, "A later report".into());
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "A later report");
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), refresh::join_status(&[words.as_str(), "A later report"]));
 }
 
 #[test]

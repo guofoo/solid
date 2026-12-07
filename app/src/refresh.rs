@@ -17,29 +17,6 @@ pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
     status
 }
 
-impl State {
-    /// A validated edit may already have reported the failing feature and its
-    /// complete diagnostic. Keep independent consequences such as the surviving
-    /// body or a repair instruction when the display worker confirms that failure.
-    fn new_build_detail(&self, answer: &str, mut detail: String) -> String {
-        for (id, error) in &self.failures {
-            let reason = error.message.trim_end_matches('.');
-            let Some(item) = self.doc.item(*id) else { continue };
-            let about_row = answer.strip_prefix(&item.name)
-                .is_some_and(|rest| rest.starts_with([' ', ':', '.']));
-            if reason.is_empty() || !about_row || !answer.contains(reason) { continue; }
-            let failed = format!("{} failed. {reason}", item.name);
-            let known = if detail.contains(&failed) { failed.as_str() }
-                else if error.names_feature(&item.name) { reason } else { continue };
-            let Some((before, after)) = detail.split_once(known) else { continue };
-            if !before.is_empty() && !before.ends_with(". ") { continue; }
-            if !(after.is_empty() || after == "." || after.starts_with(". ")) { continue; }
-            detail = join_status(&[before.trim_end(), after.trim_start_matches('.').trim_start()]);
-        }
-        detail
-    }
-}
-
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     let name = path.as_ref().and_then(|p| p.file_name())
@@ -61,26 +38,46 @@ impl App {
         self.publish_answer(cx, text, true);
     }
 
+    /// A command's own words: the receipt, until the next command writes one (N-137). The
+    /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
-        let text = self.with_visit_notice(text);
+        // The cancellation said earlier in this input stays beside a later receipt: a value,
+        // set after the cancellation's own words were published, left out only where the
+        // receipt is those words said again, whole; a receipt that holds them among others
+        // keeps it (review AI, finding 7: a row renamed "Fillet cancelled").
+        let visit = self.visit_notice.clone().filter(|notice| notice != text);
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
-        self.edit_status = keep
-            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
-        self.show_status(cx, &text);
+        let holds = self.s.receipt_holds.take();
+        let mut edit = EditStatus::new(revision, text.to_owned(), keep, holds);
+        edit.visit = visit;
+        let rows = self.s.marked_rows();
+        edit.health = self.s.health(&rows, holds);
+        edit.notices = self.s.own_notice(&rows, holds);
+        self.edit_status = Some(edit);
+        self.show_edit_status(cx);
+    }
+
+    /// The receipt's words made again (a count that arrived after them, a hole's coordinates),
+    /// what follows them kept.
+    pub(crate) fn replace_receipt(&mut self, cx: &mut Cx, text: String) {
+        match self.edit_status.as_mut() {
+            Some(edit) => {
+                edit.answer = text;
+                self.show_edit_status(cx);
+            }
+            None => self.publish_answer(cx, &text, false),
+        }
     }
 
     pub(crate) fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
         self.hole_creation_notice = None;
         let text = if self.s.hole_picking() { self.s.feature_pick_message(text) } else { text };
-        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
-            Some(edit) => {
-                edit.answer = text;
-                edit.message()
-            }
-            None => text,
-        };
-        self.show_status(cx, &message);
+        if self.edit_status.as_ref().is_some_and(|e| e.revision == self.s.doc.revision()) {
+            self.replace_receipt(cx, text);
+        } else {
+            self.publish_answer(cx, &text, true);
+        }
     }
 
     /// A receipt that is not a row's (Save's, Undo's, Redo's) stands for its revision as a
@@ -89,18 +86,72 @@ impl App {
         self.publish_answer(cx, text, true);
     }
 
-    /// The one rule for what a build's notice may do to the status that stands: it follows
-    /// the receipt that stands for this revision (a row's, or Save's, Undo's or Redo's,
-    /// [`App::receipt`]) and never takes its place. With no receipt standing, it is the status.
+    /// What a worker reported (a worker that stopped, a moved centreline): it follows the
+    /// receipt and the health, and never takes their place, until the next receipt or report.
     pub(crate) fn build_status(&mut self, cx: &mut Cx, detail: String) {
-        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+        match self.edit_status.as_mut() {
             Some(edit) => {
-                edit.consequence = Some(self.s.new_build_detail(&edit.answer, detail));
-                edit.message()
+                // A later report takes the place of an earlier one.
+                edit.events = vec![detail].into_iter().filter(|d| !d.is_empty()).collect();
+                self.show_edit_status(cx);
             }
-            None => detail,
-        };
+            None => {
+                // No command has spoken yet: the report stands with the health after it.
+                let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
+                edit.health = self.s.health(&self.s.marked_rows(), Default::default());
+                edit.events = vec![detail];
+                self.edit_status = Some(edit);
+                self.show_edit_status(cx);
+            }
+        }
+    }
+
+    /// The status written from its pieces, joined once.
+    fn show_edit_status(&mut self, cx: &mut Cx) {
+        let Some(edit) = self.edit_status.as_ref() else { return };
+        let message = edit.message();
+        // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
+        if edit.holds.hint && !edit.follows() { self.s.delete_hint_shown = true; }
+        #[cfg(test)]
+        crate::tests::status::composed(&edit.health, std::iter::once(edit.receipt().as_str()).chain(edit.notices.iter().map(String::as_str))
+            .chain(edit.events.iter().map(String::as_str)));
         self.show_status(cx, &message);
+    }
+
+    /// The status made again from the state after a take or an edit: the health from the
+    /// tree's marks and notices, and the receipt's own row's full count where the tree shows it
+    /// (N-137, N-165). Nothing is kept from an earlier take. Written only when what follows the
+    /// receipt changed.
+    pub(crate) fn compose_status(&mut self, cx: &mut Cx) {
+        #[cfg(test)]
+        // The command's own words stay at the start (Delete's hint, said only while nothing
+        // follows them, may go when the health comes).
+        let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() && !e.answer.is_empty()
+            && self.ui.label(cx, ids!(status)).text().starts_with(&e.answer)).map(|e| e.answer.clone());
+        let rows = self.s.marked_rows();
+        let holds = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
+        let notices = self.s.own_notice(&rows, holds);
+        let Some(edit) = self.edit_status.as_mut() else {
+            // No command has spoken yet: the health is the status.
+            let health = self.s.health(&rows, Default::default());
+            let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
+            edit.health = health;
+            if edit.follows() {
+                self.edit_status = Some(edit);
+                self.show_edit_status(cx);
+            }
+            return;
+        };
+        let health = self.s.health(&rows, edit.holds);
+        let mut changed = health != edit.health;
+        edit.health = health;
+        changed |= notices != edit.notices;
+        edit.notices = notices;
+        if changed { self.show_edit_status(cx); }
+        #[cfg(test)]
+        if let Some(answer) = primary {
+            crate::tests::status::receipt(&answer, &self.ui.label(cx, ids!(status)).text());
+        }
     }
 
     pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
@@ -144,9 +195,12 @@ impl App {
         // once, after what the edit itself said (review I3, finding 12).
         let notes = self.s.doc.take_name_notes();
         if !notes.is_empty() {
-            let said = self.ui.label(cx, ids!(status)).text();
-            let text = if said.is_empty() { notes.join(". ") } else { format!("{}. {}", said.trim_end_matches('.'), notes.join(". ")) };
-            self.show_status(cx, &text);
+            // Said once, after what the edit itself said: part of its receipt.
+            let notes = notes.join(". ");
+            match self.edit_status.as_ref().map(|e| e.answer.clone()) {
+                Some(answer) => self.replace_receipt(cx, join_status(&[answer, notes])),
+                None => self.publish_answer(cx, &notes, true),
+            }
         }
         self.displayed_revision = self.s.doc.revision();
         let previous_root_revision = self.s.root_builds.revision;
@@ -255,6 +309,13 @@ impl App {
         }
         if let Some(error) = repair_error { self.show_status(cx, &error); }
         if let Some(error) = display_failure { self.build_status(cx, error); }
+        // An edit's status is made from the state it leaves, whether or not anything is
+        // built again for it (review AD, finding 3: an edit that writes nothing).
+        #[cfg(test)]
+        let composed = !crate::health::out("STATUS1_OUT_EDIT_COMPOSE");
+        #[cfg(not(test))]
+        let composed = true;
+        if composed && (edited || view_changed) { self.compose_status(cx); }
         self.cancel_stale_hole_points(cx);
     }
 

@@ -197,8 +197,9 @@ impl App {
             changed |= self.fail_unprepared_replacements(&reason);
             if !hole_worker_stopped && !edge_worker_stopped { failures.push(reason); }
         }
-        self.s.record_raw_failures(build_errors);
-        let failing = !failures.is_empty() || self.s.sayings.said;
+        // A row's failure is in the state (`failures`, the histories): the status's health reads
+        // it from there at the end of this take.
+        let failing = !failures.is_empty() || !build_errors.is_empty() || update_history;
         if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
             (failing && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
             self.refresh_document(cx, restored_support || (failing && self.s.doc.items().len() > combine::EAGER_DEPTH));
@@ -223,7 +224,8 @@ impl App {
                 self.status(cx, &self.s.picked_status());
             }
         }
-        self.publish_notices(cx, checked, failures, revolve_notices, false, changed);
+        let _ = checked;
+        self.publish_notices(cx, failures, revolve_notices, changed);
         if changed { self.refresh_selected_hole_count(cx); }
     }
 
@@ -253,8 +255,8 @@ impl App {
             }
             self.refresh_part_ready(cx);
         }
-        self.s.record_raw_failures(errors);
-        self.publish_notices(cx, checked, failures, Vec::new(), true, changed);
+        let _ = (errors, checked);
+        self.publish_notices(cx, failures, Vec::new(), changed);
         if changed { self.refresh_selected_hole_count(cx); }
     }
 
@@ -430,78 +432,29 @@ impl App {
         let Some(item) = self.s.doc.item(id) else { return };
         let selection = format!("Selected {}", item.name);
         let shown = self.ui.label(cx, ids!(status)).text();
-        if self.s.doc.is_hole_repeater(id) && self.edit_status.is_none()
+        if self.s.doc.is_hole_repeater(id) && self.edit_status.as_ref().is_none_or(|e| !e.edit)
             && (shown == selection || shown.starts_with(&format!("{selection}. ")))
             && self.s.copies_cut(id).is_some() {
-            self.show_status(cx, &self.s.gesture_status());
+            let words = self.s.gesture_status();
+            if let Some(edit) = self.edit_status.as_mut() { edit.holds = self.s.receipt_holds.take(); }
+            self.replace_receipt(cx, words);
         }
     }
 
-    /// Publish the consequences of this batch together. An independently published
-    /// display result can also complete the current edit's receipt.
-    ///
-    /// The failing parts' sentences are made from the state (`State::part_sentences`), in the
-    /// tree's order, and lead the consequence; this batch's other notices follow them. When a
-    /// take changes the state and says nothing new, the parts' sentences are made again in
-    /// place, while the status still shows them (refreshflake2, S1).
+    /// What this take adds to the status: what a worker reported (a worker that stopped, a
+    /// moved centreline), then the status made again from the state (`compose_status`).
     #[cfg(test)]
-    pub(super) fn publish_build_notices(&mut self, cx: &mut Cx, checked: Vec<ItemId>,
-        failures: Vec<String>, revolved: Vec<String>, independent: bool) {
-        self.publish_notices(cx, checked, failures, revolved, independent, true);
+    pub(super) fn publish_build_notices(&mut self, cx: &mut Cx, failures: Vec<String>) {
+        self.publish_notices(cx, failures, Vec::new(), true);
     }
 
     /// `changed`: this take changed what the window holds.
-    fn publish_notices(&mut self, cx: &mut Cx, checked: Vec<ItemId>,
-        mut failures: Vec<String>, revolved: Vec<String>, independent: bool, changed: bool) {
-        #[cfg(test)]
-        let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() &&
-            self.ui.label(cx, ids!(status)).text().starts_with(e.receipt()))
-            .map(|e| e.receipt().to_owned());
+    fn publish_notices(&mut self, cx: &mut Cx, mut failures: Vec<String>, revolved: Vec<String>, changed: bool) {
         #[cfg(test)]
         if changed { combine::TAKES.with(|n| n.set(n.get() + 1)); }
-        let said = std::mem::take(&mut self.s.sayings.said);
-        let consequence = independent || said || !failures.is_empty();
-        self.report_combination_notices(checked, &mut failures);
-        let speaks = said || !failures.is_empty() || !revolved.is_empty();
-        // The status the consequence last wrote still stands: what the parts say is made again
-        // from the state when it changes (a count of waiting rows, a history that answered).
-        let standing = changed && !self.s.sayings.written.is_empty()
-            && self.ui.label(cx, ids!(status)).text() == self.s.sayings.written;
-        let parts = if speaks || standing { self.s.part_sentences() } else { Vec::new() };
-        // A part's sentence that says nothing now (its rows are being checked) leaves the status.
-        let notices = if consequence && (said && !parts.is_empty() || !failures.is_empty() || !revolved.is_empty()) {
-            failures.extend(revolved);
-            Some(failures)
-        } else if !revolved.is_empty() {
-            Some(revolved)
-        } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
-            Some(failures)
-        } else if standing && !parts.is_empty() && parts != self.s.sayings.shown {
-            Some(self.s.sayings.notices.clone())
-        } else { None };
-        if let Some(notices) = notices { self.write_consequence(cx, parts, notices); }
-        #[cfg(test)]
-        if let Some(answer) = primary {
-            crate::tests::status::receipt(&answer, &self.ui.label(cx, ids!(status)).text());
-        }
-    }
-
-    /// A combination's notice for each checked body, once per revision and text.
-    fn report_combination_notices(&mut self, checked: Vec<ItemId>, failures: &mut Vec<String>) {
-        for id in checked {
-            let notice = self.s.change_notice(id);
-            if let Some(note) = notice {
-                let revision = self.s.doc.revision();
-                if self.s.last_combination_notices.get(&id).is_none_or(|(rev,text)| *rev != revision || *text != note)
-                    && (self.s.doc.can_undo() || self.s.doc.can_redo()) {
-                    let name = &self.s.doc.item(id).unwrap().name;
-                    let in_receipt = self.edit_status.as_ref().is_some_and(|edit| edit.revision == revision
-                        && edit.answer.starts_with(&format!("{name}: ")) && edit.answer.ends_with(&note));
-                    if !in_receipt { failures.push(format!("{name}: {note}")); }
-                }
-                self.s.last_combination_notices.insert(id, (revision,note));
-            } else { self.s.last_combination_notices.remove(&id); }
-        }
+        failures.extend(revolved);
+        if !failures.is_empty() { self.build_status(cx, refresh::join_status(&failures)); }
+        if changed || !failures.is_empty() { self.compose_status(cx); }
     }
 }
 
@@ -535,19 +488,3 @@ impl State {
     }
 }
 
-impl App {
-    /// The consequence after the receipt: the failing parts' sentences, one value a part in the
-    /// tree's order, then the batch's other notices, joined once, here, where the status is
-    /// written (the architect's review of refreshflake2: no text is taken apart or replaced).
-    fn write_consequence(&mut self, cx: &mut Cx, parts: Vec<String>, notices: Vec<String>) {
-        let pieces: Vec<&String> = parts.iter().chain(&notices).collect();
-        #[cfg(test)]
-        crate::tests::status::parts_said(&parts);
-        self.build_status(cx, refresh::join_status(&pieces));
-        #[cfg(test)]
-        crate::tests::status::parts_said(&[]);
-        self.s.sayings.written = self.ui.label(cx, ids!(status)).text();
-        self.s.sayings.shown = parts;
-        self.s.sayings.notices = notices;
-    }
-}

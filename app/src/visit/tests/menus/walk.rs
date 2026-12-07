@@ -24,7 +24,9 @@ fn outcome(cx: &Cx, app: &mut App, notice: &str) -> Outcome {
         question: app.s.delete_question.as_ref().map(|q| q.question().to_string()),
         editing: app.s.editor.as_ref().map(|e| e.id), rollback: app.s.rollback,
         edge_edit: app.s.edge_edit.as_ref().map(|e| e.id), pending: app.s.pending_feature_name(),
-        status: text.strip_suffix(&format!(". {notice}")).unwrap_or(&text).trim_end_matches('.').to_owned(),
+        // The tool's cancellation stands after the receipt and before the health (a short
+        // notice is health, N-165): it is taken out where it stands, once.
+        status: if notice.is_empty() { text.clone() } else { text.replacen(&format!(". {notice}"), "", 1) }.trim_end_matches('.').to_owned(),
         tool: app.s.tool, renaming: cx.has_key_focus(app.ui.widget(cx, ids!(name)).area()),
     }
 }

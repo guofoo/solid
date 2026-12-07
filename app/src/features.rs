@@ -392,6 +392,8 @@ impl State {
         let mut note = if pending.feature.turns() { self.turn_note(result, tool) } else { self.extrusion_height_note(result, tool) };
         if let Some(notice) = self.change_notice(result) {
             note.push_str(&format!(". {notice}"));
+            // The receipt holds this row's notice (N-139, a).
+            self.receipt_holds.set(crate::health::Holds { notice: Some(result), ..self.receipt_holds.get() });
         }
         Some(note)
     }
