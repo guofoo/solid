@@ -629,3 +629,20 @@ in after midnight is kept here.
   read); the engineers of `status1` (runs), `refgone` (rule-outs and runs) and
   `close1` (the fresh one). **Waiting for a place:** review AJ's second read of
   `smalls1`; review Z's ninth read of `close1` when its code is settled.
+
+## State at 10:45 by the clock: the fresh engineer settled `close1`'s code at `55ecdec1` in 22 minutes; N-173; review Z's ninth read waits for a place
+
+- **The fresh engineer** read for a few minutes, asked one question before building
+  (a Path of an arc and two corners does close on its click: **decision N-173**, the
+  cue promises a close wherever the click makes one, and the two read one test), and
+  settled the code at `55ecdec1` at 10:44: `close_square` (c) by the distance alone;
+  one function `unsquared_words` for the cue and the receipt; the close tests 12 of 12
+  (they were 7), the sketch module 300 of 300. Read by me (`relations.rs`): it is the
+  ruling. Its changelog, rule-outs, window runs and whole runs follow.
+- **Review Z's ninth read**: the brief is `review-z9-brief.md`, the worktree
+  `.worktrees/reviewB` is at `55ecdec1`; it starts in the first place that frees.
+- **At work, five:** review AG (`refgone`, since 10:16); review AI (`status1`, since
+  08:56); the engineers of `status1` (runs), `refgone` (runs), `close1` (the fresh
+  one). **Waiting, in this order:** review Z's ninth read; review AJ's second read of
+  `smalls1`. Decisions run to N-173. The load fell to 71 when the first engineer's
+  run of the app's crate stopped.
