@@ -53,6 +53,12 @@ impl Drawing {
         let text = text.trim();
         if text.is_empty() || self.tool != SketchTool::Line {
             let (to, axis) = click_line(from, pointer, free);
+            // A click on the first corner closes the chain: the closing side as the close makes
+            // it, from where it moves the last corner (N-157, ruling 1b).
+            let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+            if self.tool == SketchTool::Line && pointer == self.corners[0] && (curved || self.corners.len() >= 3) {
+                return Some(Next::Line(self.closing_line(axis)));
+            }
             // Where what holds the click's point lies off that axis, the click goes there at its
             // own angle (N-157, ruling 2); lying on it, the direction holds as before.
             let (to, axis) = if self.blank_held && to != pointer { (pointer, None) } else { (to, axis) };

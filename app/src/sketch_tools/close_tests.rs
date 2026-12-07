@@ -374,7 +374,9 @@ fn turn(p: P2) -> P2 {
     [-p[1], p[0]]
 }
 
-fn draw_clicked(doc: &mut Document, id: ItemId, corners: &[P2], close: Close, tie: Option<u32>) -> String {
+/// Draw the clicked chain and close it; for a click on the first corner, also what its cue said
+/// with the pointer there: the closing side it drew (from, axis) and its words.
+fn draw_clicked(doc: &mut Document, id: ItemId, corners: &[P2], close: Close, tie: Option<u32>) -> (String, Option<(P2, Option<Axis>, String)>) {
     let mut d = Drawing::default();
     d.set_reach(8. / 3.29, false);
     let place = Placement { point: None, free: false };
@@ -382,12 +384,19 @@ fn draw_clicked(doc: &mut Document, id: ItemId, corners: &[P2], close: Close, ti
         let on = if k + 1 == corners.len() { tie.map(SketchTie::Curve).into_iter().collect() } else { vec![] };
         assert_eq!(d.place_tied(p, 0.1, place, on), Effect::Preview, "{p:?}");
     }
+    let mut cue = None;
     let effect = match close {
         Close::Return => d.close(),
-        Close::Click => d.place(corners[0], 0.1, place),
+        Close::Click => {
+            d.hover(corners[0]);
+            let Some(super::super::next::Next::Line(line)) = d.next_line("", false) else { panic!("no closing side cued") };
+            assert_eq!(line.to, corners[0]);
+            cue = Some((line.from, line.axis, d.status()));
+            d.place(corners[0], 0.1, place)
+        }
         Close::TypedBack => unreachable!(),
     };
-    d.commit(doc, id, effect)
+    (d.commit(doc, id, effect), cue)
 }
 
 #[test]
@@ -416,10 +425,11 @@ fn a_squared_close_moves_the_last_corner_alone_and_every_other_stays_where_its_c
                         for p in points { doc.sketch_constrain(id, Constraint::Fix(p)).unwrap(); }
                         line
                     });
-                    let receipt = draw_clicked(&mut doc, id, &corners, close, tie);
+                    let (receipt, cue) = draw_clicked(&mut doc, id, &corners, close, tie);
                     let doc = saved(&doc);
                     let got = outline_corners(&doc, id);
                     let mut want = corners.clone();
+                    let square_already = chain.last == chain.corners[chain.corners.len() - 1];
                     if last == Last::Free { *want.last_mut().unwrap() = at(chain.last); }
                     let directions = doc.sketch_geometry(id).unwrap().constraints.iter()
                         .filter(|(_, c)| matches!(c, Constraint::Horizontal(_) | Constraint::Vertical(_))).count();
@@ -431,10 +441,80 @@ fn a_squared_close_moves_the_last_corner_alone_and_every_other_stays_where_its_c
                     if !same_corners(&got, &want) || directions != want_directions {
                         failures.push(format!("{cell}: corners {got:?}, want {want:?}; {directions} directions, want {want_directions}; {receipt}"));
                     }
+                    // The closing click's cue said the side as it was made: from the saved last
+                    // corner, as long, and horizontal or vertical only where it was made so.
+                    if let Some((from, axis, words)) = cue {
+                        let end = *want.last().unwrap();
+                        let length = crate::fields::show_number((end[0] - want[0][0]).hypot(end[1] - want[0][1]));
+                        let squared = last == Last::Free || square_already;
+                        let along = if (want[0][0] - end[0]).abs() < 1e-9 { Axis::Vertical } else { Axis::Horizontal };
+                        let word = match (squared, along) { (false, _) => "degrees", (true, Axis::Vertical) => "vertical", (true, Axis::Horizontal) => "horizontal" };
+                        let same = (from[0] - end[0]).abs() < 1e-9 && (from[1] - end[1]).abs() < 1e-9;
+                        if !same || axis != squared.then_some(along) || !words.starts_with(&format!("Segment {length} mm")) || !words.contains(word) {
+                            failures.push(format!("{cell}: the closing cue drew from {from:?} along {axis:?} and said {words:?}; made from {end:?}, {length} mm"));
+                        }
+                    }
                 }
             }
         }
     }
     assert_eq!(cells, 32);
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// Ruling 1b through the window's own click: the closing click's cue says where the last corner
+/// goes and draws the closing side from there, and the saved file has the corner where the cue
+/// said. Review AF's two cases, each as drawn and turned a quarter: a free start, (-70, -30)
+/// (-40, -30) (-40, 10) (-71, 10), where `main` moved both the first and the last corner to
+/// x = -70.5; and from the origin, (0, 0) (30, 0) (30, 40) (-1, 40), where the last corner moves
+/// 1 mm.
+#[test]
+fn the_closing_click_s_cue_says_where_the_last_corner_goes_and_the_file_has_it_there() {
+    use super::super::stay_tests::{click, cue, drawing, hover, open, press};
+    use crate::Command;
+    let cases: [[P2; 4]; 2] = [[[-70., -30.], [-40., -30.], [-40., 10.], [-71., 10.]], [[0., 0.], [30., 0.], [30., 40.], [-1., 40.]]];
+    let mut failures = Vec::new();
+    let mut cells = 0;
+    for (k, case) in cases.into_iter().enumerate() {
+        for turned in [false, true] {
+            cells += 1;
+            let turn = |p: P2| if turned { [-p[1], p[0]] } else { p };
+            let corners: Vec<P2> = case.iter().map(|&p| turn(p)).collect();
+            let (mut cx, mut app, id) = open();
+            for &p in &corners { click(&mut cx, &mut app, p); }
+            hover(&mut cx, &mut app, [corners[0][0] + 7., corners[0][1] + 9.]);
+            hover(&mut cx, &mut app, corners[0]);
+            let said = cue(&cx, &app);
+            // Where the close puts the last corner: on the axis through the first corner, along
+            // the side before it.
+            let want = turn([case[0][0], case[3][1]]);
+            // The preview's sides, each from its start to its end.
+            let ends: Vec<(P2, P2)> = drawing(&app).preview().outlines.into_iter().flat_map(|o| match o {
+                solid_engine::Outline::Path { start, segments } => segments.iter().scan(start, |at, s| {
+                    let to = match *s { Segment::Line { to } | Segment::Arc { to, .. } => to };
+                    Some((std::mem::replace(at, to), to))
+                }).collect::<Vec<_>>(),
+                _ => Vec::new(),
+            }).collect();
+            let words = format!("moves the last corner 1 mm to ({}, {})", crate::fields::show_number(want[0]), crate::fields::show_number(want[1]));
+            let direction = if turned { "horizontal" } else { "vertical" };
+            if said.end != Some(corners[0]) || !said.status.contains(&words) || !said.status.contains(direction) || !ends.contains(&(corners[2], want)) || !ends.contains(&(want, corners[0])) || ends.iter().any(|&(a, b)| a == corners[3] || b == corners[3]) {
+                failures.push(format!("case {k} turned {turned}: the cue said {:?}, drew {ends:?}; want the last corner at {want:?}", said.status));
+            }
+            let done = press(&mut cx, &mut app, corners[0], false);
+            let place = crate::tests::temp_place::TempPlace::new(&format!("close-cue-{k}-{turned}"));
+            let path = place.join("close.solid");
+            app.s.path = Some(path.clone());
+            assert!(app.command(&mut cx, Command::Save));
+            crate::tests::wait_for_file(&mut cx, &mut app);
+            let saved = Document::open(&path).unwrap();
+            let got = outline_corners(&saved, id);
+            let want_all = [corners[0], corners[1], corners[2], want];
+            if !same_corners(&got, &want_all) {
+                failures.push(format!("case {k} turned {turned}: saved {got:?}, want {want_all:?}; {done}"));
+            }
+        }
+    }
+    assert_eq!(cells, 4);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }

@@ -84,6 +84,27 @@ impl CloseNote {
     }
 }
 
+/// Ruling 1b's place for the last corner `last` of a close along `axis` to `start`, the side
+/// before it running from `from` (square along `before_axis`, or slanted): where the closing
+/// side's axis through `start` meets the axis of the side before through `from`, or its own
+/// line. None where the side before is parallel to the closing axis.
+fn squared_last(start: P2, from: P2, last: P2, axis: Axis, before_axis: Option<Axis>) -> Option<P2> {
+    let (a, b) = match axis { Axis::Horizontal => (1, 0), Axis::Vertical => (0, 1) };
+    if before_axis == Some(axis) { return None; }
+    if before_axis.is_some() {
+        let mut p = [0.; 2];
+        p[a] = start[a];
+        p[b] = from[b];
+        return Some(p);
+    }
+    let d = [last[0] - from[0], last[1] - from[1]];
+    if d[a].abs() < 1e-9 { return None; }
+    let t = (start[a] - from[a]) / d[a];
+    let mut p = [from[0] + t * d[0], from[1] + t * d[1]];
+    p[a] = start[a];
+    Some(p)
+}
+
 /// Whether `r` ties corner `corner` to something (a point, the origin, a curve, an axis, a fix).
 fn ties_corner(r: &DrawRelation, corner: usize) -> bool {
     matches!(*r, DrawRelation::Fix(k) | DrawRelation::Coincident(k, _) | DrawRelation::Origin(k)
@@ -572,7 +593,7 @@ impl Drawing {
             DrawRelation::Vertical(i) if i == n => Some((k, Axis::Vertical)),
             _ => None,
         }) else { return false };
-        let (a, b) = match axis { Axis::Horizontal => (1, 0), Axis::Vertical => (0, 1) };
+        let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
         if last[a] == start[a] { return false; }
         let from = if n >= 2 { end(&segments[n - 2]) } else { *start };
         let tied = plan.inferred.iter().chain(links).any(|r| ties_corner(r, n));
@@ -586,24 +607,41 @@ impl Drawing {
             return false;
         }
         let typed = self.made.iter().any(|(i, line)| *i == n - 1 && line.length.is_some());
-        if typed || before_axis == Some(axis) { return false; }
-        // Along the side before: its axis through its start, or its own line.
-        let moved = match before_axis {
-            Some(_) => { let mut p = [0.; 2]; p[a] = start[a]; p[b] = from[b]; p }
-            None => {
-                let d = [last[0] - from[0], last[1] - from[1]];
-                if d[a].abs() < 1e-9 { return false; }
-                let t = (start[a] - from[a]) / d[a];
-                let mut p = [from[0] + t * d[0], from[1] + t * d[1]];
-                p[a] = start[a];
-                p
-            }
-        };
+        if typed { return false; }
+        let Some(moved) = squared_last(*start, from, last, axis, before_axis) else { return false };
         match &mut segments[n - 1] {
             Segment::Line { to } => *to = moved,
             Segment::Arc { .. } => unreachable!(),
         }
         true
+    }
+
+    /// The closing side a click with the field blank on the first corner makes, as the close
+    /// will make it (ruling 1b), for the cue to say and draw: `from` the last corner, or where
+    /// the close moves it; along `axis`, or along none where the last corner cannot be moved
+    /// (it is tied to something, or the side before it is an arc). The same answer as
+    /// [`Drawing::square_the_close`] gives when the chain is added.
+    pub(crate) fn closing_line(&self, axis: Option<Axis>) -> super::next::NextLine {
+        let (start, last) = (self.corners[0], *self.corners.last().unwrap());
+        let line = |from: P2, axis: Option<Axis>| super::next::NextLine { from, to: start, axis, length: None, angle: None };
+        let n = self.segments.len();
+        let Some(axis) = axis else { return line(last, None) };
+        let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
+        if n < 2 || last[a] == start[a] { return line(last, Some(axis)); }
+        let made = |i: usize| self.made.iter().find(|(k, _)| *k == i).map(|(_, line)| *line);
+        if made(n - 1).is_some_and(|line| line.length.is_some()) { return line(last, Some(axis)); }
+        // The last corner's click: tied to a point, the origin, a curve or the part.
+        let tied = self.placements.len().checked_sub(1).is_some_and(|i| {
+            let (p, at) = self.placements[i];
+            p == last && !at.free && (at.point.is_some() || p == [0., 0.]
+                || self.ties.iter().any(|(k, on)| *k == i && !on.is_empty()) || self.part_snaps.iter().any(|(k, _)| *k == i))
+        });
+        if tied || matches!(self.segments[n - 1], Segment::Arc { .. }) { return line(last, None); }
+        let from = self.corners[n - 1];
+        match squared_last(start, from, last, axis, made(n - 1).and_then(|line| line.axis)) {
+            Some(moved) => line(moved, Some(axis)),
+            None => line(last, Some(axis)),
+        }
     }
 
     fn rectangle_sizes(&self, size: P2, relations: &mut Vec<DrawRelation>) {

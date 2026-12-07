@@ -261,9 +261,8 @@ engineer who did not write it before it merged (decision N-101).
   typed last corner. The 135 cells' squared row now holds the corner to 1e-6 where it allowed
   1 mm for the move. Each fails with its repair taken out.
 - Known (sketch10): within 2 pixels of the last corner, a typed size goes at 0 degrees: the
-  pointer shows no way there. A close on the first corner within two
-  degrees of an axis is drawn to the corner and given the direction when the chain is added, as
-  before. Two ends made Coincident where they lie at one place (a typed end on another
+  pointer shows no way there. A close on the first corner within two degrees of an axis moves
+  the last corner alone, as its cue says (`close1`, below). Two ends made Coincident where they lie at one place (a typed end on another
   outline's open end) leave the outline open: closing it needs the sketch to merge the two
   points into one, every curve and relation taking the one kept (review AF's F3). A double click
   whose first click joins a point at the last corner begins a new chain with its second, as one
@@ -481,14 +480,22 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   (-71,10) closed on the first corner is saved with the last corner at (-70, 10) and every
   other where it was clicked; before, the first and the last both went to x = -70.5. From the
   origin, (30,0), (30,40), (-1,40) puts the last corner at (0, 40). Where the last corner is
-  tied to something, or the side before it is an arc, the closing side is not squared.
+  tied to something, or the side before it is an arc, the closing side is not squared. The
+  closing click's cue says the side as it will be made and draws it from there: "Segment 40 mm,
+  vertical, 4 corners. A click here closes the outline and moves the last corner 1 mm to (-70,
+  10)"; before, it said "Segment 40 mm, vertical ... A click here closes the outline" and drew
+  the side from (-71, 10) to (-71, -30), off the first corner. Where the corner is tied, it says
+  the side at its own angle.
 - Held by a table of 236 cells on the saved file: the shaft, the L, a U, a staircase of 20 and a
   chain with a typed angle, by the close (Return, a click on the first corner, a typed length
   that lands on it), by the closing side's axis (as drawn and turned a quarter), as closed and
   with each kept length changed by 2 mm: every corner where the hand puts it, fully
   constrained, and the Revolve's and the Extrude's built volume the hand figure. 162 of its
   lines fail with the trade taken out. A table of 32 clicked closes fails 16 cells with the
-  move taken out, review AF's -70.5 among them.
+  move taken out, review AF's -70.5 among them. Its 16 closing clicks' cues are held to the
+  side as saved, and four cells through the window's click on review AF's two cases (as drawn
+  and turned) to the cue's words, its drawing and the saved file: with the cue's answer taken
+  out, the table stops at its first cue (drawn off the first corner) and the four fail.
 - Changed receipts: the typed square chain of sketch9's 15 ("2 horizontal, 1 vertical, 3 length
   dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The last length, 20 mm,
   follows from the close and was not added", 9 cells), and the designer's stepped profile (two
@@ -507,9 +514,8 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
 - `take_sketch_edit` (review Z's small finding on `solver1`) now refuses, changing nothing, a
   copy on which another row or another sketch's ids changed, or that holds more than one step.
   An edit on a sketch's displayed pose that changes more than its sketch is said and not made.
-- Not built: the cue of the closing click does not yet say the side as the close makes it (the
-  last corner moved, or no direction where it is tied). That is in the cue's code, which
-  `sketch10` is changing.
+- Not built: Return's close has no cue at the pointer, and its status does not say that the
+  last corner moves.
 
 ## v0.34.1: repairs only (2026-12-06)
 
