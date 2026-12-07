@@ -1,0 +1,192 @@
+# Notes of 2026-12-07
+
+The work goes on from `docs/notes/2026-12-06/README.md` (its last state section is 23:25;
+its list of the known problems that no branch writes into the changelog, and the order
+to the tag `v0.34.2`, stand). Briefs written on the 6th stay in that folder; what comes
+in after midnight is kept here.
+
+## State at 00:16: review Z of `solver1` is in: the code holds, one figure does not
+
+- **Review Z** (`review-z4-solver1.md`; `solver1` at `baafda31`; the reviewer was cut
+  once by a server error, HTTP 529, at 23:25 and resumed; no run was cut): the take is
+  the same edit (13 things on four closes: Undo, Redo, the names, the next ids, the
+  selection, the receipt, the revision; the window's words; the saved bytes); the tables
+  139 of 139; the count tests fail with the take out; a copy whose relations differ by
+  one fails 30 tests. Its runs, which the engineer had not made: the app's whole crate
+  1018 passed, every demo 34, `opens_as_main` 3, `sketch_file_roundtrip` 7.
+- **Not clean for the changelog's figure**: the piece gives the test's CPU (20.4 to 13.6
+  s) and "about 6 s" an edit; on the window by review AF's probe the close is 41.6 s of
+  process CPU on `main` and 28.7 s on the head (25 s and 16.2 s on the clock). Two
+  smaller: `Document::take_sketch_edit` is public and unguarded (no caller can misuse it
+  today; a stale copy given to it in a private test lost an edit and made another
+  sketch refuse its next one); every trial's copy is held until the take.
+- **Back to the solver's engineer at 00:17**, same branch: the window's figures in the
+  changelog; a guard on the take (a copy not cut from this document as it stands is
+  refused and the close solves again), with tests; two copies kept if it is a few lines.
+  Then the reviewer's delta, the merge, and `close1`.
+- **Running, five places:** `solver1`'s repair (engineer `aab6fa6ab45807002`);
+  `sketch10` (last commit 23:47); `status1` (N-159's repairs, last commit 23:30);
+  `refgone` (N-158; its runs); `smalls1`.
+- **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
+  delta of `refgone`, then `redraw1`; reviewer AI's delta of `status1`; a review of
+  `sketch10`. Decisions run to N-159.
+
+## State at 00:52: `sketch10` handed back and is in review AF's eighth read
+
+- **`sketch10`** (`sketch10-handback.md`, with my reading): "Yes" at `db7ff239`; rulings
+  2 to 5 of N-157 built as ruled, each with a test that fails with it out (the squared
+  click: 96 cells on the saved file, 46 fail); the app's whole crate 1025, every demo
+  34, the file tests 3 and 7. New with it: a near-square click that lands on a point, a
+  line, the origin or an edge is not squared. Left: a close within 2 degrees is still
+  squared after the fact (finding 3 again, at the close).
+- **Review AF**, eighth read, started 00:52 at that head (`review-af-brief-8.md`;
+  reviewer `a5d80eb556306b0e9`, `.worktrees/v017`): the designer's steps before and
+  after; which path the tables drive (the squared decision is made in two places); the
+  cue's memory read stale at a click; a Return typed into another field while a chain
+  is open; the designer's finding 4 exactly, which the engineer did not replay; the
+  size of what is left at the close.
+- **`close1`'s brief gained ruling 1b** (`docs/notes/2026-12-06/close1-brief.md`): a
+  clicked close that is squared moves the last corner alone, before the relations are
+  added, to where the closing axis through the first corner meets the side before it.
+- **Running, five places:** review AF of `sketch10`; `solver1`'s repair of review Z's
+  three items; `status1` (N-159); `refgone` (N-158); `smalls1`.
+- **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
+  delta of `refgone`, then `redraw1`; reviewer AI's delta of `status1`.
+
+## State at 01:10: review AF's eighth read of `sketch10` is not clean; N-160
+
+- **Review AF, eighth read** (`review-af-sketch10-8.md`, parts in `review-af-8-parts/`,
+  at `db7ff239`): the designer's four findings are repaired on the window (the fourth
+  replayed exactly on the designer's channel), the tables drive the window's handler, no
+  stale cue memory, Return does a rename field's own work. **Not clean for F1** (on
+  `main` too): a near-square click that lands on an axis: the cue says horizontal and
+  "goes on the Horizontal axis", the preview draws (5,1) to (35,1), the chain shows
+  (5,1) to (35,0), the file holds (5,0) to (35,0); the changelog now says "that corner
+  does not move". F4: each of the five conditions after the squaring can be dropped with
+  146 of 146 green. Smaller: F2 a 0 mm line where the last corner is on the origin; F3
+  two ends made Coincident leave the outline open; F5 a size typed 2 mm below went at
+  -87.18 degrees; F6 a double click that joins begins a new chain.
+- **Decision N-160**: one answer for a click (the cue's words, its preview, the stored
+  corner, the file) and the start never moves, held by a table generated over what the
+  pointer lands on by segment by start by axis, each of the handler's conditions failing
+  a cell when dropped. Where squaring and a hold disagree, the nearer decides for
+  something long and a point holds (a preference: the engineer checks it against the
+  code first). No click makes a line of no length. Back with the same engineer on the
+  same branch at 01:07; then reviewer AF reads the delta (a ninth read; this is the
+  first round on this class for `sketch10`).
+- **Measured for `close1`**: a close within 2 degrees moves a corner by up to L tan 2
+  degrees (1.0 mm on the last corner with the start at the origin; 0.5 mm at each end
+  when both are free). Ruling 1b of `close1`'s brief stands.
+- **Not run by the reviewer**: an edge of the part as the landing, a zoomed or turned
+  view, Return in the Value, Hole and rename fields beyond Name, the four other tools on
+  the window. The table of N-160 covers the edge; the fields go to the ninth read.
+- **Running, five places:** `sketch10` (N-160); `solver1`'s repair (changelog figure
+  committed 00:21, `d7dd3ad2`; the guard and its runs); `status1` (N-159, last commit
+  00:50, the app's crate running); `refgone` (N-158, its runs); `smalls1` (changelog
+  committed 00:39, `deba9d7f`; its runs).
+- **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
+  delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of `status1`; a
+  fresh reviewer for `smalls1`; reviewer AF's ninth read. Decisions run to N-160.
+
+## State at 02:38: two repairs back and each in its reviewer's delta
+
+- **`solver1`** (`solver1-handback-2.md`): review Z's three items repaired at `d7dd3ad2`
+  (the window's figures in the changelog; `take_sketch_edit` refuses a copy not cut from
+  the document as it stands and returns false; two trial copies held). The model's crate
+  825, the app's 1018, the sketch tables 139; demos not rerun. **Reviewer Z's delta**
+  started 02:13 (`.worktrees/reviewB`): is the quick way still taken on the window, the
+  guard out and back, the two copies, all 34 demos.
+- **`sketch10`** (`sketch10-handback-2.md`): N-160 built at `1ce2d7a4` with "the
+  nearer": one function (`land_click`) answers for the cue and the click; a 180-cell
+  table; F2 and F5 repaired; F3 (needs a model operation that merges two points) and F6
+  listed as known. The app's crate, 34 demos, the file tests 3 and 7. **Review AF's
+  ninth read** started 02:37 (`review-af-brief-9.md`, `.worktrees/v017`).
+- **Running, five places:** reviewer Z (`solver1`); reviewer AF (`sketch10`); `status1`
+  (N-159; last commit 00:50, the app's crate running); `refgone` (N-158; no commit since
+  22:37, its model tests running); `smalls1` (last commit 01:48, runs). The load is
+  about 36 on 18 cores: every run is slow.
+- **Waiting for a place:** `close1` (after `solver1` merges; brief with ruling 1b);
+  reviewer AG's delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of
+  `status1`; a fresh reviewer for `smalls1`.
+
+## State at 02:38 by the clock: `solver1` is merged; `close1` started
+
+- **A correction of times above**: the two sections before this one give times a few
+  minutes ahead of the clock (I wrote them before running `date`). By the clock:
+  `solver1`'s hand-back was in hand at 02:09 and reviewer Z's delta started about 02:10;
+  `sketch10`'s hand-back was in hand at 02:30 and review AF's ninth read started about
+  02:32; the state headed 02:38 was written at about 02:33.
+- **Review Z's delta of `solver1` is clean** (`review-z5-solver1.md`, at `d7dd3ad2`): the
+  quick way is taken on the hidden window (30.3 / 30.8 / 30.5 s of process CPU, 15.2 /
+  14.7 / 15.3 s on the clock, against `main`'s 41 s and 25 s); with the guard out three
+  of the model's four tests fail and the fourth takes a current copy; the reviewer's
+  stale copy of the last read is refused with bytes, revision and undo stack unchanged,
+  as are a copy of a copy, a copy cut before an Undo and its Redo, and another
+  document's; across 2526 logged closes no take that `baafda31` made is lost; the four
+  closes are the same on every observation; sketch tables 139, file tests 3 and 7, the
+  guard's 4, demos 34. One small finding, a comment: `take_sketch_edit` does not say it
+  takes one edit of sketch `id` only (a copy that edited another sketch returns true and
+  moves the id counters with no undo step). Not run: the engineer's own 20.4 / 13.6 s
+  test, the heavy close's Undo on the window, a per-thread split.
+- **Merged at 02:37: `82fe5eba`.** The merged tree differs from the reviewed head only
+  under `docs/`; on it `opens_as_main` 3, `sketch_file_roundtrip` 7, `take_sketch_edit`
+  4 (`premerge-solver1.out` in the scratchpad). `main` now holds `step2`,
+  `refreshflake2`, `exact2a`, `sketch9`, `sketch9d`, `step3`, `solver1`.
+- **`close1` started at 02:38** with the solver's engineer (`aab6fa6ab45807002`,
+  `.worktrees/v015`, a new branch `close1` from `main` at `82fe5eba`): the brief of the
+  6th with ruling 1b; review Z's comment finding as a commit of its own; out of
+  `sketch10`'s files until that branch is on `main` (ruling 1b's cue words wait for it).
+- **Trial merges against the new `main`**: `sketch10`, `status1`, `refgone` clean;
+  `smalls1` conflicts in the changelog only (mine to resolve at its merge).
+- **Running, five places:** review AF's ninth read of `sketch10`; `close1`; `status1`
+  (N-159); `refgone` (N-158); `smalls1`.
+- **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
+  reviewer AI's delta of `status1`; a fresh reviewer for `smalls1`; a review of `close1`.
+
+## State at 02:45 by the clock: `smalls1` handed back "No" and is with a fresh reviewer
+
+- **`smalls1`** (`smalls1-handback.md`, with my reading): head `66a1b622`. Nine items
+  built, each with a table or a test that fails with its repair out (7, 8, 2 with 9, 1,
+  4, 3a, 3b, 5, 10a, 10c); item 6 not built (the Mirror's place is on purpose, N-050),
+  item 11 not reproduced, 10b left in `relations.rs`, 3c reported. **No whole pass of
+  the app's crate on the final head**: the one whole run was stopped at 1019 ok and 10
+  failed under the load; the ten were repaired and pass alone; three of `status1`'s
+  `health_table` tests never finished. The engine gains two kinds of failure and the
+  questions `is_lost_reference` and `is_size` (read by me: the seam's to say).
+- **Review AJ** (a fresh Claude reviewer, `a7c41ab825f104213`, `.worktrees/reviewA` at
+  `66a1b622`, brief `review-aj-brief.md`) started at 02:45: the whole run of the app's
+  crate first, the ten "fixed" tests, each repair out, each item on the hidden window
+  before and after, one step to the side of each, the fourteen demos the engineer did
+  not run.
+- **After it**: when `status1` is reviewed and merged, `smalls1` merges `main`, its
+  engineer runs the app's crate on that head and the reviewer reads the delta.
+- **Running, five places:** review AF's ninth read of `sketch10`; `close1`; review AJ
+  of `smalls1`; `status1` (N-159); `refgone` (N-158).
+- **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
+  reviewer AI's delta of `status1`; a review of `close1`.
+
+## State at 02:51 by the clock: review AF's ninth read is not clean, for the Centreline; N-161
+
+- **Review AF, ninth read** (`review-af-sketch10-9.md`, parts in `review-af-9-parts/`,
+  at `1ce2d7a4`): the Line's and the Path's repair held every probe (F1 one answer in
+  the cue, the preview, the chain and the file; at the opening zoom the level side has 5
+  pixel rows and the axis 3; the same against a sketch line and a part's edge; no stale
+  answer; each condition out fails 7, 9, 6, 36, 41, 22 cells and 1 test; no test lost,
+  1029 against 1025 with four added; one answer at 4x in, 4x out and in a turned view;
+  Return in a dimension's Value field does its own work). **Not clean for G1**, on
+  `main` too: a Centreline clicked near-square onto an axis moves its start 1 mm and
+  makes 30 mm where the cue said 30.017. G2 (remote only): a mouse event carrying Alt
+  with no key event stores by the event, not the cue. G3: a typed size is stored to six
+  decimals (older; the solver's list). Not run: an edge at a slant, the Hole's fields
+  with a chain open (not reachable), the Arc's ends near-square, Undo as a stale-answer
+  probe, the whole crate and the demos (the engineer's relied on).
+- **Decision N-161**: N-160's one answer is for every tool that can give a straight
+  segment a direction when it is added; the list of tools is made from the code and is
+  a list of the table; back on the same branch with the same engineer at 02:51 (the second
+  round on this class; a third goes to a fresh engineer). Rejected: merging now and
+  repairing the Centreline after.
+- **Running, five places:** `sketch10` (N-161); `close1`; review AJ of `smalls1`;
+  `status1` (N-159); `refgone` (N-158).
+- **Waiting for a place:** reviewer AF's tenth read; reviewer AG's delta of `refgone`,
+  then `redraw1` or its cut; reviewer AI's delta of `status1`; a review of `close1`.
+  Decisions run to N-161.

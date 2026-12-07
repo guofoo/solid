@@ -135,3 +135,66 @@ with exact2a and are re-recorded; the cover's trimmed line is now drawn back, wh
 4 found": what `exact2a` changed there, in a line, and that the cover's volume 71686.580
 is a figure of the part as a designer would expect it; (2) the merged head `c2132faa`
 was made before `sketch9` went into `main`: merge `main` once more before the final runs.
+
+## The bracket's dimension edit (by-hand 12, finding 5): the engineer's answer and N-158 (22:00)
+
+Asked at 21:06 as a named cell (`by-hand-12/parts/o-bracket-60-gone.solid`). The
+engineer's answer, in hand at 22:00:
+
+refgone: the bracket (Length 1 from 50 to 60) is also refused under N-151, so this is
+case (c). I have not widened the rule; a ruling is needed.
+
+(a) What the head answers. I checked on the hidden app: the release binary from 19:24,
+which has N-151 in it, opened a copy of o-bracket-60-gone.solid.
+- Sketch 4 says: "Extrude 1 edge (Line 4 / Line 5) has changed its ends."
+- Fillet 1 says the same, then "The saved pick needs a replacement."
+- Extrude 3 and Cut 1 wait.
+- Volume 107285.522, which is the part without the slot and without the round.
+
+Why main says "gone": main needs both ends to match name for name, and here both ends are
+the ones that speak against the edge. The faces match. There is no split-junction flag on
+this name, and no piece beside comes into it.
+
+What the name holds:
+- the faces Extrude 1 side(Line 4) and side(Line 5);
+- at one end, Extrude 2's top through Mirror 1's instance 0; at the other, the same face
+  through instance 1. These are the two gussets' faces, and they bound the 68 mm middle
+  piece.
+
+What the body has:
+- Sketch 2's first point is fixed, so the gussets do not move. They now stand on the base
+  10 mm short of the upright, which is in br-60-iso.
+- The inside corner is one edge from cap to cap, 100 mm long.
+- Both stored end faces are still made but stand at no end of that edge. Under N-151 an
+  end whose face is made and not at an end speaks against the edge, so it is refused.
+
+(c) The rule I would propose (not built): "the whole edge of one feature". Keep the one
+candidate when all three of these hold:
+- the edge's two faces are neighbours in one feature (`Makers::stops`: neighbouring sides
+  of one profile, or a cap and a side), so they meet in a single line or curve;
+- exactly one edge stands between those two faces;
+- both of that edge's own ends are at faces of the same feature that stop one of its
+  faces (here Extrude 1's two caps).
+That is N-142's whole rim, for an open edge. The stored ends are then not asked.
+
+How this rule leaves F1, F2 and case 1:
+- F1, both routes: the remaining piece ends at the hole's wall, a face of another
+  feature, so it stays refused.
+- F2: two pieces remain, so it stays refused.
+- The link's case 1: two halves remain, so it stays refused.
+
+The price of the rule: Fillet 1 would round all 100 mm of the corner, not the 68 mm piece
+that was picked. Sketch 4's reference line would run the full length; its slot is placed
+by distances to the line, so the slot does not move.
+
+(b) Hand figures for the cell:
+- As made at 50: the part without the slot and the round, less 8·(11·9 + π·4.5²) for the
+  slot, plus 9(1−π/4)·68 for the round, gives 96115.920 against 96115.921.
+- Built whole at 60: 107285.522 − 1300.938 + 193.142 = 106177.726.
+
+The cell is written and waits for the merge of main; it asserts what the head says now.
+Main merges cleanly; I tried it in a scratch worktree. The final runs follow the merge.
+
+**Ruled, N-158:** the rule is taken as proposed (my check of the figures: the slot 8 x
+(99 + 63.617) = 1300.938; the round 9 x (1 - pi/4) x 100 = 193.142). What is asked with
+it is in the decision and in my message to the engineer.

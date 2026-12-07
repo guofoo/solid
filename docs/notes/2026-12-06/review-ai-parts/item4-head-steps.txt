@@ -1,0 +1,63 @@
+pid 98213 63259ed6 Sun Dec  6 21:17:32 PST 2026
+  opened:
+    STATUS "Opened twofail.solid. Fillet 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Fillet 1 (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+    seen: "Renamed to Edge. Round. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    seen: "Renamed to Edge. Round. Edge. Round failed. The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. The features after it are being checked. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+  Fillet 1 renamed "Edge. Round":
+    STATUS "Renamed to Edge. Round. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+    seen: "Renamed to Edge. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+  Hole 1 renamed "Edge":
+    STATUS "Renamed to Edge. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Edge', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+    seen: "Undo edit to Edge. Selected Hole 1. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    seen: "Undo edit to Edge. Selected Hole 1. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    seen: "Undo edit to Edge. Selected Hole 1. Edge. Round failed. The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. The features after it are being checked. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+  Undo:
+    STATUS "Undo edit to Edge. Selected Hole 1. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+    seen: "Undo edit to Edge. Round. Selected Hole 1. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+  Undo:
+    STATUS "Undo edit to Edge. Round. Selected Hole 1. Fillet 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Fillet 1 (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+    seen: "Redo edit to Edge. Round. Selected Hole 1. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+  Redo:
+    STATUS "Redo edit to Edge. Round. Selected Hole 1. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+  Part 2 hidden (its box):
+    STATUS "Hidden Part 2. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+  Part 2 shown:
+    STATUS "Shown Part 2. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+  Edge. Round > Suppress:
+    STATUS "Edge. Round suppressed. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (suppressed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+    seen: "Edge. Round enabled. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    seen: "Edge. Round enabled. Edge. Round failed. The face of Box 1 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. The features after it are being checked. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+  Edge. Round > Unsuppress:
+    STATUS "Edge. Round enabled. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+  Roll Back at the failing row:
+    STATUS "Rolled back to before Edge. Round. Roll Forward shows the whole part. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (rolled back)', 'Hole 1 (rolled back)', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+    seen: "Rolled forward to the whole part. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+  Roll Forward:
+    STATUS "Rolled forward to the whole part. Edge. Round failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Showing Box 2"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+  Box 2 height 20 (Part 2 repaired by its own edit):
+    STATUS "Height 20 mm. Edge. Round failed and is left out. Every other feature of Part 1 is built"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2']
+    seen: "Width 41 mm"
+  Box 1 width 41 (Part 1 still failing):
+    STATUS "Width 41 mm. Edge. Round failed and is left out. Every other feature of Part 1 is built"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2']
+  Part 1 selected, Delete:
+    STATUS "Delete Part 1 (Hole 1) together with Box 1 and Edge. Round?"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2']
+    seen: "Undo edit to Box 1. Selected Part 1"
+  Undo:
+    STATUS "Undo edit to Box 1. Selected Part 1. Edge. Round failed and is left out. Every other feature of Part 1 is built"
+    ROWS ['Part 1', 'Box 1', 'Edge. Round (failed)', 'Hole 1', 'Part 2', 'Box 2', 'Fillet 2']
+done
