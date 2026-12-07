@@ -14,7 +14,7 @@ and finding 8 under "Findings of kinds (b) and (c)", the "Small" notes in step 1
 Hole's panel) and in step 2 (its points 3, 4 and 5), and the first line of step 6. The
 parts are beside it in `parts/`, the pictures in `pics/`.
 
-## The six, each with its rule
+## The six of the eleventh session, each with its rule (five more follow, from the twelfth)
 
 For each: **first show the cause by running** (a test of the app's state as its own tests
 drive it, or the hidden window), in two sentences with file and line; then the repair;
@@ -82,16 +82,65 @@ then a test that fails with the repair taken out.
    report with the case: do not move it. If it is free to move, new documents only: no
    stored file changes its order (`opens_as_main`, `every_tracked_part_round_trips`).
 
+## Added from the twelfth by-hand session (2026-12-06 evening, decision N-157)
+
+A designer drew on `main` this evening
+(/Users/edwardtan/git/solid-new/docs/notes/2026-12-06/by-hand-12/by-hand-12.md , parts
+and pictures beside it). These are the small ones of that visit; the frozen build they
+were seen on is /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-9e8ca03a .
+
+7. **"Fix it to hold it" is advised where a Fix would be wrong.** "Line 5, a centreline,
+   moved 10 mm to make room for Length 2. Fix it to hold it." in a fully constrained
+   sketch, where the centreline moved because the designer's own Midpoint says so; the
+   same on the link ("Point 5 moved 64.606588 mm to make room for Distance 1") and on the
+   channel's angle. *Rule:* that something moved is still said (it is true and useful).
+   The advice to Fix is offered only when the sketch still has a freedom after the edit
+   that the moved point or curve has a part in, so that a Fix on it could have held it;
+   in a sketch that is fully constrained after the edit it is never offered. Held by a
+   table over the edits that make this notice (a length, an angle, a distance, a radius)
+   by the sketch's state after (fully constrained; free, the moved thing free; free, the
+   moved thing held): the advice or none.
+8. **A radius typed on a free arc moves it far without a word.** The link with its right
+   arc free along the axis: Dimension the arc, type 8: "Radius 2 = 8 mm. Sketch 1 has 1
+   degree of freedom left", and the centre went from x = 80 to x = 144.607, out of the
+   view (`link-r8-jump.solid`). A length edit says "Point 5 moved ... to make room"; this
+   edit says nothing. *Rule:* every sketch edit that types a size says what it moved by
+   the one notice, whatever the kind of size. (Why the solver moves it so far is not
+   yours: it is on the solver's list.)
+9. **"Press Use Pick, then click the new flat face" on every finished sketch.** Item 2's
+   rule already covers it; the designer now sees it in the panel of every finished
+   sketch on a base plane and of a sketch on a face (`by-hand-12/pics/l6-finished.png`).
+   Make the table of item 2 hold this row: a sketch that has lost nothing offers no
+   repair and no Use Pick.
+10. **Small words.** (a) The Corners field of a picked outline shows
+    "60,0.000000000000000024000478382742...": it is written with the digits a sketch
+    length is written with everywhere else. (b) One thing has two names: the receipt says
+    "1 coincident" where the panel's row says "Point on"; "Added Centre Rectangle" and
+    "Added closed outline" name no relations where "Outline added: 2 horizontal, 2
+    vertical ..." does: one form (the receipt's counts are made in
+    `app/src/sketch_tools/relations.rs`, which two other engineers are changing: **say
+    what you would change there and leave it**, change only the words outside it). (c) A
+    finished sketch with a centreline reads "5 closed outlines and 1 path": a centreline
+    is said as a centreline.
+11. **Three Undos for one dimension edit: find why before changing anything.** Edit
+    Sketch, one value, Finish on the morning's bracket took three Undos to take back, and
+    the first two said "Undo edit to Sketch 1" and left the tree as it was. Say what each
+    of the three steps holds (the edit; a settle of what the relations make one,
+    `exact2a`; entering or leaving the sketch?). If one of them changes nothing a
+    designer can see, it is not a step of its own: it joins the edit that caused it, and a
+    test holds "one typed size, one Undo" for every kind of size. If each is a real
+    change, report and do not merge them.
+
 **Not in this piece** (other engineers have them; do not repair them, report what you
 meet): what the status says of failures and of counts after an edit, the rows' counts
 dropping for a moment after an edit, "Showing X", the two forms of a failure's sentence
 (`status1`, decisions N-137 and N-139, in `app/src/history.rs`, `replies.rs`,
 `refresh.rs`' status code, `combine.rs`, `answer_gate.rs`: **stay out of those
 functions; where a panel's field is in `refresh.rs`, keep the change to the lines of that
-field and name them in the hand-back**); relations of a typed chain and a click that picks
-nothing in a sketch (`sketch9`, `app/src/sketch_tools`); Reverse Direction on the
-Extrude's row (v0.35); a Hole's kind and size before its place; one Undo for a sketch
-edit.
+field and name them in the hand-back**); relations of a typed chain, where a click lands and what the cue says while drawing
+(`sketch10`, `close1` and `solver1`, in `app/src/sketch_tools`); Reverse Direction on the
+Extrude's row (v0.35); a Hole's kind and size before its place; one Undo for a whole
+visit to a sketch (item 11 is narrower: one typed size, one Undo).
 
 ## Evidence
 
