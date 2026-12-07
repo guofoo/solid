@@ -46,11 +46,10 @@ twelfth session used) and /private/tmp/claude-501/s/283008210176/scratchpad/main
    `health_table` never finished). `CARGO_BUILD_JOBS=6 cargo test --release --offline -p
    solid` from your worktree, one run, not in parallel with another build of yours.
    Report: passed, failed, ignored; every failure by name with its message; for the
-   three `health_table` tests, whether they finish, in how many seconds of CPU, and the
-   same three alone at `63259ed6` (a private worktree is not needed: `git stash` is
-   forbidden here; use `git worktree`-free means: build once on this head, and for the
-   base read the engineer's or `status1`'s logs if a second build is too dear; say
-   which you did).
+   three `health_table` tests, whether they finish and in how many seconds of CPU when
+   run alone (`cargo test --release --offline -p solid health_table`). Do not build the
+   base `63259ed6`: if you need its figures, say so and I will ask the engineer of that
+   branch.
 2. **The ten tests that failed in the engineer's whole run and were "fixed"**
    (`app-all.log`, then `rerun*.log`, `fix22*.log` and the commits after): for each,
    was the test's expectation changed, or the code? Where the expectation changed, is

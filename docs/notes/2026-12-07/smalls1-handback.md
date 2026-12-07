@@ -61,7 +61,7 @@ Logs are in `smalls1/` in the scratchpad (repairs-out.log, t8-out.log, app-all.l
 rerun*.log, model-engine.log, volumes.log, demos1.log, demos2.log, fix22b.log, wd-*.log,
 w11*.log).
 
-## The architect's reading (02:50 by the clock)
+## The architect's reading (02:45 by the clock)
 
 - An honest No: nine items built with a failing table each, two reported and not built
   with reasons I accept on their face (item 6: the Mirror's place under its seed is on
