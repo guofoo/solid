@@ -823,3 +823,20 @@ tree) count for `6a63bd06`.
   since 12:43), `smalls1` (N-178, waiting for a place and for `status1`).
 - **Asked of the owner, not blocking:** whether a detached test script that starts no
   app may be ended by killing its process group.
+
+## State at 12:58 by the clock: `close1`'s code for N-177 is settled at `b76d8926`; its reviewer waits for a place
+
+- **`close1`**: the fresh engineer committed the code and cells at `b76d8926`
+  (12:56, 13 minutes after it was resumed; close tests 14 of 14; the 301 tests named
+  "sketch" pass). Read by me: `close_square` is (a) to (d) as ruled; the swing is
+  `swung_last` (the circle of the typed length about the corner before, the nearer
+  meeting, within N-168's bound); "typed in full" and "held" are read from the made
+  segments (`length` and `axis` or a typed `angle`), for the cue and the commit
+  alike. The changelog, the rule-outs, the window and the whole runs come next.
+- **Review AK's second read** (Fable 5.2): `review-ak-brief-2.md` is written; it
+  starts in the first place that comes free. Asked of it beyond the delta: the class
+  and not its members (what the solver is still asked for wherever a close is called
+  square already, sides held at typed angles included).
+- **At work, five:** review AG (`refgone`); review AI (`status1`, `a6ef9e53`); the
+  engineers of `status1`, `refgone` (waiting on its chain) and `close1`.
+  **Waiting for a place:** review AK (`close1`), then the engineer of `smalls1`.
