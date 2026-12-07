@@ -791,3 +791,35 @@ are clean.
 
 - Idle with context: engineer `sketch9c` (`aecaea091ffab9bcf`, `.worktrees/tester`);
   reviewers AG, AH, Z. Decisions run to N-152.
+
+## State at 19:05: `sketch9` is in `main`; two small pieces from its sixth read; five places
+
+- **`sketch9` merged** (`d3063f02`) after reviewer AF's sixth read, Clean at `9c843b31`
+  (`review-af-sketch9-6.md`, four parts in `review-af-6-parts/`): the merged tree is the
+  tested head outside `docs/` (app 1006/0, 34 demos); the model's file tests 3 and 7 on
+  it. **Decision N-153**: what the read left is two pieces, each reviewed before its
+  merge:
+  - `sketch9d` (`sketch9d-brief.md`; engineer `sketch9c`'s): the cue made again when the
+    view moves under a still pointer (C1: after a window resize the status says a click
+    places nothing and the click makes a segment; `main` before was false there too),
+    and the window's "has left" held by a test (T1).
+  - `solver1` (`solver1-brief.md`; the solver's engineer): closing a 20-segment chain in
+    the channel's Sketch 2 costs 42.9 s of CPU and 20.1 s on the clock, against 24.2 s
+    and 7.3 s before the merge; on workers, the window answers. Measured in counts first
+    (a first word), then: a solve that stores nothing is not settled; one edit does not
+    solve one system twice. Until it lands: a known problem with these figures.
+- **For the changelog's known list of v0.34.2** (added to the list kept in these notes):
+  the close's cost above; the kernel's fault 8 (N-152); what N-151 refuses again.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9d` (C1, T1) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9d` from `main` |
+| `solver1` (the close's cost; a first word owed) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` from `main` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, review AH's items, fault 8, the runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1` (`review-ai-brief.md`, `.worktrees/v016`)
+  when `status1` hands back. Idle with context: reviewers AF (delta of `sketch9d`), AG
+  (delta of `refgone`), AH, Z (for `solver1`). Decisions run to N-153.
