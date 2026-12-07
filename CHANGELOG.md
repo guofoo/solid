@@ -19,7 +19,7 @@ engineer who did not write it before it merged (decision N-101).
   the designer's stepped shaft typed as 10, 30, 5, 40, 3, 25, 12 and Return opened with "Outline
   added: 1 horizontal, 7 length dimension, 1 coincident with the origin" and 6 degrees of
   freedom. It now reads "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1
-  coincident with the origin. The last length, 12 mm, follows from the close and was not
+  coincident with the origin. The length of Line 7, 12 mm, follows from the close and was not
   added", fully constrained, with nothing added by hand (`close1`, below: sketch9 had left the
   closing side on the axis without its Horizontal). A clicked segment's rule is unchanged
   (within 2 degrees).
@@ -121,7 +121,8 @@ engineer who did not write it before it merged (decision N-101).
   chain asks at most three inspections at its close whatever its length (3 closed with the
   trade of `close1`, 0 open, for 5, 20 and 40 segments; it was one more than its directions); a
   clicked chain asks one more for each tangent line. Review AF's chain of 20 typed lengths in
-  the channel's Sketch 2 (98 curves, 291 relations) asked 22 inspections, then 2.
+  the channel's Sketch 2 (98 curves, 291 relations) asked 22 inspections, then 2, and 3 with
+  the trade of `close1`.
 - A chain closed by typing its last length back to its first corner now says what was added
   ("Outline added: ..."), as Return and a click on the first corner do, and a receipt no longer
   counts a typed length the sketch left out as implied by the others.
@@ -261,8 +262,9 @@ engineer who did not write it before it merged (decision N-101).
   typed last corner. The 135 cells' squared row now holds the corner to 1e-6 where it allowed
   1 mm for the move. Each fails with its repair taken out.
 - Known (sketch10): within 2 pixels of the last corner, a typed size goes at 0 degrees: the
-  pointer shows no way there. A close on the first corner within two degrees of an axis moves
-  the last corner alone, as its cue says (`close1`, below). Two ends made Coincident where they lie at one place (a typed end on another
+  pointer shows no way there. A close on the first corner within two degrees of an axis is
+  squared only where its last corner can be moved alone and a little, as its cue says, and is
+  otherwise left as drawn (`close1`, below). Two ends made Coincident where they lie at one place (a typed end on another
   outline's open end) leave the outline open: closing it needs the sketch to merge the two
   points into one, every curve and relation taking the one kept (review AF's F3). A double click
   whose first click joins a point at the last corner begins a new chain with its second, as one
@@ -465,58 +467,86 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   that only a section shows. The L bracket's back slanted the same way at its first edit. The
   cause was sketch9's rule: a direction is added only if it takes a freedom, and in a chain
   typed by lengths the closing side is always held by the lengths before it.
-- At the close a direction now outranks a typed length. When the closing side's Horizontal or
-  Vertical would be left out, the last typed length of the chain whose side is not parallel to
-  it is left out in its place, if the sketch then has the same freedom (one more trial). The
-  receipt says which: "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1
-  coincident with the origin. The last length, 12 mm, follows from the close and was not
-  added". Length 1 from 10 to 12 then makes the last step 14 and the Revolve pi x 20780 =
-  65282.30 mm3. The L reads 3 horizontal, 3 vertical, 4 lengths, and 60 to 70 keeps the back
-  vertical and makes the top 18. Where the trade does not hold, the closing side is left as
-  before and the receipt says what is known to hold it (N-164): "The closing side follows from
-  the lengths" where the chain has only lengths and directions; "The closing side is already
-  held, its last corner tied to Line 1, and was given no direction" where its last corner is on
-  a line or an axis; otherwise only that it is already held.
-- A clicked close within 2 degrees of an axis (a click on the first corner, or Return) now moves
-  the last corner alone, before the relations are added, to where the closing side's axis
-  through the first corner meets the side before it. Review AF's (-70,-30), (-40,-30), (-40,10),
-  (-71,10) closed on the first corner is saved with the last corner at (-70, 10) and every
-  other where it was clicked; before, the first and the last both went to x = -70.5. From the
-  origin, (30,0), (30,40), (-1,40) puts the last corner at (0, 40). Where the last corner is
-  tied to something, or the side before it is an arc, the closing side is not squared. The
-  closing click's cue says the side as it will be made and draws it from there: "Segment 40 mm,
-  vertical, 4 corners. A click here closes the outline and moves the last corner 1 mm to (-70,
-  10)"; before, it said "Segment 40 mm, vertical ... A click here closes the outline" and drew
-  the side from (-71, 10) to (-71, -30), off the first corner. Where the corner is tied, it says
-  the side at its own angle. A close by Return, which has no cue at the pointer, says the move
-  in its receipt (N-164): "... The last corner moved 1 mm to (-70, 10) so that the closing side
-  is vertical"; no move, no sentence. The table's 6 Return cells that move fail with the
-  sentence taken out, and its 6 click cells with it said on a click too.
+- At the close a direction now outranks a typed length (N-157, N-168). Where the closing
+  side's Horizontal or Vertical would be left out because the lengths hold it, one typed length
+  gives way in its place, if the sketch then has the same freedom (one more trial): of the
+  typed lengths whose sides are not parallel to the closing side, those that run back across it
+  (against the first of them), the longest, the later of two equal. The short ones are a
+  thickness or a step. The receipt names it by its line: the shaft reads "Outline added: 4
+  horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. The length of Line
+  7, 12 mm, follows from the close and was not added"; Length 1 from 10 to 12 then makes the
+  last step 14 and the Revolve pi x 20780 = 65282.30 mm3. The L gives way its inside length,
+  as the designer said it should: "... The length of Line 3, 52 mm, follows from the close and
+  was not added", and 60 to 70 keeps the back vertical and the upright 8: 10 x (70 x 8 + 8 x
+  32) = 8160 mm3 (before review Z's sixth read, the 8 gave way and the top went to 18,
+  11360). A typed rectangle gives way its second 20, a U its inside width. Where nothing runs
+  back, or the trade does not hold, the closing side is left as before and the receipt says
+  what is known to hold it (N-164): "The closing side follows from the lengths" where the chain
+  has only lengths and directions; "The closing side is already held, its last corner tied to
+  Line 1, and was given no direction" where its last corner is on a line or an axis; otherwise
+  only that it is already held.
+- A close within 2 degrees of an axis that is not square already (to the model's smallest
+  length, 0.000001 mm) is squared only by moving its last corner alone and a little (N-168):
+  along the side before it, which must be a clicked line (no typed length), not parallel to the
+  closing axis, keeping its direction and a length, the last corner tied to nothing, and the
+  move no more than a click squared at the band's edge would make, the closing side's length x
+  tan 2 degrees (1.4 mm on 40). Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
+  the first corner is saved with the last corner at (-70, 10) and every other where it was
+  clicked (before, the first and the last both went to x = -70.5), and from the origin, (30,0),
+  (30,40), (-1,40) puts the last corner at (0, 40). The closing click's cue says it: "Segment
+  40 mm, vertical, 4 corners. A click here closes the outline and moves the last corner 1 mm
+  to (-70, 10)", and a close by Return says it in its receipt: "... The last corner moved 1 mm
+  to (-70, 10) so that the closing side is vertical".
+- In every other case the close is not squared: no corner moves, the closing side gets no
+  direction, its cue says its angle, and a close by Return says "... The closing side is 1.432
+  degrees off vertical and was not squared". Review Z's chains: 31 typed to the left from
+  (-40, 10) and a click on (-70, -30) read "Segment 40.012 mm, vertical ... A click here closes
+  the outline" and saved every corner moved, the first by 0.75 mm; it now reads "Segment
+  40.012 mm at -88.568 degrees, 4 corners. A click here closes the outline" and saves (-70,
+  -30) (-40, -30) (-40, 10) (-71, 10). The side before parallel to the closing axis, (-70, -30)
+  (-40, -30) (-69, -20) (-69, 10), saved the first corner at -69.333; it now saves the corners
+  as clicked, with the cue "Segment 40.012 mm at -91.432 degrees". (0, 0) (30, 0) (2, 20) (1,
+  40) moved the last corner 20 mm to (0, 60) and said so; it is now left as clicked, at -91.432
+  degrees. A typed length is the designer's word: an inference does not change it or move a
+  corner to keep it. Where the last corner is tied to something, or the side before it is an
+  arc, the close is not squared either, as before.
 - Held by a table of 236 cells on the saved file: the shaft, the L, a U, a staircase of 20 and a
   chain with a typed angle, by the close (Return, a click on the first corner, a typed length
   that lands on it), by the closing side's axis (as drawn and turned a quarter), as closed and
   with each kept length changed by 2 mm: every corner where the hand puts it, fully
-  constrained, and the Revolve's and the Extrude's built volume the hand figure. 162 of its
-  lines fail with the trade taken out. A table of 32 clicked closes fails 16 cells with the
-  move taken out, review AF's -70.5 among them. Its 16 closing clicks' cues are held to the
-  side as saved, and four cells through the window's click on review AF's two cases (as drawn
-  and turned) to the cue's words, its drawing and the saved file: with the cue's answer taken
-  out, the table stops at its first cue (drawn off the first corner) and the four fail.
+  constrained, and the Revolve's and the Extrude's built volume the hand figure. With the
+  trade's length picked as before (the last one not parallel), it gives 42 failure lines, all
+  of the L and the U (the length named, the corners after an edit), and the L's 8160 fails. A table of 88 clicked
+  closes, by the side before the last corner (clicked square; clicked at 45, 20, 10 and 3
+  degrees to the closing axis; a 0.5 mm one at 45 that the move would pass; typed; parallel; an
+  arc; the corner tied; square already within 0.000001 mm) by the close (a click, Return) by
+  the axis by the start (free, the origin): the saved corners the cue's, every corner but the
+  last where it was, the closing side's direction the one the cue named, and Return's
+  sentence. Each condition out fails cells of it: typed 8, a line 8, tied 8, keeps its
+  direction and a length 8, the bound 24, square already to the smallest length 4; not
+  parallel fails none, as the bound and the kept direction each hold that case too. 12 cells
+  through the window's click (review AF's two cases and review Z's typed, typed from the
+  origin, parallel and 3-degree chains, as drawn and turned) hold the cue's words, its drawing
+  and the saved file: typed out fails 4, the bound out 2.
 - Changed receipts: the typed square chain of sketch9's 15 ("2 horizontal, 1 vertical, 3 length
-  dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The last length, 20 mm,
-  follows from the close and was not added", 9 cells), and the designer's stepped profile (two
-  named cells and the count test), as above.
+  dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The length of Line 3, 20 mm,
+  follows from the close and was not added", Line 4 where a line was drawn before; 9 cells),
+  and the designer's stepped profile (two named cells and the count test), as above.
 - On the hidden window, by the designer's own steps on Sketch Front (one script, both builds;
   the volumes by an exact build of each saved file): the shaft on `main` (9e8ca03a) reads "3
   horizontal, 4 vertical, 7 length dimension", and Length 1 = 12 leaves the last corner at
   (95, 2) and 64884.36 mm3; on this branch it reads the receipt above, and Length 1 = 12 leaves
   every corner square and 65282.30 mm3. The L on `main` reads "3 horizontal, 2 vertical, 5
   length dimension", and 60 to 70 puts the back from (0, 0) to (10, 40), 9360 mm3; here "3
-  horizontal, 3 vertical, 4 length dimension. The last length, 8 mm, ...", the back stays
-  vertical and the top is 18: 11360 mm3, 10 x (70 x 8 + 18 x 32).
+  horizontal, 3 vertical, 4 length dimension, 1 coincident with the origin. The length of Line
+  3, 52 mm, follows from the close and was not added", and 60 to 70 saves (0, 0) (70, 0) (70,
+  8) (8, 8) (8, 40) (0, 40): 8160 mm3.
 - The cost: a typed close whose closing side its lengths hold is one whole edit more (the
-  trade's trial, whose copy the edit takes: 3 where `solver1` left 2). Review AF's clicked close
-  in the channel asks no trade and stays at 2.
+  trade's trial, whose copy the edit takes: 3 where `solver1` left 2). On the hidden window, by
+  review Z (review AF's chain of 20 in the channel's Sketch 2, typed): 17.6 to 17.8 s on the
+  clock from Return to the answer, `main`'s 17.7 before `solver1`, against 11.7 to 12.3 s with
+  the trade out. Review AF's clicked close in the channel asks no trade and stays at 2 edits
+  (10.5 to 11.0 s).
 - `take_sketch_edit` (review Z's small finding on `solver1`) now refuses, changing nothing, a
   copy on which another row or another sketch's ids changed, or that holds more than one step.
   An edit on a sketch's displayed pose that changes more than its sketch is said and not made.
