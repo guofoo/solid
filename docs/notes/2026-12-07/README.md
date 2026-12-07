@@ -702,7 +702,7 @@ in after midnight is kept here.
   its last section): the app's crate 1046 passed and none failed, 34 demos, the file
   tests 3 and 7; F1, F1b, F2 and F3 answered, each rule out failing cells. It waits
   only for **review AK** (Fable 5.2), running since 11:13.
-- **Review AJ's second read of `smalls1`** started at 11:38 at `0c4c694f`, in the
+- **Review AJ's second read of `smalls1`** started at 11:37 at `0c4c694f`, in the
   place the engineer of `close1` left; it was told of the engineer's correction (F0
   alone and F1 alone were not run) and that the app's whole crate waits for the head
   that holds `status1`.
