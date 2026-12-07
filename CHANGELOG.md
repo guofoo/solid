@@ -66,6 +66,34 @@ engineer who did not write it before it merged (decision N-101).
   corner, and a size is typed, the status adds "The typed size is used; empty the Size field to
   place the point on Line 1, at (35, 6)" (or "... to close the outline on its first corner").
   After a typed click the pointer stays where it was clicked: the next cue measures to it.
+- Where the pointer is after a click is said whole (N-149, N-150; `sketch9c`). A Line click
+  with the field empty whose pointer has not left the place of the chain's last click (the
+  8 pixels the view snaps to a point within, the reach that already made a click on the last
+  corner a click on that corner) places nothing, with Alt held or not, and the status says
+  so before it and after: "A click here places nothing: move the pointer to the next corner".
+  The same is said, with no segment drawn to the pointer, where the pointer rests on the last
+  corner. Before, with a size typed, a slow second click where the first was drew a segment
+  back over the typed one (two clicks at (20, 30) after a typed 50 made (20, 0)-(20, 50) and
+  then (20, 50)-(20, 30)); `main` refuses it with "Choose a different corner", which now reads
+  as above. The second click of a double click still ends the chain. With a size typed a
+  click still makes the typed segment. Two more places where the status said "Segment ..."
+  and the click refused, on `main` too, now say the click's own words, with no preview: the
+  pointer on a middle corner of the chain ("That corner is already in this chain") and on the
+  first corner of two ("A line outline needs at least three corners").
+- The tie the status speaks of is what the click's own placement would find where the
+  pointer is, worked out whenever the cue is made: after a click, when the field fills or
+  empties, when Alt goes down or up. Before, it was the one found by the pointer's last move:
+  after a click the status had no tail at all, and typing a size then named what the pointer
+  had been on before the click ("empty the Size field to place the point on the Horizontal
+  axis, at (20, 0)" on the corner just placed there, where such a click ends the chain or is
+  refused). The view decides what the pointer snaps to by one rule, which the click and the
+  cue both ask (with a size typed the cue asks it with the points a click with the field
+  empty would snap to). The status now also says where a click joins a point and so ends the
+  line ("The point goes on Point 4, at (30, 2), and the line ends there; hold Alt to place
+  it free"; with a size typed "... to place the point on Point 4, at (30, 2), and end the
+  line") and where it closes the outline ("Segment 28.284 mm at -135 degrees, 3 corners. A
+  click here closes the outline"). After Return makes a typed segment the cue measures to
+  where the pointer is, not from the new corner to itself.
 - A direction a chain would get by itself is added only if the sketch has one freedom fewer
   with it, asked of the sketch on a copy before the chain is added (N-145): where a segment
   brings nothing but its join, its length and its direction (its far end is new and tied to
@@ -98,7 +126,14 @@ engineer who did not write it before it merged (decision N-101).
   Rectangle, the Circle and the Slot by their texts, acts and four pointers, 12 cells of the
   status by what the pointer is on and the field's text, review AF's fourth read's D1 and D3,
   review AF's section-3 rows and its third read's F1 (on a point, an axis and a line, each beside
-  the field left blank), F2 and F3 by name, the designer's profile and review AF's run one grid step off by name,
+  the field left blank), F2 and F3 by name, 135 cells of the field (empty, a size, a text it
+  cannot read) by where the pointer is (free; on a point, a line, an axis; on the first corner;
+  on the last corner; not yet away from the last click after a plain click, a click squared by
+  the two degrees and a typed click) by the act (a click, a double click, two slow clicks,
+  Return, Escape), each reading what was made against what the status said before it (28 of
+  them failed on the build before), review AF's fifth read's E1a, E1b, E2 and E3, the middle
+  corner, the first corner of two and Alt by name, a test of the view's one snap rule asked
+  with another list, the designer's profile and review AF's run one grid step off by name,
   cells through the window for a line between held ends, a chain between partly held ends and
   Alt going down before Return, the fallback that keeps a path's joints when a tangency
   conflicts, five cells of tangent joints, the inspections a chain's close asks, and 200 clicks
@@ -114,8 +149,7 @@ engineer who did not write it before it merged (decision N-101).
   thread, or the sketch worker in a large sketch); in the channel's Sketch 2 one inspection
   costs about 4.9 s of CPU. On the hidden window review AF's chain now answers 21.9 s after
   Return (150 s before; main, which tries nothing, 7.4 s by the same script), the sketch
-  answering "Solving sketch" meanwhile; making one inspection cheaper is the solver's. A click on the corner the segment starts from says "Segment 0 mm" before it, and
-  the click's own refusal after it. The closing side Return draws with the field empty takes the
+  answering "Solving sketch" meanwhile; making one inspection cheaper is the solver's. The closing side Return draws with the field empty takes the
   click's rule from its ends, and the trial may leave its direction out as held by the others,
   where the cue had said "horizontal".
 - Known: a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes,
@@ -129,6 +163,14 @@ engineer who did not write it before it merged (decision N-101).
   undoes the last change to the sketch, not the chain's last segment (as for clicked corners, on
   main too). A double click whose first click closes an outline begins a new chain with its
   second, as on main.
+- Known (N-150): a very short free segment (Alt held, its end within 8 pixels of the corner
+  just placed) is placed by moving the pointer away and back before the click; on `main` it
+  could be placed at once. After a click the two degrees square, the chain being drawn shows
+  that corner where it was clicked until the chain is added, where the cue had drawn it on the
+  axis (Line, click (0, 0), click (30, 1): the drawn segment ends at (30, 1), the added one at
+  (30, 0)); on `main` too. Right after a typed click with the pointer resting on a point, a
+  click there places nothing: move away and back to join it. The rule of the last click is the
+  Line's in its straight stage: an arc's clicks and the Path tool are as before.
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
