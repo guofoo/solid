@@ -72,3 +72,30 @@ Logs are in `status1/` in the scratchpad.
   and the app's crate is run on that head before I merge.
 - Reviewer AI's delta started at 05:07 at `c5cd124c` (`review-ai-brief-2.md`,
   `.worktrees/v016`).
+
+## The N-163 commit (`ba4de566`, 05:14) and its hand-back (in hand at 06:27 by the clock)
+
+**Can this be merged:** yes. The N-163 change is one commit, `ba4de566`, on top of
+`c5cd124c`. It also carries the changelog sentence.
+
+**The test** (`a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard`):
+- **Old expectation:** the bar contained "outside its named face" while New's question
+  stood.
+- **New expectation:** the bar reads exactly "This document has unsaved changes. Click
+  New again to discard them". The tree marks Hole 1 failed, and the second New still
+  discards.
+
+**New table:** `new_s_question_keeps_the_bar_while_a_failure_arrives_in_every_order` has
+22 cells. Each is Chamfer 15 arriving in 11 orders, with the question then answered by
+New or ended by Hide; after Hide settles, its receipt says "Chamfer 1 failed".
+
+**With the rule out (r37):** the old test fails ("... discard them. Hole 1 failed. The
+hole entry is outside its named face"), and the table has 165 faults.
+
+**Runs on ba4de566:** the app's crate passed 1029, 0 failed. The two demos that press
+New (v0.1, v0.1.1-checks) passed 2, 0 did not.
+
+*My reading:* one line of `health.rs` (`|| self.confirm_discard.is_some()`), which is
+New's, Open's and Close's question alike. The hash went to reviewer AI at 05:15, to be
+read last; Open's and Close's question are probed through the tests only (Open on a
+window raises a system dialog).
