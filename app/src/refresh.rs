@@ -473,7 +473,7 @@ impl App {
                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
                     let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
                     params.push(("From end", crate::fields::field_number(from_end)));
-                    params.push(("Angle", crate::fields::field_number(place.angle)));
+                    params.push(("Angle", crate::fields::field_number(self.s.cylinder_hole_angle(item.id).unwrap_or(place.angle))));
                     params.extend(finish::hole_spec::fields(*spec, *diameter));
                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
@@ -704,7 +704,9 @@ impl App {
                 self.show_field(cx, ids!(param2), Field::Size(2), value);
             }
             self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
-            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", guide.zero_direction));
+            let angle = self.s.props_item.and_then(|id| self.s.cylinder_hole_angle(id)).unwrap_or(guide.measured.angle);
+            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle {}° from 0°, which is along {} of the face's maker",
+                crate::fields::field_number(angle), guide.zero_direction));
         }
         let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
             .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))

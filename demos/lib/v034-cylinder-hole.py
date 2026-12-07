@@ -154,7 +154,7 @@ with opened(hub, 'hub') as w:
     w.press('Hole')
     w.expect('Created Hole 2')
     w.expect('From end')
-    w.expect('Angle 0° along local −Z')
+    w.expect('from 0°, which is along local −Z')
     w.choice('Choose hole kind', 'Tapped')
     w.enter(6, 'M5')
     w.field(6, 'M5')
