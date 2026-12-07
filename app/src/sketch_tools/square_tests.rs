@@ -225,7 +225,9 @@ fn a_square_chain_is_never_given_a_direction_it_already_holds() {
                 let (h, v, lengths) = if way == Way::Typed { (2, 2, 2) } else { (2, 2, 0) };
                 let list = words(&[(h, "horizontal"), (v, "vertical"), (usize::from(shared), "coincident"),
                     (lengths, "length dimension"), (origin, "coincident with the origin")]);
-                let note = if way == Way::Typed { ". The last length, 20 mm, follows from the close and was not added" } else { "" };
+                // The top is the outline's third line (the fourth where a line was drawn before).
+                let top = 3 + usize::from(shared);
+                let note = if way == Way::Typed { format!(". The length of Line {top}, 20 mm, follows from the close and was not added") } else { String::new() };
                 let receipt = format!("Outline added: {list}{note}");
                 // The shape's freedom by hand: a 20 x 10 rectangle held whole by its three typed
                 // sides and square, so it adds only what its first corner adds (2 at a free
@@ -259,7 +261,7 @@ fn the_designers_stepped_profile_typed_square_ends_fully_constrained() {
         d.close()
     });
     assert_eq!(built.receipt, "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. \
-        The last length, 12 mm, follows from the close and was not added");
+        The length of Line 7, 12 mm, follows from the close and was not added");
     assert_eq!(built.freedom, 0);
     // The closing side along the axis is held horizontal; the last step's 12 follows from it
     // (N-157, ruling 1: it was left without a relation, and the axis tilted at the first edit).
@@ -485,7 +487,7 @@ fn the_reviewers_run_one_grid_step_off_ends_fully_constrained_with_area_1200() {
         d.close()
     });
     assert_eq!(built.receipt, "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. \
-        The last length, 12 mm, follows from the close and was not added");
+        The length of Line 7, 12 mm, follows from the close and was not added");
     assert_eq!(built.freedom, 0);
 }
 

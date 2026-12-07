@@ -60,14 +60,15 @@ struct Chain {
     far_corners: Vec<usize>,
     /// The axis each segment lies along within two degrees, by segment (none for an arc).
     axes: Vec<Option<Axis>>,
+    /// Each segment's run, from its start to its end.
+    runs: Vec<P2>,
 }
 
 /// What a close said of its closing side's direction beside the relations made (N-157, ruling 1).
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum CloseNote {
-    /// The direction was kept and this typed length left out: segment `side`'s, `length` mm,
-    /// the chain's last typed length if `last`.
-    Traded { side: usize, length: f64, last: bool },
+    /// The direction was kept and this typed length left out: segment `side`'s, `length` mm.
+    Traded { side: usize, length: f64 },
     /// The direction was left out, the closing side already held, and the length was kept.
     Held,
 }
@@ -76,7 +77,8 @@ impl CloseNote {
     /// The receipt's sentence; for `Held`, what is known to hold the closing side (N-164, 2):
     /// the lengths and directions where the chain has nothing else; its last corner's tie to a
     /// curve or an axis where it has one; else only that it is held.
-    fn words(self, plan: &Relations, doc: &Document, id: ItemId) -> String {
+    /// `line` names a segment of the outline as added ("Line 3").
+    fn words(self, plan: &Relations, doc: &Document, id: ItemId, line: impl Fn(usize) -> Option<String>) -> String {
         if self == CloseNote::Held {
             let only_sizes = plan.inferred.iter().all(|r| matches!(r,
                 DrawRelation::Horizontal(_) | DrawRelation::Vertical(_) | DrawRelation::Length(..) | DrawRelation::Origin(_)));
@@ -96,13 +98,9 @@ impl CloseNote {
                 None => "The closing side is already held, and was given no direction".into(),
             };
         }
-        match self {
-            CloseNote::Traded { length, last: true, .. } =>
-                format!("The last length, {} mm, follows from the close and was not added", crate::fields::show_number(length)),
-            CloseNote::Traded { side, length, last: false } =>
-                format!("The length of side {}, {} mm, follows from the close and was not added", side + 1, crate::fields::show_number(length)),
-            CloseNote::Held => unreachable!(),
-        }
+        let CloseNote::Traded { side, length } = self else { unreachable!() };
+        let name = line(side).unwrap_or_else(|| format!("side {}", side + 1));
+        format!("The length of {name}, {} mm, follows from the close and was not added", crate::fields::show_number(length))
     }
 }
 
@@ -125,6 +123,78 @@ fn squared_last(start: P2, from: P2, last: P2, axis: Axis, before_axis: Option<A
     let mut p = [from[0] + t * d[0], from[1] + t * d[1]];
     p[a] = start[a];
     Some(p)
+}
+
+/// What a close inside the squaring band does with its closing side (N-168, 1).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum CloseSquare {
+    /// The last corner lies on the closing axis through the first corner already, to the
+    /// model's smallest length: the direction is kept (ruling 1's case).
+    Already,
+    /// The last corner moves alone to this place, and the closing side is squared.
+    Moves(P2),
+    /// Not squared: no corner moves and the closing side gets no direction.
+    Not,
+}
+
+/// The side before the last corner, as a close sees it.
+pub(crate) struct SideBefore {
+    /// Where it starts.
+    pub from: P2,
+    /// A line (not an arc).
+    pub line: bool,
+    /// Its length was typed.
+    pub typed: bool,
+    /// The direction it was given, if square.
+    pub axis: Option<Axis>,
+}
+
+/// The one answer for a close whose closing side, from `last` to `start`, lies within the
+/// squaring band of `axis` (N-168, 1), for the cue, the click and Return. Square already, it is
+/// ruling 1's case. Otherwise it is squared only by moving the last corner alone to the closing
+/// axis through the first corner, along the side before it: a line whose length was not typed,
+/// not parallel to that axis, which keeps its direction and a length; the last corner tied to
+/// nothing; and the move no more than a click squared at the band's edge would make, the
+/// closing side's length times tan 2 degrees. In every other case the close is not squared.
+pub(crate) fn close_square(start: P2, last: P2, axis: Axis, tied: bool, before: Option<SideBefore>) -> CloseSquare {
+    let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
+    if (last[a] - start[a]).abs() <= solid_engine::SMALLEST_LENGTH { return CloseSquare::Already; }
+    let Some(before) = before else { return CloseSquare::Not };
+    if tied || !before.line || before.typed { return CloseSquare::Not; }
+    let Some(moved) = squared_last(start, before.from, last, axis, before.axis) else { return CloseSquare::Not };
+    // Along the side, not past its start: it keeps its direction and a length.
+    let (d, e) = ([last[0] - before.from[0], last[1] - before.from[1]], [moved[0] - before.from[0], moved[1] - before.from[1]]);
+    if d[0] * e[0] + d[1] * e[1] <= 0. || e[0].hypot(e[1]) <= solid_engine::SMALLEST_LENGTH { return CloseSquare::Not; }
+    let bound = distance(last, start) * 2f64.to_radians().tan();
+    if distance(last, moved) > bound * (1. + 1e-12) { return CloseSquare::Not; }
+    CloseSquare::Moves(moved)
+}
+
+/// How far the closing side from `last` to `start` lies off `axis`, in degrees.
+pub(crate) fn degrees_off(start: P2, last: P2, axis: Axis) -> f64 {
+    let (dx, dy) = ((start[0] - last[0]).abs(), (start[1] - last[1]).abs());
+    match axis { Axis::Horizontal => dy.atan2(dx), Axis::Vertical => dx.atan2(dy) }.to_degrees()
+}
+
+/// What a close by Return did that no cue at the pointer said (N-164, N-168).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum CloseMade {
+    /// The last corner moved from, to; the closing side squared along the axis.
+    Moved(P2, P2, Axis),
+    /// The closing side lies so many degrees off the axis and was not squared.
+    NotSquared(f64, Axis),
+}
+
+impl CloseMade {
+    fn words(self) -> String {
+        let n = crate::fields::show_number;
+        let name = |axis| match axis { Axis::Horizontal => "horizontal", Axis::Vertical => "vertical" };
+        match self {
+            CloseMade::Moved(from, to, axis) => format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {}",
+                n((to[0] - from[0]).hypot(to[1] - from[1])), n(to[0]), n(to[1]), name(axis)),
+            CloseMade::NotSquared(degrees, axis) => format!(". The closing side is {} degrees off {} and was not squared", n(degrees), name(axis)),
+        }
+    }
 }
 
 /// Whether `r` ties corner `corner` to something (a point, the origin, a curve, an axis, a fix).
@@ -290,13 +360,19 @@ impl Relations {
             }
         }
         if let Some((closing, length)) = self.trade(&chosen, &asked) {
+            // No typed length runs back: nothing gives way, and the closing side is held.
+            let Some(length) = length else {
+                self.close = Some(CloseNote::Held);
+                let mut k = 0;
+                self.inferred.retain(|_| { k += 1; chosen[k - 1] });
+                return;
+            };
             let kept = with(&chosen);
             chosen[closing] = true;
             chosen[length] = false;
             let DrawRelation::Length(side, mm) = self.inferred[length] else { unreachable!() };
-            let last = !self.inferred.iter().any(|r| matches!(*r, DrawRelation::Length(j, _) if j > side));
             if trial_of(&with(&chosen), &kept) == Some(left) {
-                self.close = Some(CloseNote::Traded { side, length: mm, last });
+                self.close = Some(CloseNote::Traded { side, length: mm });
             } else {
                 chosen[closing] = false;
                 chosen[length] = true;
@@ -308,9 +384,11 @@ impl Relations {
     }
 
     /// The trade ruling 1 asks for, if any: the closing side's direction (an index into
-    /// `inferred`), asked and left out, and the last typed length of the chain whose segment is
-    /// not parallel to it.
-    fn trade(&self, chosen: &[bool], asked: &[usize]) -> Option<(usize, usize)> {
+    /// `inferred`), asked and left out, and the typed length that gives way (N-168, 3): of the
+    /// typed lengths whose segments are not parallel to the closing side, those that run back
+    /// across its axis (against the first of them), the longest, the later of two equal. The
+    /// short ones are a thickness or a step; the long one is the sum the designer did not choose.
+    fn trade(&self, chosen: &[bool], asked: &[usize]) -> Option<(usize, Option<usize>)> {
         let chain = self.chain.as_ref()?;
         let c = chain.far_corners.len().checked_sub(1)?;
         if chain.far_corners[c] != 0 { return None; }
@@ -319,9 +397,16 @@ impl Relations {
             DrawRelation::Vertical(i) if i == c => Some((k, Axis::Vertical)),
             _ => None,
         })?;
-        let length = (0..self.inferred.len()).filter(|&k| chosen[k]).filter(|&k| matches!(self.inferred[k],
-            DrawRelation::Length(j, _) if j != c && chain.axes.get(j).is_some_and(|a| *a != Some(axis))))
-            .max_by_key(|&k| match self.inferred[k] { DrawRelation::Length(j, _) => j, _ => 0 })?;
+        let across = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
+        let mut typed: Vec<(usize, usize, f64, f64)> = (0..self.inferred.len()).filter(|&k| chosen[k]).filter_map(|k| match self.inferred[k] {
+            DrawRelation::Length(j, mm) if j != c && chain.axes.get(j).is_some_and(|a| *a != Some(axis)) =>
+                Some((k, j, mm, chain.runs.get(j)?[across])),
+            _ => None,
+        }).collect();
+        typed.sort_by_key(|t| t.1);
+        let forward = typed.iter().find(|t| t.3 != 0.).map_or(0., |t| t.3.signum());
+        let length = typed.into_iter().filter(|t| t.3 * forward < 0.)
+            .max_by(|x, y| x.2.total_cmp(&y.2).then(x.1.cmp(&y.1))).map(|t| t.0);
         Some((closing, length))
     }
 
@@ -517,6 +602,7 @@ impl Drawing {
                 let mut tangents = Vec::new();
                 let mut typed = Vec::new();
                 let mut axes = Vec::new();
+                let mut runs = Vec::new();
                 plan.snap(0, self.placements.first(), self.tie(0));
                 for (i, edge) in edges.iter().enumerate() {
                     let to = end(edge);
@@ -556,10 +642,12 @@ impl Drawing {
                             }
                             let v = [to[0] - from[0], to[1] - from[1]];
                             axes.push(square(from, to));
+                            runs.push(v);
                             SegmentDirections { start: v, end: v, curved: false, free: at.free }
                         }
                         Segment::Arc { through, .. } => {
                             axes.push(None);
+                            runs.push([to[0] - from[0], to[1] - from[1]]);
                             let free = at.free || mark(click).free;
                             click += 1;
                             let (c, cw) = solid_engine::arc_center(from, through, to).expect("validated arc");
@@ -585,7 +673,7 @@ impl Drawing {
                     }
                 }
                 let far_corners = (0..edges.len()).map(|i| if closed && i + 1 == edges.len() { 0 } else { i + 1 }).collect();
-                plan.chain = Some(Chain { typed, far_corners, axes });
+                plan.chain = Some(Chain { typed, far_corners, axes, runs });
             }
             _ => unreachable!(),
         }
@@ -596,15 +684,13 @@ impl Drawing {
         plan
     }
 
-    /// A close whose closing side is squared moves no corner the cue did not name (N-157,
-    /// ruling 1b): the last corner alone is moved, before the relations are added, to where the
-    /// closing side's axis through the first corner meets the line of the side before it (its
-    /// axis, if it was drawn square), so that the solver has nothing to move. Where the side
-    /// before it is parallel to the closing axis or its length was typed, ruling 1 decides at the
-    /// trial (`Relations::trade`). Where the last corner cannot be so moved (it is tied to
-    /// something, or the side before it is an arc), the closing side is not squared. True if the
-    /// corner was moved: the relations are then made again from the moved outline.
-    fn square_the_close(&self, effect: &mut Effect, plan: &mut Relations, links: &[DrawRelation]) -> Option<(P2, P2, Axis)> {
+    /// A close inside the squaring band, by Return or by a click on the first corner, answered
+    /// by [`close_square`] (N-157, ruling 1b; N-168, 1) before the relations are added: square
+    /// already, the direction stays (ruling 1); where the last corner can be moved alone and a
+    /// little, it is moved, so that the solver has nothing to move, and the relations are made
+    /// again from the moved outline; otherwise the closing side's direction is left out and no
+    /// corner moves. What was done, for a close by Return to say.
+    fn square_the_close(&self, effect: &mut Effect, plan: &mut Relations, links: &[DrawRelation]) -> Option<CloseMade> {
         let Effect::Add(Outline::Path { start, segments }) = effect else { return None };
         let n = segments.len();
         let end = |s: &Segment| match *s { Segment::Line { to } | Segment::Arc { to, .. } => to };
@@ -615,54 +701,56 @@ impl Drawing {
             DrawRelation::Vertical(i) if i == n => Some((k, Axis::Vertical)),
             _ => None,
         }) else { return None };
-        let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
-        if last[a] == start[a] { return None; }
-        let from = if n >= 2 { end(&segments[n - 2]) } else { *start };
+        let before = SideBefore {
+            from: end(&segments[n - 2]),
+            line: matches!(segments[n - 1], Segment::Line { .. }),
+            typed: self.made.iter().any(|(i, line)| *i == n - 1 && line.length.is_some()),
+            axis: plan.inferred.iter().find_map(|r| match *r {
+                DrawRelation::Horizontal(i) if i == n - 1 => Some(Axis::Horizontal),
+                DrawRelation::Vertical(i) if i == n - 1 => Some(Axis::Vertical),
+                _ => None,
+            }),
+        };
         let tied = plan.inferred.iter().chain(links).any(|r| ties_corner(r, n));
-        let before_axis = plan.inferred.iter().find_map(|r| match *r {
-            DrawRelation::Horizontal(i) if i == n - 1 => Some(Axis::Horizontal),
-            DrawRelation::Vertical(i) if i == n - 1 => Some(Axis::Vertical),
-            _ => None,
-        });
-        if tied || matches!(segments[n - 1], Segment::Arc { .. }) {
-            plan.inferred.remove(k);
-            return None;
+        match close_square(*start, last, axis, tied, Some(before)) {
+            CloseSquare::Already => None,
+            CloseSquare::Moves(moved) => {
+                if let Segment::Line { to } = &mut segments[n - 1] { *to = moved; }
+                Some(CloseMade::Moved(last, moved, axis))
+            }
+            CloseSquare::Not => {
+                plan.inferred.remove(k);
+                Some(CloseMade::NotSquared(degrees_off(*start, last, axis), axis))
+            }
         }
-        let typed = self.made.iter().any(|(i, line)| *i == n - 1 && line.length.is_some());
-        if typed { return None; }
-        let Some(moved) = squared_last(*start, from, last, axis, before_axis) else { return None };
-        match &mut segments[n - 1] {
-            Segment::Line { to } => *to = moved,
-            Segment::Arc { .. } => unreachable!(),
-        }
-        Some((last, moved, axis))
     }
 
     /// The closing side a click with the field blank on the first corner makes, as the close
-    /// will make it (ruling 1b), for the cue to say and draw: `from` the last corner, or where
-    /// the close moves it; along `axis`, or along none where the last corner cannot be moved
-    /// (it is tied to something, or the side before it is an arc). The same answer as
-    /// [`Drawing::square_the_close`] gives when the chain is added.
+    /// will make it, for the cue to say and draw: by [`close_square`], the answer the close
+    /// itself takes: `from` the last corner, or where the close moves it; along `axis` where it
+    /// is squared, along none where it is not.
     pub(crate) fn closing_line(&self, axis: Option<Axis>) -> super::next::NextLine {
         let (start, last) = (self.corners[0], *self.corners.last().unwrap());
         let line = |from: P2, axis: Option<Axis>| super::next::NextLine { from, to: start, axis, length: None, angle: None };
         let n = self.segments.len();
         let Some(axis) = axis else { return line(last, None) };
-        let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
-        if n < 2 || last[a] == start[a] { return line(last, Some(axis)); }
         let made = |i: usize| self.made.iter().find(|(k, _)| *k == i).map(|(_, line)| *line);
-        if made(n - 1).is_some_and(|line| line.length.is_some()) { return line(last, Some(axis)); }
         // The last corner's click: tied to a point, the origin, a curve or the part.
         let tied = self.placements.len().checked_sub(1).is_some_and(|i| {
             let (p, at) = self.placements[i];
             p == last && !at.free && (at.point.is_some() || p == [0., 0.]
                 || self.ties.iter().any(|(k, on)| *k == i && !on.is_empty()) || self.part_snaps.iter().any(|(k, _)| *k == i))
         });
-        if tied || matches!(self.segments[n - 1], Segment::Arc { .. }) { return line(last, None); }
-        let from = self.corners[n - 1];
-        match squared_last(start, from, last, axis, made(n - 1).and_then(|line| line.axis)) {
-            Some(moved) => line(moved, Some(axis)),
-            None => line(last, Some(axis)),
+        let before = (n >= 2).then(|| SideBefore {
+            from: self.corners[n - 1],
+            line: matches!(self.segments[n - 1], Segment::Line { .. }),
+            typed: made(n - 1).is_some_and(|line| line.length.is_some()),
+            axis: made(n - 1).and_then(|line| line.axis),
+        });
+        match close_square(start, last, axis, tied, before) {
+            CloseSquare::Already => line(last, Some(axis)),
+            CloseSquare::Moves(moved) => line(moved, Some(axis)),
+            CloseSquare::Not => line(last, None),
         }
     }
 
@@ -785,17 +873,12 @@ impl Drawing {
         }
         let mut plan = draft.relations(&effect);
         let moved = draft.square_the_close(&mut effect, &mut plan, links);
-        if moved.is_some() {
+        if matches!(moved, Some(CloseMade::Moved(..))) {
             plan = draft.relations(&effect);
         }
-        // A close by Return has no cue at the pointer: its receipt is where the move is said
-        // (N-164, 1). The closing click's cue said it before the click.
-        let moved = moved.filter(|_| !self.completed_by_click).map(|(from, to, axis)| {
-            let n = crate::fields::show_number;
-            let side = match axis { Axis::Horizontal => "horizontal", Axis::Vertical => "vertical" };
-            format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {side}",
-                n((to[0] - from[0]).hypot(to[1] - from[1])), n(to[0]), n(to[1]))
-        }).unwrap_or_default();
+        // A close by Return has no cue at the pointer: its receipt is where a move, or a side
+        // left unsquared, is said (N-164, 1; N-168, 1). The closing click's cue said it before.
+        let moved = moved.filter(|_| !self.completed_by_click).map(CloseMade::words).unwrap_or_default();
         if let Effect::Add(Outline::Rect { size, .. }) = effect {
             draft.rectangle_sizes(size, &mut plan.inferred);
         }
@@ -897,7 +980,11 @@ impl Drawing {
             Some(sk) if result.is_ok() && !summary.is_empty() => plan.summary_of_made(&before, &sk.constraints),
             _ => summary,
         };
-        let note = plan.close.map(|note| format!(". {}", note.words(&plan, doc, id))).unwrap_or_default();
+        // The outline as added names its sides ("Line 3").
+        let line = |side: usize| crate::features::sketch(doc, id)
+            .and_then(|sk| sk.outlines.last().and_then(|(_, curves)| curves.get(side).copied()))
+            .and_then(|curve| doc.sketch_curve_name(id, curve));
+        let note = plan.close.map(|note| format!(". {}", note.words(&plan, doc, id, line))).unwrap_or_default();
         match result {
             Ok(()) if !summary.is_empty() => format!("{name} added: {summary}{note}{moved}"),
             Ok(()) if name == "Outline" => format!("Added closed outline{moved}"),

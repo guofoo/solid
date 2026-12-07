@@ -333,7 +333,7 @@ fn the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times() {
 fn a_close_whose_direction_a_typed_length_holds_trades_it_in_one_more_trial() {
     let ([before, now], receipt, _) = commit_both_ways(the_designers_profile);
     assert_eq!(receipt, "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. \
-        The last length, 12 mm, follows from the close and was not added");
+        The length of Line 7, 12 mm, follows from the close and was not added");
     assert_eq!(before, CloseCost { edits: 4, taken: 0, inspections: 3, settles: 4, held: 2 });
     assert_eq!(now, CloseCost { edits: 3, taken: 1, inspections: 3, settles: 3, held: 2 });
     // The designer's profile: area 1200 on the sketch, as by hand.
