@@ -50,8 +50,26 @@ const TOL: f64 = 5e-6;
 /// which `calc_rail_int_extended_edgeuse` cuts), the edge on the fillet's torus is held after its
 /// fit to the fillet solver's tolerance (TOL_FACTOR times the edge's), as on main: the ball-fit
 /// gate cannot solve its sections on such a seam refined to the kernel's. It lies up to 2.53e-5
-/// mm off its torus, over the 1e-5 a STEP file states: a known problem.
+/// mm off its torus, over the 1e-5 a STEP file states: a known problem. Only that cut is
+/// allowed it ([`corner_cut`]); every other edge of those cells, a rail included, is held to TOL.
 const SIDE_CUT: f64 = 4e-5;
+
+/// Whether a fitted edge is the cut of the fillet by the wall it ends on (kept fault 7): an edge
+/// of the fillet's torus that lies on the wall, judged at its middle (the wall of the slanted
+/// cell is the plane through (0, 30, 3) leaning 10 degrees; of the round wall, the cylinder of
+/// radius 50 about z). A rail lies on the plate or the boss, its middle millimetres off the wall.
+fn corner_cut(c: &Cell, f: &Fitted) -> bool {
+    let [x, y, z] = f.mid;
+    let off = match c {
+        Cell::Slanted { .. } => {
+            let lean = 10f64.to_radians();
+            (lean.cos() * (y - 30.) + lean.sin() * (z - 3.)).abs()
+        }
+        Cell::RoundWall { .. } => (x.hypot(y) - 50.).abs(),
+        _ => return false,
+    };
+    off < 1e-3 && f.faces.iter().any(|x| x.0 == "torus")
+}
 /// The volume against the same body's before step3's change, relative. Not 1e-9: the measuring
 /// step puts points on the intersection between the trace's, so an edge comes nearer its faces
 /// (up to 2e-5 mm before) and the trim it bounds moves with it, by up to 6.3e-9 of the volume
@@ -155,6 +173,8 @@ struct Fitted {
     faces: Vec<(&'static str, Option<f64>)>,
     from: [f64; 3],
     to: [f64; 3],
+    /// The point at the middle of its measured points.
+    mid: [f64; 3],
 }
 
 impl Fitted {
@@ -207,7 +227,7 @@ fn fitted_edges(k: &Kernel, b: &mut Body) -> Result<Vec<Fitted>, BrepError> {
             }
         }
         let arr = |p: Point3| [p.x, p.y, p.z];
-        out.push(Fitted { spans: knots.len() - 1, faces, from: arr(points[0]), to: arr(points[points.len() - 1]) });
+        out.push(Fitted { spans: knots.len() - 1, faces, from: arr(points[0]), to: arr(points[points.len() - 1]), mid: arr(points[points.len() / 2]) });
         let _: EdgeId = e;
     }
     Ok(out)
@@ -393,8 +413,9 @@ fn build(k: &mut Kernel, c: &Cell) -> Result<Built, BrepError> {
     }
 }
 
-/// The refusals the list expects, by cell. A boss of radius 15 cut by the slanted wall: the
-/// merge of the fillet is not a closed solid, as on main. (With the side-face cut refined to the
+/// The refusals the list expects, by cell; each cell is one placement of its body. A boss of
+/// radius 15 cut by the slanted wall: the merge of the fillet is not a closed solid, as on main
+/// (placed otherwise, the same body builds some of its radii: kept fault 8 in kernel_faults.rs). (With the side-face cut refined to the
 /// kernel's tolerance, step3's second round, the fillets of 1 and 2 built, to their hand
 /// figures; that cut is held to the solver's tolerance since decision N-141, kept fault 7.)
 /// Every other cell builds.
@@ -498,7 +519,7 @@ struct Outcome {
     fitted: Vec<Fitted>,
     /// How far the volume moved from before, relative.
     moved: f64,
-    /// The largest distance of a side-face cut held to [`SIDE_CUT`] (kept fault 7).
+    /// The largest distance of a corner cut held to [`SIDE_CUT`] (kept fault 7).
     side_cut: f64,
 }
 
@@ -544,8 +565,7 @@ fn check(c: &Cell, before: &HashMap<String, f64>) -> Result<Outcome, BrepError> 
                 wrong.push("no fitted edge".into());
             }
             for f in &fitted {
-                let side_cut = matches!(c, Cell::Slanted { .. } | Cell::RoundWall { .. }) && f.faces.iter().any(|x| x.0 == "torus");
-                let tol = if side_cut { SIDE_CUT } else { TOL };
+                let tol = if corner_cut(c, f) { SIDE_CUT } else { TOL };
                 if f.faces.len() != 2 || f.faces.iter().any(|x| x.1.is_none_or(|d| d > tol)) {
                     wrong.push(format!(
                         "the edge {:.3?} -> {:.3?} ({} spans) lies {}",
@@ -557,11 +577,7 @@ fn check(c: &Cell, before: &HashMap<String, f64>) -> Result<Outcome, BrepError> 
                 }
             }
             let wrong = (!wrong.is_empty()).then(|| format!("{c}: {}", wrong.join("; ")));
-            let side_cut = if matches!(c, Cell::Slanted { .. } | Cell::RoundWall { .. }) {
-                fitted.iter().filter(|f| f.faces.iter().any(|x| x.0 == "torus")).map(Fitted::worst).fold(0., f64::max)
-            } else {
-                0.
-            };
+            let side_cut = fitted.iter().filter(|f| corner_cut(c, f)).map(Fitted::worst).fold(0., f64::max);
             Ok(Outcome { wrong, volume: Some(volume), fitted, moved, side_cut })
         }
     }
@@ -601,7 +617,7 @@ fn every_fitted_edge_lies_on_both_its_faces() {
     let n = table.len();
     let out = run_table(table);
     let (mut edges, mut spans, mut worst, mut built, mut moved) = (0, 0, 0f64, 0, 0f64);
-    let (mut side_cut, mut over) = (0f64, 0);
+    let (mut side_cut, mut over, mut cuts) = (0f64, 0, 0);
     let mut wrong = Vec::new();
     for (c, r) in &out {
         match r {
@@ -613,8 +629,9 @@ fn every_fitted_edge_lies_on_both_its_faces() {
                 edges += o.fitted.len();
                 spans += o.fitted.iter().map(|f| f.spans).sum::<usize>();
                 side_cut = side_cut.max(o.side_cut);
+                cuts += o.fitted.iter().filter(|f| corner_cut(c, f)).count();
                 over += o.fitted.iter().filter(|f| f.worst() > 1e-5).count();
-                let held = |f: &&Fitted| o.side_cut == 0. || !f.faces.iter().any(|x| x.0 == "torus");
+                let held = |f: &&Fitted| !corner_cut(c, f);
                 worst = o.fitted.iter().filter(held).map(Fitted::worst).fold(worst, f64::max);
                 if let Some(w) = &o.wrong {
                     wrong.push(w.clone());
@@ -623,7 +640,7 @@ fn every_fitted_edge_lies_on_both_its_faces() {
             Err(e) => wrong.push(format!("{c}: {e}")),
         }
     }
-    eprintln!("{n} cells, {built} built, the largest volume moved {moved:+.2e} relative; {edges} fitted edges of {spans} spans; the largest distance of a fitted edge from a face {worst:.3e} mm, of a side-face cut (fault 7) {side_cut:.3e} mm; {over} edges over 1e-5 mm");
+    eprintln!("{n} cells, {built} built, the largest volume moved {moved:+.2e} relative; {edges} fitted edges of {spans} spans; the largest distance of a fitted edge from a face {worst:.3e} mm, of a corner cut (fault 7) {side_cut:.3e} mm ({cuts} such edges); {over} edges over 1e-5 mm");
     assert!(wrong.is_empty(), "{} of {n} cells are not as the list says:\n{}", wrong.len(), wrong.join("\n"));
 }
 
