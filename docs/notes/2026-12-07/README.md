@@ -209,3 +209,27 @@ in after midnight is kept here.
 - **`close1`'s engineer told** (queued to its next round): keep out of that arm and that
   test, do not reformat the file, and say first if ruling 1 or 1b needs `square`,
   `square_within` or `direction` changed.
+
+## State at 04:17 by the clock: `refgone` handed back "Yes" and is in review AG's second read
+
+- **`refgone`** (`refgone-handback-3.md`, with my reading): head `c551a069`, N-151 and
+  N-158 built. The bracket at 60 builds every row at 106177.726 by a hand figure; F1
+  (both routes), F2 and case 1 still refused; counts 804 found / 6 refused while an
+  edge stands / 21 rightly gone (N-151: 798 / 6 / 23); 28 link cells re-recorded in
+  their fourth decimal (laid to `step3`'s kernel). Runs: `refgone` 18, the model 843
+  (also with `SOLID_SKETCH_COMPARE=1`), the engine 457, the app 1015, volumes 39, demos
+  34. The engineer's own side finding: the file stores Sketch 4 2 mm lower than the
+  build solves it.
+- **Review AG's second read** started at 04:17 (`review-ag-brief-2.md`, reviewer
+  `addda5ce6282f97bb`, `.worktrees/audit` at `c551a069`): N-158's three conditions each
+  broken alone; the price on the window (100 mm where 68 was picked; a sketch point
+  that moves 16 mm with no word); the stored pose of Sketch 4; the re-recorded cells.
+- The head holds `main` as of 22:01 on the 6th, without `solver1`. A trial merge is
+  clean; the two meet only in the model's `document.rs`, in different places. At the
+  merge I run the model's `refgone`, `delete_table`, `take_sketch_edit` and the two
+  file tests on the merged tree.
+- **Running, five places:** review AG (`refgone`); review AJ (`smalls1`); `sketch10`
+  (N-161, with one arm of `relations.rs`); `close1`; `status1` (N-159).
+- **Waiting for a place:** reviewer AF's tenth read of `sketch10`; reviewer AI's delta
+  of `status1`; a review of `close1`; `redraw1` (N-155) or its cut, decided when
+  `refgone` is in.
