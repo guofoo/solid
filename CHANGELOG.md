@@ -377,7 +377,8 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
 
 - The designer typed the changelog's own stepped shaft (10, 30, 5, 40, 3, 25, 12, Return). It
   read "fully constrained", and changing Length 1 from 10 to 12 tilted the line on the axis to
-  (95, 2): the Revolve was 64884.36 mm3 where the shaft meant is 65281.42, a cone-shaped hole
+  (95, 2): the Revolve was 64884.36 mm3 where the shaft meant is pi x 20780 = 65282.30 (the
+  by-hand report and the brief wrote 65281.42, a slip in the product), a cone-shaped hole
   that only a section shows. The L bracket's back slanted the same way at its first edit. The
   cause was sketch9's rule: a direction is added only if it takes a freedom, and in a chain
   typed by lengths the closing side is always held by the lengths before it.
@@ -387,7 +388,7 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   receipt says which: "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1
   coincident with the origin. The last length, 12 mm, follows from the close and was not
   added". Length 1 from 10 to 12 then makes the last step 14 and the Revolve pi x 20780 =
-  65281.42 mm3. The L reads 3 horizontal, 3 vertical, 4 lengths, and 60 to 70 keeps the back
+  65282.30 mm3. The L reads 3 horizontal, 3 vertical, 4 lengths, and 60 to 70 keeps the back
   vertical and makes the top 18. Where the trade does not hold, the closing side is left as
   before and the receipt ends "The closing side follows from the lengths".
 - A clicked close within 2 degrees of an axis (a click on the first corner, or Return) now moves
@@ -408,6 +409,14 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The last length, 20 mm,
   follows from the close and was not added", 9 cells), and the designer's stepped profile (two
   named cells and the count test), as above.
+- On the hidden window, by the designer's own steps on Sketch Front (one script, both builds;
+  the volumes by an exact build of each saved file): the shaft on `main` (9e8ca03a) reads "3
+  horizontal, 4 vertical, 7 length dimension", and Length 1 = 12 leaves the last corner at
+  (95, 2) and 64884.36 mm3; on this branch it reads the receipt above, and Length 1 = 12 leaves
+  every corner square and 65282.30 mm3. The L on `main` reads "3 horizontal, 2 vertical, 5
+  length dimension", and 60 to 70 puts the back from (0, 0) to (10, 40), 9360 mm3; here "3
+  horizontal, 3 vertical, 4 length dimension. The last length, 8 mm, ...", the back stays
+  vertical and the top is 18: 11360 mm3, 10 x (70 x 8 + 18 x 32).
 - The cost: a typed close whose closing side its lengths hold is one whole edit more (the
   trade's trial, whose copy the edit takes: 3 where `solver1` left 2). Review AF's clicked close
   in the channel asks no trade and stays at 2.

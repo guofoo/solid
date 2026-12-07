@@ -295,7 +295,7 @@ fn the_shaft_meant_and_the_l_meant_after_the_designers_first_edit() {
     let mut doc = saved(&doc);
     assert!(same_corners(&outline_corners(&doc, id), &[[0., 0.], [0., 12.], [30., 12.], [30., 17.], [70., 17.], [70., 14.], [95., 14.], [95., 0.]]));
     let v = built_volume(&mut doc, id, Solid::Revolve, 1);
-    assert!((v - std::f64::consts::PI * 20780.).abs() < 1e-6, "{v}: 65281.42 meant, 64884.36 made on main");
+    assert!((v - std::f64::consts::PI * 20780.).abs() < 1e-6, "{v}: pi x 20780 = 65282.30 meant, 64884.36 made on main");
 
     let l = &chains()[1];
     let (doc, id, receipt) = draw(&l.segments, Close::TypedBack);
