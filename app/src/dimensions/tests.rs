@@ -1679,9 +1679,9 @@ fn the_bare_extrude_keeps_its_mesh_while_the_profile_is_open_and_undo_rebuilds_i
     let reason = state.failure_text(root).unwrap();
     assert!(reason.contains("Sketch 1 has no closed outline"));
     // While the sketch is open its part is not said; finished, it is (status1).
-    assert!(state.health(&state.marked_rows(), None).is_empty());
+    assert!(state.health(&state.marked_rows(), Default::default()).is_empty());
     state.finish_sketch();
-    assert!(!state.health(&state.marked_rows(), None).is_empty());
+    assert!(!state.health(&state.marked_rows(), Default::default()).is_empty());
     state.doc.undo();
     build(&mut state, &mut engine);
     assert!(state.bodies[&root].current);

@@ -267,6 +267,34 @@ fn shown_built(status: &str, rows: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// A hidden part shows nothing (N-159, review AI finding 2): no "Showing X" of its rows and no
+/// "Nothing of P is shown"; where its last row failed, "P is hidden" is said.
+fn hidden_shows_nothing(app: &App, status: &str) -> Result<(), String> {
+    let rows = app.s.tree_rows();
+    let mut part: Option<(String, bool)> = None;
+    let mut last_failed = false;
+    let check = |part: &Option<(String, bool)>, last_failed: bool| -> Result<(), String> {
+        let Some((name, false)) = part else { return Ok(()) };
+        if status.contains(&format!("Nothing of {name} is shown")) { return Err(format!("nothing of {name} is said to be shown, and it is hidden: {status}")); }
+        if last_failed && !status.contains(&format!("{name} is hidden")) { return Err(format!("{name} is hidden and its last row failed: \"{name} is hidden\" is not said: {status}")); }
+        Ok(())
+    };
+    for row in &rows {
+        if row.heading || row.depth == 0 {
+            check(&part, last_failed)?;
+            part = Some((row.name.split(" (").next().unwrap().to_owned(), row.visible));
+            last_failed = false;
+            continue;
+        }
+        let name = row.name.split(" (").next().unwrap();
+        if part.as_ref().is_some_and(|(_, visible)| !visible) && status.contains(&format!("Showing {name}")) {
+            return Err(format!("Showing {name}, of a hidden part: {status}"));
+        }
+        if row.depth == 1 { last_failed = row.name.contains(" (failed"); }
+    }
+    check(&part, last_failed)
+}
+
 /// A round: where it starts, the edit, the rows that fail, the receipt and how many histories
 /// it asks for at once.
 pub(super) struct Round {
@@ -303,6 +331,7 @@ fn every_order(round: &Round) -> usize {
         if trace { eprintln!("settled: {status}"); }
         if let Err(fault) = named_once(round.receipt, &status, &rows) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
         if let Err(fault) = shown_built(&status, &rows) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
+        if let Err(fault) = hidden_shows_nothing(&app, &status) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
         if let Err(fault) = counts_shown(&seen, round.receipt) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
         if let Some((status, _)) = seen.iter().skip_while(|(s, _)| round.receipt.is_empty() || !s.starts_with(round.receipt)).find(|(s, _)| !s.starts_with(round.receipt)) {
             faults.push(format!("{}, {order:?}: the receipt was lost: {status}", round.name));
@@ -354,8 +383,10 @@ pub(super) fn with_boxes(start: (Cx, App), boxes: usize, hidden: bool) -> (Cx, A
     let (mut cx, mut app) = start;
     for _ in 0..boxes {
         let part = app.s.doc.add(ShapeKind::Box);
-        app.s.doc.fillet(part, 1., vec![]).unwrap();
-        if hidden { app.s.doc.set_visible(part, false); }
+        let root = app.s.doc.fillet(part, 1., vec![]).unwrap();
+        // Visibility is the root's (`Document::set_visible`): the Box under the Fillet is not
+        // what the window hides (review AI, finding 2: this round hid nothing).
+        if hidden { app.s.doc.set_visible(root, false); }
     }
     app.document_changed(&mut cx);
     assert_round(&round(&mut app, &mut cx), &[]);

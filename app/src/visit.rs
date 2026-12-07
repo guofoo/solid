@@ -30,10 +30,17 @@ impl State {
             || self.edge_hole.is_some() || self.end_face_target().is_some()
     }
 
-    /// Commit an accepted feature. A repeating tool (Hole) keeps its own operands.
+    /// Commit an accepted feature. A repeating tool (Hole) keeps its own operands. The row
+    /// made is the command's own: its receipt says that row's full count (N-165, 4).
     pub(crate) fn select_finished_feature(&mut self, id: ItemId) {
+        self.own_receipt(id);
         self.select_result(vec![id]);
         if !self.waiting_for_picks() { self.visit = None; }
+    }
+
+    /// The receipt being made is `id`'s own command's (N-165, 4).
+    pub(crate) fn own_receipt(&self, id: ItemId) {
+        self.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.receipt_holds.get() });
     }
 
     pub(crate) fn repairing(&self) -> bool { self.visit.as_ref().is_some_and(|v| v.repairing()) }
@@ -108,8 +115,6 @@ impl App {
         self.s.select_result(Vec::new());
         self.s.pick_intent += 1;
         self.s.doc = doc;
-        // What the opened document's own build settles to is said of no row (N-139).
-        self.s.settled_notices = crate::health::SettledNotices { opened: true, ..Default::default() };
     }
 
     /// After every event and command: a visit none of whose state is left has ended.

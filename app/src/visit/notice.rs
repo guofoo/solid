@@ -44,8 +44,9 @@ impl App {
             .or_else(|| self.pending_face_sketch.as_ref().map(|_| "Sketch on Face cancelled".into()));
         self.complete_visit(cx);
         if let Some(words) = words {
-            if self.in_input { self.visit_notice = Some(words.clone()); }
             self.status(cx, &words);
+            // Later receipts of this input keep the cancellation beside them; its own is it.
+            if self.in_input { self.visit_notice = Some(words); }
         }
         true
     }

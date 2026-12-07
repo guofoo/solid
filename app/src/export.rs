@@ -766,7 +766,7 @@ fn the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen(
             view,
         });
         assert_eq!(
-            s.health(&s.marked_rows(), None),
+            s.health(&s.marked_rows(), Default::default()),
             ["Hole 1 failed and is left out. Every other feature of Part 1 is built"]
         );
         let snap = s.export_snapshot().unwrap();

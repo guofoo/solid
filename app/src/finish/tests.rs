@@ -1167,13 +1167,17 @@ fn a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard(
     app.document_changed(&mut cx);
     let new = Command::Discard(Discard::New);
     assert!(!app.command(&mut cx, new));
+    let question = app.ui.label(&cx, ids!(status)).text();
+    assert_eq!(question, "This document has unsaved changes. Click New again to discard them");
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.s.failures.contains_key(&hole) {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
         std::thread::yield_now();
     }
-    assert!(app.ui.label(&cx, ids!(status)).text().contains("outside its named face"));
+    // While the question stands the bar keeps it; the tree marks the failed Hole (N-163).
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), question);
+    assert!(app.s.tree_rows().iter().any(|r| r.id == hole && r.name.contains("(failed")));
     assert!(app.command(&mut cx, new), "the worker disarmed the first New");
     assert!(app.s.doc.items().is_empty());
 }

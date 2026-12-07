@@ -255,7 +255,8 @@ with opened(plate,'plate') as w:
     # 2. Hole with the sketch selected: one feature at the four points.
     selected(w,'Sketch 1')
     w.press('Hole')
-    w.expect('Hole 1: 4 of 4 holes cut')
+    # The Hole's own receipt says its full count (N-165).
+    w.expect('Created Hole 1: at the 4 points of sketch 1. 4 of 4 holes cut')
     row(w,'Hole 1 (4 of 4 cut)','Hole 1')
     w.expect('At the 4 points of Sketch 1')
     specify(w,'Counterbore','M5')
@@ -273,7 +274,7 @@ with opened(plate,'plate') as w:
     w.enter(2,'15')
     w.expect('Distance Point 1 to Line 1 = 15 mm')
     w.press('Finish Sketch')
-    w.expect('Hole 1: 5 of 5 holes cut')
+    # The full count is the row's (N-165): the tree reads 5 of 5 where the bar read it.
     row(w,'Hole 1 (M5 counterbore, 5 of 5 cut)','Hole 1')
     equal_volume(w,60000-5*m5)
     w.press('Top')

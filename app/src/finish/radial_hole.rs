@@ -37,6 +37,7 @@ impl State {
             return Some("The Hole could not be inserted here".into());
         };
         self.hole_inputs.insert(stock, input);
+        self.own_receipt(id);
         self.select_result(vec![id]);
         Some(format!("Created {}", self.doc.item(id)?.name))
     }

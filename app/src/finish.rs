@@ -265,6 +265,8 @@ impl State {
             if let Err(reason) = self.doc.check_enable_copies(id) { return reason; }
         }
         self.doc.set_suppressed(id, value);
+        // The receipt's own row (N-165, point 4).
+        self.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.receipt_holds.get() });
         message
     }
 

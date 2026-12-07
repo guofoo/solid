@@ -18,9 +18,11 @@ engineer who did not write it before it merged (decision N-101).
   step off near a corner still draws square. Before, a typed segment got no direction at all:
   the designer's stepped shaft typed as 10, 30, 5, 40, 3, 25, 12 and Return opened with "Outline
   added: 1 horizontal, 7 length dimension, 1 coincident with the origin" and 6 degrees of
-  freedom. It now reads "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1
-  coincident with the origin", fully constrained, with nothing added by hand. A clicked
-  segment's rule is unchanged (within 2 degrees).
+  freedom. It now reads "Outline added: 4 horizontal, 4 vertical, 6 length dimension, 1
+  coincident with the origin. The length of Line 7, 12 mm, follows from the close and was not
+  added", fully constrained, with nothing added by hand (`close1`, below: sketch9 had left the
+  closing side on the axis without its Horizontal). A clicked segment's rule is unchanged
+  (within 2 degrees).
 - The cue is the segment the next act makes (N-140, N-144). With the Size field empty the next
   act is a click: within 2 degrees of an axis the preview is drawn along it and the status says
   so ("Segment 18 mm, horizontal, 2 corners"); outside, the preview goes through the pointer and
@@ -110,15 +112,17 @@ engineer who did not write it before it merged (decision N-101).
   brings nothing but its join, its length and its direction (its far end is new and tied to
   nothing, and it has no tangency or typed angle beside it), its direction cannot be redundant
   and is kept without asking; every other is asked (one inspection with none of those and one
-  more for each). So the closing side of a square chain whose other sides carry typed lengths, a
-  line between two ends already held on an axis, a segment between two held points 0.2 mm off
-  level, or a level line leaving an arc whose shape is held, tangent to it, gets no Horizontal or
-  Vertical, and nothing is said of it. A line drawn on an axis keeps its Horizontal and one tie
+  more for each). So a line between two ends already held on an axis, a segment between two
+  held points 0.2 mm off level, or a level line leaving an arc whose shape is held, tangent to
+  it, gets no Horizontal or Vertical, and nothing is said of it. The closing side is the
+  exception (`close1`, below): where typed lengths hold it, its direction is kept and a length
+  gives way, and the receipt says so. A line drawn on an axis keeps its Horizontal and one tie
   to the axis, as before. A direction typed as an angle ("40 270") is kept as typed. A typed
-  chain asks at most two inspections at its close whatever its length (2 closed, 0 open, for 5,
-  20 and 40 segments; it was one more than its directions); a clicked chain asks one more for
-  each tangent line. Review AF's chain of 20 typed lengths in the channel's Sketch 2 (98 curves,
-  291 relations) asked 22 inspections and now asks 2.
+  chain asks at most three inspections at its close whatever its length (3 closed with the
+  trade of `close1`, 0 open, for 5, 20 and 40 segments; it was one more than its directions); a
+  clicked chain asks one more for each tangent line. Review AF's chain of 20 typed lengths in
+  the channel's Sketch 2 (98 curves, 291 relations) asked 22 inspections, then 2, and 3 with
+  the trade of `close1`.
 - A chain closed by typing its last length back to its first corner now says what was added
   ("Outline added: ..."), as Return and a click on the first corner do, and a receipt no longer
   counts a typed length the sketch left out as implied by the others.
@@ -258,9 +262,9 @@ engineer who did not write it before it merged (decision N-101).
   typed last corner. The 135 cells' squared row now holds the corner to 1e-6 where it allowed
   1 mm for the move. Each fails with its repair taken out.
 - Known (sketch10): within 2 pixels of the last corner, a typed size goes at 0 degrees: the
-  pointer shows no way there. A close on the first corner within two
-  degrees of an axis is drawn to the corner and given the direction when the chain is added, as
-  before. Two ends made Coincident where they lie at one place (a typed end on another
+  pointer shows no way there. A close on the first corner within two degrees of an axis is
+  squared only where its last corner can be moved alone and a little, as its cue says, kept
+  square where it reads square already, and otherwise left as drawn (`close1`, below). Two ends made Coincident where they lie at one place (a typed end on another
   outline's open end) leave the outline open: closing it needs the sketch to merge the two
   points into one, every curve and relation taking the one kept (review AF's F3). A double click
   whose first click joins a point at the last corner begins a new chain with its second, as one
@@ -399,13 +403,14 @@ engineer who did not write it before it merged (decision N-101).
   - The table of two parts that fail alike cannot see a sentence folded into another: it
     passes with the old folding put back.
 
-**What the status says of failures follows the document after every edit** (status1, decisions N-137 and N-139)
+**What the status says of failures follows the document after every edit** (status1, decisions N-137, N-139, N-159, N-163 and N-165)
 
-- The status is the last command's own words, then what is wrong with the parts, then the
-  notices that the edit changed. What is wrong is made again from the rows of the tree each
-  time the window takes the workers' answers: every part with a row marked failed or waiting
-  is said, in the tree's order, the first three by name and the rest counted ("2 more parts
-  have failed features"). One walk of the document (`State::marked_rows`,
+- The status is the last command's own words, then what is wrong with the parts. What is
+  wrong is made again from the rows of the tree each time the window takes the workers'
+  answers: every part with a row marked failed or waiting is said, in the tree's order, the
+  first three by name and the rest counted ("2 more parts have failed features"), and with
+  it the notices of its rows that say something is missing or did nothing. The status keeps
+  no memory of what a notice was (N-165). One walk of the document (`State::marked_rows`,
   `app/src/combine/tree.rs`) gives both the tree's marks and these sentences
   (`app/src/health.rs`). The five things left open above are repaired:
   - A part that was already failing is said after an edit of another part: with Fillet 1 of
@@ -416,21 +421,58 @@ engineer who did not write it before it merged (decision N-101).
     row of the part waits or is still being checked, the claim is not made.
   - An edit that clears a failure and writes no words of its own leaves no sentence about
     that failure behind: the command's words stand alone.
-  - A row's notice (a repeat's count, a combination's "adds no material", "The bodies do not
-    touch") is said by the command that made or changed that row, as before, and for any
-    other row only when its notice after the edit has settled is not what it was when the
-    last edit settled, the first three and then a count. So the notice is the same whatever
-    order the answers come in. Switching on Hole 1 under two Mirrors says both counts ("Hole 1
-    enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"). Typing a Chamfer
-    beside a Hole of four never says the Hole's count. A point added to the sketch a Hole
-    reads says "Hole 1: 5 of 5 holes cut". A file just opened says no notice: what it
-    opened with is the state to compare against.
+  - A row's notice is classed where it is made, from its values and never from its words
+    (N-165). One that says something is missing or did nothing (a count short of its total,
+    with the reason for each hole left out; a repeat's copy left out; a repeat or a
+    combination that adds or removes nothing; bodies that do not touch; a cut that leaves
+    pieces apart) is part of the health: it is said with its part, for every part, at every
+    take, as the tree's row shows it, after every edit while it stands, the first three and
+    then a count ("2 more rows have notices"), and it waits while a sketch or a question
+    holds the bar, as a failure does. A point of a Hole's sketch moved off the plate gives
+    "Point added. Hole 1: 4 of 5 holes cut. ..." and a rename made after it "Renamed to
+    Plate. Hole 1: 4 of 5 holes cut. ...". A full count ("4 of 4 cut") is said by the tree's
+    row and its panel, and by the bar only in the receipt of the command whose own row it is
+    (a Suppress, a field of that row, a selection, the command that made it), in the take
+    the tree shows it, while that receipt is still the bar's: "Hole 1 enabled. 4 of 4 holes
+    cut". No other receipt is given it.
+  - What a designer sees change: after Hole 1 is switched on under two Mirrors the bar says
+    "Hole 1 enabled" (Hole 1 itself counts one hole and shows no count), and the Mirrors'
+    full counts are on their rows, "Mirror 1 (2 of 2 cut)" and "Mirror 2 (4 of 4 cut)"; the
+    bar said "Hole 1 enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut". A
+    point added to the sketch a Hole reads gives "Hole 1 (M5 counterbore, 5 of 5 cut)" on
+    the row, where the bar said "Hole 1: 5 of 5 holes cut". Typing a Chamfer beside a Hole
+    of four never says the Hole's count. A row's own command says its full count in its
+    receipt: "Hole 1 enabled. 4 of 4 holes cut" on a plate of four, and Hole pressed with a
+    sketch of four points selected says "Created Hole 1: at the 4 points of sketch 1. 4 of 4
+    holes cut", where it said "Hole 1: 4 of 4 holes cut" after the receipt. A file just opened, a rename made at once, an edit
+    made before the last edit's counts arrive, a selection, a Cancel, a sketch's cue and a
+    question say no other row's full count (review AI's second read, findings A to D: "Renamed
+    to Sketch Z. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut" after a quick
+    rename, "Mirror 2 suppressed. Mirror 1: 2 of 2 holes cut", counts after "Selected Sketch
+    6", "Delete cancelled. Nothing was deleted", "Line: click the corners. Return closes the
+    outline" and the questions of Delete and New). On the enclosure the exact checks that run
+    on after the tree shows the counts last 67.7 s after Hole 1 is switched on (Cut 4's exact
+    display at +33 s, Extrude 6's at +67.7 s); nothing waits for them.
   - Two parts that fail alike are each said in full. The test that checks no sentence is said
     twice now compares within each part's sentence, so it no longer depends on wording.
+  - A hidden part is not said to show anything: "Hidden Part 2. Fillet 2 failed. The face of
+    Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Part 2 is hidden" where
+    the status said "... Showing Box 2" (review AI, finding 2).
+  - While a sketch is open, Delete's question stands or a question to discard unsaved
+    changes stands ("This document has unsaved changes. Click New again to discard them"),
+    the bar is theirs: no part's health follows a sketch's words or a question, whatever
+    answers arrive. The tree marks the rows throughout, and the command that ends the sketch
+    or answers the question says the health again, where a document is left to say it of
+    (N-159, N-163, an exception to N-137 (ii); before, every part but the one being sketched
+    was said after each cue, and a failure arriving after the first New was said after the
+    question's words). A failure arriving between the two presses of New still does not
+    disarm the second.
 - Nothing cuts, searches or replaces a sentence after it is made. What the command's words
   already say of a row (its failure, its count, Delete's "Shift+Delete removes the whole
-  part", which is shown only while nothing follows it) is recorded as a value when the words
-  are written.
+  part", which is shown only while nothing follows it, and counts as shown only once it has
+  been on the bar) is recorded as a value when the words are written. A cancellation said
+  earlier in the same input stays beside the next receipt as a value, not by searching the
+  receipt for its words.
 - A report of a worker (a worker that stopped, a moved centreline) follows the command's
   words until the next command or report. Name notes from a rebuild are part of the
   command's words.
@@ -441,20 +483,40 @@ engineer who did not write it before it merged (decision N-101).
   failing; a failing part beside a part that only waits; two parts with nothing failing), 22
   edits, and the edit alone, undone, or undone and redone. An oracle in the test reads only
   the tree's rows. It checks that each failing part is said or counted, no other part is
-  said to fail, each claim is true of the rows, the receipt is there once, and "Showing X"
-  names an unmarked row whose body is on the screen. The review's four findings and the
-  three cases of N-139 are cells by name, taken in every order of the answers, and each
-  settles on one string. The order tables now compare the whole settled status, with
-  nothing stripped. On `main`'s status code, 200 of the 317 cells of six of the documents
-  fail, and findings 1, 2 and 3 and N-139's cases 1 and 2 fail in every order. Finding 4
-  passes on `main` too, because `main` names both alike parts. With each piece put back
-  out: the health of every part loses finding 1, the true claim loses finding 2, and the
-  settled notice loses N-139's case 2.
+  said to fail, each claim is true of the rows, the receipt the table states for the
+  command is there once (an empty receipt fails), "Showing X" names an unmarked row whose
+  body is on the screen, and a hidden part is said to be hidden, never to show anything.
+  The review's four findings, the three cases of N-139 and four cells of counts (a full
+  count on its own receipt, a short count after its edit, after a later rename and behind a
+  sketch) are cells by name, taken in every order of the answers, and each settles on one
+  string; before any answer is taken, a row the status says failed is one the tree marks
+  failed. The counts in the status are read against the tree's captions alone: a short one
+  said once by its row's name, a full one by no row's name and after its own receipt. N-139's
+  three cases are also taken with a long build pending (the gate keeps the final answers of
+  every row that counts no holes, as the exact checks stay pending on the window), in twelve
+  orders, read at every take, with a rename made meanwhile. Review AI's second read's
+  findings A to D are nine cells in twelve orders each, read at every take: an edit at once
+  after opening; a rename, a Suppress and a size that fails made before the last edit's
+  counts arrive; a selection and a Cancel after the counts, with the long builds pending; a
+  sketch's cue, Delete's question and New's question, whose words stand alone. The order
+  tables now compare the whole settled status, with nothing stripped. On `main`'s
+  status code, 200 of the 317 cells of six of the documents fail, and findings 1, 2 and 3
+  and N-139's cases 1 and 2 fail in every order. Finding 4 passes on `main` too, because
+  `main` names both alike parts. On `63259ed6` the long-build cells fail (the Mirrors'
+  counts unsaid while the tree shows them; "Renamed to Renamed row. Mirror 1: 2 of 2 holes
+  cut. Mirror 2: 4 of 4 holes cut" after the rename), and so does the hidden part ("Showing
+  Box 1" of a hidden part, in 14 of 14 orders; the round that was to hold it hid the Box
+  under the Fillet, which hides nothing). With each piece put back out: the health of every
+  part loses finding 1, the true claim loses finding 2, the comparison of notices loses
+  N-139's case 2 and the three long-build cells, and the status made again after an edit
+  loses findings 1, 2 and 3 before any answer (each in all 11 orders).
 - One edit of a 31-row part costs the window's thread 75 walks of the tree's marks and 2
   parts' sentences, over 36 takes of answers. No build and no solve.
-- Tests whose expected status changed: deleting the bushing's Fillet no longer says Cut 1's
-  unchanged "The cut removes no material", so Delete's hint stays; moving a Union's tool
-  from 60 to 65 mm no longer repeats "The bodies do not touch"; a suppressed Union beside a
+- Tests whose expected status changed: deleting the bushing's Fillet says "Removed Fillet 1.
+  Cut 1: The cut removes no material", where it said Delete's hint after the receipt (the
+  notice is health; the hint is said only while nothing follows); moving a Union's tool from
+  60 to 65 mm says "The bodies do not touch" again, once; a pattern's seed row that cuts all
+  its holes is not said after the pattern's receipt, one that cuts some is; a suppressed Union beside a
   lost bore reads "that is not suppressed"; a worker's report after a new selection follows
   that selection's words; Rebuild no longer says the timed-out failure it is rebuilding.
   The demo of v0.10 reads "Draft 45 degrees. Extrude 1 failed. This draft closes or
@@ -462,9 +524,15 @@ engineer who did not write it before it merged (decision N-101).
   "Draft 45 degrees. Extrude 1 could not be built: This draft ...". A part whose last row
   failed with nothing built before it is said to show nothing only when the window does
   not keep its last good body.
-- Known problems: every part's health follows each receipt, so a long status can name
-  three parts. A notice that changes only through a revolve or a sketch drag is said once,
-  as a report of that edit, not by the comparison with the last settled edit.
+- Known problems: every part's health follows each receipt, and the status bar is one line:
+  with three or more failing parts, or two and rows with notices, the end of the status is off
+  the window (review AI, finding 8; the same cut is on `main` when such a file is opened).
+  Every failed row is marked in the tree. A bar that shows its whole text is a piece of its
+  own, after v0.34.2. A first Extrude whose draft fails shows the straight extrusion of its
+  profile at its height, the draft left out (the repair preview, `draft_preview`), and the
+  status does not say what is shown (older; `review-ai-parts/lone-draft60.solid`). A
+  Revolve's notice and a sketch drag's are said once, as a report of that edit; they are
+  not health.
 
 **What the relations make one is stored as one** (`exact2a`; decisions N-117, N-119, N-132)
 
@@ -508,8 +576,8 @@ engineer who did not write it before it merged (decision N-101).
   29.13 and 29.06 s now; 25.2, 24.7 and 24.6 s on the clock on `main`, 16.1, 16.2 and 16.2 s now.
   A test on the sketch worker's path alone measures 20.4 s of CPU on `main` and 13.6 s now. A chain whose every corner snaps to what is there
   asks every segment: n + 2 whole edits for n segments are now n + 1.
-- Held by counts in `trial_tests` of the reviewer's close, the designer's profile (whose closing
-  side is held by the steps, so the copy without it is taken) and a chain of 4 and 20 segments
+- Held by counts in `trial_tests` of the reviewer's close, the designer's profile (now three
+  edits, the third the trade of `close1`, whose copy is taken) and a chain of 4 and 20 segments
   that snaps at every corner, and in the model by `take_sketch_edit` (a stale copy, a copy cut
   before an Undo and its Redo, and another document's, each refused with nothing changed). In
   tests, every close that takes a copy also makes the edit again and compares the file, or, where
@@ -519,6 +587,311 @@ engineer who did not write it before it merged (decision N-101).
   attempt that holds every old point and fails (about 5.4 s of the 6.8 s the test measures for
   one edit); the attempt that is then taken costs 0.05 s. That is the solver's next piece. Asking one solved copy each question in place of
   a solve per question (N-156, point 2) is not built.
+
+**A side drawn square stays square after a length is changed** (`close1`; decision N-157,
+rulings 1 and 1b; the twelfth by-hand session's finding 1)
+
+- The designer typed the changelog's own stepped shaft (10, 30, 5, 40, 3, 25, 12, Return). It
+  read "fully constrained", and changing Length 1 from 10 to 12 tilted the line on the axis to
+  (95, 2): the Revolve was 64884.36 mm3 where the shaft meant is pi x 20780 = 65282.30 (the
+  by-hand report and the brief wrote 65281.42, a slip in the product), a cone-shaped hole
+  that only a section shows. The L bracket's back slanted the same way at its first edit. The
+  cause was sketch9's rule: a direction is added only if it takes a freedom, and in a chain
+  typed by lengths the closing side is always held by the lengths before it.
+- At the close a direction now outranks a typed length (N-157, N-168, N-181). Where the closing
+  side's Horizontal or Vertical would be left out because the lengths hold it, one typed length
+  gives way in its place, if the sketch then has the same freedom (one more trial): of the
+  typed lengths whose sides run across the closing axis by at least as much as they run along
+  it (a side at 45 degrees is kept; a wall leaning a few degrees off the closing axis, or a
+  side along it, is not), those that run back (against the first of them), the longest, the
+  later of two equal. The short ones are a thickness or a step. The cue and the commit ask one
+  function for it. The receipt names it by its line: the shaft reads "Outline added: 4
+  horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. The length of Line
+  7, 12 mm, follows from the close and was not added"; Length 1 from 10 to 12 then makes the
+  last step 14 and the Revolve pi x 20780 = 65282.30 mm3. The L gives way its inside length,
+  as the designer said it should: "... The length of Line 3, 52 mm, follows from the close and
+  was not added", and 60 to 70 keeps the back vertical and the upright 8: 10 x (70 x 8 + 8 x
+  32) = 8160 mm3 (before review Z's sixth read, the 8 gave way and the top went to 18,
+  11360). A typed rectangle gives way its second 20, a U its inside width. Where nothing runs
+  back, or the trade does not hold, the closing side is left as before and the receipt says
+  what is known to hold it (N-164): "The closing side follows from the lengths" where the chain
+  has only lengths and directions; "The closing side is already held, its last corner tied to
+  Line 1, and was given no direction" where its last corner is on a line or an axis; otherwise
+  only that it is already held.
+- A close within 2 degrees of an axis is answered by one function for the cue, the click and
+  Return (N-168, N-169, N-170, N-172, N-177), in every tool that closes a chain on its first corner (the
+  Line, by a click, by Return or by a typed length that lands there, and the Path, by its click
+  on the first corner, where that click closes the path; the Path's Return keeps the path open),
+  whatever the number of sides, an arc among them or not.
+  A close hands the solver nothing it has not been told the size of (N-177), under (b), (c) and
+  (d) below; (a) is the exception, a known problem below (AK-3). In this order,
+  with the last corner's distance from the closing axis through the first corner: (a) within
+  the model's smallest length, 0.000001 mm, the close is square already; (b) where the last
+  corner can be moved alone onto the closing axis, to a place found without a solve, no
+  further than a click squared at the band's edge would move it (the closing side's length x
+  tan 2 degrees, 1.4 mm on 40), it is moved, however little, so that the solver has nothing to
+  move, the last corner tied to nothing: along the side before it, where that is a clicked line
+  (no typed length), not parallel to the closing axis, keeping its direction and a length; or,
+  only where the distance reads as nothing at the digits the cue and the receipt use (0.000
+  mm), swung about the corner before it where the side before has a typed length and no held
+  direction (not squared, no typed angle), to the nearer place on the axis at that length;
+  (c) otherwise the close is square already only where the last corner is tied to nothing, the
+  chain is typed in full (every side before the closing one with its typed length and a held
+  direction, squared or a typed angle), a length gives way by ruling 1's pick, and what that
+  length then moves a corner by, the distance times its side's length over its run across the
+  axis (at most 1.414 times the distance, as the side runs across at 45 degrees or more), reads
+  as nothing (N-181): the one freedom the close leaves is that length, on a side that runs
+  back; (d) otherwise it is not squared. No decision of the band reads an angle (an angle that
+  reads 0.000 degrees on a metre is 0.008 mm). Square already, the direction is kept and
+  ruling 1 answers: where typed lengths hold the side, the long one running back gives way,
+  named with the value typed, and no corner moves by more than reads as nothing (less than
+  0.0005 mm); that holds where (b), (c) or (d) answers, and (a) is the exception (AK-3, below).
+  No sentence says
+  a difference that reads as nothing: a move that reads 0 mm is made and not said, and the cue
+  then says only the axis. Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
+  the first corner is saved with the last corner at (-70, 10) and every other where it was
+  clicked (before, the first and the last both went to x = -70.5), and from the origin, (30,0),
+  (30,40), (-1,40) puts the last corner at (0, 40). The closing click's cue says it: "Segment
+  40 mm, vertical, 4 corners. A click here closes the outline and moves the last corner 1 mm
+  to (-70, 10)", and a close by Return says it in its receipt: "... The last corner moved 1 mm
+  to (-70, 10) so that the closing side is vertical". Review AK's AK-1, on the hidden window
+  (its own script): from the origin, 30 typed to the right, 40 up, 30.15 typed with the pointer
+  at (0, 37), and the pointer on the first corner, read "Segment 37 mm, vertical, 4 corners. A
+  click here closes the outline" on `b5d4f334`'s build, said nothing more by Return, and saved
+  the last corner at (0, 36.996252), 0.004 mm from where it was drawn (in the harness, with Alt
+  held at 0.05 degrees, 0.129 mm): (c) had called it square already and the solver swung it. It now reads "Segment 36.996 mm,
+  vertical, 4 corners. A click here closes the outline and moves the last corner 0.004 mm to
+  (0, 36.996)", Return reads "Outline added: 1 horizontal, 2 vertical, 3 length dimension, 1
+  coincident with the origin. The last corner moved 0.004 mm to (0, 36.996) so that the closing
+  side is vertical" (the click the same without the sentence), and the file holds (0,
+  36.996252) and the typed 30.15; Length 1 from 30 to 32 is then refused, by Return and by a
+  click: "Refused: the constraints cannot all hold. Conflicts with Vertical: Line 2, Vertical:
+  Line 4, Length 1 = 32 mm, Length 3 = 30.15 mm". With Alt at 0.05 degrees the cue reads
+  "Segment 39.845 mm, vertical" and Return "... The last corner moved 0.129 mm to (0, 39.845)
+  so that the closing side is vertical". Where the circle of the typed length does not reach
+  the axis (29.9996 with Alt), or the swing is beyond the bound (a closing side of 2 mm, a
+  swing of 0.152 mm), the close is not squared and said. Review AK's AK-2, on the hidden
+  window (its own scripts): from the origin, `30 0`, `40 93` (a wall leaning in 3 degrees),
+  `27.907 180`, closed by Return, read "Segment 39.945 mm, vertical, 4 corners" and "... The
+  length of Line 2, 40 mm, follows from the close and was not added" on `89561224`'s code: the
+  wall gave way, the two upper corners were saved at (27.907, 39.936819) and (0, 39.936819),
+  0.0084 mm from where they were drawn, and Length 1 from 30 to 32 then saved (32, 0) (27.907,
+  78.099092) (0, 78.099092), a part 78 mm high; from a free start every corner moved 0.0042 mm,
+  the first too, unsaid. It now reads, by Return and by a click, "Outline added: 2 horizontal, 1
+  vertical, 2 length dimension, 1 angle dimension, 1 coincident with the origin. The length of
+  Line 3, 27.907 mm, follows from the close and was not added", saves (0, 0) (30, 0)
+  (27.906562, 39.945181) (0, 39.945181), the last corner 0.0004 mm from where it was drawn, and
+  Length 1 at 32 saves (32, 0) (29.906562, 39.945181) (0, 39.945181), fully constrained; from a
+  free start (-70, -30), by Return, three corners are saved 0.0001 mm from where they were drawn
+  (0.000110) and the last 0.0003 mm (0.000329: drawn at (-70.000438, 9.945181), saved at
+  (-70.00011, 9.945181)). A triangle `30 0`,
+  `573.2273 93` has no length that can give way and is not squared: "Segment 572.442 mm, less
+  than 0.001 mm off vertical, 3 corners", "... The closing side is less than 0.001 mm off
+  vertical and was not squared". `30 0`, `39.1617 140`, its side 50 degrees off the axis, 0.0004
+  mm off: the 39.1617 would move the corner 0.0005 mm, so it is not squared ("Segment 25.173 mm
+  at -90.001 degrees", "0.001 degrees off vertical"); with `39.1618` (0.0003 off) Line 2 gives
+  way.
+- In every other case the close is not squared: no corner moves, the closing side gets no
+  direction, its cue says its angle, and a close by Return says "... The closing side is 1.432
+  degrees off vertical and was not squared". Review Z's chains: 31 typed to the left from
+  (-40, 10) and a click on (-70, -30) read "Segment 40.012 mm, vertical ... A click here closes
+  the outline" and saved every corner moved, the first by 0.75 mm; it now reads "Segment
+  40.012 mm at -88.568 degrees, 4 corners. A click here closes the outline" and saves (-70,
+  -30) (-40, -30) (-40, 10) (-71, 10). The side before parallel to the closing axis, (-70, -30)
+  (-40, -30) (-69, -20) (-69, 10), saved the first corner at -69.333; it now saves the corners
+  as clicked, with the cue "Segment 40.012 mm at -91.432 degrees". (0, 0) (30, 0) (2, 20) (1,
+  40) moved the last corner 20 mm to (0, 60) and said so; it is now left as clicked, at -91.432
+  degrees. A typed length is the designer's word: an inference does not change it, and where
+  the close swings the last corner to keep it ((b) above), the cue and the receipt say so
+  wherever the move reads as more than nothing. Where the last corner is tied to something,
+  or the side before it is an arc (one arc and its closing side, a D, included), or a side of
+  the chain was clicked, the close is not squared either (unless (a) or (b) answers), by a
+  click and by Return alike; a hair that reads as nothing included (N-177: N-172 called that
+  square already). Typed 20, 10 and 20.0001 back is square already (typed in full), and with
+  the 10 clicked it reads "Segment 10 mm at -89.999 degrees, 4 corners" and by Return "...
+  The closing side is 0.001 degrees off vertical and was not squared". Review Z's seventh read: the D, (-70, -30), an arc to (-69, 10)
+  through (-64, -10), and Return, read "Outline added: 1 vertical" and moved the first corner
+  0.59 mm; it now reads "Added closed outline. The closing side is 1.432 degrees off vertical
+  and was not squared" and saves (-70, -30) and (-69, 10), as its click does (cue "Segment
+  40.012 mm at -91.432 degrees, 2 corners. A click here closes the outline"). The Path tool's
+  (-70, -30) (-40, -30) (-40, 10) (-71, 10) and a click on the first corner said "Segment 40
+  mm, vertical, 4 corners" and saved the first and the last corner at x = -70.5; it now says
+  "... A click here closes the path and moves the last corner 1 mm to (-70, 10)", reads "Path
+  added: 2 horizontal, 2 vertical" and saves the last corner at (-70, 10), every other as
+  clicked. Typed 20, 10 and 20.00001 back read "The closing side is 0 degrees off vertical and
+  was not squared" (by a click, "at -90 degrees"), held no Vertical, and Length 1 at 22 tilted
+  the side 11.3 degrees; by Return and by a click (cue "Segment 10 mm, vertical, 4 corners. A
+  click here closes the outline") it now reads "Outline added: 2 horizontal, 2 vertical, 2
+  length dimension, 1 coincident with the origin. The length of Line 3, 20.00001 mm, follows
+  from the close and was not added", saves (0, 0) (20, 0) (20, 10) (0, 10), and Length 1 at 22
+  saves (0, 0) (22, 0) (22, 10) (0, 10); 20.0001 the same ("Line 3, 20.0001 mm"). 20.001 is
+  outside the band: "... 2 horizontal, 1 vertical, 3 length dimension, 1 coincident with the
+  origin. The closing side is 0.006 degrees off vertical and was not squared", saved at (-0.001,
+  10), and at 22 at (1.999, 10), as typed. "1 degree" is said so.
+- The words of a close left unsquared (N-172) never read as nothing and never read as the
+  axis: Return's receipt gives the angle off the axis where it reads as more than nothing, and
+  otherwise the last corner's distance from the axis where that reads as more than nothing,
+  and otherwise "less than 0.001 mm off vertical" (N-177); the cue gives the side's angle,
+  except where that angle reads as an axis's (0, 90, -90, 180, -180), where it gives the
+  distance, or "less than 0.001 mm". One function makes both. A last corner tied to a fixed
+  line 0.0003 mm off over 1000 mm, from a free start, reads "Segment 1000 mm, less than 0.001
+  mm off vertical, 4 corners" and by Return "Outline added: 2 horizontal, 1 vertical, 1
+  coincident. The closing side is less than 0.001 mm off vertical and was not squared"; a
+  closing side of 0.5 mm held 0.0004 mm off by a fixed point read "vertical" and now reads "at
+  -89.954 degrees" and "0.046 degrees off vertical". Typed 1000, 500 and 1000.001 back is left unsquared as 20, 10 and 20.001
+  is (before, its angle, 0.0001 degrees, read 0 and it was taken as square): on the hidden
+  window, typed "1000 0", "500 90" and "1000.001 180", the cue on the first corner reads
+  "Segment 500 mm, 0.001 mm off vertical, 4 corners. A click here closes the outline", Return
+  reads "Outline added: 2 horizontal, 1 vertical, 3 length dimension, 1 coincident with the
+  origin. The closing side is 0.001 mm off vertical and was not squared", and the last corner is
+  saved at (-0.001, 500), as typed (20, 10 and 20.001 read "Segment 10 mm at -89.994 degrees"
+  and "... 0.006 degrees off vertical and was not squared", as before). Review
+  Z's eighth read: (-70, -30) (-40, -30) (-40, 970) and a last corner on a fixed line 0.008 mm
+  off, at (-70.008, 970), read "Segment 1000 mm, vertical" and saved the first corner moved
+  0.008 mm with nothing said; from the origin the cue said "vertical" and the file held no
+  Vertical. Both now read "Segment 1000 mm, 0.008 mm off vertical, 4 corners. A click here
+  closes the outline", save every corner as drawn with no direction on the closing side, and by
+  Return say "... The closing side is 0.008 mm off vertical and was not squared"; the same 0.008
+  mm on 40 mm is said "at -89.989 degrees" and "0.011 degrees off vertical". On the hidden
+  window, on a sketch holding a fixed line at x = -70.001: (-70, -60) (-40, -60) (-50, 50) and a
+  click on the line at (-70.001, 60) read "Segment 120 mm, 0.001 mm off vertical, 4 corners. A
+  click here closes the outline"; a click there or Return ("Outline added: 1 horizontal, 1
+  coincident. The closing side is 0.001 mm off vertical and was not squared") saves every
+  corner as clicked, with no Vertical. The Path tool with
+  two corners said "A click here closes the path" over a click that answered "A path needs at
+  least three different corners"; the cue and the click now ask one test, the engine's own for
+  the outline the click makes: two corners read "Segment 30 mm, horizontal, 2 corners", as
+  before `close1` (`3f7afaa3`), the click says "A path needs at least three different corners"
+  and the path goes on; an arc and two corners close a D ("Segment 40.012 mm at -91.432
+  degrees, 2 corners. A click here closes the path"), answered by the same rule as the Line's.
+- The limit N-172 accepted is withdrawn (N-177): a last corner tied to a fixed line that
+  slants to the closing axis, from the origin, a hair off that reads as nothing, was square
+  already and the solver slid it along its line, unsaid (0.0004 mm off: 0.001 mm at 30
+  degrees, 0.005 mm at 5); a typed side at a slant (AK-1) and a fixed circle did the same. A
+  tied last corner a hair off is now left unsquared and said, and no corner moves: the line at
+  30 and at 5 degrees, 0.0004 mm off over 40, reads "Segment 40 mm at -89.999 degrees, 4
+  corners" and by Return "Outline added: 2 horizontal, 1 vertical, 1 coincident, 1 coincident
+  with the origin. The closing side is 0.001 degrees off vertical and was not squared", every
+  corner saved where it was drawn; a fixed circle crossing the axis at 30 degrees the same.
+- The Path's refusals of a click on its first corner are said in the engine's words, without
+  "Outline 1: ", as the Line's always were (the click asks the engine's test before the add,
+  N-173): "A path needs at least three different corners", "The outline encloses no usable
+  area", "The outline crosses itself", "Two sides of the outline overlap."; the path goes on.
+- Held by a table of 236 cells on the saved file: the shaft, the L, a U, a staircase of 20 and a
+  chain with a typed angle, by the close (Return, a click on the first corner, a typed length
+  that lands on it), by the closing side's axis (as drawn and turned a quarter), as closed and
+  with each kept length changed by 2 mm: every corner where the hand puts it, fully
+  constrained, and the Revolve's and the Extrude's built volume the hand figure. With the
+  trade's length picked as before (the last one not parallel), it gives 42 failure lines, all
+  of the L and the U (the length named, the corners after an edit), and the L's 8160 fails. A table of 188 clicked
+  closes, by the tool (each tool that closes a chain on its first corner, read from the code
+  and checked against what each tool's click makes: the Line, and the Path by its click on
+  the first corner where that click closes the path), by
+  the side before the last corner (clicked square; clicked at 45, 20, 10 and 3 degrees to the
+  closing axis; a 0.5 mm one at 45 that the move would pass; typed, the Line only; parallel; an
+  arc; one arc alone, a D; the corner tied; square already within 0.000001 mm; a clicked
+  square side whose last corner is 0.0003 mm and 0.001 mm off the axis, on a closing side of 40
+  and of 100) by the close (a click, and Return where it closes) by the axis by the start
+  (free, the origin): the saved corners the cue's, every corner but the last where it was, the
+  closing side's direction the one the cue named, and Return's sentence. Each condition out
+  fails cells of it: typed 8, a line 8, tied 8, keeps its direction and a length 8, the bound
+  24 (counted at N-168); the D's close let past the
+  one answer 4 (the D by Return); a move that reads 0 mm said 8, or left to the solver 20.
+  Not parallel fails none, as the bound and the kept direction each hold that case too. 18
+  cells through the window's click (review AF's two cases; review Z's typed, typed from the
+  origin, parallel and 3-degree chains; the Path tool's AF chain; a last corner 0.001 mm and
+  0.0003 mm off over 100; as drawn and turned) hold the cue's words, its drawing and the saved
+  file: typed out fails 4, the bound out 2, the Path's close outside the one answer 2 (and the
+  table of 188 stops at its first Path cell), the Path off the list 2 (and the table stops at
+  its check of the list), a move of 0 mm said 2, or not made 2. Twelve cells of the band's edge
+  (typed 20, 10 and 20.00001, 20.0001 and 20.001 back, and 1000, 500 and 1000.001; the shaft
+  with 12.0001 and 12.001; by Return and by a click; as closed and with the first length +2, by
+  the saved file, the cue word for word; at N-170, on its ten, the band out failed 6 and the
+  band by the angle alone 2). N-172 adds: one check over every cell of the 236, the 188 and the
+  twelve, from the saved file (every corner where it was drawn to what reads as nothing, but the
+  last corner where the act said it moved and a corner after a typed length the receipt names;
+  wherever the cue named an axis, the saved closing side on it and its direction held or the
+  receipt saying it is already held; no "0 mm" or "0 degrees" in a cue or a receipt); review Z's
+  probe of a held last corner a hair off, as 182 cells (0.0003 and 0.008 mm on 40 and 1000 mm,
+  and 0.0004 on 1000, 0.00087 and 0.00088 on 100; held by a fixed line, a fixed point, a D, an
+  arc as the last side, the Horizontal axis with the start free, a parallel side placed free
+  (whose close retraces it: no close is promised, and the click and Return say why), and moved
+  alone after a clicked square side; from a free start and the origin; by a click and by Return;
+  the corners, the direction, the cue word for word and the receipt whole); its probe of the
+  rounding edge, 96024 closes where the band and the words must agree; four cells of review Z's
+  F1 and F1b through the window's handler; the Path's two corners, an arc and two, and three;
+  and the limit's cell. Each out, by the failure lines: the rule back as at N-170 (the angle
+  that reads 0 as square) fails 164 of the 182, 8 of the twelve, 10 of the window's four cells'
+  and 41484 of the 96024; the cue's distance words out fails 36, 2, 4 and 41490; the cue's
+  promise back to two corners for the Path fails the Path's cell and 28 of the 182 (the
+  retracing close promised); counted on N-172's tree. N-177 adds 50 cells (AK-1's rows: 30.15
+  toward (0, 37), sides typed at 2.5, 3, 30 and 45 degrees a hair either side of the axis,
+  toward (0, 30), with Alt at 0.5 and 0.05 degrees, the circle short of the axis, the swing
+  beyond the bound, the 40 clicked, both clicked; a side before typed with its angle; 20, 10,
+  20.0001 typed in full beside the 10 clicked; a fixed point, a fixed circle and a 0.5 mm side
+  held a hair off; (a) alone, from a free start and the origin; by a click and by Return: the
+  corners, the direction, the cue and the receipt word for word, the one check), the withdrawn
+  limit's four cells, and the Path's and the Line's refusals; the 182 and the 96024 now ask (c)
+  and (d). Each out, on N-177's tree: (a) fails 4 of the 50 (12 lines) and an older test's last
+  corner tied on the axis from the origin; (b)'s swing 28 of the 50 (112 lines); (c)'s "typed in full" 6
+  of the 50 (26 lines) and 24 of the 182 (96 lines); (d)'s "less than" 54 of the 182 (162
+  lines) and 30528 of the 96024; a typed angle as a held direction 4 of the 50 (10 lines).
+  N-181 adds 56 cells (review AK's second read, every row: the wall at 93 degrees with 27.907,
+  27.9066 and 27.91 back, at 100, 91 and 87 degrees, the wide one, two triangles, the rectangle
+  with 20.0004; a side at 45 degrees and one at 44.999; 50 degrees with 0.0004 and 0.0003 off;
+  from the origin and a free start, by a click and by Return, with the edit after, Length 1 two
+  longer, every corner by hand) and a table of the pick alone; the one check now has no
+  exception for a corner that follows a named length, and holds the cue's pick and the trade's
+  to one answer. No older cell changes its pick (a probe over the 302 sketch tests compared
+  the old pick with the new at every ask: no difference), and none fails the tightened check.
+  Each out: the pick back as before fails 16 of the 56 cells and the pick's table; the measure
+  out 4 of the 56; both out (AK-2 put back) 28 of the 56, with 34 lines of the one check ("...
+  and nothing says so") and the pick's table; the cue's pick back as before while the trade's
+  is new 16 of the 56, 8 lines of them the cue's and the trade's picks parting.
+- Changed receipts: the typed square chain of sketch9's 15 ("2 horizontal, 1 vertical, 3 length
+  dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The length of Line 3, 20 mm,
+  follows from the close and was not added", Line 4 where a line was drawn before; 9 cells),
+  and the designer's stepped profile (two named cells and the count test), as above.
+- On the hidden window, by the designer's own steps on Sketch Front (one script, both builds;
+  the volumes by an exact build of each saved file): the shaft on `main` (9e8ca03a) reads "3
+  horizontal, 4 vertical, 7 length dimension", and Length 1 = 12 leaves the last corner at
+  (95, 2) and 64884.36 mm3; on this branch it reads the receipt above, and Length 1 = 12 leaves
+  every corner square and 65282.30 mm3. The L on `main` reads "3 horizontal, 2 vertical, 5
+  length dimension", and 60 to 70 puts the back from (0, 0) to (10, 40), 9360 mm3; here "3
+  horizontal, 3 vertical, 4 length dimension, 1 coincident with the origin. The length of Line
+  3, 52 mm, follows from the close and was not added", and 60 to 70 saves (0, 0) (70, 0) (70,
+  8) (8, 8) (8, 40) (0, 40): 8160 mm3.
+- The cost: a typed close whose closing side its lengths hold is one whole edit more (the
+  trade's trial, whose copy the edit takes: 3 where `solver1` left 2). On the hidden window, by
+  review Z (review AF's chain of 20 in the channel's Sketch 2, typed): 17.6 to 17.8 s on the
+  clock from Return to the answer, `main`'s 17.7 before `solver1`, against 11.7 to 12.3 s with
+  the trade out. Review AF's clicked close in the channel asks no trade and stays at 2 edits
+  (10.5 to 11.0 s).
+- `take_sketch_edit` (review Z's small finding on `solver1`) now refuses, changing nothing, a
+  copy on which another row or another sketch's ids changed, or that holds more than one step.
+  An edit on a sketch's displayed pose that changes more than its sketch is said and not made.
+- Known problems:
+  - AK-3, review AK's third read: a close whose last corner is within the model's smallest
+    length (0.000001 mm) of the closing axis is called square already ((a)) whatever holds that
+    corner, and where the last side runs almost along the axis the solver moves corners by
+    what reads, and nothing says so. The steps: Sketch Front, Line; click (80, -30); with the
+    pointer to the right type 35 and Return; with the pointer above, 42.135 and Return; with
+    the pointer to the left, 5 and Return, which puts the corner at (110, 12.135). Hold Alt
+    with the pointer far to the left on the pixel row nearest that corner's height (the cue
+    reads "Segment 216.383 mm at 179.994 degrees"), type 30 and Return with Alt held. Put the
+    pointer on the first corner: the cue reads "Segment 42.138 mm, vertical, 5 corners. A
+    click here closes the outline". Return, or a click there, reads "Outline added: 2
+    horizontal, 2 vertical, 4 length dimension" and saves (80, -29.999428) (115, -29.999428)
+    (115, 12.135572) (110, 12.135572) (80, 12.135908): the last corner, drawn at (80,
+    12.138196), is saved 0.0023 mm from there (0.002288), the four others 0.0006 mm from where
+    they were drawn (0.000572), and the closing side the cue called 42.138 mm is 42.135. (On
+    the hidden window, by review AK's two scripts, on this branch's binary; the drawn corners
+    by the same steps kept as an open path by Escape.) It needs Alt (without it the same
+    pointer reads "Segment 216 mm, horizontal, 4 corners") and a pointer within a fraction of a
+    pixel of the corner's height: a 30 mm side closes within the smallest length when it is
+    drawn within 0.00026 radians of square, which for a pointer 712 pixels away is 0.18 of a
+    pixel. The next release keeps a closing side's direction only where the solve moved
+    nothing that reads.
 
 **Eleven small things the designer met, nine repaired** (smalls1, from by-hand sessions 11 and 12, decision N-157)
 

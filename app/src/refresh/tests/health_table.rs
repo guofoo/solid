@@ -15,6 +15,8 @@
 //! of the kinds of answer and settle on one string.
 use super::*;
 use super::orders::{self, Order};
+use crate::answer_gate::Answer;
+use std::collections::{HashMap, HashSet};
 
 const TWOFAIL: &str = include_str!("../../../../docs/notes/2026-12-06/by-hand-11/parts/twofail.solid");
 const ENCLOSURE: &str = include_str!("../../../../docs/notes/2026-12-06/by-hand-11/parts/enc.solid");
@@ -31,6 +33,8 @@ fn find(app: &App, name: &str) -> Option<ItemId> {
 fn typed(app: &mut App, cx: &mut Cx, name: &str, field: Field, text: &str) -> String {
     let id = by_name(app, name);
     let message = crate::fields::apply_field(&mut app.s.doc, id, field, text);
+    // The field's row is the receipt's own, as `FieldExit::finish_displayed`'s callers say (N-165).
+    app.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..app.s.receipt_holds.get() });
     app.status(cx, &message);
     app.document_changed(cx);
     message
@@ -212,11 +216,22 @@ fn select(app: &mut App, cx: &mut Cx, name: &str) -> Option<()> {
     Some(())
 }
 
+/// The receipt the window holds, when it begins with one of the words the table expects for
+/// the command; otherwise words no status begins with, so that the cell fails and says why
+/// (review AI, finding 6: the table states its receipts, and an empty one fails).
+fn stated(app: &App, expected: &[String]) -> String {
+    let words = receipt(app);
+    if !words.is_empty() && expected.iter().any(|e| words.starts_with(e.as_str())) { return words; }
+    format!("(no receipt beginning {expected:?}: the window holds {words:?})")
+}
+
 fn suppress(app: &mut App, cx: &mut Cx, name: &str, value: bool) -> Option<String> {
     select(app, cx, name)?;
+    let id = find(app, name)?;
     app.command(cx, Command::Suppress(value));
-    let words = receipt(app);
-    words.ends_with(if value { "suppressed" } else { "enabled" }).then_some(words)
+    // A row the command cannot switch is not this cell's: read from the document, not the words.
+    if app.s.doc.item(id)?.suppressed != value { return None; }
+    Some(stated(app, &[format!("{name} {}", if value { "suppressed" } else { "enabled" })]))
 }
 
 /// The last row of the first part, when it can be switched off.
@@ -253,16 +268,21 @@ fn edit(app: &mut App, cx: &mut Cx, doc: &Doc, edit: Edit) -> Option<String> {
             app.command(cx, Command::Delete);
             match (app.s.delete_question.is_some(), edit) {
                 (true, Edit::Delete) => app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::All)),
+                // The question offers "only" where the row can go alone; the first row of a part
+                // cannot (its refusal is Delete's, not this table's).
+                (true, _) if app.s.delete_question.as_ref().is_some_and(|plan| plan.alone_label().is_none()) => return None,
                 (true, _) => app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::Alone)),
                 (false, Edit::Delete) => true,
                 (false, _) => return None,
             };
-            Some(receipt(app))
+            let row = doc.fail?.row;
+            Some(stated(app, &[format!("Removed {row}"), "Deleted ".into()]))
         }
         Edit::RollBackAbove => {
-            select(app, cx, doc.fail?.row)?;
+            let row = doc.fail?.row;
+            select(app, cx, row)?;
             app.command(cx, Command::RollBack);
-            app.s.rollback.is_some().then(|| receipt(app))
+            app.s.rollback.is_some().then(|| stated(app, &[format!("Rolled back to before {row}. Roll Forward shows the whole part")]))
         }
         Edit::RollForward => {
             if app.s.rollback.is_none() {
@@ -272,7 +292,7 @@ fn edit(app: &mut App, cx: &mut Cx, doc: &Doc, edit: Edit) -> Option<String> {
                 settled(app, cx);
             }
             app.command(cx, Command::RollForward);
-            Some(receipt(app))
+            Some(stated(app, &["Rolled forward to the whole part".into()]))
         }
         Edit::RenameFullStop => Some(typed(app, cx, doc.built?, Field::Name, "Boss. Left")),
         Edit::RenameInside => {
@@ -285,11 +305,13 @@ fn edit(app: &mut App, cx: &mut Cx, doc: &Doc, edit: Edit) -> Option<String> {
             let row = doc.fail.map(|f| f.row).or(doc.built)?;
             let root = crate::combine::root_of(&app.s.doc, by_name(app, row))?.id;
             app.command(cx, Command::Visibility(root, false));
+            let part = app.s.doc.part_name(root).unwrap_or_else(|| row.to_owned());
             if matches!(edit, Edit::Show) {
                 settled(app, cx);
                 app.command(cx, Command::Visibility(root, true));
+                return Some(stated(app, &[format!("Shown {part}")]));
             }
-            Some(receipt(app))
+            Some(stated(app, &[format!("Hidden {part}")]))
         }
         Edit::NewBuilds => {
             app.s.doc.add(ShapeKind::Box);
@@ -337,10 +359,10 @@ fn then(app: &mut App, cx: &mut Cx, then: Then, receipt_now: String) -> Option<S
         Then::Undo | Then::UndoRedo => {
             if !app.s.doc.can_undo() { return None; }
             app.command(cx, Command::Undo);
-            if matches!(then, Then::Undo) { return Some(receipt(app)); }
+            if matches!(then, Then::Undo) { return Some(stated(app, &["Undo".into()])); }
             settled(app, cx);
             app.command(cx, Command::Redo);
-            Some(receipt(app))
+            Some(stated(app, &["Redo".into()]))
         }
     }
 }
@@ -354,12 +376,12 @@ enum Shown { Failed, Waiting(String), Suppressed, RolledBack, Checking, Plain }
 struct Row { name: String, shown: Shown, depth: usize }
 
 #[derive(Debug)]
-struct Part { name: String, rows: Vec<Row> }
+struct Part { name: String, rows: Vec<Row>, visible: bool }
 
 fn read_tree(rows: &[crate::object_list::ObjectRow]) -> Vec<Part> {
     let mut parts: Vec<Part> = Vec::new();
     for row in rows {
-        if row.heading { parts.push(Part { name: row.name.clone(), rows: Vec::new() }); continue; }
+        if row.heading { parts.push(Part { name: row.name.clone(), rows: Vec::new(), visible: row.visible }); continue; }
         let text = row.name.as_str();
         let (name, shown) = if let Some((name, rest)) = text.split_once(" (waiting for ") {
             (name, Shown::Waiting(rest.trim_end_matches(')').to_owned()))
@@ -368,8 +390,9 @@ fn read_tree(rows: &[crate::object_list::ObjectRow]) -> Vec<Part> {
         else if let Some(name) = text.strip_suffix(" (rolled back)") { (name, Shown::RolledBack) }
         else if let Some(name) = text.strip_suffix(" (checking)") { (name, Shown::Checking) }
         else { (text.split(" (").next().unwrap(), Shown::Plain) };
+        let visible = row.visible;
         let row = Row { name: name.to_owned(), shown, depth: row.depth };
-        if row.depth == 0 { parts.push(Part { name: row.name.clone(), rows: vec![row] }); }
+        if row.depth == 0 { parts.push(Part { name: row.name.clone(), rows: vec![row], visible }); }
         else if let Some(part) = parts.last_mut() { part.rows.push(row); }
     }
     parts
@@ -457,6 +480,25 @@ fn oracle(receipt: &str, status: &str, tree: &[Part]) -> Vec<String> {
                 }
             }
         }
+        // A hidden part shows nothing: no "Showing X" and no "Nothing of P is shown" is said of
+        // it, "P is hidden" stands there instead, and is said of no part on the screen (N-159).
+        if !part.visible {
+            if !whole(health, &format!("Nothing of {} is shown", part.name)).is_empty() {
+                faults.push(format!("nothing of {} is said to be shown, and it is hidden: {status}", part.name));
+            }
+            for row in &part.rows {
+                if !whole(health, &format!("Showing {}", row.name)).is_empty() {
+                    faults.push(format!("Showing {}, and {} is hidden: {status}", row.name, part.name));
+                }
+            }
+            if part.rows.iter().rev().find(|r| r.depth == 1).is_some_and(|r| r.shown == Shown::Failed)
+                && !part.rows.iter().any(|r| matches!(r.shown, Shown::Waiting(_)))
+                && whole(health, &format!("{} is hidden", part.name)).is_empty() {
+                faults.push(format!("{} is hidden, its last row failed, and the status does not say it is hidden: {status}", part.name));
+            }
+        } else if !whole(health, &format!("{} is hidden", part.name)).is_empty() {
+            faults.push(format!("{} is said to be hidden, and it is shown: {status}", part.name));
+        }
         // Nothing of the part is shown only when its last row (the body the part shows) did not build.
         if !whole(health, &format!("Nothing of {} is shown", part.name)).is_empty()
             && part.rows.iter().rev().find(|r| r.depth == 1).is_some_and(|r| r.shown == Shown::Plain) {
@@ -533,6 +575,8 @@ fn cell(doc: &Doc, edit_kind: Edit, after: Then) -> Option<Vec<String>> {
     let status = app.ui.label(&cx, ids!(status)).text();
     let rows = app.s.tree_rows();
     let mut faults = oracle(&words, &status, &read_tree(&rows));
+    // Every edit of the table has a receipt (review AI, finding 6).
+    if words.is_empty() { faults.push(format!("the edit has no receipt: {status}")); }
     faults.extend(shown_body(&app, &status));
     Some(faults.into_iter().map(|f| format!("{} / {edit_kind:?} / {after:?}: {f}", doc.name)).collect())
 }
@@ -609,6 +653,8 @@ struct Named {
     edit: fn(&mut App, &mut Cx) -> String,
     has: &'static [&'static str],
     not: &'static [&'static str],
+    /// The row the edit acted on: its full count is the receipt's (N-165, point 4).
+    own: Option<&'static str>,
 }
 
 fn every_order(named: &Named) -> Vec<String> {
@@ -623,6 +669,17 @@ fn every_order(named: &Named) -> Vec<String> {
         app.s.gate_release(crate::answer_gate::Answer::History);
         app.s.gate_hold_all();
         let words = (named.edit)(&mut app, &mut cx);
+        if words.is_empty() { faults.push(format!("{}, {order:?}: the edit has no receipt", named.name)); }
+        // The status the edit leaves before any answer is taken: a row it says failed is one
+        // the tree marks failed then (review AD, finding 3: an edit that writes nothing leaves
+        // the old sentence; held by the status made after an edit).
+        let left = app.ui.label(&cx, ids!(status)).text();
+        for row in app.s.tree_rows().into_iter().filter(|r| !r.heading) {
+            let name = row.name.split(" (").next().unwrap_or_default().to_owned();
+            if left.contains(&format!("{name} failed")) && !row.name.contains("(failed") {
+                faults.push(format!("{}, {order:?}: before any answer the status says {name} failed and the tree shows \"{}\": {left}", named.name, row.name));
+            }
+        }
         let taken = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| orders::round_in_order(&mut app, &mut cx, order, 1)));
         if taken.is_err() { faults.push(format!("{}, {order:?}: the round panicked", named.name)); continue; }
         settled(&mut app, &mut cx);
@@ -634,6 +691,7 @@ fn every_order(named: &Named) -> Vec<String> {
         for has in named.has {
             if status.matches(has).count() != 1 { faults.push(format!("{}, {order:?}: \"{has}\" is not said once: {status}", named.name)); }
         }
+        faults.extend(notices_against_tree(&app, &status, &words, named.own).into_iter().map(|f| format!("{}, {order:?}: {f}", named.name)));
         for not in named.not {
             if status.contains(not) { faults.push(format!("{}, {order:?}: \"{not}\" is said: {status}", named.name)); }
         }
@@ -703,7 +761,12 @@ fn hole_on(app: &mut App, cx: &mut Cx) -> String { suppress(app, cx, "Hole 1", f
 fn chamfer_beside_four_holes(app: &mut App, cx: &mut Cx) -> String { size(app, cx, "Chamfer 1", 0, "2") }
 
 /// A plate with a Hole at four points of a sketch on its top.
-fn plate_with_four_holes() -> (Cx, App) {
+fn plate_with_four_holes() -> (Cx, App) { plate(true) }
+
+/// The plate with its sketch of four points and no Hole yet (the start of v0.31's step 2).
+fn plate_with_four_points() -> (Cx, App) { plate(false) }
+
+fn plate(hole: bool) -> (Cx, App) {
     use solid_engine::Engine;
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     app.s.worker = Some(display_worker());
@@ -717,10 +780,49 @@ fn plate_with_four_holes() -> (Cx, App) {
     let sketch = app.s.doc.add_sketch(plane);
     app.s.doc.attach_sketch(sketch, plate, name, grid, plane, (frame.position, frame.rotation)).unwrap();
     for at in [[-40., 20.], [-40., -20.], [40., 20.], [40., -20.]] { app.s.doc.sketch_add_point(sketch, at, &[]).unwrap(); }
-    app.s.doc.hole_at_sketch_points(plate, sketch, solid_model::HoleSpec::default(), 4., None).unwrap();
+    if hole { app.s.doc.hole_at_sketch_points(plate, sketch, solid_model::HoleSpec::default(), 4., None).unwrap(); }
     app.document_changed(&mut cx);
     settled(&mut app, &mut cx);
     (cx, app)
+}
+
+/// Hole pressed with the sketch selected: one Hole at its four points.
+fn hole_at_the_points(app: &mut App, cx: &mut Cx) -> String {
+    select(app, cx, "Sketch 1").unwrap();
+    app.command(cx, Command::Finish(crate::finish::Finish::Hole));
+    let receipt = app.ui.label(cx, ids!(status)).text();
+    assert!(receipt.starts_with("Created Hole 1: at the 4 points of sketch 1"), "{receipt}");
+    "Created Hole 1: at the 4 points of sketch 1".into()
+}
+
+fn plate_hole_off() -> (Cx, App) {
+    let (mut cx, mut app) = plate_with_four_holes();
+    suppress(&mut app, &mut cx, "Hole 1", true).unwrap();
+    settled(&mut app, &mut cx);
+    (cx, app)
+}
+
+/// A fifth point of the Hole's sketch off the plate: one hole has nothing to cut.
+fn point_off_plate(app: &mut App, cx: &mut Cx) -> String {
+    let sketch = by_name(app, "Sketch 1");
+    app.s.doc.sketch_add_point(sketch, [80., 0.], &[]).unwrap();
+    app.status(cx, "Point added");
+    app.document_changed(cx);
+    "Point added".into()
+}
+
+fn plate_with_a_point_off() -> (Cx, App) {
+    let (mut cx, mut app) = plate_with_four_holes();
+    point_off_plate(&mut app, &mut cx);
+    settled(&mut app, &mut cx);
+    (cx, app)
+}
+
+fn rename_plate(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Box 1", Field::Name, "Plate") }
+
+fn sketch_opened(app: &mut App, cx: &mut Cx) -> String {
+    app.command(cx, Command::Sketch(crate::features::SketchCommand::New(solid_engine::Plane::Xy)));
+    app.ui.label(cx, ids!(status)).text()
 }
 
 fn fifth_point(app: &mut App, cx: &mut Cx) -> String {
@@ -733,29 +835,359 @@ fn fifth_point(app: &mut App, cx: &mut Cx) -> String {
 
 const FINDINGS: [Named; 4] = [
     Named { name: "finding 1: twofail, Box 2 repaired, Fillet 1 still fails", start: twofail, edit: twofail_box2_high,
-        has: &["Fillet 1 failed"], not: &["Fillet 2"] },
+        has: &["Fillet 1 failed"], not: &["Fillet 2"], own: Some("Box 2") },
     Named { name: "finding 2: Hole 1 suppressed beside the failing Fillet 1", start: twofail_box2_high_then_hole_off, edit: hole_off,
-        has: &["Every other feature of Part 1 that is not suppressed is built"], not: &["Every other feature of Part 1 is built"] },
+        has: &["Every other feature of Part 1 that is not suppressed is built"], not: &["Every other feature of Part 1 is built"], own: Some("Hole 1") },
     Named { name: "finding 3: an edit that writes nothing clears the failure", start: bracket_chamfer_fails, edit: chamfer_repaired_unsaid,
-        has: &[], not: &["failed"] },
+        has: &[], not: &["failed"], own: None },
     Named { name: "finding 4: two parts failing alike, both said", start: alike_start, edit: both_boxes_fail,
-        has: &["Fillet 2 failed", "Fillet 3 failed"], not: &[] },
+        has: &["Fillet 2 failed", "Fillet 3 failed"], not: &[], own: None },
 ];
 
-const NOTICES: [Named; 3] = [
+/// N-139's three cases as N-165 rules them: a full count is the tree's, and the bar's only in
+/// the receipt of the command whose own row it is.
+const NOTICES: [Named; 8] = [
     Named { name: "N-139 1: Hole 1 switched on under Mirror 1 and Mirror 2", start: enclosure_hole_off, edit: hole_on,
-        has: &["Mirror 1: 2 of 2 holes cut", "Mirror 2: 4 of 4 holes cut"], not: &[] },
+        has: &[], not: &["Mirror 1:", "Mirror 2:"], own: Some("Hole 1") },
     Named { name: "N-139 2: a Chamfer typed beside a Hole of four", start: bracket, edit: chamfer_beside_four_holes,
-        has: &[], not: &["holes cut"] },
+        has: &[], not: &["holes cut"], own: Some("Chamfer 1") },
     Named { name: "N-139 3: a point added to the sketch a Hole reads", start: plate_with_four_holes, edit: fifth_point,
-        has: &["Hole 1: 5 of 5 holes cut"], not: &[] },
+        has: &[], not: &["Hole 1:", "5 of 5"], own: None },
+    Named { name: "own: Hole 1 of four switched on", start: plate_hole_off, edit: hole_on,
+        has: &["Hole 1 enabled. 4 of 4 holes cut"], not: &["Hole 1:"], own: Some("Hole 1") },
+    Named { name: "own: a Hole made at a sketch's four points", start: plate_with_four_points, edit: hole_at_the_points,
+        has: &["Created Hole 1: at the 4 points of sketch 1. 4 of 4 holes cut"], not: &["Hole 1: 4 of 4"], own: Some("Hole 1") },
+    Named { name: "short: a fifth point off the plate", start: plate_with_four_holes, edit: point_off_plate,
+        has: &["Point added. Hole 1: 4 of 5 holes cut"], not: &[], own: None },
+    Named { name: "short: a rename beside a short count", start: plate_with_a_point_off, edit: rename_plate,
+        has: &["Renamed to Plate. Hole 1: 4 of 5 holes cut"], not: &[], own: Some("Plate") },
+    Named { name: "short: a sketch opened beside a short count", start: plate_with_a_point_off, edit: sketch_opened,
+        has: &[], not: &["4 of 5"], own: None },
 ];
 
 #[test]
 fn the_reviewers_findings_in_every_order() { run_named(&FINDINGS); }
 
 #[test]
-fn a_notice_is_said_when_the_edit_changed_it_in_every_order() { run_named(&NOTICES); }
+fn a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order() { run_named(&NOTICES); }
+
+/// The counts the tree shows ("Mirror 1 (2 of 2 cut)"), by row, for rows not marked failed
+/// (a failed row's count is its failure's reason).
+fn tree_counts(app: &App) -> HashMap<String, (usize, usize)> {
+    app.s.tree_rows().into_iter().filter(|r| !r.heading && !r.name.contains("(failed")).filter_map(|r| {
+        let (name, rest) = r.name.split_once(" (")?;
+        let count = rest.trim_end_matches(')').rsplit(", ").next()?.strip_suffix(" cut")?;
+        let (cut, of) = count.split_once(" of ")?;
+        Some((name.to_owned(), (cut.parse().ok()?, of.parse().ok()?)))
+    }).collect()
+}
+
+/// The counts in the status against the tree, at any take (N-165): a count the tree shows
+/// short of its total is health, said once by its row's name ("Mirror 1: 1 of 2 ..."), unless
+/// a sketch or a question holds the bar; a full count is said by no row's name, and is the
+/// receipt's, after it, where the row is the receipt's own (`own`); a row the tree shows no
+/// count for is said with none. Read from the tree's captions alone.
+fn notices_against_tree(app: &App, status: &str, receipt: &str, own: Option<&str>) -> Vec<String> {
+    let mut faults = Vec::new();
+    let counts = tree_counts(app);
+    let held = app.s.editor.is_some() || app.s.delete_question.is_some() || app.s.confirm_discard.is_some();
+    for item in app.s.doc.items() {
+        let by_name = |rest: &str| matches!(rest.split_whitespace().take(3).collect::<Vec<_>>().as_slice(),
+            [n, "of", m] if n.parse::<usize>().is_ok() && m.parse::<usize>().is_ok());
+        let said = status.split(&format!("{}: ", item.name)).skip(1).filter(|rest| by_name(rest)).count();
+        match counts.get(&item.name) {
+            Some(&(cut, of)) if cut < of => {
+                let expected = if held { 0 } else { 1 };
+                if said != expected { faults.push(format!("the tree shows {} ({cut} of {of}), short, and the status says it {said} times by name: {status}", item.name)); }
+            }
+            Some(&(cut, of)) => {
+                if said > 0 { faults.push(format!("the tree shows {} ({cut} of {of}), full, and the status says it by name: {status}", item.name)); }
+                if own == Some(item.name.as_str()) && !status.starts_with(&format!("{receipt}. {cut} of {of} ")) {
+                    faults.push(format!("the tree shows the receipt's own row {} ({cut} of {of}) and the receipt does not say it: {status}", item.name));
+                }
+            }
+            None => if said > 0 { faults.push(format!("{} is said with a count the tree does not show: {status}", item.name)) },
+        }
+    }
+    if own.is_none_or(|own| !counts.get(own).is_some_and(|(cut, of)| cut == of)) {
+        // No own full count: nothing after the receipt is a bare count.
+        if let Some(rest) = status.strip_prefix(receipt).and_then(|r| r.strip_prefix(". ")) {
+            if by_count(rest) { faults.push(format!("a count follows the receipt \"{receipt}\", whose own row shows none: {status}")); }
+        }
+    }
+    faults
+}
+
+fn by_count(rest: &str) -> bool {
+    matches!(rest.split_whitespace().take(3).collect::<Vec<_>>().as_slice(),
+        [n, "of", m] if n.parse::<usize>().is_ok() && m.parse::<usize>().is_ok())
+}
+
+/// Every order of the kinds of answer for the long-build cells: one message at a time in turn,
+/// or each kind whole in turn.
+const LONG_ORDERS: [(bool, [Answer; 3]); 12] = {
+    use Answer::*;
+    let kinds = [[Display, Nested, History], [Display, History, Nested], [Nested, Display, History],
+        [Nested, History, Display], [History, Display, Nested], [History, Nested, Display]];
+    [(false, kinds[0]), (false, kinds[1]), (false, kinds[2]), (false, kinds[3]), (false, kinds[4]), (false, kinds[5]),
+     (true, kinds[0]), (true, kinds[1]), (true, kinds[2]), (true, kinds[3]), (true, kinds[4]), (true, kinds[5])]
+};
+
+/// Take the answers in this order, every final answer of a withheld body left in the gate,
+/// until nothing else is to come; after every take the status is read against the tree.
+fn take_with_long_build(app: &mut App, cx: &mut Cx, (whole, kinds): (bool, [Answer; 3]), own: Option<&str>,
+    receipt: &str, faults: &mut Vec<String>, label: &str) {
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    let withheld = app.s.gate.as_ref().unwrap().withheld.clone();
+    let mut next = 0;
+    loop {
+        let waiting = app.s.gate_waiting();
+        let Some(at) = (0..3).map(|i| (next + i) % 3).find(|&i| waiting.contains(&kinds[i])) else {
+            let pending: Vec<ItemId> = app.s.root_builds.pending.iter().chain(&app.s.nested_builds.pending).copied().collect();
+            let history = app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
+                || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
+            if history && pending.iter().all(|id| withheld.contains(id)) { break; }
+            app.take_built(cx);
+            assert!(std::time::Instant::now() < end, "{label}: nothing came and the round is not over");
+            std::thread::yield_now();
+            continue;
+        };
+        next = at + 1;
+        if whole { app.s.gate_release(kinds[at]) } else { app.s.gate_release_some(kinds[at], 1) }
+        app.take_built(cx);
+        app.s.gate_hold_all();
+        let status = app.ui.label(cx, ids!(status)).text();
+        if !status.starts_with(receipt) { faults.push(format!("{label}: the receipt \"{receipt}\" is not at the start: {status}")); }
+        // While a sketch or a question holds the bar, the bar is its words alone (N-159, N-163).
+        let held = app.s.editor.is_some() || app.s.delete_question.is_some() || app.s.confirm_discard.is_some();
+        if held && status != receipt { faults.push(format!("{label}: a sketch or a question holds the bar, and it reads: {status}")); }
+        faults.extend(notices_against_tree(app, &status, receipt, own).into_iter().map(|f| format!("{label}: {f}")));
+    }
+}
+
+/// N-159 and N-165 (review AI, finding 1): at every take, while a long build the tree does not
+/// show is still pending, the counts in the status are what the tree shows now (a short one
+/// said, a full one the tree's or its own receipt's); an edit made meanwhile gets only its own
+/// words and the health, then and once the long build has ended. The long build is modelled by
+/// the gate: the final answers of every body but the rows that count holes stay in it.
+fn notice_said_in_the_take_the_tree_shows_it(named: &Named) {
+    let mut faults = Vec::new();
+    // SOLID_LONG_ORDERS=n takes the first n orders only (an evidence run); every order by default.
+    let orders = std::env::var("SOLID_LONG_ORDERS").ok().and_then(|n| n.parse().ok()).unwrap_or(LONG_ORDERS.len());
+    {
+        for order in LONG_ORDERS.into_iter().take(orders) {
+            let label = format!("{}, {order:?}", named.name);
+            let (mut cx, mut app) = (named.start)();
+            settled(&mut app, &mut cx);
+            app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+            app.s.gate_release(Answer::History);
+            app.s.gate_hold_all();
+            let counted = |item: &solid_model::Item| item.kind.repeatable() || matches!(item.kind, solid_model::Kind::Hole { .. });
+            let withheld: HashSet<ItemId> = app.s.doc.items().iter().filter(|i| i.is_body() && !counted(i)).map(|i| i.id).collect();
+            app.s.gate.as_mut().unwrap().withheld = withheld;
+            let words = (named.edit)(&mut app, &mut cx);
+            take_with_long_build(&mut app, &mut cx, order, named.own, &words, &mut faults, &format!("{label}, the edit"));
+            let status = app.ui.label(&cx, ids!(status)).text();
+            for not in named.not {
+                if status.contains(not) { faults.push(format!("{label}: \"{not}\" is said while the long build is pending: {status}")); }
+            }
+            // A second edit, of a row that counts nothing, before the long build ends.
+            let Some(row) = app.s.doc.items().iter().find(|i| i.is_body() && !counted(i)).map(|i| i.name.clone()) else { continue };
+            let renamed = typed(&mut app, &mut cx, &row, Field::Name, "Renamed row");
+            take_with_long_build(&mut app, &mut cx, order, Some("Renamed row"), &renamed, &mut faults, &format!("{label}, a later rename"));
+            app.s.gate.as_mut().unwrap().withheld.clear();
+            for answer in crate::answer_gate::ANSWERS { app.s.gate_release(answer); }
+            settled(&mut app, &mut cx);
+            let status = app.ui.label(&cx, ids!(status)).text();
+            faults.extend(notices_against_tree(&app, &status, &renamed, Some("Renamed row")).into_iter().map(|f| format!("{label}, the rename settled: {f}")));
+            eprintln!("LONG {label}: {status}");
+        }
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+#[test]
+fn a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_mirrors() {
+    notice_said_in_the_take_the_tree_shows_it(&NOTICES[0]);
+}
+
+#[test]
+fn a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_chamfer() {
+    notice_said_in_the_take_the_tree_shows_it(&NOTICES[1]);
+}
+
+#[test]
+fn a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_point() {
+    notice_said_in_the_take_the_tree_shows_it(&NOTICES[2]);
+}
+
+/// Review AI's second read, findings A to D, as cells (N-165, point 5), on the enclosure: a
+/// first edit (or none), then a second command before the first's answers have all come, the
+/// answers then taken in every order; at every take the status is the second command's words
+/// and the health the tree shows, and nothing else.
+struct Quick {
+    name: &'static str,
+    /// The start, settled or (A) not.
+    start: fn() -> (Cx, App),
+    /// The first edit, with its own row; its answers stay in the gate.
+    first: Option<(fn(&mut App, &mut Cx) -> String, Option<&'static str>)>,
+    /// Before the second command, the first's answers taken until only the long builds wait (C).
+    counts_first: bool,
+    /// The second command: its words, its own row.
+    then: fn(&mut App, &mut Cx) -> Option<String>,
+    own: Option<&'static str>,
+}
+
+fn enclosure_opened() -> (Cx, App) { orders::opened_as_saved(ENCLOSURE) }
+
+/// The enclosure with Hole 1 off and a row renamed: modified when Hole 1 is switched on again,
+/// so New asks.
+fn enclosure_modified_hole_off() -> (Cx, App) {
+    let (mut cx, mut app) = enclosure_hole_off();
+    typed(&mut app, &mut cx, "Sketch 7", Field::Name, "Sketch Y");
+    settled(&mut app, &mut cx);
+    (cx, app)
+}
+
+fn rename_sketch_6(app: &mut App, cx: &mut Cx) -> Option<String> { Some(typed(app, cx, "Sketch 6", Field::Name, "Sketch Z")) }
+fn suppress_mirror_2(app: &mut App, cx: &mut Cx) -> Option<String> { suppress(app, cx, "Mirror 2", true) }
+fn fillet_50(app: &mut App, cx: &mut Cx) -> Option<String> { Some(size(app, cx, "Fillet 1", 0, "50")) }
+fn select_sketch_6(app: &mut App, cx: &mut Cx) -> Option<String> { select(app, cx, "Sketch 6")?; Some(app.ui.label(cx, ids!(status)).text()) }
+fn delete_cancelled(app: &mut App, cx: &mut Cx) -> Option<String> {
+    select(app, cx, "Hole 1")?;
+    app.command(cx, Command::Delete);
+    app.s.delete_question.as_ref()?;
+    app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::No));
+    Some(app.ui.label(cx, ids!(status)).text())
+}
+fn sketch_cue(app: &mut App, cx: &mut Cx) -> Option<String> {
+    app.command(cx, Command::Sketch(crate::features::SketchCommand::New(solid_engine::Plane::Xy)));
+    app.s.editor.as_ref()?;
+    Some(app.ui.label(cx, ids!(status)).text())
+}
+fn delete_question(app: &mut App, cx: &mut Cx) -> Option<String> {
+    select(app, cx, "Hole 1")?;
+    app.command(cx, Command::Delete);
+    app.s.delete_question.as_ref()?;
+    Some(app.ui.label(cx, ids!(status)).text())
+}
+fn new_question(app: &mut App, cx: &mut Cx) -> Option<String> {
+    if app.command(cx, Command::Discard(crate::state::Discard::New)) { return None; }
+    Some(app.ui.label(cx, ids!(status)).text())
+}
+
+const HOLE_ON: Option<(fn(&mut App, &mut Cx) -> String, Option<&'static str>)> = Some((hole_on, Some("Hole 1")));
+
+const QUICK: [Quick; 9] = [
+    Quick { name: "A: opened, Sketch 6 renamed at once", start: enclosure_opened, first: None, counts_first: false, then: rename_sketch_6, own: Some("Sketch Z") },
+    Quick { name: "B: Hole 1 on, Sketch 6 renamed at once", start: enclosure_hole_off, first: HOLE_ON, counts_first: false, then: rename_sketch_6, own: Some("Sketch Z") },
+    Quick { name: "B: Hole 1 on, Mirror 2 suppressed at once", start: enclosure_hole_off, first: HOLE_ON, counts_first: false, then: suppress_mirror_2, own: Some("Mirror 2") },
+    Quick { name: "B: Hole 1 on, Fillet 1 at 50 mm at once", start: enclosure_hole_off, first: HOLE_ON, counts_first: false, then: fillet_50, own: Some("Fillet 1") },
+    Quick { name: "C: Hole 1 on, the counts shown, Sketch 6 selected", start: enclosure_hole_off, first: HOLE_ON, counts_first: true, then: select_sketch_6, own: None },
+    Quick { name: "C: Hole 1 on, the counts shown, Delete cancelled", start: enclosure_hole_off, first: HOLE_ON, counts_first: true, then: delete_cancelled, own: None },
+    Quick { name: "D: Hole 1 on, a sketch opened at once", start: enclosure_hole_off, first: HOLE_ON, counts_first: false, then: sketch_cue, own: None },
+    Quick { name: "D: Hole 1 on, Delete's question at once", start: enclosure_hole_off, first: HOLE_ON, counts_first: false, then: delete_question, own: None },
+    Quick { name: "D: Hole 1 on, New's question at once", start: enclosure_modified_hole_off, first: HOLE_ON, counts_first: false, then: new_question, own: None },
+];
+
+fn quick_cell(quick: &Quick) {
+    let mut faults = Vec::new();
+    let mut settled_on: Vec<String> = Vec::new();
+    let orders = std::env::var("SOLID_LONG_ORDERS").ok().and_then(|n| n.parse().ok()).unwrap_or(LONG_ORDERS.len());
+    for order in LONG_ORDERS.into_iter().take(orders) {
+        let label = format!("{}, {order:?}", quick.name);
+        let (mut cx, mut app) = (quick.start)();
+        app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+        let counted = |item: &solid_model::Item| item.kind.repeatable() || matches!(item.kind, solid_model::Kind::Hole { .. });
+        if let Some((first, own)) = quick.first {
+            app.s.gate_release(Answer::History);
+            app.s.gate_hold_all();
+            let words = first(&mut app, &mut cx);
+            if quick.counts_first {
+                let withheld: HashSet<ItemId> = app.s.doc.items().iter().filter(|i| i.is_body() && !counted(i)).map(|i| i.id).collect();
+                app.s.gate.as_mut().unwrap().withheld = withheld;
+                take_with_long_build(&mut app, &mut cx, order, own, &words, &mut faults, &format!("{label}, the first edit"));
+            }
+        }
+        let Some(words) = (quick.then)(&mut app, &mut cx) else { faults.push(format!("{label}: the second command did not apply")); continue };
+        take_with_long_build(&mut app, &mut cx, order, quick.own, &words, &mut faults, &format!("{label}, the second command"));
+        app.s.gate.as_mut().unwrap().withheld.clear();
+        take_with_long_build(&mut app, &mut cx, order, quick.own, &words, &mut faults, &format!("{label}, the long builds"));
+        app.s.gate = None;
+        settled(&mut app, &mut cx);
+        let status = app.ui.label(&cx, ids!(status)).text();
+        let held = app.s.editor.is_some() || app.s.delete_question.is_some() || app.s.confirm_discard.is_some();
+        if held && status != words { faults.push(format!("{label}: settled, a sketch or a question holds the bar, and it reads: {status}")); }
+        if !held {
+            faults.extend(oracle(&words, &status, &read_tree(&app.s.tree_rows())).into_iter().map(|f| format!("{label}, settled: {f}")));
+        }
+        faults.extend(notices_against_tree(&app, &status, &words, quick.own).into_iter().map(|f| format!("{label}, settled: {f}")));
+        eprintln!("QUICK {label}: {status}");
+        settled_on.push(status);
+    }
+    if settled_on.iter().any(|s| *s != settled_on[0]) { faults.push(format!("{}: the orders settle on {} strings: {settled_on:?}", quick.name, settled_on.iter().collect::<HashSet<_>>().len())); }
+    eprintln!("quick cell {}: {} faults", quick.name, faults.len());
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+#[test] fn finding_a_an_edit_at_once_after_opening() { quick_cell(&QUICK[0]); }
+#[test] fn finding_b_a_rename_before_the_last_edit_s_counts() { quick_cell(&QUICK[1]); }
+#[test] fn finding_b_a_suppress_before_the_last_edit_s_counts() { quick_cell(&QUICK[2]); }
+#[test] fn finding_b_a_failing_size_before_the_last_edit_s_counts() { quick_cell(&QUICK[3]); }
+#[test] fn finding_c_a_selection_after_the_counts() { quick_cell(&QUICK[4]); }
+#[test] fn finding_c_a_cancel_after_the_counts() { quick_cell(&QUICK[5]); }
+#[test] fn finding_d_a_sketch_s_cue() { quick_cell(&QUICK[6]); }
+#[test] fn finding_d_delete_s_question() { quick_cell(&QUICK[7]); }
+#[test] fn finding_d_new_s_question() { quick_cell(&QUICK[8]); }
+
+/// N-163: New's question to discard unsaved changes is a question like Delete's. While it
+/// stands, at every take of a failure arriving in every order, the bar reads the question's
+/// words alone and the tree marks the failed row; the second New still discards; another
+/// command ends the question, and its receipt says the health.
+#[test]
+fn new_s_question_keeps_the_bar_while_a_failure_arrives_in_every_order() {
+    let new = Command::Discard(crate::state::Discard::New);
+    let question = "This document has unsaved changes. Click New again to discard them";
+    let mut faults = Vec::new();
+    let mut cells = 0;
+    for answered in [true, false] {
+        for order in orders::orders(1) {
+            let label = format!("{} by {order:?}", if answered { "answered by New" } else { "ended by Hide" });
+            let (mut cx, mut app) = bracket();
+            app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+            app.s.gate_release(Answer::History);
+            app.s.gate_hold_all();
+            type_size(&mut app, &mut cx, CHAMFER, "15");
+            if app.command(&mut cx, new) { faults.push(format!("{label}: the first New discarded")); continue; }
+            cells += 1;
+            let mut seen = orders::round_in_order(&mut app, &mut cx, order, 1);
+            seen.extend(round(&mut app, &mut cx));
+            for (status, _) in &seen {
+                if status != question { faults.push(format!("{label}: while the question stands the bar reads: {status}")); }
+            }
+            let failed = |app: &App| app.s.tree_rows().iter().any(|r| r.name.starts_with("Chamfer 1 (failed"));
+            if !failed(&app) { faults.push(format!("{label}: the tree does not mark Chamfer 1 failed")); }
+            if answered {
+                if !app.command(&mut cx, new) { faults.push(format!("{label}: the failure disarmed the question")); }
+                if !app.s.doc.items().is_empty() { faults.push(format!("{label}: the second New did not discard")); }
+                continue;
+            }
+            let root = crate::combine::root_of(&app.s.doc, CHAMFER).map(|r| r.id);
+            let Some(root) = root else { faults.push(format!("{label}: no part")); continue };
+            app.command(&mut cx, Command::Visibility(root, false));
+            // Hide is an edit: its receipt and the health of the rows its round settles on.
+            settled(&mut app, &mut cx);
+            let status = app.ui.label(&cx, ids!(status)).text();
+            if app.s.confirm_discard.is_some() { faults.push(format!("{label}: Hide left the question armed")); }
+            if !status.starts_with("Hidden ") || status.matches("Chamfer 1 failed").count() != 1 {
+                faults.push(format!("{label}: the command that ends the question does not say the health: {status}"));
+            }
+            if app.s.doc.items().is_empty() { faults.push(format!("{label}: Hide discarded the document")); }
+        }
+    }
+    eprintln!("new's question: {cells} cells, {} faults", faults.len());
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
 
 /// The twofail steps of review AD's finding 1, each status beside the tree (for the hand-back).
 #[test]

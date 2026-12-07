@@ -1,7 +1,9 @@
-//! What the status says after the receipt (decisions N-137 and N-139): the health of every
-//! part, made from the tree's marks at every take, and the notices of the rows whose notice the
-//! last edit changed, once it has settled. Nothing here is remembered from an answer: each is
-//! made again from the state, so a sentence cannot outlive its cause.
+//! What the status says after the receipt (decisions N-137, N-159, N-163 and N-165): the
+//! health of every part, made from the tree's marks and notices at every take. A part's health
+//! is its failed rows and the notices of its rows that say something is missing or did nothing
+//! (N-165, point 2); a full count is the tree's alone, and the bar says it only in the receipt
+//! of the command whose own row it is. Nothing here is remembered from an answer or from an
+//! earlier take: each is made again from the state, so a sentence cannot outlive its cause.
 use super::combine::tree::{Mark, MarkedRow};
 use super::{ItemId, State};
 use std::collections::HashMap;
@@ -12,6 +14,9 @@ use std::collections::HashMap;
 pub(crate) struct Holds {
     pub(crate) failure: Option<ItemId>,
     pub(crate) notice: Option<ItemId>,
+    /// The row the command acted on (its own row, N-139 (a) as N-165 keeps it): the receipt is
+    /// completed with that row's full count in the take the tree shows it.
+    pub(crate) own: Option<ItemId>,
     /// Delete's first hint ("Shift+Delete removes the whole part"): said after the receipt only
     /// while nothing follows it.
     pub(crate) hint: bool,
@@ -27,7 +32,7 @@ const NOTICES_SAID: usize = 3;
 
 /// A piece of status1 put out, to see the table fail without it (N-103).
 #[cfg(test)]
-fn out(piece: &str) -> bool { std::env::var_os(piece).is_some() }
+pub(crate) fn out(piece: &str) -> bool { std::env::var_os(piece).is_some() }
 
 #[cfg(test)]
 thread_local! {
@@ -35,19 +40,12 @@ thread_local! {
     pub(crate) static SENTENCES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// The notices of every row when the last edit settled, and those of the present edit.
-#[derive(Default)]
-pub(crate) struct SettledNotices {
-    /// The document's revision and the display's round of the present edit, once it settled.
-    pub(crate) key: Option<(u64, u64)>,
-    /// What the last edit settled to: the present edit's notices are compared with it.
-    pub(crate) baseline: HashMap<ItemId, String>,
-    /// What the present edit has settled to so far (an exact answer can refine it).
-    pub(crate) latest: HashMap<ItemId, String>,
-    /// A document was just opened: its first settled state gives the notices, and says none.
-    pub(crate) opened: bool,
-    /// The present edit is the opening's: its notices are the baseline itself.
-    pub(crate) quiet: bool,
+/// A row's notice, classed where it is made (`State::row_notice`): `short` when it says that
+/// something is missing or did nothing, and so is health (N-165).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Notice {
+    pub(crate) words: String,
+    pub(crate) short: bool,
 }
 
 impl State {
@@ -59,9 +57,11 @@ impl State {
     }
 
     /// The health: for each part, in the tree's order, that has a row marked failed or waiting,
-    /// its sentence; the first three, then the rest counted. `held`: the row whose failure the
-    /// receipt already says.
-    pub(crate) fn health(&self, rows: &[MarkedRow], held: Option<ItemId>) -> Vec<String> {
+    /// its sentence, then the notices of its rows that say something is missing (N-165); the
+    /// first three parts and the first three notices, then the rest counted. `holds`: what the
+    /// receipt already says itself (a failure, a row's notice).
+    pub(crate) fn health(&self, rows: &[MarkedRow], holds: Holds) -> Vec<String> {
+        let held = holds.failure;
         let mut parts: Vec<(ItemId, Vec<&MarkedRow>)> = Vec::new();
         for row in rows.iter().filter(|r| !r.heading) {
             match parts.last_mut() {
@@ -74,12 +74,25 @@ impl State {
         for row in rows {
             if let Mark::Waiting(cause) = row.mark { *waiting.entry(cause).or_default() += 1; }
         }
-        // While a sketch of a part is open its rows show their failures and the sketch's own
-        // words are the status: the part is said again when the sketch is finished.
-        let editing = self.editor.as_ref().and_then(|e| super::combine::root_of(&self.doc, e.id)).map(|i| i.id);
+        // While a sketch is open or a question stands, the bar is theirs: the tree marks the
+        // rows, and the command that ends the sketch or answers the question says the health
+        // again (N-159, an exception to N-137 (ii)). A question to discard unsaved changes (New,
+        // Open, Close ...) is one (N-163): the bar keeps it while it stands and is armed.
+        #[cfg(test)]
+        let holds_bar = !out("STATUS1_OUT_HOLD");
+        #[cfg(not(test))]
+        let holds_bar = true;
+        if holds_bar && (self.editor.is_some() || self.delete_question.is_some() || self.confirm_discard.is_some()) { return Vec::new(); }
         let mut sentences = Vec::new();
         let mut more = 0;
-        for (part, list) in parts.iter().filter(|(part, _)| Some(*part) != editing) {
+        let (mut notices, mut more_notices) = (0, 0);
+        for (part, list) in parts.iter() {
+            // The part's rows whose notice, as the tree shows it now, says something is missing.
+            let short: Vec<String> = list.iter().filter(|r| matches!(r.mark, Mark::Built | Mark::Building) && holds.notice != Some(r.id))
+                .filter_map(|r| self.row_notice(r.id).filter(|n| n.short).map(|n| (r.id, n)))
+                .filter_map(|(id, n)| Some(format!("{}: {}", self.doc.item(id)?.name, n.words))).collect();
+            #[cfg(test)]
+            let short = if out("STATUS1_OUT_SHORT_HEALTH") { Vec::new() } else { short };
             #[cfg(test)]
             if out("STATUS1_OUT_EVERY_PART") && !self.history.installed_at.get(part).is_some_and(|&r| r == self.doc.revision())
                 && !list.iter().any(|r| r.mark == Mark::Failed && !self.history.parts.contains_key(part)) { continue; }
@@ -96,15 +109,38 @@ impl State {
             } else {
                 self.part_sentence(*part, list, &causes, &waiting, held)
             };
-            let Some(sentence) = sentence else { continue };
-            if sentences.len() < PARTS_SAID { sentences.push(sentence) } else { more += 1 }
+            let said = match sentence {
+                Some(sentence) if parts_said(&sentences) < PARTS_SAID => { sentences.push(Said::Part(sentence)); true }
+                Some(_) => { more += 1; false }
+                None => true,
+            };
+            for notice in short {
+                if said && notices < NOTICES_SAID { sentences.push(Said::Notice(notice)); notices += 1 } else { more_notices += 1 }
+            }
         }
+        let mut sentences: Vec<String> = sentences.into_iter().map(Said::words).collect();
         match more {
             0 => {}
             1 => sentences.push("1 more part has failed features".into()),
             n => sentences.push(format!("{n} more parts have failed features")),
         }
+        match more_notices {
+            0 => {}
+            1 => sentences.push("1 more row has a notice".into()),
+            n => sentences.push(format!("{n} more rows have notices")),
+        }
         sentences
+    }
+
+    /// The receipt's own row's full count, as the tree shows it now (N-139 (a), N-165 point
+    /// 4): empty where the receipt names no row, says that row's notice itself, or the tree shows
+    /// no full count for it (a short one is health).
+    pub(crate) fn own_notice(&self, rows: &[MarkedRow], holds: Holds) -> Vec<String> {
+        #[cfg(test)]
+        if out("STATUS1_OUT_OWN_COUNT") { return Vec::new(); }
+        let Some(own) = holds.own.filter(|&own| holds.notice != Some(own)) else { return Vec::new() };
+        if !rows.iter().any(|r| r.id == own && !r.heading && matches!(r.mark, Mark::Built | Mark::Building)) { return Vec::new(); }
+        self.row_notice(own).filter(|n| !n.short).map(|n| n.words).into_iter().collect()
     }
 
     /// One failing part's sentence, from its rows' marks and its history.
@@ -132,6 +168,10 @@ impl State {
             n => Some(format!("{n} features wait for {object}")),
         };
         let part_name = self.doc.part_name(part).unwrap_or_else(|| name(part));
+        // A hidden part shows nothing: "P is hidden" stands where "Showing Y" or "Nothing of P
+        // is shown" would (N-159, review AI finding 2).
+        let hidden = self.doc.item(part).is_some_and(|i| !i.visible);
+        let nothing = || if hidden { format!("{part_name} is hidden") } else { format!("Nothing of {part_name} is shown") };
         let others: Vec<&&MarkedRow> = rows.iter().filter(|r| !causes.contains(&r.id)).collect();
         let checking = others.iter().any(|r| matches!(r.mark, Mark::Checking | Mark::Building));
         // The cause's own words, said only where one row failed and the receipt does not say it.
@@ -149,16 +189,17 @@ impl State {
             let kept = self.bodies.contains_key(&root);
             return Some(match waits {
                 Some(waits) => join(&[Some(failed), Some(waits)]),
-                None if kept => join(&[Some(failed), reason]),
-                None => join(&[Some(failed), reason, Some(format!("Nothing of {part_name} is shown"))]),
+                None if kept && !hidden => join(&[Some(failed), reason]),
+                None => join(&[Some(failed), reason, Some(nothing())]),
             });
         }
         if top.failure.is_some() {
             // The part's last row failed or waits, and passes on the body of the last row that
             // built: that row is on the screen.
             let showing = match Self::shown_row(&self.doc, root, history) {
+                Some(_) if hidden => nothing(),
                 Some(row) => format!("Showing {}", row.name),
-                None => format!("Nothing of {part_name} is shown"),
+                None => nothing(),
             };
             return Some(join(&[Some(failed), reason, Some(showing), waits]));
         }
@@ -199,64 +240,13 @@ impl State {
         let shown = self.rollback_body().filter(|&body| super::combine::root_of(&self.doc, body).is_some_and(|r| r.id == part))?;
         self.history.parts.get(&shown).map(|history| (shown, history))
     }
-
-    /// The round is over: nothing is being built or checked, and every history asked for has
-    /// answered.
-    pub(crate) fn settled(&self, rows: &[MarkedRow]) -> bool {
-        self.root_builds.pending.is_empty() && self.nested_builds.pending.is_empty()
-            && !rows.iter().any(|r| matches!(r.mark, Mark::Checking | Mark::Building))
-            && self.doc.roots().iter().filter(|r| r.is_body() && self.failures.contains_key(&r.id))
-                .all(|r| self.history.parts.contains_key(&r.id))
-            && self.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != self.root_builds.revision
-                || *document != self.doc.revision() || roots.iter().all(|id| self.history.parts.contains_key(id)))
-    }
-
-    /// Every built row's notice now, in the tree's order: a repeat's count with its reasons, a
-    /// combination's warning (`change_notice`).
-    fn row_notices(&self, rows: &[MarkedRow]) -> Vec<(ItemId, String)> {
-        rows.iter().filter(|r| !r.heading && r.mark == Mark::Built)
-            .filter_map(|r| Some((r.id, self.change_notice(r.id)?))).collect()
-    }
-
-    /// When the state has settled: the notices that differ from those of the last settled
-    /// edit, in the tree's order (the row the receipt speaks for left out), the first three
-    /// and the rest counted. The present edit's settled notices are kept, and become the
-    /// baseline when the next edit settles; a later answer of the same edit (an exact body)
-    /// refines them, so what is said is a function of the two settled states. `None` when
-    /// nothing settled, or nothing changed since this edit last settled.
-    pub(crate) fn settle_notices(&mut self, rows: &[MarkedRow], held: Option<ItemId>) -> Option<Vec<String>> {
-        let key = (self.doc.revision(), self.root_builds.revision);
-        #[cfg(test)]
-        if out("STATUS1_TRACE") {
-            eprintln!("settle? {key:?} settled={} root={:?} nested={:?} marks={:?} request={:?} notices={:?}", self.settled(rows),
-                self.root_builds.pending, self.nested_builds.pending,
-                rows.iter().filter(|r| !matches!(r.mark, Mark::Built)).map(|r| (r.id, r.mark)).collect::<Vec<_>>(),
-                self.history.request.as_ref().map(|r| (r.0, r.1)), self.row_notices(rows));
-        }
-        if !self.settled(rows) { return None; }
-        let now = self.row_notices(rows);
-        let notices = &mut self.settled_notices;
-        if notices.key != Some(key) {
-            notices.quiet = std::mem::take(&mut notices.opened);
-            notices.baseline = std::mem::take(&mut notices.latest);
-            notices.key = Some(key);
-        } else if now.len() == notices.latest.len() && now.iter().all(|(id, note)| notices.latest.get(id) == Some(note)) {
-            return None;
-        }
-        notices.latest = now.iter().cloned().collect();
-        if notices.quiet { notices.baseline = notices.latest.clone(); }
-        // Put out, every notice there is is said, changed or not.
-        #[cfg(test)]
-        if out("STATUS1_OUT_SETTLED_NOTICE") { notices.baseline.clear(); }
-        let changed: Vec<String> = now.iter()
-            .filter(|(id, note)| Some(*id) != held && self.settled_notices.baseline.get(id) != Some(note))
-            .filter_map(|(id, note)| Some(format!("{}: {note}", self.doc.item(*id)?.name))).collect();
-        let mut said: Vec<String> = changed.iter().take(NOTICES_SAID).cloned().collect();
-        match changed.len().saturating_sub(NOTICES_SAID) {
-            0 => {}
-            1 => said.push("1 more row has a new notice".into()),
-            n => said.push(format!("{n} more rows have new notices")),
-        }
-        Some(said)
-    }
 }
+
+/// One piece of the health: a part's sentence, or a row's notice said with its part.
+enum Said { Part(String), Notice(String) }
+
+impl Said {
+    fn words(self) -> String { match self { Said::Part(words) | Said::Notice(words) => words } }
+}
+
+fn parts_said(said: &[Said]) -> usize { said.iter().filter(|s| matches!(s, Said::Part(_))).count() }

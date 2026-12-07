@@ -134,12 +134,8 @@ fn a_notice_follows_the_receipt_of_save_undo_and_redo() {
             let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
             let notice = format!("Row 5: {}", app.s.copies_cut(row).unwrap().1);
             assert!(notice.starts_with("Row 5: 1 of 2 holes cut"), "{notice}");
-            // This measure is the round's last answer (the builds the edit asked for are taken as
-            // answered): the row's count is new against the last settled state, so it is said
-            // when the round settles (N-139).
-            app.s.settled_notices.key = None;
-            app.s.nested_builds.pending.clear();
-            app.s.root_builds.pending.clear();
+            // The row's count is new against what the window showed before the receipt: it is
+            // said in the take that shows it, whatever else is still being built (N-159).
             app.publish_build_notices(&mut cx, failed);
             let shown = app.ui.label(&cx, ids!(status)).text();
             assert_eq!(shown, refresh::join_status(&[stands, notice]));
