@@ -84,6 +84,7 @@ pub(crate) struct EdgeAsk<'a> {
     makers: Option<&'a crate::Makers>,
     at_end: &'a dyn Fn(usize, &crate::SurfaceName) -> bool,
     whole: &'a dyn Fn(usize) -> bool,
+    end_faces: &'a dyn Fn(usize, usize) -> Vec<crate::SurfaceName>,
     others: &'a [&'a PickName],
 }
 
@@ -93,7 +94,8 @@ pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &st
     // The faces met at each end of a display edge, from the part edge it shows.
     let at_end = |i: usize, f: &crate::SurfaceName| part(i).is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
     let whole = |i: usize| part(i).is_some_and(|p| mesh.whole_rim(p));
-    let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, others };
+    let end_faces = |i: usize, k: usize| part(i).map(|p| p.corner_faces[k].clone()).unwrap_or_default();
+    let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, end_faces: &end_faces, others };
     index(mesh.edge_candidates(), name, label, help, Some(ask))
 }
 
@@ -165,7 +167,7 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
         use crate::edge_match::{find, Context, EdgeMatch};
         let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
         let found = find(names.clone(), name, &Context { same: &same, makers: ask.makers, at_end: ask.at_end,
-            others: ask.others, near: None, whole: ask.whole });
+            others: ask.others, near: None, whole: ask.whole, end_faces: ask.end_faces });
         let words = match found {
             EdgeMatch::Found(i) => return Ok(i),
             EdgeMatch::Split => return Err(BuildError::new(format!("{} {split_help}", found.words(&name.description).unwrap_or_default())).with_feature(label)),

@@ -364,7 +364,8 @@ impl ReferenceSketch {
         let at_end = |i: usize, f: &crate::SurfaceName| edges[i].corner_faces.iter().flatten()
             .any(|g| probe.same_faces(std::slice::from_ref(g), std::slice::from_ref(f)));
         let whole = |i: usize| edges[i].whole;
-        match find(pool(), name, &Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near), whole: &whole }) {
+        let end_faces = |i: usize, k: usize| edges[i].corner_faces[k].clone();
+        match find(pool(), name, &Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near), whole: &whole, end_faces: &end_faces }) {
             EdgeMatch::Found(i) => Ok((&edges[i], false)),
             EdgeMatch::Gone => Err("is gone".into()),
             EdgeMatch::Split => Err("has split".into()),

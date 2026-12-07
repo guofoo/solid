@@ -586,7 +586,8 @@ impl Mesh {
         let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
         let at_end = |i: usize, f: &crate::SurfaceName| self.part_edges[i].corner_faces.iter().flatten().any(|g| g == f);
         let whole = |i: usize| self.whole_rim(&self.part_edges[i]);
-        let cx = Context { same: &same, makers: self.makers.as_deref(), at_end: &at_end, others: &[], near: None, whole: &whole };
+        let end_faces = |i: usize, k: usize| self.part_edges[i].corner_faces[k].clone();
+        let cx = Context { same: &same, makers: self.makers.as_deref(), at_end: &at_end, others: &[], near: None, whole: &whole, end_faces: &end_faces };
         let e = match find(self.part_edges.iter().enumerate().map(|(i, e)| (i, &e.name)), name, &cx) {
             EdgeMatch::Found(i) => &self.part_edges[i],
             EdgeMatch::Gone => return Err(BuildError::new(format!(

@@ -651,6 +651,27 @@ fn case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words() {
     assert!((b.volumes[0] - without.volumes[0]).abs() < 1e-6 * without.volumes[0], "{b:?} {without:?}");
 }
 
+/// Curves 4 and 5 of the link's web both drawn again (N-158's one flip among the 96 cells): the
+/// bosses' sketches hold the top edges of Arc 1 and Arc 2, each now between two lines drawn
+/// again, so both its ends are silent. Under N-151 alone they were refused and 13 rows failed
+/// (38230.837); each is the one edge between a side and the top of Extrude 1, from a
+/// neighbouring side to a neighbouring side, the whole edge of one feature, and is found. The
+/// part is then case 1's: the same four rows, at the volume of the same document with the
+/// window and Fillet 1 switched off.
+#[test]
+fn curves_4_and_5_redrawn_fail_the_window_and_fillet_1_as_case_1() {
+    let mut d = open("link.solid");
+    Edit::RedrawTwo(4, 5).apply(&mut d, "Sketch 1").unwrap();
+    let b = built(&d);
+    assert_eq!(b.failing, case_1_rows());
+    assert!((b.volumes[0] - 60041.867).abs() < 5e-4, "{}", b.volumes[0]);
+    let (fillet, cut) = (by_name(&d, "Fillet 1"), by_name(&d, "Cut 1"));
+    assert!(d.set_suppressed(fillet, true) && d.set_suppressed(cut, true));
+    let without = built(&d);
+    assert!(without.failing.is_empty(), "{without:?}");
+    assert!((b.volumes[0] - without.volumes[0]).abs() < 1e-6 * without.volumes[0], "{b:?} {without:?}");
+}
+
 /// The file the designer saved in the middle of case 1: on main 13 rows failed; under N-151 the
 /// same four rows as case 1, with the same words.
 #[test]
@@ -914,4 +935,112 @@ fn a_cross_hole_rim_is_not_a_whole_rim() {
     let ends: Vec<_> = (0..m.edge_info.len()).filter(|&i| m.edge_name(i).is_some_and(|n| n.faces.iter().all(|f| f.item == shaft))).collect();
     assert_eq!(ends.len(), 2);
     assert!(ends.iter().all(|&i| m.is_whole_rim(i)));
+}
+
+// ---------------------------------------------------------------- a length changed (by-hand 12, N-158)
+
+fn open_at(path: &str) -> Document {
+    let file = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/notes/2026-12-06").join(path);
+    Document::open(&file).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// The bracket's slot (Sketch 4: an 11 mm line between two 9 mm arcs) cut through the 8 mm
+/// upright, and Fillet 1's 3 mm round on an inside corner of the given length, by hand.
+fn bracket_slot() -> f64 { 8. * (11. * 9. + std::f64::consts::PI * 4.5 * 4.5) }
+fn bracket_round(length: f64) -> f64 { 9. * (1. - std::f64::consts::PI / 4.) * length }
+
+/// The bracket's volume without its slot and its round (Cut 1 and Fillet 1 switched off).
+fn bracket_bare(d: &mut Document) -> f64 {
+    let (fillet, cut) = (by_name(d, "Fillet 1"), by_name(d, "Cut 1"));
+    assert!(d.set_suppressed(fillet, true) && d.set_suppressed(cut, true));
+    let bare = built(d);
+    assert!(bare.failing.is_empty(), "{bare:?}");
+    assert!(d.set_suppressed(fillet, false) && d.set_suppressed(cut, false));
+    bare.volumes[0]
+}
+
+/// The slot's six points (Sketch 4's points 1 to 6) as a sketch holds them.
+fn slot_points(g: &solid_engine::SketchGeometry) -> Vec<[f64; 2]> { (1..=6).map(|p| pt(g, p)).collect() }
+
+/// By-hand session 12's bracket (the morning's, by-hand 11): Sketch 1, Length 1 from 50 to 60.
+/// The upright moves 10 mm out; the two gussets (Sketch 2, its first point fixed, mirrored)
+/// stay, and stand on the base 10 mm short of it. The inside corner between base and upright
+/// is one edge now, from Extrude 1's one cap to the other. Sketch 4 (on the upright, its slot
+/// 22 mm above that corner) and Fillet 1 hold the middle piece of the corner, named by its two
+/// faces (the sides along Line 4 and Line 5, neighbours in Extrude 1's profile) and by the
+/// gussets' faces at its ends, still made and at no end of it. On main and under N-151 the ends
+/// spoke against it ("is gone"; "has changed its ends"). By N-158 the one edge between two
+/// neighbouring faces of one feature, from that feature's boundary to its boundary, is all
+/// they have in common: every row builds, the slot is where it was, and Fillet 1 rounds the
+/// whole corner, 100 mm (by hand). Back to 50, as saved.
+#[test]
+fn bracket_length_1_to_60_rounds_the_whole_corner_the_gussets_left() {
+    let mut d = open_at("by-hand-11/parts/bracket.solid");
+    let (sketch1, sketch4) = (by_name(&d, "Sketch 1"), by_name(&d, "Sketch 4"));
+    let saved = slot_points(&d.sketch_geometry(sketch4).unwrap());
+    // As made: every row builds; the round is on the 68 mm between the gussets (by hand).
+    let made = built(&d);
+    assert!(made.failing.is_empty(), "{made:?}");
+    assert!((made.volumes[0] - 96115.921).abs() < 5e-4, "{}", made.volumes[0]);
+    let bare_50 = bracket_bare(&mut d);
+    let by_hand = bare_50 - bracket_slot() + bracket_round(68.);
+    assert!((made.volumes[0] - by_hand).abs() < 0.01, "{} by hand {by_hand}", made.volumes[0]);
+    let g = solved(&d, &history(&d), sketch4);
+    let (line_50, slot_50) = ([pt(&g, 9), pt(&g, 10)], slot_points(&g));
+    // Length 1 to 60.
+    d.sketch_set_dimension(sketch1, 7, 60.).unwrap();
+    let b = built(&d);
+    assert!(b.failing.is_empty(), "{b:?}");
+    // The base 10 mm longer under the same section: 10 x 10 x 100 more, by hand.
+    let bare_60 = bracket_bare(&mut d);
+    assert!((bare_60 - (bare_50 + 10. * 10. * 100.)).abs() < 0.01, "{bare_60} from {bare_50}");
+    let by_hand = bare_60 - bracket_slot() + bracket_round(100.);
+    assert!((b.volumes[0] - by_hand).abs() < 0.01, "{} by hand {by_hand} (106177.726)", b.volumes[0]);
+    assert!((b.volumes[0] - 106177.726).abs() < 0.01, "{}", b.volumes[0]);
+    // The slot where it was: the solved sketch's numbers at 50 and at 60 are the same, 22 mm
+    // above the corner as projected, which now runs the whole 100 mm. (The file's stored numbers
+    // are 2 mm lower, at 50 as at 60: its projected corner was stored at y 8 and x 24, where the
+    // build finds it at y 10 and x 34; not this rule, reported.)
+    let g = solved(&d, &history(&d), sketch4);
+    let (line_60, slot_60) = ([pt(&g, 9), pt(&g, 10)], slot_points(&g));
+    eprintln!("bracket: the corner as Sketch 4 projects it, at 50 {line_50:?}, at 60 {line_60:?}; slot {slot_60:?}, saved {saved:?}");
+    assert_eq!(line_50, [[34., 10.], [-34., 10.]]);
+    assert_eq!(line_60, [[50., 10.], [-50., 10.]]);
+    for (a, (b, c)) in slot_50.iter().zip(slot_60.iter().zip(&saved)) {
+        assert!((a[0] - b[0]).hypot(a[1] - b[1]) < 1e-9, "{slot_50:?} {slot_60:?}");
+        assert!((b[0] - c[0]).abs() < 1e-9 && (b[1] - c[1] - 2.).abs() < 1e-9, "{slot_60:?} {saved:?}");
+    }
+    // The file the designer saved after the edit builds the same.
+    let after = built(&open_at("by-hand-12/parts/o-bracket-60-gone.solid"));
+    assert!(after.failing.is_empty(), "{after:?}");
+    assert!((after.volumes[0] - b.volumes[0]).abs() < 1e-6, "{after:?}");
+    // Back to 50: every row builds, as saved.
+    d.sketch_set_dimension(sketch1, 7, 50.).unwrap();
+    let back = built(&d);
+    assert!(back.failing.is_empty(), "{back:?}");
+    assert!((back.volumes[0] - 96115.921).abs() < 5e-4, "{}", back.volumes[0]);
+}
+
+/// One step to the side (N-158, 4a): a point of Sketch 4 Coincident with the end of the
+/// projected corner (point 10, at a gusset), then Length 1 to 60. The corner is found whole,
+/// its end is now at Extrude 1's cap, and the point goes with it. Reported as it is.
+#[test]
+fn bracket_a_point_on_the_end_of_the_projected_corner_goes_with_the_end() {
+    let mut d = open_at("by-hand-11/parts/bracket.solid");
+    let (sketch1, sketch4) = (by_name(&d, "Sketch 1"), by_name(&d, "Sketch 4"));
+    let at = pt(&d.sketch_geometry(sketch4).unwrap(), 10);
+    let p = d.sketch_add_point(sketch4, at, &[DrawRelation::Coincident(0, 10)]).unwrap();
+    let made = built(&d);
+    assert!(made.failing.is_empty(), "{made:?}");
+    let g = solved(&d, &history(&d), sketch4);
+    let (end_50, p_50) = (pt(&g, 10), pt(&g, p));
+    d.sketch_set_dimension(sketch1, 7, 60.).unwrap();
+    let b = built(&d);
+    let h = history(&d);
+    let g = solved(&d, &h, sketch4);
+    let (end_60, p_60) = (pt(&g, 10), pt(&g, p));
+    eprintln!("bracket 4a: end at 50 {end_50:?}, point {p_50:?}; at 60 end {end_60:?}, point {p_60:?}; failing {:?}; stored point {:?}",
+        b.failing, pt(&d.sketch_geometry(sketch4).unwrap(), p));
+    assert!(b.failing.is_empty(), "{b:?}");
+    assert!((p_60[0] - end_60[0]).hypot(p_60[1] - end_60[1]) < 1e-6, "the point keeps to the end");
 }

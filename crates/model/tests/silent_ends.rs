@@ -151,3 +151,56 @@ fn the_first_of_two_holes_deleted_names_the_chamfer_on_the_middle_piece() {
     let by_hand = 80000. - 25. * PI / 2. * 20.;
     assert!((volume - by_hand).abs() < 1e-3, "{volume} against {by_hand} (79214.602)");
 }
+
+/// An L section 60 x 50 (a base 10 thick, an upright 8 thick; Sketch 1's path, Extrude 1, 100
+/// long in z) and two gussets 20 x 20 x 6 in its inside corner (boxes, joined), the corner's
+/// middle piece between them, from z 36 to 64, rounded 2 mm (N-158, one step to the side).
+fn bracket_with_two_gussets(d: &mut Document) -> (ItemId, ItemId, ItemId) {
+    let s1 = d.add_sketch(Plane::Xy);
+    let path = solid_engine::Outline::Path { start: [0., 0.], segments: [[60., 0.], [60., 10.], [8., 10.], [8., 50.], [0., 50.]]
+        .into_iter().map(|to| solid_engine::Segment::Line { to }).collect() };
+    d.sketch_add(s1, path).unwrap();
+    let e1 = d.extrude(s1, 100.).unwrap();
+    let gusset = |d: &mut Document, z: f64| {
+        let g = d.add(ShapeKind::Box);
+        d.set_shape(g, Shape::Box { width: 20., height: 20., depth: 6. });
+        d.set_position(g, [18., 20., z]);
+        g
+    };
+    let (a, b) = (gusset(d, 33.), gusset(d, 67.));
+    let u1 = d.combine(CombineMode::Union, &[e1, a]).unwrap();
+    let u2 = d.combine(CombineMode::Union, &[u1, b]).unwrap();
+    let at = [8., 10., 50.];
+    let name = edge_name_at(d, u2, at);
+    let fillet = d.fillet(u2, 2., vec![at]).unwrap();
+    d.set_pick_names(fillet, vec![Some(name)]);
+    (a, b, fillet)
+}
+
+fn corner_round(length: f64) -> f64 { 4. * (1. - PI / 4.) * length }
+
+/// N-158 one step to the side (b): one gusset moved off the corner, the other left on it. Two
+/// pieces of the corner stand, one each side of the gusset left, and neither ends where the
+/// picked piece did at the gusset that moved: the Fillet is refused, "has changed its ends",
+/// and nothing is rounded. Both moved off: the corner is one edge from cap to cap, the whole
+/// edge of one feature, and the Fillet rounds all 100 mm of it (by hand).
+#[test]
+fn one_gusset_moved_off_the_corner_refuses_the_fillet_and_both_moved_round_the_whole_corner() {
+    let mut d = Document::new();
+    let (a, b, _) = bracket_with_two_gussets(&mut d);
+    let stock = 920. * 100. + 2. * 20. * 20. * 6.;
+    let (failing, made) = built(&d);
+    assert!(failing.is_empty(), "{failing:?}");
+    assert!((made - (stock + corner_round(28.))).abs() < 1e-3, "{made}");
+    d.set_position(a, [22., 20., 33.]);
+    let (failing, one) = built(&d);
+    eprintln!("one gusset moved off: {failing:?}");
+    assert_eq!(failing.len(), 1, "{failing:?}");
+    assert_eq!(failing[0].0, "Fillet 1");
+    assert!(failing[0].1.ends_with("has changed its ends. The saved pick needs a replacement."), "{failing:?}");
+    assert!((one - stock).abs() < 1e-3, "{one}: nothing rounded");
+    d.set_position(b, [22., 20., 67.]);
+    let (failing, both) = built(&d);
+    assert!(failing.is_empty(), "{failing:?}");
+    assert!((both - (stock + corner_round(100.))).abs() < 1e-3, "{both}");
+}

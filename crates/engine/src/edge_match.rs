@@ -23,6 +23,14 @@
 //! And (N-142): a closed candidate between a plane and a cylinder, a cone or a sphere is the
 //! whole of the one curve where those two faces meet, so every piece that ever lay between them
 //! lay on it, and stored ends say nothing against it.
+//!
+//! And (N-158), the whole edge of one feature: when the edge's two faces are neighbours in one
+//! feature's shape ([`Makers::stops`]: neighbouring sides of one profile loop, a cap and a side),
+//! exactly one edge stands between them, and each of its own ends is at a face of that feature
+//! where one of its two faces stops, it is everything the two faces have in common, so every
+//! piece that ever lay between them lay on it, and the stored ends are not asked. A piece picked
+//! then takes the whole edge once what cut it no longer does (a bracket's gussets moved off its
+//! inside corner).
 use crate::names::NodeTag;
 use crate::{PickName, SurfaceName};
 use std::collections::HashSet;
@@ -159,6 +167,8 @@ pub(crate) struct Context<'a> {
     /// Whether candidate `i` is closed and lies between a plane and a cylinder, a cone or a
     /// sphere (N-142). Asked only once the exact ends have not decided.
     pub whole: &'a dyn Fn(usize) -> bool,
+    /// The faces met at end `k` (0 or 1) of candidate `i`, read as `at_end` is (N-158).
+    pub end_faces: &'a dyn Fn(usize, usize) -> Vec<SurfaceName>,
 }
 
 
@@ -192,7 +202,13 @@ pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clon
     // candidate whose ends are the stored ends exactly is not spoken against.
     let ends_hold = |i: usize| (0..name.ends.len()).all(|k| !makers.silent(name, k)
         || makers.excused(name, k, Some(&|g: &SurfaceName| (cx.at_end)(i, g))));
-    let kept: Vec<_> = pair.iter().filter(|(i, _)| (cx.whole)(*i) || literal.iter().any(|(j, _)| j == i)
+    // N-158: the one edge between two neighbouring faces of one feature, from that feature's
+    // own boundary to its own boundary, is the whole of what they have in common.
+    let own_whole = |i: usize| pair.len() == 1 && name.faces.len() == 2
+        && makers.stops(&name.faces[0], &name.faces[1])
+        && (0..2).all(|k| (cx.end_faces)(i, k).iter().any(|g| !name.faces.contains(g)
+            && name.faces.iter().any(|f| makers.stops(f, g))));
+    let kept: Vec<_> = pair.iter().filter(|(i, _)| (cx.whole)(*i) || own_whole(*i) || literal.iter().any(|(j, _)| j == i)
         || (ends_hold(*i) && telling.iter().all(|f| (cx.at_end)(*i, f)))).copied().collect();
     match kept.as_slice() {
         [] => return EdgeMatch::Changed,
@@ -246,7 +262,8 @@ mod tests {
     fn run(edges: &[PickName], name: &PickName, made: Option<&Makers>, others: &[&PickName]) -> EdgeMatch {
         let same = |a: &[SurfaceName], b: &[SurfaceName]| a == b;
         let at_end = |i: usize, f: &SurfaceName| edges[i].ends.iter().flatten().any(|g| g == f);
-        find(edges.iter().enumerate(), name, &Context { same: &same, makers: made, at_end: &at_end, others, near: None, whole: &|_| false })
+        let end_faces = |i: usize, k: usize| edges[i].ends.get(k).cloned().unwrap_or_default();
+        find(edges.iter().enumerate(), name, &Context { same: &same, makers: made, at_end: &at_end, others, near: None, whole: &|_| false, end_faces: &end_faces })
     }
 
     #[test]
@@ -286,9 +303,50 @@ mod tests {
         let m = makers(&[1, 4, 5]);
         for (whole, answer) in [(true, EdgeMatch::Found(0)), (false, EdgeMatch::Changed)] {
             let whole = move |_: usize| whole;
-            let cx = Context { same: &same, makers: Some(&m), at_end: &at_end, others: &[], near: None, whole: &whole };
+            let cx = Context { same: &same, makers: Some(&m), at_end: &at_end, others: &[], near: None, whole: &whole, end_faces: &|_, _| vec![] };
             assert_eq!(find(edges.iter().enumerate(), &stored, &cx), answer);
         }
+    }
+
+    /// N-158: the bracket's inside corner (sides along Line 4 and Line 5, neighbours in Extrude
+    /// 1's loop), picked between two gussets (item 5's faces, still made). The gussets moved off:
+    /// one edge, from Extrude 1's cap to its cap, is found though the stored ends stand nowhere
+    /// on it. One gusset left on it (two pieces), or the one edge ending at another feature's
+    /// face (review AG's F1): still refused.
+    #[test]
+    fn the_whole_edge_of_one_feature_is_found_and_only_it() {
+        let side = |c| face(2, "side", Some(c));
+        let mut stored = PickName::new(vec![side(4), side(5)], "Extrude 1 edge (Line 4 / Line 5)".into());
+        stored.ends = vec![vec![face(5, "top", None)], vec![face(5, "bottom", None)]];
+        let mut m = makers(&[1, 2, 3, 4, 5, 6]);
+        m.0.insert((5, None));
+        m.1.insert(2, vec![vec![1, 2, 3, 4, 5, 6]]);
+        let piece = |a: SurfaceName, b: SurfaceName| {
+            let mut n = PickName::new(vec![side(4), side(5)], String::new());
+            n.ends = vec![vec![side(4), side(5), a], vec![side(4), side(5), b]];
+            n
+        };
+        let caps = piece(face(2, "top", None), face(2, "bottom", None));
+        assert_eq!(run(&[caps.clone()], &stored, Some(&m), &[]), EdgeMatch::Found(0));
+        // Without the rule's recipe nothing is excused.
+        assert_eq!(run(&[caps], &stored, None, &[]), EdgeMatch::Gone);
+        // Two pieces (one gusset still on the corner): refused.
+        let left = piece(face(2, "top", None), face(5, "bottom", None));
+        let right = piece(face(5, "top", None), face(2, "bottom", None));
+        let mut one = stored.clone();
+        one.ends = vec![vec![face(5, "top", None)], vec![face(9, "top", None)]];
+        m.0.insert((9, None));
+        assert_eq!(run(&[left, right], &one, Some(&m), &[]), EdgeMatch::Changed);
+        // One edge, ending at another feature's face (a hole's wall): refused.
+        let at_hole = piece(face(7, "wall", None), face(2, "bottom", None));
+        m.0.insert((7, None));
+        assert_eq!(run(&[at_hole], &stored, Some(&m), &[]), EdgeMatch::Changed);
+        // Two faces that are not neighbours (Line 4 and Line 6): not asked.
+        let mut far = stored.clone();
+        far.faces = vec![side(4), side(6)];
+        let mut far_edge = piece(face(2, "top", None), face(2, "bottom", None));
+        far_edge.faces = far.faces.clone();
+        assert_eq!(run(&[far_edge], &far, Some(&m), &[]), EdgeMatch::Changed);
     }
 
     #[test]
