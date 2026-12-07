@@ -562,3 +562,29 @@ in after midnight is kept here.
 - **At work, five:** review Z (`close1`); review AI (`status1`); the engineers of
   `close1` (runs), `status1` (runs), `refgone` (N-171). **Waiting for a place:**
   review AJ (`smalls1`). Decisions run to N-171. The load is about 85 on 18 cores.
+
+## State at 10:11 by the clock: `close1` final at `38709520`; `refgone`'s N-171 code at `635406aa`, its changelog at `7f81a2c0`; five at work, two reviews waiting
+
+- **`close1`**: final head `38709520` at 10:00 (the code as `5de03919`, which I read,
+  and two commits of the changelog only). Review Z's eighth read has run since 09:53
+  and was told of the two commits to read last. The engineer's whole runs (the app's
+  crate, the demos, the file tests) started at 10:00.
+- **`refgone`**: the code for N-171 settled at `635406aa` (10:09), 14 minutes after
+  the ruling was sent: `unheld` leaves out an end whose face is of the same item as
+  one of the edge's own two faces; an Edges session keeps a `renew` slot for each
+  edge found with such an end and Return stores it by its name as found now; the
+  status says "...; Return keeps it as it is now"; a test through the panel. Read by
+  me (the engine's filter and the session's code). `7f81a2c0` (10:10) adds three
+  lines to the changelog: a sketch's notice has no door and stands. The brief of
+  review AG's fourth read is written (`review-ag-brief-4.md`) and waits for a place.
+- **Trial merges at 10:11** (`git merge-tree`): each of `close1`, `refgone` and
+  `status1` goes into `main` without a conflict; `close1` with either of the others
+  without a conflict; `refgone` with `status1` conflicts in `CHANGELOG.md` and
+  `app/src/patterns.rs`, as foreseen: the second of the two to be clean merges
+  `main` on its branch and its engineer resolves ("ends elsewhere" is N-165's first
+  kind: health, short).
+- **At work, five:** review Z (`close1`); review AI (`status1`, since 08:56, on runs
+  of its own); the engineers of `close1` (runs), `status1` (runs), `refgone`
+  (rule-outs and runs). **Waiting for a place, in this order:** review AG's fourth
+  read of `refgone`; review AJ's second read of `smalls1`. The load is 115 to 118
+  on 18 cores: three whole runs of the app's crate overlap.
