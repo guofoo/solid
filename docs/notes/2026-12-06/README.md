@@ -657,3 +657,28 @@ are clean.
   `main` on their own; `exact2a` holds `step2`'s fixture by name; a `.solid` fixture
   saved by a build without the settle fails the bytes check once `exact2a` is in
   (`refgone` adds `crates/model/tests/refgone/`; `step3` makes its new part by commands).
+
+## State at 16:40: `sketch9` to a fresh engineer (`sketch9c`, N-149); reviews AH and AG running
+
+- **`sketch9`**: review AF's fifth read (`review-af-sketch9-5.md`, part in
+  `review-af-5-parts/`): D1 and D3 hold; three narrow faults with one root (E1 a false
+  sentence on the last corner; E2 a tie the cue does not say after a typed click; E3 two
+  slow clicks fold a segment back, which `main` refuses). **Decision N-149** says the
+  state whole (a blank click that has not left the reach of the last click makes
+  nothing; the cue's tie is made anew by the click's own placement). To a **fresh
+  engineer, `sketch9c`** (N-103: three rounds by `sketch9b`'s), started 16:40 from
+  `sketch9c-brief.md`, about two hours, with a first word at thirty minutes on whether
+  the rule holds against the code. Then reviewer AF's read of that delta.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9c` (N-149) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9` at `d491db9b` |
+| Review AH of `step3` (since 16:34) | reviewer `ab5cc1f4b8aa42516` | `.worktrees/reviewA` at `594bfe5a` |
+| Review AG of `refgone` (since 16:34) | reviewer `addda5ce6282f97bb` | `.worktrees/audit` at `334ce732` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle, each with its context: reviewer AF (`a5d80eb556306b0e9`, `.worktrees/v017`);
+  engineers `sketch9b` (`af9029c57537ab25d`), `step3` (`a16659858ed7c886b`), `refgone`
+  (`a22e52ff0dbc17ed4`). Decisions run to N-149.
