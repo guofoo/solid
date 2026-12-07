@@ -162,3 +162,43 @@ commits; what the reach is and where the state of point 1 is kept; where the tie
 made; the table (cells; failing on `d491db9b`; failing with each piece out); the window
 rows, each in a line; each changed expectation; the suites and the demos with counts
 from the logs; what is left.
+
+## The engineer's first word (16:46) and the ruling (16:47; decision N-150)
+
+Nothing built yet. The rule holds in substance; four cells still differ.
+
+What assumes the corner sits under the pointer after a click:
+1. `sketch_tools.rs:190`: "Choose a different corner" refuses only when the placed point
+   equals the last corner (E3).
+2. The tie is kept in `Editor::on_curve` (`features.rs:56`), set only by
+   `sketch_hover_at` in `actions.rs` on a pointer move. A click's own status
+   (`drawing_effect`, the `Effect::Preview` arm) is `drawing.status()` with no tie (E2).
+   Typing or Alt then reuses the tie found before the click (E1a, E1b).
+3. With a size typed `view_snap_points` is empty, so the hover's snap is Grid and the
+   document names the axis under the last corner: rule 3 needs the snap a blank click
+   would get.
+
+The reach: the view's 8 px snap radius, held in mm by `Drawing::reach` with each hover;
+the place of the last click is kept in `Drawing` and cleared on the first hover farther
+away.
+
+**The architect's reading in N-149 is false on both builds**: a 2-degree click keeps its
+corner at the clicked place and the slow second click gets "Choose a different corner";
+the saved line is (0,0)-(30,0) (`sketch9c/w0/main.out`, `branch.out` in the scratchpad).
+Instead: after that click the preview draws the line to (30,1) where the cue had drawn
+(30,0); `main` is the same.
+
+Cells that still differ under rules 1 to 3: (a) the pointer on a middle corner, field
+blank: the cue shows a segment, the click says "That corner is already in this chain"
+(`main` too); (b) on the first corner with only 2 corners: the cue shows a segment, the
+click says "needs at least three corners"; (c) the 2-degree preview above; (d) Alt: a
+free click within 8 px straight after a corner would now make nothing.
+
+The table: 3 x 9 x 5 = 135 cells. Proposal: rules 1 to 4 for the Line in its straight
+stage; (a) and (b) cued in their own words; rule 1 under Alt; (c) listed.
+
+**Ruled (N-150):** the proposal, whole. And on its point 3: what a pointer snaps to is
+decided by one function, asked by the click and by the cue; if it is the view's, a
+read-only way to ask it may be added in `crates/viewport` (that crate's tests are then
+run); a second copy in the app only with the reason the two cannot differ and a test on
+the real path.
