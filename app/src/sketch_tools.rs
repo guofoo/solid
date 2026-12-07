@@ -852,6 +852,8 @@ mod typed_click_tests;
 mod shape_tests;
 #[cfg(test)]
 mod stay_tests;
+#[cfg(test)]
+mod view_change_tests;
 
 #[cfg(test)]
 mod key_order_tests {

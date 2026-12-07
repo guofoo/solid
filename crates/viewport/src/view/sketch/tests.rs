@@ -882,3 +882,86 @@ fn the_pointer_asked_with_another_list_snaps_as_the_click_would_with_it() {
     assert_eq!((after.point, after.snap), ([40., 40.], Snap::Grid));
     assert_eq!(s.pointer_hit(&[[40., 40.]], false).unwrap().snap, Snap::Point(0));
 }
+
+/// Every way the view changes while a tool draws, from the code that changes it (N-153): the
+/// window's draw lays it out (`draw_walk`: a resize, or a panel that moves its left edge), Fit
+/// (`SolidViewport::fit`: the button and its key), a standard view (`standard_view`: the toolbar
+/// and its keys), a zoom (the wheel,
+/// `FingerScroll`), a turn and a pan (a drag: the primary button, or Shift, the secondary or the
+/// middle one), and the sketch's plane moved under it (`update_sketch_plane`). Perspective
+/// (`toggle_perspective`) is not one: in a sketch it sets the model's view for after it.
+#[derive(Clone, Copy, Debug)]
+enum ViewChange { Resize, LeftEdgeMoved, Fit, StandardView, Zoom, Turn, Pan, PlaneMoved }
+
+const VIEW_CHANGES: [ViewChange; 8] = [
+    ViewChange::Resize, ViewChange::LeftEdgeMoved, ViewChange::Fit, ViewChange::StandardView,
+    ViewChange::Zoom, ViewChange::Turn, ViewChange::Pan, ViewChange::PlaneMoved,
+];
+
+#[test]
+fn every_change_of_the_view_under_a_still_pointer_tells_what_is_under_it_again() {
+    for change in VIEW_CHANGES {
+        let mut s = viewport();
+        let plane = planes()[0];
+        s.enter_sketch(plane);
+        s.sketch.as_mut().unwrap().points = vec![[10., 20.]];
+        let at = window(&s, plane.world([10.5, 20.5]));
+        assert!(matches!(s.sketch_hover(at, false), Some(ViewportAction::SketchHover { snap: Snap::Point(0), .. })), "{change:?}");
+        // Told once: a draw with nothing changed tells nothing.
+        assert!(s.sketch_rehover().is_none(), "{change:?}");
+        s.toggle_perspective();
+        assert!(s.sketch_rehover().is_none(), "{change:?}: perspective is the model's");
+        let mut pointer = at;
+        let mut actions = Vec::new();
+        match change {
+            ViewChange::Resize => s.rect.size = dvec2(700., 600.),
+            ViewChange::LeftEdgeMoved => s.rect.pos.x += 90.,
+            ViewChange::Fit => {
+                s.camera.pan(140., 90., s.rect.size.y);
+                s.saw_the_view();
+                s.fit_scene(false);
+            }
+            ViewChange::StandardView => s.camera.set_standard(crate::StandardView::Isometric),
+            ViewChange::Zoom => s.zoom_at_pointer(1.4, at + dvec2(150., 90.)),
+            ViewChange::Turn | ViewChange::Pan => {
+                let pan = matches!(change, ViewChange::Pan);
+                pointer = at + dvec2(60., 35.);
+                s.pointer_down(at, !pan, false, pan);
+                s.pointer_move(at, pointer, false, &mut |a| actions.push(a));
+                // While pressed and dragging the release is waited for.
+                assert!(s.sketch_rehover().is_none(), "{change:?}");
+                s.pointer_up(at, pointer, false, true, &mut |a| actions.push(a));
+            }
+            ViewChange::PlaneMoved => s.sketch.as_mut().unwrap().plane.origin = [5., 3., 0.],
+        }
+        assert!(!actions.iter().any(|a| matches!(a, ViewportAction::SketchClick { .. })), "{change:?}: {actions:?}");
+        let told = s.sketch_rehover();
+        let now = s.sketch_hit(pointer, false).unwrap_or_else(|| panic!("{change:?}: the plane is not under the pointer"));
+        let Some(ViewportAction::SketchHover { point, snap, reach }) = told else { panic!("{change:?}: told {told:?}") };
+        assert_eq!((point, snap, reach), (now.point, now.snap, now.reach), "{change:?}");
+        // Fit brings back the framing the corner was hovered in, from the pan before it; a pan
+        // carries the plane with the pointer.
+        if !matches!(change, ViewChange::Fit | ViewChange::Pan) {
+            assert_ne!(snap, Snap::Point(0), "{change:?}: the corner is no longer under the pointer");
+        }
+        assert!(s.sketch_rehover().is_none(), "{change:?}: told twice");
+    }
+}
+
+#[test]
+fn a_click_without_a_move_does_not_tell_the_same_place_again() {
+    let mut s = viewport();
+    let plane = planes()[0];
+    s.enter_sketch(plane);
+    let at = window(&s, plane.world([10., 20.]));
+    s.sketch_hover(at, false);
+    s.pointer_down(at, true, false, false);
+    let mut clicks = Vec::new();
+    s.pointer_up(at, at, false, true, &mut |a| clicks.push(a));
+    assert!(matches!(clicks.as_slice(), [ViewportAction::SketchClick { .. }]), "{clicks:?}");
+    assert!(s.sketch_rehover().is_none());
+    // Away from the window the pointer is not there to tell.
+    s.rect.size = dvec2(700., 600.);
+    s.sketch.as_mut().unwrap().pointer = None;
+    assert!(s.sketch_rehover().is_none());
+}

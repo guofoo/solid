@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "datums": [null, 6, 5], "next_ids": [11, 7, 16], "points": [{"id": 1, "at": [0.33193508363703594, 11.995408250670375]}, {"id": 2, "at": [144.82787841050038, 7.996938833780251]}, {"id": 3, "at": [144.82787841050038, -7.996938833780251]}, {"id": 4, "at": [0.33193508363703594, -11.995408250670375]}, {"id": 5, "at": [144.60658835474234, -7.536837268157781e-17]}, {"id": 6, "at": [-2.7854083934392394e-18, 2.976302476734891e-26]}, {"id": 7, "at": [0.0, -1.0]}, {"id": 8, "at": [0.0, 1.0]}, {"id": 9, "at": [-1.0, 0.0]}, {"id": 10, "at": [1.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 1, "type": "arc", "center": 5, "start": 2, "end": 3, "clockwise": true}, {"id": 3, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 2, "type": "arc", "center": 6, "start": 4, "end": 1, "clockwise": true}, {"id": 5, "number": 3, "type": "line", "a": 7, "b": 8, "construction": true, "guide": true}, {"id": 6, "number": 4, "type": "line", "a": 9, "b": 10, "construction": true, "guide": true}], "constraints": [{"id": 1, "type": "tangent", "a": 1, "b": 2}, {"id": 2, "type": "tangent", "a": 2, "b": 3}, {"id": 3, "type": "tangent", "a": 3, "b": 4}, {"id": 4, "type": "tangent", "a": 4, "b": 1}, {"id": 5, "type": "fix", "point": 7}, {"id": 6, "type": "fix", "point": 8}, {"id": 9, "type": "fix", "point": 9}, {"id": 10, "type": "fix", "point": 10}, {"id": 11, "type": "point_on", "point": 6, "curve": 6}, {"id": 12, "type": "point_on", "point": 6, "curve": 5}, {"id": 13, "number": 1, "type": "radius", "curve": 4, "value": 12.0}, {"id": 14, "type": "point_on", "point": 5, "curve": 6}, {"id": 15, "number": 2, "type": "radius", "curve": 2, "value": 8.0}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

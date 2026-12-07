@@ -823,3 +823,145 @@ are clean.
 - **Waiting for a place:** review AI of `status1` (`review-ai-brief.md`, `.worktrees/v016`)
   when `status1` hands back. Idle with context: reviewers AF (delta of `sketch9d`), AG
   (delta of `refgone`), AH, Z (for `solver1`). Decisions run to N-153.
+
+## State at 19:55: N-151 being built; `redraw1` designed; `solver1` under N-156; `sketch9d` in review
+
+- **`refgone`**: the first word's counts (`refgone-round3.md`): the head's rule 807 found,
+  N-151 798, no excuse 763; the wrong piece refused under N-151; the designer's first
+  case at four rows. **N-154**: N-151 as written is built (the engineer is on it, with
+  F2's bar, F3, F4 and one more merge of `main`). **N-155**: `redraw1` designed (a curve
+  drawn in the place of one removed takes its name: joints, not places; the memory in
+  the open document only; no file change), `redraw1-brief.md`, to the same engineer on a
+  branch from `refgone`'s head when that is handed back.
+- **`solver1`**: the first word in counts (`solver1-brief.md`): a close since `sketch9` is
+  three whole edits (two trials and the insert, 6 to 7.5 s each) where there was one;
+  the settle is 0.35 s of each; 5.4 s of each is a first attempt that holds every old
+  point and fails (older than `sketch9`). **N-156**: the insert takes the trial's result;
+  one solved copy answers the trial if every table holds; the failed attempt is
+  diagnosed, not repaired here.
+- **`sketch9d`** handed back Yes at `d81ef4f2` (`sketch9d-handback.md`): the view tells
+  what is under a still pointer again when its rectangle, camera or the place changed;
+  a test of the window's reach that fails at 16 px for 8. Reviewer AF's seventh read
+  (`review-af-brief-7.md`) since 19:55.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, seventh read (`sketch9d`) | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `d81ef4f2` |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+| `status1`, its evidence on a head that holds `main` (since 17:20) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `step3`, review AH's items, fault 8, the runs (since 18:08) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
+  (Z); reviewer AG's delta of `refgone`. Idle with context: engineer `sketch9c`
+  (`aecaea091ffab9bcf`). Decisions run to N-156.
+
+## State at 20:22: `sketch9d` is in `main`; a by-hand session on sketching started; five places
+
+- **`sketch9d` merged** (`0a7ac851`): reviewer AF's seventh read Clean at `d81ef4f2`
+  (`review-af-sketch9-7.md`); the two tests it asked for (the leave at a second zoom and
+  in a turned view; step 10 of `demos/v0.3.sh`, which holds the draw's hover) read by me
+  (`sketch9d-handback.md`). `main` now holds `exact2a`, `sketch9`, `sketch9d`.
+- **The twelfth by-hand session** (`by-hand-12-brief.md`): a designer draws on a frozen
+  build of `main` (`main-bin-9e8ca03a/` in the scratchpad, built in `.worktrees/gate`;
+  work folder `tester12/`): four profiles with typed sizes and clicks, hard changes, the
+  morning's parts opened on this build, the heavy sketch's close, the claims of the
+  sketching section. Started 20:22, about ninety minutes. Why now and not after the tag:
+  the sketch's drawing changed more today than in any version, it is merged, a place was
+  free, and nothing else ready could take it (`smalls1` touches the status and the
+  advice texts that `status1` and `refgone` are changing, so it waits for them).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| By-hand 12, sketching (since 20:22) | tester `a093c4b09f5c8f566` | `tester12/` in the scratchpad; the frozen build |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+| `status1`, its evidence on a head that holds `main` (since 17:20) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `step3`, review AH's items, fault 8, the runs (since 18:08) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
+  (Z); reviewer AG's delta of `refgone`; `smalls1` (after `status1`). Idle with context:
+  engineer `sketch9c` (`aecaea091ffab9bcf`), reviewer AF. Decisions run to N-156.
+
+## State at 20:58: `step3` is in `main`; `status1` has its evidence and is in review
+
+- **`step3` merged** (`93f43db3`): review AH Clean at `594bfe5a`; the three items and
+  fault 8 since (`step3-handback-4.md`, with my read of the kernel's part, N-085: nothing
+  under `vendor/csg_brep` changed after the review; the two facade test commits read by
+  me; the table of volumes three lines in the sixth decimal). The changelog's conflict
+  with `sketch9` resolved by me, both sections kept. On the merged tree: the model's
+  `designer_steps` 1, `opens_as_main` 3, `sketch_file_roundtrip` 7.
+- **`status1`**: its second hand-back has the evidence (`status1-handback.md`: the table
+  whole with each piece out, 232, 53 and 6 of 574 cells; the changed expectations with
+  the rows). It merged `main` once more (`63259ed6`: `sketch9`, `sketch9d`, `step3`) and
+  is running the app's crate and the demos on that head. **Review AI** started at that
+  head (`review-ai-brief.md`, filled; `.worktrees/v016`; report to `reviewAI/` in the
+  scratchpad), with the seam between the health and `sketch9`'s words added as item 4a.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| By-hand 12, sketching (since 20:22) | tester `a093c4b09f5c8f566` | `tester12/` in the scratchpad; the frozen build `main-bin-9e8ca03a/` |
+| Review AI of `status1` (since 20:58) | reviewer `a43765004896a2276` | `.worktrees/v016`, detached at `63259ed6` |
+| `status1`, its runs on the merged head | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+
+- **Waiting for a place:** `redraw1` (after `refgone`); a reviewer for `solver1` (Z);
+  reviewer AG's delta of `refgone`; `smalls1` (after `status1`). Idle with context: the
+  engineers of `step3` (`a16659858ed7c886b`, `.worktrees/v019`) and `sketch9c`,
+  reviewers AF and AH. Decisions run to N-156.
+- **For v0.34.2's changelog at integration**, added by `step3`: the kernel's fault 8;
+  the corner cut of a fillet by a slanted or a round wall lies up to 2.53e-5 mm off its
+  torus (18 edges of the table over the 1e-5 a STEP file states; kept fault 7).
+
+## State at 21:06: the twelfth by-hand session is in; N-157; `sketch10` started
+
+- **By-hand 12** (`by-hand-12/by-hand-12.md`, 24 parts, 62 pictures; 20:22 to 21:00):
+  "Yes, mostly" for drawing without a guide; every volume the hand figure for what the
+  sketch held; nothing lost; **20 of 25, 17 of 25, 14 of 20** for sketching. Its worst:
+  the closing side of a typed outline is not held square, so the first edit of a typed
+  length slants it (the changelog's own stepped shaft becomes a shaft with a cone-shaped
+  hole, 64884.36 for 65281.42). The cause is my rule 2 of N-136.
+- **N-157** rules on each finding. (1) at the close a direction outranks a typed length,
+  said in the receipt: `close1` (`close1-brief.md`), to the solver's engineer on
+  `solver1`'s head after its review, because it is in `relations.rs`. (2) to (5): a
+  squared click lands where the cue drew it; Return reads the Size field wherever the
+  focus is; what the cue promises the click does; two small ones: `sketch10`
+  (`sketch10-brief.md`), started 21:06 with the engineer of `sketch9c`. "Edge is gone"
+  after a plain dimension change on the morning's bracket: to `refgone` as a named cell
+  (message queued). Five small ones added to `smalls1-brief.md` (items 7 to 11). The
+  solve that throws a free arc 64.6 mm: the solver's list.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch10` (N-157, 2 to 5; since 21:06) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch10` |
+| Review AI of `status1` (since 20:58) | reviewer `a43765004896a2276` | `.worktrees/v016`, detached at `63259ed6` |
+| `status1`, its runs on the merged head | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, N-151 built, F2 to F4, the bracket's cell, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+
+- **Waiting for a place:** a reviewer for `solver1` (Z), then `close1`; reviewer AG's
+  delta of `refgone`, then `redraw1`; `smalls1` (after `status1`); a review of
+  `sketch10`. Decisions run to N-157.
+- **For v0.34.2's changelog at integration**, from by-hand 12, if not repaired by then: no
+  Midpoint inferred while drawing; a sketch point cannot be made Coincident with a model
+  edge; a drag in the Line tool orbits; a tangent arc has no preview before its end; a
+  1 km segment typed as "1e6" is made without a question; while "Solving sketch" a row
+  press is held and done after, and the chain's own receipt is then not shown; the close
+  of the heavy sketch cannot be cancelled.
+
+## State at 22:00: N-158 (the bracket's dimension edit)
+
+- `refgone`'s engineer answered the bracket's cell within minutes: refused under N-151
+  too ("has changed its ends": the gussets that cut the corner moved away, their faces
+  are still made). It proposed "the whole edge of one feature" and did not build it
+  unasked. **N-158** takes it (`refgone-round3.md`, last section): found when the two
+  faces are neighbours in one feature, one edge stands between them and both its ends are
+  at that feature's own faces; the price (a piece becomes the whole edge) is said in the
+  changelog. Asked with it: the bracket's cell at 106177.726, every cell that flips with
+  its volume, a sketch tied to the end of a referenced piece, one gusset left.
+- The five places are as at 21:06. Decisions run to N-158.

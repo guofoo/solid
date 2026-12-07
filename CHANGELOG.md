@@ -172,6 +172,69 @@ engineer who did not write it before it merged (decision N-101).
   (30, 0)); on `main` too. Right after a typed click with the pointer resting on a point, a
   click there places nothing: move away and back to join it. The rule of the last click is the
   Line's in its straight stage: an arc's clicks and the Path tool are as before.
+- The cue is made again when the view changes under a still pointer (N-153, review AF's C1): a
+  resized window, Fit, a standard view, a zoom with the wheel, a turn or a pan (at its release).
+  Line, click (0, 0) and (20, 0), the window resized without a move: the status said "2
+  corners. A click here places nothing" (on `main` before, "Segment 0 mm, 2 corners") while a
+  click there made (20, 0)-(59, -10); now it says "Segment 40.262 mm at -14.381 degrees, 2
+  corners", and the click makes that. Fit's words give way to the cue where Fit changed what is
+  under the pointer. Held by the view's table of every change and, on the app's paths, by the
+  cue and the click after a resize, Fit and two standard views, and by the leave of the last
+  click measured at 3, 7 and 12 pixels (it failed nothing when broken before, T1).
+
+**The link and the lever go to STEP and read back** (step3, decisions N-138, N-141)
+
+- The link (by-hand session 10) and the lever with its boss changed (by-hand session 9)
+  are now written to STEP and read back by Solid's own reader. Before, both were left out
+  ("Left out Part 1: it would not read back from STEP (... a boundary edge lies off its
+  surface). Nothing of it was written"). The link writes 58163.491290413 mm3 and reads
+  58163.491327216; the lever writes 31751.726372945 and reads 31751.726389431. The link's
+  file is 184632 bytes (28 fitted edges, 468 spans); the lever's 77008 bytes (17, 175).
+- Why: an edge where two faces meet along a curve the kernel traces is fitted with
+  Bezier spans, and the kernel checked the fit only at the traced points. Between them a
+  span could lie 0.000023 mm off its face, in a file that states 0.00001. The kernel now
+  measures each span after the fit and splits one that lies off by more than 0.0000045
+  mm. The link's fitted edges were 2.283e-5 mm off at worst and are now 4.255e-6; the
+  lever's 4.510e-6. The trace itself is as before (the link's 20 traced curves are point
+  for point the same).
+- Held by a table of 664 junctions built of real bodies (bosses against flat, slanted and
+  round walls, fillets, holes, planes through tori), each junction in one placement, each
+  edge measured against its two faces in closed form and each volume against its record and
+  a hand figure: 661 build, as before; the largest distance is 4.511e-6 mm (4.351e-5 before), with 18 edges over
+  1e-5 (1206 before), all of them in the known problem below. Volumes move by at most
+  7e-9 of themselves; three bodies of the volumes table moved in their last digit
+  (-4.5e-11) and are recorded again. Building the table takes 892 s of CPU (778 before).
+- Known problems:
+  - *A fillet that ends on a slanted or a round wall at a corner* leaves the edge where it
+    meets that wall up to 0.000025 mm off the fillet (9 junctions of the table, 18
+    edges, 1.37e-5 to 2.53e-5 mm), as before. Such a part is left out of a STEP file:
+    "Left out Part 1: it would not read back from STEP (Solid 1 '...' was left out: face
+    #424: a boundary edge lies off its surface). Nothing of it was written" (the boss 10
+    against the slanted wall rounded R1, a cell of the app's export test). That edge is
+    held to the fillet's own tolerance on purpose: refined nearer, the fillet's check that a ball of the next radius fits (kept fault 7) cannot
+    solve its sections on it and lets a fillet through that then fails at its corner.
+    The kernel's test keeps the seam between two rounds at 1.975e-5 mm off.
+  - *A fillet along a cylinder cut by a slanted plane* is fitted by the fillet's own
+    marcher, which this repair does not reach: its edges lie 3.72e-5 mm off. Such a part is
+    left out of a STEP file, as on v0.34.1: "Left out Part 1: it would not read back from
+    STEP (Solid 1 '...' was left out: face #285: a boundary edge lies off its surface).
+    Nothing of it was written" (a cylinder of radius 10 cut by a plane leaning 30 degrees,
+    its edge rounded 1 mm; review AH).
+  - *The fillet where a boss meets a slanted wall can be refused or built depending on
+    where the part stands in space* (kept fault 8). The same boss of radius 15 against the
+    10 degree wall is refused at 1, 2 and 3 mm as the table places it; moved, or turned, it
+    builds 1 mm or 3 mm; made as a document (Y up) it builds 1 mm and 3 mm. When it is
+    refused nothing of the Fillet is built and its row says so ("the 1 mm fillet runs into a
+    neighbouring face it cannot trim against (often too large for the material beside the
+    edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold
+    Solid)"); when it builds on such a wall, the part is left out of a STEP file with the
+    words above (face #424). The same on v0.34.1.
+  - *A corner rounded over a chamfer and a round* (a box with a 5 mm chamfer and a 3 mm
+    round on two top edges at one corner, then the corner's upright edge and the two at its
+    top rounded 2 mm) is left out of a STEP file, as on v0.34.1: "Left out Part 1: it would
+    not read back from STEP (Solid 1 '...' was left out: face #256: a boundary edge lies off
+    its surface). Nothing of it was written". Which edge lies off was not traced (review
+    AH).
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
@@ -193,9 +256,9 @@ engineer who did not write it before it merged (decision N-101).
   feature, which read as that one feature dropped. Each failed feature is named with its own
   reason ("without Hole 1 (failed: the top of Extrude 2 is gone. ...); Cut 3 (failed: its
   tool Extrude 5 waits for Sketch 5, which failed)"), each name once.
-- Known problems: the link and the lever with its boss changed are still refused by the
-  read-back (an edge fitted 0.000024 mm off the fillet's torus, in a file that states
-  0.00001; a kernel piece of its own); only their words change. Three faces with 0.0000001
+- Known problems: the link and the lever with its boss changed were still refused by the
+  read-back here; step3 above writes them (a fillet ending on a slanted or round wall at
+  a corner still is not). Three faces with 0.0000001
   mm of noise are still refused, in words (the plane with three holes at 80 mm, the lever at
   80 and 1000 mm). A file read with that noise can be accepted with its volume right and
   built again only approximately. An encoding error still names the part's last feature
