@@ -731,3 +731,38 @@ are clean.
   false "redundant" Tangent, the self-touching outline, the channel's inspection cost,
   and the six evaluations of the lever's sketches in one build). Decisions run to N-150.
   `.worktrees/v015` (`exact2a`) is free once nothing more is asked of that branch.
+
+## State at 18:02: review AH clean (`step3` to its merge of `main`); review AG not clean (`refgone`, N-151)
+
+- **`step3`: review AH Clean** at `594bfe5a` (`review-ah-step3.md`, three parts in
+  `review-ah-parts/`): each repair out gives the engineer's figures exactly; the two STEP
+  files measured with the reviewer's own parser (4.266e-6 and 4.515e-6 mm). Three small
+  items (two sentences of the known list; a corner round over a chamfer and a round left
+  out of STEP on both builds, to be listed; the table's 4e-5 allowance keyed to the
+  corner cut). Its engineer merges `main` (the volumes table: both sides' lines kept, not
+  re-recorded, `volumes.sh` on the merged tree; I compare), does the three items and runs
+  everything on the merged head. Then I read the delta and merge.
+- **`refgone`: review AG Not clean** at `334ce732` (`review-ag-refgone.md`, ten parts in
+  `review-ag-parts/`). **F1: a Fillet moves to the other piece of its edge without a
+  word** when its far end's face was drawn again and its own piece is gone; `main`
+  refuses. The fault is in my rule (N-135's silent end). **Decision N-151**: a silent end
+  is excused only where the name's other end is found at a face where the edge's own face
+  stops; otherwise "has changed its ends"; Delete's bar by the same reading (F2). To be
+  checked before it is built: the engineer finishes the merge of `main`, then sends a
+  first word with counts for three rules side by side (the head's, N-151's, no excuse at
+  all). `refgone-round3.md` has the round. If N-151 gives back most of what N-135 won,
+  the plain rule with `redraw1` brought forward is the better piece.
+- **Running, four places** (one free; review AI of `status1` takes it when `status1`
+  hands back):
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9c` (N-149, N-150; since 16:40; merges `main` before its final runs) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, the merge of `main` and review AH's three items | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- Idle, each with its context: reviewers AG (`addda5ce6282f97bb`, `.worktrees/audit`,
+  for the delta of `refgone`), AH (`ab5cc1f4b8aa42516`, `.worktrees/reviewA`), AF
+  (`a5d80eb556306b0e9`, `.worktrees/v017`, for the delta of `sketch9`), Z. Decisions run
+  to N-151.
