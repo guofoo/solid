@@ -467,12 +467,14 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   that only a section shows. The L bracket's back slanted the same way at its first edit. The
   cause was sketch9's rule: a direction is added only if it takes a freedom, and in a chain
   typed by lengths the closing side is always held by the lengths before it.
-- At the close a direction now outranks a typed length (N-157, N-168). Where the closing
+- At the close a direction now outranks a typed length (N-157, N-168, N-181). Where the closing
   side's Horizontal or Vertical would be left out because the lengths hold it, one typed length
   gives way in its place, if the sketch then has the same freedom (one more trial): of the
-  typed lengths whose sides are not parallel to the closing side, those that run back across it
-  (against the first of them), the longest, the later of two equal. The short ones are a
-  thickness or a step. The receipt names it by its line: the shaft reads "Outline added: 4
+  typed lengths whose sides run across the closing axis by at least as much as they run along
+  it (a side at 45 degrees is kept; a wall leaning a few degrees off the closing axis, or a
+  side along it, is not), those that run back (against the first of them), the longest, the
+  later of two equal. The short ones are a thickness or a step. The cue and the commit ask one
+  function for it. The receipt names it by its line: the shaft reads "Outline added: 4
   horizontal, 4 vertical, 6 length dimension, 1 coincident with the origin. The length of Line
   7, 12 mm, follows from the close and was not added"; Length 1 from 10 to 12 then makes the
   last step 14 and the Revolve pi x 20780 = 65282.30 mm3. The L gives way its inside length,
@@ -501,13 +503,17 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   only where the distance reads as nothing at the digits the cue and the receipt use (0.000
   mm), swung about the corner before it where the side before has a typed length and no held
   direction (not squared, no typed angle), to the nearer place on the axis at that length;
-  (c) otherwise the close is square already only where the distance reads as nothing, the last
-  corner is tied to nothing and the chain is typed in full (every side before the closing one
-  with its typed length and a held direction, squared or a typed angle), so that nothing has a
-  freedom to slide with; (d) otherwise it is not squared. No decision of the band reads an
-  angle (an angle that reads 0.000 degrees on a metre is 0.008 mm). Square already, the
-  direction is kept and ruling 1 answers: where typed lengths hold the side, the long one
-  running back gives way, named with the value typed, by less than 0.0005 mm. No sentence says
+  (c) otherwise the close is square already only where the last corner is tied to nothing, the
+  chain is typed in full (every side before the closing one with its typed length and a held
+  direction, squared or a typed angle), a length gives way by ruling 1's pick, and what that
+  length then moves a corner by, the distance times its side's length over its run across the
+  axis (at most 1.414 times the distance, as the side runs across at 45 degrees or more), reads
+  as nothing (N-181): the one freedom the close leaves is that length, on a side that runs
+  back; (d) otherwise it is not squared. No decision of the band reads an angle (an angle that
+  reads 0.000 degrees on a metre is 0.008 mm). Square already, the direction is kept and
+  ruling 1 answers: where typed lengths hold the side, the long one running back gives way,
+  named with the value typed, and no corner moves by more than reads as nothing (less than
+  0.0005 mm). No sentence says
   a difference that reads as nothing: a move that reads 0 mm is made and not said, and the cue
   then says only the axis. Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
   the first corner is saved with the last corner at (-70, 10) and every other where it was
@@ -531,7 +537,25 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   "Segment 39.845 mm, vertical" and Return "... The last corner moved 0.129 mm to (0, 39.845)
   so that the closing side is vertical". Where the circle of the typed length does not reach
   the axis (29.9996 with Alt), or the swing is beyond the bound (a closing side of 2 mm, a
-  swing of 0.152 mm), the close is not squared and said.
+  swing of 0.152 mm), the close is not squared and said. Review AK's AK-2, on the hidden
+  window (its own scripts): from the origin, `30 0`, `40 93` (a wall leaning in 3 degrees),
+  `27.907 180`, closed by Return, read "Segment 39.945 mm, vertical, 4 corners" and "... The
+  length of Line 2, 40 mm, follows from the close and was not added" on `89561224`'s code: the
+  wall gave way, the two upper corners were saved at (27.907, 39.936819) and (0, 39.936819),
+  0.0084 mm from where they were drawn, and Length 1 from 30 to 32 then saved (32, 0) (27.907,
+  78.099092) (0, 78.099092), a part 78 mm high; from a free start every corner moved 0.0042 mm,
+  the first too, unsaid. It now reads, by Return and by a click, "Outline added: 2 horizontal, 1
+  vertical, 2 length dimension, 1 angle dimension, 1 coincident with the origin. The length of
+  Line 3, 27.907 mm, follows from the close and was not added", saves (0, 0) (30, 0)
+  (27.906562, 39.945181) (0, 39.945181), the last corner 0.0004 mm from where it was drawn, and
+  Length 1 at 32 saves (32, 0) (29.906562, 39.945181) (0, 39.945181), fully constrained; from a
+  free start every corner is saved 0.0001 mm from where it was drawn. A triangle `30 0`,
+  `573.2273 93` has no length that can give way and is not squared: "Segment 572.442 mm, less
+  than 0.001 mm off vertical, 3 corners", "... The closing side is less than 0.001 mm off
+  vertical and was not squared". `30 0`, `39.1617 140`, its side 50 degrees off the axis, 0.0004
+  mm off: the 39.1617 would move the corner 0.0005 mm, so it is not squared ("Segment 25.173 mm
+  at -90.001 degrees", "0.001 degrees off vertical"); with `39.1618` (0.0003 off) Line 2 gives
+  way.
 - In every other case the close is not squared: no corner moves, the closing side gets no
   direction, its cue says its angle, and a close by Return says "... The closing side is 1.432
   degrees off vertical and was not squared". Review Z's chains: 31 typed to the left from
@@ -677,6 +701,18 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   corner tied on the axis from the origin; (b)'s swing 28 of the 50 (112 lines); (c)'s "typed in full" 6
   of the 50 (26 lines) and 24 of the 182 (96 lines); (d)'s "less than" 54 of the 182 (162
   lines) and 30528 of the 96024; a typed angle as a held direction 4 of the 50 (10 lines).
+  N-181 adds 56 cells (review AK's second read, every row: the wall at 93 degrees with 27.907,
+  27.9066 and 27.91 back, at 100, 91 and 87 degrees, the wide one, two triangles, the rectangle
+  with 20.0004; a side at 45 degrees and one at 44.999; 50 degrees with 0.0004 and 0.0003 off;
+  from the origin and a free start, by a click and by Return, with the edit after, Length 1 two
+  longer, every corner by hand) and a table of the pick alone; the one check now has no
+  exception for a corner that follows a named length, and holds the cue's pick and the trade's
+  to one answer. No older cell changes its pick (a probe over the 302 sketch tests compared
+  the old pick with the new at every ask: no difference), and none fails the tightened check.
+  Each out: the pick back as before fails 16 of the 56 cells and the pick's table; the measure
+  out 4 of the 56; both out (AK-2 put back) 28 of the 56, with 34 lines of the one check ("...
+  and nothing says so") and the pick's table; the cue's pick back as before while the trade's
+  is new 16 of the 56, 8 lines of them the cue's and the trade's picks parting.
 - Changed receipts: the typed square chain of sketch9's 15 ("2 horizontal, 1 vertical, 3 length
   dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The length of Line 3, 20 mm,
   follows from the close and was not added", Line 4 where a line was drawn before; 9 cells),
