@@ -164,3 +164,29 @@ in after midnight is kept here.
   of `smalls1`; `status1` (N-159); `refgone` (N-158).
 - **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
   reviewer AI's delta of `status1`; a review of `close1`.
+
+## State at 02:51 by the clock: review AF's ninth read is not clean, for the Centreline; N-161
+
+- **Review AF, ninth read** (`review-af-sketch10-9.md`, parts in `review-af-9-parts/`,
+  at `1ce2d7a4`): the Line's and the Path's repair held every probe (F1 one answer in
+  the cue, the preview, the chain and the file; at the opening zoom the level side has 5
+  pixel rows and the axis 3; the same against a sketch line and a part's edge; no stale
+  answer; each condition out fails 7, 9, 6, 36, 41, 22 cells and 1 test; no test lost,
+  1029 against 1025 with four added; one answer at 4x in, 4x out and in a turned view;
+  Return in a dimension's Value field does its own work). **Not clean for G1**, on
+  `main` too: a Centreline clicked near-square onto an axis moves its start 1 mm and
+  makes 30 mm where the cue said 30.017. G2 (remote only): a mouse event carrying Alt
+  with no key event stores by the event, not the cue. G3: a typed size is stored to six
+  decimals (older; the solver's list). Not run: an edge at a slant, the Hole's fields
+  with a chain open (not reachable), the Arc's ends near-square, Undo as a stale-answer
+  probe, the whole crate and the demos (the engineer's relied on).
+- **Decision N-161**: N-160's one answer is for every tool that can give a straight
+  segment a direction when it is added; the list of tools is made from the code and is
+  a list of the table; back on the same branch with the same engineer at 02:51 (the second
+  round on this class; a third goes to a fresh engineer). Rejected: merging now and
+  repairing the Centreline after.
+- **Running, five places:** `sketch10` (N-161); `close1`; review AJ of `smalls1`;
+  `status1` (N-159); `refgone` (N-158).
+- **Waiting for a place:** reviewer AF's tenth read; reviewer AG's delta of `refgone`,
+  then `redraw1` or its cut; reviewer AI's delta of `status1`; a review of `close1`.
+  Decisions run to N-161.
