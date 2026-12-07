@@ -1,4 +1,4 @@
-# Review AK, second read: `close1` at `b76d8926` (decision N-177)
+# Review AK, second read: `close1` at `89561224` (decision N-177)
 
 To reviewer AK (Fable 5.2, decision N-174), resumed. Your first read found AK-1 and
 named its class: a close that is called square already hands the solver a hair, and the
@@ -7,10 +7,11 @@ freedom. **Decision N-177** in /Users/edwardtan/git/solid-new/docs/DECISIONS.md 
 `main`) is my answer to it; read it first, then the engineer's brief
 `docs/notes/2026-12-07/close1-brief-5.md`. N-172 (3)'s accepted limit is withdrawn.
 Your worktree /Users/edwardtan/git/solid-new/.worktrees/reviewB is now detached at
-`b76d8926`, the code and its cells (12:56; two files: `relations.rs` 120 lines,
-`close_tests.rs` 388); the delta is `git diff b5d4f334..b76d8926`. The changelog comes
-as a commit of its own on top: I pass you its hash when it is made, and item 8 waits
-for it. Clean means what it meant:
+`89561224`, the head of `close1`: three commits on `b5d4f334`. `b76d8926` (12:56) is the
+code and its cells (`relations.rs` 120 lines, `close_tests.rs` 388); `d4e2386b` (12:59)
+adds tests only, 4 cells where the side before the close has a typed length and a typed
+angle; `89561224` (13:01) is the changelog. The delta is `git diff b5d4f334..89561224`.
+Clean means what it meant:
 **no loss of work, no wrong part or number, no false sentence.**
 
 ## The rule you are reading against
