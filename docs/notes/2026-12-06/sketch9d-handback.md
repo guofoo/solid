@@ -49,3 +49,24 @@ rows; the tests call the same function directly.
   nobody listed is covered if it changes the key. Four calls for the app's tests,
   `#[doc(hidden)]`, named `..._for_test`.
 - To reviewer AF for a seventh, short read of `main..d81ef4f2` (8 files, 328 lines).
+
+## Review AF's seventh read (20:07): Clean, two gaps in the tests
+
+`review-af-sketch9-7.md`. C1 is repaired on the window in every change of the view tried
+(resize, Fit by button and key, Iso, Back, a zoom elsewhere and at the pointer, a turn,
+two pans); a typed size survives a resize; idle draws send no hover (0.58 ms of the
+window's thread over 5 s). Two gaps, by "a repair is done when its test fails with the
+repair taken out":
+
+- **G1**: T1's test checks one zoom: a leave rule fixed in millimetres (2.433 mm, or
+  1 mm) passes all 13 tests and is wrong on the window at another zoom. A row at a
+  second zoom.
+- **G2**: with the draw's `sketch_rehover` line out (`events.rs:100`) every test is green
+  and C1 is back on the window. No test or demo holds that line.
+
+Seen on the older `main` too, noted and not asked: after Undo or Redo under a still
+pointer the status shows the edit's own words (as Fit's does); a resize while the button
+is held keeps an old cue.
+
+**Back to the engineer for the two tests** (no change of the code under them); the
+architect reads that delta and merges.
