@@ -357,6 +357,13 @@ impl Sketch {
             let b = self.point(point).ok()?;
             Some((a[0] - b[0]).hypot(a[1] - b[1]))
         };
+        // One rule for every kind of size (review AJ F5): the notice names what the size is
+        // measured from, where that moved, and every centreline that moved, each by how far; what
+        // the size itself sets (a length's line, a distance's first point, an angle's first
+        // line) is not named. The line of a distance or a diameter to a line and of an angle are
+        // named here as curves; a distance's second point and a typed radius's or diameter's
+        // centre below. A length has no reference, and a distance to a round is measured from a
+        // round edge of the part, which the part holds.
         let reference_line = match constraint {
             Constraint::DistanceToLine(_, line, _) | Constraint::DiameterToLine(_, line, _)
             | Constraint::Angle(_, line, _) => Some(line),
