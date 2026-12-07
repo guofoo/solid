@@ -621,3 +621,39 @@ are clean.
 - Idle: reviewers AF (`a5d80eb556306b0e9`, `.worktrees/v017` at `bcbab7e7`) and Z
   (`ac89de48a37c80db8`). Waiting for a place: review AG (`refgone`), review AH (`step3`),
   a reviewer for `status1`. Decisions run to N-148.
+
+## State at 16:34: three reviews running (`sketch9`, `step3`, `refgone`); `status1` and `exact2a` in their runs
+
+- **`sketch9`**: round 3 back Yes at `d491db9b` (16:28, `sketch9b-handback-3.md`): the
+  double click by the event's own count, Escape, the typed size's sentence. Reviewer AF's
+  fifth read is running (`review-af-brief-5.md`, about forty minutes). The trial merge
+  with `main` is clean.
+- **`step3`**: Yes at `594bfe5a` (`step3-handback-3.md`, last section): the app's export
+  test repaired (the lever exported whole; a boss against a slanted wall as the part
+  left out, its words asserted); app 952 and 0, 34 demos, 39 volumes as recorded. My
+  N-085 read is in that note. **Review AH** started at 16:34 (`review-ah-brief.md`),
+  about ninety minutes. The trial merge with `main` is clean.
+- **`refgone`**: Yes at `334ce732` (`refgone-handback-2.md`): counts 803 found, 3 lost
+  while there, 21 rightly gone; the designer's first case ends with one row asking for
+  its pick. Owed, to go back with the review's findings in one round: the app's whole
+  crate was not run (the reviewer runs it first); the Edges panel's status says "is
+  gone" of an edge whose row says "has split". **Review AG** started at 16:34
+  (`review-ag-brief.md`), about ninety minutes. The trial merge with `main` is clean.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, fifth read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `d491db9b` |
+| Review AH of `step3` | reviewer `ab5cc1f4b8aa42516` | `.worktrees/reviewA` at `594bfe5a` |
+| Review AG of `refgone` | reviewer `addda5ce6282f97bb` | `.worktrees/audit` at `334ce732` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle engineers, each with its context: `sketch9b` (`af9029c57537ab25d`,
+  `.worktrees/tester`), `step3` (`a16659858ed7c886b`, `.worktrees/v019`), `refgone`
+  (`a22e52ff0dbc17ed4`, `.worktrees/fixhist`). Waiting for a place: a reviewer for
+  `status1` when it comes back; `smalls1`. Decisions run to N-148.
+- **At integration (N-069):** `sketch9`, `step3` and `refgone` each merge cleanly with
+  `main` on their own; `exact2a` holds `step2`'s fixture by name; a `.solid` fixture
+  saved by a build without the settle fails the bytes check once `exact2a` is in
+  (`refgone` adds `crates/model/tests/refgone/`; `step3` makes its new part by commands).
