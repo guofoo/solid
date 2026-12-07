@@ -652,6 +652,47 @@ fn rim_arc(d: &Document, h: &HistoryBuild) -> ([f64; 2], [f64; 2], [f64; 2]) {
 
 fn angle(c: [f64; 2], p: [f64; 2]) -> f64 { (p[1] - c[1]).atan2(p[0] - c[0]) }
 
+/// The rim that became whole, then moved by an edit of the part under it (Distance 1, the
+/// web's length, 140 to 150): the arc follows it whole, centre, radius and both ends (one
+/// reading, refreshed together, N-119), and the slot at the middle of the line to its centre
+/// moves 5 mm with it; Cut 1 takes the same hand figure.
+#[test]
+fn case_3_then_the_rim_moved_the_arc_and_the_slot_follow_it() {
+    let saved = open("link.solid");
+    let held = geometry(&saved, by_name(&saved, "Sketch 4"));
+    let (hc, hs, he) = (pt(&held, 4), pt(&held, 5), pt(&held, 6));
+    let mut d = open("link.solid");
+    Edit::Dimension(4, 26.).apply(&mut d, "Sketch 1").unwrap();
+    let place = temp_place::TempPlace::new("refgone-rim-moved");
+    std::fs::create_dir_all(&place).unwrap();
+    let path = place.join("case3.solid");
+    d.save(&path).unwrap();
+    let mut d = Document::open(&path).unwrap();
+    Edit::Dimension(16, 150.).apply(&mut d, "Sketch 1").unwrap();
+    let h = history(&d);
+    let b = built(&d);
+    assert_eq!(b.failing.iter().map(|f| f.0.as_str()).collect::<Vec<_>>(), ["Fillet 1"], "{b:?}");
+    let (c, s, e) = rim_arc(&d, &h);
+    assert!((c[0] - 150.).abs() < 1e-6 && c[1].abs() < 1e-6, "{c:?}");
+    for (p, p0) in [(s, hs), (e, he)] {
+        assert!(((p[0] - c[0]).hypot(p[1] - c[1]) - 12.).abs() < 1e-6, "{p:?}");
+        assert!((angle(c, p) - angle(hc, p0)).abs() < 1e-6, "{p:?} from {p0:?}");
+    }
+    let g = solved(&d, &h, by_name(&d, "Sketch 4"));
+    for (curve, x) in [(4, 60.), (5, 90.)] {
+        let Curve::Arc { center, .. } = crv(&g, curve) else { panic!() };
+        let p = pt(&g, center);
+        assert!((p[0] - x).abs() < 1e-6 && p[1].abs() < 1e-6, "slot end {curve} at {p:?}");
+    }
+    let slot = 30. * 10. + std::f64::consts::PI * 25.;
+    let (r, dist) = (3.5_f64, 3.0_f64);
+    let segment = r * r * (dist / r).acos() - dist * (r * r - dist * dist).sqrt();
+    let by_hand = 6. * (slot - segment);
+    let cut = h.rows[&by_name(&d, "Cut 1")].mesh.as_ref().unwrap().volume;
+    let stock = h.rows[&by_name(&d, "Hole 2")].mesh.as_ref().unwrap().volume;
+    assert!((stock - cut - by_hand).abs() < 1e-6 * stock, "Cut 1 took {}, by hand {by_hand}", stock - cut);
+}
+
 /// The designer's third case: Diameter 2, the web's end at the small boss, from 24 to 26. The
 /// boss's rim on the web's top, an arc between the web's two side lines, becomes a whole
 /// circle. Sketch 4's reference to it is found; its construction arc keeps its extent on the
