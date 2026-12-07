@@ -409,6 +409,54 @@ engineer who did not write it before it merged (decision N-101).
   conflict. v0.34 names only Angle 1, Angle 5 and the Parallel. The test fails when the
   sentence goes back to v0.34's, so the list gets emptied rather than forgotten.
 
+**Eleven small things the designer met, nine repaired** (smalls1, from by-hand sessions 11 and 12, decision N-157)
+
+- "Fix it to hold it" is said only where the sketch still has a freedom after the edit and the
+  moved thing has a part in it. A fully constrained sketch, or a free sketch whose moved point is
+  held, gets the notice of the move alone. Held by `sketch_motion_advice` (typed length, angle,
+  distance, a centreline's radius, a drawn circle's radius and diameter, each by the three states
+  after the edit). The words of `demos/v0.8.sh` step 597 lose the advice they no longer earn.
+- A radius or a diameter typed on a drawn circle or arc says what it moved ("Point 3 moved 10 mm
+  to make room for Diameter 1."), by the same notice as a length. Before, its centre went 64.6 mm
+  without a word.
+- The advice to pick again ("Press Use Pick, then click the new ...") and the Use Pick button
+  are offered only for a failure whose kind is a lost reference: a face or an edge that is gone,
+  has split, or cannot be found. The engine names the kind (a split pick and an empty result now
+  have kinds of their own); the advice is made from it, not from words. A failure of size says
+  what to type: "The cut removes the entire base body. Type a smaller diameter", "The face of
+  Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Type a smaller size".
+  A row that has not failed offers no repair: a fresh Plane and every finished sketch no longer
+  read "Press Use Pick, then click the new flat face". Held by a table of every kind of failure
+  the engine names (made from its type) by every row kind that takes a pick, on three real parts.
+- Fillet and Chamfer act at once only on picked edges. With a part or a feature's row selected
+  the tool opens, builds nothing and says "Chamfer: click the edges. Return takes every edge of
+  Box 1"; Return then rounds or bevels every edge, and Escape leaves the part as it was with
+  nothing to undo. With nothing selected the tool's prompt is as before. A face picked first
+  is as before (the tool waits for edges).
+- A field of a length or an angle shows the stored number in the shortest text that reads back
+  as it, to six decimals, with no trailing zeros: 20.00002 reads "20.00002" and 19.9996 reads
+  "19.9996", where both read "20". One function (`field_number`) makes every such field of every
+  panel (47 places); a status and a receipt keep their three decimals. Held by a table of seven
+  values by every number field of every row kind of five real parts and the five shapes.
+- The Angle of a Hole on a round face is said by its sentence as its field shows it: "Angle 180°
+  from 0°, which is along local −Z of the face's maker", where the sentence read "Angle 0°" beside
+  a field of 180. A Hole's panel no longer says "Picked: the displayed body. The feature could not
+  be identified" of the face it drilled: it names a pick by its part ("Picked: a face of Part 1"),
+  or, once the Hole has taken the click, says nothing.
+- A part's own panel no longer says one row's count of holes as the part's ("12 of 12 holes cut"
+  on a part with 14). It says nothing of holes; the rows keep their counts. The counts are words
+  made per row, and a repeat's count includes its seed's holes, so a sum of rows is not the
+  part's total.
+- A picked outline's Corners field writes each corner as a length field does ("60,0", not
+  "60,0.000000000000000024000478382742"). A finished sketch says a centreline as one ("1 closed
+  outline and 1 centreline"), where it said "1 path".
+- Not changed, with why: a Mirror of a feature is placed under its seed on purpose (N-050: a
+  repeat and its seed share one input; at the end it would repeat what is there, not its seed).
+  Three Undos for one dimension edit did not reproduce on this branch or on the by-hand-12 build
+  (one Undo each, by the field and by the canvas label); nothing was merged. The receipt's
+  "coincident" against the row's "Point on", and "Added Centre Rectangle", are made in
+  `sketch_tools/relations.rs`, which others are changing: left there, described in the notes.
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
