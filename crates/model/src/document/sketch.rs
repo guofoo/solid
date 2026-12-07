@@ -337,7 +337,12 @@ impl Sketch {
         self.construction.iter().copied().filter(|id| !self.guides.contains(id))
     }
 
-    pub(super) fn dimension_movement(&self, previous: &Self) -> Option<(String, Vec<(String, String)>)> {
+    /// What a typed size moved, by the one notice (N-157): each anchor that travelled, how far,
+    /// and whether a Fix on it could have held it. A Fix is offered only where the sketch keeps
+    /// a freedom after the edit that the moved point or curve has a part in: in a sketch that is
+    /// fully constrained after the edit, or where the relations hold the moved thing, the move is
+    /// what the relations demand, and a Fix would fight them.
+    pub(super) fn dimension_movement(&self, previous: &Self) -> Option<(String, Vec<(String, String, bool)>)> {
         if self.constraints.len() != previous.constraints.len() { return None; }
         let mut changed = self.constraints.iter().zip(&previous.constraints)
             .filter(|(a, b)| a != b);
@@ -358,11 +363,15 @@ impl Sketch {
             _ => None,
         };
         let subjects = self.construction_curves().chain(reference_line).collect::<BTreeSet<_>>();
-        let notice = |name: String, displacement: f64| {
+        let solved = self.inspect().filter(|s| s.freedom > 0);
+        let free_point = |point: PointId| solved.is_some_and(|s| s.free_points.contains(&point));
+        let free_curve = |curve: CurveId| solved.is_some_and(|s| s.free_radii.contains(&curve))
+            || self.curve(curve).is_some_and(|c| loops::curve_points(c).any(free_point));
+        let notice = |name: String, displacement: f64, could_hold: bool| {
             if displacement <= solid_engine::SMALLEST_LENGTH { return None; }
             let distance = format!("{displacement:.6}");
             let distance = distance.trim_end_matches('0').trim_end_matches('.');
-            Some((name, distance.to_owned()))
+            Some((name, distance.to_owned(), could_hold))
         };
         let mut notices: Vec<_> = subjects.into_iter().filter(|c| !self.is_part_curve(*c)).filter_map(|curve| {
             let displacement = loops::curve_points(self.curve(curve)?)
@@ -371,10 +380,11 @@ impl Sketch {
             if self.is_construction(curve) && matches!(self.curve(curve), Some(Curve::Line { .. })) {
                 name.push_str(", a centreline,");
             }
-            notice(name, displacement)
+            notice(name, displacement, free_curve(curve))
         }).collect();
         if let Constraint::Distance(_, reference, _) = constraint {
-            if let Some(note) = travel(reference).filter(|_| !self.is_part_point(reference)).and_then(|d| notice(self.point_name(reference), d)) {
+            if let Some(note) = travel(reference).filter(|_| !self.is_part_point(reference))
+                .and_then(|d| notice(self.point_name(reference), d, free_point(reference))) {
                 notices.push(note);
             }
         }
