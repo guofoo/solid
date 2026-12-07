@@ -958,9 +958,10 @@ const HOLDS: [Hold; 7] = [Hold::ClickedSquare, Hold::FixedLine, Hold::FixedPoint
 
 /// A step of a drawing: a click, a click tied to something, a click placed free (Alt), an arc
 /// (its end, then a point it passes through), a length typed with the pointer toward a point
-/// (`Typed`), the same with Alt held (`TypedFree`: a typed line where the pointer shows).
+/// (`Typed`), the same with Alt held (`TypedFree`: a typed line where the pointer shows), a
+/// length and an angle typed together ("30.15 185.7234": `TypedAngle`, its direction held).
 #[derive(Clone, Copy, Debug)]
-enum Step { P(P2), Tied(P2, SketchTie), Free(P2), Arc(P2, P2), Typed(P2, f64), TypedFree(P2, f64) }
+enum Step { P(P2), Tied(P2, SketchTie), Free(P2), Arc(P2, P2), Typed(P2, f64), TypedFree(P2, f64), TypedAngle(f64, f64) }
 
 /// Take one step with `d`.
 fn step(d: &mut Drawing, step: Step) -> Effect {
@@ -972,6 +973,7 @@ fn step(d: &mut Drawing, step: Step) -> Effect {
         Step::Arc(end, through) => { d.arc(); assert_eq!(d.place(end, 0.1, place), Effect::Preview); d.place(through, 0.1, place) }
         Step::Typed(toward, length) => { d.hover(toward); d.typed(&length.to_string()) }
         Step::TypedFree(toward, length) => { d.hover(toward); d.typed_with(&length.to_string(), true) }
+        Step::TypedAngle(length, degrees) => d.typed(&format!("{length} {degrees}")),
     }
 }
 
@@ -1252,7 +1254,8 @@ fn the_limit_n172_accepted_is_withdrawn_a_tied_last_corner_on_a_slanted_line_mov
 /// sides typed at 2.5, 3, 30 and 45 degrees, a hair on either side of the axis; toward (0, 30);
 /// typed with Alt at 0.5 and 0.05 degrees; the 40 clicked; both clicked), and where it does not
 /// (the circle short of the axis, 29.9996 with Alt; a swing beyond N-168's bound on a closing side
-/// of 2 mm); (c), a chain typed in full beside the same chain with one side clicked; ties a hair
+/// of 2 mm); a side before typed with its angle (held: no swing; typed in full: (c)); (c), a chain
+/// typed in full beside the same chain with one side clicked; ties a hair
 /// off (a fixed point, a fixed circle crossing at 30 degrees, a closing side of 0.5 mm held 0.0004
 /// off); (a) alone, a tied last corner exactly on the axis. Each by a click on the first corner
 /// and by Return, on the saved document: every corner (the last where the swing puts it, by
@@ -1306,6 +1309,12 @@ fn n177_a_close_hands_the_solver_nothing_it_has_not_been_told_the_size_of() {
     });
     rows.push(row("both clicked, then 30.15 toward (0, 37)".into(), Box::new(move |_, _| vec![Step::P(o), Step::P([30., 0.]), Step::P([30., 40.]), Step::Typed([0., 37.], 30.15)]), Want::Moves,
         "Outline added: 1 horizontal, 2 vertical, 1 length dimension, 1 coincident with the origin"));
+    // A typed angle holds the side's direction: no swing; the chain is typed in full, so (c),
+    // and the long side running back gives way (ruling 1).
+    for (degrees, hair) in [(185.7234, 0.0003), (185.712, -0.0003)] {
+        rows.push(row(format!("30, 40, then \"30.15 {degrees}\": a typed angle (hair {hair})"), Box::new(move |_, _| { let mut s = typed_30_40(); s.push(Step::TypedAngle(30.15, degrees)); s }), Want::Already,
+            "Outline added: 1 horizontal, 2 vertical, 2 length dimension, 1 angle dimension, 1 coincident with the origin. The length of Line 3, 30.15 mm, follows from the close and was not added"));
+    }
     // (c): typed in full, beside one side clicked.
     rows.push(row("20, 10, 20.0001, typed in full".into(), Box::new(move |_, _| vec![Step::P(o), Step::Typed([6., 0.], 20.), Step::Typed([20., 6.], 10.), Step::Typed([14., 10.], 20.0001)]), Want::Already,
         "Outline added: 2 horizontal, 2 vertical, 2 length dimension, 1 coincident with the origin. The length of Line 3, 20.0001 mm, follows from the close and was not added"));
@@ -1367,7 +1376,7 @@ fn n177_a_close_hands_the_solver_nothing_it_has_not_been_told_the_size_of() {
             let before = drawn[drawn.len() - 2];
             // By hand: the closing axis is the vertical through the first corner; the swing keeps
             // the typed length from the corner before, the nearer meeting.
-            let typed = match steps.last() { Some(Step::Typed(_, l) | Step::TypedFree(_, l)) => Some(*l), _ => None };
+            let typed = match steps.last() { Some(Step::Typed(_, l) | Step::TypedFree(_, l) | Step::TypedAngle(l, _)) => Some(*l), _ => None };
             let moved = typed.map(|l| [first[0], before[1] - (l * l - (first[0] - before[0]).powi(2)).sqrt()]);
             let mut want = drawn.clone();
             if r.want == Want::Moves { *want.last_mut().unwrap() = moved.expect("a typed side before"); }
@@ -1418,7 +1427,7 @@ fn n177_a_close_hands_the_solver_nothing_it_has_not_been_told_the_size_of() {
         }
     }
     println!("{}", seen.join("\n"));
-    assert_eq!(cells, 2 * (1 + 8 + 1 + 3 + 1 + 2 + 2 + 3 + 2));
+    assert_eq!(cells, 2 * (1 + 8 + 1 + 3 + 1 + 2 + 2 + 2 + 3 + 2));
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
 
