@@ -577,7 +577,7 @@ fn build_error(graph: &csg::Graph, failure: csg::Failure) -> BuildError {
                 csg::BoolMode::Difference => "The cut removes the entire base body.",
                 csg::BoolMode::Intersection => "The intersection is empty because the bodies share no volume.",
             };
-            return BuildError::new(message);
+            return BuildError::empty_result(message);
         }
     }
     if failure.message == "cancelled" {

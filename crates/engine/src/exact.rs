@@ -170,7 +170,8 @@ impl Exact {
             // The kernel could not fuse a feature repeat's copies into one tool. Combine
             // the part with each copy in turn: the same body, through the same checks.
             Err(fused) if match &fused.kind {
-                General => true,
+                // A split pick was General before it had a kind of its own: it keeps the retry.
+                General | SplitPick | EmptyResult => true,
                 Refused(reason) => *reason != Approximation::TimedOut,
                 InvalidFeature(_) | MissingPick | LostCurve | Cancelled | MeshFinish => false,
             } && solid.any_node(|s| matches!(s, Solid::Boolean { .. }) && s.has_feature_copies())

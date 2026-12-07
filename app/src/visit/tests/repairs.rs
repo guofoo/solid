@@ -4,7 +4,9 @@ use super::*;
 fn a_repair_tells_its_order_and_a_single_reference_finishes_at_the_click() {
     let (mut cx, mut app, f) = fixture();
     app.pick_tree_row(&mut cx, f.points, false, false, false);
-    assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Press Use Pick, then click the new flat face"));
+    // A sketch that has lost nothing offers no repair in its panel (smalls1 item 9); Use Pick
+    // still takes a new face for it.
+    assert!(!app.ui.label(&cx, ids!(selection_note)).text().contains("Press Use Pick"));
     let before = app.s.selected_value();
     app.command(&mut cx, Command::UsePick);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Click the new flat face");
@@ -104,8 +106,14 @@ fn repair(kind: Repair, button: bool) -> Result<(), String> {
     app.refresh_panels(&mut cx);
     app.pick_tree_row(&mut cx, id, false, false, false);
     let selected = app.s.selected_value();
-    let order = app.s.repair_instruction(id).unwrap();
-    if !app.ui.label(&cx, ids!(selection_note)).text().contains(&order) { return Err(format!("missing order {order}")); }
+    // A suppressed finish offers its new pick in the panel; a sketch or a plane that has not
+    // failed offers none, and Use Pick still takes a new face for it (smalls1 items 2 and 9).
+    let note = app.ui.label(&cx, ids!(selection_note)).text();
+    match app.s.repair_instruction(id) {
+        Some(order) if modifier => if !note.contains(&order) { return Err(format!("missing order {order}")); },
+        None if !modifier => if note.contains("Press Use Pick") { return Err(format!("a repair offered: {note}")); },
+        offered => return Err(format!("offered {offered:?}")),
+    }
     let bytes = saved(&mut app);
     app.command(&mut cx, Command::UsePick);
     let input = app.s.repair_input().unwrap_or(body);

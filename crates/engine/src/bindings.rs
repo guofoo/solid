@@ -145,7 +145,7 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
         }
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
-        BuildError::new(format!("{} has split. {split_help}", name.description))
+        BuildError::split_pick(format!("{} has split. {split_help}", name.description))
     } else {
         BuildError::missing_pick(format!("{} is gone. {split_help}", name.description))
     };

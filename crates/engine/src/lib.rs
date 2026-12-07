@@ -428,6 +428,11 @@ enum BuildErrorKind {
     MeshFinish,
     InvalidFeature(FeatureRefusal),
     MissingPick,
+    /// A picked face that is now in several pieces: a lost reference, as one that is gone.
+    SplitPick,
+    /// A Boolean that leaves nothing ("The cut removes the entire base body"): for a Hole, a
+    /// failure of its size.
+    EmptyResult,
     LostCurve,
     Cancelled,
     Refused(approximation::Approximation),
@@ -483,6 +488,58 @@ impl BuildError {
         matches!(self.kind, BuildErrorKind::MissingPick)
     }
 
+    /// A lost reference: a picked edge or face that is gone, has split or cannot be found, or a
+    /// sketch's curve brought in from such an edge. The one kind whose repair is a new pick
+    /// (smalls1, item 2); every kind answers here, with no catch-all, so a new kind must say.
+    pub fn is_lost_reference(&self) -> bool {
+        use BuildErrorKind::*;
+        match self.kind {
+            MissingPick | SplitPick | LostCurve => true,
+            General | EmptyResult | MeshFinish | InvalidFeature(_) | Cancelled | Refused(_) => false,
+        }
+    }
+
+    /// A failure of size: the feature's own size does not fit (a fillet or a chamfer wider than
+    /// the face beside its edge, a recess that does not fit its drill, a rib with no
+    /// thickness), or the Boolean it makes leaves nothing. Its repair is a number typed, not a
+    /// pick (smalls1 item 2). Every kind answers here, with no catch-all.
+    pub fn is_size(&self) -> bool {
+        use BuildErrorKind::*;
+        match self.kind {
+            EmptyResult => true,
+            InvalidFeature(refusal) => matches!(refusal, FeatureRefusal::FinishWidth | FeatureRefusal::RecessDiameter
+                | FeatureRefusal::RecessDepth | FeatureRefusal::RibThickness),
+            General | MeshFinish | MissingPick | SplitPick | LostCurve | Cancelled | Refused(_) => false,
+        }
+    }
+
+    /// One failure of every kind the engine names, for the tables that hold what each kind
+    /// offers. Made from the kinds the match below lists, which has no catch-all.
+    pub fn one_of_each_kind() -> Vec<Self> {
+        use BuildErrorKind::*;
+        use FeatureRefusal::*;
+        let refusals = [FinishWidth, CountersinkAngle, RecessDiameter, RecessDepth, CountersinkOpensIntoFace,
+            RibEndsDoNotEnclose, RibCrossesMaterial, RibOpenSide, RibThickness, RibOpenChain, RibStraightLines,
+            RibZeroLength, RibPlaneMissesStock, RibWallsChange, RibFirstEndOpen, RibLastEndOpen];
+        for refusal in &refusals {
+            // A refusal added to the type and not to the list above stops the build here.
+            match refusal {
+                FinishWidth | CountersinkAngle | RecessDiameter | RecessDepth | CountersinkOpensIntoFace
+                | RibEndsDoNotEnclose | RibCrossesMaterial | RibOpenSide | RibThickness | RibOpenChain
+                | RibStraightLines | RibZeroLength | RibPlaneMissesStock | RibWallsChange | RibFirstEndOpen
+                | RibLastEndOpen => {}
+            }
+        }
+        let kinds = [General, EmptyResult, MeshFinish, MissingPick, SplitPick, LostCurve, Cancelled,
+            Refused(approximation::Approximation::TimedOut)].into_iter()
+            .chain(refusals.into_iter().map(InvalidFeature)).collect::<Vec<_>>();
+        for kind in &kinds {
+            // A kind added to the type and not to the list above stops the build here.
+            match kind { General | EmptyResult | MeshFinish | InvalidFeature(_) | MissingPick | SplitPick | LostCurve | Cancelled | Refused(_) => {} }
+        }
+        kinds.into_iter().map(|kind| { let message = format!("A failure of the kind {kind:?}."); Self { kind, ..Self::new(message) } }).collect()
+    }
+
     /// The exact build was given up for time (out of CPU, or stopped by the watchdog), not
     /// refused: the feature is valid as far as anyone knows, and can be built again (N-088).
     pub fn gave_up_for_time(&self) -> bool {
@@ -502,6 +559,14 @@ impl BuildError {
 
     fn missing_pick(message: impl Into<String>) -> Self {
         Self { kind: BuildErrorKind::MissingPick, ..Self::new(message) }
+    }
+
+    fn empty_result(message: impl Into<String>) -> Self {
+        Self { kind: BuildErrorKind::EmptyResult, ..Self::new(message) }
+    }
+
+    fn split_pick(message: impl Into<String>) -> Self {
+        Self { kind: BuildErrorKind::SplitPick, ..Self::new(message) }
     }
 
     /// A command was superseded or cancelled before evaluation completed.
