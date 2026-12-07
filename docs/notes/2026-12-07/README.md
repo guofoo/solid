@@ -418,3 +418,33 @@ in after midnight is kept here.
   F0 to F5 on top. It sits on `status1`'s first head, so it merges after `status1`;
   its whole run of the app's crate is made once, on the head that holds `status1`'s
   last.
+
+## State at 07:44 by the clock: review Z's sixth read of `close1` not clean; N-168; the repair out
+
+- **`close1`'s N-164 commit** `48df4d13` handed back "Yes" (the app 1039, 34 demos,
+  the file tests; appended to `close1-handback.md`).
+- **Review Z, sixth read: not clean** (`review-z6-close1.md`; four of its saved files
+  staged as `review-z6-parts/`, committed only if the model's file tests pass).
+  Confirmed with its own hand figures: the shaft 65282.295 = pi x 20780, the L 11360;
+  every kept typed length edited in turn; the guard; each repair out as counted.
+  F1: a clicked close within two degrees whose side before the last corner was typed
+  or is parallel to the closing axis moves every corner (the first by 0.75 mm) or
+  leaves the side 1.43 degrees off under a cue that says "vertical": the direction is
+  left in the plan and the solver moves what is free. On `main` too; the class the
+  branch says it ends. F2: ruling 1b's move has no bound (a 40 mm side closed as 60).
+  F3: the L drops its typed 8 where the designer wrote that the 52 should give way.
+  The heavy typed close is back at `main`'s 17.7 s and the changelog gives no figure.
+- **Decision N-168** (two of the three are rules of mine that were incomplete): a
+  close is squared only by moving its last corner alone along a clicked side by no
+  more than the closing side's length x tan 2 degrees; otherwise it is not squared,
+  the cue says degrees, nothing moves, and Return's receipt says so. Square already is
+  ruling 1's case. The length that gives way is the longest of those that run back
+  (the L: 52, 8160 after 60 to 70; the shaft: 12). The clicked-close table gains the
+  side before the last corner as a list. Sent to `close1`'s engineer at 07:43.
+- `status1` committed N-165 at 07:27 (`29f2f423`) and is on its runs; `smalls1` has
+  its repairs committed (`0c4c694f` at 07:32) and is on its runs; `refgone` is still
+  on the runs of its 05:42 commit. The machine's load is about 50 on 18 cores with
+  four workers: every whole run of the app's crate takes over an hour.
+- **Running, four places:** `close1` (N-168); `refgone` (N-162, runs); `status1`
+  (N-165, runs); `smalls1` (N-166, runs). **Waiting for a hand-back:** reviewers Z,
+  AG, AI and AJ. The box of v0.34.2 is 14:00 (N-167). Decisions run to N-168.
