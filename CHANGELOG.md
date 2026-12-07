@@ -466,6 +466,9 @@ engineer who did not write it before it merged (decision N-101).
   now; Return stores each such edge by its own name as it is now, on a Fillet of one edge
   too, and any edge taken away and clicked again is stored so at Return. The row is plain
   after it, the volume the same, and one Undo brings the old name and the notice back.
+  A sketch's notice has no door: its line follows the edge. Its panel offers Use Pick, which
+  asks for the face the sketch lies on, not the edge ("Click the new flat face"), and no
+  Replace Reference; the notice stands for as long as the edge ends elsewhere.
 - *The designer's line drawn again, now.* "Delete Union 1 only": the window's sketch builds;
   Hole 1 and Chamfer 1 fail, which the bar names, and Fillet 1, which now finds its edges, is
   refused by the kernel ("cannot close the corner at (141.114, -3.000, -11.948)"). Line 2 of
