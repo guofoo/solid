@@ -145,6 +145,11 @@ engineer who did not write it before it merged (decision N-101).
   from 60 to 65 mm no longer repeats "The bodies do not touch"; a suppressed Union beside a
   lost bore reads "that is not suppressed"; a worker's report after a new selection follows
   that selection's words; Rebuild no longer says the timed-out failure it is rebuilding.
+  The demo of v0.10 reads "Draft 45 degrees. Extrude 1 failed. This draft closes or
+  crosses an outline before the full height. Use a smaller angle or height" where it read
+  "Draft 45 degrees. Extrude 1 could not be built: This draft ...". A part whose last row
+  failed with nothing built before it is said to show nothing only when the window does
+  not keep its last good body.
 - Known problems: every part's health follows each receipt, so a long status can name
   three parts. A notice that changes only through a revolve or a sketch drag is said once,
   as a report of that edit, not by the comparison with the last settled edit.
