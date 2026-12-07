@@ -42,6 +42,9 @@ pub(crate) struct EdgeEdit {
     /// The words for each edge of the set found with an end it was picked at no longer at it
     /// (N-162), as its row says them.
     unheld: Vec<String>,
+    /// For each edge of the set, in its order: the edge as it is now, by its own name, where it
+    /// was found with such an end. Return keeps it so, which clears the row's notice (N-171, 2).
+    renew: Vec<Option<EdgeSlot>>,
     /// What the status last said: lost and unchecked edges, and whether the body was drawn.
     told: (usize, usize, bool),
 }
@@ -50,7 +53,14 @@ impl EdgeEdit {
     /// The set still means every edge of the part.
     fn every(&self) -> bool { self.every && !self.out.contains(&true) && self.added.is_empty() }
 
-    fn unchanged(&self) -> bool { !self.out.contains(&true) && self.added.is_empty() }
+    /// Nothing taken away or added, and no edge to keep as it is now (N-171, 2).
+    fn unchanged(&self) -> bool { !self.out.contains(&true) && self.added.is_empty() && self.renew.iter().all(Option::is_none) }
+
+    /// What Return stores: the edges of the set, each one found with an end it was picked at no
+    /// longer at it as it is now, by its own name (N-171, 2).
+    fn kept(&self) -> Vec<&EdgeSlot> {
+        self.set().into_iter().enumerate().map(|(i, s)| self.renew.get(i).and_then(Option::as_ref).unwrap_or(s)).collect()
+    }
 
     /// The edges of the set: the stored ones still in it, then the added ones.
     fn set(&self) -> Vec<&EdgeSlot> {
@@ -124,7 +134,7 @@ impl State {
         }).collect();
         self.edge_edit = Some(EdgeEdit {
             id, submitted: false, every: edges.every, out: vec![false; stored.len()], stored,
-            added: Vec::new(), listed: false, lit_on: None, found: Vec::new(), unheld: Vec::new(), told: (0, 0, false),
+            added: Vec::new(), listed: false, lit_on: None, found: Vec::new(), unheld: Vec::new(), renew: Vec::new(), told: (0, 0, false),
         });
         self.begin_visit(false);
         self.repair_view = Some(id);
@@ -149,12 +159,14 @@ impl State {
             if edit.lit_on.take().is_none() { return false; }
             edit.found.clear();
             edit.unheld.clear();
+            edit.renew.clear();
             self.set_tool_parts(Vec::new());
             return true;
         };
         if edit.lit_on.as_ref().is_some_and(|m| Arc::ptr_eq(m, &body.mesh)) { return false; }
         let mesh = body.mesh.clone();
         let mut unheld = Vec::new();
+        let mut renew = Vec::new();
         let (found, lit): (Vec<StoredEdge>, Vec<(u32, P3)>) = if edit.every() {
             (Vec::new(), mesh.every_finish_edge())
         } else {
@@ -163,9 +175,14 @@ impl State {
             let names: Vec<_> = set.iter().map(|s| s.name.clone()).collect();
             let at = mesh.stored_edges(&points, &names, edges.input_pose);
             let others: Vec<_> = names.iter().flatten().collect();
-            for (name, _) in names.iter().zip(&at).filter(|(_, f)| f.lit().is_some()) {
-                let Some(end) = name.as_ref().and_then(|n| mesh.unheld_end(n, &others)) else { continue };
-                if let Some(w) = self.doc.unheld_end_words(&solid_engine::UnheldEnd { owner: edit.id, ..end }) { unheld.push(w); }
+            for (name, f) in names.iter().zip(&at) {
+                let now = f.lit().and_then(|(e, near)| {
+                    let end = name.as_ref().and_then(|n| mesh.unheld_end(n, &others))?;
+                    unheld.extend(self.doc.unheld_end_words(&solid_engine::UnheldEnd { owner: edit.id, ..end }));
+                    let (point, name) = mesh.finish_edge(e, near, edges.input_pose)?;
+                    Some(EdgeSlot { words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name })
+                });
+                renew.push(now);
             }
             let lit = at.iter().filter_map(|f| f.lit()).collect();
             (at, lit)
@@ -177,6 +194,7 @@ impl State {
         let edit = self.edge_edit.as_mut().unwrap();
         edit.found = found;
         edit.unheld = unheld;
+        edit.renew = renew;
         edit.lit_on = Some(mesh);
         let owner = edit.id;
         self.set_edge_operands(owner, hits);
@@ -209,8 +227,10 @@ impl State {
         let lost = edit.lost();
         if lost.is_empty() && edit.unchecked() > 0 { return edges.status_checking(count, edit.unchecked()); }
         let line = edges.status_lost(count, &lost);
-        // An edge found with an end it was picked at no longer at it says so (N-162).
-        if edit.unheld.is_empty() || edit.lit_on.is_none() { line } else { format!("{}. {line}", edit.unheld.join(". ")) }
+        // An edge found with an end it was picked at no longer at it says so, and how Return
+        // keeps it as it is now (N-162, N-171).
+        if edit.unheld.is_empty() || edit.lit_on.is_none() { line }
+        else { format!("{}: {}; Return keeps it as it is now. {line}", edges.name, edit.unheld.join(". ")) }
     }
 
     /// The panel's count while the edges are being changed: "3 edges, 1 lost".
@@ -364,7 +384,7 @@ impl App {
             return message;
         }
         let edit = self.s.edge_edit.as_ref().unwrap();
-        let (points, names): (Vec<_>, Vec<_>) = edit.set().into_iter().map(|s| (s.point, s.name.clone())).unzip();
+        let (points, names): (Vec<_>, Vec<_>) = edit.kept().into_iter().map(|s| (s.point, s.name.clone())).unzip();
         let count = points.len();
         self.s.pending_pattern = None;
         match self.s.edge_set_job(id, points, names) {

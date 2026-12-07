@@ -175,11 +175,12 @@ fn millimetres(v: f64) -> String {
 }
 
 impl Document {
-    /// What a row says of a stored edge found with an end it was picked at no longer at it
-    /// (N-162): "Fillet 1: Extrude 1 edge (Line 4 / Line 5) no longer ends at the top of Box 2
+    /// What a row says of a stored edge found with an end it was picked at, a face of another
+    /// feature, no longer at it (N-162, N-171), after the row's name as the status and the
+    /// panel put it: "Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2
     /// where it was picked; it is rounded from end to end, 100 mm". The end named, and the
-    /// length now; true whether the edge grew (N-158) or only that end's face is no longer
-    /// made (N-151). A sketch's says only the edge's length now ("the edge is 100 mm now"): a
+    /// length now. A face whose feature is gone is named by the feature ("Extrude 2
+    /// (removed)"). A sketch's says only the edge's length now ("the edge is 100 mm now"): a
     /// line drawn on a whole edge runs its length, an arc on a rim that became whole keeps its
     /// extent (N-142). None for a row that is not a Fillet, a Chamfer or a sketch.
     pub fn unheld_end_words(&self, end: &solid_engine::UnheldEnd) -> Option<String> {
@@ -194,8 +195,9 @@ impl Document {
         let mut edge = end.name.clone();
         self.describe_pick(&mut edge);
         let mut at: Vec<String> = end.missing.iter().map(|face| {
-            if self.item(face.item).is_none() && !end.name.removed_owners.contains_key(&face.item) {
-                return "a face that is no longer made".to_owned();
+            if self.item(face.item).is_none() {
+                return end.name.removed_owners.get(&face.item)
+                    .map_or_else(|| "a face that is no longer made".to_owned(), |owner| format!("{owner} (removed)"));
             }
             let mut one = PickName::new(vec![face.clone()], String::new());
             one.removed_owners = end.name.removed_owners.clone();
@@ -209,7 +211,6 @@ impl Document {
             }
         }).collect();
         at.dedup();
-        Some(format!("{}: {} no longer ends at {} where it was picked; {now}",
-            item.name, edge.description, at.join(" and ")))
+        Some(format!("{} no longer ends at {} where it was picked; {now}", edge.description, at.join(" and ")))
     }
 }

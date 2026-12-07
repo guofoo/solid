@@ -735,7 +735,11 @@ impl State {
         for end in ends.iter().filter(|u| u.owner == id) {
             if let Some(w) = self.doc.unheld_end_words(end).filter(|w| !words.contains(w)) { words.push(w); }
         }
-        (!words.is_empty()).then(|| words.join(". "))
+        if words.is_empty() { return None; }
+        // A Fillet's or a Chamfer's door: Return in Edges keeps the edge as it is now (N-171, 2).
+        // A sketch's line follows its edge and has none.
+        let door = matches!(item.kind, Kind::Fillet { .. } | Kind::Chamfer { .. });
+        Some(words.join(". ") + if door { ". Open Edges and press Return to keep it as it is now" } else { "" })
     }
 
     /// The entries this row made that its last build left out because they have nothing to

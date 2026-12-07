@@ -1057,7 +1057,9 @@ fn unheld_in(d: &Document, h: &HistoryBuild) -> Vec<String> {
     let mut words: Vec<String> = vec![];
     for row in h.rows.values() {
         for end in row.mesh.iter().flat_map(|m| &m.unheld_ends) {
-            if let Some(w) = d.unheld_end_words(end).filter(|w| !words.contains(w)) { words.push(w); }
+            // Each after its row's name, as the status says it.
+            let Some(w) = d.unheld_end_words(end).map(|w| format!("{}: {w}", d.item(end.owner).unwrap().name)) else { continue };
+            if !words.contains(&w) { words.push(w); }
         }
     }
     words.sort();
@@ -1091,7 +1093,7 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
     };
     let (g1, g1_box) = ("Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm",
         "Fillet 1: Box 1 edge (front / top) no longer ends at the wall of Cylinder 1 where it was picked; it is rounded from end to end, 44 mm");
-    let gone = "Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the wall of Cylinder 1 (removed) where it was picked; it is rounded from end to end, 100 mm";
+    let gone = "Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at Cylinder 1 (removed) where it was picked; it is rounded from end to end, 100 mm";
     // (cell, document, what its rows say, its volume, by hand)
     let cells: Vec<(&str, Document, Vec<&str>, f64)> = vec![
         ("the bracket as made (Length 1 50)", bracket_at(50.), vec![], 96115.921),
@@ -1102,6 +1104,10 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
         ("G1: the Box form", open_07("p1-1-block-left-end-past-hole.solid"), vec![g1_box], 35200. - 44. * ROUND_2),
         ("the hole deleted", hole_deleted().d, vec![gone], 80000. - 500. - 100. * ROUND_2),
         ("a piece still a piece", block(&[LEFT]).d, vec![], f64::NAN),
+        // N-171 (H1): an end on the edge's own feature drawn again says nothing. The link's
+        // Sketch 1, curve 5 (the line at the end of the rim Sketch 4 holds) deleted and drawn
+        // again on its own ends: the part as saved, to the last digit.
+        ("H1: the link, Sketch 1's curve 5 drawn again", link_curve_5_redrawn(), vec![], 58163.4913),
         ("an edge picked whole", block(&[[0., -20., 0.]]).d, vec![], 80000. - 500. - std::f64::consts::PI * 25. * 20. / 2. - 100. * ROUND_2),
     ];
     let mut differ = vec![];
@@ -1112,6 +1118,15 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
         assert!(by_hand.is_nan() || (b.volumes[0] - by_hand).abs() < 1e-3, "{cell}: {} by hand {by_hand}", b.volumes[0]);
     }
     assert!(differ.is_empty(), "{}", differ.join("\n"));
+}
+
+/// The link (by-hand 10) with Sketch 1's curve 5 deleted and drawn again, as the table's
+/// "curve 5 redrawn" would (review AG's H1).
+fn link_curve_5_redrawn() -> Document {
+    let mut d = open("link.solid");
+    let s = by_name(&d, "Sketch 1");
+    redraw(&mut d, s, 5, false).unwrap();
+    d
 }
 
 /// Until the edge is picked again (N-162): the hole deleted, the edge picked again on the body

@@ -1933,10 +1933,10 @@ mod circular_axis;
 fn a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice() {
     let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
     for (file, rows) in [
-        ("s1-h0-left-line-dragged-to-6.solid", vec![("Fillet 1", "Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm")]),
+        ("s1-h0-left-line-dragged-to-6.solid", vec![("Fillet 1", "Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm. Open Edges and press Return to keep it as it is now")]),
         ("b1-bracket-circle-60.solid", vec![
-            ("Sketch 4", "Sketch 4: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now"),
-            ("Fillet 1", "Fillet 1: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm")]),
+            ("Sketch 4", "Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now"),
+            ("Fillet 1", "Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now")]),
         ("b0-bracket-circle-50.solid", vec![]),
     ] {
         let mut s = State::default();

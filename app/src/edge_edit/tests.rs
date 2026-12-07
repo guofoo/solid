@@ -934,3 +934,68 @@ fn edges_finish_answered_without_names_keeps_the_untouched_name() {
     let hand = 40. * 28. * 38. - 40. * (1. - PI / 4.);
     assert!(built.exact && close(built.volume, hand), "{} against {hand}", built.volume);
 }
+
+/// N-171 (2), review AG's H2 by its steps through the panel: on G1's part (the block's left
+/// line dragged past the hole, Fillet 1's piece found as the 44 mm edge left), Edges says the
+/// edge ends elsewhere and how Return keeps it. Another edge added, the lit one taken away and
+/// clicked again, the other taken away, Return: the file holds the edge's own name, the row is
+/// plain, the volume is the same. Then the shortest door: Edges and Return alone. One Undo
+/// brings the old name back.
+#[test]
+fn one_edges_session_keeps_an_edge_that_ends_elsewhere_as_it_is_now() {
+    let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
+    for shortest in [false, true] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.s.doc = solid_model::Document::open(&parts.join("s1-h0-left-line-dragged-to-6.solid")).unwrap();
+        let f = app.s.doc.items().iter().find(|i| i.name == "Fillet 1").unwrap().id;
+        let input = app.s.doc.finish_edges(f).unwrap().input;
+        let old = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+        let mesh = exact_input(&mut app, input);
+        assert!(mesh.unheld_end(&old, &[]).is_some(), "the stored piece ends elsewhere");
+        let before = volume(&app.s.doc, f);
+        assert!(close(before, 34700. - 44. * (4. - PI)), "{before}");
+        // The part as the window holds it: the row says it, with the door.
+        let root = combine::root_of(&app.s.doc, f).unwrap().id;
+        let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(root).unwrap()).unwrap();
+        app.s.accept_body(root, Ok(part));
+        assert!(app.s.tree_rows().iter().any(|r| r.id == f && r.name == "Fillet 1 (ends elsewhere)"));
+        assert!(app.s.row_notes(f).is_some_and(|(_, w)| w.ends_with("Open Edges and press Return to keep it as it is now")), "{:?}", app.s.row_notes(f));
+        app.s.set_input_rows(vec![f]);
+        app.command(&mut cx, Command::EditEdges);
+        let entered = status(&app, &cx);
+        assert!(entered.starts_with("Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm; Return keeps it as it is now. Fillet 1: 1 edge."), "{entered}");
+        assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
+        if !shortest {
+            let lit = app.s.inputs().parts()[0];
+            let Part::Edge(e) = lit.part else { panic!("an edge is lit") };
+            let other = mesh.every_finish_edge().into_iter().find(|(o, _)| *o != e).unwrap();
+            let other = PickedPart { body: input, part: Part::Edge(other.0), point: other.1, normal: [0.; 3] };
+            app.command(&mut cx, Command::Part(Some(other), false));
+            assert!(status(&app, &cx).starts_with("Picked: "), "{}", status(&app, &cx));
+            assert_eq!(count(&app, &cx), "2 edges, 1 ending elsewhere");
+            app.command(&mut cx, Command::Part(Some(lit), false));
+            assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
+            app.command(&mut cx, Command::Part(Some(lit), false));
+            assert!(status(&app, &cx).starts_with("Picked: "), "{}", status(&app, &cx));
+            app.command(&mut cx, Command::Part(Some(other), false));
+            assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
+            assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
+        }
+        finish_with_round(&mut app, &mut cx);
+        assert!(status(&app, &cx).starts_with("Building Fillet 1 with 1 edge"), "{}", status(&app, &cx));
+        answered(&mut app, &mut cx);
+        assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds");
+        let kept = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+        assert_ne!(kept, old);
+        let mesh = exact_input(&mut app, input);
+        assert!(mesh.unheld_end(&kept, &[]).is_none(), "the edge's own name: {kept:?}");
+        assert_eq!(reopened(&app.s.doc).finish_edges(f).unwrap().names[0].as_ref(), Some(&kept), "the file holds it");
+        assert!(app.s.bodies.get(&root).is_some_and(|b| b.current), "the round drew the part again");
+        assert!(app.s.row_notes(f).is_none(), "{:?}", app.s.row_notes(f));
+        assert!(app.s.tree_rows().iter().any(|r| r.id == f && r.name == "Fillet 1"));
+        let after = volume(&app.s.doc, f);
+        assert!(close(after, before), "{after} against {before}");
+        app.command(&mut cx, Command::Undo);
+        assert_eq!(app.s.doc.finish_edges(f).unwrap().names[0].as_ref(), Some(&old), "one Undo brings the old name back");
+    }
+}

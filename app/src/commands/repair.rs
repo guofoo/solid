@@ -61,6 +61,9 @@ impl State {
 
     pub(crate) fn operand_panel_note(&self, note: &str) -> String {
         if self.visit.is_some() || self.editor.is_some() { return note.to_owned(); }
+        // A row whose edge ends elsewhere (N-162) has nothing to repair: no Use Pick for it.
+        let row = self.properties_row().filter(|row| !row.1).map(|row| row.0);
+        if row.and_then(|id| self.unheld_end_words(id)).is_some_and(|words| note.ends_with(&words)) { return note.to_owned(); }
         let order = self.properties_row().filter(|row| !row.1).and_then(|(id, _)| self.repair_instruction(id));
         match order {
             Some(order) if note.is_empty() => order,
