@@ -617,3 +617,15 @@ in after midnight is kept here.
   engineers of `close1` (winding down), `status1` (runs), `refgone` (rule-outs and
   runs). **Waiting for a place, in this order:** the fresh engineer of `close1`;
   review AJ's second read of `smalls1`. Decisions run to N-172. Load 113 to 126.
+
+## State at 10:22 by the clock: the fresh engineer of `close1` started
+
+- The first engineer handed back at 10:22 and is released (`close1-handback.md`, its
+  last section: the worktree clean at `38709520`; its whole run of the app's crate
+  stopped at 1022 of about 1036 passed, none failed; what the next engineer should
+  know). The **fresh engineer** (a Claude subagent, Opus 5.5, high effort, who wrote
+  none of it) started at 10:22 in `.worktrees/v015` with `close1-brief-4.md`.
+- **At work, five:** review AG (`refgone`, fourth read); review AI (`status1`, third
+  read); the engineers of `status1` (runs), `refgone` (rule-outs and runs) and
+  `close1` (the fresh one). **Waiting for a place:** review AJ's second read of
+  `smalls1`; review Z's ninth read of `close1` when its code is settled.
