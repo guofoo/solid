@@ -70,6 +70,11 @@ impl Drawing {
             Some(a) if a == 90. || a == 270. => Some(Axis::Vertical),
             Some(_) => None,
             None if free => None,
+            // Within the snap's reach of the corner both axes are in reach and a pixel turns the
+            // pointer's way by degrees: there a pointer within one pixel of an axis shows it
+            // (N-160, 4).
+            None if distance(from, pointer) <= self.reach => near_axis(from, pointer, self.reach / 8.)
+                .or_else(|| relations::square_within(from, pointer, self.reach)),
             None => relations::square_within(from, pointer, self.reach),
         };
         let (sin, cos) = match (angle, axis) {
@@ -269,7 +274,7 @@ impl Drawing {
         if self.tool != SketchTool::Line || !matches!(self.arc_stage, ArcStage::Straight) { return None; }
         let (&start, &last) = self.corners.first().zip(self.corners.last())?;
         // A point of the sketch lying where the last corner is: the click joins them (ruling 4).
-        if !self.near_last_click && at == last && self.blank_joins.is_some() { return None; }
+        if !self.near_last_click && at == last && self.blank_joins { return None; }
         if self.near_last_click || at == last {
             return Some(stay(self.corners.len()));
         }
@@ -315,8 +320,7 @@ impl Drawing {
     /// squared, so that the corner it started from does not move; `p` where it is not squared,
     /// on a corner of the chain (a close, or a refusal), or where no straight segment is next.
     pub(crate) fn squared_click(&self, p: P2, free: bool) -> P2 {
-        if !matches!(self.tool, SketchTool::Line | SketchTool::Path) || !matches!(self.arc_stage, ArcStage::Straight)
-            || self.is_corner(p) || self.blank_held {
+        if !self.squares_clicks() || self.is_corner(p) {
             return p;
         }
         match self.corners.last() {
@@ -325,28 +329,38 @@ impl Drawing {
         }
     }
 
-    /// Whether a click with the field blank on the sketch's point `point`, at `at`, puts the
-    /// chain's last corner on it and ends the line (N-157, ruling 4): the point lies where the
-    /// last corner is (a typed end that landed on it is not tied to it, N-147) and is not that
-    /// corner's own.
-    pub(crate) fn click_joins(&self, at: P2, point: Option<u32>) -> bool {
-        let (Some(point), Some(&last)) = (point, self.corners.last()) else { return false };
-        self.tool == SketchTool::Line && matches!(self.arc_stage, ArcStage::Straight) && !self.segments.is_empty()
-            && !self.near_last_click && distance(at, last) <= JOIN_DISTANCE
-            && self.placements.last().is_none_or(|(_, placement)| placement.point != Some(point))
+    /// Whether the next click with the field blank makes a straight segment the two degrees can
+    /// square: the Line's or the Path's straight stage, a chain in work.
+    pub(crate) fn squares_clicks(&self) -> bool {
+        matches!(self.tool, SketchTool::Line | SketchTool::Path) && matches!(self.arc_stage, ArcStage::Straight)
+            && self.in_progress()
     }
 
-    /// The click of `click_joins`: the last corner goes on `point` (tied to it when the chain is
-    /// added) and the chain ends there, as a double click ends it.
-    pub(crate) fn join_last(&mut self, at: P2, point: u32) -> Effect {
+    /// Whether a click with the field blank on something point-like (a point of the sketch, the
+    /// origin, an end or centre of the part's edge) at `at` puts the chain's last corner on it and
+    /// ends the line (N-157, ruling 4; N-160, 3): it lies where the last corner is (a typed end
+    /// that landed on it is not tied to it, N-147) and that corner's own click did not already
+    /// land there.
+    pub(crate) fn click_joins(&self, at: P2) -> bool {
+        let Some(&last) = self.corners.last() else { return false };
+        self.tool == SketchTool::Line && matches!(self.arc_stage, ArcStage::Straight) && !self.segments.is_empty()
+            && !self.near_last_click && distance(at, last) <= JOIN_DISTANCE
+            && self.placements.last().is_none_or(|&(p, placement)| p != at || placement.free)
+    }
+
+    /// The click of `click_joins`: the last corner goes on what lies at `at` (`placement`, and
+    /// the part's `part` snaps), tied to it when the chain is added, and the chain ends there, as
+    /// a double click ends it.
+    pub(crate) fn join_last(&mut self, at: P2, placement: Placement, part: Vec<crate::part_sketch::Snap>) -> Effect {
         let last = self.corners.len() - 1;
         self.corners[last] = at;
         if let Some(Segment::Line { to } | Segment::Arc { to, .. }) = self.segments.last_mut() { *to = at; }
         let index = self.segments.len() - 1;
         if let Some((_, line)) = self.made.iter_mut().find(|(i, _)| *i == index) { line.to = at; }
-        if let Some(placement) = self.placements.last_mut() {
-            *placement = (at, Placement { point: Some(point), free: false });
-        }
+        let i = self.placements.len().saturating_sub(1);
+        if let Some(last) = self.placements.last_mut() { *last = (at, placement); }
+        self.part_snaps.retain(|(k, _)| *k != i);
+        self.part_snaps.extend(part.into_iter().map(|snap| (i, snap)));
         self.finish_path(None)
     }
 
@@ -410,6 +424,12 @@ pub(crate) fn shape_words(tool: SketchTool, shape: &Shape) -> String {
 fn click_line(from: P2, pointer: P2, free: bool) -> (P2, Option<Axis>) {
     let axis = if free { None } else { relations::square(from, pointer) };
     (on_axis(from, pointer, axis), axis)
+}
+
+/// The axis through `from` that `p` lies within `within` of, the nearer of the two.
+fn near_axis(from: P2, p: P2, within: f64) -> Option<Axis> {
+    let (dx, dy) = ((p[0] - from[0]).abs(), (p[1] - from[1]).abs());
+    if dy <= within && dx > dy { Some(Axis::Horizontal) } else if dx <= within && dy > dx { Some(Axis::Vertical) } else { None }
 }
 
 fn on_axis(from: P2, p: P2, axis: Option<Axis>) -> P2 {

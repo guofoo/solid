@@ -75,13 +75,17 @@ pub struct Drawing {
     /// Where a click with the field blank would put its point, as the view answers for the
     /// pointer now (N-150); none where it was not asked, and then the pointer.
     blank_at: Option<P2>,
-    /// The sketch's point a click with the field blank would put the last corner on, ending
-    /// the line (N-157, ruling 4), as the cue found it.
-    pub(crate) blank_joins: Option<u32>,
-    /// A click with the field blank lands on something that holds its point (a point of the
-    /// sketch or the part, the origin, a curve or an edge; an axis does not): it is not squared
-    /// off that place, so that its corner is where the cue said it goes (N-157, ruling 2), as
-    /// the cue found it.
+    /// What a click with the field blank lands on, as the cue decided it (`App::land_click`,
+    /// N-160): its place is `blank_at`. The click takes this answer; it does not work it out
+    /// again.
+    pub(crate) blank_on: Option<on_curve::OnCurve>,
+    /// Whether the cue decided the click's landing (`blank_on`, `blank_at`) for the click now.
+    pub(crate) blank_decided: bool,
+    /// The click puts the last corner on what lies there (a point of the sketch, the origin, an
+    /// end of the part's edge) and ends the line (N-157, ruling 4; N-160, 3).
+    pub(crate) blank_joins: bool,
+    /// The click lands on what holds its point there and is not squared off that place (N-160,
+    /// 2): its corner is where the cue said it goes.
     pub(crate) blank_held: bool,
 }
 
@@ -216,7 +220,9 @@ impl Drawing {
     pub fn hover(&mut self, p: P2) {
         self.pointer = Some(p);
         self.blank_at = None;
-        self.blank_joins = None;
+        self.blank_on = None;
+        self.blank_decided = false;
+        self.blank_joins = false;
     }
     /// The snap reach the view reports at the pointer, and whether the pointer is free (Alt).
     pub fn set_reach(&mut self, reach: f64, free: bool) {

@@ -748,6 +748,36 @@ fn within_reach_of_the_last_corner_a_typed_size_goes_the_pointer_s_way() {
     assert!(near(chain[1].1, [20., -22.], 1e-9), "{chain:?}");
 }
 
+/// N-160, ruling 4 (review AF's F5): there the pointer a fraction of a pixel off the axis through
+/// the corner goes along it, squared as every typed segment is. 2 mm below the corner and 0.1 mm
+/// (a third of a pixel) to the side went at -87.18 degrees; 0.6 mm (2 pixels) to the side it
+/// still goes the pointer's way.
+#[test]
+fn within_reach_of_the_last_corner_a_typed_size_a_pixel_off_an_axis_goes_along_it() {
+    for (pointer, said, end) in [([20.1, -22.], "Segment 2 mm, vertical, 2 corners", [20., -22.]),
+        ([19.9, -22.], "Segment 2 mm, vertical, 2 corners", [20., -22.]),
+        ([22., -20.1], "Segment 2 mm, horizontal, 2 corners", [22., -20.])] {
+        let (mut cx, mut app, id) = open();
+        click(&mut cx, &mut app, [0., -20.]);
+        click(&mut cx, &mut app, [20., -20.]);
+        hover(&mut cx, &mut app, AWAY);
+        app.sketch_hover_at(&mut cx, pointer, [20., -20.], Snap::Grid, REACH);
+        type_in(&mut cx, &mut app, "2");
+        assert_eq!(status(&cx, &app), said, "{pointer:?}");
+        return_in_field(&mut cx, &mut app, "2");
+        finish(&mut cx, &mut app);
+        let chain = lines(&app, id);
+        assert!(near(chain[1].1, end, 1e-9), "{pointer:?}: {chain:?}");
+    }
+    let (mut cx, mut app, _) = open();
+    click(&mut cx, &mut app, [0., -20.]);
+    click(&mut cx, &mut app, [20., -20.]);
+    hover(&mut cx, &mut app, AWAY);
+    app.sketch_hover_at(&mut cx, [20.6, -22.], [20., -20.], Snap::Grid, REACH);
+    type_in(&mut cx, &mut app, "2");
+    assert!(status(&cx, &app).contains(" degrees"), "{}", status(&cx, &app));
+}
+
 /// Ruling 5b's edge: nearer than 2 of the 8 pixels the pointer still rests where it clicked, and
 /// the rounding of that click is no direction: a size typed there goes at 0 degrees, as before.
 /// Nor does the rule turn a Rectangle typed at its first corner (the v0.10 demo's funnel: "20 20"

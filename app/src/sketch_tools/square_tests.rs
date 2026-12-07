@@ -757,3 +757,366 @@ mod squared_clicks {
         assert_eq!(saved_lines(&saved, id), [([-70., -30.], [-40., -30.]), ([-40., -30.], [-39., -10.])]);
     }
 }
+
+
+/// N-160, ruling 1: one answer for a click with the field empty. For every click (i) the corner
+/// stored is the point the cue drew and named, (ii) the corner the segment starts from is where
+/// it was, in the saved file, (iii) the relations made are those the cue named and no other: a
+/// direction only where it said "horizontal" or "vertical", a tie only where it said "goes on".
+/// And the answer is ruling 2's: on nothing the two degrees square the click; on something
+/// point-like (a point of the sketch, the origin, an end of the part's edge) it lands there and
+/// is not squared; on something long (an axis, a line of the sketch, the part's edge) where the
+/// square place lies on it, both; otherwise the nearer to the pointer's own place answers, the
+/// squared line (squared, tied to nothing) or the thing (on it, not squared).
+///
+/// The table is generated from its lists: what the pointer lands on (nothing; an axis, a line of
+/// the sketch and the part's edge, each running along the segment and across it; a point; the
+/// origin; an end of the part's edge) by the segment (exactly square; 1 mm off at 30 mm, within
+/// 2 degrees; 6 mm off, not) by the start (on that thing, 1 mm off it, 20 mm off: for a thing
+/// across the segment, its distance along it; for a point, the point's distance from the square
+/// line) by horizontal and vertical. Each cell's answer is worked out by hand from the scene (what
+/// lies within the view's 8 pixels of the pointer) and read from the cue, the drawing and the
+/// saved file. `main` stored (5,1) then a click on the axis at (35,0) as (5,0)-(35,0).
+mod landing {
+    use super::super::relations::{square, Axis};
+    use super::super::stay_tests::{cue, drawing, finish, hover, in_progress, line_tool, open, press, press_as, return_in_field, status, type_in, viewport, REACH};
+    use crate::{App, Command};
+    use makepad_widgets::*;
+    use solid_engine::{Constraint, Curve, Engine, MeshEngine, P2};
+    use solid_model::{Document, ItemId};
+    use solid_viewport::{Snap, ViewportAction};
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum On { Nothing, AxisAlong, AxisAcross, LineAlong, LineAcross, EdgeAlong, EdgeAcross, Point, Origin, EdgeEnd }
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Seg { Square, WithinTwo, Not }
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Start { On, MmOff, Far }
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Dir { H, V }
+
+    const ONS: [On; 10] = [On::Nothing, On::AxisAlong, On::AxisAcross, On::LineAlong, On::LineAcross, On::EdgeAlong,
+        On::EdgeAcross, On::Point, On::Origin, On::EdgeEnd];
+    const SEGS: [Seg; 3] = [Seg::Square, Seg::WithinTwo, Seg::Not];
+    const STARTS: [Start; 3] = [Start::On, Start::MmOff, Start::Far];
+
+    /// What lies in the scene for the view to snap to and the document to tie to.
+    struct Scene {
+        points: Vec<P2>,
+        /// Lines: two ends, and whether the line runs on past them (an axis).
+        lines: Vec<(P2, P2, bool)>,
+    }
+
+    fn face_sketch(app: &mut App, id: ItemId) {
+        let stock = app.s.doc.add(solid_model::ShapeKind::Box);
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        app.s.doc.attach_sketch(id, stock, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
+        app.s.part_sketches.insert(id, crate::part_sketch::Support::on_face(&mesh, &name, frame).unwrap());
+    }
+
+    fn scene(app: &App, id: ItemId) -> Scene {
+        let sk = crate::features::sketch(&app.s.doc, id).unwrap();
+        let g = app.s.doc.sketch_geometry(id).unwrap();
+        let mut points: Vec<P2> = sk.points.iter().filter(|(k, _)| !sk.is_datum_point(*k)).map(|(_, p)| *p).collect();
+        if !points.contains(&[0.; 2]) { points.push([0.; 2]); }
+        let mut lines = vec![([-1., 0.], [1., 0.], true), ([0., -1.], [0., 1.], true)];
+        for (k, c) in &g.curves {
+            if sk.datum_axis(*k).is_some() { continue; }
+            if let (Curve::Line { .. }, Some((a, b))) = (c, c.ends()) {
+                let at = |q| g.points.iter().find(|(p, _)| *p == q).unwrap().1;
+                lines.push((at(a), at(b), false));
+            }
+        }
+        if let Some(support) = app.s.part_sketches.get(&id) {
+            for c in support.edges.iter().filter_map(|e| e.curve) {
+                if let Some([a, b]) = c.ends() {
+                    for p in [a, b] { if !points.contains(&p) { points.push(p); } }
+                    if !lines.contains(&(a, b, false)) && !lines.contains(&(b, a, false)) { lines.push((a, b, false)); }
+                }
+            }
+        }
+        Scene { points, lines }
+    }
+
+    fn to_line(p: P2, (a, b, endless): (P2, P2, bool)) -> (f64, P2) {
+        let v = [b[0] - a[0], b[1] - a[1]];
+        let t = ((p[0] - a[0]) * v[0] + (p[1] - a[1]) * v[1]) / (v[0] * v[0] + v[1] * v[1]);
+        let t = if endless { t } else { t.clamp(0., 1.) };
+        let q = [a[0] + t * v[0], a[1] + t * v[1]];
+        ((p[0] - q[0]).hypot(p[1] - q[1]), q)
+    }
+
+    /// The view's snap of the pointer: the nearest point within its 8 pixels, else the place.
+    fn snap(scene: &Scene, p: P2) -> (P2, Snap) {
+        scene.points.iter().enumerate().map(|(i, q)| (i, (q[0] - p[0]).hypot(q[1] - p[1])))
+            .filter(|(_, d)| *d <= REACH).min_by(|a, b| a.1.total_cmp(&b.1))
+            .map_or((p, Snap::Grid), |(i, _)| (scene.points[i], Snap::Point(i)))
+    }
+
+    fn hover_at(cx: &mut Cx, app: &mut App, p: P2) {
+        let (point, snap) = snap(&scene(app, app.s.editor.as_ref().unwrap().id), p);
+        app.sketch_hover_at(cx, p, point, snap, REACH);
+    }
+
+    fn click_at(cx: &mut Cx, app: &mut App, p: P2) {
+        hover_at(cx, app, p);
+        let (point, snap) = snap(&scene(app, app.s.editor.as_ref().unwrap().id), p);
+        viewport(cx, app, ViewportAction::SketchClick { point, raw: p, reach: REACH, snap, additive: false, double: false });
+    }
+
+    /// The answer by hand: the corner, whether it is tied, whether it gets a direction.
+    #[derive(Debug, PartialEq)]
+    struct Answer { corner: P2, tied: bool, direction: bool }
+
+    /// What the document finds under the pointer is its own table's (`on_curve::tests`); the
+    /// answer from it is worked out here by hand.
+    fn by_hand(app: &App, scene: &Scene, from: P2, p: P2) -> Result<Answer, String> {
+        let axis = square(from, p);
+        let on_axis = |q: P2| match axis {
+            Some(Axis::Horizontal) => [q[0], from[1]],
+            Some(Axis::Vertical) => [from[0], q[1]],
+            None => q,
+        };
+        let squared = on_axis(p);
+        let exact = |q: P2| match square(from, q) {
+            Some(Axis::Horizontal) => q[1] == from[1],
+            Some(Axis::Vertical) => q[0] == from[0],
+            None => false,
+        };
+        let (point, snapped) = snap(scene, p);
+        let Some(on) = app.s.on_curve_at(p, point, REACH, snapped) else {
+            return Ok(Answer { corner: squared, tied: false, direction: axis.is_some() });
+        };
+        use crate::sketch_tools::on_curve::Tie;
+        let long = |t: &Tie| matches!(t, Tie::Axis(_) | Tie::Curve(_) | Tie::Edge(_, solid_model::EdgeAnchor::Curve));
+        if on.ties.len() != 1 || !long(&on.ties[0]) {
+            return Ok(Answer { corner: on.at, tied: true, direction: exact(on.at) });
+        }
+        // The square place on the same line as the thing's place: both.
+        let lies_on = |s: P2| scene.lines.iter().any(|&l| to_line(s, l).0 < 1e-9 && to_line(on.at, l).0 < 1e-9);
+        if axis.is_some() && lies_on(squared) { return Ok(Answer { corner: squared, tied: true, direction: true }); }
+        let to_square = match axis {
+            Some(Axis::Horizontal) => (p[1] - from[1]).abs(),
+            Some(Axis::Vertical) => (p[0] - from[0]).abs(),
+            None => f64::INFINITY,
+        };
+        let to_thing = (p[0] - on.at[0]).hypot(p[1] - on.at[1]);
+        if to_square <= to_thing { Ok(Answer { corner: squared, tied: false, direction: true }) }
+        else { Ok(Answer { corner: on.at, tied: true, direction: exact(on.at) }) }
+    }
+
+    /// The scene, the start and the pointer of a cell.
+    fn set_up(on: On, seg: Seg, start: Start, dir: Dir) -> (Cx, App, ItemId, P2, P2) {
+        let (mut cx, mut app, id) = open();
+        let t = match start { Start::On => 0., Start::MmOff => 1., Start::Far => 20. };
+        let o = match seg { Seg::Square => 0., Seg::WithinTwo => 1., Seg::Not => 6. };
+        let path = |app: &mut App, a: P2, b: P2| { app.s.doc.sketch_add_path(id, a, &[solid_engine::Segment::Line { to: b }], &[]).unwrap(); };
+        let h = dir == Dir::H;
+        let (s, p) = match on {
+            On::Nothing => if h { ([-70., -30.], [-40., -30. + o]) } else { ([-70., -60.], [-70. + o, -30.]) },
+            On::AxisAlong => if h { ([5., t], [35., t - o]) } else { ([t, 5.], [t - o, 35.]) },
+            On::AxisAcross => if h { ([-30. - t, 7.], [-t, 7. + o]) } else { ([7., -30. - t], [7. + o, -t]) },
+            On::LineAlong => if h {
+                path(&mut app, [-30., -30.], [30., -30.]);
+                ([-16., -30. + t], [14., -30. + t - o])
+            } else {
+                path(&mut app, [40., -30.], [40., 30.]);
+                ([40. + t, -21.], [40. + t - o, 9.])
+            },
+            On::LineAcross => if h {
+                path(&mut app, [50., -45.], [50., -15.]);
+                ([20. - t, -30.], [50. - t, -30. + o])
+            } else {
+                path(&mut app, [-45., 50.], [-15., 50.]);
+                ([-30., 20. - t], [-30. + o, 50. - t])
+            },
+            On::Point => if h {
+                path(&mut app, [42., -43.], [35., -30.]);
+                ([5., -30. - t], [35., -30. - t + o])
+            } else {
+                path(&mut app, [-43., 42.], [-30., 35.]);
+                ([-30. - t, 5.], [-30. - t + o, 35.])
+            },
+            On::Origin => if h { ([-30., -t], [0., -t + o]) } else { ([-t, -30.], [-t + o, 0.]) },
+            On::EdgeAlong | On::EdgeAcross | On::EdgeEnd => {
+                face_sketch(&mut app, id);
+                match (on, h) {
+                    // The part's top face is 40 x 30, its corners at (+-20, +-15).
+                    (On::EdgeAlong, true) => ([-16., 15. + t], [14., 15. + t - o]),
+                    (On::EdgeAlong, false) => ([20. + t, -21.], [20. + t - o, 9.]),
+                    (On::EdgeAcross, true) => ([-10. - t, 3.], [20. - t, 3. + o]),
+                    (On::EdgeAcross, false) => ([7., -15. - t], [7. + o, 15. - t]),
+                    (_, true) => ([-10., 15. - t], [20., 15. - t + o]),
+                    (_, false) => ([20. + t, -45.], [20. + t + o, -15.]),
+                }
+            }
+        };
+        line_tool(&mut cx, &mut app);
+        (cx, app, id, s, p)
+    }
+
+    fn save(cx: &mut Cx, app: &mut App, name: &str) -> Document {
+        let place = crate::tests::temp_place::TempPlace::new(name);
+        let path = place.join(format!("{name}.solid"));
+        app.s.path = Some(path.clone());
+        assert!(app.command(cx, Command::Save));
+        crate::tests::wait_for_file(cx, app);
+        Document::open(&path).unwrap()
+    }
+
+    fn cell(on: On, seg: Seg, start: Start, dir: Dir) -> Result<(), String> {
+        let (mut cx, mut app, id, s, p) = set_up(on, seg, start, dir);
+        let before: Vec<u32> = app.s.doc.sketch_geometry(id).unwrap().constraints.iter().map(|(k, _)| *k).collect();
+        click_at(&mut cx, &mut app, s);
+        let from = *drawing(&app).corners.first().ok_or("the start placed nothing")?;
+        // Away, so that the next click is not on the last one's place.
+        hover_at(&mut cx, &mut app, [from[0] + 13., from[1] + 17.]);
+        hover_at(&mut cx, &mut app, p);
+        let want = by_hand(&app, &scene(&app, id), from, p)?;
+        let lines = scene(&app, id).lines;
+        let cued = cue(&cx, &app);
+        let said_direction = cued.status.contains(", horizontal") || cued.status.contains(", vertical");
+        let said_tie = cued.status.contains("goes on") || cued.status.contains("puts the last corner on");
+        let end = cued.end.ok_or_else(|| format!("no segment cued: {:?}", cued.status))?;
+        let near = |a: P2, b: P2| (a[0] - b[0]).abs() <= 1e-9 && (a[1] - b[1]).abs() <= 1e-9;
+        if !near(end, want.corner) || said_direction != want.direction || said_tie != want.tied {
+            return Err(format!("the cue {:?} drew to {end:?}; by hand {want:?}", cued.status));
+        }
+        click_at(&mut cx, &mut app, p);
+        finish(&mut cx, &mut app);
+        let _ = status(&cx, &app);
+        let saved = save(&mut cx, &mut app, &format!("landing-{on:?}-{seg:?}-{start:?}-{dir:?}"));
+        let g = saved.sketch_geometry(id).unwrap();
+        let datum = |q: u32| crate::features::sketch(&saved, id).unwrap().is_datum_point(q);
+        let at = |q: u32| g.points.iter().find(|(k, _)| *k == q).unwrap().1;
+        // (i) and (ii): the side from the start, where it was, to the cue's point.
+        let Some(&(line, (a, b))) = g.curves.iter().filter_map(|(k, c)| match c {
+            Curve::Line { .. } => c.ends().map(|e| (*k, e)),
+            _ => None,
+        }).collect::<Vec<_>>().iter().find(|(_, (a, b))| near(at(*a), from) && near(at(*b), end)) else {
+            let all: Vec<_> = g.curves.iter().filter_map(|(_, c)| c.ends()).map(|(a, b)| (at(a), at(b))).collect();
+            return Err(format!("no saved side {from:?}-{end:?} (cue {:?}); saved {all:?}", cued.status));
+        };
+        // (iii): what the commit added is the start's own ties, the side's direction where the cue
+        // said one, and the end's ties where it said one.
+        let mut direction = false;
+        let mut tied = g.curves.iter().any(|(k, c)| *k != line && c.ends().is_some_and(|(x, y)| x == b || y == b));
+        for (k, c) in g.constraints.iter().filter(|(k, _)| !before.contains(k)) {
+            match *c {
+                Constraint::Horizontal(l) | Constraint::Vertical(l) if l == line => direction = true,
+                // An axis is made where it is first used: its ends are fixed.
+                Constraint::Fix(q) if datum(q) => {}
+                Constraint::PointOn(q, _) if q == a => {}
+                Constraint::Coincident(q, r) if q == a || r == a => {}
+                Constraint::PointOn(q, _) if q == b => tied = true,
+                Constraint::Coincident(q, r) if q == b || r == b => tied = true,
+                other => return Err(format!("the commit added {other:?} ({k}), which the cue did not name: {:?}", cued.status)),
+            }
+        }
+        // A direction or a tie the sketch already holds is not added (N-145): the side is exactly
+        // so, the end exactly on the line it was named on (a start on an axis and the side along
+        // it hold the end there).
+        let (pa, pb) = (at(a), at(b));
+        let level = pa[0] == pb[0] || pa[1] == pb[1];
+        let held_on = lines.iter().any(|&l| to_line(pb, l).0 == 0. && to_line(pa, l).0 == 0.);
+        if (direction || (want.direction && level)) != want.direction || (tied || (want.tied && held_on)) != want.tied {
+            return Err(format!("saved: direction {direction} (level {level}), tied {tied}; by hand {want:?}; cue {:?}", cued.status));
+        }
+        Ok(())
+    }
+
+
+    /// N-160, ruling 3 (review AF's F2): no click makes a line of no length. Where the origin or
+    /// an end of the part's edge lies at the chain's last corner (a typed end landed on it, or an
+    /// Alt click placed it there), the cue says the click puts the last corner on it and ends
+    /// the line, and the click does: the saved corner is tied to it and no side of 0 mm is made.
+    /// `main` drew "Segment 0 mm" and the click added a side of no length.
+    #[test]
+    fn a_click_on_the_origin_or_an_edge_end_at_the_last_corner_joins_it_and_ends_the_line() {
+        let mut failures = Vec::new();
+        for (what, target) in [("the origin", [0., 0.]), ("the part's corner", [20., 15.])] {
+            for typed in [false, true] {
+                let (mut cx, mut app, id) = open();
+                if what != "the origin" { face_sketch(&mut app, id); }
+                line_tool(&mut cx, &mut app);
+                let (s1, s2) = ([target[0] - 30., target[1] + 30.], [target[0] - 30., target[1]]);
+                click_at(&mut cx, &mut app, s1);
+                click_at(&mut cx, &mut app, s2);
+                if typed {
+                    hover(&mut cx, &mut app, [target[0] - 10., target[1]]);
+                    type_in(&mut cx, &mut app, "30");
+                    return_in_field(&mut cx, &mut app, "30");
+                } else {
+                    hover(&mut cx, &mut app, target);
+                    press_as(&mut cx, &mut app, target, Snap::Free, false);
+                }
+                hover(&mut cx, &mut app, [target[0] - 13., target[1] + 17.]);
+                hover_at(&mut cx, &mut app, target);
+                let said = status(&cx, &app);
+                let pointer = drawing(&app).pointer().unwrap();
+                let done = press(&mut cx, &mut app, pointer, false);
+                let saved = save(&mut cx, &mut app, &format!("join-{}-{typed}", what.len()));
+                let g = saved.sketch_geometry(id).unwrap();
+                let at = |q: u32| g.points.iter().find(|(k, _)| *k == q).unwrap().1;
+                let sides: Vec<(P2, P2)> = g.curves.iter().filter(|(k, _)| crate::features::sketch(&saved, id).unwrap().datum_axis(*k).is_none())
+                    .filter_map(|(_, c)| c.ends()).map(|(a, b)| (at(a), at(b))).collect();
+                let short = sides.iter().any(|(a, b)| (a[0] - b[0]).hypot(a[1] - b[1]) < 1e-6);
+                // The chain's last side, from its second corner: its end is tied to the target by
+                // a relation, or is the part's corner's own point (a snap to the part).
+                let near_to = |q: P2, r: P2| (q[0] - r[0]).hypot(q[1] - r[1]) < 1e-6;
+                let last = g.curves.iter().filter_map(|(k, c)| c.ends().map(|e| (*k, e)))
+                    .find(|&(_, (a, b))| near_to(at(a), s2) && near_to(at(b), target));
+                let tied = last.is_some_and(|(k, (_, b))| g.constraints.iter().any(|(_, c)| matches!(*c,
+                    Constraint::Coincident(p, q) if p == b || q == b) || matches!(*c, Constraint::PointOn(p, _) if p == b))
+                    || g.curves.iter().any(|(j, c)| *j != k && c.ends().is_some_and(|(p, q)| p == b || q == b)));
+                if !said.contains(", and ends the line") || in_progress(&app) || short || !tied {
+                    failures.push(format!("{what}, typed {typed}: the cue {said:?}; the click {done:?}; open {}; sides {sides:?}; tied {tied}", in_progress(&app)));
+                }
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+
+    /// The answer is the Line's and the Path's straight stage's: every other tool takes the
+    /// thing's place where the pointer is on it, as before, though the pointer is level with the
+    /// first click (a Centreline's end beside a line goes on the line).
+    #[test]
+    fn another_tool_s_click_on_a_line_level_with_its_first_corner_goes_on_the_line() {
+        let (mut cx, mut app, id) = open();
+        app.s.doc.sketch_add_path(id, [21., -40.], &[solid_engine::Segment::Line { to: [21., 40.] }], &[]).unwrap();
+        assert!(app.command(&mut cx, Command::Sketch(crate::SketchCommand::Tool(crate::SketchTool::Centreline))));
+        click_at(&mut cx, &mut app, [-10., -10.]);
+        hover_at(&mut cx, &mut app, [20., -10.]);
+        let said = status(&cx, &app);
+        assert!(said.contains("goes on Line 1, at (21, -10)"), "{said}");
+        click_at(&mut cx, &mut app, [20., -10.]);
+        let done = status(&cx, &app);
+        let g = app.s.doc.sketch_geometry(id).unwrap();
+        assert!(g.points.iter().any(|(_, p)| *p == [21., -10.]), "{done}: {:?}", g.points);
+    }
+
+    #[test]
+    fn every_click_stores_what_its_cue_said_and_its_start_stays() {
+        let mut cells = 0;
+        let mut failures = Vec::new();
+        for on in ONS {
+            for seg in SEGS {
+                for start in STARTS {
+                    for dir in [Dir::H, Dir::V] {
+                        cells += 1;
+                        let result = std::panic::catch_unwind(|| cell(on, seg, start, dir))
+                            .unwrap_or_else(|_| Err("panicked".into()));
+                        if let Err(why) = result { failures.push(format!("{on:?} {seg:?} {start:?} {dir:?}: {why}")); }
+                    }
+                }
+            }
+        }
+        assert_eq!(cells, 180);
+        eprintln!("{cells} cells");
+        assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+    }
+}

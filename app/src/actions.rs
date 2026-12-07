@@ -331,6 +331,18 @@ impl App {
                         let point = if e.drawing.tool == SketchTool::Trim { raw } else { point };
                         let existing = match &on { Some(on) => on.point(), None => existing };
                         let point = on.as_ref().map_or(point, |on| on.at);
+                        // Where the pointer clicked, whichever corner the click stores.
+                        let clicked = point;
+                        // A click with the field blank lands where the cue said, on what it said
+                        // (`place_the_cue`, just now, by `land_click`): the one answer (N-160).
+                        let decided = e.drawing.blank_decided && !e.drawing.field_makes_next() && e.drawing.tool != SketchTool::Trim;
+                        let (on, point, existing) = if decided {
+                            let on = e.drawing.blank_on.clone();
+                            let existing = on.as_ref().and_then(|on| on.point());
+                            (on, e.drawing.blank_point(), existing)
+                        } else {
+                            (on, point, existing)
+                        };
                         let at_origin = point == [0.; 2] && (matches!(snap, solid_viewport::Snap::Point(_))
                             || on.as_ref().is_some_and(|on| on.ties.contains(&sketch_tools::on_curve::Tie::Origin)));
                         if e.drawing.field_makes_next() {
@@ -357,27 +369,13 @@ impl App {
                         let ties = on.map_or_else(Vec::new, |on| on.ties.into_iter()
                             .filter(|t| matches!(t, sketch_tools::on_curve::Tie::Curve(_) | sketch_tools::on_curve::Tie::Axis(_))).collect());
                         let straight = !e.drawing.arc_armed();
-                        // A click on a point where the last corner lies puts the corner on it
-                        // and ends the line, as its cue said (N-157, ruling 4).
-                        // As the cue found it (`place_the_cue`, just now): the view may have
-                        // snapped to the corner itself, not to the point lying there.
-                        if let Some(id) = e.drawing.blank_joins.filter(|_| !free) {
-                            let at = e.drawing.blank_point();
-                            let effect = e.drawing.join_last(at, id);
+                        // Something point-like where the last corner lies: the click puts the
+                        // corner on it and ends the line, as its cue said (N-157, 4; N-160, 3).
+                        if decided && e.drawing.blank_joins && !free {
+                            let effect = e.drawing.join_last(point, sketch_tools::Placement { point: existing, free: false }, part);
                             self.drawing_effect(cx, effect);
                             continue;
                         }
-                        // A squared click stores its corner where the cue drew it, on the axis
-                        // through the last corner, so that corner does not move (N-157, ruling 2):
-                        // where nothing ties it elsewhere (a point, the part, a curve it would leave).
-                        let squared = e.drawing.squared_click(point, free);
-                        let keeps = |tie: &sketch_tools::on_curve::Tie| match tie {
-                            sketch_tools::on_curve::Tie::Axis(solid_model::SketchDatum::HorizontalAxis) => squared[1] == 0.,
-                            sketch_tools::on_curve::Tie::Axis(solid_model::SketchDatum::VerticalAxis) => squared[0] == 0.,
-                            _ => false,
-                        };
-                        let clicked = point;
-                        let point = if !e.drawing.blank_held && existing.is_none() && !at_origin && part.is_empty() && ties.iter().all(keeps) { squared } else { point };
                         let effect=e.drawing.place_landed(point,reach,placement,ties,part);
                         // The pointer's place is the click's, whichever corner it stored.
                         if effect == Effect::Preview && straight { e.drawing.clicked_at(clicked); }
@@ -433,11 +431,13 @@ impl App {
     /// on, asked with the click's own question (`on_curve_at`, N-101), lit and named.
     pub(super) fn sketch_hover_at(&mut self, cx: &mut Cx, raw: [f64; 2], point: [f64; 2], snap: solid_viewport::Snap, reach: f64) {
         let on = self.s.on_curve_at(raw, point, reach, snap);
-        let point = on.as_ref().map_or(point, |on| on.at);
         if let Some(e) = self.s.editor.as_mut() {
             e.drawing.set_reach(reach, snap == solid_viewport::Snap::Free);
+            // As the view reported it, as `sketch_pointer_hit` gives it with a window: where the
+            // click lands is `land_click`'s to say (N-160).
             e.reported = Some((raw, point, snap, reach));
         }
+        let point = on.as_ref().map_or(point, |on| on.at);
         let shown = self.s.editor.as_mut().map(|e| std::mem::replace(&mut e.on_curve, on.clone()));
         self.hover_sketch(cx, point);
         // Named on every hover that lands on something: another message (a click's, an Undo's)
