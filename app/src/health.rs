@@ -78,7 +78,11 @@ impl State {
         // rows, and the command that ends the sketch or answers the question says the health
         // again (N-159, an exception to N-137 (ii)). A question to discard unsaved changes (New,
         // Open, Close ...) is one (N-163): the bar keeps it while it stands and is armed.
-        if self.editor.is_some() || self.delete_question.is_some() || self.confirm_discard.is_some() { return Vec::new(); }
+        #[cfg(test)]
+        let holds_bar = !out("STATUS1_OUT_HOLD");
+        #[cfg(not(test))]
+        let holds_bar = true;
+        if holds_bar && (self.editor.is_some() || self.delete_question.is_some() || self.confirm_discard.is_some()) { return Vec::new(); }
         let mut sentences = Vec::new();
         let mut more = 0;
         let (mut notices, mut more_notices) = (0, 0);
