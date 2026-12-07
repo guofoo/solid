@@ -1,0 +1,95 @@
+# `close1`: hand-back (in hand at 06:27; head `9d3e3ae6`)
+
+From the solver's engineer (`aab6fa6ab45807002`, `.worktrees/v015`, branch `close1` from
+`main` at `82fe5eba`), started 02:38 from `docs/notes/2026-12-06/close1-brief.md`
+(N-157, ruling 1; ruling 1b added on the 7th).
+
+**Can this be merged: Yes.** Branch `close1` is clean at 9d3e3ae6.
+
+**Commits:**
+- ff5d07b3: review Z's guard. `take_sketch_edit` refuses a copy that changed another row
+  or another sketch's ids, or holds more than one step. 3 new model tests; all 3 fail
+  with the guard out.
+- cff11b94: rulings 1 and 1b, with their tables.
+- 8f96b90e, 33067d5f: the changelog and the window figures.
+- c12ce936: `git merge main` (sketch10). No conflicts; the merged tables were green
+  before the cue was built.
+- 9d3e3ae6: the 1b cue.
+
+**What is traded:** the last length whose side is not parallel to the closing side: 12
+for the shaft, 8 for the L, 20 for the typed rectangle. Cost: one more whole edit (3
+where `solver1` left 2), only on a typed close whose lengths hold the closing side.
+Review AF's heavy clicked close stays at 2.
+
+**The cue (9d3e3ae6):** the closing click's cue now draws the closing side from where the
+last corner will go, and says "... A click here closes the outline and moves the last
+corner 1 mm to (-70, 10)". The cue and the close share one function, `squared_last`.
+With the cue out, its test fails all four cells; the old cue drew the side from (-71, 10)
+to (-71, -30), off the first corner.
+
+**Tables, with the repair out:**
+- Trade: 236 cells; 162 failure lines with the trade out.
+- Clicked closes: 32 cells, 16 failing with the move out (AF's -70.5 among them). It now
+  also checks the 16 closing-click cues.
+- New: 4 cells through the window's click on review AF's two cases (as drawn and
+  turned). They check the saved file.
+
+**Changed receipts, old → new:**
+- Typed square chain (9 cells): "2 horizontal, 1 vertical, 3 length" → "2 horizontal, 2
+  vertical, 2 length. The last length, 20 mm, follows from the close and was not added".
+- Designer's profile: "3 horizontal, 4 vertical, 7 length" → "4 horizontal, 4 vertical, 6
+  length. The last length, 12 mm, …".
+- Typed-chain inspections: 2 → 3.
+
+**Window, before (main) → after:**
+
+| Part | main | close1 |
+|---|---|---|
+| Shaft, after Length 1 = 12 | corner (95, 2), 64884.36 mm3 | square, π×20780 = 65282.30 mm3 |
+| L, after 60 → 70 | 9360 mm3 | 11360 mm3 |
+
+The brief's 65281.42 was an arithmetic slip.
+
+**Runs:**
+
+| Run | Commit | Result |
+|---|---|---|
+| App, whole crate | 9d3e3ae6 | 1039 passed, 0 failed, 4 ignored |
+| Model, whole crate | 33067d5f | 828 passed, 0 failed, 4 ignored |
+| File tests (`opens_as_main`, `sketch_file_roundtrip`) | 9d3e3ae6 | 3 and 7 passed |
+| Every demo | 9d3e3ae6 | 34 passed, 0 did not |
+
+The merge changed nothing under `crates/`, so the model run at 33067d5f stands.
+
+**Open:**
+- A Return close has no cue at the pointer; its status does not say that the last corner
+  moves. This is listed in the changelog.
+- In the Held test the closing side is held by a tie, but the receipt uses the ruled
+  words "follows from the lengths".
+- The cue decides whether the last corner is tied from the drawing's own record of its
+  clicks, while the close decides from the relations. Both are held by the tied and free
+  cells.
+
+## The architect's reading (06:28 by the clock)
+
+- Both rulings built as written, with the tables asked for; the hand figure corrected
+  (my slip: pi x 20780 is 65282.30, not 65281.42). The change against `main` is ten
+  files, 901 lines in and 59 out; a trial merge is clean.
+- **The model's guard** (`ff5d07b3`), read by me: `take_sketch_edit` now also refuses a
+  copy that holds more than one undo step, or on which another row or another sketch's
+  ids changed, by comparing every other row of the copy with the document's; its one
+  caller in the model turns a refusal into an error sentence ("The edit changed more
+  than this sketch, and was not made."). Right in kind (the document answers for what
+  it takes). Two things for the reviewer: the comparison runs at every sketch edit over
+  every other row (its cost on a large document), and whether that sentence can be
+  reached.
+- **Decision N-164** rules two of the three things listed as open, as one commit on top
+  while the review reads the rest: a Return close that moves the last corner says so in
+  its receipt; where no trade is made the receipt names what holds the closing side
+  and never a cause that is not the cause. The third (two sources for whether the last
+  corner is tied) is the reviewer's to break.
+- **The cost**: three whole edits on a typed close whose lengths hold the closing side.
+  On a heavy typed sketch that is more than `main` paid before `solver1`: the reviewer
+  measures it on the window and the changelog must give that figure.
+- Review Z of `close1` started at 06:28 at `9d3e3ae6` (`review-z6-brief.md`,
+  `.worktrees/reviewB`).

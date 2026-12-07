@@ -1,0 +1,27 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":1,"role":"front"}],"description":"the front of Box 1","curve_labels":[null]},{"faces":[{"item":1,"role":"front"},{"item":1,"role":"right"}],"description":"Box 1 edge (front / right)","curve_labels":[null,null],"corner":{"first":false,"faces":[{"item":1,"role":"top"}]}}],
+      "sketch": {"plane": "xy", "datums": [null, 15, null], "part_curves":[[13,25]], "support":{"body":1,"origin":[0.0, 0.0, 15.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 0.0, 1.0],"separate":false}, "next_ids": [31, 16, 16], "points": [{"id": 25, "at": [20.0, -10.0]}, {"id": 26, "at": [20.0, 10.0]}, {"id": 27, "at": [9.999999733937603, -2.660623964614919e-7]}, {"id": 28, "at": [20.0, 10.0]}, {"id": 29, "at": [-1.0, 0.0]}, {"id": 30, "at": [1.0, 0.0]}], "curves": [{"id": 13, "number": 1, "type": "line", "a": 25, "b": 26, "construction": true}, {"id": 14, "number": 2, "type": "line", "a": 27, "b": 28, "drawing": true}, {"id": 15, "number": 3, "type": "line", "a": 29, "b": 30, "construction": true, "guide": true}], "coincident_corner_angles": true, "constraints": [{"id": 11, "type": "coincident", "a": 28, "b": 26}, {"id": 12, "number": 1, "type": "length", "curve": 14, "value": 14.142136}, {"id": 13, "type": "fix", "point": 29}, {"id": 14, "type": "fix", "point": 30}, {"id": 15, "number": 1, "type": "angle", "a": 15, "b": 14, "value": 45.0}], "outlines": []},
+      "position": [0.0, 10.0, 15.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch.rs b/crates/model/src/document/sketch.rs
+index 6f109d10..4db10174 100644
+--- a/crates/model/src/document/sketch.rs
++++ b/crates/model/src/document/sketch.rs
+@@ -391,8 +391,6 @@ impl Sketch {
+         // named above, as a curve.
+         let reference = match constraint {
+             Constraint::Distance(_, reference, _) => Some(reference),
+-            Constraint::Radius(curve, _) | Constraint::Diameter(curve, _) if !subjects.contains(&curve) =>
+-                self.curve(curve).and_then(|c| c.center()),
+             _ => None,
+         };
+         if let Some(reference) = reference {

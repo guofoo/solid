@@ -1,0 +1,13 @@
+pid 12696 c5cd124c Mon Dec  7 05:50:45 PST 2026
+    [open +0.0s] cpu 0:00.19 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)']
+    [open +33.4s] cpu 0:07.97 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)']
+    [open end +35.1s] cpu 0:08.39
+    [suppress +0.0s] cpu 0:08.46 STATUS "Hole 1 suppressed"  MARKED ['Hole 1 (suppressed)']
+    [suppress end +35.1s] cpu 0:15.83
+    [unsuppress then delete at once +0.0s] cpu 0:15.92 STATUS "Nothing is deleted yet: answer Delete 25 or Cancel above"  MARKED ['Hole 1 (M3 tapped)']  OTHER x=11 TEXT ['Delete Part 1 (Cut 4) and what is built on it: Sketch 6? Ext']
+    [unsuppress then delete at once +1.8s] cpu 0:16.35 STATUS "Nothing is deleted yet: answer Delete 25 or Cancel above. Mirror 1: 2 of 2 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)']  OTHER x=11 TEXT ['Delete Part 1 (Cut 4) and what is built on it: Sketch 6? Ext']
+    [unsuppress then delete at once +13.6s] cpu 0:19.05 STATUS "Nothing is deleted yet: answer Delete 25 or Cancel above. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']  OTHER x=11 TEXT ['Delete Part 1 (Cut 4) and what is built on it: Sketch 6? Ext']
+    [unsuppress then delete at once end +60.2s] cpu 0:30.03
+    [delete ended +0.0s] cpu 0:30.07 STATUS "Delete cancelled. Nothing was deleted"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [delete ended end +10.2s] cpu 0:31.47
+done

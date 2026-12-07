@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document.rs b/crates/model/src/document.rs
+index 61e0863b..af4db07b 100644
+--- a/crates/model/src/document.rs
++++ b/crates/model/src/document.rs
+@@ -1679,7 +1679,7 @@ impl Document {
+         for (name, distance, could_hold) in &motion.anchors {
+             self.sketch_motion_notices.push(if undo {
+                 format!("{name} moved back {distance} mm when {dimension} was restored.")
+-            } else if *could_hold {
++            } else if { let _ = could_hold; true } {
+                 format!("{name} moved {distance} mm to make room for {dimension}. Fix it to hold it.")
+             } else {
+                 format!("{name} moved {distance} mm to make room for {dimension}.")

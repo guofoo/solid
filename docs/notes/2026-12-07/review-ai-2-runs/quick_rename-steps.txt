@@ -1,0 +1,10 @@
+pid 30637 c5cd124c Mon Dec  7 05:23:10 PST 2026
+    [open +0.0s] cpu 0:00.19 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)']
+    [open end +35.1s] cpu 0:07.05
+    [suppress +0.0s] cpu 0:07.11 STATUS "Hole 1 suppressed"  MARKED ['Hole 1 (suppressed)']
+    [suppress end +35.1s] cpu 0:14.16
+    [unsuppress then rename at once +0.0s] cpu 0:14.26 STATUS "Renamed to Sketch Z"  MARKED ['Hole 1 (M3 tapped)']
+    [unsuppress then rename at once +7.5s] cpu 0:15.87 STATUS "Renamed to Sketch Z. Mirror 1: 2 of 2 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)']
+    [unsuppress then rename at once +22.4s] cpu 0:18.74 STATUS "Renamed to Sketch Z. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [unsuppress then rename at once end +90.0s] cpu 0:30.41
+done

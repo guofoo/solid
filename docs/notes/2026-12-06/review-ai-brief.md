@@ -1,4 +1,4 @@
-# Review AI (draft, starts when `status1` has its evidence): `status1`, the status is the receipt, the health of every part and the notices that changed
+# Review AI: `status1`, the status is the receipt, the health of every part and the notices that changed
 
 To a fresh reviewer. You are a reviewing engineer on "Solid", a SolidWorks-class 3D CAD
 application in Rust on the Makepad framework. You wrote none of this code and start
@@ -23,24 +23,83 @@ its last section is its second hand-back with the runs and the answers).
 
 ## What you have
 
-- Your worktree, detached at the branch's head `@HEAD@`:
+- Your worktree, detached at the branch's head `63259ed6`:
   /Users/edwardtan/git/solid-new/.worktrees/v016 . Read there; build there
   (`CARGO_BUILD_JOBS=6 cargo build --release --offline -p solid -p solid-remote-client`);
-  leave `git status --short` empty. The change is `git diff main...@HEAD@` (the app, one
+  leave `git status --short` empty. The change is `git diff main...63259ed6` (the app, one
   demo and the changelog).
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAI (it
   exists): private copies (`git archive HEAD` there, its own target) for putting a piece
   back out, logs, parts, pictures.
 - The engineer's logs: /private/tmp/claude-501/s/283008210176/scratchpad/status1 .
-- The build before the change, frozen (the tag v0.34.1):
-  /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-v0.34.1 (`solid`,
-  `solid-remote`).
+- The builds before the change, frozen: the tag v0.34.1, which is the build review AD
+  read: /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-v0.34.1 ; and `main`
+  as it was this evening with the sketch work and without this branch:
+  /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-9e8ca03a (each holds `solid`
+  and `solid-remote`).
 - The designer's parts: `by-hand-11/parts/` in the notes folder (`twofail.solid`, the
   enclosure, the hinge, the link). Work on copies in your scratch folder.
 
 ## What is claimed
 
-@CLAIMS@
+The branch is `status1`; its head is `63259ed6`, the merge of `main` (which now holds
+`exact2a`, `sketch9`, `sketch9d` and `step3`) into `6eb18dce`. **The engineer's runs (the
+app's whole crate 962, every demo 34, the two file tests) were on `6eb18dce`; it is
+running them again on `63259ed6` while you read, and I will pass you what they say.**
+`sketch9` changed what the sketch tools write in the status (the cue, a segment's
+receipt, "A click here places nothing"), and neither branch tested the two together:
+that seam is yours too (item 4a below).
+
+As the engineer states it (`status1-handback.md`, both hand-backs):
+
+- **One function.** `State::marked_rows` (`app/src/combine/tree.rs`) walks the tree once,
+  reading the rolled-back rows, the suppressed ones, the failures, what waits for what,
+  the checking state and what is being built. The tree's rows and `State::health`
+  (`app/src/health.rs`) both use it and nothing else decides a mark.
+- **The status is the last command's receipt, then the health of every part**, made from
+  the tree's marks at that moment, in these forms:
+  A "X failed and is left out." with a claim that is true of the rows ("Every other
+  feature of P [that is not suppressed] is built", or "...before Y is built"), and no
+  claim while rows wait or are being checked;
+  B "X failed. reason. Showing Y" (the top row did not build);
+  C "X failed. reason. Nothing of P is shown", "X failed. N features wait for it", or
+  "...are being checked" before the history answers;
+  D "R waits for C";
+  and for more than three parts "N more parts have failed features".
+- **A notice** (a count, a combination's warning) is said when the edit changed it and
+  not when it stands as it stood (N-139), settled to one string whatever the order of
+  the answers.
+- **The table**: 13 documents by 22 edits by 3 follow-ups, 574 cells (the rest have no
+  target), and 7 named cells by 11 orders of answers. With a piece out: the health from
+  every part, 232 cells fail and finding 1 (22 faults); the true claim, 53 and finding 2
+  (33); the settled notice, 6 and N-139's case 2 (11). Finding 4's cell does not fail on
+  `main`; shown as a guard by folding sentences that differ only in digits (it then fails
+  in all 11 orders, and 45 of the 61 cells of the document with two parts failing alike).
+- **Gone**: `new_build_detail`, `standing`, `report_combination_notices`, the Delete
+  hint's `strip_suffix`, a `replacen`, the strip in the order tables. **Staying**, said
+  harmless: the whole-status compares, the name notes, `trim('.')`.
+- **Changed expectations**, each said right by the rule: the v0.10 demo's line ("Extrude
+  1 could not be built: ..." is now "Extrude 1 failed. ..."); the bushing's delete (Cut
+  1's notice is no longer said: it did not change with the delete); the Union tool at 65
+  no longer repeats its notice; a suppressed hub adds "that is not suppressed"; Rebuild
+  withdraws a timed-out failure, unmarks its row, and the status no longer says it (on
+  `main` the status said nothing either while the row stayed marked); a second timeout
+  marks and says it again (simulated in a probe, not timed out for real).
+- **Cost**: about two walks of the rows for each answer taken where `main` makes one,
+  whatever the size (12, 32, 62 rows: 25 over 11, 59 over 28, 71 over 34 takes); no
+  build, no solve.
+- **On the window** (the build of `6eb18dce`): the hinge "Draft 30 degrees. Union 1 and 2
+  other features failed. Showing Extrude 1"; the link "Opened link-redraw.solid. Sketch 2
+  and 6 other features failed. Showing Hole 3. 6 features wait for them"; the two
+  brackets "...Chamfer 1 failed and is left out...Part 1... Chamfer 2 failed and is left
+  out...Part 2 is built", where Part 2's rows were out of the list's view and Chamfer 2's
+  mark was not read; "Checking the input" never appeared.
+
+Three things I want looked at by name, beyond the list below: **the link's "Showing Hole
+3" while seven rows have failed and six wait** (is the body on the screen Hole 3's? its
+volume against the row's); **Chamfer 2's mark in the two brackets**; and **a failure by
+timeout that really happens twice**, if you can make one (a part heavy enough on this
+machine), else say it was not run.
 
 ## What is asked, in this order
 
@@ -68,6 +127,12 @@ its last section is its second hand-back with the runs and the answers).
    writes no status of its own; a file opened with failures in it (what does the status
    say at open, before any edit); a part hidden while it fails; a rename of a failing row
    (a name with a full stop; a name inside another row's name); two parts failing alike.
+   **4a. The seam with the sketch tools** (merged from `main` after the engineer's
+   runs): in a part where a later feature fails, edit a sketch with the Line tool: the
+   cue while drawing, a segment's receipt, "A click here places nothing", a typed size,
+   Finish Sketch, Escape, Undo in a chain: does each of the sketch's sentences still
+   appear whole, is the health said once and not in the middle of a chain's words, and
+   is it gone or changed the moment the sketch's edit repairs or breaks the feature?
 5. **The notices (N-139).** Its three cases by name; then: a notice that changes with an
    edit of another row is said, one that does not change is not, in every order of
    answers (the tables do this: read how, and whether the whole settled status is
@@ -93,8 +158,10 @@ its last section is its second hand-back with the runs and the answers).
 10. **Runs** (one at a time, in the foreground of your own turn, each written whole to a
     log with the commit at its top; the machine is shared with four other workers): the
     new table and the order tables; the model's `opens_as_main` and
-    `sketch_file_roundtrip`. The engineer ran the app's whole crate and every demo on this
-    head: do not repeat those unless a finding needs it; say which you relied on.
+    `sketch_file_roundtrip`. The engineer is running the app's whole crate and every demo
+    on this head while you read: do not repeat those unless a finding needs it; say which
+    you relied on. While its demos run (it will not tell you), a build of yours only slows
+    both: that is accepted.
 
 ## Rules that are not negotiable
 

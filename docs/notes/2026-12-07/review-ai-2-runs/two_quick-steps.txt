@@ -1,0 +1,10 @@
+pid 58236 c5cd124c Mon Dec  7 05:25:51 PST 2026
+    [open +0.0s] cpu 0:00.19 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)']
+    [open end +35.0s] cpu 0:07.13
+    [suppress +0.0s] cpu 0:07.19 STATUS "Hole 1 suppressed"  MARKED ['Hole 1 (suppressed)']
+    [suppress end +35.1s] cpu 0:14.34
+  [unsuppress +0.0s] EVENT second edit Mirror 2 Suppress
+    [unsuppress +0.1s] cpu 0:14.42 STATUS "Mirror 2 suppressed"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 2 (suppressed)']
+    [unsuppress +7.9s] cpu 0:16.01 STATUS "Mirror 2 suppressed. Mirror 1: 2 of 2 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (suppressed)']
+    [unsuppress end +90.0s] cpu 0:30.09
+done

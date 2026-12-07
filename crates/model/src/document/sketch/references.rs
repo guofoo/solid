@@ -612,15 +612,28 @@ impl Document {
         let value = edit(&mut candidate)?;
         candidate.end_group();
         if candidate.revision() != before {
-            let result = candidate.item(id).unwrap().clone();
-            if self.change(id, |item| *item = result) {
-                if let Some(step) = candidate.undo.pop_back() {
-                    if let Some(name) = step.name { self.name_last_edit(&name); }
-                    for motion in step.motions { self.record_sketch_motion(motion); }
-                }
-            }
-            self.adopt_allocators(candidate);
+            let taken = self.take_sketch_edit(id, candidate);
+            debug_assert!(taken, "a copy cut here is of this document as it stands");
         }
         Ok(value)
+    }
+
+    /// Take an edit of sketch `id` made on a copy of this document ([`Document::build_snapshot`],
+    /// this document unchanged since) as this document's own: the sketch's row, its undo step's
+    /// name and motions, and the allocators that handed out its ids. A tool that solved an edit on
+    /// a copy to ask a question takes that copy rather than solving the same edit again (N-156).
+    /// A copy that was not cut from this document as it now stands (another document's, or
+    /// this one's before a later change, Undo or Redo) is refused, changing nothing: false.
+    pub fn take_sketch_edit(&mut self, id: ItemId, mut candidate: Document) -> bool {
+        if candidate.cut_from != Some(self.revision()) { return false; }
+        let Some(result) = candidate.item(id).cloned() else { return false };
+        if self.change(id, |item| *item = result) {
+            if let Some(step) = candidate.undo.pop_back() {
+                if let Some(name) = step.name { self.name_last_edit(&name); }
+                for motion in step.motions { self.record_sketch_motion(motion); }
+            }
+        }
+        self.adopt_allocators(candidate);
+        true
     }
 }
