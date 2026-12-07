@@ -399,13 +399,14 @@ engineer who did not write it before it merged (decision N-101).
   - The table of two parts that fail alike cannot see a sentence folded into another: it
     passes with the old folding put back.
 
-**What the status says of failures follows the document after every edit** (status1, decisions N-137 and N-139)
+**What the status says of failures follows the document after every edit** (status1, decisions N-137, N-139, N-159, N-163 and N-165)
 
-- The status is the last command's own words, then what is wrong with the parts, then the
-  notices that the edit changed. What is wrong is made again from the rows of the tree each
-  time the window takes the workers' answers: every part with a row marked failed or waiting
-  is said, in the tree's order, the first three by name and the rest counted ("2 more parts
-  have failed features"). One walk of the document (`State::marked_rows`,
+- The status is the last command's own words, then what is wrong with the parts. What is
+  wrong is made again from the rows of the tree each time the window takes the workers'
+  answers: every part with a row marked failed or waiting is said, in the tree's order, the
+  first three by name and the rest counted ("2 more parts have failed features"), and with
+  it the notices of its rows that say something is missing or did nothing. The status keeps
+  no memory of what a notice was (N-165). One walk of the document (`State::marked_rows`,
   `app/src/combine/tree.rs`) gives both the tree's marks and these sentences
   (`app/src/health.rs`). The five things left open above are repaired:
   - A part that was already failing is said after an edit of another part: with Fillet 1 of
@@ -416,19 +417,35 @@ engineer who did not write it before it merged (decision N-101).
     row of the part waits or is still being checked, the claim is not made.
   - An edit that clears a failure and writes no words of its own leaves no sentence about
     that failure behind: the command's words stand alone.
-  - A row's notice (a repeat's count, a combination's "adds no material", "The bodies do not
-    touch") is said by the command that made or changed that row, as before. Any other row's
-    notice is said in the take of answers in which the window shows it, when it differs from
-    what the window showed of that row before the edit, the first three and then a count
-    (N-159). A row that is being measured again keeps what it showed until its answer comes.
-    Nothing the window does not show holds a notice back: the exact checks that run on after
-    the tree shows a count (on the enclosure, every row's exact measure, 64 s after Hole 1 is
-    switched on) no longer delay it, and an edit made after the window has shown a notice
-    does not say it. Switching on Hole 1 under two Mirrors says both counts ("Hole 1
-    enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"). Typing a Chamfer
-    beside a Hole of four never says the Hole's count. A point added to the sketch a Hole
-    reads says "Hole 1: 5 of 5 holes cut". A file just opened says no notice: what it
-    opened with is the state to compare against.
+  - A row's notice is classed where it is made, from its values and never from its words
+    (N-165). One that says something is missing or did nothing (a count short of its total,
+    with the reason for each hole left out; a repeat's copy left out; a repeat or a
+    combination that adds or removes nothing; bodies that do not touch; a cut that leaves
+    pieces apart) is part of the health: it is said with its part, for every part, at every
+    take, as the tree's row shows it, after every edit while it stands, the first three and
+    then a count ("2 more rows have notices"), and it waits while a sketch or a question
+    holds the bar, as a failure does. A point of a Hole's sketch moved off the plate gives
+    "Point added. Hole 1: 4 of 5 holes cut. ..." and a rename made after it "Renamed to
+    Plate. Hole 1: 4 of 5 holes cut. ...". A full count ("4 of 4 cut") is said by the tree's
+    row and its panel, and by the bar only in the receipt of the command whose own row it is
+    (a Suppress, a field of that row, a selection, the command that made it), in the take
+    the tree shows it, while that receipt is still the bar's: "Hole 1 enabled. 4 of 4 holes
+    cut". No other receipt is given it.
+  - What a designer sees change: after Hole 1 is switched on under two Mirrors the bar says
+    "Hole 1 enabled" (Hole 1 itself counts one hole and shows no count), and the Mirrors'
+    full counts are on their rows, "Mirror 1 (2 of 2 cut)" and "Mirror 2 (4 of 4 cut)"; the
+    bar said "Hole 1 enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut". A
+    point added to the sketch a Hole reads gives "Hole 1 (M5 counterbore, 5 of 5 cut)" on
+    the row, where the bar said "Hole 1: 5 of 5 holes cut". Typing a Chamfer beside a Hole
+    of four never says the Hole's count. A file just opened, a rename made at once, an edit
+    made before the last edit's counts arrive, a selection, a Cancel, a sketch's cue and a
+    question say no other row's full count (review AI's second read, findings A to D: "Renamed
+    to Sketch Z. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut" after a quick
+    rename, "Mirror 2 suppressed. Mirror 1: 2 of 2 holes cut", counts after "Selected Sketch
+    6", "Delete cancelled. Nothing was deleted", "Line: click the corners. Return closes the
+    outline" and the questions of Delete and New). On the enclosure the exact checks that run
+    on after the tree shows the counts last 67.7 s after Hole 1 is switched on (Cut 4's exact
+    display at +33 s, Extrude 6's at +67.7 s); nothing waits for them.
   - Two parts that fail alike are each said in full. The test that checks no sentence is said
     twice now compares within each part's sentence, so it no longer depends on wording.
   - A hidden part is not said to show anything: "Hidden Part 2. Fillet 2 failed. The face of
@@ -462,14 +479,20 @@ engineer who did not write it before it merged (decision N-101).
   said to fail, each claim is true of the rows, the receipt the table states for the
   command is there once (an empty receipt fails), "Showing X" names an unmarked row whose
   body is on the screen, and a hidden part is said to be hidden, never to show anything.
-  The review's four findings and the three cases of N-139 are cells by name, taken in every
-  order of the answers, and each settles on one string; before any answer is taken, a row
-  the status says failed is one the tree marks failed. N-139's three cases are also taken
-  with a long build pending (the gate keeps the final answers of every row that counts no
-  holes, as the exact checks stay pending on the window), in twelve orders: after every
-  take the status says a changed count in the take the tree shows it, and a rename made
-  after that take says only "Renamed to ...", then and once the long build has ended. The
-  order tables now compare the whole settled status, with nothing stripped. On `main`'s
+  The review's four findings, the three cases of N-139 and four cells of counts (a full
+  count on its own receipt, a short count after its edit, after a later rename and behind a
+  sketch) are cells by name, taken in every order of the answers, and each settles on one
+  string; before any answer is taken, a row the status says failed is one the tree marks
+  failed. The counts in the status are read against the tree's captions alone: a short one
+  said once by its row's name, a full one by no row's name and after its own receipt. N-139's
+  three cases are also taken with a long build pending (the gate keeps the final answers of
+  every row that counts no holes, as the exact checks stay pending on the window), in twelve
+  orders, read at every take, with a rename made meanwhile. Review AI's second read's
+  findings A to D are nine cells in twelve orders each, read at every take: an edit at once
+  after opening; a rename, a Suppress and a size that fails made before the last edit's
+  counts arrive; a selection and a Cancel after the counts, with the long builds pending; a
+  sketch's cue, Delete's question and New's question, whose words stand alone. The order
+  tables now compare the whole settled status, with nothing stripped. On `main`'s
   status code, 200 of the 317 cells of six of the documents fail, and findings 1, 2 and 3
   and N-139's cases 1 and 2 fail in every order. Finding 4 passes on `main` too, because
   `main` names both alike parts. On `63259ed6` the long-build cells fail (the Mirrors'

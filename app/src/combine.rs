@@ -206,9 +206,28 @@ impl State {
     /// build found (a cut that removes nothing, bodies that do not touch, a copy that misses).
     /// A density is a lasting property of the part and stays in the panel (README tour, 2026-12-03).
     pub(super) fn change_notice(&self, id: ItemId) -> Option<String> {
+        self.row_notice(id).map(|notice| notice.words)
+    }
+
+    /// The row's notice, classed where it is made, by values (N-165): `short` when it says that
+    /// something is missing or did nothing (a count short of its total, a copy left out, a
+    /// repeat or a combination that adds or removes nothing, bodies that do not touch); a full
+    /// count says that all is well.
+    pub(crate) fn row_notice(&self, id: ItemId) -> Option<crate::health::Notice> {
         // failure_text already includes this row's measured omissions.
         if self.failures.contains_key(&id) { return None; }
-        self.notices(id, false)
+        let item = self.doc.item(id)?;
+        if !matches!(item.kind, Kind::Combine { .. }) {
+            let count = self.counted(id);
+            let repeat = self.repeat_notice(id);
+            let short = count.as_ref().is_some_and(|c| c.short) || repeat.is_some();
+            let notes: Vec<String> = count.map(|c| c.words).into_iter().chain(repeat.map(str::to_owned)).collect();
+            #[cfg(test)]
+            let short = short || crate::health::out("STATUS1_OUT_CLASS");
+            return (!notes.is_empty()).then(|| crate::health::Notice { words: notes.join(". "), short });
+        }
+        // Every notice a combination's build makes says that something did nothing or is apart.
+        self.notices(id, false).map(|words| crate::health::Notice { words, short: true })
     }
 
     fn notices(&self, id: ItemId, density: bool) -> Option<String> {
@@ -1528,7 +1547,7 @@ fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts(
     for id in [hole,shell,fillet,other] { s.failures.insert(id, BuildError::new("Missing face")); }
     s.doc.set_suppressed(shell, true);
     // The health, from the tree's marks: each part once, the count the tree's (status1).
-    let health = |s: &State| s.health(&s.marked_rows(), None);
+    let health = |s: &State| s.health(&s.marked_rows(), Default::default());
     assert_eq!(health(&s), ["Hole 1 failed. Missing face. 1 feature waits for it", "Box 2 failed. Missing face"]);
 
     // A nested feature can report a failure before the root's first result.

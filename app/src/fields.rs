@@ -399,8 +399,8 @@ pub(crate) fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: 
 }
 
 /// The status (decision N-137): the last command's own words (its receipt), then the health
-/// of every part, then the notices of the rows the last edit changed, then what a worker
-/// reported meanwhile. Each piece is a value, joined once when the status is written.
+/// of every part, then its own row's full count where the tree shows one (N-165), then what a
+/// worker reported meanwhile. Each piece is a value, joined once when the status is written.
 pub(crate) struct EditStatus {
     /// The document's revision when the receipt was written.
     pub(crate) revision: u64,
@@ -413,6 +413,7 @@ pub(crate) struct EditStatus {
     /// The words of a tool the command left ("Fillet cancelled"), after the command's own.
     pub(crate) visit: Option<String>,
     pub(crate) health: Vec<String>,
+    /// The receipt's own row's full count, as the tree shows it (N-165, point 4).
     pub(crate) notices: Vec<String>,
     /// What a worker reported after the receipt: a worker that stopped, a moved centreline.
     pub(crate) events: Vec<String>,

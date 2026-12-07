@@ -51,7 +51,9 @@ impl App {
         let holds = self.s.receipt_holds.take();
         let mut edit = EditStatus::new(revision, text.to_owned(), keep, holds);
         edit.visit = visit;
-        edit.health = self.s.health(&self.s.marked_rows(), holds.failure);
+        let rows = self.s.marked_rows();
+        edit.health = self.s.health(&rows, holds);
+        edit.notices = self.s.own_notice(&rows, holds);
         self.edit_status = Some(edit);
         self.show_edit_status(cx);
     }
@@ -96,7 +98,7 @@ impl App {
             None => {
                 // No command has spoken yet: the report stands with the health after it.
                 let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
-                edit.health = self.s.health(&self.s.marked_rows(), None);
+                edit.health = self.s.health(&self.s.marked_rows(), Default::default());
                 edit.events = vec![detail];
                 self.edit_status = Some(edit);
                 self.show_edit_status(cx);
@@ -117,28 +119,28 @@ impl App {
     }
 
     /// The status made again from the state after a take or an edit: the health from the
-    /// tree's marks, and the notices the window now shows differently from before the edit
-    /// (N-137, N-139, N-159). Written only when what follows the receipt changed.
+    /// tree's marks and notices, and the receipt's own row's full count where the tree shows it
+    /// (N-137, N-165). Nothing is kept from an earlier take. Written only when what follows the
+    /// receipt changed.
     pub(crate) fn compose_status(&mut self, cx: &mut Cx) {
         #[cfg(test)]
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() && !e.answer.is_empty()
             && self.ui.label(cx, ids!(status)).text().starts_with(&e.receipt())).map(|e| e.receipt());
         let rows = self.s.marked_rows();
-        let held = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
-        let notices = self.s.shown_notices(&rows, held.notice);
+        let holds = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
+        let notices = self.s.own_notice(&rows, holds);
         let Some(edit) = self.edit_status.as_mut() else {
             // No command has spoken yet: the health is the status.
-            let health = self.s.health(&rows, None);
+            let health = self.s.health(&rows, Default::default());
             let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
             edit.health = health;
-            edit.notices = notices;
             if edit.follows() {
                 self.edit_status = Some(edit);
                 self.show_edit_status(cx);
             }
             return;
         };
-        let health = self.s.health(&rows, edit.holds.failure);
+        let health = self.s.health(&rows, edit.holds);
         let mut changed = health != edit.health;
         edit.health = health;
         changed |= notices != edit.notices;
