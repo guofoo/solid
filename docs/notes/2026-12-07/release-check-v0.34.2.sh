@@ -28,6 +28,13 @@ rc=$?
 say "build rc=$rc at $(date '+%H:%M:%S')"
 [ $rc -eq 0 ] || { say "gate $name fail=1 (the build) end $(date '+%H:%M:%S')"; exit 1; }
 
+# Every test compiles, before anything long is run (a merge of two branches that each
+# compiled alone can fail here).
+cargo test --release --offline --no-run > "$L/tests-build.log" 2>&1
+rc=$?
+say "tests compile rc=$rc at $(date '+%H:%M:%S')"
+[ $rc -eq 0 ] || { say "gate $name fail=1 (the tests do not compile) end $(date '+%H:%M:%S')"; exit 1; }
+
 tools/gate/demos.sh > "$L/demos.log" 2>&1
 rc=$?
 [ $rc -eq 0 ] || fail=$((fail + 1))

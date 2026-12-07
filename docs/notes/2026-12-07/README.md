@@ -1017,3 +1017,35 @@ tree) count for `6a63bd06`.
 - **At work, five:** review AK (`close1` against `main`); review AG (`refgone2`);
   the engineers of `refgone2` and `close2`; `refgone`'s chain (its demos).
   **Waiting for a place:** the engineer of `smalls1`. Decisions run to N-183.
+
+## State at 15:10 by the clock: `close1` is merged (`bd3727bd`, 15:08); the old chain ended (15:08); the release check of v0.34.2 is running alone since 15:09
+
+- **Review AK's fourth read of `close1`: clean to merge, with AK-3 listed**
+  (`review-ak-close1.md`, "Fourth read", 14:57 to 15:06). Twenty window scripts on
+  `main` (built by the reviewer at two commits) beside `close1`: no chain that
+  `close1` leaves worse. AK-3 is the same on `main` to the last digit; where they
+  differ `main` is worse (AK-1 0.004 mm unsaid; the D 0.59 mm unsaid; AF's path 0.5 mm
+  twice; the shaft 64884.36 mm3 for 65282.30; the rectangle and the leaning wall lean
+  2 mm at the first edit). The changelog's commit `3543fbbe` is true in every figure;
+  **one sentence to tighten at the tag** ("no corner moves ... holds where (b) ...
+  answers": under (b) the last corner is moved, and said). Its third read's verdict on
+  the claim stands as given.
+- **`close1` merged into `main` at 15:08, `bd3727bd`** (N-182, 2): no conflict;
+  every code file it brings equals the reviewed head, the changelog alone is of both
+  sides; on the merged tree every test of the workspace compiles, the model's file
+  tests pass (3, 7, and `take_sketch_edit` 7) and the close tests (43 of the app's).
+  **This combination with `status1` has been run whole by nobody yet: the release
+  check is that run.**
+- **The old `refgone` chain ended at 15:08**, green on `6a63bd06`
+  (`refgone-handback-old-engineer.md`); its engineer is released.
+- **The release check of v0.34.2** runs on `bd3727bd` since 15:09, as a task of mine,
+  in `.worktrees/gate` (`release-check-v0.34.2.sh`; its lines go to the scratchpad's
+  `gate/v0.34.2.out`). "Stand still" went at 15:09 to review AG and the engineers of
+  `refgone2` and `close2`.
+- **`refgone2`**: `main` merged at `4aff3031`, the changelog `667f4067`; both
+  with review AG.
+- **`smalls1`'s engineer** resumed at 15:10 (`smalls1-brief-3.md`): the merge of
+  `main` and writing only, until "go on".
+- **Places, five:** the release check; review AG; the engineers of `refgone2`,
+  `close2`, `smalls1` (the three and the reviewer read and write, and start no
+  build, test or app).
