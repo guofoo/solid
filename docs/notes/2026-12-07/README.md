@@ -378,7 +378,7 @@ in after midnight is kept here.
   health (said as state, every take, waits like health); a full count is the tree's,
   and the bar's only in the receipt of the command whose own row it is. The table is
   N-137's oracle at every take; A to D are cells. Third round for the same engineer on
-  the same branch; a fourth goes to a fresh one. Sent at 06:55; it merges `main`
+  the same branch; a fourth goes to a fresh one. Sent by 06:54; it merges `main`
   first as a commit of its own (a trial merge is clean).
 - **Review AJ of `smalls1`: not clean** (`review-aj-smalls1.md`, diffs and logs in
   `review-aj-evidence/`). The whole app crate, which its engineer could not get: 1040
@@ -393,7 +393,7 @@ in after midnight is kept here.
 - **Decision N-166**: the button stays wherever `main` shows it and only a repair's
   advice goes from a row that has not failed; `General` means not known and keeps what
   `main` offered; a field's text can be made only by the field's function; the
-  Chamfer's sentence names the part; F5 sized first. Sent at 06:55; it merges `main`
+  Chamfer's sentence names the part; F5 sized first. Sent by 06:54; it merges `main`
   first (one conflict, the changelog: both sides kept) and does **not** merge
   `status1` (a change from the row's last sentence: whichever of the two is clean
   second merges `main` again).
