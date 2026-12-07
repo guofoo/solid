@@ -282,3 +282,52 @@ in after midnight is kept here.
   `status1` (N-159). The fifth place is left empty on purpose for now: the load is
   about 45 on 18 cores and what could take it (`redraw1`) waits for `refgone`'s merge.
 - **Still out for the tag:** `status1` then `smalls1`; `refgone`; `close1`.
+
+## State at 05:08 by the clock: review AG's second read of `refgone` not clean (N-162); `status1` back and in review AI's second read (N-163)
+
+- **Review AG, second read** (`review-ag-refgone-2.md`, parts in `review-ag-2-parts/`,
+  at `c551a069`): F1, F2, F3 repaired on the window and in tests (N-151 out: 3 and 5
+  tests fail); N-158's three conditions each broken alone refused against a hand
+  figure; a piece between two cuts that both stay remains that piece; the bracket at 60
+  (106177.726), 70 (116177.726) and back at 50 (96115.921), Undo, Redo and a reopened
+  file the same; 95 of 96 cells the same with N-158 out; Sketch 4's stored pose lags its
+  reference and misleads no one; counts 804 / 6 / 21. **Not clean:** *G1*: a block
+  shortened past a hole: the Fillet stored on the left piece rounds the 44 mm that is
+  left, where the unpicked piece stood, with no word (`main`: "is gone"); *G2*: on the
+  bracket a hole drawn from the end of the projected corner lands 16 mm away, no word;
+  *G3*: the changelog's "Not on a piece that was not picked" is false. Not run: P2 to P4
+  on the window (tests only); G1's drag was made in the file and built on both windows.
+- **Decision N-162**: the build's answer stands (by the names G1 is the hole deleted);
+  the silence does not, and N-158 was wrong to leave it: a reference stored as a piece
+  and found as the whole edge says so on its row, in the Edges panel, and through the
+  rows' notices in the status. Sized first by the engineer: built on this branch if the
+  engine's answer can carry it by a path that exists; otherwise the changelog and the
+  known list made true now and the notice a piece after the tag. Sent to `refgone`'s
+  engineer at 05:08 (merge `main` first).
+- **`status1`** (`status1-handback-3.md`): N-159 built at `c5cd124c`; the cause of the
+  late notices found (the status waited for every pending build, +67.7 s; the counts
+  were on the tree at +3.0 and +4.8 s); the app's crate 1028, demos 34 on `ce31ef25`.
+  **Review AI's second read** started at 05:07 (`review-ai-brief-2.md`,
+  `.worktrees/v016`). **Decision N-163**: New's question to discard is a question; one
+  commit on top by the engineer, read last by the reviewer.
+- **Running, five places:** review AI (`status1`); `status1`'s engineer (N-163, one
+  commit); `refgone` (N-162, sizing); review AJ (`smalls1`); `close1`.
+- **Waiting for a place:** reviewer AG's third read; a review of `close1`; `redraw1` or
+  its cut. Decisions run to N-163.
+
+## 05:11 by the clock: `refgone`'s sizing of N-162: the notice fits paths that exist; it is being built
+
+- The engineer's word (`main` merged at `d45c4bb9`): `find` answers `Found(i)` at one
+  point and can tell there that a stored end's face is at neither end of the edge found
+  (N-158's whole edge and N-151's excused silent end alike); the flag goes on `Found`,
+  to the Edges panel by `NamedEdge` / `StoredEdge`, and to the row by `Bindings` as
+  `referenced_revolves` goes, copied to the mesh; the row's suffix, the panel and the
+  status take it by `copies_cut` (which gives "2 of 2 cut" today) through `notices` /
+  `change_notice`, so `combine.rs`, `history.rs` and `replies.rs` are untouched; a
+  sketch that follows such an edge reports it under its own id in the body that uses
+  it; the Edges panel gets a word beside the length.
+- **Accepted, with three conditions sent** (queued): the words are true of every case
+  that sets the flag (it is wider than "grew": an end face drawn again sets it too, so
+  no "whole" unless the code knows); a row with a count and this notice says both, and
+  `copies_cut` is named for what it returns; a sketch that no feature uses says
+  nothing: listed, or a line in the sketch's own panel if that is a few lines.
