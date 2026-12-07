@@ -1,4 +1,4 @@
-# Review AH (draft, starts when `step3` has its last runs and a place is free): `step3`, every fitted edge lies on both its faces
+# Review AH, sent at 16:34: `step3`, every fitted edge lies on both its faces
 
 To a fresh reviewer. You are a reviewing engineer on "Solid", a SolidWorks-class 3D CAD
 application in Rust on the Makepad framework. You wrote none of this code and start
@@ -23,10 +23,10 @@ architect's own read and names the first probe), and the branch's section of
 
 ## What you have
 
-- Your worktree, detached at the branch's head `@HEAD@`:
+- Your worktree, detached at the branch's head `594bfe5a`:
   /Users/edwardtan/git/solid-new/.worktrees/reviewA . Read there; build there
   (`CARGO_BUILD_JOBS=6 cargo build --release --offline -p solid -p solid-remote-client`);
-  leave `git status --short` empty. The change is `git diff main...@HEAD@`.
+  leave `git status --short` empty. The change is `git diff main...594bfe5a`.
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAH (make
   it): private copies (`git archive HEAD` there, its own target) for putting a repair back
   out, logs, files.
@@ -37,7 +37,32 @@ architect's own read and names the first probe), and the branch's section of
 
 ## What is claimed
 
-@CLAIMS@
+- After its fit, every curve where two faces meet is measured against both faces and
+  given more points until each span lies within 0.9 of the kernel's tolerance (5e-6 mm);
+  the trace itself is unchanged. One cut is excepted by a named switch: a corner's
+  side-face cut keeps its trace's own tolerance (4e-5 mm), because the ball-fit gate
+  cannot judge a seam refined nearer its faces (kept fault 7, an ignored test).
+- Over 664 real bodies: 18 edges over 1e-5 mm (on `main` 1206), all of them that corner
+  cut, in 9 cells, at most 2.525e-5; every other edge at most 4.511e-6 (on `main`
+  4.351e-5); 661 bodies build, as on `main`; the largest move of a volume is 6.96e-9.
+- The link: `main` writes no file ("Left out Part 1 ... face #1346"); the head writes
+  184632 bytes (28 fitted edges, 468 spans, 4.255e-6 mm off). The changed lever: 77008
+  bytes, 4.510e-6 off. Both read back, by the model's tests.
+- The app's export test: the changed lever is "Exported 1 body" / "Exported 2 bodies"
+  (2 of 18 cells differ with the kernel as on `main`); the part that does not read back
+  is now a boss 10 flush against a 10 degree wall with a round R1, made by the
+  document's commands: "No exact bodies to export. Left out Part 1: it would not read
+  back from STEP (Solid 1 'way7-1' was left out: face #424: a boundary edge lies off its
+  surface). Nothing of it was written".
+- Runs on the head or on `ee213f8c` (see the logs' first lines): the kernel's library
+  2589 passed by the same names as on `main`; the facade 35 passed, 9 ignored; engine and
+  model 1262 passed, 0 failed; the app 952 passed, 0 failed; 34 demos; 39 volumes as
+  recorded, after three lines were re-recorded in their last digit (the two knobs and
+  the knob with a hole).
+- Cost: the table's CPU 892 s against 778 s on `main`'s kernel.
+- Known and listed: the 9 cells; the other fitter (a fillet along a cylinder cut by a
+  slanted plane, 3.72e-5 mm); slanted boss 15 at R1 and R2 refused as on `main` ("the 1
+  mm fillet runs into a neighbouring face it cannot trim against ...").
 
 ## What is asked, in this order
 
@@ -69,8 +94,10 @@ architect's own read and names the first probe), and the branch's section of
 5. **What a designer meets for what is left.** The changelog lists as known: 18 edges in
    9 cells still over 1e-5 mm (a corner's side-face cut, up to 2.525e-5), the other
    fitter (a fillet along a cylinder cut by a slanted plane, 3.72e-5), and cells refused
-   as on `main`. The engineer did not try the read-back for these. Build one part of
-   each kind as a document, export it by the command line and say exactly what happens:
+   as on `main`. The engineer has since tried one (the boss against the slanted wall,
+   in the app's export test). Build one part of each of the other kinds as a document (a
+   boss on the round wall; the fillet along a cylinder cut by a slanted plane), and that
+   one again your own way, export each by the command line and say exactly what happens:
    written whole, a part left out with words, or written and wrong on read-back. The
    changelog's sentence must say that.
 6. **One step to the side:** a part with many rounds (the tracked knob, the enclosure,

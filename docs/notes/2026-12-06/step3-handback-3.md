@@ -140,3 +140,37 @@ out; "a part that does not read back" becomes one of the nine cells whose corner
 still over 1e-5 mm, as a real document, with the designer's sentence word for word, which
 also tries what was only read from the code. Then the app's crate again, every demo, and
 the volumes compared on the new head.
+
+## The engineer's last word (in hand by 16:34; head `594bfe5a`)
+
+**Can this be merged: Yes.** Head: `594bfe5a`. The tree is clean and no app I started is
+still running. All logs are in `step3/` in the scratchpad.
+
+**Commits:**
+- `205d3bd5`: the app's tests, app/src/export.rs and app/src/export/step.rs only.
+- `594bfe5a`: the changelog's corner-cut item now quotes the words below.
+
+**Lever cells:** row "the changed lever, which reads back since step3" asserts "Exported 1
+body" / "Exported 2 bodies". With vendor/csg_brep/src back to main's, 2 of 18 cells differ
+(the lever's, "face #831"), so the test fails as asked.
+
+**The new part:** made in the test through the document's commands, so there is no fixture
+file.
+- It is the facade's cell "a boss 10 flush against a 10 degree wall R1", with Y up. The
+  wall's normal (0, 0.1736, 0.9848) is checked in an exported STEP of the part without
+  the fillet.
+- Its words, asserted: "No exact bodies to export. Left out Part 1: it would not read back
+  from STEP (Solid 1 'way7-1' was left out: face #424: a boundary edge lies off its
+  surface). Nothing of it was written". No file is written.
+- With a ball beside it, the file holds one solid, the ball.
+
+**Runs:**
+- App crate: 952 passed, 0 failed.
+- demos.sh: 34 passed, 0 did not. No demo uses the lever or the link.
+- volumes.sh: 39 bodies compared, all as recorded.
+
+**Changed expectations:** only these 2 rows.
+
+To a fresh reviewer, AH, from `review-ah-brief.md` (worktree `.worktrees/reviewA` at
+`594bfe5a`). The two commits since my read touch `app/src/export.rs`,
+`app/src/export/step.rs` and the changelog: nothing under `vendor/`.
