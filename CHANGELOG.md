@@ -529,7 +529,9 @@ engineer who did not write it before it merged (decision N-101).
   same hole 16 mm to the left). The sketch's row says that its line no longer ends where it
   was picked, not that the point or the hole moved. A sketch that no feature uses says
   nothing, since its words come from a body built on it; a sketch on a free plane that
-  projects the part says nothing either. Delete's bar reads N-151 from the rows' profiles but not N-158, which needs
+  projects the part says nothing either. A Hole placed by two edge distances, and a
+  pattern's direction or axis taken from an edge, find their edges by the same rule and say
+  nothing when one ends elsewhere. Delete's bar reads N-151 from the rows' profiles but not N-158, which needs
   the body (how many edges stand between the two faces, and where the one left ends): it may
   name a row whose edge the build then finds whole. No cell of the delete table does so. An edge whose
   end a feature inserted before it has clipped is refused ("has changed its ends"). A
