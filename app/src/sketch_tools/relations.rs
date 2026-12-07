@@ -133,15 +133,16 @@ fn squared_last(start: P2, from: P2, last: P2, axis: Axis, before_axis: Option<A
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum CloseSquare {
     /// Square already: the last corner on the closing axis through the first corner to the
-    /// model's smallest length; or, where it cannot be moved alone, its distance from that axis
-    /// reads as nothing at the digits the words use. The direction is kept and ruling 1
-    /// answers: where typed lengths hold the side, the one that gives way takes up the hair.
+    /// model's smallest length; or its distance from that axis reads as nothing at the digits
+    /// the words use, it is tied to nothing and the chain is typed in full, so that nothing has
+    /// a freedom to slide with (N-177, c). The direction is kept and ruling 1 answers: where
+    /// typed lengths hold the side, the one that gives way takes up the hair.
     Already,
     /// The last corner moves alone to this place, however little, and the closing side is
     /// squared: the solver has nothing to move. Said where the move reads as more than nothing.
     Moves(P2),
-    /// Not squared: no corner moves and the closing side gets no direction. The last corner's
-    /// distance from the closing axis reads as more than nothing; [`unsquared_words`] say it.
+    /// Not squared: no corner moves and the closing side gets no direction; [`unsquared_words`]
+    /// say how far off it is, in degrees, millimetres, or "less than 0.001 mm" (N-177, d).
     Not,
 }
 
@@ -151,46 +152,78 @@ pub(crate) struct SideBefore {
     pub from: P2,
     /// A line (not an arc).
     pub line: bool,
-    /// Its length was typed.
-    pub typed: bool,
+    /// Its typed length, as the Length dimension holds it; none for a click.
+    pub length: Option<f64>,
     /// The direction it was given, if square.
     pub axis: Option<Axis>,
+    /// Its direction is held: squared, or a typed angle (N-177, b).
+    pub held: bool,
 }
 
 /// The one answer for a close whose closing side, from `last` to `start`, lies within the
 /// squaring band of `axis`, for the cue, the click and Return, in every tool that closes a chain
-/// on its first corner, whatever its number of sides (N-168, 1; N-169). In this order:
-/// (a) the last corner on the axis to the model's smallest length: square already;
-/// (b) where the last corner can be moved alone to the closing axis through the first corner,
-/// along the side before it (a line whose length was not typed, not parallel to that axis,
-/// which keeps its direction and a length; the last corner tied to nothing; the move no more
-/// than a click squared at the band's edge would make, the closing side's length times tan 2
-/// degrees), it is moved, always;
-/// (c) where it cannot, square already only where the last corner's distance from the closing
-/// axis reads as nothing at the digits the words use; otherwise not squared (N-172, 1). No
-/// answer here reads an angle: an angle that reads as nothing on a long side is a distance that
-/// does not. The band and the words come from one rounding, [`crate::fields::show_number`].
-pub(crate) fn close_square(start: P2, last: P2, axis: Axis, tied: bool, before: Option<SideBefore>) -> CloseSquare {
+/// on its first corner, whatever its number of sides (N-168, 1; N-169; N-177). A close hands the
+/// solver nothing it has not been told the size of. With d the last corner's distance from the
+/// closing axis through the first corner, in this order:
+/// (a) d within the model's smallest length: square already (nothing is asked of the solver);
+/// (b) the last corner moved alone onto the closing axis, to a place found without a solve, no
+/// further than a click squared at the band's edge would move it (the closing side's length times
+/// tan 2 degrees), always: along the side before it, a line whose length was not typed (not
+/// parallel to the axis; it keeps its direction and a length); or, only where d reads as
+/// nothing, swung about the corner before it where the side before is a line with a typed length
+/// and no held direction (the typed length kept, the pointer's direction giving way); the last
+/// corner tied to nothing in both;
+/// (c) square already where d reads as nothing, the last corner is tied to nothing and the chain
+/// is typed in full (`typed_in_full`: every side before the closing one has its typed length
+/// and a held direction);
+/// (d) otherwise not squared. No answer here reads an angle: an angle that reads as nothing on a
+/// long side is a distance that does not. The words come from one rounding,
+/// [`crate::fields::show_number`].
+pub(crate) fn close_square(start: P2, last: P2, axis: Axis, tied: bool, before: Option<SideBefore>, typed_in_full: bool) -> CloseSquare {
     let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
-    if (last[a] - start[a]).abs() <= solid_engine::SMALLEST_LENGTH { return CloseSquare::Already; }
+    let d = (last[a] - start[a]).abs();
+    if d <= solid_engine::SMALLEST_LENGTH { return CloseSquare::Already; }
     if let Some(moved) = before.and_then(|before| moved_alone(start, last, axis, tied, before)) {
         return CloseSquare::Moves(moved);
     }
-    if reads_as_nothing((last[a] - start[a]).abs()) {
+    if reads_as_nothing(d) && !tied && typed_in_full {
         return CloseSquare::Already;
     }
     CloseSquare::Not
 }
 
-/// Where the last corner goes if it can be moved alone (N-168, 1), else none.
+/// Where the last corner goes if it can be moved alone (N-168, 1; N-177, b), else none.
 fn moved_alone(start: P2, last: P2, axis: Axis, tied: bool, before: SideBefore) -> Option<P2> {
-    if tied || !before.line || before.typed { return None; }
-    let moved = squared_last(start, before.from, last, axis, before.axis)?;
-    // Along the side, not past its start: it keeps its direction and a length.
-    let (d, e) = ([last[0] - before.from[0], last[1] - before.from[1]], [moved[0] - before.from[0], moved[1] - before.from[1]]);
-    if d[0] * e[0] + d[1] * e[1] <= 0. || e[0].hypot(e[1]) <= solid_engine::SMALLEST_LENGTH { return None; }
+    if tied || !before.line { return None; }
+    let moved = match before.length {
+        None => {
+            let moved = squared_last(start, before.from, last, axis, before.axis)?;
+            // Along the side, not past its start: it keeps its direction and a length.
+            let (d, e) = ([last[0] - before.from[0], last[1] - before.from[1]], [moved[0] - before.from[0], moved[1] - before.from[1]]);
+            if d[0] * e[0] + d[1] * e[1] <= 0. || e[0].hypot(e[1]) <= solid_engine::SMALLEST_LENGTH { return None; }
+            moved
+        }
+        Some(length) => swung_last(start, last, axis, &before, length)?,
+    };
     let bound = distance(last, start) * 2f64.to_radians().tan();
     (distance(last, moved) <= bound * (1. + 1e-12)).then_some(moved)
+}
+
+/// N-177 (b)'s second arm: where the closing axis through `start` meets the circle of the typed
+/// `length` about the corner before, the nearer of the two meetings to `last`; only where the
+/// last corner's distance from that axis reads as nothing and the side before holds no
+/// direction. None where the circle does not reach the axis.
+fn swung_last(start: P2, last: P2, axis: Axis, before: &SideBefore, length: f64) -> Option<P2> {
+    let (a, b) = match axis { Axis::Horizontal => (1, 0), Axis::Vertical => (0, 1) };
+    if before.held || !reads_as_nothing((last[a] - start[a]).abs()) { return None; }
+    let across = start[a] - before.from[a];
+    if across.abs() > length { return None; }
+    let along = (length * length - across * across).sqrt();
+    let mut moved = [0.; 2];
+    moved[a] = start[a];
+    moved[b] = [before.from[b] + along, before.from[b] - along].into_iter()
+        .min_by(|x, y| (x - last[b]).abs().total_cmp(&(y - last[b]).abs()))?;
+    (distance(moved, start) > solid_engine::SMALLEST_LENGTH).then_some(moved)
 }
 
 /// Whether a difference reads as nothing at the digits the cue and the receipt say it in.
@@ -222,15 +255,18 @@ pub(crate) enum Said {
 }
 
 /// The one function for the words of a close left unsquared, from `last` to `start` inside
-/// the band of `axis` (N-172, 2): they never read as nothing and never read as the axis. The
-/// receipt says the angle off the axis where it reads as more than nothing, otherwise the last
-/// corner's distance from the axis, which reads as more than nothing wherever the close is not
-/// squared ([`close_square`]). The cue says the side's own angle, as every segment's cue does,
-/// except where that angle reads as an axis's (0, 90, -90, 180, -180): there the distance.
+/// the band of `axis` (N-172, 2; N-177, d): they never read as nothing and never read as the
+/// axis. The receipt says the angle off the axis where it reads as more than nothing, otherwise
+/// the last corner's distance from the axis where that does, otherwise "less than 0.001 mm off
+/// vertical". The cue says the side's own angle, as every segment's cue does, except where that
+/// angle reads as an axis's (0, 90, -90, 180, -180): there the distance, or "less than".
 pub(crate) fn unsquared_words(start: P2, last: P2, axis: Axis, said: Said) -> String {
     let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
     let name = match axis { Axis::Horizontal => "horizontal", Axis::Vertical => "vertical" };
-    let by_distance = format!("{} mm off {name}", crate::fields::show_number((last[a] - start[a]).abs()));
+    let across = (last[a] - start[a]).abs();
+    // A difference that reads as nothing both ways is said as less than the last digit (N-177, d).
+    let by_distance = if reads_as_nothing(across) { format!("less than 0.001 mm off {name}") }
+        else { format!("{} mm off {name}", crate::fields::show_number(across)) };
     match said {
         Said::Cue => {
             let angle = (start[1] - last[1]).atan2(start[0] - last[0]).to_degrees();
@@ -269,6 +305,11 @@ impl CloseMade {
             CloseMade::NotSquared { start, last, axis } => format!(". The closing side is {} and was not squared", unsquared_words(start, last, axis, Said::Receipt)),
         }
     }
+}
+
+/// Whether a segment as its cue showed it holds its direction: squared, or a typed angle.
+fn held(line: super::next::NextLine) -> bool {
+    line.axis.is_some() || line.angle.is_some()
 }
 
 /// Whether `r` ties corner `corner` to something (a point, the origin, a curve, an axis, a fix).
@@ -785,18 +826,21 @@ impl Drawing {
             DrawRelation::Vertical(i) if i == n => Some((k, Axis::Vertical)),
             _ => None,
         }) else { return None };
+        let made = |i: usize| self.made.iter().find(|(k, _)| *k == i).map(|(_, line)| *line);
         let before = SideBefore {
             from: if n >= 2 { end(&segments[n - 2]) } else { *start },
             line: matches!(segments[n - 1], Segment::Line { .. }),
-            typed: self.made.iter().any(|(i, line)| *i == n - 1 && line.length.is_some()),
+            length: made(n - 1).and_then(|line| line.length).map(crate::fields::without_noise),
             axis: plan.inferred.iter().find_map(|r| match *r {
                 DrawRelation::Horizontal(i) if i == n - 1 => Some(Axis::Horizontal),
                 DrawRelation::Vertical(i) if i == n - 1 => Some(Axis::Vertical),
                 _ => None,
             }),
+            held: made(n - 1).is_some_and(held),
         };
         let tied = plan.inferred.iter().chain(links).any(|r| ties_corner(r, n));
-        match close_square(*start, last, axis, tied, Some(before)) {
+        let typed_in_full = (0..n).all(|i| matches!(segments[i], Segment::Line { .. }) && made(i).is_some_and(|line| line.length.is_some() && held(line)));
+        match close_square(*start, last, axis, tied, Some(before), typed_in_full) {
             CloseSquare::Already => None,
             CloseSquare::Moves(moved) => {
                 if let Segment::Line { to } = &mut segments[n - 1] { *to = moved; }
@@ -828,10 +872,12 @@ impl Drawing {
         let before = (n >= 1).then(|| SideBefore {
             from: self.corners[n - 1],
             line: matches!(self.segments[n - 1], Segment::Line { .. }),
-            typed: made(n - 1).is_some_and(|line| line.length.is_some()),
+            length: made(n - 1).and_then(|line| line.length).map(crate::fields::without_noise),
             axis: made(n - 1).and_then(|line| line.axis),
+            held: made(n - 1).is_some_and(held),
         });
-        match close_square(start, last, axis, tied, before) {
+        let typed_in_full = n >= 1 && (0..n).all(|i| matches!(self.segments[i], Segment::Line { .. }) && made(i).is_some_and(|line| line.length.is_some() && held(line)));
+        match close_square(start, last, axis, tied, before, typed_in_full) {
             CloseSquare::Already => line(last, Some(axis)),
             CloseSquare::Moves(moved) => line(moved, Some(axis)),
             CloseSquare::Not => super::next::NextLine { unsquared: Some(axis), ..line(last, None) },
