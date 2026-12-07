@@ -70,18 +70,21 @@ impl StoredEdge {
     }
 }
 
-/// A stored edge found on a body with an end it was picked at no longer at it (N-162,
-/// `edge_match::unheld`): the edge it follows now runs past where it was picked, or that end's
-/// face is no longer made. The row says so, for as long as it is so, until the edge is picked
-/// again.
+/// A stored edge found on a body with an end it was picked at no longer at it (N-162, N-180,
+/// `edge_match::unheld`): the edge it follows now runs past where it was picked ("ends
+/// elsewhere"), or that end's face is no longer made ("end face gone"). The row says so, for as
+/// long as it is so, until the edge is picked again.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UnheldEnd {
     /// The row whose stored edge it is (0 when asked of a body directly).
     pub owner: u64,
     /// The stored name.
     pub name: PickName,
-    /// The faces at its stored ends that no longer stand at the edge found.
+    /// The faces at its stored ends that no longer stand at the edge found, of each end a face
+    /// of which is still made (or of a body without a recipe): the edge ends elsewhere.
     pub missing: Vec<crate::SurfaceName>,
+    /// The same, of each end none of whose faces is made any more: its end face is gone.
+    pub gone: Vec<crate::SurfaceName>,
     /// The length of the edge found, mm.
     pub length: f64,
 }
@@ -91,10 +94,16 @@ impl Mesh {
     /// end it was picked at no longer at it; `others` as for the build.
     pub fn unheld_end(&self, name: &PickName, others: &[&PickName]) -> Option<UnheldEnd> {
         if !self.exact { return None; }
-        let (i, missing) = crate::bindings::index_of_edge_ends(self, name, "Edge", "", others).ok()?;
-        if missing.is_empty() { return None; }
-        Some(UnheldEnd { owner: 0, name: name.clone(), missing, length: self.edge_info.get(i)?.length })
+        let (i, unheld) = crate::bindings::index_of_edge_ends(self, name, "Edge", "", others).ok()?;
+        if unheld.is_empty() { return None; }
+        Some(UnheldEnd { owner: 0, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length: self.edge_info.get(i)?.length })
     }
+}
+
+impl UnheldEnd {
+    /// The kind its row says (N-180): an end whose face is still made ends elsewhere, and that
+    /// is said first; an edge whose every unheld end is no longer made has its end face gone.
+    pub fn ends_elsewhere(&self) -> bool { !self.missing.is_empty() }
 }
 
 /// Two lasting names of one edge: the faces it lies between and the faces at its ends. A set of

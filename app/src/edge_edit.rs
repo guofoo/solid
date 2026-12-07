@@ -39,9 +39,10 @@ pub(crate) struct EdgeEdit {
     /// the one answer the build uses), or not checked on a drawing that is not exact.
     lit_on: Option<Arc<Mesh>>,
     found: Vec<StoredEdge>,
-    /// The words for each edge of the set found with an end it was picked at no longer at it
-    /// (N-162), as its row says them.
-    unheld: Vec<String>,
+    /// Each edge of the set found with an end it was picked at no longer at it (N-162), as the
+    /// engine reports it for the row; its words are made when they are said, as the row's
+    /// build then stands (N-180, 3).
+    unheld: Vec<solid_engine::UnheldEnd>,
     /// For each edge of the set, in its order: the edge as it is now, by its own name, where it
     /// was found with such an end. Return keeps it so, which clears the row's notice (N-171, 2).
     renew: Vec<Option<EdgeSlot>>,
@@ -178,7 +179,7 @@ impl State {
             for (name, f) in names.iter().zip(&at) {
                 let now = f.lit().and_then(|(e, near)| {
                     let end = name.as_ref().and_then(|n| mesh.unheld_end(n, &others))?;
-                    unheld.extend(self.doc.unheld_end_words(&solid_engine::UnheldEnd { owner: edit.id, ..end }));
+                    unheld.push(solid_engine::UnheldEnd { owner: edit.id, ..end });
                     let (point, name) = mesh.finish_edge(e, near, edges.input_pose)?;
                     Some(EdgeSlot { words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name })
                 });
@@ -227,19 +228,34 @@ impl State {
         let lost = edit.lost();
         if lost.is_empty() && edit.unchecked() > 0 { return edges.status_checking(count, edit.unchecked()); }
         let line = edges.status_lost(count, &lost);
-        // An edge found with an end it was picked at no longer at it says so, and how Return
-        // keeps it as it is now (N-162, N-171).
-        if edit.unheld.is_empty() || edit.lit_on.is_none() { line }
-        else { format!("{}: {}; Return keeps it as it is now. {line}", edges.name, edit.unheld.join(". ")) }
+        // An edge found with an end it was picked at no longer at it says so, each in its own
+        // sentence as its row says it, and how Return keeps it as it is now (N-162, N-171,
+        // N-180). A row that has not built has rounded nothing: its words say only the length.
+        let built = self.build_failure(edit.id).is_none();
+        let mut words: Vec<String> = Vec::new();
+        for w in edit.unheld.iter().filter_map(|u| self.doc.unheld_end_words(u, built)) {
+            if !words.contains(&w) { words.push(w); }
+        }
+        if words.is_empty() || edit.lit_on.is_none() { line }
+        else { format!("{}: {}; Return keeps it as it is now. {line}", edges.name, words.join(". ")) }
     }
 
     /// The panel's count while the edges are being changed: "3 edges, 1 lost".
     pub(crate) fn edges_count_words(&self) -> Option<String> {
         self.edge_edit.as_ref()?;
-        let unheld = self.edge_edit.as_ref().filter(|e| e.lit_on.is_some()).map_or(0, |e| e.unheld.len());
+        // Counted per edge, by the row caption's precedence (N-180): an edge with an end whose
+        // face is still made ends elsewhere; one whose every such end is no longer made has its
+        // end face gone.
+        let unheld = self.edge_edit.as_ref().filter(|e| e.lit_on.is_some()).map_or(&[][..], |e| &e.unheld[..]);
+        let elsewhere = unheld.iter().filter(|u| u.ends_elsewhere()).count();
+        let gone = unheld.len() - elsewhere;
         Some(match self.edge_counts() {
-            Some((count, lost)) if unheld > 0 => format!("{}, {unheld} ending elsewhere", solid_model::FinishEdges::edit_count(count, lost)),
-            Some((count, lost)) => solid_model::FinishEdges::edit_count(count, lost),
+            Some((count, lost)) => {
+                let mut words = solid_model::FinishEdges::edit_count(count, lost);
+                if elsewhere > 0 { words += &format!(", {elsewhere} ending elsewhere"); }
+                if gone > 0 { words += &format!(", {gone} whose end face is gone"); }
+                words
+            }
             None => "every edge".into(),
         })
     }

@@ -175,42 +175,65 @@ fn millimetres(v: f64) -> String {
 }
 
 impl Document {
-    /// What a row says of a stored edge found with an end it was picked at, a face of another
-    /// feature, no longer at it (N-162, N-171), after the row's name as the status and the
-    /// panel put it: "Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2
-    /// where it was picked; it is rounded from end to end, 100 mm". The end named, and the
-    /// length now. A face whose feature is gone is named by the feature ("Extrude 2
-    /// (removed)"). A sketch's says only the edge's length now ("the edge is 100 mm now"): a
-    /// line drawn on a whole edge runs its length, an arc on a rim that became whole keeps its
-    /// extent (N-142). None for a row that is not a Fillet, a Chamfer or a sketch.
-    pub fn unheld_end_words(&self, end: &solid_engine::UnheldEnd) -> Option<String> {
+    /// What a row says of a stored edge found with an end it was picked at no longer at it
+    /// (N-162, N-180), after the row's name as the status and the panel put it. One sentence
+    /// for each kind of end the engine reports:
+    /// - an end whose face is still made: "Extrude 1 edge (Line 4 / Line 5) no longer ends at
+    ///   the end of Extrude 2 where it was picked; it is rounded from end to end, 100 mm";
+    /// - an end none of whose faces is made any more, which claims only that: "Extrude 1 edge
+    ///   (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch
+    ///   where it was picked, and that face is gone; it is rounded from end to end, 65 mm now".
+    ///
+    /// A face whose feature is gone is named by the feature ("Extrude 2 (removed)"). A sketch's
+    /// says only the edge's length now ("the edge is 100 mm now"): a line drawn on a whole edge
+    /// runs its length, an arc on a rim that became whole keeps its extent (N-142). So does a
+    /// Fillet's or a Chamfer's whose row has not `built`: nothing was rounded (N-180, 3). Each
+    /// sentence begins with a capital letter. None for a row that is not a Fillet, a Chamfer or
+    /// a sketch.
+    pub fn unheld_end_words(&self, end: &solid_engine::UnheldEnd, built: bool) -> Option<String> {
         let item = self.item(end.owner)?;
         let length = millimetres(end.length);
-        let now = match &item.kind {
-            Kind::Fillet { .. } => format!("it is rounded from end to end, {length} mm"),
-            Kind::Chamfer { .. } => format!("it is bevelled from end to end, {length} mm"),
-            Kind::Sketch(_) => format!("the edge is {length} mm now"),
+        let (done, now) = match &item.kind {
+            Kind::Fillet { .. } if built => (format!("it is rounded from end to end, {length} mm"), " now"),
+            Kind::Chamfer { .. } if built => (format!("it is bevelled from end to end, {length} mm"), " now"),
+            Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Sketch(_) => (format!("the edge is {length} mm now"), ""),
             _ => return None,
         };
         let mut edge = end.name.clone();
         self.describe_pick(&mut edge);
-        let mut at: Vec<String> = end.missing.iter().map(|face| {
-            if self.item(face.item).is_none() {
-                return end.name.removed_owners.get(&face.item)
-                    .map_or_else(|| "a face that is no longer made".to_owned(), |owner| format!("{owner} (removed)"));
-            }
-            let mut one = PickName::new(vec![face.clone()], String::new());
-            one.removed_owners = end.name.removed_owners.clone();
-            let words = self.pick_description(&one);
-            // A curve its sketch no longer has (deleted, or drawn again as a new curve) has no
-            // name to give: "Curve 5" is the words' stand-in.
-            match face.curve.map(|c| format!(" along Curve {c}")) {
-                Some(stand_in) if words.ends_with(&stand_in) =>
-                    format!("{} along a curve no longer in its sketch", &words[..words.len() - stand_in.len()]),
-                _ => words,
-            }
-        }).collect();
-        at.dedup();
-        Some(format!("{} no longer ends at {} where it was picked; {now}", edge.description, at.join(" and ")))
+        let faces = |missing: &[solid_engine::SurfaceName]| {
+            let mut at: Vec<String> = missing.iter().map(|face| {
+                if self.item(face.item).is_none() {
+                    return end.name.removed_owners.get(&face.item)
+                        .map_or_else(|| "a face that is no longer made".to_owned(), |owner| format!("{owner} (removed)"));
+                }
+                let mut one = PickName::new(vec![face.clone()], String::new());
+                one.removed_owners = end.name.removed_owners.clone();
+                let words = self.pick_description(&one);
+                // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
+                // no name to give: "Curve 5" is the words' stand-in.
+                match face.curve.map(|c| format!(" along Curve {c}")) {
+                    Some(stand_in) if words.ends_with(&stand_in) =>
+                        format!("{} along a curve no longer in its sketch", &words[..words.len() - stand_in.len()]),
+                    _ => words,
+                }
+            }).collect();
+            at.dedup();
+            at
+        };
+        let mut said = Vec::new();
+        if !end.missing.is_empty() {
+            said.push(format!("{} no longer ends at {} where it was picked; {done}", edge.description, faces(&end.missing).join(" and ")));
+        }
+        if !end.gone.is_empty() {
+            let at = faces(&end.gone);
+            let which = if at.len() == 1 { "that face is" } else { "those faces are" };
+            said.push(format!("{} ended at {} where it was picked, and {which} gone; {done}{now}", edge.description, at.join(" and ")));
+        }
+        if said.is_empty() { return None; }
+        for sentence in &mut said {
+            if let Some(c) = sentence.get(..1) { let up = c.to_uppercase(); sentence.replace_range(..1, &up); }
+        }
+        Some(said.join(". "))
     }
 }

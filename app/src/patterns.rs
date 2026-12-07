@@ -701,15 +701,16 @@ impl State {
     /// What a row's last build says of it beside its volume, as the row's suffix and the words
     /// for its panel and the status: the entries it left out because they have nothing to cut
     /// ("3 of 4 cut"), and a stored edge it follows found with an end it was picked at no
-    /// longer at it ("ends elsewhere", N-162). A row with both says both.
+    /// longer at it ("ends elsewhere", or "end face gone" where no face of that end is made any
+    /// more: N-162, N-180). A row with both says both.
     pub(super) fn row_notes(&self, id: ItemId) -> Option<(String, String)> {
         let counted = self.counted_copies(id);
-        let unheld = self.unheld_end_words(id);
+        let unheld = self.unheld_notice(id);
         match (counted, unheld) {
             (None, None) => None,
             (Some(counted), None) => Some(counted),
-            (None, Some(words)) => Some(("ends elsewhere".into(), words)),
-            (Some((caption, count)), Some(words)) => Some((format!("{caption}, ends elsewhere"), format!("{count}. {words}"))),
+            (None, Some((kind, words))) => Some((kind.into(), words)),
+            (Some((caption, count)), Some((kind, words))) => Some((format!("{caption}, {kind}"), format!("{count}. {words}"))),
         }
     }
 
@@ -718,6 +719,13 @@ impl State {
     /// row's own body or, for a sketch, from a body built on it. None while the row has failed
     /// (its failure speaks) or is switched off.
     pub(super) fn unheld_end_words(&self, id: ItemId) -> Option<String> {
+        self.unheld_notice(id).map(|(_, words)| words)
+    }
+
+    /// [`State::unheld_end_words`], with the row's caption (N-180): "ends elsewhere" where an
+    /// end of any of its edges has a face still made, else "end face gone". The engine reports
+    /// the kind.
+    fn unheld_notice(&self, id: ItemId) -> Option<(&'static str, String)> {
         let item = self.doc.item(id)?;
         if item.suppressed || self.failures.contains_key(&id) { return None; }
         let own = match self.bodies.get(&id) {
@@ -732,10 +740,14 @@ impl State {
                 .chain(self.nested_measures.values().map(|m| &m.unheld_ends)).find(|e| mine(e))
         })?;
         let mut words: Vec<String> = Vec::new();
+        let mut elsewhere = false;
         for end in ends.iter().filter(|u| u.owner == id) {
-            if let Some(w) = self.doc.unheld_end_words(end).filter(|w| !words.contains(w)) { words.push(w); }
+            let Some(w) = self.doc.unheld_end_words(end, true) else { continue };
+            elsewhere |= end.ends_elsewhere();
+            if !words.contains(&w) { words.push(w); }
         }
         if words.is_empty() { return None; }
+        let kind = if elsewhere { "ends elsewhere" } else { "end face gone" };
         // The door (N-171, 2; N-176, 2): a Fillet's or a Chamfer's is Return in Edges; a
         // sketch's, Replace Reference on its line with the same edge. Each keeps the edge as it
         // is now, and the row is plain after it.
@@ -744,7 +756,7 @@ impl State {
             Kind::Sketch(_) => ". Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
             _ => "",
         };
-        Some(words.join(". ") + door)
+        Some((kind, words.join(". ") + door))
     }
 
     /// The entries this row made that its last build left out because they have nothing to

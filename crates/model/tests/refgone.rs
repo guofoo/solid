@@ -1058,7 +1058,7 @@ fn unheld_in(d: &Document, h: &HistoryBuild) -> Vec<String> {
     for row in h.rows.values() {
         for end in row.mesh.iter().flat_map(|m| &m.unheld_ends) {
             // Each after its row's name, as the status says it.
-            let Some(w) = d.unheld_end_words(end).map(|w| format!("{}: {w}", d.item(end.owner).unwrap().name)) else { continue };
+            let Some(w) = d.unheld_end_words(end, true).map(|w| format!("{}: {w}", d.item(end.owner).unwrap().name)) else { continue };
             if !words.contains(&w) { words.push(w); }
         }
     }
@@ -1093,7 +1093,9 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
     };
     let (g1, g1_box) = ("Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm",
         "Fillet 1: Box 1 edge (front / top) no longer ends at the wall of Cylinder 1 where it was picked; it is rounded from end to end, 44 mm");
-    let gone = "Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at Cylinder 1 (removed) where it was picked; it is rounded from end to end, 100 mm";
+    // N-180 (2): a face no longer made is said in the second kind's words, which claim only that.
+    let gone = "Fillet 1: Extrude 1 edge (Line 1 / end) ended at Cylinder 1 (removed) where it was picked, and that face is gone; it is rounded from end to end, 100 mm now";
+    let h1 = "Sketch 4: Edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.931 mm now";
     // (cell, document, what its rows say, its volume, by hand)
     let cells: Vec<(&str, Document, Vec<&str>, f64)> = vec![
         ("the bracket as made (Length 1 50)", bracket_at(50.), vec![], 96115.921),
@@ -1104,10 +1106,11 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
         ("G1: the Box form", open_07("p1-1-block-left-end-past-hole.solid"), vec![g1_box], 35200. - 44. * ROUND_2),
         ("the hole deleted", hole_deleted().d, vec![gone], 80000. - 500. - 100. * ROUND_2),
         ("a piece still a piece", block(&[LEFT]).d, vec![], f64::NAN),
-        // N-171 (H1): an end on the edge's own feature drawn again says nothing. The link's
-        // Sketch 1, curve 5 (the line at the end of the rim Sketch 4 holds) deleted and drawn
-        // again on its own ends: the part as saved, to the last digit.
-        ("H1: the link, Sketch 1's curve 5 drawn again", link_curve_5_redrawn(), vec![], 58163.4913),
+        // H1 (N-180): the link's Sketch 1, curve 5 (the line at the end of the rim Sketch 4
+        // holds) deleted and drawn again on its own ends: the part as saved, to the last digit.
+        // The curve drawn again is a new curve to the part until `redraw1`, so the end's face
+        // is no longer made, and that is all the row says; the length as before.
+        ("H1: the link, Sketch 1's curve 5 drawn again", link_curve_5_redrawn(), vec![h1], 58163.4913),
         ("an edge picked whole", block(&[[0., -20., 0.]]).d, vec![], 80000. - 500. - std::f64::consts::PI * 25. * 20. / 2. - 100. * ROUND_2),
     ];
     let mut differ = vec![];
@@ -1197,7 +1200,7 @@ fn ag4_rim_of_a_boss_on_a_web() {
         d.sketch_move_point(s1, id, [at[0], if at[1] > 0. { 20. } else { -20. }]).unwrap();
     }
     let w1 = built(&d);
-    assert_eq!(w1.says, ["Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 no longer ends at the side of Extrude 1 along Line 1 and the side of Extrude 1 along Line 3 where it was picked; it is rounded from end to end, 94.248 mm"]);
+    assert_eq!(w1.says, ["Fillet 1: Edge at Extrude 1 end / Extrude 2 Circle 1 no longer ends at the side of Extrude 1 along Line 1 and the side of Extrude 1 along Line 3 where it was picked; it is rounded from end to end, 94.248 mm"]);
     let by_hand = 40000. + PI * 225. * 10. + section * 2. * PI * (15. + off);
     assert!((w1.volumes[0] - by_hand).abs() < 1e-3, "{} by hand {by_hand}", w1.volumes[0]);
 }
@@ -1262,4 +1265,117 @@ fn ag4_end_on_a_fillet_face_then_the_fillet_deleted() {
         let by_hand = 80000. - 100. * (1. - std::f64::consts::PI / 4.);
         assert!((b.volumes[0] - by_hand).abs() < 1e-3, "chamfer {chamfer}: {} by hand {by_hand}", b.volumes[0]);
     }
+}
+
+// Review AG's fifth read (N-180): its probe, as a test.
+
+/// A block 100 x 40 x 20 (Sketch 1, Extrude 1), a Cut of r5 circles on its front line
+/// (Sketch 2 at `circles`, Extrude 2 40 high), and a 1 mm Fillet on the piece of the top front
+/// edge through `at`. The document, Sketch 2 and the Fillet.
+fn two_circles(circles: &[[f64; 2]], at: [f64; 3]) -> (Document, ItemId, ItemId) {
+    let mut d = Document::new();
+    let s1 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s1, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let s2 = d.add_sketch(Plane::Xy);
+    for c in circles { d.sketch_add(s2, Outline::Circle { center: *c, radius: 5. }).unwrap(); }
+    let e2 = d.extrude(s2, 40.).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[e1, e2]).unwrap();
+    let n = name_at(&d, cut, at);
+    let f = d.fillet(cut, 1., vec![at]).unwrap();
+    d.set_pick_names(f, vec![Some(n)]);
+    (d, s2, f)
+}
+
+/// The circle of `sketch` whose centre is at `x`.
+fn circle_at(d: &Document, sketch: ItemId, x: f64) -> u32 {
+    let g = geometry(d, sketch);
+    g.curves.iter().find(|r| matches!(r.1, Curve::Circle { center, .. } if (pt(&g, center)[0] - x).abs() < 1e-9))
+        .unwrap_or_else(|| panic!("no circle at x {x}")).0
+}
+
+/// F1 of review AG's fifth read (N-180, 1 and 2): two circles at x -20 and 20 cut the top front
+/// edge into three pieces; the Fillet is on the left piece (25 mm, ending at circle A's wall).
+/// Circle A deleted: the piece runs to circle B's wall, 65 mm, and the Fillet rounds all of it.
+/// Circle A's wall is no longer made, so the row says the end face is gone, and the length
+/// now. The mirror of it (the right piece, circle B deleted) says the same. The middle piece,
+/// both its ends on circles, is refused as before (N-151). Each by the saved document.
+#[test]
+fn ag5_two_circles_one_deleted() {
+    use std::f64::consts::PI;
+    let place = temp_place::TempPlace::new("refgone-two-circles");
+    std::fs::create_dir_all(&place).unwrap();
+    let said = "Fillet 1: Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now";
+    // By hand: the block, half of the one hole left, and the round on 65 mm, swept square to
+    // its end. The round's end meets the circle's wall, a curved face, which the square sweep
+    // does not follow: that end differs from the figure by about 0.002 mm3, before and after.
+    let by_hand = 80000. - PI * 25. / 2. * 20. - 65. * (1. - PI / 4.);
+    const END: f64 = 0.005;
+    for (cell, at, deleted) in [("the left piece, circle A deleted", [-40., -20., 20.], -20.), ("the right piece, circle B deleted", [40., -20., 20.], 20.)] {
+        let (mut d, s2, _) = two_circles(&[[-20., -20.], [20., -20.]], at);
+        let before = built(&d);
+        assert!(before.failing.is_empty() && before.says.is_empty(), "{cell}, before: {before:?}");
+        let round_25 = 80000. - 2. * PI * 25. / 2. * 20. - 25. * (1. - PI / 4.);
+        assert!((before.volumes[0] - round_25).abs() < END, "{cell}, before: {} by hand {round_25}", before.volumes[0]);
+        d.sketch_remove_curve(s2, circle_at(&d, s2, deleted)).unwrap();
+        let path = place.join(format!("{deleted}.solid"));
+        d.save(&path).unwrap();
+        let b = built(&Document::open(&path).unwrap());
+        assert!(b.failing.is_empty(), "{cell}: {b:?}");
+        assert_eq!(b.says, [said], "{cell}");
+        assert!((b.volumes[0] - by_hand).abs() < END, "{cell}: {} by hand {by_hand}", b.volumes[0]);
+        assert!((b.volumes[0] - 79200.651).abs() < 1e-3, "{cell}: {} as review AG built it, 79200.651", b.volumes[0]);
+        assert_eq!(built(&d), b, "{cell}: from memory as from the file");
+    }
+    let (mut d, s2, _) = two_circles(&[[-20., -20.], [20., -20.]], [0., -20., 20.]);
+    d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+    let path = place.join("middle.solid");
+    d.save(&path).unwrap();
+    let b = built(&Document::open(&path).unwrap());
+    assert_eq!(b.failing, [("Fillet 1".to_owned(), "Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.".to_owned())], "the middle piece");
+    assert_eq!(b.says, Vec::<String>::new());
+    let bare = 80000. - PI * 25. / 2. * 20.;
+    assert!((b.volumes[0] - bare).abs() < 1e-3, "the middle piece: {} by hand {bare}", b.volumes[0]);
+}
+
+/// N-180 (5), H1 through the sketch's door: the link with Sketch 1's curve 5 drawn again,
+/// Sketch 4 says its end face is gone. Replace Reference on its line with the same edge, as the
+/// window does it (the sketch's own projected edges, the line's reference replaced inside the
+/// sketch's edit): the reference is stored by the edge's own name as it is now, the rows say
+/// nothing, and the part is the part as saved.
+#[test]
+fn h1_the_sketchs_door_keeps_the_rim_as_it_is_now() {
+    let mut d = link_curve_5_redrawn();
+    let before = built(&d);
+    assert!(before.failing.is_empty(), "{before:?}");
+    assert_eq!(before.says.len(), 1, "{before:?}");
+    assert!(before.says[0].starts_with("Sketch 4: ") && before.says[0].contains("and that face is gone; the edge is 39.931 mm now"), "{before:?}");
+    let s4 = by_name(&d, "Sketch 4");
+    let e3 = by_name(&d, "Extrude 3");
+    // The sketch's projection as the window asks for it on Edit Sketch.
+    let sketch = {
+        use solid_engine::Engine;
+        let h = history(&d);
+        MeshEngine::new().build(&d.drawing_plane_in_history(s4, &h.omitted).expect("Sketch 4's query")).expect("Sketch 4 builds")
+    };
+    assert!(sketch.exact, "the sketch's projection is exact");
+    let catalogue = sketch.sketch_edges.as_ref().clone();
+    let item = d.item(s4).unwrap();
+    let solid_model::Kind::Sketch(sk) = &item.kind else { panic!("Sketch 4 is a sketch") };
+    let (k, rim) = item.pick_names.iter().enumerate().skip(1).find_map(|(k, n)| n.as_ref()
+        .filter(|n| n.faces.len() == 2 && n.faces.iter().any(|f| f.item == e3 && f.role == "side")).map(|n| (k, n.clone())))
+        .expect("Sketch 4 holds the rim");
+    assert!(!rim.ends.is_empty(), "the rim was stored with its ends: {rim:?}");
+    let curve = sk.part_curves[k - 1].0;
+    let edge = catalogue.iter().find(|e| e.unique && e.name.faces == rim.faces).expect("the rim among the sketch's edges");
+    let pose = sketch.sketch_geometry.clone();
+    let said = d.edit_on_part(s4, pose.as_deref(), |doc| doc.replace_part_edge(s4, curve, &[], edge, None, &catalogue)).unwrap();
+    assert_eq!(said, "edge at Extrude 1 top / Extrude 3 Circle 1", "the window says \"Reference updated to\" it");
+    let kept = d.item(s4).unwrap().pick_names[k].clone().unwrap();
+    assert_eq!(kept.faces, rim.faces);
+    assert_ne!(kept.ends, rim.ends, "stored as it is now");
+    let after = built(&d);
+    assert!(after.failing.is_empty(), "{after:?}");
+    assert_eq!(after.says, Vec::<String>::new());
+    assert!((after.volumes[0] - 58163.4913).abs() < 1e-4, "{}", after.volumes[0]);
 }

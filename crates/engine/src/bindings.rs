@@ -91,7 +91,7 @@ pub(crate) struct EdgeAsk<'a> {
     end_faces: &'a dyn Fn(usize, usize) -> Vec<crate::SurfaceName>,
     others: &'a [&'a PickName],
     /// Filled when the one rule finds the edge: its stored ends no longer at it (N-162).
-    unheld: &'a std::cell::RefCell<Vec<crate::SurfaceName>>,
+    unheld: &'a std::cell::RefCell<crate::edge_match::Unheld>,
 }
 
 /// An edge of `mesh` by its stored name: the lookup behind [`Mesh::named_edge`] alone.
@@ -99,16 +99,16 @@ pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &st
     index_of_edge_ends(mesh, name, label, help, others).map(|(i, _)| i)
 }
 
-/// [`index_of_edge`], and the faces of the stored ends that no longer stand at the edge found
-/// (`edge_match::unheld`, N-162): empty unless the one rule found it so.
+/// [`index_of_edge`], and the faces of the stored ends that no longer stand at the edge found,
+/// by kind (`edge_match::unheld`, N-162, N-180): empty unless the one rule found it so.
 pub(crate) fn index_of_edge_ends(mesh: &Mesh, name: &PickName, label: &str, help: &str, others: &[&PickName])
-    -> Result<(usize, Vec<crate::SurfaceName>), BuildError> {
+    -> Result<(usize, crate::edge_match::Unheld), BuildError> {
     let part = |i: usize| mesh.part_edges.iter().find(|p| p.display_edge == Some(i));
     // The faces met at each end of a display edge, from the part edge it shows.
     let at_end = |i: usize, f: &crate::SurfaceName| part(i).is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
     let whole = |i: usize| part(i).is_some_and(|p| mesh.whole_rim(p));
     let end_faces = |i: usize, k: usize| part(i).map(|p| p.corner_faces[k].clone()).unwrap_or_default();
-    let unheld = std::cell::RefCell::new(Vec::new());
+    let unheld = std::cell::RefCell::new(crate::edge_match::Unheld::default());
     let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, end_faces: &end_faces, others, unheld: &unheld };
     let i = index(mesh.edge_candidates(), name, label, help, Some(ask))?;
     Ok((i, unheld.into_inner()))
