@@ -70,3 +70,28 @@ is held keeps an old cue.
 
 **Back to the engineer for the two tests** (no change of the code under them); the
 architect reads that delta and merges.
+
+## The two tests and the merge (20:20)
+
+**Can this be merged: Yes.** Both gaps are closed with tests only, and each fails with its
+repair out. The head is 1d8be18f on sketch9d, above d81ef4f2; it changes only the T1 test
+file and demos/v0.3.sh.
+
+**G1:** the T1 test now runs at three zooms: as entered, closer (12.9 px/mm), and
+Isometric. The Isometric row costs one more layout. With the leave fixed at 2.433 mm it
+fails in the closer view: "2 corners. A click here places nothing".
+
+**G2:** new v0.3 step 10: two corners, pointer still 30 points past, window resized,
+press, saved length equals the cue's (26.476 mm). With events.rs:100 out it fails: the cue
+stays "Segment 5 mm, horizontal, 2 corners". That run used hang-seconds 30, restored
+afterwards.
+
+**Runs at 1d8be18f:** v0.3 passed, viewport 139 passed, app sketch tables 136 passed.
+
+Read by the architect: `d81ef4f2..1d8be18f` is two files, the test at three looks and
+step 10 of `demos/v0.3.sh` (it waits for the cue's words to change after the resize and
+compares the saved segment with what the cue said, in the form of the 49 waits already
+in the demos); `tools/gate/hang-seconds` is as on `main` (900), the worktree clean.
+Merged (`git merge --no-ff`); the merged tree is the head outside `docs/`. The app's
+whole crate (1008) and the 34 demos ran on `1d7cd8e1`; since then only the changelog,
+that test file and `v0.3.sh` changed, each run by the engineer at the head.
