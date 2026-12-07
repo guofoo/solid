@@ -572,15 +572,19 @@ impl App {
             return status.to_owned();
         }
         if e.drawing.in_progress() && e.drawing.blank_click_closes() {
-            // Where the close moves the last corner to square the closing side (N-157, 1b).
+            // Where the close moves the last corner to square the closing side (N-157, 1b), in
+            // every tool that closes a chain on its first corner (N-169, 2). A move that reads
+            // as nothing is made and not said (N-170).
             let moved = match (e.drawing.shown_next(), e.drawing.last_corner()) {
-                (Some(sketch_tools::next::Next::Line(line)), Some(last)) if line.from != last => {
+                (Some(sketch_tools::next::Next::Line(line)), Some(last))
+                    if !sketch_tools::reads_as_nothing((last[0] - line.from[0]).hypot(last[1] - line.from[1])) => {
                     let n = crate::fields::show_number;
                     format!(" and moves the last corner {} mm to ({}, {})", n((last[0] - line.from[0]).hypot(last[1] - line.from[1])), n(line.from[0]), n(line.from[1]))
                 }
                 _ => String::new(),
             };
-            return format!("{}. A click here closes the outline{moved}", status.trim_end_matches('.'));
+            let what = if e.drawing.tool == SketchTool::Path { "path" } else { "outline" };
+            return format!("{}. A click here closes the {what}{moved}", status.trim_end_matches('.'));
         }
         let Some(on) = self.next_point_on() else { return status };
         let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);

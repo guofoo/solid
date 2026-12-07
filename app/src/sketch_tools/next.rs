@@ -54,9 +54,9 @@ impl Drawing {
         if text.is_empty() || self.tool != SketchTool::Line {
             let (to, axis) = click_line(from, pointer, free);
             // A click on the first corner closes the chain: the closing side as the close makes
-            // it, from where it moves the last corner (N-157, ruling 1b).
-            let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
-            if self.tool == SketchTool::Line && pointer == self.corners[0] && (curved || self.corners.len() >= 3) {
+            // it, from where it moves the last corner (N-157, ruling 1b; N-169, 2: every tool
+            // that closes a chain on its first corner).
+            if self.click_closes_at(pointer) {
                 return Some(Next::Line(self.closing_line(axis)));
             }
             // Where what holds the click's point lies off that axis, the click goes there at its
@@ -300,10 +300,31 @@ impl Drawing {
     /// Whether a click with the field blank where the pointer is closes the outline on its
     /// first corner (N-149, rule 3).
     pub(crate) fn blank_click_closes(&self) -> bool {
+        matches!(self.arc_stage, ArcStage::Straight) && !self.field_makes_next()
+            && self.click_closes_at(self.blank_point()) && !self.cue_refuses()
+    }
+
+    /// Whether this tool closes a chain with a click on its first corner (N-169, 2): the Line
+    /// (its outline) and the Path. A match that names every tool, so that a tool added later is
+    /// placed here; the clicked-close table takes its tools from this list and checks it against
+    /// what each tool's click makes.
+    pub(crate) fn closes_on_first_corner(&self) -> bool {
+        match self.tool {
+            SketchTool::Line | SketchTool::Path => true,
+            SketchTool::Rectangle | SketchTool::Circle | SketchTool::Centreline | SketchTool::Slot | SketchTool::Pick
+            | SketchTool::Dimension | SketchTool::CentreRectangle | SketchTool::Trim | SketchTool::Point => false,
+        }
+    }
+
+    /// Whether a click at `p` in the straight stage closes the chain on its first corner, as
+    /// `click_at` does: the Line's with three corners or an arc (fewer, it refuses), the Path's
+    /// with a segment.
+    pub(crate) fn click_closes_at(&self, p: P2) -> bool {
         let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
-        self.tool == SketchTool::Line && matches!(self.arc_stage, ArcStage::Straight) && !self.field_makes_next()
-            && self.corners.first() == Some(&self.blank_point()) && (curved || self.corners.len() >= 3)
-            && !self.cue_refuses()
+        self.closes_on_first_corner() && self.corners.first() == Some(&p) && match self.tool {
+            SketchTool::Path => self.corners.len() >= 2,
+            _ => curved || self.corners.len() >= 3,
+        }
     }
 
     /// The chain's last corner, if a chain is in work.
@@ -506,7 +527,7 @@ pub(crate) fn words(line: &NextLine, corners: usize) -> String {
         None if line.to == line.from => format!("Segment 0 mm, {corners} {noun}"),
         None => {
             let angle = (line.to[1] - line.from[1]).atan2(line.to[0] - line.from[0]).to_degrees();
-            format!("Segment {length} mm at {} degrees, {corners} {noun}", n(angle))
+            format!("Segment {length} mm at {}, {corners} {noun}", relations::degrees_words(angle))
         }
     }
 }

@@ -872,6 +872,7 @@ mod path;
 mod typed_line_tests;
 mod relations;
 pub use relations::Placement;
+pub(crate) use relations::reads_as_nothing;
 pub mod on_curve;
 #[cfg(test)]
 mod habit_tests;
