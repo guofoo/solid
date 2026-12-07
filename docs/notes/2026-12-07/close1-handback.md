@@ -93,3 +93,35 @@ The merge changed nothing under `crates/`, so the model run at 33067d5f stands.
   measures it on the window and the changelog must give that figure.
 - Review Z of `close1` started at 06:28 at `9d3e3ae6` (`review-z6-brief.md`,
   `.worktrees/reviewB`).
+
+## The N-164 commit: hand-back (in hand at 07:03; head `48df4d13`)
+
+**Can this be merged: Yes.** Commit 48df4d13 on 9d3e3ae6; branch clean.
+
+**The two sentences:**
+1. A Return close that moves the last corner: "… The last corner moved 1 mm to (-70, 10)
+   so that the closing side is vertical". No move, or a click close, gives no sentence.
+2. The Held cell: "… The closing side is already held, its last corner tied to Line 1,
+   and was given no direction". "Follows from the lengths" is said only when the chain
+   has nothing but lengths and directions. Otherwise: "The closing side is already
+   held, and was given no direction".
+
+**With each repair out:**
+- Sentence 1 out: 6 of 32 clicked-close cells fail (the Return cells that move).
+- Sentence 1 said on a click too: the 6 click cells fail.
+- Sentence 2 out: the Held cell fails.
+
+**Runs (on 48df4d13):**
+- App: 1039 passed, 0 failed, 4 ignored.
+- Demos: 34 passed, 0 did not.
+- File tests: 3 and 7 passed.
+
+### The architect's reading (07:03)
+
+As ruled in N-164. Reviewer Z has the hash and reads it last. One thing I asked the
+reviewer and still want answered before the merge: the middle form names a tie only of
+the **last corner** to a curve or an axis; a closing side held by a tie on an earlier
+corner, or by a coincidence with another outline, gets the third form ("already held,
+and was given no direction"), which is true but names nothing; and a chain of lengths
+and directions with such a tie elsewhere must not get "follows from the lengths". The
+engineer's place is free.
