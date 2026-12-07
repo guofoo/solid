@@ -467,3 +467,30 @@ in after midnight is kept here.
 - **Running, five places:** review Z (`close1`); `close1`'s engineer (runs, the
   changelog); `refgone` (N-162, runs since 05:42); `status1` (N-165, runs since
   07:27); `smalls1` (N-166, runs since 07:32).
+
+## State at 08:53 by the clock: `close1` handed back at `3f7afaa3`; `refgone`'s code settled, review AG's third read started
+
+- **`close1`** handed back "Yes" at `3f7afaa3` (the changelog on top of `a24327c1`;
+  appended to `close1-handback.md`): F1's and F2's chains are saved as clicked with
+  the cue in degrees; the L says "The length of Line 3, 52 mm, follows from the close
+  and was not added" and gives 8160 after 60 to 70; the clicked-close table is 88
+  cells, the window table 12; the app 1039, 34 demos, the file tests. Open: the
+  parallel condition has no cell of its own (it guards a division; reviewer Z is asked
+  for a chain only it catches). Reviewer Z has the hash to read last.
+- **`refgone`**: asked for a status at 08:51, its engineer answered that the code is
+  settled at `bd24d89e` (the N-162 commit `362c1663` of 05:42 and a changelog line);
+  `refgone` 20 of 20, the Delete table, the model's crate 849; the engine, the app, the
+  volumes and the demos are still to run, 60 to 75 minutes. **I should have asked for
+  the settled hash at 05:42**: the review could have run beside the runs for three
+  hours. Every repair brief now asks for the hash as soon as the code is settled.
+- **Review AG's third read** started at 08:52 (`review-ag-brief-3.md`,
+  `.worktrees/audit` at `bd24d89e`): G1, G2, the bracket and the hole deleted on the
+  window; whether every sentence is true of its case; false alarms over the tracked
+  parts; whether what is listed as not said (a Hole by two edge distances, a pattern's
+  edge) moves anything.
+- For the merge order: `refgone`'s new notice ("ends elsewhere") is of the first kind
+  of N-165 (it says something is not as it was picked: health). Whichever of
+  `refgone` and `status1` merges second classes it so.
+- **Running, five places:** review Z (`close1`); review AG (`refgone`); `refgone`'s
+  engineer (runs); `status1` (N-165, runs since 07:27); `smalls1` (N-166, runs since
+  07:32). `close1`'s engineer is free.
