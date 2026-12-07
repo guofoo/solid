@@ -331,3 +331,28 @@ in after midnight is kept here.
   no "whole" unless the code knows); a row with a count and this notice says both, and
   `copies_cut` is named for what it returns; a sketch that no feature uses says
   nothing: listed, or a line in the sketch's own panel if that is a few lines.
+
+## State at 06:30 by the clock: `close1` handed back "Yes" and is in review Z's sixth read; N-164
+
+- **`status1`'s N-163 commit** `ba4de566` (one line of `health.rs`: the discard
+  question keeps the bar; a table of 22 cells; the app's crate 1029) is with reviewer
+  AI, to be read last.
+- **`refgone`** committed N-162 at 05:42 (`362c1663`) and is on its runs.
+- **`close1`** (`close1-handback.md`, with my reading): head `9d3e3ae6`, `main` with
+  `sketch10` merged in. Ruling 1: the last typed length not parallel to the closing
+  side gives way and the receipt says it; the shaft after Length 1 = 12 is square at pi
+  x 20780 = 65282.30 mm3 (my 65281.42 was a slip), the L after 60 to 70 is 11360.
+  Ruling 1b: a squared clicked close moves the last corner alone and its cue says so.
+  Tables of 236, 32 and 4 cells. The cost: three whole edits on a typed close whose
+  lengths hold the closing side. Review Z's finding on `take_sketch_edit` repaired by
+  a stronger guard. Runs: the app 1039, the model 828, the file tests, 34 demos.
+- **Decision N-164**: the cost accepted; two of the engineer's open points ruled (a
+  Return close that moves the last corner says so in its receipt; a receipt never names
+  a cause that is not the cause), as one commit on top while the review reads the rest.
+- **Review Z's sixth read** started at 06:29 (`review-z6-brief.md`, `.worktrees/reviewB`
+  at `9d3e3ae6`): the two hand figures worked out again; every typed length edited in
+  turn; the rule's pick fooled on purpose; how far 1b can move a corner; two sources
+  for "the last corner is tied"; the cost of a heavy typed close on the window.
+- **Running, five places:** review AI (`status1`); review AJ (`smalls1`); review Z
+  (`close1`); `close1`'s engineer (N-164, one commit); `refgone` (N-162, its runs).
+- **Waiting for a place:** reviewer AG's third read of `refgone`. Decisions run to N-164.
