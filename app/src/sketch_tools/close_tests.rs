@@ -310,12 +310,13 @@ fn the_shaft_meant_and_the_l_meant_after_the_designers_first_edit() {
     assert!((built_volume(&mut doc, id, Solid::Extrude, 0) - 10. * (70. * 8. + 18. * 32.)).abs() < 1e-6);
 }
 
-/// Ruling 1, item 4: where the trade does not hold, the closing side keeps what it had and the
-/// receipt says it follows from the lengths. Typed 30 along and 40 up from the origin, then a
-/// click on a fixed line through the origin, and Return: the closing side's direction is held by
-/// the point on the line, so leaving out the 30 would leave the chain a freedom.
+/// Ruling 1, item 4, and N-164, 2: where the trade does not hold, the closing side keeps what it
+/// had and the receipt says what is known to hold it. Typed 30 along and 40 up from the origin,
+/// then a click on a fixed line through the origin, and Return: the closing side's direction is
+/// held by the point on the line, so leaving out the 30 would leave the chain a freedom; the
+/// receipt names that tie, not the lengths.
 #[test]
-fn where_the_trade_does_not_hold_the_receipt_says_the_closing_side_follows() {
+fn where_the_trade_does_not_hold_the_receipt_says_what_holds_the_closing_side() {
     let mut doc = Document::new();
     let id = doc.add_sketch(Plane::Xy);
     let line = doc.sketch_add_curve(id, LooseCurve::Line { a: SketchPoint::At([0., -50.]), b: SketchPoint::At([0., 100.]) }).unwrap();
@@ -335,7 +336,7 @@ fn where_the_trade_does_not_hold_the_receipt_says_the_closing_side_follows() {
     let effect = d.close();
     let receipt = d.commit(&mut doc, id, effect);
     assert_eq!(receipt, "Outline added: 2 horizontal, 1 vertical, 1 coincident, 2 length dimension, 1 coincident with the origin. \
-        The closing side follows from the lengths");
+        The closing side is already held, its last corner tied to Line 1, and was given no direction");
     assert_eq!(doc.sketch_state(id).unwrap().freedom, 0);
 }
 
@@ -440,6 +441,21 @@ fn a_squared_close_moves_the_last_corner_alone_and_every_other_stays_where_its_c
                     let want_directions = 4 - usize::from(slanted) - usize::from(last == Last::Tied);
                     if !same_corners(&got, &want) || directions != want_directions {
                         failures.push(format!("{cell}: corners {got:?}, want {want:?}; {directions} directions, want {want_directions}; {receipt}"));
+                    }
+                    // Closed by Return, the receipt says a move of the last corner, as far as it went
+                    // and where to (N-164, 1); no move, or closed by a click, no sentence.
+                    let clicked_last = corners[corners.len() - 1];
+                    let made_last = *want.last().unwrap();
+                    let moved = distance(clicked_last, made_last) > 1e-9;
+                    let sentence = (close == Close::Return && moved).then(|| {
+                        let n = crate::fields::show_number;
+                        let side = if (made_last[0] - want[0][0]).abs() < 1e-9 { "vertical" } else { "horizontal" };
+                        format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {side}",
+                            n(distance(clicked_last, made_last)), n(made_last[0]), n(made_last[1]))
+                    });
+                    let said = receipt.find(". The last corner moved").map(|k| receipt[k..].to_owned());
+                    if said != sentence {
+                        failures.push(format!("{cell}: the receipt said {said:?} of the move; want {sentence:?}"));
                     }
                     // The closing click's cue said the side as it was made: from the saved last
                     // corner, as long, and horizontal or vertical only where it was made so.

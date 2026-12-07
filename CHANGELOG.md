@@ -473,7 +473,10 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   added". Length 1 from 10 to 12 then makes the last step 14 and the Revolve pi x 20780 =
   65282.30 mm3. The L reads 3 horizontal, 3 vertical, 4 lengths, and 60 to 70 keeps the back
   vertical and makes the top 18. Where the trade does not hold, the closing side is left as
-  before and the receipt ends "The closing side follows from the lengths".
+  before and the receipt says what is known to hold it (N-164): "The closing side follows from
+  the lengths" where the chain has only lengths and directions; "The closing side is already
+  held, its last corner tied to Line 1, and was given no direction" where its last corner is on
+  a line or an axis; otherwise only that it is already held.
 - A clicked close within 2 degrees of an axis (a click on the first corner, or Return) now moves
   the last corner alone, before the relations are added, to where the closing side's axis
   through the first corner meets the side before it. Review AF's (-70,-30), (-40,-30), (-40,10),
@@ -485,7 +488,10 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   vertical, 4 corners. A click here closes the outline and moves the last corner 1 mm to (-70,
   10)"; before, it said "Segment 40 mm, vertical ... A click here closes the outline" and drew
   the side from (-71, 10) to (-71, -30), off the first corner. Where the corner is tied, it says
-  the side at its own angle.
+  the side at its own angle. A close by Return, which has no cue at the pointer, says the move
+  in its receipt (N-164): "... The last corner moved 1 mm to (-70, 10) so that the closing side
+  is vertical"; no move, no sentence. The table's 6 Return cells that move fail with the
+  sentence taken out, and its 6 click cells with it said on a click too.
 - Held by a table of 236 cells on the saved file: the shaft, the L, a U, a staircase of 20 and a
   chain with a typed angle, by the close (Return, a click on the first corner, a typed length
   that lands on it), by the closing side's axis (as drawn and turned a quarter), as closed and
@@ -514,8 +520,6 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
 - `take_sketch_edit` (review Z's small finding on `solver1`) now refuses, changing nothing, a
   copy on which another row or another sketch's ids changed, or that holds more than one step.
   An edit on a sketch's displayed pose that changes more than its sketch is said and not made.
-- Not built: Return's close has no cue at the pointer, and its status does not say that the
-  last corner moves.
 
 ## v0.34.1: repairs only (2026-12-06)
 

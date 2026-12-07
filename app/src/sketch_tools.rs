@@ -315,6 +315,8 @@ impl Drawing {
             start: self.corners[0],
             segments,
         });
+        // Closed by Return, not by a click: its receipt says a move of the last corner.
+        self.completed_by_click = false;
         self.record_return(free);
         effect
     }
