@@ -480,9 +480,9 @@ impl App {
     /// tied to nothing (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
-        // Where a click with the field blank makes nothing, neither form of the tail is said:
-        // the status says what that click does (N-149, rule 2).
-        if e.drawing.in_progress() && e.drawing.cue_refuses() { return status; }
+        // Where a click with the field blank makes nothing, neither form of the tail is said
+        // (N-149, rule 2): `place_the_cue` ties nothing there, and the close and the typed
+        // start are not offered (`blank_click_closes`, `typed_passes_the_start`).
         // A point of the sketch joined by a Line's click ends the line (N-149, rule 3).
         let ends = e.drawing.tool == SketchTool::Line && e.drawing.in_progress();
         let joins = |on: &sketch_tools::on_curve::OnCurve| ends && on.point().is_some();
