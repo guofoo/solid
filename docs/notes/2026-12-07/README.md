@@ -869,3 +869,29 @@ tree) count for `6a63bd06`.
   engineers of `status1`, `close1` and `refgone` (its chain). **Waiting for a
   place, in this order:** the fresh engineer of `refgone2` (N-180); the engineer of
   `smalls1` (N-178, and `status1` on `main`). Decisions run to N-180.
+
+## State at 13:58 by the clock: review AK's second read of `close1` not clean on one finding (N-181); the fresh engineer of `refgone2` started; both engineers at work
+
+- **Review AK, second read of `close1` at `89561224`: not clean on AK-2**
+  (`review-ak-close1.md`, "Second read", 13:25 to 13:52; its window scripts in
+  `review-ak-2-evidence/`). N-177 as built holds everywhere it looked but (c). **AK-2**:
+  typed `30 0`, `40 93` (a wall leaning 3 degrees), `27.907 180`, closed: the 40 is
+  the length that "follows from the close", because it runs back by its lean and is
+  the longest; the upper corners are saved 0.0084 mm off, all four from a free start,
+  unsaid; Length 1 at 32 then makes the part 78 mm high. It is the case I asked the
+  reviewer to try (sides held at typed angles a few degrees off the axis).
+- **Decision N-181**: (1) a typed length gives way only on a side that runs back
+  across the closing axis at least as far as it runs along it; (2) a hair is square
+  already only where what the pick then asks of the solver reads as nothing; (3) the
+  check over every cell loses its exception for a named length. Dropping (c) was
+  weighed and rejected: a draft wall never closes exactly by typed figures.
+- **The engineer of `close1`** handed back at 13:53 on `89561224` (the app's crate
+  1048 passed, none failed; 34 demos; file tests 3 and 7) and was resumed at 13:58 for
+  N-181 (`close1-brief-6.md`): its third round, the last on this class under N-103.
+- **The fresh engineer of `refgone2`** (Opus 5.5) was started at 13:54 on N-180
+  (`refgone-brief-6.md`), in a worktree of its own. It asked one question before
+  building (the count in Edges for an edge whose end face is gone) and was answered.
+- **At work, five:** review AI (`status1`, `a6ef9e53`); the engineers of
+  `status1`, `close1`, `refgone2`, and `refgone`'s chain. **Waiting for a
+  place:** review AK (`close1`'s delta, when its hash comes); review AG
+  (`refgone2`'s delta); the engineer of `smalls1` (N-178). Decisions run to N-181.
