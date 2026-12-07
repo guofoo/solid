@@ -217,7 +217,7 @@ pub(crate) struct State {
     pub(crate) edge_hole: Option<finish::EdgeHole>,
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     /// Every row's notice when the last edit settled (N-139).
-    pub(crate) settled_notices: crate::health::SettledNotices,
+    pub(crate) shown_notices: crate::health::ShownNotices,
     /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
     pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
@@ -592,7 +592,7 @@ impl Default for State {
             sketch_pick_target: None,
             edge_hole: None,
             sketch_readout: Default::default(),
-            settled_notices: Default::default(),
+            shown_notices: Default::default(),
             receipt_holds: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),

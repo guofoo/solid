@@ -15,6 +15,8 @@
 //! of the kinds of answer and settle on one string.
 use super::*;
 use super::orders::{self, Order};
+use crate::answer_gate::Answer;
+use std::collections::{HashMap, HashSet};
 
 const TWOFAIL: &str = include_str!("../../../../docs/notes/2026-12-06/by-hand-11/parts/twofail.solid");
 const ENCLOSURE: &str = include_str!("../../../../docs/notes/2026-12-06/by-hand-11/parts/enc.solid");
@@ -212,11 +214,22 @@ fn select(app: &mut App, cx: &mut Cx, name: &str) -> Option<()> {
     Some(())
 }
 
+/// The receipt the window holds, when it begins with one of the words the table expects for
+/// the command; otherwise words no status begins with, so that the cell fails and says why
+/// (review AI, finding 6: the table states its receipts, and an empty one fails).
+fn stated(app: &App, expected: &[String]) -> String {
+    let words = receipt(app);
+    if !words.is_empty() && expected.iter().any(|e| words.starts_with(e.as_str())) { return words; }
+    format!("(no receipt beginning {expected:?}: the window holds {words:?})")
+}
+
 fn suppress(app: &mut App, cx: &mut Cx, name: &str, value: bool) -> Option<String> {
     select(app, cx, name)?;
+    let id = find(app, name)?;
     app.command(cx, Command::Suppress(value));
-    let words = receipt(app);
-    words.ends_with(if value { "suppressed" } else { "enabled" }).then_some(words)
+    // A row the command cannot switch is not this cell's: read from the document, not the words.
+    if app.s.doc.item(id)?.suppressed != value { return None; }
+    Some(stated(app, &[format!("{name} {}", if value { "suppressed" } else { "enabled" })]))
 }
 
 /// The last row of the first part, when it can be switched off.
@@ -257,12 +270,14 @@ fn edit(app: &mut App, cx: &mut Cx, doc: &Doc, edit: Edit) -> Option<String> {
                 (false, Edit::Delete) => true,
                 (false, _) => return None,
             };
-            Some(receipt(app))
+            let row = doc.fail?.row;
+            Some(stated(app, &[format!("Removed {row}"), "Deleted ".into()]))
         }
         Edit::RollBackAbove => {
-            select(app, cx, doc.fail?.row)?;
+            let row = doc.fail?.row;
+            select(app, cx, row)?;
             app.command(cx, Command::RollBack);
-            app.s.rollback.is_some().then(|| receipt(app))
+            app.s.rollback.is_some().then(|| stated(app, &[format!("Rolled back to before {row}. Roll Forward shows the whole part")]))
         }
         Edit::RollForward => {
             if app.s.rollback.is_none() {
@@ -272,7 +287,7 @@ fn edit(app: &mut App, cx: &mut Cx, doc: &Doc, edit: Edit) -> Option<String> {
                 settled(app, cx);
             }
             app.command(cx, Command::RollForward);
-            Some(receipt(app))
+            Some(stated(app, &["Rolled forward to the whole part".into()]))
         }
         Edit::RenameFullStop => Some(typed(app, cx, doc.built?, Field::Name, "Boss. Left")),
         Edit::RenameInside => {
@@ -285,11 +300,13 @@ fn edit(app: &mut App, cx: &mut Cx, doc: &Doc, edit: Edit) -> Option<String> {
             let row = doc.fail.map(|f| f.row).or(doc.built)?;
             let root = crate::combine::root_of(&app.s.doc, by_name(app, row))?.id;
             app.command(cx, Command::Visibility(root, false));
+            let part = app.s.doc.part_name(root).unwrap_or_else(|| row.to_owned());
             if matches!(edit, Edit::Show) {
                 settled(app, cx);
                 app.command(cx, Command::Visibility(root, true));
+                return Some(stated(app, &[format!("Shown {part}")]));
             }
-            Some(receipt(app))
+            Some(stated(app, &[format!("Hidden {part}")]))
         }
         Edit::NewBuilds => {
             app.s.doc.add(ShapeKind::Box);
@@ -337,10 +354,10 @@ fn then(app: &mut App, cx: &mut Cx, then: Then, receipt_now: String) -> Option<S
         Then::Undo | Then::UndoRedo => {
             if !app.s.doc.can_undo() { return None; }
             app.command(cx, Command::Undo);
-            if matches!(then, Then::Undo) { return Some(receipt(app)); }
+            if matches!(then, Then::Undo) { return Some(stated(app, &["Undo".into()])); }
             settled(app, cx);
             app.command(cx, Command::Redo);
-            Some(receipt(app))
+            Some(stated(app, &["Redo".into()]))
         }
     }
 }
@@ -354,12 +371,12 @@ enum Shown { Failed, Waiting(String), Suppressed, RolledBack, Checking, Plain }
 struct Row { name: String, shown: Shown, depth: usize }
 
 #[derive(Debug)]
-struct Part { name: String, rows: Vec<Row> }
+struct Part { name: String, rows: Vec<Row>, visible: bool }
 
 fn read_tree(rows: &[crate::object_list::ObjectRow]) -> Vec<Part> {
     let mut parts: Vec<Part> = Vec::new();
     for row in rows {
-        if row.heading { parts.push(Part { name: row.name.clone(), rows: Vec::new() }); continue; }
+        if row.heading { parts.push(Part { name: row.name.clone(), rows: Vec::new(), visible: row.visible }); continue; }
         let text = row.name.as_str();
         let (name, shown) = if let Some((name, rest)) = text.split_once(" (waiting for ") {
             (name, Shown::Waiting(rest.trim_end_matches(')').to_owned()))
@@ -368,8 +385,9 @@ fn read_tree(rows: &[crate::object_list::ObjectRow]) -> Vec<Part> {
         else if let Some(name) = text.strip_suffix(" (rolled back)") { (name, Shown::RolledBack) }
         else if let Some(name) = text.strip_suffix(" (checking)") { (name, Shown::Checking) }
         else { (text.split(" (").next().unwrap(), Shown::Plain) };
+        let visible = row.visible;
         let row = Row { name: name.to_owned(), shown, depth: row.depth };
-        if row.depth == 0 { parts.push(Part { name: row.name.clone(), rows: vec![row] }); }
+        if row.depth == 0 { parts.push(Part { name: row.name.clone(), rows: vec![row], visible }); }
         else if let Some(part) = parts.last_mut() { part.rows.push(row); }
     }
     parts
@@ -385,7 +403,8 @@ fn whole(text: &str, name: &str) -> Vec<usize> {
 
 fn oracle(receipt: &str, status: &str, tree: &[Part]) -> Vec<String> {
     let mut faults = Vec::new();
-    // The receipt, once, at the start.
+    // The receipt, once, at the start; every edit of the table has one (review AI, finding 6).
+    if receipt.is_empty() { faults.push(format!("the edit has no receipt: {status}")); }
     let health = if receipt.is_empty() { status } else {
         match status.strip_prefix(receipt) {
             Some(rest) => {
@@ -456,6 +475,25 @@ fn oracle(receipt: &str, status: &str, tree: &[Part]) -> Vec<String> {
                     }
                 }
             }
+        }
+        // A hidden part shows nothing: no "Showing X" and no "Nothing of P is shown" is said of
+        // it, "P is hidden" stands there instead, and is said of no part on the screen (N-159).
+        if !part.visible {
+            if !whole(health, &format!("Nothing of {} is shown", part.name)).is_empty() {
+                faults.push(format!("nothing of {} is said to be shown, and it is hidden: {status}", part.name));
+            }
+            for row in &part.rows {
+                if !whole(health, &format!("Showing {}", row.name)).is_empty() {
+                    faults.push(format!("Showing {}, and {} is hidden: {status}", row.name, part.name));
+                }
+            }
+            if part.rows.iter().rev().find(|r| r.depth == 1).is_some_and(|r| r.shown == Shown::Failed)
+                && !part.rows.iter().any(|r| matches!(r.shown, Shown::Waiting(_)))
+                && whole(health, &format!("{} is hidden", part.name)).is_empty() {
+                faults.push(format!("{} is hidden, its last row failed, and the status does not say it is hidden: {status}", part.name));
+            }
+        } else if !whole(health, &format!("{} is hidden", part.name)).is_empty() {
+            faults.push(format!("{} is said to be hidden, and it is shown: {status}", part.name));
         }
         // Nothing of the part is shown only when its last row (the body the part shows) did not build.
         if !whole(health, &format!("Nothing of {} is shown", part.name)).is_empty()
@@ -756,6 +794,137 @@ fn the_reviewers_findings_in_every_order() { run_named(&FINDINGS); }
 
 #[test]
 fn a_notice_is_said_when_the_edit_changed_it_in_every_order() { run_named(&NOTICES); }
+
+/// The counts the tree shows ("Mirror 1 (2 of 2 cut)"), by row: what the tree says of a row's
+/// notice.
+fn tree_counts(app: &App) -> HashMap<String, String> {
+    app.s.tree_rows().into_iter().filter(|r| !r.heading).filter_map(|r| {
+        let (name, rest) = r.name.split_once(" (")?;
+        let count = rest.trim_end_matches(')').rsplit(", ").next()?.strip_suffix(" cut")?.to_owned();
+        Some((name.to_owned(), count))
+    }).collect()
+}
+
+/// The notices in the status against the tree, after one take (N-159): a row whose count the
+/// tree shows changed from `before` is said ("Mirror 1: 2 of 2 ..."), one the tree shows as
+/// before is not, and no row is said that the tree shows no count for.
+fn notices_against_tree(app: &App, status: &str, before: &HashMap<String, String>) -> Vec<String> {
+    let mut faults = Vec::new();
+    let now = tree_counts(app);
+    for item in app.s.doc.items() {
+        // "Name: 2 of 2 ...": a count said of the row.
+        let said = status.split(&format!("{}: ", item.name)).skip(1)
+            .any(|rest| matches!(rest.split_whitespace().take(3).collect::<Vec<_>>().as_slice(),
+                [n, "of", m] if n.parse::<usize>().is_ok() && m.parse::<usize>().is_ok()));
+        match now.get(&item.name) {
+            Some(count) if before.get(&item.name) != Some(count) => {
+                let (cut, of) = count.split_once(" of ").unwrap_or((count, ""));
+                if !status.contains(&format!("{}: {cut} of {of} ", item.name)) {
+                    faults.push(format!("the tree shows {} ({count}), changed from {:?}, and the status does not say it: {status}", item.name, before.get(&item.name)));
+                }
+            }
+            Some(count) => if said { faults.push(format!("{}'s count ({count}) is as before the edit, and it is said: {status}", item.name)) },
+            None => if said { faults.push(format!("{} is said with a count the tree does not show: {status}", item.name)) },
+        }
+    }
+    faults
+}
+
+/// Every order of the kinds of answer for the long-build cells: one message at a time in turn,
+/// or each kind whole in turn.
+const LONG_ORDERS: [(bool, [Answer; 3]); 12] = {
+    use Answer::*;
+    let kinds = [[Display, Nested, History], [Display, History, Nested], [Nested, Display, History],
+        [Nested, History, Display], [History, Display, Nested], [History, Nested, Display]];
+    [(false, kinds[0]), (false, kinds[1]), (false, kinds[2]), (false, kinds[3]), (false, kinds[4]), (false, kinds[5]),
+     (true, kinds[0]), (true, kinds[1]), (true, kinds[2]), (true, kinds[3]), (true, kinds[4]), (true, kinds[5])]
+};
+
+/// Take the answers in this order, every final answer of a withheld body left in the gate,
+/// until nothing else is to come; after every take the status is read against the tree.
+fn take_with_long_build(app: &mut App, cx: &mut Cx, (whole, kinds): (bool, [Answer; 3]), before: &HashMap<String, String>,
+    receipt: &str, faults: &mut Vec<String>, label: &str) {
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    let withheld = app.s.gate.as_ref().unwrap().withheld.clone();
+    let mut next = 0;
+    loop {
+        let waiting = app.s.gate_waiting();
+        let Some(at) = (0..3).map(|i| (next + i) % 3).find(|&i| waiting.contains(&kinds[i])) else {
+            let pending: Vec<ItemId> = app.s.root_builds.pending.iter().chain(&app.s.nested_builds.pending).copied().collect();
+            let history = app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
+                || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
+            if history && pending.iter().all(|id| withheld.contains(id)) { break; }
+            app.take_built(cx);
+            assert!(std::time::Instant::now() < end, "{label}: nothing came and the round is not over");
+            std::thread::yield_now();
+            continue;
+        };
+        next = at + 1;
+        if whole { app.s.gate_release(kinds[at]) } else { app.s.gate_release_some(kinds[at], 1) }
+        app.take_built(cx);
+        app.s.gate_hold_all();
+        let status = app.ui.label(cx, ids!(status)).text();
+        if !status.starts_with(receipt) { faults.push(format!("{label}: the receipt \"{receipt}\" is not at the start: {status}")); }
+        faults.extend(notices_against_tree(app, &status, before).into_iter().map(|f| format!("{label}: {f}")));
+    }
+}
+
+/// N-159 (review AI, finding 1): a row's notice is said in the take the tree shows it, while a
+/// long build the tree does not show is still pending; an edit made after that take gets only
+/// its own words, then and once the long build has ended. The long build is modelled by the
+/// gate: the final answers of every body but the rows that count holes stay in it.
+fn notice_said_in_the_take_the_tree_shows_it(named: &Named) {
+    let mut faults = Vec::new();
+    // SOLID_LONG_ORDERS=n takes the first n orders only (an evidence run); every order by default.
+    let orders = std::env::var("SOLID_LONG_ORDERS").ok().and_then(|n| n.parse().ok()).unwrap_or(LONG_ORDERS.len());
+    {
+        for order in LONG_ORDERS.into_iter().take(orders) {
+            let label = format!("{}, {order:?}", named.name);
+            let (mut cx, mut app) = (named.start)();
+            settled(&mut app, &mut cx);
+            let before = tree_counts(&app);
+            app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+            app.s.gate_release(Answer::History);
+            app.s.gate_hold_all();
+            let counted = |item: &solid_model::Item| item.kind.repeatable() || matches!(item.kind, solid_model::Kind::Hole { .. });
+            let withheld: HashSet<ItemId> = app.s.doc.items().iter().filter(|i| i.is_body() && !counted(i)).map(|i| i.id).collect();
+            app.s.gate.as_mut().unwrap().withheld = withheld;
+            let words = (named.edit)(&mut app, &mut cx);
+            take_with_long_build(&mut app, &mut cx, order, &before, &words, &mut faults, &format!("{label}, the edit"));
+            let status = app.ui.label(&cx, ids!(status)).text();
+            for has in named.has {
+                if status.matches(has).count() != 1 { faults.push(format!("{label}: \"{has}\" is not said once while the long build is pending: {status}")); }
+            }
+            // A second edit, of a row that counts nothing, before the long build ends.
+            let shown = tree_counts(&app);
+            let Some(row) = app.s.doc.items().iter().find(|i| i.is_body() && !counted(i)).map(|i| i.name.clone()) else { continue };
+            let renamed = typed(&mut app, &mut cx, &row, Field::Name, "Renamed row");
+            take_with_long_build(&mut app, &mut cx, order, &shown, &renamed, &mut faults, &format!("{label}, a later rename"));
+            app.s.gate.as_mut().unwrap().withheld.clear();
+            for answer in crate::answer_gate::ANSWERS { app.s.gate_release(answer); }
+            settled(&mut app, &mut cx);
+            let status = app.ui.label(&cx, ids!(status)).text();
+            faults.extend(notices_against_tree(&app, &status, &shown).into_iter().map(|f| format!("{label}, the rename settled: {f}")));
+            eprintln!("LONG {label}: {status}");
+        }
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+#[test]
+fn a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_mirrors() {
+    notice_said_in_the_take_the_tree_shows_it(&NOTICES[0]);
+}
+
+#[test]
+fn a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_chamfer() {
+    notice_said_in_the_take_the_tree_shows_it(&NOTICES[1]);
+}
+
+#[test]
+fn a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_point() {
+    notice_said_in_the_take_the_tree_shows_it(&NOTICES[2]);
+}
 
 /// The twofail steps of review AD's finding 1, each status beside the tree (for the hand-back).
 #[test]

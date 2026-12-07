@@ -333,20 +333,34 @@ engineer who did not write it before it merged (decision N-101).
   - An edit that clears a failure and writes no words of its own leaves no sentence about
     that failure behind: the command's words stand alone.
   - A row's notice (a repeat's count, a combination's "adds no material", "The bodies do not
-    touch") is said by the command that made or changed that row, as before, and for any
-    other row only when its notice after the edit has settled is not what it was when the
-    last edit settled, the first three and then a count. So the notice is the same whatever
-    order the answers come in. Switching on Hole 1 under two Mirrors says both counts ("Hole 1
+    touch") is said by the command that made or changed that row, as before. Any other row's
+    notice is said in the take of answers in which the window shows it, when it differs from
+    what the window showed of that row before the edit, the first three and then a count
+    (N-159). A row that is being measured again keeps what it showed until its answer comes.
+    Nothing the window does not show holds a notice back: the exact checks that run on after
+    the tree shows a count (on the enclosure, every row's exact measure, 64 s after Hole 1 is
+    switched on) no longer delay it, and an edit made after the window has shown a notice
+    does not say it. Switching on Hole 1 under two Mirrors says both counts ("Hole 1
     enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"). Typing a Chamfer
     beside a Hole of four never says the Hole's count. A point added to the sketch a Hole
     reads says "Hole 1: 5 of 5 holes cut". A file just opened says no notice: what it
     opened with is the state to compare against.
   - Two parts that fail alike are each said in full. The test that checks no sentence is said
     twice now compares within each part's sentence, so it no longer depends on wording.
+  - A hidden part is not said to show anything: "Hidden Part 2. Fillet 2 failed. The face of
+    Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Part 2 is hidden" where
+    the status said "... Showing Box 2" (review AI, finding 2).
+  - While a sketch is open, or Delete's question or a discard question stands, the bar is
+    theirs: no part's health follows a sketch's words or a question. The tree marks the rows
+    throughout, and the command that ends the sketch or answers the question says the health
+    again (N-159, an exception to N-137 (ii); before, every part but the one being sketched
+    was said after each cue).
 - Nothing cuts, searches or replaces a sentence after it is made. What the command's words
   already say of a row (its failure, its count, Delete's "Shift+Delete removes the whole
-  part", which is shown only while nothing follows it) is recorded as a value when the words
-  are written.
+  part", which is shown only while nothing follows it, and counts as shown only once it has
+  been on the bar) is recorded as a value when the words are written. A cancellation said
+  earlier in the same input stays beside the next receipt as a value, not by searching the
+  receipt for its words.
 - A report of a worker (a worker that stopped, a moved centreline) follows the command's
   words until the next command or report. Name notes from a rebuild are part of the
   command's words.
@@ -357,15 +371,25 @@ engineer who did not write it before it merged (decision N-101).
   failing; a failing part beside a part that only waits; two parts with nothing failing), 22
   edits, and the edit alone, undone, or undone and redone. An oracle in the test reads only
   the tree's rows. It checks that each failing part is said or counted, no other part is
-  said to fail, each claim is true of the rows, the receipt is there once, and "Showing X"
-  names an unmarked row whose body is on the screen. The review's four findings and the
-  three cases of N-139 are cells by name, taken in every order of the answers, and each
-  settles on one string. The order tables now compare the whole settled status, with
-  nothing stripped. On `main`'s status code, 200 of the 317 cells of six of the documents
-  fail, and findings 1, 2 and 3 and N-139's cases 1 and 2 fail in every order. Finding 4
-  passes on `main` too, because `main` names both alike parts. With each piece put back
-  out: the health of every part loses finding 1, the true claim loses finding 2, and the
-  settled notice loses N-139's case 2.
+  said to fail, each claim is true of the rows, the receipt the table states for the
+  command is there once (an empty receipt fails), "Showing X" names an unmarked row whose
+  body is on the screen, and a hidden part is said to be hidden, never to show anything.
+  The review's four findings and the three cases of N-139 are cells by name, taken in every
+  order of the answers, and each settles on one string. N-139's three cases are also taken
+  with a long build pending (the gate keeps the final answers of every row that counts no
+  holes, as the exact checks stay pending on the window), in twelve orders: after every
+  take the status says a changed count in the take the tree shows it, and a rename made
+  after that take says only "Renamed to ...", then and once the long build has ended. The
+  order tables now compare the whole settled status, with nothing stripped. On `main`'s
+  status code, 200 of the 317 cells of six of the documents fail, and findings 1, 2 and 3
+  and N-139's cases 1 and 2 fail in every order. Finding 4 passes on `main` too, because
+  `main` names both alike parts. On `63259ed6` the long-build cells fail (the Mirrors'
+  counts unsaid while the tree shows them; "Renamed to Renamed row. Mirror 1: 2 of 2 holes
+  cut. Mirror 2: 4 of 4 holes cut" after the rename), and so does the hidden part ("Showing
+  Box 1" of a hidden part, in 14 of 14 orders; the round that was to hold it hid the Box
+  under the Fillet, which hides nothing). With each piece put back out: the health of every
+  part loses finding 1, the true claim loses finding 2, the comparison of notices loses
+  N-139's case 2, and the status made again after an edit loses finding 3.
 - One edit of a 31-row part costs the window's thread 75 walks of the tree's marks and 2
   parts' sentences, over 36 takes of answers. No build and no solve.
 - Tests whose expected status changed: deleting the bushing's Fillet no longer says Cut 1's
@@ -378,9 +402,15 @@ engineer who did not write it before it merged (decision N-101).
   "Draft 45 degrees. Extrude 1 could not be built: This draft ...". A part whose last row
   failed with nothing built before it is said to show nothing only when the window does
   not keep its last good body.
-- Known problems: every part's health follows each receipt, so a long status can name
-  three parts. A notice that changes only through a revolve or a sketch drag is said once,
-  as a report of that edit, not by the comparison with the last settled edit.
+- Known problems: every part's health follows each receipt, and the status bar is one line:
+  with three or more failing parts, or two and changed notices, the end of the status is off
+  the window (review AI, finding 8; the same cut is on `main` when such a file is opened).
+  Every failed row is marked in the tree. A bar that shows its whole text is a piece of its
+  own, after v0.34.2. A first Extrude whose draft fails shows the straight extrusion of its
+  profile at its height, the draft left out (the repair preview, `draft_preview`), and the
+  status does not say what is shown (older; `review-ai-parts/lone-draft60.solid`). A notice
+  that changes only through a revolve or a sketch drag is said once, as a report of that
+  edit, not by the comparison with what the window showed before it.
 
 **What the relations make one is stored as one** (`exact2a`; decisions N-117, N-119, N-132)
 

@@ -25,8 +25,7 @@ impl State {
             Ok((_, message, feature)) => {
                 self.select_result(Vec::new());
                 if feature && !self.delete_hint_shown {
-                    self.delete_hint_shown = true;
-                    // A value beside the receipt, said while nothing follows it (status1, N-137
+                    // Counted as shown when the bar shows it (`App::show_edit_status`). A value beside the receipt, said while nothing follows it (status1, N-137
                     // point 5: nothing cuts a sentence after it is made).
                     let mut holds = self.receipt_holds.get();
                     holds.hint = true;

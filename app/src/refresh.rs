@@ -41,7 +41,9 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
-        let visit = self.visit_notice.clone().filter(|notice| !text.contains(notice.as_str()));
+        // The cancellation said earlier in this input stays beside the receipt: a value, set
+        // after the cancellation's own words were published (review AI, finding 7).
+        let visit = self.visit_notice.clone();
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
         let holds = self.s.receipt_holds.take();
@@ -104,6 +106,8 @@ impl App {
     fn show_edit_status(&mut self, cx: &mut Cx) {
         let Some(edit) = self.edit_status.as_ref() else { return };
         let message = edit.message();
+        // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
+        if edit.holds.hint && !edit.follows() { self.s.delete_hint_shown = true; }
         #[cfg(test)]
         crate::tests::status::composed(&edit.health, std::iter::once(edit.receipt().as_str()).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
@@ -111,21 +115,21 @@ impl App {
     }
 
     /// The status made again from the state after a take or an edit: the health from the
-    /// tree's marks, and, once the round has settled, the notices the edit changed (N-137,
-    /// N-139). Written only when what follows the receipt changed.
+    /// tree's marks, and the notices the window now shows differently from before the edit
+    /// (N-137, N-139, N-159). Written only when what follows the receipt changed.
     pub(crate) fn compose_status(&mut self, cx: &mut Cx) {
         #[cfg(test)]
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() && !e.answer.is_empty()
             && self.ui.label(cx, ids!(status)).text().starts_with(&e.receipt())).map(|e| e.receipt());
         let rows = self.s.marked_rows();
         let held = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
-        let notices = self.s.settle_notices(&rows, held.notice);
+        let notices = self.s.shown_notices(&rows, held.notice);
         let Some(edit) = self.edit_status.as_mut() else {
             // No command has spoken yet: the health is the status.
             let health = self.s.health(&rows, None);
             let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
             edit.health = health;
-            edit.notices = notices.unwrap_or_default();
+            edit.notices = notices;
             if edit.follows() {
                 self.edit_status = Some(edit);
                 self.show_edit_status(cx);
@@ -135,10 +139,8 @@ impl App {
         let health = self.s.health(&rows, edit.holds.failure);
         let mut changed = health != edit.health;
         edit.health = health;
-        if let Some(notices) = notices {
-            changed |= notices != edit.notices;
-            edit.notices = notices;
-        }
+        changed |= notices != edit.notices;
+        edit.notices = notices;
         if changed { self.show_edit_status(cx); }
         #[cfg(test)]
         if let Some(answer) = primary {
@@ -303,7 +305,11 @@ impl App {
         if let Some(error) = display_failure { self.build_status(cx, error); }
         // An edit's status is made from the state it leaves, whether or not anything is
         // built again for it (review AD, finding 3: an edit that writes nothing).
-        if edited || view_changed { self.compose_status(cx); }
+        #[cfg(test)]
+        let composed = !crate::health::out("STATUS1_OUT_EDIT_COMPOSE");
+        #[cfg(not(test))]
+        let composed = true;
+        if composed && (edited || view_changed) { self.compose_status(cx); }
         self.cancel_stale_hole_points(cx);
     }
 
