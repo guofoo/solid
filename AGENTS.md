@@ -30,10 +30,12 @@ Set by the owner on 2026-11-30.
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
   2026-12-01, decision N-037). A Codex agent builds, tests, launches the app's window hidden,
   runs the demo scripts and commits on its own branch.
-- **Claude subagents** run Opus 5.5 at high effort or above, and do the same work in the
-  same way. **The reviewer of the most important branch or task runs on Fable 5.2**
-  (owner, 2026-12-07, decision N-174): the first in the order the architect has recorded
-  for the batch; a running review is not stopped to change its model. A review is given to an agent of the other kind than the one that wrote the code
+- **Claude subagents run Fable 5.2 at high effort or above, every one of them** (owner,
+  2026-12-07, decision N-184, which replaces Opus 5.5 and N-174's one reviewer on
+  Fable): engineers, reviewers and by-hand testers alike, and they do the same work in
+  the same way. An agent cannot change its model: one started on another model is not
+  resumed, and a fresh agent on Fable 5.2 takes its branch, briefed from its brief, its
+  commits and a note of where it stopped. A review is given to an agent of the other kind than the one that wrote the code
   where that is possible, and otherwise to an engineer of the same kind who wrote none of
   it and starts without its author's context.
 - **Codex models**: `gpt-6.2-sol` at high effort by default; `gpt-6.2-astra` at high effort or
