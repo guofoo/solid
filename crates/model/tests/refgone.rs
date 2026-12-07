@@ -372,9 +372,14 @@ const NOT_AS_SAVED: &[(&str, &str)] = &[
 /// The middle count after N-135 and N-142: each reference still called lost while an edge
 /// between its two faces is there, with the point of N-135 that leaves it there.
 const LEFT_BY_N135: &[(&str, &str, &str)] = &[
-    ("link.solid | Sketch 1 | curve 4 redrawn", "Fillet 1", "(5) has split"),
-    ("link.solid | Sketch 1 | line 4 trimmed away, drawn back", "Fillet 1", "(5) has split"),
-    ("link.solid | Sketch 1 | curves 4 and 5 redrawn", "Fillet 1", "(5) has split"),
+    // N-151 (2b): the half rim's two ends are both silent (the flush boss's seam names no face;
+    // the line at the other end was drawn again), so the window's sketch and Fillet 1 refuse it.
+    ("link.solid | Sketch 1 | curve 4 redrawn", "Sketch 4", "N-151 (2b) has changed its ends"),
+    ("link.solid | Sketch 1 | curve 4 redrawn", "Fillet 1", "N-151 (2b) has changed its ends"),
+    ("link.solid | Sketch 1 | line 4 trimmed away, drawn back", "Sketch 4", "N-151 (2b) has changed its ends"),
+    ("link.solid | Sketch 1 | line 4 trimmed away, drawn back", "Fillet 1", "N-151 (2b) has changed its ends"),
+    ("link.solid | Sketch 1 | curves 4 and 5 redrawn", "Sketch 4", "N-151 (2b) has changed its ends"),
+    ("link.solid | Sketch 1 | curves 4 and 5 redrawn", "Fillet 1", "N-151 (2b) has changed its ends"),
     // N-142 took two off this list: the designer's third case (the web's end made larger than
     // the small boss) and the small boss made smaller than the web's end. The boss's rim on
     // the web's top became a whole circle, between a plane and a cylinder, and Sketch 4 finds
@@ -520,7 +525,9 @@ fn an_end_clipped_by_a_cut_before_the_fillet_is_refused_in_the_new_words() {
 }
 
 #[test]
-fn a_piece_told_only_by_an_end_that_was_redrawn_has_split() {
+fn a_piece_told_only_by_an_end_that_was_redrawn_has_changed_its_ends() {
+    // Before N-151 this said "has split" (both pieces stood). The redrawn end is silent, and the
+    // other end is the groove's wall, another feature's face, which never excuses it (N-151).
     let mut b = block(&[LEFT]);
     let g = geometry(&b.d, b.sketch);
     // The left side of the rectangle: the vertical line at x = -50.
@@ -528,7 +535,7 @@ fn a_piece_told_only_by_an_end_that_was_redrawn_has_split() {
     redraw(&mut b.d, b.sketch, left, false).unwrap();
     let (why, mesh) = fillet_row(&b);
     let name = &b.d.item(b.fillet).unwrap().pick_names[0].as_ref().unwrap().description;
-    assert_eq!(why.as_deref(), Some(format!("{name} has split. The saved pick needs a replacement.").as_str()).map(|w| format!("Fillet 1: {w}")).as_deref());
+    assert_eq!(why.as_deref(), Some(format!("Fillet 1: {name} has changed its ends. The saved pick needs a replacement.").as_str()));
     assert_eq!(blends(&mesh.unwrap()), 0);
     let _ = b.extrude;
 }
@@ -597,35 +604,61 @@ fn delete_union_1_only_on_the_link_fails_only_what_the_bar_names_or_what_cannot_
 
 // ---------------------------------------------------------------- the designer's case 1 (N-146)
 
+const CHANGED: &str = "Extrude 1 edge (Arc 1 / top) has changed its ends.";
+
+/// The four rows of case 1 under N-151 (decision N-154), each with its words.
+fn case_1_rows() -> Vec<(String, String)> {
+    [("Cut 1", format!("Cut 1 waits for Sketch 4, which failed: Sketch 4: {CHANGED}")),
+     ("Extrude 4", format!("Extrude 4 waits for Sketch 4, which failed: Sketch 4: {CHANGED}")),
+     ("Sketch 4", format!("Sketch 4: {CHANGED}")),
+     ("Fillet 1", format!("Fillet 1: {CHANGED} The saved pick needs a replacement."))]
+        .into_iter().map(|(r, w)| (r.to_owned(), w)).collect()
+}
+
 /// Case 1 by the designer's steps (Edit Sketch 1, Line 2 deleted and drawn again on its ends,
-/// its two Tangents made again): Fillet 1 holds one half of the rim at Arc 1, told from the
-/// other half only by its end at Line 2, and asks for its pick once. Every other row builds,
-/// and the part is the part without Fillet 1.
+/// its two Tangents made again), as N-151 leaves it (decision N-154; `redraw1` is to win it back):
+/// the half of the boss's rim at Arc 1 that Sketch 4 and Fillet 1 hold ends at the flush boss's
+/// seam (an end that names no face) and at Line 2, which was drawn again (a face no longer
+/// made): both ends silent, so neither half is taken. The window's sketch and Fillet 1 say so,
+/// the window's Cut waits, every other row builds, and the part is the part without the window
+/// and without Fillet 1. The Edges panel says of Fillet 1's lost edge what its row says (F3).
 #[test]
-fn case_1_line_2_redrawn_fails_fillet_1_alone_and_the_part_is_the_part_without_it() {
+fn case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words() {
     let mut d = open("link.solid");
     Edit::Redraw(4).apply(&mut d, "Sketch 1").unwrap();
     let b = built(&d);
-    assert_eq!(b.failing, [("Fillet 1".to_owned(),
-        "Fillet 1: Extrude 1 edge (Arc 1 / top) has split. The saved pick needs a replacement.".to_owned())]);
+    assert_eq!(b.failing, case_1_rows());
+    assert!((b.volumes[0] - 60041.867).abs() < 5e-4, "{}", b.volumes[0]);
+    // The Edges panel: Fillet 1's stored edges on the body it rounds, each lost one in its row's words.
     let fillet = by_name(&d, "Fillet 1");
-    assert!(d.set_suppressed(fillet, true));
+    let edges = d.finish_edges(fillet).unwrap();
+    let h = history(&d);
+    let input = h.rows[&edges.input].mesh.clone().unwrap();
+    let found = input.stored_edges(&edges.points, &edges.names, edges.input_pose);
+    let lost: Vec<String> = found.iter().zip(&edges.names).filter_map(|(f, n)| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(format!("{} {}", n.as_ref().unwrap().description, why.words())),
+        _ => None,
+    }).collect();
+    assert!(lost.contains(&CHANGED.trim_end_matches('.').to_owned()), "{lost:?}");
+    assert!(lost.iter().all(|l| !l.ends_with("is gone")), "{lost:?}");
+    let status = edges.status_lost(edges.points.len(), &lost);
+    assert!(status.contains("Extrude 1 edge (Arc 1 / top) has changed its ends") && !status.contains("is gone"), "{status}");
+    // The part without the window (Cut 1) and without Fillet 1, from the same document.
+    let cut = by_name(&d, "Cut 1");
+    assert!(d.set_suppressed(fillet, true) && d.set_suppressed(cut, true));
     let without = built(&d);
     assert!(without.failing.is_empty(), "{without:?}");
     assert!((b.volumes[0] - without.volumes[0]).abs() < 1e-6 * without.volumes[0], "{b:?} {without:?}");
-    assert!((b.volumes[0] - 57777.949).abs() < 5e-4, "{}", b.volumes[0]);
 }
 
-/// The file the designer saved in the middle of case 1: on main 13 rows failed; now Fillet 1
-/// alone, at the volume of the part without it.
+/// The file the designer saved in the middle of case 1: on main 13 rows failed; under N-151 the
+/// same four rows as case 1, with the same words.
 #[test]
-fn link_redraw_broken_fails_fillet_1_alone() {
+fn link_redraw_broken_fails_the_window_and_fillet_1() {
     let d = open("link-redraw-broken.solid");
     let b = built(&d);
-    let names: Vec<_> = b.failing.iter().map(|f| f.0.as_str()).collect();
-    assert_eq!(names, ["Fillet 1"], "{b:?}");
-    assert!(b.failing[0].1.contains("has split. The saved pick needs a replacement."), "{b:?}");
-    assert!((b.volumes[0] - 58001.535).abs() < 5e-4, "{}", b.volumes[0]);
+    assert_eq!(b.failing, case_1_rows());
+    assert!((b.volumes[0] - 60272.774).abs() < 5e-4, "{}", b.volumes[0]);
 }
 
 // ---------------------------------------------------------------- a rim that became whole (N-142, 1)

@@ -60,10 +60,12 @@ impl FinishEdges {
         format!("{} rounds every edge of its part{count}. Click a lit edge to take it away. Return or Finish applies; Escape keeps it as it was", self.name)
     }
 
-    /// The status with edges whose names are gone: each is named, and how to take it out.
+    /// The status with edges that are lost: the first is named with why, in the words its row
+    /// gives ("... has split", "... has changed its ends", "... is gone"), and how to take it
+    /// out. `lost` holds each lost edge's name followed by those words.
     pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
-        let mut gone = if more.is_empty() { format!("{first} is gone") } else { format!("{first} and {} more are gone", more.len()) };
+        let mut gone = match more.len() { 0 => first.clone(), 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
         if let Some(c) = gone.get(..1) { gone.replace_range(..1, &c.to_uppercase()); }
         let stays = if more.is_empty() { "it stays as saved until Take Away Lost takes it out" }
             else { "they stay as saved until Take Away Lost takes them out, one a press" };

@@ -68,7 +68,11 @@ impl EdgeEdit {
 
     fn lost(&self) -> Vec<String> {
         if self.lit_on.is_none() { return Vec::new(); }
-        self.set().into_iter().zip(&self.found).filter(|(_, f)| **f == StoredEdge::Lost).map(|(s, _)| s.words.clone()).collect()
+        // Each in the one rule's words, as its row says it (review AG, F3).
+        self.set().into_iter().zip(&self.found).filter_map(|(s, f)| match f {
+            StoredEdge::Lost(why) => Some(format!("{} {}", s.words, why.words())),
+            _ => None,
+        }).collect()
     }
 
     /// How many edges of the set are not checked yet: the drawing shown is not exact.
@@ -295,7 +299,7 @@ impl State {
         self.seed_edge_edit();
         let Some(edges) = self.edited_edges() else { return "Press Edges on a Fillet or a Chamfer first".into() };
         let Some(edit) = self.edge_edit.as_mut().filter(|e| !e.submitted) else { return "Press Edges on a Fillet or a Chamfer first".into() };
-        let Some(i) = edit.lit_on.as_ref().and(edit.found.iter().position(|f| *f == StoredEdge::Lost)) else { return edges.none_lost() };
+        let Some(i) = edit.lit_on.as_ref().and(edit.found.iter().position(|f| matches!(f, StoredEdge::Lost(_)))) else { return edges.none_lost() };
         if edit.set().len() <= 1 { return edges.last_edge(); }
         let words = edit.set()[i].words.clone();
         edit.take_out(i);

@@ -32,12 +32,32 @@ impl NamedEdge {
 }
 
 /// A stored edge of a finishing feature on the drawing shown, for Edges.
+/// Why a stored edge is not on the body, in the one rule's words (`edge_match`, N-135, N-151):
+/// the Edges panel says what the row says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LostAs { Gone, Split, Changed }
+
+impl LostAs {
+    /// "is gone", "has split" or "has changed its ends".
+    pub fn words(self) -> &'static str {
+        match self { Self::Gone => "is gone", Self::Split => "has split", Self::Changed => "has changed its ends" }
+    }
+
+    /// Which, from the words a build gave for the edge named `description`: the rule's own
+    /// sentences ("<edge> has split.", "<edge> has changed its ends."); anything else is gone.
+    pub(crate) fn of(description: &str, message: &str) -> Self {
+        if message.contains(&format!("{description} has split.")) { Self::Split }
+        else if message.contains(&format!("{description} has changed its ends.")) { Self::Changed }
+        else { Self::Gone }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum StoredEdge {
     /// Found on this body as the build finds it: the display edge and a point on it.
     Found(u32, P3),
-    /// Not on this exact body: the build fails for it.
-    Lost,
+    /// Not on this exact body: the build fails for it, for this reason.
+    Lost(LostAs),
     /// Not checked on this drawing, which is not exact: no edge of it is taken for this one,
     /// not even the edge that lies at its stored point (review L, finding 1).
     Unchecked,
@@ -46,7 +66,7 @@ pub enum StoredEdge {
 impl StoredEdge {
     /// The display edge lit for it: only an edge found as the build finds it.
     pub fn lit(self) -> Option<(u32, P3)> {
-        match self { Self::Found(e, p) => Some((e, p)), Self::Unchecked | Self::Lost => None }
+        match self { Self::Found(e, p) => Some((e, p)), Self::Unchecked | Self::Lost(_) => None }
     }
 }
 
@@ -109,10 +129,10 @@ impl Mesh {
             let p = apply(to_mesh, stored);
             if !self.exact { return StoredEdge::Unchecked; }
             match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge", &others)) {
-                Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost, |at| StoredEdge::Found(e as u32, at)),
-                Some(NamedEdge::Lost(_)) => StoredEdge::Lost,
+                Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost(LostAs::Gone), |at| StoredEdge::Found(e as u32, at)),
+                Some(NamedEdge::Lost(why)) => StoredEdge::Lost(LostAs::of(&names[slot].as_ref().unwrap().description, &why.message)),
                 Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,
-                None => at_point(p).map_or(StoredEdge::Lost, |(e, at)| StoredEdge::Found(e, at)),
+                None => at_point(p).map_or(StoredEdge::Lost(LostAs::Gone), |(e, at)| StoredEdge::Found(e, at)),
             }
         }).collect()
     }
