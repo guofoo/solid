@@ -588,3 +588,32 @@ in after midnight is kept here.
   (rule-outs and runs). **Waiting for a place, in this order:** review AG's fourth
   read of `refgone`; review AJ's second read of `smalls1`. The load is 115 to 118
   on 18 cores: three whole runs of the app's crate overlap.
+
+## State at 10:20 by the clock: review Z's eighth read of `close1` not clean (N-172); the fourth round goes to a fresh engineer; review AG's fourth read of `refgone` started
+
+- **Review Z, eighth read of `close1`: not clean** (`review-z8-close1.md`; 09:53 to
+  10:16). Everything N-169 and N-170 asked holds on the window. F1: a last corner held
+  0.008 mm off a side of a metre is "square already" by N-170 (c)'s angle, and the
+  solver moves the first corner 0.008 mm without a word. F1b: from the origin the cue
+  says "vertical" and the file holds none. F2: the Path tool with two corners promises
+  a close its click refuses (new). F3, minor: the rounding's edge at 0.0005 degrees.
+- **Decision N-172**: F1 and F1b are my rule's. Square already is by the last
+  corner's distance from the closing axis alone (reads 0 mm), never by the angle; a
+  close left unsquared is said in degrees where they read as more than nothing and in
+  millimetres otherwise, and its cue never reads as an axis; four claims stated in
+  place of N-170's three, with one limit accepted in the open (a corner tied to a
+  slanted fixed line slides by the hair over the sine of the slant); a check over
+  every cell from the saved file. **The fourth round goes to a fresh engineer**
+  (N-169, N-103): its brief is `close1-brief-4.md`; it takes `.worktrees/v015` at
+  `38709520` when the first engineer has handed back (told at 10:17 to wind down; its
+  whole runs on that head are no longer needed).
+- **`close1` and the box**: a fresh engineer, a ninth read and the whole runs will not
+  all be done by 14:00 unless everything goes right at once. If it is not merged,
+  v0.34.2 is tagged without it (N-167) and the changelog's known problems begin with
+  what `main` does to a typed chain closed on its start.
+- **Review AG's fourth read of `refgone`** started at 10:16 at `7f81a2c0`, in the
+  place review Z left.
+- **At work, five:** review AG (`refgone`); review AI (`status1`, since 08:56); the
+  engineers of `close1` (winding down), `status1` (runs), `refgone` (rule-outs and
+  runs). **Waiting for a place, in this order:** the fresh engineer of `close1`;
+  review AJ's second read of `smalls1`. Decisions run to N-172. Load 113 to 126.
