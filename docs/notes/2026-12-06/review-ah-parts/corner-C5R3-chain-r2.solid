@@ -1,0 +1,47 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 60.0, "height": 20.0, "depth": 40.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Chamfer 1",
+      "chamfer": {"source": 1, "size": 5.0, "edges": [[0.0, 10.0, 20.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Fillet 1",
+      "fillet": {"source": 2, "radius": 3.0, "edges": [[30.0, 10.0, 0.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Fillet 2",
+      "fillet": {"source": 3, "radius": 2.0, "edges": [[30.0, -2.5, 20.0], [0.0, 5.0, 20.0], [30.0, 6.0, 19.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

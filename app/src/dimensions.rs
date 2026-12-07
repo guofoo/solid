@@ -102,6 +102,18 @@ pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<
 
 const POINT_PICK_PIXELS: f64 = 3.;
 
+/// The projection a sketch click was made with: plane points to window pixels, and a window
+/// pixel to its plane point with the reach of a snap there.
+pub trait Projects {
+    fn project(&self, point: P2) -> Option<P2>;
+    fn hit(&self, at: P2) -> Option<(P2, f64)>;
+}
+
+impl Projects for solid_viewport::view::SketchProjection {
+    fn project(&self, point: P2) -> Option<P2> { solid_viewport::view::SketchProjection::project(self, point) }
+    fn hit(&self, at: P2) -> Option<(P2, f64)> { solid_viewport::view::SketchProjection::hit(self, at) }
+}
+
 pub(super) fn hit_datum(at: P2, reach: f64, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
     hit_datum_with_point_reach(at, reach, reach, project)
 }

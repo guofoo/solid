@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [37, null, 18], "next_ids": [40, 19, 44], "points": [{"id": 28, "at": [10.0, -20.0]}, {"id": 29, "at": [10.0, 20.0]}, {"id": 30, "at": [30.0, 10.0]}, {"id": 31, "at": [7.902735550856171, 10.030395267175841]}, {"id": 32, "at": [0.0, 0.0]}, {"id": 33, "at": [10.0, 2.4843827466598374e-20]}, {"id": 34, "at": [10.0, 10.027510434375978]}, {"id": 35, "at": [-1.264895785687664e-22, 10.027510434375978]}, {"id": 36, "at": [10.0, 5.013755217187989]}, {"id": 37, "at": [0.0, 0.0]}, {"id": 38, "at": [0.0, -1.0]}, {"id": 39, "at": [0.0, 1.0]}], "curves": [{"id": 13, "number": 1, "type": "line", "a": 28, "b": 29, "drawing": true}, {"id": 14, "number": 2, "type": "line", "a": 30, "b": 31, "drawing": true}, {"id": 15, "number": 3, "type": "line", "a": 32, "b": 33, "drawing": true}, {"id": 16, "number": 1, "type": "arc", "center": 36, "start": 33, "end": 34, "clockwise": false, "drawing": true}, {"id": 17, "number": 4, "type": "line", "a": 34, "b": 35, "drawing": true}, {"id": 18, "number": 5, "type": "line", "a": 38, "b": 39, "construction": true, "guide": true}], "constraints": [{"id": 28, "type": "vertical", "curve": 13}, {"id": 29, "type": "fix", "point": 28}, {"id": 30, "type": "fix", "point": 29}, {"id": 31, "type": "fix", "point": 30}, {"id": 32, "type": "fix", "point": 31}, {"id": 33, "type": "point_on", "point": 33, "curve": 13}, {"id": 34, "type": "horizontal", "curve": 15}, {"id": 35, "type": "point_on", "point": 34, "curve": 13}, {"id": 36, "type": "point_on", "point": 34, "curve": 14}, {"id": 37, "type": "tangent", "a": 15, "b": 16}, {"id": 38, "type": "tangent", "a": 16, "b": 17}, {"id": 39, "type": "fix", "point": 37}, {"id": 40, "type": "coincident", "a": 32, "b": 37}, {"id": 41, "type": "fix", "point": 38}, {"id": 42, "type": "fix", "point": 39}, {"id": 43, "type": "point_on", "point": 35, "curve": 18}], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

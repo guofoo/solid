@@ -176,7 +176,10 @@ fn the_typed_knob_has_four_drivers_and_its_third_length_resizes_the_outline() {
         for size in ["12.5 0", "6 90", "7.5 0", "18 90", "20 180", "24 270"] {
             closing = drawing.typed(size);
         }
-        assert!(drawing.commit(&mut document, sketch, closing).starts_with("Closed outline"));
+        // Closed by typing, the receipt counts what was added (sketch9): the six typed
+        // directions, and four of the six lengths (the last two follow from the others).
+        assert_eq!(drawing.commit(&mut document, sketch, closing),
+            "Outline added: 3 horizontal, 3 vertical, 4 length dimension, 1 coincident with the origin");
         let geometry = document.sketch_geometry(sketch).unwrap();
         assert_eq!(document.sketch_state(sketch).unwrap().freedom, usize::from(extra_freedom) * 2);
         let lengths: Vec<_> = geometry.constraints.iter().filter_map(|&(id, relation)| match relation {
@@ -199,9 +202,9 @@ fn double_click_finishes_a_mixed_chain_at_its_last_corner() {
     let mut drawing = Drawing::default();
     drawing.click([2., 3.], 0.1);
     assert_eq!(drawing.typed("60 0"), Effect::Preview);
-    assert!(drawing.double_click_line([22., 13.], 0.1).is_none());
+    // A double click: its first click a click, its second the end of the chain (N-148).
     assert_eq!(drawing.click([62., 43.], 0.1), Effect::Preview);
-    let effect = drawing.double_click_line([62., 43.], 0.1).unwrap();
+    let effect = drawing.double_click_line().unwrap();
     drawing.commit(&mut doc, sk, effect);
     assert_eq!(doc.sketch_paths(sk), [vec![1, 2]]);
     assert!(!drawing.in_progress());

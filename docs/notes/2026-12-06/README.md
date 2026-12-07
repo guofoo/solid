@@ -682,3 +682,144 @@ are clean.
 - Idle, each with its context: reviewer AF (`a5d80eb556306b0e9`, `.worktrees/v017`);
   engineers `sketch9b` (`af9029c57537ab25d`), `step3` (`a16659858ed7c886b`), `refgone`
   (`a22e52ff0dbc17ed4`). Decisions run to N-149.
+
+## State at 17:48: `exact2a` is in `main`; every branch still out merges `main` before its own merge
+
+- **`exact2a` merged** (`1a6a9598`; `exact2a-handback-4.md`): review Z's third read was
+  clean at its head; the engineer merged `main`, held `step2`'s
+  `lever-firstround.solid` by name with its measured move (7.5e-11 mm, N-119's reason),
+  and ran everything on that head (model 820 twice, engine 451, app 952, volumes 39,
+  demos 30). The delta was a merge and one test list: read by me, no reviewer's round.
+  On the merged tree the model's file tests gave 3 and 7 before the merge was committed.
+- **What that does to the four still out** (trial merges against the new `main`):
+  - `sketch9`: clean in git; its engineer merges `main` before its final runs (the solver
+    under its ties and typed sizes changed) and gives the profile's volume and the
+    channel's closing cost again.
+  - `status1`: `CHANGELOG.md` only; its engineer merges `main` and makes its owed
+    evidence on the merged head.
+  - `refgone`: **a conflict with substance** in
+    `crates/engine/src/part_reference/solve.rs` (both changed how a referring sketch is
+    solved). To its engineer with the other side described: merge, say how the two
+    compose (is the nearest piece chosen before or after the settle), the fixtures under
+    the corpus, every run, the app's crate (owed). Review AG reads the head before the
+    merge; its findings and the Edges status go back in one round after.
+  - `step3`: `tools/gate/volumes.txt` (`exact2a` re-recorded seven lines, `step3`
+    three, side by side). **Waits for a place**: its engineer merges `main`, keeps both
+    sides' lines and runs `volumes.sh` on the merged tree; I compare the table (N-085).
+- **`sketch9c`'s first word and N-150** (in `sketch9c-brief.md`): the rule of N-149 holds
+  with four cells said; one function decides what a pointer snaps to (a read-only way to
+  ask the view may be added in `crates/viewport`); my untested reading in N-149 was
+  false on both builds and is recorded so.
+- **`status1` handed back "No, not yet"** at `e104835c` (`status1-handback.md`): built as
+  ruled, evidence owed (the app's crate and the demos on the final head, the table with
+  each piece out, three window rows) and three changed expectations to be shown whole
+  (the bushing's delete, Rebuild and a timed-out failure, v0.10's line). Then review AI
+  (`review-ai-brief.md`, drafted; `.worktrees/v016` is free for it).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9c` (N-149, N-150; since 16:40) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9` |
+| Review AH of `step3` (since 16:34) | reviewer `ab5cc1f4b8aa42516` | `.worktrees/reviewA` at `594bfe5a` |
+| Review AG of `refgone` (since 16:34) | reviewer `addda5ce6282f97bb` | `.worktrees/audit` at `334ce732` |
+| `status1`, its evidence and the merge of `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main` | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+
+- Idle, each with its context: reviewers AF (`a5d80eb556306b0e9`, `.worktrees/v017`) and
+  Z (`ac89de48a37c80db8`); engineers `step3` (`a16659858ed7c886b`), `exact2a`
+  (`aab6fa6ab45807002`, the solver's engineer for what waits: the exact2 filter, the
+  false "redundant" Tangent, the self-touching outline, the channel's inspection cost,
+  and the six evaluations of the lever's sketches in one build). Decisions run to N-150.
+  `.worktrees/v015` (`exact2a`) is free once nothing more is asked of that branch.
+
+## State at 18:02: review AH clean (`step3` to its merge of `main`); review AG not clean (`refgone`, N-151)
+
+- **`step3`: review AH Clean** at `594bfe5a` (`review-ah-step3.md`, three parts in
+  `review-ah-parts/`): each repair out gives the engineer's figures exactly; the two STEP
+  files measured with the reviewer's own parser (4.266e-6 and 4.515e-6 mm). Three small
+  items (two sentences of the known list; a corner round over a chamfer and a round left
+  out of STEP on both builds, to be listed; the table's 4e-5 allowance keyed to the
+  corner cut). Its engineer merges `main` (the volumes table: both sides' lines kept, not
+  re-recorded, `volumes.sh` on the merged tree; I compare), does the three items and runs
+  everything on the merged head. Then I read the delta and merge.
+- **`refgone`: review AG Not clean** at `334ce732` (`review-ag-refgone.md`, ten parts in
+  `review-ag-parts/`). **F1: a Fillet moves to the other piece of its edge without a
+  word** when its far end's face was drawn again and its own piece is gone; `main`
+  refuses. The fault is in my rule (N-135's silent end). **Decision N-151**: a silent end
+  is excused only where the name's other end is found at a face where the edge's own face
+  stops; otherwise "has changed its ends"; Delete's bar by the same reading (F2). To be
+  checked before it is built: the engineer finishes the merge of `main`, then sends a
+  first word with counts for three rules side by side (the head's, N-151's, no excuse at
+  all). `refgone-round3.md` has the round. If N-151 gives back most of what N-135 won,
+  the plain rule with `redraw1` brought forward is the better piece.
+- **Running, four places** (one free; review AI of `status1` takes it when `status1`
+  hands back):
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9c` (N-149, N-150; since 16:40; merges `main` before its final runs) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, the merge of `main` and review AH's three items | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- Idle, each with its context: reviewers AG (`addda5ce6282f97bb`, `.worktrees/audit`,
+  for the delta of `refgone`), AH (`ab5cc1f4b8aa42516`, `.worktrees/reviewA`), AF
+  (`a5d80eb556306b0e9`, `.worktrees/v017`, for the delta of `sketch9`), Z. Decisions run
+  to N-151.
+
+## State at 18:45: `sketch9` in its sixth read; `step3` on its items under N-152
+
+- **`sketch9`**: `sketch9c` handed back Yes at `9c843b31`, which holds `main`
+  (`sketch9c-handback.md`): app 1006/0, 34 demos, the model's file tests 3 and 7, the
+  designer's profile 49008.845 unchanged; the one function that decides a snap is the
+  view's. Open: closing the channel sketch costs 24.4 s of CPU there and the new `main`
+  was not measured. **Reviewer AF's sixth read** (`review-af-brief-6.md`) since 18:45.
+- **`step3`**: merged `main` (`8db2deb3`; volumes as recorded with both sides' lines),
+  then stopped on a finding of its own: **the kernel's answer to one fillet changes with
+  where the body stands** (the same on `main`'s kernel). **Decision N-152**: fault 8, an
+  ignored test as a commit of its own, listed in the changelog, not repaired in this
+  batch (`step3-handback-4.md`). The engineer goes on with review AH's three items and
+  the runs.
+- **Running, four places** (the fifth is for review AI of `status1`):
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, sixth read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `9c843b31` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, review AH's items, fault 8, the runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` at `8db2deb3` |
+
+- Idle with context: engineer `sketch9c` (`aecaea091ffab9bcf`, `.worktrees/tester`);
+  reviewers AG, AH, Z. Decisions run to N-152.
+
+## State at 19:05: `sketch9` is in `main`; two small pieces from its sixth read; five places
+
+- **`sketch9` merged** (`d3063f02`) after reviewer AF's sixth read, Clean at `9c843b31`
+  (`review-af-sketch9-6.md`, four parts in `review-af-6-parts/`): the merged tree is the
+  tested head outside `docs/` (app 1006/0, 34 demos); the model's file tests 3 and 7 on
+  it. **Decision N-153**: what the read left is two pieces, each reviewed before its
+  merge:
+  - `sketch9d` (`sketch9d-brief.md`; engineer `sketch9c`'s): the cue made again when the
+    view moves under a still pointer (C1: after a window resize the status says a click
+    places nothing and the click makes a segment; `main` before was false there too),
+    and the window's "has left" held by a test (T1).
+  - `solver1` (`solver1-brief.md`; the solver's engineer): closing a 20-segment chain in
+    the channel's Sketch 2 costs 42.9 s of CPU and 20.1 s on the clock, against 24.2 s
+    and 7.3 s before the merge; on workers, the window answers. Measured in counts first
+    (a first word), then: a solve that stores nothing is not settled; one edit does not
+    solve one system twice. Until it lands: a known problem with these figures.
+- **For the changelog's known list of v0.34.2** (added to the list kept in these notes):
+  the close's cost above; the kernel's fault 8 (N-152); what N-151 refuses again.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9d` (C1, T1) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9d` from `main` |
+| `solver1` (the close's cost; a first word owed) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` from `main` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, review AH's items, fault 8, the runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1` (`review-ai-brief.md`, `.worktrees/v016`)
+  when `status1` hands back. Idle with context: reviewers AF (delta of `sketch9d`), AG
+  (delta of `refgone`), AH, Z (for `solver1`). Decisions run to N-153.

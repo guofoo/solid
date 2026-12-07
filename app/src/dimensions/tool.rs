@@ -3,6 +3,8 @@ use super::*;
 use solid_model::RevolveAxis;
 
 pub(crate) const TOOL_HINT: &str = "Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.";
+/// The first words of a Dimension click that lands on nothing it can measure (sketch9).
+pub(crate) const MISSED: &str = "Nothing to dimension here.";
 
 pub(super) fn parallel_distance(g: &SketchGeometry, picks: &[Pick]) -> Option<Vec<Constraint>> {
     let [Pick::Curve(a), Pick::Curve(b)] = *picks else {
@@ -200,7 +202,13 @@ impl State {
             if self.doc.item(e.id).is_some_and(|i| i.is_fixed_face_sketch()) {
                 return part_sketch::FIXED.into();
             }
-            return TOOL_HINT.into();
+            // A click that picks nothing says so, and what the tool wants next (sketch9).
+            let wanted = match e.picked.as_slice() {
+                [Pick::Point(_) | Pick::Datum(SketchDatum::Origin)] => "Dimension: click another point, a line or a support edge",
+                [Pick::Datum(SketchDatum::HorizontalAxis | SketchDatum::VerticalAxis)] => "Dimension: click a point or line",
+                _ => TOOL_HINT,
+            };
+            return format!("{MISSED} {wanted}");
         }
         if self.axis_placement().is_some() {
             return "Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as.".into();
@@ -250,7 +258,7 @@ impl State {
 }
 
 impl App {
-    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &solid_viewport::view::SketchProjection, at: P2) {
+    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &impl super::Projects, at: P2) {
         let pick = self
             .s
             .editor

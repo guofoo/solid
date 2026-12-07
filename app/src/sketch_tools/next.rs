@@ -1,0 +1,383 @@
+//! The segment the Line tool's next act would make (N-144, rule 1): one value, from the last
+//! corner, the pointer, the text of the Size field and Alt. The status says it, the preview draws
+//! it, and the act commits it: with a text in the field, Return or a click (`typed_line`,
+//! `typed_click`, N-147), whose end is tied to nothing; with none, a click (`place_untied`),
+//! whose end is tied to what the pointer is on, said and lit only then (`field_makes_next`).
+//! Nothing else works out a Line's next segment, its relation or its words. The Rectangle, the
+//! Centre Rectangle, the Circle and the Slot take the same rule from `next_shape` (N-147).
+use super::*;
+use relations::Axis;
+
+/// A straight segment the next act makes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct NextLine {
+    pub from: P2,
+    /// Where it ends: a typed segment's end; a click's end where its relation brings it (on the
+    /// axis through `from` when square).
+    pub to: P2,
+    /// The Horizontal or Vertical it gets, or none.
+    pub axis: Option<Axis>,
+    /// The typed length (a Length dimension, unless the segment closes the chain); none for a
+    /// click.
+    pub length: Option<f64>,
+    /// The typed angle from the horizontal axis, in [0, 360): 0, 90, 180 and 270 are made as
+    /// the `axis`, any other as an angle dimension.
+    pub angle: Option<f64>,
+}
+
+/// What the next act does.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Next {
+    Line(NextLine),
+    /// Return makes nothing and says this, in the tool's own words.
+    Say(String),
+}
+
+impl Drawing {
+    /// The text of the Size field, for the cue: with a text in it the next act is its Return
+    /// (N-140); with none, a click.
+    pub fn set_field(&mut self, text: &str) {
+        self.field = text.to_owned();
+    }
+
+    /// The straight segment the next act makes from the last corner: a click at the pointer when
+    /// `text` is blank, else Return with `text` (a length; a length and an angle; or something
+    /// that cannot be read, which Return refuses with these words). `free` is Alt. `None` when
+    /// no straight segment is next (no corner yet, an arc armed, another tool).
+    pub(crate) fn next_line(&self, text: &str, free: bool) -> Option<Next> {
+        if !matches!(self.tool, SketchTool::Line | SketchTool::Path) || !matches!(self.arc_stage, ArcStage::Straight) {
+            return None;
+        }
+        let from = *self.corners.last()?;
+        let pointer = self.pointer.unwrap_or(from);
+        let text = text.trim();
+        if text.is_empty() || self.tool != SketchTool::Line {
+            // A click lands at the pointer; within 2 degrees of an axis it gets that direction,
+            // which brings its end onto the axis through the corner.
+            let axis = if free { None } else { relations::square(from, pointer) };
+            return Some(Next::Line(NextLine { from, to: on_axis(from, pointer, axis), axis, length: None, angle: None }));
+        }
+        let (length, angle) = match read_line_size(text) {
+            Ok(size) => size,
+            Err(why) => return Some(Next::Say(why)),
+        };
+        // The pointer shows the direction. Where it shows the sketch's horizontal or vertical,
+        // within the snap's reach or two degrees, the segment is drawn exactly so (sketch9). A
+        // typed angle is the direction, whatever the pointer shows.
+        let axis = match angle {
+            Some(a) if a == 0. || a == 180. => Some(Axis::Horizontal),
+            Some(a) if a == 90. || a == 270. => Some(Axis::Vertical),
+            Some(_) => None,
+            None if free => None,
+            None => relations::square_within(from, pointer, self.reach),
+        };
+        let (sin, cos) = match (angle, axis) {
+            (Some(0.), _) => (0., 1.),
+            (Some(90.), _) => (1., 0.),
+            (Some(180.), _) => (0., -1.),
+            (Some(270.), _) => (-1., 0.),
+            (Some(a), _) => a.to_radians().sin_cos(),
+            (None, Some(Axis::Horizontal)) => (0., (pointer[0] - from[0]).signum()),
+            (None, Some(Axis::Vertical)) => ((pointer[1] - from[1]).signum(), 0.),
+            (None, None) => (pointer[1] - from[1]).atan2(pointer[0] - from[0]).sin_cos(),
+        };
+        let mut to = [from[0] + length * cos, from[1] + length * sin];
+        // An exact return to the first corner shares it even after trigonometric rounding.
+        if distance(to, self.corners[0]) <= length * 8. * f64::EPSILON { to = self.corners[0]; }
+        if let Err(why) = solid_engine::check_coordinate(to) { return Some(Next::Say(why)); }
+        if to == from { return Some(Next::Say("Choose a length that gives two different ends".into())); }
+        if to == self.corners[0] {
+            if matches!(self.segments.as_slice(), [Segment::Line { .. }]) {
+                return Some(Next::Say("An outline needs at least three corners. Choose another length or angle".into()));
+            }
+        } else if self.corners.contains(&to) {
+            return Some(Next::Say("That corner is already in this chain. Choose a different length or angle.".into()));
+        }
+        Some(Next::Line(NextLine { from, to, axis, length: Some(length), angle }))
+    }
+
+    /// Whether the field's text makes the next act (N-147): a click there is the Return the
+    /// field makes, and the end it makes is tied to nothing the pointer is on.
+    pub(crate) fn field_makes_next(&self) -> bool {
+        !self.field.trim().is_empty() && self.reads_field()
+    }
+
+    /// Whether Return reads the Size field now, while a shape is in work: the Line's length
+    /// between corners; the Rectangle's, the Centre Rectangle's and the Circle's size after the
+    /// first click; the Slot's width after both centres. The Path, the Centreline and an arc
+    /// read none (Return there says so, and a click is a click).
+    pub(crate) fn reads_field(&self) -> bool {
+        match self.tool {
+            SketchTool::Line => self.takes_line_size(),
+            SketchTool::Rectangle | SketchTool::CentreRectangle | SketchTool::Circle => self.in_progress(),
+            SketchTool::Slot => self.corners.len() >= 2,
+            _ => false,
+        }
+    }
+
+    /// The shape a Rectangle, Centre Rectangle, Circle or Slot makes with `text`, as Return makes
+    /// it, or the words it says instead; `None` where Return reads no size (N-147).
+    pub(crate) fn typed_shape(&self, text: &str) -> Option<Result<Shape, String>> {
+        let &a = self.corners.first()?;
+        let size = match self.tool {
+            SketchTool::Slot => {
+                let &b = self.corners.get(1)?;
+                let hint = "Enter a positive slot width";
+                return Some(match read_value(text, Quantity::Length) {
+                    Ok(width) if width.is_finite() && width > 0. => Ok(Shape::Slot(a, b, width)),
+                    Ok(_) => Err(hint.into()),
+                    Err(error) => Err(error.explain(text, || hint.into())),
+                });
+            }
+            SketchTool::Rectangle | SketchTool::CentreRectangle => {
+                let text = text.trim();
+                let message = "Enter two positive rectangle sizes, such as 40 x 20";
+                let values = if let Some((w, h)) = text.split_once(['x', 'X']) {
+                    let value = |part: &str| read_value(part, Quantity::Length)
+                        .map_err(|e| e.explain(part, || message.into()));
+                    value(w).and_then(|w| Ok([w, value(h)?]))
+                } else {
+                    crate::field_number::read_pair(text, Quantity::Length, Quantity::Length, message)
+                };
+                let size = match values {
+                    Ok([w, h]) if w > 0. && h > 0. => [w, h],
+                    Err(why) => return Some(Err(why)),
+                    _ => return Some(Err(message.into())),
+                };
+                let p = self.pointer.unwrap_or(a);
+                Outline::Rect {
+                    size,
+                    center: if self.tool == SketchTool::CentreRectangle { a } else { std::array::from_fn(|i| a[i] + if p[i] < a[i] { -size[i] / 2. } else { size[i] / 2. }) },
+                }
+            }
+            SketchTool::Circle => {
+                let hint = "Enter a positive circle diameter";
+                match read_value(text, Quantity::Length) {
+                    Ok(diameter) if diameter > 0. => Outline::Circle { center: a, radius: diameter / 2. },
+                    Ok(_) => return Some(Err(hint.into())),
+                    Err(error) => return Some(Err(error.explain(text, || hint.into()))),
+                }
+            }
+            _ => return None,
+        };
+        Some(size.validate().map(|()| Shape::Outline(size)).map_err(|error| error.message))
+    }
+
+    /// The shape the next act of a Rectangle, Centre Rectangle, Circle or Slot makes: with a
+    /// size in the field, that size (Return or a click); with none, the click's at the pointer.
+    /// `None` for the other tools and stages. The status says it and the preview draws it.
+    pub(crate) fn next_shape(&self) -> Option<Result<Shape, String>> {
+        if !matches!(self.tool, SketchTool::Rectangle | SketchTool::CentreRectangle | SketchTool::Circle | SketchTool::Slot) {
+            return None;
+        }
+        let (&a, p) = self.corners.first().zip(self.pointer)?;
+        if self.field_makes_next() { return self.typed_shape(&self.field); }
+        Some(Ok(match self.tool {
+            SketchTool::Slot => {
+                let &b = self.corners.get(1)?;
+                Shape::Slot(a, b, super::slot_width(a, b, p))
+            }
+            _ => Shape::Outline(self.two_point(a, p)),
+        }))
+    }
+
+    /// Whether the Size field holds no text, as the drawing last read it.
+    pub(crate) fn field_is_empty(&self) -> bool {
+        self.field.trim().is_empty()
+    }
+
+    /// A click at `p` while the field makes the next act (N-147): the act Return is, with the
+    /// pointer at the click and Alt as it is held; what it makes empties the field. `None`
+    /// where a click is a click.
+    pub(super) fn typed_click(&mut self, p: P2, at: Placement) -> Option<Effect> {
+        if !self.field_makes_next() { return None; }
+        self.hover(p);
+        let text = std::mem::take(&mut self.field);
+        let effect = self.typed_with(&text, at.free);
+        self.record_return(at.free);
+        self.completed_by_click = false;
+        if let Effect::Say(why) = effect {
+            self.field = text;
+            return Some(Effect::Say(refused(&why)));
+        }
+        // The pointer stays where the click was, away from the corner the size put: the next
+        // cue measures to it, not to the new corner (N-148).
+        if self.in_progress() { self.hover(p); }
+        Some(effect)
+    }
+
+    /// Whether the field's size makes the next act and that act makes something.
+    pub(crate) fn typed_next_makes(&self) -> bool {
+        self.field_makes_next() && match self.tool {
+            SketchTool::Line => matches!(self.shown_next(), Some(Next::Line(_))),
+            _ => matches!(self.next_shape(), Some(Ok(_))),
+        }
+    }
+
+    /// Whether a click here with the field empty would close the chain on its first corner,
+    /// where the typed size makes a segment that does not (N-148, D2): the pointer within the
+    /// reach of the first corner, with corners enough to close.
+    pub(crate) fn typed_passes_the_start(&self) -> bool {
+        let (Some(&start), Some(p)) = (self.corners.first(), self.pointer) else { return false };
+        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        let _ = p;
+        self.tool == SketchTool::Line && self.typed_next_makes() && (curved || self.corners.len() >= 3)
+            && self.blank_point() == start && !self.cue_refuses()
+            && !matches!(self.shown_next(), Some(Next::Line(line)) if line.to == start)
+    }
+
+    /// Where a click with the field blank would put its point: as the view answered for the
+    /// pointer when the cue was made (`set_blank_at`), else the pointer.
+    pub(crate) fn blank_point(&self) -> P2 {
+        self.blank_at.or(self.pointer).or(self.corners.last().copied()).unwrap_or_default()
+    }
+
+    /// The view's answer for a click with the field blank where the pointer is now (N-150).
+    pub fn set_blank_at(&mut self, at: Option<P2>) {
+        self.blank_at = at;
+    }
+
+    /// Whether the pointer is placed free (Alt), as the view and the keys last said.
+    pub fn pointer_free(&self) -> bool {
+        self.pointer_free
+    }
+
+    /// A click of the Line's straight stage placed something at `p`: the place of the chain's
+    /// last click, which the pointer has not yet left (N-149, rule 1).
+    pub fn clicked_at(&mut self, p: P2) {
+        if self.tool == SketchTool::Line && self.in_progress() && !self.arc_armed() {
+            self.last_click = Some(p);
+            self.near_last_click = true;
+        }
+    }
+
+    /// The place of the chain's last click while the pointer has not left its reach.
+    pub fn near_last_click(&self) -> Option<P2> {
+        self.last_click.filter(|_| self.near_last_click)
+    }
+
+    /// The pointer has left the reach of the last click: a click there places again.
+    pub fn left_last_click(&mut self) {
+        self.near_last_click = false;
+    }
+
+    /// The words of a click of the Line's straight stage, with the field blank, that would put
+    /// its point at `at` and makes nothing there; `None` where it makes something (N-149,
+    /// N-150). The click says them, and so does the cue before it.
+    pub(crate) fn blank_click_refusal(&self, at: P2) -> Option<String> {
+        if self.tool != SketchTool::Line || !matches!(self.arc_stage, ArcStage::Straight) { return None; }
+        let (&start, &last) = self.corners.first().zip(self.corners.last())?;
+        if self.near_last_click || at == last {
+            return Some(stay(self.corners.len()));
+        }
+        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        if at == start {
+            return (!curved && self.corners.len() < 3).then(|| "A line outline needs at least three corners".into());
+        }
+        self.corners.contains(&at).then(|| "That corner is already in this chain".into())
+    }
+
+    /// Whether a click with the field blank where the pointer is makes nothing (N-149, rule 2):
+    /// then no segment is drawn to the pointer and no tie is said, whatever the field holds.
+    pub(crate) fn cue_refuses(&self) -> bool {
+        self.in_progress() && self.blank_click_refusal(self.blank_point()).is_some()
+    }
+
+    /// Whether a click with the field blank where the pointer is closes the outline on its
+    /// first corner (N-149, rule 3).
+    pub(crate) fn blank_click_closes(&self) -> bool {
+        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        self.tool == SketchTool::Line && matches!(self.arc_stage, ArcStage::Straight) && !self.field_makes_next()
+            && self.corners.first() == Some(&self.blank_point()) && (curved || self.corners.len() >= 3)
+            && !self.cue_refuses()
+    }
+
+    /// The next segment as the cue shows it: by the field's text and Alt as they are now.
+    pub(crate) fn shown_next(&self) -> Option<Next> {
+        self.next_line(if self.takes_line_size() { &self.field } else { "" }, self.pointer_free)
+    }
+}
+
+/// What a click says, and its cue before it, where the pointer has not left the place of the
+/// chain's last click or rests on the last corner: it places nothing (N-149, rule 1).
+pub(crate) const STAY: &str = "A click here places nothing: move the pointer to the next corner";
+
+/// The words of `STAY` after the count of corners, as the status counts them while a chain is
+/// drawn ("2 corners. A click here places nothing: ...").
+pub(crate) fn stay(corners: usize) -> String {
+    format!("{corners} {}. {STAY}", if corners == 1 { "corner" } else { "corners" })
+}
+
+/// The words of an act the field's text refuses, said before it and by a click: the field's
+/// own words, and that Escape takes the text back (N-148).
+pub(crate) fn refused(why: &str) -> String {
+    format!("{}. Escape empties the Size field", why.trim_end_matches('.'))
+}
+
+/// A shape the next act of a Rectangle, Centre Rectangle, Circle or Slot makes.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Shape {
+    Outline(Outline),
+    /// The two centres and the width.
+    Slot(P2, P2, f64),
+}
+
+/// The words for a shape: what the status says of the next one.
+pub(crate) fn shape_words(tool: SketchTool, shape: &Shape) -> String {
+    let n = super::super::show_number;
+    match (tool, shape) {
+        (_, Shape::Slot(_, _, width)) => format!("Slot width {} mm", n(*width)),
+        (_, Shape::Outline(Outline::Circle { radius, .. })) => format!("Circle diameter {} mm", n(2. * radius)),
+        (SketchTool::CentreRectangle, Shape::Outline(Outline::Rect { size, .. })) => format!("Centre Rectangle {} x {} mm", n(size[0]), n(size[1])),
+        (_, Shape::Outline(Outline::Rect { size, .. })) => format!("Rectangle {} x {} mm", n(size[0]), n(size[1])),
+        (_, Shape::Outline(other)) => unreachable!("{other:?}"),
+    }
+}
+
+/// Where a segment from `from` towards `p` ends once its direction holds.
+fn on_axis(from: P2, p: P2, axis: Option<Axis>) -> P2 {
+    match axis {
+        Some(Axis::Horizontal) => [p[0], from[1]],
+        Some(Axis::Vertical) => [from[0], p[1]],
+        None => p,
+    }
+}
+
+/// A Line's Size field read as Return reads it: a positive length, and an angle if one is given.
+pub(crate) fn read_line_size(text: &str) -> Result<(f64, Option<f64>), String> {
+    let text = text.trim();
+    let hint = "Enter a positive length, or a length and angle from the horizontal axis, such as 20 45";
+    // A tight signed second value is a heading (20 -45). Spaced operators
+    // keep their usual meaning in a single length expression (20 - 5).
+    let signed_second = text.split_whitespace().skip(1)
+        .any(|word| word.starts_with(['-', '+']) && word.len() > 1);
+    let scalar = read_value(text, Quantity::Length);
+    let pair = || crate::field_number::read_pair(text, Quantity::Length, Quantity::Angle, hint);
+    let size = if scalar.is_err() || text.contains(',') || signed_second {
+        pair().map(|[l, a]| (l, Some(a.rem_euclid(360.))))
+            .or_else(|why| scalar.map(|l| (l, None)).map_err(|e| e.explain(text, || why)))
+    } else {
+        scalar.map(|l| (l, None)).map_err(|e| e.explain(text, || hint.into()))
+    };
+    match size {
+        Ok((l, a)) if l > 0. => Ok((l, a)),
+        Ok(_) => Err(hint.into()),
+        Err(why) => Err(why),
+    }
+}
+
+/// The words for a segment: what the status says of the next one.
+pub(crate) fn words(line: &NextLine, corners: usize) -> String {
+    let n = super::super::show_number;
+    let noun = if corners == 1 { "corner" } else { "corners" };
+    let length = n(distance(line.from, line.to));
+    match line.axis {
+        Some(Axis::Horizontal) => format!("Segment {length} mm, horizontal, {corners} {noun}"),
+        Some(Axis::Vertical) => format!("Segment {length} mm, vertical, {corners} {noun}"),
+        None if line.to == line.from => format!("Segment 0 mm, {corners} {noun}"),
+        None => {
+            let angle = (line.to[1] - line.from[1]).atan2(line.to[0] - line.from[0]).to_degrees();
+            format!("Segment {length} mm at {} degrees, {corners} {noun}", n(angle))
+        }
+    }
+}

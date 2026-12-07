@@ -55,10 +55,26 @@ pub struct Drawing {
     completed_by_click: bool,
     free_return: bool,
     typed_size: bool,
-    line_sizes: Vec<(usize, f64, Option<f64>)>,
+    /// Each straight segment a click or a typed length made, by its index: the value the cue
+    /// showed for it (`next::NextLine`), whose relation and sizes it is given (N-144).
+    made: Vec<(usize, next::NextLine)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
     pointer: Option<P2>,
+    /// The Line tool's snap reach at the pointer, in the sketch's millimetres: the 8 pixels the
+    /// view snaps to a point within (`SNAP_RADIUS`), reported with each hover.
+    reach: f64,
+    /// The pointer was placed free, or Alt is held (the window is told of the key).
+    pointer_free: bool,
+    /// The Size field's text: with a text in it the next act is its Return, not a click (N-140).
+    field: String,
+    /// Where the chain's last click was (a typed click's corner is elsewhere, N-147), and
+    /// whether the pointer has not yet left the view's snap reach of it (N-149, rule 1).
+    last_click: Option<P2>,
+    near_last_click: bool,
+    /// Where a click with the field blank would put its point, as the view answers for the
+    /// pointer now (N-150); none where it was not asked, and then the pointer.
+    blank_at: Option<P2>,
 }
 
 fn distance(a: P2, b: P2) -> f64 {
@@ -144,6 +160,10 @@ impl Drawing {
                 return self.complete(self.two_point(a, p));
             }
             let from = *self.corners.last().unwrap();
+            // A click that makes nothing here says so, as its cue did (N-149, N-150).
+            if let Some(why) = self.blank_click_refusal(p) {
+                return Effect::Say(why);
+            }
             if p != a && p != from && self.corners.contains(&p) {
                 return Effect::Say("That corner is already in this chain".into());
             }
@@ -178,9 +198,6 @@ impl Drawing {
             if p == a {
                 return self.close();
             }
-            if Some(&p) == self.corners.last() {
-                return Effect::Say("Choose a different corner".into());
-            }
             self.segments.push(Segment::Line { to: p });
         }
         self.corners.push(p);
@@ -188,6 +205,16 @@ impl Drawing {
     }
     pub fn hover(&mut self, p: P2) {
         self.pointer = Some(p);
+        self.blank_at = None;
+    }
+    /// The snap reach the view reports at the pointer, and whether the pointer is free (Alt).
+    pub fn set_reach(&mut self, reach: f64, free: bool) {
+        self.reach = reach;
+        self.pointer_free = free;
+    }
+    /// Alt went down or up: the cue follows it at once (N-144).
+    pub fn set_free(&mut self, free: bool) {
+        self.pointer_free = free;
     }
     pub(super) fn recoverable_path(&self) -> Option<(P2, &[Segment])> {
         if !matches!(self.tool, SketchTool::Path | SketchTool::Line) || self.segments.is_empty() { return None; }
@@ -236,7 +263,7 @@ impl Drawing {
                 None if matches!(self.arc_stage, ArcStage::End) && self.placements.is_empty() => ArcStage::End,
                 _ => ArcStage::Straight,
             };
-            self.line_sizes.retain(|(i, _, _)| *i < self.segments.len());
+            self.made.retain(|(i, _)| *i < self.segments.len());
         }
         Effect::Preview
     }
@@ -284,56 +311,24 @@ impl Drawing {
         self.finish_gesture();
         Effect::Slot(a, b, width)
     }
+    #[cfg(test)]
     pub fn typed(&mut self, text: &str) -> Effect {
-        let Some(&a) = self.corners.first() else {
+        self.typed_with(text, false)
+    }
+    /// A typed size; `free` (Alt held) draws a typed line where the pointer shows, square or not,
+    /// with no direction relation, as an Alt click does.
+    pub fn typed_with(&mut self, text: &str, free: bool) -> Effect {
+        if !self.in_progress() {
             return Effect::Say("Click the first point before entering a size".into());
-        };
-        if self.tool == SketchTool::Line { return self.typed_line(text); }
-        if self.tool == SketchTool::Slot {
-            let Some(&b) = self.corners.get(1) else { return Effect::Say("Click both slot centres first".into()) };
-            return match read_value(text, Quantity::Length) {
-                Ok(width) => {
-                    let effect = self.slot(a, b, width);
-                    if let Some(draft) = &mut self.completed { draft.typed_size = true; }
-                    effect
-                }
-                Err(error) => Effect::Say(error.explain(text, || "Enter a positive slot width".into())),
-            };
         }
-        let outline = match self.tool {
-            SketchTool::Rectangle | SketchTool::CentreRectangle => {
-                let text = text.trim();
-                let message = "Enter two positive rectangle sizes, such as 40 x 20";
-                let values = if let Some((w, h)) = text.split_once(['x', 'X']) {
-                    let value = |part: &str| read_value(part, Quantity::Length)
-                        .map_err(|e| e.explain(part, || message.into()));
-                    value(w).and_then(|w| Ok([w, value(h)?]))
-                } else {
-                    super::field_number::read_pair(text, Quantity::Length, Quantity::Length, message)
-                };
-                let [w, h] = match values {
-                    Ok([w, h]) if w > 0. && h > 0. => [w, h],
-                    Err(why) => return Effect::Say(why),
-                    _ => return Effect::Say(message.into()),
-                };
-                let p = self.pointer.unwrap_or(a);
-                let size = [w, h];
-                Outline::Rect {
-                    size,
-                    center: if self.tool == SketchTool::CentreRectangle { a } else { std::array::from_fn(|i| a[i] + if p[i] < a[i] { -size[i] / 2. } else { size[i] / 2. }) },
-                }
-            }
-            SketchTool::Circle => {
-                let radius = match read_value(text, Quantity::Length) {
-                    Ok(diameter) if diameter > 0. => diameter/2.,
-                    Ok(_) => return Effect::Say("Enter a positive circle diameter".into()),
-                    Err(error) => return Effect::Say(error.explain(text, || "Enter a positive circle diameter".into())),
-                };
-                Outline::Circle { center: a, radius }
-            }
-            _ => return Effect::Say("Size applies to Line, Rectangle, Circle and Slot".into()),
+        if self.tool == SketchTool::Line { return self.typed_line(text, free); }
+        let effect = match self.typed_shape(text) {
+            Some(Ok(next::Shape::Slot(a, b, width))) => self.slot(a, b, width),
+            Some(Ok(next::Shape::Outline(outline))) => self.complete(outline),
+            Some(Err(why)) => return Effect::Say(why),
+            None if self.tool == SketchTool::Slot => return Effect::Say("Click both slot centres first".into()),
+            None => return Effect::Say("Size applies to Line, Rectangle, Circle and Slot".into()),
         };
-        let effect = self.complete(outline);
         if let Some(draft) = &mut self.completed { draft.typed_size = true; }
         effect
     }
@@ -367,45 +362,52 @@ impl Drawing {
             }
             .into();
         };
+        // The shape the next act makes, said (N-147).
+        if let Some(shape) = self.next_shape() {
+            return shape.map_or_else(|why| next::refused(&why), |shape| next::shape_words(self.tool, &shape));
+        }
         match self.tool {
-            SketchTool::CentreRectangle => format!("Centre Rectangle {} x {} mm", n(2.*(p[0]-a[0]).abs()),n(2.*(p[1]-a[1]).abs())),
-            SketchTool::Rectangle => {
-                format!("Rectangle {} x {} mm", n((p[0] - a[0]).abs()), n((p[1] - a[1]).abs()))
-            }
-            SketchTool::Circle => format!("Circle diameter {} mm", n(2.*distance(a, p))),
-            SketchTool::Line | SketchTool::Path => {
-                let count = self.corners.len();
-                let noun = if count == 1 { "corner" } else { "corners" };
-                let length = n(distance(*self.corners.last().unwrap(), p));
-                format!("Segment {length} mm, {count} {noun}")
-            }
-            SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
-            SketchTool::Slot => match self.corners.get(1) {
-                Some(&b) => format!("Slot width {} mm", n(slot_width(a, b, p))),
-                None => "Slot: click the other centre".into(),
+            // The segment the next act makes, said (N-144).
+            // Where a click makes nothing, what it says (N-149, rule 2; N-150).
+            SketchTool::Line if self.cue_refuses() && !self.field_makes_next() => self.blank_click_refusal(self.blank_point()).unwrap(),
+            SketchTool::Line | SketchTool::Path => match self.shown_next() {
+                Some(next::Next::Line(line)) => next::words(&line, self.corners.len()),
+                // With a text in the field, its refusal, and the way out (N-148).
+                Some(next::Next::Say(words)) if self.field_makes_next() => next::refused(&words),
+                Some(next::Next::Say(words)) => words,
+                None => unreachable!(),
             },
-            SketchTool::Pick | SketchTool::Trim | SketchTool::Dimension | SketchTool::Point => unreachable!(),
+            SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
+            SketchTool::Slot => "Slot: click the other centre".into(),
+            SketchTool::CentreRectangle | SketchTool::Rectangle | SketchTool::Circle
+            | SketchTool::Pick | SketchTool::Trim | SketchTool::Dimension | SketchTool::Point => unreachable!(),
         }
     }
     pub fn preview(&self) -> Profile {
         let mut profile = Profile::default();
         if let Some((&a, p)) = self.corners.first().zip(self.pointer) {
             if matches!(self.tool, SketchTool::Line | SketchTool::Path) {
+                // The segment the next act makes, drawn (N-144); none where Return makes none.
                 let next = match self.arc_stage {
-                    ArcStage::Through(to) => Segment::Arc { through: p, to },
-                    _ => Segment::Line { to: p },
+                    ArcStage::Through(to) => Some(Segment::Arc { through: p, to }),
+                    _ if self.cue_refuses() && !self.field_makes_next() => None,
+                    _ => match self.shown_next() {
+                        Some(next::Next::Line(line)) => Some(Segment::Line { to: line.to }),
+                        _ => None,
+                    },
                 };
-                for (&from, segment) in self.corners.iter().zip(self.segments.iter().chain([&next])) {
+                for (&from, segment) in self.corners.iter().zip(self.segments.iter().chain(next.as_ref())) {
                     preview_segment(&mut profile, from, segment);
                 }
-            } else if matches!(self.tool, SketchTool::Centreline | SketchTool::Slot) {
-                if let Some(&b) = self.corners.get(1) {
-                    profile.outlines.push(solid_model::Document::slot_outline(a, b, slot_width(a, b, p)));
-                } else {
-                    preview_segment(&mut profile, a, &Segment::Line { to: p });
+            } else if let Some(shape) = self.next_shape() {
+                // The shape the next act makes, drawn (N-147); none where it makes none.
+                match shape {
+                    Ok(next::Shape::Slot(a, b, width)) => profile.outlines.push(solid_model::Document::slot_outline(a, b, width)),
+                    Ok(next::Shape::Outline(outline)) => profile.outlines.push(outline),
+                    Err(_) => {}
                 }
             } else {
-                profile.outlines.push(self.two_point(a, p));
+                preview_segment(&mut profile, a, &Segment::Line { to: p });
             }
         }
         profile
@@ -434,7 +436,7 @@ impl Drawing {
     }
 }
 
-fn slot_width(a: P2, b: P2, p: P2) -> f64 {
+pub(crate) fn slot_width(a: P2, b: P2, p: P2) -> f64 {
     2. * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])).abs() / distance(a, b)
 }
 
@@ -548,9 +550,11 @@ mod tests {
     fn line_status_uses_singular_for_the_first_corner() {
         let mut d = Drawing::default();
         d.click([1., 2.], 1.);
-        assert_eq!(d.status(), "Segment 0 mm, 1 corner");
+        d.hover([1., 5.]);
+        assert_eq!(d.status(), "Segment 3 mm, vertical, 1 corner");
         d.click([4., 6.], 1.);
-        assert_eq!(d.status(), "Segment 0 mm, 2 corners");
+        d.hover([4., 9.]);
+        assert_eq!(d.status(), "Segment 3 mm, vertical, 2 corners");
     }
     #[test]
     fn a_line_closes_on_return_or_its_first_corner_and_backspace_retracts_one_corner() {
@@ -564,7 +568,7 @@ mod tests {
             d.backspace();
             d.click([5., 5.], 1.);
             d.hover([8., 9.]);
-            assert_eq!(d.status(), "Segment 5 mm, 3 corners");
+            assert_eq!(d.status(), "Segment 5 mm at 53.13 degrees, 3 corners");
             let e = if by_click { d.click([0., 0.], 1.) } else { d.close() };
             assert_eq!(
                 e,
@@ -833,6 +837,21 @@ pub mod on_curve;
 mod habit_tests;
 #[cfg(test)]
 mod demo_tests;
+#[cfg(test)]
+mod square_tests;
+#[cfg(test)]
+mod held_tests;
+pub(crate) mod next;
+#[cfg(test)]
+mod next_tests;
+#[cfg(test)]
+mod trial_tests;
+#[cfg(test)]
+mod typed_click_tests;
+#[cfg(test)]
+mod shape_tests;
+#[cfg(test)]
+mod stay_tests;
 
 #[cfg(test)]
 mod key_order_tests {
