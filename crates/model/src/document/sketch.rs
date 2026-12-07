@@ -89,21 +89,31 @@ enum SketchEdit<'a> {
 fn drag_pose(
     geometry: &SketchGeometry, point: PointId, target: P2, anchors: &[PointId],
 ) -> Result<Solved, solid_engine::SolveError> {
+    drag_pose_held(geometry, point, target, anchors).map(|(pose, _)| pose)
+}
+
+/// [`drag_pose`], with the points its pose held: the dragged point, and the anchors when the
+/// pose kept them. A drag's end settles with these still (N-119); a drag's tick does not settle.
+fn drag_pose_held(
+    geometry: &SketchGeometry, point: PointId, target: P2, anchors: &[PointId],
+) -> Result<(Solved, Vec<PointId>), solid_engine::SolveError> {
     let drag = (point, target);
-    if anchors.is_empty() { return geometry.inspect(Some(drag)); }
+    let only = vec![point];
+    if anchors.is_empty() { return geometry.inspect(Some(drag)).map(|pose| (pose, only)); }
+    let with = || anchors.iter().copied().chain([point]).collect::<Vec<_>>();
     let miss = |pose: &Solved| {
         let at = pose.points.iter().find(|(id, _)| *id == point).unwrap().1;
         (at[0] - target[0]).hypot(at[1] - target[1])
     };
     let kept = geometry.inspect_drag_holding(drag, anchors);
     if kept.as_ref().is_ok_and(|pose| miss(pose) <= solid_engine::SMALLEST_LENGTH) {
-        return kept;
+        return kept.map(|pose| (pose, with()));
     }
     let free = geometry.inspect(Some(drag));
     match (kept, free) {
-        (Ok(kept), Ok(free)) if miss(&free) + solid_engine::SMALLEST_LENGTH < miss(&kept) => Ok(free),
-        (Ok(kept), _) => Ok(kept),
-        (Err(_), free) => free,
+        (Ok(kept), Ok(free)) if miss(&free) + solid_engine::SMALLEST_LENGTH < miss(&kept) => Ok((free, only)),
+        (Ok(kept), _) => Ok((kept, with())),
+        (Err(_), free) => free.map(|pose| (pose, only)),
     }
 }
 
@@ -138,6 +148,7 @@ impl Sketch {
     }
     pub fn geometry(&self) -> SketchGeometry {
         SketchGeometry {
+            origin: self.datum_ids()[0],
             points: self.points.clone(),
             curves: self.curves.clone(),
             constraints: self.constraints.clone(),
@@ -186,30 +197,36 @@ impl Sketch {
         }
         self.try_profile(&self.geometry()).expect("committed loops are valid")
     }
-    fn solve(&mut self, edit: Option<SketchEdit<'_>>, first: SketchIds) -> Result<Profile, String> {
+    /// Solve an edit's pose. With the profile, the points the taken solve held, for the settle of
+    /// the pose once the edit is taken ([`Self::settle`]).
+    fn solve(&mut self, edit: Option<SketchEdit<'_>>, first: SketchIds) -> Result<(Profile, Vec<PointId>), String> {
         let mut moving = BTreeSet::new();
         let relations: &[Constraint] = match edit {
             Some(SketchEdit::Drag(p, to)) => {
                 let anchors = self.drag_anchors(p);
-                return self.solve_with(false, |g| {
-                    g.apply_solution(&drag_pose(g, p, to, &anchors)?);
+                let mut still = Vec::new();
+                let profile = self.solve_with(false, |g| {
+                    let (pose, held) = drag_pose_held(g, p, to, &anchors)?;
+                    g.apply_solution(&pose);
+                    still = held;
                     Ok(())
-                });
+                })?;
+                return Ok((profile, still));
             }
-            None => return self.solve_with(false, |g| g.solve_edit(None, first[2])),
+            None => return self.solve_with(false, |g| g.solve_edit(None, first[2])).map(|p| (p, vec![])),
             Some(SketchEdit::RetypeCircle(curve,center)) => {
                 // Propagate a field edit from the picked circle to its linked copies. The
                 // permanent constraints still decide whether its requested size can be held.
                 let mut trial=self.clone();
                 if let Ok(profile)=trial.solve_with(false,|g|g.solve_relation_holding(first[2], &[center], &[curve])) {
                     *self=trial;
-                    return Ok(profile);
+                    return Ok((profile, vec![center]));
                 }
-                return self.solve_with(false, |g|g.solve_edit(None,first[2]));
+                return self.solve_with(false, |g|g.solve_edit(None,first[2])).map(|p| (p, vec![]));
             }
             Some(SketchEdit::HoldTrimmedPose) => {
                 let held: Vec<_> = self.points.iter().map(|&(id, _)| id).collect();
-                return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, None));
+                return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, None)).map(|p| (p, held));
             }
             Some(SketchEdit::NewGeometry) => {
                 moving.extend(self.points.iter().map(|&(p, _)| p).filter(|&p| u64::from(p) >= first[0]));
@@ -268,9 +285,9 @@ impl Sketch {
             return self.solve_prefer_points(first[2], &still, radius, radius, dimension);
         }
         if let Some(SketchEdit::Relations(added)) = edit {
-            if let Some((trial, profile)) = self.try_relation_sizes(added, first[2], &held) {
+            if let Some((trial, profile, still)) = self.try_relation_sizes(added, first[2], &held) {
                 *self = trial;
-                return Ok(profile);
+                return Ok((profile, still));
             }
         }
         self.solve_prefer_points(first[2], &still, radius, None, dimension)
@@ -278,7 +295,7 @@ impl Sketch {
 
     fn solve_prefer_points(
         &mut self, first: u64, holds: &[&[PointId]], radius: Option<CurveId>, final_radius: Option<CurveId>, dimension: bool,
-    ) -> Result<Profile, String> {
+    ) -> Result<(Profile, Vec<PointId>), String> {
         // Validate each candidate before accepting it. A failed attempt leaves the
         // pose, including any stored arc through-point, available to the next one.
         for (i, &points) in holds.iter().enumerate() {
@@ -288,7 +305,7 @@ impl Sketch {
             let mut trial = self.clone();
             if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first, points, radius)) {
                 *self = trial;
-                return Ok(profile);
+                return Ok((profile, points.to_vec()));
             }
         }
         self.solve_with(false, |g| if dimension {
@@ -297,7 +314,7 @@ impl Sketch {
             g.solve_edit_holding(first, &[], final_radius)
         } else {
             g.solve_edit(None, first)
-        })
+        }).map(|p| (p, vec![]))
     }
 
     fn dimension_anchors(&self, dimension: Constraint) -> (Vec<PointId>, Vec<PointId>) {
@@ -459,14 +476,7 @@ impl Sketch {
             }
         })?;
         held.restore(&mut g);
-        self.arc_through.retain(|id, click| {
-            let at = |p| g.points.iter().find(|(k, _)| *k == p).map(|(_, xy)| *xy);
-            let Some((_, Curve::Arc { center, start, end, clockwise })) = g.curves.iter().find(|(k, _)| k == id) else {
-                return false;
-            };
-            let (a, b, c) = (at(*start).unwrap(), at(*end).unwrap(), at(*center).unwrap());
-            solid_engine::arc_center(a, *click, b).is_ok_and(|arc| arc == (c, *clockwise))
-        });
+        self.keep_arc_through(&g);
         let profile = self.try_profile(&g)?;
         for ((id, _), o) in self.outlines.iter().zip(&profile.outlines) {
             if stored { o.validate_stored() } else { o.validate() }.map_err(|e| format!("Outline {id}: {e}"))?;
@@ -476,6 +486,37 @@ impl Sketch {
         self.constraints = g.constraints;
         Ok(profile)
     }
+    /// Keep a tool's arc through-point only while it describes the arc of `g` exactly.
+    fn keep_arc_through(&mut self, g: &SketchGeometry) {
+        self.arc_through.retain(|id, click| {
+            let at = |p| g.points.iter().find(|(k, _)| *k == p).map(|(_, xy)| *xy);
+            let Some((_, Curve::Arc { center, start, end, clockwise })) = g.curves.iter().find(|(k, _)| k == id) else {
+                return false;
+            };
+            let (a, b, c) = (at(*start).unwrap(), at(*end).unwrap(), at(*center).unwrap());
+            solid_engine::arc_center(a, *click, b).is_ok_and(|arc| arc == (c, *clockwise))
+        });
+    }
+
+    /// Settle the pose of an edit that is taken (N-119; G1): once, after every check of the edit
+    /// has passed, so a refused edit, a trial, a drag's tick and an inspection settle nothing.
+    /// `still`: the points the taken solve held. A settled pose whose outlines would not validate
+    /// is not taken (the solved pose is stored as it is); the caller checks the rest again.
+    /// The settled pose's profile when the settle moved the pose, None when it left it as it was.
+    pub(super) fn settle(&mut self, still: &[PointId]) -> Option<Profile> {
+        let mut g = self.geometry();
+        let held = self.hold_part(&mut g);
+        g.settle_to_store(still);
+        held.restore(&mut g);
+        if g.points == self.points && g.curves == self.curves { return None; }
+        let profile = self.try_profile(&g).ok()?;
+        if self.outlines.iter().zip(&profile.outlines).any(|(_, o)| o.validate().is_err()) { return None; }
+        self.keep_arc_through(&g);
+        self.points = g.points;
+        self.curves = g.curves;
+        Some(profile)
+    }
+
     pub(super) fn axis_points(&self, id: CurveId) -> Result<[P2; 2], String> {
         let curve = self.curve(id).ok_or_else(|| format!("Missing revolve axis curve {id}."))?;
         let Curve::Line { a, b } = curve else {
@@ -755,21 +796,32 @@ impl Document {
         }
         let dimension_edit = matches!(preference, Some(SketchEdit::Dimension(_)));
         let explicit = matches!(preference, Some(SketchEdit::Relations(_)));
-        let profile = sketch.solve(preference, first)?;
-        if explicit {
-            let added: Vec<_> = sketch.constraints.iter()
-                .map(|&(id, _)| id).filter(|&id| u64::from(id) >= first[2]).collect();
-            let mut geometry = sketch.geometry();
-            sketch.hold_part(&mut geometry);
-            geometry.check_added_constraints(&added).map_err(|e| e.message)?;
-        }
-        if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
-            sketch.check_axis(&profile, *axis)?;
-        }
-        if let Some(parent) = parent {
-            if sketch.has_closed_profile() || matches!(parent.kind, Kind::Sweep { path, .. } if path == id) {
-                sketch.check_section_input(id, &parent.kind)?;
+        let (profile, still) = sketch.solve(preference, first)?;
+        // What the edit must pass, at the pose it is checked at.
+        let checks = |sketch: &Sketch, profile: &Profile| -> Result<(), String> {
+            if explicit {
+                let added: Vec<_> = sketch.constraints.iter()
+                    .map(|&(id, _)| id).filter(|&id| u64::from(id) >= first[2]).collect();
+                let mut geometry = sketch.geometry();
+                sketch.hold_part(&mut geometry);
+                geometry.check_added_constraints(&added).map_err(|e| e.message)?;
             }
+            if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
+                sketch.check_axis(profile, *axis)?;
+            }
+            if let Some(parent) = parent {
+                if sketch.has_closed_profile() || matches!(parent.kind, Kind::Sweep { path, .. } if path == id) {
+                    sketch.check_section_input(id, &parent.kind)?;
+                }
+            }
+            Ok(())
+        };
+        checks(&sketch, &profile)?;
+        // Every check has passed: the edit is taken, and its pose is settled to be stored. A settled
+        // pose that would not pass the same checks is not taken: the solved pose is stored as it is.
+        let solved = sketch.clone();
+        if let Some(settled) = sketch.settle(&still) {
+            if checks(&sketch, &settled).is_err() { sketch = solved; }
         }
         // Removed curves lose their source names in the same undo step.
         let removed: Vec<_> = sketch.part_curves.iter().enumerate().filter(|(_,r)|sketch.curve(r.0).is_none()).map(|(i,_)|i).collect();

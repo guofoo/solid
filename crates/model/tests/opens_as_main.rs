@@ -17,6 +17,14 @@
 //! this file copied in, and `SOLID_RECORD_MAIN=<that folder's fixtures/opens-as-main>
 //! cargo test --release --offline -p solid-model --test opens_as_main` run there; the folder
 //! was then copied here. Numbers compare to 1e-9 mm; everything else is the same text.
+//!
+//! Since exact2 (one pose, N-119) the records mean "as v0.34.1, plus exact2's listed movements":
+//! opening settles a stored sketch onto the floor and so moves stored numbers by design, by less
+//! than the document's tolerance. Every line that differs from main's record is listed in
+//! `exact2-corpus.tsv` and `exact2-cells.tsv` beside it (block, main's line, this build's line);
+//! a line differs only in its numbers, each by at most 1e-6 mm, or in the save's bytes (a file
+//! whose numbers moved no longer saves to its own bytes); nothing that is not listed may differ,
+//! and nothing listed may stop differing. `SOLID_RECORD_EXACT2=1` writes the two lists anew.
 use solid_engine::{Constraint, Constraint::*, Curve, Outline, Plane, Segment, P2};
 use solid_model::{Document, DrawRelation, ItemId, Kind};
 use std::path::{Path, PathBuf};
@@ -138,6 +146,62 @@ fn compare(main: &str, here: &str, head: &str) -> Vec<String> {
     }
     assert_eq!(main.len(), here.len(), "the same number of {head}blocks");
     differ
+}
+
+/// Every line of a block that differs from main's (beyond 1e-9), as `block\tmain\there`.
+fn differences(main: &str, here: &str, head: &str) -> Vec<String> {
+    let blocks = |text: &str| {
+        let mut out: Vec<(String, Vec<String>)> = Vec::new();
+        for line in text.lines() {
+            if let Some(name) = line.strip_prefix(head) {
+                out.push((name.to_owned(), Vec::new()));
+            } else if let Some(last) = out.last_mut() {
+                last.1.push(line.to_owned());
+            }
+        }
+        out
+    };
+    let here = blocks(here);
+    let mut out = Vec::new();
+    for (name, lines) in blocks(main) {
+        let Some((_, mine)) = here.iter().find(|(n, _)| *n == name) else { continue };
+        if lines.len() != mine.len() { continue; }
+        for (a, b) in lines.iter().zip(mine) {
+            if !same(a, b) { out.push(format!("{name}\t{a}\t{b}")); }
+        }
+    }
+    out
+}
+
+/// A movement exact2 may make: the same words, and numbers within 1e-6; or a save whose bytes
+/// are no longer the input's.
+fn allowed_movement(main: &str, here: &str) -> bool {
+    if main == "same_bytes true" && here.starts_with("saved_bytes fnv") { return true; }
+    if main.starts_with("saved_bytes fnv") && here.starts_with("saved_bytes fnv") { return true; }
+    let (a, b): (Vec<_>, Vec<_>) = (main.split(' ').collect(), here.split(' ').collect());
+    a.len() == b.len()
+        && a.iter().zip(&b).all(|(x, y)| {
+            x == y || matches!((x.parse::<f64>(), y.parse::<f64>()), (Ok(x), Ok(y)) if (x - y).abs() <= 1e-6)
+        })
+}
+
+/// The lines that differ from main's record are exactly exact2's listed movements, and each of
+/// them is a movement exact2 may make. Returns what breaks that.
+fn against_listed(main: &str, here: &str, head: &str, list: &str) -> Vec<String> {
+    let found = differences(main, here, head);
+    let path = record_dir().join(list);
+    if std::env::var_os("SOLID_RECORD_EXACT2").is_some() {
+        std::fs::write(&path, found.iter().map(|l| format!("{l}\n")).collect::<String>()).unwrap();
+    }
+    let listed = std::fs::read_to_string(&path).unwrap();
+    let listed: Vec<&str> = listed.lines().collect();
+    let mut bad: Vec<String> = found.iter().filter(|l| !listed.contains(&l.as_str())).map(|l| format!("not listed: {l}")).collect();
+    bad.extend(listed.iter().filter(|l| !found.iter().any(|f| f == *l)).map(|l| format!("listed, no longer differs: {l}")));
+    for line in &listed {
+        let [_, a, b] = line.split('\t').collect::<Vec<_>>()[..] else { panic!("{line}") };
+        if !allowed_movement(a, b) { bad.push(format!("not a movement exact2 may make: {line}")); }
+    }
+    bad
 }
 
 fn corpus_files() -> Vec<String> {
@@ -461,8 +525,10 @@ fn every_saved_file_main_opens_opens_the_same_here() {
     let here = corpus_record();
     let files = here.lines().filter(|l| l.starts_with("file ")).count();
     assert!(files > 0, "the corpus reaches no file");
-    let differ = compare(&main, &here, "file ");
-    assert!(differ.is_empty(), "{} of {files} files open differently from main:\n{}", differ.len(), differ.join("\n"));
+    // compare's blocks must still match one to one (the same files, the same lines in each).
+    compare(&main, &here, "file ");
+    let differ = against_listed(&main, &here, "file ", "exact2-corpus.tsv");
+    assert!(differ.is_empty(), "{} lines of {files} files open differently from main and exact2's list:\n{}", differ.len(), differ.join("\n"));
 }
 
 #[test]
@@ -473,7 +539,8 @@ fn sketches_authored_through_the_commands_answer_and_solve_as_on_main() {
     let main = std::fs::read_to_string(record_dir().join("cells.txt")).unwrap();
     let all = cells();
     let here: String = all.iter().map(|c| cell_record(c).0).collect();
-    let differ = compare(&main, &here, "cell ");
+    compare(&main, &here, "cell ");
+    let differ = against_listed(&main, &here, "cell ", "exact2-cells.tsv");
     let named: Vec<String> = differ
         .iter()
         .map(|line| {

@@ -1,0 +1,247 @@
+crates/model/tests/fixtures/by-hand-5/cap.solid	same_bytes true	saved_bytes fnv01986a6d70264042 length10913
+crates/model/tests/fixtures/by-hand-5/cap.solid	radius 3 2 14.99999999499995	radius 3 2 15.0
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	same_bytes true	saved_bytes fnv492e6e9a9e484ba0 length24144
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	same_bytes true	saved_bytes fnvb41e5d5e5f8ac84d length25007
+crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	same_bytes true	saved_bytes fnv5b96b74030a218c7 length25706
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	same_bytes true	saved_bytes fnva860566a5ee3fd3a length8955
+crates/model/tests/fixtures/cover-6x4.solid	point 6 1 -64.99999998357096 18.000000001036902	point 6 1 -65.0 18.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 6 -52.99999998355433 18.000000001036984	point 6 6 -53.0 18.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 7 -40.99999998355433 18.000000001036984	point 6 7 -41.0 18.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 8 -28.999999983554325 18.000000001036984	point 6 8 -29.0 18.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 9 -16.99999998353768 18.000000001037066	point 6 9 -17.0 18.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 10 -64.99999998356681 6.000000001036924	point 6 10 -65.0 6.000000000000009
+crates/model/tests/fixtures/cover-6x4.solid	point 6 11 -52.99999998355017 6.000000001037004	point 6 11 -53.0 6.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 12 -40.99999998355017 6.000000001037004	point 6 12 -41.0 6.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 13 -28.999999983550165 6.000000001037004	point 6 13 -29.0 6.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 14 -16.99999998352936 6.000000001037107	point 6 14 -17.0 6.000000000000009
+crates/model/tests/fixtures/cover-6x4.solid	point 6 15 -64.99999998356681 -5.999999998963076	point 6 15 -65.0 -5.999999999999989
+crates/model/tests/fixtures/cover-6x4.solid	point 6 16 -52.99999998355017 -5.999999998962996	point 6 16 -53.0 -5.99999999999999
+crates/model/tests/fixtures/cover-6x4.solid	point 6 17 -40.99999998355017 -5.999999998962996	point 6 17 -41.0 -5.99999999999999
+crates/model/tests/fixtures/cover-6x4.solid	point 6 18 -28.999999983550165 -5.999999998962996	point 6 18 -29.0 -5.99999999999999
+crates/model/tests/fixtures/cover-6x4.solid	point 6 19 -16.99999998352936 -5.999999998962893	point 6 19 -17.0 -5.999999999999991
+crates/model/tests/fixtures/cover-6x4.solid	point 6 20 -64.99999998356681 -17.99999999896308	point 6 20 -65.0 -17.999999999999986
+crates/model/tests/fixtures/cover-6x4.solid	point 6 21 -52.99999998355017 -17.999999998963	point 6 21 -53.0 -17.99999999999999
+crates/model/tests/fixtures/cover-6x4.solid	point 6 22 -40.99999998355017 -17.999999998963	point 6 22 -41.0 -17.99999999999999
+crates/model/tests/fixtures/cover-6x4.solid	point 6 23 -28.999999983550165 -17.999999998963	point 6 23 -29.0 -17.99999999999999
+crates/model/tests/fixtures/cover-6x4.solid	point 6 24 -16.99999998352936 -17.99999999896289	point 6 24 -17.0 -17.99999999999999
+crates/model/tests/fixtures/cover-6x4.solid	point 6 25 -4.999999983533521 18.000000001037087	point 6 25 -4.999999999999999 18.00000000000001
+crates/model/tests/fixtures/cover-6x4.solid	point 6 26 -4.999999983525201 6.000000001037128	point 6 26 -4.999999999999999 6.000000000000009
+crates/model/tests/fixtures/cover-6x4.solid	point 6 27 -4.999999983525201 -5.999999998962872	point 6 27 -4.999999999999999 -5.999999999999991
+crates/model/tests/fixtures/cover-6x4.solid	point 6 28 -4.999999983525201 -17.99999999896287	point 6 28 -4.999999999999999 -17.99999999999999
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_plain_fixed_Ordinary.solid	same_bytes true	saved_bytes fnv3e091ed36d1bad31 length1158
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_plain_free_Ordinary.solid	same_bytes true	saved_bytes fnv0baf7ad1c3ee7937 length980
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_fixed_Ordinary.solid	same_bytes true	saved_bytes fnvb6fec356bf1171c1 length1175
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_free_Ordinary.solid	same_bytes true	saved_bytes fnvb84fc1a0d3c3ebcc length1023
+crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_plain_free_Ordinary.solid	same_bytes true	saved_bytes fnvc0e87e1319df7f79 length886
+crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_tangent_fixed_Ordinary.solid	same_bytes true	saved_bytes fnv93f574b1bc7e215d length1043
+crates/model/tests/fixtures/opens-as-main/cells/CircleCircle_None_tangent_free_Ordinary.solid	same_bytes true	saved_bytes fnv50dbd9d9ef0657b5 length780
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_plain_fixed_Ordinary.solid	same_bytes true	saved_bytes fnv00570ff40946b461 length1061
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_plain_free_Ordinary.solid	same_bytes true	saved_bytes fnv63a5e06052a0b32c length922
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_fixed_Ordinary.solid	same_bytes true	saved_bytes fnvb447911ff9db742b length1117
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_free_Ordinary.solid	same_bytes true	saved_bytes fnvca9549e7eb760ac6 length965
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_None_tangent_free_Ordinary.solid	same_bytes true	saved_bytes fnv34b2371f956441ef length799
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	same_bytes true	saved_bytes fnv2279c77ed9d0fe82 length8655
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	same_bytes true	saved_bytes fnv2279c77ed9d0fe82 length8655
+docs/notes/2026-12-03/by-hand-8/parts/sheave-claims.solid	same_bytes true	saved_bytes fnv80a9006ad2726dfc length13095
+docs/notes/2026-12-03/by-hand-8/parts/sheave-pre-resave.solid	same_bytes true	saved_bytes fnv80a9006ad2726dfc length13095
+docs/notes/2026-12-03/by-hand-8/parts/sheave.solid	same_bytes true	saved_bytes fnv80a9006ad2726dfc length13095
+docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	same_bytes true	saved_bytes fnv0ceb37df7d7079fd length9241
+docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	same_bytes true	saved_bytes fnv0ceb37df7d7079fd length9241
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	point 1 8 80.62499999980868 -9.980449640927878	point 1 8 80.625 -9.980449639169574
+docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	same_bytes true	saved_bytes fnv216804964f26235c length9546
+docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid	same_bytes true	saved_bytes fnv8e2e5be2620f43fd length2641
+docs/notes/2026-12-04/by-hand-9/parts/lever.solid	same_bytes true	saved_bytes fnv216804964f26235c length9546
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	same_bytes true	saved_bytes fnv0ceb37df7d7079fd length9241
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	point 1 8 80.62499999980868 -9.980449640927878	point 1 8 80.625 -9.980449639169574
+docs/notes/2026-12-05/review-t-work/arc-lines/coincident-arc-line.solid	same_bytes true	saved_bytes fnv92418116ca369a7b length970
+docs/notes/2026-12-05/review-t-work/blank-before.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+docs/notes/2026-12-05/review-t-work/blank-built.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+docs/notes/2026-12-05/review-t-work/blank-complete.solid	same_bytes true	saved_bytes fnvff8bd4926df96cee length1832
+docs/notes/2026-12-05/review-t-work/blank-one.solid	same_bytes true	saved_bytes fnvd5ea592564b86df0 length2006
+docs/notes/2026-12-05/review-t-work/blank-pretrim.solid	same_bytes true	saved_bytes fnv6a2e94e960e9faab length2102
+docs/notes/2026-12-05/review-t-work/blank-r1.solid	same_bytes true	saved_bytes fnvd5ea592564b86df0 length2006
+docs/notes/2026-12-05/review-t-work/blank-two.solid	same_bytes true	saved_bytes fnvd5ea592564b86df0 length2006
+docs/notes/2026-12-05/review-t-work/blank-u1.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+docs/notes/2026-12-05/review-t-work/blank-u2.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+docs/notes/2026-12-05/review-t-work/blank.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	same_bytes true	saved_bytes fnv53c15fea4634a4f0 length11329
+docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	radius 3 2 14.99999999499995	radius 3 2 15.0
+docs/notes/2026-12-05/review-t-work/cap-active.solid	same_bytes true	saved_bytes fnv53c15fea4634a4f0 length11329
+docs/notes/2026-12-05/review-t-work/cap-active.solid	radius 3 2 14.99999999499995	radius 3 2 15.0
+docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	same_bytes true	saved_bytes fnv06be50cbab0006f9 length11195
+docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	radius 3 2 14.99999999499995	radius 3 2 15.0
+docs/notes/2026-12-05/review-t-work/cap-preview.solid	same_bytes true	saved_bytes fnv06be50cbab0006f9 length11195
+docs/notes/2026-12-05/review-t-work/cap-preview.solid	radius 3 2 14.99999999499995	radius 3 2 15.0
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	same_bytes true	saved_bytes fnv08f6afa9613a14a4 length2092
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.591331686615119e-15
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999994099744 14.970674458791306
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 7 80.62500000615536 9.980449645709088	point 1 7 80.6250000057234 9.980449638811162
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999994104614 -14.970674458791272
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 9 80.62500000615772 -9.980449645701114	point 1 9 80.62500000572624 -9.980449638810974
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	same_bytes true	saved_bytes fnv30ebfbd7b0223a8f length1845
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.9753220249551834e-15
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999991 14.970674458754354
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 7 80.62500000615536 9.980449645709088	point 1 7 80.625 9.980449639169574
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000009 -14.970674458754354
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 9 80.62500000615772 -9.980449645701114	point 1 9 80.625 -9.980449639169565
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	radius 1 1 15.000000006168843	radius 1 1 14.999999999999998
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	radius 1 2 10.000000006648937	radius 1 2 10.0
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	same_bytes true	saved_bytes fnv30ebfbd7b0223a8f length1845
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.9753220249551834e-15
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999991 14.970674458754354
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 7 80.62500000615536 9.980449645709088	point 1 7 80.625 9.980449639169574
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000009 -14.970674458754354
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 9 80.62500000615772 -9.980449645701114	point 1 9 80.625 -9.980449639169565
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	radius 1 1 15.000000006168843	radius 1 1 14.999999999999998
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	radius 1 2 10.000000006648937	radius 1 2 10.0
+docs/notes/2026-12-05/review-t-work/cleaned-resized-built.solid	same_bytes true	saved_bytes fnv38c7aa493d22c32c length2100
+docs/notes/2026-12-05/review-t-work/cleaned-resized.solid	same_bytes true	saved_bytes fnv38c7aa493d22c32c length2100
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	same_bytes true	saved_bytes fnv80adb27a3950ce73 length945
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	point 1 1 9.999991569232485 1.3948882921143492e-19	point 1 1 9.999991509747572 -3.0011389813857634e-17
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	point 1 2 -2.878443564067102e-11 9.999999999997632	point 1 2 -2.9038886381251455e-11 10.000000029807408
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	point 1 3 -9.999991569218093 1.4392237966439493e-11	point 1 3 -9.99999150946379 1.4494215931674593e-11
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	point 1 4 -8.430767516867255e-6 1.182571465786895e-12	point 1 4 -8.535236424268955e-6 -1.5172942543861486e-8
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	point 1 5 -8.640256757946612e-6 1.707102545653104e-5	point 1 5 -8.536056986319046e-6 1.7056389701312782e-5
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	radius 1 1 10.000000000000002	radius 1 1 10.000000044983995
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	radius 1 2 9.999982928975907	radius 1 2 9.99998297342135
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	same_bytes true	saved_bytes fnv56b80c00170ebc25 length2328
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 -4.904743355264748e-14
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.937500000000009 14.970674458754354
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 7 80.62500000429328 9.980449644838945	point 1 7 80.625 9.980449639169521
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999999999909 -14.970674458754354
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 9 80.62500000401648 -9.980449644969895	point 1 9 80.625 -9.980449639169619
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 10 80.62500000322107 9.980449646164066	point 1 10 80.625 9.980449639169521
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 11 80.62500000294386 -9.980449646299135	point 1 11 80.625 -9.980449639169619
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	radius 1 1 15.000000006168843	radius 1 1 15.0
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	radius 1 2 10.000000006912087	radius 1 2 10.0
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	same_bytes true	saved_bytes fnv56b80c00170ebc25 length2328
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 -4.904743355264748e-14
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.937500000000009 14.970674458754354
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 7 80.62500000429328 9.980449644838945	point 1 7 80.625 9.980449639169521
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999999999909 -14.970674458754354
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 9 80.62500000401648 -9.980449644969895	point 1 9 80.625 -9.980449639169619
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 10 80.62500000322107 9.980449646164066	point 1 10 80.625 9.980449639169521
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 11 80.62500000294386 -9.980449646299135	point 1 11 80.625 -9.980449639169619
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	radius 1 1 15.000000006168843	radius 1 1 15.0
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	radius 1 2 10.000000006912087	radius 1 2 10.0
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	same_bytes true	saved_bytes fnv4dd05dd6446603c2 length2327
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 7.33409997633248e-15
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999983 14.970674458754354
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 7 80.62500000402308 9.980449644810516	point 1 7 80.625 9.980449639169578
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000013 -14.970674458754354
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 9 80.62500000429469 -9.980449644828294	point 1 9 80.625 -9.980449639169562
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 10 80.625000002951 9.980449646137739	point 1 10 80.625 9.980449639169578
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 11 80.62500000322191 -9.980449646154918	point 1 11 80.625 -9.980449639169562
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	radius 1 1 15.000000006168843	radius 1 1 14.999999999999998
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	radius 1 2 10.000000006868932	radius 1 2 10.0
+docs/notes/2026-12-05/review-t-work/four-trim-extrude.solid	same_bytes true	saved_bytes fnvffed4bd0944ba98c length2283
+docs/notes/2026-12-05/review-t-work/four-trim-main-saved.solid	same_bytes true	saved_bytes fnvac52906a735e6f47 length2478
+docs/notes/2026-12-05/review-t-work/four-trim-main.solid	same_bytes true	saved_bytes fnvac52906a735e6f47 length2478
+docs/notes/2026-12-05/review-t-work/four-trim-replay-saved.solid	same_bytes true	saved_bytes fnvffed4bd0944ba98c length2283
+docs/notes/2026-12-05/review-t-work/four-trim-replay.solid	same_bytes true	saved_bytes fnvffed4bd0944ba98c length2283
+docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	point 1 8 80.62499999980868 -9.980449640927878	point 1 8 80.625 -9.980449639169574
+docs/notes/2026-12-05/review-t-work/lever-built-main.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+docs/notes/2026-12-05/review-t-work/lever-built-main.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+docs/notes/2026-12-05/review-t-work/lever-built-main.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+docs/notes/2026-12-05/review-t-work/lever-built-main.solid	point 1 8 80.62499999980868 -9.980449640927878	point 1 8 80.625 -9.980449639169574
+docs/notes/2026-12-05/review-t-work/lever.solid	same_bytes true	saved_bytes fnv111ec7df511b9db8 length2705
+docs/notes/2026-12-05/review-t-work/main-ordinary.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+docs/notes/2026-12-05/review-t-work/main-snapshot.solid	same_bytes true	saved_bytes fnv8e2e5be2620f43fd length2641
+docs/notes/2026-12-05/review-t-work/old-body-window-branch-saved.solid	same_bytes true	saved_bytes fnvc090989c04e4ee1a length1105
+docs/notes/2026-12-05/review-t-work/old-body-window-branch.solid	same_bytes true	saved_bytes fnvc090989c04e4ee1a length1105
+docs/notes/2026-12-05/review-t-work/replay-receipts.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+docs/notes/2026-12-05/review-t-work/resized-extrude.solid	same_bytes true	saved_bytes fnv111ec7df511b9db8 length2705
+docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	same_bytes true	saved_bytes fnv06be50cbab0006f9 length11195
+docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	radius 3 2 14.99999999499995	radius 3 2 15.0
+docs/notes/2026-12-05/review-t-work/two-cuts.solid	same_bytes true	saved_bytes fnv326479bc8e354e37 length2443
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-built.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-pretrim.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-twocuts.solid	same_bytes true	saved_bytes fnvff8bd4926df96cee length1832
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+samples/plate.solid	saved_bytes fnv85cee59cbde4b080 length5869	saved_bytes fnv0d01facb48111b44 length5754
+tools/gate/parts/cover-6x4.solid	point 6 1 -64.99999998357096 18.000000001036902	point 6 1 -65.0 18.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 6 -52.99999998355433 18.000000001036984	point 6 6 -53.0 18.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 7 -40.99999998355433 18.000000001036984	point 6 7 -41.0 18.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 8 -28.999999983554325 18.000000001036984	point 6 8 -29.0 18.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 9 -16.99999998353768 18.000000001037066	point 6 9 -17.0 18.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 10 -64.99999998356681 6.000000001036924	point 6 10 -65.0 6.000000000000009
+tools/gate/parts/cover-6x4.solid	point 6 11 -52.99999998355017 6.000000001037004	point 6 11 -53.0 6.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 12 -40.99999998355017 6.000000001037004	point 6 12 -41.0 6.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 13 -28.999999983550165 6.000000001037004	point 6 13 -29.0 6.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 14 -16.99999998352936 6.000000001037107	point 6 14 -17.0 6.000000000000009
+tools/gate/parts/cover-6x4.solid	point 6 15 -64.99999998356681 -5.999999998963076	point 6 15 -65.0 -5.999999999999989
+tools/gate/parts/cover-6x4.solid	point 6 16 -52.99999998355017 -5.999999998962996	point 6 16 -53.0 -5.99999999999999
+tools/gate/parts/cover-6x4.solid	point 6 17 -40.99999998355017 -5.999999998962996	point 6 17 -41.0 -5.99999999999999
+tools/gate/parts/cover-6x4.solid	point 6 18 -28.999999983550165 -5.999999998962996	point 6 18 -29.0 -5.99999999999999
+tools/gate/parts/cover-6x4.solid	point 6 19 -16.99999998352936 -5.999999998962893	point 6 19 -17.0 -5.999999999999991
+tools/gate/parts/cover-6x4.solid	point 6 20 -64.99999998356681 -17.99999999896308	point 6 20 -65.0 -17.999999999999986
+tools/gate/parts/cover-6x4.solid	point 6 21 -52.99999998355017 -17.999999998963	point 6 21 -53.0 -17.99999999999999
+tools/gate/parts/cover-6x4.solid	point 6 22 -40.99999998355017 -17.999999998963	point 6 22 -41.0 -17.99999999999999
+tools/gate/parts/cover-6x4.solid	point 6 23 -28.999999983550165 -17.999999998963	point 6 23 -29.0 -17.99999999999999
+tools/gate/parts/cover-6x4.solid	point 6 24 -16.99999998352936 -17.99999999896289	point 6 24 -17.0 -17.99999999999999
+tools/gate/parts/cover-6x4.solid	point 6 25 -4.999999983533521 18.000000001037087	point 6 25 -4.999999999999999 18.00000000000001
+tools/gate/parts/cover-6x4.solid	point 6 26 -4.999999983525201 6.000000001037128	point 6 26 -4.999999999999999 6.000000000000009
+tools/gate/parts/cover-6x4.solid	point 6 27 -4.999999983525201 -5.999999998962872	point 6 27 -4.999999999999999 -5.999999999999991
+tools/gate/parts/cover-6x4.solid	point 6 28 -4.999999983525201 -17.99999999896287	point 6 28 -4.999999999999999 -17.99999999999999
+tools/gate/parts/cover.solid	point 6 1 -64.99999998357096 18.000000001036902	point 6 1 -65.0 18.00000000000001
+tools/gate/parts/cover.solid	point 6 6 -52.99999998355433 18.000000001036984	point 6 6 -53.0 18.00000000000001
+tools/gate/parts/cover.solid	point 6 7 -40.99999998355433 18.000000001036984	point 6 7 -41.0 18.00000000000001
+tools/gate/parts/cover.solid	point 6 8 -28.999999983554325 18.000000001036984	point 6 8 -29.0 18.00000000000001
+tools/gate/parts/cover.solid	point 6 9 -16.99999998353768 18.000000001037066	point 6 9 -17.0 18.00000000000001
+tools/gate/parts/cover.solid	point 6 10 -64.99999998356681 6.000000001036924	point 6 10 -65.0 6.000000000000009
+tools/gate/parts/cover.solid	point 6 11 -52.99999998355017 6.000000001037004	point 6 11 -53.0 6.00000000000001
+tools/gate/parts/cover.solid	point 6 12 -40.99999998355017 6.000000001037004	point 6 12 -41.0 6.00000000000001
+tools/gate/parts/cover.solid	point 6 13 -28.999999983550165 6.000000001037004	point 6 13 -29.0 6.00000000000001
+tools/gate/parts/cover.solid	point 6 14 -16.99999998352936 6.000000001037107	point 6 14 -17.0 6.000000000000009
+tools/gate/parts/cover.solid	point 6 15 -64.99999998356681 -5.999999998963076	point 6 15 -65.0 -5.999999999999989
+tools/gate/parts/cover.solid	point 6 16 -52.99999998355017 -5.999999998962996	point 6 16 -53.0 -5.99999999999999
+tools/gate/parts/cover.solid	point 6 17 -40.99999998355017 -5.999999998962996	point 6 17 -41.0 -5.99999999999999
+tools/gate/parts/cover.solid	point 6 18 -28.999999983550165 -5.999999998962996	point 6 18 -29.0 -5.99999999999999
+tools/gate/parts/cover.solid	point 6 19 -16.99999998352936 -5.999999998962893	point 6 19 -17.0 -5.999999999999991
+tools/gate/parts/cover.solid	point 6 20 -64.99999998356681 -17.99999999896308	point 6 20 -65.0 -17.999999999999986
+tools/gate/parts/cover.solid	point 6 21 -52.99999998355017 -17.999999998963	point 6 21 -53.0 -17.99999999999999
+tools/gate/parts/cover.solid	point 6 22 -40.99999998355017 -17.999999998963	point 6 22 -41.0 -17.99999999999999
+tools/gate/parts/cover.solid	point 6 23 -28.999999983550165 -17.999999998963	point 6 23 -29.0 -17.99999999999999
+tools/gate/parts/cover.solid	point 6 24 -16.99999998352936 -17.99999999896289	point 6 24 -17.0 -17.99999999999999
+tools/gate/parts/cover.solid	point 6 25 -4.999999983533521 18.000000001037087	point 6 25 -4.999999999999999 18.00000000000001
+tools/gate/parts/cover.solid	point 6 26 -4.999999983525201 6.000000001037128	point 6 26 -4.999999999999999 6.000000000000009
+tools/gate/parts/cover.solid	point 6 27 -4.999999983525201 -5.999999998962872	point 6 27 -4.999999999999999 -5.999999999999991
+tools/gate/parts/cover.solid	point 6 28 -4.999999983525201 -17.99999999896287	point 6 28 -4.999999999999999 -17.99999999999999
+tools/gate/parts/flange.solid	radius 3 2 34.9999999899999	radius 3 2 35.0
+tools/gate/parts/knob-revolve-approx.solid	point 1 4 20.0 6.0	point 1 4 19.99999999799998 6.0
+tools/gate/parts/knob-revolve-approx.solid	point 1 5 20.0 24.0	point 1 5 19.99999999799998 24.0
+tools/gate/parts/knob-revolve-approx.solid	point 1 6 2.0000198849979226e-9 24.0	point 1 6 2.5600507076493485e-17 24.0
+tools/gate/parts/knob.solid	point 1 4 20.0 6.0	point 1 4 19.99999999799998 6.0
+tools/gate/parts/knob.solid	point 1 5 20.0 24.0	point 1 5 19.99999999799998 24.0
+tools/gate/parts/knob.solid	point 1 6 2.0000198849979226e-9 24.0	point 1 6 2.5600507076493485e-17 24.0
+tools/gate/parts/pillow-160-approx.solid	point 1 1 29.9999998611825 44.99999999997906	point 1 1 29.999999999999943 45.00000000000001
+tools/gate/parts/pillow-160-approx.solid	point 1 2 29.999999861159722 12.000000000053857	point 1 2 29.999999999999943 12.0
+tools/gate/parts/pillow-160-approx.solid	point 1 7 -30.000000138840278 12.00000000005386	point 1 7 -30.000000000000057 12.0
+tools/gate/parts/pillow-160-approx.solid	point 1 8 -30.0000001388175 45.00000000002048	point 1 8 -30.000000000000057 45.00000000000001
+tools/gate/parts/pillow-160-approx.solid	point 1 9 -1.387719447852793e-7 44.999999999999766	point 1 9 -5.747553190535395e-14 45.00000000000001
+tools/gate/parts/pillow-160-approx.solid	point 1 10 -1.38794721965012e-7 44.999999999999766	point 1 10 -5.747553190535395e-14 45.00000000000001
+tools/gate/parts/pillow-h60-approx.solid	point 1 1 29.999999999998852 59.999999801605334	point 1 1 30.0 60.0
+tools/gate/parts/pillow-h60-approx.solid	point 1 2 29.99999999999197 11.999999801659195	point 1 2 30.0 11.999999999999995
+tools/gate/parts/pillow-h60-approx.solid	point 1 3 59.99999999999994 11.999999801670201	point 1 3 60.0 11.999999999999995
+tools/gate/parts/pillow-h60-approx.solid	point 1 4 59.99999999999994 -1.9830778581492875e-7	point 1 4 60.0 -4.796480934029454e-15
+tools/gate/parts/pillow-h60-approx.solid	point 1 5 -60.00000000000006 -1.983628323818428e-7	point 1 5 -60.0 -4.797812253614974e-15
+tools/gate/parts/pillow-h60-approx.solid	point 1 6 -60.00000000000006 11.999999801615148	point 1 6 -60.0 11.999999999999996
+tools/gate/parts/pillow-h60-approx.solid	point 1 7 -29.999999999994266 11.999999801604138	point 1 7 -30.0 11.999999999999996
+tools/gate/parts/pillow-h60-approx.solid	point 1 8 -30.000000000001148 59.999999801605334	point 1 8 -30.0 60.0
+tools/gate/parts/pillow-h60-approx.solid	point 1 9 -1.1465040604549493e-12 59.999999801620646	point 1 9 -5.005427545414615e-21 60.0
+tools/gate/parts/pillow-h60-approx.solid	point 1 10 -1.1466043699694228e-12 59.99999980160964	point 1 10 -5.005427545414615e-21 60.0
+tools/gate/parts/pillow.solid	point 1 1 29.9999998611825 44.99999999997906	point 1 1 29.999999999999943 45.00000000000001
+tools/gate/parts/pillow.solid	point 1 2 29.999999861159722 12.000000000053857	point 1 2 29.999999999999943 12.0
+tools/gate/parts/pillow.solid	point 1 7 -30.000000138840278 12.00000000005386	point 1 7 -30.000000000000057 12.0
+tools/gate/parts/pillow.solid	point 1 8 -30.0000001388175 45.00000000002048	point 1 8 -30.000000000000057 45.00000000000001
+tools/gate/parts/pillow.solid	point 1 9 -1.387719447852793e-7 44.999999999999766	point 1 9 -5.747553190535395e-14 45.00000000000001
+tools/gate/parts/pillow.solid	point 1 10 -1.38794721965012e-7 44.999999999999766	point 1 10 -5.747553190535395e-14 45.00000000000001

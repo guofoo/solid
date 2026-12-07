@@ -1,0 +1,636 @@
+crates/model/tests/fixtures/by-hand-5/cap.solid	c9ec620dc25b6ccf		1:Full 0 [] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	843b688ba0505689		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	f03450f0b85d22d0		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	934e60e961de621f		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []; 17:Under 3 [1] [1] []
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	d643d943d1beb05a		1:Full 0 [] [] []; 4:Under 3 [1, 2, 7, 8] [1] []; 7:Under 3 [1, 2] [] []; 12:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-4/bracket.solid	d8a927822f51ff48		1:Full 0 [] [] []; 5:Full 0 [] [] []; 9:Under 10 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] [] [7]; 14:Under 12 [1, 2, 3, 4, 5, 6, 7, 8] [] []
+docs/notes/2026-12-02/by-hand-4/cover-6x4.solid	ceae4eac2c6d5dc5		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-4/cover-v1.solid	99fb13b9776cfd59		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-4/cover.solid	ceae4eac2c6d5dc5		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-4/enclosure.solid	d1da727857100a67		1:Full 0 [] [] []; 5:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []; 11:Full 0 [] [] []; 14:Under 8 [1, 2, 3, 4, 5, 6, 7, 13, 14] [] []; 22:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-02/by-hand-4/f1.solid	8ca52fae2b0ae045		2:Full 0 [] [] []; 6:Under 4 [1, 2] [] []
+docs/notes/2026-12-02/by-hand-4/f9.solid	fddad4bdd74b25b4		1:Under 2 [2, 3, 4, 5] [] []; 3:Under 3 [8, 13, 14, 15, 16] [7, 12, 13, 14, 15] []
+docs/notes/2026-12-02/by-hand-4/flange.solid	a2aa064934bddd7e		1:Under 1 [] [1] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2] [1] []; 13:Under 2 [] [1, 2] [3]
+docs/notes/2026-12-02/by-hand-4/knob-revolve-approx.solid	9a5d65bfa71d8419		1:Under 3 [7, 8] [] []
+docs/notes/2026-12-02/by-hand-4/knob.solid	9a5d65bfa71d8419		1:Under 3 [7, 8] [] []
+docs/notes/2026-12-02/by-hand-4/knob2.solid	7dcb31e3b723dd1e		1:Under 1 [] [1] []; 3:Under 4 [1, 2] [1, 2] []; 7:Full 0 [] [] [6]; 10:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-4/pb2.solid	4b7c92725cb98ef2		1:Full 0 [] [] []; 4:Full 0 [] [] []; 7:Full 0 [] [] [15]; 12:Under 1 [] [1] []
+docs/notes/2026-12-02/by-hand-4/pillow-160-approx.solid	c6e4b2721a52e302		1:Full 0 [] [] []; 4:Full 0 [] [] []; 7:Full 0 [] [] [15]; 12:Under 1 [] [1] []
+docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid	74b8fbb479ed1ddd		1:Full 0 [] [] []; 4:Full 0 [] [] []; 7:Full 0 [] [] [15]; 12:Under 1 [] [1] []
+docs/notes/2026-12-02/by-hand-4/pillow-v1.solid	ee731ff7df15106c		1:Full 0 [] [] []; 4:Full 0 [] [] []; 7:Full 0 [] [] [15]; 12:Under 1 [] [1] []
+docs/notes/2026-12-02/by-hand-4/pillow.solid	c6e4b2721a52e302		1:Full 0 [] [] []; 4:Full 0 [] [] []; 7:Full 0 [] [] [15]; 12:Under 1 [] [1] []
+docs/notes/2026-12-02/by-hand-5/cap-changed.solid	5a1bfe922f7aded2		1:Full 0 [] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/cap-probe.solid	c9ec620dc25b6ccf		1:Full 0 [] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/cap-probe2.solid	c9ec620dc25b6ccf		1:Full 0 [] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/cap-v1.solid	5a1bfe922f7aded2		1:Full 0 [] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/cap.solid	c9ec620dc25b6ccf		1:Full 0 [] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/channel-changed.solid	cb2d4b86875e17fb		1:Full 0 [] [] [23]; 3:Full 0 [] [] [7, 24, 26, 36, 38, 48, 50, 60, 62, 72, 74, 84, 86, 96, 98, 108, 110, 120, 122, 132, 134, 144, 146, 156, 158, 168, 170, 180, 182, 192, 194]; 7:Under 12 [1, 2, 3, 4, 5, 6, 7, 8] [] []; 9:Under 4 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid	0b087b26d967f619		1:Full 0 [] [] [23]; 3:Full 0 [] [] [7, 24, 26, 36, 38, 48, 50, 60, 62, 72, 74, 84, 86, 96, 98, 108, 110, 120, 122, 132, 134, 144, 146, 156, 158, 168, 170, 180, 182, 192, 194]
+docs/notes/2026-12-02/by-hand-5/channel-v1.solid	cb2d4b86875e17fb		1:Full 0 [] [] [23]; 3:Full 0 [] [] [7, 24, 26, 36, 38, 48, 50, 60, 62, 72, 74, 84, 86, 96, 98, 108, 110, 120, 122, 132, 134, 144, 146, 156, 158, 168, 170, 180, 182, 192, 194]; 7:Under 12 [1, 2, 3, 4, 5, 6, 7, 8] [] []; 9:Under 4 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-02/by-hand-5/channel.solid	136f3f4531d7c3fe		1:Full 0 [] [] [23]; 3:Full 0 [] [] [7, 204, 206, 216, 218, 228, 230, 240, 242, 252, 254, 264, 266, 276, 278, 288, 290, 300, 302, 312, 314, 324, 326, 336, 338, 348, 350, 360, 362, 372, 374, 384, 386, 396, 398, 408, 410, 420, 422, 432, 434, 444, 446, 456, 458, 468, 470]; 7:Under 12 [1, 2, 3, 4, 5, 6, 7, 8] [] []; 9:Under 4 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-02/by-hand-5/cover-fresh-hole-timeout.solid	843b688ba0505689		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/cover-fresh.solid	843b688ba0505689		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/cover-mirror-timeout.solid	f03450f0b85d22d0		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/cover-planecut-timeout.solid	934e60e961de621f		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []; 17:Under 3 [1] [1] []
+docs/notes/2026-12-02/by-hand-5/cover.solid	934e60e961de621f		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []; 17:Under 3 [1] [1] []
+docs/notes/2026-12-02/by-hand-5/encl-f9.solid	d1da727857100a67		1:Full 0 [] [] []; 5:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []; 11:Full 0 [] [] []; 14:Under 8 [1, 2, 3, 4, 5, 6, 7, 13, 14] [] []; 22:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-02/by-hand-5/enclosure-utn.solid	d1da727857100a67		1:Full 0 [] [] []; 5:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []; 11:Full 0 [] [] []; 14:Under 8 [1, 2, 3, 4, 5, 6, 7, 13, 14] [] []; 22:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-02/by-hand-5/enclosure.solid	e2041b20ca197ecc		1:Full 0 [] [] []; 5:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []; 11:Full 0 [] [] []; 14:Under 8 [1, 2, 3, 4, 5, 6, 7, 13, 14] [] []; 22:Under 4 [1, 2, 3, 4] [] []; 25:Full 0 [] [] []; 29:Under 7 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid	d643d943d1beb05a		1:Full 0 [] [] []; 4:Under 3 [1, 2, 7, 8] [1] []; 7:Under 3 [1, 2] [] []; 12:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid	f6e5f30bb9044cd7		1:Full 0 [] [] []; 4:Under 3 [1, 2, 7, 8] [1] []; 7:Under 4 [1, 2] [1] []; 12:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid	0ba5a069431326f9		1:Full 0 [] [] []; 4:Under 3 [1, 2, 7, 8] [1] []; 7:Under 3 [1, 2] [] []; 12:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/knob.solid	f6e5f30bb9044cd7		1:Full 0 [] [] []; 4:Under 3 [1, 2, 7, 8] [1] []; 7:Under 4 [1, 2] [1] []; 12:Full 0 [] [] []
+docs/notes/2026-12-02/by-hand-5/pillow-160-h60.solid	5a74b971d1fd0bb3		1:Full 0 [] [] []; 4:Full 0 [] [] []; 7:Full 0 [] [] [15]; 12:Under 1 [] [1] []
+docs/notes/2026-12-02/by-hand-5/pillow.solid	5a74b971d1fd0bb3		1:Full 0 [] [] []; 4:Full 0 [] [] []; 7:Full 0 [] [] [15]; 12:Under 1 [] [1] []
+docs/notes/2026-12-03/by-hand-6/cap-n1.solid	c9ec620dc25b6ccf		1:Full 0 [] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid	8f379fef557de290		1:Full 0 [] [] []; 3:Under 3 [1, 2, 3, 4, 5, 6, 7] [] [9]; 8:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/clevis-v1.solid	c1d7af7aa2beaa17		1:Full 0 [] [] []; 3:Under 4 [1, 2, 3, 4, 5, 6, 7] [] [9]; 8:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/clevis.solid	8f379fef557de290		1:Full 0 [] [] []; 3:Under 3 [1, 2, 3, 4, 5, 6, 7] [] [9]; 8:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/confuse.solid	c6c68c0b00da6c8c		1:Full 0 [] [] [15]; 3:Full 0 [] [] []; 5:Full 0 [] [] [10]; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/cover-n1.solid	f03450f0b85d22d0		1:Full 0 [] [] []; 3:Under 28 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [1, 3, 5, 7, 9, 11, 13, 15] [4, 7, 10, 11]; 6:Full 0 [] [] []; 9:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/fins-changed.solid	f738bdb236e0d3e6		1:Full 0 [] [] []; 3:Under 7 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52] [] []; 6:Full 0 [] [] []; 11:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []
+docs/notes/2026-12-03/by-hand-6/fins-probe.solid	36cacf3c32f7517d		1:Full 0 [] [] []; 3:Under 7 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] [] []; 6:Full 0 [] [] []; 11:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []
+docs/notes/2026-12-03/by-hand-6/fins-v1.solid	36cacf3c32f7517d		1:Full 0 [] [] []; 3:Under 7 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] [] []; 6:Full 0 [] [] []; 11:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []
+docs/notes/2026-12-03/by-hand-6/fins.solid	f738bdb236e0d3e6		1:Full 0 [] [] []; 3:Under 7 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52] [] []; 6:Full 0 [] [] []; 11:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []
+docs/notes/2026-12-03/by-hand-6/hub-changed.solid	6c32222e0059e2be		1:Full 0 [] [] [15]; 3:Full 0 [] [] []; 5:Full 0 [] [] [10]; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/hub-final.solid	27c274b54d50f25a		1:Full 0 [] [] [15]; 3:Full 0 [] [] []; 5:Full 0 [] [] [10]; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid	0a71a5ad1002bba3		1:Full 0 [] [] [15]; 3:Full 0 [] [] []; 5:Full 0 [] [] [10]; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/hub-v1.solid	73047f975b2dd513		1:Full 0 [] [] [15]; 3:Full 0 [] [] []; 5:Full 0 [] [] [10]; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/hub.solid	91b23178f64631a9		1:Full 0 [] [] [15]; 3:Full 0 [] [] []; 5:Full 0 [] [] [10]; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid	d643d943d1beb05a		1:Full 0 [] [] []; 4:Under 3 [1, 2, 7, 8] [1] []; 7:Under 3 [1, 2] [] []; 12:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-7/axis-drift-after.solid	d9dfaee8e37e034b		1:Under 6 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-03/by-hand-7/axis-drift-before.solid	c6995e4c023f5774		1:Under 6 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-03/by-hand-7/axis-drift.solid	d9dfaee8e37e034b		1:Under 6 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-03/by-hand-7/bracket-claims.solid	d49952c074ec1e9c		1:Full 0 [] [] []; 4:Full 0 [] [] []; 8:Under 4 [1, 2, 3, 4, 7, 8] [] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 9, 10] [] [8]; 16:Under 18 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] [] [16]
+docs/notes/2026-12-03/by-hand-7/bracket-v1.solid	e198830315ad5346		1:Full 0 [] [] []; 4:Full 0 [] [] []; 8:Under 4 [1, 2, 3, 4, 7, 8] [] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 9, 10] [] [8]
+docs/notes/2026-12-03/by-hand-7/bracket.solid	fa7226d058644a69		1:Full 0 [] [] []; 4:Full 0 [] [] []; 8:Under 4 [1, 2, 3, 4, 7, 8] [] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 9, 10] [] [8]
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid	8786270149f51901		1:Full 0 [] [] []; 3:Under 3 [1, 2, 3, 4, 5, 6, 7] [] [9]; 8:Full 0 [] [] []; 15:Under 5 [1, 2, 3, 4] [1] []
+docs/notes/2026-12-03/by-hand-7/fins-v1.solid	fefdb981aa898558		1:Full 0 [] [] []; 3:Under 7 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] [] []; 6:Full 0 [] [] []; 11:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []; 13:Under 2 [1] [] []; 16:Under 2 [1] [] []
+docs/notes/2026-12-03/by-hand-7/hub-utn.solid	e0a0d40f32517ece		1:Full 0 [] [] [15]; 3:Full 0 [] [] []; 5:Full 0 [] [] [10]; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-7/probe.solid	7abd401ee1632bee		1:Full 0 [] [] []; 3:Under 1 [1] [] []; 7:Under 3 [1, 2] [1] []; 10:Under 3 [1, 2] [] []; 12:Under 2 [1] [] []
+docs/notes/2026-12-03/by-hand-7/shaft-v1.solid	46e7d3aac65060e2		1:Under 5 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] [] []; 4:Full 0 [] [] []; 8:Full 0 [] [] []; 10:Under 2 [2, 3, 4, 10, 11, 12] [] []
+docs/notes/2026-12-03/by-hand-7/shaft.solid	2d8b8b2c354f7d2a		1:Under 2 [1, 2] [] []; 4:Full 0 [] [] []; 8:Full 0 [] [] []; 10:Under 1 [3, 4, 11, 12] [] []
+docs/notes/2026-12-03/by-hand-7/tray-v1.solid	d73c69b3ceec069b		1:Full 0 [] [] []; 4:Under 8 [1, 2, 3, 4, 5, 8, 11, 12] [] []; 7:Under 12 [1, 2, 3, 4, 5, 6, 7, 8] [1, 2, 3, 4] []; 9:Full 0 [] [] []; 13:Under 4 [1, 2, 3, 4, 5, 6] [] []; 16:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-7/tray.solid	6a64aa773f161893		1:Full 0 [] [] []; 4:Under 8 [1, 2, 3, 4, 5, 8, 11, 12] [] []; 7:Under 12 [1, 2, 3, 4, 5, 6, 7, 8] [1, 2, 3, 4] []; 9:Full 0 [] [] []; 13:Under 4 [1, 2, 3, 4, 5, 6] [] []; 16:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-8/parts/ad-before.solid	c6995e4c023f5774		1:Under 6 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-03/by-hand-8/parts/bracket.solid	fa7226d058644a69		1:Full 0 [] [] []; 4:Full 0 [] [] []; 8:Under 4 [1, 2, 3, 4, 7, 8] [] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 9, 10] [] [8]
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid	77fc29b22baf9723		1:Full 0 [] [] []; 3:Under 4 [1, 4, 5] [] []; 8:Under 8 [1, 2, 3, 4, 5, 6, 9, 10] [] []
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid	77fc29b22baf9723		1:Full 0 [] [] []; 3:Under 4 [1, 4, 5] [] []; 8:Under 8 [1, 2, 3, 4, 5, 6, 9, 10] [] []
+docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid	28fc7a87528d96d2		1:Full 0 [] [] []; 3:Under 4 [1, 4, 5] [] []; 8:Under 8 [1, 2, 3, 4, 5, 6, 9, 10] [] []
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	088e915c4dc2bf54		1:Full 0 [] [] []; 3:Under 4 [1, 4, 5] [] []; 8:Under 8 [1, 2, 3, 4, 5, 6, 9, 10] [] []
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	088e915c4dc2bf54		1:Full 0 [] [] []; 3:Under 4 [1, 4, 5] [] []; 8:Under 8 [1, 2, 3, 4, 5, 6, 9, 10] [] []
+docs/notes/2026-12-03/by-hand-8/parts/fins.solid	fefdb981aa898558		1:Full 0 [] [] []; 3:Under 7 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] [] []; 6:Full 0 [] [] []; 11:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] [] []; 13:Under 2 [1] [] []; 16:Under 2 [1] [] []
+docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid	5477cb9dfba32e56		1:Full 0 [] [] []; 3:Under 8 [1, 4, 5, 6, 7, 8] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	6fefa165041b4cae		1:Full 0 [] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid	5477cb9dfba32e56		1:Full 0 [] [] []; 3:Under 8 [1, 4, 5, 6, 7, 8] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	6fefa165041b4cae		1:Full 0 [] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid	e54877028d0e7765		1:Full 0 [] [] []; 3:Under 8 [1, 4, 5, 6, 7, 8] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-03/by-hand-8/parts/plate.solid	e54877028d0e7765		1:Full 0 [] [] []; 3:Under 8 [1, 4, 5, 6, 7, 8] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-03/by-hand-8/parts/probe.solid	7abd401ee1632bee		1:Full 0 [] [] []; 3:Under 1 [1] [] []; 7:Under 3 [1, 2] [1] []; 10:Under 3 [1, 2] [] []; 12:Under 2 [1] [] []
+docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid	2e5dbe1c4ceb3e29		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-8/parts/sheave-claims.solid	2c2a86dbd0034b64		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-8/parts/sheave-pre-resave.solid	2c2a86dbd0034b64		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-03/by-hand-8/parts/sheave-rc2.solid	ff315eef62f4b04a		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []; 15:Under 12 [1, 2, 5, 6, 7, 8, 9, 10, 11, 12] [] []
+docs/notes/2026-12-03/by-hand-8/parts/sheave.solid	2c2a86dbd0034b64		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-03/review-i3-probes/i2window/held-fixed-fixture.solid	d69d90a8f41365c3		3:Under 3 [1] [1] []
+docs/notes/2026-12-03/review-i3-probes/i2window/held-good-fixture.solid	565914a1d7d3a60c		3:Under 3 [1] [1] []
+docs/notes/2026-12-03/review-i3-probes/i2window/later-branch-fixture.solid	c9cc0edc3bedd116		3:Under 3 [1] [1] []
+docs/notes/2026-12-03/review-l-probes/i3window/cross-collinear.solid	d7b63d8a150d7052		1:Under 11 [1, 2, 3, 4, 5, 6, 9] [] []
+docs/notes/2026-12-03/review-l-probes/i3window/cross-isolated.solid	4e6bc5522ce06ab3		1:Under 12 [1, 2, 3, 4, 5, 6, 9] [] []
+docs/notes/2026-12-03/review-l-probes/i3window/cross-two-wide.solid	403619c003f34253		1:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 11] [] []
+docs/notes/2026-12-03/review-l-probes/i3window/cross-two.solid	4e6bc5522ce06ab3		1:Under 12 [1, 2, 3, 4, 5, 6, 9] [] []
+docs/notes/2026-12-03/review-l-probes/i3window/drag.solid	45ac9350e9c5fa21		1:Full 0 [] [] []
+docs/notes/2026-12-03/review-l-probes/win/face-line-r2.solid	6826d9f5c6deee6e		1:Under 8 [1, 2, 13, 14, 15] [] []
+docs/notes/2026-12-03/review-l-probes/win/face-line-w.solid	ac5fa04a9480320e		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-03/review-l-probes/win/face-line.solid	c183168bef2c18f1		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-03/review-l-probes/win/old-clamp-built.solid	77fc29b22baf9723		1:Full 0 [] [] []; 3:Under 4 [1, 4, 5] [] []; 8:Under 8 [1, 2, 3, 4, 5, 6, 9, 10] [] []
+docs/notes/2026-12-03/review-l-probes/win/old-plate-built.solid	5477cb9dfba32e56		1:Full 0 [] [] []; 3:Under 8 [1, 4, 5, 6, 7, 8] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-03/review-l-probes/win/old-sheave-built.solid	2e5dbe1c4ceb3e29		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-03/review-l-probes/win/sheave-pattern-w.solid	0ce0ee969e961077		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-03/review-l-probes/win/sheave-pattern.solid	0ce0ee969e961077		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-04/by-hand-9/parts/bg.solid	e836eaca74ac3d12		1:Under 2 [1, 2] [] []; 4:Under 4 [5, 6, 7, 8, 9, 10] [] []; 9:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/block-built.solid	50f5e4a305ab7ea4		1:Full 0 [] [] []; 5:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid	c8a8d228f3815ff7		1:Full 0 [] [] []; 5:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/block.solid	c8a8d228f3815ff7		1:Full 0 [] [] []; 5:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/bracket.solid	fa7226d058644a69		1:Full 0 [] [] []; 4:Full 0 [] [] []; 8:Under 4 [1, 2, 3, 4, 7, 8] [] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 9, 10] [] [8]
+docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid	e836eaca74ac3d12		1:Under 2 [1, 2] [] []; 4:Under 4 [5, 6, 7, 8, 9, 10] [] []; 9:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	b84e91c1b241769a		1:Under 2 [1, 2] [] []; 4:Under 4 [5, 6, 7, 8, 9, 10] [] []; 9:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid	5b858740b5cd7868		1:Under 2 [1, 2] [] []; 4:Under 4 [5, 6, 7, 8, 9, 10] [] []
+docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	b84e91c1b241769a		1:Under 2 [1, 2] [] []; 4:Under 4 [5, 6, 7, 8, 9, 10] [] []; 9:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/clamp.solid	77fc29b22baf9723		1:Full 0 [] [] []; 3:Under 4 [1, 4, 5] [] []; 8:Under 8 [1, 2, 3, 4, 5, 6, 9, 10] [] []
+docs/notes/2026-12-04/by-hand-9/parts/cross.solid	095961811dc4372d		1:Under 8 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid	82979e5db4bb84b8		1:Under 4 [1, 2, 3, 4, 5] [2] []; 2:Under 3 [1] [1] []; 4:Under 4 [1, 2, 3, 4] [] []; 5:Under 3 [2] [2] []; 7:Under 3 [1] [1] []
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	2e01fb5ea7bc97ff		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 3 [2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]
+docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	abc7f760a07e5913		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 3 [2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]
+docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid	97e582bf40a194d0		1:Full 0 [] [] [17]
+docs/notes/2026-12-04/by-hand-9/parts/lever.solid	abc7f760a07e5913		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 3 [2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]
+docs/notes/2026-12-04/by-hand-9/parts/lp.solid	50f5e4a305ab7ea4		1:Full 0 [] [] []; 5:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/names.solid	eeef18e2c018fdd7		
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	03e21366523ccd16		1:Full 0 [] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	1d69301d3b9efe38		1:Full 0 [] [] []; 6:Under 3 [1, 2] [] []; 8:Under 4 [2, 4] [] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	1d69301d3b9efe38		1:Full 0 [] [] []; 6:Under 3 [1, 2] [] []; 8:Under 4 [2, 4] [] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-04/by-hand-9/parts/plate6.solid	5477cb9dfba32e56		1:Full 0 [] [] []; 3:Under 8 [1, 4, 5, 6, 7, 8] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-04/by-hand-9/parts/rb.solid	e77de62686c17614		1:Full 0 [] [] []; 5:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid	50f5e4a305ab7ea4		1:Full 0 [] [] []; 5:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid	e836eaca74ac3d12		1:Under 2 [1, 2] [] []; 4:Under 4 [5, 6, 7, 8, 9, 10] [] []; 9:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	b84e91c1b241769a		1:Under 2 [1, 2] [] []; 4:Under 4 [5, 6, 7, 8, 9, 10] [] []; 9:Under 4 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	2e01fb5ea7bc97ff		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 3 [2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]
+docs/notes/2026-12-04/by-hand-9/parts/sh3.solid	fe891b56d13f3194		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []; 15:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-04/by-hand-9/parts/sheave-rc.solid	2e5dbe1c4ceb3e29		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-04/by-hand-9/parts/sheave.solid	2e5dbe1c4ceb3e29		1:Under 2 [1, 2] [] []; 3:Under 4 [1, 2, 3, 4, 5] [] []; 6:Under 3 [3, 4, 5] [5] []; 11:Full 0 [] [] []
+docs/notes/2026-12-04/by-hand-9/parts/two.solid	cc200953bb18790b		3:Under 7 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	03e21366523ccd16		1:Full 0 [] [] []; 6:Under 3 [1, 2] [] []; 8:Under 6 [1, 2, 3, 4] [1, 2] []; 10:Under 4 [1, 2, 3, 4, 5, 6, 7, 8] [] [7]
+docs/notes/2026-12-04/review-n-work/context-LinearPattern-delete.solid	564f3873fd88d7a2		
+docs/notes/2026-12-04/review-n-work/cutter-skin-flat-context.solid	db22bf118d132790		
+docs/notes/2026-12-04/review-n-work/cutter-skin-flat-row.solid	2b49b10b469e596c		
+docs/notes/2026-12-04/review-n-work/cutter-skin-flat.solid	db22bf118d132790		
+docs/notes/2026-12-04/review-n-work/cutter-ui.solid	fb06da581d9444d2		
+docs/notes/2026-12-04/review-n-work/minimum-cutter.solid	78dd6449c2410d48		
+docs/notes/2026-12-04/review-n-work/multi-ui.solid	cfab70d9f617b745		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-04/review-n-work/nested-0-1.solid	83371d7e1f721245		
+docs/notes/2026-12-04/review-n-work/partial-author.solid	d29d120126c489c0		
+docs/notes/2026-12-04/review-n-work/placed-step-0-0.0002.solid	e9b16bdeab14f2bf		
+docs/notes/2026-12-04/review-n-work/placed-step-1000000-0.0002.solid	9ceaab6f54bd5bc0		
+docs/notes/2026-12-04/review-n-work/seat-command.solid	4e24ce00fed30fca		
+docs/notes/2026-12-04/review-n-work/terrace-command-seed.solid	c76f8688f31b31e4		4:Under 2 [1] [] []
+docs/notes/2026-12-04/review-n-work/terrace-command.solid	98eebfd1b9cb2ee1		4:Under 2 [1] [] []
+docs/notes/2026-12-04/review-n-work/tolerance-commands-50.solid	799fe27739ac2a12		
+docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-1e-5.solid	f65e1367b544c4f0		
+docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-3.solid	e2650fc7b1e3e987		
+docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-5.solid	cce87bdbd3427701		
+docs/notes/2026-12-05/review-r-work/parts/circular-37.solid	3e81d4f0c6fda523		
+docs/notes/2026-12-05/review-r-work/parts/context-LinearPattern-delete.solid	564f3873fd88d7a2		
+docs/notes/2026-12-05/review-r-work/parts/count-60.solid	f9db4e47ecdb3aab		
+docs/notes/2026-12-05/review-r-work/parts/csink-overlap-5.solid	aa1c2c2419f109c3		
+docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat-context.solid	db22bf118d132790		
+docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat-row.solid	2b49b10b469e596c		
+docs/notes/2026-12-05/review-r-work/parts/cutter-skin-flat.solid	db22bf118d132790		
+docs/notes/2026-12-05/review-r-work/parts/cutter-ui.solid	fb06da581d9444d2		
+docs/notes/2026-12-05/review-r-work/parts/grid-3x2.solid	5b449e316645ac3a		
+docs/notes/2026-12-05/review-r-work/parts/half-off-edge-through.solid	ec5cf4e6b153b3b0		
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--1.9.solid	4467f892c1c0dc65		
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--10.1.solid	e157895096bd6657		
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--2.1.solid	643b153d9f7ec4b6		
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500--9.9.solid	33b888f099cd961d		
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500-1.9.solid	40158ea0e3ab5d2e		
+docs/notes/2026-12-05/review-r-work/parts/legacy-block500-2.1.solid	efba54f8625f2f99		
+docs/notes/2026-12-05/review-r-work/parts/legacy-plate1-1.9.solid	3fd3b79becd3d84c		
+docs/notes/2026-12-05/review-r-work/parts/legacy-plate1-2.1.solid	2638f09a45a5430d		
+docs/notes/2026-12-05/review-r-work/parts/lens-4.solid	f587552370b681b4		
+docs/notes/2026-12-05/review-r-work/parts/main-cbore-overlap-3.solid	e2650fc7b1e3e987		
+docs/notes/2026-12-05/review-r-work/parts/main-cbore-overlap-5.solid	cce87bdbd3427701		
+docs/notes/2026-12-05/review-r-work/parts/main-csink-overlap-5.solid	aa1c2c2419f109c3		
+docs/notes/2026-12-05/review-r-work/parts/main-lens-4.solid	f587552370b681b4		
+docs/notes/2026-12-05/review-r-work/parts/main-seat-over-fillet.solid	489f6042071a4973		
+docs/notes/2026-12-05/review-r-work/parts/main-seat-tangent-edge.solid	10ac7d5bca8dac83		
+docs/notes/2026-12-05/review-r-work/parts/main-tangent-6.solid	7596ebc6e669966a		
+docs/notes/2026-12-05/review-r-work/parts/main-three-points-seed.solid	fa847d50699173ca		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-r-work/parts/minimum-cutter.solid	78dd6449c2410d48		
+docs/notes/2026-12-05/review-r-work/parts/mirror-own-axis.solid	460195bf81ac8ad8		
+docs/notes/2026-12-05/review-r-work/parts/multi-3-14-reopen.solid	cfab70d9f617b745		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-05/review-r-work/parts/multi-3-14.solid	cfab70d9f617b745		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-05/review-r-work/parts/multi-3-20.solid	045fc91d27cb50fa		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-05/review-r-work/parts/multi-4-14.solid	f57992f8ec17a238		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-05/review-r-work/parts/multi-ui.solid	cfab70d9f617b745		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-05/review-r-work/parts/nest-cbore-edge.solid	43d8c7a750b85db7		
+docs/notes/2026-12-05/review-r-work/parts/nest-legacy-1.9.solid	eb2942e02a570db4		
+docs/notes/2026-12-05/review-r-work/parts/nest-pocket.solid	ecf951a547e39864		
+docs/notes/2026-12-05/review-r-work/parts/nested-0-1.solid	83371d7e1f721245		
+docs/notes/2026-12-05/review-r-work/parts/next-nothing-next.solid	cb45ac6a612c5717		
+docs/notes/2026-12-05/review-r-work/parts/nohole-pad-0.solid	eb8b7fdb80428f48		
+docs/notes/2026-12-05/review-r-work/parts/nohole-pad-1000000.solid	f300fb1f8b53a3d8		
+docs/notes/2026-12-05/review-r-work/parts/nohole-pad-201000.solid	b1397b5c2948ae46		
+docs/notes/2026-12-05/review-r-work/parts/nohole-slot-0.solid	f5cda1964c8b4770		
+docs/notes/2026-12-05/review-r-work/parts/nohole-slot-1000000.solid	f2d7c3d774fabdd6		
+docs/notes/2026-12-05/review-r-work/parts/nohole-slot-201000.solid	696171da4ec03422		
+docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket-words-branch.solid	381f589e18f59e19		
+docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket-words-main.solid	381f589e18f59e19		
+docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket.solid	381f589e18f59e19		
+docs/notes/2026-12-05/review-r-work/parts/own-axis-360x4.solid	58dfbb6b34e179f1		
+docs/notes/2026-12-05/review-r-work/parts/partial-author-reopen.solid	d29d120126c489c0		
+docs/notes/2026-12-05/review-r-work/parts/partial-author.solid	d29d120126c489c0		
+docs/notes/2026-12-05/review-r-work/parts/placed-step-0-0.0002.solid	e9b16bdeab14f2bf		
+docs/notes/2026-12-05/review-r-work/parts/placed-step-1000000-0.0002.solid	9ceaab6f54bd5bc0		
+docs/notes/2026-12-05/review-r-work/parts/placed-step-1000000-0.002.solid	dc03515ed94b3044		
+docs/notes/2026-12-05/review-r-work/parts/placed-step-201000-0.0002.solid	ef6b264bf32d36ff		
+docs/notes/2026-12-05/review-r-work/parts/placed-step-201000-0.002.solid	6a5e9c67b29969c3		
+docs/notes/2026-12-05/review-r-work/parts/round-face-circular4-reopen.solid	a908ca56ab0e3a0f		
+docs/notes/2026-12-05/review-r-work/parts/round-face-circular4.solid	a908ca56ab0e3a0f		
+docs/notes/2026-12-05/review-r-work/parts/roundseat-cbore-alone.solid	a0b6e9c611d9af9f		
+docs/notes/2026-12-05/review-r-work/parts/roundseat-cbore-circ4.solid	7df7b11fe1e8737c		
+docs/notes/2026-12-05/review-r-work/parts/roundseat-cbore-liny.solid	0aa3a6b3d982cdf1		
+docs/notes/2026-12-05/review-r-work/parts/roundseat-csink-alone.solid	3ca35cac63e1c1d9		
+docs/notes/2026-12-05/review-r-work/parts/roundseat-csink-circ4.solid	ab8566baa432a3f2		
+docs/notes/2026-12-05/review-r-work/parts/seat-Counterbore-28.solid	6c67ca9466f03426		
+docs/notes/2026-12-05/review-r-work/parts/seat-Countersink-28.solid	50be1599ee913390		
+docs/notes/2026-12-05/review-r-work/parts/seat-before-fillet.solid	862a115b5b8f75f5		
+docs/notes/2026-12-05/review-r-work/parts/seat-command.solid	4e24ce00fed30fca		
+docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet-reopen.solid	489f6042071a4973		
+docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet.solid	489f6042071a4973		
+docs/notes/2026-12-05/review-r-work/parts/seat-tangent-edge.solid	10ac7d5bca8dac83		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-bore-blind-Linear.solid	41660d64270f8c51		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-bore-next-Linear.solid	768a48ea49cd21cf		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-sink-blind-Linear.solid	9c80e7583248cca3		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-outside-sink-next-Linear.solid	27ca286f04e8b3ad		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-bore-blind-Linear.solid	30b3db5fe3038059		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-bore-next-Linear.solid	a1cacbc3d2ea6087		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-sink-blind-Linear.solid	00d003600b8105b7		
+docs/notes/2026-12-05/review-r-work/parts/seatmatrix-slot-sink-next-Linear.solid	6e27e9d602015f29		
+docs/notes/2026-12-05/review-r-work/parts/sink-wider-than-plate.solid	ad2d17174ccf9b8f		
+docs/notes/2026-12-05/review-r-work/parts/spacing-neg20.solid	97b108f468428ae2		
+docs/notes/2026-12-05/review-r-work/parts/tangent-6.solid	7596ebc6e669966a		
+docs/notes/2026-12-05/review-r-work/parts/tapped.solid	69f9e952b6fa8b7a		
+docs/notes/2026-12-05/review-r-work/parts/terrace-command-seed.solid	c76f8688f31b31e4		4:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-command.solid	98eebfd1b9cb2ee1		4:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-face-0-Circular-pattern.solid	e177227e2e383377		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-face-0-Linear-pattern.solid	3bdd3454f10560f8		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-face-0-Mirror-pattern.solid	4e415b9cfb9e2bf6		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern-words-branch.solid	a3b37b80f83874b7		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid	a3b37b80f83874b7		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Linear-pattern-words-branch.solid	40f5e1c07457e438		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Linear-pattern.solid	40f5e1c07457e438		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid	a4a8de8445b5ac36		1:Under 2 [1] [] []
+docs/notes/2026-12-05/review-r-work/parts/three-deep-reopen.solid	f139893a43bc4b78		
+docs/notes/2026-12-05/review-r-work/parts/three-deep.solid	f139893a43bc4b78		
+docs/notes/2026-12-05/review-r-work/parts/three-points-one-off-reopen.solid	1ebcb2c715a17d6c		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-r-work/parts/three-points-one-off.solid	1ebcb2c715a17d6c		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-r-work/parts/three-points-seed.solid	fa847d50699173ca		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-r-work/parts/through-stepped.solid	81a5d39097483fcf		
+docs/notes/2026-12-05/review-r-work/parts/tilt-x-far.solid	2fcfea94fe2b5b1b		
+docs/notes/2026-12-05/review-r-work/parts/tilt-z-far.solid	74d85a41ec1b68c5		
+docs/notes/2026-12-05/review-r-work/parts/tolerance-5-200-0.00000100.solid	63d54e75edbb190e		
+docs/notes/2026-12-05/review-r-work/parts/tolerance-5-200-0.00000110.solid	65aa888f85d12729		
+docs/notes/2026-12-05/review-r-work/parts/tolerance-5-200-0.00001000.solid	117c6924cdf3849b		
+docs/notes/2026-12-05/review-r-work/parts/tolerance-50-1000-0.00000100.solid	cf24dc2afce687b7		
+docs/notes/2026-12-05/review-r-work/parts/tolerance-50-1000-0.00000110.solid	8edc73d792b8fe3c		
+docs/notes/2026-12-05/review-r-work/parts/tolerance-50-1000-0.00001000.solid	12965796744aaeaa		
+docs/notes/2026-12-05/review-r-work/parts/tolerance-commands-50.solid	799fe27739ac2a12		
+docs/notes/2026-12-05/review-t-work/arc-lines/coincident-arc-line.solid	718f5f029999d076		1:Under 6 [1, 2, 3, 4, 5] [1] []
+docs/notes/2026-12-05/review-t-work/arc-lines/tied-arc-line.solid	0ce0d0b36994a327		1:Under 7 [1, 2, 3, 4, 5] [1] []
+docs/notes/2026-12-05/review-t-work/blank-before.solid	581d80f55a61cf5a		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/blank-built.solid	5e946ba6e0660765		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/blank-complete.solid	5688f7f4234bac6a		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/blank-lines.solid	1d292d5d8e4b2bb0		1:Under 5 [3, 6, 7, 8, 9] [] []
+docs/notes/2026-12-05/review-t-work/blank-one.solid	9fbd88f72c87d338		1:Under 2 [7, 9] [] [13, 15]
+docs/notes/2026-12-05/review-t-work/blank-pretrim.solid	3a1d30f177c7ae4c		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/blank-r1.solid	9fbd88f72c87d338		1:Under 2 [7, 9] [] [13, 15]
+docs/notes/2026-12-05/review-t-work/blank-two.solid	9fbd88f72c87d338		1:Under 2 [7, 9] [] [13, 15]
+docs/notes/2026-12-05/review-t-work/blank-u1.solid	581d80f55a61cf5a		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/blank-u2.solid	581d80f55a61cf5a		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/blank.solid	5e946ba6e0660765		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	b785bd412e24378e		1:Under 7 [11, 12, 13, 14] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/cap-active.solid	b785bd412e24378e		1:Under 7 [11, 12, 13, 14] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	a1ca2168ab2e6e56		1:Under 8 [10, 11, 12, 13] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/cap-preview.solid	a1ca2168ab2e6e56		1:Under 8 [10, 11, 12, 13] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/centreline-click-saved.solid	e793d5fb90e56788		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/centreline-click.solid	e793d5fb90e56788		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/centreline-probe.solid	e793d5fb90e56788		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	dc3569deafeb44ad		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	172f918d4adcbeb5		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	172f918d4adcbeb5		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/cleaned-resized-built.solid	0222c15cf069ce8a		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/cleaned-resized.solid	0222c15cf069ce8a		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/coarc-branch.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/coarc-main.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/coarcs-kink-after-delete.solid	7f38b13ca14588fc		1:Under 8 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/coarcs/offset-support.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/coarcs/same-support.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/construction-reference-window-saved.solid	d1fd1e5178cecb2e		2:Under 9 [1, 2, 3, 4, 6] [] []
+docs/notes/2026-12-05/review-t-work/construction-reference-window.solid	d1fd1e5178cecb2e		2:Under 9 [1, 2, 3, 4, 6] [] []
+docs/notes/2026-12-05/review-t-work/empty-named.solid	9cc891851eac9705		
+docs/notes/2026-12-05/review-t-work/exact-arc-branch.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/exact-arc-main.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/extension-after.solid	0d9db68c1304b43d		1:Under 4 [3, 4] [] []
+docs/notes/2026-12-05/review-t-work/extension-window.solid	0d9db68c1304b43d		1:Under 4 [3, 4] [] []
+docs/notes/2026-12-05/review-t-work/face-click-saved.solid	ecdb34bc30883bed		2:Under 9 [1, 2, 3, 4, 6] [] []
+docs/notes/2026-12-05/review-t-work/face-click.solid	ecdb34bc30883bed		2:Under 9 [1, 2, 3, 4, 6] [] []
+docs/notes/2026-12-05/review-t-work/face-probe.solid	508c10e0fe48d99f		2:Under 10 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	a1c19f3d98394725		1:Under 2 [7, 9, 10, 11] [] [13, 15, 19, 21]
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	a1c19f3d98394725		1:Under 2 [7, 9, 10, 11] [] [13, 15, 19, 21]
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	99f20935bb19621f		1:Under 2 [7, 9, 10, 11] [] [13, 15, 19, 21]
+docs/notes/2026-12-05/review-t-work/four-trim-extrude.solid	ff4839bec88ba9d3		1:Under 2 [7, 9, 10, 11] [] [13, 15]
+docs/notes/2026-12-05/review-t-work/four-trim-main-saved.solid	c2db9e716353e1e7		1:Under 2 [6, 7, 8, 9, 10, 11] [] [8, 10, 18, 20]
+docs/notes/2026-12-05/review-t-work/four-trim-main.solid	c2db9e716353e1e7		1:Under 2 [6, 7, 8, 9, 10, 11] [] [8, 10, 18, 20]
+docs/notes/2026-12-05/review-t-work/four-trim-replay-saved.solid	ff4839bec88ba9d3		1:Under 2 [7, 9, 10, 11] [] [13, 15]
+docs/notes/2026-12-05/review-t-work/four-trim-replay.solid	ff4839bec88ba9d3		1:Under 2 [7, 9, 10, 11] [] [13, 15]
+docs/notes/2026-12-05/review-t-work/integer-arcs/five-twelve-thirteen.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/integer-arcs/seven-twentyfour-twentyfive.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/integer-arcs/three-four-five.solid	21f3c890d79fbe79		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	2e01fb5ea7bc97ff		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 3 [2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]
+docs/notes/2026-12-05/review-t-work/lever-built-main.solid	2e01fb5ea7bc97ff		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 3 [2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]
+docs/notes/2026-12-05/review-t-work/lever.solid	48685b7d9ceb9a23		1:Under 2 [7, 9] [] [13, 15, 17]
+docs/notes/2026-12-05/review-t-work/locked-window-branch.solid	2a44299f9da0556a		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/locked-window-main.solid	2a44299f9da0556a		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/locked/locked-123.solid	2a44299f9da0556a		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/locked/locked-231.solid	a6ce349b846f5756		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/locked/locked-312.solid	2145a69be5c277e6		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/main-ordinary.solid	581d80f55a61cf5a		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/main-snapshot.solid	97e582bf40a194d0		1:Full 0 [] [] [17]
+docs/notes/2026-12-05/review-t-work/old-body-window-branch-saved.solid	4994cc3800825eb7		1:Under 6 [1, 2, 3] [1] [2]
+docs/notes/2026-12-05/review-t-work/old-body-window-branch.solid	4994cc3800825eb7		1:Under 6 [1, 2, 3] [1] [2]
+docs/notes/2026-12-05/review-t-work/old-body-window-main-saved.solid	4994cc3800825eb7		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-t-work/old-body-window-main.solid	4994cc3800825eb7		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-t-work/old-body/tangent-extruded.solid	4994cc3800825eb7		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-t-work/old/actual-fillet.solid	0e2846d1ac7508a4		1:Under 4 [1, 2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/old/end-on-circle.solid	d5cc035443e729bd		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-t-work/old/two-arc-chain.solid	c36eb88576f21164		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/overhangs-window-two.solid	41eeb0f7352dd7fa		1:Under 13 [1, 2, 3, 4, 5, 6, 7] [1] []
+docs/notes/2026-12-05/review-t-work/overhangs-window.solid	41eeb0f7352dd7fa		1:Under 13 [1, 2, 3, 4, 5, 6, 7] [1] []
+docs/notes/2026-12-05/review-t-work/replay-receipts.solid	581d80f55a61cf5a		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/resized-extrude.solid	48685b7d9ceb9a23		1:Under 2 [7, 9] [] [13, 15, 17]
+docs/notes/2026-12-05/review-t-work/row-after-pick.solid	eccd0ac695a92cad		1:Under 6 [1, 2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/row-before-pick.solid	bd23b780fe74a87d		1:Under 6 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/row-ui-base.solid	bd23b780fe74a87d		1:Under 6 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/row-ui-cut.solid	eccd0ac695a92cad		1:Under 6 [1, 2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/semicircle-boss-main.solid	b6f3098aebda4e23		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/semicircle-window-branch.solid	b6f3098aebda4e23		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/semicircle-window-main-saved.solid	b6f3098aebda4e23		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/semicircle-window-main.solid	b6f3098aebda4e23		1:Under 7 [1, 2, 3, 4, 5] [1, 2] []
+docs/notes/2026-12-05/review-t-work/side/arc-innerfalse-relatedfalse-after.solid	96be891bc15214c8		1:Under 9 [1, 3, 4, 5, 6, 7] [1, 2, 3] []
+docs/notes/2026-12-05/review-t-work/side/arc-innerfalse-relatedfalse-before.solid	2149cb9516fa0730		1:Under 10 [1, 2, 3, 4, 5, 6] [1, 2] []
+docs/notes/2026-12-05/review-t-work/side/arc-innerfalse-relatedtrue-after.solid	8bf7f991158a130e		1:Under 9 [1, 3, 4, 5, 6, 7] [1, 2, 3] [1]
+docs/notes/2026-12-05/review-t-work/side/arc-innerfalse-relatedtrue-before.solid	44f32ace70e29374		1:Under 9 [1, 2, 3, 4, 5, 6] [1, 2] []
+docs/notes/2026-12-05/review-t-work/side/arc-innertrue-relatedfalse-after.solid	96be891bc15214c8		1:Under 9 [1, 3, 4, 5, 6, 7] [1, 2, 3] []
+docs/notes/2026-12-05/review-t-work/side/arc-innertrue-relatedfalse-before.solid	2149cb9516fa0730		1:Under 10 [1, 2, 3, 4, 5, 6] [1, 2] []
+docs/notes/2026-12-05/review-t-work/side/arc-innertrue-relatedtrue-after.solid	8bf7f991158a130e		1:Under 9 [1, 3, 4, 5, 6, 7] [1, 2, 3] [1]
+docs/notes/2026-12-05/review-t-work/side/arc-innertrue-relatedtrue-before.solid	44f32ace70e29374		1:Under 9 [1, 2, 3, 4, 5, 6] [1, 2] []
+docs/notes/2026-12-05/review-t-work/side/attached-window.solid	508c10e0fe48d99f		2:Under 10 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/coincident-weld-after.solid	1e5ed6d653889622		1:Under 8 [2, 3, 4, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/coincident-weld-before.solid	f18aa6cb7ff60af5		1:Under 10 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/cut-by-centreline-after.solid	e793d5fb90e56788		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/side/cut-by-centreline-before.solid	e793d5fb90e56788		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/side/diameter-after.solid	865d846c7ac61118		1:Under 6 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/diameter-before.solid	ad533a1e4f38955f		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-t-work/side/disjoint-extended-cutter-after.solid	2c45acf670d1ef63		1:Under 4 [1, 2] [] []
+docs/notes/2026-12-05/review-t-work/side/disjoint-extended-cutter-before.solid	1572116ecdddc4f5		1:Under 7 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/side/disjoint-extended-target-after.solid	0d9db68c1304b43d		1:Under 4 [3, 4] [] []
+docs/notes/2026-12-05/review-t-work/side/disjoint-extended-target-before.solid	1572116ecdddc4f5		1:Under 7 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/side/exactly-on-junction-after.solid	367f70a8623ab383		1:Under 12 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/exactly-on-junction-before.solid	367f70a8623ab383		1:Under 12 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/fillet-adjacent-after.solid	e2fd00dfd40c4835		1:Under 10 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] [] []
+docs/notes/2026-12-05/review-t-work/side/fillet-adjacent-before.solid	81983b350bb0587b		1:Under 8 [1, 2, 3, 4, 5, 6, 7, 8, 9] [] []
+docs/notes/2026-12-05/review-t-work/side/fixed-ends-after.solid	19172cba595ebe18		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/side/fixed-ends-before.solid	f99b0e679ed625ea		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/side/four-dimensions-after.solid	e38191d0ea56c879		1:Under 10 [2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/four-dimensions-before.solid	b7f4691c5b36b332		1:Under 7 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/line-tangent-arc-end-false-after.solid	f46a8442d4ece05a		1:Under 7 [1, 2, 3, 4] [1] []
+docs/notes/2026-12-05/review-t-work/side/line-tangent-arc-end-false-before.solid	c1b80f2d301888c7		1:Under 9 [1, 2, 3, 4, 5] [1] []
+docs/notes/2026-12-05/review-t-work/side/line-tangent-arc-end-true-after.solid	b44fda44b07561da		1:Under 4 [4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/line-tangent-arc-end-true-before.solid	c1b80f2d301888c7		1:Under 9 [1, 2, 3, 4, 5] [1] []
+docs/notes/2026-12-05/review-t-work/side/mirror-copy-after.solid	521b8b3a41b0c28b		1:Under 6 [1, 4, 5, 6, 7, 8] [] []
+docs/notes/2026-12-05/review-t-work/side/mirror-copy-before.solid	9efbe4f952f73e54		1:Under 6 [1, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/mirror-source-after.solid	687bd4790cddd53a		1:Under 6 [1, 4, 5, 6, 7, 8] [] []
+docs/notes/2026-12-05/review-t-work/side/mirror-source-before.solid	9efbe4f952f73e54		1:Under 6 [1, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/offset-copy-after.solid	66a7c6dc2ddd07a3		1:Under 6 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/offset-copy-before.solid	1fc49d5f7f5a3e4d		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-t-work/side/offset-source-after.solid	db7aa5fa3b56e347		1:Under 6 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/offset-source-before.solid	1fc49d5f7f5a3e4d		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-t-work/side/overhangs-before.solid	a5041a227bd632c9		1:Under 9 [1, 2, 3, 4, 5] [1] []
+docs/notes/2026-12-05/review-t-work/side/overhangs-once.solid	4573435cdf8c8e9e		1:Under 10 [1, 2, 3, 4, 5, 6, 7] [1] []
+docs/notes/2026-12-05/review-t-work/side/overhangs-twice.solid	41eeb0f7352dd7fa		1:Under 13 [1, 2, 3, 4, 5, 6, 7] [1] []
+docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	a1ca2168ab2e6e56		1:Under 8 [10, 11, 12, 13] [] []; 3:Under 3 [1, 2] [1] []; 6:Under 3 [1, 2, 3] [1] []; 9:Full 0 [] [] []; 15:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/side/rectangle-equal-after.solid	1d72f3156892a2ac		1:Under 9 [1, 2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/rectangle-equal-before.solid	7b8ae0d7c4881c25		1:Under 7 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/remove-identity-line-after.solid	2e69c2072b6e697f		1:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 10] [] []
+docs/notes/2026-12-05/review-t-work/side/remove-identity-line-before.solid	3176b0016945d9db		1:Under 16 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] [] []
+docs/notes/2026-12-05/review-t-work/side/remove-identity-round-after.solid	87904bdf6ab5ff05		1:Under 13 [1, 3, 4, 5, 6, 7, 8, 9] [6] []
+docs/notes/2026-12-05/review-t-work/side/remove-identity-round-before.solid	fff0250b9c3e02f7		1:Under 12 [1, 2, 3, 4, 5, 6, 7, 8, 9] [] []
+docs/notes/2026-12-05/review-t-work/side/ring-copy-after.solid	4f979b30e51344a6		1:Under 6 [1, 4, 5, 6, 7, 8, 9] [] []
+docs/notes/2026-12-05/review-t-work/side/ring-copy-before.solid	0172151c429b4229		1:Under 6 [1, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/ring-source-after.solid	bd53ec72ae9892af		1:Under 6 [1, 4, 5, 6, 7, 8, 9] [] []
+docs/notes/2026-12-05/review-t-work/side/ring-source-before.solid	0172151c429b4229		1:Under 6 [1, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/round-extension-after.solid	202630c0a17799d7		1:Under 10 [1, 3, 4, 5, 6, 7] [1] []
+docs/notes/2026-12-05/review-t-work/side/round-extension-before.solid	46a0b7718b6fc873		1:Under 10 [1, 2, 3, 4, 5, 6] [1] []
+docs/notes/2026-12-05/review-t-work/side/row-copy-after.solid	9c8c43c2afdf3cf1		1:Under 6 [1, 2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/row-copy-before.solid	bd23b780fe74a87d		1:Under 6 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/row-source-after.solid	eccd0ac695a92cad		1:Under 6 [1, 2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/row-source-before.solid	bd23b780fe74a87d		1:Under 6 [1, 2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/single-touch-after.solid	552b3a53feaef1eb		1:Under 7 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-t-work/side/single-touch-before.solid	552b3a53feaef1eb		1:Under 7 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-t-work/side/slot-arc-after.solid	e73a614b3ca97d8d		1:Under 10 [1, 2, 3, 4, 5, 6, 7, 8, 9] [2, 4] []
+docs/notes/2026-12-05/review-t-work/side/slot-arc-before.solid	365a80f5c27b0ba4		1:Under 9 [1, 2, 3, 4, 5, 6, 7, 8] [2, 4] []
+docs/notes/2026-12-05/review-t-work/side/split-oblique-after.solid	c303d0948f155388		1:Under 12 [1, 2, 3, 4, 5, 6, 7, 8] [] []
+docs/notes/2026-12-05/review-t-work/side/split-oblique-before.solid	367f70a8623ab383		1:Under 12 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/split-sized-round-after.solid	fff0250b9c3e02f7		1:Under 12 [1, 2, 3, 4, 5, 6, 7, 8, 9] [] []
+docs/notes/2026-12-05/review-t-work/side/split-sized-round-before.solid	479a80bc51c8cf69		1:Under 12 [1, 2, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/three-at-junction-after.solid	12494f908a1a05cc		1:Under 10 [1, 3, 4, 5, 6, 7] [] []
+docs/notes/2026-12-05/review-t-work/side/three-at-junction-before.solid	367f70a8623ab383		1:Under 12 [1, 2, 3, 4, 5, 6] [] []
+docs/notes/2026-12-05/review-t-work/side/trim-centreline-after.solid	e793d5fb90e56788		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/side/trim-centreline-before.solid	e793d5fb90e56788		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/side/untouched-cutter-length-after.solid	2b75da1e07ff24c7		1:Under 7 [2, 3, 4, 5] [] []
+docs/notes/2026-12-05/review-t-work/side/untouched-cutter-length-before.solid	7ed5209aa4d4eeaf		1:Under 7 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-t-work/two-cuts.solid	230287febf7b0160		1:Under 2 [7, 9, 10, 11] [] [13, 15, 17]
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-built.solid	5e946ba6e0660765		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-pretrim.solid	581d80f55a61cf5a		1:Under 4 [6, 7, 8, 9] [] [12, 13, 14, 15]
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-twocuts.solid	5688f7f4234bac6a		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever.solid	5e946ba6e0660765		1:Full 0 [] [] []
+docs/notes/2026-12-05/review-w-work/parts/all-corner.solid	d5db3827bfa0bf70		
+docs/notes/2026-12-05/review-w-work/parts/arc-sweep-hole.solid	ef1aa6c63d10b22f		1:Under 5 [1, 2, 3] [1] []; 2:Under 3 [1] [1] []
+docs/notes/2026-12-05/review-w-work/parts/arc-sweep.solid	1a7f87c18bea5794		1:Under 5 [1, 2, 3] [1] []; 2:Under 3 [1] [1] []
+docs/notes/2026-12-05/review-w-work/parts/ball-bore.solid	60c61a758b4c1155		
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-axial.solid	9e1f5f1c2b6fc3a9		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-oblique.solid	fa238eb64b249c6e		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-pole.solid	ae366d1125179fab		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/ball-trim-transverse.solid	75227163810b86bc		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/boolean-1e-5.solid	79b5fd2c1244f760		
+docs/notes/2026-12-05/review-w-work/parts/boolean-3e-5.solid	cca01154ca6313de		
+docs/notes/2026-12-05/review-w-work/parts/breakout.solid	cfb6024b9d12f7aa		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-at-1000000.solid	0ae6a4120738bb1a		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-at-10000000.solid	0e2f0b74a2c957b4		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-world-1000000.solid	c24e2536a4ee4a27		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004-world-10000000.solid	2a09123dda7884c7		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0004.solid	7ed3ad4023ae897d		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-at-1000000.solid	274bacb70b617de2		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-at-10000000.solid	9d9fa0aee54d3e0c		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-world-1000000.solid	eb3adbfca26b79db		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009-world-10000000.solid	ac34af8e8e8672f7		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0009.solid	d725f30834f26685		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-at-1000000.solid	08ef11ebb305e992		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-at-10000000.solid	0b64ee9c02c0aabc		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-world-1000000.solid	e85673b353a2f3a7		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011-world-10000000.solid	646a220f45bf51df		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.0011.solid	dace2f389738d8b5		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-at-1000000.solid	6f029702160f0230		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-at-10000000.solid	9af4ecd48dbedd36		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-world-1000000.solid	671f8210d58b07c5		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002-world-10000000.solid	7be78153ae0a52a5		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.002.solid	6debee9a637a97a3		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-at-1000000.solid	5f9c6f43b13cfe46		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-at-10000000.solid	56b00e1999a877b8		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-world-1000000.solid	c03ddce349a47413		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02-world-10000000.solid	05ae60c1ce849957		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.02.solid	0a510babc1bf4189		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.2-at-1000000.solid	3f34c4502d0394c8		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.2-at-10000000.solid	dbf0cb4e548b64fe		
+docs/notes/2026-12-05/review-w-work/parts/chart-0.2.solid	aae8de718ab419bb		
+docs/notes/2026-12-05/review-w-work/parts/circle-square-loft-hole.solid	db007aa096965feb		1:Under 3 [1] [1] []; 2:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-w-work/parts/circle-square-loft.solid	15e0718ad97dc725		1:Under 3 [1] [1] []; 2:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-w-work/parts/coax-intersection0.solid	d903a6d00ab38384		
+docs/notes/2026-12-05/review-w-work/parts/coax-intersection1.solid	7fceb3fc82234a0c		
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-1.solid	31a5b225694f84fd		
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-100.solid	fd51604f3601760d		
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-199.solid	3ea6bda4b33ee137		
+docs/notes/2026-12-05/review-w-work/parts/coax-opposed-through-50.solid	c3f35e9a1f88fbbd		
+docs/notes/2026-12-05/review-w-work/parts/coax-union0.solid	cb0967ba32266e1e		
+docs/notes/2026-12-05/review-w-work/parts/coax-union1.solid	700f8a158671a426		
+docs/notes/2026-12-05/review-w-work/parts/concentric-blind.solid	cc6e9a0627fefe77		
+docs/notes/2026-12-05/review-w-work/parts/concentric-tools.solid	8e072ddef81b2463		
+docs/notes/2026-12-05/review-w-work/parts/concentric.solid	2228f2761c6986ab		
+docs/notes/2026-12-05/review-w-work/parts/cone-apex-bore.solid	b65df32408c9e862		1:Under 6 [1, 2, 3] [] []
+docs/notes/2026-12-05/review-w-work/parts/cone-bore.solid	f82d56f834951693		
+docs/notes/2026-12-05/review-w-work/parts/cone-cross-0.solid	c778e7e9e27379bd		
+docs/notes/2026-12-05/review-w-work/parts/cone-cross-2.2.solid	815a56aa56c6760d		
+docs/notes/2026-12-05/review-w-work/parts/conical-tool-cross.solid	979613d8e59b60e8		
+docs/notes/2026-12-05/review-w-work/parts/conical-tool.solid	48e87a58d47e70ed		
+docs/notes/2026-12-05/review-w-work/parts/cross-block.solid	ca4d179e90950ab7		
+docs/notes/2026-12-05/review-w-work/parts/cross-near-axis.solid	587dba382fd85791		
+docs/notes/2026-12-05/review-w-work/parts/cross-near-touch.solid	9c6ace03f86b3dc2		
+docs/notes/2026-12-05/review-w-work/parts/decision-0.009.solid	9136319593d07048		
+docs/notes/2026-12-05/review-w-work/parts/decision-0.01.solid	755c5b0b2550d6b4		
+docs/notes/2026-12-05/review-w-work/parts/decision-0.012.solid	749ab5bf65b566dc		
+docs/notes/2026-12-05/review-w-work/parts/decision-0.015.solid	728b7a4ad2cd07e2		
+docs/notes/2026-12-05/review-w-work/parts/decision-0.018.solid	d31832bae3c63768		
+docs/notes/2026-12-05/review-w-work/parts/decision-0.023.solid	82e36552bc8490a8		
+docs/notes/2026-12-05/review-w-work/parts/decision-stock.solid	5d99818009339685		
+docs/notes/2026-12-05/review-w-work/parts/draft-pocket.solid	256014c41d21aa47		2:Under 3 [1] [1] []
+docs/notes/2026-12-05/review-w-work/parts/fillet-axial-bore.solid	4f0ce55286b3474a		
+docs/notes/2026-12-05/review-w-work/parts/fillet-with-bore.solid	8a19bcf7da3e85c6		
+docs/notes/2026-12-05/review-w-work/parts/frustum-bore.solid	3d12b7193111460b		
+docs/notes/2026-12-05/review-w-work/parts/grazing.solid	807b59bde94d206a		
+docs/notes/2026-12-05/review-w-work/parts/hundred-metres.solid	e805e0d7c96bbbd9		
+docs/notes/2026-12-05/review-w-work/parts/import-export-ball.solid	3d356cc29de77fe9		
+docs/notes/2026-12-05/review-w-work/parts/import-export-cross.solid	254f783ff725e3be		
+docs/notes/2026-12-05/review-w-work/parts/import-export-frustum.solid	f013901fc01742cb		
+docs/notes/2026-12-05/review-w-work/parts/import-hand-bracket.solid	521f1cbb15d1a091		
+docs/notes/2026-12-05/review-w-work/parts/inclined-15-2.solid	df6adbfeb77a5a73		
+docs/notes/2026-12-05/review-w-work/parts/inclined-30-0.solid	d24c652663b34914		
+docs/notes/2026-12-05/review-w-work/parts/inclined-30-4.solid	35bc0171e48dd9a0		
+docs/notes/2026-12-05/review-w-work/parts/inclined-30-7.99999.solid	05798c19a088fe82		
+docs/notes/2026-12-05/review-w-work/parts/inclined-45-11.98.solid	aae7e64e52968b07		
+docs/notes/2026-12-05/review-w-work/parts/inclined-45-8.solid	6e339a1bd383bcc8		
+docs/notes/2026-12-05/review-w-work/parts/inclined-67-6.solid	7bbbc4c5f4461dfe		
+docs/notes/2026-12-05/review-w-work/parts/inclined-67-8.00001.solid	411684cb87282727		
+docs/notes/2026-12-05/review-w-work/parts/inclined-90-9.25.solid	00c1d68d62ad7e7a		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-1.5.solid	cc92f1ad34d87690		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-1.solid	f244d13fcb6e8a33		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-2.5.solid	306cfbb0d7aa177d		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-2.75.solid	9a8750ecd39fff14		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-2.solid	4469eef2205825fa		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.1.solid	4f24780017a391ae		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.2.solid	77d844ef40887d43		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.25.solid	1491cf5ce47b482c		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.3.solid	abf922288bf6176c		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-3.5.solid	d72a5c1199faf722		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-4.5.solid	7cad97647fb37a5f		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-4.solid	42b7e9368e5fbb94		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-5.5.solid	06433c9f86c290f4		
+docs/notes/2026-12-05/review-w-work/parts/million-radius-5.solid	fdeb083a1478c33f		
+docs/notes/2026-12-05/review-w-work/parts/mirror-cross.solid	f644a477cdc2e08c		
+docs/notes/2026-12-05/review-w-work/parts/mirror-fillet.solid	d5af2de169bd9a3c		
+docs/notes/2026-12-05/review-w-work/parts/mirror-pole.solid	d6630825e2b8aa8c		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/mirror-round.solid	e874879bc477a108		
+docs/notes/2026-12-05/review-w-work/parts/near-cross--1e-05.solid	d33ffab7bb43a17a		
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.0001.solid	002ffa9c95dccc7a		
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.001.solid	d598bb29e5e476b0		
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.01.solid	96010b69cba51e62		
+docs/notes/2026-12-05/review-w-work/parts/near-cross-0.1.solid	519fddc33b2a5148		
+docs/notes/2026-12-05/review-w-work/parts/near-cross-1e-06.solid	3d15fc453c387dee		
+docs/notes/2026-12-05/review-w-work/parts/nurbs-loft-hole.solid	a8b446937d0d5fad		
+docs/notes/2026-12-05/review-w-work/parts/nurbs-loft.solid	4b10b0847c53269b		
+docs/notes/2026-12-05/review-w-work/parts/opposed-1e-5.solid	c53f3d103f98e689		
+docs/notes/2026-12-05/review-w-work/parts/opposed-3e-5.solid	e0aec90c9eca37d3		
+docs/notes/2026-12-05/review-w-work/parts/opposed-blind.solid	a5fbb181fe32f9f9		
+docs/notes/2026-12-05/review-w-work/parts/parted.solid	9803dbde4bb45591		
+docs/notes/2026-12-05/review-w-work/parts/pattern-cross.solid	29de22c56d4bf22d		
+docs/notes/2026-12-05/review-w-work/parts/pattern-fillet.solid	9446bb642034965b		
+docs/notes/2026-12-05/review-w-work/parts/pattern-pole.solid	64a4ff720c85fe63		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/pattern-round.solid	111954440b446913		
+docs/notes/2026-12-05/review-w-work/parts/ph-spline-cut.solid	754fda528ed4c634		
+docs/notes/2026-12-05/review-w-work/parts/ph-spline-end-hole.solid	c98be7f13a32b38b		
+docs/notes/2026-12-05/review-w-work/parts/ph-spline-hole.solid	cd677b54451e523f		
+docs/notes/2026-12-05/review-w-work/parts/ph-spline.solid	fed7a394001ae30e		
+docs/notes/2026-12-05/review-w-work/parts/placed-million.solid	440df5ecee197ea5		
+docs/notes/2026-12-05/review-w-work/parts/placed-zero.solid	8e8e7b05d74d1971		
+docs/notes/2026-12-05/review-w-work/parts/primitive-torus-bore.solid	66a543311adb6dc9		
+docs/notes/2026-12-05/review-w-work/parts/quarter-1mm.solid	87f2c39ff94a3f59		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-w-work/parts/quarter-thin.solid	87f2c39ff94a3f59		1:Under 8 [1, 2, 3, 4] [] []
+docs/notes/2026-12-05/review-w-work/parts/replay-ball.solid	7e7f835c8f4409ad		
+docs/notes/2026-12-05/review-w-work/parts/replay-box.solid	2a0d01e8dfc8817c		
+docs/notes/2026-12-05/review-w-work/parts/replay-cone.solid	efd9f156ff4b6c35		
+docs/notes/2026-12-05/review-w-work/parts/replay-cross.solid	53c58ceaf014c978		
+docs/notes/2026-12-05/review-w-work/parts/replay-fillet.solid	51395504cf3db1c2		
+docs/notes/2026-12-05/review-w-work/parts/rib.solid	5fb94cb6e32d4ed0		1:Full 0 [] [] []; 4:Full 0 [] [] []
+docs/notes/2026-12-05/review-w-work/parts/round-rim-chamfer.solid	c78069886847ae3a		
+docs/notes/2026-12-05/review-w-work/parts/round-rim-fillet.solid	318b8be6fd8bad9b		
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.0001.solid	77f118d6c76a81c5		
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.001.solid	163c120a648567e5		
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.01.solid	ba7003169314b885		
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.1.solid	7bdecfb37976c825		
+docs/notes/2026-12-05/review-w-work/parts/saddle-0.solid	100aebae96d5c688		
+docs/notes/2026-12-05/review-w-work/parts/saddle-1.0.solid	7c721c0043e08f61		
+docs/notes/2026-12-05/review-w-work/parts/saddle-1e-05.solid	8331498580078526		
+docs/notes/2026-12-05/review-w-work/parts/same-pattern-1e-5.solid	1379be692d6ca6bc		
+docs/notes/2026-12-05/review-w-work/parts/same-pattern-3e-5.solid	52f4f80efcb74056		
+docs/notes/2026-12-05/review-w-work/parts/seat-0.002.solid	1000fc8f5da0b845		
+docs/notes/2026-12-05/review-w-work/parts/seat-0.02.solid	02d14814602dffd9		
+docs/notes/2026-12-05/review-w-work/parts/seat-1e-05.solid	2c41e2bc9e77d236		
+docs/notes/2026-12-05/review-w-work/parts/shallow-0.001.solid	d36accb69afb3082		
+docs/notes/2026-12-05/review-w-work/parts/shallow-1e-05.solid	936072f74e03c932		
+docs/notes/2026-12-05/review-w-work/parts/shallow-1e-07.solid	d1c7ad144947c7e2		
+docs/notes/2026-12-05/review-w-work/parts/shelled-fillet.solid	17f3582a46f06f6f		
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-10.solid	fe14a092741cb9f5		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-11.9.solid	61f5796a9d7fb7ce		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x-3.solid	47f524b4d3070bc7		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x0.solid	2db955db2c312fe8		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x10.solid	89d972e2ce8d57a3		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x11.9.solid	5afd0e2fe66f0309		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-x3.solid	2c3e8963dad7fa69		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y-10.solid	2c39829819e87c05		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y-11.9.solid	20902a1970d74f82		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y-3.solid	463e6ec0818922b3		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y0.solid	028076c4a970a7a8		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y10.solid	c3d6c651045a776b		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y11.9.solid	b6174ac54bb5cf29		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-y3.solid	1f114ecbfa30e86d		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-10.solid	a03b4f69d0723c35		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-11.9.solid	efdf4183a4bb314e		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z-3.solid	5313e3370de4e867		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z0.solid	ef12c1a52fa2dea8		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z10.solid	302d42fba5bc86a3		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z11.9.solid	66fae2c590f59049		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-plane-z3.solid	78d4403234c3eca9		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-revolved-bore.solid	c93cdfd98006a15e		1:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-void-0.solid	f71cda0331feaf42		1:Under 5 [1, 2, 3] [1] []; 3:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/sphere-void-45.solid	f7cef2569c0fe999		1:Under 5 [1, 2, 3] [1] []; 3:Under 5 [1, 2, 3] [1] []
+docs/notes/2026-12-05/review-w-work/parts/step-near.solid	f09d724e0c4fd107		
+docs/notes/2026-12-05/review-w-work/parts/tangent.solid	660a8d18d8aa2c46		
+docs/notes/2026-12-05/review-w-work/parts/tiny.solid	fef5dd310227a5cf		
+docs/notes/2026-12-05/review-w-work/parts/torus-arcs-bore.solid	5fbdcc41f3d609d7		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-bore.solid	77c3dd0aa2392317		1:Under 3 [1] [1] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x-12.solid	35adc8e1f6fd3bc6		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x-3.solid	c7e94c463a6a8f1e		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x0.solid	33e94efd6cb7ed09		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x10.solid	a4c9b4145902a8e6		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x12.solid	6444bc7110b18658		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.99.solid	37d47728f3f4d572		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x14.solid	7b125b6549b1f302		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x3.solid	7437b602dc4a3608		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-plane-x9.solid	35f0391f2bafb4a3		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-revolved-arcs.solid	4cf42a491e645001		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-side-inner.solid	c239475f8d5d8ec8		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-side-outer.solid	56b91803a570d353		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/torus-side-seam.solid	31308adef841c42e		1:Under 5 [1, 2, 3] [1, 2] []
+docs/notes/2026-12-05/review-w-work/parts/translate-case-1000.solid	2c5e4d3878484535		
+docs/notes/2026-12-05/review-w-work/parts/translate-case-100000.solid	65082b2b38421395		
+docs/notes/2026-12-05/review-w-work/parts/translate-case-1000000-plus.solid	05cdfc3eb8f92a47		
+docs/notes/2026-12-05/review-w-work/parts/translate-case-10000000.solid	e8eee933daf43907		
+docs/notes/2026-12-05/review-w-work/parts/translate-case-million-fraction.solid	ed935efbd4cc0a4b		
+docs/notes/2026-12-05/review-w-work/parts/translate-case-minus-million.solid	fa514ede722a6f73		
+docs/notes/2026-12-05/review-w-work/parts/translate-case-size-twin.solid	59526656be41bc53		
+docs/notes/2026-12-05/review-w-work/parts/trihedral-ball-patch.solid	4d3c234f4cf41fce		
+docs/notes/2026-12-05/review-w-work/parts/two-radii-chain.solid	935a4c570f00f3df		
+docs/notes/2026-12-05/review-w-work/parts/two-roots.solid	3853f3b5fbd2959c		
+docs/notes/2026-12-05/review-w-work/parts/wall-near-inside.solid	8bfad10ee0675353		
+docs/notes/2026-12-05/review-w-work/parts/wall-near-outside.solid	3786755ab10856ef		
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	289eac9e29b2fc2e		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 5 [1, 2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]

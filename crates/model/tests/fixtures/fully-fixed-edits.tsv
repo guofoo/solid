@@ -783,8 +783,8 @@
 1	8-	-30 0 30 0 30 40 27.14683045 40.92705098 27.14683045 3 -27 3 -27 40 -30 40 -1 0 1 0 0 0 24.14683045 6 27.14683045 6 24.14683045 3 -24 6 -24 3 -27 6
 1	10+	!Outline 1: The outline crosses itself
 1	10-	-30 0 30 0 30 40 27 40 8.14755837 3 -27 3 -27 40 -30 40 -1 0 1 0 0 0 6.309156 6 8.98217558 4.6380285 6.309156 3 -24 6 -24 3 -27 6
-1	12+	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 2 = 90°, Angle 5 = 198°, Angle 6 = 90°, Angle 8 = 270°, Parallel: Line 5, Line 1.
-1	12-	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Parallel: Line 5, Line 1.
+1	12+	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 198°, Parallel: Line 5, Line 1.
+1	12-	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Length 7 = 3 mm, Parallel: Line 5, Line 1.
 1	14+	-30 0 30 0 30 40 27 40 27 3 -21.13977571 3 -27 40 -30 40 -1 0 1 0 0 0 24 6 27 6 24 3 -18.57753365 6 -18.57753365 3 -21.54059867 5.5306966
 1	14-	!Outline 1: The outline crosses itself
 1	15+	-30 0 30 0 30 40 27 40 27 3 -26.7 3 -26.7 40 -30 40 -1 0 1 0 0 0 24 6 27 6 24 3 -23.7 6 -23.7 3 -26.7 6
@@ -834,8 +834,8 @@
 1	8-	-30 0 30 0 30 40 27.14683045 40.92705098 27.14683045 3 -27 3 -27 40 -30 40 -1 0 1 0 0 0 24.14683045 6 27.14683045 6 24.14683045 3 -24 6 -24 3 -27 6
 1	10+	!Outline 1: The outline crosses itself
 1	10-	-30 0 30 0 30 40 27 40 8.14755837 3 -27 3 -27 40 -30 40 -1 0 1 0 0 0 6.309156 6 8.98217558 4.6380285 6.309156 3 -24 6 -24 3 -27 6
-1	12+	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 2 = 90°, Angle 5 = 198°, Angle 6 = 90°, Angle 8 = 270°, Parallel: Line 5, Line 1.
-1	12-	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Parallel: Line 5, Line 1.
+1	12+	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 198°, Parallel: Line 5, Line 1.
+1	12-	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Length 7 = 3 mm, Parallel: Line 5, Line 1.
 1	14+	-30 0 30 0 30 40 27 40 27 3 -21.13977571 3 -27 40 -30 40 -1 0 1 0 0 0 24 6 27 6 24 3 -18.57753365 6 -18.57753365 3 -21.54059867 5.5306966
 1	14-	!Outline 1: The outline crosses itself
 1	15+	-30 0 30 0 30 40 27 40 27 3 -26.7 3 -26.7 40 -30 40 -1 0 1 0 0 0 24 6 27 6 24 3 -23.7 6 -23.7 3 -26.7 6
@@ -871,8 +871,8 @@
 1	8-	-30 0 30 0 30 40 27.14683045 40.92705098 27.14683045 3 -27 3 -27 40 -30 40 -1 0 1 0 0 0 24.14683045 6 27.14683045 6 24.14683045 3 -24 6 -24 3 -27 6
 1	10+	!Outline 1: The outline crosses itself
 1	10-	-30 0 30 0 30 40 27 40 8.14755837 3 -27 3 -27 40 -30 40 -1 0 1 0 0 0 6.309156 6 8.98217558 4.6380285 6.309156 3 -24 6 -24 3 -27 6
-1	12+	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 2 = 90°, Angle 5 = 198°, Angle 6 = 90°, Angle 8 = 270°, Parallel: Line 5, Line 1.
-1	12-	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Parallel: Line 5, Line 1.
+1	12+	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 198°, Parallel: Line 5, Line 1.
+1	12-	!Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Length 7 = 3 mm, Parallel: Line 5, Line 1.
 1	14+	-30 0 30 0 30 40 27 40 27 3 -21.13977571 3 -27 40 -30 40 -1 0 1 0 0 0 24 6 27 6 24 3 -18.57753365 6 -18.57753365 3 -21.54059867 5.5306966
 1	14-	!Outline 1: The outline crosses itself
 1	15+	-30 0 30 0 30 40 27 40 27 3 -26.7 3 -26.7 40 -30 40 -1 0 1 0 0 0 24 6 27 6 24 3 -23.7 6 -23.7 3 -26.7 6

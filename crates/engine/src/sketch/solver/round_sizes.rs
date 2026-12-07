@@ -2,6 +2,7 @@
 //! contact couples one of those radii to a point. Keep its numerical solve,
 //! including its damping, independent of unrelated held point coordinates.
 use super::{cad, cartesian::Classes};
+use crate::solver_work::Counted;
 
 /// At an already satisfied pose, each distinct driving radius fixes exactly one
 /// variable. The centres and undimensioned radii remain free.
@@ -58,7 +59,7 @@ pub(super) fn try_size(
     // can change the final radii by nanometres even for an independent circle.
     let mut trial = s.clone();
     let initial = s.x.clone();
-    let solved = trial.solve(options);
+    let solved = trial.counted(options);
     if !solved.converged {
         return None;
     }

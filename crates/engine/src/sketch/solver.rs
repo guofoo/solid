@@ -5,9 +5,11 @@ mod round_sizes;
 mod comparison;
 mod offset;
 mod arc_contact;
+mod settle;
 use super::angle::{directed, wrapped};
 use super::{ConstraintId, Curve, CurveId, PointId, SketchGeometry, P2};
 use makepad_csg_cad::constrain as cad;
+use crate::solver_work::Counted;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -71,7 +73,15 @@ pub struct Solved {
     pub free_radii: Vec<CurveId>,
     /// Relations already implied by earlier constraints.
     pub redundant: Vec<ConstraintId>,
+    /// How the numbers were made one and solved on to the floor (N-119), for a pose that is
+    /// stored (opening; an edit's pose is settled where it is taken, [`SketchGeometry::settle_to_store`]).
+    /// None for a solve that stores nothing: an inspection, a drag's tick, a trial.
+    pub settled: Option<SettleOutcome>,
+    /// The pose given met the sketch's tolerance as it stood: the adapter took no step (the
+    /// settling may still have moved a number by less than the tolerance).
+    pub kept: bool,
 }
+pub use settle::SettleOutcome;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct SolveError {
@@ -209,7 +219,7 @@ impl Adapter {
             if fast {
                 if let Some(report) = cartesian::solve(&mut self.system, options) { return Ok(report); }
             }
-            return Ok(self.system.solve(options));
+            return Ok(self.system.counted(options));
         }
         // Relations added at their measured value and freshly constructed fillets usually
         // already fit. Report that pose directly, without factoring a matrix of extra fixes.
@@ -219,7 +229,7 @@ impl Adapter {
         }
         let sized = holds.sizes.iter().map(|&id| self.curve(id)).collect::<Result<Vec<_>, _>>()?;
         let inspect = cad::Options { max_iterations: 0, ..*options };
-        let initial = self.system.solve(&inspect);
+        let initial = self.system.counted(&inspect);
         if initial.converged {
             return Ok(initial);
         }
@@ -244,7 +254,7 @@ impl Adapter {
             Some(Handle::Round(r, Some(_))) => slide_tangent_contacts(&mut trial, *r, options)?,
             _ => false,
         };
-        if !slid && !trial.solve(options).converged {
+        if !slid && !trial.counted(options).converged {
             return Err("The edit requires other points to move.".to_owned().into());
         }
         // A circle stores its radius directly. Restore it exactly, like a held point,
@@ -262,7 +272,7 @@ impl Adapter {
         };
         restore(&mut trial, &self.system);
         self.system.x.clone_from(&trial.x);
-        let report = self.system.solve(&inspect);
+        let report = self.system.counted(&inspect);
         // A fully fixed sketch has no placement preference to recover. Keep
         // its existing solve order, except on a tolerance retry.
         if report.converged || slid || (initial.dof == 0 && !holds.refine_fixed) {
@@ -271,12 +281,12 @@ impl Adapter {
         // The temporary Fix rows converge to tolerance, not bitwise equality.
         // Restoring their exact coordinates can put another row just outside
         // the residual threshold. Polish with those same Fix rows still present.
-        if !trial.solve(&polish_options(options)).converged {
+        if !trial.counted(&polish_options(options)).converged {
             return Ok(report);
         }
         restore(&mut trial, &self.system);
         self.system.x = trial.x;
-        Ok(self.system.solve(&inspect))
+        Ok(self.system.counted(&inspect))
     }
 
     /// The rows of one relation. Every relation gives its one row, but a Tangent at a point
@@ -484,7 +494,7 @@ fn slide_tangent_contacts(trial: &mut cad::System, arc: cad::CircleId, options: 
         let guide = guided.line(guide_start, reference);
         guided.constrain(cad::Constraint::PointOnLine(p, guide));
     }
-    if !guided.solve(options).converged {
+    if !guided.counted(options).converged {
         if linked.len() > 1 {
             return Err("The shared radius does not fit the adjoining lines.".to_owned().into());
         }
@@ -579,10 +589,10 @@ impl SketchGeometry {
     pub fn needs_parallel(&self, a: CurveId, b: CurveId) -> Result<bool, SolveError> {
         let (mut adapter, _) = build_system(self, false)?;
         let options = cad::Options { max_iterations: 0, ..accuracy::options(&adapter.system) };
-        let before = adapter.system.solve(&options).dof;
+        let before = adapter.system.counted(&options).dof;
         let row = adapter.constraint(Constraint::Parallel(a, b), self, false)?;
         adapter.system.constrain(row);
-        Ok(adapter.system.solve(&options).dof < before)
+        Ok(adapter.system.counted(&options).dof < before)
     }
 
     /// The first straight outline edge on an axis that can still leave it.
@@ -611,14 +621,14 @@ impl SketchGeometry {
             }
         };
         let options = cad::Options { max_iterations: 0, ..accuracy::options(&adapter.system) };
-        let before = adapter.system.solve(&options).dof;
+        let before = adapter.system.counted(&options).dof;
         let rows = adapter.system.constraints.len();
         for (id, a, b) in candidates {
             for end in [a, b] {
                 let end = adapter.point(end)?;
                 adapter.system.constrain(cad::Constraint::PointOnLine(end, axis));
             }
-            if adapter.system.solve(&options).dof < before { return Ok(Some(id)); }
+            if adapter.system.counted(&options).dof < before { return Ok(Some(id)); }
             adapter.system.constraints.truncate(rows);
         }
         Ok(None)
@@ -649,9 +659,37 @@ impl SketchGeometry {
 
     /// Keep a valid stored pose. Repair out-of-tolerance geometry from its stored seed.
     pub fn solve_stored(&mut self) -> Result<(), SolveError> {
-        let solved = solve(self, None, Purpose::ReadStored, Holds::default())?;
+        self.solve_stored_repairing().map(|_| ())
+    }
+
+    /// [`Self::solve_stored`], saying whether the stored pose needed repair (it missed the
+    /// sketch's tolerance) rather than only settling (N-119).
+    pub fn solve_stored_repairing(&mut self) -> Result<bool, SolveError> {
+        let solved = settled(self, false, &[], solve(self, None, Purpose::ReadStored, Holds::default())?);
         self.apply_solution(&solved);
-        Ok(())
+        Ok(!solved.kept)
+    }
+
+    /// Settle the pose as it stands, to be stored (N-119): once, where an edit is taken (a size
+    /// typed, a relation, a Trim, a drag's end), never for a pose that is shown and thrown away
+    /// (G1). `still`: the points the taken solve held (an edit's anchors, a dragged point).
+    pub fn settle_to_store(&mut self, still: &[PointId]) -> SettleOutcome {
+        let points = self.points.clone();
+        let radii: Vec<(CurveId, f64)> = self.curves.iter().filter_map(|&(id, c)| match c {
+            Curve::Circle { radius, .. } => Some((id, radius)),
+            Curve::Arc { center, start, .. } => {
+                let (c, s) = (self.point(center).ok()?, self.point(start).ok()?);
+                Some((id, (s[0] - c[0]).hypot(s[1] - c[1])))
+            }
+            _ => None,
+        }).collect();
+        let (points, radii, outcome) = settle_stages(self, false, still, &points, &radii);
+        let solved: HashMap<_, _> = points.into_iter().collect();
+        for (id, p) in &mut self.points { if let Some(&q) = solved.get(id) { *p = q; } }
+        for (id, c) in &mut self.curves {
+            if let (Curve::Circle { radius, .. }, Some(&(_, r))) = (c, radii.iter().find(|r| r.0 == *id)) { *radius = r; }
+        }
+        outcome
     }
 
     /// Solve a candidate edit, refusing newly inserted driving dimensions that add no information.
@@ -693,13 +731,13 @@ impl SketchGeometry {
         if proposed.is_empty() {
             return Ok(());
         }
-        let mut prior = adapter.system.solve(&options);
+        let mut prior = adapter.system.counted(&options);
         for (_, constraint, group) in proposed {
             let duplicate = group.iter().all(|row| adapter.system.constraints.contains(row));
             let dimension = constraint.dimension_value().is_some();
             let implied_at_extremum = dimension && circle_extrema_imply(&adapter.system, &prior, group[0], &options);
             for row in group { adapter.system.constrain(row); }
-            let with = adapter.system.solve(&options);
+            let with = adapter.system.counted(&options);
             if duplicate || with.dof >= prior.dof || implied_at_extremum {
                 return Err(SolveError {
                     message: if dimension {
@@ -815,8 +853,10 @@ impl SketchGeometry {
     }
     /// Read a pre-v8 sketch with its original directed angle targets, then express
     /// shared corners as interior angles. Inconsistent seeds are repaired on the old branch.
-    pub fn solve_legacy_angles(&mut self) -> Result<(), SolveError> {
-        let solved = solve(self, None, Purpose::ReadDirectedAngles, Holds::default())?;
+    /// Says, as [`Self::solve_stored_repairing`] does, whether the stored pose needed repair.
+    pub fn solve_legacy_angles(&mut self) -> Result<bool, SolveError> {
+        let solved = settled(self, true, &[], solve(self, None, Purpose::ReadDirectedAngles, Holds::default())?);
+        let repaired = !solved.kept;
         self.apply_solution(&solved);
         let offsets: HashMap<_, _> = self.constraints.iter().filter_map(|&(id, c)| match c {
             Constraint::Angle(a, b, _) => Some((id, self.corner_angle_offset(a, b)?)),
@@ -829,7 +869,7 @@ impl SketchGeometry {
                 }
             }
         }
-        Ok(())
+        Ok(repaired)
     }
 }
 
@@ -864,9 +904,9 @@ fn circle_extrema_imply(system: &cad::System, report: &cad::Report, row: cad::Co
     if equalities.is_empty() { return false; }
     let mut augmented = system.clone();
     augmented.constraints.extend(equalities);
-    let before = augmented.solve(options).dof;
+    let before = augmented.counted(options).dof;
     augmented.constrain(row);
-    augmented.solve(options).dof == before
+    augmented.counted(options).dof == before
 }
 
 #[derive(Clone, Copy)]
@@ -906,6 +946,7 @@ fn solve_using(
     } else {
         None
     };
+    let mut kept = inspected.is_some();
     let mut report = match inspected {
         Some(report) => report,
         // Iteration aims for a tighter residual than the document's absolute
@@ -914,8 +955,9 @@ fn solve_using(
             && matches!(purpose, Purpose::Inspect | Purpose::ReadStored | Purpose::ReadDirectedAngles)
             && adapter.verify_pose(sketch, &rows).is_ok() =>
         {
-            let mut report = adapter.system.solve(&cad::Options { max_iterations: 0, ..options });
+            let mut report = adapter.system.counted(&cad::Options { max_iterations: 0, ..options });
             report.converged = true;
+            kept = true;
             report
         }
         None => adapter.solve_pose(holds, &options, fast)?,
@@ -976,7 +1018,7 @@ fn solve_using(
                     adapter.system.x[x..x + 2].copy_from_slice(&at);
                 }
                 adapter.verify_pose(sketch, &rows)?;
-                report = adapter.system.solve(&cad::Options { max_iterations: 0, ..options });
+                report = adapter.system.counted(&cad::Options { max_iterations: 0, ..options });
                 report.converged = true;
             }
         }
@@ -1075,6 +1117,8 @@ fn solve_using(
     }
     adapter.verify_pose(sketch, &rows)?;
     Ok(Solved {
+        settled: None,
+        kept: kept && drag.is_none(),
         points,
         radii,
         free_points,
@@ -1083,6 +1127,35 @@ fn solve_using(
         redundant,
         state: if report.dof == 0 { SketchState::Full } else { SketchState::Under },
     })
+}
+
+/// One pose (N-119): what the relations make one is stored as one, solved on to the floor.
+/// The floor with the solve's holds kept still (an edit's anchors, a dragged point); then, or
+/// where they make it unreachable, the floor without them, which moves nothing by more than
+/// the tolerance: an edit settles to a pose that opening it again leaves as it is. (With the
+/// holds kept still, a row that reads only held places is not asked to reach the floor; opening
+/// asks it. trim2's Arc+Arc cell with a typed diameter moved by 3e-12 when reopened.) Only for a
+/// pose that is stored (G1).
+fn settle_stages(
+    sketch: &SketchGeometry, legacy: bool, still: &[PointId], points: &[(PointId, P2)], radii: &[(CurveId, f64)],
+) -> (Vec<(PointId, P2)>, Vec<(CurveId, f64)>, SettleOutcome) {
+    let second = |points: &[(PointId, P2)], radii: &[(CurveId, f64)]| {
+        crate::solver_work::settle(true);
+        settle::settle(sketch, legacy, &[], points, radii)
+    };
+    crate::solver_work::settle(false);
+    match settle::settle(sketch, legacy, still, points, radii) {
+        held @ (_, _, SettleOutcome::Floor(_)) if still.is_empty() => held,
+        (points, radii, SettleOutcome::Floor(_)) => second(&points, &radii),
+        _ if !still.is_empty() => second(points, radii),
+        other => other,
+    }
+}
+
+/// A solve of a pose that opening stores, settled (N-119).
+fn settled(sketch: &SketchGeometry, legacy: bool, still: &[PointId], solved: Solved) -> Solved {
+    let (points, radii, outcome) = settle_stages(sketch, legacy, still, &solved.points, &solved.radii);
+    Solved { points, radii, settled: Some(outcome), ..solved }
 }
 
 fn polish_options(options: &cad::Options) -> cad::Options {
@@ -1122,10 +1195,10 @@ fn redundant_ids(
             let last = *own.last().unwrap_or(&index);
             let mut prefix = system.clone();
             prefix.constraints.truncate(last + 1);
-            let with = prefix.solve(options).dof;
+            let with = prefix.counted(options).dof;
             let mut row = 0;
             prefix.constraints.retain(|_| { row += 1; !own.contains(&(row - 1)) });
-            if prefix.solve(options).dof != with {
+            if prefix.counted(options).dof != with {
                 continue;
             }
         }
@@ -1198,7 +1271,7 @@ fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options)
     if prior.contains(&target) { return true; }
     let mut prefix = system.clone();
     prefix.constraints.truncate(index);
-    let report = prefix.solve(options);
+    let report = prefix.counted(options);
     if report.converged && report.dof == 0 { return true; }
 
     // Coincidence and horizontal/vertical lines identify individual coordinates.
@@ -1283,17 +1356,47 @@ fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options)
 }
 
 fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter, Rows), SolveError> {
+    build_merged(sketch, legacy_angles, None)
+}
+
+/// The adapter's system. With `merge`, the points and circles that the relations make one are
+/// one platform point and one radius unknown (N-119); its rows are the same, one group per
+/// relation, so a row still names its relation.
+fn build_merged(sketch: &SketchGeometry, legacy_angles: bool, merge: Option<&settle::Merge>) -> Result<(Adapter, Rows), SolveError> {
     let mut adapter = Adapter::default();
+    let point_of = |id: PointId| merge.and_then(|m| m.points.get(&id)).copied().filter(|&rep| rep != id);
     for &(id, p) in &sketch.points {
         if !p.iter().all(|v| v.is_finite()) {
             return Err(format!("Point {id} needs finite coordinates.").into());
         }
+        if point_of(id).is_some() { continue; }
         if adapter.points.insert(id, adapter.system.point(p)).is_some() {
             return Err(format!("Duplicate point {id}.").into());
         }
     }
+    for &(id, _) in &sketch.points {
+        if let Some(rep) = point_of(id) {
+            let shared = adapter.point(rep)?;
+            if adapter.points.insert(id, shared).is_some() {
+                return Err(format!("Duplicate point {id}.").into());
+            }
+        }
+    }
     for &(id, curve) in &sketch.curves {
-        adapter.add_curve(id, curve).map_err(|e| format!("Curve {id}: {e}"))?;
+        let shared = merge.and_then(|m| m.radii.get(&id)).copied().filter(|&rep| rep != id)
+            .and_then(|rep| adapter.curves.get(&rep).copied());
+        match (curve, shared) {
+            (Curve::Circle { center, .. }, Some(Handle::Round(rep, None))) => {
+                let center = adapter.point(center)?;
+                let r = adapter.system.circles[rep.0].r;
+                adapter.system.circles.push(cad::Circle { center, r });
+                let handle = Handle::Round(cad::CircleId(adapter.system.circles.len() - 1), None);
+                if adapter.curves.insert(id, handle).is_some() {
+                    return Err(format!("Curve {id}: Duplicate curve {id}.").into());
+                }
+            }
+            _ => adapter.add_curve(id, curve).map_err(|e| format!("Curve {id}: {e}"))?,
+        }
     }
     let mut extended = HashMap::new();
     for &(_, relation) in &sketch.constraints {

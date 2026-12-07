@@ -103,6 +103,30 @@ pub(super) fn mask(doc: &Document, stock: &Mesh) -> String {
         .collect()
 }
 
+/// The save of `key` against `main`'s save of it, which the frozen reader opened: the same but for
+/// sketch pose numbers within 0.000001 mm and edge picks within 0.00001 mm. Returns the largest
+/// move of a pose number.
+fn same_but_for_the_pose(key: &str, text: &str, frozen: &str) -> Result<f64, String> {
+    let line = include_str!("main-bytes.tsv").lines().find(|l| l.split('\t').next() == Some(key)).ok_or("not in main-bytes.tsv")?;
+    let f: Vec<&str> = line.split('\t').collect();
+    if f[1] != frozen { return Err("main's save is not the file the frozen reader opened".into()); }
+    let (masked, pose) = crate::old_files::split_picks(text, true);
+    if format!("{:016x}", crate::old_files::hash(&masked)) != f[2] { return Err("differs from main's save other than in its pose".into()); }
+    let mut main = crate::old_files::Pose::new();
+    for entry in f[3].split(',').filter(|e| !e.is_empty()) {
+        let (k, v) = entry.split_once('=').unwrap();
+        let k: Vec<&str> = k.split('/').collect();
+        main.insert((k[0].parse().unwrap(), k[1].chars().next().unwrap(), k[2].parse().unwrap(), k[3].parse().unwrap()), v.parse().unwrap());
+    }
+    if pose.keys().ne(main.keys()) { return Err("its pose numbers are not main's".into()); }
+    let moves = |picks: bool| pose.iter().filter(|(k, _)| (k.1 == 'e') == picks).map(|(k, v)| (v - main[k]).abs()).fold(0., f64::max);
+    let (moved, picked) = (moves(false), moves(true));
+    if moved >= 1e-6 { return Err(format!("a pose number moved by {moved:e}")); }
+    if picked >= 1e-5 { return Err(format!("an edge pick moved by {picked:e}")); }
+    if picked > 0. { println!("{key}: edge pick moved {picked:e}"); }
+    Ok(moved)
+}
+
 fn record() -> std::collections::HashMap<&'static str, &'static str> {
     let table: std::collections::HashMap<_, _> = include_str!("main-reader.tsv")
         .lines()
@@ -146,11 +170,19 @@ fn branch_saved_picks_against_the_frozen_reader() {
     let table = record();
     let mut mismatches = Vec::new();
     let mut display = DisplayBuild::new();
+    let mut largest = 0f64;
     naming_files(|key, text, split| {
         let columns: Vec<_> = table[key.as_str()].split('\t').collect();
         if format!("{:016x}", fingerprint(&text)) != columns[0] {
-            mismatches.push(key);
-            return;
+            // N-119: these saves settle the lever's sketches, so their bytes are not those the
+            // frozen reader opened. They are those bytes but for sketch pose numbers that moved
+            // by less than the tolerance, and the fillet's edge picks measured on the body they
+            // build: `main-bytes.tsv` holds, for each file `main` saved (whose fingerprint is
+            // the record's), its hash with those numbers masked and the numbers themselves.
+            match same_but_for_the_pose(&key, &text, columns[0]) {
+                Ok(moved) => largest = largest.max(moved),
+                Err(why) => { mismatches.push(format!("{key}: {why}")); return; }
+            }
         }
         let doc = Document::from_json(&text).unwrap();
         assert_eq!(doc.to_json(), text);
@@ -173,6 +205,7 @@ fn branch_saved_picks_against_the_frozen_reader() {
             );
         }
     });
+    println!("the 48 saves against the frozen reader's: largest pose move {largest:e}");
     assert!(
         mismatches.is_empty(),
         "{} of 48 saved files differ from those the frozen reader opened: {mismatches:?}",

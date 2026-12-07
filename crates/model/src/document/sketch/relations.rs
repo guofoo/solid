@@ -25,7 +25,7 @@ impl Sketch {
 
     pub(super) fn try_relation_sizes(
         &self, added: &[Constraint], first_new: u64, held: &[PointId],
-    ) -> Option<(Self, Profile)> {
+    ) -> Option<(Self, Profile, Vec<PointId>)> {
         use Constraint::*;
         if !added.iter().any(|c| matches!(c,
             Coincident(..) | PointOn(..) | Horizontal(_) | Vertical(_) | HorizontalPoints(..) | VerticalPoints(..) | Parallel(..)
@@ -86,7 +86,7 @@ impl Sketch {
                 tried.push((sizes, points));
                 let mut trial = self.clone();
                 if let Ok(profile) = trial.solve_with(false, |g| g.solve_relation_holding(first_new, points, sizes)) {
-                    return Some((trial, profile));
+                    return Some((trial, profile, points.to_vec()));
                 }
             }
         }
