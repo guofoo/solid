@@ -41,9 +41,11 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
-        // The cancellation said earlier in this input stays beside the receipt: a value, set
-        // after the cancellation's own words were published (review AI, finding 7).
-        let visit = self.visit_notice.clone();
+        // The cancellation said earlier in this input stays beside a later receipt: a value,
+        // set after the cancellation's own words were published, left out only where the
+        // receipt is those words said again, whole; a receipt that holds them among others
+        // keeps it (review AI, finding 7: a row renamed "Fillet cancelled").
+        let visit = self.visit_notice.clone().filter(|notice| notice != text);
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
         let holds = self.s.receipt_holds.take();

@@ -210,10 +210,11 @@ impl State {
         self.history.parts.get(&shown).map(|history| (shown, history))
     }
 
-    /// Every built row's notice now, in the tree's order: a repeat's count with its reasons, a
+    /// Every built or building row's notice now, in the tree's order: a repeat's count with its reasons, a
     /// combination's warning (`change_notice`). What the tree's row and the row's panel show.
     fn row_notices(&self, rows: &[MarkedRow]) -> Vec<(ItemId, String)> {
-        rows.iter().filter(|r| !r.heading && r.mark == Mark::Built)
+        // The tree shows a count on a row built or being built (`tree_rows`): so does the status.
+        rows.iter().filter(|r| !r.heading && matches!(r.mark, Mark::Built | Mark::Building))
             .filter_map(|r| Some((r.id, self.change_notice(r.id)?))).collect()
     }
 

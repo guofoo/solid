@@ -266,6 +266,9 @@ fn edit(app: &mut App, cx: &mut Cx, doc: &Doc, edit: Edit) -> Option<String> {
             app.command(cx, Command::Delete);
             match (app.s.delete_question.is_some(), edit) {
                 (true, Edit::Delete) => app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::All)),
+                // The question offers "only" where the row can go alone; the first row of a part
+                // cannot (its refusal is Delete's, not this table's).
+                (true, _) if app.s.delete_question.as_ref().is_some_and(|plan| plan.alone_label().is_none()) => return None,
                 (true, _) => app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::Alone)),
                 (false, Edit::Delete) => true,
                 (false, _) => return None,
@@ -403,8 +406,7 @@ fn whole(text: &str, name: &str) -> Vec<usize> {
 
 fn oracle(receipt: &str, status: &str, tree: &[Part]) -> Vec<String> {
     let mut faults = Vec::new();
-    // The receipt, once, at the start; every edit of the table has one (review AI, finding 6).
-    if receipt.is_empty() { faults.push(format!("the edit has no receipt: {status}")); }
+    // The receipt, once, at the start.
     let health = if receipt.is_empty() { status } else {
         match status.strip_prefix(receipt) {
             Some(rest) => {
@@ -571,6 +573,8 @@ fn cell(doc: &Doc, edit_kind: Edit, after: Then) -> Option<Vec<String>> {
     let status = app.ui.label(&cx, ids!(status)).text();
     let rows = app.s.tree_rows();
     let mut faults = oracle(&words, &status, &read_tree(&rows));
+    // Every edit of the table has a receipt (review AI, finding 6).
+    if words.is_empty() { faults.push(format!("the edit has no receipt: {status}")); }
     faults.extend(shown_body(&app, &status));
     Some(faults.into_iter().map(|f| format!("{} / {edit_kind:?} / {after:?}: {f}", doc.name)).collect())
 }
@@ -661,6 +665,7 @@ fn every_order(named: &Named) -> Vec<String> {
         app.s.gate_release(crate::answer_gate::Answer::History);
         app.s.gate_hold_all();
         let words = (named.edit)(&mut app, &mut cx);
+        if words.is_empty() { faults.push(format!("{}, {order:?}: the edit has no receipt", named.name)); }
         let taken = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| orders::round_in_order(&mut app, &mut cx, order, 1)));
         if taken.is_err() { faults.push(format!("{}, {order:?}: the round panicked", named.name)); continue; }
         settled(&mut app, &mut cx);
