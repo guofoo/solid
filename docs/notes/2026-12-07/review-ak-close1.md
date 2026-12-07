@@ -772,3 +772,96 @@ corner a hair off: not squared unless exactly on the axis.
 - A length typed and then cleared; a chain typed in full with an interior corner tied (I know
   no way to tie a typed corner).
 - `tools/gate/volumes.sh`, the model's `every_tracked_part_round_trips`.
+
+---
+
+# Fourth read: `close1` at `e2c44c40` beside `main` (decision N-182)
+
+**Clean to merge, with AK-3 listed.** By N-101's measure applied to what the merge changes:
+the branch brings no loss of work, no wrong part or number and no false sentence of its own.
+AK-3 is on `main` to the last digit of the saved file; in every other chain I played, `main` is
+the one that moves a corner without a word or leaves the wrong part. The changelog's last
+commit (`3543fbbe`) is true of the head in every figure I could run. My third read's verdict
+on the claim stands as given: this is the answer to the merge's question, not a change of it.
+
+Read-only, 14:57 to 15:06 PST. `main` built by me from `git archive` in private copies with a
+target folder of their own (`reviewAK/target-main`): at `32f6b7c9` (`main` at 14:57:12,
+`reviewAK/bin-main-32f6`) and, because `main` took status1's merge seconds later, again at
+`a18f795f` (`reviewAK/bin-main-a18f`): the twenty scripts give the same status lines and the
+same saved sketches on both. `close1`: my worktree's binary at `e2c44c40`. Logs `logs/win4-*.log`; files
+`parts4/main-<script>-32f6b7c9.solid` beside `parts3/window-n181-*.solid`,
+`parts4/close1-*-e2c44c40.solid` and `w/n181-<script>/doc.solid`.
+
+## Item 2: `close1` against `main`
+
+Twenty window scripts on `main`'s binary, hidden, each beside the same script on `e2c44c40`'s.
+
+| chain (script) | `main` | `close1` at `e2c44c40` | worse on `close1`? |
+| --- | --- | --- | --- |
+| **AK-3**, a 30 mm last side typed with Alt at 179.994 degrees, by Return and by a click (`alever30-ret`, `-click`); 2 mm at 179.958 (`alever-ret`) | cue "Segment 42.138 mm, vertical, 5 corners. A click here closes the outline"; "Outline added: 2 horizontal, 2 vertical, 4 length dimension"; saved (80, -29.999428) ... (110, 12.135572) (80, 12.135908) | the same cue, the same receipt, the same file to the last digit, in all three | no: the same |
+| **AK-2**, the leaning wall from the origin (`lean-origin-ret`, `-noedit`) | cue "Segment 39.945 mm, vertical"; "Outline added: 2 horizontal, 3 length dimension, 1 angle dimension, 1 coincident with the origin"; no direction on the closing side, corners as typed ((-0.000438, 39.945181)); Length 1 at 32: (32, 0) (29.906562, 39.945181) **(1.999562, 39.945181)**: the closing side leans 2 mm | "... 1 vertical, 2 length dimension ... The length of Line 3, 27.907 mm, follows from the close and was not added"; (0, 39.945181); at 32: (32, 0) (29.906562, 39.945181) (0, 39.945181) | no: better |
+| the same from a free start (`lean-free-ret`, `-noedit`) | corners as typed; at 32: (-72, -30) (-40, -30) (-42.093438, 9.945181) (-70.000438, 9.945181): the closing side leans 2 mm | corners 0.0001 and 0.0003 mm from where drawn (reads as nothing: the one thing `main` does not do); at 32 the closing side vertical, the wall kept | no: better |
+| **AK-1**, 30, 40, 30.15 toward (0, 37), by Return and a click (`slant3015-ret`, `-click`) | cue "Segment 37 mm, vertical, 4 corners. A click here closes the outline"; "Outline added: 1 horizontal, 2 vertical, 3 length dimension, 1 coincident with the origin"; last corner saved (0, 36.996252), **0.004 mm from where it was drawn, unsaid**; Length 1 at 32 refused | the same file and the same refusal; cue "Segment 36.996 mm ... and moves the last corner 0.004 mm to (0, 36.996)", Return "... The last corner moved 0.004 mm to (0, 36.996) so that the closing side is vertical" | no: said |
+| **the shaft**, last side 12 (`shaft-12`) and 12.0001 (`shaft-12.0001`), then Length 1 from 10 to 12 and the Revolve | "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin"; at 12 the last step is (95, 2) [(95, 1.9999)] and the closing side slants; **volume 64884.36 mm3** [64884.4] | "... 4 horizontal, 4 vertical, 6 length dimension ... The length of Line 7, 12 mm [12.0001 mm], follows from the close and was not added"; (95, 0); volume 65282.295 mm3 (pi x 20780) | no: `main`'s is the wrong part |
+| **a rectangle typed 20, 10, 20**, by Return and a click (`rect-20-ret`, `-click`), then Length 1 at 22 | "Outline added: 2 horizontal, 1 vertical, 3 length dimension, 1 coincident with the origin"; at 22: (22, 0) (22, 10) **(2, 10)** | "... 2 vertical, 2 length dimension ... The length of Line 3, 20 mm, follows from the close and was not added"; at 22: (22, 0) (22, 10) (0, 10) | no: better |
+| **a D**, (-70, -30), an arc to (-69, 10), by a click and by Return (`d-arc`, `d-arc-ret`) | cue "Segment 40 mm, vertical, 2 corners"; "Outline added: 1 vertical"; saved (-69.492965, -29.707948) (-69.492965, 10.268554): **both corners moved, 0.585 and 0.561 mm, unsaid** | cue "Segment 40.012 mm at -91.432 degrees"; corners as clicked; "Added closed outline", by Return "... The closing side is 1.432 degrees off vertical and was not squared" | no: nothing moves |
+| **my choice**: typed 20, a click up 10, typed 20.0001 back, Return, then Length 1 at 22 (`mine-click10-ret`): what N-177 left unsquared, where `main`'s solver might have squared it harmlessly | cue "Segment 10 mm, vertical, 4 corners"; "Outline added: 2 horizontal, 1 vertical, 2 length dimension, 1 coincident with the origin"; no direction on the closing side; at 22: (1.9999, 10) | the same file; cue "Segment 10 mm at -89.999 degrees", "... The closing side is 0.001 degrees off vertical and was not squared" | no: the same part, and `main`'s cue says "vertical" of a side it leaves unsquared |
+| AF's chain in the Path tool (`path-af`) | cue "Segment 40 mm, vertical, 4 corners"; saved (-70.5, -30) ... (-70.5, 10): the first and the last corner each 0.5 mm, unsaid | cue "... closes the path and moves the last corner 1 mm to (-70, 10)"; the first corner where it was clicked | no: said, one corner |
+| the diagonals (`diag-ret`), 20, 10, 20.0001 (`rect-20.0001-ret`) and 20.001 (`rect-20.001-ret`) | closing side left with no direction and no word; at the edit (41.999879, -0.000071), (1.9999, 10), (1.999, 10) | Line 3 follows and the side stays square (the first two); "0.006 degrees off vertical and was not squared", the same file (20.001) | no |
+
+**No.** I found no chain that `close1` leaves worse than `main` does. In every chain where the
+two differ, `main` either moves a corner without a word (AK-1 0.004 mm, the D 0.59 mm, AF's
+path 0.5 mm twice), or leaves a part that turns into another at its first edit (the shaft's
+volume, the rectangle, the leaning wall), or says "vertical" of a side it leaves unsquared;
+`close1` moves less, says it, or keeps the part. AK-3 is the same on both to the last digit.
+The one place `close1` moves anything where `main` moves nothing is a chain typed in full
+with a hair, from a free start: corners by at most what reads as nothing (0.0003 mm here,
+0.000492 the largest in my third read's 722).
+
+## Item 1: the changelog's last commit, `3543fbbe`
+
+`git diff --stat e2c44c40..3543fbbe`: `CHANGELOG.md` alone, 29 insertions, 3 deletions. Read
+by `git show`; my worktree stayed at `e2c44c40`.
+
+- The claim with its exception: "A close hands the solver nothing it has not been told the
+  size of (N-177), under (b), (c) and (d) below; (a) is the exception, a known problem below
+  (AK-3)": true as I found it.
+- The free start's figure: "three corners are saved 0.0001 mm from where they were drawn
+  (0.000110) and the last 0.0003 mm (0.000329: drawn at (-70.000438, 9.945181), saved at
+  (-70.00011, 9.945181))": my window file and my harness row, to the digit.
+- AK-3 under known problems, each against a run of mine: the steps are my script's; "Segment
+  216.383 mm at 179.994 degrees" and, without Alt, "Segment 216 mm, horizontal, 4 corners" (one
+  more session, `act/alever30-open.act`); the cue, the receipt and the five saved corners word
+  for word; the last corner "drawn at (80, 12.138196)" (the same steps kept as an open path by
+  Escape: my file `w/n181-alever30-open/doc.solid` holds (80, 12.138196)), so 0.002288 mm, where
+  my third read said 0.0022 from the cue's three decimals: the engineer's figure is the exact
+  one; the four others 0.000572; the closing side 42.135336 against the cue's 42.138; 0.00026
+  radians and 0.18 of a pixel at 712 pixels (the square root of 0.000002 / 30 is 0.000258;
+  times 712 is 0.184).
+- The shaft on `main` in the entry ("3 horizontal, 4 vertical, 7 length dimension", (95, 2),
+  64884.36 mm3; here 65282.30): my run on `main` today gives the same.
+- One sentence to tighten, which I do not count as false: "no corner moves by more than reads
+  as nothing (less than 0.0005 mm); that holds where (b), (c) or (d) answers". Under (b) the
+  last corner is moved, by the close itself and said; the sentence is true as the paragraph
+  means it (what the solver moves) and reads wrong alone. "No corner but the last under (b),
+  which is said" would be exact.
+- Not false of the head, anything else in the `close1` part: the sentences of N-177's and
+  N-181's rounds I held against runs in the second and third reads, and the code is theirs
+  (`498d6482`).
+
+## Not run, fourth read
+
+- `3543fbbe` itself is not built or run by me: a changelog alone; the builds and runs are of
+  `e2c44c40`.
+- The whole app crate, the demos and the file tests on `e2c44c40`: the engineer's (1050 passed,
+  0 failed, 4 ignored; 34 demos; 3 and 7, as passed to me; not seen by me).
+- On `main`: a last corner tied to a fixed line or a circle a hair off (my scripts for those
+  need a crafted file and a calibrated view); the L (the changelog gives it); (b)'s swing rows
+  and the Alt rows other than AK-3; anything in the harness (`main` has none of the branch's
+  functions to drive). Twenty scripts are a sample: "no" means none found among them.
+- `tools/gate/volumes.sh`, the model's `every_tracked_part_round_trips`.
+
+Runs, fourth read: two release builds of `main` in the private copy (`32f6b7c9`, `a18f795f`);
+20 hidden sessions on each (every status line and every saved sketch the same on the two);
+6 new hidden sessions on `e2c44c40`'s binary; each app quit by the client, `pgrep` empty
+after. `git status --short` in the worktree: empty; it is at `e2c44c40`.
