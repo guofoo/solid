@@ -965,3 +965,29 @@ are clean.
   changelog. Asked with it: the bracket's cell at 106177.726, every cell that flips with
   its volume, a sketch tied to the end of a referenced piece, one gusset left.
 - The five places are as at 21:06. Decisions run to N-158.
+
+## State at 22:23: review AI of `status1` is not clean (N-159); `smalls1` started
+
+- **Review AI** (`review-ai-status1.md`, parts and step logs in `review-ai-parts/`): the
+  rule of N-137 held in every status read against the tree; review AD's findings 1 and 2
+  and the three "Showing" cases are repaired; the counts with each piece out are as
+  handed back. **Not clean on N-139:** the notices come 45 to 62 s after the tree shows
+  them and then land after an unrelated receipt (my word "settled" did not say what it
+  is on a window); "Showing Box 2" said of a hidden part; a cue followed by other parts'
+  health and not the edited part's; four small ones; the one-line bar cuts the end of a
+  long status (listed, not repaired).
+- **N-159** rules: settled is what the tree shows (cause first; held at every take of the
+  table); "P is hidden" for a hidden part; while a sketch is open or a question stands
+  the bar is theirs; the small ones repaired; the bar's cut listed. Sent to the
+  engineer at 22:21 (queued behind its demo run on `63259ed6`; the app's crate on that
+  head: 1025 passed). Reviewer AI reads the delta after.
+- **`smalls1`** started 22:23 with a fresh engineer (`a59d41d1cd0748b32`,
+  `.worktrees/v019`, branch `smalls1` cut from `status1` at `63259ed6` so that its
+  advice texts do not collide with `status1`'s; eleven items, `smalls1-brief.md`).
+- **Running, five places:** `sketch10` (engineer `aecaea091ffab9bcf`, first commit
+  22:21), `status1` (engineer `a349875a26b274747`), `refgone` (engineer
+  `a22e52ff0dbc17ed4`; merged `main` at 22:01; N-158 to build), `solver1` (engineer
+  `aab6fa6ab45807002`; code committed 19:31, its whole runs going), `smalls1`.
+- **Waiting for a place:** reviewer Z for `solver1`, then `close1`; reviewer AG's delta
+  of `refgone`, then `redraw1`; reviewer AI's delta of `status1`; a review of
+  `sketch10`. Decisions run to N-159.
