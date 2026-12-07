@@ -220,9 +220,76 @@ impl Drawing {
     pub(crate) fn typed_passes_the_start(&self) -> bool {
         let (Some(&start), Some(p)) = (self.corners.first(), self.pointer) else { return false };
         let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        let _ = p;
         self.tool == SketchTool::Line && self.typed_next_makes() && (curved || self.corners.len() >= 3)
-            && distance(p, start) <= self.reach
+            && self.blank_point() == start && !self.cue_refuses()
             && !matches!(self.shown_next(), Some(Next::Line(line)) if line.to == start)
+    }
+
+    /// Where a click with the field blank would put its point: as the view answered for the
+    /// pointer when the cue was made (`set_blank_at`), else the pointer.
+    pub(crate) fn blank_point(&self) -> P2 {
+        self.blank_at.or(self.pointer).or(self.corners.last().copied()).unwrap_or_default()
+    }
+
+    /// The view's answer for a click with the field blank where the pointer is now (N-150).
+    pub fn set_blank_at(&mut self, at: Option<P2>) {
+        self.blank_at = at;
+    }
+
+    /// Whether the pointer is placed free (Alt), as the view and the keys last said.
+    pub fn pointer_free(&self) -> bool {
+        self.pointer_free
+    }
+
+    /// A click of the Line's straight stage placed something at `p`: the place of the chain's
+    /// last click, which the pointer has not yet left (N-149, rule 1).
+    pub fn clicked_at(&mut self, p: P2) {
+        if self.tool == SketchTool::Line && self.in_progress() && !self.arc_armed() {
+            self.last_click = Some(p);
+            self.near_last_click = true;
+        }
+    }
+
+    /// The place of the chain's last click while the pointer has not left its reach.
+    pub fn near_last_click(&self) -> Option<P2> {
+        self.last_click.filter(|_| self.near_last_click)
+    }
+
+    /// The pointer has left the reach of the last click: a click there places again.
+    pub fn left_last_click(&mut self) {
+        self.near_last_click = false;
+    }
+
+    /// The words of a click of the Line's straight stage, with the field blank, that would put
+    /// its point at `at` and makes nothing there; `None` where it makes something (N-149,
+    /// N-150). The click says them, and so does the cue before it.
+    pub(crate) fn blank_click_refusal(&self, at: P2) -> Option<String> {
+        if self.tool != SketchTool::Line || !matches!(self.arc_stage, ArcStage::Straight) { return None; }
+        let (&start, &last) = self.corners.first().zip(self.corners.last())?;
+        if self.near_last_click || at == last {
+            return Some(STAY.into());
+        }
+        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        if at == start {
+            return (!curved && self.corners.len() < 3).then(|| "A line outline needs at least three corners".into());
+        }
+        self.corners.contains(&at).then(|| "That corner is already in this chain".into())
+    }
+
+    /// Whether a click with the field blank where the pointer is makes nothing (N-149, rule 2):
+    /// then no segment is drawn to the pointer and no tie is said, whatever the field holds.
+    pub(crate) fn cue_refuses(&self) -> bool {
+        self.in_progress() && self.blank_click_refusal(self.blank_point()).is_some()
+    }
+
+    /// Whether a click with the field blank where the pointer is closes the outline on its
+    /// first corner (N-149, rule 3).
+    pub(crate) fn blank_click_closes(&self) -> bool {
+        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        self.tool == SketchTool::Line && matches!(self.arc_stage, ArcStage::Straight) && !self.field_makes_next()
+            && self.corners.first() == Some(&self.blank_point()) && (curved || self.corners.len() >= 3)
+            && !self.cue_refuses()
     }
 
     /// The next segment as the cue shows it: by the field's text and Alt as they are now.
@@ -230,6 +297,10 @@ impl Drawing {
         self.next_line(if self.takes_line_size() { &self.field } else { "" }, self.pointer_free)
     }
 }
+
+/// What a click says, and its cue before it, where the pointer has not left the place of the
+/// chain's last click or rests on the last corner: it places nothing (N-149, rule 1).
+pub(crate) const STAY: &str = "A click here places nothing: move the pointer to the next corner";
 
 /// The words of an act the field's text refuses, said before it and by a click: the field's
 /// own words, and that Escape takes the text back (N-148).

@@ -312,10 +312,13 @@ impl App {
                             }
                         }
                         let free = snap == solid_viewport::Snap::Free;
+                        e.reported = Some((raw, point, snap, reach));
                         // With a size in the field a click is its Return (N-147): read the field
-                        // as the click finds it.
+                        // as the click finds it; and whether the pointer has left the last click.
                         let field = self.ui.text_input(cx, ids!(sketch_size)).text();
                         e.drawing.set_field(&field);
+                        self.place_the_cue(cx);
+                        let e = self.s.editor.as_mut().unwrap();
                         // What the click lands on, decided by the document as the hover was
                         // (N-095): the place and its ties, never worked out again below.
                         let on = if e.drawing.tool == SketchTool::Trim { None } else { self.s.on_curve_at(raw, point, reach, snap) };
@@ -333,6 +336,7 @@ impl App {
                         if e.drawing.field_makes_next() {
                             // The typed segment, tied to nothing the pointer is on.
                             let effect = e.drawing.place_landed(point, reach, sketch_tools::Placement { point: None, free }, Vec::new(), Vec::new());
+                            if effect == Effect::Preview { e.drawing.clicked_at(point); }
                             if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
                             self.drawing_effect(cx, effect);
                             continue;
@@ -352,7 +356,9 @@ impl App {
                         // origin is at the origin; every curve it lands on is a tie (N-093).
                         let ties = on.map_or_else(Vec::new, |on| on.ties.into_iter()
                             .filter(|t| matches!(t, sketch_tools::on_curve::Tie::Curve(_) | sketch_tools::on_curve::Tie::Axis(_))).collect());
+                        let straight = !e.drawing.arc_armed();
                         let effect=e.drawing.place_landed(point,reach,placement,ties,part);
+                        if effect == Effect::Preview && straight { e.drawing.clicked_at(point); }
                         self.drawing_effect(cx, effect);
                     } else if self.replaying_input() {
                         self.status(cx, "The sketch has been closed. Edit it to use the sketch click");
@@ -406,7 +412,10 @@ impl App {
     pub(super) fn sketch_hover_at(&mut self, cx: &mut Cx, raw: [f64; 2], point: [f64; 2], snap: solid_viewport::Snap, reach: f64) {
         let on = self.s.on_curve_at(raw, point, reach, snap);
         let point = on.as_ref().map_or(point, |on| on.at);
-        if let Some(e) = self.s.editor.as_mut() { e.drawing.set_reach(reach, snap == solid_viewport::Snap::Free); }
+        if let Some(e) = self.s.editor.as_mut() {
+            e.drawing.set_reach(reach, snap == solid_viewport::Snap::Free);
+            e.reported = Some((raw, point, snap, reach));
+        }
         let shown = self.s.editor.as_mut().map(|e| std::mem::replace(&mut e.on_curve, on.clone()));
         self.hover_sketch(cx, point);
         // Named on every hover that lands on something: another message (a click's, an Undo's)

@@ -376,6 +376,12 @@ impl App {
     pub(super) fn view_snap_points(&self) -> Option<Vec<solid_engine::P2>> {
         let e = self.s.editor.as_ref()?;
         if e.drawing.field_makes_next() { return Some(Vec::new()); }
+        self.blank_snap_points()
+    }
+    /// The points the view snaps a click to when the field is blank (N-150): the list it is
+    /// given then, and the one the cue asks it with for what such a click would land on.
+    pub(super) fn blank_snap_points(&self) -> Option<Vec<solid_engine::P2>> {
+        let e = self.s.editor.as_ref()?;
         let mut points=e.snap_points(&self.s.doc);
         if e.drag.is_none() {
             if let Some(pose)=self.s.display_pose(e.id) {
@@ -418,11 +424,49 @@ impl App {
         let snapped = !e.drawing.field_makes_next();
         e.drawing.set_field(&field);
         if snapped == e.drawing.field_makes_next() { self.update_snap_points(cx); }
+        self.place_the_cue(cx);
         let e = self.s.editor.as_ref().unwrap();
         let status = e.drawing.status();
         let status = self.on_curve_status(status);
         if !held { self.status(cx, &status); }
         self.show_preview(cx);
+    }
+    /// What the pointer is near and what a click there would land on, worked out anew for the
+    /// cue (N-149, rule 3; N-150): whether it has left the last click's reach, where a click with
+    /// the field blank puts its point and what it ties it to. The view answers by its own snap
+    /// rule, asked with the points it is given when the field is blank; where it has no pointer
+    /// (no window), its last report stands in.
+    pub(super) fn place_the_cue(&mut self, cx: &mut Cx) {
+        let Some(e) = self.s.editor.as_ref().filter(|e| e.drawing.in_progress()) else { return };
+        let view = self.ui.solid_viewport(cx, ids!(viewport));
+        let reported = e.reported;
+        // Rule 1: the pointer leaves the last click's reach where the view no longer snaps it
+        // there; without a view, where its report is no longer that place.
+        if let Some(last) = e.drawing.near_last_click() {
+            let near = match view.sketch_pointer_hit(&[last], false) {
+                Some((_, snap, _)) => snap == solid_viewport::Snap::Point(0),
+                None => reported.is_none_or(|(_, point, _, _)| point == last),
+            };
+            if !near { self.s.editor.as_mut().unwrap().drawing.left_last_click(); }
+        }
+        let alt = self.s.editor.as_ref().unwrap().drawing.pointer_free();
+        let points = self.blank_snap_points().unwrap_or_default();
+        let hit = match view.sketch_pointer_hit(&points, alt) {
+            Some((point, snap, reach)) => Some((view.unsnapped_sketch_pointer().unwrap_or(point), point, snap, reach)),
+            // No window: the report, and Alt as the keys last said (the view places free then).
+            None => reported.map(|(raw, point, snap, reach)| if alt { (raw, raw, solid_viewport::Snap::Free, reach) } else { (raw, point, snap, reach) }),
+        };
+        let Some((raw, point, snap, reach)) = hit else { return };
+        let e = self.s.editor.as_ref().unwrap();
+        // A corner of the chain is not in the document yet: a click there is the drawing's.
+        let on = if e.drawing.is_corner(point) { None } else { self.s.on_curve_at(raw, point, reach, snap) };
+        let at = on.as_ref().map_or(point, |on| on.at);
+        let e = self.s.editor.as_mut().unwrap();
+        // With the field blank the pointer is where that click lands; a typed size keeps the
+        // pointer the view reported, which shows only a direction.
+        if !e.drawing.field_makes_next() && e.drawing.next_click_places_point() { e.drawing.hover(at); }
+        e.drawing.set_blank_at(Some(at));
+        e.on_curve = on.filter(|_| !e.drawing.cue_refuses());
     }
     /// What the next act ties its point to, said by the status's tail and lit as the marker:
     /// what the pointer is on, where that act is a click; nothing where the field's size makes
@@ -436,6 +480,12 @@ impl App {
     /// tied to nothing (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
+        // Where a click with the field blank makes nothing, neither form of the tail is said:
+        // the status says what that click does (N-149, rule 2).
+        if e.drawing.in_progress() && e.drawing.cue_refuses() { return status; }
+        // A point of the sketch joined by a Line's click ends the line (N-149, rule 3).
+        let ends = e.drawing.tool == SketchTool::Line && e.drawing.in_progress();
+        let joins = |on: &sketch_tools::on_curve::OnCurve| ends && on.point().is_some();
         // With a size typed the end goes where the size puts it: where a click with the field
         // empty would have tied the point, or closed the chain, say that (N-148, D2).
         if e.drawing.typed_next_makes() {
@@ -445,13 +495,18 @@ impl App {
             }
             if let Some(on) = e.on_curve.as_ref() {
                 let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
-                return format!("{status}. {TYPED_SIZE_USED} place the point {words}");
+                let end = if joins(on) { ", and end the line" } else { "" };
+                return format!("{status}. {TYPED_SIZE_USED} place the point {words}{end}");
             }
             return status.to_owned();
         }
+        if e.drawing.in_progress() && e.drawing.blank_click_closes() {
+            return format!("{}. A click here closes the outline", status.trim_end_matches('.'));
+        }
         let Some(on) = self.next_point_on() else { return status };
         let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
-        format!("{}. The point goes {words}{ON_CURVE_KEY}", status.trim_end_matches('.'))
+        let end = if joins(on) { ", and the line ends there" } else { "" };
+        format!("{}. The point goes {words}{end}{ON_CURVE_KEY}", status.trim_end_matches('.'))
     }
     /// The curve under the pointer has changed: light it, and name it before the first click
     /// of a tool too. `was` says a curve was named before, so the tool's words come back.
@@ -515,14 +570,19 @@ impl App {
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
                 let status = e.drawing.status();
+                self.update_snap_points(cx);
+                // The cue after the act, made whole as any other is (N-149, rule 3).
+                self.place_the_cue(cx);
+                let e = self.s.editor.as_ref().unwrap();
+                let status = if e.drawing.in_progress() { self.on_curve_status(e.drawing.status()) } else { status };
                 self.status(cx, &status);
                 self.refresh_title(cx);
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
-                self.update_snap_points(cx);
                 return;
             }
             Effect::Say(message) => {
+                self.place_the_cue(cx);
                 self.status(cx, &message);
                 self.refresh_title(cx);
                 self.show_preview(cx);

@@ -68,6 +68,13 @@ pub struct Drawing {
     pointer_free: bool,
     /// The Size field's text: with a text in it the next act is its Return, not a click (N-140).
     field: String,
+    /// Where the chain's last click was (a typed click's corner is elsewhere, N-147), and
+    /// whether the pointer has not yet left the view's snap reach of it (N-149, rule 1).
+    last_click: Option<P2>,
+    near_last_click: bool,
+    /// Where a click with the field blank would put its point, as the view answers for the
+    /// pointer now (N-150); none where it was not asked, and then the pointer.
+    blank_at: Option<P2>,
 }
 
 fn distance(a: P2, b: P2) -> f64 {
@@ -153,6 +160,10 @@ impl Drawing {
                 return self.complete(self.two_point(a, p));
             }
             let from = *self.corners.last().unwrap();
+            // A click that makes nothing here says so, as its cue did (N-149, N-150).
+            if let Some(why) = self.blank_click_refusal(p) {
+                return Effect::Say(why);
+            }
             if p != a && p != from && self.corners.contains(&p) {
                 return Effect::Say("That corner is already in this chain".into());
             }
@@ -187,9 +198,6 @@ impl Drawing {
             if p == a {
                 return self.close();
             }
-            if Some(&p) == self.corners.last() {
-                return Effect::Say("Choose a different corner".into());
-            }
             self.segments.push(Segment::Line { to: p });
         }
         self.corners.push(p);
@@ -197,6 +205,7 @@ impl Drawing {
     }
     pub fn hover(&mut self, p: P2) {
         self.pointer = Some(p);
+        self.blank_at = None;
     }
     /// The snap reach the view reports at the pointer, and whether the pointer is free (Alt).
     pub fn set_reach(&mut self, reach: f64, free: bool) {
@@ -359,6 +368,8 @@ impl Drawing {
         }
         match self.tool {
             // The segment the next act makes, said (N-144).
+            // Where a click makes nothing, what it says (N-149, rule 2; N-150).
+            SketchTool::Line if self.cue_refuses() && !self.field_makes_next() => self.blank_click_refusal(self.blank_point()).unwrap(),
             SketchTool::Line | SketchTool::Path => match self.shown_next() {
                 Some(next::Next::Line(line)) => next::words(&line, self.corners.len()),
                 // With a text in the field, its refusal, and the way out (N-148).
@@ -379,6 +390,7 @@ impl Drawing {
                 // The segment the next act makes, drawn (N-144); none where Return makes none.
                 let next = match self.arc_stage {
                     ArcStage::Through(to) => Some(Segment::Arc { through: p, to }),
+                    _ if self.cue_refuses() && !self.field_makes_next() => None,
                     _ => match self.shown_next() {
                         Some(next::Next::Line(line)) => Some(Segment::Line { to: line.to }),
                         _ => None,
@@ -537,9 +549,11 @@ mod tests {
     fn line_status_uses_singular_for_the_first_corner() {
         let mut d = Drawing::default();
         d.click([1., 2.], 1.);
-        assert_eq!(d.status(), "Segment 0 mm, 1 corner");
+        d.hover([1., 5.]);
+        assert_eq!(d.status(), "Segment 3 mm, vertical, 1 corner");
         d.click([4., 6.], 1.);
-        assert_eq!(d.status(), "Segment 0 mm, 2 corners");
+        d.hover([4., 9.]);
+        assert_eq!(d.status(), "Segment 3 mm, vertical, 2 corners");
     }
     #[test]
     fn a_line_closes_on_return_or_its_first_corner_and_backspace_retracts_one_corner() {
@@ -835,6 +849,8 @@ mod trial_tests;
 mod typed_click_tests;
 #[cfg(test)]
 mod shape_tests;
+#[cfg(test)]
+mod stay_tests;
 
 #[cfg(test)]
 mod key_order_tests {

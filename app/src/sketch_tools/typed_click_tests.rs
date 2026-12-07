@@ -92,8 +92,10 @@ fn f3_a_click_with_50_typed_makes_the_50_and_empties_the_field() {
     assert_eq!(status(&cx, &app), "Segment 50 mm, horizontal, 1 corner");
     click(&mut cx, &mut app, [30., 2.]);
     assert_eq!(field(&mut cx, &app), "");
-    // The next cue, before the pointer moves: a click where it is, from the new corner.
-    assert_eq!(status(&cx, &app), "Segment 20.1 mm at 174.289 degrees, 2 corners");
+    // The next cue, before the pointer moves: a click where it is places nothing until the
+    // pointer has left the place of the click (N-149, rule 2; it said "Segment 20.1 mm at
+    // 174.289 degrees", and a slow second click made that segment).
+    assert_eq!(status(&cx, &app), super::next::STAY);
     assert_eq!(hover(&mut cx, &mut app, [80., 30.]), "Segment 42.426 mm at 45 degrees, 2 corners");
     app.sketch_key(&mut cx, KeyCode::Escape, false);
     let (end, tied) = last_end(&app, id);
@@ -162,12 +164,12 @@ const KEY: &str = "; hold Alt to place it free";
 fn f1_on_a_point_a_typed_length_says_and_lights_no_tie() {
     let typed = f1_step([30., 2.], "50");
     // What the click would have tied it to, said as set aside (N-148).
-    assert!(typed.status.starts_with("Segment 50 mm, horizontal, 1 corner. The typed size is used; empty the Size field to place the point on Point ") && typed.status.ends_with(", at (30, 2)"), "{}", typed.status);
+    assert!(typed.status.starts_with("Segment 50 mm, horizontal, 1 corner. The typed size is used; empty the Size field to place the point on Point ") && typed.status.ends_with(", at (30, 2), and end the line"), "{}", typed.status);
     assert!(!typed.lit);
     assert!(near(typed.end, [50., 0.]) && !typed.tied, "{:?}", typed.end);
     let clicked = f1_step([30., 2.], "");
     assert!(clicked.status.starts_with("Segment 30.067 mm at 3.814 degrees, 1 corner. The point goes on Point "), "{}", clicked.status);
-    assert!(clicked.status.ends_with(&format!(", at (30, 2){KEY}")), "{}", clicked.status);
+    assert!(clicked.status.ends_with(&format!(", at (30, 2), and the line ends there{KEY}")), "{}", clicked.status);
     assert!(clicked.lit);
     assert!(near(clicked.end, [30., 2.]) && clicked.tied, "{:?}", clicked.end);
 }

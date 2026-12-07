@@ -164,10 +164,11 @@ fn agrees(cell: &Cell, text: &str) -> Result<(), String> {
             let want = oracle(*end, *dir);
             if cell.status != want { return Err(format!("status {:?}, the made segment says {want:?}", cell.status)); }
         }
-        // A click on the corner it starts from makes nothing; the cue says a segment of 0 mm
-        // (listed as known: the click's own refusals are not worked out before it).
-        Err(_) if cell.clicked => {
-            if !cell.status.starts_with("Segment 0 mm, ") { return Err(format!("status {:?} for a click that makes nothing", cell.status)); }
+        // A click on the corner it starts from makes nothing; the cue says the click's own
+        // words and draws no segment (N-149, rule 2; it said "Segment 0 mm").
+        Err(words) if cell.clicked => {
+            if cell.status != *words { return Err(format!("status {:?} for a click that says {words:?}", cell.status)); }
+            if cell.shown.is_some() { return Err(format!("a preview {:?} where a click makes nothing", cell.shown)); }
         }
         Err(words) => {
             if cell.shown.is_some() { return Err(format!("a preview {:?} where Return makes nothing", cell.shown)); }
@@ -278,7 +279,9 @@ fn af_row_alt_held_while_hovering_50_typed() {
 
 #[test]
 fn af_row_pointer_snapped_onto_the_start() {
-    row(AF, false, [0., 0.], "", "Segment 0 mm, 1 corner", Err("A line outline needs at least three corners"))
+    // On the only corner, which is the last: a click places nothing, and the cue says so
+    // (N-149, rule 2; it said "Segment 0 mm" and the click "needs at least three corners").
+    row(AF, false, [0., 0.], "", super::next::STAY, Err(super::next::STAY))
 }
 
 #[test]
