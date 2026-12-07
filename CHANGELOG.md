@@ -131,20 +131,26 @@ engineer who did not write it before it merged (decision N-101).
 - *A Fillet on one of two pieces of a rim after a line is drawn again* (N-146). After Line
   2 of the link is deleted and drawn again, Fillet 1 asks for its pick once, "Fillet 1:
   Extrude 1 edge (Arc 1 / top) has split. The saved pick needs a replacement.", and every
-  other row builds; before, seven and more rows failed. Pick the rim again in Edges.
+  other row builds; before, seven and more rows failed. Pick the rim again in Edges (Take
+  Away Lost, then a click on each half of the rim, Finish): every row builds and the link
+  is what it was before the line was drawn again, 58163.491 mm3.
 - *Delete's bar* (N-142). Delete names a row as built on what goes only when what makes
   one of the two faces of its edge goes; what made a face at an edge's end going no longer
-  holds the row, which is rebuilt and finds its edge or says why. The delete table now
+  holds the row, which is rebuilt and finds its edge or says why. Review J's finding 14
+  (a Chamfer named for the cutter's face at its edge's end) is withdrawn with it: the
+  cutter deleted, the Chamfer builds on the whole edge, by a hand figure. The delete table now
   puts the bar against the build in every cell: of 106 cells, the bar names a row that
   then builds in 8 (9 before: the Chamfer on an edge whose end stood on a box a Union put
   on top, which builds, is no longer named), and a row fails that it did not name in 2 (2
-  before). With this taken out, 2 cells of the table fail. Held by `crates/model/tests/refgone.rs`: 96 cells generated from the lists of
+  before). With this taken out, 2 cells of the table fail.
+- *Held by* `crates/model/tests/refgone.rs`: 96 cells generated from the lists of
   the designer's three parts and their everyday edits, each asserting which rows build,
   the words of each that does not and the volume as the window writes it, and the cells
   N-135 adds (a piece cut away with the face at its end: refused, nothing rounded; an end
   clipped; a telling end redrawn; two picks that find one edge; a save and reopen in the
   middle of five edits). With the repair taken out, 11 of the 96 cells and 5 of the 7 other
-  tests fail. One cell of the delete table changes with it: a Chamfer on an edge whose end
+  tests fail; with the rim that became whole taken out, 2 of the 96 cells and the 2 tests of
+  the link's window sketch on a whole rim fail. One cell of the delete table changes with it: a Chamfer on an edge whose end
   stood on a box a Union put on top now builds when that Union alone is deleted, since the
   edge between the same two faces is still there.
 - *Left as known*. A Fillet with one pick on one of two pieces of a rim, told from the
