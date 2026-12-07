@@ -941,6 +941,55 @@ fn a_notice_is_said_in_the_take_the_tree_shows_it_while_a_long_build_is_pending_
     notice_said_in_the_take_the_tree_shows_it(&NOTICES[2]);
 }
 
+/// N-163: New's question to discard unsaved changes is a question like Delete's. While it
+/// stands, at every take of a failure arriving in every order, the bar reads the question's
+/// words alone and the tree marks the failed row; the second New still discards; another
+/// command ends the question, and its receipt says the health.
+#[test]
+fn new_s_question_keeps_the_bar_while_a_failure_arrives_in_every_order() {
+    let new = Command::Discard(crate::state::Discard::New);
+    let question = "This document has unsaved changes. Click New again to discard them";
+    let mut faults = Vec::new();
+    let mut cells = 0;
+    for answered in [true, false] {
+        for order in orders::orders(1) {
+            let label = format!("{} by {order:?}", if answered { "answered by New" } else { "ended by Hide" });
+            let (mut cx, mut app) = bracket();
+            app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+            app.s.gate_release(Answer::History);
+            app.s.gate_hold_all();
+            type_size(&mut app, &mut cx, CHAMFER, "15");
+            if app.command(&mut cx, new) { faults.push(format!("{label}: the first New discarded")); continue; }
+            cells += 1;
+            let mut seen = orders::round_in_order(&mut app, &mut cx, order, 1);
+            seen.extend(round(&mut app, &mut cx));
+            for (status, _) in &seen {
+                if status != question { faults.push(format!("{label}: while the question stands the bar reads: {status}")); }
+            }
+            let failed = |app: &App| app.s.tree_rows().iter().any(|r| r.name.starts_with("Chamfer 1 (failed"));
+            if !failed(&app) { faults.push(format!("{label}: the tree does not mark Chamfer 1 failed")); }
+            if answered {
+                if !app.command(&mut cx, new) { faults.push(format!("{label}: the failure disarmed the question")); }
+                if !app.s.doc.items().is_empty() { faults.push(format!("{label}: the second New did not discard")); }
+                continue;
+            }
+            let root = crate::combine::root_of(&app.s.doc, CHAMFER).map(|r| r.id);
+            let Some(root) = root else { faults.push(format!("{label}: no part")); continue };
+            app.command(&mut cx, Command::Visibility(root, false));
+            // Hide is an edit: its receipt and the health of the rows its round settles on.
+            settled(&mut app, &mut cx);
+            let status = app.ui.label(&cx, ids!(status)).text();
+            if app.s.confirm_discard.is_some() { faults.push(format!("{label}: Hide left the question armed")); }
+            if !status.starts_with("Hidden ") || status.matches("Chamfer 1 failed").count() != 1 {
+                faults.push(format!("{label}: the command that ends the question does not say the health: {status}"));
+            }
+            if app.s.doc.items().is_empty() { faults.push(format!("{label}: Hide discarded the document")); }
+        }
+    }
+    eprintln!("new's question: {cells} cells, {} faults", faults.len());
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
 /// The twofail steps of review AD's finding 1, each status beside the tree (for the hand-back).
 #[test]
 fn twofail_steps_status_by_status() {

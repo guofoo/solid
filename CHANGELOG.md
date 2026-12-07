@@ -350,11 +350,15 @@ engineer who did not write it before it merged (decision N-101).
   - A hidden part is not said to show anything: "Hidden Part 2. Fillet 2 failed. The face of
     Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm. Part 2 is hidden" where
     the status said "... Showing Box 2" (review AI, finding 2).
-  - While a sketch is open or Delete's question stands, the bar is
-    theirs: no part's health follows a sketch's words or a question. The tree marks the rows
-    throughout, and the command that ends the sketch or answers the question says the health
-    again (N-159, an exception to N-137 (ii); before, every part but the one being sketched
-    was said after each cue).
+  - While a sketch is open, Delete's question stands or a question to discard unsaved
+    changes stands ("This document has unsaved changes. Click New again to discard them"),
+    the bar is theirs: no part's health follows a sketch's words or a question, whatever
+    answers arrive. The tree marks the rows throughout, and the command that ends the sketch
+    or answers the question says the health again, where a document is left to say it of
+    (N-159, N-163, an exception to N-137 (ii); before, every part but the one being sketched
+    was said after each cue, and a failure arriving after the first New was said after the
+    question's words). A failure arriving between the two presses of New still does not
+    disarm the second.
 - Nothing cuts, searches or replaces a sentence after it is made. What the command's words
   already say of a row (its failure, its count, Delete's "Shift+Delete removes the whole
   part", which is shown only while nothing follows it, and counts as shown only once it has
