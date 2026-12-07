@@ -281,7 +281,8 @@ fn af_row_alt_held_while_hovering_50_typed() {
 fn af_row_pointer_snapped_onto_the_start() {
     // On the only corner, which is the last: a click places nothing, and the cue says so
     // (N-149, rule 2; it said "Segment 0 mm" and the click "needs at least three corners").
-    row(AF, false, [0., 0.], "", super::next::STAY, Err(super::next::STAY))
+    let stay = super::next::stay(1);
+    row(AF, false, [0., 0.], "", &stay, Err(&stay))
 }
 
 #[test]

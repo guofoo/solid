@@ -95,7 +95,7 @@ fn f3_a_click_with_50_typed_makes_the_50_and_empties_the_field() {
     // The next cue, before the pointer moves: a click where it is places nothing until the
     // pointer has left the place of the click (N-149, rule 2; it said "Segment 20.1 mm at
     // 174.289 degrees", and a slow second click made that segment).
-    assert_eq!(status(&cx, &app), super::next::STAY);
+    assert_eq!(status(&cx, &app), super::next::stay(2));
     assert_eq!(hover(&mut cx, &mut app, [80., 30.]), "Segment 42.426 mm at 45 degrees, 2 corners");
     app.sketch_key(&mut cx, KeyCode::Escape, false);
     let (end, tied) = last_end(&app, id);

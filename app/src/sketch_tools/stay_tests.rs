@@ -16,7 +16,7 @@ use makepad_widgets::*;
 use solid_engine::{Constraint, Curve, Plane, P2};
 use solid_model::ItemId;
 use solid_viewport::{Snap, SolidViewportWidgetRefExt, ViewportAction};
-use super::next::STAY;
+use super::next::stay;
 
 const REACH: f64 = 8. / 3.288;
 const KEY: &str = "; hold Alt to place it free";
@@ -280,7 +280,7 @@ fn cell(text: Field, place: Place, act: Act) -> Result<(), String> {
             // A double click ends the chain; a slow second click where the first was makes nothing.
             match act {
                 Act::Double if !ends && open_after => return fail("the double click left the chain open".into()),
-                Act::TwoSlow if !ends && second.as_deref() != Some(STAY) => return fail("the slow second click made something".into()),
+                Act::TwoSlow if !ends && second != Some(stay(corners + 1)) => return fail("the slow second click made something".into()),
                 _ => {}
             }
         }
@@ -321,7 +321,8 @@ fn where_a_click_makes_nothing_the_cue_says_so_and_draws_nothing() {
     for place in [Place::Last, Place::AfterClick, Place::AfterSquared, Place::AfterTyped] {
         let (cx, app, ..) = set_up(place);
         let cue = cue(&cx, &app);
-        assert_eq!((cue.status.as_str(), cue.end), (STAY, None), "{place:?}");
+        let corners = drawing(&app).corners.len();
+        assert_eq!((cue.status, cue.end), (stay(corners), None), "{place:?}");
         assert!(app.next_point_on().is_none(), "{place:?}");
     }
 }
@@ -338,8 +339,8 @@ fn e1a_on_the_last_corner_the_typed_size_says_no_tie() {
     assert_eq!(status(&cx, &app), "Segment 50 mm at 0 degrees, 2 corners");
     app.sketch_key(&mut cx, KeyCode::Escape, false);
     assert_eq!(field(&mut cx, &app), "");
-    assert_eq!(status(&cx, &app), STAY);
-    assert_eq!(press(&mut cx, &mut app, [20., 0.], false), STAY);
+    assert_eq!(status(&cx, &app), stay(2));
+    assert_eq!(press(&mut cx, &mut app, [20., 0.], false), stay(2));
     assert!(in_progress(&app));
     finish(&mut cx, &mut app);
     let chain = lines(&app, id);
@@ -356,8 +357,8 @@ fn e1b_on_the_only_corner_the_typed_size_says_no_tie() {
     type_in(&mut cx, &mut app, "50");
     assert_eq!(status(&cx, &app), "Segment 50 mm at 0 degrees, 1 corner");
     app.sketch_key(&mut cx, KeyCode::Escape, false);
-    assert_eq!(status(&cx, &app), STAY);
-    assert_eq!(press(&mut cx, &mut app, [0., 0.], false), STAY);
+    assert_eq!(status(&cx, &app), stay(1));
+    assert_eq!(press(&mut cx, &mut app, [0., 0.], false), stay(1));
     assert_eq!(drawing(&app).corners.len(), 1);
 }
 
@@ -375,9 +376,9 @@ fn e2_after_a_typed_click_on_a_point_the_cue_says_what_the_next_click_does() {
     hover(&mut cx, &mut app, [30., 2.]);
     type_in(&mut cx, &mut app, "50");
     press(&mut cx, &mut app, [30., 2.], false);
-    assert_eq!(status(&cx, &app), STAY);
+    assert_eq!(status(&cx, &app), stay(2));
     assert!(app.next_point_on().is_none());
-    assert_eq!(press(&mut cx, &mut app, [30., 2.], false), STAY);
+    assert_eq!(press(&mut cx, &mut app, [30., 2.], false), stay(2));
     assert_eq!(drawing(&app).corners.len(), 2);
     hover(&mut cx, &mut app, AWAY);
     let said = hover(&mut cx, &mut app, [30., 2.]);
@@ -402,8 +403,8 @@ fn e3_two_slow_clicks_with_a_size_typed_make_one_segment() {
     type_in(&mut cx, &mut app, "50");
     hover(&mut cx, &mut app, [20., 30.]);
     press(&mut cx, &mut app, [20., 30.], false);
-    assert_eq!(status(&cx, &app), STAY);
-    assert_eq!(press(&mut cx, &mut app, [20., 30.], false), STAY);
+    assert_eq!(status(&cx, &app), stay(3));
+    assert_eq!(press(&mut cx, &mut app, [20., 30.], false), stay(3));
     assert!(in_progress(&app));
     finish(&mut cx, &mut app);
     let chain = lines(&app, id);
@@ -451,8 +452,8 @@ fn alt_a_free_click_that_has_not_left_the_last_click_places_nothing() {
     click(&mut cx, &mut app, [20., 0.]);
     let alt = KeyEvent { key_code: KeyCode::Alt, modifiers: KeyModifiers { alt: true, ..Default::default() }, is_repeat: false, time: 0. };
     app.handle_event(&mut cx, &Event::KeyDown(alt));
-    assert_eq!(status(&cx, &app), STAY);
-    assert_eq!(press_as(&mut cx, &mut app, [20., 0.], Snap::Free, false), STAY);
+    assert_eq!(status(&cx, &app), stay(2));
+    assert_eq!(press_as(&mut cx, &mut app, [20., 0.], Snap::Free, false), stay(2));
     hover_as(&mut cx, &mut app, AWAY, Snap::Free);
     hover_as(&mut cx, &mut app, [20.3, 0.4], Snap::Free);
     press_as(&mut cx, &mut app, [20.3, 0.4], Snap::Free, false);

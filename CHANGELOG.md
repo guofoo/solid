@@ -70,7 +70,8 @@ engineer who did not write it before it merged (decision N-101).
   with the field empty whose pointer has not left the place of the chain's last click (the
   8 pixels the view snaps to a point within, the reach that already made a click on the last
   corner a click on that corner) places nothing, with Alt held or not, and the status says
-  so before it and after: "A click here places nothing: move the pointer to the next corner".
+  so before it and after, after the count of corners: "2 corners. A click here places
+  nothing: move the pointer to the next corner" (it said "Segment 0 mm, 2 corners").
   The same is said, with no segment drawn to the pointer, where the pointer rests on the last
   corner. Before, with a size typed, a slow second click where the first was drew a segment
   back over the typed one (two clicks at (20, 30) after a typed 50 made (20, 0)-(20, 50) and

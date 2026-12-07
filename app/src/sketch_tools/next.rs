@@ -268,7 +268,7 @@ impl Drawing {
         if self.tool != SketchTool::Line || !matches!(self.arc_stage, ArcStage::Straight) { return None; }
         let (&start, &last) = self.corners.first().zip(self.corners.last())?;
         if self.near_last_click || at == last {
-            return Some(STAY.into());
+            return Some(stay(self.corners.len()));
         }
         let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
         if at == start {
@@ -301,6 +301,12 @@ impl Drawing {
 /// What a click says, and its cue before it, where the pointer has not left the place of the
 /// chain's last click or rests on the last corner: it places nothing (N-149, rule 1).
 pub(crate) const STAY: &str = "A click here places nothing: move the pointer to the next corner";
+
+/// The words of `STAY` after the count of corners, as the status counts them while a chain is
+/// drawn ("2 corners. A click here places nothing: ...").
+pub(crate) fn stay(corners: usize) -> String {
+    format!("{corners} {}. {STAY}", if corners == 1 { "corner" } else { "corners" })
+}
 
 /// The words of an act the field's text refuses, said before it and by a click: the field's
 /// own words, and that Escape takes the text back (N-148).
