@@ -611,9 +611,10 @@ impl Document {
         candidate.begin_group();
         let value = edit(&mut candidate)?;
         candidate.end_group();
-        if candidate.revision() != before {
-            let taken = self.take_sketch_edit(id, candidate);
-            debug_assert!(taken, "a copy cut here is of this document as it stands");
+        if candidate.revision() != before && !self.take_sketch_edit(id, candidate) {
+            // The copy was cut here, so only an edit that changed more than this sketch, in
+            // more than one step, is refused: said, rather than any of it dropped.
+            return Err("The edit changed more than this sketch, and was not made.".into());
         }
         Ok(value)
     }
@@ -622,10 +623,19 @@ impl Document {
     /// this document unchanged since) as this document's own: the sketch's row, its undo step's
     /// name and motions, and the allocators that handed out its ids. A tool that solved an edit on
     /// a copy to ask a question takes that copy rather than solving the same edit again (N-156).
-    /// A copy that was not cut from this document as it now stands (another document's, or
-    /// this one's before a later change, Undo or Redo) is refused, changing nothing: false.
+    /// The copy must hold one edit (one undo step) of sketch `id` and nothing else. Refused,
+    /// changing nothing (false): a copy that was not cut from this document as it now stands
+    /// (another document's, or this one's before a later change, Undo or Redo); one on which
+    /// another row was changed, or another sketch's ids handed out; one holding more than one
+    /// step (review Z: another sketch's edit was dropped while its id counters were kept, and
+    /// two steps were named after the last).
     pub fn take_sketch_edit(&mut self, id: ItemId, mut candidate: Document) -> bool {
-        if candidate.cut_from != Some(self.revision()) { return false; }
+        if candidate.cut_from != Some(self.revision()) || candidate.undo.len() > 1 { return false; }
+        fn others(d: &Document, id: ItemId) -> impl Iterator<Item = &Item> { d.items.iter().filter(move |item| item.id != id) }
+        let other_ids = |d: &Document| d.sketch_ids.iter().filter(|(k, _)| **k != id).map(|(k, v)| (*k, *v)).collect::<std::collections::BTreeMap<_, _>>();
+        if candidate.items.len() != self.items.len() || !others(&candidate, id).eq(others(self, id)) || other_ids(&candidate) != other_ids(self) {
+            return false;
+        }
         let Some(result) = candidate.item(id).cloned() else { return false };
         if self.change(id, |item| *item = result) {
             if let Some(step) = candidate.undo.pop_back() {
