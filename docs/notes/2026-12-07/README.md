@@ -1049,3 +1049,37 @@ tree) count for `6a63bd06`.
 - **Places, five:** the release check; review AG; the engineers of `refgone2`,
   `close2`, `smalls1` (the three and the reviewer read and write, and start no
   build, test or app).
+
+## State at 15:13 by the clock: THE OWNER PAUSED ALL AGENTS (15:12, "pause all agents"); no agent is started or resumed until the owner says so
+
+- **The owner's word, 15:12: "pause all agents".** At 15:13 the three agents that were
+  running were stopped by their task's stop: the engineers of `refgone2`, `close2`
+  and `smalls1`. None had a build, a test or an app running (they were standing
+  still for the release check). Reviewers AG, AK and AI had already handed back.
+  **Nothing is resumed or started until the owner says so.**
+- **Where each stopped** (their transcripts are kept; each is resumed by a message):
+  - `refgone2` (`.worktrees/refgone2`, head `4aff3031`): one file changed and not
+    committed, `app/src/edge_edit.rs` (the repair of its item 2 below, written, not
+    run). **Three things it had just sent, unanswered:** (1) the `kept()`/`set()`
+    test waits 900 s because, with `set()`, a refused `apply_repick` in
+    `finish_modifier` (`app/src/finish.rs:525-533`) returns before the edit is
+    ended: Edges stays submitted and input is held for good; latent on `main` (no
+    route found that refuses with `kept()`); it asks whether to repair the refusal
+    branch too (my answer when resumed: yes, as a small repair with its own cell, and
+    the test asserts the stored name first). (2) Its merge `4aff3031` is not clean:
+    `edges_counts_each_kind_of_unheld_end_by_edge` failed in the cut-short run; by
+    reading, entering Edges says the unheld words and does not set the receipt's
+    hold, so `status1`'s health says them again. (3) It reads "not after another
+    row's command" as: once in the row's own receipt, and as health after another
+    row's command, as the table's "short:" cells do (my answer: yes, that is N-165).
+  - `close2` (`.worktrees/v015`, head `3543fbbe`): two files changed and not
+    committed (`relations.rs`, `close_tests.rs`); it was about to build. It may not
+    have read "stand still".
+  - `smalls1` (`.worktrees/v019`): `main` merged, head `89b7fb4c`, clean tree.
+- **The release check of v0.34.2 is not an agent and is still running** (a shell task
+  of mine, since 15:09, on `bd3727bd`; the build and the compile of every test
+  passed; the demos are running). It costs no tokens. The owner was told and asked
+  whether it should be stopped too.
+- **Review AG's sixth read of `refgone2`** (`review-ag-refgone-6.md`): clean on
+  everything it ran; the rule-outs, the head's runs and the merged build are still to
+  do.
