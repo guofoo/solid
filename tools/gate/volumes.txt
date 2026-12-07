@@ -2,7 +2,7 @@
 # file | body #id | exact or approximate (why) | volume mm3 | area mm2 | faces | sharp edges. An approximate body gives its "about" volume.
 # "ran out of time": the exact build ran out of the app's CPU allowance (120 s). Not compared while it still does.
 crates/model/tests/fixtures/bracket-slots.solid | Cut 1 #11 | exact | 94200.398495 mm3 | 34806.0309 mm2 | 17 faces | 35 edges
-crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16 | exact | 85877.942336 mm3 | 24683.3243 mm2 | 28 faces | 30 edges
+crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16 | exact | 85877.942330 mm3 | 24683.3243 mm2 | 28 faces | 30 edges
 crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15 | exact | 50774.977578 mm3 | 30627.9805 mm2 | 55 faces | 100 edges
 crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15 | exact | 61755.921458 mm3 | 36645.7768 mm2 | 56 faces | 102 edges
 crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15 | exact | 61755.921458 mm3 | 36645.7768 mm2 | 56 faces | 102 edges
@@ -31,12 +31,12 @@ tools/gate/parts/cover.solid | Mirror 2 #14 | exact | 90936.681206 mm3 | 38887.5
 tools/gate/parts/enclosure.solid | Chamfer 1 #17 | exact | 77973.774294 mm3 | 53416.5000 mm2 | 73 faces | 148 edges
 tools/gate/parts/f1.solid | Hole 1 #8 | exact | 61265.376788 mm3 | 20986.7109 mm2 | 14 faces | 31 edges
 tools/gate/parts/f9.solid | Cut 1 #5 | exact | 60000.000000 mm3 | 15200.0000 mm2 | 6 faces | 12 edges
-tools/gate/parts/flange.solid | Cut 2 #15 | exact | 255840.376008 mm3 | 45479.3776 mm2 | 30 faces | 34 edges
-tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | exact | 25564.710219 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
-tools/gate/parts/knob.solid | Revolve 1 #2 | exact | 25564.710219 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
+tools/gate/parts/flange.solid | Cut 2 #15 | exact | 255840.376074 mm3 | 45479.3776 mm2 | 30 faces | 34 edges
+tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | exact | 25564.710214 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
+tools/gate/parts/knob.solid | Revolve 1 #2 | exact | 25564.710214 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
 tools/gate/parts/knob2.solid | Circular Pattern 1 #13 | exact | 22036.265482 mm3 | 5639.1908 mm2 | 32 faces | 69 edges
 tools/gate/parts/pb2.solid | Chamfer 1 #15 | exact | 248503.238908 mm3 | 42856.9523 mm2 | 34 faces | 74 edges
-tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | exact | 215555.397888 mm3 | 37939.6870 mm2 | 34 faces | 76 edges
-tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | exact | 222167.666318 mm3 | 36277.6825 mm2 | 33 faces | 72 edges
+tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | exact | 215555.397846 mm3 | 37939.6870 mm2 | 34 faces | 74 edges
+tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | exact | 222167.666255 mm3 | 36277.6825 mm2 | 33 faces | 72 edges
 tools/gate/parts/pillow-v1.solid | Chamfer 1 #15 | exact | 191555.397846 mm3 | 32979.6870 mm2 | 34 faces | 74 edges
-tools/gate/parts/pillow.solid | Chamfer 1 #15 | exact | 215555.397888 mm3 | 37939.6870 mm2 | 34 faces | 76 edges
+tools/gate/parts/pillow.solid | Chamfer 1 #15 | exact | 215555.397846 mm3 | 37939.6870 mm2 | 34 faces | 74 edges

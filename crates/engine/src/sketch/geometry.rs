@@ -46,6 +46,9 @@ impl Curve {
 
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct SketchGeometry {
+    /// The sketch's origin, when it has one: of the fixed points the relations tie into one place,
+    /// its numbers are the ones that place takes (N-119).
+    pub origin: Option<PointId>,
     pub points: Vec<(PointId, P2)>,
     pub curves: Vec<(CurveId, Curve)>,
     pub constraints: Vec<(ConstraintId, Constraint)>,

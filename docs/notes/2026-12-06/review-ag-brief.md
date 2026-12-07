@@ -1,6 +1,6 @@
 # Review AG: `refgone` (a sketch or a Fillet does not call an edge "gone" that is there; decision N-135)
 
-(Draft written before the hand-back: `@HEAD@` and `@CLAIMS@` are filled when it comes.)
+(Sent at 16:34.)
 
 To a fresh reviewer. You are a reviewing engineer on "Solid", a SolidWorks-class 3D CAD
 application in Rust on the Makepad framework. You wrote none of this code and start
@@ -17,14 +17,17 @@ means" and "Checking the running app"); decision **N-135** in
 /Users/edwardtan/git/solid-new/docs/DECISIONS.md (the rule, six points: it is the claim);
 then, in /Users/edwardtan/git/solid-new/docs/notes/2026-12-06/ : `refgone-triage.md` (the
 diagnosis: three cases of the designer, 71 cells), `refgone-brief.md` (what was asked),
-and `refgone-handback.md` (what the engineer says was done and lists as left).
+`refgone-handback.md` (round 1), then `refgone-round2.md` and `refgone-handback-2.md`
+(round 2: decisions **N-142**, points 1 and 3, and **N-146**, which withdrew N-143; what
+the engineer says was done, what it changed in a test of an earlier review, and what it
+lists as left).
 
 ## What you have
 
-- Your worktree, detached at the branch's head `@HEAD@`:
+- Your worktree, detached at the branch's head `334ce732`:
   /Users/edwardtan/git/solid-new/.worktrees/audit . Read there; build there
   (`CARGO_BUILD_JOBS=6 cargo build --release --offline -p solid -p solid-remote-client`);
-  leave `git status --short` empty. The change is `git diff main...@HEAD@`.
+  leave `git status --short` empty. The change is `git diff main...334ce732`.
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAG (it
   exists): private copies (`git archive HEAD` there, its own target) for putting the
   repair back out, logs, parts, pictures.
@@ -42,7 +45,9 @@ and `refgone-handback.md` (what the engineer says was done and lists as left).
    (the link's tangent line deleted and redrawn; the second case; the third): every row
    of the tree, the status word for word, and the volume against the link's 58163.491.
 2. **The repair put back out** in a private copy: the engineer's table must fail. Count
-   the failing cells yourself. @CLAIMS@
+   the failing cells yourself. The engineer's counts: with N-135 out, 11 of the 96 cells;
+   with N-142's point 1 out, 2 of the 96 and 2 other tests; with its point 3 out, 2 cells
+   of the delete table (106 cells).
 3. **The hazard N-135 was written for.** Two pieces of one edge between faces A and B (a
    hole's wall crosses it); a Fillet on the left piece, whose far end is the block's end
    face; then a cut made before the Fillet (the bar rolled back, or its sketch widened)
@@ -84,23 +89,37 @@ and `refgone-handback.md` (what the engineer says was done and lists as left).
    now find one edge; Delete's bar ("Delete Union 1 only") on the repaired link and Undo
    of it; an edge of an imported STEP body (no feature made its faces: what do its ends
    say?).
-9a. **The two additions to the rule (decisions N-142 and N-143; read both).**
+9a. **The additions to the rule (decisions N-142 and N-146; N-143 was withdrawn and its
+    click rule must not be in the code: check).**
     *A rim that became whole:* a closed candidate between a plane and a cylinder, a cone
     or a sphere is taken whatever the stored ends say. Hunt the other loop: a torus on a
     plane; a cross hole through a round shaft with a keyway cutting one rim; a boss with
     an elliptical or a spline outline; a cone's rim. Each as a real document: is a
     closed candidate ever taken that is not the curve the piece lay on?
-    *A pick found by where it was clicked:* among several candidates the ends leave
-    standing, the one on which the stored click lies. Hunt the stale click: the part
-    made longer, mirrored, moved; the cut between two pieces moved past the click (the
-    engineer lists this as the case the rule leaves: confirm it is the only one, and
-    that the changelog says it in words a designer can match); a click at the junction;
-    a file whose picks store no point. And that the click is never asked for a
-    reference that is found today (the engineer counts the calls: check the count).
+    *The sketch's arc on a rim that became whole* keeps its extent on the circle (its
+    ends turned radially onto the rim). Is it the same after a save and a reopen and
+    after a second build; what do relations to its end points hold to; there and back
+    (the rim cut again: the ends return to the corners)?
+    *Case 1 after a redraw:* exactly one row fails (Fillet 1, "has split"); the
+    replacement of its pick on the window repairs it and the volume is the link's.
     *Delete's bar:* the cells where the bar and the build differ, in both directions,
     counted by you.
+9b. **A test of an earlier review changed** (review J's finding 14, in the model's
+    `delete_references`): it held that the bar names a Chamfer when the cutter that makes
+    its edge's end face is deleted; N-142 (3) withdraws that. The new test says the bar
+    names nothing and the Chamfer then builds on the whole edge at 23980 mm3 (40·20·30 −
+    20). Make that document yourself: is the part after the delete right, and is there a
+    neighbour where the bar now names nothing and a row fails?
+    **The engineer's own unrepaired note:** the Edges panel's status says "is gone" of an
+    edge whose row says "has split". Give the steps and the words; look for the same
+    false word anywhere else a lost edge is spoken of (the status, the row, the panel,
+    Delete's bar, a sketch's reference).
 10. **Runs** (one at a time, in the foreground of your own turn, each written whole to a
-    log with the commit at its top; the machine is shared with four other workers): the
+    log with the commit at its top; the machine is shared with four other workers):
+    **first the app's whole test crate** (`CARGO_BUILD_JOBS=6 cargo test --release
+    --offline -p solid`): the engineer did not run it, and the app's own tests read the
+    engine's edge matching and the model's bar. If a test fails, say which, with its last
+    lines, in your report's first lines. Then the
     new table; the model's `opens_as_main` and `sketch_file_roundtrip`; the engine's
     tests of names and bindings. Do not repeat the whole suites, the volumes table or
     the demos the engineer ran on this head unless a finding needs it; say which you

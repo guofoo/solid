@@ -1,0 +1,41 @@
+# What a build of main (f0bb8662) answers for each cell of support/fixed_places.rs: point 3's numbers, or the refusal.
+Origin-Fix 0e0 first-lower	ok Some([4e-7, -3e-7])
+Origin-Fix 0e0 second-lower	ok Some([4e-7, -3e-7])
+Origin-Fix 1e-10 first-lower	ok Some([4e-7, -3e-7])
+Origin-Fix 1e-10 second-lower	ok Some([4e-7, -3e-7])
+Origin-Fix 9e-7 first-lower	ok Some([4e-7, -3e-7])
+Origin-Fix 9e-7 second-lower	ok Some([4e-7, -3e-7])
+Origin-Fix 1.1e-6 first-lower	refused Refused: the constraints cannot all hold. failing [1, 2, 10, 11]
+Origin-Fix 1.1e-6 second-lower	refused Refused: the constraints cannot all hold. failing [2, 1, 10, 11]
+Origin-Reference 0e0 first-lower	ok Some([4e-7, -3e-7])
+Origin-Reference 0e0 second-lower	ok Some([4e-7, -3e-7])
+Origin-Reference 1e-10 first-lower	ok Some([4e-7, -3e-7])
+Origin-Reference 1e-10 second-lower	ok Some([4e-7, -3e-7])
+Origin-Reference 9e-7 first-lower	ok Some([4e-7, -3e-7])
+Origin-Reference 9e-7 second-lower	ok Some([4e-7, -3e-7])
+Origin-Reference 1.1e-6 first-lower	refused Refused: the constraints cannot all hold. failing [1, 10, 11, 4294967295]
+Origin-Reference 1.1e-6 second-lower	refused Refused: the constraints cannot all hold. failing [2, 10, 11, 4294967295]
+Fix-Reference 0e0 first-lower	ok Some([3.2500004, -1.5000003])
+Fix-Reference 0e0 second-lower	ok Some([3.2500004, -1.5000003])
+Fix-Reference 1e-10 first-lower	ok Some([3.2500004, -1.5000003])
+Fix-Reference 1e-10 second-lower	ok Some([3.2500004, -1.5000003])
+Fix-Reference 9e-7 first-lower	ok Some([3.2500004, -1.5000003])
+Fix-Reference 9e-7 second-lower	ok Some([3.2500004, -1.5000003])
+Fix-Reference 1.1e-6 first-lower	refused Refused: the constraints cannot all hold. failing [1, 10, 11, 4294967295]
+Fix-Reference 1.1e-6 second-lower	refused Refused: the constraints cannot all hold. failing [2, 10, 11, 4294967295]
+Fix-Fix 0e0 first-lower	ok Some([3.2500004, -1.5000003])
+Fix-Fix 0e0 second-lower	ok Some([3.2500004, -1.5000003])
+Fix-Fix 1e-10 first-lower	ok Some([3.2500004, -1.5000003])
+Fix-Fix 1e-10 second-lower	ok Some([3.2500004, -1.5000003])
+Fix-Fix 9e-7 first-lower	ok Some([3.2500004, -1.5000003])
+Fix-Fix 9e-7 second-lower	ok Some([3.2500004, -1.5000003])
+Fix-Fix 1.1e-6 first-lower	refused Refused: the constraints cannot all hold. failing [1, 2, 10, 11]
+Fix-Fix 1.1e-6 second-lower	refused Refused: the constraints cannot all hold. failing [2, 1, 10, 11]
+Reference-Reference 0e0 first-lower	ok Some([3.2500004, -1.5000003])
+Reference-Reference 0e0 second-lower	ok Some([3.2500004, -1.5000003])
+Reference-Reference 1e-10 first-lower	ok Some([3.2500004, -1.5000003])
+Reference-Reference 1e-10 second-lower	ok Some([3.2500004, -1.5000003])
+Reference-Reference 9e-7 first-lower	ok Some([3.2500004, -1.5000003])
+Reference-Reference 9e-7 second-lower	ok Some([3.2500004, -1.5000003])
+Reference-Reference 1.1e-6 first-lower	refused Refused: the constraints cannot all hold. failing [10, 11, 4294967295, 4294967293]
+Reference-Reference 1.1e-6 second-lower	refused Refused: the constraints cannot all hold. failing [10, 11, 4294967295, 4294967293]

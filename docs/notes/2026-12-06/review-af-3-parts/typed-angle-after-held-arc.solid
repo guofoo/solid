@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [24, null, null], "next_ids": [25, 13, 35], "points": [{"id": 1, "at": [10.0, -20.0]}, {"id": 2, "at": [10.0, 20.0]}, {"id": 3, "at": [30.0, 10.0]}, {"id": 4, "at": [7.902735550856171, 10.030395267175841]}, {"id": 19, "at": [6.40580474305462e-32, 5.661156561435378e-15]}, {"id": 20, "at": [10.0, 8.491747240827892e-15]}, {"id": 21, "at": [10.0, 10.027510434375975]}, {"id": 22, "at": [6.306191980418154e-16, 10.027510434375975]}, {"id": 23, "at": [9.999999999999998, 5.013755217187992]}, {"id": 24, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2, "drawing": true}, {"id": 2, "number": 2, "type": "line", "a": 3, "b": 4, "drawing": true}, {"id": 10, "number": 3, "type": "line", "a": 19, "b": 20, "drawing": true}, {"id": 11, "number": 1, "type": "arc", "center": 23, "start": 20, "end": 21, "clockwise": false, "drawing": true}, {"id": 12, "number": 4, "type": "line", "a": 21, "b": 22, "drawing": true}], "constraints": [{"id": 1, "type": "vertical", "curve": 1}, {"id": 2, "type": "fix", "point": 1}, {"id": 3, "type": "fix", "point": 2}, {"id": 4, "type": "fix", "point": 3}, {"id": 5, "type": "fix", "point": 4}, {"id": 26, "type": "point_on", "point": 20, "curve": 1}, {"id": 27, "type": "horizontal", "curve": 10}, {"id": 28, "type": "point_on", "point": 21, "curve": 1}, {"id": 29, "type": "point_on", "point": 21, "curve": 2}, {"id": 30, "type": "horizontal", "curve": 12}, {"id": 31, "type": "tangent", "a": 10, "b": 11}, {"id": 32, "type": "fix", "point": 24}, {"id": 33, "type": "coincident", "a": 19, "b": 24}, {"id": 34, "number": 1, "type": "length", "curve": 12, "value": 10.0}], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}
