@@ -245,6 +245,15 @@ impl SolidViewportRef {
     pub fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
         self.borrow()?.state.unsnapped_sketch_pointer()
     }
+
+    /// What a click where the pointer last was (its last move or click) would snap to if the
+    /// view's snap points were `points`, with Alt `alt`: the point, the kind of snap and the
+    /// reach, by the same rule as the hover and the click (`sketch_hit`). Read-only; `None` with
+    /// no pointer on the sketch plane.
+    pub fn sketch_pointer_hit(&self, points: &[[f64; 2]], alt: bool) -> Option<([f64; 2], Snap, f64)> {
+        let hit = self.borrow()?.state.pointer_hit(points, alt)?;
+        Some((hit.point, hit.snap, hit.reach))
+    }
 }
 
 impl State {
@@ -335,6 +344,18 @@ impl State {
     }
 
     pub(super) fn sketch_hit(&self, abs: Vec2d, alt: bool) -> Option<SketchHit> {
+        self.sketch_hit_among(abs, alt, &self.sketch.as_ref()?.points)
+    }
+
+    /// What the pointer at `abs` snaps to among `points`: the one rule of the view's snap, asked
+    /// by the hover, the click and the drag with the points it was given, and by the window
+    /// with any other list (`SolidViewportRef::sketch_pointer_hit`).
+    pub(super) fn pointer_hit(&self, points: &[[f64; 2]], alt: bool) -> Option<SketchHit> {
+        let (abs, _) = self.sketch.as_ref()?.pointer?;
+        self.sketch_hit_among(abs, alt, points)
+    }
+
+    pub(super) fn sketch_hit_among(&self, abs: Vec2d, alt: bool, points: &[[f64; 2]]) -> Option<SketchHit> {
         let mode = self.sketch.as_ref()?;
         let (raw, reach) = self.sketch_plane_hit(abs)?;
         if self.free_placement && alt {
@@ -342,7 +363,7 @@ impl State {
         }
         let mut nearest = None;
         let mut best = f64::INFINITY;
-        for (i, &p) in mode.points.iter().enumerate() {
+        for (i, &p) in points.iter().enumerate() {
             if matches!(self.drag, Drag::SketchPoint { point, .. } if point.index == i) {
                 continue;
             }
