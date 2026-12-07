@@ -895,3 +895,26 @@ tree) count for `6a63bd06`.
   `status1`, `close1`, `refgone2`, and `refgone`'s chain. **Waiting for a
   place:** review AK (`close1`'s delta, when its hash comes); review AG
   (`refgone2`'s delta); the engineer of `smalls1` (N-178). Decisions run to N-181.
+
+## State at 14:13 by the clock: `close1`'s N-181 is built (`498d6482`, changelog `e2c44c40`); `status1`'s whole runs are green on `a6ef9e53`; review AK waits for a place
+
+- **`close1`**: the code and cells of N-181 at `498d6482` (14:09, eleven minutes
+  after the engineer was resumed), the changelog at `e2c44c40` (14:12). Read by me:
+  `gives_way` is the pick as ruled (a typed side whose run across the axis is at
+  least its run along it; the first that remains says forward; the longest that runs
+  back), asked by the cue (`closing_lever`) and by the commit's `trade`; (c) is
+  "the hair times the lever reads as nothing". The engineer: close tests 16 of 16; a
+  probe over the 302 sketch tests found no older cell whose pick changes and none
+  that fails the tightened check. Its whole runs on `e2c44c40` started at 14:12.
+  **Review AK's third read** (`review-ak-brief-3.md`) waits for a place.
+- **`status1`** (the engineer's line at 14:11): on `a6ef9e53` the app's crate 1057
+  + 2 + 5 passed, none failed; 34 demos passed (v0.31 with them); file tests 3 and 7;
+  the own-count rule out fails both of its cells. The window: one of four sessions
+  done, one waiting out a fault in its own driver. Review AI is still on the switch
+  runs (a run of the health table takes half an hour on today's machine).
+- **`refgone2`**: the fresh engineer is building (no commit yet; its narrow tests
+  are running).
+- **At work, five:** review AI; the engineers of `status1`, `close1`, `refgone2`;
+  `refgone`'s chain (84 minutes into the model's crate). **Waiting for a place:**
+  review AK (`close1`), review AG (`refgone2`, when its hash comes), the engineer
+  of `smalls1`.
