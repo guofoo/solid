@@ -874,6 +874,14 @@ mod landing {
     /// What the document finds under the pointer is its own table's (`on_curve::tests`); the
     /// answer from it is worked out here by hand.
     fn by_hand(app: &App, scene: &Scene, from: P2, p: P2) -> Result<Answer, String> {
+        // A click the two degrees do not weigh: the thing's place where the pointer is on it.
+        if !drawing(app).squares_clicks() {
+            let (point, snapped) = snap(scene, p);
+            return Ok(match app.s.on_curve_at(p, point, REACH, snapped) {
+                Some(on) => Answer { corner: on.at, tied: true, direction: false },
+                None => Answer { corner: point, tied: false, direction: false },
+            });
+        }
         let axis = square(from, p);
         let on_axis = |q: P2| match axis {
             Some(Axis::Horizontal) => [q[0], from[1]],
@@ -910,7 +918,7 @@ mod landing {
 
     /// The scene, the start and the pointer of a cell.
     fn set_up(on: On, seg: Seg, start: Start, dir: Dir) -> (Cx, App, ItemId, P2, P2) {
-        let (mut cx, mut app, id) = open();
+        let (cx, mut app, id) = open();
         let t = match start { Start::On => 0., Start::MmOff => 1., Start::Far => 20. };
         let o = match seg { Seg::Square => 0., Seg::WithinTwo => 1., Seg::Not => 6. };
         let path = |app: &mut App, a: P2, b: P2| { app.s.doc.sketch_add_path(id, a, &[solid_engine::Segment::Line { to: b }], &[]).unwrap(); };
@@ -954,8 +962,46 @@ mod landing {
                 }
             }
         };
-        line_tool(&mut cx, &mut app);
         (cx, app, id, s, p)
+    }
+
+    /// A tool of the table: every tool that draws from a first click to a second, by a match that
+    /// names each tool, so that a tool added later has no row until it is given one; and the
+    /// Line's arc, its ends near-square. Which of them the add gives a direction is not written
+    /// here: the table reads it from the saved files (`every_click_stores_...`).
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    enum Tool { Line, Path, Centreline, Slot, Rectangle, CentreRectangle, Circle, Arc }
+
+    fn tools() -> Vec<Tool> {
+        use crate::SketchTool as S;
+        let row = |t: S| match t {
+            S::Line => Some(Tool::Line),
+            S::Path => Some(Tool::Path),
+            S::Centreline => Some(Tool::Centreline),
+            S::Slot => Some(Tool::Slot),
+            S::Rectangle => Some(Tool::Rectangle),
+            S::CentreRectangle => Some(Tool::CentreRectangle),
+            S::Circle => Some(Tool::Circle),
+            // One click, or no drawing: nothing runs from a first click to a second.
+            S::Pick | S::Dimension | S::Trim | S::Point => None,
+        };
+        [S::Line, S::Path, S::Centreline, S::Slot, S::Rectangle, S::CentreRectangle, S::Circle, S::Pick, S::Dimension, S::Trim, S::Point]
+            .into_iter().filter_map(row).chain([Tool::Arc]).collect()
+    }
+
+    fn choose(cx: &mut Cx, app: &mut App, tool: Tool) {
+        use crate::SketchTool as S;
+        let t = match tool {
+            Tool::Line | Tool::Arc => S::Line,
+            Tool::Path => S::Path,
+            Tool::Centreline => S::Centreline,
+            Tool::Slot => S::Slot,
+            Tool::Rectangle => S::Rectangle,
+            Tool::CentreRectangle => S::CentreRectangle,
+            Tool::Circle => S::Circle,
+        };
+        if t == S::Line { line_tool(cx, app); return; }
+        assert!(app.command(cx, Command::Sketch(crate::SketchCommand::Tool(t))));
     }
 
     fn save(cx: &mut Cx, app: &mut App, name: &str) -> Document {
@@ -967,67 +1013,139 @@ mod landing {
         Document::open(&path).unwrap()
     }
 
-    fn cell(on: On, seg: Seg, start: Start, dir: Dir) -> Result<(), String> {
+    /// A cell: the start, the pointer brought to `p`, the cue read, the click, the shape ended,
+    /// the document saved and read back. Returns the Horizontals and Verticals the add made, and
+    /// whether the two degrees weighed the click.
+    fn cell(tool: Tool, on: On, seg: Seg, start: Start, dir: Dir) -> Result<(usize, bool), String> {
         let (mut cx, mut app, id, s, p) = set_up(on, seg, start, dir);
+        choose(&mut cx, &mut app, tool);
         let before: Vec<u32> = app.s.doc.sketch_geometry(id).unwrap().constraints.iter().map(|(k, _)| *k).collect();
+        let curves_before = app.s.doc.sketch_geometry(id).unwrap().curves.len();
         click_at(&mut cx, &mut app, s);
         let from = *drawing(&app).corners.first().ok_or("the start placed nothing")?;
+        if tool == Tool::Arc { assert!(app.command(&mut cx, Command::Sketch(crate::SketchCommand::Arc))); }
         // Away, so that the next click is not on the last one's place.
         hover_at(&mut cx, &mut app, [from[0] + 13., from[1] + 17.]);
         hover_at(&mut cx, &mut app, p);
+        let squares = drawing(&app).squares_clicks();
         let want = by_hand(&app, &scene(&app, id), from, p)?;
         let lines = scene(&app, id).lines;
-        let cued = cue(&cx, &app);
-        let said_direction = cued.status.contains(", horizontal") || cued.status.contains(", vertical");
-        let said_tie = cued.status.contains("goes on") || cued.status.contains("puts the last corner on");
-        let end = cued.end.ok_or_else(|| format!("no segment cued: {:?}", cued.status))?;
         let near = |a: P2, b: P2| (a[0] - b[0]).abs() <= 1e-9 && (a[1] - b[1]).abs() <= 1e-9;
-        if !near(end, want.corner) || said_direction != want.direction || said_tie != want.tied {
-            return Err(format!("the cue {:?} drew to {end:?}; by hand {want:?}", cued.status));
-        }
+        let said = status(&cx, &app);
+        let said_tie = said.contains("goes on") || said.contains("puts the last corner on");
+        let segment = matches!(tool, Tool::Line | Tool::Path | Tool::Centreline | Tool::Slot);
+        let end = if segment {
+            let cued = cue(&cx, &app);
+            let said_direction = said.contains(", horizontal") || said.contains(", vertical");
+            let end = cued.end.ok_or_else(|| format!("no segment cued: {said:?}"))?;
+            if !near(end, want.corner) || said_direction != want.direction || said_tie != want.tied {
+                return Err(format!("the cue {said:?} drew to {end:?}; by hand {want:?}"));
+            }
+            end
+        } else {
+            let end = drawing(&app).pointer().ok_or("no pointer")?;
+            if !near(end, want.corner) || (said_tie && !want.tied) {
+                return Err(format!("the cue {said:?} at {end:?}; by hand {want:?}"));
+            }
+            end
+        };
         click_at(&mut cx, &mut app, p);
+        let (u, v) = (end[0] - from[0], end[1] - from[1]);
+        let k = 5. / u.hypot(v);
+        match tool {
+            // The width, 5 mm to the side of the second centre; the arc's point, off its middle.
+            Tool::Slot => click_at(&mut cx, &mut app, [end[0] - v * k, end[1] + u * k]),
+            Tool::Arc => click_at(&mut cx, &mut app, [(from[0] + end[0]) / 2. - v * k, (from[1] + end[1]) / 2. + u * k]),
+            // The Path ends with Return; Escape cancels it.
+            Tool::Path => { app.sketch_key(&mut cx, KeyCode::ReturnKey, false); }
+            _ => {}
+        }
         finish(&mut cx, &mut app);
-        let _ = status(&cx, &app);
-        let saved = save(&mut cx, &mut app, &format!("landing-{on:?}-{seg:?}-{start:?}-{dir:?}"));
+        let done = status(&cx, &app);
+        let saved = save(&mut cx, &mut app, &format!("landing-{tool:?}-{on:?}-{seg:?}-{start:?}-{dir:?}"));
         let g = saved.sketch_geometry(id).unwrap();
         let datum = |q: u32| crate::features::sketch(&saved, id).unwrap().is_datum_point(q);
         let at = |q: u32| g.points.iter().find(|(k, _)| *k == q).unwrap().1;
-        // (i) and (ii): the side from the start, where it was, to the cue's point.
-        let Some(&(line, (a, b))) = g.curves.iter().filter_map(|(k, c)| match c {
-            Curve::Line { .. } => c.ends().map(|e| (*k, e)),
-            _ => None,
-        }).collect::<Vec<_>>().iter().find(|(_, (a, b))| near(at(*a), from) && near(at(*b), end)) else {
-            let all: Vec<_> = g.curves.iter().filter_map(|(_, c)| c.ends()).map(|(a, b)| (at(a), at(b))).collect();
-            return Err(format!("no saved side {from:?}-{end:?} (cue {:?}); saved {all:?}", cued.status));
-        };
-        // (iii): what the commit added is the start's own ties, the side's direction where the cue
-        // said one, and the end's ties where it said one.
-        let mut direction = false;
-        let mut tied = g.curves.iter().any(|(k, c)| *k != line && c.ends().is_some_and(|(x, y)| x == b || y == b));
-        for (k, c) in g.constraints.iter().filter(|(k, _)| !before.contains(k)) {
-            match *c {
-                Constraint::Horizontal(l) | Constraint::Vertical(l) if l == line => direction = true,
-                // An axis is made where it is first used: its ends are fixed.
-                Constraint::Fix(q) if datum(q) => {}
-                Constraint::PointOn(q, _) if q == a => {}
-                Constraint::Coincident(q, r) if q == a || r == a => {}
-                Constraint::PointOn(q, _) if q == b => tied = true,
-                Constraint::Coincident(q, r) if q == b || r == b => tied = true,
-                other => return Err(format!("the commit added {other:?} ({k}), which the cue did not name: {:?}", cued.status)),
+        let added: Vec<Constraint> = g.constraints.iter().filter(|(k, _)| !before.contains(k)).map(|(_, c)| *c).collect();
+        let directions = added.iter().filter(|c| matches!(c, Constraint::Horizontal(_) | Constraint::Vertical(_))).count();
+        let point_at = |q: P2| g.points.iter().find(|(_, x)| near(*x, q)).map(|(k, _)| *k);
+        match tool {
+            Tool::Line | Tool::Path | Tool::Centreline => {
+                // (i) and (ii): the side from the start, where it was, to the cue's point.
+                let Some(&(line, (a, b))) = g.curves.iter().filter_map(|(k, c)| match c {
+                    Curve::Line { .. } => c.ends().map(|e| (*k, e)),
+                    _ => None,
+                }).collect::<Vec<_>>().iter().find(|(_, (a, b))| near(at(*a), from) && near(at(*b), end)) else {
+                    let all: Vec<_> = g.curves.iter().filter_map(|(_, c)| c.ends()).map(|(a, b)| (at(a), at(b))).collect();
+                    return Err(format!("no saved side {from:?}-{end:?} (cue {said:?}, {done:?}); saved {all:?}"));
+                };
+                // (iii): what the commit added is the start's own ties, the side's direction where
+                // the cue said one, and the end's ties where it said one.
+                let mut direction = false;
+                let mut tied = g.curves.iter().any(|(k, c)| *k != line && c.ends().is_some_and(|(x, y)| x == b || y == b));
+                for c in &added {
+                    match *c {
+                        Constraint::Horizontal(l) | Constraint::Vertical(l) if l == line => direction = true,
+                        // An axis is made where it is first used: its ends are fixed.
+                        Constraint::Fix(q) if datum(q) => {}
+                        Constraint::PointOn(q, _) if q == a => {}
+                        Constraint::Coincident(q, r) if q == a || r == a => {}
+                        Constraint::PointOn(q, _) if q == b => tied = true,
+                        Constraint::Coincident(q, r) if q == b || r == b => tied = true,
+                        other => return Err(format!("the commit added {other:?}, which the cue did not name: {said:?}")),
+                    }
+                }
+                // A direction or a tie the sketch already holds is not added (N-145): the side is
+                // exactly so, the end exactly on the line it was named on (a start on an axis and
+                // the side along it hold the end there).
+                let (pa, pb) = (at(a), at(b));
+                let level = pa[0] == pb[0] || pa[1] == pb[1];
+                let held_on = lines.iter().any(|&l| to_line(pb, l).0 == 0. && to_line(pa, l).0 == 0.);
+                if (direction || (want.direction && level)) != want.direction || (tied || (want.tied && held_on)) != want.tied {
+                    return Err(format!("saved: direction {direction} (level {level}), tied {tied}; by hand {want:?}; cue {said:?}"));
+                }
+            }
+            Tool::Slot => {
+                // (i) and (ii): the centres where the start was and where the cue said; (iii) its
+                // sides' directions where the cue said one, the centre's ties where it said one.
+                let (Some(a), Some(b)) = (point_at(from), point_at(end)) else {
+                    return Err(format!("no saved centres {from:?}, {end:?} ({done:?}): {:?}", g.points));
+                };
+                let mut tied = added.iter().any(|c| matches!(*c, Constraint::PointOn(q, _) if q == b)
+                    || matches!(*c, Constraint::Coincident(q, r) if (q == b || r == b) && q != a && r != a));
+                tied |= g.curves.iter().take(curves_before).any(|(_, c)| c.ends().is_some_and(|(x, y)| x == b || y == b));
+                let level = from[0] == end[0] || from[1] == end[1];
+                let held_on = lines.iter().any(|&l| to_line(end, l).0 == 0. && to_line(from, l).0 == 0.);
+                if (directions > 0 || (want.direction && level)) != want.direction || (tied || (want.tied && held_on)) != want.tied {
+                    return Err(format!("saved: {directions} directions (level {level}), tied {tied}; by hand {want:?}; cue {said:?}; {done:?}"));
+                }
+            }
+            Tool::Rectangle | Tool::CentreRectangle | Tool::Circle | Tool::Arc => {
+                // Nothing moves: the first click and the second are where they were placed.
+                let made = g.curves.len() > curves_before;
+                let flat = matches!(tool, Tool::Rectangle | Tool::CentreRectangle) && (u == 0. || v == 0.);
+                if flat {
+                    // A rectangle of no height is refused, and nothing is made.
+                    if made { return Err(format!("a flat rectangle was made: {done:?}")); }
+                    return Ok((directions, squares));
+                }
+                let found = match tool {
+                    Tool::Circle => point_at(from).is_some() && g.curves.iter().any(|(_, c)| matches!(c,
+                        Curve::Circle { radius, .. } if (*radius - u.hypot(v)).abs() <= 1e-9)),
+                    Tool::CentreRectangle => point_at(end).is_some() && point_at([2. * from[0] - end[0], 2. * from[1] - end[1]]).is_some(),
+                    _ => point_at(from).is_some() && point_at(end).is_some(),
+                };
+                if !made || !found {
+                    return Err(format!("moved or not made ({done:?}): from {from:?}, end {end:?}; saved {:?}", g.points));
+                }
+                // The arc and the circle are given no direction.
+                if matches!(tool, Tool::Circle | Tool::Arc) && directions > 0 {
+                    return Err(format!("{directions} directions on an arc or a circle: {done:?}"));
+                }
             }
         }
-        // A direction or a tie the sketch already holds is not added (N-145): the side is exactly
-        // so, the end exactly on the line it was named on (a start on an axis and the side along
-        // it hold the end there).
-        let (pa, pb) = (at(a), at(b));
-        let level = pa[0] == pb[0] || pa[1] == pb[1];
-        let held_on = lines.iter().any(|&l| to_line(pb, l).0 == 0. && to_line(pa, l).0 == 0.);
-        if (direction || (want.direction && level)) != want.direction || (tied || (want.tied && held_on)) != want.tied {
-            return Err(format!("saved: direction {direction} (level {level}), tied {tied}; by hand {want:?}; cue {:?}", cued.status));
-        }
-        Ok(())
+        Ok((directions, squares))
     }
-
 
     /// N-160, ruling 3 (review AF's F2): no click makes a line of no length. Where the origin or
     /// an end of the part's edge lies at the chain's last corner (a typed end landed on it, or an
@@ -1081,42 +1199,125 @@ mod landing {
     }
 
 
-    /// The answer is the Line's and the Path's straight stage's: every other tool takes the
-    /// thing's place where the pointer is on it, as before, though the pointer is level with the
-    /// first click (a Centreline's end beside a line goes on the line).
+    /// The answer weighs the square only for a click that makes a straight segment the add can
+    /// give a direction: every other click takes the thing's place where the pointer is on it, as
+    /// before, though the pointer is level with the last corner (an arc's end beside a line goes
+    /// on the line, at (21, -10), not at (20, -10)).
     #[test]
     fn another_tool_s_click_on_a_line_level_with_its_first_corner_goes_on_the_line() {
         let (mut cx, mut app, id) = open();
         app.s.doc.sketch_add_path(id, [21., -40.], &[solid_engine::Segment::Line { to: [21., 40.] }], &[]).unwrap();
-        assert!(app.command(&mut cx, Command::Sketch(crate::SketchCommand::Tool(crate::SketchTool::Centreline))));
+        line_tool(&mut cx, &mut app);
         click_at(&mut cx, &mut app, [-10., -10.]);
+        assert!(app.command(&mut cx, Command::Sketch(crate::SketchCommand::Arc)));
         hover_at(&mut cx, &mut app, [20., -10.]);
         let said = status(&cx, &app);
         assert!(said.contains("goes on Line 1, at (21, -10)"), "{said}");
         click_at(&mut cx, &mut app, [20., -10.]);
-        let done = status(&cx, &app);
+        click_at(&mut cx, &mut app, [5., 5.]);
+        finish(&mut cx, &mut app);
         let g = app.s.doc.sketch_geometry(id).unwrap();
-        assert!(g.points.iter().any(|(_, p)| *p == [21., -10.]), "{done}: {:?}", g.points);
+        assert!(g.points.iter().any(|(_, p)| *p == [21., -10.]), "{:?}", g.points);
+    }
+
+
+    /// N-161, G2: a click whose Alt differs from the cue's (no key event told the cue of it, as
+    /// through the remote control) makes the cue again with its own before it stores. A squared
+    /// cue then an Alt click stores the free place; an Alt cue then a plain click stores the
+    /// square. The branch stored the first free while the cue said "horizontal".
+    #[test]
+    fn a_click_whose_alt_differs_from_the_cue_s_stores_by_its_own() {
+        for alt_click in [true, false] {
+            let (mut cx, mut app, id) = open();
+            line_tool(&mut cx, &mut app);
+            click_at(&mut cx, &mut app, [5., 1.]);
+            hover_at(&mut cx, &mut app, [20., 20.]);
+            let (cue_snap, click_snap) = if alt_click { (Snap::Grid, Snap::Free) } else { (Snap::Free, Snap::Grid) };
+            app.sketch_hover_at(&mut cx, [35., 1.5], [35., 1.5], cue_snap, REACH);
+            let said = status(&cx, &app);
+            viewport(&mut cx, &mut app, ViewportAction::SketchClick { point: [35., 1.5], raw: [35., 1.5], reach: REACH, snap: click_snap, additive: false, double: false });
+            finish(&mut cx, &mut app);
+            let saved = save(&mut cx, &mut app, &format!("alt-{alt_click}"));
+            let g = saved.sketch_geometry(id).unwrap();
+            let at = |q: u32| g.points.iter().find(|(k, _)| *k == q).unwrap().1;
+            let side = g.curves.iter().find_map(|(_, c)| c.ends()).map(|(a, b)| (at(a), at(b))).unwrap();
+            let level = g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Horizontal(_)));
+            let want = if alt_click { ([5., 1.], [35., 1.5], false) } else { ([5., 1.], [35., 1.], true) };
+            assert_eq!((side.0, side.1, level), want, "Alt click {alt_click}; the cue before it {said:?}");
+        }
+    }
+
+
+    /// N-161: what is typed keeps what it has on `main`. The Centreline reads no size (Return
+    /// says so and makes nothing, a length and an angle of 90 alike); the Slot reads only its
+    /// width, after both centres are clicked: centres clicked square and within the two degrees
+    /// take the Horizontal as on `main`, and the centres stay where the cue drew them.
+    #[test]
+    fn a_typed_centreline_or_slot_keeps_what_it_has_on_main() {
+        for text in ["30", "30 90"] {
+            let (mut cx, mut app, id) = open();
+            choose(&mut cx, &mut app, Tool::Centreline);
+            click_at(&mut cx, &mut app, [0., 0.]);
+            hover_at(&mut cx, &mut app, [5., 20.]);
+            type_in(&mut cx, &mut app, text);
+            return_in_field(&mut cx, &mut app, text);
+            let g = app.s.doc.sketch_geometry(id).unwrap();
+            assert!(g.curves.iter().all(|(k, _)| crate::features::sketch(&app.s.doc, id).unwrap().datum_axis(*k).is_some()),
+                "{text}: {} made {:?}", status(&cx, &app), g.curves);
+        }
+        for (second, centres) in [([35., 0.], [35., 0.]), ([35., 0.5], [35., 0.])] {
+            let (mut cx, mut app, id) = open();
+            choose(&mut cx, &mut app, Tool::Slot);
+            click_at(&mut cx, &mut app, [5., -10.]);
+            hover_at(&mut cx, &mut app, [10., 10.]);
+            hover_at(&mut cx, &mut app, [second[0], second[1] - 10.]);
+            assert_eq!(status(&cx, &app), "Slot centres 30 mm, horizontal. Click the other centre");
+            click_at(&mut cx, &mut app, [second[0], second[1] - 10.]);
+            type_in(&mut cx, &mut app, "6");
+            return_in_field(&mut cx, &mut app, "6");
+            assert_eq!(status(&cx, &app), "Slot added: 2 horizontal, 4 tangent, 1 parallel");
+            let g = app.s.doc.sketch_geometry(id).unwrap();
+            assert!(g.points.iter().any(|(_, p)| *p == [5., -10.]) && g.points.iter().any(|(_, p)| *p == [centres[0], centres[1] - 10.]), "{:?}", g.points);
+        }
     }
 
     #[test]
     fn every_click_stores_what_its_cue_said_and_its_start_stays() {
+        use std::collections::BTreeMap;
         let mut cells = 0;
         let mut failures = Vec::new();
-        for on in ONS {
-            for seg in SEGS {
-                for start in STARTS {
-                    for dir in [Dir::H, Dir::V] {
-                        cells += 1;
-                        let result = std::panic::catch_unwind(|| cell(on, seg, start, dir))
-                            .unwrap_or_else(|_| Err("panicked".into()));
-                        if let Err(why) = result { failures.push(format!("{on:?} {seg:?} {start:?} {dir:?}: {why}")); }
+        // For each tool: the directions the add made on nothing within two degrees, and on
+        // nothing not square; and whether the two degrees weighed its click.
+        let mut reads: BTreeMap<Tool, (usize, usize, bool)> = BTreeMap::new();
+        for tool in tools() {
+            for on in ONS {
+                for seg in SEGS {
+                    for start in STARTS {
+                        for dir in [Dir::H, Dir::V] {
+                            cells += 1;
+                            let result = std::panic::catch_unwind(|| cell(tool, on, seg, start, dir))
+                                .unwrap_or_else(|_| Err("panicked".into()));
+                            match result {
+                                Err(why) => failures.push(format!("{tool:?} {on:?} {seg:?} {start:?} {dir:?}: {why}")),
+                                Ok((directions, squares)) if on == On::Nothing && start == Start::On && dir == Dir::H => {
+                                    let read = reads.entry(tool).or_default();
+                                    if seg == Seg::WithinTwo { read.0 = directions; read.2 = squares; }
+                                    if seg == Seg::Not { read.1 = directions; }
+                                }
+                                Ok(_) => {}
+                            }
+                        }
                     }
                 }
             }
         }
-        assert_eq!(cells, 180);
-        eprintln!("{cells} cells");
+        // The tools whose add gives a direction a near-square click did not show, read from the
+        // saved files: the two degrees weigh exactly their clicks.
+        let directed: Vec<Tool> = reads.iter().filter(|(_, r)| r.0 > r.1).map(|(t, _)| *t).collect();
+        let weighed: Vec<Tool> = reads.iter().filter(|(_, r)| r.2).map(|(t, _)| *t).collect();
+        eprintln!("{cells} cells; the add gives a direction in {directed:?}; the click is squared in {weighed:?}");
+        assert_eq!(cells, 180 * tools().len());
         assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+        assert_eq!(directed, weighed);
     }
 }

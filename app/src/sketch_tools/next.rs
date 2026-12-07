@@ -330,10 +330,36 @@ impl Drawing {
     }
 
     /// Whether the next click with the field blank makes a straight segment the two degrees can
-    /// square: the Line's or the Path's straight stage, a chain in work.
+    /// square, a Horizontal or a Vertical given when it is added (N-161): the Line's or the Path's
+    /// straight stage, a chain in work; the Centreline's other end; the Slot's other centre.
     pub(crate) fn squares_clicks(&self) -> bool {
-        matches!(self.tool, SketchTool::Line | SketchTool::Path) && matches!(self.arc_stage, ArcStage::Straight)
-            && self.in_progress()
+        match self.tool {
+            SketchTool::Line | SketchTool::Path => matches!(self.arc_stage, ArcStage::Straight) && self.in_progress(),
+            SketchTool::Centreline | SketchTool::Slot => self.corners.len() == 1,
+            _ => false,
+        }
+    }
+
+    /// The line the Centreline's other end or the Slot's other centre makes from the first, a
+    /// click at `to` with Alt as `free`, as the Line's click makes its segment: on the axis through
+    /// the first where the two degrees square it, at its own angle where what holds the click
+    /// lies off that axis (N-161). Its `axis` is the direction the cue says and the add gives.
+    pub(crate) fn centre_line(&self, to: P2, free: bool) -> Option<NextLine> {
+        if !matches!(self.tool, SketchTool::Centreline | SketchTool::Slot) || self.corners.len() != 1 { return None; }
+        let from = self.corners[0];
+        let (end, axis) = click_line(from, to, free);
+        let (end, axis) = if self.blank_held && end != to { (to, None) } else { (end, axis) };
+        Some(NextLine { from, to: end, axis, length: None, angle: None })
+    }
+
+    /// The Centreline's or the Slot's line, recorded with its click as the cue showed it: what
+    /// the add gives it (N-144, N-161).
+    pub(crate) fn record_centre_line(&mut self, to: P2) {
+        let free = self.placements.last().is_some_and(|(_, placement)| placement.free);
+        if let Some(line) = self.centre_line(to, free) {
+            self.made.retain(|(i, _)| *i != 0);
+            self.made.push((0, line));
+        }
     }
 
     /// Whether a click with the field blank on something point-like (a point of the sketch, the

@@ -312,6 +312,9 @@ impl App {
                             }
                         }
                         let free = snap == solid_viewport::Snap::Free;
+                        // Alt as the click carries it: where no key told the cue of it, the cue is
+                        // made again with the click's own before it stores (N-161, G2).
+                        e.drawing.set_free(free);
                         e.reported = Some((raw, point, snap, reach));
                         // With a size in the field a click is its Return (N-147): read the field
                         // as the click finds it; and whether the pointer has left the last click.

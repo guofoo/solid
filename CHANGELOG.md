@@ -190,10 +190,12 @@ engineer who did not write it before it merged (decision N-101).
   cue and the click after a resize, Fit and two standard views, and by the leave of the last
   click measured at 3, 7 and 12 pixels (it failed nothing when broken before, T1).
 
-- A Line click with the field empty is stored where its cue drew it, tied to what the cue named
-  and to nothing else, and the corner it starts from stays where it was (sketch10, N-157,
-  N-160). One answer serves the cue and the click. On nothing, a click within two degrees of an
-  axis through the last corner goes on that axis. On a point, the origin or an end of the
+- A click with the field empty is stored where its cue drew it, tied to what the cue named and
+  to nothing else, and the corner it starts from stays where it was (sketch10, N-157, N-160,
+  N-161): in every tool whose add gives a straight segment a Horizontal or a Vertical (the
+  Line and the Path's straight stage between corners, the Centreline between its ends, the
+  Slot between its centres). One answer serves the cue and the click. On nothing, a click
+  within two degrees of an axis through the last corner goes on that axis. On a point, the origin or an end of the
   part's edge, it goes there, tied, at its own angle. On an axis, a line of the sketch or the
   part's edge, where the place on the axis lies on it too, it goes there, squared and tied;
   otherwise the nearer of the two to the pointer answers: nearer the square, the click is
@@ -205,7 +207,15 @@ engineer who did not write it before it merged (decision N-101).
   (35, 0), `main` said "Segment 30 mm, horizontal ... goes on the Horizontal axis, at (35, 0)",
   drew (5, 1)-(35, 1) and saved (5, 0)-(35, 0); it now says "Segment 30.017 mm at -1.909
   degrees ... goes on the Horizontal axis, at (35, 0)" and saves (5, 1)-(35, 0). The next cue
-  measures from the corner as it is saved.
+  measures from the corner as it is saved. The Centreline and the Slot say the direction their
+  line is given ("Centreline 30 mm, vertical", "Slot centres 30 mm, horizontal. Click the other
+  centre") and the add gives it from the cue's answer, not again from the ends: from (1, 60) to
+  the Vertical axis at (0, 90), `main` said "Centreline 30.017 mm ... goes on the Vertical axis",
+  answered "1 vertical, 1 coincident" and saved (0, 60)-(0, 90); it now saves (1, 60)-(0, 90),
+  on the axis, with no Vertical. The Rectangle, the Centre Rectangle, the Circle and an arc's
+  ends near square are as before: their clicks stay where they were placed. A click whose Alt
+  differs from the cue's (no key event told the cue of it, as through the remote control) makes
+  the cue again with its own before it stores (review AF's G2).
 - Return answers for the Size field wherever the key focus is, as Escape does (sketch10). With
   "2O" typed and a refused click having taken the focus to the view, Return closed the Line's
   outline; it now says the field's refusal and makes nothing, and with a size typed it makes the
@@ -223,7 +233,10 @@ engineer who did not write it before it merged (decision N-101).
   of 0 mm. The
   Coincident tool's second click where two points lie at one place takes the one not yet
   picked, the origin included (it said "No outline selected").
-- Held by: 180 cells of every click with the field empty (what the pointer lands on: nothing,
+- Held by: 1440 cells of every click with the field empty, in each tool that draws from one
+  click to the next (the Line, the Path, the Centreline, the Slot, the Rectangle, the Centre
+  Rectangle, the Circle, and the Line's arc; which of them the add gives a direction is read
+  from the saved files, and is exactly those the answer squares), by (what the pointer lands on: nothing,
   an axis, a line of the sketch and the part's edge, each along the segment and across it, a
   point, the origin, an end of the part's edge; the segment exactly square, within two degrees
   and not; the start on that thing, 1 mm off it and 20 mm off; horizontal and vertical), the

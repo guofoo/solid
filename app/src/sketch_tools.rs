@@ -163,6 +163,7 @@ impl Drawing {
                 if p == a {
                     return Effect::Say("Choose two different ends".into());
                 }
+                self.record_centre_line(p);
                 if self.tool == SketchTool::Centreline {
                     self.finish_gesture();
                     return Effect::Centreline(a, p);
@@ -394,8 +395,20 @@ impl Drawing {
                 Some(next::Next::Say(words)) => words,
                 None => unreachable!(),
             },
-            SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
-            SketchTool::Slot => "Slot: click the other centre".into(),
+            // With the direction it is given, as the Line's segment (N-161).
+            SketchTool::Centreline | SketchTool::Slot => {
+                let line = self.centre_line(p, self.pointer_free()).unwrap();
+                let way = match line.axis {
+                    Some(relations::Axis::Horizontal) => ", horizontal",
+                    Some(relations::Axis::Vertical) => ", vertical",
+                    None => "",
+                };
+                match self.tool {
+                    SketchTool::Centreline => format!("Centreline {} mm{way}", n(distance(a, line.to))),
+                    _ if line.to == a => "Slot: click the other centre".into(),
+                    _ => format!("Slot centres {} mm{way}. Click the other centre", n(distance(a, line.to))),
+                }
+            }
             SketchTool::CentreRectangle | SketchTool::Rectangle | SketchTool::Circle
             | SketchTool::Pick | SketchTool::Trim | SketchTool::Dimension | SketchTool::Point => unreachable!(),
         }
