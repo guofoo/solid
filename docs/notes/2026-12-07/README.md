@@ -142,3 +142,25 @@ in after midnight is kept here.
   (N-159); `refgone` (N-158); `smalls1`.
 - **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
   reviewer AI's delta of `status1`; a fresh reviewer for `smalls1`; a review of `close1`.
+
+## State at 02:45 by the clock: `smalls1` handed back "No" and is with a fresh reviewer
+
+- **`smalls1`** (`smalls1-handback.md`, with my reading): head `66a1b622`. Nine items
+  built, each with a table or a test that fails with its repair out (7, 8, 2 with 9, 1,
+  4, 3a, 3b, 5, 10a, 10c); item 6 not built (the Mirror's place is on purpose, N-050),
+  item 11 not reproduced, 10b left in `relations.rs`, 3c reported. **No whole pass of
+  the app's crate on the final head**: the one whole run was stopped at 1019 ok and 10
+  failed under the load; the ten were repaired and pass alone; three of `status1`'s
+  `health_table` tests never finished. The engine gains two kinds of failure and the
+  questions `is_lost_reference` and `is_size` (read by me: the seam's to say).
+- **Review AJ** (a fresh Claude reviewer, `a7c41ab825f104213`, `.worktrees/reviewA` at
+  `66a1b622`, brief `review-aj-brief.md`) started at 02:45: the whole run of the app's
+  crate first, the ten "fixed" tests, each repair out, each item on the hidden window
+  before and after, one step to the side of each, the fourteen demos the engineer did
+  not run.
+- **After it**: when `status1` is reviewed and merged, `smalls1` merges `main`, its
+  engineer runs the app's crate on that head and the reviewer reads the delta.
+- **Running, five places:** review AF's ninth read of `sketch10`; `close1`; review AJ
+  of `smalls1`; `status1` (N-159); `refgone` (N-158).
+- **Waiting for a place:** reviewer AG's delta of `refgone`, then `redraw1` or its cut;
+  reviewer AI's delta of `status1`; a review of `close1`.
