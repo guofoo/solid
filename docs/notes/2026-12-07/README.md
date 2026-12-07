@@ -248,3 +248,37 @@ in after midnight is kept here.
   (`smalls1`); `close1` (commits to 03:01; its runs); `status1` (N-159; its last runs).
 - **Waiting for a place:** reviewer AI's delta of `status1`; a review of `close1`;
   `redraw1` or its cut.
+
+## State at 04:56 by the clock: `sketch10` is merged
+
+- **Review AF's tenth read is clean** (`review-af-sketch10-10.md`, at `e2b68396`): G1
+  saves (1,60)-(0,90) with no Vertical and its twin (31,60)-(31,90) with one; the cue,
+  the preview and the file agree in all 13 Centreline and Slot rows, where `main` moves
+  the start in 8; the arm's fallback not reached by any of seven paths; the Slot whole
+  (lines parallel, four tangents, centres stay, also at 1.9 degrees; the typed width as
+  cued); pieces out fail 240, 26, 26 cells as claimed and 214 for the cue's words (the
+  engineer counted 110); the arm put back fails 26; G2 both ways; no test lost (1038);
+  F1, F2, F5 hold; the changelog true. Runs: the sketch tools 155, the table of 1440
+  cells, the file tests 3 and 7; the engineer's whole crate and 34 demos relied on.
+- **Two small things it lists, neither a fault on the window; after the tag, with the
+  next sketch piece:** *L1* (latent): `restore_draft` keeps of `made` only what has a
+  segment, and a Slot has none, so a Slot whose commit is refused wholly loses its
+  record and its next add takes the fallback (both centres moved to y 0.5 in a unit
+  probe); the only refusals that lead there are exhausted ids and a failed insert, not
+  reached on the window. *T1*: the assertion that the tools given a direction are those
+  the click squares passes with the Slot taken out of `squares_clicks` (120 cells fail,
+  the assertion alone does not): it fails alone only when every cell passes. Not run:
+  a window path to L1, a deferred click, the part's edge for these two tools, zoomed
+  views on this head.
+- **Merged at 04:56: `dce2db5a`.** The merged tree is the reviewed head but for
+  `docs/`; on it `opens_as_main` 3 and `sketch_file_roundtrip` 7
+  (`premerge-sketch10.out`). `main` now holds `step2`, `refreshflake2`, `exact2a`,
+  `sketch9`, `sketch9d`, `step3`, `solver1`, `sketch10`.
+- **`close1`'s engineer told** (queued): merge `main`, then ruling 1b's cue words; the
+  closing click's cue says the move of the last corner, and `sketch10`'s table gains
+  the closing click as a row; the known problem "a close within 2 degrees is still
+  squared when the chain is added" comes out when 1b is built.
+- **Running, four places:** review AG (`refgone`); review AJ (`smalls1`); `close1`;
+  `status1` (N-159). The fifth place is left empty on purpose for now: the load is
+  about 45 on 18 cores and what could take it (`redraw1`) waits for `refgone`'s merge.
+- **Still out for the tag:** `status1` then `smalls1`; `refgone`; `close1`.
