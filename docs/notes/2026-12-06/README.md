@@ -953,3 +953,15 @@ are clean.
   1 km segment typed as "1e6" is made without a question; while "Solving sketch" a row
   press is held and done after, and the chain's own receipt is then not shown; the close
   of the heavy sketch cannot be cancelled.
+
+## State at 22:00: N-158 (the bracket's dimension edit)
+
+- `refgone`'s engineer answered the bracket's cell within minutes: refused under N-151
+  too ("has changed its ends": the gussets that cut the corner moved away, their faces
+  are still made). It proposed "the whole edge of one feature" and did not build it
+  unasked. **N-158** takes it (`refgone-round3.md`, last section): found when the two
+  faces are neighbours in one feature, one edge stands between them and both its ends are
+  at that feature's own faces; the price (a piece becomes the whole edge) is said in the
+  changelog. Asked with it: the bracket's cell at 106177.726, every cell that flips with
+  its volume, a sketch tied to the end of a referenced piece, one gusset left.
+- The five places are as at 21:06. Decisions run to N-158.
