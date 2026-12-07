@@ -279,6 +279,26 @@ engineer who did not write it before it merged (decision N-101).
   conflict. v0.34 names only Angle 1, Angle 5 and the Parallel. The test fails when the
   sentence goes back to v0.34's, so the list gets emptied rather than forgotten.
 
+**Closing a chain in a heavy sketch solves its edit once less** (`solver1`; decisions N-153, N-156)
+
+- A chain's close asks, for each direction it is not sure of, whether the sketch has one freedom
+  fewer with it (sketch9). Each question was the whole edit solved on a copy, and the edit was
+  then solved a third time with the same relations. The edit now takes the copy that already
+  holds what it stores, in the same order, from the same document. The file is the same byte for
+  byte, and so are the receipt and the relations.
+- Review AF's close in the channel's second sketch (20 segments clicked square, then Return):
+  three whole edits are now two, and 20.4 s of CPU is now 13.6 s. That was measured by a test on
+  the sketch worker's path, not on the window. A chain whose every corner snaps to what is there
+  asks every segment: n + 2 whole edits for n segments are now n + 1.
+- Held by counts in `trial_tests` of the reviewer's close, the designer's profile (whose closing
+  side is held by the steps, so the copy without it is taken) and a chain of 4 and 20 segments
+  that snaps at every corner. In tests, every close that takes a copy also makes the edit again
+  and compares the file.
+- Known problem: each whole edit of such a sketch still costs about 6 s of CPU. About 5.4 s of
+  that is a first attempt that holds every old point and fails; the attempt that is then taken
+  costs 0.05 s. That is the solver's next piece. Asking one solved copy each question in place of
+  a solve per question (N-156, point 2) is not built.
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
