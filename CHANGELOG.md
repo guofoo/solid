@@ -528,27 +528,46 @@ engineer who did not write it before it merged (decision N-101).
   distance, a centreline's radius, a drawn circle's radius and diameter, each by the three states
   after the edit). The words of `demos/v0.8.sh` step 597 lose the advice they no longer earn.
 - A radius or a diameter typed on a drawn circle or arc says what it moved ("Point 3 moved 10 mm
-  to make room for Diameter 1."), by the same notice as a length. Before, its centre went 64.6 mm
-  without a word.
-- The advice to pick again ("Press Use Pick, then click the new ...") and the Use Pick button
-  are offered only for a failure whose kind is a lost reference: a face or an edge that is gone,
-  has split, or cannot be found. The engine names the kind (a split pick and an empty result now
+  to make room for Diameter 1."). Before, its centre went 64.6 mm without a word. One rule for
+  every kind of size: the notice names what the size is measured from, where that moved (a
+  distance's second point, the line of a distance or a diameter to a line and of an angle, the
+  centre of a typed radius or diameter), and every centreline that moved, each by how far. What
+  the size itself sets is not named: a length has nothing it is measured from, so it names only
+  the centrelines it moved, and a distance to a round is measured from the part's edge, which the
+  part holds.
+- The advice to pick again ("Press Use Pick, then click the new ...") is withheld only where the
+  failure is of a kind known not to be a lost reference: a failure of size, a Boolean that leaves
+  nothing, a finish the triangle model could not verify, a refusal, a cancelled build, and a row
+  that has not failed. A face or an edge that is gone, has split or is no longer at its stored
+  point, and a failure whose kind the engine does not know, keep the advice they had (N-166). The
+  engine names the kind (a split pick, a pick no longer where it was stored and an empty result now
   have kinds of their own); the advice is made from it, not from words. A failure of size says
   what to type: "The cut removes the entire base body. Type a smaller diameter", "The face of
   Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Type a smaller size".
-  A row that has not failed offers no repair: a fresh Plane and every finished sketch no longer
-  read "Press Use Pick, then click the new flat face". Held by a table of every kind of failure
-  the engine names (made from its type) by every row kind that takes a pick, on three real parts.
+  A fresh Plane and every finished sketch no longer read "Press Use Pick, then click the new flat
+  face". The Use Pick button is a command and stays where v0.34.1 shows it: a sketch on a base
+  plane is moved onto a face by it, failed or not. Held by a table of every kind of failure the
+  engine names (made from its type) by every row kind that takes a pick, on three real parts; by
+  every row of five real parts that takes a pick, with its pick lost (23 rows: sketches on faces,
+  a plane between faces, Holes on flat and round faces, Fillets, Chamfers, a Shell); and by three
+  rows deleted alone ("Delete Shell 1 only": "Sketch 2: the inner face of Shell 1 (removed) is
+  gone. Pick a flat face. Press Use Pick, then click the new flat face").
 - Fillet and Chamfer act at once only on picked edges. With a part or a feature's row selected
   the tool opens, builds nothing and says "Chamfer: click the edges. Return takes every edge of
-  Box 1"; Return then rounds or bevels every edge, and Escape leaves the part as it was with
+  Part 1", naming the part Return takes; a feature's row is picked as its part ("Picked: Part 1"),
+  not as the part's last row. Return then rounds or bevels every edge, and Escape leaves the part as it was with
   nothing to undo. With nothing selected the tool's prompt is as before. A face picked first
   is as before (the tool waits for edges).
 - A field of a length or an angle shows the stored number in the shortest text that reads back
   as it, to six decimals, with no trailing zeros: 20.00002 reads "20.00002" and 19.9996 reads
-  "19.9996", where both read "20". One function (`field_number`) makes every such field of every
-  panel (47 places); a status and a receipt keep their three decimals. Held by a table of seven
-  values by every number field of every row kind of five real parts and the five shapes.
+  "19.9996", where both read "20". One function (`field_number`) makes every length and angle
+  field of a row's panel, of a placement, of a Hole's place on a flat or a round face, of a picked
+  sketch point and of the section's Offset; a sketch dimension's Value field keeps every
+  digit, as before, and a status and a receipt keep their three decimals. Held by a table of seven
+  values by every number field of every row kind of five real parts and the five shapes, and by
+  the placement, the Hole's places, the sketch point and the section's Offset, each made by a
+  function of its own that the table calls. `demos/v0.1.1-checks.sh` and `demos/v0.12.sh` read
+  the six decimals ("12.34567", "8.201903").
 - The Angle of a Hole on a round face is said by its sentence as its field shows it: "Angle 180°
   from 0°, which is along local −Z of the face's maker", where the sentence read "Angle 0°" beside
   a field of 180. A Hole's panel no longer says "Picked: the displayed body. The feature could not
@@ -567,6 +586,12 @@ engineer who did not write it before it merged (decision N-101).
   (one Undo each, by the field and by the canvas label); nothing was merged. The receipt's
   "coincident" against the row's "Point on", and "Added Centre Rectangle", are made in
   `sketch_tools/relations.rs`, which others are changing: left there, described in the notes.
+- Known problems, for after the tag: a click stores the place it hit unrounded, so a clicked
+  Hole's or sketch's place shows six decimals in its fields; the repair is
+  to store a click's place rounded, which moves tests' and demos' last digits. A typed length that
+  moves drawn geometry it does not set (the L bracket's closing side, 10 mm, when Length 1 goes
+  from 60 to 70) says nothing of it: naming every drawn point a size moves would name the far
+  corners of every rectangle whose width is typed.
 
 ## v0.34.1: repairs only (2026-12-06)
 
