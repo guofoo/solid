@@ -314,3 +314,20 @@ in after midnight is kept here.
   commit); `refgone` (N-162, sizing); review AJ (`smalls1`); `close1`.
 - **Waiting for a place:** reviewer AG's third read; a review of `close1`; `redraw1` or
   its cut. Decisions run to N-163.
+
+## 05:11 by the clock: `refgone`'s sizing of N-162: the notice fits paths that exist; it is being built
+
+- The engineer's word (`main` merged at `d45c4bb9`): `find` answers `Found(i)` at one
+  point and can tell there that a stored end's face is at neither end of the edge found
+  (N-158's whole edge and N-151's excused silent end alike); the flag goes on `Found`,
+  to the Edges panel by `NamedEdge` / `StoredEdge`, and to the row by `Bindings` as
+  `referenced_revolves` goes, copied to the mesh; the row's suffix, the panel and the
+  status take it by `copies_cut` (which gives "2 of 2 cut" today) through `notices` /
+  `change_notice`, so `combine.rs`, `history.rs` and `replies.rs` are untouched; a
+  sketch that follows such an edge reports it under its own id in the body that uses
+  it; the Edges panel gets a word beside the length.
+- **Accepted, with three conditions sent** (queued): the words are true of every case
+  that sets the flag (it is wider than "grew": an end face drawn again sets it too, so
+  no "whole" unless the code knows); a row with a count and this notice says both, and
+  `copies_cut` is named for what it returns; a sketch that no feature uses says
+  nothing: listed, or a line in the sketch's own panel if that is a few lines.
