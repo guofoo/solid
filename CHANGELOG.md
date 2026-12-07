@@ -252,12 +252,12 @@ engineer who did not write it before it merged (decision N-101).
   - The table of two parts that fail alike cannot see a sentence folded into another: it
     passes with the old folding put back.
 
-**An edge that is on the screen is found again** (decisions N-135, N-142, N-146, branch `refgone`)
+**An edge that is on the screen is found again** (decisions N-135, N-142, N-146, N-151, N-154, branch `refgone`)
 
 - *What the designer did and saw* (the tenth by-hand session's worst finding; v0.34.1's
   known problem "A sketch calls an edge of the part 'gone' that is on the screen" is
-  repaired here for the redrawn line, which was older than v0.34, for "Delete ... only",
-  and for the web's end made larger than its boss). On the link whose
+  repaired here for "Delete ... only" and for the web's end made larger than its boss, and
+  made smaller for the redrawn line, which was older than v0.34). On the link whose
   bosses and window take their centres from the web's rims: in the web's sketch, one tangent
   line deleted and drawn again with its Tangents (the same outline): on Finish the two
   bosses' sketches and the window's failed, "Extrude 1 edge (Arc 1 / top) is gone", and
@@ -267,21 +267,35 @@ engineer who did not write it before it merged (decision N-101).
   only if the faces at both of its ends were, name for name, the ones it had when it was
   picked. A redrawn neighbour is a new curve with a new name, and the seam where a flush
   boss meets the rim comes and goes.
-- *What they see now.* The faces at an edge's ends are evidence, not a condition: an end
-  speaks against an edge only where its face is one that its feature still makes (read
-  from the body's own recipe, at no extra build, and only where the ends do not match as
-  before). The line redrawn: the bosses, the window and every row behind them build, and
-  only Fillet 1 fails (below). "Delete Union 1 only": the window's sketch builds; Hole 1
-  and Chamfer 1 fail, which the bar names, and Fillet 1, which now finds its edges, is
-  refused by the kernel ("The exact kernel reports that the 3 mm fillet cannot close the
-  corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet."). The rule is
-  in one place (`crates/engine/src/edge_match.rs`) and is asked by a sketch's references
-  to the part, by Fillet and Chamfer, by a pattern's direction or axis and by every other
-  build that finds an edge by its name. An edge whose ends speak against every edge
-  between its faces now says so, not that it is gone: a Fillet whose piece a cut has taken
-  away with the face at its end says "Fillet 1: Extrude 1 edge (Line 1 / end) has changed
-  its ends. The saved pick needs a replacement." Every reference found before is found on
-  the same edge.
+- *What they see now.* The faces at an edge's ends are evidence, not a condition. A face at
+  an end that its feature still makes must stand at an end of the edge found. An end that
+  names no face, or only faces no longer made (a line drawn again, a cut deleted), says
+  nothing for an edge only when the edge's other end is at a face where one of the edge's
+  own faces stops: the next side of the same profile, or a cap and its wall. Beyond such a
+  face there is no other piece of the edge to mistake for it. Otherwise the edge is refused,
+  "has changed its ends". Another feature's face at the other end (a hole's wall, a cut's, a
+  boss's, a round) never vouches for it: both pieces of an edge that a hole splits end on
+  the hole (N-151). The rule is in one place (`crates/engine/src/edge_match.rs`) and is
+  asked by a sketch's references to the part, by Fillet and Chamfer, by a pattern's
+  direction or axis and by every other build that finds an edge by its name, and Delete's
+  bar reads it too.
+- *Not on a piece that was not picked* (review AG, F1). A Fillet on the piece of an edge
+  between a notch and a hole, the notch's rectangle drawn again wider past the hole: the
+  Fillet now says "Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved
+  pick needs a replacement." and nothing is rounded (74612.770 mm3, by hand). Before, it
+  rounded the other piece, from the hole to the block's far end, without a word. The same
+  for a piece whose end line was drawn again and which a later cut then took away
+  (41726.426 mm3).
+- *The designer's line drawn again, now.* "Delete Union 1 only": the window's sketch builds;
+  Hole 1 and Chamfer 1 fail, which the bar names, and Fillet 1, which now finds its edges, is
+  refused by the kernel ("cannot close the corner at (141.114, -3.000, -11.948)"). Line 2 of
+  the link deleted and drawn again: the bosses and the holes build; four rows do not, the
+  window's sketch and Fillet 1, "Extrude 1 edge (Arc 1 / top) has changed its ends", and the
+  window's Extrude and Cut behind it (60041.867 mm3, the part without the window and
+  without Fillet 1). Before, thirteen rows failed with "is gone". The half rim they hold
+  ends at the flush boss's seam, which names no face, and at the line that was drawn again:
+  neither end can tell which half it was. A line drawn again keeping its name (`redraw1`,
+  next) is to give these four back.
 - *A rim that became whole* (N-142). The web's end made larger than its boss (or the boss
   made smaller than the web's end): the boss's rim on the web's top, an arc between the
   web's two sides, becomes a whole circle. A closed edge where a flat face meets a
@@ -290,47 +304,52 @@ engineer who did not write it before it merged (decision N-101).
   its Extrude and its Cut build, and the slot is cut where it was (by a hand figure). A
   referenced arc whose edge became a whole circle keeps its extent: its centre and radius
   are the circle's, and its ends keep the angle the sketch last held them at, put onto the
-  circle; made smaller again, the arc's ends go back to the corners. A Fillet on such a rim
-  rounds all of it. Between other kinds of faces (a flat face and a fillet's round, two
-  cylinders) a closed edge is still refused in those words.
-- *A Fillet on one of two pieces of a rim after a line is drawn again* (N-146). After Line
-  2 of the link is deleted and drawn again, Fillet 1 asks for its pick once, "Fillet 1:
-  Extrude 1 edge (Arc 1 / top) has split. The saved pick needs a replacement.", and every
-  other row builds; before, seven and more rows failed. Pick the rim again in Edges (Take
-  Away Lost, then a click on each half of the rim, Finish): every row builds and the link
-  is what it was before the line was drawn again, 58163.491 mm3.
-- *Delete's bar* (N-142). Delete names a row as built on what goes only when what makes
-  one of the two faces of its edge goes; what made a face at an edge's end going no longer
-  holds the row, which is rebuilt and finds its edge or says why. Review J's finding 14
-  (a Chamfer named for the cutter's face at its edge's end) is withdrawn with it: the
-  cutter deleted, the Chamfer builds on the whole edge, by a hand figure. The delete table now
-  puts the bar against the build in every cell: of 106 cells, the bar names a row that
-  then builds in 8 (9 before: the Chamfer on an edge whose end stood on a box a Union put
-  on top, which builds, is no longer named), and a row fails that it did not name in 2 (2
-  before). With this taken out, 2 cells of the table fail.
+  circle; moved with the web, they follow it; made smaller again, the arc's ends go back to
+  the corners. A Fillet on such a rim rounds all of it. Between other kinds of faces (a
+  flat face and a fillet's round, two cylinders) a closed edge is still refused in those
+  words.
+- *The Edges panel* says of a lost edge what its row says (review AG, F3): "Extrude 1 edge
+  (Arc 1 / top) has changed its ends", "has split" or "is gone", not "is gone" for all.
+- *Delete's bar* (N-142, N-151). Delete names a row as built on what goes when what makes
+  one of the two faces of its edge goes, and when what makes the face at one of its ends
+  goes and the other end is not at a face where one of the edge's own faces stops: the same
+  question the build asks, read from the rows' own profiles. A rim of one feature (a
+  cylinder's end, an extrude's cap on a circle's side), split by another row's faces, is
+  whole again once they go and is not named. Two holes in one edge and a Chamfer on the
+  middle piece: deleting the first hole names the Chamfer (review AG, F2); with "only" it
+  says "has changed its ends" and nothing is chamfered. Review J's finding 14 (the Chamfer
+  named for a cutter's face at its edge's end, the other end at the block's own side) stays
+  withdrawn: the cutter deleted, the Chamfer builds on the whole edge, by a hand figure.
+  The delete table puts the bar against the build in every cell: of 106 cells, the bar
+  names a row that then builds in 8 (a Hole on a round face, below), and a row fails that it did not name in
+  2 (below); with the bar's reading of a rim taken out, a Chamfer on a cylinder's end split by a box a Union put on top is named and builds.
 - *Held by* `crates/model/tests/refgone.rs`: 96 cells generated from the lists of
   the designer's three parts and their everyday edits, each asserting which rows build,
   the words of each that does not and the volume as the window writes it, and the cells
   N-135 adds (a piece cut away with the face at its end: refused, nothing rounded; an end
   clipped; a telling end redrawn; two picks that find one edge; a save and reopen in the
-  middle of five edits). With the repair taken out, 11 of the 96 cells and 5 of the 7 other
-  tests fail; with the rim that became whole taken out, 2 of the 96 cells and the 2 tests of
-  the link's window sketch on a whole rim fail. One cell of the delete table changes with it: a Chamfer on an edge whose end
-  stood on a box a Union put on top now builds when that Union alone is deleted, since the
-  edge between the same two faces is still there.
-- *Left as known*. A Fillet with one pick on one of two pieces of a rim, told from the
-  other piece only by an end that was redrawn, says "has split" (above); pick the rim
-  again. An edge whose end a feature inserted before it has clipped is refused ("has
-  changed its ends"). A closed rim between other kinds of faces (a flat face and a
-  fillet's round, two cylinders) is refused as "has changed its ends" when it became
-  whole. A face named by a curve that was deleted and drawn again says "is gone" (a circle
-  or an arc deleted and drawn again, a notch's line replaced), since the face is named by
-  its curve and the curve is new. The Circular Pattern's axis on the window is not this
-  rule. What the bar gets wrong: a Hole on a round face whose end is made by the row
-  deleted is named as going with it, though "only" leaves it measured from the end that is
-  there then, and it builds (8 cells of the delete table); a Cut whose tool is a Fillet that
-  fails once the row under it goes is not named (1 cell); a Chamfer whose edge a deleted
-  Intersect made is not named (1 cell); a row the kernel then refuses for its own reason
+  middle of five edits); and by `crates/model/tests/silent_ends.rs`, review AG's F1 by both
+  routes and F2, each against its hand figure. Of the edge references in the 96 cells, 798
+  are found, 6 are refused while an edge between their faces stands (the window's sketch
+  and Fillet 1 in three cells of the line drawn again), 23 are rightly gone. With N-151's
+  refusal taken out, the three cells of `silent_ends.rs` fail; with the bar's reading of
+  the ends taken out, F2's bar fails.
+- *Left as known*. A reference whose two ends are both silent is refused, though one edge
+  may stand between its faces: the link's half rim at Arc 1 after Line 2 is drawn again
+  (above), and an arc whose two neighbouring lines were both drawn again. Pick the edge
+  again, or wait for `redraw1`. A Fillet on a piece whose far end's face is gone and whose
+  near end is the block's own side takes the whole edge once the piece's other end goes
+  (a hole deleted: the round runs the length of the edge), without a word. An edge whose
+  end a feature inserted before it has clipped is refused ("has changed its ends"). A
+  closed rim between other kinds of faces (a flat face and a fillet's round, two cylinders)
+  is refused as "has changed its ends" when it became whole. A face named by a curve that
+  was deleted and drawn again says "is gone" (a circle or an arc deleted and drawn again, a
+  notch's line replaced), since the face is named by its curve and the curve is new. The
+  Circular Pattern's axis on the window is not this rule. What the bar gets wrong: a Hole
+  on a round face whose end is made by the row deleted is named as going with it, though
+  "only" leaves it measured from the end that is there then, and it builds; a Cut whose
+  tool is a Fillet that fails once the row under it goes is not named; a Chamfer whose edge
+  a deleted Intersect made is not named; a row the kernel then refuses for its own reason
   (the link's Fillet 1 after "Delete Union 1 only", "cannot close the corner").
 
 **What the relations make one is stored as one** (`exact2a`; decisions N-117, N-119, N-132)
