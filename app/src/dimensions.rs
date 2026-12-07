@@ -190,6 +190,23 @@ impl State {
             }).unwrap_or(hit),
             _ => hit,
         });
+        // A relation's second click where two points lie takes the one not yet picked (N-157,
+        // ruling 4): the drawn point, or the origin under it.
+        let pick = match pick {
+            Some(Pick::Point(p)) if additive && e.extends_pick_set() && e.picked.contains(&Pick::Point(p)) => {
+                let at = self.doc.sketch_geometry(e.id).and_then(|g| lookup(&g.points, p));
+                let other = at.and_then(|at| {
+                    let g = self.doc.sketch_geometry(e.id)?;
+                    let same = |q: P2| (q[0] - at[0]).hypot(q[1] - at[1]) <= 1e-6;
+                    g.points.iter().filter(|&&(q, place)| q != p && same(place) && !e.picked.contains(&Pick::Point(q)))
+                        .min_by_key(|&&(q, _)| sk.is_datum_point(q)).map(|&(q, _)| Pick::Point(q))
+                        .or_else(|| (same([0., 0.]) && !e.picked.contains(&Pick::Datum(SketchDatum::Origin)))
+                            .then_some(Pick::Datum(SketchDatum::Origin)))
+                });
+                other.or(pick)
+            }
+            _ => pick,
+        };
         if !additive { e.source_picks.clear(); }
         select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
         match &e.picked[..] {

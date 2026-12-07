@@ -428,6 +428,10 @@ pub struct Document {
     /// Which document this is: given once, when it is made or read, and kept through every
     /// edit, Undo and Redo. A record of a selection belongs to the document it was taken in.
     identity: u64,
+    /// The revision of the document this one was cut from by [`Document::build_snapshot`]
+    /// (revisions are not shared between documents), so an edit made on it is taken only by
+    /// that document as it then stood ([`Document::take_sketch_edit`]).
+    pub(crate) cut_from: Option<u64>,
     // First revision before a consecutive run of edits to the same item.
     local_edits: Option<(ItemId, u64)>,
     revolve_notices: Vec<(ItemId, &'static str)>,
@@ -484,7 +488,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), name_notes: Vec::new(), unknown_fields: None, revision: next_revision(), identity: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
+            open_notes: Vec::new(), name_notes: Vec::new(), unknown_fields: None, revision: next_revision(), identity: next_revision(), cut_from: None, local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
         }
     }
 
@@ -603,6 +607,7 @@ impl Document {
         doc.part_numbers.clone_from(&self.part_numbers);
         doc.next_outline_id = self.next_outline_id;
         doc.sketch_ids.clone_from(&self.sketch_ids);
+        doc.cut_from = Some(self.revision);
         doc
     }
 

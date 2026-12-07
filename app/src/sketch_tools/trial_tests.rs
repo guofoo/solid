@@ -244,3 +244,173 @@ fn a_clicked_chain_asks_one_more_inspection_for_each_tangent_line() {
     assert_eq!(every, 1 + 5);
     both_ways("a clicked chain with two arcs", || draw(empty, &steps, Close::Open).0).unwrap();
 }
+
+/// What one close commits, in counts: the whole edits solved (each trial's on a copy, and the
+/// edit's own when it does not take a trial's copy), the closes that took a trial's copy, the
+/// inspections, and the solver's settles; with the edit made again as before N-156, and as it is.
+#[derive(Debug, PartialEq)]
+struct CloseCost {
+    edits: usize,
+    taken: usize,
+    inspections: usize,
+    settles: usize,
+    /// The most trial copies held at once.
+    held: usize,
+}
+
+/// Make the drawing with `make` and commit it both ways (the edit made again, and the trial's
+/// copy taken): the counts of each and the file each leaves, which must be the same bytes.
+fn commit_both_ways(make: impl Fn() -> (Document, ItemId, Drawing, Effect)) -> ([CloseCost; 2], String, String) {
+    use super::relations::{COUNTING, EDITS, HELD, SOLVE_AGAIN, TAKEN};
+    let run = |again: bool| {
+        let (mut doc, id, mut d, effect) = make();
+        SOLVE_AGAIN.with(|c| c.set(again));
+        COUNTING.with(|c| c.set(true));
+        for c in [&EDITS, &TAKEN, &INSPECTIONS, &HELD] { c.with(|c| c.set(0)); }
+        solid_engine::solver_work::take();
+        let receipt = d.commit(&mut doc, id, effect);
+        let settles = solid_engine::solver_work::take().settles;
+        SOLVE_AGAIN.with(|c| c.set(false));
+        COUNTING.with(|c| c.set(false));
+        let cost = CloseCost {
+            edits: EDITS.with(|c| c.get()), taken: TAKEN.with(|c| c.get()), inspections: INSPECTIONS.with(|c| c.get()), settles,
+            held: HELD.with(|c| c.get()),
+        };
+        (cost, receipt, doc.save_snapshot().into_document().to_json())
+    };
+    let (before, receipt_before, bytes_before) = run(true);
+    let (now, receipt, bytes) = run(false);
+    assert_eq!(receipt, receipt_before);
+    assert!(bytes == bytes_before, "the close's file differs when the edit takes the trial's copy");
+    ([before, now], receipt, bytes)
+}
+
+/// Review AF's chain (review-af-sketch9-6.md, item 8): 20 segments clicked square in the channel's
+/// second sketch, a staircase, and Return. Its corners are the ones the reviewer's close stored.
+fn the_reviewers_staircase() -> (Document, ItemId, Drawing, Effect) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let open = |path: &str| Document::from_json(&std::fs::read_to_string(root.join(path)).unwrap()).unwrap();
+    let doc = open("docs/notes/2026-12-02/by-hand-5/channel.solid");
+    let closed = open("docs/notes/2026-12-06/review-af-6-parts/channel-staircase-head.solid");
+    let id = 3;
+    let (was, now) = (doc.sketch_geometry(id).unwrap(), closed.sketch_geometry(id).unwrap());
+    let at = |p: u32| now.points.iter().find(|r| r.0 == p).unwrap().1;
+    let sides: Vec<(u32, u32)> = now.curves.iter().filter(|(c, _)| !was.curves.iter().any(|(k, _)| k == c))
+        .map(|(_, c)| c.ends().unwrap()).collect();
+    assert_eq!(sides.len(), 21);
+    let mut d = Drawing::default();
+    d.set_reach(8. / 3.29, false);
+    let place = Placement { point: None, free: false };
+    assert_eq!(d.place(at(sides[0].0), 0.1, place), Effect::Preview);
+    for &(_, to) in &sides[..20] {
+        assert_eq!(d.place_tied(at(to), 0.1, place, vec![]), Effect::Preview);
+    }
+    let effect = d.close();
+    (doc, id, d, effect)
+}
+
+/// N-156: the reviewer's close was three whole edits of the channel's sketch, each about 6 s of
+/// CPU: the trial with none of the directions it asks, the trial with the closing side's, and
+/// the edit itself with the same relations as the second. The edit takes the second's copy: two
+/// edits, the same file byte for byte, the same receipt.
+#[test]
+fn the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times() {
+    let ([before, now], receipt, _) = commit_both_ways(the_reviewers_staircase);
+    assert_eq!(receipt, "Outline added: 11 horizontal, 10 vertical");
+    assert_eq!(before, CloseCost { edits: 3, taken: 0, inspections: 2, settles: 3, held: 2 });
+    assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2, held: 2 });
+}
+
+/// A close whose direction is dropped: the designer's stepped profile, whose closing side along
+/// the axis is held by the steps. The edit is the trial with none of it: that copy is taken.
+#[test]
+fn a_close_whose_direction_is_dropped_takes_the_trial_without_it() {
+    let ([before, now], receipt, _) = commit_both_ways(the_designers_profile);
+    assert_eq!(receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
+    assert_eq!(before, CloseCost { edits: 3, taken: 0, inspections: 2, settles: 3, held: 2 });
+    assert_eq!(now, CloseCost { edits: 2, taken: 1, inspections: 2, settles: 2, held: 2 });
+    // The designer's profile: area 1200 on the sketch, as by hand.
+    let (mut doc, id, mut d, effect) = the_designers_profile();
+    d.commit(&mut doc, id, effect);
+    let Outline::Path { start, segments } = &doc.profile_of(id).unwrap().outlines[0] else { panic!() };
+    let mut corners = vec![*start];
+    corners.extend(segments.iter().map(|s| match *s { Segment::Line { to } | Segment::Arc { to, .. } => to }));
+    let twice: f64 = corners.iter().zip(corners.iter().cycle().skip(1)).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum();
+    assert!((twice.abs() / 2. - 1200.).abs() < 1e-9, "{}", twice / 2.);
+}
+
+/// The designer's stepped profile (by-hand session 11): typed 10, 30, 5, 40, 3, 25, 12 from the
+/// origin, square, and Return.
+fn the_designers_profile() -> (Document, ItemId, Drawing, Effect) {
+    let steps = [10., 30., 5., 40., 3., 25., 12.];
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let mut d = Drawing::default();
+    d.set_reach(8. / 3.29, false);
+    assert_eq!(d.place([0., 0.], 0.1, Placement { point: None, free: false }), Effect::Preview);
+    let mut corner = [0., 0.];
+    for (k, length) in steps.into_iter().enumerate() {
+        let (dx, dy) = [(0., 1.), (1., 0.), (0., 1.), (1., 0.), (0., -1.), (1., 0.), (0., -1.)][k];
+        d.hover([corner[0] + 6. * dx, corner[1] + 6. * dy]);
+        assert_eq!(d.typed(leak(length as usize)), Effect::Preview);
+        corner = [corner[0] + length * dx, corner[1] + length * dy];
+    }
+    d.hover([corner[0] - 6., corner[1]]);
+    let effect = d.close();
+    (doc, id, d, effect)
+}
+
+/// N-156, point 3: a chain that snaps to what is there at every corner asks every segment's
+/// direction. A staircase of `n` segments whose every corner lands on one of a row of fixed
+/// vertical lines, 10 apart: each level step's Horizontal takes a freedom and is kept; each
+/// rising step's Vertical is held by its two ends on one line and is dropped (the receipt is the
+/// open path's, which names no relation). Before: a trial
+/// with none and one for each of the n directions, and the edit again: n + 2 edits. Now the edit
+/// takes the last trial that holds what it stores: n + 1. Two trial copies are held at once
+/// whatever n is: the last one kept and the one being asked (review Z, finding 4: every copy was
+/// held until the take, n + 1 of them).
+#[test]
+fn a_chain_that_snaps_at_every_corner_solves_one_edit_for_each_segment_and_one() {
+    for n in [4usize, 20] {
+        let ([before, now], receipt, _) = commit_both_ways(|| snapping_staircase(n));
+        assert_eq!(receipt, "Kept as an open path. An outline must be closed to extrude", "{n}");
+        let (mut doc, id, mut d, effect) = snapping_staircase(n);
+        d.commit(&mut doc, id, effect);
+        let g = doc.sketch_geometry(id).unwrap();
+        let count = |f: fn(&Constraint) -> bool| g.constraints.iter().filter(|(_, c)| f(c)).count();
+        assert_eq!(count(|c| matches!(c, Constraint::Horizontal(_))), n / 2, "{n}: {:?}", g.constraints);
+        assert_eq!(count(|c| matches!(c, Constraint::Vertical(_))), 0, "{n}: {:?}", g.constraints);
+        // Each edit here settles twice (held, then free: N-119's second stage).
+        assert_eq!(before, CloseCost { edits: n + 2, taken: 0, inspections: n + 1, settles: 2 * (n + 2), held: 2 }, "{n}");
+        assert_eq!(now, CloseCost { edits: n + 1, taken: 1, inspections: n + 1, settles: 2 * (n + 1), held: 2 }, "{n}");
+    }
+}
+
+/// `n` segments from the origin, level and rising in turn, every corner on one of a row of
+/// fixed vertical lines 10 apart, left open.
+fn snapping_staircase(n: usize) -> (Document, ItemId, Drawing, Effect) {
+    {
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        let lines: Vec<u32> = (0..=n / 2).map(|k| {
+            let x = 10. * k as f64;
+            doc.sketch_add_curve(id, LooseCurve::Line { a: SketchPoint::At([x, -50.]), b: SketchPoint::At([x, 300.]) }).unwrap()
+        }).collect();
+        let g = doc.sketch_geometry(id).unwrap();
+        let sk = crate::features::sketch(&doc, id).unwrap();
+        let points: Vec<u32> = g.points.iter().filter(|(p, _)| !sk.is_datum_point(*p)).map(|(p, _)| *p).collect();
+        for p in points { doc.sketch_constrain(id, Constraint::Fix(p)).unwrap(); }
+        let mut d = Drawing::default();
+        d.set_reach(8. / 3.29, false);
+        let place = Placement { point: None, free: false };
+        assert_eq!(d.place_tied([0., 0.], 0.1, place, vec![SketchTie::Curve(lines[0])]), Effect::Preview);
+        let mut at = [0., 0.];
+        for k in 0..n {
+            at = if k % 2 == 0 { [at[0] + 10., at[1]] } else { [at[0], at[1] + 10.] };
+            let line = lines[(at[0] / 10.) as usize];
+            assert_eq!(d.place_tied(at, 0.1, place, vec![SketchTie::Curve(line)]), Effect::Preview, "{n}: corner {k}");
+        }
+        let effect = d.escape();
+        (doc, id, d, effect)
+    }
+}

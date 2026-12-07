@@ -1,0 +1,18 @@
+Mon Dec  7 06:13:53 PST 2026
+FAIL v0.1.1-checks: it did not end with status 0 and the line PASS v0.1.1-checks (exit status 1; last line:   log: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAJ/tmpd/solid-gate-demos.RI9LmQ/v0.1.1-checks.huHY3L/output/app-5.log). Kept in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAJ/tmpd/solid-gate-demos.RI9LmQ/v0.1.1-checks.huHY3L
+PASS v0.1
+PASS v0.10
+FAIL v0.12: it did not end with status 0 and the line PASS v0.12 (exit status 1; last line: ok   Escape restored the cut and its offset through pointer release). Kept in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAJ/tmpd/solid-gate-demos.RI9LmQ/v0.12.CFhrtZ
+FAIL v0.15: it did not end with status 0 and the line PASS v0.15 (exit status 1; last line: ). Kept in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAJ/tmpd/solid-gate-demos.RI9LmQ/v0.15.4UuATB
+PASS v0.18
+PASS v0.2
+PASS v0.23
+PASS v0.25
+PASS v0.29
+PASS v0.3
+PASS v0.5
+PASS v0.6
+PASS v0.9
+demos: 11 passed, 3 did not
+EXIT 1
+Mon Dec  7 06:47:08 PST 2026

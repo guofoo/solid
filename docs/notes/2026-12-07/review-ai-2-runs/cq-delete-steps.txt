@@ -1,0 +1,14 @@
+pid 73655 c5cd124c Mon Dec  7 05:47:07 PST 2026
+    [open +0.0s] cpu 0:00.19 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)']
+    [open +34.9s] cpu 0:07.89 STATUS "Selected Part 1"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)']
+    [open end +35.1s] cpu 0:07.93
+    [suppress +0.0s] cpu 0:07.99 STATUS "Hole 1 suppressed"  MARKED ['Hole 1 (suppressed)']
+    [suppress end +35.1s] cpu 0:15.80
+    [unsuppress then delete at once +0.0s] cpu 0:15.88 STATUS "Delete Part 1 (Cut 4) and what is built on it: Sketch 6? Extrude 1, Sketch 1, Fillet 1, Shell 1, Union 1, Extrude 2, Sketch 2, Hole 2, Hole 1, Mirror 1, Mirror 2, Cut 3, Extrude 5, Sketch 5, Cut 1, Extrude 3, Sketch 3, Cut 2, Extrude 4, Sketch 4, Chamfer 1, Extrude 6 and Sketch 7 go with them"  MARKED ['Hole 1 (M3 tapped)']
+    [unsuppress then delete at once +1.8s] cpu 0:16.28 STATUS "Delete Part 1 (Cut 4) and what is built on it: Sketch 6? Extrude 1, Sketch 1, Fillet 1, Shell 1, Union 1, Extrude 2, Sketch 2, Hole 2, Hole 1, Mirror 1, Mirror 2, Cut 3, Extrude 5, Sketch 5, Cut 1, Extrude 3, Sketch 3, Cut 2, Extrude 4, Sketch 4, Chamfer 1, Extrude 6 and Sketch 7 go with them"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)']
+    [unsuppress then delete at once +14.5s] cpu 0:19.09 STATUS "Delete Part 1 (Cut 4) and what is built on it: Sketch 6? Extrude 1, Sketch 1, Fillet 1, Shell 1, Union 1, Extrude 2, Sketch 2, Hole 2, Hole 1, Mirror 1, Mirror 2, Cut 3, Extrude 5, Sketch 5, Cut 1, Extrude 3, Sketch 3, Cut 2, Extrude 4, Sketch 4, Chamfer 1, Extrude 6 and Sketch 7 go with them"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [unsuppress then delete at once end +60.2s] cpu 0:29.36
+    [delete ended +0.0s] cpu 0:29.38 STATUS "Delete cancelled. Nothing was deleted"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [delete ended +4.6s] cpu 0:29.96 STATUS "Delete cancelled. Nothing was deleted. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"  MARKED ['Hole 1 (M3 tapped)', 'Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)']
+    [delete ended end +10.1s] cpu 0:30.60
+done

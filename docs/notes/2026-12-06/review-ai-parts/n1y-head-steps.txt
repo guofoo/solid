@@ -1,0 +1,15 @@
+pid 47240 63259ed6 Sun Dec  6 21:31:20 PST 2026
+    [open +0.0s] STATUS "Opened enc.solid" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED True
+    [open +25.7s] STATUS "Opened enc.solid" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2'] BUSY [] SETTLED True
+    [open +35.8s] STATUS "Opened enc.solid" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY [] SETTLED True
+    [suppress +0.0s] STATUS "Hole 1 suppressed" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED True
+    [unsuppress +0.0s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED False
+    [unsuppress +0.3s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED True
+    [unsuppress +1.4s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2'] BUSY [] SETTLED True
+    [unsuppress +2.8s] STATUS "Hole 1 enabled" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY [] SETTLED True
+    [rename Sketch 6 before Unsuppress settled +0.0s] STATUS "Renamed to Sketch Z" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED False
+    [rename Sketch 6 before Unsuppress settled +0.3s] STATUS "Renamed to Sketch Z" MIRRORS ['Mirror 1', 'Mirror 2'] BUSY [] SETTLED True
+    [rename Sketch 6 before Unsuppress settled +1.4s] STATUS "Renamed to Sketch Z" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2'] BUSY [] SETTLED True
+    [rename Sketch 6 before Unsuppress settled +2.5s] STATUS "Renamed to Sketch Z" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY [] SETTLED True
+    [rename Sketch 6 before Unsuppress settled +62.5s] STATUS "Renamed to Sketch Z. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut" MIRRORS ['Mirror 1 (2 of 2 cut)', 'Mirror 2 (4 of 4 cut)'] BUSY [] SETTLED True
+done

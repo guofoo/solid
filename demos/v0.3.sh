@@ -377,7 +377,7 @@ for p in "0 0" "300 0" "300 -100" "100 -100" "100 -200" "0 -200"; do
     set -- $p
     view_click "$1" "$2"
     corners=$((corners + 1))
-    expect_status "$corners corner$([ "$corners" -eq 1 ] || printf s). A click here places nothing: move the pointer to the next corner"
+    expect_status "$corners corner$([ "$corners" -eq 1 ] || printf s). A click here places nothing: move the pointer farther from the corner, zoom in, or type a length"
 done
 view_click 0 0
 expect_status "Outline added: 3 horizontal, 3 vertical, 1 coincident with the origin"
@@ -520,7 +520,7 @@ press "Sketch Top"
 expect_status "Line: click the corners. Return closes the outline"
 view_click 0 0
 view_click 100 0
-expect_status "2 corners. A click here places nothing: move the pointer to the next corner"
+expect_status "2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length"
 set -- $(vxy 100 0)
 QX=$(($1 + 30)); QY=$2
 rc mouse k=move x="$QX" y="$QY" wait=1 >/dev/null || fail "pointer move"

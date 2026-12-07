@@ -75,6 +75,18 @@ pub struct Drawing {
     /// Where a click with the field blank would put its point, as the view answers for the
     /// pointer now (N-150); none where it was not asked, and then the pointer.
     blank_at: Option<P2>,
+    /// What a click with the field blank lands on, as the cue decided it (`App::land_click`,
+    /// N-160): its place is `blank_at`. The click takes this answer; it does not work it out
+    /// again.
+    pub(crate) blank_on: Option<on_curve::OnCurve>,
+    /// Whether the cue decided the click's landing (`blank_on`, `blank_at`) for the click now.
+    pub(crate) blank_decided: bool,
+    /// The click puts the last corner on what lies there (a point of the sketch, the origin, an
+    /// end of the part's edge) and ends the line (N-157, ruling 4; N-160, 3).
+    pub(crate) blank_joins: bool,
+    /// The click lands on what holds its point there and is not squared off that place (N-160,
+    /// 2): its corner is where the cue said it goes.
+    pub(crate) blank_held: bool,
 }
 
 fn distance(a: P2, b: P2) -> f64 {
@@ -129,6 +141,8 @@ impl Drawing {
     }
     #[cfg(test)]
     pub fn click(&mut self, p: P2, reach: f64) -> Effect {
+        // As the window's click: a squared corner is stored where the cue drew it (N-157, 2).
+        let p = self.squared_click(p, false);
         self.place(p, reach, Placement::default())
     }
     fn click_at(&mut self, p: P2, reach: f64) -> Effect {
@@ -149,6 +163,7 @@ impl Drawing {
                 if p == a {
                     return Effect::Say("Choose two different ends".into());
                 }
+                self.record_centre_line(p);
                 if self.tool == SketchTool::Centreline {
                     self.finish_gesture();
                     return Effect::Centreline(a, p);
@@ -206,6 +221,9 @@ impl Drawing {
     pub fn hover(&mut self, p: P2) {
         self.pointer = Some(p);
         self.blank_at = None;
+        self.blank_on = None;
+        self.blank_decided = false;
+        self.blank_joins = false;
     }
     /// The snap reach the view reports at the pointer, and whether the pointer is free (Alt).
     pub fn set_reach(&mut self, reach: f64, free: bool) {
@@ -377,8 +395,20 @@ impl Drawing {
                 Some(next::Next::Say(words)) => words,
                 None => unreachable!(),
             },
-            SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
-            SketchTool::Slot => "Slot: click the other centre".into(),
+            // With the direction it is given, as the Line's segment (N-161).
+            SketchTool::Centreline | SketchTool::Slot => {
+                let line = self.centre_line(p, self.pointer_free()).unwrap();
+                let way = match line.axis {
+                    Some(relations::Axis::Horizontal) => ", horizontal",
+                    Some(relations::Axis::Vertical) => ", vertical",
+                    None => "",
+                };
+                match self.tool {
+                    SketchTool::Centreline => format!("Centreline {} mm{way}", n(distance(a, line.to))),
+                    _ if line.to == a => "Slot: click the other centre".into(),
+                    _ => format!("Slot centres {} mm{way}. Click the other centre", n(distance(a, line.to))),
+                }
+            }
             SketchTool::CentreRectangle | SketchTool::Rectangle | SketchTool::Circle
             | SketchTool::Pick | SketchTool::Trim | SketchTool::Dimension | SketchTool::Point => unreachable!(),
         }
