@@ -709,3 +709,33 @@ in after midnight is kept here.
 - **At work, five:** review AK (`close1`); review AI (`status1`'s rule-outs, since
   11:17); review AJ (`smalls1`); the engineers of `status1` (demos) and `refgone`
   (N-176). **Waiting:** review AG's fifth read when `refgone`'s code is settled.
+
+## State at 12:06 by the clock: review AK (Fable 5.2) of `close1` not clean on one finding (N-177); `refgone`'s code settled and its fifth read started; two hours to the box
+
+- **Review AK of `close1`: not clean** (`review-ak-close1.md`, 11:14 to 12:00). Every
+  finding of review Z repaired; nothing undone; the counts reproduce. **AK-1**: typed
+  30, 40 and 30.15 toward the axis, closed: the cue says "Segment 37 mm, vertical",
+  nothing else is said, and the last corner is saved 0.004 mm from where it was drawn
+  (0.129 with Alt held). Its reading: the limit N-172 accepted, AK-1 and two smaller
+  ones are one thing: (c) hands a hair to the solver, which does with it the hair
+  over the sine of whatever leaves the last corner one freedom. The first read on the
+  new model found the class, where three reads had found its members one at a time.
+- **Decision N-177**: a close hands the solver nothing whose size it has not been
+  told. (a) exact; (b) the last corner moved alone, and for a hair also swung about
+  the corner before where its side has a typed length and a free direction, said; (c)
+  square already for a hair only in a chain typed in full, where ruling 1 answers;
+  (d) otherwise not squared and said, with a third form of words ("less than
+  0.001 mm off vertical"). N-172's accepted limit is withdrawn. The brief is
+  `close1-brief-5.md`; **the engineer waits for a place** (five are at work).
+- **`refgone`**: the code for N-176 settled at `6a63bd06` (11:41; read by me: the
+  rule as ruled). **Review AG's fifth read** started at 12:00 in the place review AK
+  left (`review-ag-brief-5.md`). The engineer waits for `status1` on `main` before
+  it merges `main` and makes the whole runs.
+- **`status1`**: review AI has been on the four switches since 11:17 (the table is
+  slow even on today's quieter machine); the engineer has not handed back.
+- **At work, five:** review AG (`refgone`); review AI (`status1`'s rule-outs); review
+  AJ (`smalls1`, since 11:37); the engineers of `status1` and `refgone`.
+  **Waiting for a place:** the engineer of `close1` (N-177). Decisions run to N-177.
+- **The box (N-167), 14:00:** nothing is merged yet today. `status1` is nearest;
+  `refgone` needs a clean fifth read, the merge of `main` and its runs; `close1`
+  needs a round, a read and its runs, and will most likely go to v0.34.3.
