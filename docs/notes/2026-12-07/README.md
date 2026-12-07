@@ -87,3 +87,24 @@ in after midnight is kept here.
 - **Waiting for a place:** reviewer Z's delta of `solver1`, then `close1`; reviewer AG's
   delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of `status1`; a
   fresh reviewer for `smalls1`; reviewer AF's ninth read. Decisions run to N-160.
+
+## State at 02:38: two repairs back and each in its reviewer's delta
+
+- **`solver1`** (`solver1-handback-2.md`): review Z's three items repaired at `d7dd3ad2`
+  (the window's figures in the changelog; `take_sketch_edit` refuses a copy not cut from
+  the document as it stands and returns false; two trial copies held). The model's crate
+  825, the app's 1018, the sketch tables 139; demos not rerun. **Reviewer Z's delta**
+  started 02:13 (`.worktrees/reviewB`): is the quick way still taken on the window, the
+  guard out and back, the two copies, all 34 demos.
+- **`sketch10`** (`sketch10-handback-2.md`): N-160 built at `1ce2d7a4` with "the
+  nearer": one function (`land_click`) answers for the cue and the click; a 180-cell
+  table; F2 and F5 repaired; F3 (needs a model operation that merges two points) and F6
+  listed as known. The app's crate, 34 demos, the file tests 3 and 7. **Review AF's
+  ninth read** started 02:37 (`review-af-brief-9.md`, `.worktrees/v017`).
+- **Running, five places:** reviewer Z (`solver1`); reviewer AF (`sketch10`); `status1`
+  (N-159; last commit 00:50, the app's crate running); `refgone` (N-158; no commit since
+  22:37, its model tests running); `smalls1` (last commit 01:48, runs). The load is
+  about 36 on 18 cores: every run is slow.
+- **Waiting for a place:** `close1` (after `solver1` merges; brief with ruling 1b);
+  reviewer AG's delta of `refgone`, then `redraw1` or its cut; reviewer AI's delta of
+  `status1`; a fresh reviewer for `smalls1`.
