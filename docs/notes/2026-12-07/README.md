@@ -775,3 +775,16 @@ in after midnight is kept here.
   `main` and resolves `patterns.rs`; otherwise the order of 11:19 holds.
 - The load is back at 86 (two whole runs of the app's crate again: `status1`'s on
   `a6ef9e53` and this one).
+
+## A correction at 12:23: the chain's run of the app's crate is not of `6a63bd06` either
+
+The engineer of `refgone`, unasked: the chain compiled the app's crate at 12:14 while
+its rule-out C (`kept()` made `set()`, 11:59 to 12:16) was still in the tree the
+chain builds from, so that run is of an edited tree and its
+`a_kept_edge_is_stored` test hangs as it does under that rule-out. Its fault, it
+says: rule-outs run in the tree a chain builds from. The engine's run (compiled 12:06,
+the engine's sources restored at 11:59 and not touched after) stands. The tree is
+clean at `6a63bd06` since 12:22; when the chain ends it runs the model's crate, the
+app's crate and the two file tests once on that head with no edit in the tree. So of
+the chain only the engine's crate, the volumes and the demos (built from the clean
+tree) count for `6a63bd06`.
