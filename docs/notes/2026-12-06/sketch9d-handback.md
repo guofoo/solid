@@ -1,0 +1,51 @@
+# `sketch9d`: hand-back (in hand by 19:54; head `d81ef4f2`)
+
+From the engineer of `sketch9c` (`aecaea091ffab9bcf`, `.worktrees/tester`), on
+`sketch9d` from `main` (`sketch9d-brief.md`, decision N-153).
+
+**Can this be merged: Yes.** All three are done on `sketch9d` from `main`, and every run
+passes.
+
+**Commits:** 1d7cd8e1 (code), d81ef4f2 (changelog only). The runs were on 1d7cd8e1:
+- viewport crate 139 passed;
+- app crate 1008 passed, 0 failed, 2 ignored;
+- demos 34 passed, 0 did not.
+
+**C1.** When the view changes under a still pointer, the view now re-sends a hover, and
+the app makes the cue again from it as from a move. The check runs at each draw; the
+view's state is compared with what it was at the last hover or click. A turn or pan
+reports the pointer where it is released. This touches `crates/viewport`.
+
+List of changes, from the code: resize/layout, Fit (F), standard views, zoom, turn, pan,
+plane moved. Perspective changes nothing in a sketch (it applies to the model's view).
+
+The hidden window:
+
+| After (0,0), (20,0) | Cue | Click with no move |
+| --- | --- | --- |
+| Resize 1100x760 | "Segment 40.262 mm at -14.381 degrees, 2 corners" | made (20,0)-(59,-10) |
+| Zoom at the pixel | stay: the corner stays under the pointer | refused |
+
+With the repair out, the viewport's table fails and so does the app's table (resize,
+Fit, Isometric, Back).
+
+**T1.** New test on the real path, using the view's own query (laid out and pointed
+through new test-only `#[doc(hidden)]` calls on the view, no window). At 3 and 7 px from
+the last corner it stays; at 12 px it leaves, and the click lands where the cue measured.
+The reviewer's Alt-only mutant fails 2 tests; a 16-px rule fails it at 12 px.
+
+**Tail guard:** taken out. The full app run passes without it.
+
+**Left:** the line in the view's draw that sends the hover is held only by the window
+rows; the tests call the same function directly.
+
+## The architect's reading (19:54)
+
+- Read by me, the view's part (`crates/viewport/src/view/sketch.rs`, `drag.rs`,
+  `events.rs`): the view keeps a key of what decides the place under a still pointer
+  (its rectangle, its camera, the place itself) as it was when that was last told, and
+  at each draw, with no press or drag under way, tells it again as a move would when the
+  key has changed. So the rule is said by state and not by a list of causes: a cause
+  nobody listed is covered if it changes the key. Four calls for the app's tests,
+  `#[doc(hidden)]`, named `..._for_test`.
+- To reviewer AF for a seventh, short read of `main..d81ef4f2` (8 files, 328 lines).
