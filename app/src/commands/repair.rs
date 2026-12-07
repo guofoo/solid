@@ -93,14 +93,16 @@ impl State {
     }
 
     pub(crate) fn repair_button(&self, id: ItemId) -> Option<&'static str> {
-        Some(self.repair_reference(id)?.button())
+        Some(self.pick_reference(id)?.button())
     }
 
-    /// The Use Pick button is shown where a repair is offered, and on a plane made on picked
-    /// faces, whose From is changed by a new pick (its field says so when typed in).
+    /// The Use Pick button is shown where a repair is offered, on a plane made on picked
+    /// faces, whose From is changed by a new pick (its field says so when typed in), and on a
+    /// sketch fixed on a triangle body's face, whose panel says "Use Replace Reference" to attach
+    /// it to a named face (the v0.22 demo).
     pub(crate) fn offers_use_pick(&self, id: ItemId) -> bool {
-        self.repair_reference(id).is_some() || self.doc.item(id).and_then(|i| i.reference_plane())
-            .is_some_and(|plane| !matches!(plane.support, solid_model::PlaneSupport::Base(_)))
+        self.repair_reference(id).is_some() || self.doc.item(id).is_some_and(|i| i.is_fixed_face_sketch()
+            || i.reference_plane().is_some_and(|plane| !matches!(plane.support, solid_model::PlaneSupport::Base(_))))
     }
 
     pub(crate) fn failure_text(&self, id: ItemId) -> Option<String> {
@@ -302,7 +304,7 @@ mod tests {
                 // picked faces keeps its button: its From is changed by a new pick).
                 s.failures.clear();
                 s.set_input_rows(vec![id]);
-                let plane = kind.starts_with("plane");
+                let plane = kind.starts_with("plane") || kind == "sketch on a named face";
                 if s.repair_instruction(id).is_some() || s.offers_use_pick(id) != plane
                     || s.operand_panel_note("").contains("Press Use Pick, then") || s.operand_panel_note("").contains("Press Replace Reference, then") {
                     wrong.push(format!("{name} ({kind}), not failed: {:?}, button {}", s.operand_panel_note(""), s.offers_use_pick(id)));
