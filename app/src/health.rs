@@ -144,9 +144,12 @@ impl State {
         };
         let Some(top) = history.rows.get(&root) else { return Some(join(&[Some(failed), reason, waits])) };
         if top.mesh.is_none() {
-            // Nothing of the part could be built: what waits for it, or that nothing is shown.
+            // Nothing of the part could be built: what waits for it; that nothing is shown,
+            // unless the window keeps the part's last good body on the screen.
+            let kept = self.bodies.contains_key(&root);
             return Some(match waits {
                 Some(waits) => join(&[Some(failed), Some(waits)]),
+                None if kept => join(&[Some(failed), reason]),
                 None => join(&[Some(failed), reason, Some(format!("Nothing of {part_name} is shown"))]),
             });
         }

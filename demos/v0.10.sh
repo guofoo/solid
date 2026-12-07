@@ -652,7 +652,8 @@ step "6 Sketch Top, Circle Size 20 at X 60, Extrude, Depth 20, Draft 5: 20 x 20 
 
 CHECK="7 a draft that closes the outline"
 enter_field 2 45
-expect_status "Draft 45 degrees. Extrude 1 could not be built: $DRAFT_FAILED"
+# status1 (N-137): the part's sentence is made from the tree's marks, in the health's words.
+expect_status "Draft 45 degrees. Extrude 1 failed. ${DRAFT_FAILED%.}"
 expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Part 3, >Extrude 1 (failed), >>Sketch 5" tree
 expect "the panel's note" "$DRAFT_FAILED" build_note
 park
@@ -661,7 +662,7 @@ press Undo
 expect "the object list after Undo" "$TREE_ALL" tree
 expect "the extrusion's fields" "Extrude 1|20|5" fields 0 2
 expect_volume_near "$V_BOSS" 2
-step "7 Draft 45: \"could not be built\", the row marked (failed), the last good body kept; Undo: Draft 5 again"
+step "7 Draft 45: \"failed\" with its reason, the row marked (failed), the last good body kept; Undo: Draft 5 again"
 
 CHECK="8 the path changed"
 press "Sketch 2"
