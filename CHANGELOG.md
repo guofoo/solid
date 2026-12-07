@@ -24,9 +24,9 @@ engineer who did not write it before it merged (decision N-101).
   lever's 4.510e-6. The trace itself is as before (the link's 20 traced curves are point
   for point the same).
 - Held by a table of 664 junctions built of real bodies (bosses against flat, slanted and
-  round walls, fillets, holes, planes through tori), each edge measured against its two
-  faces in closed form and each volume against its record and a hand figure: 661 build,
-  as before; the largest distance is 4.511e-6 mm (4.351e-5 before), with 18 edges over
+  round walls, fillets, holes, planes through tori), each junction in one placement, each
+  edge measured against its two faces in closed form and each volume against its record and
+  a hand figure: 661 build, as before; the largest distance is 4.511e-6 mm (4.351e-5 before), with 18 edges over
   1e-5 (1206 before), all of them in the known problem below. Volumes move by at most
   7e-9 of themselves; three bodies of the volumes table moved in their last digit
   (-4.5e-11) and are recorded again. Building the table takes 892 s of CPU (778 before).
@@ -36,17 +36,31 @@ engineer who did not write it before it merged (decision N-101).
     edges, 1.37e-5 to 2.53e-5 mm), as before. Such a part is left out of a STEP file:
     "Left out Part 1: it would not read back from STEP (Solid 1 '...' was left out: face
     #424: a boundary edge lies off its surface). Nothing of it was written" (the boss 10
-    against the slanted wall rounded R1, a cell of the app's export test). That edge is held to the fillet's own tolerance on purpose: refined
-    nearer, the fillet's check that a ball of the next radius fits (kept fault 7) cannot
+    against the slanted wall rounded R1, a cell of the app's export test). That edge is
+    held to the fillet's own tolerance on purpose: refined nearer, the fillet's check that a ball of the next radius fits (kept fault 7) cannot
     solve its sections on it and lets a fillet through that then fails at its corner.
     The kernel's test keeps the seam between two rounds at 1.975e-5 mm off.
   - *A fillet along a cylinder cut by a slanted plane* is fitted by the fillet's own
-    marcher, which this repair does not reach: its edges lie 3.72e-5 mm off. Whether
-    such a part is left out of a STEP file was not tried by hand.
-  - *A boss of radius 15 against the 10 degree slanted wall* is refused at every fillet
-    radius from 1 to 3 mm, as before ("the 1 mm fillet runs into a neighbouring face it
-    cannot trim against ... (Fillet Merge Failure: Result Is Not A Closed Manifold
-    Solid)").
+    marcher, which this repair does not reach: its edges lie 3.72e-5 mm off. Such a part is
+    left out of a STEP file, as on v0.34.1: "Left out Part 1: it would not read back from
+    STEP (Solid 1 '...' was left out: face #285: a boundary edge lies off its surface).
+    Nothing of it was written" (a cylinder of radius 10 cut by a plane leaning 30 degrees,
+    its edge rounded 1 mm; review AH).
+  - *The fillet where a boss meets a slanted wall can be refused or built depending on
+    where the part stands in space* (kept fault 8). The same boss of radius 15 against the
+    10 degree wall is refused at 1, 2 and 3 mm as the table places it; moved, or turned, it
+    builds 1 mm or 3 mm; made as a document (Y up) it builds 1 mm and 3 mm. When it is
+    refused nothing of the Fillet is built and its row says so ("the 1 mm fillet runs into a
+    neighbouring face it cannot trim against (often too large for the material beside the
+    edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold
+    Solid)"); when it builds on such a wall, the part is left out of a STEP file with the
+    words above (face #424). The same on v0.34.1.
+  - *A corner rounded over a chamfer and a round* (a box with a 5 mm chamfer and a 3 mm
+    round on two top edges at one corner, then the corner's upright edge and the two at its
+    top rounded 2 mm) is left out of a STEP file, as on v0.34.1: "Left out Part 1: it would
+    not read back from STEP (Solid 1 '...' was left out: face #256: a boundary edge lies off
+    its surface). Nothing of it was written". Which edge lies off was not traced (review
+    AH).
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
