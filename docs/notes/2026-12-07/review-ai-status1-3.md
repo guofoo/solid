@@ -89,3 +89,51 @@ SOLID_LOCK_DIR=<mine> r3/bin/solid --remote <a copy in r3/w/NAME/>` and stopped 
 - Relied on: the engineer's whole crate and 34 demos.
 - Worktree: git status --short is empty, at ec99dcb0.
 
+
+## 11. Afterwards: the four switches and a6ef9e53 (coordinator's two later asks)
+
+### On ec99dcb0
+- `STATUS1_OUT_CLASS=1`, run on health_table and orders: 11 failed, 36 passed, in 3172.30 s (log r3/t2-STATUS1_OUT_CLASS.log).
+  - Failing: A, B x3, C x2, the reviewers' findings, the N-139 long cells x3 and the named full count. D's three cells pass: the bar is held behind a question, so nothing leaks.
+  - One line: "QUICK B: Hole 1 on, Sketch 6 renamed at once, (false, [Display, Nested, History]): Renamed to Sketch Z. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut".
+- The rest of that chain was stopped by me after CLASS, for a6ef9e53.
+
+### a6ef9e53, the delta
+- It adds `own_receipt(id)` in `select_finished_feature` and in both Hole paths (points, radial), a new named cell, and the demo's line.
+- It does not touch row_notice, health() or the hold, so CLASS's result stands.
+
+### Making a row is its own command (N-165 (4))
+- Made by hand on the hidden window, bracket.solid, Hole 1 selected, Linear Pattern pressed: "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 12 of 12 holes cut", once. Then "Selected Extrude 1" and "Renamed to Sketch R" alone.
+- Made, then Extrude 1 selected at once: "Selected Extrude 1" alone to +15 s, while the count was on the tree at +0.3 s.
+- No double: a pattern made with its count known sets `holds.notice` (patterns.rs:964), and own_notice skips own == notice.
+- Mirror and Circular Pattern take the same path (patterns.rs:922). I did not make them on the window: the plane or axis choice was not reached by my script.
+- The Hole wizard (finish.rs:593 via select_finished_feature) and the radial Hole were read, not made.
+- v0.31's Hole at points: `tools/gate/demos.sh demos/v0.31.sh` on a6ef9e53 gave "PASS v0.31 / demos: 1 passed, 0 did not" (12:11). The demo asserts "Created Hole 1: at the 4 points of sketch 1. 4 of 4 holes cut".
+- A to D again, one receipt each, on a6ef9e53:
+  - "Renamed to Sketch Z" alone to +100 s (open then rename);
+  - "Renamed to Sketch Z" alone to +90 s (Unsuppress then rename);
+  - "Selected Sketch 6" and "Selected Hole 2" alone;
+  - "Line: click the corners. Return closes the outline" alone, and "Removed empty Sketch 8" alone.
+  - None came back.
+
+### The switches on a6ef9e53, the worktree's own build
+- `STATUS1_OUT_OWN_COUNT=1`, on the named full-count cell: FAILED, 44 faults, 22 in each own cell (Hole 1 switched on, and a Hole made at four points). The other six cells had 0 (1609.96 s).
+  - "own: Hole 1 of four switched on, Whole([[Display], [Nested], [History]]): the tree shows the receipt's own row Hole 1 (4 of 4) and the receipt does not say it: Hole 1 enabled"
+- `STATUS1_OUT_SHORT_HEALTH=1`, on the same cell: FAILED, 44 faults, 22 each in "a fifth point off the plate" and "a rename beside a short count". "A sketch opened beside a short count" had 0, as it is held (1474.91 s).
+  - "short: a fifth point off the plate, Whole([[Display], [Nested], [History]]): the tree shows Hole 1 (4 of 5), short, and the status says it 0 times by name: Point added"
+- `STATUS1_OUT_HOLD=1`, on finding_d_* (the three cells of D the commit names): **3 passed, 0 failed** (1752.44 s). **Finding (table): the hold's switch fails none of D's cells.** enc has no failure and no short notice when the question or cue stands, so there is nothing for the hold to keep back. The commit "a test switch puts the hold of the bar out (cells of D)" claims cells that do not feel it.
+- `own_receipt` taken out by me in a private copy of a6ef9e53 (`copy-a6ef/app/src/visit.rs`, the body emptied): on the named cell, FAILED, 22 faults, all in "own: a Hole made at a sketch's four points"; the other seven cells had 0 (382.83 s).
+  - "own: a Hole made at a sketch's four points, Whole([[Display], [Nested], [History]]): the tree shows the receipt's own row Hole 1 (4 of 4) and the receipt does not say it: Created Hole 1: at the 4 points of sketch 1"
+- The demo with `own_receipt` out: not run (the cell covers its line).
+- My slip: the copy was built into my worktree's target dir. It shares the artifact hash, and cargo judged freshness by the worktree's mtimes, so the run with no switch that followed would have used the copy's binary. I stopped it before it reported, ran `cargo clean --release -p solid`, rebuilt the worktree, and ran it again. The runs above (OWN_COUNT, SHORT_HEALTH, HOLD on D) all ended before the copy's build began (13:33).
+- `STATUS1_OUT_HOLD=1`, on the named cell (run after the clean rebuild): FAILED, 22 faults, all in "short: a sketch opened beside a short count"; the other seven had 0 (744.78 s).
+  - "short: a sketch opened beside a short count, Whole([[Display], [Nested], [History]]): the tree shows Hole 1 (4 of 5), short, and the status says it 1 times by name: Line: click the corners. Return closes the outline. Hole 1: 4 of 5 holes cut. ..."
+  - So the hold is held by that one cell, not by D's.
+- No switch, health_table on a6ef9e53 after the clean rebuild: ok, 31 passed, 0 failed, in 3638.38 s (r3/t3-NONE.log). That includes the new named cell and the nine A to D cells.
+  - orders was not run again: the delta does not touch it. It was 47 of 47, with health_table, at ec99dcb0.
+
+### Verdict for a6ef9e53: Clean
+- No loss of work and no wrong number.
+- One finding in the table: the commit names D's cells for the hold's switch, and they do not feel it. The named cell does.
+- Not run: Mirror and Circular Pattern made on the window; the Hole wizard and the radial Hole made on the window; the demo with own_receipt out; orders on a6ef9e53.
+- The worktree is at a6ef9e53, `git status --short` empty. No app of mine is running.
