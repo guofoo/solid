@@ -494,3 +494,37 @@ in after midnight is kept here.
 - **Running, five places:** review Z (`close1`); review AG (`refgone`); `refgone`'s
   engineer (runs); `status1` (N-165, runs since 07:27); `smalls1` (N-166, runs since
   07:32). `close1`'s engineer is free.
+
+## State at 08:58 by the clock: review Z's seventh read of `close1` not clean (N-169); reviews AI and AG running; a breach of the cap, corrected
+
+- **`status1`**: its code is settled at `ec99dcb0` (the N-165 commit `29f2f423`, the
+  changed expectations and the v0.31 demo line `07177afb`, a test switch `ec99dcb0`);
+  its first whole run gave 1053 passed and 4 failed, all four expectation changes, now
+  repaired; the rule-outs, the crate, the demos and A to D on the window are still to
+  run. **Review AI's third read** started at 08:56 (`review-ai-brief-3.md`,
+  `.worktrees/v016` at `ec99dcb0`).
+- **`smalls1`**: its code is settled at `0c4c694f` (seven commits, one per finding);
+  34 demos passed; the model's and the engine's crates are running; the app's whole
+  crate waits for `status1`, as ruled. Review AJ's second read is written
+  (`review-aj-brief-2.md`) and waits for a place.
+- **Review Z, seventh read of `close1`: not clean** (`review-z7-close1.md`; three
+  parts in `review-z7-parts/`, the file tests 3 and 7 with them staged). N-168 is
+  confirmed as built. F1: a D (one arc and its closing line) closed by Return is
+  squared by the solver, every corner moved, where its click leaves it as drawn (an
+  early return before the one function). F2: the Path tool's closing click is outside
+  the rule (first and last corners at -70.5, as on `main`). F3: my threshold: a typed
+  chain a hair off square (20, 10, 20.00001) is told "0 degrees off vertical and was
+  not squared" under a cue that reads -90, and tilts at the next edit.
+- **Decision N-169**: no close reaches the solver without `close_square`; the rule
+  holds for every tool that can close, the tool a list of the table made from the
+  code; square already is square as the cue shows it (the band and the words from one
+  rounding, so no sentence says "0 degrees off"). Sent to `close1`'s engineer at 08:57:
+  its third round on the close; a fourth goes to a fresh engineer.
+- **A breach of the cap of five, mine.** At 08:57 I resumed `close1`'s engineer with
+  five already at work (reviews AG and AI, the engineers of `refgone` and `status1`
+  on their runs, and `smalls1`'s run of two crates). Corrected at once: `close1`'s
+  engineer is told to read and plan and to start no build, test or app until "go on",
+  which I give when a run ends. Nothing running was stopped (N-096).
+- **At work:** review AG (`refgone`); review AI (`status1`); `refgone`'s engineer
+  (runs); `status1`'s engineer (runs); `smalls1`'s run; `close1`'s engineer holding.
+  **Waiting for a place:** review AJ (`smalls1`). Decisions run to N-169.
