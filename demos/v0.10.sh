@@ -521,7 +521,7 @@ expect_status "Arc: click the end"
 plain_click 30 10
 expect_status "Arc: click a point on the arc"
 plain_click 26 2
-expect_status "Segment 8.944 mm, 3 corners"
+expect_status "Segment 8.944 mm at -116.565 degrees, 3 corners"
 plain_click 30 30
 expect_status "Segment 0 mm, 4 corners"
 frame path-drawn

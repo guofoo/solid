@@ -230,6 +230,12 @@ impl App {
     fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
         self.working_timer(cx, event);
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
+        // The window is told of Alt going down and up: the drawing's cue follows it (N-144).
+        match event {
+            Event::KeyDown(k) if k.key_code == KeyCode::Alt => self.sketch_alt(cx, true),
+            Event::KeyUp(k) if k.key_code == KeyCode::Alt => self.sketch_alt(cx, false),
+            _ => {}
+        }
         let draw = matches!(event, Event::Draw(_)) && solid_engine::sketch_trace::enabled();
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.cancel_question(cx, event) { return; }

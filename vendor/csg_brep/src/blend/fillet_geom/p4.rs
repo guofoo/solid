@@ -301,6 +301,41 @@ pub(super) fn srf_srf_intersection(
     skip_two_pnts_intersection: bool,
     ref_point: Option<Point3>,
 ) -> Result<SrfSrfCurves> {
+    srf_srf_intersection_with_options(
+        k,
+        fb,
+        start_fv,
+        end_fv,
+        dir,
+        end_dir,
+        surface1,
+        surface2,
+        approx_tol,
+        ang_tol,
+        super::p2::SrfSrfOptions {
+            skip_two_pnts_intersection,
+            ref_point,
+            fit_to_trace_tolerance: false,
+        },
+    )
+}
+
+/// Not upstream (step3, decision N-141): [`srf_srf_intersection`] with all of
+/// [`super::p2::SrfSrfOptions`].
+#[allow(clippy::too_many_arguments)]
+pub(super) fn srf_srf_intersection_with_options(
+    k: &Kernel,
+    fb: &FilletBrep,
+    start_fv: Option<VertexId>,
+    end_fv: Option<VertexId>,
+    dir: Option<&mut Vec3>,
+    end_dir: Option<Vec3>,
+    surface1: &Surface,
+    surface2: &Surface,
+    approx_tol: f64,
+    ang_tol: f64,
+    opts: super::p2::SrfSrfOptions,
+) -> Result<SrfSrfCurves> {
     let start = start_fv.map(|v| fb.vertex_point(v)).transpose()?;
     let end = end_fv.map(|v| fb.vertex_point(v)).transpose()?;
     let r = super::p2::srf_srf_intersection(
@@ -313,10 +348,7 @@ pub(super) fn srf_srf_intersection(
         surface2,
         approx_tol,
         ang_tol,
-        super::p2::SrfSrfOptions {
-            skip_two_pnts_intersection,
-            ref_point,
-        },
+        opts,
     )?;
     let part = |c: Option<Curve>| c.filter(|curve| as_b_spline(curve).is_some());
     Ok(SrfSrfCurves {

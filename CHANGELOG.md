@@ -8,6 +8,234 @@ The repairs that missed v0.34.1's cut, and the worst finding of the tenth by-han
 (decision N-133). No new command. Each piece below was read and run on its branch by an
 engineer who did not write it before it merged (decision N-101).
 
+**Lines drawn square stay square, typed or clicked, and a Dimension click on nothing says so** (sketch9)
+
+- A Line segment drawn by a typed length now goes where the pointer shows, and where the pointer
+  shows the sketch's horizontal or vertical it is drawn exactly along it and gets the same
+  Horizontal or Vertical a clicked segment gets. "Shows" is within the Line tool's snap reach of
+  the axis through the segment's start (the 8 pixels the view snaps to a point within, 2.4 mm at
+  the zoom a sketch opens at) or within 2 degrees of it, whichever is wider, so a hand one grid
+  step off near a corner still draws square. Before, a typed segment got no direction at all:
+  the designer's stepped shaft typed as 10, 30, 5, 40, 3, 25, 12 and Return opened with "Outline
+  added: 1 horizontal, 7 length dimension, 1 coincident with the origin" and 6 degrees of
+  freedom. It now reads "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1
+  coincident with the origin", fully constrained, with nothing added by hand. A clicked
+  segment's rule is unchanged (within 2 degrees).
+- The cue is the segment the next act makes (N-140, N-144). With the Size field empty the next
+  act is a click: within 2 degrees of an axis the preview is drawn along it and the status says
+  so ("Segment 18 mm, horizontal, 2 corners"); outside, the preview goes through the pointer and
+  the status gives the angle ("Segment 18.028 mm at 3.18 degrees, 2 corners"), and the click
+  lands there with no relation, so a slope of 2 mm in 50 is drawn by two clicks. With text in
+  the field the next act is Return or a click, and the preview and the status are the segment
+  either makes:
+  "Segment 50 mm, horizontal, 1 corner" with the preview 50 mm long (before, the pointer's 30
+  mm), "Segment 20 mm at 45 degrees" for "20 45" (before, "horizontal" along the axis, and Return
+  made 45 degrees), "Segment 20 mm at 0 degrees" with the pointer on the start, and, with text
+  Return cannot read, Return's own words with no preview. One function makes that segment
+  (`Drawing::next_line`): the status says it, the preview draws it, Return or a click commits
+  it, and a click keeps its relation. Near the start, within the reach of both axes, only the 2 degrees
+  count. Alt draws where the pointer shows with no direction, and the cue turns as soon as Alt
+  goes down, before Return.
+- A size typed in the field is the size whichever act follows (N-147). For a Line segment,
+  type the length (or a length and an angle), point where it goes, and press Return or click:
+  both make the typed segment, and either empties the field. Before, a click with "50" in the
+  field made the pointer's segment while the status said "Segment 50 mm, horizontal", and the
+  50 stayed for every later click. With text the field cannot read, neither Return nor a click
+  makes anything and the status says why in the field's words; empty the field (Escape in it,
+  or delete the text) and a click places a point by the pointer again. The words "The point goes
+  on ...; hold Alt to place it free", the lit place and the pointer's cross lit green on a point
+  are now said and drawn only where the next act ties its point there: a click with the field
+  empty. With a size typed the end goes where the size puts it, tied to nothing, none of them is
+  shown and the pointer does not snap to points (it only shows the direction) (before, they named what the pointer
+  was on, on main too). The same holds for the other tools whose Return reads the field while a
+  shape is in work: the Rectangle and the Centre Rectangle ("60 40" now says "Rectangle 60 x 40
+  mm" and draws it, where it said "Rectangle 10 x 10 mm" and drew the pointer's square, on main
+  too), the Circle (the diameter) and the Slot (the width, after both centres): the status and
+  the preview are the shape Return or a click then makes. The Path, the Centreline and an arc
+  read no size: a click there is a click whatever the field holds.
+- A double click ends a Line chain where its first click left it, whatever that click made
+  (N-148). Before, with a size typed, its first click made the typed segment and its second,
+  now away from the new corner, drew a segment back over it and left the chain open. A double
+  click is the event's own count (a second press within the platform's double-click time and 5
+  pixels of the first), not where the last corner is. In the Rectangle, the Centre Rectangle,
+  the Circle and the Slot a double click is two clicks, as before: the shape, then the next one
+  begun. Escape with a text in the field empties the field and keeps the chain, wherever the
+  key focus is; with the field empty it ends the chain as before. A click the field's text
+  refuses says why and "Escape empties the Size field". Where the pointer is on what a click
+  with the field empty would tie the point to (a point, a line, an axis) or on the chain's first
+  corner, and a size is typed, the status adds "The typed size is used; empty the Size field to
+  place the point on Line 1, at (35, 6)" (or "... to close the outline on its first corner").
+  After a typed click the pointer stays where it was clicked: the next cue measures to it.
+- Where the pointer is after a click is said whole (N-149, N-150; `sketch9c`). A Line click
+  with the field empty whose pointer has not left the place of the chain's last click (the
+  8 pixels the view snaps to a point within, the reach that already made a click on the last
+  corner a click on that corner) places nothing, with Alt held or not, and the status says
+  so before it and after, after the count of corners: "2 corners. A click here places
+  nothing: move the pointer to the next corner" (it said "Segment 0 mm, 2 corners").
+  The same is said, with no segment drawn to the pointer, where the pointer rests on the last
+  corner. Before, with a size typed, a slow second click where the first was drew a segment
+  back over the typed one (two clicks at (20, 30) after a typed 50 made (20, 0)-(20, 50) and
+  then (20, 50)-(20, 30)); `main` refuses it with "Choose a different corner", which now reads
+  as above. The second click of a double click still ends the chain. With a size typed a
+  click still makes the typed segment. Two more places where the status said "Segment ..."
+  and the click refused, on `main` too, now say the click's own words, with no preview: the
+  pointer on a middle corner of the chain ("That corner is already in this chain") and on the
+  first corner of two ("A line outline needs at least three corners").
+- The tie the status speaks of is what the click's own placement would find where the
+  pointer is, worked out whenever the cue is made: after a click, when the field fills or
+  empties, when Alt goes down or up. Before, it was the one found by the pointer's last move:
+  after a click the status had no tail at all, and typing a size then named what the pointer
+  had been on before the click ("empty the Size field to place the point on the Horizontal
+  axis, at (20, 0)" on the corner just placed there, where such a click ends the chain or is
+  refused). The view decides what the pointer snaps to by one rule, which the click and the
+  cue both ask (with a size typed the cue asks it with the points a click with the field
+  empty would snap to). The status now also says where a click joins a point and so ends the
+  line ("The point goes on Point 4, at (30, 2), and the line ends there; hold Alt to place
+  it free"; with a size typed "... to place the point on Point 4, at (30, 2), and end the
+  line") and where it closes the outline ("Segment 28.284 mm at -135 degrees, 3 corners. A
+  click here closes the outline"). After Return makes a typed segment the cue measures to
+  where the pointer is, not from the new corner to itself.
+- A direction a chain would get by itself is added only if the sketch has one freedom fewer
+  with it, asked of the sketch on a copy before the chain is added (N-145): where a segment
+  brings nothing but its join, its length and its direction (its far end is new and tied to
+  nothing, and it has no tangency or typed angle beside it), its direction cannot be redundant
+  and is kept without asking; every other is asked (one inspection with none of those and one
+  more for each). So the closing side of a square chain whose other sides carry typed lengths, a
+  line between two ends already held on an axis, a segment between two held points 0.2 mm off
+  level, or a level line leaving an arc whose shape is held, tangent to it, gets no Horizontal or
+  Vertical, and nothing is said of it. A line drawn on an axis keeps its Horizontal and one tie
+  to the axis, as before. A direction typed as an angle ("40 270") is kept as typed. A typed
+  chain asks at most two inspections at its close whatever its length (2 closed, 0 open, for 5,
+  20 and 40 segments; it was one more than its directions); a clicked chain asks one more for
+  each tangent line. Review AF's chain of 20 typed lengths in the channel's Sketch 2 (98 curves,
+  291 relations) asked 22 inspections and now asks 2.
+- A chain closed by typing its last length back to its first corner now says what was added
+  ("Outline added: ..."), as Return and a click on the first corner do, and a receipt no longer
+  counts a typed length the sketch left out as implied by the others.
+- Dimension, clicked on nothing it can measure, now says so: "Nothing to dimension here.
+  Dimension: click a round curve for size, ..." (or, with a point already picked, "... click
+  another point, a line or a support edge"). Before, it showed its first prompt again, as if
+  the click had not arrived. The relation tools already said "No sketch curve or point here"
+  before their prompt.
+- Held by tables built through the tools: 216 chains (clicked or typed x nine directions x
+  four starts x three ends), 15 square chains, 48 pointers one, two and four grid steps off at
+  four distances and two zooms by the next act, the Size field's text (nothing, "50",
+  "20 45", "20 3", "20 0", "20 90", "0.5in", "abc") by the act (a click; Return; a double click)
+  by the same pointers (1104 cells), each asserting that the end made is the preview's end, that
+  the status is the made segment's words, that the field is empty after an act that made
+  something and that a double click ends the chain, 224 cells of the Rectangle, the Centre
+  Rectangle, the Circle and the Slot by their texts, acts and four pointers, 12 cells of the
+  status by what the pointer is on and the field's text, review AF's fourth read's D1 and D3,
+  review AF's section-3 rows and its third read's F1 (on a point, an axis and a line, each beside
+  the field left blank), F2 and F3 by name, 135 cells of the field (empty, a size, a text it
+  cannot read) by where the pointer is (free; on a point, a line, an axis; on the first corner;
+  on the last corner; not yet away from the last click after a plain click, a click squared by
+  the two degrees and a typed click) by the act (a click, a double click, two slow clicks,
+  Return, Escape), each reading what was made against what the status said before it (28 of
+  them failed on the build before), review AF's fifth read's E1a, E1b, E2 and E3, the middle
+  corner, the first corner of two and Alt by name, a test of the view's one snap rule asked
+  with another list, the designer's profile and review AF's run one grid step off by name,
+  cells through the window for a line between held ends, a chain between partly held ends and
+  Alt going down before Return, the fallback that keeps a path's joints when a tangency
+  conflicts, five cells of tangent joints, the inspections a chain's close asks, and 200 clicks
+  (the Select tool at the same place as the oracle). The chain tables run both ways, with the
+  rule and with every direction asked, and give the same relations, receipts and freedoms. Each
+  table fails with its repair taken out.
+- Known problems: a click in a relation tool on a line under a label or on an axis did not
+  fail on this build in any place tried (it picks what Select picks); the designer's silent
+  clicks were not made again. "The relation is redundant" for Horizontal on the 25 mm step
+  is true: the closing side, the last vertical and its length already hold it. Vertical on a free horizontal line lying on the sketch's
+  horizontal axis is refused ("Line 1 needs two different endpoints"), and Horizontal on one
+  on the vertical axis; the solver's. The trial runs where the chain is added (the window's
+  thread, or the sketch worker in a large sketch); in the channel's Sketch 2 one inspection
+  costs about 4.9 s of CPU. On the hidden window review AF's chain now answers 21.9 s after
+  Return (150 s before; main, which tries nothing, 7.4 s by the same script), the sketch
+  answering "Solving sketch" meanwhile; making one inspection cheaper is the solver's. The closing side Return draws with the field empty takes the
+  click's rule from its ends, and the trial may leave its direction out as held by the others,
+  where the cue had said "horizontal".
+- Known: a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes,
+  but its receipt does not count the sizes; nor does a typed Circle's or Slot's. A typed segment's end, or a typed shape's corner,
+  that lands exactly on a point or a line is not tied to it (N-147): tie it by hand. Alt held
+  only with the Return (not pressed before it) draws free where the cue had said "horizontal":
+  the cue cannot show a key it has not been told of. A Rectangle, Circle or Slot clicked with
+  the field empty still says "Rectangle 0 x 0 mm" before a click on its first corner, and the
+  click's refusal after it. A segment made by a typed size (Return or a click) is taken off by
+  Backspace in one step, and the field's text does not come back; Undo while a chain is in work
+  undoes the last change to the sketch, not the chain's last segment (as for clicked corners, on
+  main too). A double click whose first click closes an outline begins a new chain with its
+  second, as on main.
+- Known (N-150): a very short free segment (Alt held, its end within 8 pixels of the corner
+  just placed) is placed by moving the pointer away and back before the click; on `main` it
+  could be placed at once. After a click the two degrees square, the chain being drawn shows
+  that corner where it was clicked until the chain is added, where the cue had drawn it on the
+  axis (Line, click (0, 0), click (30, 1): the drawn segment ends at (30, 1), the added one at
+  (30, 0)); on `main` too. Right after a typed click with the pointer resting on a point, a
+  click there places nothing: move away and back to join it. The rule of the last click is the
+  Line's in its straight stage: an arc's clicks and the Path tool are as before.
+- The cue is made again when the view changes under a still pointer (N-153, review AF's C1): a
+  resized window, Fit, a standard view, a zoom with the wheel, a turn or a pan (at its release).
+  Line, click (0, 0) and (20, 0), the window resized without a move: the status said "2
+  corners. A click here places nothing" (on `main` before, "Segment 0 mm, 2 corners") while a
+  click there made (20, 0)-(59, -10); now it says "Segment 40.262 mm at -14.381 degrees, 2
+  corners", and the click makes that. Fit's words give way to the cue where Fit changed what is
+  under the pointer. Held by the view's table of every change and, on the app's paths, by the
+  cue and the click after a resize, Fit and two standard views, and by the leave of the last
+  click measured at 3, 7 and 12 pixels (it failed nothing when broken before, T1).
+
+**The link and the lever go to STEP and read back** (step3, decisions N-138, N-141)
+
+- The link (by-hand session 10) and the lever with its boss changed (by-hand session 9)
+  are now written to STEP and read back by Solid's own reader. Before, both were left out
+  ("Left out Part 1: it would not read back from STEP (... a boundary edge lies off its
+  surface). Nothing of it was written"). The link writes 58163.491290413 mm3 and reads
+  58163.491327216; the lever writes 31751.726372945 and reads 31751.726389431. The link's
+  file is 184632 bytes (28 fitted edges, 468 spans); the lever's 77008 bytes (17, 175).
+- Why: an edge where two faces meet along a curve the kernel traces is fitted with
+  Bezier spans, and the kernel checked the fit only at the traced points. Between them a
+  span could lie 0.000023 mm off its face, in a file that states 0.00001. The kernel now
+  measures each span after the fit and splits one that lies off by more than 0.0000045
+  mm. The link's fitted edges were 2.283e-5 mm off at worst and are now 4.255e-6; the
+  lever's 4.510e-6. The trace itself is as before (the link's 20 traced curves are point
+  for point the same).
+- Held by a table of 664 junctions built of real bodies (bosses against flat, slanted and
+  round walls, fillets, holes, planes through tori), each junction in one placement, each
+  edge measured against its two faces in closed form and each volume against its record and
+  a hand figure: 661 build, as before; the largest distance is 4.511e-6 mm (4.351e-5 before), with 18 edges over
+  1e-5 (1206 before), all of them in the known problem below. Volumes move by at most
+  7e-9 of themselves; three bodies of the volumes table moved in their last digit
+  (-4.5e-11) and are recorded again. Building the table takes 892 s of CPU (778 before).
+- Known problems:
+  - *A fillet that ends on a slanted or a round wall at a corner* leaves the edge where it
+    meets that wall up to 0.000025 mm off the fillet (9 junctions of the table, 18
+    edges, 1.37e-5 to 2.53e-5 mm), as before. Such a part is left out of a STEP file:
+    "Left out Part 1: it would not read back from STEP (Solid 1 '...' was left out: face
+    #424: a boundary edge lies off its surface). Nothing of it was written" (the boss 10
+    against the slanted wall rounded R1, a cell of the app's export test). That edge is
+    held to the fillet's own tolerance on purpose: refined nearer, the fillet's check that a ball of the next radius fits (kept fault 7) cannot
+    solve its sections on it and lets a fillet through that then fails at its corner.
+    The kernel's test keeps the seam between two rounds at 1.975e-5 mm off.
+  - *A fillet along a cylinder cut by a slanted plane* is fitted by the fillet's own
+    marcher, which this repair does not reach: its edges lie 3.72e-5 mm off. Such a part is
+    left out of a STEP file, as on v0.34.1: "Left out Part 1: it would not read back from
+    STEP (Solid 1 '...' was left out: face #285: a boundary edge lies off its surface).
+    Nothing of it was written" (a cylinder of radius 10 cut by a plane leaning 30 degrees,
+    its edge rounded 1 mm; review AH).
+  - *The fillet where a boss meets a slanted wall can be refused or built depending on
+    where the part stands in space* (kept fault 8). The same boss of radius 15 against the
+    10 degree wall is refused at 1, 2 and 3 mm as the table places it; moved, or turned, it
+    builds 1 mm or 3 mm; made as a document (Y up) it builds 1 mm and 3 mm. When it is
+    refused nothing of the Fillet is built and its row says so ("the 1 mm fillet runs into a
+    neighbouring face it cannot trim against (often too large for the material beside the
+    edge: try a smaller size) (Fillet Merge Failure: Result Is Not A Closed Manifold
+    Solid)"); when it builds on such a wall, the part is left out of a STEP file with the
+    words above (face #424). The same on v0.34.1.
+  - *A corner rounded over a chamfer and a round* (a box with a 5 mm chamfer and a 3 mm
+    round on two top edges at one corner, then the corner's upright edge and the two at its
+    top rounded 2 mm) is left out of a STEP file, as on v0.34.1: "Left out Part 1: it would
+    not read back from STEP (Solid 1 '...' was left out: face #256: a boundary edge lies off
+    its surface). Nothing of it was written". Which edge lies off was not traced (review
+    AH).
+
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
 - A file Solid writes is now read by Solid's own reader when its coordinates carry rounding
@@ -28,9 +256,9 @@ engineer who did not write it before it merged (decision N-101).
   feature, which read as that one feature dropped. Each failed feature is named with its own
   reason ("without Hole 1 (failed: the top of Extrude 2 is gone. ...); Cut 3 (failed: its
   tool Extrude 5 waits for Sketch 5, which failed)"), each name once.
-- Known problems: the link and the lever with its boss changed are still refused by the
-  read-back (an edge fitted 0.000024 mm off the fillet's torus, in a file that states
-  0.00001; a kernel piece of its own); only their words change. Three faces with 0.0000001
+- Known problems: the link and the lever with its boss changed were still refused by the
+  read-back here; step3 above writes them (a fillet ending on a slanted or round wall at
+  a corner still is not). Three faces with 0.0000001
   mm of noise are still refused, in words (the plane with three holes at 80 mm, the lever at
   80 and 1000 mm). A file read with that noise can be accepted with its volume right and
   built again only approximately. An encoding error still names the part's last feature

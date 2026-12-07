@@ -402,8 +402,9 @@ mod tests {
         // since main's c25a5326 the shell's Mirror 1 no longer fails: the body is approximate alone
         const SHELL: &str = "Part 1: approximate: the exact kernel could not offset the shell walls inward by 2 mm";
         const GROWN: &str = "it read back from STEP as another body (24727.224000 mm³ where the body measures 24000.000000 mm³). Nothing of it was written";
-        const LEVER: &str = "Part 1: it would not read back from STEP (Solid 1 'lever-changed' was left out: \
-            face #831: a boundary edge lies off its surface). Nothing of it was written";
+        // step3: the corner's side-face cut lies up to 2.5e-5 mm off the fillet (kept fault 7)
+        const CORNER: &str = "Part 1: it would not read back from STEP (Solid 1 'corner' was left out: \
+            face #424: a boundary edge lies off its surface). Nothing of it was written";
         for (row, (name, parts, status, words, file)) in seen.iter().enumerate() {
             let stem = format!("way{}-{parts}", row / 2);
             let to = format!("<place>/{stem}.step");
@@ -420,7 +421,9 @@ mod tests {
                 4 => left_out(SHELL.to_owned()),
                 5 => left_out(format!("Part 1: {GROWN}")),
                 6 => left_out(format!("Part 1: Hole 1 failed: The hole axis no longer meets the body. The part without Hole 1 could not be written either: {GROWN}")),
-                _ => left_out(LEVER.replace("lever-changed", &stem)),
+                7 => left_out(CORNER.replace("'corner'", &format!("'{stem}'"))),
+                // the changed lever, written whole since step3 (before: left out, face #831)
+                _ => (0, format!("Exported {bodies} to {to}"), solids(*parts)),
             };
             if (*status, words.clone(), file.clone()) != expected {
                 differ.push(format!("{name}, {parts} part(s): {status} | {words} | {file:?}\n  expected {expected:?}"));

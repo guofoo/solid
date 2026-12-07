@@ -308,6 +308,7 @@ impl State {
                     emit(ViewportAction::Context { at:abs,body:None,hit:None });
                 } else if primary && is_over {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
+                    self.saw_the_view();
                     if let Some(hit) = self.sketch_hit(abs, free) {
                         let raw = self.unsnapped_sketch_pointer().unwrap_or(hit.point);
                         emit(ViewportAction::SketchClick { point: hit.point, raw, snap: hit.snap, reach: hit.reach, additive: shift, double: self.double_press });
@@ -345,7 +346,12 @@ impl State {
             Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } => {
                 emit(ViewportAction::DragEnd);
             }
-            Drag::MoveSection { .. } | Drag::Orbit | Drag::Pan | Drag::None => {}
+            // A turn or a pan of a sketch ends with the pointer where it was let go: what is under
+            // it there is told when the view is next drawn (`sketch_rehover`).
+            Drag::Orbit | Drag::Pan => {
+                if let Some(mode) = self.sketch.as_mut().filter(|_| is_over) { mode.pointer = Some((abs, free)); }
+            }
+            Drag::MoveSection { .. } | Drag::None => {}
         }
     }
 

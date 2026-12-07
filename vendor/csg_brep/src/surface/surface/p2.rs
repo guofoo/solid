@@ -3641,6 +3641,7 @@ impl Surface {
         directions: [Option<Vec3>; 2],
         approx_tol_3d: Option<f64>,
         ang_tol_rad: Option<f64>,
+        fit_to_trace_tolerance: bool,
     ) -> Result<PointIntersection> {
         if surface1_points.len() >= 20 || surface1_points.len() != surface2_points.len() {
             return Err(SolidError::invalid_input(
@@ -3652,6 +3653,8 @@ impl Surface {
         // allocate the surf/surf intersector
         let mut ssi: AdvSurfaceIntersector<'_, '_, NoSurfaceHandle> =
             AdvSurfaceIntersector::new(k, self, uv_domain, other, other_uv_domain, false)?;
+        // not upstream (step3, decision N-141): a fillet corner's seam
+        ssi.base.fit_to_trace_tolerance = fit_to_trace_tolerance;
 
         // store every given surface point in a SmTsectPnt object (upstream's are on
         // its stack, here in the intersector's arena)

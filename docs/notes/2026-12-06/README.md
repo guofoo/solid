@@ -766,3 +766,121 @@ are clean.
   for the delta of `refgone`), AH (`ab5cc1f4b8aa42516`, `.worktrees/reviewA`), AF
   (`a5d80eb556306b0e9`, `.worktrees/v017`, for the delta of `sketch9`), Z. Decisions run
   to N-151.
+
+## State at 18:45: `sketch9` in its sixth read; `step3` on its items under N-152
+
+- **`sketch9`**: `sketch9c` handed back Yes at `9c843b31`, which holds `main`
+  (`sketch9c-handback.md`): app 1006/0, 34 demos, the model's file tests 3 and 7, the
+  designer's profile 49008.845 unchanged; the one function that decides a snap is the
+  view's. Open: closing the channel sketch costs 24.4 s of CPU there and the new `main`
+  was not measured. **Reviewer AF's sixth read** (`review-af-brief-6.md`) since 18:45.
+- **`step3`**: merged `main` (`8db2deb3`; volumes as recorded with both sides' lines),
+  then stopped on a finding of its own: **the kernel's answer to one fillet changes with
+  where the body stands** (the same on `main`'s kernel). **Decision N-152**: fault 8, an
+  ignored test as a commit of its own, listed in the changelog, not repaired in this
+  batch (`step3-handback-4.md`). The engineer goes on with review AH's three items and
+  the runs.
+- **Running, four places** (the fifth is for review AI of `status1`):
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, sixth read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `9c843b31` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, review AH's items, fault 8, the runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` at `8db2deb3` |
+
+- Idle with context: engineer `sketch9c` (`aecaea091ffab9bcf`, `.worktrees/tester`);
+  reviewers AG, AH, Z. Decisions run to N-152.
+
+## State at 19:05: `sketch9` is in `main`; two small pieces from its sixth read; five places
+
+- **`sketch9` merged** (`d3063f02`) after reviewer AF's sixth read, Clean at `9c843b31`
+  (`review-af-sketch9-6.md`, four parts in `review-af-6-parts/`): the merged tree is the
+  tested head outside `docs/` (app 1006/0, 34 demos); the model's file tests 3 and 7 on
+  it. **Decision N-153**: what the read left is two pieces, each reviewed before its
+  merge:
+  - `sketch9d` (`sketch9d-brief.md`; engineer `sketch9c`'s): the cue made again when the
+    view moves under a still pointer (C1: after a window resize the status says a click
+    places nothing and the click makes a segment; `main` before was false there too),
+    and the window's "has left" held by a test (T1).
+  - `solver1` (`solver1-brief.md`; the solver's engineer): closing a 20-segment chain in
+    the channel's Sketch 2 costs 42.9 s of CPU and 20.1 s on the clock, against 24.2 s
+    and 7.3 s before the merge; on workers, the window answers. Measured in counts first
+    (a first word), then: a solve that stores nothing is not settled; one edit does not
+    solve one system twice. Until it lands: a known problem with these figures.
+- **For the changelog's known list of v0.34.2** (added to the list kept in these notes):
+  the close's cost above; the kernel's fault 8 (N-152); what N-151 refuses again.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9d` (C1, T1) | engineer `aecaea091ffab9bcf` | `.worktrees/tester`, branch `sketch9d` from `main` |
+| `solver1` (the close's cost; a first word owed) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` from `main` |
+| `status1`, its evidence on a head that holds `main` | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, the merge of `main`, then the first word on N-151 | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, review AH's items, fault 8, the runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1` (`review-ai-brief.md`, `.worktrees/v016`)
+  when `status1` hands back. Idle with context: reviewers AF (delta of `sketch9d`), AG
+  (delta of `refgone`), AH, Z (for `solver1`). Decisions run to N-153.
+
+## State at 19:55: N-151 being built; `redraw1` designed; `solver1` under N-156; `sketch9d` in review
+
+- **`refgone`**: the first word's counts (`refgone-round3.md`): the head's rule 807 found,
+  N-151 798, no excuse 763; the wrong piece refused under N-151; the designer's first
+  case at four rows. **N-154**: N-151 as written is built (the engineer is on it, with
+  F2's bar, F3, F4 and one more merge of `main`). **N-155**: `redraw1` designed (a curve
+  drawn in the place of one removed takes its name: joints, not places; the memory in
+  the open document only; no file change), `redraw1-brief.md`, to the same engineer on a
+  branch from `refgone`'s head when that is handed back.
+- **`solver1`**: the first word in counts (`solver1-brief.md`): a close since `sketch9` is
+  three whole edits (two trials and the insert, 6 to 7.5 s each) where there was one;
+  the settle is 0.35 s of each; 5.4 s of each is a first attempt that holds every old
+  point and fails (older than `sketch9`). **N-156**: the insert takes the trial's result;
+  one solved copy answers the trial if every table holds; the failed attempt is
+  diagnosed, not repaired here.
+- **`sketch9d`** handed back Yes at `d81ef4f2` (`sketch9d-handback.md`): the view tells
+  what is under a still pointer again when its rectangle, camera or the place changed;
+  a test of the window's reach that fails at 16 px for 8. Reviewer AF's seventh read
+  (`review-af-brief-7.md`) since 19:55.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| Review AF, seventh read (`sketch9d`) | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `d81ef4f2` |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+| `status1`, its evidence on a head that holds `main` (since 17:20) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `step3`, review AH's items, fault 8, the runs (since 18:08) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
+  (Z); reviewer AG's delta of `refgone`. Idle with context: engineer `sketch9c`
+  (`aecaea091ffab9bcf`). Decisions run to N-156.
+
+## State at 20:22: `sketch9d` is in `main`; a by-hand session on sketching started; five places
+
+- **`sketch9d` merged** (`0a7ac851`): reviewer AF's seventh read Clean at `d81ef4f2`
+  (`review-af-sketch9-7.md`); the two tests it asked for (the leave at a second zoom and
+  in a turned view; step 10 of `demos/v0.3.sh`, which holds the draw's hover) read by me
+  (`sketch9d-handback.md`). `main` now holds `exact2a`, `sketch9`, `sketch9d`.
+- **The twelfth by-hand session** (`by-hand-12-brief.md`): a designer draws on a frozen
+  build of `main` (`main-bin-9e8ca03a/` in the scratchpad, built in `.worktrees/gate`;
+  work folder `tester12/`): four profiles with typed sizes and clicks, hard changes, the
+  morning's parts opened on this build, the heavy sketch's close, the claims of the
+  sketching section. Started 20:22, about ninety minutes. Why now and not after the tag:
+  the sketch's drawing changed more today than in any version, it is merged, a place was
+  free, and nothing else ready could take it (`smalls1` touches the status and the
+  advice texts that `status1` and `refgone` are changing, so it waits for them).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| By-hand 12, sketching (since 20:22) | tester `a093c4b09f5c8f566` | `tester12/` in the scratchpad; the frozen build |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+| `status1`, its evidence on a head that holds `main` (since 17:20) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `step3`, review AH's items, fault 8, the runs (since 18:08) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
+  (Z); reviewer AG's delta of `refgone`; `smalls1` (after `status1`). Idle with context:
+  engineer `sketch9c` (`aecaea091ffab9bcf`), reviewer AF. Decisions run to N-156.

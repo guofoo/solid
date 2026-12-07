@@ -74,3 +74,64 @@ passes once the picked piece is gone. What is silent is not evidence for.
 4. F3 (the Edges panel's words from the one rule); F4 and the known list in the
    changelog; the click fallback no wider than on `main`, with a probe or the reason.
 5. Then every run on the final head, and the hand-back; review AG reads the delta.
+
+## The first word (in hand by 19:13) and the ruling (decision N-154)
+
+**Can this be merged: No.** N-151 is waiting on your ruling.
+
+**The merge of main is 91af1b8d, and the head is c2132faa.**
+- **solve.rs:** I kept both sides. My whole-rim arm now records its centre and both ends
+  as one N-119 reading. "Moved" means more than SMALLEST_LENGTH, so a change of radius
+  alone counts once it is over that; under it, the stored numbers stay.
+- **New test** `case_3_then_the_rim_moved...` (the rim, then Distance 1 set to 150): centre
+  (150, 0), r12, both end angles held, slot centres at 60 and 90, and Cut 1 equal to the
+  hand figure.
+- **With the reading taken out,** it fails loudly, not silently: "Sketch 4: could not hold
+  its part reference". All three case_3 tests fail, and so do 4 of the 96 cells.
+- **`near`** reads the stored sketch, before the solve, so nothing between the solve and
+  the settle. The settle leaves the ends on the rim: the case_3 checks pass at 1e-6.
+- **Fixtures:** I added no .solid file. `sketch_file_roundtrip` and `opens_as_main` both
+  pass.
+- **Changed cells:** two cells changed with exact2a and are re-recorded. The cover's
+  trimmed line is now drawn back, at 71686.580, which adds 4 found. A last digit also
+  moved.
+- **refgone file:** 15 of 15 pass. The counts are 807 found, 3 lost while there, 21
+  rightly gone.
+
+**N-151, tried behind a switch on a private copy** (the switch is saved as
+`repair3/trial-n151.diff`):
+
+| rule | found / lost / gone | case 1 | case 2 | case 3 | AG's wrong piece (F1, both routes) | bar: named but builds / fails unnamed |
+|---|---|---|---|---|---|---|
+| head | 807 / 3 / 21 | Fillet 1 only, 57777.949 | 3 rows, 38002.671 | Fillet 1 only, 58836.808 | yes, both | 8 / 2 |
+| N-151 | 798 / 6 / 23 | 4 rows, 60041.867 | same as head | same as head | refused | 9 / 2 |
+| plain | 763 / 17 / 31 | 13 rows, 38230.837 | 6 rows, 40266.589 | same as head | refused | 9 / 2 |
+
+- **What N-151 refuses again:** the link's half-rim. Its seam end names no face, and its
+  other end is the redrawn line, so both ends are silent. An arc with both neighbouring
+  lines redrawn is refused too, even when it is the only edge between its faces. So case
+  1's Sketch 4 fails again ("has changed its ends").
+- **Readable without a build:** sides from the profile loops (Extrude, Revolve, Sweep,
+  Rib); caps and walls from the face names. A Loft's later sections, Combine and imported
+  faces are not readable, and they refused nothing here.
+- **No counter-case found.** One relaxation I tried would give the case back, but it
+  reopens AG's second route.
+- **The bar:** N-151 names Chamfer 1 in "EdgeEnd by UnionTop", where it builds under all
+  three rules. I have not explained that cell yet.
+
+**My recommendation:** N-151 now, with `redraw1` next to win case 1 back. Plain plus
+`redraw1` loses case 2.
+
+Not yet run on the head: the whole crates, the volumes and the demos.
+
+### Ruled (N-154)
+
+N-151 as written is built. `redraw1` is brought forward: designed now by the architect,
+built as the next piece. The cell where the bar names a row that builds is explained or
+repaired before the hand-back. Then points 3 to 5 of this round.
+
+Two questions on the first word, to be answered in the hand-back: (1) "two cells changed
+with exact2a and are re-recorded; the cover's trimmed line is now drawn back, which adds
+4 found": what `exact2a` changed there, in a line, and that the cover's volume 71686.580
+is a figure of the part as a designer would expect it; (2) the merged head `c2132faa`
+was made before `sketch9` went into `main`: merge `main` once more before the final runs.

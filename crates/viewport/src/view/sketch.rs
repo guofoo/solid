@@ -96,6 +96,18 @@ pub(super) struct SketchMode {
     pub(super) points: Vec<[f64; 2]>,
     pub(super) pointer: Option<(Vec2d, bool)>,
     pub(super) last_pick_label: Option<u64>,
+    /// The view as it was when what is under the pointer was last told (a hover or a click):
+    /// when it changes under a still pointer, that is told again (`sketch_rehover`).
+    pub(super) seen: Option<ViewKey>,
+}
+
+/// What decides which place of the sketch is under a still pointer: the view's rectangle, its
+/// camera and the place itself (which also follows the plane).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct ViewKey {
+    rect: Rect,
+    camera: [f64; 8],
+    under: Option<[f64; 2]>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -245,6 +257,51 @@ impl SolidViewportRef {
     pub fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
         self.borrow()?.state.unsnapped_sketch_pointer()
     }
+
+    /// What a click where the pointer last was (its last move or click) would snap to if the
+    /// view's snap points were `points`, with Alt `alt`: the point, the kind of snap and the
+    /// reach, by the same rule as the hover and the click (`sketch_hit`). Read-only; `None` with
+    /// no pointer on the sketch plane.
+    pub fn sketch_pointer_hit(&self, points: &[[f64; 2]], alt: bool) -> Option<([f64; 2], Snap, f64)> {
+        let hit = self.borrow()?.state.pointer_hit(points, alt)?;
+        Some((hit.point, hit.snap, hit.reach))
+    }
+
+    /// For the app's tests, which have no window (N-153): the view laid out at `rect` (a sketch
+    /// framed as a draw frames it on entering), then what a draw tells of a still pointer
+    /// (`sketch_rehover`, the one the window's draw asks).
+    #[doc(hidden)]
+    pub fn lay_out_for_test(&self, rect: Rect) -> Option<ViewportAction> {
+        let mut inner = self.borrow_mut()?;
+        inner.state.rect = rect;
+        if std::mem::take(&mut inner.state.fit_sketch_on_layout) { inner.state.fit_scene(true); }
+        inner.state.sketch_rehover()
+    }
+
+    /// For the app's tests: the pointer moved to `abs` in the window, as the view tells a hover.
+    #[doc(hidden)]
+    pub fn hover_for_test(&self, abs: Vec2d, alt: bool) -> Option<ViewportAction> {
+        self.borrow_mut()?.state.sketch_hover(abs, alt)
+    }
+
+    /// For the app's tests: a primary press and release at `abs` with no move, as the view
+    /// tells a click.
+    #[doc(hidden)]
+    pub fn click_for_test(&self, abs: Vec2d, alt: bool) -> Vec<ViewportAction> {
+        let Some(mut inner) = self.borrow_mut() else { return Vec::new() };
+        inner.state.pointer_tap_down(abs, true, false, false, false);
+        let mut out = Vec::new();
+        inner.state.pointer_up(abs, abs, alt, true, &mut |a| out.push(a));
+        out
+    }
+
+    /// For the app's tests: where a point of the sketch plane shows in the window.
+    #[doc(hidden)]
+    pub fn window_point_for_test(&self, p: [f64; 2]) -> Option<Vec2d> {
+        let inner = self.borrow()?;
+        let [x, y] = inner.state.to_window(inner.state.sketch.as_ref()?.plane.world(p))?;
+        Some(dvec2(x, y))
+    }
 }
 
 impl State {
@@ -267,6 +324,7 @@ impl State {
             points: Vec::new(),
             pointer: None,
             last_pick_label: None,
+            seen: None,
         });
         self.hover = None;
         self.hover_part = None;
@@ -335,6 +393,18 @@ impl State {
     }
 
     pub(super) fn sketch_hit(&self, abs: Vec2d, alt: bool) -> Option<SketchHit> {
+        self.sketch_hit_among(abs, alt, &self.sketch.as_ref()?.points)
+    }
+
+    /// What the pointer at `abs` snaps to among `points`: the one rule of the view's snap, asked
+    /// by the hover, the click and the drag with the points it was given, and by the window
+    /// with any other list (`SolidViewportRef::sketch_pointer_hit`).
+    pub(super) fn pointer_hit(&self, points: &[[f64; 2]], alt: bool) -> Option<SketchHit> {
+        let (abs, _) = self.sketch.as_ref()?.pointer?;
+        self.sketch_hit_among(abs, alt, points)
+    }
+
+    pub(super) fn sketch_hit_among(&self, abs: Vec2d, alt: bool, points: &[[f64; 2]]) -> Option<SketchHit> {
         let mode = self.sketch.as_ref()?;
         let (raw, reach) = self.sketch_plane_hit(abs)?;
         if self.free_placement && alt {
@@ -342,7 +412,7 @@ impl State {
         }
         let mut nearest = None;
         let mut best = f64::INFINITY;
-        for (i, &p) in mode.points.iter().enumerate() {
+        for (i, &p) in points.iter().enumerate() {
             if matches!(self.drag, Drag::SketchPoint { point, .. } if point.index == i) {
                 continue;
             }
@@ -367,8 +437,38 @@ impl State {
     pub(super) fn sketch_hover(&mut self, abs: Vec2d, alt: bool) -> Option<ViewportAction> {
         self.sketch.as_mut()?.pointer = Some((abs, alt));
         self.hover_pointer = Some(abs);
+        self.saw_the_view();
         let SketchHit { point, snap, reach } = self.sketch_hit(abs, alt)?;
         Some(ViewportAction::SketchHover { point, snap, reach })
+    }
+
+    /// The view as it is now, for the place under the sketch pointer.
+    pub(super) fn view_key(&self) -> ViewKey {
+        let c = &self.camera;
+        ViewKey {
+            rect: self.rect,
+            camera: [c.target[0], c.target[1], c.target[2], c.yaw, c.pitch, c.distance, c.fov_y, c.parallel_half_height().unwrap_or(-1.)],
+            under: self.unsnapped_sketch_pointer(),
+        }
+    }
+
+    /// What is under the pointer has just been told.
+    pub(super) fn saw_the_view(&mut self) {
+        let key = self.view_key();
+        if let Some(mode) = &mut self.sketch { mode.seen = Some(key); }
+    }
+
+    /// The view changed under a still pointer (N-153): the window resized or laid out anew, a
+    /// Fit, a standard view, perspective, a zoom, a pan or a turn, by the mouse or by a key. What
+    /// is now under the pointer is told as a move to it would tell it, so the cue is made again
+    /// by the one snap rule. Asked after every change, when the view is drawn; not during a press
+    /// or a drag, whose release tells it.
+    pub(super) fn sketch_rehover(&mut self) -> Option<ViewportAction> {
+        if !matches!(self.drag, Drag::None) { return None; }
+        let mode = self.sketch.as_ref()?;
+        let (abs, alt) = mode.pointer?;
+        if mode.seen == Some(self.view_key()) { return None; }
+        self.sketch_hover(abs, alt)
     }
 
     /// Carry forward the two buffers independently: an edit to the outline need not replace its fill.

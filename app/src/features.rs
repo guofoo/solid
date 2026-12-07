@@ -54,6 +54,9 @@ pub struct Editor {
     pub last_fillet: Option<(u32, f64)>,
     /// The curve the pointer rests on, which the next click's point will be tied to (N-093).
     pub on_curve: Option<crate::sketch_tools::on_curve::OnCurve>,
+    /// The pointer as the view last reported it, by a move or a click: unsnapped, where it
+    /// snapped, how, and the reach. Asked only where the view has no pointer to ask (N-150).
+    pub reported: Option<(solid_engine::P2, solid_engine::P2, solid_viewport::Snap, f64)>,
     /// The history as the sketch was opened: Undo and Redo stay inside this visit (N-093).
     pub history_mark: u64,
 }
@@ -235,6 +238,7 @@ impl State {
             shown_pattern: None,
             angle_corners: None,
             on_curve: None,
+            reported: None,
             history_mark: self.doc.history_mark(),
         });
         status
