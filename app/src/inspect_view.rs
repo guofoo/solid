@@ -105,7 +105,7 @@ impl SectionSettings {
                     if self.face_normal.is_some() { "Face".into() } else { patterns::plane_name(self.plane).into() }
                 })
             }
-            SectionField::Offset => crate::fields::field_number(self.offset),
+            SectionField::Offset => crate::fields::shown::section_offset(self.offset),
         }
     }
 

@@ -418,6 +418,22 @@ fn every_length_and_angle_field_shows_the_stored_number() {
         let circle = crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Circle { center: [v, v], radius: v / 2. }));
         check("a picked circle".into(), circle, v, &mut wrong);
     }
+    // The fields made outside a row kind's builder (review AJ F2): a placement, a Hole's place
+    // on a flat face and on a round face, a picked sketch point, the section's Offset.
+    for v in values {
+        let placement = crate::fields::shown::placement([v; 3], [v; 3]);
+        let captions = ["X", "Y", "Z", "Rotation X", "Rotation Y", "Rotation Z"];
+        check("a placement".into(), captions.into_iter().zip(placement).collect(), v, &mut wrong);
+        for edges in [false, true] {
+            check(format!("a Hole's place, by edges {edges}"), crate::fields::shown::hole_place(Some([v, v]), edges).to_vec(), v, &mut wrong);
+        }
+        check("a Hole on a round face".into(), crate::fields::shown::radial_hole(v, v).to_vec(), v, &mut wrong);
+        let words = crate::fields::shown::radial_angle_words(v, "local −Z");
+        let angle = words.strip_prefix("Angle ").and_then(|w| w.split_once('°')).map(|w| w.0.to_owned()).unwrap_or_default();
+        check("a round face's Angle sentence".into(), vec![("Angle", angle)], v, &mut wrong);
+        check("a picked sketch point".into(), crate::fields::shown::point(v, v), v, &mut wrong);
+        check("the section".into(), vec![("Offset", crate::fields::shown::section_offset(v))], v, &mut wrong);
+    }
     assert!(wrong.is_empty(), "{} of {cells} fields wrong:\n{}", wrong.len(), wrong.join("\n"));
     println!("{cells} fields, kinds {kinds:?}; refused by the shape: {refused:?}");
 }
