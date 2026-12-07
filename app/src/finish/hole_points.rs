@@ -67,6 +67,7 @@ impl State {
             Err(reason) => { refusal = Some(reason); None }
         });
         let Some(id) = id else { return Some(refusal.unwrap_or_else(|| "The Hole could not be inserted here".into())) };
+        self.own_receipt(id);
         self.select_result(vec![id]);
         let text = self.doc.hole_positions_text(id).unwrap_or_default();
         Some(format!("Created {}: {}", self.doc.item(id)?.name, text.to_lowercase()))

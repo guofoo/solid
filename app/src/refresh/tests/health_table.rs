@@ -761,7 +761,12 @@ fn hole_on(app: &mut App, cx: &mut Cx) -> String { suppress(app, cx, "Hole 1", f
 fn chamfer_beside_four_holes(app: &mut App, cx: &mut Cx) -> String { size(app, cx, "Chamfer 1", 0, "2") }
 
 /// A plate with a Hole at four points of a sketch on its top.
-fn plate_with_four_holes() -> (Cx, App) {
+fn plate_with_four_holes() -> (Cx, App) { plate(true) }
+
+/// The plate with its sketch of four points and no Hole yet (the start of v0.31's step 2).
+fn plate_with_four_points() -> (Cx, App) { plate(false) }
+
+fn plate(hole: bool) -> (Cx, App) {
     use solid_engine::Engine;
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     app.s.worker = Some(display_worker());
@@ -775,10 +780,19 @@ fn plate_with_four_holes() -> (Cx, App) {
     let sketch = app.s.doc.add_sketch(plane);
     app.s.doc.attach_sketch(sketch, plate, name, grid, plane, (frame.position, frame.rotation)).unwrap();
     for at in [[-40., 20.], [-40., -20.], [40., 20.], [40., -20.]] { app.s.doc.sketch_add_point(sketch, at, &[]).unwrap(); }
-    app.s.doc.hole_at_sketch_points(plate, sketch, solid_model::HoleSpec::default(), 4., None).unwrap();
+    if hole { app.s.doc.hole_at_sketch_points(plate, sketch, solid_model::HoleSpec::default(), 4., None).unwrap(); }
     app.document_changed(&mut cx);
     settled(&mut app, &mut cx);
     (cx, app)
+}
+
+/// Hole pressed with the sketch selected: one Hole at its four points.
+fn hole_at_the_points(app: &mut App, cx: &mut Cx) -> String {
+    select(app, cx, "Sketch 1").unwrap();
+    app.command(cx, Command::Finish(crate::finish::Finish::Hole));
+    let receipt = app.ui.label(cx, ids!(status)).text();
+    assert!(receipt.starts_with("Created Hole 1: at the 4 points of sketch 1"), "{receipt}");
+    "Created Hole 1: at the 4 points of sketch 1".into()
 }
 
 fn plate_hole_off() -> (Cx, App) {
@@ -832,7 +846,7 @@ const FINDINGS: [Named; 4] = [
 
 /// N-139's three cases as N-165 rules them: a full count is the tree's, and the bar's only in
 /// the receipt of the command whose own row it is.
-const NOTICES: [Named; 7] = [
+const NOTICES: [Named; 8] = [
     Named { name: "N-139 1: Hole 1 switched on under Mirror 1 and Mirror 2", start: enclosure_hole_off, edit: hole_on,
         has: &[], not: &["Mirror 1:", "Mirror 2:"], own: Some("Hole 1") },
     Named { name: "N-139 2: a Chamfer typed beside a Hole of four", start: bracket, edit: chamfer_beside_four_holes,
@@ -841,6 +855,8 @@ const NOTICES: [Named; 7] = [
         has: &[], not: &["Hole 1:", "5 of 5"], own: None },
     Named { name: "own: Hole 1 of four switched on", start: plate_hole_off, edit: hole_on,
         has: &["Hole 1 enabled. 4 of 4 holes cut"], not: &["Hole 1:"], own: Some("Hole 1") },
+    Named { name: "own: a Hole made at a sketch's four points", start: plate_with_four_points, edit: hole_at_the_points,
+        has: &["Created Hole 1: at the 4 points of sketch 1. 4 of 4 holes cut"], not: &["Hole 1: 4 of 4"], own: Some("Hole 1") },
     Named { name: "short: a fifth point off the plate", start: plate_with_four_holes, edit: point_off_plate,
         has: &["Point added. Hole 1: 4 of 5 holes cut"], not: &[], own: None },
     Named { name: "short: a rename beside a short count", start: plate_with_a_point_off, edit: rename_plate,

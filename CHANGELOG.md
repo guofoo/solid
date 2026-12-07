@@ -437,7 +437,10 @@ engineer who did not write it before it merged (decision N-101).
     bar said "Hole 1 enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut". A
     point added to the sketch a Hole reads gives "Hole 1 (M5 counterbore, 5 of 5 cut)" on
     the row, where the bar said "Hole 1: 5 of 5 holes cut". Typing a Chamfer beside a Hole
-    of four never says the Hole's count. A file just opened, a rename made at once, an edit
+    of four never says the Hole's count. A row's own command says its full count in its
+    receipt: "Hole 1 enabled. 4 of 4 holes cut" on a plate of four, and Hole pressed with a
+    sketch of four points selected says "Created Hole 1: at the 4 points of sketch 1. 4 of 4
+    holes cut", where it said "Hole 1: 4 of 4 holes cut" after the receipt. A file just opened, a rename made at once, an edit
     made before the last edit's counts arrive, a selection, a Cancel, a sketch's cue and a
     question say no other row's full count (review AI's second read, findings A to D: "Renamed
     to Sketch Z. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut" after a quick
