@@ -665,12 +665,18 @@ fn fillet_and_chamfer_act_at_once_only_on_picked_edges() {
                     format!("Pick edges on one body to {}, or select the body for all sharp edges. Press Return or Apply.",
                         if finish == Finish::Fillet { "round" } else { "bevel" })
                 } else {
-                    format!("{name}: click the edges. Return takes every edge of Hole 1")
+                    // Named as the part Return takes, not as its last row (review AJ F3).
+                    format!("{name}: click the edges. Return takes every edge of Part 1")
                 };
                 if app.s.doc.revision() != revision || app.s.pending_feature_name().is_some()
                     || !app.ui.widget(&cx, ids!(feature_pick_panel)).visible() || status != words {
                     wrong.push(format!("{cell}: built or did not ask: {status:?}"));
                     continue;
+                }
+                // A feature's row clicked is not renamed as the part's last row.
+                let picked = app.s.picked_status();
+                if selected == Selected::FeatureRow && picked != "Picked: Part 1" {
+                    wrong.push(format!("{cell}: the pick is said as {picked:?}"));
                 }
                 app.feature_pick_key(&mut cx, leave);
                 if leave == KeyCode::Escape || selected == Selected::Nothing {

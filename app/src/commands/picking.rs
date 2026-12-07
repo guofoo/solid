@@ -112,14 +112,17 @@ impl FeaturePicker {
     }
 
     /// What Fillet or Chamfer asks while no edge is picked, and what Return would do: take
-    /// every edge of the part selected when the tool opened (smalls1 item 1).
+    /// every edge of the part selected when the tool opened (smalls1 item 1), named from the
+    /// row Return uses, by its part's name ("Part 1"), not by the part's last row (review AJ F3).
     pub(crate) fn next_pick_words(self, state: &State) -> String {
         let Self::Finish(finish @ (Finish::Fillet | Finish::Chamfer)) = self else { return self.next_pick(state).into() };
         let tool = if finish == Finish::Fillet { "Fillet" } else { "Chamfer" };
         if !state.inputs().parts().is_empty() { return self.next_pick(state).into(); }
         match state.inputs().rows() {
-            [body] if state.doc.item(*body).is_some_and(|i| i.is_body()) =>
-                format!("{tool}: click the edges. Return takes every edge of {}", state.doc.item(*body).unwrap().name),
+            [body] if state.doc.item(*body).is_some_and(|i| i.is_body()) => {
+                let part = state.doc.part_name(*body).unwrap_or_else(|| state.doc.item(*body).unwrap().name.clone());
+                format!("{tool}: click the edges. Return takes every edge of {part}")
+            }
             // With nothing selected the tool's own prompt says it: pick edges, or select the body.
             _ => self.next_pick(state).into(),
         }
@@ -185,11 +188,14 @@ impl App {
             self.s.set_tool_rows(Vec::new());
             self.s.clear_tool_topology();
         }
-        // A feature's row stands for its part: Return takes every edge of the part.
+        // A feature's row stands for its part: Return takes every edge of the part, and the
+        // pick is the part's heading, named as the part ("Picked: Part 1", review AJ F3), not
+        // as the part's last row.
         if matches!(tool, FeaturePicker::Finish(Finish::Fillet | Finish::Chamfer)) && self.s.rollback.is_none() {
             if let [row] = self.s.inputs().rows()[..] {
                 if let Some(root) = crate::combine::root_of(&self.s.doc, row).filter(|r| r.id != row && r.is_body()).map(|r| r.id) {
                     self.s.set_tool_rows(vec![root]);
+                    if self.s.doc.part_name(root).is_some() { self.s.take_tool_row(Some(root), true, true); }
                 }
             }
         }
