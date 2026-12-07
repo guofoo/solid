@@ -884,3 +884,35 @@ are clean.
 - **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
   (Z); reviewer AG's delta of `refgone`; `smalls1` (after `status1`). Idle with context:
   engineer `sketch9c` (`aecaea091ffab9bcf`), reviewer AF. Decisions run to N-156.
+
+## State at 20:58: `step3` is in `main`; `status1` has its evidence and is in review
+
+- **`step3` merged** (`93f43db3`): review AH Clean at `594bfe5a`; the three items and
+  fault 8 since (`step3-handback-4.md`, with my read of the kernel's part, N-085: nothing
+  under `vendor/csg_brep` changed after the review; the two facade test commits read by
+  me; the table of volumes three lines in the sixth decimal). The changelog's conflict
+  with `sketch9` resolved by me, both sections kept. On the merged tree: the model's
+  `designer_steps` 1, `opens_as_main` 3, `sketch_file_roundtrip` 7.
+- **`status1`**: its second hand-back has the evidence (`status1-handback.md`: the table
+  whole with each piece out, 232, 53 and 6 of 574 cells; the changed expectations with
+  the rows). It merged `main` once more (`63259ed6`: `sketch9`, `sketch9d`, `step3`) and
+  is running the app's crate and the demos on that head. **Review AI** started at that
+  head (`review-ai-brief.md`, filled; `.worktrees/v016`; report to `reviewAI/` in the
+  scratchpad), with the seam between the health and `sketch9`'s words added as item 4a.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| By-hand 12, sketching (since 20:22) | tester `a093c4b09f5c8f566` | `tester12/` in the scratchpad; the frozen build `main-bin-9e8ca03a/` |
+| Review AI of `status1` (since 20:58) | reviewer `a43765004896a2276` | `.worktrees/v016`, detached at `63259ed6` |
+| `status1`, its runs on the merged head | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+
+- **Waiting for a place:** `redraw1` (after `refgone`); a reviewer for `solver1` (Z);
+  reviewer AG's delta of `refgone`; `smalls1` (after `status1`). Idle with context: the
+  engineers of `step3` (`a16659858ed7c886b`, `.worktrees/v019`) and `sketch9c`,
+  reviewers AF and AH. Decisions run to N-156.
+- **For v0.34.2's changelog at integration**, added by `step3`: the kernel's fault 8;
+  the corner cut of a fillet by a slanted or a round wall lies up to 2.53e-5 mm off its
+  torus (18 edges of the table over the 1e-5 a STEP file states; kept fault 7).
