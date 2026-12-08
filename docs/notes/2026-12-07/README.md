@@ -1098,3 +1098,20 @@ tree) count for `6a63bd06`.
 - **Still running:** the release check of v0.34.2 (a shell task, no agent). When it
   ends its result is recorded and the tag waits for the owner, as the owner was told
   at 15:13.
+
+## State at 17:51 by the clock: the release check of v0.34.2 passed on `bd3727bd`; the tag and every agent wait for the owner
+
+- **The release check, alone on the machine, 15:09 to 17:50, on `bd3727bd`** (`main`
+  with `status1` and `close1`; `release-check-v0.34.2.txt`): the build; every
+  test compiles; **34 demo scripts passed, 0 did not**; **2500 tests passed, 0 failed,
+  8 ignored**; v0.34's demo four more times, 4 passed; the model's crate with the
+  solver comparison, 828 passed, 0 failed; the volumes, 39 bodies as recorded; no app
+  left running. (v0.34.1's check: 2335 tests, 809 with the comparison.) This is also
+  the first whole run of `status1` and `close1` together.
+- **Not done, waiting for the owner** (told at 15:13): the tag `v0.34.2`, its
+  changelog entry (the title's date; the intro corrected: the "edge called gone"
+  repair is not in; the release's known problems, drafted in the scratchpad's
+  `v0342-known-draft.md`; one sentence of `close1`'s made exact), the README's status
+  line, the grade (it needs a by-hand session on the tagged build: an agent).
+- **Agents: paused since 15:12 by the owner, none running.** When the owner lifts it:
+  fresh agents on Fable 5.2 from `handover/` (N-184).
