@@ -206,11 +206,12 @@ impl Drawing {
                 ArcStage::End => return Effect::Say("Choose a different arc end".into()),
                 ArcStage::Straight => {}
             }
-            if self.tool == SketchTool::Path {
-                if p == from { return self.finish_path(None); }
-                if p == a { return self.finish_path(Some(Segment::Line { to: a })); }
-            }
+            if self.tool == SketchTool::Path && p == from { return self.finish_path(None); }
             if p == a {
+                // The one test the cue asks too (N-172, 4): where the engine does not take the
+                // closed outline, the click says why and the chain goes on.
+                if let Some(Err(why)) = self.closing_click(a) { return Effect::Say(why); }
+                if self.tool == SketchTool::Path { return self.finish_path(Some(Segment::Line { to: a })); }
                 return self.close();
             }
             self.segments.push(Segment::Line { to: p });
@@ -315,6 +316,8 @@ impl Drawing {
             start: self.corners[0],
             segments,
         });
+        // Closed by Return, not by a click: its receipt says a move of the last corner.
+        self.completed_by_click = false;
         self.record_return(free);
         effect
     }
@@ -418,15 +421,23 @@ impl Drawing {
         if let Some((&a, p)) = self.corners.first().zip(self.pointer) {
             if matches!(self.tool, SketchTool::Line | SketchTool::Path) {
                 // The segment the next act makes, drawn (N-144); none where Return makes none.
+                // A close that moves the last corner (N-157, ruling 1b) draws it where it goes.
+                let mut corners = self.corners.clone();
+                let mut segments = self.segments.clone();
                 let next = match self.arc_stage {
                     ArcStage::Through(to) => Some(Segment::Arc { through: p, to }),
                     _ if self.cue_refuses() && !self.field_makes_next() => None,
                     _ => match self.shown_next() {
-                        Some(next::Next::Line(line)) => Some(Segment::Line { to: line.to }),
+                        Some(next::Next::Line(line)) => {
+                            if let (Some(corner), Some(Segment::Line { to })) = (corners.last_mut(), segments.last_mut()) {
+                                if line.from != *corner { (*corner, *to) = (line.from, line.from); }
+                            }
+                            Some(Segment::Line { to: line.to })
+                        }
                         _ => None,
                     },
                 };
-                for (&from, segment) in self.corners.iter().zip(self.segments.iter().chain(next.as_ref())) {
+                for (&from, segment) in corners.iter().zip(segments.iter().chain(next.as_ref())) {
                     preview_segment(&mut profile, from, segment);
                 }
             } else if let Some(shape) = self.next_shape() {
@@ -862,6 +873,7 @@ mod path;
 mod typed_line_tests;
 mod relations;
 pub use relations::Placement;
+pub(crate) use relations::reads_as_nothing;
 pub mod on_curve;
 #[cfg(test)]
 mod habit_tests;

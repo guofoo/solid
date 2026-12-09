@@ -1,0 +1,10 @@
+gate v0.34.2 on bd3727bd start 15:09:36, load 46.81 25.04 28.58
+build rc=0 at 15:10:13
+tests compile rc=0 at 15:10:47
+demo scripts: demos: 34 passed, 0 did not (of 34; rc=0) at 15:21:09
+tests rc=0 passed=2500 failed=0 ignored=8 at 16:57:12
+extra runs of v0.34: passed=4 failed=0 at 17:01:01
+solver comparison rc=0 passed=828 failed=0 at 17:49:41
+volumes rc=0: volumes: 39 bodies compared, 0 not compared, all as recorded
+left running: 0
+gate v0.34.2 fail=0 end 17:50:49, load 6.23 5.08 4.66
