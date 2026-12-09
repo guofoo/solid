@@ -2,6 +2,12 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.3: repairs (in work, not tagged)
+
+The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
+sketch that calls an edge of the part "gone". No new command. Each piece below is read and
+run on its branch by an engineer who did not write it before it merges (decision N-101).
+
 ## v0.34.2: repairs (2026-12-08)
 
 The repairs that missed v0.34.1's cut, most of them in the sketcher. No new command. Each
