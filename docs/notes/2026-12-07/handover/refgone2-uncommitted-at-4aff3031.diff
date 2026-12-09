@@ -1,0 +1,18 @@
+diff --git a/app/src/edge_edit.rs b/app/src/edge_edit.rs
+index 8f377f14..7ddf3b93 100644
+--- a/app/src/edge_edit.rs
++++ b/app/src/edge_edit.rs
+@@ -236,8 +236,11 @@ impl State {
+         for w in edit.unheld.iter().filter_map(|u| self.doc.unheld_end_words(u, built)) {
+             if !words.contains(&w) { words.push(w); }
+         }
+-        if words.is_empty() || edit.lit_on.is_none() { line }
+-        else { format!("{}: {}; Return keeps it as it is now. {line}", edges.name, words.join(". ")) }
++        if words.is_empty() || edit.lit_on.is_none() { return line; }
++        // These words say the row's notice themselves: the health does not say it again
++        // (status1, N-137 point 5; N-180 (2): both kinds are health).
++        self.receipt_holds.set(crate::health::Holds { notice: Some(edit.id), ..self.receipt_holds.get() });
++        format!("{}: {}; Return keeps it as it is now. {line}", edges.name, words.join(". "))
+     }
+ 
+     /// The panel's count while the edges are being changed: "3 edges, 1 lost".

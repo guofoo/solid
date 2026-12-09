@@ -1049,3 +1049,69 @@ tree) count for `6a63bd06`.
 - **Places, five:** the release check; review AG; the engineers of `refgone2`,
   `close2`, `smalls1` (the three and the reviewer read and write, and start no
   build, test or app).
+
+## State at 15:13 by the clock: THE OWNER PAUSED ALL AGENTS (15:12, "pause all agents"); no agent is started or resumed until the owner says so
+
+- **The owner's word, 15:12: "pause all agents".** At 15:13 the three agents that were
+  running were stopped by their task's stop: the engineers of `refgone2`, `close2`
+  and `smalls1`. None had a build, a test or an app running (they were standing
+  still for the release check). Reviewers AG, AK and AI had already handed back.
+  **Nothing is resumed or started until the owner says so.**
+- **Where each stopped** (their transcripts are kept; each is resumed by a message):
+  - `refgone2` (`.worktrees/refgone2`, head `4aff3031`): one file changed and not
+    committed, `app/src/edge_edit.rs` (the repair of its item 2 below, written, not
+    run). **Three things it had just sent, unanswered:** (1) the `kept()`/`set()`
+    test waits 900 s because, with `set()`, a refused `apply_repick` in
+    `finish_modifier` (`app/src/finish.rs:525-533`) returns before the edit is
+    ended: Edges stays submitted and input is held for good; latent on `main` (no
+    route found that refuses with `kept()`); it asks whether to repair the refusal
+    branch too (my answer when resumed: yes, as a small repair with its own cell, and
+    the test asserts the stored name first). (2) Its merge `4aff3031` is not clean:
+    `edges_counts_each_kind_of_unheld_end_by_edge` failed in the cut-short run; by
+    reading, entering Edges says the unheld words and does not set the receipt's
+    hold, so `status1`'s health says them again. (3) It reads "not after another
+    row's command" as: once in the row's own receipt, and as health after another
+    row's command, as the table's "short:" cells do (my answer: yes, that is N-165).
+  - `close2` (`.worktrees/v015`, head `3543fbbe`): two files changed and not
+    committed (`relations.rs`, `close_tests.rs`); it was about to build. It may not
+    have read "stand still".
+  - `smalls1` (`.worktrees/v019`): `main` merged, head `89b7fb4c`, clean tree.
+- **The release check of v0.34.2 is not an agent and is still running** (a shell task
+  of mine, since 15:09, on `bd3727bd`; the build and the compile of every test
+  passed; the demos are running). It costs no tokens. The owner was told and asked
+  whether it should be stopped too.
+- **Review AG's sixth read of `refgone2`** (`review-ag-refgone-6.md`): clean on
+  everything it ran; the rule-outs, the head's runs and the merged build are still to
+  do.
+
+## State at 15:16 by the clock: the owner moved every worker to Fable 5.2 (N-184); agents stay paused
+
+- **The owner, about 15:14: "change all agents who are using models to switch to fable
+  5.2".** Decision N-184; `AGENTS.md` ("Who does what") says it now. Every engineer,
+  reviewer and by-hand tester is started on Fable 5.2 at high effort or above. An agent
+  cannot change its model, so the three stopped Opus engineers are not resumed: a
+  fresh agent on Fable 5.2 takes each branch from the notes in `handover/`
+  (`refgone2-handover.md`, `close2-handover.md`, `smalls1-handover.md`, with what
+  each had changed and not committed).
+- **The pause of 15:12 stands** (my reading: the change of model does not lift it).
+  Nothing is started until the owner says so. The owner was told.
+- **Still running:** the release check of v0.34.2 (a shell task, no agent). When it
+  ends its result is recorded and the tag waits for the owner, as the owner was told
+  at 15:13.
+
+## State at 17:51 by the clock: the release check of v0.34.2 passed on `bd3727bd`; the tag and every agent wait for the owner
+
+- **The release check, alone on the machine, 15:09 to 17:50, on `bd3727bd`** (`main`
+  with `status1` and `close1`; `release-check-v0.34.2.txt`): the build; every
+  test compiles; **34 demo scripts passed, 0 did not**; **2500 tests passed, 0 failed,
+  8 ignored**; v0.34's demo four more times, 4 passed; the model's crate with the
+  solver comparison, 828 passed, 0 failed; the volumes, 39 bodies as recorded; no app
+  left running. (v0.34.1's check: 2335 tests, 809 with the comparison.) This is also
+  the first whole run of `status1` and `close1` together.
+- **Not done, waiting for the owner** (told at 15:13): the tag `v0.34.2`, its
+  changelog entry (the title's date; the intro corrected: the "edge called gone"
+  repair is not in; the release's known problems, drafted in the scratchpad's
+  `v0342-known-draft.md`; one sentence of `close1`'s made exact), the README's status
+  line, the grade (it needs a by-hand session on the tagged build: an agent).
+- **Agents: paused since 15:12 by the owner, none running.** When the owner lifts it:
+  fresh agents on Fable 5.2 from `handover/` (N-184).
