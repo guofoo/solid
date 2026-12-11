@@ -1,0 +1,40 @@
+# Notes of 2026-12-11
+
+Before this: `../2026-12-08/README.md` (v0.34.2 tagged; three engineers and a tester
+started on Fable 5.2 at 23:05). Nothing ran between 23:08 on the 8th and 14:50 on the
+11th: the account's weekly limit ended all four agents within one to three minutes of
+their start, and it reset on the 11th at 13:00.
+
+## State at 14:56 by the clock: the owner's new rule (a mix of Codex and Opus, N-186); four workers started
+
+- **The owner, at about 14:50: "continue, with the updated instructions: all subagents
+  should be mix of codex using astra 6.3 and claude opus 5.5."** Decision N-186;
+  `AGENTS.md` ("Who does what") says it. It lifts N-124's stop on Codex and replaces
+  N-184. Codex's model id is `gpt-6.3-astra` (the CLI's own configuration; version
+  0.177.1; a one-word trial from an empty folder answered at 14:53).
+- **What the four Fable agents left** (one to three minutes each): `refgone2`
+  merged `main` (`b7145277`) and moved its changelog section under v0.34.3
+  (`bde1c82d`), with `app/src/edge_edit.rs` still uncommitted; `smalls1` merged
+  `main` (`f3ac28fd`); `close2`'s set the draft aside (clean at `3543fbbe`; the
+  draft is in `../2026-12-07/handover/`); the tester saved nothing. **A hidden app the
+  tester had started on the 8th was still running** (two days, fifteen hours); I closed
+  it at 14:53 by its remote client's `quit`. None of the agents of the 7th and the 8th
+  can be reached from this session (it lists none): every branch has a fresh worker.
+- **Started at 14:55, four of five places:**
+  | work | kind | where | how it reports |
+  | --- | --- | --- | --- |
+  | `refgone2` (first: the edge called gone) | Claude, Opus 5.5, agent `a6f3a2c24e8ac7c64` | `.worktrees/refgone2`, from `bde1c82d` | a hand-back message |
+  | `close2` (N-182) | Codex, `gpt-6.3-astra`, high; session `01a26751-ce78-79d0-963c-c9b9df2c754a`; my task `bk1qshp7k` | `.worktrees/v015`, from `3543fbbe` | the scratchpad's `codex/close2/`: `head.txt`, `report.md`, `last.txt` |
+  | `smalls1` (N-178) | Codex, `gpt-6.3-astra`, high; session `01a26751-cea1-7042-a88c-e46e02e8c271`; my task `bcx1iw5xg` | `.worktrees/v019`, from `f3ac28fd` | `codex/smalls1/`, the same |
+  | the thirteenth by-hand session, on the tagged build | Claude, Opus 5.5, agent `ab9850d4814909dbf` | the scratchpad's `tester13` | a hand-back message; `tester13/report.md` |
+  The Codex prompts are kept here (`close2-codex-prompt.txt`,
+  `smalls1-codex-prompt.txt`). A Codex run is started as
+  `codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' --disable computer_use -s danger-full-access -C <worktree> -o <dir>/last.txt - < <dir>/prompt.txt > <dir>/codex.log 2>&1`,
+  as a task of mine that can be stopped; a follow-up goes to the same session
+  (`codex exec resume`).
+- **Reviews, each by the other kind than the writer:** `refgone2` (Claude-written) by
+  a Codex reviewer with review AG's reports 5 and 6; `close2` and `smalls1`
+  (Codex-written rounds) by reviewers on Opus 5.5 with the earlier reports (AK's four
+  reads; AJ's two). The fifth place is kept for the first of them.
+- **Owed:** the grade of v0.34.2 after the by-hand session; a box for v0.34.3 when the
+  first branch has a clean read.
