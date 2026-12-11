@@ -52,3 +52,31 @@ their start, and it reset on the 11th at 13:00.
   engineer's new head by a follow-up to the same session.
 - **At work, five:** Codex three (`close2`, `smalls1`, review AL), Claude on Opus 5.5
   two (`refgone2`'s engineer, the by-hand tester).
+
+## State at 15:09 by the clock: the platform the owner updated on the 10th does not build (N-187); a copy of the old one for the repairs; the port briefed and waiting for a place
+
+- **Found at 14:58** by `refgone2`'s engineer, and by each Codex run on its own: the owner
+  moved `../mp/makepad` to branch `work` at `57c69fb07` on 2026-12-10 11:56 (from `main`
+  at `15cf31c3a`, where v0.34.2 was built), relax to `044548143`. The facade
+  (`vendor/csg_brep_model`) has six errors against it. **Neither `main` nor the tag
+  builds in the main checkout today.**
+- **Decision N-187.** (1) A copy of the old platform, `.worktrees/mp-v0.34.2/` (`git
+  archive`; nothing changed in the owner's checkouts), behind the link `.worktrees/mp`
+  since 15:01: every worktree builds against it. (2) A trap met at once: the copy's old
+  file times made stale artifacts read as fresh; every file was given the current time at
+  15:03:37, and a build of the facade at the tag then compiled 73 crates and passed
+  (the scratchpad's `gate-snapshot-facade.out`). **No result of a worktree build before
+  15:04 today counts.** `refgone2`'s engineer cleaned its target and rebuilt (its own
+  finding, at the same minute as mine). The three Codex runs each use a private copy of
+  the tree and of the old platform with a target of its own (`codex/<name>/mp`,
+  `tree` or `product` or `src`). (3) **The port, `port1`**: worktree
+  `.worktrees/new/port1` (the only one that reaches the owner's checkout, by
+  `.worktrees/new/mp`), brief `port1-brief.md`, the platform's change to the types in
+  `platform-csg-types-15cf31c3a-57c69fb07.diff`. **It waits for a place** (five are at
+  work); the by-hand tester's place is expected first. Its facade commits are read by me
+  (N-085); every changed number comes back as a table and I rule.
+- `ARCHITECTURE.md`'s platform lines now say which revisions were in place when (the
+  update of 12-04 had never been recorded).
+- **To do at the port's merge:** point `.worktrees/mp` back at `/Users/edwardtan/git/mp`,
+  `cargo clean --release` in every worktree before its next build, each branch merges
+  `main` and runs its whole runs once more.
