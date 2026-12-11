@@ -38,3 +38,17 @@ their start, and it reset on the 11th at 13:00.
   reads; AJ's two). The fifth place is kept for the first of them.
 - **Owed:** the grade of v0.34.2 after the by-hand session; a box for v0.34.3 when the
   first branch has a clean read.
+
+## State at 14:57 by the clock: the fifth place: a Codex review of `refgone2` started on what is settled
+
+- **Review AL of `refgone2`** (Codex, `gpt-6.3-astra`, extra-high effort; session
+  `01a26753-3271-7eb2-8314-044bb9b67b2f`; my task `by8idab41`): in `.worktrees/audit`, detached at `bde1c82d`; its
+  folder is the scratchpad's `codex/review-refgone2/`; its prompt is
+  `review-refgone2-codex-prompt.txt`. It is of the other kind than everyone who wrote
+  or read the branch (N-108). It starts now, beside the engineer, on what N-180 settled
+  (`07120081`, `667f4067`, the two merges): the rule-outs review AG's sixth read did
+  not finish, the known faults replayed, a step to the side, the merges. The
+  engineer's four items are named to it as in work, not findings. It gets the
+  engineer's new head by a follow-up to the same session.
+- **At work, five:** Codex three (`close2`, `smalls1`, review AL), Claude on Opus 5.5
+  two (`refgone2`'s engineer, the by-hand tester).
