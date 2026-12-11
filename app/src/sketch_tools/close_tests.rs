@@ -199,13 +199,26 @@ fn closing_cue(d: &mut Drawing, first: P2) -> CloseCue {
 /// where it is saved; Return's receipt says the move to the digit); no exception for a corner
 /// that follows a length the receipt names (N-181, 3). (ii) The cue and the commit's trade pick
 /// one length to give way. (iii) Wherever the cue named an axis, the saved closing side reads on it, and the
-/// document holds its direction or the receipt says it is already held. (iv) No cue and no
+/// document holds its direction or the receipt says it is already held. If the solve would
+/// move a point, the receipt must instead say the close was not squared and the closing
+/// side must have no direction (N-182). The corner check applies in all cases. (iv) No cue and no
 /// receipt says a difference that reads as nothing.
 fn close_claims(doc: &Document, id: ItemId, drawn: &[P2], cue: &CloseCue, by_click: bool, receipt: &str) -> Vec<String> {
     let n = crate::fields::show_number;
     let mut out = Vec::new();
-    let ends = saved_ends(doc, id, None);
-    let saved: Vec<P2> = drawn.iter().map(|&p| *ends.iter().min_by(|a, b| distance(**a, p).total_cmp(&distance(**b, p))).unwrap()).collect();
+    // Read the last chain by its own sides. An older endpoint near the drawn
+    // corner must not stand in for a corner that moved.
+    let sk = crate::features::sketch(doc, id).unwrap();
+    let mut sides: Vec<_> = sk.curves.iter().rev().filter(|(k, _)| !sk.is_construction(*k))
+        .take(drawn.len()).map(|(_, c)| c.ends().unwrap()).collect();
+    assert_eq!(sides.len(), drawn.len());
+    sides.reverse();
+    let saved: Vec<P2> = sides.iter().enumerate().map(|(i, &(a, b))| {
+        let prev = sides[(i + sides.len() - 1) % sides.len()];
+        // Both ends are shared in a D. Its first side is the arc as drawn.
+        let point = if sides.len() == 2 || prev.0 == a || prev.1 == a { a } else { b };
+        sk.points.iter().find(|p| p.0 == point).unwrap().1
+    }).collect();
     let last = drawn.len() - 1;
     for (k, (&p, &q)) in drawn.iter().zip(&saved).enumerate() {
         let moved = distance(p, q);
@@ -223,7 +236,13 @@ fn close_claims(doc: &Document, id: ItemId, drawn: &[P2], cue: &CloseCue, by_cli
         if !reads_as_nothing((end[a] - first[a]).abs()) {
             out.push(format!("the cue named {axis:?} and the saved closing side is {} mm off it", n((end[a] - first[a]).abs())));
         }
-        if direction_on(doc, id, end, first) != Some(axis) && !receipt.contains("already held") {
+        let direction = direction_on(doc, id, end, first);
+        if receipt.ends_with("and was not squared") {
+            let off = unsquared_words(drawn[0], drawn[last], axis, Said::Receipt);
+            if direction.is_some() || !receipt.ends_with(&format!("The closing side is {off} and was not squared")) {
+                out.push(format!("the cue named {axis:?}, the file holds {direction:?}, receipt {receipt:?}"));
+            }
+        } else if direction != Some(axis) && !receipt.contains("already held") {
             out.push(format!("the cue named {axis:?}; the document holds no direction on the closing side and the receipt does not say it is held"));
         }
     }
@@ -1750,5 +1769,153 @@ fn n181_the_pick() {
         assert_eq!(gives_way(&sides, Axis::Vertical), want, "{name}");
         let turned: Vec<(Option<f64>, P2)> = sides.iter().map(|&(l, r)| (l, [-r[1], r[0]])).collect();
         assert_eq!(gives_way(&turned, Axis::Horizontal), want, "{name}, turned");
+    }
+}
+
+/// AK-3, including the old cue to exercise the trial independently, and the same
+/// nearly horizontal Alt side one step earlier, followed by a held horizontal.
+#[test]
+fn n182_the_cue_moves_only_the_last_corner_and_the_trial_refuses_a_silent_move() {
+    #[derive(Clone, Copy, Debug)]
+    enum Case { Swing, OldCue, Earlier, Tied(f64) }
+    use Case::*;
+    let n = crate::fields::show_number;
+    let mut failures = Vec::new();
+    let mut cells = 0;
+    let (_, mut app, _) = super::super::stay_tests::open();
+    let alt = [(30f64, 0.007f64), (30., 0.004), (30.0000005, 0.003)];
+    let rows = [Swing, OldCue].into_iter().flat_map(|case| alt.map(|(l, h)| (case, l, h)));
+    for (case, length, rise) in rows.chain([
+        (Earlier, 30., 0.007), (Earlier, 30., 0.004),
+        (Tied(0.01), 0., 0.), (Tied(0.05), 0., 0.),
+    ]) {
+        for start in [[0., 0.], [-70., -30.]] {
+            let origin = start == [0., 0.];
+            let at = |x: f64, y: f64| [start[0] + x, start[1] + y];
+            for close in [Close::Click, Close::Return] {
+                cells += 1;
+                let cell = format!("{case:?} {length} +{rise} from {start:?} {close:?}");
+                let mut doc = Document::new();
+                let id = doc.add_sketch(Plane::Xy);
+                let mut steps = vec![Step::P(start)];
+                let (made, refused) = match case {
+                    Tied(angle) => {
+                        let last = at(-9e-7, 40.);
+                        let (x, y) = angle.to_radians().sin_cos();
+                        let (line, _) = fixed_line(&mut doc, id, at(-9e-7 - 20. * x, 40. - 20. * y), at(-9e-7 + 20. * x, 40. + 20. * y));
+                        steps.extend([Step::P(at(30., 0.)), Step::P(at(30., 40.)), Step::Tied(last, SketchTie::Curve(line))]);
+                        // With a free start the first corner can take up the hair.
+                        (if origin { "2 horizontal, 1 vertical, 1 coincident" } else { "2 horizontal, 2 vertical, 1 coincident" }, origin)
+                    }
+                    _ => {
+                        let earlier = matches!(case, Earlier);
+                        let width = if earlier { 35. } else { 30. };
+                        let toward = at(width - (length * length - rise * rise).sqrt(), 40. + rise);
+                        steps.extend([Step::Typed(at(6., 0.), width), Step::Typed(at(width, 6.), 40.), Step::TypedFree(toward, length)]);
+                        if earlier { steps.push(Step::Typed(at(-1., 40. + rise), 5.)); }
+                        match case {
+                            Earlier => ("2 horizontal, 1 vertical, 4 length dimension", true),
+                            OldCue => ("1 horizontal, 1 vertical, 3 length dimension", true),
+                            _ => ("1 horizontal, 2 vertical, 2 length dimension", false),
+                        }
+                    }
+                };
+                OLD_CLOSE_ORDER.set(matches!(case, OldCue));
+                let d = &mut app.s.editor.as_mut().unwrap().drawing;
+                *d = Drawing::default();
+                d.set_reach(8. / 3.29, false);
+                for &s in &steps { assert_eq!(step(d, s), Effect::Preview, "{cell} {s:?}"); }
+                let drawn = d.corners.clone();
+                let read = closing_cue(d, start);
+                let cue = app.on_curve_status(read.2.clone());
+                let d = &mut app.s.editor.as_mut().unwrap().drawing;
+                let effect = if close == Close::Click { step(d, Step::P(start)) } else { d.close() };
+                let receipt = d.commit(&mut doc, id, effect);
+                OLD_CLOSE_ORDER.set(false);
+                let doc = saved(&doc);
+                let mut bad = close_claims(&doc, id, &drawn, &read, close == Close::Click, &receipt);
+                // All three typed lengths store as 30. The circle touches the vertical at
+                // height 40, so the swing takes up just the rise.
+                let mut want = drawn.clone();
+                let swing = matches!(case, Swing);
+                if swing { *want.last_mut().unwrap() = at(0., 40.); }
+                let end = *want.last().unwrap();
+                let mut words = format!("Segment {} mm, vertical, {} corners. A click here closes the outline", n(distance(start, end)), drawn.len());
+                let mut expected = format!("Outline added: {made}");
+                if origin { expected.push_str(", 1 coincident with the origin"); }
+                if swing {
+                    // At the point of contact the ordinary exact-close trade applies.
+                    expected.push_str(". The length of Line 3, 30 mm, follows from the close and was not added");
+                    let by = format!("{} mm to ({}, {})", n(rise), n(end[0]), n(end[1]));
+                    words.push_str(&format!(" and moves the last corner {by}"));
+                    if close == Close::Return { expected.push_str(&format!(". The last corner moved {by} so that the closing side is vertical")); }
+                }
+                if refused { expected.push_str(". The closing side is less than 0.001 mm off vertical and was not squared"); }
+                if cue != words || read.1 != Some(Axis::Vertical) || distance(read.0, end) > 1e-9 {
+                    bad.push(format!("cue {cue:?} from {:?}, want {words:?} from {end:?}", read.0));
+                }
+                if receipt != expected { bad.push(format!("receipt {receipt:?}, want {expected:?}")); }
+                let got = outline_corners(&doc, id);
+                if !same_corners(&got, &want) { bad.push(format!("saved {got:?}, want {want:?}")); }
+                let axis = direction_on(&doc, id, end, start);
+                if axis != (!refused).then_some(Axis::Vertical) { bad.push(format!("closing direction {axis:?}")); }
+                let g = doc.sketch_geometry(id).unwrap();
+                let lengths: Vec<_> = g.constraints.iter().filter_map(|(_, c)| match c { Constraint::Length(_, l) => Some(*l), _ => None }).collect();
+                let wanted: &[f64] = match case { Tied(_) => &[], Earlier => &[35., 40., 30., 5.], Swing => &[30., 40.], OldCue => &[30., 40., 30.] };
+                if lengths != wanted { bad.push(format!("saved lengths {lengths:?}, want {wanted:?}")); }
+                println!("{cell} cue {cue:?} receipt {receipt:?} saved {got:?}");
+                if !bad.is_empty() { failures.push(format!("{cell}: {}", bad.join(" / "))); }
+            }
+        }
+    }
+    assert_eq!(cells, 40);
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// A 45-degree return just within (c)'s bound. The base rounds up to 30 in the
+/// document. Trading the diagonal then moves the top by more than the cue predicts.
+#[test]
+fn n182_the_trade_must_also_leave_the_corners_where_drawn() {
+    let mut failures = Vec::new();
+    for close in [Close::Click, Close::Return] {
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        let steps = [Step::P([0., 0.]), Step::TypedAngle(29.99999951, 0.), Step::TypedAngle(42.425906197, 135.)];
+        let (receipt, drawn, read) = draw_steps(&mut doc, id, &steps, close);
+        let doc = saved(&doc);
+        let got = outline_corners(&doc, id);
+        println!("{close:?} {read:?} {receipt:?} {drawn:?} saved {got:?}");
+        let mut bad = close_claims(&doc, id, &drawn, &read, close == Close::Click, &receipt);
+        assert_eq!(read.2, "Segment 30 mm, vertical, 3 corners");
+        let want = "Outline added: 1 horizontal, 2 length dimension, 1 angle dimension, 1 coincident with the origin. The closing side is 0.001 degrees off vertical and was not squared";
+        if receipt != want { bad.push(format!("receipt {receipt:?}, want {want:?}")); }
+        if !same_corners(&got, &drawn) || length_on(&doc, id, got[1], got[2]).map(|p| p.1) != Some(42.425906) {
+            bad.push(format!("expected the drawn triangle and its diagonal, saved {got:?}"));
+        }
+        if !bad.is_empty() { failures.push(format!("Trade {close:?}: {}", bad.join(" / "))); }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// An old point need not belong to a side. Compare two actual solved copies with
+/// identical new corners and only that point displaced, across the rounding edge.
+#[test]
+fn n182_the_check_includes_points_off_the_chain() {
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let point = doc.sketch_add_point(id, [10., 10.], &[]).unwrap();
+    let before = crate::features::sketch(&doc, id).unwrap();
+    let mut copy = doc.build_snapshot();
+    let mut d = Drawing::default();
+    for p in [[0., 0.], [30., 0.], [30., 40.], [0., 40.]] {
+        assert_eq!(step(&mut d, Step::P(p)), Effect::Preview);
+    }
+    let effect = d.close();
+    let chain = d.completed.as_ref().unwrap().relations(&effect).chain.unwrap();
+    d.commit(&mut copy, id, effect);
+    for (delta, stays) in [(0.0003, true), (0.0004, false)] {
+        copy.sketch_move_point(id, point, [10. + delta, 10. + delta]).unwrap();
+        let file = saved(&copy);
+        assert_eq!(chain.stayed(before, crate::features::sketch(&file, id).unwrap()), stays);
     }
 }
