@@ -54,6 +54,17 @@ fn answered(app: &mut App, cx: &mut Cx) {
     }
 }
 
+/// Finish was pressed: until its build's answer has been taken (`finish_modifier` takes the
+/// pending edit before it reads the answer, whatever the answer then does).
+fn answer_taken(app: &mut App, cx: &mut Cx) {
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.pending_modifier.is_some() {
+        assert!(std::time::Instant::now() < until, "waiting for the build's answer to Finish in Edges to be taken");
+        app.handle_signal(cx);
+        std::thread::yield_now();
+    }
+}
+
 /// Finish, with the display worker on: the edit's round of builds runs as in the window.
 /// These tests draw the bodies they click on themselves, so the worker starts only here.
 fn finish_with_round(app: &mut App, cx: &mut Cx) {
@@ -1004,6 +1015,9 @@ fn one_edges_session_keeps_an_edge_that_ends_elsewhere_as_it_is_now() {
 /// keeps (the build's answer names nothing), so `kept()` is what stores the edge as it is now.
 /// G1's Fillet made 30 mm, which the 20 mm block cannot take: Edges, Return: the row fails
 /// for its radius, and the file holds the edge's own name; one Undo brings the old one back.
+/// The stored name is read as soon as the answer is taken (the architect's ruling (a) on
+/// N-176's F4): with `set()` in `kept()`'s place the old name is sent, the document refuses a
+/// pick that changes nothing, and this assertion says so at once.
 #[test]
 fn a_kept_edge_is_stored_as_it_is_now_when_the_fillet_cannot_be_built() {
     let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
@@ -1019,14 +1033,52 @@ fn a_kept_edge_is_stored_as_it_is_now_when_the_fillet_cannot_be_built() {
     app.command(&mut cx, Command::EditEdges);
     assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
     finish_with_round(&mut app, &mut cx);
+    answer_taken(&mut app, &mut cx);
+    let kept = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+    assert_ne!(kept, old, "the old name is stored; the bar reads {:?}, Edges still open: {}", status(&app, &cx), app.s.edge_edit.is_some());
+    assert!(mesh.unheld_end(&kept, &[]).is_none(), "the edge's own name: {kept:?}");
     answered(&mut app, &mut cx);
     let said = status(&app, &cx);
     assert!(said.starts_with("Fillet 1 now has 1 edge, and it failed: "), "{said}");
-    let kept = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
-    assert_ne!(kept, old);
-    assert!(mesh.unheld_end(&kept, &[]).is_none(), "the edge's own name: {kept:?}");
     app.command(&mut cx, Command::Undo);
     assert_eq!(app.s.doc.finish_edges(f).unwrap().names[0].as_ref(), Some(&old));
+}
+
+/// The architect's ruling (b) on N-176's F4: an answer the document refuses ends Edges as
+/// every other answer does, and the window answers what follows. No gesture on the window is
+/// known to reach it (`kept()`, and an edge put back as it was stored, leave nothing the
+/// document would refuse), so the set is made here as the refusal needs it: the box's two
+/// edges taken away and added again as they were stored, a change to Edges and none to the
+/// document. Return: the build answers, the document refuses, Edges ends, nothing is held, the
+/// file is as it was, and Edges pressed again is answered.
+#[test]
+fn an_answer_the_document_refuses_ends_edges_and_the_window_answers() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let b = app.s.doc.add(ShapeKind::Box);
+    let named = MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap();
+    let names: Vec<_> = [TOP_FRONT, TOP_BACK].iter().map(|&p| named.edge_name(named.edge_at(p).unwrap() as usize)).collect();
+    let f = app.s.doc.fillet(b, 1., vec![TOP_FRONT, TOP_BACK]).unwrap();
+    app.s.doc.set_pick_names(f, names);
+    exact_input(&mut app, b);
+    let json = app.s.doc.to_json();
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert!(status(&app, &cx).starts_with("Fillet 1: 2 edges"), "{}", status(&app, &cx));
+    let edit = app.s.edge_edit.as_mut().unwrap();
+    edit.out = vec![true; edit.stored.len()];
+    edit.added = edit.stored.clone();
+    assert!(!app.s.edges_unchanged(), "Edges holds a change");
+    finish_with_round(&mut app, &mut cx);
+    assert!(status(&app, &cx).starts_with("Building Fillet 1 with 2 edges"), "{}", status(&app, &cx));
+    answer_taken(&mut app, &mut cx);
+    assert!(status(&app, &cx).starts_with("The feature could not use those edges"), "{}", status(&app, &cx));
+    assert!(app.s.edge_edit.is_none(), "the refusal ends Edges");
+    assert!(!app.input_is_held(), "nothing waits for an answer that has come");
+    assert_eq!(app.s.doc.to_json(), json, "the file is as it was");
+    app.s.worker = None;
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert!(status(&app, &cx).starts_with("Fillet 1: 2 edges"), "Edges is answered again: {}", status(&app, &cx));
 }
 
 /// N-180 (3), review AG's F2 by its steps: on G1's part, Fillet 1 made 30 mm, which the 20 mm
