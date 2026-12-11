@@ -8,6 +8,23 @@ The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst f
 sketch that calls an edge of the part "gone". No new command. Each piece below is read and
 run on its branch by an engineer who did not write it before it merges (decision N-101).
 
+**Closing a sketch keeps the corners where you drew them** (close2, N-182)
+
+- When Line or Path closes on its first corner, no corner moves by an amount that shows
+  at three decimal places in millimetres except the last corner when the tool moves it
+  alone and says so. The tool checks every corner and every existing sketch point in
+  the solved drawing before keeping the closing direction or giving up a length for it.
+- AK-3 is fixed. Even very close to the axis, the tool first tries to move the last
+  corner alone. For example, from the origin type 30 to the right and 40 up, then hold
+  Alt and type 30 towards (0, 40.007). The cue says “Segment 40 mm, vertical, 4 corners.
+  A click here closes the outline and moves the last corner 0.007 mm to (0, 40)”.
+  Return reports the move in the receipt. Either way the other corners stay put.
+- **Known limit.** The cue predicts the direction before the solve. With the last
+  corner tied to a nearly vertical line it can say “vertical” while the receipt says
+  “The closing side is less than 0.001 mm off vertical and was not squared”. In that
+  case the receipt is right, by click or Return. The closing side gets no direction
+  and the sketch keeps its lengths.
+
 ## v0.34.2: repairs (2026-12-08)
 
 The repairs that missed v0.34.1's cut, most of them in the sketcher. No new command. Each
