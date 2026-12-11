@@ -35,3 +35,14 @@ tag waited for the owner.
   with review AJ's two reports).
 - **Places, of five:** three engineers; the by-hand tester next; one kept for the
   first review.
+
+## State at 23:07 by the clock: the thirteenth by-hand session started; four of five places in use
+
+- **The thirteenth by-hand session** (a tester on Fable 5.2, agent `a5d8265e14fa87e4a`)
+  started at 23:08 on the tagged build (`main-bin-v0.34.2/` in the scratchpad; work
+  folder `tester13` there; `by-hand-13-brief.md`): three parts new to it, changed
+  hard; the close of a chain; failures and the status bar; the twelfth visit's
+  findings; the changelog's claims; its three marks, on which v0.34.2 is graded.
+- **At work, four:** the engineers of `refgone2`, `close2`, `smalls1`; the tester.
+  **One place is kept** for the first review (a reviewer on Fable 5.2 as soon as an
+  engineer sends a head; `refgone2`'s goes first).
