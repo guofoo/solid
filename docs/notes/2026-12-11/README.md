@@ -80,3 +80,23 @@ their start, and it reset on the 11th at 13:00.
 - **To do at the port's merge:** point `.worktrees/mp` back at `/Users/edwardtan/git/mp`,
   `cargo clean --release` in every worktree before its next build, each branch merges
   `main` and runs its whole runs once more.
+
+## State at 15:34 by the clock: the thirteenth by-hand session reported; v0.34.2 graded 81 (N-188); the port's engineer has the freed place
+
+- **The thirteenth by-hand session** (Opus 5.5, on the frozen tagged build, 14:55 to 15:29):
+  three parts finished, about 30 volumes at the hand figure, nothing lost, no crash.
+  Marks 22/25, 21/25, 15/20. Its report whole: `by-hand-13-report.md` (the last section
+  is the report; it could not write `report.md`, so this is its `notes.md`). Its 24
+  parts: `by-hand-13-parts/*.solid.unchecked`. **They carry that name because the check
+  that lets a part in as `.solid` (N-122, N-131) cannot run on `main` today** (the main
+  checkout does not build, N-187): rename and check them at the first merged-tree check.
+  The eight pictures its findings cite: `by-hand-13-pics/`. No app left running.
+- **The grade of v0.34.2: 81 of 100** (mine: code 17 of 20, record 6 of 10), written into
+  the entry of v0.34.2 with the session's account and its three corrections to the entry.
+  Decision N-188: what the session found is v0.34.4 (`seed1`, `points1`, `arc1`,
+  `smalls2`), started as places come free. The roadmap has the row; the README's status
+  line says the grade and that the tree does not build on the updated platform.
+- **`port1`'s engineer** (Claude, Opus 5.5, agent `ad910ed4f1a8a748f`) started at 15:31
+  in `.worktrees/new/port1`, in the tester's place.
+- **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex), `close2` (Codex),
+  `smalls1` (Codex), `port1` (Opus).
