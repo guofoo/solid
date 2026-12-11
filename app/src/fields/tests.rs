@@ -453,3 +453,5 @@ fn a_picked_paths_corners_are_written_as_lengths_are() {
     // What the field shows reads back as the corners it names.
     assert!(crate::sketch_tools::parse_path(&fields[0].1).is_ok());
 }
+
+mod panels;
