@@ -8,78 +8,47 @@ The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst f
 sketch that calls an edge of the part "gone". No new command. Each piece below is read and
 run on its branch by an engineer who did not write it before it merges (decision N-101).
 
-**Eleven small things the designer met, nine repaired** (smalls1, from by-hand sessions 11 and 12, decision N-157)
+**The properties panel, edge picks and sketch feedback** (smalls1, by-hand sessions 11 and 12,
+decisions N-157, N-166 and N-178)
 
-- "Fix it to hold it" is said only where the sketch still has a freedom after the edit and the
-  moved thing has a part in it. A fully constrained sketch, or a free sketch whose moved point is
-  held, gets the notice of the move alone. Held by `sketch_motion_advice` (typed length, angle,
-  distance, a centreline's radius, a drawn circle's radius and diameter, each by the three states
-  after the edit). The words of `demos/v0.8.sh` step 597 lose the advice they no longer earn.
-- A radius or a diameter typed on a drawn circle or arc says what it moved ("Point 3 moved 10 mm
-  to make room for Diameter 1."). Before, its centre went 64.6 mm without a word. One rule for
-  every kind of size: the notice names what the size is measured from, where that moved (a
-  distance's second point, the line of a distance or a diameter to a line and of an angle, the
-  centre of a typed radius or diameter), and every centreline that moved, each by how far. What
-  the size itself sets is not named: a length has nothing it is measured from, so it names only
-  the centrelines it moved, and a distance to a round is measured from the part's edge, which the
-  part holds.
-- The advice to pick again ("Press Use Pick, then click the new ...") is withheld only where the
-  failure is of a kind known not to be a lost reference: a failure of size, a Boolean that leaves
-  nothing, a finish the triangle model could not verify, a refusal, a cancelled build, and a row
-  that has not failed. A face or an edge that is gone, has split or is no longer at its stored
-  point, and a failure whose kind the engine does not know, keep the advice they had (N-166). The
-  engine names the kind (a split pick, a pick no longer where it was stored and an empty result now
-  have kinds of their own); the advice is made from it, not from words. A failure of size says
-  what to type: "The cut removes the entire base body. Type a smaller diameter", "The face of
-  Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Type a smaller size".
-  A fresh Plane and every finished sketch no longer read "Press Use Pick, then click the new flat
-  face". The Use Pick button is a command and stays where v0.34.1 shows it: a sketch on a base
-  plane is moved onto a face by it, failed or not. Held by a table of every kind of failure the
-  engine names (made from its type) by every row kind that takes a pick, on three real parts; by
-  every row of five real parts that takes a pick, with its pick lost (23 rows: sketches on faces,
-  a plane between faces, Holes on flat and round faces, Fillets, Chamfers, a Shell); and by three
-  rows deleted alone ("Delete Shell 1 only": "Sketch 2: the inner face of Shell 1 (removed) is
-  gone. Pick a flat face. Press Use Pick, then click the new flat face").
-- Fillet and Chamfer act at once only on picked edges. With a part or a feature's row selected
-  the tool opens, builds nothing and says "Chamfer: click the edges. Return takes every edge of
-  Part 1", naming the part Return takes; a feature's row is picked as its part ("Picked: Part 1"),
-  not as the part's last row. Return then rounds or bevels every edge, and Escape leaves the part as it was with
-  nothing to undo. With nothing selected the tool's prompt is as before. A face picked first
-  is as before (the tool waits for edges).
-- A field of a length or an angle shows the stored number in the shortest text that reads back
-  as it, to six decimals, with no trailing zeros: 20.00002 reads "20.00002" and 19.9996 reads
-  "19.9996", where both read "20". One function (`field_number`) makes every length and angle
-  field of a row's panel, of a placement, of a Hole's place on a flat or a round face, of a picked
-  sketch point and of the section's Offset; a sketch dimension's Value field keeps every
-  digit, as before, and a status and a receipt keep their three decimals. Held by a table of seven
-  values by every number field of every row kind of five real parts and the five shapes, and by
-  the placement, the Hole's places, the sketch point and the section's Offset, each made by a
-  function of its own that the table calls. `demos/v0.1.1-checks.sh` and `demos/v0.12.sh` read
-  the six decimals ("12.34567", "8.201903").
-- The Angle of a Hole on a round face is said by its sentence as its field shows it: "Angle 180°
-  from 0°, which is along local −Z of the face's maker", where the sentence read "Angle 0°" beside
-  a field of 180. A Hole's panel no longer says "Picked: the displayed body. The feature could not
-  be identified" of the face it drilled: it names a pick by its part ("Picked: a face of Part 1"),
-  or, once the Hole has taken the click, says nothing.
-- A part's own panel no longer says one row's count of holes as the part's ("12 of 12 holes cut"
-  on a part with 14). It says nothing of holes; the rows keep their counts. The counts are words
-  made per row, and a repeat's count includes its seed's holes, so a sum of rows is not the
-  part's total.
-- A picked outline's Corners field writes each corner as a length field does ("60,0", not
-  "60,0.000000000000000024000478382742"). A finished sketch says a centreline as one ("1 closed
-  outline and 1 centreline"), where it said "1 path".
-- Not changed, with why: a Mirror of a feature is placed under its seed on purpose (N-050: a
-  repeat and its seed share one input; at the end it would repeat what is there, not its seed).
-  Three Undos for one dimension edit did not reproduce on this branch or on the by-hand-12 build
-  (one Undo each, by the field and by the canvas label); nothing was merged. The receipt's
-  "coincident" against the row's "Point on", and "Added Centre Rectangle", are made in
-  `sketch_tools/relations.rs`, which others are changing: left there, described in the notes.
-- Known problems, for after the tag: a click stores the place it hit unrounded, so a clicked
-  Hole's or sketch's place shows six decimals in its fields; the repair is
-  to store a click's place rounded, which moves tests' and demos' last digits. A typed length that
-  moves drawn geometry it does not set (the L bracket's closing side, 10 mm, when Length 1 goes
-  from 60 to 70) says nothing of it: naming every drawn point a size moves would name the far
-  corners of every rectangle whose width is typed.
+- With a part or a feature row selected, Chamfer and Fillet wait for edges. The prompt names the
+  part that Return will act on. For example, "Chamfer: click the edges. Return takes every edge
+  of Part 1". Escape cancels without an undo step. Already selected edges are used immediately.
+  A face selected first still leaves the tool waiting for edges.
+- A healthy plane or sketch no longer suggests a repair. Use Pick stays available to move a
+  sketch from a base plane onto a face. A failed row with a lost pick keeps its repair advice.
+  The engine identifies failures by kind, so a Hole that removes the entire body asks for a
+  smaller diameter, and an oversized Chamfer asks for a smaller size. An unclassified failure
+  still gets pick advice where the row accepts a new pick. This can suggest a pick even when
+  the problem is a size.
+- Length and angle fields show up to six decimal places without trailing zeros. Depths of
+  20.00002 and 19.9996 now look different. A sketch dimension's Value keeps all its digits.
+  The field table exercises the formatters. Additional tests read the inputs for ordinary and
+  attached placement, a sketch point, section Offset and Hole coordinates. They check the
+  worker's reply and the panel refresh separately. Restoring the old formatting at the sites
+  in review AJ's diff fails all nine panel tests. The radius and section demos now expect
+  12.34567 and 8.201903 respectively.
+- On a round face, the Hole's Angle field and its explanation agree. A pick whose maker is
+  unknown is described by its part or cleared once the tool consumes it. The part panel omits
+  the last row's hole count. Counts stay on the rows because a repeat can include its seed.
+- A sketch reports displaced centrelines and the reference geometry a typed dimension moved.
+  This includes the centre of a circle or arc when its radius or diameter changes, the second
+  point of a distance and the reference line for an angle or a distance or diameter to a line.
+  The advice to Fix appears only when the moved geometry still has a freedom. Corners use the
+  length format. A finished sketch counts centrelines separately from paths.
+- The status tests compare combination and repeat warnings with the tree and row panels as
+  answers arrive (N-175). Selecting a short Hole row gives its count once without repeating
+  its name. Four and five Unions whose bodies are apart show the first three warnings and
+  count the rest. A Mirror coincident with its seed reports that the copies add no material.
+  The enclosure's original D cases have full counts. A new D case checks that New's question
+  stays alone while Hole 1 reaches 4 of 5. The sketch cue beside a short count also checks
+  that hold.
+
+Known limits remain. A clicked position can show all six decimals. A length edit reports moved
+centrelines only. Drawn corners can move silently, even on another side of the profile. A feature Mirror
+stays beside its seed so it repeats the intended feature (N-050). The earlier investigation
+could not reproduce the extra Undos for a dimension edit. Relation names in sketch receipts
+can still differ from the panel.
 
 ## v0.34.2: repairs (2026-12-08)
 
