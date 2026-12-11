@@ -12,7 +12,9 @@
 //! - the edit's receipt is there, once, at the start;
 //! - "Showing X" names a row the tree does not mark, and the body on the screen is that row's.
 //! Cells by name (the review's findings 1 to 4 and N-139's three cases) are taken in every order
-//! of the kinds of answer and settle on one string.
+//! of the kinds of answer and settle on one string. At each take, `notices` compares short
+//! counts and the panel warnings of combinations and repeats with the bar (N-175).
+pub(super) mod notices;
 use super::*;
 use super::orders::{self, Order};
 use crate::answer_gate::Answer;
@@ -574,6 +576,7 @@ fn cell(doc: &Doc, edit_kind: Edit, after: Then) -> Option<Vec<String>> {
     settled(&mut app, &mut cx);
     let status = app.ui.label(&cx, ids!(status)).text();
     let rows = app.s.tree_rows();
+    notices::check(&app, &status);
     let mut faults = oracle(&words, &status, &read_tree(&rows));
     // Every edit of the table has a receipt (review AI, finding 6).
     if words.is_empty() { faults.push(format!("the edit has no receipt: {status}")); }
@@ -871,35 +874,32 @@ fn the_reviewers_findings_in_every_order() { run_named(&FINDINGS); }
 #[test]
 fn a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order() { run_named(&NOTICES); }
 
+fn count_in(caption: &str) -> Option<(usize, usize)> {
+    let (_, rest) = caption.split_once(" (")?;
+    let count = rest.trim_end_matches(')').rsplit(", ").next()?.strip_suffix(" cut")?;
+    let (cut, of) = count.split_once(" of ")?;
+    Some((cut.parse().ok()?, of.parse().ok()?))
+}
+
 /// The counts the tree shows ("Mirror 1 (2 of 2 cut)"), by row, for rows not marked failed
 /// (a failed row's count is its failure's reason).
 fn tree_counts(app: &App) -> HashMap<String, (usize, usize)> {
     app.s.tree_rows().into_iter().filter(|r| !r.heading && !r.name.contains("(failed")).filter_map(|r| {
-        let (name, rest) = r.name.split_once(" (")?;
-        let count = rest.trim_end_matches(')').rsplit(", ").next()?.strip_suffix(" cut")?;
-        let (cut, of) = count.split_once(" of ")?;
-        Some((name.to_owned(), (cut.parse().ok()?, of.parse().ok()?)))
+        Some((r.name.split_once(" (")?.0.to_owned(), count_in(&r.name)?))
     }).collect()
 }
 
-/// The counts in the status against the tree, at any take (N-165): a count the tree shows
-/// short of its total is health, said once by its row's name ("Mirror 1: 1 of 2 ..."), unless
-/// a sketch or a question holds the bar; a full count is said by no row's name, and is the
-/// receipt's, after it, where the row is the receipt's own (`own`); a row the tree shows no
-/// count for is said with none. Read from the tree's captions alone.
+/// Short notices are checked against the tree and panels. A full count
+/// follows only its own receipt, without the row name. A row with no
+/// count on the tree has none on the bar.
 fn notices_against_tree(app: &App, status: &str, receipt: &str, own: Option<&str>) -> Vec<String> {
     let mut faults = Vec::new();
+    notices::check(app, status);
     let counts = tree_counts(app);
-    let held = app.s.editor.is_some() || app.s.delete_question.is_some() || app.s.confirm_discard.is_some();
     for item in app.s.doc.items() {
-        let by_name = |rest: &str| matches!(rest.split_whitespace().take(3).collect::<Vec<_>>().as_slice(),
-            [n, "of", m] if n.parse::<usize>().is_ok() && m.parse::<usize>().is_ok());
-        let said = status.split(&format!("{}: ", item.name)).skip(1).filter(|rest| by_name(rest)).count();
+        let said = status.split(&format!("{}: ", item.name)).skip(1).filter(|rest| by_count(rest)).count();
         match counts.get(&item.name) {
-            Some(&(cut, of)) if cut < of => {
-                let expected = if held { 0 } else { 1 };
-                if said != expected { faults.push(format!("the tree shows {} ({cut} of {of}), short, and the status says it {said} times by name: {status}", item.name)); }
-            }
+            Some(&(cut, of)) if cut < of => continue, // checked with the other short rows above
             Some(&(cut, of)) => {
                 if said > 0 { faults.push(format!("the tree shows {} ({cut} of {of}), full, and the status says it by name: {status}", item.name)); }
                 if own == Some(item.name.as_str()) && !status.starts_with(&format!("{receipt}. {cut} of {of} ")) {
@@ -947,14 +947,14 @@ fn take_with_long_build(app: &mut App, cx: &mut Cx, (whole, kinds): (bool, [Answ
             let history = app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
                 || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
             if history && pending.iter().all(|id| withheld.contains(id)) { break; }
-            app.take_built(cx);
+            notices::take(app, cx);
             assert!(std::time::Instant::now() < end, "{label}: nothing came and the round is not over");
             std::thread::yield_now();
             continue;
         };
         next = at + 1;
         if whole { app.s.gate_release(kinds[at]) } else { app.s.gate_release_some(kinds[at], 1) }
-        app.take_built(cx);
+        notices::take(app, cx);
         app.s.gate_hold_all();
         let status = app.ui.label(cx, ids!(status)).text();
         if !status.starts_with(receipt) { faults.push(format!("{label}: the receipt \"{receipt}\" is not at the start: {status}")); }
