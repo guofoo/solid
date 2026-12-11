@@ -1140,6 +1140,25 @@ fn quick_cell(quick: &Quick) {
 #[test] fn finding_d_delete_s_question() { quick_cell(&QUICK[7]); }
 #[test] fn finding_d_new_s_question() { quick_cell(&QUICK[8]); }
 
+/// The enclosure's three D cells have full counts only. Here a short count
+/// arrives while New holds the bar. STATUS1_OUT_HOLD must expose it, as in
+/// the named cell that opens a sketch beside an already short count.
+#[test]
+fn finding_d_new_while_a_short_count_arrives() {
+    let question = "This document has unsaved changes. Click New again to discard them";
+    for order in orders::orders(1) {
+        let (mut cx, mut app) = plate_with_four_holes();
+        app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+        app.s.gate_release(Answer::History);
+        app.s.gate_hold_all();
+        point_off_plate(&mut app, &mut cx);
+        assert_eq!(new_question(&mut app, &mut cx).as_deref(), Some(question));
+        let seen = orders::round_in_order(&mut app, &mut cx, order, 1);
+        assert_eq!(tree_counts(&app).get("Hole 1"), Some(&(4, 5)), "{order:?}: {seen:?}");
+        for (status, _) in seen { assert_eq!(status, question, "{order:?}"); }
+    }
+}
+
 /// N-163: New's question to discard unsaved changes is a question like Delete's. While it
 /// stands, at every take of a failure arriving in every order, the bar reads the question's
 /// words alone and the tree marks the failed row; the second New still discards; another
