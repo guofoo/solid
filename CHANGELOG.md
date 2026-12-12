@@ -48,7 +48,9 @@ Known limits remain. A clicked position can show all six decimals. A length edit
 centrelines only. Drawn corners can move silently, even on another side of the profile. A feature Mirror
 stays beside its seed so it repeats the intended feature (N-050). The earlier investigation
 could not reproduce the extra Undos for a dimension edit. Relation names in sketch receipts
-can still differ from the panel.
+can still differ from the panel. With a part's last row selected, Fillet's panel says
+"Picked: Hole 1" where Return then rounds every edge of that part (found by the review of
+this piece, 2026-12-11; the part and its volume are right).
 
 ## v0.34.2: repairs (2026-12-08)
 
