@@ -87,3 +87,22 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Next for the port:** its hand-back, then a Codex reviewer in a worktree under
   `.worktrees/new/` (the updated platform), and my comparison of the kernel's tests and
   the volume table (N-085).
+
+## State at 03:28 by the clock: `refgone2`'s question answered (N-201); `points1` handed back and in review (N-202)
+
+- **`refgone2`'s engineer** (a message read at 03:24): `main` merged into the branch
+  (`503b950f`, `2797011e`), a seam test repaired (`fb4ed822`), and one cell where the two
+  sides disagree. **N-201:** one cap of three for every short notice; the oracle of
+  `smalls1` is extended. Then the app's whole crate under four threads, then its hand-back,
+  then review AL's second read (the Codex session of the first read).
+- **`points1`** (Codex) ended at 03:25: `points1-handback-codex.md`. Rulings 1 and 2 built;
+  ruling 3 handed back. **N-202:** to review as it is; closing an outline over a Coincident
+  is `weld1`, later.
+- **Review AO** (Opus) started at 03:28 on a trial merge `ab2a9d43` in the `tester`
+  worktree: `review-ao-points1-brief.md`.
+- **`port1`:** its final whole run (started 01:00) is still going. The Codex reviewer's
+  prompt is written (`codex/review-port1/prompt.template.txt` in the session folder) and
+  waits for the hand-back and the head.
+- **`close2`** round 3 and **`arc1`** (both Codex) are running.
+- **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AO (Opus),
+  `close2`'s engineer (Codex), `arc1` (Codex).
