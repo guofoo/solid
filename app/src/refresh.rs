@@ -241,6 +241,8 @@ impl App {
                     *worker = display_worker();
                 }
                 s.root_builds.mark_pending(&job, worker.refines());
+                #[cfg(all(test, feature = "testtime"))]
+                let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "root").enter(0);
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
@@ -258,6 +260,8 @@ impl App {
                 }
                 worker.set_dragging(dragging);
                 s.nested_builds.mark_pending(&job, worker.refines());
+                #[cfg(all(test, feature = "testtime"))]
+                let _origin = solid_engine::testtime::document(|| s.doc.to_json(), s.rollback, "nested").enter(0);
                 worker.submit(job);
             }
         }

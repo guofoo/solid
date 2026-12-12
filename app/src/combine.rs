@@ -694,10 +694,14 @@ impl State {
         let doc = self.doc.build_snapshot();
         let (send, receive) = std::sync::mpsc::channel();
         self.history.receive = Some(receive);
+        #[cfg(all(test, feature = "testtime"))]
+        let origin = solid_engine::testtime::document(|| doc.to_json(), self.rollback, "history");
         self.failed_worker.as_ref().unwrap().submit_task(move |engine, stop| {
             let mut bodies = Vec::new();
             for id in ids {
                 if stop() { break; }
+                #[cfg(all(test, feature = "testtime"))]
+                let _origin = origin.enter(id);
                 if let Some(history) = doc.build_history(id, engine, stop) {
                     if history.rows[&id].mesh.is_none() {
                         if let Some(mesh) = draft_preview(&doc, id, engine, stop) { bodies.push((id, Ok(mesh))); }

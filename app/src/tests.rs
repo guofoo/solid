@@ -3,10 +3,14 @@
 use super::*;
 
 pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);
     let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.file.is_some() {
         assert!(std::time::Instant::now() < limit, "the file operation did not finish: {}", app.ui.label(cx, ids!(status)).text());
         app.finish_file(cx);
+        #[cfg(feature = "testtime")]
+        solid_engine::testtime::yielded();
         std::thread::yield_now();
     }
 }
@@ -31,6 +35,8 @@ pub(crate) fn run_test_in_child(name: &str, command: &mut std::process::Command)
 pub(crate) mod temp_place;
 
 pub(crate) fn widget_tree_without_a_window() -> (Cx, App) {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Window);
     let mut cx = Cx::new(Box::new(|_, _| {}));
     let app = cx.with_vm(|vm| {
         let value = App::script_mod(vm);

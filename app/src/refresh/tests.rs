@@ -52,9 +52,13 @@ fn a_fit_pressed_before_the_first_part_is_shown_fits_the_part_when_it_arrives() 
 /// every history asked for in this round (a body shown in a part's place, rolled back, has a
 /// history of its own).
 pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Round);
     let mut seen: Vec<(String, Vec<String>)> = Vec::new();
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
+        #[cfg(feature = "testtime")]
+        let poll = (combine::TAKES.get(), solid_engine::testtime::poll_start());
         health_table::notices::take(app, cx);
         let rows: Vec<_> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
         let status = app.ui.label(cx, ids!(status)).text();
@@ -63,7 +67,11 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
         }
         if quiet(app) { break; }
         assert!(std::time::Instant::now() < end, "the round did not end: {seen:#?}");
+        #[cfg(feature = "testtime")]
+        solid_engine::testtime::yielded();
         std::thread::yield_now();
+        #[cfg(feature = "testtime")]
+        if combine::TAKES.get() == poll.0 { solid_engine::testtime::unchanged(poll.1); }
     }
     seen
 }
