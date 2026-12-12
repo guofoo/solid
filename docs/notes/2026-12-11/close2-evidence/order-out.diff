@@ -1,0 +1,11 @@
+--- /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2/kept.rs	2026-12-11 15:07:12
++++ app/src/sketch_tools/relations.rs	2026-12-11 15:08:23
+@@ -189,7 +189,7 @@
+ pub(crate) fn close_square(start: P2, last: P2, axis: Axis, tied: bool, before: Option<SideBefore>, lever: Option<f64>) -> CloseSquare {
+     let a = match axis { Axis::Horizontal => 1, Axis::Vertical => 0 };
+     let d = (last[a] - start[a]).abs();
+-    if d == 0. { return CloseSquare::Already; }
++    if d <= solid_engine::SMALLEST_LENGTH { return CloseSquare::Already; }
+     // Replay AK-3 with the old cue to exercise the commit independently of the move.
+     #[cfg(test)]
+     if OLD_CLOSE_ORDER.get() && d <= solid_engine::SMALLEST_LENGTH { return CloseSquare::Already; }

@@ -1,0 +1,11 @@
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -220,7 +220,7 @@
+         if !matches!(item.kind, Kind::Combine { .. }) {
+             let count = self.counted(id);
+             let repeat = self.repeat_notice(id);
+-            let short = count.as_ref().is_some_and(|c| c.short) || repeat.is_some();
++            let short = count.as_ref().is_some_and(|c| c.short);
+             let notes: Vec<String> = count.map(|c| c.words).into_iter().chain(repeat.map(str::to_owned)).collect();
+             #[cfg(test)]
+             let short = short || crate::health::out("STATUS1_OUT_CLASS");

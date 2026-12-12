@@ -983,8 +983,77 @@ stand unless a piece above says it repaired one)
   Hole wizard's Hole and a radial Hole after `status1` (the path they share with a Linear
   Pattern and a Hole at points, which were made, was read); a pattern whose count is said
   while its exact body is still being built.
-- **The tagged build has not been used by hand.** The grade is given after a by-hand
-  session on it and added to this entry.
+- **The tagged build was first used by hand three days after its tag** (the thirteenth
+  by-hand session, 2026-12-11). What it found, what it corrects in this entry, and the
+  grade follow.
+
+**The thirteenth by-hand session, on the tagged build (2026-12-11, 34 minutes)**
+
+A designer who had not seen the code built a stepped shaft (revolved, chamfered, a radial
+hole repeated along it), a flange (counterbored holes from the Hole wizard, repeated round
+it, filleted) and a link plate (lines and arcs, a cut on its face, mirrored), changed each
+at two lengths, suppressed and deleted features, saved, quit and reopened. About 30
+volumes were each the designer's hand figure to every digit shown; every file reopened and
+saved again was the same byte for byte; nothing was lost, nothing crashed, nothing hung.
+Every sentence of `close1` it tried held word for word (the rectangle by Return and by
+click, the L both ways and changed to 8160, the shaft at 65282.295, the side a degree out
+moved 1 mm and said, the hair left and said); AK-3 is as listed and is met only by trying
+for it. Of the twelfth session's findings, 1, 2, 3 and 7 are repaired. The Mirror, the
+Circular Pattern, the Hole wizard's Hole and the radial Hole, listed above as not made by
+hand, were made and are right.
+
+Corrections to this entry: what the session found false or short in it.
+
+- **"The arc is then made tangent by itself" (the list above) is false on this build.** Arc
+  pressed in a Line chain asks for a point on the arc and makes an arc through three
+  points; no Tangent is added. A link's outline needs three Tangents and a radius by hand.
+- **`sketch9`'s "the Coincident tool's second click where two points lie at one place takes
+  the one not yet picked" does not hold for an end typed onto another point** (a length
+  and an angle that land on it): the second click says "No outline selected", and the two
+  ends cannot be joined.
+- **"With three or more failing parts, or two and rows with notices, the end of the status
+  is off the window" says too little.** One row's notice (a Linear Pattern of six with two
+  copies off the part) already runs off the bar, and that row's notice in its panel is cut
+  after two lines; two failing parts with no notice run off too.
+
+New from the session, not repaired:
+
+- **A Mirror or a Pattern whose seed is suppressed does nothing and says nothing.** Its row
+  stays unmarked and no notice is said; the part loses the copies (the link: 21323.893,
+  both holes gone). SolidWorks suppresses such a feature with its seed.
+- A fillet that runs round a tangent chain and fails says "The face of Extrude 1 is 5 mm
+  wide beside this edge" of the edge that was picked, which has 11 mm beside it: the narrow
+  face is beside the far edge of the chain. The panel says "1 edge".
+- Small: "Hole 1 repeated 2 times" beside a count of 3 (and "5 times" for 6); an angle
+  typed 91 shows as "Angle 1 = 89°"; a dimension's number does not follow its line's
+  ("Length 3 = 32 mm" beside "The length of Line 3, 52 mm ... was not added"); a circle's
+  receipt leaves out the diameter it holds; Delete on Plane 1 says "That is all of Part 1,
+  and what other parts build on it" when no other part builds on it; Mirror wants its
+  plane selected first (Shift on the plane's row).
+- Not tried by the session: the release check's figures, Midpoint, Coincident with a model
+  edge, a drag in the Line tool, a radius on a free arc, "Fix it", "Solving sketch", the
+  Corners digits, a curve redrawn, the draft's preview; the sketch's Mirror, Trim, Shell,
+  Sweep and Loft.
+
+**Architect's grade, given on 2026-12-11 at 15:34 on this release: 81 of 100** (90
+passes; decision N-046). The grades before it: 75 on v0.34.1, 76 on v0.34, 83 on v0.33.5,
+85 on v0.33.1, 78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 22 of 25 (the tester's mark, on the tagged build) | Three parts were finished and changed, every stage at its hand figure, and every claim of the close held word for word; but Arc in a chain is not the tangent arc this entry says it is, and an end typed onto a point cannot be joined to it, which `sketch9` says it repaired. |
+| It tells the truth | 21 of 25 (the tester's mark, on the tagged build) | Every volume and every saved corner was the hand figure, resaves were byte for byte and no work was lost; but a repeat of a suppressed seed removes its copies without a word, "gone" is still said of an edge on the screen (`refgone2`, not in this release), "No outline selected" is said of a point, one row's notice runs off the bar and is cut in its panel, and a fillet's failure names the wrong edge of a chain. |
+| A SolidWorks user needs no guide | 15 of 20 (the tester's mark, on the tagged build) | Two more than on v0.34.1: three parts were built without the how-tos. What cost a workaround: no tangent arc from a chain's end, two points at one place that cannot be joined, and a Mirror that wants its plane selected first. |
+| The code can be kept | 17 of 20 | What the status says after an edit, which lost points last time, is now one table generated from the document, and each of its switches taken out fails cells (review AI); the close's trade is tried on copies of the document and taken whole (N-156); no kernel type crossed the seam. But the rule of the close is four clauses in a file of 1,559 lines, took four reads and left a fault for the next release (AK-3, N-182); a repair held by 1,440 generated cells did not hold for the first end the designer typed onto a point; and the tree is tied to one revision of a platform that moves: it stopped compiling at the owner's next update (N-187). |
+| The record is honest | 6 of 10 | Every claim the session tried against the close held, AK-3 was listed before the tag, and this entry's false opening was corrected at the tag; but one sentence of its known problems is false and one says too little (corrected above), one repair is claimed that does not hold for a typed end, the revision of the platform the release was built on was written down only on 2026-12-11 (rule 6), and the tagged build was first used by hand three days after the tag. |
+
+The grade rose for the first time in three batches, by six points: what was repaired held
+in the designer's hands, and the designer finished three parts they had not built before
+with every number right. It is nine short. The record's points are the cheapest and are
+taken here, in the corrections above. The next are the three things the designer reached
+for and did not find: a notice on a repeat whose seed is suppressed, two points at one
+place joined, and a tangent arc from the end of a chain. They follow the three repairs of
+v0.34.3 as v0.34.4 (decision N-188).
 
 ## v0.34.1: repairs only (2026-12-06)
 

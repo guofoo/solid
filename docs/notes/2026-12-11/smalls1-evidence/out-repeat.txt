@@ -1,0 +1,90 @@
+d831e53d1af25b1a585bb371b9467023866e89ef
+Fri Dec 11 15:06:36 PST 2026
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.42s
+     Running unittests src/main.rs (target/release/build/solid/3a22a54225150af3/out/solid-3a22a54225150af3)
+
+running 1 test
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: A copy adds no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: A copy adds no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: A copy adds no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: A copy adds no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: A copy adds no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: The copies add no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: The copies add no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: The copies add no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: The copies add no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: The copies add no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table/notices.rs:58:17:
+assertion `left == right` failed: expected "Mirror 1: The copies add no additional material" once in "Renamed to Plate"
+  left: 0
+ right: 1
+named cell a mirror on its seed: 11 faults
+
+thread 'refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order' (160668512) panicked at app/src/refresh/tests/health_table.rs:720:5:
+11 faults:
+a mirror on its seed, Whole([[Display], [Nested], [History]]): the round panicked
+a mirror on its seed, Whole([[Display], [History], [Nested]]): the round panicked
+a mirror on its seed, Whole([[Nested], [Display], [History]]): the round panicked
+a mirror on its seed, Whole([[Display, Nested], [History]]): the round panicked
+a mirror on its seed, Whole([[Display], [Nested, History]]): the round panicked
+a mirror on its seed, InTurn([Display, Nested, History]): the round panicked
+a mirror on its seed, InTurn([Display, History, Nested]): the round panicked
+a mirror on its seed, InTurn([Nested, Display, History]): the round panicked
+a mirror on its seed, InTurn([Nested, History, Display]): the round panicked
+a mirror on its seed, InTurn([History, Display, Nested]): the round panicked
+a mirror on its seed, InTurn([History, Nested, Display]): the round panicked
+test refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::health_table::notices::a_repeat_that_adds_nothing_is_said_in_every_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1097 filtered out; finished in 1.80s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+EXIT 101
+Fri Dec 11 15:06:44 PST 2026

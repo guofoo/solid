@@ -1,0 +1,25 @@
+d831e53d1af25b1a585bb371b9467023866e89ef
+Fri Dec 11 15:06:06 PST 2026
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.16s
+     Running unittests src/main.rs (target/release/build/solid/3a22a54225150af3/out/solid-3a22a54225150af3)
+
+running 1 test
+
+thread 'refresh::tests::health_table::notices::selecting_a_short_row_says_its_count_once_without_its_name' (160664706) panicked at app/src/refresh/tests/health_table/notices.rs:81:5:
+assertion `left == right` failed
+  left: "Selected Hole 1. 4 of 5 holes cut. The hole at Point 5 lands off the part and removes nothing: move the sketch point onto the part. Hole 1: 4 of 5 holes cut. The hole at Point 5 lands off the part and removes nothing: move the sketch point onto the part"
+ right: "Selected Hole 1. 4 of 5 holes cut. The hole at Point 5 lands off the part and removes nothing: move the sketch point onto the part"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::health_table::notices::selecting_a_short_row_says_its_count_once_without_its_name ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::health_table::notices::selecting_a_short_row_says_its_count_once_without_its_name
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1097 filtered out; finished in 0.78s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+EXIT 101
+Fri Dec 11 15:06:16 PST 2026
