@@ -346,3 +346,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Next for `points1` and `arc1`:** each merges `main` and resolves in `relations.rs`
   against `close2`, and its reviewer reads the resolution.
 - **At work, four:** `port1`, review AO (Opus); `arc1` round 2, review AL (Codex).
+
+## State at 09:48 by the clock: `testtime1` stage 1 started in the free place (N-221)
+
+- **`testtime1`, stage 1** (measurement only): a Codex engineer, session `01a26b5e-b06e-7e30-9fbe-0a5edbdee232`,
+  started at 09:48 in `.worktrees/v018` on branch `testtime1` (from `main` `c3f1a445`); my
+  task `bpimkffux`; prompt `testtime1-codex-prompt.txt`; outputs `last.txt`, `table.md`,
+  `report.md`, `codex.log` in `codex/testtime1/`. Hands back by 15:30.
+- **At work, five:** `port1`, review AO (Opus); `arc1` round 2, review AL, `testtime1`
+  (Codex).
