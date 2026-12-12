@@ -250,4 +250,4 @@ mod tests;
 #[cfg(test)]
 mod failed_marks;
 #[cfg(test)]
-mod lost_picks;
+mod lost_picks_tests;
