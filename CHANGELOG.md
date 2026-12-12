@@ -380,6 +380,52 @@ can still differ from the panel. With a part's last row selected, Fillet's panel
 "Picked: Hole 1" where Return then rounds every edge of that part (found by the review of
 this piece, 2026-12-11; the part and its volume are right).
 
+**Closing a sketch keeps the corners where you drew them** (close2, N-182 and N-191)
+
+- When Line or Path closes on its first corner, no corner moves by an amount that shows
+  at three decimal places in millimetres except the last corner when the tool moves it
+  alone and says so. The tool checks every corner and every existing sketch point in
+  the solved drawing before keeping the closing direction or giving up a length for it.
+- AK-3 is fixed. Even very close to the axis, the tool first tries to move the last
+  corner alone. From the origin type 30 to the right and 40 up, then hold Alt and
+  type 30 towards (0, 40.007). The cue predicts a 0.007 mm move to (0, 40).
+  The circle of radius 30 just touches the vertical there. Squaring the close would
+  cost a typed length, so the corner stays where drawn. Click and Return both say
+  “The closing side is less than 0.001 mm off vertical and was not squared”.
+- A typed length gives way only if the close holds it without adding a degree of
+  freedom. A side that swings keeps its typed length. **v0.34.2 as tagged** traded
+  a typed length under a false sentence when the Alt pointer was one to four pixels
+  off the row. In the Front sketch from (80, −30), type 35 right, 42.135 up and 5
+  left. Hold Alt, point at (300, 409) or (300, 406) in the original window (one or
+  four pixels above row 410), type 30, then close by Return. The receipt said
+  “The length of Line 4, 30 mm, follows from the close and was not added”.
+  Set Length 2 to 50 and the saved Line 4 measured 30.257 mm, leaning 7.5 degrees
+  from horizontal. It now keeps its 30 mm.
+- **Known limit.** When the close needs to check a typed length, it can try
+  two drags each on up to 32 free points connected to the chain (64 solver
+  calls). If the check would take more, the close keeps the typed length
+  and says the closing side “was not squared”. Unconnected curves and
+  mechanisms that share only a fixed point do not count toward the limit.
+- **Known problem: the check runs on the window's own thread and costs time there in a
+  big sketch** (review AM's fourth read, decision N-220; the UI thread's time across the
+  closing Return, this build against v0.34.2 as tagged, same file, same keys). A rectangle
+  closed on the middle arc of 63 arcs: 1.1 to 1.2 s against 0.7 to 0.9. An outline of 32
+  free corners in a sketch of 63 curves: 0.7 s against 0.06. The worst case found within
+  the limit, that middle arc made Equal to eight more (31 connected free points, 62
+  drags): 3.1 s against 0.7 to 0.8, with the window not answering meanwhile. A small sketch
+  does not show it (a chain with 16 connected free points checks in about a thousandth of
+  a second, by its engineer's count). A sketch of 90 curves or more is solved on the worker
+  as before: the window stays live, and the worker takes 3.3 s of processor time where it
+  took 0.44. Over the limit
+  (33 connected free points) the close costs what it did and keeps the typed length. To
+  be repaired in v0.34.4: the close goes to the worker by the work it will take, not by
+  the count of curves alone.
+- **Known limit.** On any chain the cue predicts the direction and the move before
+  the solve. It can say “vertical” or “horizontal” where the receipt says “was not
+  squared”, even with no tie, for example with an earlier Alt side followed by a
+  typed 5. The receipt gives the result, by click or Return. The closing side gets
+  no direction, the corners stay put and the sketch keeps its lengths.
+
 ## v0.34.2: repairs (2026-12-08)
 
 The repairs that missed v0.34.1's cut, most of them in the sketcher. No new command. Each

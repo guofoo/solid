@@ -1,0 +1,85 @@
+`points1`, round 3, a short one. Your repair of the join's sizes was read and run by review AO on a trial merge of `main` and your head `c5812de4`. **It holds**: the window says the words, the file holds only Horizontal, Vertical, 30 and 20, Length 1 = 35 gives 40.311289, the Extrude matches by hand; 18 of 24 and 4 of 8 cells fail with the repair out; in the reviewer's own table (5 holds, 3 targets, Return and click) no size is stored that takes no freedom and none is dropped that takes one; the designer's clicked file is byte-identical. No loss of work, no wrong part or number. **Two things are left, and one sentence of the changelog is false because of the first.** Same branch, same worktree (/Users/edwardtan/git/solid-new/.worktrees/v016), same rules as before; they are repeated at the end.
+
+The reviewer's report, read-only for you: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-ao-points1-second-read.md and `review-ao-points1-second-read-working-notes.md` beside it (item 4 has both findings with their figures). Its probes: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAO/ (`probe_ao2_tests.rs`, `probe_ao3_tests.rs`, `logs/`); copy what you need, change nothing there.
+
+## First: merge `main`
+
+`main` has moved again (another branch, `refgone2`, is in it; it touches the engine, the model and `app/src/edge_edit.rs`, nothing under `app/src/sketch_tools/`). `git merge main` first; the reviewer's trial merge had no conflict and built.
+
+## Finding A: a size the join left out is not said when a click closes the outline
+
+Line, click (-30,-20), `36.0555 33.69` Return (joins the origin, the chain goes on), `30 180` Return, click (-30,-20): "Outline added: 1 horizontal, 1 vertical, 2 length dimension, 1 coincident with the origin". The joined side's angle is not stored and not said. With the start fixed both sizes are dropped and neither is said; the same at a part's corner. Cause, as the reviewer read it: `commit_outline` appends your `omissions` only in the branch for a Line kept as a path (`Effect::Path`); a click on the chain's first corner commits `Effect::Add`.
+
+**Ruling: what a join left out is said in the receipt of whichever act commits the chain.** The note belongs to the join, not to one kind of commit. Cells generated from the list of the ways a Line chain with a joined side can be committed (Return on a join that ends the line; Escape; a click that closes on the first corner; a click or Return that ends the chain elsewhere; a double click if the tool has one; another tool pressed, if that commits and does not discard), times the reviewer's holds (both sizes kept, only the length, only the angle, neither), at the origin and at a part's corner: each receipt names exactly the sizes left out, and names none where none was. If one of those ways does not commit the chain today, say so and leave it out of the table with that reason.
+
+## Finding B: a size whose trial is refused refuses the whole side
+
+Legs typed `30 0`, `20 90`, Escape; Line from (-60,-40), `18.027756377319946 33.69006752597977` Return (half the diagonal, free), then `18.02775 33.69` Return or click, which reads as on the corner (-30,-20) and joins: "Refused: the constraints cannot all hold. ..." Escape repeats the refusal; only Backspace and then Escape keeps the half. `choose_sizes` returns at the first refused trial. On `main` the same end is placed where typed, unjoined, and nothing is refused: here the branch is a step back.
+
+**Ruling: the sizes are tried against the sketch with the join made. If the join by itself is refused, the side is not joined and is placed where it was typed, as `main` does, and the cue does not promise a join it cannot make. If the join holds and a size's trial is refused, that size is one the join does not keep: it is left out and said, as a size that takes no freedom is.** A refusal of the whole side is left only for what `main` refuses too. Cells: the reviewer's steps by Return and by click (what is saved, what is said, the legs then edited); one where the join itself cannot hold. Find by a run which trial is refused in the reviewer's case and why before changing anything.
+
+## The changelog
+
+- "The receipt says which sizes were left out" is true once A is repaired: check it against your table.
+- A gap of exactly 0.0005 mm joins: "at most 0.0005 mm", not "less than".
+- "Each size is kept only if it removes a freedom" gets what B adds (a size that cannot hold with the join is left out and said).
+A commit of its own. Leave the piece under the version where it is: the architect places it at the merge.
+
+## Not yours now
+
+Your branch meets `close2` and `arc1` in `app/src/sketch_tools/relations.rs`. Do not merge or resolve either. The reviewer's item 7 lists what their engineers must know about `choose_sizes`; one point of it is yours to answer in the hand-back, in two sentences, from the code: where a click closes the outline the closing side's automatic Vertical is asked before the joined side's typed angle, so the typed angle gives way to an automatic direction. Is that order a choice or an accident of where `choose_sizes` is called, and what would asking the typed sizes first change in your cells?
+
+## Runs, on your final head
+
+- `CARGO_BUILD_JOBS=4`, `RUST_TEST_THREADS=4` on every cargo command.
+- `cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings` with its figures under `/usr/bin/time -p` (the three modules listed as not run, as last time).
+- `cargo test --release --offline -p solid-model --test opens_as_main --test sketch_file_roundtrip`.
+- `tools/gate/demos.sh`.
+- Findings A and B replayed on the hidden window after the repairs.
+- Each repair taken out: the cells that fail, on content.
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/points1/report3.md and give as your final message, at most 250 words: the cause of A and of B as runs showed them; the list of ways a chain is committed and which are in the table; what a refused size and a refused join do now; the cells by name and what fails with each repair out; the answer on the order; the runs with their figures; what you did not run; the head.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start (the owner has a window of their own open). Never press
+  Open, Import STEP, Save As, Export STL or Export STEP in a window (they open the system's
+  file panel on the owner's screen); never Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195). The machine is shared with up to four other workers: one heavy run at a
+  time; narrow tests while you work; the long run once, on the final head. A long run is
+  waited for in the foreground; nothing of yours is left running when you end, and nothing
+  is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
