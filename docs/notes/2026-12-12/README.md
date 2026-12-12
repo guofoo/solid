@@ -257,3 +257,19 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   the one the engineer ran whole. The changelog's four sentences corrected on `main`; the
   three code findings listed as left; the round for them is v0.34.4's.
 - **v0.34.3 holds so far:** `smalls1`, `refgone2`.
+
+## State at 08:41 by the clock: `points1` round 2 handed back and in its second read (N-215)
+
+- **`points1`** (Codex; ended 08:40): `points1-handback-codex-2.md`. Head `c5812de4`. The
+  join keeps a size only if it takes a freedom away and says what it left out. The app's
+  crate without the status tables: 1,044 passed in 1,171 s (5,830 CPU seconds, against
+  about 40,000 with them).
+- **Second read:** review AO (Opus, resumed), `.worktrees/tester` at the trial merge
+  `bbc78556` (`main` `f54e593e` with `refgone2`, and `c5812de4`). Narrow runs.
+- **N-215:** `points1`, `arc1` and `close2` now conflict pairwise in
+  `app/src/sketch_tools/relations.rs`: they merge one at a time; each later one merges
+  `main`, its engineer resolves, its reviewer reads the resolution.
+- **`refgone2`'s engineer** (Opus, resumed 08:39) has the four findings of the second
+  read, for v0.34.4, and stops before its whole runs.
+- **At work, five:** `port1`, review AP, `refgone2`'s engineer, review AO (Opus);
+  `close2` round 2 (Codex). Four Opus, one Codex: the next places are Codex's.
