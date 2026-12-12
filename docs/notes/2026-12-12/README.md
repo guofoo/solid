@@ -212,3 +212,19 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - `testtime1`'s brief is written (`testtime1-brief.md`): stage 1 is a measurement only.
 - **At work, five:** `port1` (Opus), review AP (Opus), `close2`'s fresh engineer (Codex),
   `refgone2`'s second read (Codex), `points1` round 2 (Codex). Two Opus, three Codex.
+
+## State at 07:49 by the clock: `close2`'s fresh engineer handed back (N-212); the fourth read starts with one targeted probe
+
+- **`close2`, fresh engineer** (Codex; ended 07:43): `close2b-handback-codex.md`. Head
+  `e6ac7fb8`. Two more solves a trade at any size; 63 arcs 0.315 s (was 34.682 s); the
+  reviewer's own probes give the third read's answers (its word); the app's crate 1,116
+  passed (6,032 s); 34 demos; engine 451.
+- **Read by me:** the engine gets a call `probe_points`; the check now moves every free
+  point at once. Possible gap: a body of several points that moves only together is
+  moved by the mean of its points' moves, which is small; a second-order dependence on
+  it may no longer be seen. A prediction, not a run.
+- **N-212:** reviewer AM (Opus, resumed at 07:49) builds those cases first, on both heads,
+  and hands back at once; then the rest of the fourth read. Its worktree `reviewA` is at
+  `b7aad797` and it moves it to `e6ac7fb8` itself.
+- **At work, five:** `port1` (Opus), review AP (Opus), review AM (Opus), `refgone2`'s
+  second read (Codex), `points1` round 2 (Codex).
