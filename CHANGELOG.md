@@ -4,12 +4,15 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4: repairs (in work, not tagged)
 
-**An edge found again: review AL's second and third reads** (decisions N-214, N-223, branch `refgone2`)
+**An edge found again: review AL's second, third and fourth reads** (decisions N-214, N-223, N-238, branch `refgone2`)
 
-- *Delete's bar.* A rim of one feature split by other rows is whole after the answer only where
-  every row at its stored ends certainly makes no face then: it goes with the answer, it is no
-  longer in the document, it is itself switched off, or it is a tool (not the stock) of a
-  switched-off row at any depth. Only then may the question leave out the Chamfer on the rim.
+- *Delete's bar.* The plan takes a rim of one feature split by other rows as whole after the
+  answer only when every row at its stored ends certainly makes no face then: it goes with the
+  answer, it is no longer in the document, it is itself switched off, or it is a tool (not the
+  stock) of a switched-off row at any depth. Only then does the question leave out the Chamfer
+  on the rim. This is the plan's test, not a statement about the part: a rim can be whole
+  without it (the twelve overcalls below), and both ends gone with another notch left does
+  not make it whole (the third divider, below).
   On a rim split by two notches with a Chamfer between them, with Cut 1 deleted alone or
   switched off, Delete on Cut 2 asks "Delete Cut 2 together with Box 2?". The Chamfer is then
   bevelled round the whole rim, 25070.957 mm3. The stock of a switched-off row is live: it
@@ -17,22 +20,35 @@ One entry per version: what a user can now do, and what is known not to work yet
   names Chamfer 1 again. Before, it asked "Delete Cut 1 together with Box 1?", and Chamfer 1
   was then left failed at 25080.096 (review AL's third read, finding 1). A rolled-back row is
   live: the document does not know the bar, and the rows after it come back on Roll Forward.
-- *Edges and the row's notice.* An edge found from several stored picks has one merged record
-  of its unheld ends: each face it no longer ends at, and each face that is gone, once. One
-  model function says it for the row's notice, its panel and Edges, and no caller compares
-  sentences. Before, three picks found as one edge (`trikind.solid`) said each sentence twice
-  in Edges, and the row's own notice already repeated them on `main`; both are repaired. The
-  count stays by edge: "1 edge, 1 ending elsewhere".
+- *Edges and the row's notice.* An edge found from several stored picks, of a Fillet, a
+  Chamfer or a sketch's lines, has one merged record of its unheld ends: each face it no
+  longer ends at, and each face that is gone, once. One model function says it for the row's
+  notice, its panel and Edges, and no caller compares sentences. Before, three picks found as
+  one edge (`trikind.solid`) said each sentence twice in Edges, and the row's own notice
+  already repeated them on `main`; both are repaired. A sketch's lines carry the edge they are
+  found as since review AL's fourth read (finding 3): before, two or three lines on one edge
+  (`sk-same`, `sk-gone`) said their sentence two or three times where `main` said it once, and
+  `sk-three`'s two sentences were said twice each, on `main` too. The count stays by edge:
+  "1 edge, 1 ending elsewhere". Two different edges whose words are the same word for word
+  (`outer.solid`: two 45 mm pieces, each ending where a deleted circle was) stay two records
+  and two in the count ("2 edges, 2 whose end face is gone"); their sentence is said once,
+  followed by "The same is true of 1 more edge that reads the same" ("of 2 more edges that
+  read the same"). Before, it was said twice.
 - *Stored words.* What starts a sentence about an edge comes from what the edge is when its
   words can be made now. A row named "the edge" is said as written. Words that cannot be made
   now (an owner gone and recorded nowhere, as in files written before removed owners were
   recorded) are quoted whole: `The edge saved as "the edge between the top of Box 1 and the
   wall of Hole 1 (owner removed)" is gone`. The mark "(owner removed)" always stays inside the
   quotation, as the words held for the pick carry it. A pick stored with no words is "The
-  edge saved with no description (owner removed)". Before, `old-after.solid` (format 13) said
-  "The the edge between ..." in Edges (finding 3). A face along a curve that its sketch no
+  edge saved with no description (owner removed)", in Edges and in the failure on open
+  ("Chamfer 1: the edge saved with no description (owner removed) is gone"). Before, the
+  file's own path quoted only the mark (`The edge saved as " (owner removed)"`), and the
+  failure read "Chamfer 1:  (owner removed) is gone" (on `main` too: review AL's fourth read,
+  finding 2). Before, `old-after.solid` (format 13) said "The the edge between ..." in Edges
+  (finding 3). A face along a curve that its sketch no
   longer has is said "along a curve no longer in its sketch". This is decided from the face's
-  curve and the sketch, no longer from the words.
+  curve and the sketch, no longer from the words: an end at a Loft's side, whose curve is still
+  in its section, is no longer said to be along a curve no longer in its sketch.
 - Held by:
   - `a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on` in
     `crates/model/tests/delete_table.rs`. It is generated from five lists: what the divider is
@@ -49,6 +65,11 @@ One entry per version: what a user can now do, and what is known not to work yet
     switched-off row, 6 a switched-off Hole's box) leave the Chamfer failed unnamed.
   - `a_rolled_back_divider_is_live_and_delete_names_the_chamfer_it_splits` in
     `app/src/delete_question/tests.rs`.
+  - `a_rims_end_made_by_a_row_itself_switched_off_holds_nothing` in
+    `crates/model/tests/delete_table.rs` (review AL's `self-off.solid`): a switched-off Hole
+    that cuts the rim makes one of its ends, and Delete on Cut 1 asks "Delete Cut 1 together
+    with Box 1?", 25070.957 mm3 after. The table's lists cannot carry it (their Hole drills the
+    tool). Without the clause for a row itself switched off, it names the Chamfer.
   - `an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row`
     in `app/src/edge_edit/tests.rs`. It has 22 cells: 1, 2 or 3 picks; each kind of end; both
     orders; a Fillet and a Chamfer. Each cell checks every sentence once in the notice, the
@@ -57,6 +78,24 @@ One entry per version: what a user can now do, and what is known not to work yet
     and the model's `the_records_of_picks_found_as_one_edge_are_one_record_said_once`. With
     repeats removed by comparing whole messages again, both app tests fail: the app's guard
     against a repeated sentence fires on Return in the first three-pick cell, and in tricap.
+  - `a_sketchs_lines_found_as_one_edge_say_each_sentence_once_in_every_place` in
+    `app/src/edge_edit/tests/unheld.rs`: lines on one edge (1, 2, 3) by what happened to their
+    ends (ends elsewhere, its face gone, both), each in the row's notice, its panel and the
+    status on selecting the sketch, whole, with the volume by hand; and `sk-same`. With the
+    sketch's records carrying no edge again, 21 faults: every cell of two or three lines, in
+    all three places.
+  - `two_edges_that_read_alike_are_said_once_with_how_many_more` in the same file (two alike,
+    and two of different lengths said each once, on a Fillet and a Chamfer, through Return and
+    the reopened file), and the model's `words_alike_of_different_edges_are_said_once_with_how_many_more`
+    (1, 2 and 3 alike) in `crates/model/tests/finish_edges.rs`. With the fold out, or with the
+    number left off, 12 faults in the app's and the model's test fails.
+  - `a_pick_saved_with_no_description_is_said_so_on_open_on_selection_and_in_edges` in
+    `app/src/edge_edit/tests/unheld.rs`: the description emptied through the model, saved and
+    opened. With the old order in `Document::finish_edges` it fails on Edges' words; without
+    the words for no description it fails on the failure's.
+  - `a_face_along_a_curve_still_in_its_sketch_is_never_said_gone_by_its_words` in
+    `crates/model/tests/finish_edges.rs`. With the old test of the words' suffix back, it fails
+    on the Loft's side.
   - `stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges` in
     `crates/model/tests/refgone.rs`. It covers the reviewer's `old-before.solid` and
     `old-after.solid` (now fixtures in `crates/model/tests/refgone/`) and five stored texts made
