@@ -699,38 +699,55 @@ impl Document {
     }
 
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
-        pick.saved_words(|face,saved_curve| {
-            let owner = self.item(face.item);
-            let label = match owner {
-                Some(item) => item.name.clone(),
-                None => format!("{} (removed)",pick.removed_owners.get(&face.item)?),
+        pick.saved_words(|face, saved_curve| self.face_words(pick, face, saved_curve, face_up, None))
+    }
+
+    /// The words of a stored pick made now from the document, or none where they cannot be
+    /// (an owner gone and recorded nowhere): then only the text stored with the pick is known,
+    /// and it is of no known form (N-223).
+    pub(crate) fn pick_words_now(&self, pick: &solid_engine::PickName) -> Option<String> {
+        pick.words(|face, saved_curve| self.face_words(pick, face, saved_curve, None, None))
+    }
+
+    /// One face's words for a pick's description. A face along a sketch curve its sketch no
+    /// longer has is said along `absent` where given ("a curve no longer in its sketch"), else
+    /// by the label saved with the pick or the stand-in "Curve N": decided from the face's
+    /// curve and the sketch, never from words (N-223).
+    pub(crate) fn face_words(&self, pick: &solid_engine::PickName, face: &solid_engine::SurfaceName, saved_curve: Option<&str>,
+        face_up: Option<f64>, absent: Option<&str>) -> Option<solid_engine::FaceWords> {
+        let owner = self.item(face.item);
+        let label = match owner {
+            Some(item) => item.name.clone(),
+            None => format!("{} (removed)", pick.removed_owners.get(&face.item)?),
+        };
+        let curve = face.curve.map(|id| {
+            let sketch = match owner.map(|i| &i.kind) {
+                Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Rib {sketch,..} | Kind::Sweep {profile:sketch,..}) => self.item(*sketch).and_then(Item::sketch),
+                _ => None,
             };
-            let curve = face.curve.map(|id| {
-                let sketch = match owner.map(|i| &i.kind) {
-                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Rib {sketch,..} | Kind::Sweep {profile:sketch,..}) => self.item(*sketch).and_then(Item::sketch),
-                    _ => None,
-                };
-                sketch.and_then(|s|s.curve_name(id)).or_else(||saved_curve.map(str::to_owned))
-                    .unwrap_or_else(||format!("Curve {id}"))
-            });
-            let up = face_up.filter(|_| pick.faces.contains(face)).or_else(|| {
-                let item = owner?;
-                let sign = face.cap_outward_sign()?;
-                let (id,axis) = match &item.kind {
-                    Kind::Extrude {sketch,height,..} => {
-                        let plane = self.item(*sketch)?.sketch()?.plane;
-                        (*sketch,solid_engine::plane_axes(plane).2.map(|v|v*height.signum()))
-                    }
-                    Kind::Shape(_) => (item.id,[0.,1.,0.]),
-                    _ => return None,
-                };
-                let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
-                Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
-            });
-            Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| {
-                self.item(repeat).map(|i| i.name.clone())
-            }))
-        })
+            match (sketch.and_then(|s| s.curve_name(id)), sketch.is_some(), absent) {
+                (Some(name), _, _) => name,
+                (None, true, Some(absent)) => absent.to_owned(),
+                _ => saved_curve.map(str::to_owned).unwrap_or_else(|| format!("Curve {id}")),
+            }
+        });
+        let up = face_up.filter(|_| pick.faces.contains(face)).or_else(|| {
+            let item = owner?;
+            let sign = face.cap_outward_sign()?;
+            let (id,axis) = match &item.kind {
+                Kind::Extrude {sketch,height,..} => {
+                    let plane = self.item(*sketch)?.sketch()?.plane;
+                    (*sketch,solid_engine::plane_axes(plane).2.map(|v|v*height.signum()))
+                }
+                Kind::Shape(_) => (item.id,[0.,1.,0.]),
+                _ => return None,
+            };
+            let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
+            Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
+        });
+        Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| {
+            self.item(repeat).map(|i| i.name.clone())
+        }))
     }
 
     fn describe_pick(&self, pick: &mut solid_engine::PickName) {

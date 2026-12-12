@@ -28,33 +28,9 @@ fn edges(count: usize) -> String {
     if count == 1 { "1 edge".into() } else { format!("{count} edges") }
 }
 
-/// What starts a sentence about an edge, from what the edge is, never from its words: a
-/// description holds names a designer chose, and a row may be named "the edge" (review AL's
-/// second read, finding 3). A row's name is never changed either, in case or anything else:
-/// "stock" and "Stock" are two rows, and "étau" keeps its first letter (review AL, finding 2).
-/// An edge between two faces of one row, "Extrude 1 edge (Line 1 / end)", is "The edge Extrude
-/// 1 edge (Line 1 / end)"; one between two rows' faces, whose words the engine makes "edge at
-/// Extrude 1 top / Extrude 3 Circle 1", is "The edge at Extrude 1 top / ..."; an edge stored
-/// without a name, by the point it passes through. `name.description` holds the words.
-fn edge_subject(name: Option<&PickName>, point: P3) -> String {
-    match name {
-        None => format!("The edge through {}, {}, {}", point[0], point[1], point[2]),
-        // The engine's words for two faces of two rows (`PickName::saved_words`).
-        Some(n) if n.corner_first().is_none() && matches!(n.faces.as_slice(), [a, b] if a.item != b.item) => format!("The {}", n.description),
-        Some(n) => format!("The edge {}", n.description),
-    }
-}
-
 impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
-
-    /// A lost edge's sentence for Edges' status: which edge, then why, in the words its row
-    /// gives ("has split", "has changed its ends", "is gone"): "The edge Extrude 1 edge (Line 1 /
-    /// end) has changed its ends".
-    pub fn lost_words(name: Option<&PickName>, point: P3, why: &str) -> String {
-        format!("{} {why}", edge_subject(name, point))
-    }
 
     /// Which edge this is, in words: its lasting name's, or the point it passes through.
     pub fn edge_words(name: Option<&PickName>, point: P3) -> String {
@@ -86,7 +62,7 @@ impl FinishEdges {
 
     /// The status with edges that are lost: the first is named with why, in the words its row
     /// gives ("... has split", "... has changed its ends", "... is gone"), and how to take it
-    /// out. `lost` holds each lost edge's sentence ([`FinishEdges::lost_words`]).
+    /// out. `lost` holds each lost edge's sentence ([`Document::lost_words`]).
     pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
         let first = first.clone();
@@ -172,6 +148,36 @@ impl FinishEdges {
 }
 
 impl Document {
+    /// What starts a sentence about a stored edge (review AL's second and third reads, N-214,
+    /// N-223). Words made now from the document get their start from what the edge is, never
+    /// from the words, which hold names a designer chose (a row may be named "the edge"; a
+    /// row's name keeps its case): an edge between two faces of one row, "Extrude 1 edge (Line 1
+    /// / end)", is "The edge Extrude 1 edge (Line 1 / end)"; one between two rows' faces, whose
+    /// words the engine makes "edge at Extrude 1 top / Extrude 3 Circle 1", is "The edge at
+    /// ..."; a corner, "The edge the corner where ... meet". Words that cannot be made now (an
+    /// owner gone and recorded nowhere, as files written before removed owners were recorded)
+    /// leave only the text stored with the pick, of no known form: it is said whole, quoted,
+    /// "The edge saved as "...""; the mark "(owner removed)" that the words held for such a pick
+    /// carry stays inside the quotation, always (`PickName::saved_words` adds it once), and a
+    /// pick stored with no words says so. An edge stored without a name, by the point it passes
+    /// through.
+    pub(crate) fn edge_subject(&self, name: Option<&PickName>, point: P3) -> String {
+        let Some(n) = name else { return format!("The edge through {}, {}, {}", point[0], point[1], point[2]) };
+        match self.pick_words_now(n) {
+            Some(words) if n.corner_first().is_none() && matches!(n.faces.as_slice(), [a, b] if a.item != b.item) => format!("The {words}"),
+            Some(words) => format!("The edge {words}"),
+            None if n.description.is_empty() => "The edge saved with no description (owner removed)".into(),
+            None => format!("The edge saved as \"{}\"", self.pick_description(n)),
+        }
+    }
+
+    /// A lost edge's sentence for Edges' status: which edge ([`Document::edge_subject`]), then
+    /// why, in the words its row gives ("has split", "has changed its ends", "is gone"): "The
+    /// edge Extrude 1 edge (Line 1 / end) has changed its ends".
+    pub fn lost_words(&self, name: Option<&PickName>, point: P3, why: &str) -> String {
+        format!("{} {why}", self.edge_subject(name, point))
+    }
+
     /// The edges of a Fillet or a Chamfer, for changing them; `None` for any other row.
     pub fn finish_edges(&self, id: ItemId) -> Option<FinishEdges> {
         let item = self.item(id)?;
@@ -225,8 +231,6 @@ impl Document {
             Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Sketch(_) => (format!("the edge is {length} mm now"), ""),
             _ => return None,
         };
-        let mut edge = end.name.clone();
-        self.describe_pick(&mut edge);
         let faces = |missing: &[solid_engine::SurfaceName]| {
             let mut at: Vec<String> = missing.iter().map(|face| {
                 if self.item(face.item).is_none() {
@@ -235,19 +239,15 @@ impl Document {
                 }
                 let mut one = PickName::new(vec![face.clone()], String::new());
                 one.removed_owners = end.name.removed_owners.clone();
-                let words = self.pick_description(&one);
                 // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
-                // no name to give: "Curve 5" is the words' stand-in.
-                match face.curve.map(|c| format!(" along Curve {c}")) {
-                    Some(stand_in) if words.ends_with(&stand_in) =>
-                        format!("{} along a curve no longer in its sketch", &words[..words.len() - stand_in.len()]),
-                    _ => words,
-                }
+                // no name to give: the face is said along a curve no longer in its sketch, as
+                // the face's curve and the sketch say (N-223).
+                one.saved_words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch")))
             }).collect();
             at.dedup();
             at
         };
-        let subject = edge_subject(Some(&edge), [0.; 3]);
+        let subject = self.edge_subject(Some(&end.name), [0.; 3]);
         let mut said = Vec::new();
         if !end.missing.is_empty() {
             said.push(format!("{subject} no longer ends at {} where it was picked; {done}", faces(&end.missing).join(" and ")));

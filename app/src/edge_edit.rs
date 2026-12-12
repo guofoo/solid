@@ -109,11 +109,12 @@ impl EdgeEdit {
         self.added.remove(i - seen);
     }
 
-    fn lost(&self) -> Vec<String> {
+    fn lost(&self, doc: &solid_model::Document) -> Vec<String> {
         if self.lit_on.is_none() { return Vec::new(); }
-        // Each in the one rule's words, as its row says it (review AG, F3).
+        // Each in the one rule's words, as its row says it (review AG, F3), after the model's
+        // subject for the edge (N-223).
         self.set().into_iter().zip(&self.found).filter_map(|(s, f)| match f {
-            StoredEdge::Lost(why) => Some(solid_model::FinishEdges::lost_words(s.name.as_ref(), s.point, &why.words())),
+            StoredEdge::Lost(why) => Some(doc.lost_words(s.name.as_ref(), s.point, &why.words())),
             _ => None,
         }).collect()
     }
@@ -124,7 +125,13 @@ impl EdgeEdit {
         self.found.iter().filter(|f| **f == StoredEdge::Unchecked).count()
     }
 
-    fn summary(&self) -> (usize, usize, bool) { (self.lost().len(), self.unchecked(), self.lit_on.is_some()) }
+    /// How many edges of the set are lost (on the exact body shown).
+    fn lost_count(&self) -> usize {
+        if self.lit_on.is_none() { return 0; }
+        self.set().into_iter().zip(&self.found).filter(|(_, f)| matches!(f, StoredEdge::Lost(_))).count()
+    }
+
+    fn summary(&self) -> (usize, usize, bool) { (self.lost_count(), self.unchecked(), self.lit_on.is_some()) }
 }
 
 /// What the feature being changed stands on, as the build answers it (N-050: a failed finish
@@ -244,7 +251,7 @@ impl State {
     fn edge_counts(&self) -> Option<(usize, usize)> {
         let edit = self.edge_edit.as_ref()?;
         if edit.every() { return edit.lit_on.is_some().then_some((self.inputs().parts().len(), 0)); }
-        Some((edit.edge_count(), edit.lost().len()))
+        Some((edit.edge_count(), edit.lost(&self.doc).len()))
     }
 
     /// The status line while the edges are being changed.
@@ -257,7 +264,7 @@ impl State {
         }
         if edit.every() { return edges.status_every(self.edge_counts().map(|(n, _)| n)); }
         let count = edit.edge_count();
-        let lost = edit.lost();
+        let lost = edit.lost(&self.doc);
         if lost.is_empty() && edit.unchecked() > 0 { return edges.status_checking(count, edit.unchecked()); }
         let line = edges.status_lost(count, &lost);
         // An edge found with an end it was picked at no longer at it says so, each in its own
@@ -296,7 +303,7 @@ impl State {
 
     /// Whether the set being changed holds an edge whose name is gone.
     pub(crate) fn edges_lost(&self) -> bool {
-        self.edge_edit.as_ref().is_some_and(|e| !e.lost().is_empty())
+        self.edge_edit.as_ref().is_some_and(|e| !e.lost(&self.doc).is_empty())
     }
 
     /// The status, when a body drawn since it was last said changes what it says: an edge
@@ -392,7 +399,7 @@ impl State {
         self.relight_edge_edit();
         let edit = self.edge_edit.as_mut().unwrap();
         edit.told = edit.summary();
-        edges.lost_taken(&words, edit.edge_count(), &edit.lost())
+        edges.lost_taken(&words, edit.edge_count(), &edit.lost(&self.doc))
     }
 
     /// Whether Finish would leave the set as it was.

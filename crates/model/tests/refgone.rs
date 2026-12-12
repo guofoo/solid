@@ -645,7 +645,7 @@ fn case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words() {
     assert!(lost.contains(&CHANGED.trim_end_matches('.').to_owned()), "{lost:?}");
     assert!(lost.iter().all(|l| !l.ends_with("is gone")), "{lost:?}");
     let sentences: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
-        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(n.as_ref(), *p, &why.words())),
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
         _ => None,
     }).collect();
     let status = edges.status_lost(edges.points.len(), &sentences);
@@ -1433,7 +1433,7 @@ fn a_rows_name_starts_no_sentence_and_is_said_as_written() {
     }).collect();
     assert_eq!(lost, ["stock edge (Line 1 / end) has changed its ends"]);
     let sentences: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
-        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(n.as_ref(), *p, &why.words())),
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
         _ => None,
     }).collect();
     let status = edges.status_lost(1, &sentences);
@@ -1474,7 +1474,7 @@ fn a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges() {
         let input = history(&d).rows[&edges.input].mesh.clone().unwrap();
         let found = input.stored_edges(&edges.points, &edges.names, edges.input_pose);
         let lost: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
-            solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(n.as_ref(), *p, &why.words())),
+            solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
             _ => None,
         }).collect();
         let status = edges.status_lost(1, &lost);
@@ -1486,8 +1486,8 @@ fn a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges() {
 }
 
 /// A lost edge's sentence in Edges' status, as the window makes it.
-fn lost_sentence(name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
-    solid_model::FinishEdges::lost_words(name, point, why)
+fn lost_sentence(d: &Document, name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
+    d.lost_words(name, point, why)
 }
 
 /// Review AL's seventh point: an end that two faces made, one of them no longer made and the
@@ -1602,5 +1602,77 @@ fn the_records_of_picks_found_as_one_edge_are_one_record_said_once() {
         }
         eprintln!("{cell}: {:?}", words.text());
     }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// A fixture of this test's folder.
+fn fixture(file: &str) -> Document {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/refgone").join(file);
+    Document::open(&path).unwrap_or_else(|e| panic!("{file}: {e}"))
+}
+
+/// The subject a stored edge whose words cannot be made now is said by (N-223): its stored
+/// words, quoted whole, with the mark of a removed owner inside the quotation, where the words
+/// it is held by carry it.
+fn saved_as(text: &str) -> String {
+    if text.is_empty() { "The edge saved with no description (owner removed)".into() } else { format!("The edge saved as \"{text} (owner removed)\"") }
+}
+
+/// Review AL's third read, finding 3, and the ruling (N-223): stored text of unknown form is
+/// quoted, never dressed. Words made now get their start from what the edge is; words that
+/// cannot be made now (an owner gone, recorded nowhere) are the stored text, said whole inside
+/// a frame true of any text: `The edge saved as "..."`, the mark "(owner removed)" inside the
+/// quotation, as the words held for the pick carry it.
+///
+/// The reviewer's real old files, written at 0a38d5c1 (format 13, before removed owners were
+/// recorded): an 80 x 20 x 80 block with a through Hole of 40 mm and a 1 mm Chamfer on the
+/// Hole's rim at the top; `old-before.solid` as saved (the block less the bore, 128000 - 8000
+/// pi, less the bevel, 0.5 x 2 pi (20 + 1/3)); `old-after.solid` saved after the Hole was
+/// released, so the Chamfer's edge is gone (128000, the Chamfer failing and passing the block
+/// on): the notice and Edges' status, each whole. Then names made by hand on the old file, the
+/// Hole's id with no owner recorded, whose stored text begins "the edge between", "edge at",
+/// "The edge", is a row's name, or is nothing: Edges' status for each lost, and the row's
+/// notice for each found with an end elsewhere. Before, a two-row name was said "The {text}":
+/// "The the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone".
+#[test]
+fn stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges() {
+    use std::f64::consts::PI;
+    let mut faults = vec![];
+    // The old files.
+    let before = fixture("old-before.solid");
+    let b = built(&before);
+    let bevel = 0.5 * 2. * PI * (20. + 1. / 3.);
+    if !b.failing.is_empty() || (b.volumes[0] - (128000. - 8000. * PI - bevel)).abs() > 1e-3 || (b.volumes[0] - 102803.380).abs() > 1e-3 {
+        faults.push(format!("old-before: {b:?}"));
+    }
+    let d = fixture("old-after.solid");
+    let b = built(&d);
+    let text = "the edge between the top of Box 1 and the wall of Hole 1";
+    let notice = vec![("Chamfer 1".to_owned(), format!("Chamfer 1: {text} (owner removed) is gone. The saved pick needs a replacement."))];
+    if b.failing != notice || (b.volumes[0] - 128000.).abs() > 1e-3 { faults.push(format!("old-after: {b:?}, not {notice:?}")); }
+    let f = by_name(&d, "Chamfer 1");
+    let edges = d.finish_edges(f).unwrap();
+    let input = history(&d).rows[&edges.input].mesh.clone().unwrap();
+    let found = input.stored_edges(&edges.points, &edges.names, edges.input_pose);
+    let lost: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
+        _ => None,
+    }).collect();
+    let status = edges.status_lost(1, &lost);
+    let expected = format!("Chamfer 1: 1 edge, 1 lost. {} is gone; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies", saved_as(text));
+    if status != expected { faults.push(format!("old-after: Edges says {status:?}, not {expected:?}")); }
+    // Names made by hand.
+    let face = |item: u64, role: &str| solid_engine::SurfaceName { item, role: role.into(), curve: None, parents: vec![] };
+    for text in ["the edge between the top of Box 1 and the wall of Hole 1", "edge at Box 1 top / Hole 1 wall", "The edge", "Box 1", ""] {
+        let name = PickName::new(vec![face(1, "top"), face(2, "wall")], text.into());
+        let lost = lost_sentence(&d, Some(&name), [0.; 3], "is gone");
+        let expected = format!("{} is gone", saved_as(text));
+        if lost != expected { faults.push(format!("{text:?}: lost, {lost:?}, not {expected:?}")); }
+        let end = solid_engine::UnheldEnd { owner: f, name, missing: vec![face(1, "top")], gone: vec![], length: 10., edge: Some(0) };
+        let said = d.unheld_words(&[end], true).sentences;
+        let expected = vec![format!("{} no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", saved_as(text))];
+        if said != expected { faults.push(format!("{text:?}: the notice {said:?}, not {expected:?}")); }
+    }
+    eprintln!("old-after: {:?}; {status:?}", b.failing);
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
