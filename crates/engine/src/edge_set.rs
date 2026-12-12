@@ -87,6 +87,9 @@ pub struct UnheldEnd {
     pub gone: Vec<crate::SurfaceName>,
     /// The length of the edge found, mm.
     pub length: f64,
+    /// The edge of the body it is found as, where it is found on one: several stored picks
+    /// of one row found as one edge are one edge, said once (review AL's third read, N-223).
+    pub edge: Option<usize>,
 }
 
 impl Mesh {
@@ -96,7 +99,7 @@ impl Mesh {
         if !self.exact { return None; }
         let (i, unheld) = crate::bindings::index_of_edge_ends(self, name, "Edge", "", others).ok()?;
         if unheld.is_empty() { return None; }
-        Some(UnheldEnd { owner: 0, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length: self.edge_info.get(i)?.length })
+        Some(UnheldEnd { owner: 0, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length: self.edge_info.get(i)?.length, edge: Some(i) })
     }
 }
 
@@ -104,6 +107,33 @@ impl UnheldEnd {
     /// The kind its row says (N-180): an end whose face is still made ends elsewhere, and that
     /// is said first; an edge whose every unheld end is no longer made has its end face gone.
     pub fn ends_elsewhere(&self) -> bool { !self.missing.is_empty() }
+
+    /// One record for each edge (review AL's third read, finding 2, N-223): the unheld ends of
+    /// a row's stored picks found as one edge of the body, merged into the first of them, with
+    /// each face the edge no longer ends at, and each gone face, once (a face of both lists is
+    /// said as gone: none of its end's faces is made). A record found on no edge stands alone.
+    /// In the order of the first record of each edge.
+    pub fn merged<'a>(ends: impl IntoIterator<Item = &'a UnheldEnd>) -> Vec<UnheldEnd> {
+        let mut out: Vec<UnheldEnd> = Vec::new();
+        for end in ends {
+            let at = end.edge.and_then(|e| out.iter().position(|o| o.owner == end.owner && o.edge == Some(e)));
+            let record = match at {
+                Some(i) => &mut out[i],
+                None => {
+                    out.push(UnheldEnd { missing: Vec::new(), gone: Vec::new(), ..end.clone() });
+                    out.last_mut().unwrap()
+                }
+            };
+            for face in &end.missing { if !record.missing.contains(face) { record.missing.push(face.clone()); } }
+            for face in &end.gone { if !record.gone.contains(face) { record.gone.push(face.clone()); } }
+            for (item, owner) in &end.name.removed_owners { record.name.removed_owners.entry(*item).or_insert_with(|| owner.clone()); }
+        }
+        for record in &mut out {
+            let gone = record.gone.clone();
+            record.missing.retain(|face| !gone.contains(face));
+        }
+        out
+    }
 }
 
 /// Two lasting names of one edge: the faces it lies between and the faces at its ends. A set of

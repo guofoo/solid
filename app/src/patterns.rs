@@ -730,15 +730,11 @@ impl State {
             self.bodies.values().filter(|b| b.current).map(|b| &b.mesh.unheld_ends)
                 .chain(self.nested_measures.values().map(|m| &m.unheld_ends)).find(|e| mine(e))
         })?;
-        let mut words: Vec<String> = Vec::new();
-        let mut elsewhere = false;
-        for end in ends.iter().filter(|u| u.owner == id) {
-            let Some(w) = self.doc.unheld_end_words(end, true) else { continue };
-            elsewhere |= end.ends_elsewhere();
-            if !words.contains(&w) { words.push(w); }
-        }
-        if words.is_empty() { return None; }
-        let kind = if elsewhere { "ends elsewhere" } else { "end face gone" };
+        // One record for each edge, said by the model's one function (N-223).
+        let mine: Vec<_> = ends.iter().filter(|u| u.owner == id).cloned().collect();
+        let words = self.doc.unheld_words(&mine, true);
+        if words.sentences.is_empty() { return None; }
+        let kind = if words.elsewhere > 0 { "ends elsewhere" } else { "end face gone" };
         // The door (N-171, 2; N-176, 2): a Fillet's or a Chamfer's is Return in Edges; a
         // sketch's, Replace Reference on its line with the same edge. Each keeps the edge as it
         // is now, and the row is plain after it.
@@ -747,7 +743,7 @@ impl State {
             Kind::Sketch(_) => ". Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
             _ => "",
         };
-        Some((kind, words.join(". ") + door))
+        Some((kind, words.text() + door))
     }
 
     /// The row's suffix and the words for its panel and the status ([`State::counted`]).

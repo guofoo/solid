@@ -214,7 +214,9 @@ impl Document {
     /// Fillet's or a Chamfer's whose row has not `built`: nothing was rounded (N-180, 3). Each
     /// sentence begins with a capital letter. None for a row that is not a Fillet, a Chamfer or
     /// a sketch.
-    pub fn unheld_end_words(&self, end: &solid_engine::UnheldEnd, built: bool) -> Option<String> {
+    ///
+    /// Said of one merged record of an edge ([`Document::unheld_words`] makes them).
+    pub(crate) fn unheld_end_words(&self, end: &solid_engine::UnheldEnd, built: bool) -> Option<String> {
         let item = self.item(end.owner)?;
         let length = millimetres(end.length);
         let (done, now) = match &item.kind {
@@ -257,5 +259,40 @@ impl Document {
         }
         if said.is_empty() { return None; }
         Some(said.join(". "))
+    }
+}
+
+/// What a row says of its stored edges found with an end they were picked at no longer at
+/// them: each edge's sentences, and how many edges are of each kind.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct UnheldWords {
+    /// For each edge, in the order of its first stored pick, its sentences, joined.
+    pub sentences: Vec<String>,
+    /// Edges with an end whose face is still made (the row's caption "ends elsewhere").
+    pub elsewhere: usize,
+    /// Edges whose every unheld end's face is no longer made ("end face gone").
+    pub gone: usize,
+}
+
+impl UnheldWords {
+    /// The sentences as one text, each after the one before.
+    pub fn text(&self) -> String { self.sentences.join(". ") }
+}
+
+impl Document {
+    /// The one place a row's unheld ends become words (review AL's third read, finding 2, and
+    /// the ruling N-223): the row's notice, its panel and Edges' status all say them from here.
+    /// `ends` are the records of one row's stored picks; those found as one edge are merged into
+    /// one record of the edge ([`solid_engine::UnheldEnd::merged`]), the faces it no longer ends
+    /// at and the gone faces each once, and that record is said ([`Document::unheld_end_words`]).
+    /// The counts are by edge. No sentence is compared with another.
+    pub fn unheld_words(&self, ends: &[solid_engine::UnheldEnd], built: bool) -> UnheldWords {
+        let mut out = UnheldWords::default();
+        for record in solid_engine::UnheldEnd::merged(ends) {
+            let Some(words) = self.unheld_end_words(&record, built) else { continue };
+            if record.ends_elsewhere() { out.elsewhere += 1; } else { out.gone += 1; }
+            out.sentences.push(words);
+        }
+        out
     }
 }

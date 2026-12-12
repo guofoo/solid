@@ -373,7 +373,7 @@ impl ReferenceSketch {
                     }
                     None => edge.trace.windows(2).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum(),
                 };
-                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length })
+                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length, edge: None })
             }).collect()
     }
 

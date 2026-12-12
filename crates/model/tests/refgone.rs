@@ -1055,16 +1055,25 @@ fn bracket_a_point_on_the_end_of_the_projected_corner_goes_with_the_end() {
 // ---------------------------------------------------------------- the row says it (N-162)
 
 /// What the rows of one part's history say of their stored edges found with an end they were
-/// picked at no longer at them (N-162), from every row's body the build made: each sentence
-/// once, sorted.
+/// picked at no longer at them (N-162), from every row's body the build made: a later row's
+/// body carries the records of the rows before it, so each record once (as the build gathers
+/// them, by its row and its stored name); then each row's said by the model's one function
+/// (N-223), each edge's words after the row's name, as the status says them; sorted.
 fn unheld_in(d: &Document, h: &HistoryBuild) -> Vec<String> {
-    let mut words: Vec<String> = vec![];
+    let mut records: Vec<solid_engine::UnheldEnd> = vec![];
     for row in h.rows.values() {
         for end in row.mesh.iter().flat_map(|m| &m.unheld_ends) {
-            // Each after its row's name, as the status says it.
-            let Some(w) = d.unheld_end_words(end, true).map(|w| format!("{}: {w}", d.item(end.owner).unwrap().name)) else { continue };
-            if !words.contains(&w) { words.push(w); }
+            if !records.iter().any(|r| r.owner == end.owner && r.name == end.name) { records.push(end.clone()); }
         }
+    }
+    let mut owners: Vec<u64> = records.iter().map(|r| r.owner).collect();
+    owners.sort();
+    owners.dedup();
+    let mut words: Vec<String> = vec![];
+    for owner in owners {
+        let mine: Vec<_> = records.iter().filter(|r| r.owner == owner).cloned().collect();
+        let name = &d.item(owner).unwrap().name;
+        words.extend(d.unheld_words(&mine, true).sentences.into_iter().map(|w| format!("{name}: {w}")));
     }
     words.sort();
     words
@@ -1525,5 +1534,73 @@ fn an_end_two_faces_made_with_one_still_made_is_of_the_first_kind() {
     d.set_position(tool, [0., 16., -4.]);
     cell("the tool moved", &d, &["Chamfer 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along a curve no longer in its sketch and the side of Extrude 2 along Line 4 where it was picked; it is bevelled from end to end, 100 mm"],
         80000. - 50. * 20. * s2 - 50.);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// Review AL's third read, finding 2, and the ruling (N-223), the model's one function: the
+/// records of a row's stored picks found as one edge are one record, the faces the edge no
+/// longer ends at and the gone faces each once, said once, and counted as one edge. The block
+/// of F1 with circles at x -20 and 20 on the front line; the top front edge's pieces picked
+/// (the reviewer's overlap: left, middle and right; or the two outer ones), in either order;
+/// the right circle moved to (20, 0), inside the block, and the left deleted. Each pick has its
+/// record, all on the one whole edge; together they say the edge no longer ends at the moved
+/// circle's wall, then that the deleted circle's wall is gone, once each. `opposite`: a third
+/// circle at (0, 20) on the back line, the outer pieces of the top front and back edges, both
+/// front circles deleted and the back one moved to (0, 0): two edges, one of each kind. The
+/// volume by hand: 80000 - 500 pi, less the 1 mm round, 1 - pi / 4 a mm, along each 100 mm.
+#[test]
+fn the_records_of_picks_found_as_one_edge_are_one_record_said_once() {
+    use std::f64::consts::PI;
+    let (l, m, r) = ([-40., -20., 20.], [0., -20., 20.], [40., -20., 20.]);
+    let (bl, br) = ([-40., 20., 20.], [40., 20., 20.]);
+    let front = "The edge Extrude 1 edge (Line 1 / end)";
+    let elsewhere = |subject: &str, circle: u32| format!("{subject} no longer ends at the side of Extrude 2 along Circle {circle} where it was picked; it is rounded from end to end, 100 mm");
+    let gone = format!("{front} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now");
+    let mut faults = vec![];
+    for (cell, picks, opposite) in [
+        ("the overlap", vec![l, m, r], false), ("the overlap, reversed", vec![r, m, l], false),
+        ("the outer two", vec![l, r], false), ("the outer two, reversed", vec![r, l], false),
+        ("opposite", vec![br, bl, r, l], true),
+    ] {
+        let circles: &[[f64; 2]] = if opposite { &[[-20., -20.], [20., -20.], [0., 20.]] } else { &[[-20., -20.], [20., -20.]] };
+        let (mut d, s2, _) = two_circles(circles, l);
+        let cut = by_name(&d, "Cut 1");
+        d.delete_rows(&[by_name(&d, "Fillet 1")], &HashSet::new()).unwrap();
+        let names = picks.iter().map(|&p| Some(name_at(&d, cut, p))).collect();
+        let f = d.fillet(cut, 1., picks.clone()).unwrap();
+        d.set_pick_names(f, names);
+        let centre = |d: &Document, at: [f64; 2]| {
+            let g = geometry(d, s2);
+            g.curves.iter().find_map(|r| match r.1 { Curve::Circle { center, .. } if pt(&g, center) == at => Some(center), _ => None }).unwrap()
+        };
+        if opposite {
+            let back = centre(&d, [0., 20.]);
+            for x in [-20., 20.] { d.sketch_remove_curve(s2, circle_at(&d, s2, x)).unwrap(); }
+            d.sketch_move_point(s2, back, [0., 0.]).unwrap();
+        } else {
+            let right = centre(&d, [20., -20.]);
+            d.sketch_move_point(s2, right, [20., 0.]).unwrap();
+            d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+        }
+        let h = history(&d);
+        let mesh = h.rows[&f].mesh.clone().unwrap();
+        let by_hand = 80000. - 500. * PI - if opposite { 200. } else { 100. } * (1. - PI / 4.);
+        if (mesh.volume - by_hand).abs() > 1e-3 { faults.push(format!("{cell}: {}, by hand {by_hand}", mesh.volume)); }
+        let records: Vec<_> = mesh.unheld_ends.iter().filter(|u| u.owner == f).cloned().collect();
+        let edges: HashSet<_> = records.iter().map(|u| u.edge).collect();
+        if records.len() != picks.len() || edges.len() != if opposite { 2 } else { 1 } || edges.contains(&None) {
+            faults.push(format!("{cell}: {} records on edges {edges:?}", records.len()));
+        }
+        let words = d.unheld_words(&records, true);
+        let (expected, counts) = if opposite {
+            (vec![elsewhere("The edge Extrude 1 edge (Line 3 / end)", 3), gone.clone()], (1, 1))
+        } else {
+            (vec![format!("{}. {gone}", elsewhere(front, 2))], (1, 0))
+        };
+        if words.sentences != expected || (words.elsewhere, words.gone) != counts {
+            faults.push(format!("{cell}: {:?}, {} ending elsewhere, {} gone; not {expected:?}", words.sentences, words.elsewhere, words.gone));
+        }
+        eprintln!("{cell}: {:?}", words.text());
+    }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }

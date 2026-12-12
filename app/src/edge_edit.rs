@@ -42,7 +42,7 @@ pub(crate) struct EdgeEdit {
     /// Each stored pick of the set found with an end it was picked at no longer at it (N-162),
     /// as the engine reports it for the row, beside the edge of the body shown it is found as;
     /// its words are made when they are said, as the row's build then stands (N-180, 3).
-    unheld: Vec<(u32, solid_engine::UnheldEnd)>,
+    unheld: Vec<solid_engine::UnheldEnd>,
     /// For each edge of the set, in its order: the edge as it is now, by its own name, where it
     /// was found with such an end. Return keeps it so, which clears the row's notice (N-171, 2).
     renew: Vec<Option<EdgeSlot>>,
@@ -211,7 +211,7 @@ impl State {
             for (name, f) in names.iter().zip(&at) {
                 let now = f.lit().and_then(|(e, near)| {
                     let end = name.as_ref().and_then(|n| mesh.unheld_end(n, &others))?;
-                    unheld.push((e, solid_engine::UnheldEnd { owner: edit.id, ..end }));
+                    unheld.push(solid_engine::UnheldEnd { owner: edit.id, edge: Some(e as usize), ..end });
                     let (point, name) = mesh.finish_edge(e, near, edges.input_pose)?;
                     Some(EdgeSlot { words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name })
                 });
@@ -263,16 +263,14 @@ impl State {
         // An edge found with an end it was picked at no longer at it says so, each in its own
         // sentence as its row says it, and how Return keeps it as it is now (N-162, N-171,
         // N-180). A row that has not built has rounded nothing: its words say only the length.
+        // One record for each edge, said by the model's one function, as the row says it (N-223).
         let built = self.build_failure(edit.id).is_none();
-        let mut words: Vec<String> = Vec::new();
-        for w in edit.unheld.iter().filter_map(|(_, u)| self.doc.unheld_end_words(u, built)) {
-            if !words.contains(&w) { words.push(w); }
-        }
-        if words.is_empty() || edit.lit_on.is_none() { return line; }
+        let words = self.doc.unheld_words(&edit.unheld, built);
+        if words.sentences.is_empty() || edit.lit_on.is_none() { return line; }
         // These words say the row's notice themselves: the health does not say it again
         // (status1, N-137 point 5; N-180 (2): both kinds are health).
         self.receipt_holds.set(crate::health::Holds { notice: Some(edit.id), ..self.receipt_holds.get() });
-        format!("{}: {}; Return keeps it as it is now. {line}", edges.name, words.join(". "))
+        format!("{}: {}; Return keeps it as it is now. {line}", edges.name, words.text())
     }
 
     /// The panel's count while the edges are being changed: "3 edges, 1 lost".
@@ -283,10 +281,8 @@ impl State {
         // end face gone. An edge found from several stored picks is one edge, of every kind its
         // picks' ends say (N-214).
         let unheld = self.edge_edit.as_ref().filter(|e| e.lit_on.is_some()).map_or(&[][..], |e| &e.unheld[..]);
-        let mut by_edge: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
-        for (edge, u) in unheld { *by_edge.entry(*edge).or_default() |= u.ends_elsewhere(); }
-        let elsewhere = by_edge.values().filter(|e| **e).count();
-        let gone = by_edge.len() - elsewhere;
+        let built = self.edge_edit.as_ref().is_some_and(|e| self.build_failure(e.id).is_none());
+        let solid_model::UnheldWords { elsewhere, gone, .. } = self.doc.unheld_words(unheld, built);
         Some(match self.edge_counts() {
             Some((count, lost)) => {
                 let mut words = solid_model::FinishEdges::edit_count(count, lost);
