@@ -302,3 +302,19 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **At work, five:** `port1` and `refgone2`'s engineer (Opus; each waiting on a run of its
   own at 08:58: the model's `exact_time` and `delete_table`); `close2` round 2 (its demos
   were running at 08:58), `arc1` round 2, `points1` round 3 (Codex). Two Opus, three Codex.
+
+## State at 09:12 by the clock: `refgone2` round 3 and `close2` round 2 handed back, each in its next read (N-218)
+
+- **`refgone2`, round 3** (Opus; read at 09:08): `refgone2-handback-opus-3.md`. Head
+  `983ba2d7`. The four findings repaired, narrow runs only. **Third read first:** review AL
+  (Codex, session resumed at 09:10 in `.worktrees/audit` at `983ba2d7`; my task
+  `bmg85l6zz`; `review-al-refgone2-third-read-prompt.txt`; outputs `last3.txt`,
+  `report-3.md`, `codex3.log` in `codex/review-refgone2/`). The engineer's whole runs
+  (model, app with the status tables, 34 demos, volumes) come after a clean read.
+- **`close2`, round 2** (Codex; ended 09:10): `close2b-handback-codex-2.md`,
+  `close2b-handback-codex-2-report.md`. Head `6d67e980`. **Fourth read, both steps:**
+  reviewer AM (Opus, resumed at 09:12), `.worktrees/reviewA` at the trial merge `bc60bf1e`
+  (`main` `ddfe7e13` and `6d67e980`).
+- **At work, five:** `port1`, reviewer AM (Opus); `arc1` round 2, `points1` round 3,
+  review AL (Codex).
+- **For 16:00:** `close2` is the one of the three sketch branches nearest a merge.
