@@ -178,3 +178,19 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `.worktrees/keep/common-rules.md` (files unused for some days were emptied at 00:01).
 - **At work, five:** `refgone2`'s engineer, `port1`, reviews AO and AP (Opus); `close2`'s
   fresh engineer (Codex).
+
+## State at 06:44 by the clock: `refgone2` handed back a second time; its second read started (N-210)
+
+- **`refgone2`'s engineer** (Opus; read at 06:39): `refgone2-handback-opus-2.md`. Head
+  `e679051c`. The app's crate under the limit: 1,110 passed, 0 failed (9,015 s wall,
+  42,775 s CPU); 34 demos; 39 volumes; model 861 and engine 458 on `2797011e`. It does not
+  show the three repairs' cells failing with each repair out.
+- **N-210:** the second read is review AL's Codex session, resumed at 06:42 in
+  `.worktrees/audit` (moved from `bde1c82d` to `e679051c`; my task `bofzicgxe`; prompt
+  `review-al-refgone2-second-read-prompt.txt`; it writes `report-2.md`, verdict first, in
+  `codex/review-refgone2/`). The removal runs are the reviewer's to show.
+- A trial merge of `e679051c` into `main` has no conflict.
+- `close2`'s fresh engineer has committed (`.worktrees/v015` is at `e6ac7fb8`) and is in
+  its run of the app's crate.
+- **At work, five:** `port1` (Opus), reviews AO and AP (Opus), `close2`'s fresh engineer
+  (Codex), `refgone2`'s second read (Codex). Three Opus, two Codex.
