@@ -28,6 +28,10 @@ One entry per version: what a user can now do, and what is known not to work yet
   ("... or choose X, Y or Z. The right button offers ...").
 - A projected edge clicked in a sketch is named as the sketch names it ("Selected Line 5. Press
   Delete to remove it"), not "Selected centreline".
+- A field's receipt says a size as the field shows it, by the field's own function: "Depth
+  19.9996 mm", not "Depth 20 mm" (all of a field's receipts: depth, draft, angle, sizes,
+  position, rotation, density). Other receipts still round to three decimals by `show_number`
+  (planes, patterns, finishes, holes, dimensions, measurements): listed, not changed.
 
 ## v0.34.3: repairs (in work, not tagged)
 

@@ -226,7 +226,9 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             };
         }
     };
-    let shown = show_number(value);
+    // A size in a receipt is the size as the panel's field shows it, by the field's own function
+    // (smalls2 D.10: "Depth 20 mm" of a depth the field showed as 19.9996).
+    let shown = field_number(value);
     match field {
         Field::Point(p, axis) => {
             let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
@@ -251,7 +253,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
                     // The words name the End that is set: a Mid Plane stays Mid Plane (N-090).
                     Ok(()) => fixed_extrusion_status(doc, id, format!("{} depth {} mm",
                         if doc.extrusion_settings(id).is_some_and(|s| s.both) { "Mid Plane" } else { "Blind" },
-                        show_number(value))),
+                        shown)),
                     Err(reason) => reason,
                 };
             }
