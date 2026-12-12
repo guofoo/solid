@@ -194,3 +194,21 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   its run of the app's crate.
 - **At work, five:** `port1` (Opus), reviews AO and AP (Opus), `close2`'s fresh engineer
   (Codex), `refgone2`'s second read (Codex). Three Opus, two Codex.
+
+## State at 06:51 by the clock: review AO of `points1` not clean on two findings (N-211); the branch is back with its engineer
+
+- **Review AO** (Opus; handed back, read at 06:50): `review-ao-points1.md`, working notes
+  `review-ao-points1-working-notes.md`. No work lost, no wrong part or number. Finding 1:
+  a typed join stores an angle that follows already, and the legs can no longer be
+  edited. Finding 2: the changelog says more than the build (the chain's own first corner
+  is not joined by typing).
+- **N-211:** a join keeps a size only where it takes a freedom away, and says what it did
+  not keep; the self-close is a later piece, `selfclose1` (roadmap), and the changelog is
+  made true here; the second round runs the app's crate without the three status-table
+  modules.
+- **`points1`, round 2:** the Codex session resumed at 06:51 in `.worktrees/v016` (my task
+  `bk6dg01r5`; `points1-codex-followup-1.txt`; outputs `last2.txt`, `report2.md`,
+  `codex2.log` in `codex/points1/`). Second read: review AO.
+- `testtime1`'s brief is written (`testtime1-brief.md`): stage 1 is a measurement only.
+- **At work, five:** `port1` (Opus), review AP (Opus), `close2`'s fresh engineer (Codex),
+  `refgone2`'s second read (Codex), `points1` round 2 (Codex). Two Opus, three Codex.

@@ -84,10 +84,13 @@ off the list in your changelog piece.
 5. "... or choose X, Y or Z The right button offers ...": the full stop.
 6. An angle typed 91 shows "Angle 1 = 89°" (part `s3-typed-angle`). Find the cause. If it
    is the side chosen when the dimension is made, the dimension shows the number that was
-   typed. If it is anything else, report and leave it.
+   typed. If it is anything else, report and leave it. The same family (review AO of
+   `points1`, finding 3, added 2026-12-12): a side typed at 33.69 and joined onto a point
+   shows "Angle 1 = 213.69°", and a typed -60 on a closed outline shows 300°.
 7. A sentence that starts with a row's name is capitalised by its first byte
    (`crates/model/src/document/finish_edges.rs`, two places). A row renamed to start with a
-   letter outside ASCII: what is said? Repair if it is wrong.
+   letter outside ASCII: what is said? Repair if it is wrong. (Repaired on `refgone2` at
+   `2d81c3e3`, N-192: this item is dropped if that branch is merged when you start.)
 8. "Length 3 = 32 mm" beside "The length of Line 3, 52 mm ... was not added" (part
    `s3-L-return`): dimension numbers do not follow line numbers. Not asked: list it.
 
