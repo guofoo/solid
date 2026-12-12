@@ -487,8 +487,12 @@ fn run(chains: &[Chain]) -> Vec<String> {
                     wrong.push(format!("{name}: right volume, but row {place} is counted: {counted:?}, {left} left out"));
                 }
                 assert!(cell.doc.item(row).unwrap().suppressed || cell.doc.repeats_nothing(row), "{name}: row {place} says it repeats");
+                // seed1 (N-203): the row it names is the nearest row below it that is off.
+                let nearest = cell.off.iter().copied().filter(|&o| o < place).max().map(|o| rows[o]);
+                assert_eq!(cell.doc.repeats_nothing_for(row), nearest, "{name}: row {place} names the wrong row");
             } else {
                 assert!(!cell.doc.repeats_nothing(row), "{name}: row {place} says it repeats nothing");
+                assert_eq!(cell.doc.repeats_nothing_for(row), None, "{name}: row {place} names a row");
                 if cell.chain.seed.drills() {
                     let n = cell.chain.route.factor().pow(place as u32);
                     assert!(matches!(counted.as_slice(), [c] if c.cut == n && c.of == n), "{name}: row {place} counts {counted:?}, not {n} of {n}");
@@ -566,6 +570,10 @@ fn the_reviewers_enclosure_with_hole_1_off_is_the_enclosure_without_it() {
         let mut counts = counts; counts.sort();
         assert_eq!(counts, want, "off {off:?}");
         assert_eq!(docs[i].repeats_nothing(second), off.contains(&hole) || off.contains(&first), "off {off:?}");
+        // seed1 (N-203): the nearest row below that is off is the one named.
+        let nearest = if off.contains(&first) { Some(first) } else if off.contains(&hole) { Some(hole) } else { None };
+        assert_eq!(docs[i].repeats_nothing_for(second), nearest, "off {off:?}");
+        assert_eq!(docs[i].repeats_nothing_for(first), off.contains(&hole).then_some(hole), "off {off:?}");
     }
 }
 
@@ -669,6 +677,11 @@ fn review_ab_files_hold_their_figures() {
             let counted: Vec<_> = mesh.hole_counts.iter().filter(|c| c.owner == row).map(|c| (c.cut, c.of)).collect();
             if !counted.is_empty() { wrong.push(format!("{name}: row {row} repeats nothing but counts {counted:?}")); }
             if !doc.repeats_nothing(row) { wrong.push(format!("{name}: row {row} is not said to repeat nothing")); }
+            // seed1 (N-203): the nearest row below that is off is the one named.
+            let nearest = if row == 10 && off(9) { 9 } else { 8 };
+            if doc.repeats_nothing_for(row) != Some(nearest) {
+                wrong.push(format!("{name}: row {row} names {:?}, not {nearest}", doc.repeats_nothing_for(row)));
+            }
         }
     }
     println!("review AB: {} files, {} wrong", cells.len(), wrong.len());
