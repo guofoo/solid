@@ -2,6 +2,27 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.4 (in work, untagged)
+
+**Arc in a Line chain** (arc1, by-hand session 13, decision N-188)
+
+- After a line or an arc, press Arc and click the end once. The arc starts at the last
+  corner and shares that point with the preceding side. Solid adds a Tangent there.
+  The next click draws a line, or press Arc again for another tangent arc. Undo takes
+  the finished chain and its relations together.
+- Draw from (0, 0) to (30, 0) and press Arc. The cue reads “Arc tangent to Line 1: click
+  its end”. Click (30, 20) for “Arc radius 10 mm, joined and tangent to Line 1”.
+  An end directly ahead or behind on the tangent line makes no arc. The cue explains
+  why and you can choose another end.
+- The link with two typed 60 mm sides and two 15 mm caps closes when the last arc
+  ends on the first corner. It keeps both lengths and both Tangents. Extruded 10 mm,
+  it measures 25068.583 mm³.
+- Without a preceding side, Arc still takes three points. The Path tool also keeps
+  three-point arcs. On v0.34.1 and v0.34.2 the Line chain used three points too.
+  The earlier link happened to meet the 5° rule for inferring tangency.
+
+**Known problem.** A tangent arc has no preview before you click its end.
+
 ## v0.34.3: repairs (in work, not tagged)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
