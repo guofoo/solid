@@ -4,18 +4,32 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4
 
-**Joining a typed Line to a point** (`points1`, thirteenth by-hand session). When the gap
-rounds to zero in millimetres, Return or a click joins the typed end as a click there would.
-Hold Alt to place it freely. The receipt gives the joined side's length and angle. On Front,
-draw from (-60, -40) through (-30, -40) to (-30, -20), press Escape, then start a Line at
-(-60, -40) and enter `36.0555 33.69`. Return says “Joined at (-30, -20). Segment 36.056 mm
-at 33.69 degrees. Closed outline”. Extrude at 10 mm gives 3000 mm³.
+**Joining a typed Line to a point** (`points1`, thirteenth by-hand session). Return or a
+click joins the typed end to a sketch point outside the chain being drawn, the origin or a
+part corner when the gap is less than 0.0005 mm (0.000 mm at the window’s precision).
+Hold Alt to place it freely. The receipt gives the joined side’s length and angle. Each
+size is kept only if it removes a freedom, length first, then direction. The receipt says
+which sizes were left out.
+
+On Front, click from (-60, -40) through (-30, -40) to (-30, -20), press Escape, then
+start a Line at (-60, -40) and enter `36.0555 33.69`. Return says “Joined at (-30, -20).
+Segment 36.056 mm at 33.69 degrees. Closed outline”. Extrude at 10 mm gives 3000 mm³.
+Type the legs as `30 0` and `20 90` instead, and the joined side follows both leg lengths.
+Changing Length 1 to 35 mm makes the diagonal 40.311 mm.
 
 For a larger gap the end stays where typed. Choosing Coincident keeps the line, and the
-second click takes the nearest other point within reach. **Still open** — a Coincident
-relation between distinct ends puts them at the same coordinates but leaves the outline
-open. With `36.0655 33.69` in the same example, two clicks at (-30, -20) add the relation
-and Extrude still asks for a closed outline.
+second click takes the nearest other point within reach.
+
+**Still open**
+
+- A Coincident relation between distinct ends puts them at the same coordinates but leaves
+  the outline open. With `36.0655 33.69` in the clicked example, two clicks at (-30, -20)
+  add the relation and Extrude still asks for a closed outline.
+- A last side typed back to the chain’s own first corner needs exact digits to close.
+  From (-60, -40), enter `30 0`, `20 90`, then `36.0555 213.69` in one chain. Return
+  leaves a gap of about 0.000044 mm. Clicking the first corner instead closes the outline.
+- Where the joined side’s angle is kept, the example typed at 33.69 degrees shows
+  “Angle 1 = 213.69°” because the closed outline runs along that line in reverse.
 
 ## v0.34.3: repairs (in work, not tagged)
 
