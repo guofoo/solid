@@ -273,3 +273,17 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   read, for v0.34.4, and stops before its whole runs.
 - **At work, five:** `port1`, review AP, `refgone2`'s engineer, review AO (Opus);
   `close2` round 2 (Codex). Four Opus, one Codex: the next places are Codex's.
+
+## State at 08:55 by the clock: review AP of `arc1` not clean on one finding (N-216); the branch is back with its engineer
+
+- **Review AP** (Opus; read at 08:54): `review-ap-arc1.md`. No wrong number. Finding 1: the
+  joint at a tangent arc's far end gets no Tangent where v0.34.2 inferred one (the link
+  saves 2 Tangents, not 4). Finding 2: an end 0.0001 mm off the line drops Line 1's
+  Horizontal in silence.
+- **N-216:** only the joint the gesture made is left out of the automatic Tangent; the arc
+  is refused wherever an earlier relation would not be kept.
+- **`arc1`, round 2:** the Codex session resumed at 08:55 in `.worktrees/v017` (my task
+  `b0axmghug`; `arc1-codex-followup-1.txt`; outputs `last2.txt`, `report2.md`, `codex2.log`
+  in `codex/arc1/`). Second read: review AP.
+- **At work, five:** `port1`, `refgone2`'s engineer, review AO (Opus); `close2` round 2,
+  `arc1` round 2 (Codex). Three Opus, two Codex.
