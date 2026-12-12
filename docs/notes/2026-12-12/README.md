@@ -287,3 +287,71 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   in `codex/arc1/`). Second read: review AP.
 - **At work, five:** `port1`, `refgone2`'s engineer, review AO (Opus); `close2` round 2,
   `arc1` round 2 (Codex). Three Opus, two Codex.
+
+## State at 08:59 by the clock: review AO's second read of `points1` in, two findings (N-217); the branch is back with its engineer for a short third round
+
+- **Review AO, second read** (Opus; 08:41 to 08:56): `review-ao-points1-second-read.md`,
+  `review-ao-points1-second-read-working-notes.md`. No loss of work, no wrong part or
+  number. Finding A: a size the join left out is not said when a click closes the outline.
+  Finding B: a joined size the solver refuses refuses the whole side.
+- **N-217:** the note is said by whichever act commits the chain; a refused size is left
+  out and said; a refused join places the end where typed.
+- **`points1`, round 3:** the Codex session resumed at 08:58 in `.worktrees/v016` (my task
+  `bmkn7o29m`; `points1-codex-followup-2.txt`; outputs `last3.txt`, `report3.md`,
+  `codex3.log` in `codex/points1/`). Third read: review AO, on a new trial merge.
+- **At work, five:** `port1` and `refgone2`'s engineer (Opus; each waiting on a run of its
+  own at 08:58: the model's `exact_time` and `delete_table`); `close2` round 2 (its demos
+  were running at 08:58), `arc1` round 2, `points1` round 3 (Codex). Two Opus, three Codex.
+
+## State at 09:12 by the clock: `refgone2` round 3 and `close2` round 2 handed back, each in its next read (N-218)
+
+- **`refgone2`, round 3** (Opus; read at 09:08): `refgone2-handback-opus-3.md`. Head
+  `983ba2d7`. The four findings repaired, narrow runs only. **Third read first:** review AL
+  (Codex, session resumed at 09:10 in `.worktrees/audit` at `983ba2d7`; my task
+  `bmg85l6zz`; `review-al-refgone2-third-read-prompt.txt`; outputs `last3.txt`,
+  `report-3.md`, `codex3.log` in `codex/review-refgone2/`). The engineer's whole runs
+  (model, app with the status tables, 34 demos, volumes) come after a clean read.
+- **`close2`, round 2** (Codex; ended 09:10): `close2b-handback-codex-2.md`,
+  `close2b-handback-codex-2-report.md`. Head `6d67e980`. **Fourth read, both steps:**
+  reviewer AM (Opus, resumed at 09:12), `.worktrees/reviewA` at the trial merge `bc60bf1e`
+  (`main` `ddfe7e13` and `6d67e980`).
+- **At work, five:** `port1`, reviewer AM (Opus); `arc1` round 2, `points1` round 3,
+  review AL (Codex).
+- **For 16:00:** `close2` is the one of the three sketch branches nearest a merge.
+
+## State at 09:44 by the clock: `points1` round 3 handed back and in its third read (N-219)
+
+- **`points1`, round 3** (Codex; ended 09:42): `points1-handback-codex-3.md`. Head
+  `49ecc15d`. Findings A and B repaired by its word; the app's crate without the status
+  tables 1,060 passed in 1,006 s.
+- **Third read:** review AO (Opus, resumed at 09:44), `.worktrees/tester` at the trial
+  merge `75d73f7c` (`main` `9a1367ed` and `49ecc15d`); its report will be `report-3.md`.
+- **N-219:** the close's automatic directions stay ahead of the joined side's typed
+  sizes; the status tables are skipped because they cannot reach the changed branch of
+  `App::status`; the pending note is the thing to break.
+- **At work, five:** `port1`, reviewer AM, review AO (Opus); `arc1` round 2, review AL
+  (Codex).
+
+## State at 09:47 by the clock: `close2` merged for v0.34.3 on a clean fourth read (N-220)
+
+- **Review AM, fourth read** (Opus; 09:12 to 09:44): `review-am-close2-fourth-read.md`,
+  `review-am-close2-fourth-read-figures.txt`. **Clean.** The one step back is the UI
+  thread's time on a closing Return in a big sketch (1.1 s against 0.7; 3.1 s in the worst
+  case found).
+- **Merged:** `main` at `1c7790d3` (merge of `close2` `6d67e980`); the tree the reviewer
+  read, but for documents. The changelog's piece now lists the cost with its figures.
+- **`closework1`** added to v0.34.4 in the roadmap: the close goes to the worker by the
+  work it will take; three truth cells for the walk.
+- **In v0.34.3 so far:** `smalls1`, `refgone2` (second read), `close2`.
+- **Next for `points1` and `arc1`:** each merges `main` and resolves in `relations.rs`
+  against `close2`, and its reviewer reads the resolution.
+- **At work, four:** `port1`, review AO (Opus); `arc1` round 2, review AL (Codex).
+
+## State at 09:48 by the clock: `testtime1` stage 1 started in the free place (N-221)
+
+- **`testtime1`, stage 1** (measurement only): a Codex engineer, session `01a26b5e-b06e-7e30-9fbe-0a5edbdee232`,
+  started at 09:48 in `.worktrees/v018` on branch `testtime1` (from `main` `c3f1a445`); my
+  task `bpimkffux`; prompt `testtime1-codex-prompt.txt`; outputs `last.txt`, `table.md`,
+  `report.md`, `codex.log` in `codex/testtime1/`. Hands back by 15:30.
+- **At work, five:** `port1`, review AO (Opus); `arc1` round 2, review AL, `testtime1`
+  (Codex).

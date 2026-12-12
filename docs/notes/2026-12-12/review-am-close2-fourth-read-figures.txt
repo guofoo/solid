@@ -1,0 +1,154 @@
+Review AM, fourth read of close2 on the trial merge bc60bf1e (main ddfe7e13 + close2 6d67e980), both steps. 2026-12-12 09:12-09:44 by date.
+Private copies: tree5 (bc60bf1e + all my probes, my instrument r4_inst_bc.rs), tree6 (bc60bf1e, rule-outs). Worktree used for the narrow runs, engine, demos and the window binaries.
+
+STEP 1 (tree5, 09:13-09:17)
+- 216 direct cases: 216 refused, all 216 truth can change; lines identical to b7aad797's (instrument field aside); my instrument (all free points, 4 drags): every case seen, 0 failed drags.
+- e6ac7fb8's 33 direct false trades and 8 staircase false trades: all refused. Reversed layout 72: identical to b7. Staircase 48: identical to b7, 0 traded.
+- ram3_side 540 lines identical with receipts; 96 tiny rounds identical (receipt stripped as recorded); R3 TOTAL 540 cases; 0 false; 0 true open and not taken.
+- Grid: 32,764 RAM CELL lines identical to r3-grid.log (0 differing lines); RAM COUNT RamCount { dropped_false: 0, len_bad: 0, dropped: 3960, dropped_bad: 0, cue_move_not_made: 1016, cue_move_unsaid: 0, tried: 32764, refused: 3608, agree: 31188, disagree_said: 1576, disagree_other: 0, moved_unsaid: 0, cue_axis: 13676, not_squared_after_cue: 1576 }
+- RAM3 ANGLE cells 1912, as e2c44c40 at the close and a rectangle after the edit: 1360; of the second read's 272: 272
+
+RUNS on bc60bf1e (CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4)
+- build app+client 09:19:16-09:19:55 ok
+- sketch_tools:: sketch_ui:: tests::seam tests::sources: test result: ok. 214 passed; 0 failed; 0 ignored; 0 measured; 918 filtered out; finished in 128.91s real 166.12 s (09:19:55-09:22:41)
+- model opens_as_main 3 passed, sketch_file_roundtrip 7 passed (09:22:41-09:23:05)
+- engine whole crate: 459 passed, 0 failed, 0 ignored, real 358.87 s (09:36:10-09:42:09)
+- tools/gate/demos.sh demos/v0.34.sh: PASS v0.34, demos: 1 passed, 0 did not (09:42:09-09:43:22)
+- merge: test count base 6798, main 6851, close2 6819, merge 6872 = 6798+53+21; both sides' diffs carried into the merge line for line; main touches nothing under app/src/sketch_tools.
+
+RULE-OUTS (tree6, 09:31-09:35; baseline 55 passed)
+== none start 09:31:26
+none app exit 0 09:32:23
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 5.19s
+my side: 0 false, 2 true refused
+my bodies: 0 false, chain: 0 false; R3 TOTAL 540 cases; 0 false trades; 0 with a true trade open and not taken
+== loop start 09:32:23
+loop app exit 101 09:32:56
+test result: FAILED. 51 passed; 4 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 24.32s
+my side: 0 false, 0 true refused
+my bodies: 0 false, chain: 0 false; R3 TOTAL 540 cases; 0 false trades; 0 with a true trade open and not taken
+== pose start 09:32:56
+pose app exit 101 09:33:10
+test result: FAILED. 48 passed; 7 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 4.64s
+my side: 0 false, 0 true refused
+my bodies: 33 false, chain: 8 false; R3 TOTAL 540 cases; 0 false trades; 4 with a true trade open and not taken
+== anchor start 09:33:10
+anchor app exit 101 09:33:24
+test result: FAILED. 52 passed; 3 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 4.90s
+my side: 0 false, 3 true refused
+my bodies: 0 false, chain: 0 false; R3 TOTAL 540 cases; 0 false trades; 0 with a true trade open and not taken
+== parallel start 09:33:25
+parallel app exit 101 09:33:37
+test result: FAILED. 54 passed; 1 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 4.88s
+my side: 0 false, 2 true refused
+my bodies: 0 false, chain: 0 false; R3 TOTAL 540 cases; 0 false trades; 0 with a true trade open and not taken
+== budget start 09:33:37
+budget app exit 101 09:33:51
+test result: FAILED. 54 passed; 1 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 5.20s
+my side: 0 false, 0 true refused
+my bodies: 0 false, chain: 0 false; R3 TOTAL 540 cases; 0 false trades; 0 with a true trade open and not taken
+== always start 09:33:51
+always app exit 101 09:34:05
+test result: FAILED. 47 passed; 8 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 5.27s
+my side: 3 false, 0 true refused
+my bodies: 216 false, chain: 48 false; R3 TOTAL 540 cases; 158 false trades; 0 with a true trade open and not taken
+== diagnose start 09:34:05
+diagnose app exit 0 09:34:19
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 5.26s
+my side: 0 false, 2 true refused
+my bodies: 0 false, chain: 0 false; R3 TOTAL 540 cases; 0 false trades; 0 with a true trade open and not taken
+engine exit 101
+thread 'sketch::solver::a_drag_probe_returns_the_inspected_positions_without_diagnosing_redundancy' (171050529) panicked at crates/engine/src/sketch/solver.rs:1462:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 143 filtered out; finished in 0.00s
+== xonly start 09:34:39
+xonly app exit 101 09:34:50
+test result: FAILED. 51 passed; 4 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 5.26s
+my side: 2 false, 2 true refused
+my bodies: 36 false, chain: 20 false; R3 TOTAL 540 cases; 82 false trades; 0 with a true trade open and not taken
+== chainonly start 09:34:50
+chainonly app exit 101 09:35:02
+test result: FAILED. 51 passed; 4 failed; 0 ignored; 0 measured; 1089 filtered out; finished in 4.46s
+my side: 3 false, 0 true refused
+my bodies: 0 false, chain: 0 false; R3 TOTAL 540 cases; 0 false trades; 0 with a true trade open and not taken
+[exited with code 0]
+
+STEP-TO-THE-SIDE (tree5, ram5_side; direct length_follows on trial sketches)
+R5 circle radius: freedom 1 free points 1; refused; drag 0.5 of the mover changes the side by 1.561e-2; free length Some(18.0018); truth can change
+R5 construction link: freedom 1 free points 1; refused; drag 0.5 of the mover changes the side by 1.564e-2; free length Some(18.0018); truth can change
+R5 parallel equal arm: freedom 1 free points 10; refused; drag 0.5 of the mover changes the side by 1.563e-3; free length Some(18.0018); truth can change
+R5 true rectangle, 40 free points hung on the fixed start: freedom 80 free points 40; TRADED; drag 0.5 of the mover changes the side by 0.000e0; free length None; truth follows
+R5 true rectangle, 40 free points hung on corner 1 (held, not fixed): freedom 80 free points 40; refused; drag 0.5 of the mover changes the side by 0.000e0; free length None; truth follows TRUE-REFUSED
+R5 true rectangle, 32 free points hung on corner 1 (held, not fixed): freedom 64 free points 32; TRADED; drag 0.5 of the mover changes the side by 0.000e0; free length None; truth follows
+R5 true rectangle, 33 free points hung on corner 1 (held, not fixed): freedom 66 free points 33; refused; drag 0.5 of the mover changes the side by 0.000e0; free length None; truth follows TRUE-REFUSED
+Refused drag (ram5b, through the Line tool):
+R5B zx 1000 Return: receipt "Outline added: 2 horizontal, 2 vertical, 1 coincident, 2 length dimension. The length of Line 4, 30 mm, follows from the close and was not added"; relations ["Horizontal(2)", "Vertical(3)", "Horizontal(4)", "Vertical(5)", "L1=30", "L2=40"]; outlines 1; farthest x 1000
+R5B zx 1000 Click: receipt "Outline added: 2 horizontal, 2 vertical, 1 coincident, 2 length dimension. The length of Line 4, 30 mm, follows from the close and was not added"; relations ["Horizontal(2)", "Vertical(3)", "Horizontal(4)", "Vertical(5)", "L1=30", "L2=40"]; outlines 1; farthest x 1000
+R5B zx 99999999.9 Return: receipt "Outline added: 2 horizontal, 1 vertical, 1 coincident, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared"; relations ["Horizontal(2)", "Vertical(3)", "Horizontal(4)", "L1=30", "L2=40", "L3=30"]; outlines 1; farthest x 99999999.9
+R5B zx 99999999.9 Click: receipt "Outline added: 2 horizontal, 1 vertical, 1 coincident, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared"; relations ["Horizontal(2)", "Vertical(3)", "Horizontal(4)", "L1=30", "L2=40", "L3=30"]; outlines 1; farthest x 99999999.9
+R5B zx 100000000 Return: receipt "Outline added: 2 horizontal, 1 vertical, 1 coincident, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared"; relations ["Horizontal(2)", "Vertical(3)", "Horizontal(4)", "L1=30", "L2=40", "L3=30"]; outlines 1; farthest x 100000000
+R5B zx 100000000 Click: receipt "Outline added: 2 horizontal, 1 vertical, 1 coincident, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared"; relations ["Horizontal(2)", "Vertical(3)", "Horizontal(4)", "L1=30", "L2=40", "L3=30"]; outlines 1; farthest x 100000000
+
+WINDOWS (hidden, act/arcs-close.act or arcs-close-wait.act; head = worktree target/release at bc60bf1e, tag = .worktrees/keep/main-bin-v0.34.2). UI thread across Return (after - before), s:
+  r5w1-head-arcs63: UI 1.096  process 1.102  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5w1-head-comp32: UI 0.003  process 0.054  | Solving sketch
+  r5w1-head-comp33: UI 0.003  process 0.060  | Solving sketch
+  r5w1-tag-arcs63: UI 0.681  process 0.684  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5w1-tag-comp32: UI 0.003  process 0.057  | Solving sketch
+  r5w1-tag-comp33: UI 0.003  process 0.056  | Solving sketch
+  r5w2-head-arcs63: UI 1.098  process 1.106  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5w2-head-comp32: UI 0.003  process 0.053  | Solving sketch
+  r5w2-head-comp33: UI 0.003  process 0.054  | Solving sketch
+  r5w2-tag-arcs63: UI 0.729  process 0.735  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5w2-tag-comp32: UI 0.004  process 0.059  | Solving sketch
+  r5w2-tag-comp33: UI 0.004  process 0.056  | Solving sketch
+  r5v1-head-comp32: UI 0.015  process 3.256  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v1-head-comp32u: UI 0.723  process 0.728  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v1-head-comp33: UI 0.013  process 0.441  | nt, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared
+  r5v1-head-comp33u: UI 0.067  process 0.073  | nt, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared
+  r5v1-tag-comp32: UI 0.013  process 0.443  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v1-tag-comp32u: UI 0.064  process 0.069  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v1-tag-comp33: UI 0.014  process 0.463  | ent, 2 length dimension. The length of Line 31, 30 mm, follows from the close and was not added
+  r5v1-tag-comp33u: UI 0.059  process 0.063  | ent, 2 length dimension. The length of Line 31, 30 mm, follows from the close and was not added
+  r5v2-head-comp32: UI 0.015  process 3.277  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v2-head-comp32u: UI 0.711  process 0.716  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v2-head-comp33: UI 0.012  process 0.457  | nt, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared
+  r5v2-head-comp33u: UI 0.056  process 0.060  | nt, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared
+  r5v2-tag-comp32: UI 0.013  process 0.457  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v2-tag-comp32u: UI 0.055  process 0.059  | ent, 2 length dimension. The length of Line 30, 30 mm, follows from the close and was not added
+  r5v2-tag-comp33: UI 0.011  process 0.410  | ent, 2 length dimension. The length of Line 31, 30 mm, follows from the close and was not added
+  r5v2-tag-comp33u: UI 0.051  process 0.055  | ent, 2 length dimension. The length of Line 31, 30 mm, follows from the close and was not added
+  r5e1-head-arcs63: UI 1.202  process 1.212  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e1-head-arcs63eq8: UI 3.135  process 3.181  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e1-head-arcs63eq9: UI 0.778  process 0.785  | nt, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared
+  r5e1-tag-arcs63: UI 0.733  process 0.740  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e1-tag-arcs63eq8: UI 0.732  process 0.737  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e1-tag-arcs63eq9: UI 0.773  process 0.777  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e2-head-arcs63: UI 1.192  process 1.203  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e2-head-arcs63eq8: UI 3.118  process 3.162  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e2-head-arcs63eq9: UI 0.771  process 0.775  | nt, 3 length dimension. The closing side is less than 0.001 mm off vertical and was not squared
+  r5e2-tag-arcs63: UI 0.913  process 0.920  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e2-tag-arcs63eq8: UI 0.795  process 0.802  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+  r5e2-tag-arcs63eq9: UI 0.796  process 0.803  | dent, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added
+Files: arcs63 = w/r3files/arcs63.solid (Arc 32 tie, 63 curves, UI thread); comp32/33 = 63 arcs + polyline (90/91 curves: worker); comp32u/33u = 63 curves (UI thread); arcs63eq8/eq9 = Arc 32 Equal to 8/9 more arcs (31 / 34 free points connected, UI thread).
+Saved files head vs tag: traded cases byte-identical (comp32, comp32u, arcs63, arcs63eq8); declined cases (comp33, comp33u, arcs63eq9) differ only in one constraint: head keeps Length 30 of the third side, tag has Vertical on the closing side; points and outlines identical.
+
+COST HARNESS (tree5, serial): 
+R3COST 0 free lines (0 free points) chain origin Click: commit thread CPU 0.000 s, process CPU 0.000 s
+R3COST 0 free lines (0 free points) chain free Return: commit thread CPU 0.000 s, process CPU 0.000 s
+R3COST 0 free lines (0 free points) chain free Click: commit thread CPU 0.000 s, process CPU 0.000 s
+R3COST 25 free lines (50 free points) chain origin Return: commit thread CPU 0.001 s, process CPU 0.001 s
+R3COST 25 free lines (50 free points) chain origin Click: commit thread CPU 0.001 s, process CPU 0.001 s
+R3COST 25 free lines (50 free points) chain free Return: commit thread CPU 0.001 s, process CPU 0.001 s
+R3COST 25 free lines (50 free points) chain free Click: commit thread CPU 0.001 s, process CPU 0.001 s
+R3COST 63 free lines (126 free points) chain origin Return: commit thread CPU 0.005 s, process CPU 0.005 s
+R3COST 63 free lines (126 free points) chain origin Click: commit thread CPU 0.005 s, process CPU 0.005 s
+R3COST 63 free lines (126 free points) chain free Return: commit thread CPU 0.006 s, process CPU 0.006 s
+R3COST 63 free lines (126 free points) chain free Click: commit thread CPU 0.006 s, process CPU 0.006 s
+R3COST 100 free lines (200 free points) chain origin Return: commit thread CPU 0.013 s, process CPU 0.013 s
+R3COST 100 free lines (200 free points) chain origin Click: commit thread CPU 0.013 s, process CPU 0.013 s
+R3COST 100 free lines (200 free points) chain free Return: commit thread CPU 0.016 s, process CPU 0.016 s
+R3COST 100 free lines (200 free points) chain free Click: commit thread CPU 0.017 s, process CPU 0.017 s
+R3COSTARC 63 free arcs (63 curves, 0 constraints before, 189 free points) chain origin Return: commit thread CPU 0.182 s, process CPU 0.182 s
+R3COSTCIRCLE 63 free circles (63 free points): commit thread CPU 0.004 s, process CPU 0.004 s
+Note: r5w*-comp32/33 read uicpu before the worker finished (no wait); their process figures are not the close's cost. r5v* waited for the receipt.
+

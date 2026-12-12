@@ -1,0 +1,82 @@
+This is the third read of `refgone2`, by you, the reviewer of the first two (your second report: /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/report-2.md, four findings, no loss of work, no wrong part or number). The engineer has repaired the four. You change nothing in the repository: findings only. The rules of your first prompt bind you still; they are repeated at the end.
+
+## What has happened since `e679051c`
+
+- **The branch was merged into `main` for v0.34.3 on your second read** (merge `22022f0b`, decision N-214 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md): your read confirmed no loss of work and no wrong part or number, and none of your four findings was a step back from `main`. Your finding 4 (the changelog) was corrected on `main` by the architect (`c82d20d6`), and your findings 1 to 3 were listed there as left. This round repairs them, for v0.34.4.
+- **The rulings your findings got** (N-214): (1) a maker of a stored end that is no longer a live row (deleted, suppressed, rolled back) does not hold the rim split; (2) an edge found by several stored picks carries every unheld end of those picks, the count by the precedence above `edges_count_words`, each sentence once whatever the order of the picks; (3) **no form of a sentence is decided by reading the text of a description**; (4) the sixth delete-table cell asserts 25015.016 and the changelog says "each" again.
+- **The head is `983ba2d7`.** Your worktree /Users/edwardtan/git/solid-new/.worktrees/audit is detached there, clean. On top of `main` at `f54e593e` it has two commits: `ff946ad1` (the code and the cells: `crates/model/src/document/delete_plan.rs`, `finish_edges.rs`, `app/src/edge_edit.rs`, and tests in `crates/model/tests/delete_table.rs`, `refgone.rs`, `app/src/edge_edit/tests.rs`) and `983ba2d7` (the changelog). Nothing under `crates/engine` or `vendor/` changed. The platform under the worktree is the same copy as at your second read: no `cargo clean` is needed.
+- **The engineer's hand-back:** /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/refgone2-handback-opus-3.md . **It ran narrow tests only** (the model's `refgone`, `delete_table`, `silent_ends`; the app's `edge_edit`, `patterns`, `seam`, `notices`), on my instruction: the app's whole crate costs ten core-hours, and it is run once, by the engineer, on the head your read leaves standing. So nobody has yet run the whole model crate, the app's status tables beyond `notices`, the demos or the volumes on this head: see "Runs".
+
+## What to do, in this order
+
+1. **Your four findings replayed on the head**, with your own parts (`pair`, `pair-separate`, `gone-first`, `live-first`, `gone-bevel`, `live-bevel`, `prefix-said`, `prefix-lost`, `drill`) in the hidden window and in the harness.
+   - 1: with the other divider deleted by itself first, and with it switched off, Delete on the remaining notch asks what "only" would truly lose, and each answer builds what the question says, against your figures (25070.957 with the bevel all round; 25132.741 the bare cylinder). The through Hole's rim is said to stay a limit: is it listed, truly?
+   - 2: both orders of the picks, Fillet and Chamfer: the count, both sentences once, equal to the row's notice; then Return, the saved file, reopen.
+   - 3: a row named "the edge", "The edge", "the edge beam", "edge at home": every sentence as written, in the notice and in Edges' status for a lost edge.
+   - 4: the sixth cell.
+2. **Each repair taken out, in a private copy.** The engineer's word: `a_rim_whose_other_divider_no_longer_makes_a_face_is_whole_after_the_answer` fails with 6 faults; `an_edge_found_from_two_picks_carries_both_kinds_of_end_in_either_order` with 8; `a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges` with 6; the sixth cell with its figure 1000 mm3 off, 2. A content assertion counts, a wait that ran out does not. A repair whose test does not fail without it is a finding.
+3. **Ruling 1, and one step to the side of it.** The repair is `Document::makes_faces` (a row counts as gone if it is not in the document, is switched off, or sits as a tool under a switched-off row), and it is given to `references_given` for every row of the plan.
+   - **Rolled back.** The ruling names a rolled-back row; the engineer says rollback is not in the document, so the plan does not read it. On a real window: the bar rolled back above the other divider, Delete on the remaining notch: what does the question say, what does each answer build with the bar where it is and after it is rolled forward, and is anything lost or said falsely? This is the point I most want an answer on.
+   - A row that is in the document and switched on but does not build (its notice says so): it makes no face, and the document says it does.
+   - The divider deleted and brought back by Undo; switched off and on again; a divider that is the stock (first input) of a switched-off row, against one that is its tool; a divider under two levels of rows; a divider that is a pattern's or a mirror's copy.
+   - **Wider than the rim:** does anything else in the plan now change its answer for a switched-off row (a sketch on a face of it, a Hole's end on it, an edge between two rows where one is off)? Every cell of the delete table that passed on `e679051c` passes unchanged (`git diff f54e593e ff946ad1 -- crates/model/tests/delete_table.rs` shows what the engineer changed in it; five lines were removed across the three test files: say what each was).
+4. **Ruling 2, and to the side:** three stored picks found as one edge with ends of both kinds; two edges, each from two picks, of opposite kinds; one such edge beside an edge whose end holds; the status with the cap of three notices; what Return's receipt counts.
+5. **Ruling 3, and to the side.** `edge_subject` in `finish_edges.rs` decides the start from the name's faces. For a name of two faces of two rows it writes `"The {description}"`, which is right only while that description begins "edge at": is there a file that opens on this build (an older format version among the tracked parts, a name saved by an earlier build, a description a merge or a rename rewrote) where such a name's description begins otherwise, and what is said then? Is any other sentence in `crates/model/src` or `app/src` still shaped by the text of a description or of a row's name (`strip_prefix`, `starts_with`, `contains`, a capital made from a first letter)? List what you searched.
+6. **The changelog** (`983ba2d7`): every sentence of the new piece against a run of yours. Where the piece sits is not yours to judge and will change: the architect places it at the merge (if v0.34.3 is tagged without this round, its entry gets back the passage and the "five of six" sentence this commit took out, because they are true of what v0.34.3 then is). Say only whether each sentence is true of this head.
+7. **The tracked parts**, with your `compare.sh` and `corpus.rs`, head against your second read's figures: no newly failed row, no new notice, no other volume.
+8. **Your second read's window cases whose words changed**, as far as the time allows; after, Redo and the reopened resave byte for byte across each door.
+
+## Runs
+
+- **Every test binary of the model that reaches the Delete plan** (the plan's rule changed for every Delete and nobody has run them on this head): find them by a search for the plan's entry points under `crates/model/tests` and `crates/model/src`, list what you searched for, and run those binaries whole beside `refgone`, `delete_table`, `silent_ends`, `opens_as_main` and the file round trips. **Not the model's whole crate** (your first read's run of it summed to 6,930 s of test time): it is the engineer's, after your read, with the app's.
+- The app's `edge_edit::`, `patterns::`, `tests::seam`, `refresh::tests::health_table::notices`, and whatever your rule-outs name. **Not the app's whole crate.**
+- `tools/gate/volumes.sh`.
+- No demos unless a finding needs one.
+- `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4` on every cargo command and on the volume script.
+
+## The hour
+
+v0.34.3 is cut today at 16:00, and this round is not expected in it: after a clean read the engineer still owes the whole crates of the model and the app, the demos and the volumes on this head (four to five hours), and the branch merges when those pass. So take the time the truth needs: items 1 to 6 and the runs decide clean or not clean and are not cut; 7 and 8 are run as far as a morning allows and listed where it does not.
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/report-3.md as you go, **its first line the verdict so far, kept current**. Your final message, at most 300 words: **Clean** or **Not clean** first (clean: no loss of work, no wrong part or number, no false sentence, in what you ran), **and say separately whether anything you found is a loss of work or a wrong part or number, and whether anything is a step back from `main` at `f54e593e`**; each finding in two lines, worst first, with the steps, the part's file and the test or probe that shows it; the rule-outs with what each fails; what you did not run. Say plainly where you are not sure. Before you end, the worktree is as you found it (`git status --short` empty, HEAD at `983ba2d7`) and nothing of yours is running.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree (the engineer's is
+  `.worktrees/refgone2`: do not go there), or under `docs/notes/`. Do not wrap your commands
+  in a sandbox of your own.
+- You commit nothing. Never push; never rewrite history; never a bare `git stash`.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start (the owner has a window of their own open). Never press
+  Open, Import STEP, Save As, Export STL or Export STEP in a window (they open the system's
+  file panel on the owner's screen); never Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195). The machine is shared with up to four other workers: one heavy run at a
+  time; narrow tests while you work. A long run is waited for in the foreground; nothing of
+  yours is left running when you end, and nothing is started detached (`nohup`, `disown`)
+  but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`; such a copy needs the platform beside it as your
+  first read arranged), or make it only when nothing is running and restore the tree before
+  the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
