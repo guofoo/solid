@@ -596,3 +596,14 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   status moves nothing. Stops at 15:30.
 - **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
   review AR (Codex).
+
+## State at 14:47 by the clock: review AR of `seed1` not clean; round 3 to its engineer (N-242)
+
+- **Review AR** (Codex; 13:38 to 14:45): `review-ar-seed1.md` (its message and whole
+  report), `review-ar-seed1-mixed.rs.txt`. Not clean: creation receipts that claim copies,
+  Duplicate and enabling silent, ruling 4 held weakly.
+- **`seed1`, round 3** (the same Opus engineer, resumed at 14:47): one rule for the
+  addition where a receipt is finished, a table from the list of commands, the mixed
+  cell. Stops at 15:30.
+- **At work, five:** `refgone2` round 5, `smalls2`, `seed1` (Opus); `testtime1` stage 2,
+  review AQ (Codex).

@@ -1,0 +1,26 @@
+
+#[test]
+fn review_three_notices_and_a_fourth_survive_an_idle_row() {
+    for n in [3,4] {
+        let (mut cx,mut app) = empty();
+        app.s.doc = Document::from_json(include_str!("../../../../../crates/model/tests/seed_off/by-hand-13-c-link.solid")).unwrap();
+        assert!(app.s.doc.set_suppressed(5,true));
+        for _ in 0..n {
+            let a = app.s.doc.add(ShapeKind::Box);
+            let b = app.s.doc.add(ShapeKind::Box);
+            app.s.doc.set_position(a, [0.;3]);
+            app.s.doc.set_position(b, [60.,0.,0.]);
+            app.s.doc.combine(CombineMode::Union,&[a,b]).unwrap();
+        }
+        app.document_changed(&mut cx);
+        let seen = round(&mut app,&mut cx);
+        let status=&seen.last().unwrap().0;
+        println!("review n={n}: {status}");
+        for i in 1..=3 { assert!(status.contains(&format!("Union {i}: The bodies do not touch")), "{status}"); }
+        assert_eq!(status.contains("1 more row has a notice"),n==4,"{status}");
+        assert!(!status.contains("Mirror 1"),"{status}");
+        let wrong=format!("{status}. Mirror 1: The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until Cut 1 is enabled");
+        check(&app,&wrong);
+        println!("oracle let the appended panel sentence through");
+    }
+}
