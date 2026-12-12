@@ -658,6 +658,9 @@ struct Named {
     not: &'static [&'static str],
     /// The row the edit acted on: its full count is the receipt's (N-165, point 4).
     own: Option<&'static str>,
+    /// Rows whose panel, once the round has settled and the row is selected, must say these
+    /// words (N-180: the row's panel says its notice wherever it stands).
+    panel: &'static [(&'static str, &'static str)],
 }
 
 fn every_order(named: &Named) -> Vec<String> {
@@ -700,6 +703,12 @@ fn every_order(named: &Named) -> Vec<String> {
         }
         eprintln!("ORDER {}, {order:?}: {status}", named.name);
         settled_on.push((order, status));
+        for (row, words) in named.panel {
+            let Some(id) = find(&app, row) else { faults.push(format!("{}, {order:?}: no row {row}", named.name)); continue };
+            app.pick(&mut cx, Some(id), false);
+            let panel = app.ui.label(&cx, ids!(selection_note)).text();
+            if panel.matches(words).count() != 1 { faults.push(format!("{}, {order:?}: {row}'s panel does not say \"{words}\" once: {panel}", named.name)); }
+        }
     }
     if let Some((_, first)) = settled_on.first() {
         for (order, status) in &settled_on[1..] {
@@ -838,34 +847,34 @@ fn fifth_point(app: &mut App, cx: &mut Cx) -> String {
 
 const FINDINGS: [Named; 4] = [
     Named { name: "finding 1: twofail, Box 2 repaired, Fillet 1 still fails", start: twofail, edit: twofail_box2_high,
-        has: &["Fillet 1 failed"], not: &["Fillet 2"], own: Some("Box 2") },
+        has: &["Fillet 1 failed"], not: &["Fillet 2"], own: Some("Box 2"), panel: &[] },
     Named { name: "finding 2: Hole 1 suppressed beside the failing Fillet 1", start: twofail_box2_high_then_hole_off, edit: hole_off,
-        has: &["Every other feature of Part 1 that is not suppressed is built"], not: &["Every other feature of Part 1 is built"], own: Some("Hole 1") },
+        has: &["Every other feature of Part 1 that is not suppressed is built"], not: &["Every other feature of Part 1 is built"], own: Some("Hole 1"), panel: &[] },
     Named { name: "finding 3: an edit that writes nothing clears the failure", start: bracket_chamfer_fails, edit: chamfer_repaired_unsaid,
-        has: &[], not: &["failed"], own: None },
+        has: &[], not: &["failed"], own: None, panel: &[] },
     Named { name: "finding 4: two parts failing alike, both said", start: alike_start, edit: both_boxes_fail,
-        has: &["Fillet 2 failed", "Fillet 3 failed"], not: &[], own: None },
+        has: &["Fillet 2 failed", "Fillet 3 failed"], not: &[], own: None, panel: &[] },
 ];
 
 /// N-139's three cases as N-165 rules them: a full count is the tree's, and the bar's only in
 /// the receipt of the command whose own row it is.
 const NOTICES: [Named; 8] = [
     Named { name: "N-139 1: Hole 1 switched on under Mirror 1 and Mirror 2", start: enclosure_hole_off, edit: hole_on,
-        has: &[], not: &["Mirror 1:", "Mirror 2:"], own: Some("Hole 1") },
+        has: &[], not: &["Mirror 1:", "Mirror 2:"], own: Some("Hole 1"), panel: &[] },
     Named { name: "N-139 2: a Chamfer typed beside a Hole of four", start: bracket, edit: chamfer_beside_four_holes,
-        has: &[], not: &["holes cut"], own: Some("Chamfer 1") },
+        has: &[], not: &["holes cut"], own: Some("Chamfer 1"), panel: &[] },
     Named { name: "N-139 3: a point added to the sketch a Hole reads", start: plate_with_four_holes, edit: fifth_point,
-        has: &[], not: &["Hole 1:", "5 of 5"], own: None },
+        has: &[], not: &["Hole 1:", "5 of 5"], own: None, panel: &[] },
     Named { name: "own: Hole 1 of four switched on", start: plate_hole_off, edit: hole_on,
-        has: &["Hole 1 enabled. 4 of 4 holes cut"], not: &["Hole 1:"], own: Some("Hole 1") },
+        has: &["Hole 1 enabled. 4 of 4 holes cut"], not: &["Hole 1:"], own: Some("Hole 1"), panel: &[] },
     Named { name: "own: a Hole made at a sketch's four points", start: plate_with_four_points, edit: hole_at_the_points,
-        has: &["Created Hole 1: at the 4 points of sketch 1. 4 of 4 holes cut"], not: &["Hole 1: 4 of 4"], own: Some("Hole 1") },
+        has: &["Created Hole 1: at the 4 points of sketch 1. 4 of 4 holes cut"], not: &["Hole 1: 4 of 4"], own: Some("Hole 1"), panel: &[] },
     Named { name: "short: a fifth point off the plate", start: plate_with_four_holes, edit: point_off_plate,
-        has: &["Point added. Hole 1: 4 of 5 holes cut"], not: &[], own: None },
+        has: &["Point added. Hole 1: 4 of 5 holes cut"], not: &[], own: None, panel: &[] },
     Named { name: "short: a rename beside a short count", start: plate_with_a_point_off, edit: rename_plate,
-        has: &["Renamed to Plate. Hole 1: 4 of 5 holes cut"], not: &[], own: Some("Plate") },
+        has: &["Renamed to Plate. Hole 1: 4 of 5 holes cut"], not: &[], own: Some("Plate"), panel: &[] },
     Named { name: "short: a sketch opened beside a short count", start: plate_with_a_point_off, edit: sketch_opened,
-        has: &[], not: &["4 of 5"], own: None },
+        has: &[], not: &["4 of 5"], own: None, panel: &[] },
 ];
 
 #[test]
@@ -873,6 +882,150 @@ fn the_reviewers_findings_in_every_order() { run_named(&FINDINGS); }
 
 #[test]
 fn a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order() { run_named(&NOTICES); }
+
+// N-165 and N-180 (refgone2): a stored edge found with an end it was picked at no longer at it.
+// Both kinds ("ends elsewhere", "end face gone") say that what was picked is no longer what is
+// made, so both are health (`short`, N-165's first kind). Cells by the table's own lists: the
+// rows that store an edge (a Fillet, a Chamfer, a sketch's line), each in both kinds, and the
+// two kinds of command (another row's, a rename; the row's own, its selection). After another
+// row's command the bar says the notice once, after the receipt, by the row's name, as it says
+// a short count; the receipt of the row's own command says it once, and the health does not
+// say it again; the row's panel says it, whatever came before. Edges' receipt, the row's other
+// own command, is held in `edge_edit::tests` (`edges_counts_each_kind_of_unheld_end_by_edge`).
+// No row both counts and stores an edge (counts are Holes' and patterns'), so the row with both
+// has no cell here.
+
+const S1H0: &str = include_str!("../../../../docs/notes/2026-12-07/review-ag-2-parts/s1-h0-left-line-dragged-to-6.solid");
+const H4: &str = include_str!("../../../../docs/notes/2026-12-06/review-ag-parts/h4-hole-deleted.solid");
+const B1: &str = include_str!("../../../../docs/notes/2026-12-07/review-ag-2-parts/b1-bracket-circle-60.solid");
+const LINK_H1: &str = include_str!("../../../../docs/notes/2026-12-07/review-ag-3-parts/h1-link-curve5-redrawn-says-ends-elsewhere.solid");
+
+/// The words of each row's notice, as its panel says them (review AG's parts; the Chamfer's
+/// block is made below).
+macro_rules! fillet_elsewhere { () => { "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm. Open Edges and press Return to keep it as it is now" } }
+macro_rules! fillet_gone { () => { "The edge Extrude 1 edge (Line 1 / end) ended at Extrude 2 (removed) where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now" } }
+macro_rules! chamfer_elsewhere { () => { "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is bevelled from end to end, 100 mm. Open Edges and press Return to keep it as it is now" } }
+macro_rules! chamfer_gone { () => { "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 65 mm now. Open Edges and press Return to keep it as it is now" } }
+macro_rules! b1_sketch { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
+macro_rules! b1_fillet { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now" } }
+macro_rules! h1_sketch { () => { "The edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.931 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
+
+/// G1 (review AG): the block's left line dragged past the hole; Fillet 1 ends elsewhere.
+fn g1_fillet() -> (Cx, App) { orders::opened_as_saved(S1H0) }
+/// The hole deleted (review AG): Fillet 1's end face is gone.
+fn hole_deleted_fillet() -> (Cx, App) { orders::opened_as_saved(H4) }
+/// The bracket at 60 (review AG): the slot's Sketch 4 and Fillet 1 end elsewhere.
+fn bracket_at_60() -> (Cx, App) { orders::opened_as_saved(B1) }
+/// The link's line drawn again on its own ends (review AG's H1): Sketch 4's end face is gone.
+fn link_line_drawn_again() -> (Cx, App) { orders::opened_as_saved(LINK_H1) }
+
+/// A 100 x 40 x 20 block, one Cut of two r5 circles on its front line at x -20 and 20, and a
+/// 1 mm Chamfer on the left piece of the top front edge (25 mm), stored by its name. Moved:
+/// both circles moved into the block (their walls still made), the front edge is whole, 100
+/// mm, and ends elsewhere (a circle moved alone leaves a piece still cut by the other, which
+/// N-151 refuses). Deleted: the left circle deleted, its end face gone, the piece runs to the
+/// right circle's wall, 65 mm. Bevelled whole either way: the volume against the hand figure.
+fn chamfer_on_a_piece(moved: bool) -> (Cx, App) {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let d = &mut app.s.doc;
+    let s1 = d.add_sketch(solid_engine::Plane::Xy);
+    d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let s2 = d.add_sketch(solid_engine::Plane::Xy);
+    for x in [-20., 20.] { d.sketch_add(s2, solid_engine::Outline::Circle { center: [x, -20.], radius: 5. }).unwrap(); }
+    let e2 = d.extrude(s2, 40.).unwrap();
+    let cut = d.combine(solid_model::CombineMode::Cut, &[e1, e2]).unwrap();
+    let at = [-40., -20., 20.];
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(cut).unwrap()).unwrap();
+    let name = mesh.edge_name(mesh.edge_at(at).unwrap() as usize).unwrap();
+    let chamfer = app.s.doc.chamfer(cut, 1., vec![at]).unwrap();
+    app.s.doc.set_pick_names(chamfer, vec![Some(name)]);
+    let g = app.s.doc.sketch_geometry(s2).unwrap();
+    let circles: Vec<_> = g.curves.iter().filter_map(|(id, c)| match c {
+        solid_engine::Curve::Circle { center, .. } => g.points.iter().find(|p| p.0 == *center).map(|p| (*id, *center, p.1[0])),
+        _ => None,
+    }).collect();
+    assert_eq!(circles.len(), 2);
+    for &(id, centre, x) in &circles {
+        if moved { app.s.doc.sketch_move_point(s2, centre, [x, 0.]).unwrap(); }
+        else if x < 0. { app.s.doc.sketch_remove_curve(s2, id).unwrap(); }
+    }
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    let hole = std::f64::consts::PI * 25. * 20.;
+    let by_hand = if moved { 80000. - 2. * hole - 100. * 0.5 } else { 80000. - hole / 2. - 65. * 0.5 };
+    let body = &app.s.bodies[&chamfer];
+    // The bevel's end on the right circle's curved wall is a little off a square end.
+    assert!(body.current && body.mesh.exact && (body.mesh.volume - by_hand).abs() < 0.01,
+        "{} by hand {by_hand}; {:?}", body.mesh.volume, app.s.failure_text(chamfer));
+    (cx, app)
+}
+
+fn chamfer_ends_elsewhere() -> (Cx, App) { chamfer_on_a_piece(true) }
+fn chamfer_end_face_gone() -> (Cx, App) { chamfer_on_a_piece(false) }
+
+fn rename_box(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Box 1", Field::Name, "Block") }
+fn rename_cut(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Cut 1", Field::Name, "Notches") }
+fn rename_plane(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Plane 1", Field::Name, "Datum") }
+fn rename_sketch_2(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Sketch 2", Field::Name, "Bosses") }
+
+/// The row selected in the tree: the receipt, as the bar shows it.
+fn selected(app: &mut App, cx: &mut Cx, name: &str) -> String {
+    select(app, cx, name).unwrap();
+    app.ui.label(cx, ids!(status)).text()
+}
+fn select_fillet(app: &mut App, cx: &mut Cx) -> String { selected(app, cx, "Fillet 1") }
+fn select_chamfer(app: &mut App, cx: &mut Cx) -> String { selected(app, cx, "Chamfer 1") }
+fn select_sketch_4(app: &mut App, cx: &mut Cx) -> String { selected(app, cx, "Sketch 4") }
+
+const UNHELD_FILLETS: [Named; 4] = [
+    Named { name: "unheld: a Fillet that ends elsewhere, another row renamed", start: g1_fillet, edit: rename_box,
+        has: &["Renamed to Block", concat!("Fillet 1: ", fillet_elsewhere!())], not: &[], own: Some("Block"),
+        panel: &[("Fillet 1", fillet_elsewhere!())] },
+    Named { name: "unheld: a Fillet that ends elsewhere, selected", start: g1_fillet, edit: select_fillet,
+        has: &[fillet_elsewhere!()], not: &["Fillet 1: The edge"], own: None, panel: &[("Fillet 1", fillet_elsewhere!())] },
+    Named { name: "unheld: a Fillet whose end face is gone, another row renamed", start: hole_deleted_fillet, edit: rename_box,
+        has: &["Renamed to Block", concat!("Fillet 1: ", fillet_gone!())], not: &[], own: Some("Block"),
+        panel: &[("Fillet 1", fillet_gone!())] },
+    Named { name: "unheld: a Fillet whose end face is gone, selected", start: hole_deleted_fillet, edit: select_fillet,
+        has: &[fillet_gone!()], not: &["Fillet 1: The edge"], own: None, panel: &[("Fillet 1", fillet_gone!())] },
+];
+
+const UNHELD_CHAMFERS: [Named; 3] = [
+    Named { name: "unheld: a Chamfer that ends elsewhere, another row renamed", start: chamfer_ends_elsewhere, edit: rename_cut,
+        has: &["Renamed to Notches", concat!("Chamfer 1: ", chamfer_elsewhere!())], not: &[], own: Some("Notches"),
+        panel: &[("Chamfer 1", chamfer_elsewhere!())] },
+    Named { name: "unheld: a Chamfer whose end face is gone, another row renamed", start: chamfer_end_face_gone, edit: rename_cut,
+        has: &["Renamed to Notches", concat!("Chamfer 1: ", chamfer_gone!())], not: &[], own: Some("Notches"),
+        panel: &[("Chamfer 1", chamfer_gone!())] },
+    Named { name: "unheld: a Chamfer whose end face is gone, selected", start: chamfer_end_face_gone, edit: select_chamfer,
+        has: &[chamfer_gone!()], not: &["Chamfer 1: The edge"], own: None, panel: &[("Chamfer 1", chamfer_gone!())] },
+];
+
+const UNHELD_SKETCHES: [Named; 4] = [
+    Named { name: "unheld: a sketch and a Fillet that end elsewhere, another row renamed", start: bracket_at_60, edit: rename_plane,
+        has: &["Renamed to Datum", concat!("Sketch 4: ", b1_sketch!()), concat!("Fillet 1: ", b1_fillet!())], not: &[], own: Some("Datum"),
+        panel: &[("Sketch 4", b1_sketch!()), ("Fillet 1", b1_fillet!())] },
+    Named { name: "unheld: a sketch that ends elsewhere, selected", start: bracket_at_60, edit: select_sketch_4,
+        has: &[b1_sketch!(), concat!("Fillet 1: ", b1_fillet!())], not: &["Sketch 4: The edge"], own: None,
+        panel: &[("Sketch 4", b1_sketch!())] },
+    Named { name: "unheld: a sketch whose end face is gone, another row renamed", start: link_line_drawn_again, edit: rename_sketch_2,
+        has: &["Renamed to Bosses", concat!("Sketch 4: ", h1_sketch!())], not: &[], own: Some("Bosses"),
+        panel: &[("Sketch 4", h1_sketch!())] },
+    Named { name: "unheld: a sketch whose end face is gone, selected", start: link_line_drawn_again, edit: select_sketch_4,
+        has: &[h1_sketch!()], not: &["Sketch 4: The edge"], own: None, panel: &[("Sketch 4", h1_sketch!())] },
+];
+
+#[test]
+fn an_unheld_end_is_health_on_a_fillet_in_every_order() { run_named(&UNHELD_FILLETS); }
+
+#[test]
+fn an_unheld_end_is_health_on_a_chamfer_in_every_order() { run_named(&UNHELD_CHAMFERS); }
+
+#[test]
+fn an_unheld_end_is_health_on_a_sketch_in_every_order() { run_named(&UNHELD_SKETCHES); }
 
 fn count_in(caption: &str) -> Option<(usize, usize)> {
     let (_, rest) = caption.split_once(" (")?;

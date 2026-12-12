@@ -13,7 +13,7 @@
 //! | Sketch: an Extrude's, Revolve's, Sweep's or Loft's sketch | either goes | yes |
 //! | A Rib's or a Hole-at-points' sketch | the sketch goes: the feature goes; the feature goes out of a part that stays: the sketch stays, loose where it is, and waits for nothing | yes, or "stays" |
 //! | Face in a lasting name, and each face inside it (its parents) | the row that made the face goes | yes |
-//! | End face of a named edge (an edge's ends; a face's piece borders do not count, the face reunites) | the row that made it goes | yes |
+//! | End face of a named edge (an edge's ends) | the row that made it goes, unless the edge's other stored end is at a face where one of the edge's own faces stops (N-151, the build's own reading: `Makers::excused`) | yes |
 //! | Sketch on a face: its attachment | the body is gone (a finish taken out re-points it) | yes |
 //! | Plane on a face: its support | the body is gone (re-pointed likewise) | yes |
 //! | Sketch or Mirror on a reference plane: its link | the plane goes | yes |
@@ -101,17 +101,38 @@ impl DeletePlan {
     pub fn revision(&self) -> u64 { self.revision }
 }
 
-/// Every row a lasting name depends on: each face and the faces inside it, then for an edge the
-/// faces at its ends. A face name's piece borders are left out: when they go, the face is whole.
-fn named_items(name: &solid_engine::PickName) -> Vec<(Reference, ItemId)> {
+/// Every row a lasting name depends on: each face and the faces inside it, then for an edge
+/// the faces at each end the build would not excuse once they are gone (N-151): an end is held
+/// unless the other stored end is at a face where one of the edge's own faces stops, read from
+/// `makers`, the shapes of the rows (`Document::profile_loops`), beside whether the edge is a rim
+/// of one feature. A face name's piece borders are
+/// left out: when they go, the face is whole.
+///
+/// `gone`, where a deletion is being planned: whether a row goes with the answer. A rim of one
+/// feature (`Document::rim_of_one_feature`) is whole again, and found whole (N-142), only once
+/// every row at its stored ends goes: its ends then hold nothing. Where one of them stays, the
+/// rim stays split and its ends hold as any edge's ends do (review AL, finding 3: three
+/// notches on a rim, the first deleted). Without a deletion, they hold.
+fn named_items(name: &solid_engine::PickName, makers: Option<(&solid_engine::Makers, bool)>, gone: Option<&dyn Fn(ItemId) -> bool>)
+    -> Vec<(Reference, ItemId)> {
     fn walk(face: &solid_engine::SurfaceName, kind: Reference, out: &mut Vec<(Reference, ItemId)>) {
         out.push((kind, face.item));
         for parent in &face.parents { walk(parent, kind, out); }
     }
     let mut out = Vec::new();
     for face in &name.faces { walk(face, Reference::Face, &mut out); }
-    if name.faces.len() >= 2 {
-        for face in name.ends.iter().flatten() { walk(face, Reference::EdgeEnd, &mut out); }
+    if let (Some((makers, rim)), [_, _]) = (makers, name.faces.as_slice()) {
+        let at_end = |k: usize, out: &mut Vec<(Reference, ItemId)>| {
+            for face in name.ends[k].iter().filter(|f| !name.faces.contains(f)) { walk(face, Reference::EdgeEnd, out); }
+        };
+        if let (true, Some(gone)) = (rim, gone) {
+            let mut rows = Vec::new();
+            for k in 0..name.ends.len() { at_end(k, &mut rows); }
+            if rows.iter().all(|&(_, row)| gone(row)) { return out; }
+        }
+        for k in 0..name.ends.len() {
+            if !makers.excused(name, k, None) { at_end(k, &mut out); }
+        }
     }
     out
 }
@@ -169,7 +190,7 @@ impl Document {
         let location = self.cylinder_hole(hole)?;
         let end = mesh.cylinder_end_name(self.cylinder_hole_name(hole)?, location.upper)?;
         let mut rows = Vec::new();
-        for (_, row) in named_items(end) {
+        for (_, row) in named_items(end, None, None) {
             if Some(row) == maker { continue; }
             if !below.contains(&row) { return None; }
             if !rows.contains(&row) { rows.push(row); }
@@ -198,6 +219,12 @@ impl Document {
     /// rows that make that end. A Hole the build has not answered for is taken as measured from
     /// an end any row under it may make.
     pub fn references_measured(&self, id: ItemId, ends: &MeasuredEnds) -> Vec<(Reference, ItemId)> {
+        self.references_given(id, ends, None)
+    }
+
+    /// The references, where a deletion is planned (`gone`: whether a row goes with the answer):
+    /// a rim's ends hold nothing once every row at them goes (`named_items`).
+    fn references_given(&self, id: ItemId, ends: &MeasuredEnds, gone: Option<&dyn Fn(ItemId) -> bool>) -> Vec<(Reference, ItemId)> {
         let Some(item) = self.item(id) else { return vec![] };
         let mut out = Vec::new();
         let stock = item.stock_input();
@@ -209,7 +236,12 @@ impl Document {
         }
         // What it stands on besides its inputs: the same list the history waits on.
         out.extend(item.supports());
-        for name in item.pick_names.iter().flatten() { out.extend(named_items(name)); }
+        if item.pick_names.iter().flatten().any(|n| n.faces.len() == 2 && !n.ends.is_empty()) {
+            let makers = solid_engine::Makers::from_profiles(self.items().iter().map(|i| (i.id, self.profile_loops(i))));
+            for name in item.pick_names.iter().flatten() { out.extend(named_items(name, Some((&makers, self.rim_of_one_feature(name))), gone)); }
+        } else {
+            for name in item.pick_names.iter().flatten() { out.extend(named_items(name, None, None)); }
+        }
         if let Some((_, below)) = self.below_round_hole(item) {
             let rows = ends.get(&id).cloned().unwrap_or(below);
             out.extend(rows.into_iter().map(|row| (Reference::CylinderEnd, row)));
@@ -341,7 +373,7 @@ impl Document {
                     }
                     None
                 });
-                let built_on = self.references_measured(item.id, ends).into_iter().any(|(kind, other)| {
+                let built_on = self.references_given(item.id, ends, Some(&|row| gone.contains(&row))).into_iter().any(|(kind, other)| {
                     if kept.contains(&(kind, other)) && !lost.contains(&(kind, other)) { return false; }
                     if kind == Reference::CylinderEnd && gone.contains(&other) { measured.insert(item.id); }
                     if kind.needs_body() { whole(&gone, other) } else { gone.contains(&other) }

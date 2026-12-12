@@ -699,16 +699,84 @@ impl State {
         Some(seed.id)
     }
 
-    /// The entries this row made that its last build left out because they have nothing to
-    /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
-    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
+    /// What a row's last build says of it beside its volume, as the row's suffix and the words
+    /// for its panel and the status ([`State::counted`]).
+    pub(super) fn row_notes(&self, id: ItemId) -> Option<(String, String)> {
+        self.copies_cut(id)
+    }
+
+    /// The words for each stored edge of this row (a Fillet's, a Chamfer's, a sketch's line)
+    /// that its build found with an end it was picked at no longer at it (N-162), from the
+    /// row's own body or, for a sketch, from a body built on it. None while the row has failed
+    /// (its failure speaks) or is switched off.
+    pub(super) fn unheld_end_words(&self, id: ItemId) -> Option<String> {
+        self.unheld_notice(id).map(|(_, words)| words)
+    }
+
+    /// [`State::unheld_end_words`], with the row's caption (N-180): "ends elsewhere" where an
+    /// end of any of its edges has a face still made, else "end face gone". The engine reports
+    /// the kind.
+    fn unheld_notice(&self, id: ItemId) -> Option<(&'static str, String)> {
+        let item = self.doc.item(id)?;
+        if item.suppressed || self.failures.contains_key(&id) { return None; }
+        let own = match self.bodies.get(&id) {
+            Some(body) if body.current => Some(&body.mesh.unheld_ends),
+            Some(_) => return None,
+            None => self.nested_measures.get(&id).map(|m| &m.unheld_ends),
+        };
+        let mine = |ends: &Vec<solid_engine::UnheldEnd>| ends.iter().any(|u| u.owner == id);
+        let ends = own.or_else(|| {
+            // A sketch has no body of its own: a body built on it carries its lines.
+            self.bodies.values().filter(|b| b.current).map(|b| &b.mesh.unheld_ends)
+                .chain(self.nested_measures.values().map(|m| &m.unheld_ends)).find(|e| mine(e))
+        })?;
+        let mut words: Vec<String> = Vec::new();
+        let mut elsewhere = false;
+        for end in ends.iter().filter(|u| u.owner == id) {
+            let Some(w) = self.doc.unheld_end_words(end, true) else { continue };
+            elsewhere |= end.ends_elsewhere();
+            if !words.contains(&w) { words.push(w); }
+        }
+        if words.is_empty() { return None; }
+        let kind = if elsewhere { "ends elsewhere" } else { "end face gone" };
+        // The door (N-171, 2; N-176, 2): a Fillet's or a Chamfer's is Return in Edges; a
+        // sketch's, Replace Reference on its line with the same edge. Each keeps the edge as it
+        // is now, and the row is plain after it.
+        let door = match item.kind {
+            Kind::Fillet { .. } | Kind::Chamfer { .. } => ". Open Edges and press Return to keep it as it is now",
+            Kind::Sketch(_) => ". Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
+            _ => "",
+        };
+        Some((kind, words.join(". ") + door))
+    }
+
+    /// The row's suffix and the words for its panel and the status ([`State::counted`]).
     pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
         self.counted(id).map(|count| (count.caption, count.words))
     }
 
-    /// The row's count as `copies_cut` makes it, classed where it is made (N-165): short when
-    /// fewer were cut than the row makes or a copy was left out, from the counts, not the words.
+    /// The row's note as `copies_cut` makes it, classed where it is made (N-165): its count
+    /// ([`State::counted_copies`]) and a stored edge it follows found with an end it was picked
+    /// at no longer at it ("ends elsewhere", or "end face gone" where no face of that end is
+    /// made any more: N-162, N-180). A row with both says both. An edge that ends elsewhere or
+    /// whose end face is gone is health: `short` (N-165's first kind).
     pub(super) fn counted(&self, id: ItemId) -> Option<Counted> {
+        let count = self.counted_copies(id);
+        let unheld = self.unheld_notice(id);
+        match (count, unheld) {
+            (count, None) => count,
+            (None, Some((kind, words))) => Some(Counted { caption: kind.into(), words, short: true }),
+            (Some(count), Some((kind, words))) => Some(Counted {
+                caption: format!("{}, {kind}", count.caption), words: format!("{}. {words}", count.words), short: true,
+            }),
+        }
+    }
+
+    /// The entries this row made that its last build left out because they have nothing to
+    /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
+    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ..."); short when
+    /// fewer were cut than the row makes or a copy was left out, from the counts, not the words.
+    fn counted_copies(&self, id: ItemId) -> Option<Counted> {
         let item = self.doc.item(id)?;
         if item.suppressed || self.doc.repeats_nothing(id) { return None; }
         let failed = self.failures.get(&id);

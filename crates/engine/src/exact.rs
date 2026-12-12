@@ -333,6 +333,7 @@ impl Exact {
         if !named_faces.is_empty() { mesh.item_frames = solid.item_frames(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let up = solid.display_up();
+        mesh.makers = Some(Arc::new(crate::edge_match::Makers::from_tags(&origins.tags)));
         let owners: HashMap<_,_> = origins.tags.iter().map(|t| (t.item,&t.label)).collect();
         let mut vertical = HashMap::new();
         for face in &properties.faces {
@@ -362,6 +363,7 @@ impl Exact {
         mesh.fitted = crate::digits::fitted_trims(&properties.edges, &properties.faces, &properties.cylinders, [lo, hi]);
         for face in properties.faces {
             mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new(), straight_trims: Vec::new() });
+            mesh.quadric.push(matches!(face.kind, "cone" | "sphere") || properties.cylinders.contains_key(&face.id));
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
             }));

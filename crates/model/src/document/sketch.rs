@@ -157,6 +157,10 @@ impl Sketch {
     fn curve(&self, id: CurveId) -> Option<Curve> {
         self.curves.iter().find(|(k, _)| *k == id).map(|(_, c)| *c)
     }
+    /// Whether curve `id` is a whole circle (Delete's bar reads a rim by it, N-151).
+    pub(crate) fn is_circle(&self, id: CurveId) -> bool {
+        matches!(self.curve(id), Some(Curve::Circle { .. }))
+    }
     fn outline(
         &self,
         g: &SketchGeometry,
