@@ -369,3 +369,19 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   in `relations.rs`, part 2 repairs C. Fourth read: review AO.
 - **At work, five:** `port1` (Opus); `arc1` round 2, review AL, `testtime1`, `points1`
   round 4 (Codex). One Opus, four Codex: the reads that follow are Opus's.
+
+## State at 10:30 by the clock: review AL's third read of `refgone2` not clean (N-223); round 4 ruled as three designs
+
+- **Review AL, third read** (Codex; 09:10 to 10:26): `review-al-refgone2-third-read.md`,
+  `review-al-refgone2-third-read-report.md`, sixteen parts in `review-al-3-parts/` (kept
+  as `.solid.unchecked`: `old-after` and `old-before` were written by an older model on
+  purpose). Three steps back from `main`: Delete leaves out a Chamfer where a later notch
+  is switched off; Edges says each sentence twice for three picks; "The the edge between"
+  on a file of an older build. Nothing of round 3 is merged.
+- **N-223:** Delete names a dependent wherever it is not sure; one record of an edge's
+  unheld ends and one function for its sentences; stored text of unknown form is quoted,
+  not dressed. A row rolled back is live (N-214's first ruling corrected).
+- **`refgone2`, round 4:** the Opus engineer resumed at 10:31 with
+  `refgone2-followup-3.md`; narrow runs; hands back by 15:30. Fourth read: review AL.
+- **At work, five:** `port1`, `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`,
+  `points1` round 4 (Codex).
