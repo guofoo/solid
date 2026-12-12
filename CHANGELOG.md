@@ -59,8 +59,12 @@ run on its branch by an engineer who did not write it before it merges (decision
   failure, for as long as it is so (a reopened file says it too): the row reads "Fillet 1
   (ends elsewhere)", and its panel "Extrude 1 edge (Line 4 / Line 5) no longer ends at the
   end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is
-  rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now", the
-  status the same after the row's name; the slot's sketch, "... where it was picked; the
+  rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now". The
+  status says it as health (N-165), as it says a count short of its total: after any other
+  row's command, once, after that command's receipt and by the row's name ("Renamed to
+  Datum. Sketch 4: ... Fillet 1: Extrude 1 edge ..."), at every take for as long as it
+  stands; in the receipt of the row's own command, its selection or Edges, once, and not
+  again after it (with `main`'s status merged in, entering Edges said it twice). The slot's sketch, "... where it was picked; the
   edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same
   edge to keep it as it is now". The same for G1 (44 mm, "no longer ends at the side of
   Extrude 2 along Circle 1") and for a boss's rim on a web made wider than the boss (review
@@ -92,7 +96,9 @@ run on its branch by an engineer who did not write it before it merges (decision
   too, and any edge taken away and clicked again is stored so at Return; it does so too
   where the Fillet then cannot be built (the row fails for that reason, with the edge
   kept). The row is plain after it, the volume the same, and one Undo brings the old name
-  and the notice back. A sketch's door is in the sketch: Edit Sketch, click the projected
+  and the notice back. An answer to Return that the document refuses ("The feature could
+  not use those edges") now ends Edges as every other answer does; before, Edges stayed
+  open, waiting for an answer that had come (no gesture on the window is known to reach it). A sketch's door is in the sketch: Edit Sketch, click the projected
   line, Replace Reference in the sketch's toolbar, click the same edge: "Reference updated
   to ...", the row plain, the volume the same. Release Reference clears it too, and frees
   the line from the edge (the sketch gains degrees of freedom). The row's panel
@@ -178,11 +184,25 @@ run on its branch by an engineer who did not write it before it merges (decision
   AG's steps (H2), by Edges and Return alone, and where the Fillet then cannot be built.
   With the notice taken out, these fail, and the window's tests of the row's suffix and
   words and of the doors; with N-176's "same end under another name" put back, F1's cell,
-  H1's cell and the sketch's door, the two notch cells, the engine's own test and the
-  Fillet's door for the second kind fail; with the second kind's words out, F1's cell, H1's,
-  the hole deleted, the two notch cells, the row's words on the hole deleted, Edges' count
-  and the Fillet's door for the second kind fail; with the failed row's words out, the
-  failed Fillet's Edges test fails. Over the 851 tracked parts, 6 say a notice, the same
+  H1's cell and the sketch's door, the two notch cells, the engine's own test, the Fillet's
+  door for the second kind and the status's two cells of the Chamfer whose end face is gone
+  fail; with the second kind's
+  words out, F1's cell, H1's and the sketch's door, the hole deleted, the two notch cells,
+  the row's words on the hole deleted, Edges' count, the Fillet's door for the second kind
+  and the status's four cells of a Fillet's and a Chamfer's end face gone fail; with the
+  failed row's words out,
+  the failed Fillet's Edges test fails. The status (`status1`'s table,
+  `app/src/refresh/tests/health_table.rs`) holds the notice as health in every order of the
+  builds' answers: a Fillet, a Chamfer and a sketch, each in both kinds, after another row's
+  rename (said once, by the row's name) and, but for the Chamfer that ends elsewhere, after
+  the row's own selection (said once, in the receipt), with the row's panel read after each;
+  with the notice not classed as health, the Fillet's and the Chamfer's rename cells fail
+  (22 faults for each pair); with the notice left out of the row's note, every cell of the
+  Fillet and of the Chamfer (88 and 66 faults; the sketch's cells were not run so). Edges' count test holds Edges' receipt: with its hold taken out, the bar says
+  the notice twice and the test fails. The refusal is held by a cell of its own, which fails
+  with Edges left open; the kept edge's test now reads the stored name as soon as the answer
+  is taken, and with `kept()` made to send the names as stored it fails there, at once, the
+  bar reading "The feature could not use those edges". Over the 851 tracked parts, 6 say a notice, the same
   six as before: five end elsewhere (the bracket at 60 twice, G2 at 60, G1 and its Box
   form) and one has its end face gone (the hole deleted); none is a part nobody edited.
 - *Left as known*. A reference whose two ends are both silent is refused where two pieces
