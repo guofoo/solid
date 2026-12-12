@@ -385,6 +385,20 @@ this piece, 2026-12-11; the part and its volume are right).
   calls). If the check would take more, the close keeps the typed length
   and says the closing side “was not squared”. Unconnected curves and
   mechanisms that share only a fixed point do not count toward the limit.
+- **Known problem: the check runs on the window's own thread and costs time there in a
+  big sketch** (review AM's fourth read, decision N-220; the UI thread's time across the
+  closing Return, this build against v0.34.2 as tagged, same file, same keys). A rectangle
+  closed on the middle arc of 63 arcs: 1.1 to 1.2 s against 0.7 to 0.9. An outline of 32
+  free corners in a sketch of 63 curves: 0.7 s against 0.06. The worst case found within
+  the limit, that middle arc made Equal to eight more (31 connected free points, 62
+  drags): 3.1 s against 0.7 to 0.8, with the window not answering meanwhile. A small sketch
+  does not show it (a chain with 16 connected free points checks in about a thousandth of
+  a second, by its engineer's count). A sketch of 90 curves or more is solved on the worker
+  as before: the window stays live, and the worker takes 3.3 s of processor time where it
+  took 0.44. Over the limit
+  (33 connected free points) the close costs what it did and keeps the typed length. To
+  be repaired in v0.34.4: the close goes to the worker by the work it will take, not by
+  the count of curves alone.
 - **Known limit.** On any chain the cue predicts the direction and the move before
   the solve. It can say “vertical” or “horizontal” where the receipt says “was not
   squared”, even with no tie, for example with an earlier Alt side followed by a

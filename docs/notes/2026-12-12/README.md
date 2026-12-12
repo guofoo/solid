@@ -331,3 +331,18 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `App::status`; the pending note is the thing to break.
 - **At work, five:** `port1`, reviewer AM, review AO (Opus); `arc1` round 2, review AL
   (Codex).
+
+## State at 09:47 by the clock: `close2` merged for v0.34.3 on a clean fourth read (N-220)
+
+- **Review AM, fourth read** (Opus; 09:12 to 09:44): `review-am-close2-fourth-read.md`,
+  `review-am-close2-fourth-read-figures.txt`. **Clean.** The one step back is the UI
+  thread's time on a closing Return in a big sketch (1.1 s against 0.7; 3.1 s in the worst
+  case found).
+- **Merged:** `main` at `1c7790d3` (merge of `close2` `6d67e980`); the tree the reviewer
+  read, but for documents. The changelog's piece now lists the cost with its figures.
+- **`closework1`** added to v0.34.4 in the roadmap: the close goes to the worker by the
+  work it will take; three truth cells for the walk.
+- **In v0.34.3 so far:** `smalls1`, `refgone2` (second read), `close2`.
+- **Next for `points1` and `arc1`:** each merges `main` and resolves in `relations.rs`
+  against `close2`, and its reviewer reads the resolution.
+- **At work, four:** `port1`, review AO (Opus); `arc1` round 2, review AL (Codex).
