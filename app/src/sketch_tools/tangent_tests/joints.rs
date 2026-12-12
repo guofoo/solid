@@ -3,7 +3,7 @@
 use super::*;
 use solid_engine::SketchGeometry;
 
-fn check_joints(g: &SketchGeometry, expected: &[Constraint]) {
+pub(super) fn check_joints(g: &SketchGeometry, expected: &[Constraint]) {
     let got: Vec<_> = g
         .constraints
         .iter()
@@ -36,7 +36,7 @@ fn check_joints(g: &SketchGeometry, expected: &[Constraint]) {
     }
 }
 
-fn volume(mut doc: Document, id: ItemId, length: f64, radius: f64) {
+pub(super) fn volume(mut doc: Document, id: ItemId, length: f64, radius: f64) {
     let body = doc.extrude(id, 10.).unwrap();
     let mesh = MeshEngine::new()
         .build_within(&doc.tagged_solid_of(body).unwrap(), crate::worker_failures::GATE_WAIT)
@@ -206,6 +206,9 @@ fn near_line() {
 #[test]
 fn direction_limit_scales_with_side() {
     // Bracket the loss measured in the direction trial for a 20 mm run.
+    // N-228: with the prediction disabled AP found that this end keeps
+    // the rows (but has an extra freedom). This is the cue's conservative
+    // limit, not the nearest end the build can store.
     assert!(!near_line_cell(37., 30., 0.001, true));
     assert!(near_line_cell(37., 30., 0.01, true));
     for length in [3., 30., 300.] {
