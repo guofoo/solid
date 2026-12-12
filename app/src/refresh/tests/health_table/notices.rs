@@ -2,7 +2,8 @@
 //! a warning with no count, so read the row's panel as well. Never ask the
 //! status for its classification or its list of notices. A row the tree shows
 //! "ends elsewhere" or "end face gone" (N-180) is a notice of the same kind, under
-//! the same cap of three and in the same tree order (N-201).
+//! the same cap of three and in the same tree order (N-201). A repeat the tree shows "(X is
+//! suppressed)" is a state, as "(suppressed)" is, and no notice (seed1, N-203).
 use super::*;
 use solid_model::{CombineMode, Kind, Plane3};
 
@@ -31,6 +32,11 @@ fn panel_warning(s: &State, id: ItemId, caption: &str) -> Option<String> {
             None => Some(words),
         };
     }
+    // A repeat whose caption carries no count and no state `check` knows: whatever its panel
+    // says is a notice (a count would be on the tree), so a mark this table does not list as a
+    // state is held to the bar's rules for a notice.
+    if matches!(item.kind, Kind::Pattern { .. } | Kind::Mirror { .. }) && count_in(caption).is_none()
+        && !caption.contains(" (not exact") { return Some(words); }
     s.repeat_notice(id).map(|_| words)
 }
 
@@ -64,7 +70,10 @@ pub(super) fn check(app: &App, status: &str) {
         // the tree's caption shows it.
         let unheld = caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
         if !unheld && !matches!(item.kind, Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. } | Kind::Hole { .. }) { continue; }
-        let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed")
+        // seed1 (N-203): "(X is suppressed)", a repeat with nothing to repeat because X below it
+        // is switched off, is a state the designer chose, as "(suppressed)" is: no notice.
+        let idle = caption.starts_with(" (") && caption.ends_with(" is suppressed)");
+        let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed") && !idle
             && !caption.starts_with(" (waiting") && !matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
         let warning = eligible.then(|| if unheld { Some(unheld_warning(s, row.id, &row.name)) } else { panel_warning(s, row.id, &row.name) }).flatten();
         let prefix = format!("{}: ", item.name);

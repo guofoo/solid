@@ -199,7 +199,8 @@ impl State {
     /// What the panel says about a combination: the density its mass uses, and what the last
     /// build of it found. Lasting, so not repeated in the status after every edit.
     pub(super) fn combination_notice(&self, id: ItemId) -> Option<String> {
-        self.notices(id, true)
+        // A repeat whose chain has a row switched off says why it makes nothing (seed1, N-203).
+        self.idle_words(id).or_else(|| self.notices(id, true))
     }
 
     /// What the status says of a combination after it is built or selected: only what the

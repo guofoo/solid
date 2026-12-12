@@ -214,7 +214,9 @@ impl State {
             };
             return Some(format!("{left_out}. Every other feature {heading} is built"));
         }
-        if others.iter().any(|r| !matches!(r.mark, Mark::Built | Mark::Suppressed | Mark::RolledBack)) {
+        // A repeat idle because a row of its chain is switched off reads as it did before its
+        // mark (seed1, N-203): the row below it that is off makes " that is not suppressed".
+        if others.iter().any(|r| !matches!(r.mark, Mark::Built | Mark::Suppressed | Mark::RolledBack | Mark::Idle(_))) {
             return Some(left_out);
         }
         let heading = match self.rollback.filter(|_| others.iter().any(|r| r.mark == Mark::RolledBack)).and_then(|anchor| self.doc.item(anchor)) {

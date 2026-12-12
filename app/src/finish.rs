@@ -264,10 +264,15 @@ impl State {
         if !value {
             if let Err(reason) = self.doc.check_enable_copies(id) { return reason; }
         }
+        let idle = self.idle_repeats();
         self.doc.set_suppressed(id, value);
         // The receipt's own row (N-165, point 4).
         self.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.receipt_holds.get() });
-        message
+        // The repeats this leaves with nothing to repeat (seed1, N-203); enabling says what it did.
+        match self.idle_receipt(&idle, Some(id)).filter(|_| value) {
+            Some(idle) => format!("{message}. {idle}"),
+            None => message,
+        }
     }
 
     pub(super) fn remove_feature(&mut self) -> String {

@@ -14,6 +14,10 @@ pub(crate) enum Mark {
     Waiting(ItemId),
     /// "(checking)": a failure not yet known to be its own.
     Checking,
+    /// "(X is suppressed)": a feature repeat otherwise whole that repeats nothing because X, the
+    /// nearest row of its chain below it, is switched off (seed1, N-203). A state the designer
+    /// chose, as "(suppressed)" is: not health.
+    Idle(ItemId),
     /// "(failed ...)".
     Failed,
     /// Its body is being built (the row's note says so).
@@ -80,6 +84,7 @@ impl State {
                 || self.failed_input(item.id).is_some() { return Mark::Checking; }
             return Mark::Failed;
         }
+        if let Some(off) = self.doc.repeats_nothing_for(item.id) { return Mark::Idle(off); }
         if self.feature_building(item) { Mark::Building } else { Mark::Built }
     }
 
@@ -115,6 +120,7 @@ impl State {
                     Mark::Suppressed => format!("{} (suppressed)", item.name),
                     Mark::Waiting(cause) => format!("{} (waiting for {})", item.name, self.doc.item(cause).map_or("", |c| c.name.as_str())),
                     Mark::Checking => format!("{} (checking)", item.name),
+                    Mark::Idle(off) => format!("{} ({} is suppressed)", item.name, self.doc.item(off).map_or("", |o| o.name.as_str())),
                     Mark::Failed => {
                         let failure = &self.failures[&item.id];
                         if let Some(why) = failure.given_up() { format!("{} (failed: {why})", item.name) }
