@@ -500,3 +500,11 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `points1b`.
 - **At work, four:** `testtime1`, review AQ, `arc1` round 3, review AL (all Codex). One
   place free, for an Opus worker.
+
+## State at 12:20 by the clock: `seed1` started (N-233)
+
+- **`seed1`** (Opus engineer, started at 12:20): `.worktrees/v016`, branch `seed1` from
+  `main` `182f07a2`; brief `seed1-brief.md`; scratch `scratchpad/seed1/`. Hands back by
+  15:30 with what is done; resumed after the release check.
+- **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
