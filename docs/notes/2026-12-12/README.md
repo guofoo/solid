@@ -408,3 +408,18 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   merge `592ef3dd` (`main` `eccac7eb` and `1c34c2b1`); its report will be `report-4.md`.
 - **At work, five:** `refgone2`'s engineer, review AO (Opus); `arc1` round 2,
   `testtime1`, review AQ (Codex).
+
+## State at 11:09 by the clock: `arc1` round 2 handed back and in its second read (N-226)
+
+- **`arc1`, round 2** (Codex; ended 11:07): `arc1-handback-codex-2.md`. Head `07a9bbcb`.
+  The far joint gets its Tangent; an end too near the tangent line is refused. The app's
+  crate without the status tables 1,058 passed in 1,018 s; the model's whole crate 861.
+- **Second read:** review AP (Opus, resumed at 11:09), `.worktrees/v019` at `07a9bbcb`
+  (the branch's head: a trial merge with `main` conflicts in `relations.rs` since `close2`).
+- **N-226:** the refusal near the line is a formula predicting the solver; ruled that the
+  click is decided by the chain's trial, the formula at most a hint for the hover.
+- **Next for `arc1`:** one merge of `main` (with `points1` in it or not, as review AO's
+  fourth read decides), the ruling above, and what review AP finds; then AP reads the
+  resolution.
+- **At work, five:** `refgone2`'s engineer, review AO, review AP (Opus); `testtime1`,
+  review AQ (Codex).
