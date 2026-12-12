@@ -70,3 +70,20 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Left of the port:** the records commit, the merge of `main`, the final whole run, the
   Codex review, my N-085 comparison.
 - **At work, five:** as at 00:15.
+
+## State at 01:01 by the clock: N-199 corrected (N-200); the port's final whole run is going
+
+- **`port1`'s engineer** (a message shortly before this entry): records commit `5282a742`;
+  `main` merged (`078821b9`, no conflict); the final whole run started at 01:00 under
+  four threads; the hand-back follows when it ends.
+- **N-200, a correction of mine:** the coarse volume of rows 8 and 9 is what the window
+  writes of the stand-in mesh until the exact body arrives ("about 900" on both
+  platforms for the first cone; "about 1500" old, "about 1000" new for the second);
+  afterwards 861.017 and 1,446.274 on both. What I told the owner at 00:26 was too
+  strong, and I have said so. The platform's mesh is still worse (an STL of the stand-in:
+  862.18 old, 864.77 new; 1,450.17 old, 1,464.11 new).
+- **Row 14's line:** a staircase that snaps settles twice an edit on both platforms; CPU
+  39.59 s old against 1.48 s new.
+- **Next for the port:** its hand-back, then a Codex reviewer in a worktree under
+  `.worktrees/new/` (the updated platform), and my comparison of the kernel's tests and
+  the volume table (N-085).
