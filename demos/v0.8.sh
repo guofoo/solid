@@ -594,7 +594,7 @@ press "Distance Point 1 to Line 2 = 60 mm"
 expect_status "Distance Point 1 to Line 2 = 60 mm"
 expect_field "$VALUE_FIELD" value 60
 enter_field "$VALUE_FIELD" 70
-expect_status "Distance Point 1 to Line 2 = 70 mm. Sketch 1 is fully constrained. Line 2 moved 10 mm to make room for Distance Point 1 to Line 2. Fix it to hold it."
+expect_status "Distance Point 1 to Line 2 = 70 mm. Sketch 1 is fully constrained. Line 2 moved 10 mm to make room for Distance Point 1 to Line 2."
 expect_rows "$ROWS_70"
 expect_outlines "2 closed outlines, area 2624.257 mm2"
 press "Finish Sketch"
@@ -633,7 +633,7 @@ step "7 Sketch Front: a 10 x 10 square from (40,20) to (50,30) with Line, a Cent
 
 CHECK="8 revolve about the centreline"
 press "Finish Sketch"
-expect_status "Sketch 2: 1 closed outline and 1 path. Extrude makes a body from it"
+expect_status "Sketch 2: 1 closed outline and 1 centreline. Extrude makes a body from it"
 press Revolve
 expect_status "Created Revolve 1"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, Part 2, >Revolve 1, >>Sketch 2" tree

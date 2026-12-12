@@ -484,16 +484,13 @@ impl App {
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
                     let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
-                    params.push(("From end", finish::cylinder_coordinate(from_end)));
-                    params.push(("Angle", finish::cylinder_coordinate(place.angle)));
+                    params.extend(crate::fields::shown::radial_hole(from_end, self.s.cylinder_hole_angle(item.id).unwrap_or(place.angle)));
                     params.extend(finish::hole_spec::fields(*spec, *diameter));
                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
                     let edges=self.s.doc.hole_edge_distances(item.id);
                     let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
-                    for (i,label) in (if edges.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]}).into_iter().enumerate() {
-                        params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
-                    }
+                    params.extend(crate::fields::shown::hole_place(uv, edges.is_some()));
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 }
                 if let Some(end) = standalone_end { params.push(("End", end.into())); }
@@ -661,11 +658,12 @@ impl App {
             if !sketching && attached {
                 self.refresh_face_placement(cx,item.id);
             } else if !sketching {
-                for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-                    self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+                let [x, y, z, a, b, c] = crate::fields::shown::placement(item.position, item.rotation);
+                for (i, (field, text)) in [(ids!(pos_x), x), (ids!(pos_y), y), (ids!(pos_z), z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Position(i), text);
                 }
-                for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-                    self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+                for (i, (field, text)) in [(ids!(rot_x), a), (ids!(rot_y), b), (ids!(rot_z), c)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Rotation(i), text);
                 }
             }
         }
@@ -686,10 +684,10 @@ impl App {
         let frame = self.s.plane_frame(id).or_else(|| self.s.doc.base_plane_sketch_frame(id))
             .or_else(|| self.s.sketch_frames.get(&id).copied());
         let (p,r) = frame.map_or((item.position,item.rotation), |f| (f.position,f.rotation));
-        for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
-            .into_iter().zip(p.into_iter().chain(r)) {
+        for (field,text) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
+            .into_iter().zip(crate::fields::shown::placement(p, r)) {
             // Attached placement fields are read-only.
-            self.publish_panel_text(cx, field, None, &show_number(value));
+            self.publish_panel_text(cx, field, None, &text);
         }
     }
 
@@ -711,12 +709,13 @@ impl App {
         if let Some(guide) = guide {
             // A version-38 distance is displayed in the exact datum once the input
             // arrives. Preserve any text the person has started typing meanwhile.
-            let value = finish::cylinder_coordinate(guide.measured.from_end);
+            let [(_, value), _] = crate::fields::shown::radial_hole(guide.measured.from_end, guide.measured.angle);
             if self.s.shown_fields.iter().any(|(key, _, shown)| *key == live_id!(param2) && *shown != value) {
                 self.show_field(cx, ids!(param2), Field::Size(2), value);
             }
             self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
-            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", guide.zero_direction));
+            let angle = self.s.props_item.and_then(|id| self.s.cylinder_hole_angle(id)).unwrap_or(guide.measured.angle);
+            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &crate::fields::shown::radial_angle_words(angle, &guide.zero_direction));
         }
         let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
             .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))

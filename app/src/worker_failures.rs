@@ -105,7 +105,10 @@ mod tests {
             app.s.accept_body(stock, MeshEngine::new().build(&recipe));
             let (command, (release, woke)) = match index {
                 0 => {
+                    // An edge picked: Fillet acts at once only on picked edges (smalls1 item 1).
+                    let middle = app.s.bodies[&stock].mesh.edge_info[0].middle;
                     app.s.set_input_rows(vec![stock]);
+                    app.s.set_input_parts(vec![crate::PickedPart { body: stock, part: solid_viewport::Part::Edge(0), point: middle, normal: [0.; 3] }]);
                     (Command::Finish(Finish::Fillet), blocked_worker(&mut app.s.modifier_worker))
                 }
                 1 | 2 => {

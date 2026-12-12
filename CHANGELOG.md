@@ -8,6 +8,48 @@ The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst f
 sketch that calls an edge of the part "gone". No new command. Each piece below is read and
 run on its branch by an engineer who did not write it before it merges (decision N-101).
 
+**The properties panel, edge picks and sketch feedback** (smalls1, by-hand sessions 11 and 12,
+decisions N-157, N-166 and N-178)
+
+- With a part or a feature row selected, Chamfer and Fillet wait for edges. The prompt names the
+  part that Return will act on. For example, "Chamfer: click the edges. Return takes every edge
+  of Part 1". Escape cancels without an undo step. Already selected edges are used immediately.
+  A face selected first still leaves the tool waiting for edges.
+- A healthy plane or sketch no longer suggests a repair. Use Pick stays available to move a
+  sketch from a base plane onto a face. A failed row with a lost pick keeps its repair advice.
+  The engine identifies failures by kind, so a Hole that removes the entire body asks for a
+  smaller diameter, and an oversized Chamfer asks for a smaller size. An unclassified failure
+  still gets pick advice where the row accepts a new pick. This can suggest a pick even when
+  the problem is a size.
+- Length and angle fields show up to six decimal places without trailing zeros. Depths of
+  20.00002 and 19.9996 now look different. A sketch dimension's Value keeps all its digits.
+  The field table exercises the formatters. Additional tests read the inputs for ordinary and
+  attached placement, a sketch point, section Offset and Hole coordinates. They check the
+  worker's reply and the panel refresh separately. Restoring the old formatting at the sites
+  in review AJ's diff fails all nine panel tests. The radius and section demos now expect
+  12.34567 and 8.201903 respectively.
+- On a round face, the Hole's Angle field and its explanation agree. A pick whose maker is
+  unknown is described by its part or cleared once the tool consumes it. The part panel omits
+  the last row's hole count. Counts stay on the rows because a repeat can include its seed.
+- A sketch reports displaced centrelines and the reference geometry a typed dimension moved.
+  This includes the centre of a circle or arc when its radius or diameter changes, the second
+  point of a distance and the reference line for an angle or a distance or diameter to a line.
+  The advice to Fix appears only when the moved geometry still has a freedom. Corners use the
+  length format. A finished sketch counts centrelines separately from paths.
+- The status tests compare combination and repeat warnings with the tree and row panels as
+  answers arrive (N-175). Selecting a short Hole row gives its count once without repeating
+  its name. Four and five Unions whose bodies are apart show the first three warnings and
+  count the rest. A Mirror coincident with its seed reports that the copies add no material.
+  The enclosure's original D cases have full counts. A new D case checks that New's question
+  stays alone while Hole 1 reaches 4 of 5. The sketch cue beside a short count also checks
+  that hold.
+
+Known limits remain. A clicked position can show all six decimals. A length edit reports moved
+centrelines only. Drawn corners can move silently, even on another side of the profile. A feature Mirror
+stays beside its seed so it repeats the intended feature (N-050). The earlier investigation
+could not reproduce the extra Undos for a dimension edit. Relation names in sketch receipts
+can still differ from the panel.
+
 ## v0.34.2: repairs (2026-12-08)
 
 The repairs that missed v0.34.1's cut, most of them in the sketcher. No new command. Each

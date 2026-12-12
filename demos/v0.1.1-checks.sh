@@ -321,7 +321,7 @@ start_app "$OUT/field.solid"
 press Cylinder
 enter_field 1 12.34567
 expect_status "Radius 12.346 mm"
-expect_field 1 radius 12.346
+expect_field 1 radius 12.34567
 press Save
 expect "the title" "field.solid - Solid" title
 cp "$OUT/field.solid" "$OUT/field-saved.solid"

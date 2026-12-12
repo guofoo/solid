@@ -285,11 +285,21 @@ impl State {
             return format!("{name} is empty. Its feature needs this sketch");
         }
         let noun = if n == 1 { "outline" } else { "outlines" };
-        let count = self.doc.sketch_paths(e.id).len();
-        let paths = match count {
-            0 => String::new(),
-            1 => " and 1 path".into(),
-            _ => format!(" and {count} paths"),
+        // A centreline is said as a centreline, not as a path (smalls1 item 10c: "5 closed
+        // outlines and 1 path" for a plate whose one open chain was its centreline).
+        let all_paths = self.doc.sketch_paths(e.id);
+        let centreline = |path: &Vec<solid_engine::CurveId>| path.iter().all(|&c| s.is_construction(c)
+            && s.curves.iter().any(|&(id, curve)| id == c && matches!(curve, solid_engine::Curve::Line { .. })));
+        let centrelines: usize = all_paths.iter().filter(|p| centreline(p)).map(Vec::len).sum();
+        let count = all_paths.iter().filter(|p| !centreline(p)).count();
+        let plural = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+        let extras: Vec<_> = [(count, "path", "paths"), (centrelines, "centreline", "centrelines")].into_iter()
+            .filter(|(n, ..)| *n > 0).map(|(n, one, many)| plural(n, one, many)).collect();
+        let paths = match extras.as_slice() {
+            [] => String::new(),
+            [one] => format!(" and {one}"),
+            [a, b] => format!(", {a} and {b}"),
+            _ => unreachable!(),
         };
         if let Some(warning) = extrude_warning(&self.doc.profile_of(e.id).unwrap()) {
             return format!("{name}: {n} closed {noun}{paths}. {warning}");

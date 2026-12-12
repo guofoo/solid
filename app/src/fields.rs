@@ -14,6 +14,61 @@ pub(crate) fn show_number(v: f64) -> String {
     text
 }
 
+/// A length or an angle in a panel's field: the stored number in the shortest text that reads
+/// back as the same stored number, to at most six decimals, with no trailing zeros (smalls1
+/// item 4: "20" for 20, "20.00002" for 20.00002, "19.9996" for 19.9996, where the field read
+/// "20" for all three). The one function for every such field; a status or a receipt keeps its
+/// own three decimals ([`show_number`]).
+pub(crate) fn field_number(v: f64) -> String {
+    let shortest = format!("{v}");
+    let decimals = shortest.split_once('.').map_or(0, |(_, d)| d.len());
+    let mut text = if decimals <= 6 && !shortest.contains('e') { shortest } else {
+        let mut text = format!("{v:.6}");
+        while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) { text.pop(); }
+        text
+    };
+    if text == "-0" { text = "0".into(); }
+    text
+}
+
+/// The fields a panel shows that are not made by a row kind's own builder, each by
+/// [`field_number`], so that the table of fields reaches them all (review AJ F2: twelve such
+/// sites could go back to three decimals with the table green).
+pub(crate) mod shown {
+    use super::field_number;
+
+    /// A part's or an attached sketch's placement: X, Y, Z, then the three rotations.
+    pub(crate) fn placement(position: [f64; 3], rotation: [f64; 3]) -> [String; 6] {
+        let [x, y, z] = position.map(field_number);
+        let [a, b, c] = rotation.map(field_number);
+        [x, y, z, a, b, c]
+    }
+
+    /// A Hole on a flat face: its distances from two edges, or its X and Y on the face.
+    pub(crate) fn hole_place(uv: Option<[f64; 2]>, edges: bool) -> [(&'static str, String); 2] {
+        let labels = if edges { ["Edge 1", "Edge 2"] } else { ["X", "Y"] };
+        [0, 1].map(|i| (labels[i], uv.map(|v| field_number(v[i])).unwrap_or_default()))
+    }
+
+    /// A Hole on a round face: From end and Angle.
+    pub(crate) fn radial_hole(from_end: f64, angle: f64) -> [(&'static str, String); 2] {
+        [("From end", field_number(from_end)), ("Angle", field_number(angle))]
+    }
+
+    /// The sentence beside a round face's Hole, with its Angle as the field shows it (item 3a).
+    pub(crate) fn radial_angle_words(angle: f64, zero_direction: &str) -> String {
+        format!("Angle {}° from 0°, which is along {zero_direction} of the face's maker", field_number(angle))
+    }
+
+    /// A sketch point picked: U and V.
+    pub(crate) fn point(u: f64, v: f64) -> Vec<(&'static str, String)> {
+        vec![("U", field_number(u)), ("V", field_number(v))]
+    }
+
+    /// The section view's Offset.
+    pub(crate) fn section_offset(offset: f64) -> String { field_number(offset) }
+}
+
 /// A measure of an exact body that can be off by `error` (mm, mm2, mm3, g): written only to the
 /// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
 pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
