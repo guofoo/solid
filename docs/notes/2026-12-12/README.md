@@ -607,3 +607,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   cell. Stops at 15:30.
 - **At work, five:** `refgone2` round 5, `smalls2`, `seed1` (Opus); `testtime1` stage 2,
   review AQ (Codex).
+
+## State at 15:05 by the clock: `seed1` round 3, first hand-back
+
+- **`seed1`, round 3** (Opus; 14:47 to 15:04): `seed1-handback-opus-3.md`,
+  `seed1-round3-notes.txt`. Head `3a153107`. The one rule is in
+  `App::say_newly_idle` (the idle repeats compared with the set kept at the last
+  refresh). Left for after the release check: the table generated from `Command`, a cell
+  for the oracle's "idle" from the model, creation cells for Mirror and Circular, the
+  whole runs. For its reviewer: the set kept between refreshes (what is said at open, at
+  New, at Recent, after recovery).
+- **At work, four:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ
+  (Codex). No worker is started now: the release check follows their hand-backs.
