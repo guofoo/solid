@@ -1116,11 +1116,12 @@ fn take_with_long_build(app: &mut App, cx: &mut Cx, (whole, kinds): (bool, [Answ
             let history = app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
                 || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
             if history && pending.iter().all(|id| withheld.contains(id)) { break; }
+            let before = combine::TAKES.get();
             notices::take(app, cx);
             assert!(std::time::Instant::now() < end, "{label}: nothing came and the round is not over");
-            #[cfg(feature = "testtime")]
-            solid_engine::testtime::yielded();
-            std::thread::yield_now();
+            if combine::TAKES.get() == before {
+                crate::tests::worker_notice::wait(end, format_args!("{label} pending display, nested or history answer"));
+            }
             continue;
         };
         #[cfg(feature = "testtime")]
@@ -1443,11 +1444,12 @@ fn the_cost_of_one_edit_of_a_thirty_row_part() {
     counted(&mut app, &mut cx, &mut |app, cx| words = size(app, cx, "Box 1", 1, "12"));
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !super::quiet(&mut app) {
+        let before = combine::TAKES.get();
         counted(&mut app, &mut cx, &mut |app, cx| app.take_built(cx));
         assert!(std::time::Instant::now() < end, "the round did not end");
-        #[cfg(feature = "testtime")]
-        solid_engine::testtime::yielded();
-        std::thread::yield_now();
+        if TAKES.get() == before && !super::quiet(&mut app) {
+            crate::tests::worker_notice::wait(end, format_args!("the thirty-row part to finish building"));
+        }
     }
     let status = app.ui.label(&cx, ids!(status)).text();
     eprintln!("cost of one edit of a {rows}-row part, the window's own work: {marks} walks of the marks, {sentences} parts' sentences made, {takes} takes that changed the window; \"{status}\"");

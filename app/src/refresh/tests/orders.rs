@@ -115,9 +115,7 @@ fn wait_for_all(app: &mut App, answer: Answer, order: Order, seen: &Seen) {
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.gate_has_all(answer) == Some(false) {
         assert!(std::time::Instant::now() < end, "waiting for every {answer:?} answer of the round in {order:?}: {seen:#?}");
-        #[cfg(feature = "testtime")]
-        solid_engine::testtime::yielded();
-        std::thread::yield_now();
+        crate::tests::worker_notice::wait(end, format_args!("every {answer:?} answer in {order:?}, seen {seen:#?}"));
     }
 }
 
@@ -136,9 +134,7 @@ fn display_then_histories(app: &mut App, cx: &mut Cx, seen: &mut Seen, order: Or
     while app.s.history.request.as_ref().is_none_or(|(revision, document, _)| *revision != app.s.root_builds.revision || *document != app.s.doc.revision())
         || app.s.gate_has_all(History) == Some(false) {
         assert!(std::time::Instant::now() < end, "{order:?}: waiting for the histories of the present round: {seen:#?}");
-        #[cfg(feature = "testtime")]
-        solid_engine::testtime::yielded();
-        std::thread::yield_now();
+        crate::tests::worker_notice::wait(end, format_args!("histories of the present round in {order:?}, seen {seen:#?}"));
     }
 }
 
@@ -180,11 +176,12 @@ fn take_in_order(app: &mut App, cx: &mut Cx, order: Order, histories: usize) -> 
                     #[cfg(feature = "testtime")]
                     wait_span.get_or_insert_with(|| solid_engine::testtime::span(solid_engine::testtime::Phase::Wait));
                     if quiet(app) { break; }
+                    let before = combine::TAKES.get();
                     health_table::notices::take(app, cx);
                     assert!(std::time::Instant::now() < end, "{order:?}: nothing came and the round is not over: {seen:#?}");
-                    #[cfg(feature = "testtime")]
-                    solid_engine::testtime::yielded();
-                    std::thread::yield_now();
+                    if combine::TAKES.get() == before {
+                        crate::tests::worker_notice::wait(end, format_args!("{order:?} next gated answer, seen {seen:#?}"));
+                    }
                     continue;
                 };
                 #[cfg(feature = "testtime")]

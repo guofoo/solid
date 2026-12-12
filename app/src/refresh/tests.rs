@@ -58,7 +58,8 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
         #[cfg(feature = "testtime")]
-        let poll = (combine::TAKES.get(), solid_engine::testtime::poll_start());
+        let poll = solid_engine::testtime::poll_start();
+        let before = combine::TAKES.get();
         health_table::notices::take(app, cx);
         let rows: Vec<_> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
         let status = app.ui.label(cx, ids!(status)).text();
@@ -69,11 +70,12 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
         }
         if quiet(app) { break; }
         assert!(std::time::Instant::now() < end, "the round did not end: {seen:#?}");
-        #[cfg(feature = "testtime")]
-        solid_engine::testtime::yielded();
-        std::thread::yield_now();
-        #[cfg(feature = "testtime")]
-        if combine::TAKES.get() == poll.0 { solid_engine::testtime::unchanged(poll.1); }
+        // Drain again immediately after a change, including a new history request.
+        if combine::TAKES.get() == before {
+            #[cfg(feature = "testtime")]
+            solid_engine::testtime::unchanged(poll);
+            crate::tests::worker_notice::wait(end, format_args!("display, nested build or history answer in round {seen:#?}"));
+        }
     }
     #[cfg(feature = "testtime")]
     if let Some((status, rows)) = seen.last() {

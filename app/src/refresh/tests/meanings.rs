@@ -40,10 +40,11 @@ fn take_failed_history(app: &mut App, cx: &mut Cx) -> history::EvaluatedPart {
             return rx.recv_timeout(worker_failures::GATE_WAIT).expect("waiting for the failed history");
         }
         assert!(std::time::Instant::now() < limit, "waiting for the failed root to request history");
+        let before = combine::TAKES.get();
         app.take_built(cx);
-        #[cfg(feature = "testtime")]
-        solid_engine::testtime::yielded();
-        std::thread::yield_now();
+        if app.s.history.receive.is_none() && combine::TAKES.get() == before {
+            crate::tests::worker_notice::wait(limit, format_args!("the failed root to request history"));
+        }
     }
 }
 

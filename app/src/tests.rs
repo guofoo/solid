@@ -2,6 +2,8 @@
 
 use super::*;
 
+pub(crate) mod worker_notice;
+
 /// THREAD_EXTENDED_INFO begins with user and system CPU in nanoseconds.
 /// Read our own thread only, just before its exit.
 #[cfg(all(feature = "testtime", target_os = "macos"))]
@@ -38,9 +40,9 @@ pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
     while app.s.file.is_some() {
         assert!(std::time::Instant::now() < limit, "the file operation did not finish: {}", app.ui.label(cx, ids!(status)).text());
         app.finish_file(cx);
-        #[cfg(feature = "testtime")]
-        solid_engine::testtime::yielded();
-        std::thread::yield_now();
+        if app.s.file.is_some() {
+            crate::tests::worker_notice::wait(limit, format_args!("the pending file operation"));
+        }
     }
 }
 

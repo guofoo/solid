@@ -2,10 +2,20 @@
 
 use super::*;
 
-pub(crate) fn display_worker() -> DisplayWorker { DisplayWorker::new(SignalToUI::set_ui_signal) }
+pub(crate) fn display_worker() -> DisplayWorker {
+    #[cfg(test)]
+    let wake = crate::tests::worker_notice::wake_ui();
+    #[cfg(not(test))]
+    let wake = SignalToUI::set_ui_signal;
+    DisplayWorker::new(wake)
+}
 
 fn build_worker<R: Send + 'static>() -> std::io::Result<TaskWorker<R>> {
-    TaskWorker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
+    #[cfg(test)]
+    let wake = crate::tests::worker_notice::wake_ui();
+    #[cfg(not(test))]
+    let wake = SignalToUI::set_ui_signal;
+    TaskWorker::new(Box::new(MeshEngine::for_command()), Box::new(wake))
 }
 
 pub(crate) fn ensure_build_worker<R: Send + 'static>(worker: &mut Option<TaskWorker<R>>) -> Result<(), String> {

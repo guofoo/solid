@@ -227,6 +227,9 @@ impl App {
         let started = solid_worker::spawn_reply(
             std::thread::Builder::new().name("solid-file".into()),
             move || work(&target),
+            #[cfg(test)]
+            crate::tests::worker_notice::wake_ui(),
+            #[cfg(not(test))]
             SignalToUI::set_ui_signal,
         );
         match started {
