@@ -48,7 +48,7 @@ pub(super) fn points(g: &SketchGeometry, chain: &[(CurveId, Curve)]) -> HashSet<
     for &(_, relation) in &g.constraints {
         // The engine enumerates every kind, including all three operands
         // of Symmetric, FilletCorner and TangentAt.
-        let (points, curves) = relation.operands();
+        let (points, curves) = Constraint::operands(relation);
         let mut nodes = points.into_iter().map(Point).chain(curves.into_iter().map(Side))
             .filter(|node| !fixed.contains(node));
         if let Some(first) = nodes.next() {
