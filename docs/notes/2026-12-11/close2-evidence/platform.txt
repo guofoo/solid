@@ -1,0 +1,2 @@
+Makepad 57c69fb07 (Dec 10) fails building vendor/csg_brep_model with six errors before the app (see narrow1.txt). Using private git archives with Makepad 15cf31c3a (checked out Dec 4–10) for verification. No changes to platform, vendor or dependency declarations.
+The worktree now resolves ../mp to mp-v0.34.2 (Makepad 15cf31c3a, Relax dec2c5b01). Final checks will run in the worktree.

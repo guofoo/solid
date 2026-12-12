@@ -1,0 +1,11 @@
+--- a/app/src/health.rs
++++ b/app/src/health.rs
+@@ -28,7 +28,7 @@
+ /// The most parts said by name; the rest are counted.
+ const PARTS_SAID: usize = 3;
+ /// The most notices said by row; the rest are counted.
+-const NOTICES_SAID: usize = 3;
++const NOTICES_SAID: usize = 4;
+ 
+ /// A piece of status1 put out, to see the table fail without it (N-103).
+ #[cfg(test)]

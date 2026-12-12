@@ -1,0 +1,25 @@
+d831e53d1af25b1a585bb371b9467023866e89ef
+Fri Dec 11 15:06:04 PST 2026
+env STATUS1_OUT_HOLD=1 cargo test --release --offline -p solid --bin solid -- finding_d_new_while --nocapture
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.19s
+     Running unittests src/main.rs (target/release/build/solid/3a22a54225150af3/out/solid-3a22a54225150af3)
+
+running 1 test
+
+thread 'refresh::tests::health_table::finding_d_new_while_a_short_count_arrives' (160663602) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Hole 1 (4 of 5 cut) in This document has unsaved changes. Click New again to discard them. Hole 1: 4 of 5 holes cut. The hole at Point 5 lands off the part and removes nothing: move the sketch point onto the part
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::health_table::finding_d_new_while_a_short_count_arrives ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::health_table::finding_d_new_while_a_short_count_arrives
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1097 filtered out; finished in 0.70s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+Fri Dec 11 15:06:05 PST 2026
+EXIT 101

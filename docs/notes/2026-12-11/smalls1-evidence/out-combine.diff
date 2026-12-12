@@ -1,0 +1,11 @@
+--- a/app/src/health.rs
++++ b/app/src/health.rs
+@@ -89,7 +89,7 @@
+         for (part, list) in parts.iter() {
+             // The part's rows whose notice, as the tree shows it now, says something is missing.
+             let short: Vec<String> = list.iter().filter(|r| matches!(r.mark, Mark::Built | Mark::Building) && holds.notice != Some(r.id))
+-                .filter_map(|r| self.row_notice(r.id).filter(|n| n.short).map(|n| (r.id, n)))
++                .filter_map(|r| self.row_notice(r.id).filter(|n| n.short && (!matches!(self.doc.item(r.id).unwrap().kind, solid_model::Kind::Combine { .. }) || self.root_builds.pending.is_empty())).map(|n| (r.id, n)))
+                 .filter_map(|(id, n)| Some(format!("{}: {}", self.doc.item(id)?.name, n.words))).collect();
+             #[cfg(test)]
+             let short = if out("STATUS1_OUT_SHORT_HEALTH") { Vec::new() } else { short };

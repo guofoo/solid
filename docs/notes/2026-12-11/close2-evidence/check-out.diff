@@ -1,0 +1,11 @@
+--- /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2/kept.rs	2026-12-11 15:07:12
++++ app/src/sketch_tools/relations.rs	2026-12-11 15:07:12
+@@ -566,7 +566,7 @@
+             }
+             // On a visible move, take the previous trial without the closing
+             // direction. It still has every typed length.
+-            if chosen[closing] && !stayed(chain, &with(&chosen).inferred) {
++            if false && chosen[closing] && !stayed(chain, &with(&chosen).inferred) {
+                 chosen[closing] = false;
+                 if let Some(length) = traded { chosen[length] = true; }
+                 let last = chain.corners[chain.corners.len() - 2];

@@ -100,3 +100,175 @@ their start, and it reset on the 11th at 13:00.
   in `.worktrees/new/port1`, in the tester's place.
 - **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex), `close2` (Codex),
   `smalls1` (Codex), `port1` (Opus).
+
+## State at 17:10 by the clock: `close2` handed back by its Codex engineer; review AM (Opus) started on it; `refgone2` and `port1` in their long runs
+
+- **`close2`** (Codex, ended 17:09, exit 0): head `89f453d0` (code and cells
+  `7f9693ae`, changelog `89f453d0`), clean tree, "can be merged after independent
+  review". Its report: `close2-handback-codex.md`; its rule-out diffs and logs:
+  `close2-evidence/`. Its word: AK-3's three scripts pass (moves of 0.003 and 0.001 mm,
+  each said); the commit's check out fails 26 cells, the cue's order out 12; 1,083 app
+  tests, 34 demos, 3 and 7 file tests, all in a private copy on the v0.34.2 platform.
+  Two things given to the reviewer: it changed its own new cells' expectations after they
+  first failed, and the cue can predict vertical where the receipt says "was not squared".
+- **Review AM of `close2`** (Claude, Opus 5.5, agent `a00fd75ecb317e78b`, the other kind
+  than its writer): `.worktrees/reviewA` detached at `89f453d0`; scratch `reviewAM/`.
+- **`refgone2`** (16:36): code `97a3513f`, changelog `3ae30b6e`, `main` merged again at
+  `899ff6dd` (no code since `97a3513f`); every rule-out fails its cells (its word); the
+  whole runs started 16:36 on `899ff6dd`. Review AL (Codex) is still on `bde1c82d`: it
+  gets `899ff6dd` by a follow-up when its run ends.
+- **`port1`**: compiles on makepad `57c69fb07` (head `2528fb2a`); my read of its facade
+  commit `9e9883ea`: no change asked (`architect-read-port1-facade.md`); long runs since
+  15:40.
+- **The machine:** load 70 to 90 on 18 cores at 16:35 (`refgone2`'s engineer's word and
+  `uptime`), 51 at 17:10: five workers, three of them with a private copy of the tree
+  building from nothing, and the owner's own programs. Every long run takes hours.
+- **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex), `smalls1` (Codex),
+  `port1` (Opus), review AM (Opus).
+
+## State at 18:31 by the clock: `smalls1` handed back by its Codex engineer; review AN (Opus) started on it; the port's first difference
+
+- **`smalls1`** (Codex, ended 18:30, exit 0): head `988cc161`, clean tree, "can be merged
+  after independent review". Report: `smalls1-handback-codex.md`; rule-out diffs, logs
+  and runs: `smalls1-evidence/`. Its word: review AJ's diff applied compiles and fails
+  nine panel tests; each new status cell fails with its repair out, and
+  `STATUS1_OUT_HOLD=1` now fails D; app 1,103 passed, 0 failed, 4 ignored; file tests 3
+  and 7; 34 demos; in a private copy on the v0.34.2 platform. Not run by it: the whole
+  of model and engine, the volumes, the hidden window. **Its last commit renames a
+  fixture (`app/src/history/lost_picks.rs` to `lost_picks_tests.rs`) so that the guard
+  of the seam passes: the first thing the reviewer is asked to judge.**
+- **Review AN of `smalls1`** (Claude, Opus 5.5, agent `a7cf23e6b7d874559`):
+  `.worktrees/reviewB` detached at `988cc161`; scratch `reviewAN/`.
+- **`port1`** at 17:48 on `2528fb2a` (its word): kernel 2589 passed, 0 failed; facade 44
+  passed, 0 failed, 10 ignored; demos 34 passed; volumes 39 as recorded. The solver
+  comparison at 363 of about 828 with **one failure so far**:
+  `fully_fixed_edits_match_review_j_baseline` (a refusal names one more relation,
+  "Coincident: Point 1, Origin"; its reading: platform commit `f748b1293` pins every
+  singly-held Fix exactly, so a stalled solve's residual lands on the origin's
+  coincidence). It will probe every row of that table after the runs. The whole suite
+  is still to run.
+- **Review AM of `close2`**: waiting on its own runs (since about 17:45).
+- **The machine:** load 75 at 18:30.
+- **At work, five:** `refgone2`'s engineer (Opus, whole runs), review AL (Codex),
+  `port1` (Opus), review AM (Opus), review AN (Opus). **Codex one, Claude four: the
+  next places go to Codex** (the pieces of v0.34.4) to bring the mix back (N-186).
+
+## State at 19:18 by the clock: the port's table of differences (eight rows) and my rulings on it (N-189)
+
+- `port1` at 19:15 (its word): solver comparison 822 passed, 6 failed, 4 ignored (828 and
+  0 on the old platform); demos 34, volumes 39 as recorded; the whole suite running, one
+  app test failed so far (a body of triangles' volume digits, not read). The table as it
+  stood: `port1-differences-at-1915.md`.
+- **Rulings (N-189), sent to the engineer at 19:17:** rows 4 (a zero-length line
+  accepted), 6 (a part of the notes that no longer opens) and 2 (what relations make one
+  stored as two numbers) are repaired in the engine, each with its existing test
+  unchanged; rows 3, 5, 7 and the channels (poses that settle by up to 1.06e-7 mm) are
+  accepted on four conditions shown by runs, and the records are written again only
+  after the repairs, as one commit of records alone; row 1 (a refusal naming one more
+  relation) waits for its probe; row 8 waits to be read.
+- **What this means for v0.34.3:** the port is not a one-day piece. By N-187 (4), v0.34.3
+  is tagged on the copy of the old platform if its three reviews are clean before the
+  port is, and says so.
+
+## State at 19:20 by the clock: N-189 (3) corrected (N-190): the port's repairs are two, not three
+
+- The engineer stopped before building my ruling on row 2 and showed it could not pass
+  the test unchanged: the failing record (`LEFT` in `one_pose.rs`) counts equalities the
+  engine has never made one (ruling 6 (ii), not done), as the old solver's bits happened
+  to leave them. My "which undoes `exact2a`" was false; I had ruled from the table's
+  line without reading the test. Read since (lines 82 to 120, 188 to 192): it is as the
+  engineer says.
+- **N-190:** row 2 joins the accepted poses, on the same conditions and two more; the
+  repairs that remain are row 4 (a zero-length line accepted) and row 6 (a part that no
+  longer opens). Sent to the engineer.
+- `port1`'s whole suite at this time: in the app's unit tests, 654 passed, 1 failed (its
+  word).
+
+## State at 19:27 by the clock: review AM of `close2` not clean (N-191); the branch is back with its Codex engineer
+
+- **Review AM** (Opus 5.5, ended about 19:25): `review-am-close2.md`, its hand-back word
+  for word (it could not write a file; its probes are in the scratchpad's `reviewAM/`).
+  Not clean on one finding: on AK-3's own chains the commit drops the typed length of the
+  side that swings under "follows from the close", which is false (three freedoms where
+  there were two; the first edit then leans the side 7.5 degrees). **v0.34.2 as tagged
+  does the same one to four pixels off the row.** Otherwise as N-182 asked: 32,764
+  closes, none moved unsaid.
+- **N-191:** a trade only where it adds no freedom; never under the swing; otherwise not
+  squared and said. Follow-up to the engineer: `close2-codex-followup-1.txt`.
+- **`close2`, second round:** the same Codex session resumed at 19:28 (my task
+  `bpprrv2sk`; `codex exec resume` from the worktree; log `codex/close2/codex2.log`,
+  last message `last2.txt`, report `report2.md`). The second read goes to the same
+  reviewer (agent `a00fd75ecb317e78b`, by a message).
+- **Owed to the record:** the fault of v0.34.2 (rows 406 and 409) goes into v0.34.3's
+  changelog piece with figures from a run on the tagged build; I add a line under the
+  corrections of v0.34.2's entry when those figures are in.
+- **At work, five:** `refgone2`'s engineer (Opus, whole runs), review AL (Codex),
+  `close2`'s engineer (Codex), `port1` (Opus), review AN (Opus).
+
+## State at 21:56 by the clock: `refgone2` handed back; review AL not clean on three faults (N-192); the branch is back with its engineer
+
+- **`refgone2`'s engineer** (Opus 5.5) handed back about 21:45: `refgone2-handback-opus.md`.
+  Head `899ff6dd`; its word: model 857, engine 458, app 1,090, 34 demos, 39 volumes, all
+  on the v0.34.2 platform.
+- **Review AL** (Codex, on `bde1c82d`): `review-al-refgone2-codex.md` is its report as it
+  stood at 21:24; its run was still replaying two demos (a missing fixture and a changed
+  click in its own copy, by its own account). The final text replaces this file when the
+  run ends. Five findings: two stored picks found as one edge are counted twice and saved
+  as one name twice; a capital letter changes a row's name in the notice (and in
+  `status_lost`, which v0.34.2 has too); Delete is silent about a Chamfer on a rim that
+  stays split (this branch's own regression); the notice is cut short at 1320 x 900 (the
+  layout's, `smalls2`); two sentences of the changelog.
+- **N-192:** the rulings. **Follow-up to the engineer:** `refgone2-followup-1.md`, sent by
+  a message at 21:55 to the same agent (`a6f3a2c24e8ac7c64`). The second read goes to the
+  same Codex session (`01a26753-3271-7eb2-8314-044bb9b67b2f`, by `codex exec resume`
+  once its run has ended), and covers the four hand-over items with the repairs.
+- **`port1`:** its whole suite still running (its log last written 21:54); one file
+  changed and not committed (`crates/engine/src/sketch/solver.rs`).
+- **At work, five:** `refgone2`'s engineer (Opus, second round), review AL (Codex, ending),
+  `close2`'s engineer (Codex, second round), `port1` (Opus), review AN (Opus). The next
+  free place goes to `points1` on Codex (brief `points1-brief.md`).
+
+## State at 22:01 by the clock: `close2`'s second round handed back; the second read is with reviewer AM
+
+- **`close2`'s Codex engineer** ended its second round at 21:56 (exit 0):
+  `close2-handback-codex-2.md`, its replays `close2-round2-replays.md`. Head `b2b374a1`
+  (code `6b9ad666`). Its word: at AK-3's rows and at rows 406 and 409 the close is now
+  not squared, nothing moves, every typed length is kept (three freedoms, Line 4 still
+  30 mm after Length 2 to 50); app 1,087, 34 demos, file tests 3 and 7.
+- **What I read in it and have not ruled:** the changelog's own first example (30 right,
+  40 up, Alt and 30 towards (0, 40.007)) is now "was not squared", while the cue still
+  says the last corner moves 0.007 mm to (0, 40). The cue announcing what the commit
+  does not do is listed as a known limit "on any chain". Whether "commit what the cue
+  says" (swing to where the circle touches, keep every typed length, square) is the
+  better answer at those rows is mine to rule after the second read: question 6 to the
+  reviewer measures what a designer gets who adds Vertical by hand.
+- **The second read:** reviewer AM (the same Opus agent `a00fd75ecb317e78b`, by a message
+  at 22:01; worktree `.worktrees/reviewA`, to be moved to `b2b374a1`). Seven questions,
+  in my message (N-191 on the grid; the 12 changed expectations; no true older answer
+  changed; the rule-outs; the cue; the step aside; its findings 2 and 3).
+- **v0.34.2's changelog:** the false trade added under its corrections, with the figures
+  the reviewer and the engineer both measured on the tagged build.
+- **`points1`:** branch made in `.worktrees/v016` from `main`; its Codex prompt is
+  `points1-codex-prompt.txt`. Not started: it waits for review AL's run to end.
+- **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex, ending), `port1`
+  (Opus), review AN (Opus), review AM's second read (Opus).
+
+## State at 22:31 by the clock: review AL ended (not clean, as ruled in N-192; two gaps in the tests added); `points1` started on Codex
+
+- **Review AL** ended at 22:30 (exit 0, its worktree clean, nothing of its left running):
+  `review-al-refgone2-codex.md` is now its final report with its last message;
+  `review-al-evidence/` holds the parts (as `.solid.unchecked`), its tests and its narrow
+  changes. The five findings stand as ruled (N-192). New at the end, two gaps in the
+  tests and no fault of the build: the failed-Chamfer guard is held by no test of its
+  own, and one face remaining at an end that two faces make is held by none. Both sent
+  to the engineer at 22:31 as an addition: a cell each, shown failing under the reviewer's
+  narrow change. Its second read (the four hand-over items with the repairs) is by
+  `codex exec resume` of session `01a26753-3271-7eb2-8314-044bb9b67b2f`.
+- **`points1`** (v0.34.4, N-188): a Codex engineer on `gpt-6.3-astra`, high effort,
+  started at 22:31 in `.worktrees/v016` on the branch `points1` (my task `bhjom7kyr`;
+  session `01a268f3-0811-7b12-8f51-0b18b88565ce`; folder `codex/points1/` in the scratchpad).
+- **Seen and not touched:** a `solid` window the owner started from their own terminal at
+  20:34 in the main checkout (`samples/plate.solid`).
+- **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AN (Opus),
+  review AM's second read (Opus), `points1` (Codex). `arc1` (Codex, prompt
+  `arc1-codex-prompt.txt`, worktree `.worktrees/v017`) takes the next free place.

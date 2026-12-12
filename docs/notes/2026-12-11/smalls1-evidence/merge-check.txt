@@ -1,0 +1,6 @@
+88731d56deb583b203f04851abb1b126f821e9cb
+6ed91df4c4c00905491cce4ea8aa641798181762
+42	0	CHANGELOG.md
+32f013399f1449d868cd12806275eee5cb96ade1
+42	0	CHANGELOG.md
+Prospective merge keeps v0.34.2 byte-identical

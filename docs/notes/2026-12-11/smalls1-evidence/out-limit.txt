@@ -1,0 +1,157 @@
+d831e53d1af25b1a585bb371b9467023866e89ef
+Fri Dec 11 15:06:16 PST 2026
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.45s
+     Running unittests src/main.rs (target/release/build/solid/3a22a54225150af3/out/solid-3a22a54225150af3)
+
+running 1 test
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch
+  left: 1
+ right: 0
+named cell four unions: 11 faults
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table/notices.rs:64:13:
+assertion `left == right` failed: unexpected notice for Union 4 in Renamed to Plate. Union 1: The bodies do not touch. Union 2: The bodies do not touch. Union 3: The bodies do not touch. Union 4: The bodies do not touch. 1 more row has a notice
+  left: 1
+ right: 0
+named cell five unions: 11 faults
+
+thread 'refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order' (160665467) panicked at app/src/refresh/tests/health_table.rs:720:5:
+22 faults:
+four unions, Whole([[Display], [Nested], [History]]): the round panicked
+four unions, Whole([[Display], [History], [Nested]]): the round panicked
+four unions, Whole([[Nested], [Display], [History]]): the round panicked
+four unions, Whole([[Display, Nested], [History]]): the round panicked
+four unions, Whole([[Display], [Nested, History]]): the round panicked
+four unions, InTurn([Display, Nested, History]): the round panicked
+four unions, InTurn([Display, History, Nested]): the round panicked
+four unions, InTurn([Nested, Display, History]): the round panicked
+four unions, InTurn([Nested, History, Display]): the round panicked
+four unions, InTurn([History, Display, Nested]): the round panicked
+four unions, InTurn([History, Nested, Display]): the round panicked
+five unions, Whole([[Display], [Nested], [History]]): the round panicked
+five unions, Whole([[Display], [History], [Nested]]): the round panicked
+five unions, Whole([[Nested], [Display], [History]]): the round panicked
+five unions, Whole([[Display, Nested], [History]]): the round panicked
+five unions, Whole([[Display], [Nested, History]]): the round panicked
+five unions, InTurn([Display, Nested, History]): the round panicked
+five unions, InTurn([Display, History, Nested]): the round panicked
+five unions, InTurn([Nested, Display, History]): the round panicked
+five unions, InTurn([Nested, History, Display]): the round panicked
+five unions, InTurn([History, Display, Nested]): the round panicked
+five unions, InTurn([History, Nested, Display]): the round panicked
+test refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::health_table::notices::combine_warnings_past_three_are_counted_in_every_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1097 filtered out; finished in 3.55s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+EXIT 101
+Fri Dec 11 15:06:26 PST 2026

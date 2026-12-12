@@ -1,0 +1,23 @@
+Fri Dec 11 15:32:25 PST 2026 first 71878 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/windows/coalesced/part.solid
+open rows ['Cut 1 (suppressed)', 'Fillet 1 (end face gone)'] bar ['Opened part.solid. Fillet 1: Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now'] panel []
+open V 79414.159
+select rows ['Cut 1 (suppressed)', 'Fillet 1 (end face gone)'] bar ['Selected Fillet 1. Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now'] panel ['Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now', '2 edges', '100 x 40 x 20 mm, volume 79414.159 mm3', 'Rotation (degrees)']
+another rows ['Cut 1 (suppressed)', 'Fillet 1 (end face gone)'] bar ['Selected Sketch 1. Fillet 1: Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now'] panel ['Under-constrained: 4 degrees of freedom', 'Rotation (degrees)']
+edges rows ['Cut 1 (suppressed)', 'Fillet 1 (end face gone)'] bar ['Fillet 1: Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now; Return keeps it as it is now. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Fillet 1: Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now'] panel ['Picked: 1 edge, 100 mm in all', '2 edges, 2 whose end face is gone', '100 x 40 x 20 mm, volume 79414.159 mm3', 'Rotation (degrees)']
+finish rows ['Cut 1 (suppressed)'] bar ['Fillet 1 now has 2 edges'] panel ['2 edges', '100 x 40 x 20 mm, volume 79414.159 mm3', 'Rotation (degrees)']
+finish V 79414.159
+after sha256 93cfa9e51d344ab2c43e7d30ef4990afd10040ef4e871ce04c2423877096c73a bits [('Fillet 1', [[], []])]
+Undo rows ['Cut 1 (suppressed)', 'Fillet 1 (end face gone)'] bar ['Undo edit to Fillet 1. Selected Part 1. Fillet 1: Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now'] panel ['Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now', '100 x 40 x 20 mm, volume 79414.159 mm3', 'Rotation (degrees)']
+Undo V 79414.159
+Undo sha256 4d6ba28dad41c42917a7af97dab39f537f2b0e686a94df565053e77b9ae6ddb0 bits [('Fillet 1', [[[{'item': 2, 'role': 'side', 'curve': 4}], [{'item': 3, 'role': 'wall'}]], [[{'item': 2, 'role': 'side', 'curve': 2}], [{'item': 3, 'role': 'wall'}]]])]
+Redo rows ['Cut 1 (suppressed)'] bar ['Redo edit to Fillet 1. Selected Part 1'] panel ['100 x 40 x 20 mm, volume 79414.159 mm3', 'Rotation (degrees)']
+Redo V 79414.159
+Redo sha256 93cfa9e51d344ab2c43e7d30ef4990afd10040ef4e871ce04c2423877096c73a bits [('Fillet 1', [[], []])]
+before/after bytes equal False
+quit 71878 exit 0 pgrep gone True
+Fri Dec 11 15:32:28 PST 2026 again 72100 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/windows/coalesced/part.solid
+open rows ['Cut 1 (suppressed)'] bar ['Opened part.solid'] panel []
+open V 79414.159
+resaved sha256 93cfa9e51d344ab2c43e7d30ef4990afd10040ef4e871ce04c2423877096c73a bits [('Fillet 1', [[], []])]
+before/after bytes equal True
+quit 72100 exit 0 pgrep gone True
