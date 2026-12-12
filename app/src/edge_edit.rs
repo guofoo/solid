@@ -61,7 +61,7 @@ impl EdgeEdit {
     }
 
     /// The edge of the body shown that the `i`th edge of the set is found as.
-    fn edge_of(&self, i: usize) -> Option<u32> {
+    fn shown_edge(&self, i: usize) -> Option<u32> {
         self.lit_on.as_ref()?;
         self.found.get(i).and_then(|f| f.lit()).map(|(edge, _)| edge)
     }
@@ -73,7 +73,7 @@ impl EdgeEdit {
     /// architect's ruling on review AL's finding 1).
     fn repeats(&self) -> Vec<bool> {
         let mut seen = std::collections::HashSet::new();
-        (0..self.set().len()).map(|i| self.edge_of(i).is_some_and(|edge| !seen.insert(edge))).collect()
+        (0..self.set().len()).map(|i| self.shown_edge(i).is_some_and(|edge| !seen.insert(edge))).collect()
     }
 
     /// How many edges of the body the set holds: each edge once, however many stored picks it
@@ -87,7 +87,7 @@ impl EdgeEdit {
         let set = self.set();
         let repeats = self.repeats();
         set.iter().enumerate().filter(|(i, _)| !repeats[*i]).map(|(i, &s)| {
-            let same = |j: usize| j == i || self.edge_of(i).is_some() && self.edge_of(j) == self.edge_of(i);
+            let same = |j: usize| j == i || self.shown_edge(i).is_some() && self.shown_edge(j) == self.shown_edge(i);
             (0..set.len()).filter(|&j| same(j)).find_map(|j| self.renew.get(j).and_then(Option::as_ref)).unwrap_or(s)
         }).collect()
     }
