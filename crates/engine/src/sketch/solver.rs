@@ -646,12 +646,10 @@ impl SketchGeometry {
         solve(self, drag, Purpose::Inspect, Holds::default())
     }
 
-    /// Project a displaced trial onto its relations, returning only point
-    /// positions in input order. Skip the extra solves for redundancy.
-    /// On a retry, aim for a smaller residual: on a short side a small
-    /// offset can still exceed the angular tolerance. Verification is unchanged.
-    pub fn probe_points(&self, refine: bool) -> Result<Vec<(PointId, P2)>, SolveError> {
-        solve(self, None, Purpose::Probe { refine }, Holds::default()).map(|s| s.points)
+    /// The same drag as inspect, returning positions in input order
+    /// without the extra solves to diagnose redundant relations.
+    pub fn probe_points(&self, drag: (PointId, P2)) -> Result<Vec<(PointId, P2)>, SolveError> {
+        solve(self, Some(drag), Purpose::Probe, Holds::default()).map(|s| s.points)
     }
 
     /// Preview a drag with exact anchors. Its freedom describes the underlying sketch.
@@ -919,7 +917,7 @@ fn circle_extrema_imply(system: &cad::System, report: &cad::Report, row: cad::Co
 
 #[derive(Clone, Copy)]
 enum Purpose {
-    Probe { refine: bool },
+    Probe,
     Inspect,
     Edit(u64),
     ExplainRepeat(u64),
@@ -950,11 +948,6 @@ fn solve_using(
         })
         .transpose()?;
     let options = accuracy::options(&adapter.system);
-    let options = if matches!(purpose, Purpose::Probe { refine: true }) {
-        polish_options(&options)
-    } else {
-        options
-    };
     let inspected = if fast && drag.is_none() && matches!(purpose, Purpose::Inspect) {
         round_sizes::inspect_exact(&adapter.system)
     } else {
@@ -1185,7 +1178,7 @@ fn redundant_ids(
     purpose: Purpose,
 ) -> Vec<ConstraintId> {
     let dimensions_from = match purpose {
-        Purpose::Probe { .. } => return Vec::new(),
+        Purpose::Probe => return Vec::new(),
         Purpose::Inspect => None,
         Purpose::Edit(first) | Purpose::ExplainRepeat(first) => Some(first),
         Purpose::ReadStored | Purpose::ReadDirectedAngles => Some(u64::MAX),
@@ -1446,4 +1439,31 @@ fn build_merged(sketch: &SketchGeometry, legacy_angles: bool, merge: Option<&set
         }
     }
     Ok((adapter, rows))
+}
+
+#[cfg(test)]
+#[test]
+fn a_drag_probe_returns_the_inspected_positions_without_diagnosing_redundancy() {
+    // Two holds on the same point give the inspector a redundant relation
+    // to diagnose. The other end can swing on the 5 mm circle.
+    let g = SketchGeometry {
+        points: vec![(1, [0., 0.]), (2, [5., 0.])],
+        curves: vec![(1, Curve::Line { a: 1, b: 2 })],
+        constraints: vec![(1, Constraint::Fix(1)), (2, Constraint::Fix(1)), (3, Constraint::Length(1, 5.))],
+        ..Default::default()
+    };
+    let drag = (2, [3., 4.]);
+    crate::solver_work::take();
+    let inspected = g.inspect(Some(drag)).unwrap();
+    let full = crate::solver_work::take();
+    assert!(!inspected.redundant.is_empty());
+    let points = g.probe_points(drag).unwrap();
+    let probe = crate::solver_work::take();
+    assert_eq!(probe.calls, 1);
+    assert!(full.calls > probe.calls);
+    assert_eq!(points, inspected.points);
+    assert_eq!(points[0].1, [0., 0.]);
+    assert!((points[1].1[1] - 4.).abs() < crate::SMALLEST_LENGTH);
+    assert!(SketchGeometry { points, ..g.clone() }.miss() <= crate::SMALLEST_LENGTH);
+    assert_eq!(g.inspect(Some(drag)).unwrap(), inspected);
 }

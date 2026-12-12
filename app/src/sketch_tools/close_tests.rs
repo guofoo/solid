@@ -2282,13 +2282,15 @@ fn trading_close(arcs: bool, n: usize, tied: bool) -> (Document, ItemId, String,
 
 #[test]
 fn a_trading_close_costs_the_same_number_of_solves_beside_free_curves() {
-    // Whole-commit platform calls on dee04d8d, plus two displaced poses.
-    // A sketch of lines alone can take the Cartesian shortcut.
-    for (arcs, tied, before) in [(true, true, 43), (true, false, 10), (false, true, 37), (false, false, 8)] {
+    // N-213. Count drag queries as well as whole-commit platform calls.
+    // Untied straight lines take the Cartesian shortcut on each drag.
+    for (arcs, tied, drags, total) in [(true, true, 14, 57), (true, false, 8, 18),
+        (false, true, 12, 49), (false, false, 8, 8)] {
         for n in [5, 21, 63] {
+            super::PROBES.set(0);
             let (_, _, receipt, calls) = trading_close(arcs, n, tied);
             assert!(receipt.ends_with("30 mm, follows from the close and was not added"), "{receipt}");
-            assert_eq!(calls, before + 2, "{n} curves, arcs {arcs}, tied {tied}");
+            assert_eq!((calls, super::PROBES.get()), (total, drags), "{n} curves, arcs {arcs}, tied {tied}");
         }
     }
 }
@@ -2307,12 +2309,11 @@ fn a_return_from_the_middle_of_arc_32_keeps_the_tie_and_trades_the_third_length(
         Constraint::Horizontal(66), Constraint::Vertical(67),
         Constraint::Length(64, 30.), Constraint::Length(65, 40.),
     ]);
-    assert_eq!(calls, 43 + 2);
+    assert_eq!(calls, 43 + 14);
 }
 
-/// At 0.01 mm beside two distant lines, the first solve from a displaced
-/// pose can stop before the short sides meet the angular tolerance. AM's
-/// four cases still have a free height and a return of fixed length.
+/// The simultaneous displacement used to need a finer solve at 0.01 mm
+/// beside two distant lines. Keep the same four free-height cases for drags.
 #[test]
 fn a_short_return_keeps_the_trade_when_a_probe_needs_a_finer_solve() {
     let k = 1. / 3000.;
@@ -2348,3 +2349,6 @@ fn a_short_return_keeps_the_trade_when_a_probe_needs_a_finer_solve() {
         }
     }
 }
+
+#[path = "trade_tests.rs"]
+mod trade_tests;

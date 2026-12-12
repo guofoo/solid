@@ -1,3 +1,6 @@
+#[path = "trade_component.rs"]
+mod trade_component;
+
 use super::*;
 use solid_model::{Document, DrawRelation, ItemId, LooseCurve, SketchPoint};
 
@@ -397,10 +400,9 @@ impl Chain {
     /// chain has both translations, so if those exhaust the freedoms no
     /// side can change length. A fully constrained sketch needs no probe either.
     ///
-    /// Otherwise project two displaced poses back onto the relations, with
-    /// the part held as in the trial. Move all free points together. Even
-    /// when the side's ends look fixed, a neighbour can turn and shorten it.
-    /// A radius alone cannot move a line.
+    /// Drag one point at a time. Points moving as one can cancel out
+    /// when given different steps together. Even if the ends look fixed,
+    /// dragging a neighbour can change the length at second order.
     fn length_follows(&self, sketch: &solid_model::Sketch, state: &solid_engine::Solved,
         selected: &[DrawRelation], first: usize, side: usize,
     ) -> bool {
@@ -422,34 +424,23 @@ impl Chain {
         // d²/(2L). Give that change room to clear the solver's tolerance.
         let tolerance = solid_engine::SMALLEST_LENGTH;
         let step = 16. * (2. * length * tolerance).sqrt();
-        // Free points are in input order. Count from the new end so that
-        // adding unrelated geometry before the chain cannot turn its steps.
-        // Space the directions by the golden angle, then turn each a quarter
-        // turn: a slide perpendicular to one step is along the other.
-        let golden_angle = std::f64::consts::PI * (3. - 5_f64.sqrt());
-        let mut free = state.free_points.iter().rev().peekable();
-        let moves: Vec<_> = g.points.iter().enumerate().rev().filter_map(|(k, (id, _))| {
-            free.next_if_eq(&id).map(|_| k)
-        }).enumerate().map(|(n, k)| {
-            let angle = (n + 1) as f64 * golden_angle;
-            let (y, x) = angle.sin_cos();
-            (k, [x, y])
-        }).collect();
-        if moves.is_empty() { return true; }
-        for turn in [false, true] {
-            // A bad seed tells us nothing about the length. Retry from the
-            // trial at half the step before declining the trade (N-209).
-            let span = [(step, false), (step / 2., true)].into_iter().find_map(|(d, refine)| {
-                let mut pose = g.clone();
-                for &(k, [x, y]) in &moves {
-                    let [dx, dy] = if turn { [-y, x] } else { [x, y] };
-                    pose.points[k].1[0] += d * dx;
-                    pose.points[k].1[1] += d * dy;
-                }
-                let points = pose.probe_points(refine).ok()?;
-                Some(distance(points[i].1, points[j].1))
-            });
-            if !span.is_some_and(|m| (m - length).abs() <= tolerance) { return false; }
+        // N-213. Check every free point connected to the chain, or
+        // keep the typed length if the whole check exceeds the budget.
+        const BUDGET: usize = 64;
+        const AXES: usize = 2;
+        let connected = trade_component::points(&g, sides);
+        let free: std::collections::HashSet<_> = state.free_points.iter().copied()
+            .filter(|p| connected.contains(p)).collect();
+        if free.len() > BUDGET / AXES { return false; }
+        for &(point, [x, y]) in &g.points {
+            if !free.contains(&point) { continue; }
+            let targets: [P2; AXES] = [[x + step, y], [x, y + step]];
+            for to in targets {
+                #[cfg(test)]
+                PROBES.with(|c| c.set(c.get() + 1));
+                let Ok(points) = g.probe_points((point, to)) else { return false };
+                if (distance(points[i].1, points[j].1) - length).abs() > tolerance { return false; }
+            }
         }
         true
     }
@@ -477,6 +468,8 @@ impl Chain {
 
 #[cfg(test)]
 thread_local! {
+    /// Drag queries, including those that take the Cartesian shortcut.
+    pub(crate) static PROBES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Tests only: every direction of a chain is tried, as before N-144's second rule, so that
     /// the tables can be run both ways and compared.
     pub(crate) static TRY_EVERY_DIRECTION: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
