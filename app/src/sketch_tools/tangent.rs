@@ -2,6 +2,11 @@
 //! to the construction, never to the snap and placement history.
 use super::*;
 
+#[cfg(test)]
+thread_local! {
+    pub(super) static NO_LIMIT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 impl Drawing {
     pub(crate) fn arc_in_sketch(&mut self, sketch: &solid_model::Sketch) {
         self.arc();
@@ -73,6 +78,8 @@ impl Drawing {
     /// freedom taken and drops the earlier Horizontal or Vertical. Predict
     /// that loss without a trial solve on hover.
     fn radius_limit(&self, side: usize, tangent: P2) -> f64 {
+        #[cfg(test)]
+        if NO_LIMIT.get() { return f64::INFINITY; }
         const RANK_CUT: f64 = 1e-9;
         // Measured at L = 3, 30 and 300 mm. With a Length and a fixed start
         // the limiting pivot ratio is (L/R)² / √2. Use that bound for a
