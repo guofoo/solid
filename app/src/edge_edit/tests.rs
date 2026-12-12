@@ -1533,6 +1533,17 @@ fn edges_cell(cell: &str, circles: &[[f64; 2]], points: &[[f64; 3]], round: bool
     let panel = app.s.combination_notice(f).unwrap_or_default();
     if panel != format!("{said}{door}") { faults.push(format!("{cell}: the panel says {panel:?}")); }
     once(&panel, "the panel", faults);
+    // The row selected: the status says each sentence once, under the application's own guard
+    // against a repeated sentence (`tests::status`), whose panic is this cell's fault.
+    let picked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        app.command(&mut cx, Command::Pick(Some(f), false));
+        status(&app, &cx)
+    }));
+    match picked {
+        Ok(selected) => once(&selected, "the selection's status", faults),
+        Err(e) => faults.push(format!("{cell}: selected, the status repeats a sentence: {:?}",
+            e.downcast_ref::<String>().map(String::as_str).unwrap_or("(no message)").chars().take(160).collect::<String>())),
+    }
     // Edges.
     app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);

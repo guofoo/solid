@@ -7,7 +7,7 @@ use super::*;
 /// pieces of the top front edge whose middles are at the x of `lines`, and a circle of radius 2
 /// at the face's middle cut through the block (Cut 2, a body built on Sketch 3). Returns Cut 1,
 /// Sketch 2, Sketch 3 and Cut 2.
-fn lines_block(app: &mut App, circles: &[[f64; 2]], lines: &[f64]) -> (ItemId, ItemId, ItemId, ItemId) {
+fn lines_block(app: &mut App, circles: &[[f64; 2]], lines: &[f64], later: bool) -> (ItemId, ItemId, ItemId, ItemId) {
     use solid_model::CombineMode;
     let d = &mut app.s.doc;
     let s1 = d.add_sketch(solid_engine::Plane::Xy);
@@ -38,7 +38,23 @@ fn lines_block(app: &mut App, circles: &[[f64; 2]], lines: &[f64]) -> (ItemId, I
     d.sketch_add(sk, solid_engine::Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
     d.convert_edges(sk, &sources, true).unwrap();
     let (cut2, _) = d.extrude_on_body(CombineMode::Cut, cut, sk, -20.).unwrap();
-    (cut, s2, sk, cut2)
+    if !later { return (cut, s2, sk, cut2); }
+    // A later sketch on Cut 2's top face, with a circle of radius 2 at (-30, 10) cut 5 deep
+    // (Cut 3): Cut 2 is then both Cut 3's stock and Sketch 4's support, and Sketch 3 is
+    // projected twice in one build of Cut 3.
+    let mesh = exact_input(app, cut2);
+    let top = mesh.face_at([-30., 10., 20.], [0., 0., 1.]).unwrap() as usize;
+    let (name, grid, plane) = mesh.sketch_support(top).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let (h, v, _) = frame.axes();
+    let at = [-30. - frame.position[0], 10. - frame.position[1], 20. - frame.position[2]];
+    let local = [at[0] * h[0] + at[1] * h[1] + at[2] * h[2], at[0] * v[0] + at[1] * v[1] + at[2] * v[2]];
+    let d = &mut app.s.doc;
+    let s4 = d.add_sketch(plane);
+    d.attach_sketch(s4, cut2, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    d.sketch_add(s4, solid_engine::Outline::Circle { center: local, radius: 2. }).unwrap();
+    let (cut3, _) = d.extrude_on_body(CombineMode::Cut, cut2, s4, -5.).unwrap();
+    (cut, s2, sk, cut3)
 }
 
 /// What happened to the ends of the lines' pieces: the circles they end at moved inside the
@@ -117,6 +133,12 @@ fn a_sketchs_lines_found_as_one_edge_say_each_sentence_once_in_every_place() {
     let sentence = format!("{subject} no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now");
     sketch_cell("sk-same", &[right, inside], &[-17.5, 37.5], &[right], &[], &format!("{sentence}{door}"),
         80000. - 80. * PI - 1000. * PI, &mut faults);
+    // One build projects Sketch 3 twice where a later sketch stands on Cut 2 (Cut 2 is Cut
+    // 3's stock and Sketch 4's support): its records come from one projection, each said once.
+    let both = format!("{subject} no longer ends at the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. \
+        {subject} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now");
+    sketch_cell_on("three lines, both, under a later sketch", &[left, right, inside], &[-37.5, 0., 37.5], &[right], &[left],
+        &format!("{both}{door}"), 80000. - 80. * PI - 1000. * PI - 20. * PI, true, &mut faults);
     assert_eq!(cells, 9);
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
@@ -126,8 +148,16 @@ fn a_sketchs_lines_found_as_one_edge_say_each_sentence_once_in_every_place() {
 #[allow(clippy::too_many_arguments)]
 fn sketch_cell(cell: &str, circles: &[[f64; 2]], lines: &[f64], moved: &[[f64; 2]], deleted: &[[f64; 2]], said: &str, by_hand: f64,
     faults: &mut Vec<String>) {
+    sketch_cell_on(cell, circles, lines, moved, deleted, said, by_hand, false, faults);
+}
+
+/// [`sketch_cell`], with a later sketch on Cut 2 cut into it where `later`; then the body
+/// built and judged is Cut 3's.
+#[allow(clippy::too_many_arguments)]
+fn sketch_cell_on(cell: &str, circles: &[[f64; 2]], lines: &[f64], moved: &[[f64; 2]], deleted: &[[f64; 2]], said: &str, by_hand: f64,
+    later: bool, faults: &mut Vec<String>) {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let (cut, s2, sk, cut2) = lines_block(&mut app, circles, lines);
+    let (cut, s2, sk, cut2) = lines_block(&mut app, circles, lines, later);
     for &from in moved { let (_, centre) = circle_of(&app.s.doc, s2, from); app.s.doc.sketch_move_point(s2, centre, [from[0], 0.]).unwrap(); }
     for &at in deleted { let (id, _) = circle_of(&app.s.doc, s2, at); app.s.doc.sketch_remove_curve(s2, id).unwrap(); }
     exact_input(&mut app, cut);
@@ -227,4 +257,14 @@ fn a_pick_saved_with_no_description_is_said_so_on_open_on_selection_and_in_edges
     let entered = status(&app, &cx);
     let expected = "Chamfer 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies";
     assert!(entered.starts_with(expected), "Edges says {entered:?}, not {expected:?}");
+    // Take Away Lost, once another edge is in the set (the last edge stays): its receipt names
+    // the pick by the same words, whole.
+    let other = (0..block.edge_info.len()).find(|&e| !block.edge_info[e].closed).expect("a straight edge of the block");
+    let hit = PickedPart { body: input, part: Part::Edge(other as u32), point: block.edge_info[other].middle, normal: [0., 1., 0.] };
+    app.command(&mut cx, Command::Part(Some(hit), false));
+    assert!(status(&app, &cx).starts_with("Picked: "), "{}", status(&app, &cx));
+    app.command(&mut cx, Command::TakeAwayLostEdge);
+    let taken = status(&app, &cx);
+    let expected = "Took away the lost edge, the edge saved with no description (owner removed). Chamfer 1: 1 edge. ";
+    assert!(taken.starts_with(expected), "Take Away Lost says {taken:?}, not {expected:?}");
 }
