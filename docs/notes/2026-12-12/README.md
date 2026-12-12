@@ -652,3 +652,11 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **At work: none.** Waiting for the check: `refgone2` Part B and review AL's fifth read of
   Part A; `arc1` round 4 (`arc1-codex-followup-3.txt`, not sent); `seed1` round 3's rest;
   `smalls2`'s rest; `testtime1`'s repetitions and whole runs; `port1`'s next round.
+
+## State at 15:31 by the clock: review AQ of the port ruled (N-245); the release check is running
+
+- **`port1`'s next round:** `port1-round-after-review-aq-brief.md` (written, **not yet
+  sent**: after the release check, to the same Opus engineer). A: three faults of the
+  fallback at open; B: the comparison's predicate; C: the changelog draft; D: two older
+  faults listed and made pieces after the port.
+- **Release check:** running alone since 15:28:16 (task `b1i3w6gf6`).
