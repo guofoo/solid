@@ -1,0 +1,73 @@
+Second read of close2 at b2b374a1 (reviewer AM), figures. Logs in reviewAM/logs/r2-*.
+
+1. Grid (logs/r2-grid.log, test ram_grid, 22:03-22:03:55):
+   32,764 closes; 30,916 agree; 1,848 differ and say so ("was not squared"); 0 other; 0 moved unsaid.
+   3,688 end with a typed length dropped; for 0 of them is the freedom after the commit greater
+   than with the length re-added at its measured size; first-edit check (length_claims) 0 failures.
+   By kind: Alt(0.0) 1,336 not squared (cue "vertical ... moves the last corner"); Earlier 240 (as
+   at the first read); Angle(0.0) 272 NEW (first read: these 272 agreed, squared with a trade).
+   Cue announcing a move the commit does not make: 1,016 (all Alt(0.0)); the receipt says
+   "was not squared" in all 1,016.
+
+   NEW FINDING: typed angle a hair off 180 (grid Angle(0.0): 1e-6 rad on every size, 1e-4 rad at
+   w 5, h 120/200). 89f453d0 and e2c44c40 squared and dropped Line 3's length ("follows from the
+   close"), freedom 0, true. b2b374a1 refuses ("not squared"), freedom 0. Window, both builds,
+   Front from origin: 30 right, 40 up, "30 179.9999", close at origin by Return, then Length 1 30->32:
+     e2c44c40: 4:(-0.0,40.000056), vertical(4) kept: rectangle.
+     b2b374a1: 4:(2.0,40.000052), length(3)=30 kept, no vertical on the closing side: it leans 2 mm.
+   Same with "30 179.99999". "30 180" unchanged (squared, traded, both builds).
+   Harness logs/r2-angle.log: 1e-6 rad, 1e-4 rad (5x120) and 179.9999 all lean 2 mm after base +2.
+   Cause (rule-out "held", below): the clause `held.lengths >= left.lengths` in
+   relations.rs add_only_what_holds; ruling 1's freedom test alone (t.freedom > held.freedom) passes these.
+
+2. Window, b2b374a1 (logs/r2-win-head-alever*):
+   alever30-ret / -click: cue "...moves the last corner 0.003 mm to (80, 12.135)"; receipt "Outline
+   added: 2 horizontal, 1 vertical, 4 length dimension. The closing side is less than 0.001 mm off
+   vertical and was not squared"; saved 5:(80.0,12.138196), lengths 35/42.135/5/30; freedom 3.
+   Length 2 -> 50: 4:(109.94919,16.060834) 5:(80.203242,12.16486): Line 4 = 30.000, leaning 7.5 deg.
+   alever-ret: 5:(109.000001,12.001454), lengths 10/42/8/2, freedom 3; after edit 5:(109.883418,13.769728).
+   row 406: "0.001 degrees off vertical ... not squared", 5:(80.000492,12.306757), freedom 3; after
+   edit Line 4 30.000. Row 409: "less than 0.001 mm off vertical ... not squared",
+   5:(80.000034,12.180337), freedom 3. Same as the engineer's replays.
+
+3. Twenty window scripts (tools/twenty.sh, logs/r2-win6-head-*): all 20 logs the same and all 20
+   files byte-identical with e2c44c40 (shaft, rectangles, L, leans, arcs, paths).
+
+6. Vertical by hand after alever30-ret (w/q6probe): last corner (80,12.138196) -> (80,12.135336),
+   0.00286 mm, nothing else moved; freedom 3 -> 2. Length 2 42.135 -> 50: outline moved 4.72 mm down
+   (point 1 free), Line 4 (110,15.281162)-(80,15.280687): 30.000 mm, rise 0.000475 mm.
+   Harness, changelog example from origin (logs/r2-more.log RAM6): Vertical moves the corner 0.007 mm
+   to (0, 40.00026), freedom 1 -> 0; Length 2 -> 50: Alt side 30.0000000014 mm, rise 0.0003 mm.
+
+4. Rule-outs in the private copy reviewAM/tree from relations.rs.orig2 (= b2b374a1), probe/ro-*.py,
+   logs/r2ro-*.log (filter close_tests square_tests stay_tests trial_tests, 73 tests):
+   n191 out (both refusals off): 3 fail - n191_exact_contact..., n191_the_reviewers_first_edit...,
+     n182_the_cue_moves... (12 of 40 cells).
+   held clause out (`|| held.lengths >= left.lengths`): 1 fails - n191_exact_contact (earlier
+     false/true: freedom 3 vs 2, side 4 at 30.265 after the edit). Grid with it out
+     (logs/r2-grid-held.log): the 272 Angle(0.0) cells agree again, 3,960 drops, 0 with freedom
+     greater than with the length kept, 0 first-edit failures. So this clause, needed for exact
+     contact, is what refuses the true typed-angle trades.
+   note out (note only with a summary): 1 fails - n191_a_click_without_a_relation_summary... (finding 3 closed).
+   old points skipped: 2 fail - n182_the_check_includes_points_off_the_chain,
+     n191_a_closing_click_cannot_move_the_other_end_of_an_old_line (finding 3 closed).
+   corner check out: 3 fail - n182_the_trade_must_also_leave..., n191_a_closing_click..., n182 table 24 of 40.
+   old cue order back: 2 fail - n191_the_reviewers_first_edit..., n182 table 12 of 40.
+
+5. Changelog (b2b374a1): known limit now "On any chain the cue predicts the direction and the move
+   before the solve ... even with no tie, for example with an earlier Alt side followed by a typed 5".
+   Grid: every one of the 1,848 not-squared-after-a-direction-cue cells and the 1,016 moves cued and not made
+   carries "was not squared". As wide as the truth (finding 2 closed).
+
+Tests (item 2): the Swing rows of the n182 table now expect what OldCue expects (3 lengths
+[30,40,30], corners as drawn, not squared) plus contact() with [30,50,30]: stronger, required by
+N-191 (2)/(3). length_claims is on every close_claims row and on the two window tables; the path and
+hair tables pass no typed lengths because none are typed (checked). No table has a row with a
+typed angle a hair off 180, which is why the 272 changed answers fail nothing.
+
+Runs on b2b374a1 (worktree .worktrees/reviewA, detached at b2b374a1, status clean at the end):
+  model opens_as_main 3 passed, sketch_file_roundtrip 7 passed (22:25:01-22:25:22).
+  app crate (cargo test --release -p solid): 1080 + 0 + 2 + 5 = 1087 passed, 4 ignored, 0 failed;
+  22:25:22 -> 00:11:37, wall 1 h 46 min, CARGO_BUILD_JOBS=6 and no RUST_TEST_THREADS: started before
+  N-195, so NOT under the four-thread limit. Rule-out and grid runs in reviewAM/target also used 6 jobs.
+  Demos: not run.

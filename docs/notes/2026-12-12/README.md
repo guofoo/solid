@@ -35,3 +35,23 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   whole run under the four-thread share.
 - **Owed by me when its changelog piece is in:** the sentence under v0.34.2's corrections
   on the zero-length line.
+
+## State at 00:15 by the clock: `close2`'s second read not clean (N-197), third round started; the port's guard out and its axes ruled (N-198)
+
+- **Review AM, second read** (handed back about 00:12): `review-am-close2-second-read.md`
+  and its figures `review-am-close2-r2-figures.txt`. Not clean on one finding: the second
+  round refuses true trades where a typed angle is a hair off an axis (272 cells of the
+  grid; the rectangle with `30 179.9999` then leans 2 mm at the first edit). Everything
+  N-191 asked is confirmed. Its whole run of the app's crate: 1 h 46 min wall, not under
+  the four-thread share (started before it).
+- **N-197:** what "follows from the close" means (no freedom of the sketch without the
+  length changes it); the cue's promise becomes a later piece, `cue1` (on the roadmap).
+- **`close2`, third round:** the same Codex session resumed at 00:14 (my task
+  `bt2fa2neo`; follow-up `close2-codex-followup-2.txt`; outputs `last3.txt`,
+  `report3.md`, `codex3.log` in `codex/close2/`). The third read is reviewer AM's
+  (agent `a00fd75ecb317e78b`). If that is not clean: a fresh engineer (N-103).
+- **`port1`** (a message about 00:14): seven commits since `2528fb2a` (rows 10, 11, 12, 6,
+  4, 1, and the guard out), each with a rule-out by a run. **N-198:** the guard out is
+  accepted; the axes of a freedom are asserted by meaning.
+- **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), `close2`'s engineer
+  (Codex, third round), `points1` (Codex), `arc1` (Codex).
