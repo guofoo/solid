@@ -23,6 +23,7 @@ pub enum SketchTool {
 #[derive(Debug, PartialEq)]
 pub enum Effect {
     Preview,
+    CheckJoin,
     Add(Outline),
     Path { start: P2, segments: Vec<Segment> },
     Centreline(P2, P2),
@@ -43,6 +44,17 @@ enum ArcStage {
     Tangent,
 }
 
+/// Only the command making this edit may carry its omissions into a replacement prompt.
+#[derive(Default)]
+pub(crate) struct DrawingReceipt {
+    pub words: String,
+    pub omissions: String,
+}
+
+impl DrawingReceipt {
+    fn plain(words: String) -> Self { Self { words, omissions: String::new() } }
+}
+
 #[derive(Default, Clone)]
 pub struct Drawing {
     pub tool: SketchTool,
@@ -56,6 +68,8 @@ pub struct Drawing {
     completed_by_click: bool,
     free_return: bool,
     typed_size: bool,
+    /// A typed size hits a document point at its computed end, independent of the pointer.
+    typed_join: Option<path::Join>,
     /// Each straight segment a click or a typed length made, by its index: the value the cue
     /// showed for it (`next::NextLine`), whose relation and sizes it is given (N-144).
     made: Vec<(usize, next::NextLine)>,
@@ -853,15 +867,14 @@ mod arc_tests {
     }
 
     #[test]
-    fn clicking_the_first_corner_as_a_three_point_arc_end_waits_for_its_through_point() {
+    fn clicking_the_first_corner_as_an_arc_end_waits_for_its_through_point() {
         let mut d = Drawing::default();
-        d.choose(SketchTool::Path);
         d.click([0., 0.], 1.);
         d.click([10., 0.], 1.);
-        d.arc();
+        d.three_point_arc();
         assert_eq!(d.click([0., 0.], 1.), Effect::Preview);
-        assert_eq!(d.click([5., 5.], 1.), Effect::Path { start: [0., 0.],
-            segments: vec![Segment::Line { to: [10., 0.] }, Segment::Arc { through: [5., 5.], to: [0., 0.] }] });
+        assert_eq!(d.click([5., 5.], 1.), Effect::Add(Outline::Path { start: [0., 0.],
+            segments: vec![Segment::Line { to: [10., 0.] }, Segment::Arc { through: [5., 5.], to: [0., 0.] }] }));
     }
 }
 

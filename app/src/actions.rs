@@ -349,9 +349,12 @@ impl App {
                         let at_origin = point == [0.; 2] && (matches!(snap, solid_viewport::Snap::Point(_))
                             || on.as_ref().is_some_and(|on| on.ties.contains(&sketch_tools::on_curve::Tie::Origin)));
                         if e.drawing.field_makes_next() {
-                            // The typed segment, tied to nothing the pointer is on.
+                            // Use the computed end, never the pointer's snap, for a typed join.
+                            e.drawing.hover(point);
+                            self.s.prepare_typed_join(None, free);
+                            let e = self.s.editor.as_mut().unwrap();
                             let effect = e.drawing.place_landed(point, reach, sketch_tools::Placement { point: None, free }, Vec::new(), Vec::new());
-                            if effect == Effect::Preview { e.drawing.clicked_at(point); }
+                            if matches!(effect, Effect::Preview | Effect::CheckJoin) { e.drawing.clicked_at(point); }
                             if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
                             self.drawing_effect(cx, effect);
                             continue;
@@ -700,7 +703,6 @@ impl App {
             return;
         }
         let project = |p| projection.project(p);
-        let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, project);
         let datum = dimensions::hit_datum_projected(at, project);
         let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
             .then(|| projection.hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
@@ -709,7 +711,10 @@ impl App {
         let message = if let Some(message) = replacement { message } else if let Some(label) = label.filter(|_| open_label) {
             self.s.pick_sketch_label(label as u32, None, false).unwrap_or_else(str::to_owned)
         } else {
-            let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
+            let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| {
+                self.s.next_coincident_point(&g, at, None, project)
+                    .or_else(|| dimensions::hit_projected(&g, at, project))
+            });
             let source = !gathering && pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
             source.then(|| projection.hit(at).and_then(|(p, r)| {
                 self.s.pick_source_at(p, r, additive, datum.is_none())

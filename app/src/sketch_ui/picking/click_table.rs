@@ -190,3 +190,33 @@ fn a_click_in_a_relation_tool_or_dimension_picks_what_select_picks_or_says_what_
     assert_eq!(cells, 200);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
+
+/// Three pixels at this scale are 0.75 mm. The nearer alternative to a second
+/// click can be farther from the first point, and a point outside stays out.
+#[test]
+fn coincident_uses_the_second_click_and_keeps_a_lone_pick() {
+    use dimensions::Projects;
+    for (offset, other) in [(0., Some(1)), (0.1, Some(2)), (0.74, Some(2)), (-0.74, Some(1)), (0., None)] {
+        let (mut cx, mut app, id) = scene();
+        let mut points = Vec::new();
+        for delta in [0., -0.3, 0.4, if other.is_none() { 0.76 } else { 1.6 }] {
+            if other.is_none() && delta != 0. && delta != 0.76 { continue; }
+            points.push(app.s.doc.sketch_add_point(id, [20. + delta, 10.], &[]).unwrap());
+        }
+        press(&mut app, &mut cx, SketchCommand::Constrain(Relation::Coincident));
+        for x in [20., 20. + offset] {
+            let at = Projection.project([x, 10.]).unwrap();
+            app.sketch_pick(&mut cx, at, None, false, false, &Projection);
+        }
+        let saved = app.s.doc.save_snapshot().into_document().to_json();
+        let doc = Document::from_json(&saved).unwrap();
+        let g = doc.sketch_geometry(id).unwrap();
+        if let Some(i) = other {
+            assert_eq!(g.constraints[0].1, Constraint::Coincident(points[0], points[i]), "{offset}");
+        } else {
+            assert!(g.constraints.is_empty());
+            assert_eq!(app.s.editor.as_ref().unwrap().picked, [Pick::Point(points[0])]);
+            assert!(status(&app, &cx).contains("Click another point"), "{}", status(&app, &cx));
+        }
+    }
+}

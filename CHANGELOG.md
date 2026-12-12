@@ -390,6 +390,92 @@ can still differ from the panel. With a part's last row selected, Fillet's panel
 "Picked: Hole 1" where Return then rounds every edge of that part (found by the review of
 this piece, 2026-12-11; the part and its volume are right).
 
+**Closing a sketch keeps the corners where you drew them** (close2, N-182 and N-191)
+
+- When Line or Path closes on its first corner, no corner moves by an amount that shows
+  at three decimal places in millimetres except the last corner when the tool moves it
+  alone and says so. The tool checks every corner and every existing sketch point in
+  the solved drawing before keeping the closing direction or giving up a length for it.
+- AK-3 is fixed. Even very close to the axis, the tool first tries to move the last
+  corner alone. From the origin type 30 to the right and 40 up, then hold Alt and
+  type 30 towards (0, 40.007). The cue predicts a 0.007 mm move to (0, 40).
+  The circle of radius 30 just touches the vertical there. Squaring the close would
+  cost a typed length, so the corner stays where drawn. Click and Return both say
+  “The closing side is less than 0.001 mm off vertical and was not squared”.
+- A typed length gives way only if the close holds it without adding a degree of
+  freedom. A side that swings keeps its typed length. **v0.34.2 as tagged** traded
+  a typed length under a false sentence when the Alt pointer was one to four pixels
+  off the row. In the Front sketch from (80, −30), type 35 right, 42.135 up and 5
+  left. Hold Alt, point at (300, 409) or (300, 406) in the original window (one or
+  four pixels above row 410), type 30, then close by Return. The receipt said
+  “The length of Line 4, 30 mm, follows from the close and was not added”.
+  Set Length 2 to 50 and the saved Line 4 measured 30.257 mm, leaning 7.5 degrees
+  from horizontal. It now keeps its 30 mm.
+- **Known limit.** When the close needs to check a typed length, it can try
+  two drags each on up to 32 free points connected to the chain (64 solver
+  calls). If the check would take more, the close keeps the typed length
+  and says the closing side “was not squared”. Unconnected curves and
+  mechanisms that share only a fixed point do not count toward the limit.
+- **Known problem: the check runs on the window's own thread and costs time there in a
+  big sketch** (review AM's fourth read, decision N-220; the UI thread's time across the
+  closing Return, this build against v0.34.2 as tagged, same file, same keys). A rectangle
+  closed on the middle arc of 63 arcs: 1.1 to 1.2 s against 0.7 to 0.9. An outline of 32
+  free corners in a sketch of 63 curves: 0.7 s against 0.06. The worst case found within
+  the limit, that middle arc made Equal to eight more (31 connected free points, 62
+  drags): 3.1 s against 0.7 to 0.8, with the window not answering meanwhile. A small sketch
+  does not show it (a chain with 16 connected free points checks in about a thousandth of
+  a second, by its engineer's count). A sketch of 90 curves or more is solved on the worker
+  as before: the window stays live, and the worker takes 3.3 s of processor time where it
+  took 0.44. Over the limit
+  (33 connected free points) the close costs what it did and keeps the typed length. To
+  be repaired in v0.34.4: the close goes to the worker by the work it will take, not by
+  the count of curves alone.
+- **Known limit.** On any chain the cue predicts the direction and the move before
+  the solve. It can say “vertical” or “horizontal” where the receipt says “was not
+  squared”, even with no tie, for example with an earlier Alt side followed by a
+  typed 5. The receipt gives the result, by click or Return. The closing side gets
+  no direction, the corners stay put and the sketch keeps its lengths.
+
+**Joining a typed Line to a point** (`points1`, thirteenth by-hand session). Return or a
+click joins the typed end to a sketch point outside the chain being drawn, the origin or a
+part corner when the gap is at most 0.0005 mm and the sketch accepts the join.
+If the join itself cannot hold, the end stays where typed. Hold Alt to place it freely.
+The receipt gives the joined side’s length and angle. With the join made, Line tries
+length first, then direction. It keeps a size only if it can hold and removes a freedom.
+The receipt that ends the chain says which sizes were left out, including any the
+sketch could not hold with the join.
+
+When the chain closes, Line tries the closing direction and checks whether it can
+replace a typed length before it tries the joined side’s sizes. Starting on a free
+sketch point brings the free points connected to it into that check. With 32 free
+points the check can take all 64 drags. With 33 it keeps the length and says the
+closing side “was not squared”. A typed end that joins an existing sketch point
+ends the line there.
+
+On Front, click from (-60, -40) through (-30, -40) to (-30, -20), press Escape, then
+start a Line at (-60, -40) and enter `36.0555 33.69`. Return says “Joined at (-30, -20).
+Segment 36.056 mm at 33.69 degrees. Closed outline”. Extrude at 10 mm gives 3000 mm³.
+Type the legs as `30 0` and `20 90` instead, and the joined side follows both leg lengths.
+Changing Length 1 to 35 mm makes the diagonal 40.311 mm.
+
+For a larger gap the end stays where typed. Choosing Coincident keeps the line, and the
+second click takes the nearest other point within reach.
+
+**Still open**
+
+- A Coincident relation between distinct ends puts them at the same coordinates but leaves
+  the outline open. With `36.0655 33.69` in the clicked example, two clicks at (-30, -20)
+  add the relation and Extrude still asks for a closed outline.
+- A last side typed back to the chain’s own first corner needs exact digits to close.
+  From (-60, -40), enter `30 0`, `20 90`, then `36.0555 213.69` in one chain. Return
+  leaves a gap of about 0.000044 mm. Clicking the first corner instead closes the outline.
+- Where the joined side’s angle is kept, the example typed at 33.69 degrees shows
+  “Angle 1 = 213.69°” because the closed outline runs along that line in reverse.
+- Not yet checked (review AO's fourth read, decision N-227): where Hole commits a joined
+  chain whose fields then go to the worker, the sentence naming a size that was left out
+  may not be said. It was read in the code and not reproduced. The sizes kept and the
+  outline are the same either way.
+
 ## v0.34.2: repairs (2026-12-08)
 
 The repairs that missed v0.34.1's cut, most of them in the sketcher. No new command. Each

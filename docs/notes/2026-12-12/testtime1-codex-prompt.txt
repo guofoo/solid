@@ -1,0 +1,172 @@
+You are an engineer on Solid, a 3D CAD application in Rust (read `AGENTS.md` in your worktree first, then the brief below). Your piece is `testtime1`, **stage 1 only: a measurement, and no change to what any test does or asserts.**
+
+## Where you work
+
+- Your worktree: /Users/edwardtan/git/solid-new/.worktrees/v018 , on your own branch `testtime1`, cut from `main` at `c3f1a445` today. Commit there (instrumentation only, behind a switch that is off by default, in commits of its own).
+- Your report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/testtime1 (logs, tables, private copies).
+- **Run `cargo clean --release` in the worktree once before your first build.** The platform the tree builds against is reached through `../mp` (a copy beside the worktrees, read-only), and the worktree's `target/` holds artifacts from before that copy existed: artifacts built against another platform revision link without an error and give wrong answers.
+
+## What is new since the brief was written (this morning)
+
+- `main` now holds two more merged branches (`refgone2`, `close2`); the app's main test binary has a few more tests than the brief's count.
+- Three runs today of the app's crate **without** the three status-table modules (`-- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`), on three branches, each under four threads: 1,044 passed in 1,171 s real, 5,532 s user; 1,058 passed in 849 s real, 4,088 s user; 1,060 passed in 1,006 s real, 4,775 s user. Against 36,000 to 48,000 CPU seconds for the whole crate, the three modules are about six sevenths of the cost. Start there.
+- **The hour.** A release check runs alone on this machine later today and starts only when every worker has handed back. **Hand back by 15:30 by `date`**, with what you have by then; a run of yours still going at 15:30 is stopped by you and reported as not finished. That changes the brief's "two whole runs": **one whole run of the app's crate, with your counters on, is enough** (about three hours under your share, so start it by 11:30 at the latest; the plain totals above and in the brief stand in for the plain run). Show what the counters themselves cost by running the three dearest tests both ways. Everything else is narrow: single tests and single modules.
+- Your share of the machine is four threads (`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4` on every cargo command). Four other workers are on it.
+
+## The brief
+
+# Brief: `testtime1`, the app's test crate costs a third of what it costs today, and no cell is lost
+
+From the architect, 2026-12-12. Decision N-206 (in `docs/DECISIONS.md` on `main`). The
+first piece after v0.34.3's release check. Read `AGENTS.md` first.
+
+## Why
+
+One run of the app's test crate (`cargo test --release --offline -p solid`) costs about
+ten core-hours: 37,176 CPU seconds measured on 2026-12-12 under the four-thread share,
+three hours and twelve minutes on the clock (N-206); 42,775 s and 47,930 s on two other
+heads the same night. Every round of every branch that touches `app/` pays it, and a
+third round pays it three times. It, and not the number of workers, sets the pace of the
+work: two branches missed a cut for it.
+
+What is known, and it is all that is known:
+
+- 1,106 to 1,113 tests in the main binary. 57 of them run for more than a minute; 29 of
+  those are in `refresh::tests::health_table`, 12 in `refresh::tests::orders`, 2 in
+  `refresh::tests::meanings`, 2 in `patterns::tests::circular_axis`, the rest one each.
+- The status tables (`app/src/refresh/tests/health_table.rs`, `orders.rs`, `meanings.rs`,
+  `health_table/notices.rs`; decisions N-137, N-139, N-175) are generated from lists
+  (documents, edits, what follows the edit, the order of the answers). Each cell starts a
+  document from nothing, drives it as a person does, and waits for its display worker's
+  final answer: real exact builds, several per cell, and the same starting document is
+  built again by every cell that starts from it.
+
+Nobody has measured where the seconds go. **So this piece has two stages, and the second
+does not start until the architect has read the first.**
+
+## Stage 1: the measurement, and nothing else
+
+No change to what any test does or asserts. Instrumentation is allowed where it changes no
+answer (a counter, a span of CPU time), behind a switch that is off by default, in commits
+of its own.
+
+Hand back a table, from runs on `main` as it stands:
+
+1. **Per test, the CPU seconds it used** (the thread's CPU time, and the CPU time of the
+   worker threads it started: say how you attribute a worker's time to its test), for
+   every test of the app's main binary; the total against `/usr/bin/time -p` for the whole
+   run; the twenty dearest by name, and the sum per module.
+2. **Per test, the exact builds it asked for**: how many, and how many of them were of a
+   document's state that an earlier build *in the same process* had already built to the
+   same answer (same document bytes, same roll-back, same settings: say exactly what "the
+   same" is keyed on, and show two builds you count as the same giving the same body).
+3. **Where a dear test's time is not in builds**, where it is: waiting (a wait that polls
+   costs CPU; say whether any does), the solver, the mesh, serialising, the harness.
+4. **What the test threads contend for**: with `RUST_TEST_THREADS=4` the run used 3.2
+   cores on average, and unlimited runs were no faster. Is there a lock, a single worker,
+   or a pool the tests share? One paragraph, with the evidence.
+5. **Three candidate means, each with what it would save by the figures above and what it
+   could break**, at least these two among them:
+   - a starting document a table builds is built once in the process, and each cell
+     starts from that built state (what does a cell change that the next must not see?);
+   - exact builds are remembered by what they were built from, in the test harness only or
+     in the engine (the engine already has `Recipe`s: is anything like this there?).
+   Do not build any of them. Say which you would build first and why.
+
+Speed is measured in CPU seconds and in counts, never on the clock (N-078). The machine
+is shared: your share is four threads, and a whole run of the app's crate is waited for
+in the foreground, one at a time. Two whole runs are enough for stage 1 (one plain, one
+with the counters); say if you needed more.
+
+Stop there and hand back. Stage 2's ruling comes from that table.
+
+## Stage 2 (not yet briefed): what will bind it
+
+So that stage 1 measures the right things:
+
+- **No assertion, cell or test name is lost.** The list of test names before and after is
+  the same list. The number of cells each table generates is printed before and after and
+  is the same number.
+- **Every rule-out switch still fails what it failed.** The tables have switches that put
+  a fault back (`STATUS1_OUT_HOLD`, `STATUS1_OUT_OWN_COUNT`, `STATUS1_OUT_TRUE_CLAIM`,
+  `STATUS1_OUT_CLASS`, `STATUS1_OUT_EDIT_COMPOSE`, `STATUS1_OUT_SHORT_HEALTH`,
+  `STATUS1_OUT_EVERY_PART`, and the notices oracle's two rule-outs of N-201). For each:
+  the cells that fail with it on, before and after, are the same cells. A cheaper table
+  that no longer catches its fault is worth nothing.
+- **Nothing is shared between tests that a test changes.** A built state handed to a cell
+  is that cell's own copy, or cannot be changed. Tests still pass in any order and alone
+  (`cargo test <one name>`), and with one test thread.
+- **What a cell asserts on is still really built**: the saved file, the body's volume
+  against the hand figure, the bar's words after the display worker's final answer. A
+  remembered build is only ever the answer the same input gave; the key says what "the
+  same input" is, and a test holds that two different documents never share one.
+- **The aim: the app's crate in under a third of today's CPU seconds**, measured as in
+  stage 1, on the same machine share.
+- If the cheapest means is in `crates/engine` and not in the tests, it is a change to how
+  the product builds, and it comes to the architect as a design before any code.
+
+## Rules
+
+`AGENTS.md`, and the rules block of every brief (your own worktree and branch; never
+`main`; the app started only hidden, with private folders and a file path, and stopped
+with the remote's `quit`; the binary has no `--help`; never `patch`; four threads;
+nothing detached; a rule-out never in the tree a run builds from; honest reporting; times
+from `date`).
+
+## Hand back (stage 1)
+
+The table as a file in your report folder, and at most 300 words: the total, where the
+seconds are, the three means with their figures, which first, and what you did not
+measure.
+
+
+## Hand back
+
+Write the table as `table.md` in your report folder, and `report.md` beside it. Your final message, at most 300 words: the total; where the seconds are; what the test threads contend for; the three means with their figures and which you would build first; what you did not measure; your branch's head. Nothing of yours is left running when you end, and the worktree is clean (`git status --short` empty).
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.
