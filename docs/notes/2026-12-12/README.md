@@ -318,3 +318,16 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **At work, five:** `port1`, reviewer AM (Opus); `arc1` round 2, `points1` round 3,
   review AL (Codex).
 - **For 16:00:** `close2` is the one of the three sketch branches nearest a merge.
+
+## State at 09:44 by the clock: `points1` round 3 handed back and in its third read (N-219)
+
+- **`points1`, round 3** (Codex; ended 09:42): `points1-handback-codex-3.md`. Head
+  `49ecc15d`. Findings A and B repaired by its word; the app's crate without the status
+  tables 1,060 passed in 1,006 s.
+- **Third read:** review AO (Opus, resumed at 09:44), `.worktrees/tester` at the trial
+  merge `75d73f7c` (`main` `9a1367ed` and `49ecc15d`); its report will be `report-3.md`.
+- **N-219:** the close's automatic directions stay ahead of the joined side's typed
+  sizes; the status tables are skipped because they cannot reach the changed branch of
+  `App::status`; the pending note is the thing to break.
+- **At work, five:** `port1`, reviewer AM, review AO (Opus); `arc1` round 2, review AL
+  (Codex).
