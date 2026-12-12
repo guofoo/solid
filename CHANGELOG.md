@@ -2,6 +2,54 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.4
+
+**A Mirror or a Pattern whose seed is switched off says why it makes nothing** (decisions N-188 (2), N-203, branch `seed1`)
+
+The thirteenth by-hand session ticked Suppressed on Cut 1 of its link plate, Hole 1 of its
+shaft and Hole 1 of its flange: each time the repeat standing on it stayed an unmarked row
+whose panel said nothing ("Silently does nothing"). The part was right (21323.893 mm3 on
+the link, both holes gone) and stays as it was: a repeat that stands on a row that makes
+nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing said so.
+
+- The row says why, naming the nearest row of its chain below it that is switched off:
+  "Mirror 1 (Cut 1 is suppressed)". In a Mirror of a Pattern of a Hole with the Hole off,
+  both repeats name the Hole; with the Pattern off, the Pattern reads "(suppressed)" and the
+  Mirror names the Pattern. The mark is there at every take while it is true and is gone in
+  the take the row is enabled. A row that is itself suppressed, rolled back, failed, waiting
+  or being checked keeps the mark it had.
+- Its panel says: "The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until
+  Cut 1 is enabled".
+- The receipt of the suppression names the repeats it leaves with nothing to repeat: "Cut 1
+  suppressed. Mirror 1 repeats nothing while it is"; two or three are named ("Hole 1
+  suppressed. Mirror 1 and Mirror 2 repeat nothing while it is"), more are counted ("4 rows
+  repeat nothing while it is"). A suppression that leaves no repeat newly idle (the top row
+  of a chain, or a row below one already off) says what it said before. Enabling says what
+  it said before. Undo of an enabling and Redo of a suppression say the same, naming the row:
+  "Undo edit to Hole 1. Mirror 1 and Mirror 2 repeat nothing while Hole 1 is suppressed.
+  Selected Hole 1".
+- It is not health (N-203): the designer switched the seed off, as "(suppressed)" is their
+  choice, so the bar does not say it at every take and it is not one of the bar's three
+  notices. Selecting the row says "Selected Mirror 1" alone.
+- Nothing else changes: no volume, no saved file, no count of a row that still repeats
+  something. A whole-body Mirror or Pattern repeats the body as it stands and is not this
+  case.
+- *Corrected* (from v0.34.2's entry): "a repeat or a combination that adds or removes
+  nothing ... is part of the health: it is said ... at every take" was too wide. A repeat
+  that makes nothing because a row of its chain is switched off has no notice and is not
+  said at every take: it is a state the designer chose, shown on its row and in its panel,
+  and said on the bar only in the receipt of the edit that made it.
+- Held by: the app's `seed_off` table (the reviewer's enclosure, and a block with a Hole, a
+  Cut and a boss as seed, by Mirrors and by Linear Patterns, the seed or the middle row
+  off): every row's caption at every take, the panel, the receipt, the bar at a rename and
+  its Undo, and enabled again the captions and the saved bytes as before; a receipt table
+  (one, two, three, four counted, a chain, none, Undo and Redo); the session's three parts
+  through the panel's Suppressed box (link 20318.584 and 21323.893; shaft 28279.782 and
+  29374.939; flange 103329.314 and 113745.579, the session's hand figure without the six
+  counterbores); the model's `seed_off` cells, which name the row beside `repeats_nothing`;
+  and the status table's oracle, which treats the mark as it treats "(suppressed)" and reads
+  any other mark on a repeat that carries no count as a notice.
+
 ## v0.34.3: repairs (in work, not tagged)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
