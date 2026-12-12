@@ -204,3 +204,26 @@ their start, and it reset on the 11th at 13:00.
   corrections of v0.34.2's entry when those figures are in.
 - **At work, five:** `refgone2`'s engineer (Opus, whole runs), review AL (Codex),
   `close2`'s engineer (Codex), `port1` (Opus), review AN (Opus).
+
+## State at 21:56 by the clock: `refgone2` handed back; review AL not clean on three faults (N-192); the branch is back with its engineer
+
+- **`refgone2`'s engineer** (Opus 5.5) handed back about 21:45: `refgone2-handback-opus.md`.
+  Head `899ff6dd`; its word: model 857, engine 458, app 1,090, 34 demos, 39 volumes, all
+  on the v0.34.2 platform.
+- **Review AL** (Codex, on `bde1c82d`): `review-al-refgone2-codex.md` is its report as it
+  stood at 21:24; its run was still replaying two demos (a missing fixture and a changed
+  click in its own copy, by its own account). The final text replaces this file when the
+  run ends. Five findings: two stored picks found as one edge are counted twice and saved
+  as one name twice; a capital letter changes a row's name in the notice (and in
+  `status_lost`, which v0.34.2 has too); Delete is silent about a Chamfer on a rim that
+  stays split (this branch's own regression); the notice is cut short at 1320 x 900 (the
+  layout's, `smalls2`); two sentences of the changelog.
+- **N-192:** the rulings. **Follow-up to the engineer:** `refgone2-followup-1.md`, sent by
+  a message at 21:55 to the same agent (`a6f3a2c24e8ac7c64`). The second read goes to the
+  same Codex session (`01a26753-3271-7eb2-8314-044bb9b67b2f`, by `codex exec resume`
+  once its run has ended), and covers the four hand-over items with the repairs.
+- **`port1`:** its whole suite still running (its log last written 21:54); one file
+  changed and not committed (`crates/engine/src/sketch/solver.rs`).
+- **At work, five:** `refgone2`'s engineer (Opus, second round), review AL (Codex, ending),
+  `close2`'s engineer (Codex, second round), `port1` (Opus), review AN (Opus). The next
+  free place goes to `points1` on Codex (brief `points1-brief.md`).
