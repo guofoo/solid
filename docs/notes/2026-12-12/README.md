@@ -179,7 +179,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **At work, five:** `refgone2`'s engineer, `port1`, reviews AO and AP (Opus); `close2`'s
   fresh engineer (Codex).
 
-## State at 06:44 by the clock: `refgone2` handed back a second time; its second read started (N-210)
+## State at 06:42 by the clock: `refgone2` handed back a second time; its second read started (N-210)
 
 - **`refgone2`'s engineer** (Opus; read at 06:39): `refgone2-handback-opus-2.md`. Head
   `e679051c`. The app's crate under the limit: 1,110 passed, 0 failed (9,015 s wall,
