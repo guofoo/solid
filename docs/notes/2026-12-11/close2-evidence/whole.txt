@@ -1,0 +1,23 @@
+Fri Dec 11 15:10:52 PST 2026
+89f453d0a21ee1887061acec6deff2ceac4bfb06
+cargo test --release --offline -p solid
+Fri Dec 11 16:48:33 PST 2026
+app exit 0
+test result: ok. 1076 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 5808.28s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.94s
+Fri Dec 11 16:48:33 PST 2026
+89f453d0a21ee1887061acec6deff2ceac4bfb06
+tools/gate/demos.sh
+Fri Dec 11 17:08:29 PST 2026
+demos exit 0
+demos: 34 passed, 0 did not
+Fri Dec 11 17:08:29 PST 2026
+89f453d0a21ee1887061acec6deff2ceac4bfb06
+cargo test --release --offline -p solid-model --test sketch_file_roundtrip --test opens_as_main
+Fri Dec 11 17:08:50 PST 2026
+model exit 0
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.11s
+## close2

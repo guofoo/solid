@@ -100,3 +100,28 @@ their start, and it reset on the 11th at 13:00.
   in `.worktrees/new/port1`, in the tester's place.
 - **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex), `close2` (Codex),
   `smalls1` (Codex), `port1` (Opus).
+
+## State at 17:10 by the clock: `close2` handed back by its Codex engineer; review AM (Opus) started on it; `refgone2` and `port1` in their long runs
+
+- **`close2`** (Codex, ended 17:09, exit 0): head `89f453d0` (code and cells
+  `7f9693ae`, changelog `89f453d0`), clean tree, "can be merged after independent
+  review". Its report: `close2-handback-codex.md`; its rule-out diffs and logs:
+  `close2-evidence/`. Its word: AK-3's three scripts pass (moves of 0.003 and 0.001 mm,
+  each said); the commit's check out fails 26 cells, the cue's order out 12; 1,083 app
+  tests, 34 demos, 3 and 7 file tests, all in a private copy on the v0.34.2 platform.
+  Two things given to the reviewer: it changed its own new cells' expectations after they
+  first failed, and the cue can predict vertical where the receipt says "was not squared".
+- **Review AM of `close2`** (Claude, Opus 5.5, agent `a00fd75ecb317e78b`, the other kind
+  than its writer): `.worktrees/reviewA` detached at `89f453d0`; scratch `reviewAM/`.
+- **`refgone2`** (16:36): code `97a3513f`, changelog `3ae30b6e`, `main` merged again at
+  `899ff6dd` (no code since `97a3513f`); every rule-out fails its cells (its word); the
+  whole runs started 16:36 on `899ff6dd`. Review AL (Codex) is still on `bde1c82d`: it
+  gets `899ff6dd` by a follow-up when its run ends.
+- **`port1`**: compiles on makepad `57c69fb07` (head `2528fb2a`); my read of its facade
+  commit `9e9883ea`: no change asked (`architect-read-port1-facade.md`); long runs since
+  15:40.
+- **The machine:** load 70 to 90 on 18 cores at 16:35 (`refgone2`'s engineer's word and
+  `uptime`), 51 at 17:10: five workers, three of them with a private copy of the tree
+  building from nothing, and the owner's own programs. Every long run takes hours.
+- **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex), `smalls1` (Codex),
+  `port1` (Opus), review AM (Opus).
