@@ -167,16 +167,16 @@ impl App {
             return false;
         }
         let request = PickCommand::from_sketch(command);
+        let mut omissions = String::new();
         // The point just typed must be in the sketch before Coincident starts
         // picking. Choosing Pick directly would discard the entire draft.
         if request == Some(PickCommand::Relation(Relation::Coincident)) {
             if let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.takes_line_size() && e.drawing.corner_count() > 1) {
                 let effect = e.drawing.escape();
-                self.drawing_effect(cx, effect);
+                omissions = self.apply_drawing_effect(cx, effect);
                 if self.input_is_held() || self.s.editor.as_ref().is_none_or(|e| e.drawing.in_progress()) {
                     return true;
                 }
-                self.s.join_note = std::mem::take(&mut self.s.editor.as_mut().unwrap().drawing.join_note);
             }
         }
         let Some(e) = &mut self.s.editor else { return false; };
@@ -206,7 +206,7 @@ impl App {
         }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         let prompt = self.sketch_pick_prompt().unwrap();
-        self.status(cx, prompt);
+        self.status(cx, &crate::refresh::join_status(&[prompt, &omissions]));
         self.document_changed(cx);
         true
     }

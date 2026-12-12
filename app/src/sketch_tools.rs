@@ -43,6 +43,17 @@ enum ArcStage {
     Through(P2),
 }
 
+/// Only the command making this edit may carry its omissions into a replacement prompt.
+#[derive(Default)]
+pub(crate) struct DrawingReceipt {
+    pub words: String,
+    pub omissions: String,
+}
+
+impl DrawingReceipt {
+    fn plain(words: String) -> Self { Self { words, omissions: String::new() } }
+}
+
 #[derive(Default, Clone)]
 pub struct Drawing {
     pub tool: SketchTool,
@@ -58,8 +69,6 @@ pub struct Drawing {
     typed_size: bool,
     /// A typed size hits a document point at its computed end, independent of the pointer.
     typed_join: Option<path::Join>,
-    /// What the last commit left out, also needed by a tool that commits the chain.
-    pub(crate) join_note: String,
     /// Each straight segment a click or a typed length made, by its index: the value the cue
     /// showed for it (`next::NextLine`), whose relation and sizes it is given (N-144).
     made: Vec<(usize, next::NextLine)>,

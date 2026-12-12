@@ -98,11 +98,12 @@ impl State {
     }
 
     pub(super) fn start_sections(&mut self, command: Sections) -> String {
-        if let Err(reason) = self.finish_sketch_for_feature(command != Sections::Loft, command == Sections::Rib) {
-            return reason;
-        }
+        let omissions = match self.finish_sketch_for_feature(command != Sections::Loft, command == Sections::Rib) {
+            Ok(note) => note,
+            Err(reason) => return reason,
+        };
         let job = self.section_job(command);
-        self.start_section_job(command, job)
+        crate::refresh::join_status(&[self.start_section_job(command, job), omissions])
     }
 
     pub(super) fn start_sized_rib(&mut self, thickness: f64) -> String {

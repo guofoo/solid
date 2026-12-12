@@ -201,13 +201,17 @@ impl App {
         // Hole pressed in an open sketch finishes it and drills at its points (N-093), as
         // Extrude and Revolve pressed in a sketch do; a sketch without a point stays open.
         if self.s.editor.is_some() && self.s.feature_pick.is_some_and(|p| Some(p.tool) == picking::FeaturePicker::from_command(command)) {
-            return self.feature_pick_command(cx, command);
+            return self.feature_pick_command(cx, command, "");
         }
+        let mut omissions = String::new();
         if matches!(command, Command::Finish(Finish::Hole)) && self.s.editor.is_some() {
             if self.ask_for_hole_body(cx) { return true; }
-            if let Err(reason) = self.s.finish_sketch_for_hole() {
-                self.status(cx, &reason);
-                return false;
+            match self.s.finish_sketch_for_hole() {
+                Ok(note) => omissions = note,
+                Err(reason) => {
+                    self.status(cx, &reason);
+                    return false;
+                }
             }
             self.document_changed(cx);
         }
@@ -239,7 +243,7 @@ impl App {
             }
             return false;
         }
-        if self.feature_pick_command(cx, command) { return true; }
+        if self.feature_pick_command(cx, command, &omissions) { return true; }
         let allocations = match command {
             Command::Sketch(SketchCommand::Feature(Feature::Cut | Feature::RevolveCut)) => 2,
             Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.inputs().rows().len() == 2 => 2,
@@ -248,7 +252,7 @@ impl App {
             _ => 0,
         };
         if allocations > self.s.doc.remaining_item_ids() {
-            self.status(cx, "There are not enough item ids for this edit");
+            self.status(cx, &crate::refresh::join_status(&["There are not enough item ids for this edit", &omissions]));
             return false;
         }
         if matches!(command, Command::Finish(_) | Command::UsePick | Command::Pattern(_) | Command::Plane |
@@ -258,7 +262,7 @@ impl App {
             if self.hold_input(deferred_input::After::Execute(command)) { return true; }
         }
         match command {
-            Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command),
+            Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command, &omissions),
             Command::Discard(_) | Command::Save | Command::SaveAs | Command::ExportStl | Command::ExportStep => self.file_command(cx, command),
             Command::Rebuild(id) => { self.rebuild_part(cx, id); true }
             Command::EditEdges | Command::FinishEdges | Command::CancelEdges | Command::TakeAwayLostEdge => { self.edge_edit_command(cx, command); true }
@@ -286,7 +290,7 @@ impl App {
     }
 
     /// Plane, finishes, patterns and the sketch commands.
-    fn feature_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+    fn feature_command(&mut self, cx: &mut Cx, command: Command, omissions: &str) -> bool {
         // A second press must not restart the worker or replace the size just entered.
         let building = match command {
             Command::Pattern(_) => self.s.feature_in_flight(),
@@ -300,7 +304,8 @@ impl App {
             _ => None,
         };
         if let Some(feature) = building {
-            self.status(cx, &format!("{feature} is still being built. Wait for it to finish, then press the next feature"));
+            let wait = format!("{feature} is still being built. Wait for it to finish, then press the next feature");
+            self.status(cx, &crate::refresh::join_status(&[&wait, omissions]));
             return true;
         }
         if self.s.editor.is_none() && matches!(command, Command::Plane | Command::Finish(_) | Command::Pattern(_)
@@ -320,7 +325,7 @@ impl App {
                 } else {
                     self.submit_modifier(tool, None)
                 };
-                self.status(cx, &message);
+                self.status(cx, &crate::refresh::join_status(&[&message, omissions]));
                 self.document_changed(cx);
             }
             Command::Pattern(tool) => {

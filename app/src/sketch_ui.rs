@@ -613,6 +613,13 @@ impl App {
         self.show_preview(cx);
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
+        self.apply_drawing_effect(cx, effect);
+    }
+
+    /// A pick command starting in this act can keep the commit's omissions.
+    /// A worker publishes its own receipt after the input hold.
+    fn apply_drawing_effect(&mut self, cx: &mut Cx, effect: Effect) -> String {
+        let mut omissions = String::new();
         self.s.begin_interaction(Interaction::Canvas);
         // Delete while Trim or Tangent is armed ends it, and says so: the next click selects,
         // it does not cut or pick for the relation, and what the command had picked is not
@@ -624,11 +631,11 @@ impl App {
                 let message = format!("{name} ended. {}", self.s.delete_sketch_picks());
                 self.sketch_status(cx, &message, None);
                 self.document_changed(cx);
-                return;
+                return omissions;
             }
         }
         let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
-        let Some(e) = &mut self.s.editor else { return };
+        let Some(e) = &mut self.s.editor else { return omissions };
         let message = match effect {
             effect @ (Effect::CheckJoin | Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
                 // In a large sketch the drawing and its ties are solved on the sketch worker,
@@ -643,11 +650,14 @@ impl App {
                         };
                         (message, Some(drawing))
                     });
-                    return;
+                    return omissions;
                 }
-                if let Some(pose)=pose {
-                    self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
-                } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
+                let receipt = if let Some(pose) = pose {
+                    self.s.doc.edit_on_part(e.id, Some(&pose), |doc| Ok(e.drawing.commit_receipt(doc, e.id, effect)))
+                        .unwrap_or_else(|words| sketch_tools::DrawingReceipt { words, ..Default::default() })
+                } else { e.drawing.commit_receipt(&mut self.s.doc, e.id, effect) };
+                omissions = receipt.omissions;
+                receipt.words
             }
             Effect::Trim(at, reach) => {
                 let answer = self.s.trim_at(at, reach);
@@ -672,7 +682,7 @@ impl App {
                 self.refresh_title(cx);
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
-                return;
+                return omissions;
             }
             Effect::Say(message) => {
                 self.place_the_cue(cx);
@@ -681,11 +691,12 @@ impl App {
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
                 self.update_snap_points(cx);
-                return;
+                return omissions;
             }
         };
         self.sketch_status(cx, &message, None);
         self.document_changed(cx);
+        omissions
     }
     /// "Trim" while Trim is armed, "Tangent" while the Tangent command gathers its picks.
     pub(super) fn trim_or_tangent_armed(&self) -> Option<&'static str> {

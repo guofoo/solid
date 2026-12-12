@@ -55,24 +55,34 @@ impl Drawing {
         Effect::Preview
     }
 
-    pub fn finish_chain(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<String> {
+    pub fn finish_chain(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<DrawingReceipt> {
         if !self.in_progress() { return None; }
         match self.tool {
             SketchTool::Line if !self.segments.is_empty() => Some(self.commit_path(doc, id)
-                .unwrap_or_else(|reason| format!("Dropped the unfinished line. {reason}"))),
-            SketchTool::Line => Some("Dropped the line because it had no complete segment".into()),
-            SketchTool::Path if self.segments.is_empty() => Some("Dropped the path because it had no complete segment".into()),
+                .unwrap_or_else(|reason| DrawingReceipt::plain(format!("Dropped the unfinished line. {reason}")))),
+            SketchTool::Line => Some(DrawingReceipt::plain("Dropped the line because it had no complete segment".into())),
+            SketchTool::Path if self.segments.is_empty() => Some(DrawingReceipt::plain("Dropped the path because it had no complete segment".into())),
             SketchTool::Path => Some(self.commit_path(doc, id)
-                .unwrap_or_else(|reason| format!("Dropped the unfinished path. {reason}"))),
+                .unwrap_or_else(|reason| DrawingReceipt::plain(format!("Dropped the unfinished path. {reason}")))),
             _ => None,
         }
+    }
+
+    /// The next command replaces the drawing receipt. Only a chain it just
+    /// committed can contribute omissions to that command's words.
+    pub(crate) fn finish_for_command(&mut self, doc: &mut solid_model::Document, id: u64, feature: &str) -> Result<String, String> {
+        let receipt = self.finish_chain(doc, id);
+        if self.in_progress() {
+            return Err(receipt.map(|r| r.words).unwrap_or_else(|| format!("Finish drawing the sketch before making {feature}.")));
+        }
+        Ok(receipt.map(|r| r.omissions).unwrap_or_default())
     }
 
     pub fn save_chain(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<String> {
         if !self.in_progress() { return None; }
         Some(match self.tool {
             SketchTool::Path if !self.segments.is_empty() => self.commit_path(doc, id)
-                .unwrap_or_else(|reason| format!("The path was not saved. {reason}")),
+                .map(|receipt| receipt.words).unwrap_or_else(|reason| format!("The path was not saved. {reason}")),
             SketchTool::Path => "The unfinished path was not saved. Add a segment or press Escape to drop it.".into(),
             SketchTool::Line if !self.segments.is_empty() => "The unfinished outline was not saved. Close it or press Escape to keep an open path.".into(),
             SketchTool::Line => "The unfinished outline was not saved. Add a segment or press Escape to drop it.".into(),
@@ -80,12 +90,13 @@ impl Drawing {
         })
     }
 
-    fn commit_path(&mut self, doc: &mut solid_model::Document, id: u64) -> Result<String, String> {
+    fn commit_path(&mut self, doc: &mut solid_model::Document, id: u64) -> Result<DrawingReceipt, String> {
         let incomplete_arc = matches!(self.arc_stage, ArcStage::Through(_));
         let effect = self.finish_path(None);
-        let message = self.commit(doc, id, effect);
-        if self.in_progress() { return Err(message); }
-        if incomplete_arc { Ok(format!("{message}. Dropped the unfinished arc")) } else { Ok(message) }
+        let mut receipt = self.commit_receipt(doc, id, effect);
+        if self.in_progress() { return Err(receipt.words); }
+        if incomplete_arc { receipt.words.push_str(". Dropped the unfinished arc"); }
+        Ok(receipt)
     }
 
     /// The closing edge belongs to the gesture only after the document accepts it.

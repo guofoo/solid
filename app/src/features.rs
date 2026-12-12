@@ -251,7 +251,7 @@ impl State {
         let chain = e.drawing.finish_chain(&mut self.doc, e.id);
         let summary = self.finished_sketch(&e);
         match chain {
-            Some(message) => format!("{message}. {summary}"),
+            Some(receipt) => format!("{}. {summary}", receipt.words),
             None => summary,
         }
     }

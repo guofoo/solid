@@ -50,7 +50,20 @@ fn hold(doc: &mut Document, id: ItemId, start: P2, keep: Keep) {
     doc.sketch_constrain(id, c).unwrap();
 }
 
-fn receipt_cell(target: Target, keep: Keep, act: End, square: bool) {
+fn earlier_join(cx: &mut Cx, app: &mut App) {
+    let start = [40., 45.];
+    click(cx, app, start);
+    for text in ["30 0", "20 90"] { enter(cx, app, text, false); }
+    finish(cx, app);
+    line_tool(cx, app);
+    click(cx, app, start);
+    enter(cx, app, "36.0555 33.69", false);
+    let receipt = status(cx, app);
+    assert!(receipt.contains("The length and angle follow from the join"), "{receipt}");
+    assert_eq!(receipt.matches("not added").count(), 1, "{receipt}");
+}
+
+fn receipt_cell(target: Target, keep: Keep, act: End, square: bool, earlier: bool) {
     let (mut cx, mut app, id) = open();
     let at = target.make(&mut app, id);
     let start = [at[0] - 30., at[1] - 20.];
@@ -70,6 +83,8 @@ fn receipt_cell(target: Target, keep: Keep, act: End, square: bool) {
         }
         _ => {}
     }
+    if earlier { earlier_join(&mut cx, &mut app); }
+    let first = app.s.doc.sketch_geometry(id).unwrap().curves.len();
     click(&mut cx, &mut app, start);
     enter(&mut cx, &mut app, "36.0555 33.69", act == End::JoinClick);
     assert!(status(&cx, &app).contains("Joined at"), "{}", status(&cx, &app));
@@ -90,13 +105,7 @@ fn receipt_cell(target: Target, keep: Keep, act: End, square: bool) {
         }
         End::ClickPoint => { click(&mut cx, &mut app, other); }
         End::ReturnPoint => { enter(&mut cx, &mut app, "29.1547594742265 149.03624346792648", false); }
-        End::Finish => { app.command(&mut cx, Command::Sketch(SketchCommand::Finish)); }
-        End::Coincident => { app.command(&mut cx, Command::Sketch(SketchCommand::Constrain(Coincident))); }
-        End::Sweep | End::Rib => {
-            let tool = if act == End::Sweep { crate::sections::Sections::Sweep } else { crate::sections::Sections::Rib };
-            app.command(&mut cx, Command::Sketch(SketchCommand::Sections(tool)));
-        }
-        End::Hole => { app.command(&mut cx, Command::Finish(crate::finish::Finish::Hole)); }
+        _ => tool_exit(&mut cx, &mut app, act),
     }
     let receipt = status(&cx, &app);
     assert!(!in_progress(&app), "{receipt}");
@@ -104,8 +113,8 @@ fn receipt_cell(target: Target, keep: Keep, act: End, square: bool) {
     let g = doc.sketch_geometry(id).unwrap();
     let sk = crate::features::sketch(&doc, id).unwrap();
     let closed = matches!(act, End::ClickClose | End::ReturnClose | End::TypedClose);
-    assert_eq!(!sk.outlines.is_empty(), closed, "{receipt} {g:?}");
-    let (line, _) = g.curves.iter().find(|(k, c)| !sk.is_construction(*k) && c.ends().is_some()).expect("joined side");
+    assert_eq!(sk.outlines.len(), usize::from(earlier) + usize::from(closed), "{receipt} {g:?}");
+    let (line, _) = g.curves.iter().skip(first).find(|(k, c)| !sk.is_construction(*k) && c.ends().is_some()).expect("joined side");
     let length = g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Length(k, _) if k == line));
     let angle = g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Angle(_, k, _) if k == line));
     let expected = if square && keep == Keep::Both { Keep::Length } else { keep };
@@ -130,7 +139,7 @@ fn joined_receipts_by_exit() {
                 for square in [false, true] {
                     if square && !(act == End::ClickClose && matches!(keep, Keep::Both | Keep::Neither)) { continue; }
                     cells += 1;
-                    if std::panic::catch_unwind(|| receipt_cell(target, keep, act, square)).is_err() {
+                    if std::panic::catch_unwind(|| receipt_cell(target, keep, act, square, false)).is_err() {
                         failed.push((target, act, keep, square));
                     }
                 }
@@ -139,6 +148,73 @@ fn joined_receipts_by_exit() {
     }
     eprintln!("{cells} receipt cells, {} failed", failed.len());
     assert!(failed.is_empty(), "{failed:?}");
+}
+
+fn tool_exit(cx: &mut Cx, app: &mut App, act: End) {
+    match act {
+        End::Finish => { app.command(cx, Command::Sketch(SketchCommand::Finish)); }
+        End::Coincident => { app.command(cx, Command::Sketch(SketchCommand::Constrain(Coincident))); }
+        End::Sweep | End::Rib => {
+            let tool = if act == End::Sweep { crate::sections::Sections::Sweep } else { crate::sections::Sections::Rib };
+            app.command(cx, Command::Sketch(SketchCommand::Sections(tool)));
+        }
+        End::Hole => { app.command(cx, Command::Finish(crate::finish::Finish::Hole)); }
+        _ => unreachable!(),
+    }
+}
+
+fn no_commit(act: End, undo: bool, corner: bool) {
+    let (mut cx, mut app, id) = open();
+    // Leave a point available so Hole reaches the chain, too.
+    app.s.doc.sketch_add_point(id, [-50., 15.], &[]).unwrap();
+    earlier_join(&mut cx, &mut app);
+    if undo { assert!(app.command(&mut cx, Command::Undo)); }
+    let before = saved(&app).sketch_geometry(id).unwrap();
+    assert_eq!(before.curves.len(), if undo { 2 } else { 3 });
+    let p = [20., 20.];
+    if corner { click(&mut cx, &mut app, p); }
+    match act {
+        End::JoinClick | End::JoinReturn | End::TypedClose | End::ReturnPoint => {
+            // A refused size makes no segment.
+            enter(&mut cx, &mut app, "-2", act == End::JoinClick);
+        }
+        End::Escape => { app.sketch_key(&mut cx, KeyCode::Escape, false); }
+        End::ClickLast | End::ClickClose | End::ClickPoint => { click(&mut cx, &mut app, p); }
+        End::Double => { press(&mut cx, &mut app, p, true); }
+        End::ReturnClose => { app.sketch_key(&mut cx, KeyCode::ReturnKey, false); }
+        _ => tool_exit(&mut cx, &mut app, act),
+    }
+    let receipt = status(&cx, &app);
+    let after = saved(&app).sketch_geometry(id).unwrap();
+    assert_eq!(after.curves, before.curves, "{receipt}");
+    assert_eq!(after.constraints, before.constraints, "{receipt}");
+    assert!(!receipt.contains("not added"), "{act:?} undo={undo} corner={corner} {receipt}");
+}
+
+#[test]
+fn no_old_note() {
+    let mut failed = Vec::new();
+    let mut cells = 0;
+    for act in End::ALL {
+        for undo in [false, true] {
+            for corner in [false, true] {
+                cells += 1;
+                if std::panic::catch_unwind(|| no_commit(act, undo, corner)).is_err() {
+                    failed.push((act, undo, corner));
+                }
+            }
+        }
+    }
+    eprintln!("{cells} no-commit cases, {} failed", failed.len());
+    assert!(failed.is_empty(), "{failed:?}");
+}
+
+#[test]
+fn consecutive_notes() {
+    for act in End::ALL {
+        receipt_cell(Target::Origin, Keep::Length, act, false, true);
+    }
+    eprintln!("{} consecutive joins", End::ALL.len());
 }
 
 fn legs(cx: &mut Cx, app: &mut App) {

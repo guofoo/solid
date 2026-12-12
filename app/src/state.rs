@@ -216,8 +216,6 @@ pub(crate) struct State {
     pub(crate) sketch_pick_target: Option<ItemId>,
     pub(crate) edge_hole: Option<finish::EdgeHole>,
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
-    /// A command that finishes a Line owes the join receipt beside its own words.
-    pub(crate) join_note: String,
     /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
     pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
@@ -592,7 +590,6 @@ impl Default for State {
             sketch_pick_target: None,
             edge_hole: None,
             sketch_readout: Default::default(),
-            join_note: String::new(),
             receipt_holds: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),

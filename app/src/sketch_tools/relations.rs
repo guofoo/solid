@@ -1164,7 +1164,11 @@ impl Drawing {
     }
 
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
-        if effect == Effect::CheckJoin { return self.check_join(doc, id); }
+        self.commit_receipt(doc, id, effect).words
+    }
+
+    pub(crate) fn commit_receipt(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> DrawingReceipt {
+        if effect == Effect::CheckJoin { return DrawingReceipt::plain(self.check_join(doc, id)); }
         let Some(draft) = self.completed.as_ref().filter(|d| !d.part_snaps.is_empty()) else {
             return self.commit_outline(doc, id, effect, &[]);
         };
@@ -1184,10 +1188,11 @@ impl Drawing {
                 if !links.contains(&link) { links.push(link); }
             }
             let before = candidate.revision();
-            let msg = self.commit_outline(candidate, id, effect, &links);
-            if candidate.revision() == before { return Err(msg); }
-            Ok(if links.is_empty() { msg } else { format!("{msg}. Snapped to the part") })
-        }).unwrap_or_else(|e|e)
+            let mut receipt = self.commit_outline(candidate, id, effect, &links);
+            if candidate.revision() == before { return Err(receipt.words); }
+            if !links.is_empty() { receipt.words.push_str(". Snapped to the part"); }
+            Ok(receipt)
+        }).unwrap_or_else(DrawingReceipt::plain)
     }
 
     #[cfg(test)]
@@ -1205,7 +1210,7 @@ impl Drawing {
         self.place_tied(p, reach, placement, on)
     }
 
-    fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
+    fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> DrawingReceipt {
         let joined = self.completed.as_deref().and_then(Drawing::join_words);
         let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
         // A last length typed back to the chain's own first corner closes it as Return does.
@@ -1214,8 +1219,7 @@ impl Drawing {
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
         let mut omissions = String::new();
         let message = self.commit_completed(doc, id, effect, links, &mut omissions);
-        if self.in_progress() { return message; }
-        self.join_note = omissions;
+        if self.in_progress() { return DrawingReceipt::plain(message); }
         let receipt = if retained {
             let sk = crate::features::sketch(doc, id).unwrap();
             if typed_close && sk.outlines.len() > before && !message.contains("without automatic") && !message.contains("were dropped") {
@@ -1242,7 +1246,7 @@ impl Drawing {
                 } else { kept }
             }
         } else { message };
-        receipt + &self.join_note
+        DrawingReceipt { words: receipt + &omissions, omissions: omissions.trim_start_matches(". ").to_owned() }
     }
 
     fn commit_completed(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation], omissions: &mut String) -> String {
