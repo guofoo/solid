@@ -381,7 +381,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **N-223:** Delete names a dependent wherever it is not sure; one record of an edge's
   unheld ends and one function for its sentences; stored text of unknown form is quoted,
   not dressed. A row rolled back is live (N-214's first ruling corrected).
-- **`refgone2`, round 4:** the Opus engineer resumed at 10:31 with
+- **`refgone2`, round 4:** the Opus engineer resumed between 10:29 and 10:30 with
   `refgone2-followup-3.md`; narrow runs; hands back by 15:30. Fourth read: review AL.
 - **At work, five:** `port1`, `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`,
   `points1` round 4 (Codex).
