@@ -673,9 +673,11 @@ fn fillet_and_chamfer_act_at_once_only_on_picked_edges() {
                     wrong.push(format!("{cell}: built or did not ask: {status:?}"));
                     continue;
                 }
-                // A feature's row clicked is not renamed as the part's last row.
+                // A feature's row clicked is not renamed as the part's last row, and the
+                // part's last row clicked is said as the part Return takes (review AN: the
+                // panel said "Picked: Hole 1" where Return rounds every edge of Part 1).
                 let picked = app.s.picked_status();
-                if selected == Selected::FeatureRow && picked != "Picked: Part 1" {
+                if matches!(selected, Selected::FeatureRow | Selected::Part) && picked != "Picked: Part 1" {
                     wrong.push(format!("{cell}: the pick is said as {picked:?}"));
                 }
                 app.feature_pick_key(&mut cx, leave);

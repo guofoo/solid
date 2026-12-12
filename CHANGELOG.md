@@ -2,6 +2,15 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.4: repairs (in work, not tagged)
+
+**Sentences on the window that are cut off, and sentences that say the wrong thing**
+(decisions N-188, N-192, N-193, N-204, N-239, branch `smalls2`)
+
+- With a part's last row selected (Hole 1), Fillet's and Chamfer's panel says "Picked: Part 1",
+  the part Return rounds, not "Picked: Hole 1" (review AN of `smalls1`). Held by
+  `fillet_and_chamfer_act_at_once_only_on_picked_edges`, whose part cells fail without it.
+
 ## v0.34.3: repairs (in work, not tagged)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
@@ -355,9 +364,7 @@ Known limits remain. A clicked position can show all six decimals. A length edit
 centrelines only. Drawn corners can move silently, even on another side of the profile. A feature Mirror
 stays beside its seed so it repeats the intended feature (N-050). The earlier investigation
 could not reproduce the extra Undos for a dimension edit. Relation names in sketch receipts
-can still differ from the panel. With a part's last row selected, Fillet's panel says
-"Picked: Hole 1" where Return then rounds every edge of that part (found by the review of
-this piece, 2026-12-11; the part and its volume are right).
+can still differ from the panel.
 
 **Closing a sketch keeps the corners where you drew them** (close2, N-182 and N-191)
 
