@@ -243,3 +243,17 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `report2.md`, `codex2.log` in `codex/close2b/`). Then reviewer AM, both steps.
 - **At work, five:** `port1` (Opus), review AP (Opus), `refgone2`'s second read (Codex),
   `points1` round 2 (Codex), `close2` round 2 (Codex). Two Opus, three Codex.
+
+## State at 08:39 by the clock: `refgone2` merged into `main` for v0.34.3 (N-214); four findings back to its engineer
+
+- **Review AL, second read** (Codex; 06:42 to 08:36): `review-al-refgone2-second-read.md`;
+  nine parts in `review-al-2-parts/` (`.solid.unchecked`). The first read's three findings
+  are repaired and every repair fails its tests when taken out. No loss of work, no wrong
+  part or number. Four findings: Delete overcalls a Chamfer after an earlier divider has
+  gone; Edges drops one of two kinds on two picks of one edge; a row named "the edge" is
+  capitalised; four changelog sentences.
+- **N-214:** merged at `22022f0b` on N-101's definition, against the reviewer's wider
+  headline, and said so. None of the four is a step back from `main`. The merged tree is
+  the one the engineer ran whole. The changelog's four sentences corrected on `main`; the
+  three code findings listed as left; the round for them is v0.34.4's.
+- **v0.34.3 holds so far:** `smalls1`, `refgone2`.
