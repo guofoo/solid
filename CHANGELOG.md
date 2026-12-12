@@ -10,6 +10,24 @@ One entry per version: what a user can now do, and what is known not to work yet
 - With a part's last row selected (Hole 1), Fillet's and Chamfer's panel says "Picked: Part 1",
   the part Return rounds, not "Picked: Hole 1" (review AN of `smalls1`). Held by
   `fillet_and_chamfer_act_at_once_only_on_picked_edges`, whose part cells fail without it.
+- A rename's receipt is the rename alone: "Renamed to Corner holes", without the row's full
+  count (N-175 (2)). Held by a cell of the status table's notices (`rename_hole`).
+- A repeat's receipt counts copies: "Linear Pattern 1: 2 copies of Hole 1. ... 3 of 3 holes cut"
+  with Count 3, and "5 copies" for a Circular Pattern of 6, in place of "repeated 2 times" (and
+  "1 copy of" in place of "repeated once"). The changed expectations: `patterns::tests` (eight
+  lines), `source_timing`, and `demos/v0.11.sh` (two lines).
+- A typed circle's receipt says the diameter it made, in one form wherever it is drawn:
+  "Outline added: 1 coincident with the origin, 1 diameter dimension" at the origin, "Outline
+  added: 1 diameter dimension" on a face (was "Added closed outline"); a typed slot's width is
+  said the same way. A circle drawn by two clicks makes no dimension and still says "Added
+  closed outline". Changed expectations: `demo_tests` (the typed hole) and `square_tests` (the
+  typed slot).
+- Delete of a plane under one part says "That is all of Part 1", not "and what other parts
+  build on it", which is said only where another part's rows go.
+- The first hover's Select Other tip is its own sentence after a prompt with no full stop
+  ("... or choose X, Y or Z. The right button offers ...").
+- A projected edge clicked in a sketch is named as the sketch names it ("Selected Line 5. Press
+  Delete to remove it"), not "Selected centreline".
 
 ## v0.34.3: repairs (in work, not tagged)
 

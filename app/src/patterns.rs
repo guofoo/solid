@@ -1017,11 +1017,14 @@ impl State {
                         // In the terms the person set: the copies of the row the count they typed
                         // makes (one fewer than the count, which counts the original), whatever
                         // the row drills at each copy; a mirror makes one (review I2, finding 10).
-                        let repeats = match &feature.kind {
-                            Kind::Pattern { pattern, .. } if pattern.count() > 2 => format!("{} times", pattern.count() - 1),
-                            _ => "once".into(),
+                        // Said as copies, so the number is not read as the panel's Count beside
+                        // the holes' count ("repeated 2 times ... 3 of 3 holes cut", smalls2 D.2).
+                        let copies = match &feature.kind {
+                            Kind::Pattern { pattern, .. } => pattern.count().saturating_sub(1).max(1),
+                            _ => 1,
                         };
-                        message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);
+                        let copies = if copies == 1 { "1 copy".to_owned() } else { format!("{copies} copies") };
+                        message = format!("{}: {copies} of {source}. Tick Whole body to copy the part", feature.name);
                     }
                 }
                 if self.doc.is_hole_repeater(id) {

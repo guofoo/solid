@@ -317,7 +317,7 @@ expect_volume_near 23843 1
 frame drilled
 press "Linear Pattern"
 row_status() {
-    [ "$(status_text)" = "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 3 of 3 holes cut" ]
+    [ "$(status_text)" = "Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 3 of 3 holes cut" ]
 }
 retry row_status || fail "the status did not count all three holes in Linear Pattern 1"
 enter_field 2 14
@@ -474,7 +474,7 @@ answer_y_axis() {
     rc ui act q="role=button name=\"Y axis\"" press wait=1 2>&1 | grep -q '^handled:'
 }
 retry answer_y_axis || fail "the axis question (Y axis) did not open"
-expect_status "Circular Pattern 1: Cut 1 repeated 5 times. Tick Whole body to copy the part"
+expect_status "Circular Pattern 1: 5 copies of Cut 1. Tick Whole body to copy the part"
 expect_volume_near 21262.30 40
 press Top
 press Fit

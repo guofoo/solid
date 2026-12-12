@@ -196,3 +196,18 @@ fn undo_after_other_edits_on_top_still_brings_the_rows_back() {
     assert!(doc.undo());
     assert_eq!(doc.items(), before.as_slice());
 }
+
+/// smalls2 D.4 (the thirteenth by-hand session, finding 7): Delete Plane 1, under which Part 1
+/// alone is built, says that is all of Part 1 and not "and what other parts build on it"; the
+/// plane is not Part 1's, so it is not "as Shift+Delete" either.
+#[test]
+fn a_plane_under_one_part_says_all_of_it_and_no_other_part() {
+    let mut doc = Document::new();
+    let plane = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 5. }, vec![]).unwrap();
+    let sketch = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
+    doc.extrude(sketch, 4.).unwrap();
+    let question = plan(&doc, &[plane]).question().to_owned();
+    assert!(question.ends_with("That is all of Part 1") || question.contains("That is all of Part 1. "), "{question}");
+    assert!(!question.contains("other parts"), "{question}");
+}

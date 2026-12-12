@@ -22,6 +22,15 @@ pub(crate) struct Holds {
     pub(crate) hint: bool,
 }
 
+impl Holds {
+    /// The row a field's receipt is about, whose full count completes it (N-165, point 4): the
+    /// field's row, except for a rename, whose receipt is the rename alone (N-175 (2): "Renamed
+    /// to Corner holes. 4 of 4 holes cut" was true and one sentence too many).
+    pub(crate) fn field_own(field: crate::fields::Field, owner: ItemId) -> Option<ItemId> {
+        (!matches!(field, crate::fields::Field::Name | crate::fields::Field::PartName)).then_some(owner)
+    }
+}
+
 /// Delete's hint, the first time a feature row is deleted.
 pub(crate) const DELETE_HINT: &str = "Shift+Delete removes the whole part";
 
