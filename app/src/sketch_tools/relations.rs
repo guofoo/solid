@@ -361,10 +361,13 @@ fn held(line: super::next::NextLine) -> bool {
     line.axis.is_some() || line.angle.is_some()
 }
 
-/// Whether `r` ties corner `corner` to something (a point, the origin, a curve, an axis, a fix).
-fn ties_corner(r: &DrawRelation, corner: usize) -> bool {
-    matches!(*r, DrawRelation::Fix(k) | DrawRelation::Coincident(k, _) | DrawRelation::Origin(k)
-        | DrawRelation::PointOn(k, _) | DrawRelation::OnAxis(k, _) | DrawRelation::Shared(k, _) if k == corner)
+/// The corner tied to a point, the origin, a curve, an axis or a fix.
+fn tied_corner(r: &DrawRelation) -> Option<usize> {
+    match *r {
+        DrawRelation::Fix(k) | DrawRelation::Coincident(k, _) | DrawRelation::Origin(k)
+        | DrawRelation::PointOn(k, _) | DrawRelation::OnAxis(k, _) | DrawRelation::Shared(k, _) => Some(k),
+        _ => None,
+    }
 }
 
 impl Chain {
@@ -388,6 +391,51 @@ impl Chain {
                 let Some((a, b)) = solved.curves.get(before.curves.len() + i).and_then(|(_, c)| c.ends()) else { return false };
                 (same(a, pair[0]) && same(b, pair[1])) || (same(a, pair[1]) && same(b, pair[0]))
             })
+    }
+
+    /// Check the solved trade, with the proposed length absent. An untied
+    /// chain has both translations, so if those exhaust the freedoms no
+    /// side can change length. A fully constrained sketch needs no probe either.
+    ///
+    /// Otherwise try finite moves in both directions on each free coordinate.
+    /// The projections of the coordinate axes span the allowed motions. Probe
+    /// *all* free points: even a side whose own ends appear fixed can shorten
+    /// when a neighbouring link turns. A radius alone cannot move a line.
+    /// Each preview starts at the same pose, with the part held as in the trial.
+    fn length_follows(&self, sketch: &solid_model::Sketch, state: &solid_engine::Solved,
+        selected: &[DrawRelation], first: usize, side: usize,
+    ) -> bool {
+        if state.freedom == 0 { return true; }
+        let untied = !selected.iter().any(|r| tied_corner(r).is_some());
+        if untied && state.freedom == 2 { return true; }
+
+        // The same range checked by stayed, in drawing order. If this
+        // chain is independent, other components cannot affect its sizes.
+        let sides = &sketch.curves[first..first + self.far_corners.len()];
+        let Some((a, b)) = sides[side].1.ends() else { return false };
+        let mut g = sketch.geometry();
+        sketch.hold_part(&mut g);
+        let Some(i) = g.points.iter().position(|p| p.0 == a) else { return false };
+        let Some(j) = g.points.iter().position(|p| p.0 == b) else { return false };
+        // A true trade can take up a rounding difference. Its reference
+        // is the accepted span in the trial, before any free motion.
+        let length = distance(g.points[i].1, g.points[j].1);
+        // A perpendicular slide d at contact changes length L by about
+        // d²/(2L). Give that change room to clear the solver's tolerance.
+        let tolerance = solid_engine::SMALLEST_LENGTH;
+        let step = 16. * (2. * length * tolerance).sqrt();
+        for &(point, [x, y]) in &g.points {
+            if !state.free_points.contains(&point) { continue; }
+            if untied && !sides.iter().any(|(_, c)| {
+                c.center() == Some(point) || c.ends().is_some_and(|(a, b)| a == point || b == point)
+            }) { continue; }
+            for to in [[x + step, y], [x - step, y], [x, y + step], [x, y - step]] {
+                let Ok(pose) = g.inspect(Some((point, to))) else { return false };
+                let moved = distance(pose.points[i].1, pose.points[j].1);
+                if (moved - length).abs() > tolerance { return false; }
+            }
+        }
+        true
     }
 
     /// Whether segment `i` brings nothing but its join to the one before, its length and its
@@ -488,7 +536,6 @@ impl SegmentDirections {
 struct Trial {
     freedom: usize,
     ties: usize,
-    lengths: usize,
 }
 
 #[derive(Default)]
@@ -526,7 +573,7 @@ impl Relations {
     /// chain where they were drawn (N-182), whether or not a length gave way.
     fn add_only_what_holds(&mut self, swing: Option<P2>,
         trial_of: impl Fn(&Relations, &[DrawRelation]) -> Option<Trial>,
-        stayed: impl Fn(&Chain, &[DrawRelation]) -> bool,
+        holds: impl Fn(&Chain, &[DrawRelation], Option<usize>) -> bool,
     ) {
         let Some(chain) = &self.chain else { return };
         let every = try_every_direction();
@@ -575,26 +622,24 @@ impl Relations {
                     swap[length] = false;
                     let trade = trial_of(&with(&swap), &kept);
                     if let Some(t) = trade.filter(|t| t.freedom == left.freedom && t.ties == left.ties) {
-                        // N-191. At tangency the two freedoms can read alike
-                        // even though a length is independent. When the trial
-                        // with both solved, require it to have left out a size
-                        // as implied. With inconsistent rounded sizes only
-                        // the trial without the direction holds all lengths.
-                        refuse = both.is_some_and(|held| t.freedom > held.freedom || held.lengths >= left.lengths);
+                        // The count can rule a trade out. At a singular pose
+                        // equality alone cannot rule it in (N-191).
+                        refuse = both.is_some_and(|held| t.freedom > held.freedom);
                         if !refuse {
                             chosen = swap;
                             let DrawRelation::Length(side, mm) = self.inferred[length] else { unreachable!() };
                             self.close = Some(CloseNote::Traded { side, length: mm });
-                            traded = Some(length);
+                            traded = Some((length, side));
                         }
                     }
                 }
             }
             // On refusal, take the previous trial without the closing
             // direction. It still has every typed length.
-            if refuse || (chosen[closing] && !stayed(chain, &with(&chosen).inferred)) {
+            let omitted = traded.map(|(_, side)| side);
+            if refuse || (chosen[closing] && !holds(chain, &with(&chosen).inferred, omitted)) {
                 chosen[closing] = false;
-                if let Some(length) = traded { chosen[length] = true; }
+                if let Some((length, _)) = traded { chosen[length] = true; }
                 let last = swing.unwrap_or(chain.corners[chain.corners.len() - 2]);
                 self.close = Some(CloseNote::NotSquared { start: chain.corners[0], last, axis });
             }
@@ -948,7 +993,7 @@ impl Drawing {
             }),
             held: made(n - 1).is_some_and(held),
         };
-        let tied = plan.inferred.iter().chain(links).any(|r| ties_corner(r, n));
+        let tied = plan.inferred.iter().chain(links).any(|r| tied_corner(r) == Some(n));
         let mut corners = vec![*start];
         corners.extend(segments[..n].iter().map(end));
         let lever = self.closing_lever(&corners, |i| matches!(segments[i], Segment::Line { .. }), axis, false);
@@ -1213,7 +1258,6 @@ impl Drawing {
             insert(&mut copy, trial).ok()?;
             let constraints = &crate::features::sketch(&copy, id)?.constraints;
             let ties = constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
-            let lengths = constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::Length(..))).count();
             let freedom = copy.sketch_state(id)?.freedom;
             // The edit takes the copy of the relations kept so far or this one: the two held.
             let mut tried = tried.borrow_mut();
@@ -1221,12 +1265,17 @@ impl Drawing {
             tried.push((trial.inferred.clone(), copy));
             #[cfg(test)]
             HELD.with(|c| c.set(c.get().max(tried.len())));
-            Some(Trial { freedom, ties, lengths })
-        }, |chain, selected| {
+            Some(Trial { freedom, ties })
+        }, |chain, selected, omitted| {
             let tried = tried.borrow();
             let Some((_, copy)) = tried.iter().find(|(r, _)| r == selected) else { return false };
             crate::features::sketch(doc, id).zip(crate::features::sketch(copy, id))
-                .is_some_and(|(before, solved)| chain.stayed(before, solved))
+                .is_some_and(|(before, solved)| {
+                    chain.stayed(before, solved) && omitted.is_none_or(|side| {
+                        let Some(state) = copy.sketch_state(id) else { return false };
+                        chain.length_follows(solved, state, selected, before.curves.len(), side)
+                    })
+                })
         });
         // A click already had a cue. Both ways of closing must say when
         // the trial overruled it, without also reporting a move we undid.

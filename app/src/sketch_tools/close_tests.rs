@@ -2106,3 +2106,137 @@ fn n191_a_click_without_a_relation_summary_still_says_the_close_was_refused() {
             format!("{prefix}. The closing side is less than 0.001 mm off vertical and was not squared"));
     }
 }
+
+/// AM's second read. The first two sides are squared by the pointer.
+/// The third has a typed angle, so increasing the base must increase its
+/// projection by exactly the same amount, even at a nearly square heading.
+#[test]
+fn a_typed_angle_near_an_axis_still_holds_the_return_after_the_first_edit() {
+    let mut failures = Vec::new();
+    let mut cells = 0;
+    let mut am = 0;
+    for (width, height, turn, offset, origin, close) in angle_rows() {
+        cells += 1;
+        let heading = [180., 270., 0., 90.][turn] + offset;
+        let label = format!("{width}x{height} {heading} origin {origin} {close:?}");
+        let axis = if turn % 2 == 0 { Axis::Vertical } else { Axis::Horizontal };
+        let rotate = |x: f64, y: f64| [[x, y], [-y, x], [-x, -y], [y, -x]][turn];
+        let first = if origin { [0., 0.] } else { rotate(-70., -30.) };
+        let at = |x, y| { let p = rotate(x, y); [first[0] + p[0], first[1] + p[1]] };
+        let steps = [Step::P(first), Step::Typed(at(6., 0.), width),
+            Step::Typed(at(width, 6.), height), Step::TypedAngle(width, heading)];
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        let (receipt, drawn, cue) = draw_steps(&mut doc, id, &steps, close);
+        let mut doc = saved(&doc);
+        let mut bad = close_claims(&doc, id, &drawn, &cue, close == Close::Click, &receipt);
+        let counts = if axis == Axis::Vertical { "1 horizontal, 2 vertical" } else { "2 horizontal, 1 vertical" };
+        let tie = if origin { ", 1 coincident with the origin" } else { "" };
+        let want = format!("Outline added: {counts}, 2 length dimension, 1 angle dimension{tie}. The length of Line 3, {width} mm, follows from the close and was not added");
+        if receipt != want || cue.1 != Some(axis) { bad.push(format!("cue {:?}, receipt {receipt:?}", cue.2)); }
+
+        let geometry = doc.sketch_geometry(id).unwrap();
+        let base = geometry.constraints.iter().find_map(|&(key, c)|
+            (c == Constraint::Length(geometry.curves[0].0, width)).then_some(key))
+            .unwrap_or_else(|| panic!("{label}: no base dimension, {receipt}"));
+        for change in [0., 2.] {
+            let span = width + change;
+            if change != 0. {
+                doc.sketch_set_dimension(id, base, span).unwrap();
+                doc = saved(&doc);
+            }
+            let g = doc.sketch_geometry(id).unwrap();
+            let p = |i: usize| g.points[i].1;
+            let freedom = doc.sketch_state(id).unwrap().freedom;
+            let want_freedom = if origin { 0 } else { 2 };
+            let direction = direction_on(&doc, id, p(3), p(0));
+            let sizes: Vec<_> = g.constraints.iter().filter_map(|(_, c)| match c {
+                Constraint::Length(_, mm) => Some(*mm), _ => None,
+            }).collect();
+            // Measure relative to the saved start: a free rectangle may translate.
+            // The corner angle is stored to a millionth of a degree.
+            let delta = (offset / solid_engine::SMALLEST_ANGLE).round() * solid_engine::SMALLEST_ANGLE;
+            let rise = height - span * delta.to_radians().tan();
+            let relative = |i: usize| [p(i)[0] - p(0)[0], p(i)[1] - p(0)[1]];
+            if freedom != want_freedom || direction != Some(axis) || sizes != [span, height]
+                || distance(relative(1), rotate(span, 0.)) > 1e-6 || distance(relative(2), rotate(span, height)) > 1e-6
+                || distance(relative(3), rotate(0., rise)) > 1e-6 {
+                bad.push(format!("base {span}: freedom {freedom}, direction {direction:?}, lengths {sizes:?}, corners {:?}", g.points));
+            }
+            // The two rotations and offsets from AM's 272 changed rows.
+            if turn < 2 && [5., 12.5, 40., 120., 200.].contains(&height) && (offset.abs() == 1e-6f64.to_degrees() ||
+                (offset.abs() == 1e-4f64.to_degrees() && width == 5. && height >= 120.)) {
+                if change == 0. { am += 1; }
+                println!("AM {label} {span} {:?} {receipt} {freedom} {:?} {:?}", cue.2, g.points, g.constraints);
+            }
+        }
+        if !bad.is_empty() { failures.push(format!("{label}: {}", bad.join(" / "))); }
+    }
+    assert_eq!((cells, am), (2688, 272));
+    println!("checked {cells} angle cells including {am} from AM");
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+fn angle_rows() -> Vec<(f64, f64, usize, f64, bool, Close)> {
+    // AM's grid plus the rectangles, long closes and window sizes in these tables.
+    let grid = [5., 30., 200.].into_iter().flat_map(|w| [5., 12.5, 40., 120., 200.].map(|h| (w, h)));
+    let mut rows = Vec::new();
+    for (width, height) in grid.chain([(20., 10.), (1000., 500.), (30., 100.), (30., 1000.), (35., 42.135), (10., 42.)]) {
+        for turn in 0..4 {
+            for hair in [1e-6f64.to_degrees(), 1e-5f64.to_degrees(), 1e-4f64.to_degrees(), 0.0001] {
+                for offset in [-hair, hair] {
+                    for origin in [true, false] {
+                        for close in [Close::Return, Close::Click] {
+                            rows.push((width, height, turn, offset, origin, close));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    rows
+}
+
+/// A 2 mm link can turn at exact contact. The proposed trade is its
+/// neighbour's 8 mm. At the origin neither end of the 8 has first-order
+/// motion, but moving the far end of the 2 changes the 8.
+#[test]
+fn a_free_neighbour_can_change_a_return_whose_ends_look_fixed() {
+    let mut failures = Vec::new();
+    for first in [[0., 0.], [109., -30.]] {
+        let at = |x, y| [first[0] + x, first[1] + y];
+        for close in [Close::Return, Close::Click] {
+            let mut doc = Document::new();
+            let id = doc.add_sketch(Plane::Xy);
+            let steps = [Step::P(first), Step::Typed(at(6., 0.), 10.), Step::Typed(at(10., 6.), 42.),
+                Step::Typed(at(4., 42.), 8.), Step::TypedFree(at(-4., 42.), 2.)];
+            let (receipt, drawn, cue) = draw_steps(&mut doc, id, &steps, close);
+            let doc = saved(&doc);
+            let mut bad = close_claims(&doc, id, &drawn, &cue, close == Close::Click, &receipt);
+            bad.extend(contact(&doc, id, first == [0., 0.], &[10., 50., 8., 2.]));
+            if !receipt.ends_with("was not squared") { bad.push(receipt); }
+            if !bad.is_empty() { failures.push(format!("{first:?} {close:?}: {}", bad.join(" / "))); }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// A clicked height leaves a real freedom beside the translations. It
+/// changes neither the base nor the projection of the angled return.
+#[test]
+fn a_free_height_keeps_the_typed_angle_trade() {
+    for first in [[0., 0.], [-70., -30.]] {
+        let at = |x, y| [first[0] + x, first[1] + y];
+        for close in [Close::Return, Close::Click] {
+            let mut doc = Document::new();
+            let id = doc.add_sketch(Plane::Xy);
+            let steps = [Step::P(first), Step::Typed(at(6., 0.), 30.), Step::P(at(30., 40.)), Step::TypedAngle(30., 179.9999)];
+            let (receipt, drawn, cue) = draw_steps(&mut doc, id, &steps, close);
+            let doc = saved(&doc);
+            let bad = close_claims(&doc, id, &drawn, &cue, close == Close::Click, &receipt);
+            assert!(bad.is_empty(), "{bad:?}");
+            assert!(receipt.ends_with("The length of Line 3, 30 mm, follows from the close and was not added"), "{receipt}");
+            assert_eq!(doc.sketch_state(id).unwrap().freedom, if first == [0., 0.] { 1 } else { 3 });
+        }
+    }
+}
