@@ -1,0 +1,93 @@
+`points1`, round 2. Your branch was read and run by a reviewer who wrote none of it (review AO, on a trial merge of `main` and your head `41c66f46`). **Not clean on two findings; no work lost and no part or number wrong** (the designer's triangle extrudes to 3000 mm3; your three rule-outs fail as you said: 12 of 40 for the nearest pick alone, 24 of 40, 28 of 40). Same branch, same worktree (/Users/edwardtan/git/solid-new/.worktrees/v016), same rules as your brief; they are repeated at the end with what has changed (your share of the machine).
+
+The reviewer's report, read-only for you: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-ao-points1.md (its final message) and `review-ao-points1-working-notes.md` beside it (every step, with the figures). Its probes and window scripts are in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAO/ (`probe_ao_tests.rs`, `scripts/`, `parts/`, `logs/`): copy what you need, change nothing there.
+
+## First: merge `main`
+
+`main` has moved since you branched (another branch, `smalls1`, is in it). `git merge main` in your worktree before anything else; a trial merge had no conflict. Then `cargo clean --release` is NOT needed (the platform under your worktree has not changed).
+
+## Finding 1, to repair: a typed join stores a size that takes no freedom away, and the sketch can no longer be edited
+
+The reviewer's steps (hidden window): Sketch Front; Line, click (-60,-40), `30 0` Return, `20 90` Return, Escape; Line, click (-60,-40), `36.0555 33.69` Return. The window says "Joined at (-30, -20). Segment 36.056 mm at 33.69 degrees. Closed outline", "Under-constrained: 2 degrees of freedom". Saved: Horizontal, Vertical, Length 30, Length 20, and **Angle 213.69006752597977 on the joined side**; the side's Length was dropped and nothing says so. Then Length 1 = 35 is refused ("the constraints cannot all hold. Conflicts with ... Angle 1 = 213.69°"), Length 2 = 25 and the angle + 5 the same. With the same diagonal placed with Alt (not joined) all four edits are accepted, and `main`'s own typed close of this triangle stores no size for the closing side. In your `prepare_typed_join` (`app/src/sketch_tools/path.rs`) the joined side is given its actual `length` and `angle`; of the two only the length is found to follow already.
+
+**Ruling: a typed join keeps a typed size only where the size takes a freedom away.** With the join made (the side's end is the point), each size of the joined side (its length; its axis or its angle) is stored if and only if the sketch has fewer freedoms with it than without it. This is the rule the close already has for a typed length (decision N-191 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md on `main`), applied to both sizes of a joined side. **A size that is not stored is said**, in the receipt, in a short clause, with the words the close's receipts already use for a size they do not keep where there are such words: the designer typed two numbers and must not have to open the file to learn that one or both went.
+
+**Find the cause before you change anything, and say it with a run:** why is the length found to follow and the angle not? In particular: on the same triangle with the diagonal drawn by clicks, does the Dimension tool refuse an Angle on the diagonal as redundant, as it refuses a Length? If the engine's report does not see an angle that follows, that is a fault of the engine of its own: **do not change anything under `crates/`**, say what you found with the run that shows it, and make the join's decision by the count of freedoms with and without the size, which the solve already gives.
+
+Cells, asserting on the saved and reopened file, on the count of freedoms, on the receipt's words and on an edit afterwards:
+- the reviewer's sketch (typed legs): no Length and no Angle is stored for the joined side; the receipt says so; Length 1 = 35 is then accepted and the diagonal follows (by hand: sqrt(35^2 + 20^2) = 40.311 mm); Length 2 = 25 accepted;
+- the designer's sketch (clicked legs, Horizontal and Vertical only): both sizes are stored, 2 freedoms, as today; no word of its receipt changes;
+- the two cases between, each made as a designer would make it: one where the length takes a freedom and the angle does not, one where the angle does and the length does not; what is stored, what is said, and each stored size then edited and accepted;
+- the same four with the join made by a click in place of Return, and with the target a part's corner or the origin where your 40 cells have those targets: say which of these you cover and which you do not.
+Rule-out: with the repair taken out the cells fail, on their content.
+
+## Finding 2, not built here: the chain's own corners
+
+Line, click (-60,-40), `30 0`, `20 90`, `36.0555 213.69` Return, Escape: the end is saved 0.0000443 mm from the chain's first corner, the outline is open, and neither the cue nor the receipt says so; a click there closes it; the exact digits close it. Your code leaves the chain's corners out on purpose (`is_corner`). v0.34.2 does the same.
+
+**Ruling: it is a later piece of its own (`selfclose1`), after another branch that is reworking what a close keeps has merged. Do not build it now.** What this round owes is the truth in the changelog:
+- the sentence "When the gap rounds to zero in millimetres, Return or a click joins the typed end as a click there would" says more than the build does. Say which points a typed end joins (a point of the sketch that is not a corner of the chain being drawn; the origin; a part's corner) and give the limit as a number (0.0005 mm: a gap the window shows as 0.000);
+- under what is still open: the last side typed back onto the chain's first corner does not close the outline unless the digits are exact, with the reviewer's figures, and that a click on the corner closes it.
+
+## Finding 3, the record
+
+One line under what is still open: the joined side typed at 33.69 degrees is shown as "Angle 1 = 213.69°" where it is stored (the closed outline holds the line the other way round; `main` shows a typed -60 as 300° the same way). Not repaired here. Leave your changelog piece under the version where it is: the architect places it at the merge.
+
+## Runs, on your final head
+
+- Export `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` before every cargo command, the demo script included (decision N-195, new since your brief).
+- The app's crate **without the three status-table modules**, which your branch does not touch and which are more than half of the crate's ten core-hours (decision N-206):
+  `cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`
+  Give its figures under `/usr/bin/time -p`. List the three modules under "not run". (The reviewer ran the whole crate on your first head merged with `main`: 1,107 passed. The release check runs all of it on the merged tree.)
+- `cargo test --release --offline -p solid-model --test opens_as_main --test sketch_file_roundtrip`.
+- `tools/gate/demos.sh` (34 scripts).
+- The reviewer's finding 1 replayed on the hidden window after the repair: the words, the saved file, the edit of Length 1, and the Extrude's volume against a hand figure.
+- If your merge of `main` or your repair touches anything outside `app/src/sketch_tools/`, `app/src/sketch_ui.rs` and their tests, say so first in the hand-back and run that crate's whole tests.
+
+## Hand back
+
+Commit on `points1` (code and cells; the changelog in a commit of its own). Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/points1/report2.md and give as your final message, at most 300 words: the cause of finding 1 as a run showed it; what the join stores now in each of the four cases; the cells by name and what fails with the repair out; whether the engine sees an angle that follows; the runs with their figures; what you did not run; the head.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start (the owner has a window of their own open). Never press
+  Open, Import STEP, Save As, Export STL or Export STEP in a window (they open the system's
+  file panel on the owner's screen); never Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you
+  work; the long run once, on the final head. A long run is waited for in the foreground;
+  nothing of yours is left running when you end, and nothing is started detached (`nohup`,
+  `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.

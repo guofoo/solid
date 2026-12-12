@@ -1,0 +1,43 @@
+The architect again. Your second round on `close2` (head `b2b374a1`) was read and run by the same reviewer (review AM, second read). **It is not clean on one finding, and comes back to you on the same branch** (worktree /Users/edwardtan/git/solid-new/.worktrees/v015). This is your third round on the close; make it the last. Read the review whole first: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-am-close2-second-read.md and its figures, review-am-close2-r2-figures.txt beside it. Its probes and logs are in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAM/ (`logs/r2-*`, `w/`, `tools/`): read them, do not change them.
+
+What it confirmed of your second round: N-191 on the grid (32,764 closes, 0 moved unsaid; 3,688 end with a typed length dropped and none has more freedom than with the length kept; AK-3 and rows 406 and 409 to the digit); your 12 changed expectations are the ones N-191 asks and are stronger than before; twenty window scripts byte-identical to `e2c44c40`; every rule-out fails tests; its findings 2 and 3 are closed.
+
+## The finding
+
+**The new head refuses trades that are true, where a typed angle is a hair off an axis.** On the window: Front sketch from the origin, 30 right, 40 up, type `30 179.9999`, close by Return.
+- `e2c44c40` and `89f453d0`: squared; "the length of Line 3 follows from the close"; freedom 0. True.
+- `b2b374a1`: "was not squared"; freedom 0. Then Length 1 from 30 to 32: on `e2c44c40` the outline stays a rectangle; on `b2b374a1` the closing side leans 2 mm (corner 4 at (2.0, 40.000052)).
+- `30 179.99999` the same; `30 180` unchanged. On the reviewer's grid: 272 cells (1e-6 rad on every size; 1e-4 rad at width 5, height 120 or 200) that agreed with `e2c44c40` at the first read.
+- The cause as the reviewer found it: the clause `|| held.lengths >= left.lengths` in `add_only_what_holds` (app/src/sketch_tools/relations.rs). With it out the 272 agree again and all 3,960 drops pass the freedom and first-edit checks, but your exact-contact test fails (freedom 3 against 2). So the clause is too wide, and taking it out is too wide the other way.
+
+This breaks N-191 (4): no true older answer changes.
+
+## The ruling (nothing of N-191 changes; this is what its first line means)
+
+A typed length "follows from the close" exactly when **no freedom of the sketch as committed without that length changes it**: move the sketch along every freedom it has left, and the side keeps the length that was typed. That is N-191 (1)'s comparison of freedoms, said so that it can be tested where the solver's count cannot be trusted.
+
+Mind what the two cases have in common, because a test of the geometry alone will get one of them wrong. In both, the circle of the typed length only touches the closing axis (30 right, 40 up, a third side of 30: the circle about (30, 40) touches x = 0). They differ in what holds the third side's direction:
+- typed `30 179.9999`: the side is squared to horizontal, the sketch has no freedom left, the length follows. The trade is true (`e2c44c40`'s answer).
+- Alt and 30 towards (0, 40.007): nothing holds the side's direction, the sketch without the length has a freedom (the corner slides on the closing axis) and sliding changes the length. The trade is false (N-191 (2) and (3): the length stays, the close is not squared).
+
+At that pose the solver's count of freedoms is one off, because the length's row and the closing direction's row point the same way to first order; that is why a comparison of counts at the committed pose let the false trade through, and why your clause on the number of lengths was added. So make the comparison in a way that a contact does not fool: by a finite move along each freedom of the sketch as committed without the length (a second-order change shows at a finite step), or by counting at a pose in general position, or another way you can show is right. Whatever you choose is decided by the two families of cells below and by nothing else: no clause that counts lengths, and no test of the contact's geometry standing in for the question.
+
+Not asked of you, and not to be built: any change to what happens at the contact rows themselves. The reviewer measured for me what a designer gets who adds Vertical by hand after your not-squared commit (only the last corner moves, 0.003 mm; freedom 3 to 2; the first edit keeps Line 4 at 30.000 mm and level to 0.0005 mm). Whether the commit should do that itself, as the cue says, is a later piece of its own. Your known limit on the cue stays as you wrote it.
+
+## What to do
+
+1. `git merge main` first: `main` has `smalls1` now (merge 14d94b98) and three decisions since yours. A trial merge shows one conflict, in CHANGELOG.md: every line of `main` stays, v0.34.2's entry is `main`'s to the byte, your piece stays one piece under v0.34.3. Then compile every test (`cargo test --release --offline --no-run`).
+2. Reproduce the finding on your head by the window steps above and by a cell, before any change: the cell fails.
+3. The repair, by the ruling. Then the cells: **the close's tables gain typed angles a hair off each axis direction** (0, 90, 180 and 270 degrees; off by 1e-6, 1e-5 and 1e-4 rad and by 0.0001 degrees, either side), on the sizes of your tables, by Return and by click: each asserts the answer `e2c44c40` gives where that answer is true (squared, the length said to follow, the freedom), the freedom column, and the first edit (the outline stays a rectangle after a length is changed). The reviewer's 272 grid cells agree with `e2c44c40` again (its harness is `ram_grid` in its tools; write your own from your tables, do not copy its files into the tree). Your exact-contact cells and your 12 Swing expectations stay as they are and pass.
+4. Rule-outs, in a private copy: your repair out (the clause back as it was) fails the new cells; the clause simply removed fails the exact-contact cells. Show both runs.
+5. The changelog piece, as a commit of its own: one sentence on this finding only if `b2b374a1`'s behaviour was ever described there as right; nothing else changes. Every quoted sentence and number one you ran.
+
+## Rules (every one of your first brief's rules still binds; one is new)
+
+**New (decision N-195): your share of the machine is four threads. Export `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` before every cargo command, the demo script included.** In your report give the wall time of the app's whole crate under it.
+
+Edit files only in your worktree and your report folder (/private/tmp/claude-501/s/283008210176/scratchpad/codex/close2/); commit on `close2` with the configured identity; never `main`, never push, never rewrite history. The app only hidden, with private data and lock folders and a file path; stopped only by the remote client's `quit`; never kill or pkill; the binary has no `--help`. Never type `patch`. No network, no installs. One heavy run at a time: narrow tests while you work, the whole runs once on the final head (the app's whole crate, the 34 demos, the model's two file tests). A rule-out only in a private copy. Write the head's hash into `head.txt` in your report folder the moment the code and its cells are committed.
+
+## Hand back
+
+Write your report to /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2/report3.md and give the same as your final message, at most 250 words, **Can this be merged** first; the finding reproduced (the cell failing before); the test that now decides a trade, in one sentence, and the test of the contact, in one sentence; the commits and the merge; the new cells and how many; the two rule-outs and what each fails; the 272 against `e2c44c40`; the runs with counts, wall times and the head each ran on; what you did not run; what is open.

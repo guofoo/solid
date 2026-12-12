@@ -1,0 +1,110 @@
+Third read of close2 at b7aad797 (reviewer AM), figures. Logs in reviewAM/logs/r3*.
+Every cargo run at CARGO_BUILD_JOBS=4, RUST_TEST_THREADS=4 (N-195).
+
+Tools: reviewAK/tools (gui.sh, win.py) and reviewZ/tools (sk.py) were emptied at 00:01 on 12-12,
+not by me. The window was driven by my own driver, tools/amwin.py (hidden, private data and lock
+folders, quit by the remote client, the saved file read by its own JSON reader). The twenty
+scripts were rebuilt from their logs by tools/log2act.py into act/twenty/ and run on both builds
+with the same driver.
+Private copies: tree3 (b7aad797), tree-dee04d8d, tree-e2c44c40, one target folder. That target
+lays out the test binary by package, not by path: a run in one copy reuses the binary of the
+last copy built unless a source is touched. One run (dee04d8d's first side run) used the tagged
+build's binary and was discarded; every run reported here was built from its own copy (the log
+shows "Compiling solid ... <copy>").
+
+1. The finding replayed (logs/r3w-[he]-ang-179.9999*.log; files w/r3[he]-ang-179.9999*/doc.solid)
+   Return and click: "Outline added: 1 horizontal, 2 vertical, 2 length dimension, 1 angle
+   dimension, 1 coincident with the origin. The length of Line 3, 30 mm, follows from the close
+   and was not added", Fully constrained; Length 1 30 -> 32: 4:(-0.000000,40.000056), vertical(4).
+   Saved files byte-identical to e2c44c40 by Return and by click.
+   Grid (logs/r3-grid.log, test ram3_angle_cells): the 272 cells 272 as 89f453d0 at the close
+   and a rectangle after Length 1 + 2. All 1,912 Angle(0) cells: as 89f453d0 at the close; 1,360
+   rectangles after the edit, the other 552 are closes no build squares (e >= 2.6e-4 rad;
+   lean 2.0009 mm after the edit, kept lengths) and are the same on all three heads.
+
+2. N-191 (logs/r3-grid.log): 32,764 closes; 31,188 agree; 1,576 differ and say so; 0 moved
+   unsaid; 3,960 end with a typed length dropped (3,688 + 272, the engineer's count); for each,
+   my own check (the committed sketch given the side's length L(1 +- r), r = 1e-4..5e-2, by a
+   solve of its own) finds none whose length can change: 0 false trades. Freedom/first-edit
+   column (close_claims): 0 failures. Cue announcing a move not made: 1,016, every one with
+   "was not squared". Cell by cell against 89f453d0 the only differences are the 1,336 Alt(0)
+   swing cells (N-191 (2), (3)); against b2b374a1 only the 272 angle cells.
+   Window, b7aad797 (logs/r3w-h-alever*): AK-3 by Return and click, alever-ret, rows 406, 409:
+   not squared, every typed length kept, freedom 3; after Length 2 -> 50 the files match the
+   second read to the digit (5:(80.203242,12.164860); 5:(109.883418,13.769728);
+   5:(80.186198,12.332378); 5:(80.198894,12.206722)).
+   close_tests.rs between b2b374a1 and b7aad797: additions only (134 lines); the twelve Swing
+   expectations unchanged.
+   Twenty window scripts (act/twenty, logs/r3w-[he]-tw-*): 20 of 20 saved files byte-identical
+   b7aad797 against e2c44c40 (the 21st log, fixed70001, needs a document that was not kept; not one
+   of the twenty).
+
+3. Rule-outs (probe/ro3-*.py, logs/r3ro-*):
+   old clause back (Trial.lengths and `|| held.lengths >= left.lengths`): 2 tests fail -
+   a_typed_angle_near_an_axis... (2,112 of 2,688 cells) and a_free_height_keeps_the_typed_angle_trade;
+   grid: the 272 off again (0 of 272), counts as b2b374a1.
+   length_follows answers true always: 2 fail - a_free_neighbour_can_change_a_return_whose_ends_look_fixed
+   and n191_exact_contact_also_keeps_the_length_on_a_free_side. Grid unchanged (3,960 drops, 0
+   false): on the grid the probe decides no close; only exact contacts depend on it.
+
+4. One step to the side (probe ram3_side, ram3_failing_probe; logs/r3-side-*.lines, r3-fail-*):
+   540 cases on b7aad797 and on e2c44c40, each judged by my own finite-change check:
+   chains: typed angle 1e-6 and 1e-4 rad off, free height with 179.9999, Alt exact contact, Alt
+   0.007 off, free neighbour 8 + Alt 2, a long lever (Alt 1001 beside a typed 2), a hair-off
+   typed angle on side 2 then a typed side, Alt side 3 after a hair-off side 2; from the origin and
+   free; four axes, both sides (mirror); with a fixed 30 and 45 degree line holding the first corner,
+   a second free outline, free lines; at 0.01 mm (k = 1/3000) and 10 m (k = 250).
+   b7aad797: 0 false trades; 0 closes where a true trade was open and not taken.
+   e2c44c40: 166 false trades (Alt contacts, long lever), 0 true trades refused.
+   Differences b7aad797 vs e2c44c40: only the Alt contact / near / long-lever / Alt-side-3 closes
+   (e2c44c40 traded falsely or squared moving the corner 0.007 mm unsaid; b7aad797 not squared).
+   Pre-existing on both builds (not this branch): at 0.01 mm with other free lines the drawing
+   itself is refused for tolerance before any close; at 10 m "hair on side 2 then typed back"
+   closes by click with no sentence while Return says "0.01 mm off vertical and was not squared".
+   Failing probe: tiny free arcs (r 0.01, 0.05, 0.2) and circles (r 0.05, 0.001) beside true trades
+   (typed rectangle, hair-off angle, free height) from origin and free: 96 cases, every true trade
+   taken; no failing solve refused one. Not found; not proven impossible.
+   Untied shortcut (freedom 2 -> true): at a singular pose the solver's count is n - rank, never
+   below the true freedom; 2 for an untied chain therefore leaves only the translations.
+   Not run: a sketch on a face with the part's edges held (the harness has no face support; not
+   tried on the window); Parallel/Equal shear (the tool's chains give no such trade I could build).
+
+5. Cost (probe ram3_cost*, harness, thread CPU of Drawing::commit; window logs/r3w-[he]-close-*):
+   free points in the sketch    dee04d8d   b7aad797   where it runs (app)
+   50 (25 free lines)            0.002 s    0.030 s    window thread (< 64 curves)
+   126 (63 free lines)           0.008 s    0.432 s    window thread
+   200 (100 free lines)          0.020 s    1.628 s    sketch worker, input held (>= 64 curves)
+   63 (21 free arcs)             0.014 s    0.577 s    window thread
+   189 (63 free arcs)            0.287 s   34.682 s    window thread
+   63 free circles               0.006 s    0.246 s    window thread
+   Untied chain: 0.003-0.037 s on both (only the chain's points are probed).
+   Solves: 4 per free point (one drag each way along x and y): 200, 504, 800, 252, 756.
+   Window (hidden, b7aad797), sketch of 63 free arcs, rectangle typed 30 0 / 40 90 / 30 180 from a
+   point on an arc, Return: UI thread CPU 0.158 -> 33.000 s (uicounts), 05:14:35 -> 05:15:08, the
+   last frame 33.6 s old when it answered; receipt "... The length of Line 3, 30 mm, follows from
+   the close and was not added". e2c44c40 the same steps: 0.168 -> 1.168 s. 21 arcs: 0.59 s
+   against 0.05 s; 63 circles: 0.20 s against 0.01 s.
+   The code: sketch_ui.rs drawing_effect commits on the window's thread unless the sketch has 64
+   curves or constraints (dimension_edit::large); length_follows drags every free point of the
+   whole sketch, also points of geometry not joined to the chain, whenever the chain is tied
+   (origin, a point, a curve) and the sketch's freedom is not 0.
+
+6. Changelog (v0.34.3 piece, unchanged since b2b374a1): each sentence checked - AK-3's words by
+   click and Return; "a typed length gives way only if the close holds it without adding a degree
+   of freedom" (0 false trades in grid and side cases); "a side that swings keeps its typed
+   length"; v0.34.2's rows 409/406: e2c44c40 receipt "The length of Line 4, 30 mm, follows from the
+   close and was not added. The last corner moved 0.172 mm ..." and after Length 2 -> 50 Line 4 =
+   30.257 mm at 7.47 degrees (4:(110,16.0675), 5:(80,12.135)); the known limit: 1,016 cues, every
+   receipt "was not squared". All true of b7aad797.
+
+7. Runs, b7aad797:
+   sketch_tools:: tests in the worktree (the close's tests and every module of sketch_tools, which
+   the commit touches): 181 passed, 0 failed (from 05:20:22, real 146.6 s, user 262.4 s).
+   Grid and angle cells on the copy: 2 passed (13.5 s). Side cases 540, failing-probe 96, cost.
+   Volume gate in the worktree: "volumes: 39 bodies compared, 0 not compared, all as recorded",
+   308.9 s of CPU, 05:22:49 -> 05:26:25 (exit 0).
+   Not run: the app's whole crate (by the brief), the demos (by the brief).
+
+Housekeeping: one stray copy of relations.rs written to /tmp/x by a slip at 04:42 was removed at once
+(identical to the copy's, mine). One hidden app (pid 31116) ended when I stopped my own background
+task instead of by the remote's quit, after a driver wait that would have taken 15 minutes.

@@ -530,12 +530,13 @@ impl State {
                 Ok(checked) => (kept_names(&pending.names, checked.names), None),
                 Err(err) => (pending.names, Some(err.message)),
             };
-            if !self.doc.apply_repick(body, &pending.modifier.pick(), names) {
-                return Some("The feature could not use those edges".into());
-            }
+            let applied = self.doc.apply_repick(body, &pending.modifier.pick(), names);
+            // Every answer ends the edit, a refusal too: left submitted, Edges would wait for an
+            // answer that has come (the architect's ruling (b) on N-176's F4).
             self.edge_edit = None;
             self.clear_tool_topology();
             self.repair_view = None;
+            if !applied { return Some("The feature could not use those edges".into()); }
             return Some(match failure {
                 None => edges.applied(count),
                 Some(reason) => edges.applied_failed(count, &reason),

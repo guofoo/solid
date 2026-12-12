@@ -54,6 +54,17 @@ fn answered(app: &mut App, cx: &mut Cx) {
     }
 }
 
+/// Finish was pressed: until its build's answer has been taken (`finish_modifier` takes the
+/// pending edit before it reads the answer, whatever the answer then does).
+fn answer_taken(app: &mut App, cx: &mut Cx) {
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.pending_modifier.is_some() {
+        assert!(std::time::Instant::now() < until, "waiting for the build's answer to Finish in Edges to be taken");
+        app.handle_signal(cx);
+        std::thread::yield_now();
+    }
+}
+
 /// Finish, with the display worker on: the edit's round of builds runs as in the window.
 /// These tests draw the bodies they click on themselves, so the worker starts only here.
 fn finish_with_round(app: &mut App, cx: &mut Cx) {
@@ -933,4 +944,461 @@ fn edges_finish_answered_without_names_keeps_the_untouched_name() {
     let built = MeshEngine::new().build(&doc.tagged_solid_of(f).unwrap()).unwrap_or_else(|e| panic!("{}", e.message));
     let hand = 40. * 28. * 38. - 40. * (1. - PI / 4.);
     assert!(built.exact && close(built.volume, hand), "{} against {hand}", built.volume);
+}
+
+/// N-171 (2), review AG's H2 by its steps through the panel: on G1's part (the block's left
+/// line dragged past the hole, Fillet 1's piece found as the 44 mm edge left), Edges says the
+/// edge ends elsewhere and how Return keeps it. Another edge added, the lit one taken away and
+/// clicked again, the other taken away, Return: the file holds the edge's own name, the row is
+/// plain, the volume is the same. Then the shortest door: Edges and Return alone. One Undo
+/// brings the old name back.
+#[test]
+fn one_edges_session_keeps_an_edge_that_ends_elsewhere_as_it_is_now() {
+    let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
+    for shortest in [false, true] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.s.doc = solid_model::Document::open(&parts.join("s1-h0-left-line-dragged-to-6.solid")).unwrap();
+        let f = app.s.doc.items().iter().find(|i| i.name == "Fillet 1").unwrap().id;
+        let input = app.s.doc.finish_edges(f).unwrap().input;
+        let old = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+        let mesh = exact_input(&mut app, input);
+        assert!(mesh.unheld_end(&old, &[]).is_some(), "the stored piece ends elsewhere");
+        let before = volume(&app.s.doc, f);
+        assert!(close(before, 34700. - 44. * (4. - PI)), "{before}");
+        // The part as the window holds it: the row says it, with the door.
+        let root = combine::root_of(&app.s.doc, f).unwrap().id;
+        let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(root).unwrap()).unwrap();
+        app.s.accept_body(root, Ok(part));
+        assert!(app.s.tree_rows().iter().any(|r| r.id == f && r.name == "Fillet 1 (ends elsewhere)"));
+        assert!(app.s.row_notes(f).is_some_and(|(_, w)| w.ends_with("Open Edges and press Return to keep it as it is now")), "{:?}", app.s.row_notes(f));
+        app.s.set_input_rows(vec![f]);
+        app.command(&mut cx, Command::EditEdges);
+        let entered = status(&app, &cx);
+        assert!(entered.starts_with("Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm; Return keeps it as it is now. Fillet 1: 1 edge."), "{entered}");
+        assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
+        if !shortest {
+            let lit = app.s.inputs().parts()[0];
+            let Part::Edge(e) = lit.part else { panic!("an edge is lit") };
+            let other = mesh.every_finish_edge().into_iter().find(|(o, _)| *o != e).unwrap();
+            let other = PickedPart { body: input, part: Part::Edge(other.0), point: other.1, normal: [0.; 3] };
+            app.command(&mut cx, Command::Part(Some(other), false));
+            assert!(status(&app, &cx).starts_with("Picked: "), "{}", status(&app, &cx));
+            assert_eq!(count(&app, &cx), "2 edges, 1 ending elsewhere");
+            app.command(&mut cx, Command::Part(Some(lit), false));
+            assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
+            app.command(&mut cx, Command::Part(Some(lit), false));
+            assert!(status(&app, &cx).starts_with("Picked: "), "{}", status(&app, &cx));
+            app.command(&mut cx, Command::Part(Some(other), false));
+            assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
+            assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
+        }
+        finish_with_round(&mut app, &mut cx);
+        assert!(status(&app, &cx).starts_with("Building Fillet 1 with 1 edge"), "{}", status(&app, &cx));
+        answered(&mut app, &mut cx);
+        assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds");
+        let kept = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+        assert_ne!(kept, old);
+        let mesh = exact_input(&mut app, input);
+        assert!(mesh.unheld_end(&kept, &[]).is_none(), "the edge's own name: {kept:?}");
+        assert_eq!(reopened(&app.s.doc).finish_edges(f).unwrap().names[0].as_ref(), Some(&kept), "the file holds it");
+        assert!(app.s.bodies.get(&root).is_some_and(|b| b.current), "the round drew the part again");
+        assert!(app.s.row_notes(f).is_none(), "{:?}", app.s.row_notes(f));
+        assert!(app.s.tree_rows().iter().any(|r| r.id == f && r.name == "Fillet 1"));
+        let after = volume(&app.s.doc, f);
+        assert!(close(after, before), "{after} against {before}");
+        app.command(&mut cx, Command::Undo);
+        assert_eq!(app.s.doc.finish_edges(f).unwrap().names[0].as_ref(), Some(&old), "one Undo brings the old name back");
+    }
+}
+
+/// N-176 (3), review AG's F4: where the build fails, the names Return sends are what the file
+/// keeps (the build's answer names nothing), so `kept()` is what stores the edge as it is now.
+/// G1's Fillet made 30 mm, which the 20 mm block cannot take: Edges, Return: the row fails
+/// for its radius, and the file holds the edge's own name; one Undo brings the old one back.
+/// The stored name is read as soon as the answer is taken (the architect's ruling (a) on
+/// N-176's F4): with `set()` in `kept()`'s place the old name is sent, the document refuses a
+/// pick that changes nothing, and this assertion says so at once.
+#[test]
+fn a_kept_edge_is_stored_as_it_is_now_when_the_fillet_cannot_be_built() {
+    let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = solid_model::Document::open(&parts.join("s1-h0-left-line-dragged-to-6.solid")).unwrap();
+    let f = app.s.doc.items().iter().find(|i| i.name == "Fillet 1").unwrap().id;
+    assert!(app.s.doc.set_fillet(f, 30.));
+    let input = app.s.doc.finish_edges(f).unwrap().input;
+    let old = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+    let mesh = exact_input(&mut app, input);
+    assert!(mesh.unheld_end(&old, &[]).is_some(), "the stored piece ends elsewhere");
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
+    finish_with_round(&mut app, &mut cx);
+    answer_taken(&mut app, &mut cx);
+    let kept = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+    assert_ne!(kept, old, "the old name is stored; the bar reads {:?}, Edges still open: {}", status(&app, &cx), app.s.edge_edit.is_some());
+    assert!(mesh.unheld_end(&kept, &[]).is_none(), "the edge's own name: {kept:?}");
+    answered(&mut app, &mut cx);
+    let said = status(&app, &cx);
+    assert!(said.starts_with("Fillet 1 now has 1 edge, and it failed: "), "{said}");
+    app.command(&mut cx, Command::Undo);
+    assert_eq!(app.s.doc.finish_edges(f).unwrap().names[0].as_ref(), Some(&old));
+}
+
+/// The architect's ruling (b) on N-176's F4: an answer the document refuses ends Edges as
+/// every other answer does, and the window answers what follows. No gesture on the window is
+/// known to reach it (`kept()`, and an edge put back as it was stored, leave nothing the
+/// document would refuse), so the set is made here as the refusal needs it: the box's two
+/// edges taken away and added again as they were stored, a change to Edges and none to the
+/// document. Return: the build answers, the document refuses, Edges ends, nothing is held, the
+/// file is as it was, and Edges pressed again is answered.
+#[test]
+fn an_answer_the_document_refuses_ends_edges_and_the_window_answers() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let b = app.s.doc.add(ShapeKind::Box);
+    let named = MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap();
+    let names: Vec<_> = [TOP_FRONT, TOP_BACK].iter().map(|&p| named.edge_name(named.edge_at(p).unwrap() as usize)).collect();
+    let f = app.s.doc.fillet(b, 1., vec![TOP_FRONT, TOP_BACK]).unwrap();
+    app.s.doc.set_pick_names(f, names);
+    exact_input(&mut app, b);
+    let json = app.s.doc.to_json();
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert!(status(&app, &cx).starts_with("Fillet 1: 2 edges"), "{}", status(&app, &cx));
+    let edit = app.s.edge_edit.as_mut().unwrap();
+    edit.out = vec![true; edit.stored.len()];
+    edit.added = edit.stored.clone();
+    assert!(!app.s.edges_unchanged(), "Edges holds a change");
+    finish_with_round(&mut app, &mut cx);
+    assert!(status(&app, &cx).starts_with("Building Fillet 1 with 2 edges"), "{}", status(&app, &cx));
+    answer_taken(&mut app, &mut cx);
+    assert!(status(&app, &cx).starts_with("The feature could not use those edges"), "{}", status(&app, &cx));
+    assert!(app.s.edge_edit.is_none(), "the refusal ends Edges");
+    assert!(!app.input_is_held(), "nothing waits for an answer that has come");
+    assert_eq!(app.s.doc.to_json(), json, "the file is as it was");
+    app.s.worker = None;
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert!(status(&app, &cx).starts_with("Fillet 1: 2 edges"), "Edges is answered again: {}", status(&app, &cx));
+}
+
+/// N-180 (3), review AG's F2 by its steps: on G1's part, Fillet 1 made 30 mm, which the 20 mm
+/// block cannot take; the row fails. Edges says where the edge no longer ends and its length,
+/// in the sketch's form: nothing is rounded, so nothing says it is.
+#[test]
+fn a_failed_fillet_says_in_edges_only_the_length_of_its_edge() {
+    let parts = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/notes/2026-12-07/review-ag-2-parts");
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = solid_model::Document::open(&parts.join("s1-h0-left-line-dragged-to-6.solid")).unwrap();
+    let f = app.s.doc.items().iter().find(|i| i.name == "Fillet 1").unwrap().id;
+    assert!(app.s.doc.set_fillet(f, 30.));
+    let input = app.s.doc.finish_edges(f).unwrap().input;
+    exact_input(&mut app, input);
+    // The row fails as the window's build answers it.
+    let root = combine::root_of(&app.s.doc, f).unwrap().id;
+    assert_eq!(root, f, "Fillet 1 is the part");
+    let error = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).err().expect("a 30 mm Fillet on a 20 mm block fails");
+    app.s.accept_body(f, Err(error));
+    let failed = app.s.failure_text(f).expect("the row has failed");
+    assert!(failed.starts_with("The face of Extrude 1 is 20 mm wide beside this edge. A 30 mm fillet needs 30 mm."), "{failed}");
+    assert!(app.s.row_notes(f).is_none(), "a failed row's notice is its failure: {:?}", app.s.row_notes(f));
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    let entered = status(&app, &cx);
+    assert!(entered.starts_with("Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 44 mm now; Return keeps it as it is now. Fillet 1: 1 edge."), "{entered}");
+    assert!(!entered.contains("rounded"), "{entered}");
+    assert_eq!(count(&app, &cx), "1 edge, 1 ending elsewhere");
+}
+
+/// N-180 (2), the coordinator's ruling on Edges' count: counted per edge, an edge with an end
+/// whose face is still made "ending elsewhere", one whose every such end is no longer made
+/// "whose end face is gone", both in that order. A block 100 x 40 x 20, circle A on its front
+/// line and circle C on its back line (one Cut), a 1 mm Fillet on the left piece of the top
+/// front edge and of the top back edge. Circle C moved off the back line into the block: the
+/// back edge is whole and ends elsewhere. Circle A deleted: the front edge is whole and its end
+/// face is gone. Each alone and both: the row's caption, its volume by hand, the count, and the
+/// status's sentences, each edge's own.
+#[test]
+fn edges_counts_each_kind_of_unheld_end_by_edge() {
+    use solid_model::CombineMode;
+    let (front, back) = ([-40., -20., 20.], [-40., 20., 20.]);
+    let elsewhere = "The edge Extrude 1 edge (Line 3 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm";
+    let gone = "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now";
+    let both = format!("{gone}. {elsewhere}");
+    for (form, delete_a, move_c, caption, count_words, sentences) in [
+        ("the first kind alone", false, true, "ends elsewhere", "2 edges, 1 ending elsewhere", elsewhere),
+        ("the second kind alone", true, false, "end face gone", "2 edges, 1 whose end face is gone", gone),
+        ("both", true, true, "ends elsewhere", "2 edges, 1 ending elsewhere, 1 whose end face is gone", both.as_str()),
+    ] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let d = &mut app.s.doc;
+        let s1 = d.add_sketch(solid_engine::Plane::Xy);
+        d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+        let e1 = d.extrude(s1, 20.).unwrap();
+        let s2 = d.add_sketch(solid_engine::Plane::Xy);
+        d.sketch_add(s2, solid_engine::Outline::Circle { center: [-20., -20.], radius: 5. }).unwrap();
+        d.sketch_add(s2, solid_engine::Outline::Circle { center: [-20., 20.], radius: 5. }).unwrap();
+        let e2 = d.extrude(s2, 40.).unwrap();
+        let cut = d.combine(CombineMode::Cut, &[e1, e2]).unwrap();
+        let mesh = exact_input(&mut app, cut);
+        let names: Vec<_> = [front, back].iter().map(|p| mesh.edge_name(mesh.edge_at(*p).unwrap() as usize)).collect();
+        assert!(names.iter().all(|n| n.as_ref().is_some_and(|n| n.ends.len() == 2)), "{names:?}");
+        let f = app.s.doc.fillet(cut, 1., vec![front, back]).unwrap();
+        app.s.doc.set_pick_names(f, names);
+        let circle = |doc: &solid_model::Document, y: f64| {
+            let g = doc.sketch_geometry(s2).unwrap();
+            g.curves.iter().find_map(|(id, c)| match c {
+                solid_engine::Curve::Circle { center, .. } if g.points.iter().any(|p| p.0 == *center && (p.1[1] - y).abs() < 1e-9) => Some((*id, *center)),
+                _ => None,
+            }).unwrap()
+        };
+        if move_c {
+            let (_, centre) = circle(&app.s.doc, 20.);
+            app.s.doc.sketch_move_point(s2, centre, [-20., 0.]).unwrap();
+        }
+        if delete_a {
+            let (a, _) = circle(&app.s.doc, -20.);
+            app.s.doc.sketch_remove_curve(s2, a).unwrap();
+        }
+        exact_input(&mut app, cut);
+        let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).unwrap();
+        let hole = PI * 25. * 20.;
+        let round = 1. - PI / 4.;
+        let by_hand = 80000. - if delete_a { 0. } else { hole / 2. } - if move_c { hole } else { hole / 2. }
+            - round * (if delete_a { 100. } else { 25. } + if move_c { 100. } else { 25. });
+        assert!(close(part.volume, by_hand), "{form}: {} by hand {by_hand}", part.volume);
+        app.s.accept_body(f, Ok(part));
+        assert!(app.s.tree_rows().iter().any(|r| r.id == f && r.name == format!("Fillet 1 ({caption})")), "{form}: {:?}",
+            app.s.tree_rows().iter().map(|r| r.name.clone()).collect::<Vec<_>>());
+        let (_, words) = app.s.row_notes(f).unwrap();
+        assert_eq!(words, format!("{sentences}. Open Edges and press Return to keep it as it is now"), "{form}");
+        app.s.set_input_rows(vec![f]);
+        app.command(&mut cx, Command::EditEdges);
+        assert_eq!(count(&app, &cx), count_words, "{form}");
+        let entered = status(&app, &cx);
+        assert!(entered.starts_with(&format!("Fillet 1: {sentences}; Return keeps it as it is now. Fillet 1: 2 edges.")), "{form}: {entered}");
+        let (said_elsewhere, said_gone) = (entered.matches("no longer ends at").count(), entered.matches("and that face is gone").count());
+        assert_eq!((said_elsewhere, said_gone), (move_c as usize, delete_a as usize), "{form}: {entered}");
+    }
+}
+
+/// N-180 (2), the Fillet's door for the second kind: review AG's F1 (two circles on the front
+/// line of a 100 x 40 x 20 block, Fillet 1 on the left piece, circle A deleted), which says its
+/// end face is gone. Edges and Return: the file holds the edge's own name, the row is plain,
+/// the volume is the same; one Undo brings the old name back.
+#[test]
+fn return_in_edges_keeps_an_edge_whose_end_face_is_gone_as_it_is_now() {
+    use solid_model::CombineMode;
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let d = &mut app.s.doc;
+    let s1 = d.add_sketch(solid_engine::Plane::Xy);
+    d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let s2 = d.add_sketch(solid_engine::Plane::Xy);
+    for x in [-20., 20.] { d.sketch_add(s2, solid_engine::Outline::Circle { center: [x, -20.], radius: 5. }).unwrap(); }
+    let e2 = d.extrude(s2, 40.).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[e1, e2]).unwrap();
+    let at = [-40., -20., 20.];
+    let mesh = exact_input(&mut app, cut);
+    let old = mesh.edge_name(mesh.edge_at(at).unwrap() as usize).unwrap();
+    let f = app.s.doc.fillet(cut, 1., vec![at]).unwrap();
+    app.s.doc.set_pick_names(f, vec![Some(old.clone())]);
+    let g = app.s.doc.sketch_geometry(s2).unwrap();
+    let a = g.curves.iter().find_map(|(id, c)| match c {
+        solid_engine::Curve::Circle { center, .. } if g.points.iter().any(|p| p.0 == *center && p.1[0] < 0.) => Some(*id),
+        _ => None,
+    }).unwrap();
+    app.s.doc.sketch_remove_curve(s2, a).unwrap();
+    let mesh = exact_input(&mut app, cut);
+    assert!(mesh.unheld_end(&old, &[]).is_some_and(|u| !u.ends_elsewhere() && !u.gone.is_empty()), "its end face is gone");
+    let before = volume(&app.s.doc, f);
+    let by_hand = 80000. - PI * 25. / 2. * 20. - 65. * (1. - PI / 4.);
+    // The round's end meets the remaining circle's curved wall: about 0.002 mm3 off a square end.
+    assert!((before - by_hand).abs() < 0.005, "{before} by hand {by_hand}");
+    let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).unwrap();
+    app.s.accept_body(f, Ok(part));
+    assert!(app.s.tree_rows().iter().any(|r| r.id == f && r.name == "Fillet 1 (end face gone)"));
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert_eq!(count(&app, &cx), "1 edge, 1 whose end face is gone");
+    assert!(status(&app, &cx).starts_with("Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now; Return keeps it as it is now. Fillet 1: 1 edge."), "{}", status(&app, &cx));
+    finish_with_round(&mut app, &mut cx);
+    answered(&mut app, &mut cx);
+    assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds");
+    let kept = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap();
+    assert_ne!(kept, old);
+    let mesh = exact_input(&mut app, cut);
+    assert!(mesh.unheld_end(&kept, &[]).is_none(), "the edge's own name: {kept:?}");
+    assert_eq!(reopened(&app.s.doc).finish_edges(f).unwrap().names[0].as_ref(), Some(&kept), "the file holds it");
+    assert!(app.s.row_notes(f).is_none(), "{:?}", app.s.row_notes(f));
+    assert!(app.s.tree_rows().iter().any(|r| r.id == f && r.name == "Fillet 1"));
+    let after = volume(&app.s.doc, f);
+    assert!(close(after, before), "{after} against {before}");
+    app.command(&mut cx, Command::Undo);
+    assert_eq!(app.s.doc.finish_edges(f).unwrap().names[0].as_ref(), Some(&old), "one Undo brings the old name back");
+}
+
+/// Review AL's two-picks part, made here: a block 100 x 40 x 20 (Sketch 1, Extrude 1); Cut 1,
+/// a cylinder of radius 5 across the middle of the top front edge, which leaves it in two
+/// pieces; Cut 2, a 10 mm box in the back left corner of the top; a 2 mm Fillet on both pieces,
+/// each named from the build. Cut 1 is then suppressed: the two stored picks are found as the
+/// one whole edge. The Fillet's input body is drawn exactly and the Fillet built.
+fn two_picks_as_one(app: &mut App) -> (ItemId, ItemId, ItemId, Vec<Option<PickName>>) {
+    use solid_model::CombineMode;
+    let d = &mut app.s.doc;
+    let s1 = d.add_sketch(solid_engine::Plane::Xy);
+    d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let groove = d.add(ShapeKind::Cylinder);
+    d.set_shape(groove, solid_model::Shape::Cylinder { radius: 5., height: 40. });
+    d.set_position(groove, [0., -20., 20.]);
+    let cut1 = d.combine(CombineMode::Cut, &[e1, groove]).unwrap();
+    let corner = d.add(ShapeKind::Box);
+    d.set_shape(corner, solid_model::Shape::Box { width: 10., height: 10., depth: 10. });
+    d.set_position(corner, [-45., 15., 20.]);
+    let cut2 = d.combine(CombineMode::Cut, &[cut1, corner]).unwrap();
+    let mesh = exact_input(app, cut2);
+    let points = [[-30., -20., 20.], [30., -20., 20.]];
+    let names: Vec<_> = points.iter().map(|&p| mesh.edge_name(mesh.edge_at(p).unwrap() as usize)).collect();
+    assert!(names.iter().all(|n| n.as_ref().is_some_and(|n| n.ends.len() == 2)) && names[0] != names[1], "two pieces: {names:?}");
+    let f = app.s.doc.fillet(cut2, 2., points.to_vec()).unwrap();
+    app.s.doc.set_pick_names(f, names.clone());
+    assert!(app.s.doc.set_suppressed(cut1, true));
+    exact_input(app, cut2);
+    let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).unwrap();
+    app.s.accept_body(f, Ok(part));
+    app.s.set_input_rows(vec![f]);
+    (cut1, cut2, f, names)
+}
+
+/// Review AL, finding 1, and the architect's ruling: Edges counts and writes by edge of the
+/// body shown. Two stored picks found as one edge are one edge in the panel's count, in the
+/// count of ends not held, in the receipt of Return and in the guard on the last edge; Return
+/// writes one name for it, once; until Return the stored picks are not touched (Escape, Undo of
+/// Return, and the dividing row unsuppressed with no Return between). Each form on the saved
+/// file, the words and the volume by hand: the block, less the corner box's 10 x 10 x 5 in the
+/// block, less a 2 mm round along all 100 mm, 100 (4 - pi).
+#[test]
+fn two_stored_picks_found_as_one_edge_are_one_edge_until_return_writes_one_name() {
+    let single_round = 80000. - 500. - 100. * (4. - PI);
+    let mut faults = vec![];
+    for form in ["Return", "Escape", "Undo of Return", "unsuppressed, no Return", "a click on the lit edge"] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let (cut1, cut2, f, stored) = two_picks_as_one(&mut app);
+        let saved = app.s.doc.to_json();
+        let v = volume(&app.s.doc, f);
+        if (v - single_round).abs() > 1e-3 { faults.push(format!("{form}: {v} before, by hand {single_round}")); }
+        app.command(&mut cx, Command::EditEdges);
+        let (lit, counted) = (app.s.inputs().parts().len(), count(&app, &cx));
+        if lit != 1 || counted != "1 edge, 1 whose end face is gone" { faults.push(format!("{form}: Edges lights {lit}, counts {counted:?}")); }
+        let entered = status(&app, &cx);
+        if !entered.contains(". Fillet 1: 1 edge. Click an edge") || entered.matches("and that face is gone").count() != 1 {
+            faults.push(format!("{form}: entering Edges says {entered:?}"));
+        }
+        let names_now = |app: &App| reopened(&app.s.doc).finish_edges(f).unwrap().names;
+        match form {
+            "Escape" => {
+                app.command(&mut cx, Command::CancelEdges);
+                if app.s.doc.to_json() != saved { faults.push(format!("{form}: the file changed")); }
+                if names_now(&app) != stored { faults.push(format!("{form}: {:?}", names_now(&app))); }
+            }
+            "unsuppressed, no Return" => {
+                app.command(&mut cx, Command::CancelEdges);
+                assert!(app.s.doc.set_suppressed(cut1, false));
+                // Both pieces are found again, each by its own stored pick, and rounded.
+                let mesh = exact_input(&mut app, cut2);
+                let edges = app.s.doc.finish_edges(f).unwrap();
+                let found = mesh.stored_edges(&edges.points, &edges.names, edges.input_pose);
+                let lit: std::collections::HashSet<_> = found.iter().filter_map(|e| e.lit().map(|(e, _)| e)).collect();
+                if names_now(&app) != stored || lit.len() != 2 { faults.push(format!("{form}: {} names, found as {lit:?}", names_now(&app).len())); }
+                let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap());
+                if part.is_err() { faults.push(format!("{form}: the Fillet fails: {part:?}")); }
+            }
+            "a click on the lit edge" => {
+                // The one edge is both stored picks, and the last edge: the guard answers, in its
+                // own words (the row's notice follows them as health, as after any receipt).
+                let message = click(&mut app, &mut cx, cut2, [0., -20., 20.]);
+                if !message.starts_with("A Fillet needs an edge, so Fillet 1 keeps this one. Delete removes Fillet 1.") || app.s.inputs().parts().len() != 1
+                    || count(&app, &cx) != "1 edge, 1 whose end face is gone" {
+                    faults.push(format!("{form}: {message:?}, {} lit", app.s.inputs().parts().len()));
+                }
+                app.command(&mut cx, Command::CancelEdges);
+                if names_now(&app) != stored { faults.push(format!("{form}: {:?}", names_now(&app))); }
+            }
+            _ => {
+                finish_with_round(&mut app, &mut cx);
+                if !status(&app, &cx).starts_with("Building Fillet 1 with 1 edge") { faults.push(format!("{form}: Return says {:?}", status(&app, &cx))); }
+                answered(&mut app, &mut cx);
+                let receipt = status(&app, &cx);
+                if !receipt.starts_with("Fillet 1 now has 1 edge") { faults.push(format!("{form}: the receipt {receipt:?}")); }
+                if failed_in_round(&mut app, &mut cx, f) { faults.push(format!("{form}: the Fillet fails")); }
+                // One name, the edge's own as it is now, once, in the saved file.
+                let written = names_now(&app);
+                let mesh = exact_input(&mut app, cut2);
+                if written.len() != 1 || written[0].as_ref().is_none_or(|n| mesh.unheld_end(n, &[]).is_some()) {
+                    faults.push(format!("{form}: the file holds {written:?}"));
+                }
+                let v = volume(&app.s.doc, f);
+                if (v - single_round).abs() > 1e-3 { faults.push(format!("{form}: {v} after Return, by hand {single_round}")); }
+                if form == "Undo of Return" {
+                    app.command(&mut cx, Command::Undo);
+                    if names_now(&app) != stored { faults.push(format!("{form}: {:?}", names_now(&app))); }
+                }
+            }
+        }
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// Review AL's sixth point: the guard on a failed row's words held for a Chamfer by a test of
+/// its own (item C held the Fillet's only). A block 100 x 40 x 20, two r5 circles on its front
+/// line at x -20 and 20 (one Cut), a Chamfer on the right piece of the top front edge, named
+/// from the build; the right circle deleted, so the piece runs 65 mm to the left circle's wall
+/// and its end face is gone. Made 1 mm, the Chamfer builds and Edges says it is bevelled; made
+/// 30 mm, it cannot be cut across the 20 mm face, fails, and Edges says only the length. Each
+/// with the volume by hand: the block less the half hole left, 80000 - 25 pi / 2 x 20; less the
+/// 1 mm bevel along 65 mm, 65 x 0.5 (its end on the circle's curved wall, about 0.01 off).
+#[test]
+fn a_failed_chamfer_says_in_edges_only_the_length_and_a_built_one_that_it_is_bevelled() {
+    use solid_model::CombineMode;
+    let bare = 80000. - PI * 25. / 2. * 20.;
+    let gone = "Chamfer 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; ";
+    let mut faults = vec![];
+    for (size, words, by_hand, tolerance) in [
+        (1., "it is bevelled from end to end, 65 mm now; Return keeps it as it is now. Chamfer 1: 1 edge.", bare - 65. * 0.5, 0.02),
+        (30., "the edge is 65 mm now; Return keeps it as it is now. Chamfer 1: 1 edge.", bare, 1e-3),
+    ] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let d = &mut app.s.doc;
+        let s1 = d.add_sketch(solid_engine::Plane::Xy);
+        d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+        let e1 = d.extrude(s1, 20.).unwrap();
+        let s2 = d.add_sketch(solid_engine::Plane::Xy);
+        for x in [-20., 20.] { d.sketch_add(s2, solid_engine::Outline::Circle { center: [x, -20.], radius: 5. }).unwrap(); }
+        let e2 = d.extrude(s2, 40.).unwrap();
+        let cut = d.combine(CombineMode::Cut, &[e1, e2]).unwrap();
+        let at = [40., -20., 20.];
+        let mesh = exact_input(&mut app, cut);
+        let name = mesh.edge_name(mesh.edge_at(at).unwrap() as usize).unwrap();
+        let c = app.s.doc.chamfer(cut, 1., vec![at]).unwrap();
+        app.s.doc.set_pick_names(c, vec![Some(name)]);
+        let g = app.s.doc.sketch_geometry(s2).unwrap();
+        let right = g.curves.iter().find_map(|(id, curve)| match curve {
+            solid_engine::Curve::Circle { center, .. } if g.points.iter().any(|p| p.0 == *center && p.1[0] > 0.) => Some(*id),
+            _ => None,
+        }).unwrap();
+        app.s.doc.sketch_remove_curve(s2, right).unwrap();
+        if size != 1. { assert!(app.s.doc.set_chamfer(c, size)); }
+        exact_input(&mut app, cut);
+        let part = MeshEngine::new().build_within(&app.s.doc.tagged_solid_of(c).unwrap(), crate::worker_failures::GATE_WAIT);
+        let failed = part.is_err();
+        let v = match &part { Ok(m) => m.volume, Err(_) => volume(&app.s.doc, cut) };
+        app.s.accept_body(c, part);
+        if failed != (size > 20.) { faults.push(format!("{size} mm: failed {failed}: {:?}", app.s.failure_text(c))); }
+        if (v - by_hand).abs() > tolerance { faults.push(format!("{size} mm: {v}, by hand {by_hand}")); }
+        app.s.set_input_rows(vec![c]);
+        app.command(&mut cx, Command::EditEdges);
+        let entered = status(&app, &cx);
+        if !entered.starts_with(&format!("{gone}{words}")) { faults.push(format!("{size} mm: Edges says {entered:?}")); }
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }

@@ -25,6 +25,12 @@ Set by the owner on 2026-11-30.
   decision N-186, which lifts N-124's stop on Codex and replaces N-184's every worker on
   Fable 5.2): about half of each within the cap, reached as places come free. No worker
   runs on Fable 5.2.
+- **Each worker's share of the machine is four threads** (decision N-195, 2026-12-12): every
+  cargo command a worker runs, the demo and volume scripts included, has
+  `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` in its environment. The cap counts
+  workers, and a test binary starts as many threads as the machine has cores: three
+  whole runs of the app's crate at once put the load at 75 on 18 cores and made each
+  take hours. A release check, which runs alone, uses the whole machine and sets neither.
 - **How a Codex agent is run** (decisions N-037, N-084). Codex agents are started with the `codex` CLI, each in its own git
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
   2026-12-01, decision N-037). A Codex agent builds, tests, launches the app's window hidden,
@@ -166,6 +172,8 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
 
 All from the repository root. Builds are offline: every dependency is a path into the Makepad
 checkout.
+A worker that shares the machine exports `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4` first
+(decision N-195).
 
 ```sh
 cargo build --release --offline -p solid          # the app: target/release/solid

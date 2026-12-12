@@ -28,6 +28,17 @@ fn edges(count: usize) -> String {
     if count == 1 { "1 edge".into() } else { format!("{count} edges") }
 }
 
+/// A sentence about an edge, from its words ("Extrude 1 edge (Line 1 / end) ...", "edge at
+/// Extrude 1 top / Extrude 3 Circle 1 ..."): it starts with a fixed word, never with a row's
+/// name made to start one. A row's name is never changed, in case or anything else: "stock"
+/// and "Stock" are two rows, and "étau" keeps its first letter (review AL, finding 2).
+fn edge_sentence(words: &str) -> String {
+    if let Some(rest) = words.strip_prefix("edge at ") { return format!("The edge at {rest}"); }
+    // An edge stored without a name: "the edge through 0, 10, 15".
+    if let Some(rest) = words.strip_prefix("the edge ") { return format!("The edge {rest}"); }
+    format!("The edge {words}")
+}
+
 impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
@@ -60,11 +71,13 @@ impl FinishEdges {
         format!("{} rounds every edge of its part{count}. Click a lit edge to take it away. Return or Finish applies; Escape keeps it as it was", self.name)
     }
 
-    /// The status with edges whose names are gone: each is named, and how to take it out.
+    /// The status with edges that are lost: the first is named with why, in the words its row
+    /// gives ("... has split", "... has changed its ends", "... is gone"), and how to take it
+    /// out. `lost` holds each lost edge's name followed by those words.
     pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
-        let mut gone = if more.is_empty() { format!("{first} is gone") } else { format!("{first} and {} more are gone", more.len()) };
-        if let Some(c) = gone.get(..1) { gone.replace_range(..1, &c.to_uppercase()); }
+        let first = edge_sentence(first);
+        let gone = match more.len() { 0 => first, 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
         let stays = if more.is_empty() { "it stays as saved until Take Away Lost takes it out" }
             else { "they stay as saved until Take Away Lost takes them out, one a press" };
         format!("{}: {}. {gone}; {stays}. Click an edge to add it, a lit edge to take it away; Return applies",
@@ -162,5 +175,73 @@ impl Document {
             name: item.name.clone(), kind, every: points.is_empty(), points, names, input_name: input.name.clone(),
             input: input.id, input_pose: (input.position, input.rotation),
         })
+    }
+}
+
+/// A length as the panels show it: up to three decimals, no trailing zeros.
+fn millimetres(v: f64) -> String {
+    let mut text = format!("{v:.3}");
+    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) { text.pop(); }
+    text
+}
+
+impl Document {
+    /// What a row says of a stored edge found with an end it was picked at no longer at it
+    /// (N-162, N-180), after the row's name as the status and the panel put it. One sentence
+    /// for each kind of end the engine reports:
+    /// - an end whose face is still made: "Extrude 1 edge (Line 4 / Line 5) no longer ends at
+    ///   the end of Extrude 2 where it was picked; it is rounded from end to end, 100 mm";
+    /// - an end none of whose faces is made any more, which claims only that: "Extrude 1 edge
+    ///   (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch
+    ///   where it was picked, and that face is gone; it is rounded from end to end, 65 mm now".
+    ///
+    /// A face whose feature is gone is named by the feature ("Extrude 2 (removed)"). A sketch's
+    /// says only the edge's length now ("the edge is 100 mm now"): a line drawn on a whole edge
+    /// runs its length, an arc on a rim that became whole keeps its extent (N-142). So does a
+    /// Fillet's or a Chamfer's whose row has not `built`: nothing was rounded (N-180, 3). Each
+    /// sentence begins with a capital letter. None for a row that is not a Fillet, a Chamfer or
+    /// a sketch.
+    pub fn unheld_end_words(&self, end: &solid_engine::UnheldEnd, built: bool) -> Option<String> {
+        let item = self.item(end.owner)?;
+        let length = millimetres(end.length);
+        let (done, now) = match &item.kind {
+            Kind::Fillet { .. } if built => (format!("it is rounded from end to end, {length} mm"), " now"),
+            Kind::Chamfer { .. } if built => (format!("it is bevelled from end to end, {length} mm"), " now"),
+            Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Sketch(_) => (format!("the edge is {length} mm now"), ""),
+            _ => return None,
+        };
+        let mut edge = end.name.clone();
+        self.describe_pick(&mut edge);
+        let faces = |missing: &[solid_engine::SurfaceName]| {
+            let mut at: Vec<String> = missing.iter().map(|face| {
+                if self.item(face.item).is_none() {
+                    return end.name.removed_owners.get(&face.item)
+                        .map_or_else(|| "a face that is no longer made".to_owned(), |owner| format!("{owner} (removed)"));
+                }
+                let mut one = PickName::new(vec![face.clone()], String::new());
+                one.removed_owners = end.name.removed_owners.clone();
+                let words = self.pick_description(&one);
+                // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
+                // no name to give: "Curve 5" is the words' stand-in.
+                match face.curve.map(|c| format!(" along Curve {c}")) {
+                    Some(stand_in) if words.ends_with(&stand_in) =>
+                        format!("{} along a curve no longer in its sketch", &words[..words.len() - stand_in.len()]),
+                    _ => words,
+                }
+            }).collect();
+            at.dedup();
+            at
+        };
+        let mut said = Vec::new();
+        if !end.missing.is_empty() {
+            said.push(format!("{} no longer ends at {} where it was picked; {done}", edge.description, faces(&end.missing).join(" and ")));
+        }
+        if !end.gone.is_empty() {
+            let at = faces(&end.gone);
+            let which = if at.len() == 1 { "that face is" } else { "those faces are" };
+            said.push(format!("{} ended at {} where it was picked, and {which} gone; {done}{now}", edge.description, at.join(" and ")));
+        }
+        if said.is_empty() { return None; }
+        Some(said.iter().map(|s| edge_sentence(s)).collect::<Vec<_>>().join(". "))
     }
 }

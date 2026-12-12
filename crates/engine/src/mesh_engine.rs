@@ -370,6 +370,7 @@ impl MeshEngine {
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.left_out = bindings.left_out;
         mesh.hole_counts = bindings.hole_counts;
+        mesh.unheld_ends = bindings.unheld_ends;
         mesh.resolved = bindings.hints;
         Ok(Arc::new(mesh))
     }

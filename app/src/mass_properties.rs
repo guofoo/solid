@@ -11,6 +11,9 @@ pub(super) struct BodyMeasures {
     pub(super) combination: Option<solid_engine::CombinationReport>,
     /// Hole entries left out of this body's history because they have nothing to cut.
     pub(super) left_out: Vec<solid_engine::LeftOutCopy>,
+    /// Stored edges of this body's rows found with an end they were picked at no longer at
+    /// them (N-162).
+    pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
     pub(super) reason: Option<String>,
     size: P3,
     /// The volume, area and centre the window writes, each with how far it can be off (N-088):
@@ -27,6 +30,7 @@ impl BodyMeasures {
         let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min, mesh.max].map(|p| p.map(f64::from)));
         Self {
             exact: mesh.exact, hole_counts: mesh.hole_counts.clone(), combination: mesh.combination, left_out: mesh.left_out.clone(),
+            unheld_ends: mesh.unheld_ends.clone(),
             reason: mesh.approximation_reason().map(str::to_owned),
             size: std::array::from_fn(|i| hi[i] - lo[i]),
             volume: mesh.shown_volume(sketch_miss),

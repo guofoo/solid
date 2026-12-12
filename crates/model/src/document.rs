@@ -996,6 +996,39 @@ impl Document {
     }
 
     /// The item with this id, if the document has it.
+    /// The curves of each profile loop a row is made from, in order (N-151): its sketch's
+    /// outlines for an Extrude, Revolve or Sweep and a Loft's first section, as its recipe's tag
+    /// carries them; a Rib's chain as one. Delete's bar reads the same shapes as the build.
+    pub(crate) fn profile_loops(&self, item: &Item) -> Vec<Vec<u32>> {
+        let section = match &item.kind {
+            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } | Kind::Sweep { profile: sketch, .. } => Some(*sketch),
+            Kind::Loft { sections } => sections.first().copied(),
+            Kind::Rib { sketch, .. } => {
+                return self.item(*sketch).and_then(|s| s.sketch()).and_then(|s| s.rib_curve_order())
+                    .map(|order| vec![order.into_iter().map(|(id, _)| id).collect()]).unwrap_or_default();
+            }
+            _ => None,
+        };
+        section.and_then(|id| self.item(id)?.sketch())
+            .map(|s| s.outlines.iter().map(|(_, curves)| curves.clone()).collect()).unwrap_or_default()
+    }
+
+    /// Whether an edge's two faces are a flat cap and the round wall of one feature: the one
+    /// closed rim they meet in (a Cylinder's or a Cone's end, an Extrude's cap on the side of a
+    /// circle). Such an edge, split by another row's faces, is whole again once they go, and is
+    /// found whole (N-142): Delete's bar reads this from the name where the build reads the body.
+    pub(crate) fn rim_of_one_feature(&self, name: &solid_engine::PickName) -> bool {
+        let [a, b] = name.faces.as_slice() else { return false };
+        if a.item != b.item { return false; }
+        let cap = |s: &solid_engine::SurfaceName| s.curve.is_none() && matches!(s.role.as_str(), "top" | "bottom");
+        let round = |s: &solid_engine::SurfaceName| match s.curve {
+            None => s.role == "wall" && self.item(s.item).is_some_and(|i| matches!(i.kind, Kind::Shape(_))),
+            Some(c) => self.item(s.item).and_then(|i| match &i.kind { Kind::Extrude { sketch, .. } => Some(*sketch), _ => None })
+                .and_then(|id| self.item(id)?.sketch()).is_some_and(|s| s.is_circle(c)),
+        };
+        (cap(a) && round(b)) || (cap(b) && round(a))
+    }
+
     pub fn item(&self, id: ItemId) -> Option<&Item> {
         self.index.locations.get(&id).map(|&slot| &self.items[slot])
     }

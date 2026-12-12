@@ -1,0 +1,83 @@
+`close2`, your second round. Your repair of the cost (`e6ac7fb8`) was read by the architect and then probed by reviewer AM before the rest of its read. **It makes false trades that `b7aad797` does not make: 33 of 216 constructed cases, and two through the Line tool.** Your cost figures, your count cells and your replays of AM's earlier probes are not in doubt; the pose is. Same branch, same worktree (/Users/edwardtan/git/solid-new/.worktrees/v015), same rules as your brief; they are repeated at the end.
+
+## What was found
+
+Read-only for you: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-am-close2-fourth-read-step1.md and `review-am-close2-r4-step1-figures.txt` beside it; the reviewer's probes are in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAM/probe/ (`ram_probe4.rs` the 216 direct cases, `ram_probe4c.rs` the Line-tool cases, `ram_probe4b.rs`, and the two instruments `r4_inst_e6.rs`, `r4_inst_b7.rs`). Copy what you need; change nothing there.
+
+- **Direct cases:** the free-neighbour and the rim-contact shapes with the neighbour made part of a body of m points that can only move together (m = 1, 2, 3, 4, 5, 8, 13, 21, 34; sliding, turning, and a first-order control; with and without three unrelated free lines; the start tied and free). `b7aad797` refuses all 216, rightly (a drag of 0.5 mm changes the side in every one). `e6ac7fb8` trades 33: the neighbour sliding or turning from m = 8, the rim sliding from m = 5, the free start from m = 5 and 13. The first-order controls are all refused.
+- **Through the Line tool:** a 2 mm link typed with Alt, then 3 mm typed sides, then a long side back to the start's vertical, 13 and 21 corners: "The length of Line 13, 17 mm, follows from the close and was not added", and a drag of 0.5 mm then changes it by 0.0635 mm. `b7aad797` says "... was not squared".
+- **Why, with the figures:** your pose gives every free point its own direction. Points that can only move together are moved by the projection by the mean of their moves, and m unit vectors spaced by the golden angle have a mean of |sin(m a / 2) / (m sin(a / 2))| of the step (a the golden angle): 0.023 at m = 8, 0.009 at m = 13. AM measured the body's move at m = 8 as 0.0015 mm for a step of 0.064 mm, which is that figure. The step has a margin of 16 in the move for a second-order change, so from about m = 5 to 8 the side changes by less than 0.000001 mm and the trade is taken.
+
+## The ruling (decision N-213)
+
+1. **One move a point, all points at once, is withdrawn, whatever the directions.** Independent directions dilute a body of m points by the square root of m, and one common direction is blind to every freedom in which points move against each other. A drag of one point is followed by its whole body at the full step: that is what `b7aad797` had and what made its answers right in four reads.
+2. **The check probes as `b7aad797` did, one free point dragged at a time, but only the free points of the chain's own component.** A component is what is joined to the chain's points through curves and relations, in the sketch as the trial has it without the length at stake. An anchor joins nothing: the origin, a point that is fixed, a point held on the part. A free curve that is joined to the chain by nothing is not probed, however many there are: that is where your 756 solves went.
+3. **A fixed budget, in solver calls, for the check of one trade tried: 64.** Where the component's free points need more, the trade is declined with the words a declined trade has today ("... was not squared"), and the typed length is kept. A decline is the safe answer; a guess is not. No clock is read for this: the budget is a count.
+4. **Two drags a point or four?** A second-order change is the same for a move and its opposite. If two drags a point (one along each axis) give `b7aad797`'s answer in every case of AM's (the third read's grid, cells, 540 side cases and 96 tiny rounds, and the fourth read's 216 and Line-tool cases), use two, and the budget covers 32 free points; if one case differs, use four and say which case. Shown by runs, not argued.
+5. **The component's walk is exhaustive over the kinds of relation**: a `match` with no wildcard arm, or the model's own list of what a relation refers to, so that a relation kind added later does not compile until it is placed. A relation that names two things joins them.
+6. **The engine's call.** A probe is a drag projected onto the relations, positions only, without the extra solves that report redundant relations: your `probe_points` with a drag, or as you see fit, in `crates/engine/src/sketch/solver.rs` only. It gets a test of its own in the engine (the positions satisfy the relations; nothing else of a solve changes). `b7aad797` declined a trade when a drag's solve failed; keep that unless it refuses a true trade of AM's, and then your half-step retry is the means. Nothing under `vendor/`.
+7. **No answer of `b7aad797` changes, with one exception that is said:** a trade beside a component over the budget is now declined. It goes into the close's piece of the changelog as a limit, with the number.
+
+## Cells and rule-outs
+
+- Every existing test unchanged, yours of `e6ac7fb8` included where they still apply (the count cells' expected numbers change; say from what to what).
+- **AM's fourth-read cases as tests of the branch**: the 216 direct cases (all refused) and the Line-tool chains (m = 13 and 21 "was not squared"; 3, 5, 9, 35 as recorded), generated from the lists (shape, m, kind, tied, extras), not written out by hand.
+- **Count cells:** the check's calls do not change with 5, 21 and 63 unrelated free curves, tied and untied; they grow with the component's free points (4, 8, 16) and never pass the budget; one cell over the budget: declined, its words, the typed length in the saved file.
+- **The component:** for every kind of relation that names two things, two mechanisms joined only by that relation are one component, and two that share only an anchor are two; generated from the list of relation kinds.
+- The 63-arc window case: the receipt and the seven relations as before.
+- Rule-outs, each failing on content: the all-points loop back (count cells); `e6ac7fb8`'s pose back (AM's cases); an anchor made to join (a cell where a true trade beside an anchored unrelated mechanism is then declined or over budget); one relation kind left out of the walk (its cell); the budget taken out (the over-budget cell); always true (the contact cells).
+
+## Runs, on the final head
+
+- `CARGO_BUILD_JOBS=4`, `RUST_TEST_THREADS=4` on every cargo command.
+- `sketch_tools::`; the engine's whole crate; the app's crate **without the three status-table modules**, which this branch does not touch (decision N-211):
+  `cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`
+  with its figures under `/usr/bin/time -p`; list the three modules as not run (your whole run on `e6ac7fb8` passed them: 1,116).
+- The two file tests of the model; the 34 demos; AM's 20 window scripts and the Arc 32 case, byte for byte against `b7aad797`'s saves.
+- The thread-CPU table as before (63 and 21 arcs, 63 and 100 lines, tied and untied), and beside it the same for a component of 4, 8, 16 and 33 free points.
+
+## Hand back
+
+Commits on `close2` (the code and cells; the changelog's limit in a commit of its own). Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2b/report2.md and give as your final message, at most 300 words: what the check probes now and its count; two drags or four and the run that decided it; AM's cases (third and fourth read) against `b7aad797`, any difference named; the CPU table; each rule-out with what it fails; the runs; what you did not run; the head. If something in this ruling cannot be built as written, stop and say what and why before building something else.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start (the owner has a window of their own open). Never press
+  Open, Import STEP, Save As, Export STL or Export STEP in a window (they open the system's
+  file panel on the owner's screen); never Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195). The machine is shared with up to four other workers: one heavy run at a
+  time; narrow tests while you work; the long run once, on the final head. A long run is
+  waited for in the foreground; nothing of yours is left running when you end, and nothing
+  is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.

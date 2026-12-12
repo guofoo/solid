@@ -1,0 +1,99 @@
+You are an engineer on a 3D CAD application written in Rust (the project is at /Users/edwardtan/git/solid-new). You take over one branch, `close2`, from an engineer who made three rounds on it; by this project's rule the work now goes to someone who starts without that engineer's context, and that is you. The architect wrote this brief. Read it whole before anything else.
+
+# Brief: the close's check of a traded length costs a fixed number of solves
+
+Decisions N-197, N-207 and N-209 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md (the copy on `main`: your worktree's copy is older). A repair for v0.34.3. Read `AGENTS.md` first (the copy in the shared checkout: /Users/edwardtan/git/solid-new/AGENTS.md).
+
+## Where things stand
+
+When a designer closes a chain of lines in a sketch, the close squares it onto the axes where the drawn sides allow, and a length the designer typed may be left out of the relations ("The length of Line 3, 30 mm, follows from the close and was not added") **only when it truly follows**: decision N-197: *a typed length follows from the close exactly when no freedom of the sketch as committed without that length changes it.* The solver's count of freedoms cannot decide this at a pose where the circle of the typed length only touches the closing axis (the count is one off there), so the branch asks by finite moves: `Chain::length_follows` in `app/src/sketch_tools/relations.rs`, called from the trial closure that `add_only_what_holds` is given.
+
+**Every answer the branch gives at head `b7aad797` is right, and an independent reviewer has confirmed it three ways** (its report: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-am-close2-third-read.md and the figures file beside it): a grid of 32,764 closes with nothing moved unsaid and no false trade; 2,688 cells of typed angles a hair off an axis; 540 cases to the side at 0.01 mm and at 10 m; twenty window scripts whose saved files are byte for byte the tagged build's. **None of those answers may change. You are not asked to improve the close's rule and must not touch it.**
+
+## The finding you repair
+
+The check is too dear. `length_follows` drags every free point of the whole sketch a step both ways along x and y, one solve each, whenever the chain is tied to something and the sketch has freedoms left. The reviewer measured the commit of one close (thread CPU, before on `dee04d8d` and after on `b7aad797`):
+
+| The sketch also holds | before | after | solves | where it runs |
+|---|---|---|---|---|
+| 63 free arcs | 0.287 s | 34.682 s | 756 | the window's thread |
+| 21 free arcs | 0.014 s | 0.577 s | 252 | the window's thread |
+| 63 free lines | 0.008 s | 0.432 s | 504 | the window's thread |
+| 100 free lines | 0.020 s | 1.628 s | 800 | the sketch worker, input held |
+
+On the hidden window: a Front sketch holding 63 free arcs, Edit Sketch, Line, a click on a point of an arc, `30 0`, `40 90`, `30 180`, Return: the receipt is true and the window does not paint for 33 s. AGENTS.md rule 4: the UI thread never blocks. (Its files: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAM/w/r3files/arcs63.solid, arcs21.solid, circles63.solid: copy them, never open them in place.)
+
+## The ruling (N-209)
+
+1. **The check costs a fixed number of solves:** the same for a sketch with 5 free points and with 500, and at most four more solves for each trade tried than `dee04d8d` makes. No loop over the sketch's points with a solve inside it.
+2. **The means I expect, to be tested and not believed:** a pose in general position. Move every free point of the sketch at once, each by the present step in a direction that differs from point to point (fixed by a rule, never by a random source, so that a run repeats), let one solve bring the sketch back onto its relations with the length left out, and compare the side's length there with its length at the trial pose. Two or three such poses with different directions, so that no one unlucky direction decides. N-197 allowed this from the start ("a finite move along each freedom, or a count at a pose in general position"). Before you trust it, find out by runs: that a solve started from a moved pose ends near the moved pose and not back on the old one (read `solve_using` in `crates/engine/src/sketch/solver.rs`: an inspection first verifies the pose it is given and iterates only if that fails; there is a fast exact path, `round_sizes::inspect_exact`); what a solve that fails there means and how often it happens over the grid (a failed probe must not refuse a trade that is true: retry smaller before answering false, and count how often either happens).
+3. If you find a better means with the same bound, take it and say why. Restricting the present loop to the part of the sketch the chain is tied into is not enough by itself: its cost still grows with that part.
+4. The step's size and the tolerance stay as they are unless a cell forces a change; if one does, say which and why.
+5. If the app needs something of the solver it cannot ask for today (a solve from a given pose), add the smallest query to the `engine` crate: UI code reaches geometry only through `engine`. Nothing under `vendor/`.
+
+## The cells (a repair is done when its test fails with the repair taken out)
+
+- **Every existing test passes with no expectation edited:** `app/src/sketch_tools/close_tests.rs` whole (the last engineer added `a_typed_angle_near_an_axis_still_holds_the_return_after_the_first_edit` with 2,688 cells, `n191_exact_contact_also_keeps_the_length_on_a_free_side`, `a_free_neighbour_can_change_a_return_whose_ends_look_fixed`, `a_free_height_keeps_the_typed_angle_trade`), and the module `sketch_tools::` (181 tests, about 150 s at four threads).
+- **The reviewer's own probes give the same counts as on `b7aad797`.** They are in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAM/probe/ (`ram_probe3.rs` and its notes; the figures file says which test is which: the grid of 32,764 closes with 3,960 trades and 0 false, the 272 angle cells, the 540 side cases with 0 false trades and 0 true trades refused, the 96 true trades beside tiny free rounds). Copy what you need into your report folder and run it in a private copy of your tree; do not edit the reviewer's folder. The last engineer's own grid and scripts are in /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2/round3/ (read-only).
+- **New, a cell on the count:** the number of solves one trading close makes is the same with 5, 21 and 63 free curves beside the chain (arcs and lines), tied and untied. Assert on a count, never on a time (AGENTS.md, "Checking the running app"). If the engine has no counter a test can read, add one for tests.
+- **New, the reviewer's case as a test through the tool's own path:** the sketch of 63 free arcs made in the test (no new file), the four typed sides, the close: the receipt's words, the saved relations, and the count.
+- **Rule-outs, by a run each, in a private copy:** your probe made to answer true always (the free-neighbour and exact-contact tests fail); the old loop put back (the count cell fails).
+
+## Runs, and the hand-back
+
+Narrow runs while you work (the close's tests take seconds). Then on your final head: the app's whole crate once (`cargo test --release --offline -p solid`: about three hours at four threads on this machine as it is today; start it as soon as the narrow runs and the probes pass, in the foreground, and wait for it), the model's two file tests, the 34 demos (`tools/gate/demos.sh`). The thread CPU of the commit in the four cases of the table above, measured as the reviewer measured it or by your count cell's own figures.
+
+**The tag v0.34.3 is cut today at 16:00. Do not trade an answer for the hour:** if the bound cannot be met without changing what any close answers, stop, change nothing, and hand back what you found.
+
+Your worktree: /Users/edwardtan/git/solid-new/.worktrees/v015 , branch `close2`, head `b7aad797`, clean. Your report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2b/ . Commit on `close2` (the repair and its cells in one commit; a changelog commit only if a sentence of v0.34.3's piece on the close needs it).
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.
+
+## Hand back
+
+Write your report to /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2b/report.md , and give as your final message, at most 250 words: **Can this be merged** first; what the check does now and how many solves it costs; what you found about a solve from a moved pose and about failed probes (counts); the commit; the cells and what each fails without; the reviewer's probes' counts beside those of `b7aad797`; the four CPU figures; the runs with counts, wall time and the head; what you did not run; what is open.
