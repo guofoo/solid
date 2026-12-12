@@ -63,8 +63,36 @@ impl Drawing {
                 [s * (c[1] - from[1]), s * (from[0] - c[0])]
             }
         };
-        let (through, radius) = through_point(from, v, to)?;
+        let (through, radius) = through_point(from, v, to, self.radius_limit(i - 1, v))?;
         Ok((Segment::Arc { through, to }, radius))
+    }
+
+    /// N-216. As the end approaches the tangent line the Tangent row grows
+    /// like R/L and the independent part of the direction shrinks like L/R.
+    /// At the solver's relative rank cutoff the direction trial sees no
+    /// freedom taken and drops the earlier Horizontal or Vertical. Predict
+    /// that loss without a trial solve on hover.
+    fn radius_limit(&self, side: usize, tangent: P2) -> f64 {
+        const RANK_CUT: f64 = 1e-9;
+        // Measured at L = 3, 30 and 300 mm. With a Length and a fixed start
+        // the limiting pivot ratio is (L/R)² / √2. Use that bound for a
+        // sized line even if the start can move.
+        let sized = self.made.last().is_some_and(|(k, line)| *k == side && line.length.is_some());
+        let cut = if sized { RANK_CUT * std::f64::consts::SQRT_2 } else { RANK_CUT };
+        let limit = tangent[0].hypot(tangent[1]) / cut.sqrt();
+
+        // A typed heading also has to hold against a fixed datum of span D.
+        // At angle scale 2R the largest pivot is 2√2 R hypot(1/D, 1/L)
+        // and the remaining datum pivot is D/R.
+        if let Some((0, line)) = self.made.first() {
+            if let (Some(l), Some(_), None) = (line.length, line.angle, line.axis) {
+                let [a, b] = solid_model::SketchDatum::HorizontalAxis.line().unwrap();
+                let d = distance(a, b);
+                let scale = 2. * std::f64::consts::SQRT_2 * d.recip().hypot(l.recip());
+                return limit.min((d / (RANK_CUT * scale)).sqrt());
+            }
+        }
+        limit
     }
 
     fn closed_with_arc(&self, arc: Segment) -> Outline {
@@ -104,7 +132,7 @@ impl Drawing {
 /// makes angle t with the tangent. The arc turns 2t. Its midpoint is offset
 /// from the chord midpoint by d/2 tan(t/2), to the outside of the turn.
 /// Use the conjugate for x < 0 to retain the long arc behind the start.
-fn through_point(from: P2, v: P2, to: P2) -> Result<(P2, f64), String> {
+fn through_point(from: P2, v: P2, to: P2, limit: f64) -> Result<(P2, f64), String> {
     let (dx, dy) = (to[0] - from[0], to[1] - from[1]);
     let d = dx.hypot(dy);
     if d < solid_engine::SMALLEST_LENGTH {
@@ -127,7 +155,8 @@ fn through_point(from: P2, v: P2, to: P2) -> Result<(P2, f64), String> {
     let (center, clockwise) = solid_engine::arc_center(from, through, to).map_err(|_| bad())?;
     let r = d * d / (2. * y);
     let expected = [from[0] - v[1] / len * r, from[1] + v[0] / len * r];
-    if r.abs() < solid_engine::SMALLEST_LENGTH
+    if r.abs() >= limit
+        || r.abs() < solid_engine::SMALLEST_LENGTH
         || clockwise != (y < 0.)
         || !r.is_finite()
         || distance(expected, center) > solid_engine::SMALLEST_LENGTH

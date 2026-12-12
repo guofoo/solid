@@ -794,8 +794,7 @@ impl Drawing {
                             runs.push([to[0] - from[0], to[1] - from[1]]);
                             let free = if self.is_tangent_arc(i) {
                                 plan.inferred.push(DrawRelation::TangentArc(i));
-                                // Neither end of a constructed arc is a five-degree guess.
-                                true
+                                at.free
                             } else {
                                 let free = at.free || mark(click).free;
                                 click += 1;
@@ -819,7 +818,9 @@ impl Drawing {
                 }
                 for (i, current) in tangents.iter().enumerate() {
                     let next = (i + 1) % tangents.len();
-                    if (next != 0 || closed) && current.tangent_to(&tangents[next]) {
+                    // Only the start of a constructed arc already has its Tangent.
+                    // Test its other joint as usual, even at the close.
+                    if (next != 0 || closed) && !self.is_tangent_arc(next) && current.tangent_to(&tangents[next]) {
                         plan.inferred.push(DrawRelation::Tangent(i, next));
                     }
                 }
