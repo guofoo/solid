@@ -2240,3 +2240,111 @@ fn a_free_height_keeps_the_typed_angle_trade() {
         }
     }
 }
+
+/// N-209. The sketch from AM's window, with the chain starting either on a
+/// curve or away from everything. Count just Return, without the test-only
+/// replay that checks taking a trial gives the same bytes as a fresh edit.
+fn trading_close(arcs: bool, n: usize, tied: bool) -> (Document, ItemId, String, usize) {
+    use super::relations::COUNTING;
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let mut first = Step::P([-70., -30.]);
+    for k in 0..n {
+        let x = 200. + 9. * (k % 9) as f64;
+        let y = 60. + 9. * (k / 9) as f64;
+        let a = SketchPoint::At([x + 3., y]);
+        let b = SketchPoint::At([x, y + 3.]);
+        let curve = if arcs {
+            LooseCurve::Arc { center: SketchPoint::At([x, y]), start: a, end: b, clockwise: false }
+        } else {
+            LooseCurve::Line { a, b }
+        };
+        let c = doc.sketch_add_curve(id, curve).unwrap();
+        if tied && k == n / 2 {
+            let d = if arcs { 3. / 2_f64.sqrt() } else { 1.5 };
+            first = Step::Tied([x + d, y + d], SketchTie::Curve(c));
+        }
+    }
+    let mut drawing = Drawing::default();
+    drawing.set_reach(8. / 3.29, false);
+    for s in [first, Step::TypedAngle(30., 0.), Step::TypedAngle(40., 90.), Step::TypedAngle(30., 180.)] {
+        assert_eq!(step(&mut drawing, s), Effect::Preview);
+    }
+    drawing.hover(*drawing.corners.last().unwrap());
+    let effect = drawing.close();
+    COUNTING.with(|c| c.set(true));
+    solid_engine::solver_work::take();
+    let receipt = drawing.commit(&mut doc, id, effect);
+    let calls = solid_engine::solver_work::take().calls;
+    COUNTING.with(|c| c.set(false));
+    (doc, id, receipt, calls)
+}
+
+#[test]
+fn a_trading_close_costs_the_same_number_of_solves_beside_free_curves() {
+    // Whole-commit platform calls on dee04d8d, plus two displaced poses.
+    // A sketch of lines alone can take the Cartesian shortcut.
+    for (arcs, tied, before) in [(true, true, 43), (true, false, 10), (false, true, 37), (false, false, 8)] {
+        for n in [5, 21, 63] {
+            let (_, _, receipt, calls) = trading_close(arcs, n, tied);
+            assert!(receipt.ends_with("30 mm, follows from the close and was not added"), "{receipt}");
+            assert_eq!(calls, before + 2, "{n} curves, arcs {arcs}, tied {tied}");
+        }
+    }
+}
+
+#[test]
+fn a_return_from_the_middle_of_arc_32_keeps_the_tie_and_trades_the_third_length() {
+    let (doc, id, receipt, calls) = trading_close(true, 63, true);
+    assert_eq!(receipt, "Outline added: 2 horizontal, 2 vertical, 1 coincident, 2 length dimension. The length of Line 3, 30 mm, follows from the close and was not added");
+    let file = saved(&doc);
+    let sk = crate::features::sketch(&file, id).unwrap();
+    // Three points per free arc, then the rectangle starts at point 190.
+    let relations: Vec<_> = sk.constraints.iter().map(|&(_, c)| c).collect();
+    assert_eq!(relations, [
+        Constraint::PointOn(190, 32),
+        Constraint::Horizontal(64), Constraint::Vertical(65),
+        Constraint::Horizontal(66), Constraint::Vertical(67),
+        Constraint::Length(64, 30.), Constraint::Length(65, 40.),
+    ]);
+    assert_eq!(calls, 43 + 2);
+}
+
+/// At 0.01 mm beside two distant lines, the first solve from a displaced
+/// pose can stop before the short sides meet the angular tolerance. AM's
+/// four cases still have a free height and a return of fixed length.
+#[test]
+fn a_short_return_keeps_the_trade_when_a_probe_needs_a_finer_solve() {
+    let k = 1. / 3000.;
+    for first in [[0., 0.], [-70. * k, -30. * k]] {
+        for close in [Close::Return, Close::Click] {
+            let mut doc = Document::new();
+            let id = doc.add_sketch(Plane::Xy);
+            for i in 0..2 {
+                let x = 500. + 7. * i as f64;
+                doc.sketch_add_curve(id, LooseCurve::Line {
+                    a: SketchPoint::At([x, 500.]), b: SketchPoint::At([x + 3., 520. + i as f64]),
+                }).unwrap();
+            }
+            let at = |x: f64, y: f64| [first[0] + x * k, first[1] + y * k];
+            let mut d = Drawing::default();
+            d.set_reach(8. / 3.29 * k, false);
+            for s in [Step::P(first), Step::Typed(at(6., 0.), 30. * k), Step::P(at(30., 40.)),
+                Step::TypedAngle(30. * k, 180. - 1.7453e-6_f64.to_degrees())] {
+                assert_eq!(step(&mut d, s), Effect::Preview);
+            }
+            let effect = if close == Close::Click {
+                step(&mut d, Step::P(first))
+            } else {
+                d.hover(*d.corners.last().unwrap());
+                d.close()
+            };
+            let receipt = d.commit(&mut doc, id, effect);
+            assert!(receipt.ends_with("The length of Line 5, 0.01 mm, follows from the close and was not added"), "{receipt}");
+            let file = saved(&doc);
+            let sk = crate::features::sketch(&file, id).unwrap();
+            assert!(sk.constraints.iter().any(|&(_, c)| c == Constraint::Vertical(6)));
+            assert!(!sk.constraints.iter().any(|&(_, c)| matches!(c, Constraint::Length(5, _))));
+        }
+    }
+}

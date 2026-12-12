@@ -397,11 +397,10 @@ impl Chain {
     /// chain has both translations, so if those exhaust the freedoms no
     /// side can change length. A fully constrained sketch needs no probe either.
     ///
-    /// Otherwise try finite moves in both directions on each free coordinate.
-    /// The projections of the coordinate axes span the allowed motions. Probe
-    /// *all* free points: even a side whose own ends appear fixed can shorten
-    /// when a neighbouring link turns. A radius alone cannot move a line.
-    /// Each preview starts at the same pose, with the part held as in the trial.
+    /// Otherwise project two displaced poses back onto the relations, with
+    /// the part held as in the trial. Move all free points together. Even
+    /// when the side's ends look fixed, a neighbour can turn and shorten it.
+    /// A radius alone cannot move a line.
     fn length_follows(&self, sketch: &solid_model::Sketch, state: &solid_engine::Solved,
         selected: &[DrawRelation], first: usize, side: usize,
     ) -> bool {
@@ -409,8 +408,7 @@ impl Chain {
         let untied = !selected.iter().any(|r| tied_corner(r).is_some());
         if untied && state.freedom == 2 { return true; }
 
-        // The same range checked by stayed, in drawing order. If this
-        // chain is independent, other components cannot affect its sizes.
+        // The same range checked by stayed, in drawing order.
         let sides = &sketch.curves[first..first + self.far_corners.len()];
         let Some((a, b)) = sides[side].1.ends() else { return false };
         let mut g = sketch.geometry();
@@ -424,16 +422,34 @@ impl Chain {
         // d²/(2L). Give that change room to clear the solver's tolerance.
         let tolerance = solid_engine::SMALLEST_LENGTH;
         let step = 16. * (2. * length * tolerance).sqrt();
-        for &(point, [x, y]) in &g.points {
-            if !state.free_points.contains(&point) { continue; }
-            if untied && !sides.iter().any(|(_, c)| {
-                c.center() == Some(point) || c.ends().is_some_and(|(a, b)| a == point || b == point)
-            }) { continue; }
-            for to in [[x + step, y], [x - step, y], [x, y + step], [x, y - step]] {
-                let Ok(pose) = g.inspect(Some((point, to))) else { return false };
-                let moved = distance(pose.points[i].1, pose.points[j].1);
-                if (moved - length).abs() > tolerance { return false; }
-            }
+        // Free points are in input order. Count from the new end so that
+        // adding unrelated geometry before the chain cannot turn its steps.
+        // Space the directions by the golden angle, then turn each a quarter
+        // turn: a slide perpendicular to one step is along the other.
+        let golden_angle = std::f64::consts::PI * (3. - 5_f64.sqrt());
+        let mut free = state.free_points.iter().rev().peekable();
+        let moves: Vec<_> = g.points.iter().enumerate().rev().filter_map(|(k, (id, _))| {
+            free.next_if_eq(&id).map(|_| k)
+        }).enumerate().map(|(n, k)| {
+            let angle = (n + 1) as f64 * golden_angle;
+            let (y, x) = angle.sin_cos();
+            (k, [x, y])
+        }).collect();
+        if moves.is_empty() { return true; }
+        for turn in [false, true] {
+            // A bad seed tells us nothing about the length. Retry from the
+            // trial at half the step before declining the trade (N-209).
+            let span = [(step, false), (step / 2., true)].into_iter().find_map(|(d, refine)| {
+                let mut pose = g.clone();
+                for &(k, [x, y]) in &moves {
+                    let [dx, dy] = if turn { [-y, x] } else { [x, y] };
+                    pose.points[k].1[0] += d * dx;
+                    pose.points[k].1[1] += d * dy;
+                }
+                let points = pose.probe_points(refine).ok()?;
+                Some(distance(points[i].1, points[j].1))
+            });
+            if !span.is_some_and(|m| (m - length).abs() <= tolerance) { return false; }
         }
         true
     }

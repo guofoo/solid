@@ -646,6 +646,14 @@ impl SketchGeometry {
         solve(self, drag, Purpose::Inspect, Holds::default())
     }
 
+    /// Project a displaced trial onto its relations, returning only point
+    /// positions in input order. Skip the extra solves for redundancy.
+    /// On a retry, aim for a smaller residual: on a short side a small
+    /// offset can still exceed the angular tolerance. Verification is unchanged.
+    pub fn probe_points(&self, refine: bool) -> Result<Vec<(PointId, P2)>, SolveError> {
+        solve(self, None, Purpose::Probe { refine }, Holds::default()).map(|s| s.points)
+    }
+
     /// Preview a drag with exact anchors. Its freedom describes the underlying sketch.
     pub fn inspect_drag_holding(&self, drag: (PointId, P2), points: &[PointId]) -> Result<Solved, SolveError> {
         solve(self, Some(drag), Purpose::Inspect, Holds { points, ..Holds::default() })
@@ -911,6 +919,7 @@ fn circle_extrema_imply(system: &cad::System, report: &cad::Report, row: cad::Co
 
 #[derive(Clone, Copy)]
 enum Purpose {
+    Probe { refine: bool },
     Inspect,
     Edit(u64),
     ExplainRepeat(u64),
@@ -941,6 +950,11 @@ fn solve_using(
         })
         .transpose()?;
     let options = accuracy::options(&adapter.system);
+    let options = if matches!(purpose, Purpose::Probe { refine: true }) {
+        polish_options(&options)
+    } else {
+        options
+    };
     let inspected = if fast && drag.is_none() && matches!(purpose, Purpose::Inspect) {
         round_sizes::inspect_exact(&adapter.system)
     } else {
@@ -1171,6 +1185,7 @@ fn redundant_ids(
     purpose: Purpose,
 ) -> Vec<ConstraintId> {
     let dimensions_from = match purpose {
+        Purpose::Probe { .. } => return Vec::new(),
         Purpose::Inspect => None,
         Purpose::Edit(first) | Purpose::ExplainRepeat(first) => Some(first),
         Purpose::ReadStored | Purpose::ReadDirectedAngles => Some(u64::MAX),
