@@ -108,9 +108,12 @@ impl DeletePlan {
 /// of one feature. A face name's piece borders are
 /// left out: when they go, the face is whole.
 ///
-/// `gone`, where a deletion is being planned: whether a row goes with the answer. A rim of one
-/// feature (`Document::rim_of_one_feature`) is whole again, and found whole (N-142), only once
-/// every row at its stored ends goes: its ends then hold nothing. Where one of them stays, the
+/// `gone`, where a deletion is being planned: whether a row goes with the answer, or makes no
+/// face of the build already (`Document::makes_faces`: deleted before, or switched off). A rim of
+/// one feature (`Document::rim_of_one_feature`) is whole again, and found whole (N-142), only
+/// once every row at its stored ends is gone: its ends then hold nothing (a maker of an end
+/// that is no longer a live row does not hold the rim split: review AL's second read, finding
+/// 1, N-214). Where one of them stays, the
 /// rim stays split and its ends hold as any edge's ends do (review AL, finding 3: three
 /// notches on a rim, the first deleted). Without a deletion, they hold.
 fn named_items(name: &solid_engine::PickName, makers: Option<(&solid_engine::Makers, bool)>, gone: Option<&dyn Fn(ItemId) -> bool>)
@@ -297,6 +300,21 @@ impl Document {
         order
     }
 
+    /// Whether row `id` makes faces of the build, as far as the document says: it is in the
+    /// document, it is not switched off, and no row it is taken into is switched off where that
+    /// row passes on only its first input (a switched-off row passes its stock through and drops
+    /// its tools, as `history_recipe` builds it). A row rolled back is the window's to know, not
+    /// the document's.
+    fn makes_faces(&self, mut id: ItemId) -> bool {
+        loop {
+            let Some(item) = self.item(id) else { return false };
+            if item.suppressed { return false; }
+            let Some(parent) = self.parent_of(id).and_then(|p| self.item(p)) else { return true };
+            if parent.suppressed && parent.input_ids().next() != Some(&id) { return false; }
+            id = parent.id;
+        }
+    }
+
     fn top_of(&self, id: ItemId) -> ItemId {
         let mut top = id;
         while let Some(p) = self.parent_of(top) { top = p; }
@@ -373,7 +391,7 @@ impl Document {
                     }
                     None
                 });
-                let built_on = self.references_given(item.id, ends, Some(&|row| gone.contains(&row))).into_iter().any(|(kind, other)| {
+                let built_on = self.references_given(item.id, ends, Some(&|row| gone.contains(&row) || !self.makes_faces(row))).into_iter().any(|(kind, other)| {
                     if kept.contains(&(kind, other)) && !lost.contains(&(kind, other)) { return false; }
                     if kind == Reference::CylinderEnd && gone.contains(&other) { measured.insert(item.id); }
                     if kind.needs_body() { whole(&gone, other) } else { gone.contains(&other) }

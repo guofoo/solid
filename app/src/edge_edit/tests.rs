@@ -1402,3 +1402,71 @@ fn a_failed_chamfer_says_in_edges_only_the_length_and_a_built_one_that_it_is_bev
     }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
+
+/// Review AL's second read, finding 2, and the architect's ruling (N-214): an edge found by
+/// several stored picks carries every unheld end of those picks. The two-circle block, the two
+/// outer pieces of its top front edge picked (left, then right, or right, then left); the right
+/// circle moved to (20, 0), into the block, and the left deleted: both picks are found as the
+/// whole 100 mm edge, the left with its end face gone, the right ending elsewhere (its circle's
+/// wall is still made). Edges counts the one edge by the row caption's precedence, "ending
+/// elsewhere", and says each sentence once: the same words as the row's own notice, in either
+/// order of the picks, for a Fillet and a Chamfer. The volume by hand: the block, less the
+/// moved circle's half in it, 500 pi, less a 1 mm round, 100 (1 - pi / 4), or bevel, 50, along
+/// the 100 mm.
+#[test]
+fn an_edge_found_from_two_picks_carries_both_kinds_of_end_in_either_order() {
+    use solid_model::CombineMode;
+    let mut faults = vec![];
+    for (row, round) in [("Fillet 1", true), ("Chamfer 1", false)] {
+        let mut kinds = Vec::new();
+        for gone_first in [true, false] {
+            let cell = format!("{row}, the {} pick first", if gone_first { "deleted circle's" } else { "moved circle's" });
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let d = &mut app.s.doc;
+            let s1 = d.add_sketch(solid_engine::Plane::Xy);
+            d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+            let e1 = d.extrude(s1, 20.).unwrap();
+            let s2 = d.add_sketch(solid_engine::Plane::Xy);
+            for x in [-20., 20.] { d.sketch_add(s2, solid_engine::Outline::Circle { center: [x, -20.], radius: 5. }).unwrap(); }
+            let e2 = d.extrude(s2, 40.).unwrap();
+            let cut = d.combine(CombineMode::Cut, &[e1, e2]).unwrap();
+            let mut points = vec![[-40., -20., 20.], [40., -20., 20.]];
+            if !gone_first { points.reverse(); }
+            let mesh = exact_input(&mut app, cut);
+            let names: Vec<_> = points.iter().map(|&p| mesh.edge_name(mesh.edge_at(p).unwrap() as usize)).collect();
+            let f = if round { app.s.doc.fillet(cut, 1., points) } else { app.s.doc.chamfer(cut, 1., points) }.unwrap();
+            app.s.doc.set_pick_names(f, names);
+            let g = app.s.doc.sketch_geometry(s2).unwrap();
+            let circles: Vec<_> = g.curves.iter().filter_map(|(id, c)| match c {
+                solid_engine::Curve::Circle { center, .. } => g.points.iter().find(|p| p.0 == *center).map(|p| (*id, *center, p.1[0])),
+                _ => None,
+            }).collect();
+            for &(id, centre, x) in &circles {
+                if x > 0. { app.s.doc.sketch_move_point(s2, centre, [x, 0.]).unwrap(); } else { app.s.doc.sketch_remove_curve(s2, id).unwrap(); }
+            }
+            exact_input(&mut app, cut);
+            let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).unwrap();
+            let by_hand = 80000. - 500. * PI - if round { 100. * (1. - PI / 4.) } else { 50. };
+            if (part.volume - by_hand).abs() > 1e-3 { faults.push(format!("{cell}: {}, by hand {by_hand}", part.volume)); }
+            app.s.accept_body(f, Ok(part));
+            // The row's notice, as its panel says it: both sentences, then the door.
+            let notice = app.s.combination_notice(f).unwrap_or_default();
+            let door = ". Open Edges and press Return to keep it as it is now";
+            let Some(sentences) = notice.strip_suffix(door) else { faults.push(format!("{cell}: the row says {notice:?}")); continue };
+            if sentences.matches("no longer ends at").count() != 1 || sentences.matches("and that face is gone").count() != 1 {
+                faults.push(format!("{cell}: the row says {notice:?}"));
+            }
+            app.s.set_input_rows(vec![f]);
+            app.command(&mut cx, Command::EditEdges);
+            let (lit, counted, entered) = (app.s.inputs().parts().len(), count(&app, &cx), status(&app, &cx));
+            if lit != 1 || counted != "1 edge, 1 ending elsewhere" { faults.push(format!("{cell}: Edges lights {lit}, counts {counted:?}")); }
+            let expected = format!("{row}: {sentences}; Return keeps it as it is now. {row}: 1 edge. Click an edge");
+            if !entered.starts_with(&expected) { faults.push(format!("{cell}: Edges says {entered:?}, not {expected:?}")); }
+            let mut said: Vec<_> = sentences.split(". The edge ").map(|s| s.trim_start_matches("The edge ").to_owned()).collect();
+            said.sort();
+            kinds.push((counted, said));
+        }
+        if kinds.len() == 2 && kinds[0] != kinds[1] { faults.push(format!("{row}: the two orders differ: {kinds:?}")); }
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}

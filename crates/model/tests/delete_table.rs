@@ -1009,6 +1009,7 @@ fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
     let cylinder = PI * 400. * 20.;
     let notch = 3. * (3. * 391f64.sqrt() + 400. * 0.15f64.asin() - 17. * 6.);
     let whole_rim = 0.5 * 2. * PI * (20. - 1. / 3.);
+    let piece = piece_bevel();
     let changed = "Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.";
     // `all_fails`: the Chamfer is left failed after "Delete N" (only the known limit); `after`: the
     // volume by hand once the Chamfer is rebuilt, or fails passing its body on.
@@ -1028,9 +1029,10 @@ fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
         // The same with two notches: the one left still splits the rim.
         Cell { name: "two notches, the first deleted", notches: 2, delete: &[0],
             question: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them", all_fails: false, after: cylinder - notch },
-        // A notch at neither end of the piece: the piece is as it was.
+        // A notch at neither end of the piece: the piece is as it was, bevelled between the
+        // first two notches (review AL's second read, finding 4: this volume was not asserted).
         Cell { name: "three notches, the third deleted", notches: 3, delete: &[2], question: "Delete Cut 3 together with Box 3?", all_fails: false,
-            after: f64::NAN },
+            after: cylinder - 2. * notch - piece },
         // (iii) The known limit: both notches at the piece's ends deleted, a third elsewhere on
         // the rim kept. The rim stays split, so the Chamfer fails, but which rows split a rim is
         // known only from the built body, which the plan does not hold: it is not named.
@@ -1061,7 +1063,8 @@ fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
         // and passing its body on.
         let volume = top_volume(&all);
         let by_hand = if named { cylinder - (cell.notches - cell.delete.len()) as f64 * notch } else { cell.after };
-        if !by_hand.is_nan() && (volume - by_hand).abs() > 1e-3 { faults.push(format!("{}: after \"Delete {}\", {volume}, by hand {by_hand}", cell.name, plan.rows.len())); }
+        if (volume - by_hand).abs() > 1e-3 { faults.push(format!("{}: after \"Delete {}\", {volume}, by hand {by_hand}", cell.name, plan.rows.len())); }
+        if cell.delete == [2] && (volume - 25015.016).abs() > 1e-3 { faults.push(format!("{}: {volume}, review AL's 25015.016", cell.name)); }
         // "Delete Cut 1 only", where offered: the Chamfer stays and fails with its reason.
         if named {
             if plan.alone_label().is_none() { faults.push(format!("{}: no \"only\"", cell.name)); continue; }
@@ -1074,6 +1077,63 @@ fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
             if cell.notches == 3 && (volume - 25027.450).abs() > 1e-3 { faults.push(format!("{}: after \"only\", {volume}, review AL's 25027.450", cell.name)); }
         }
         eprintln!("{}: {:?}; after \"Delete {}\": {fails:?}, {volume:.3} mm3", cell.name, plan.question(), plan.rows.len());
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// The 1 mm Chamfer on the piece of the rim between the notches on +X and +Z, by hand: at depth
+/// u under the top, the bevel's section is 1 - u wide at radius 20 - u, across the angle the two
+/// notches leave there, a right angle less twice asin(3 / (20 - u)) (each notch's wall is a
+/// plane 3 mm from its axis); the integral from 0 to 1 of (20 - u) times that angle times (1 - u),
+/// by Simpson's rule (review AL's second read: 12.4344005).
+fn piece_bevel() -> f64 {
+    use std::f64::consts::PI;
+    let f = |u: f64| (20. - u) * (PI / 2. - 2. * (3. / (20. - u)).asin()) * (1. - u);
+    let n = 1000;
+    let h = 1. / n as f64;
+    let sum: f64 = (0..=n).map(|i| {
+        let w = if i == 0 || i == n { 1. } else if i % 2 == 1 { 4. } else { 2. };
+        w * f(i as f64 * h)
+    }).sum();
+    let bevel = sum * h / 3.;
+    assert!((bevel - 12.4344005).abs() < 1e-6, "{bevel}");
+    bevel
+}
+
+/// Review AL's second read, finding 1, and the architect's ruling (N-214): a maker of a stored
+/// end that is no longer a live row (deleted, or switched off) does not hold the rim split. Two
+/// notches; Cut 1 taken out first, by "Delete Cut 1 only" (the Chamfer left failed with changed
+/// ends) or switched off; then Delete on Cut 2. After the answer the rim is whole: the question
+/// does not name the Chamfer, and "Delete 2" leaves it rebuilt round the whole rim, 8000 pi less
+/// the bevel 0.5 x 2 pi (20 - 1/3), review AL's 25070.957. Before, the question named it and
+/// "Delete 3" left the bare cylinder, 25132.741.
+#[test]
+fn a_rim_whose_other_divider_no_longer_makes_a_face_is_whole_after_the_answer() {
+    use std::f64::consts::PI;
+    let whole = PI * 400. * 20. - 0.5 * 2. * PI * (20. - 1. / 3.);
+    let mut faults = vec![];
+    for first in ["deleted alone", "switched off"] {
+        let (mut d, cuts, chamfer) = notched_rim(2);
+        match first {
+            "deleted alone" => { d.delete_rows(&cuts[..1], &HashSet::new()).unwrap(); }
+            _ => assert!(d.set_suppressed(cuts[0], true)),
+        }
+        let before = failed(&d);
+        let mut all = Document::from_json(&d.to_json()).unwrap();
+        let plan = all.plan_deletion(&cuts[1..2], &HashSet::new(), false).unwrap();
+        let question = "Delete Cut 2 together with Box 2?";
+        if plan.question() != question || plan.built_on.contains(&chamfer) {
+            faults.push(format!("Cut 1 {first}: asks {:?} ({}), not {question:?}", plan.question(), plan.confirm_label()));
+        }
+        all.delete_planned(&plan).unwrap();
+        let after = failed(&all);
+        if all.item(chamfer).is_none() || !after.is_empty() { faults.push(format!("Cut 1 {first}: after \"{}\", the Chamfer {}: {after:?}",
+            plan.confirm_label(), if all.item(chamfer).is_some() { "stays" } else { "is gone" })); }
+        let volume = top_volume(&all);
+        if (volume - whole).abs() > 1e-3 || (volume - 25070.957).abs() > 1e-3 {
+            faults.push(format!("Cut 1 {first}: after \"{}\", {volume}, by hand {whole}, review AL's 25070.957", plan.confirm_label()));
+        }
+        eprintln!("Cut 1 {first}: before {before:?}; {:?} {}; after {after:?}, {volume:.3} mm3", plan.question(), plan.confirm_label());
     }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }

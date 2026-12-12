@@ -28,20 +28,33 @@ fn edges(count: usize) -> String {
     if count == 1 { "1 edge".into() } else { format!("{count} edges") }
 }
 
-/// A sentence about an edge, from its words ("Extrude 1 edge (Line 1 / end) ...", "edge at
-/// Extrude 1 top / Extrude 3 Circle 1 ..."): it starts with a fixed word, never with a row's
-/// name made to start one. A row's name is never changed, in case or anything else: "stock"
-/// and "Stock" are two rows, and "étau" keeps its first letter (review AL, finding 2).
-fn edge_sentence(words: &str) -> String {
-    if let Some(rest) = words.strip_prefix("edge at ") { return format!("The edge at {rest}"); }
-    // An edge stored without a name: "the edge through 0, 10, 15".
-    if let Some(rest) = words.strip_prefix("the edge ") { return format!("The edge {rest}"); }
-    format!("The edge {words}")
+/// What starts a sentence about an edge, from what the edge is, never from its words: a
+/// description holds names a designer chose, and a row may be named "the edge" (review AL's
+/// second read, finding 3). A row's name is never changed either, in case or anything else:
+/// "stock" and "Stock" are two rows, and "étau" keeps its first letter (review AL, finding 2).
+/// An edge between two faces of one row, "Extrude 1 edge (Line 1 / end)", is "The edge Extrude
+/// 1 edge (Line 1 / end)"; one between two rows' faces, whose words the engine makes "edge at
+/// Extrude 1 top / Extrude 3 Circle 1", is "The edge at Extrude 1 top / ..."; an edge stored
+/// without a name, by the point it passes through. `name.description` holds the words.
+fn edge_subject(name: Option<&PickName>, point: P3) -> String {
+    match name {
+        None => format!("The edge through {}, {}, {}", point[0], point[1], point[2]),
+        // The engine's words for two faces of two rows (`PickName::saved_words`).
+        Some(n) if n.corner_first().is_none() && matches!(n.faces.as_slice(), [a, b] if a.item != b.item) => format!("The {}", n.description),
+        Some(n) => format!("The edge {}", n.description),
+    }
 }
 
 impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
+
+    /// A lost edge's sentence for Edges' status: which edge, then why, in the words its row
+    /// gives ("has split", "has changed its ends", "is gone"): "The edge Extrude 1 edge (Line 1 /
+    /// end) has changed its ends".
+    pub fn lost_words(name: Option<&PickName>, point: P3, why: &str) -> String {
+        format!("{} {why}", edge_subject(name, point))
+    }
 
     /// Which edge this is, in words: its lasting name's, or the point it passes through.
     pub fn edge_words(name: Option<&PickName>, point: P3) -> String {
@@ -73,10 +86,10 @@ impl FinishEdges {
 
     /// The status with edges that are lost: the first is named with why, in the words its row
     /// gives ("... has split", "... has changed its ends", "... is gone"), and how to take it
-    /// out. `lost` holds each lost edge's name followed by those words.
+    /// out. `lost` holds each lost edge's sentence ([`FinishEdges::lost_words`]).
     pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
-        let first = edge_sentence(first);
+        let first = first.clone();
         let gone = match more.len() { 0 => first, 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
         let stays = if more.is_empty() { "it stays as saved until Take Away Lost takes it out" }
             else { "they stay as saved until Take Away Lost takes them out, one a press" };
@@ -232,16 +245,17 @@ impl Document {
             at.dedup();
             at
         };
+        let subject = edge_subject(Some(&edge), [0.; 3]);
         let mut said = Vec::new();
         if !end.missing.is_empty() {
-            said.push(format!("{} no longer ends at {} where it was picked; {done}", edge.description, faces(&end.missing).join(" and ")));
+            said.push(format!("{subject} no longer ends at {} where it was picked; {done}", faces(&end.missing).join(" and ")));
         }
         if !end.gone.is_empty() {
             let at = faces(&end.gone);
             let which = if at.len() == 1 { "that face is" } else { "those faces are" };
-            said.push(format!("{} ended at {} where it was picked, and {which} gone; {done}{now}", edge.description, at.join(" and ")));
+            said.push(format!("{subject} ended at {} where it was picked, and {which} gone; {done}{now}", at.join(" and ")));
         }
         if said.is_empty() { return None; }
-        Some(said.iter().map(|s| edge_sentence(s)).collect::<Vec<_>>().join(". "))
+        Some(said.join(". "))
     }
 }

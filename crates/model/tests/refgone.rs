@@ -644,7 +644,11 @@ fn case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words() {
     }).collect();
     assert!(lost.contains(&CHANGED.trim_end_matches('.').to_owned()), "{lost:?}");
     assert!(lost.iter().all(|l| !l.ends_with("is gone")), "{lost:?}");
-    let status = edges.status_lost(edges.points.len(), &lost);
+    let sentences: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(n.as_ref(), *p, &why.words())),
+        _ => None,
+    }).collect();
+    let status = edges.status_lost(edges.points.len(), &sentences);
     assert!(status.contains("Extrude 1 edge (Arc 1 / top) has changed its ends") && !status.contains("is gone"), "{status}");
     // The part without the window (Cut 1) and without Fillet 1, from the same document.
     let cut = by_name(&d, "Cut 1");
@@ -1419,11 +1423,62 @@ fn a_rows_name_starts_no_sentence_and_is_said_as_written() {
         _ => None,
     }).collect();
     assert_eq!(lost, ["stock edge (Line 1 / end) has changed its ends"]);
-    let status = edges.status_lost(1, &lost);
+    let sentences: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(n.as_ref(), *p, &why.words())),
+        _ => None,
+    }).collect();
+    let status = edges.status_lost(1, &sentences);
     if status != "Fillet 1: 1 edge, 1 lost. The edge stock edge (Line 1 / end) has changed its ends; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies" {
         faults.push(format!("the lost edge in Edges: {status:?}"));
     }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// Review AL's second read, finding 3, and the architect's ruling (N-214): no form of a
+/// sentence is decided by reading the text of a description, which holds names a designer
+/// chose. F1's left piece, circle A deleted, with the block's row and the circles' row named
+/// "the edge" and "The edge", the other way round, "the edge beam" and "The edge beam", and
+/// "edge at home" and "Edge at home": the notice names the block's row as written, and the
+/// circles' row; Edges' status for a lost edge (the middle piece, refused under N-151) names
+/// the block's row the same way. Before, a description that began "the edge " or "edge at "
+/// was read as a point's or two rows' words, and the block "the edge" was said as the circles'
+/// "The edge". Each asserts the whole sentence.
+#[test]
+fn a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges() {
+    let mut faults = vec![];
+    for (block, circles) in [("the edge", "The edge"), ("The edge", "the edge"), ("the edge beam", "The edge beam"), ("edge at home", "Edge at home")] {
+        // The notice: the left piece.
+        let (mut d, s2, _) = two_circles(&[[-20., -20.], [20., -20.]], [-40., -20., 20.]);
+        d.rename_row(by_name(&d, "Extrude 1"), block).unwrap();
+        d.rename_row(by_name(&d, "Extrude 2"), circles).unwrap();
+        d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+        let b = built(&d);
+        let said = format!("Fillet 1: The edge {block} edge (Line 1 / end) ended at the side of {circles} along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now");
+        if b.says != [said.clone()] { faults.push(format!("{block:?}: the notice says {:?}, not {said:?}", b.says)); }
+        if !b.failing.is_empty() || (b.volumes[0] - 79200.651).abs() > 1e-3 { faults.push(format!("{block:?}: {b:?}")); }
+        // Edges' status for a lost edge: the middle piece.
+        let (mut d, s2, f) = two_circles(&[[-20., -20.], [20., -20.]], [0., -20., 20.]);
+        d.rename_row(by_name(&d, "Extrude 1"), block).unwrap();
+        d.rename_row(by_name(&d, "Extrude 2"), circles).unwrap();
+        d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+        let edges = d.finish_edges(f).unwrap();
+        let input = history(&d).rows[&edges.input].mesh.clone().unwrap();
+        let found = input.stored_edges(&edges.points, &edges.names, edges.input_pose);
+        let lost: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+            solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(n.as_ref(), *p, &why.words())),
+            _ => None,
+        }).collect();
+        let status = edges.status_lost(1, &lost);
+        let expected = format!("Fillet 1: 1 edge, 1 lost. The edge {block} edge (Line 1 / end) has changed its ends; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies");
+        if status != expected { faults.push(format!("{block:?}: Edges says {status:?}, not {expected:?}")); }
+        eprintln!("{block:?} and {circles:?}: {:?}; {status:?}", b.says);
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// A lost edge's sentence in Edges' status, as the window makes it.
+fn lost_sentence(name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
+    solid_model::FinishEdges::lost_words(name, point, why)
 }
 
 /// Review AL's seventh point: an end that two faces made, one of them no longer made and the
