@@ -1,0 +1,79 @@
+diff --git a/app/src/dimensions/tests.rs b/app/src/dimensions/tests.rs
+index 8a5a9b3f..af8354df 100644
+--- a/app/src/dimensions/tests.rs
++++ b/app/src/dimensions/tests.rs
+@@ -1005,7 +1005,7 @@ fn the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_ch
+     e.drawing.choose(SketchTool::Line);
+     e.drawing.click([0., 0.], 1.);
+     assert!(app.sketch_key(&mut cx, KeyCode::KeyA, false));
+-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Arc: click the end");
++    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Arc: click the end (three-point arc)");
+ }
+ 
+ #[test]
+@@ -1107,7 +1107,7 @@ fn the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press() {
+             app.command(&mut cx, crate::Command::Sketch(SketchCommand::Arc))
+         };
+         assert!(changed);
+-        assert_eq!(app.s.editor.as_ref().unwrap().drawing.status(), "Arc: click the start");
++        assert_eq!(app.s.editor.as_ref().unwrap().drawing.status(), "Arc: click the start (three-point arc)");
+     }
+ }
+ 
+diff --git a/app/src/sketch_tools/close_tests.rs b/app/src/sketch_tools/close_tests.rs
+index 5e07d04b..3f484a6c 100644
+--- a/app/src/sketch_tools/close_tests.rs
++++ b/app/src/sketch_tools/close_tests.rs
+@@ -694,7 +694,7 @@ fn draw_clicked(doc: &mut Document, id: ItemId, tool: SketchTool, corners: &[P2]
+             let mid = [(from[0] + last[0]) / 2., (from[1] + last[1]) / 2.];
+             let l = distance(from, last);
+             let off = [-(last[1] - from[1]) * 5. / l, (last[0] - from[0]) * 5. / l];
+-            d.arc();
++            d.three_point_arc();
+             assert_eq!(d.place(last, 0.1, place), Effect::Preview);
+             assert_eq!(d.place([mid[0] + off[0], mid[1] + off[1]], 0.1, place), Effect::Preview);
+         }
+@@ -1072,7 +1072,7 @@ fn step(d: &mut Drawing, step: Step) -> Effect {
+         Step::P(p) => d.place(p, 0.1, place),
+         Step::Tied(p, tie) => d.place_tied(p, 0.1, place, vec![tie]),
+         Step::Free(p) => d.place(p, 0.1, Placement { point: None, free: true }),
+-        Step::Arc(end, through) => { d.arc(); assert_eq!(d.place(end, 0.1, place), Effect::Preview); d.place(through, 0.1, place) }
++        Step::Arc(end, through) => { d.three_point_arc(); assert_eq!(d.place(end, 0.1, place), Effect::Preview); d.place(through, 0.1, place) }
+         Step::Typed(toward, length) => { d.hover(toward); d.typed(&length.to_string()) }
+         Step::TypedFree(toward, length) => { d.hover(toward); d.typed_with(&length.to_string(), true) }
+         Step::TypedAngle(length, degrees) => d.typed(&format!("{length} {degrees}")),
+diff --git a/app/src/sketch_tools/path_tests.rs b/app/src/sketch_tools/path_tests.rs
+index 728accbe..c5ae04aa 100644
+--- a/app/src/sketch_tools/path_tests.rs
++++ b/app/src/sketch_tools/path_tests.rs
+@@ -332,7 +332,7 @@ fn escape_in_line_keeps_completed_segments_as_one_undoable_open_path() {
+     e.drawing.click([0.,0.],0.1);
+     e.drawing.click([8.,0.],0.1);
+     e.drawing.click([8.,4.],0.1);
+-    e.drawing.arc();
++    e.drawing.three_point_arc();
+     e.drawing.click([15.,4.],0.1);
+     let effect = e.drawing.escape();
+     let text = e.drawing.commit(&mut s.doc,id,effect);
+diff --git a/app/src/sketch_tools/trial_tests.rs b/app/src/sketch_tools/trial_tests.rs
+index 931af9bd..c799c0b9 100644
+--- a/app/src/sketch_tools/trial_tests.rs
++++ b/app/src/sketch_tools/trial_tests.rs
+@@ -16,7 +16,7 @@ enum Step {
+     Click(P2, Vec<SketchTie>),
+     /// A length typed with the pointer at a point.
+     Typed(P2, &'static str),
+-    /// The Arc key.
++    /// A three-point arc fixture for testing inferred tangencies.
+     Arc,
+ }
+ 
+@@ -63,7 +63,7 @@ fn draw(setup: fn() -> (Document, ItemId, [u32; 2]), steps: &[Step], close: Clos
+                 d.typed(text)
+             }
+             Step::Arc => {
+-                d.arc();
++                d.three_point_arc();
+                 Effect::Preview
+             }
+         };

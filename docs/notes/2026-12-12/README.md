@@ -516,3 +516,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   the oracle of the status tables, which it widened beyond its ruling; the hidden window).
 - **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
   (Codex).
+
+## State at 13:27 by the clock: `arc1` round 3 handed back and in its third read (N-235)
+
+- **`arc1`, round 3** (Codex; 11:28 to 13:26): `arc1-handback-codex-3.md`,
+  `arc1-round3-test-files3.diff.txt`, `-rules3.txt.txt`, `-r3-cut.txt.txt`,
+  `-families3-head.txt` (the first 20 kB of 551 kB). Head `5ca7f45c`. The app without the
+  status tables 1,103; the engine 459; the model 861; 34 demos.
+- **Third read:** review AP (Opus, resumed at 13:27), `.worktrees/v019` at the trial merge
+  `1adb4b3e` (`main` `c5f17a8c` and `5ca7f45c`). Stops at 15:30.
+- **At work, five:** `seed1`, review AP (Opus); `testtime1`, review AQ, review AL (Codex).
