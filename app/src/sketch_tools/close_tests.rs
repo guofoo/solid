@@ -605,7 +605,7 @@ fn draw_clicked(doc: &mut Document, id: ItemId, tool: SketchTool, corners: &[P2]
             let mid = [(from[0] + last[0]) / 2., (from[1] + last[1]) / 2.];
             let l = distance(from, last);
             let off = [-(last[1] - from[1]) * 5. / l, (last[0] - from[0]) * 5. / l];
-            d.arc();
+            d.three_point_arc();
             assert_eq!(d.place(last, 0.1, place), Effect::Preview);
             assert_eq!(d.place([mid[0] + off[0], mid[1] + off[1]], 0.1, place), Effect::Preview);
         }
@@ -981,7 +981,7 @@ fn step(d: &mut Drawing, step: Step) -> Effect {
         Step::P(p) => d.place(p, 0.1, place),
         Step::Tied(p, tie) => d.place_tied(p, 0.1, place, vec![tie]),
         Step::Free(p) => d.place(p, 0.1, Placement { point: None, free: true }),
-        Step::Arc(end, through) => { d.arc(); assert_eq!(d.place(end, 0.1, place), Effect::Preview); d.place(through, 0.1, place) }
+        Step::Arc(end, through) => { d.three_point_arc(); assert_eq!(d.place(end, 0.1, place), Effect::Preview); d.place(through, 0.1, place) }
         Step::Typed(toward, length) => { d.hover(toward); d.typed(&length.to_string()) }
         Step::TypedFree(toward, length) => { d.hover(toward); d.typed_with(&length.to_string(), true) }
         Step::TypedAngle(length, degrees) => d.typed(&format!("{length} {degrees}")),

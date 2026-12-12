@@ -337,7 +337,9 @@ fn escape_in_line_keeps_completed_segments_as_one_undoable_open_path() {
     let effect = e.drawing.escape();
     let text = e.drawing.commit(&mut s.doc,id,effect);
     assert_eq!(text,"Kept as an open path. An outline must be closed to extrude");
-    assert_eq!(crate::features::sketch(&s.doc,id).unwrap().curves.len(),2);
+    let sk = crate::features::sketch(&s.doc,id).unwrap();
+    assert_eq!(sk.curves.len(),3);
+    assert!(sk.constraints.iter().any(|(_, c)| *c == solid_engine::Constraint::Tangent(2, 3)));
     assert!(crate::features::sketch(&s.doc,id).unwrap().outlines.is_empty());
     s.doc.undo();
     assert!(crate::features::sketch(&s.doc,id).unwrap().curves.is_empty());

@@ -182,7 +182,8 @@ impl App {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 }
                 e.picked.clear();
-                e.drawing.arc();
+                let Some(sk) = sketch(&self.s.doc, e.id) else { return };
+                e.drawing.arc_in_sketch(sk);
                 e.drawing.status()
             }
             SketchCommand::Tool(tool) => {
@@ -542,6 +543,7 @@ impl App {
     /// tied to nothing (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
+        if e.on_curve.is_some() && e.drawing.refuses_arc_end() { return status; }
         // A click on a point where the last corner lies puts the corner on it and ends the line.
         if let (true, Some(on)) = (e.drawing.blank_joins && e.drawing.in_progress() && !e.drawing.field_makes_next(), e.on_curve.as_ref()) {
             let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
@@ -552,7 +554,7 @@ impl App {
         // (N-149, rule 2): `place_the_cue` ties nothing there, and the close and the typed
         // start are not offered (`blank_click_closes`, `typed_passes_the_start`).
         // A point of the sketch joined by a Line's click ends the line (N-149, rule 3).
-        let ends = e.drawing.tool == SketchTool::Line && e.drawing.in_progress();
+        let ends = e.drawing.tool == SketchTool::Line && e.drawing.in_progress() && !e.drawing.tangent_armed();
         let joins = |on: &sketch_tools::on_curve::OnCurve| ends && on.point().is_some();
         // With a size typed the end goes where the size puts it: where a click with the field
         // empty would have tied the point, or closed the chain, say that (N-148, D2).
@@ -652,12 +654,14 @@ impl App {
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
+                let receipt = e.drawing.take_arc_receipt();
                 let status = e.drawing.status();
                 self.update_snap_points(cx);
                 // The cue after the act, made whole as any other is (N-149, rule 3).
                 self.place_the_cue(cx);
                 let e = self.s.editor.as_ref().unwrap();
-                let status = if e.drawing.in_progress() { self.on_curve_status(e.drawing.status()) } else { status };
+                let status = if let Some(receipt) = receipt { receipt }
+                    else if e.drawing.in_progress() { self.on_curve_status(e.drawing.status()) } else { status };
                 self.status(cx, &status);
                 self.refresh_title(cx);
                 self.show_preview(cx);
