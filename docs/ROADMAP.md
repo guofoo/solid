@@ -3,14 +3,16 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02, 13:40): v0.1 to v0.30 are done and tagged, with fix releases through
-v0.30.6. v0.30.5 holds the repairs for all 52 faults that four independent reviews confirmed
-in the day's sixteen versions; v0.30.6 holds the repairs for the third by-hand session. The
-second architect's grade, on the code of v0.30.5, was 66 of 100 (90 passes); the third
-follows the fourth by-hand session, which is running on v0.30.6 beside a review of its
-repairs. The Codex account reached its usage limit at 11:34: Claude engineers, three or
-four at a time, finished the eight repair branches. With no branch open, `app/src/main.rs`
-is being split (N-079).**
+**Status (2026-12-11, 16:30): v0.1 to v0.34 are done and tagged, with repair releases through
+v0.34.2 (2026-12-08). The architect's grade of v0.34.2 is 81 of 100 (90 passes), given after
+the thirteenth by-hand session, in which a designer built three parts on the tagged build
+with every volume right. No new command has been started since v0.34 (2026-12-03): the
+batch is repairs only until a review comes back clean (N-101). In work: v0.34.3 (three
+repairs, and the port of the tree to the platform as the owner updated it on 2026-12-10,
+N-187). Next: v0.34.4 (what the thirteenth session found, N-188), the three updates to the
+architecture below (N-103), then v0.35. Assemblies, drawings and the other platforms are
+under Later and not started. The workers are a mix of Codex agents and Claude subagents on
+Opus 5.5 (N-186).**
 
 ## How this roadmap works
 
