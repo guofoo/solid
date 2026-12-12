@@ -825,5 +825,5 @@ fn a_point_under_the_last_corner_is_joined_where_the_view_snapped_to_the_corner(
     assert!(near(end, POINT, 1e-9) && held, "{end:?} {held}");
 }
 
-#[path = "typed_ends.rs"]
+#[path = "typed_ends_tests.rs"]
 mod typed_ends;

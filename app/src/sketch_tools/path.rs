@@ -143,10 +143,16 @@ impl Drawing {
         self.typed_join.as_ref().map(|join| &join.on)
     }
 
-    pub(crate) fn join_words(&self) -> Option<String> {
+    pub(super) fn joined_side(&self) -> Option<next::NextLine> {
         let &(i, side) = self.made.last()?;
         let &(at, placement) = self.placements.last()?;
         if i + 1 != self.segments.len() || placement.free || side.to != at || side.length.is_none() { return None; }
+        Some(side)
+    }
+
+    pub(crate) fn join_words(&self) -> Option<String> {
+        let side = self.joined_side()?;
+        let at = side.to;
         let delta = [at[0] - side.from[0], at[1] - side.from[1]];
         Some(format!("Joined at ({}, {}). Segment {} mm at {}", crate::show_number(at[0]), crate::show_number(at[1]),
             crate::show_number(delta[0].hypot(delta[1])), relations::degrees_words(delta[1].atan2(delta[0]).to_degrees())))
