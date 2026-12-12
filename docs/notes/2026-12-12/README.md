@@ -385,3 +385,16 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `refgone2-followup-3.md`; narrow runs; hands back by 15:30. Fourth read: review AL.
 - **At work, five:** `port1`, `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`,
   `points1` round 4 (Codex).
+
+## State at 10:55 by the clock: `port1` handed back; its review (AQ) started (N-224)
+
+- **`port1`** (Opus; read at 10:53): `port1-handback-opus.md`, `port1-differences-final.md`,
+  `port1-changelog-piece.md`. Head `7c75e5f8`. Builds and passes on makepad `57c69fb07`;
+  three cells fail in compare mode only (radii 1.0e-9 to 1.5e-9 from the reference).
+- **Review AQ** (Codex, session `01a26b9c-18b8-79c2-9a9f-443580b314d2`, started at 10:55): worktrees
+  `.worktrees/new/reviewP` (detached `7c75e5f8`, updated platform) and
+  `.worktrees/reviewB` (detached at the tag `v0.34.2`, old platform); my task `bdo2lshw4`;
+  prompt `review-aq-port1-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/review-port1/`. It stops at 15:30 and is resumed after the release check.
+- **At work, five:** `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`, `points1`
+  round 4, review AQ (Codex). One Opus, four Codex.
