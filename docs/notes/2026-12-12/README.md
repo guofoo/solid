@@ -50,7 +50,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `bt2fa2neo`; follow-up `close2-codex-followup-2.txt`; outputs `last3.txt`,
   `report3.md`, `codex3.log` in `codex/close2/`). The third read is reviewer AM's
   (agent `a00fd75ecb317e78b`). If that is not clean: a fresh engineer (N-103).
-- **`port1`** (a message about 00:14): seven commits since `2528fb2a` (rows 10, 11, 12, 6,
+- **`port1`** (a message shortly before this entry): seven commits since `2528fb2a` (rows 10, 11, 12, 6,
   4, 1, and the guard out), each with a rule-out by a run. **N-198:** the guard out is
   accepted; the axes of a freedom are asserted by meaning.
 - **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), `close2`'s engineer
@@ -58,7 +58,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 
 ## State at 00:26 by the clock: the port's last open rows ruled (N-199); a platform regression for the owner
 
-- **`port1`'s engineer** (a message about 00:20): row 14 corrected by itself (the current
+- **`port1`'s engineer** (a message shortly before this entry): row 14 corrected by itself (the current
   path settles 4, not 2; the platform's doing); rows 8 and 9 measured; row 13 (a) probed
   with two hand figures; row 13 (b) within 1.5 times and 6.5 times cheaper in CPU; the
   conditions of N-189 and N-190 with figures. Its changelog draft:
