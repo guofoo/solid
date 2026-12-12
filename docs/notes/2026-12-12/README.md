@@ -478,3 +478,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   merge `0d610095`.
 - **At work, five:** by-hand 14, review AO (Opus); `testtime1`, review AQ, `arc1` round 3
   (Codex). `refgone2`'s fourth read (review AL, Codex) takes the next place.
+
+## State at 12:14 by the clock: by-hand 14 done, nothing stops the tag; `refgone2`'s fourth read started (N-231)
+
+- **By-hand session 14** (Opus; 11:42:45 to 12:12:03): `by-hand-14-report.md`,
+  `by-hand-14-notes.md`, `by-hand-14-parts/` (30 parts, `.solid.unchecked`),
+  `by-hand-14-pics/`. Marks 23, 22, 15. Five findings, listed in v0.34.3's entry and
+  placed (N-231); the changelog's second example of the close corrected.
+- **Review AL's fourth read of `refgone2`** (Codex, the same session, resumed at 12:13):
+  my task `b2p6j5gm4`; outputs `last4.txt`, `report-4.md`, `codex4.log` in
+  `codex/review-refgone2/`; with an eighth item, the session's finding 1. Stops at 15:30.
+- **At work, five:** review AO (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
