@@ -55,6 +55,8 @@ pub struct Drawing {
     completed_by_click: bool,
     free_return: bool,
     typed_size: bool,
+    /// A typed size hits a document point at its computed end, independent of the pointer.
+    typed_join: Option<path::Join>,
     /// Each straight segment a click or a typed length made, by its index: the value the cue
     /// showed for it (`next::NextLine`), whose relation and sizes it is given (N-144).
     made: Vec<(usize, next::NextLine)>,

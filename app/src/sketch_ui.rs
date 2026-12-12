@@ -481,6 +481,7 @@ impl App {
         // Something point-like where the last corner lies: a click there joins them (ruling 4).
         e.drawing.blank_joins = !e.drawing.pointer_free() && snap != solid_viewport::Snap::Free && on.as_ref().is_some_and(|on| joinable(on) && e.drawing.click_joins(on.at));
         e.on_curve = on.filter(|_| !e.drawing.cue_refuses());
+        self.s.prepare_typed_join(None, alt);
     }
 
     /// Where a click with the field blank lands, what it is tied to there, and whether it is
@@ -531,15 +532,14 @@ impl App {
         if to_square <= to_thing { (squared, None, false) } else { (on.at, Some(on), true) }
     }
     /// What the next act ties its point to, said by the status's tail and lit as the marker:
-    /// what the pointer is on, where that act is a click; nothing where the field's size makes
-    /// it, as its end is tied to nothing (N-147).
+    /// the target at the computed end for a typed Line, otherwise the pointer’s target.
     pub(super) fn next_point_on(&self) -> Option<&sketch_tools::on_curve::OnCurve> {
         let e = self.s.editor.as_ref()?;
-        e.on_curve.as_ref().filter(|_| !e.drawing.field_makes_next())
+        if e.drawing.field_makes_next() { return e.drawing.join_target(); }
+        e.on_curve.as_ref()
     }
     /// The tool's words, with the curve the next point will be tied to and the key that
-    /// places it free (N-093); none where the field's size makes the next act, whose end is
-    /// tied to nothing (N-147).
+    /// places it free (N-093). A typed size never ties to the pointer (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
         // A click on a point where the last corner lies puts the corner on it and ends the line.
@@ -558,6 +558,12 @@ impl App {
         // empty would have tied the point, or closed the chain, say that (N-148, D2).
         if e.drawing.typed_next_makes() {
             let status = status.trim_end_matches('.');
+            if let Some(on) = e.drawing.join_target() {
+                let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
+                let end = if joins(on) { " and ends the line" } else { "" };
+                let target = words.strip_prefix("on ").unwrap_or(&words);
+                return format!("{status}. The typed end joins {target}{end}");
+            }
             if e.drawing.typed_passes_the_start() {
                 return format!("{status}. {TYPED_SIZE_USED} close the outline on its first corner");
             }
@@ -653,12 +659,13 @@ impl App {
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
                 let status = e.drawing.status();
+                let joined = e.drawing.join_words();
                 self.update_snap_points(cx);
                 // The cue after the act, made whole as any other is (N-149, rule 3).
                 self.place_the_cue(cx);
                 let e = self.s.editor.as_ref().unwrap();
                 let status = if e.drawing.in_progress() { self.on_curve_status(e.drawing.status()) } else { status };
-                self.status(cx, &status);
+                self.status(cx, joined.as_deref().unwrap_or(&status));
                 self.refresh_title(cx);
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
@@ -761,6 +768,9 @@ impl App {
     /// says why.
     pub(super) fn size_returned(&mut self, cx: &mut Cx, text: &str, alt: bool) {
         let Some(e) = &mut self.s.editor else { return };
+        let free = alt || e.drawing.pointer_free();
+        self.s.prepare_typed_join(Some(text), free);
+        let e = self.s.editor.as_mut().unwrap();
         let effect = e.drawing.typed_with(text, alt);
         e.drawing.record_return(alt);
         let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);

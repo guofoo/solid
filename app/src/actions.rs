@@ -349,7 +349,10 @@ impl App {
                         let at_origin = point == [0.; 2] && (matches!(snap, solid_viewport::Snap::Point(_))
                             || on.as_ref().is_some_and(|on| on.ties.contains(&sketch_tools::on_curve::Tie::Origin)));
                         if e.drawing.field_makes_next() {
-                            // The typed segment, tied to nothing the pointer is on.
+                            // Use the computed end, never the pointer's snap, for a typed join.
+                            e.drawing.hover(point);
+                            self.s.prepare_typed_join(None, free);
+                            let e = self.s.editor.as_mut().unwrap();
                             let effect = e.drawing.place_landed(point, reach, sketch_tools::Placement { point: None, free }, Vec::new(), Vec::new());
                             if effect == Effect::Preview { e.drawing.clicked_at(point); }
                             if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }

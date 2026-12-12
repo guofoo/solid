@@ -33,7 +33,19 @@ impl Drawing {
         self.made.push((self.segments.len(), line));
         self.segments.push(Segment::Line { to });
         self.corners.push(to);
-        self.placements.push((to, Placement { point: None, free: true }));
+        if let Some(join) = self.typed_join.take().filter(|j| j.side == line) {
+            let i = self.placements.len();
+            self.ties.retain(|(k, _)| *k < i);
+            self.part_snaps.retain(|(k, _)| *k < i);
+            self.part_snaps.extend(join.part.into_iter().map(|snap| (i, snap)));
+            let point = join.on.point();
+            self.placements.push((to, Placement { point, free: false }));
+            // A click on an existing sketch point finishes the line. At the origin
+            // or a support corner the chain can continue with the tie in the draft.
+            if point.is_some() { return self.finish_path(None); }
+        } else {
+            self.placements.push((to, Placement { point: None, free: true }));
+        }
         self.hover(to);
         Effect::Preview
     }
@@ -82,5 +94,61 @@ impl Drawing {
         segments.extend(last);
         self.finish_gesture();
         Effect::Path { start, segments }
+    }
+}
+
+/// The typed segment before and after joining, and the placement a click would make there.
+#[derive(Clone)]
+pub(super) struct Join {
+    pub(super) request: next::NextLine,
+    pub(super) side: next::NextLine,
+    on: on_curve::OnCurve,
+    part: Vec<crate::part_sketch::Snap>,
+}
+
+impl crate::State {
+    /// Ask the same document as a click, in millimetres at the computed end. A line
+    /// passing close to a curve gets no Point On. Alt still places the end freely.
+    pub(crate) fn prepare_typed_join(&mut self, text: Option<&str>, free: bool) {
+        let Some(e) = self.editor.as_mut() else { return };
+        e.drawing.typed_join = None;
+        let text = text.unwrap_or(&e.drawing.field);
+        if free || text.trim().is_empty() || !e.drawing.takes_line_size() { return; }
+        let Some(next::Next::Line(request)) = e.drawing.next_line(text, free) else { return };
+        let to = request.to;
+        if e.drawing.is_corner(to) { return; }
+        let Some(on) = self.on_curve_at(to, to, 0.0005, solid_viewport::Snap::Grid) else { return };
+        let drawing = &self.editor.as_ref().unwrap().drawing;
+        if !crate::sketch_ui::joinable(&on) || drawing.is_corner(on.at) || !reads_as_nothing(distance(to, on.at)) { return; }
+        let part = self.part_snaps(&on);
+        let mut side = request;
+        side.to = on.at;
+        let [dx, dy] = [on.at[0] - side.from[0], on.at[1] - side.from[1]];
+        // Hold the joined side at its actual size. A rounded request must not pull the
+        // target or the start off its place, or leave a previously driven side free.
+        side.length = Some(dx.hypot(dy));
+        if side.angle.is_some() || side.axis.is_some() {
+            side.axis = if dy == 0. { Some(relations::Axis::Horizontal) }
+                else if dx == 0. { Some(relations::Axis::Vertical) } else { None };
+            if side.angle.is_some() || side.axis.is_none() {
+                side.angle = Some(dy.atan2(dx).to_degrees().rem_euclid(360.));
+            }
+        }
+        self.editor.as_mut().unwrap().drawing.typed_join = Some(Join { request, side, on, part });
+    }
+}
+
+impl Drawing {
+    pub(crate) fn join_target(&self) -> Option<&on_curve::OnCurve> {
+        self.typed_join.as_ref().map(|join| &join.on)
+    }
+
+    pub(crate) fn join_words(&self) -> Option<String> {
+        let &(i, side) = self.made.last()?;
+        let &(at, placement) = self.placements.last()?;
+        if i + 1 != self.segments.len() || placement.free || side.to != at || side.length.is_none() { return None; }
+        let delta = [at[0] - side.from[0], at[1] - side.from[1]];
+        Some(format!("Joined at ({}, {}). Segment {} mm at {}", crate::show_number(at[0]), crate::show_number(at[1]),
+            crate::show_number(delta[0].hypot(delta[1])), relations::degrees_words(delta[1].atan2(delta[0]).to_degrees())))
     }
 }

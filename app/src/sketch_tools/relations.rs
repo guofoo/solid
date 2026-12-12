@@ -754,11 +754,14 @@ impl Drawing {
                     // The value the act committed for this segment, as its cue showed it (N-144).
                     let made = self.made.iter().find(|(index, _)| *index == i).map(|(_, line)| *line);
                     if let Some(line @ super::next::NextLine { length: Some(length), angle, .. }) = made {
+                        // The size of a side joined to an existing point is already
+                        // geometry. Rounding it again could move that point.
+                        let size = |v| if mark(click).free { crate::fields::without_noise(v) } else { v };
                         // The typed direction wins over a nearby automatic snap.
                         at.free = true;
                         let closing = closed && i + 1 == edges.len();
                         if !closing {
-                            plan.inferred.push(DrawRelation::Length(i, crate::fields::without_noise(length)));
+                            plan.inferred.push(DrawRelation::Length(i, size(length)));
                         }
                         if angle.is_some() { typed.push(i); }
                         match (line.axis, angle) {
@@ -768,7 +771,7 @@ impl Drawing {
                             (None, Some(_)) if i > 0 => {
                                 plan.inferred.push(DrawRelation::CornerAngle(i - 1, i));
                             }
-                            (None, Some(a)) => plan.inferred.push(DrawRelation::Heading(i, crate::fields::without_noise(a))),
+                            (None, Some(a)) => plan.inferred.push(DrawRelation::Heading(i, size(a))),
                             (None, None) => {}
                         }
                     }
@@ -994,6 +997,7 @@ impl Drawing {
     }
 
     fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
+        let joined = self.completed.as_deref().and_then(Drawing::join_words);
         let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
         // A last length typed back to the chain's own first corner closes it as Return does.
         let typed_close = matches!(&effect, Effect::Path { start, segments }
@@ -1016,6 +1020,10 @@ impl Drawing {
                 sk.outline_warning().unwrap()
             } else {
                 "Kept as an open path. An outline must be closed to extrude".to_owned()
+            };
+            let kept = match joined {
+                Some(words) => format!("{words}. {kept}"),
+                None => kept,
             };
             if message.contains("without automatic") || message.contains("were dropped") {
                 return format!("{kept}. {message}");

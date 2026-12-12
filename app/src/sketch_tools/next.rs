@@ -1,7 +1,7 @@
 //! The segment the Line tool's next act would make (N-144, rule 1): one value, from the last
 //! corner, the pointer, the text of the Size field and Alt. The status says it, the preview draws
 //! it, and the act commits it: with a text in the field, Return or a click (`typed_line`,
-//! `typed_click`, N-147), whose end is tied to nothing; with none, a click (`place_untied`),
+//! `typed_click`, N-147), whose end can join a document point; with none, a click (`place_untied`),
 //! whose end is tied to what the pointer is on, said and lit only then (`field_makes_next`).
 //! Nothing else works out a Line's next segment, its relation or its words. The Rectangle, the
 //! Centre Rectangle, the Circle and the Slot take the same rule from `next_shape` (N-147).
@@ -108,7 +108,8 @@ impl Drawing {
         } else if self.corners.contains(&to) {
             return Some(Next::Say("That corner is already in this chain. Choose a different length or angle.".into()));
         }
-        Some(Next::Line(NextLine { from, to, axis, length: Some(length), angle, unsquared: None }))
+        let line = NextLine { from, to, axis, length: Some(length), angle, unsquared: None };
+        Some(Next::Line(self.typed_join.as_ref().filter(|j| j.request == line).map_or(line, |j| j.side)))
     }
 
     /// Whether the field's text makes the next act (N-147): a click there is the Return the

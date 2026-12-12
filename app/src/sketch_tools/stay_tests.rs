@@ -594,7 +594,12 @@ fn promise_set_up(promise: Promise, made: Made) -> (Cx, App, ItemId, P2) {
         Made::Typed => {
             hover(cx, app, toward);
             type_in(cx, app, typed);
-            return_in_field(cx, app, typed);
+            // To exercise the later click, deliberately leave the typed end free.
+            if matches!(promise, Promise::JoinsExact | Promise::JoinsNear) {
+                app.size_returned(cx, typed, true);
+            } else {
+                return_in_field(cx, app, typed);
+            }
         }
     };
     let target = match promise {
@@ -697,7 +702,7 @@ fn coincident_s_second_click_at_one_place_takes_the_other_point() {
             click(&mut cx, &mut app, [0., 40.]);
             hover(&mut cx, &mut app, [20., 20.]);
             type_in(&mut cx, &mut app, "50 -53.13010235415598");
-            return_in_field(&mut cx, &mut app, "50 -53.13010235415598");
+            app.size_returned(&mut cx, "50 -53.13010235415598", true); // Alt leaves two ends.
             finish(&mut cx, &mut app);
         } else {
             assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(crate::SketchTool::Point))));
@@ -819,3 +824,6 @@ fn a_point_under_the_last_corner_is_joined_where_the_view_snapped_to_the_corner(
     let (_, end, held) = *lines(&app, id).last().unwrap();
     assert!(near(end, POINT, 1e-9) && held, "{end:?} {held}");
 }
+
+#[path = "typed_ends.rs"]
+mod typed_ends;
