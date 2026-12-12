@@ -490,3 +490,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `codex/review-refgone2/`; with an eighth item, the session's finding 1. Stops at 15:30.
 - **At work, five:** review AO (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
   (Codex).
+
+## State at 12:19 by the clock: `points1b` merged for v0.34.3 (N-232)
+
+- **Review AO of `points1b`** (Opus; 11:52 to 12:18): **clean**. `review-ao-points1b.md`.
+- **Merged:** `main` `2b748dc1` (two test files). The changelog's "Not yet checked" line
+  replaced by what is checked; an older fault of the open path listed (N-232).
+- **v0.34.3 holds now:** `smalls1`, `refgone2` (second read), `close2`, `points1`,
+  `points1b`.
+- **At work, four:** `testtime1`, review AQ, `arc1` round 3, review AL (all Codex). One
+  place free, for an Opus worker.

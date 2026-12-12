@@ -444,10 +444,25 @@ second click takes the nearest other point within reach.
   leaves a gap of about 0.000044 mm. Clicking the first corner instead closes the outline.
 - Where the joined side’s angle is kept, the example typed at 33.69 degrees shows
   “Angle 1 = 213.69°” because the closed outline runs along that line in reverse.
-- Not yet checked (review AO's fourth read, decision N-227): where Hole commits a joined
-  chain whose fields then go to the worker, the sentence naming a size that was left out
-  may not be said. It was read in the code and not reproduced. The sizes kept and the
-  outline are the same either way.
+- Older than this release and not repaired (found beside `points1b`, decision N-232;
+  v0.34.2 does the same): where a typed end meets an arc almost at a tangent and is not
+  joined, ending the chain with Escape keeps it as an open path, makes the meeting a
+  Tangent and moves the arc's end to make it one, by 0.0007 to 0.0014 mm in the cases
+  tried, which shows at three decimals. The receipt “Kept as an open path…” does not
+  name the Tangent.
+
+**Checked after the merge** (`points1b`, decision N-232; tests only)
+
+- A command that ends the chain says the sentence about the sizes left out in a large
+  sketch too, where the answer comes from the worker. From a fixed point at (-30, -20)
+  type `36.0555 33.69` to the origin, then press Hole with a point to drill: “Created
+  Hole 1: at the point of sketch 1. The length and angle follow from the join and were
+  not added”.
+- If keeping a joined side’s typed length would move an earlier corner by an amount
+  that shows at three decimal places, Line leaves the length out and says “The length
+  could not be held with the join and was not added”; if the join itself would, the
+  end stays where typed. This is met where the chain reaches the join through an arc
+  that is almost tangent.
 
 **Found by hand on this build, not repaired** (the fourteenth by-hand session, on `main`
 before the tag, decision N-231; every volume it read, about 40, was its hand figure)
