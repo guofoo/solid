@@ -63,7 +63,15 @@ fn earlier_join(cx: &mut Cx, app: &mut App) {
     assert_eq!(receipt.matches("not added").count(), 1, "{receipt}");
 }
 
-fn receipt_cell(target: Target, keep: Keep, act: End, square: bool, earlier: bool) {
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Run { Here, Worker, EarlierJoin }
+
+fn large_path(doc: &mut Document, id: ItemId) {
+    let path: Vec<_> = (1..=64).map(|i| Segment::Line { to: [i as f64, 65.] }).collect();
+    doc.sketch_add_path(id, [0., 65.], &path, &[]).unwrap();
+}
+
+fn receipt_cell(target: Target, keep: Keep, act: End, square: bool, run: Run) {
     let (mut cx, mut app, id) = open();
     let at = target.make(&mut app, id);
     let start = [at[0] - 30., at[1] - 20.];
@@ -83,11 +91,23 @@ fn receipt_cell(target: Target, keep: Keep, act: End, square: bool, earlier: boo
         }
         _ => {}
     }
-    if earlier { earlier_join(&mut cx, &mut app); }
+    match run {
+        Run::Here => {}
+        Run::Worker => large_path(&mut app.s.doc, id),
+        Run::EarlierJoin => earlier_join(&mut cx, &mut app),
+    }
     let first = app.s.doc.sketch_geometry(id).unwrap().curves.len();
     click(&mut cx, &mut app, start);
     enter(&mut cx, &mut app, "36.0555 33.69", act == End::JoinClick);
-    assert!(status(&cx, &app).contains("Joined at"), "{}", status(&cx, &app));
+    let worker = run == Run::Worker;
+    assert_eq!(app.input_is_held(), worker);
+    // Send commands while the worker still owns the join. Replay must
+    // commit the draft returned by that worker, with its own receipt.
+    let command = matches!(act, End::Finish | End::Coincident | End::Sweep | End::Rib | End::Hole);
+    if !worker || !command {
+        settle(&mut cx, &mut app);
+        assert!(status(&cx, &app).contains("Joined at"), "{}", status(&cx, &app));
+    }
     match act {
         End::JoinReturn | End::JoinClick => {}
         End::Escape => { app.sketch_key(&mut cx, KeyCode::Escape, false); }
@@ -107,13 +127,15 @@ fn receipt_cell(target: Target, keep: Keep, act: End, square: bool, earlier: boo
         End::ReturnPoint => { enter(&mut cx, &mut app, "29.1547594742265 149.03624346792648", false); }
         _ => tool_exit(&mut cx, &mut app, act),
     }
+    assert_eq!(app.input_is_held(), worker && !matches!(act, End::JoinReturn | End::JoinClick));
+    settle(&mut cx, &mut app);
     let receipt = status(&cx, &app);
     assert!(!in_progress(&app), "{receipt}");
     let doc = saved(&app);
     let g = doc.sketch_geometry(id).unwrap();
     let sk = crate::features::sketch(&doc, id).unwrap();
     let closed = matches!(act, End::ClickClose | End::ReturnClose | End::TypedClose);
-    assert_eq!(sk.outlines.len(), usize::from(earlier) + usize::from(closed), "{receipt} {g:?}");
+    assert_eq!(sk.outlines.len(), usize::from(run == Run::EarlierJoin) + usize::from(closed), "{receipt} {g:?}");
     let (line, _) = g.curves.iter().skip(first).find(|(k, c)| !sk.is_construction(*k) && c.ends().is_some()).expect("joined side");
     let length = g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Length(k, _) if k == line));
     let angle = g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Angle(_, k, _) if k == line));
@@ -138,9 +160,11 @@ fn joined_receipts_by_exit() {
             for keep in [Keep::Both, Keep::Length, Keep::Angle, Keep::Neither] {
                 for square in [false, true] {
                     if square && !(act == End::ClickClose && matches!(keep, Keep::Both | Keep::Neither)) { continue; }
-                    cells += 1;
-                    if std::panic::catch_unwind(|| receipt_cell(target, keep, act, square, false)).is_err() {
-                        failed.push((target, act, keep, square));
+                    for run in [Run::Here, Run::Worker] {
+                        cells += 1;
+                        if std::panic::catch_unwind(|| receipt_cell(target, keep, act, square, run)).is_err() {
+                            failed.push((target, act, keep, square, run));
+                        }
                     }
                 }
             }
@@ -212,7 +236,7 @@ fn no_old_note() {
 #[test]
 fn consecutive_notes() {
     for act in End::ALL {
-        receipt_cell(Target::Origin, Keep::Length, act, false, true);
+        receipt_cell(Target::Origin, Keep::Length, act, false, Run::EarlierJoin);
     }
     eprintln!("{} consecutive joins", End::ALL.len());
 }
@@ -298,6 +322,70 @@ fn settle(cx: &mut Cx, app: &mut App) {
     }
 }
 
+/// A field can hold the Hole press before the command starts. Picking its
+/// dimension already chose Pick and ended Line. If Line is still drawing,
+/// Hole commits it and closes the editor before checking fields again.
+#[test]
+fn hole_and_dimension_blur() {
+    use crate::fields::Field;
+    for blur in [false, true] {
+        let (mut cx, mut app, id) = open();
+        let doc = &mut app.s.doc;
+        let circle = doc.sketch_add_curve(id, LooseCurve::Circle {
+            center: SketchPoint::At([30., 40.]), radius: 1.,
+        }).unwrap();
+        let dim = doc.sketch_constrain(id, Constraint::Diameter(circle, 2.)).unwrap();
+        let start = [-30., -20.];
+        hold(doc, id, start, Keep::Neither);
+        doc.sketch_add_point(id, [-55., -40.], &[]).unwrap();
+        large_path(doc, id);
+        let before = doc.sketch_geometry(id).unwrap();
+        click(&mut cx, &mut app, start);
+        enter(&mut cx, &mut app, "36.0555 33.69", false);
+        settle(&mut cx, &mut app);
+        assert!(in_progress(&app) && status(&cx, &app).starts_with("Joined at (0, 0)"));
+
+        let dimension = |app: &App| app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(dim)).map(|v| v.0);
+        assert!(dimension(&app).is_none());
+        let input = if blur {
+            app.pick_label(&mut cx, dim.into(), false, None);
+            assert!(!in_progress(&app));
+            let field = app.ui.text_input(&cx, &[dimension(&app).unwrap()]);
+            field.set_text(&mut cx, "2.5");
+            Some(field.widget_uid())
+        } else { None };
+        let hole = app.ui.button(&cx, ids!(sketch_hole));
+        let actions = cx.capture_actions(|cx| {
+            if let Some(uid) = input { cx.widget_action(uid, TextInputAction::KeyFocusLost); }
+            cx.widget_action(hole.widget_uid(), ButtonAction::Clicked(Default::default()));
+        });
+        app.handle_actions(&mut cx, &actions);
+        assert_eq!(app.input_is_held(), blur);
+        if blur {
+            assert!(app.s.editor.is_some());
+            assert!(matches!(app.dimension_edit.as_ref().and_then(|edit| edit.submitted.as_ref()),
+                Some((owner, Field::Dimension(key), value)) if *owner == id && *key == dim && value == "2.5"));
+            settle(&mut cx, &mut app);
+        }
+        assert!(app.s.editor.is_none());
+        assert!(!app.s.shown_fields.iter().any(|(_, field, _)| matches!(field,
+            Field::Dimension(_) | Field::RoundMeasure(_) | Field::Driving(..) | Field::ExtrusionEnd)));
+        let receipt = status(&cx, &app);
+        assert!(receipt.starts_with("Select the sketch and the part to drill"), "{receipt}");
+        let note = "The length and angle follow from the join and were not added";
+        assert_eq!(receipt.matches(note).count(), usize::from(!blur), "{receipt}");
+        let g = saved(&app).sketch_geometry(id).unwrap();
+        assert!(g.constraints.contains(&(dim, Constraint::Diameter(circle, if blur { 2.5 } else { 2. }))));
+        assert_eq!(g.curves.len(), before.curves.len() + usize::from(!blur));
+        if !blur {
+            let (a, b) = g.curves.last().unwrap().1.ends().unwrap();
+            assert_eq!(crate::dimensions::lookup(&g.points, a), Some(start));
+            assert_eq!(crate::dimensions::lookup(&g.points, b), Some([0., 0.]));
+            assert!(!g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Length(..) | Constraint::Angle(..))));
+        }
+    }
+}
+
 #[test]
 fn worker_join() {
     for origin in [false, true] {
@@ -310,8 +398,7 @@ fn worker_join() {
             }
             if origin { click(&mut cx, &mut app, [-30., -20.]); }
             else { legs(&mut cx, &mut app); }
-            let path: Vec<_> = (1..=64).map(|i| Segment::Line { to: [i as f64, 65.] }).collect();
-            app.s.doc.sketch_add_path(id, [0., 65.], &path, &[]).unwrap();
+            large_path(&mut app.s.doc, id);
             let before = app.s.doc.revision();
             let size = "36.0555 33.69";
             type_in(&mut cx, &mut app, size);
@@ -361,3 +448,6 @@ fn join_limit() {
 
 #[path = "joined_close_tests.rs"]
 mod close;
+
+#[path = "joined_corner_tests.rs"]
+mod corners;
