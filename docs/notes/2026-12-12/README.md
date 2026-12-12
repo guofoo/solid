@@ -155,3 +155,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **At work, five:** `refgone2`'s engineer, `port1`, reviews AO, AP and AM (all Opus).
   No Codex worker is running: the next two places (the port's review, `refgone2`'s second
   read) are Codex's, and `testtime1`, `seed1` and `smalls2` are divided when they start.
+
+## State at 04:49 by the clock: one failure in the port's final run, ruled (N-208)
+
+- The port's final run (started 01:00) is in the model's tests: 1,804 passed, 1 failed,
+  7 ignored at 04:48. The failure: `crates/model/tests/dimensions.rs:319`, a refusal that
+  names "Fix: Point 1" where the Fix is not part of the conflict. **N-208:** row 12's
+  repair names too much; the cell stands; the engineer narrows the repair (message sent
+  about 04:49).
+- Reviews AO, AP and AM are running; `refgone2`'s engineer is in its whole run.
