@@ -194,3 +194,96 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   its run of the app's crate.
 - **At work, five:** `port1` (Opus), reviews AO and AP (Opus), `close2`'s fresh engineer
   (Codex), `refgone2`'s second read (Codex). Three Opus, two Codex.
+
+## State at 06:51 by the clock: review AO of `points1` not clean on two findings (N-211); the branch is back with its engineer
+
+- **Review AO** (Opus; handed back, read at 06:50): `review-ao-points1.md`, working notes
+  `review-ao-points1-working-notes.md`. No work lost, no wrong part or number. Finding 1:
+  a typed join stores an angle that follows already, and the legs can no longer be
+  edited. Finding 2: the changelog says more than the build (the chain's own first corner
+  is not joined by typing).
+- **N-211:** a join keeps a size only where it takes a freedom away, and says what it did
+  not keep; the self-close is a later piece, `selfclose1` (roadmap), and the changelog is
+  made true here; the second round runs the app's crate without the three status-table
+  modules.
+- **`points1`, round 2:** the Codex session resumed at 06:51 in `.worktrees/v016` (my task
+  `bk6dg01r5`; `points1-codex-followup-1.txt`; outputs `last2.txt`, `report2.md`,
+  `codex2.log` in `codex/points1/`). Second read: review AO.
+- `testtime1`'s brief is written (`testtime1-brief.md`): stage 1 is a measurement only.
+- **At work, five:** `port1` (Opus), review AP (Opus), `close2`'s fresh engineer (Codex),
+  `refgone2`'s second read (Codex), `points1` round 2 (Codex). Two Opus, three Codex.
+
+## State at 07:49 by the clock: `close2`'s fresh engineer handed back (N-212); the fourth read starts with one targeted probe
+
+- **`close2`, fresh engineer** (Codex; ended 07:43): `close2b-handback-codex.md`. Head
+  `e6ac7fb8`. Two more solves a trade at any size; 63 arcs 0.315 s (was 34.682 s); the
+  reviewer's own probes give the third read's answers (its word); the app's crate 1,116
+  passed (6,032 s); 34 demos; engine 451.
+- **Read by me:** the engine gets a call `probe_points`; the check now moves every free
+  point at once. Possible gap: a body of several points that moves only together is
+  moved by the mean of its points' moves, which is small; a second-order dependence on
+  it may no longer be seen. A prediction, not a run.
+- **N-212:** reviewer AM (Opus, resumed at 07:49) builds those cases first, on both heads,
+  and hands back at once; then the rest of the fourth read. Its worktree `reviewA` is at
+  `b7aad797` and it moves it to `e6ac7fb8` itself.
+- **At work, five:** `port1` (Opus), review AP (Opus), review AM (Opus), `refgone2`'s
+  second read (Codex), `points1` round 2 (Codex).
+
+## State at 08:11 by the clock: the gap in `close2`'s cost repair is real (N-213); the branch is back with the fresh engineer
+
+- **Review AM, fourth read, step 1** (07:52 to 08:06): `review-am-close2-fourth-read-step1.md`,
+  figures `review-am-close2-r4-step1-figures.txt`. `e6ac7fb8` trades 33 of 216 constructed
+  cases that `b7aad797` rightly refuses, and two chains through the Line tool (13 and 21
+  corners). The body's measured move is the mean the reading predicted.
+- **N-213:** one point dragged at a time again, over the chain's component only, within 64
+  solver calls; over that a trade is declined; two drags a point if AM's cases allow; the
+  component's walk exhaustive over relation kinds; N-209's bound of four is replaced.
+- **`close2`, fresh engineer, round 2:** Codex session resumed at 08:11 in `.worktrees/v015`
+  (my task `bzxiabkqs`; `close2b-codex-followup-1.txt`; outputs `last2.txt`,
+  `report2.md`, `codex2.log` in `codex/close2b/`). Then reviewer AM, both steps.
+- **At work, five:** `port1` (Opus), review AP (Opus), `refgone2`'s second read (Codex),
+  `points1` round 2 (Codex), `close2` round 2 (Codex). Two Opus, three Codex.
+
+## State at 08:39 by the clock: `refgone2` merged into `main` for v0.34.3 (N-214); four findings back to its engineer
+
+- **Review AL, second read** (Codex; 06:42 to 08:36): `review-al-refgone2-second-read.md`;
+  nine parts in `review-al-2-parts/` (`.solid.unchecked`). The first read's three findings
+  are repaired and every repair fails its tests when taken out. No loss of work, no wrong
+  part or number. Four findings: Delete overcalls a Chamfer after an earlier divider has
+  gone; Edges drops one of two kinds on two picks of one edge; a row named "the edge" is
+  capitalised; four changelog sentences.
+- **N-214:** merged at `22022f0b` on N-101's definition, against the reviewer's wider
+  headline, and said so. None of the four is a step back from `main`. The merged tree is
+  the one the engineer ran whole. The changelog's four sentences corrected on `main`; the
+  three code findings listed as left; the round for them is v0.34.4's.
+- **v0.34.3 holds so far:** `smalls1`, `refgone2`.
+
+## State at 08:41 by the clock: `points1` round 2 handed back and in its second read (N-215)
+
+- **`points1`** (Codex; ended 08:40): `points1-handback-codex-2.md`. Head `c5812de4`. The
+  join keeps a size only if it takes a freedom away and says what it left out. The app's
+  crate without the status tables: 1,044 passed in 1,171 s (5,830 CPU seconds, against
+  about 40,000 with them).
+- **Second read:** review AO (Opus, resumed), `.worktrees/tester` at the trial merge
+  `bbc78556` (`main` `f54e593e` with `refgone2`, and `c5812de4`). Narrow runs.
+- **N-215:** `points1`, `arc1` and `close2` now conflict pairwise in
+  `app/src/sketch_tools/relations.rs`: they merge one at a time; each later one merges
+  `main`, its engineer resolves, its reviewer reads the resolution.
+- **`refgone2`'s engineer** (Opus, resumed 08:39) has the four findings of the second
+  read, for v0.34.4, and stops before its whole runs.
+- **At work, five:** `port1`, review AP, `refgone2`'s engineer, review AO (Opus);
+  `close2` round 2 (Codex). Four Opus, one Codex: the next places are Codex's.
+
+## State at 08:55 by the clock: review AP of `arc1` not clean on one finding (N-216); the branch is back with its engineer
+
+- **Review AP** (Opus; read at 08:54): `review-ap-arc1.md`. No wrong number. Finding 1: the
+  joint at a tangent arc's far end gets no Tangent where v0.34.2 inferred one (the link
+  saves 2 Tangents, not 4). Finding 2: an end 0.0001 mm off the line drops Line 1's
+  Horizontal in silence.
+- **N-216:** only the joint the gesture made is left out of the automatic Tangent; the arc
+  is refused wherever an earlier relation would not be kept.
+- **`arc1`, round 2:** the Codex session resumed at 08:55 in `.worktrees/v017` (my task
+  `b0axmghug`; `arc1-codex-followup-1.txt`; outputs `last2.txt`, `report2.md`, `codex2.log`
+  in `codex/arc1/`). Second read: review AP.
+- **At work, five:** `port1`, `refgone2`'s engineer, review AO (Opus); `close2` round 2,
+  `arc1` round 2 (Codex). Three Opus, two Codex.

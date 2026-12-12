@@ -96,6 +96,10 @@ pub struct ProjectedEdge {
     corner_faces: std::sync::Arc<[Vec<crate::SurfaceName>; 2]>,
     /// Projected display polyline. A non-analytic projection remains pickable for an explanation.
     pub trace: std::sync::Arc<[P2]>,
+    /// What the projected body's recipe still makes (N-135).
+    pub(crate) makers: Option<std::sync::Arc<crate::Makers>>,
+    /// The whole of the one curve where its plane and its round face meet (N-142).
+    pub(crate) whole: bool,
 }
 
 impl ProjectedEdge {
@@ -154,6 +158,11 @@ impl ProjectedEdge {
         let mut selected = self.clone();
         selected.name.set_corner(first, surfaces.clone());
         Some(selected)
+    }
+
+    /// Equality of face lists as a projection reads them: across an explicit "instance 0".
+    fn same_faces(&self, ours: &[crate::SurfaceName], saved: &[crate::SurfaceName]) -> bool {
+        ours == saved || self.source.is_some() && same_original_surfaces(ours, saved)
     }
 
     /// Returns whether the canonical curve runs opposite to this stored corner.
@@ -348,6 +357,17 @@ impl Mesh {
         Ok(self.project_catalogue(frame, Some(source), |_| false))
     }
 
+    /// A closed part edge between a plane and a cylinder, a cone or a sphere: the whole of the
+    /// one curve where its two faces meet (N-142).
+    pub(crate) fn whole_rim(&self, e: &PartEdge) -> bool {
+        let closed = matches!(e.shape, SpatialCurve::Round { closed: true, .. })
+            || e.points.len() > 2 && { let d = sub(e.points[0], *e.points.last().unwrap()); dot(d, d) < 1e-12 };
+        let plane = |f: u32| self.face_info.get(f as usize).is_some_and(|i| i.normal.is_some());
+        let round = |f: u32| self.quadric.get(f as usize).copied().unwrap_or(false);
+        let [a, b] = e.faces;
+        closed && (plane(a) && round(b) || plane(b) && round(a))
+    }
+
     fn project_catalogue(&self, frame: SketchFrame, source: Option<u64>, boundary: impl Fn(&PartEdge) -> bool) -> Vec<ProjectedEdge> {
         let (u, v, n) = frame.axes();
         let mut edges: Vec<_> = self
@@ -370,6 +390,8 @@ impl Mesh {
                         [dot(d, u), dot(d, v)]
                     }).collect(),
                     curve,
+                    makers: self.makers.clone(),
+                    whole: self.whole_rim(e),
                 }
             })
             .collect();
@@ -398,6 +420,8 @@ impl Mesh {
                 corner_faces: std::sync::Arc::new([vec![], vec![]]),
                 trace: [a, b].into(),
                 curve: Some(ProjectedCurve::Line { a, b }),
+                makers: self.makers.clone(),
+                whole: false,
             })
         }).collect::<Vec<_>>();
         edges.extend(faces);
@@ -558,21 +582,21 @@ impl Mesh {
         name: &PickName,
         frame: SketchFrame,
     ) -> Result<PartLine, BuildError> {
-        let mut lines = self.part_edges.iter().filter(|e| {
-            e.name.faces == name.faces && (name.ends.is_empty() || name.ends == e.name.ends)
-        });
-        let Some(e) = lines.next() else {
-            return Err(BuildError::stale_pick(format!(
-                "{} is missing from the part. Pick two edges again.",
-                name.description
-            )));
+        use crate::edge_match::{find, Context, EdgeMatch};
+        let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
+        let at_end = |i: usize, f: &crate::SurfaceName| self.part_edges[i].corner_faces.iter().flatten().any(|g| g == f);
+        let whole = |i: usize| self.whole_rim(&self.part_edges[i]);
+        let end_faces = |i: usize, k: usize| self.part_edges[i].corner_faces[k].clone();
+        let cx = Context { same: &same, makers: self.makers.as_deref(), at_end: &at_end, others: &[], near: None, whole: &whole, end_faces: &end_faces };
+        let e = match find(self.part_edges.iter().enumerate().map(|(i, e)| (i, &e.name)), name, &cx) {
+            EdgeMatch::Found(i) => &self.part_edges[i],
+            EdgeMatch::Gone => return Err(BuildError::stale_pick(format!(
+                "{} is missing from the part. Pick two edges again.", name.description))),
+            EdgeMatch::Split => return Err(BuildError::split_pick(format!(
+                "{} Pick two edges again.", EdgeMatch::Split.words(&name.description).unwrap_or_default()))),
+            other => return Err(BuildError::stale_pick(format!(
+                "{} Pick two edges again.", other.words(&name.description).unwrap_or_default()))),
         };
-        if lines.next().is_some() {
-            return Err(BuildError::split_pick(format!(
-                "{} has split. Pick two edges again.",
-                name.description
-            )));
-        }
         self.parallel_line(e, frame)
     }
     pub(crate) fn hole_between_edges(

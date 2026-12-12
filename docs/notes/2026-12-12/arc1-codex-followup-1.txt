@@ -1,0 +1,96 @@
+`arc1`, round 2. Your branch was read and run by a reviewer who wrote none of it (review AP, on a trial merge of `main` and your head `ee60bcdf`). **Not clean on one finding and one smaller one; no number is wrong.** What it confirmed: the designer's steps on the hidden window (the cue, the receipt, centre (30,10), radius 10, Tangent saved), your two rule-outs (5 and 4 tests fail), your 160 cells and ten of its own worked by hand to 1e-9, ruling 4's refusals, arc after arc, Top and Right planes, Undo and Redo, the format unchanged, the three-point arc's 10.833 unchanged. Its runs on the trial merge: the app's crate 1,109 passed, the model 829, 34 demos, 39 volumes. Same branch, same worktree (/Users/edwardtan/git/solid-new/.worktrees/v017), same rules as your brief; they are repeated at the end with what has changed (your share of the machine).
+
+The reviewer's report, read-only for you: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-ap-arc1.md . Its probes: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAP/review_ap_tests.rs and the logs under `runs/` there; copy what you need, change nothing there.
+
+## First: merge `main`
+
+`main` has moved since you branched (another branch, `refgone2`, is in it, and documents). `git merge main` in your worktree before anything else; a trial merge had no conflict. `cargo clean --release` is not needed.
+
+## Finding 1, to repair: the joint at the tangent arc's far end gets no Tangent, where v0.34.2 inferred one
+
+- The link by clicks, (0,0) (60,0) Arc (60,30) (0,30) Arc (0,0): your branch saves 2 Tangents (Line 1 to Arc 1, Line 2 to Arc 2) and leaves 3 freedoms. The same link on v0.34.2 as tagged, with three-point arcs through (75,15) and (-15,15): 4 Tangents, 2 freedoms.
+- Line, Arc, then a line drawn exactly along the arc's end: no Tangent on your branch; the three-point arc gives Tangent(Arc 1, Line 2).
+- The typed link with R15 set by hand, then Length 1 = 70: the outline turns by -34.633 degrees at Arc 1 to Line 2 and 6.177 at the closing corner; it stays tangent only at the two joints the gesture made.
+- Where: in `app/src/sketch_tools/relations.rs` a tangent arc sets `free = true` at both its ends, and `SegmentDirections::tangent_to` skips a joint with a free side, so both of the arc's joints are skipped, not only the one the gesture made.
+
+**Ruling: the gesture makes the Tangent at the arc's start and takes nothing away anywhere else.** The far end of a tangent arc is a joint like any other: where the next side leaves along the arc's tangent (the test v0.34.2 has for a line beside a three-point arc), the Tangent is inferred as before, and so at a closing corner. Only the joint the gesture itself made is left out of the automatic test, so that it is not added twice. A joint that had a Tangent on v0.34.2 has one on this branch.
+
+Find first, by a run, why `free` was set at both ends and what it was protecting (your reviewer notes a hunk inside `brings_only_its_direction`, where a side next to a tangent arc now has its direction checked by a trial: say what that is for and whether it stays).
+
+Cells, on the saved and reopened file:
+- the link by clicks: 4 Tangents, 2 freedoms, as v0.34.2's; then Length 1 = 70 and the radius = 12 by edits: the turn at each of the four joints is 0 to the solver's tolerance, and the Extrude's volume against a hand figure (your 25068.583 for R15, L60, 10 deep before the edits; work the edited one by hand too);
+- Line, Arc, Line along the arc's end: Tangent(Arc 1, Line 2); the same with the last line a few degrees off the tangent, inside and outside the limit the test has: inferred or not as a three-point arc's would be;
+- arc after arc after line: what is inferred at each joint, against what the same shape gets on `main`;
+- your 160 cells unchanged.
+Rule-out: with the repair taken out these cells fail on their content.
+
+## Finding 2, to repair: an end a hair off the line drops an earlier relation in silence
+
+An end 0.0001 mm off the line's direction makes an arc of radius 2,000,000 mm, which the receipt says, **and Line 1's Horizontal is dropped without a word**. At 0.001 mm it is kept. At 0.000001 mm the cue and the click both refuse.
+
+**Ruling: adding the arc never takes a relation from a side already drawn. Either the click is refused, with the cue saying so before the click as ruling 4 has it, or every relation the chain had is kept.** Find by a run which trial drops the Horizontal and why, then choose the limit by what the build can hold, not by a number picked beforehand: the refusal reaches as far as the last end at which the earlier relations are not all kept. Cells at 0.001, 0.0003, 0.0001, 0.00003, 0.00001 and 0.000001 mm off, each side of the line, with the first side Horizontal, Vertical and at a typed angle: each is either refused with the cue's words or saved with every earlier relation and a Tangent that holds.
+
+## Findings 3 and 4, for your hand-back only
+
+Your branch now meets two others in `app/src/sketch_tools/relations.rs` (`close2`, `points1`; with `points1` also `app/src/sketch_ui.rs`, where your arc's receipt meets its `join_words`, and the changelog). They merge one at a time. **Do not merge or resolve either now.** If one of them is on `main` before you are, I send you a note to merge `main` again and resolve, with a description of its side. And `relations.rs` has 16 hunks where your hand-back said 13: list them truly this time.
+
+## The changelog
+
+Your piece says what the gesture does; add what this round changes (a joint at the arc's far end is tangent where the next side leaves along it; the limit near the line and what is said there). Leave it under the version where it is: the architect places it at the merge. A commit of its own.
+
+## Runs, on your final head
+
+- Export `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` before every cargo command, the demo script included (decision N-195, new since your brief).
+- The app's crate **without the three status-table modules**, which your branch does not touch and which are about six sevenths of the crate's cost (decisions N-206, N-211):
+  `cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`
+  with its figures under `/usr/bin/time -p`; list the three modules under "not run". (The reviewer ran the whole crate on your first head merged with `main`: 1,109 passed. The release check runs all of it on the merged tree.)
+- `cargo test --release --offline -p solid-model --test opens_as_main --test sketch_file_roundtrip`.
+- `tools/gate/demos.sh` (34 scripts).
+- The link replayed on the hidden window after the repair: the receipts, the saved file's four Tangents, the two edits, the Extrude's volume against the hand figure.
+- If your merge of `main` or your repair touches anything outside `app/src/sketch_tools/`, `app/src/sketch_ui.rs`, `crates/model/src/document/sketch/` and their tests, say so first in the hand-back and run that crate's whole tests.
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/arc1/report2.md and give as your final message, at most 300 words: the cause of each finding as a run showed it; what is inferred now at each joint of the link; the limit near the line and how it was found; the cells by name and what fails with each repair out; the hunks of `relations.rs`; the runs with their figures; what you did not run; the head.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start (the owner has a window of their own open). Never press
+  Open, Import STEP, Save As, Export STL or Export STEP in a window (they open the system's
+  file panel on the owner's screen); never Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195). The machine is shared with up to four other workers: one heavy run at a
+  time; narrow tests while you work; the long run once, on the final head. A long run is
+  waited for in the foreground; nothing of yours is left running when you end, and nothing
+  is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.

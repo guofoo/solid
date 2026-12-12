@@ -1,6 +1,8 @@
 //! N-175 (4). Counts are on the tree. A combine or repeat can also have
 //! a warning with no count, so read the row's panel as well. Never ask the
-//! status for its classification or its list of notices.
+//! status for its classification or its list of notices. A row the tree shows
+//! "ends elsewhere" or "end face gone" (N-180) is a notice of the same kind, under
+//! the same cap of three and in the same tree order (N-201).
 use super::*;
 use solid_model::{CombineMode, Kind, Plane3};
 
@@ -32,6 +34,23 @@ fn panel_warning(s: &State, id: ItemId, caption: &str) -> Option<String> {
     s.repeat_notice(id).map(|_| words)
 }
 
+/// The panel's words of a row whose caption on the tree says an edge it stores "ends
+/// elsewhere" or its "end face gone" (N-180): a sentence about each such edge, then what the
+/// row's kind offers to keep it as it is now. Read where the designer reads them, the row's
+/// panel, whose words and the status's are both made by `State::counted`; the caption and the
+/// sentence's shape are checked here, the whole words in the named cells.
+fn unheld_warning(s: &State, id: ItemId, caption: &str) -> String {
+    let item = s.doc.item(id).unwrap();
+    let words = s.combination_notice(id).unwrap_or_else(|| panic!("no panel words for {caption}"));
+    let door = match item.kind {
+        Kind::Fillet { .. } | Kind::Chamfer { .. } => "Open Edges and press Return to keep it as it is now",
+        Kind::Sketch(_) => "Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
+        _ => panic!("{caption}: a row of this kind stores no edge"),
+    };
+    assert!(words.starts_with("The edge ") && words.ends_with(door), "{caption}: {words}");
+    words
+}
+
 pub(super) fn check(app: &App, status: &str) {
     let s = &app.s;
     let held = s.editor.is_some() || s.delete_question.is_some() || s.confirm_discard.is_some();
@@ -40,16 +59,20 @@ pub(super) fn check(app: &App, status: &str) {
     let mut end = 0;
     for row in s.tree_rows().into_iter().filter(|r| !r.heading) {
         let item = s.doc.item(row.id).unwrap();
-        if !matches!(item.kind, Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. } | Kind::Hole { .. }) { continue; }
         let caption = row.name.strip_prefix(&item.name).unwrap();
+        // N-201: an edge the row stores found with an end it was picked at no longer at it, as
+        // the tree's caption shows it.
+        let unheld = caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
+        if !unheld && !matches!(item.kind, Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. } | Kind::Hole { .. }) { continue; }
         let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed")
             && !caption.starts_with(" (waiting") && !matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
-        let warning = eligible.then(|| panel_warning(s, row.id, &row.name)).flatten();
+        let warning = eligible.then(|| if unheld { Some(unheld_warning(s, row.id, &row.name)) } else { panel_warning(s, row.id, &row.name) }).flatten();
         let prefix = format!("{}: ", item.name);
         let named = status.split(&prefix).skip(1).filter(|text| by_count(text)
             || text.starts_with("The cut ") || text.starts_with("The tool adds ")
             || text.starts_with("The bodies ") || text.starts_with("The copies ")
-            || text.starts_with("A copy ") || text.starts_with("The repeated feature ")).count();
+            || text.starts_with("A copy ") || text.starts_with("The repeated feature ")
+            || text.starts_with("The edge ")).count();
         if let Some(words) = warning {
             total += 1;
             if total <= 3 {
@@ -106,10 +129,10 @@ fn combine_warnings_past_three_are_counted_in_every_order() {
     run_named(&[
         Named { name: "four unions", start: empty, edit: |app, cx| apart(app, cx, 4), own: Some("Plate"),
             has: &["Union 1: The bodies do not touch", "Union 2: The bodies do not touch",
-                "Union 3: The bodies do not touch", "1 more row has a notice"], not: &["Union 4:"] },
+                "Union 3: The bodies do not touch", "1 more row has a notice"], not: &["Union 4:"], panel: &[] },
         Named { name: "five unions", start: empty, edit: |app, cx| apart(app, cx, 5), own: Some("Plate"),
             has: &["Union 1: The bodies do not touch", "Union 2: The bodies do not touch",
-                "Union 3: The bodies do not touch", "2 more rows have notices"], not: &["Union 4:", "Union 5:"] },
+                "Union 3: The bodies do not touch", "2 more rows have notices"], not: &["Union 4:", "Union 5:"], panel: &[] },
     ]);
 }
 
@@ -126,5 +149,56 @@ fn mirror(app: &mut App, cx: &mut Cx) -> String {
 #[test]
 fn a_repeat_that_adds_nothing_is_said_in_every_order() {
     run_named(&[Named { name: "a mirror on its seed", start: empty, edit: mirror, own: Some("Plate"),
-        has: &["Mirror 1:", "no additional material"], not: &["Union 1:"] }]);
+        has: &["Mirror 1:", "no additional material"], not: &["Union 1:"], panel: &[] }]);
+}
+
+/// The bracket with Extrude 1 reversed, as its panel's check box does it: Union 1's bodies
+/// apart, Mirror 1's pieces apart, Sketch 4's line and Fillet 1's edge ending elsewhere.
+fn bracket_reversed(app: &mut App, cx: &mut Cx) -> String {
+    let id = by_name(app, "Extrude 1");
+    assert!(app.s.doc.set_extrusion_reversed(id, true));
+    app.status(cx, "Extrusion direction reversed");
+    app.document_changed(cx);
+    "Extrusion direction reversed".into()
+}
+
+macro_rules! bracket_sketch_4 { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
+
+/// N-201, the meanings table's bench (review of the merge of smalls1): four notices, the
+/// fourth an unheld end, counted and not said.
+#[test]
+fn an_unheld_end_that_is_the_fourth_notice_is_counted_and_not_said_in_every_order() {
+    run_named(&[Named { name: "the bracket reversed", start: bracket, edit: bracket_reversed, own: None,
+        has: &["Extrusion direction reversed", "Union 1: The bodies do not touch",
+            "Mirror 1: The repeated feature leaves pieces that do not touch", concat!("Sketch 4: ", bracket_sketch_4!()), "1 more row has a notice"],
+        not: &["Fillet 1:", "Chamfer 1:"], panel: &[("Sketch 4", bracket_sketch_4!())] }]);
+}
+
+const G1: &str = include_str!("../../../../../docs/notes/2026-12-07/review-ag-2-parts/s1-h0-left-line-dragged-to-6.solid");
+macro_rules! g1_fillet { () => { "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm. Open Edges and press Return to keep it as it is now" } }
+
+/// Review AG's G1 (its Cut 1 removes nothing, its Fillet 1 ends elsewhere) and, after it, two
+/// parts of two boxes apart joined by a Union.
+fn g1_and_two_unions_apart() -> (Cx, App) {
+    let (mut cx, mut app) = orders::opened_as_saved(G1);
+    for _ in 0..2 {
+        let a = app.s.doc.add(ShapeKind::Box);
+        let b = app.s.doc.add(ShapeKind::Box);
+        app.s.doc.set_position(a, [0., 0., 300.]);
+        app.s.doc.set_position(b, [60., 0., 300.]);
+        app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    }
+    app.document_changed(&mut cx);
+    (cx, app)
+}
+
+/// N-201: an unheld end among the three notices said (Cut 1's, Fillet 1's, Union 1's), and
+/// Union 2's the one counted.
+#[test]
+fn an_unheld_end_among_the_three_said_leaves_a_union_counted_in_every_order() {
+    run_named(&[Named { name: "G1 and two unions apart", start: g1_and_two_unions_apart,
+        edit: |app, cx| typed(app, cx, "Box 2", Field::Name, "Plate"), own: Some("Plate"),
+        has: &["Renamed to Plate", "Cut 1: The cut removes no material", concat!("Fillet 1: ", g1_fillet!()),
+            "Union 1: The bodies do not touch", "1 more row has a notice"],
+        not: &["Union 2:"], panel: &[("Fillet 1", g1_fillet!())] }]);
 }

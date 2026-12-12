@@ -530,8 +530,11 @@ fn close(a: &[Part], b: &[Part]) -> bool {
 }
 
 /// The tags that go, by hand, for each position: never read from the planner.
-fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>, &'static str), String> {
-    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::EdgeEnd | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+/// `held`: the edge's end is a reference between rows here (N-151): the Chamfer on it does not
+/// build once that row alone goes, read from the build, never from the planner.
+fn goes(r: Route, e: Entry, p: Position, c: &Cell, held: bool) -> Result<(Vec<&'static str>, &'static str), String> {
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd)
+        || e == Entry::EdgeEnd && held;
     let copies = matches!(r, Route::PatternCopy | Route::MirrorCopy);
     let cutter = |out: &mut Vec<&'static str>| {
         out.push("maker");
@@ -601,13 +604,43 @@ fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>,
     })
 }
 
+/// Delete's bar against the build (N-142, point 3), in every cell: the rows the bar names as
+/// built on the row deleted, against the rows that fail once that row alone is taken out (on a
+/// copy, whatever the answer). Each mismatch is kept, by cell and row, with the row's reason.
+#[derive(Default)]
+struct BarAgainstBuild { cells: usize, names_a_row_that_builds: Vec<String>, fails_unnamed: Vec<String> }
+static BAR: std::sync::Mutex<BarAgainstBuild> = std::sync::Mutex::new(BarAgainstBuild { cells: 0, names_a_row_that_builds: vec![], fails_unnamed: vec![] });
+
+fn bar_against_build(bytes: &str, delete: ItemId, built_on: &[ItemId], names: &HashMap<ItemId, String>, label: &str) {
+    let mut alone = Document::from_json(bytes).unwrap();
+    if alone.delete_rows(&[delete], &HashSet::new()).is_err() { return; }
+    let failing = failed(&alone);
+    let fails = |name: &str| failing.iter().find(|f| f.starts_with(&format!("{name}: ")));
+    let mut bar = BAR.lock().unwrap();
+    bar.cells += 1;
+    for id in built_on {
+        if fails(&names[id]).is_none() { bar.names_a_row_that_builds.push(format!("{label}: {} builds", names[id])); }
+    }
+    for f in &failing {
+        if !built_on.iter().any(|id| f.starts_with(&format!("{}: ", names[id]))) { bar.fails_unnamed.push(format!("{label}: {f}")); }
+    }
+}
+
 /// One cell and one answer: Ok(true) when it ran, Ok(false) when the answer is not offered.
 fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let mut c = route(r, &HashSet::new());
     entry(&mut c, e).map_err(|why| format!("cannot be built: {why}"))?;
-    let (gone_tags, delete_tag) = goes(r, e, p, &c).map_err(|why| format!("cannot be built: {why}"))?;
+    let (_, delete_tag) = goes(r, e, p, &c, false).map_err(|why| format!("cannot be built: {why}"))?;
     let delete_tag = if p == Position::Maker { "maker" } else { delete_tag };
     let Some(delete) = c.id(delete_tag) else { return Err("cannot be built: no such row on this route".into()) };
+    // N-151: an edge's end holds the Chamfer when the build, with that row alone taken out, cannot
+    // find the edge again (its other end does not excuse the silent one).
+    let held = e == Entry::EdgeEnd && matches!(p, Position::StoodOn | Position::Maker) && c.id("dep").is_some_and(|dep| {
+        let mut alone = Document::from_json(&c.d.to_json()).unwrap();
+        let name = alone.item(dep).map(|i| i.name.clone()).unwrap_or_default();
+        alone.delete_rows(&[delete], &HashSet::new()).is_ok() && failed(&alone).iter().any(|f| f.starts_with(&format!("{name}: ")))
+    });
+    let (gone_tags, _) = goes(r, e, p, &c, held).map_err(|why| format!("cannot be built: {why}"))?;
     let label = format!("{e:?} by {r:?}, {p:?}, {a:?}");
     if a == Answer::Cancel {
         let bytes = c.d.to_json();
@@ -620,6 +653,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let names: HashMap<ItemId, String> = c.d.items().iter().map(|i| (i.id, i.name.clone())).collect();
     let bytes = c.d.to_json();
     let plan = c.d.delete_plan(&[delete], &HashSet::new())?;
+    if a == Answer::All { bar_against_build(&bytes, delete, &plan.built_on, &names, &label.replace(", All", "")); }
     let mut gone: HashSet<&'static str> = gone_tags.into_iter().collect();
     let receipt = match a {
         Answer::Cancel => { if c.d.to_json() != bytes { return Err(format!("{label}: Cancel changed the file")); } return Ok(true); }
@@ -674,7 +708,8 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let mut skip = gone.clone();
     // With "only", what stood on the row stays and fails, passing its body on: the oracle leaves
     // it out, and keeps what does not stand on the row (a Tool's Cut, a Stock's finish).
-    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::EdgeEnd | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd)
+        || e == Entry::EdgeEnd && held;
     if a == Answer::Only {
         if breaks { skip.insert("dep"); }
         if r == Route::FinishBetween && matches!(p, Position::StoodOn | Position::Maker) {
@@ -689,8 +724,27 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     // A Chamfer on an edge where the Intersect met its operand has no edge left when the
     // Intersect goes: it fails and passes its body on, so the oracle leaves it out.
     if r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd) { skip.insert("dep"); }
+    // N-142 (3), N-151: the Chamfer on an edge whose end the maker made, where the end does not
+    // hold it, stays when the maker goes, with either answer, and is rebuilt. Where it builds, the oracle chamfers the edge its
+    // lasting name finds there (N-135: an end whose face can no longer be made says nothing);
+    // where it fails, the oracle is without it, and the bar's count below says so.
+    let dep_stays = e == Entry::EdgeEnd && matches!(p, Position::StoodOn | Position::Maker) && c.id("dep").is_some_and(|id| c.d.item(id).is_some());
+    let dep_fails = dep_stays && failed(&c.d).iter().any(|f| f.starts_with(&format!("{}: ", names[&c.id("dep").unwrap()])));
+    let edge_stays = dep_stays && !dep_fails && !skip.contains("dep");
+    if dep_stays && dep_fails { skip.insert("dep"); }
     let mut oracle = route(r, &skip);
-    if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
+    if edge_stays {
+        let name = c.id("dep").and_then(|id| c.d.item(id)).and_then(|i| i.pick_names.first().cloned().flatten())
+            .ok_or(format!("{label}: the Chamfer has no lasting name"))?;
+        let top = oracle.top.ok_or(format!("{label}: the oracle has no part"))?;
+        let mesh = build(&oracle.d, top)?;
+        let solid_engine::NamedEdge::Found(edge) = mesh.named_edge(&name, "Chamfer") else {
+            return Err(format!("{label}: the oracle has no edge {}", name.description));
+        };
+        let id = oracle.d.chamfer(top, 0.1, vec![mesh.edge_info[edge].middle]).ok_or(format!("{label}: no Chamfer in the oracle"))?;
+        oracle.d.set_pick_names(id, vec![Some(name)]);
+        oracle.tags.insert("dep", id);
+    } else if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     else if e == Entry::Tool { other_box(&mut oracle.d); }
     else if e == Entry::Stock && !skip.contains("hole") { stock_hole(&mut oracle).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     // The oracle finishes the same edge as the document, by its lasting name: a finish on another
@@ -759,7 +813,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let now_failed = failed(&c.d);
     // A Chamfer on an edge where the Intersect met its operand has no edge left: it fails, as
     // what merely comes later does (N-050).
-    let lost_edge = r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd);
+    let lost_edge = r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd) || dep_fails;
     let allowed: Vec<_> = if a == Answer::Only || lost_edge {
         ["dep", "finish"].iter().filter_map(|t| c.id(t)).map(|id| names[&id].clone()).collect()
     } else { vec![] };
@@ -894,6 +948,12 @@ fn the_table_by_every_route_on_real_documents() {
     println!("{} cells where \"only\" is withheld, each with the bar's reason:", withheld.len());
     for why in &withheld { println!("  {why}"); }
     let filtered = std::env::var("DELETE_TABLE_CELLS").is_ok() || std::env::var("DELETE_TABLE_SKIP").is_ok();
+    {
+        let bar = BAR.lock().unwrap();
+        println!("the bar against the build, over {} cells: {} where the bar names a row that builds, {} where a row fails that the bar did not name",
+            bar.cells, bar.names_a_row_that_builds.len(), bar.fails_unnamed.len());
+        for m in bar.names_a_row_that_builds.iter().chain(&bar.fails_unnamed) { println!("  BAR {m}"); }
+    }
     let (known, faults): (Vec<_>, Vec<_>) = faults.into_iter().partition(|f| FAILING.iter().any(|l| f.starts_with(&format!("{l}:"))));
     println!("{} cells listed as failing still fail", known.len());
     if !filtered { assert_eq!(known.len(), FAILING.len(), "a listed cell passes now: take it off the list\n{known:?}"); }
@@ -901,3 +961,119 @@ fn the_table_by_every_route_on_real_documents() {
 }
 
 
+
+/// The part's one body as the history builds it.
+fn top_volume(d: &Document) -> f64 {
+    let root = d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+    d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap().rows[&root].mesh.as_ref().unwrap().volume
+}
+
+/// Review AL, finding 3: a rim of one feature split by other rows. A cylinder of radius 20 and
+/// height 20 about the origin; `notches` boxes 6 mm on a side, each its own Cut, at the top rim
+/// on +X, then +Z, then -X; a 1 mm Chamfer on the rim at 45 degrees between +X and +Z, named
+/// from the build. With one notch the rim is one edge with no ends; with more, the Chamfer is
+/// on the piece between the first two notches, ended by their faces.
+fn notched_rim(notches: usize) -> (Document, Vec<ItemId>, ItemId) {
+    let mut d = Document::new();
+    let stock = d.add(ShapeKind::Cylinder);
+    d.set_shape(stock, Shape::Cylinder { radius: 20., height: 20. });
+    d.set_position(stock, [0.; 3]);
+    let mut body = stock;
+    let mut cuts = vec![];
+    for at in [[20., 10., 0.], [0., 10., 20.], [-20., 10., 0.]].into_iter().take(notches) {
+        let tool = d.add(ShapeKind::Box);
+        d.set_shape(tool, Shape::Box { width: 6., height: 6., depth: 6. });
+        d.set_position(tool, at);
+        body = d.combine(CombineMode::Cut, &[body, tool]).unwrap();
+        cuts.push(body);
+    }
+    let at = [200f64.sqrt(), 10., 200f64.sqrt()];
+    let mesh = build(&d, body).unwrap();
+    let name = mesh.edge_name(mesh.edge_at(at).expect("the rim") as usize).expect("its name");
+    let chamfer = d.chamfer(body, 1., vec![at]).unwrap();
+    d.set_pick_names(chamfer, vec![Some(name)]);
+    (d, cuts, chamfer)
+}
+
+/// Delete's question names every row the answer leaves failed (the architect's ruling on review
+/// AL's finding 3): a rim's ends hold nothing only where the rim is whole after the answer, every
+/// row at its stored ends going; where one stays, the rim stays split and the Chamfer on the
+/// piece is named. Each cell: the question's words, then each answer offered on a copy, with
+/// what is built after it: the rows that fail and the volume against a hand figure.
+#[test]
+fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
+    use std::f64::consts::PI;
+    // By hand: the cylinder; a notch, 3 mm deep under the top and 6 mm across at the rim,
+    // 3 (the integral of sqrt(400 - z^2) from -3 to 3, less 17 x 6); a 1 mm Chamfer round the
+    // whole rim, a 0.5 mm2 triangle about the axis at its centroid, 20 - 1/3 from it.
+    let cylinder = PI * 400. * 20.;
+    let notch = 3. * (3. * 391f64.sqrt() + 400. * 0.15f64.asin() - 17. * 6.);
+    let whole_rim = 0.5 * 2. * PI * (20. - 1. / 3.);
+    let changed = "Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.";
+    // `all_fails`: the Chamfer is left failed after "Delete N" (only the known limit); `after`: the
+    // volume by hand once the Chamfer is rebuilt, or fails passing its body on.
+    struct Cell { name: &'static str, notches: usize, delete: &'static [usize], question: &'static str, all_fails: bool, after: f64 }
+    let cells = [
+        // (i) One notch: the rim is one edge, with no end to hold; deleted, the rim is whole and
+        // the Chamfer is rebuilt round all of it.
+        Cell { name: "(i) one notch, deleted", notches: 1, delete: &[0], question: "Delete Cut 1 together with Box 1?", all_fails: false,
+            after: cylinder - whole_rim },
+        // The two notches that end the piece, both deleted, and no other: whole again, as N-142.
+        Cell { name: "two notches, both deleted", notches: 2, delete: &[0, 1], question: "Delete Cut 1 and Cut 2 together with Box 1 and Box 2?",
+            all_fails: false, after: cylinder - whole_rim },
+        // (ii) Review AL's rim-three: the first of three deleted. The second still ends the
+        // piece, which cannot be found as it was picked: the Chamfer is named.
+        Cell { name: "(ii) three notches, the first deleted", notches: 3, delete: &[0],
+            question: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them", all_fails: false, after: cylinder - 2. * notch },
+        // The same with two notches: the one left still splits the rim.
+        Cell { name: "two notches, the first deleted", notches: 2, delete: &[0],
+            question: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them", all_fails: false, after: cylinder - notch },
+        // A notch at neither end of the piece: the piece is as it was.
+        Cell { name: "three notches, the third deleted", notches: 3, delete: &[2], question: "Delete Cut 3 together with Box 3?", all_fails: false,
+            after: f64::NAN },
+        // (iii) The known limit: both notches at the piece's ends deleted, a third elsewhere on
+        // the rim kept. The rim stays split, so the Chamfer fails, but which rows split a rim is
+        // known only from the built body, which the plan does not hold: it is not named.
+        Cell { name: "(iii) three notches, both at the piece's ends deleted (the known limit)", notches: 3, delete: &[0, 1],
+            question: "Delete Cut 1 and Cut 2 together with Box 1 and Box 2?", all_fails: true, after: cylinder - notch },
+    ];
+    let mut faults = vec![];
+    for cell in &cells {
+        let (d, cuts, chamfer) = notched_rim(cell.notches);
+        let before = top_volume(&d);
+        if cell.notches == 3 && (before - 24962.371).abs() > 1e-3 { faults.push(format!("{}: before, {before}, review AL's 24962.371", cell.name)); }
+        if !failed(&d).is_empty() { faults.push(format!("{}: before, {:?}", cell.name, failed(&d))); }
+        let ids: Vec<_> = cell.delete.iter().map(|&k| cuts[k]).collect();
+        let mut all = Document::from_json(&d.to_json()).unwrap();
+        let plan = all.plan_deletion(&ids, &HashSet::new(), false).unwrap();
+        if plan.question() != cell.question { faults.push(format!("{}: asks {:?}, not {:?}", cell.name, plan.question(), cell.question)); }
+        let named = plan.built_on.contains(&chamfer);
+        // "Delete N": what the question names goes; nothing is left failed.
+        all.delete_planned(&plan).unwrap();
+        let fails = failed(&all);
+        let left_failed = fails.iter().any(|f| f == changed);
+        if left_failed != cell.all_fails { faults.push(format!("{}: after \"Delete {}\": {fails:?}", cell.name, plan.rows.len())); }
+        if named && all.item(chamfer).is_some() { faults.push(format!("{}: named, yet the Chamfer stays", cell.name)); }
+        if !named && fails.iter().any(|f| f.starts_with("Chamfer 1: ")) && !cell.name.contains("known limit") {
+            faults.push(format!("{}: the Chamfer fails unnamed: {fails:?}", cell.name));
+        }
+        // The volume by hand: the Chamfer gone (named), or rebuilt round the whole rim, or failed
+        // and passing its body on.
+        let volume = top_volume(&all);
+        let by_hand = if named { cylinder - (cell.notches - cell.delete.len()) as f64 * notch } else { cell.after };
+        if !by_hand.is_nan() && (volume - by_hand).abs() > 1e-3 { faults.push(format!("{}: after \"Delete {}\", {volume}, by hand {by_hand}", cell.name, plan.rows.len())); }
+        // "Delete Cut 1 only", where offered: the Chamfer stays and fails with its reason.
+        if named {
+            if plan.alone_label().is_none() { faults.push(format!("{}: no \"only\"", cell.name)); continue; }
+            let mut only = Document::from_json(&d.to_json()).unwrap();
+            only.delete_rows(&ids, &HashSet::new()).unwrap();
+            let fails = failed(&only);
+            if fails != [changed] { faults.push(format!("{}: after \"only\": {fails:?}", cell.name)); }
+            let volume = top_volume(&only);
+            if (volume - cell.after).abs() > 1e-3 { faults.push(format!("{}: after \"only\", {volume}, by hand {}", cell.name, cell.after)); }
+            if cell.notches == 3 && (volume - 25027.450).abs() > 1e-3 { faults.push(format!("{}: after \"only\", {volume}, review AL's 25027.450", cell.name)); }
+        }
+        eprintln!("{}: {:?}; after \"Delete {}\": {fails:?}, {volume:.3} mm3", cell.name, plan.question(), plan.rows.len());
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}

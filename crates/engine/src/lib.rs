@@ -13,7 +13,7 @@ mod display;
 pub mod measurement;
 mod combination;
 pub use combination::CombinationReport;
-pub use edge_set::{same_edge_name, NamedEdge, StoredEdge};
+pub use edge_set::{same_edge_name, LostAs, NamedEdge, StoredEdge, UnheldEnd};
 mod exact;
 mod exact_cost;
 mod digits;
@@ -62,6 +62,8 @@ mod face_plane;
 mod part_reference;
 mod mesh_pick;
 mod edge_set;
+mod edge_match;
+pub use edge_match::Makers;
 pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
 pub use part_reference::{RoundDistance, RoundDistanceFrom, RoundMeasure, ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external, hold_external_with_origin};
 pub use face_plane::{FaceGrid, OnFace, OnPlane, ProjectionFrame, ProjectionStock, SketchPlaneUse, SketchSource};
@@ -344,6 +346,8 @@ pub struct Mesh {
     pub(crate) referenced_revolves: Vec<(u64, bool)>,
     pub(crate) measure_trims: std::collections::HashMap<u32, measurement::trim::FaceTrim>,
     pub(crate) part_edges: Vec<part_reference::PartEdge>,
+    /// What this body's exact recipe still makes, for finding an edge again (N-135).
+    pub(crate) makers: Option<std::sync::Arc<edge_match::Makers>>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
@@ -352,6 +356,9 @@ pub struct Mesh {
     pub(crate) cylinder_frames: Vec<Option<radial_hole::CylinderFrame>>,
     pub(crate) surface_axes: std::collections::HashMap<usize, (P3, P3)>,
     pub(crate) round_faces: Vec<Option<RoundGeometry>>,
+    /// Per face: a cylinder, a cone or a sphere, which meets a plane in at most one closed
+    /// curve (N-142).
+    pub(crate) quadric: Vec<bool>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
     pub repaired_hole_entry: Option<(FacePick, bool)>,
@@ -369,6 +376,9 @@ pub struct Mesh {
     /// The entries of Hole rows in this body's history that were left out because they have
     /// nothing to cut (`hole_copies`), with their words.
     pub left_out: Vec<LeftOutCopy>,
+    /// The stored edges of this body's rows found with an end they were picked at no longer
+    /// at them (N-162): a Fillet's or a Chamfer's edge, a sketch's projected line.
+    pub unheld_ends: Vec<UnheldEnd>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     // Apply STL placement before narrowing tessellation coordinates to f32.

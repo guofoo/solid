@@ -32,12 +32,32 @@ impl NamedEdge {
 }
 
 /// A stored edge of a finishing feature on the drawing shown, for Edges.
+/// Why a stored edge is not on the body, in the one rule's words (`edge_match`, N-135, N-151):
+/// the Edges panel says what the row says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LostAs { Gone, Split, Changed }
+
+impl LostAs {
+    /// "is gone", "has split" or "has changed its ends".
+    pub fn words(self) -> &'static str {
+        match self { Self::Gone => "is gone", Self::Split => "has split", Self::Changed => "has changed its ends" }
+    }
+
+    /// Which, from the words a build gave for the edge named `description`: the rule's own
+    /// sentences ("<edge> has split.", "<edge> has changed its ends."); anything else is gone.
+    pub(crate) fn of(description: &str, message: &str) -> Self {
+        if message.contains(&format!("{description} has split.")) { Self::Split }
+        else if message.contains(&format!("{description} has changed its ends.")) { Self::Changed }
+        else { Self::Gone }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum StoredEdge {
     /// Found on this body as the build finds it: the display edge and a point on it.
     Found(u32, P3),
-    /// Not on this exact body: the build fails for it.
-    Lost,
+    /// Not on this exact body: the build fails for it, for this reason.
+    Lost(LostAs),
     /// Not checked on this drawing, which is not exact: no edge of it is taken for this one,
     /// not even the edge that lies at its stored point (review L, finding 1).
     Unchecked,
@@ -46,8 +66,44 @@ pub enum StoredEdge {
 impl StoredEdge {
     /// The display edge lit for it: only an edge found as the build finds it.
     pub fn lit(self) -> Option<(u32, P3)> {
-        match self { Self::Found(e, p) => Some((e, p)), Self::Unchecked | Self::Lost => None }
+        match self { Self::Found(e, p) => Some((e, p)), Self::Unchecked | Self::Lost(_) => None }
     }
+}
+
+/// A stored edge found on a body with an end it was picked at no longer at it (N-162, N-180,
+/// `edge_match::unheld`): the edge it follows now runs past where it was picked ("ends
+/// elsewhere"), or that end's face is no longer made ("end face gone"). The row says so, for as
+/// long as it is so, until the edge is picked again.
+#[derive(Clone, Debug, PartialEq)]
+pub struct UnheldEnd {
+    /// The row whose stored edge it is (0 when asked of a body directly).
+    pub owner: u64,
+    /// The stored name.
+    pub name: PickName,
+    /// The faces at its stored ends that no longer stand at the edge found, of each end a face
+    /// of which is still made (or of a body without a recipe): the edge ends elsewhere.
+    pub missing: Vec<crate::SurfaceName>,
+    /// The same, of each end none of whose faces is made any more: its end face is gone.
+    pub gone: Vec<crate::SurfaceName>,
+    /// The length of the edge found, mm.
+    pub length: f64,
+}
+
+impl Mesh {
+    /// Whether the edge stored as `name` is found on this exact body, by the one rule, with an
+    /// end it was picked at no longer at it; `others` as for the build.
+    pub fn unheld_end(&self, name: &PickName, others: &[&PickName]) -> Option<UnheldEnd> {
+        if !self.exact { return None; }
+        let (i, unheld) = crate::bindings::index_of_edge_ends(self, name, "Edge", "", others).ok()?;
+        if unheld.is_empty() { return None; }
+        Some(UnheldEnd { owner: 0, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length: self.edge_info.get(i)?.length })
+    }
+}
+
+impl UnheldEnd {
+    /// The kind its row says (N-180): an end whose face is still made ends elsewhere, and that
+    /// is said first; an edge whose every unheld end is no longer made has its end face gone.
+    pub fn ends_elsewhere(&self) -> bool { !self.missing.is_empty() }
 }
 
 /// Two lasting names of one edge: the faces it lies between and the faces at its ends. A set of
@@ -59,13 +115,15 @@ pub fn same_edge_name(a: Option<&PickName>, b: Option<&PickName>) -> bool {
 impl Mesh {
     /// The one answer to "is this named edge found on this body" (see [`NamedEdge`]).
     pub fn named_edge(&self, name: &PickName, label: &str) -> NamedEdge {
-        self.named_edge_with(name, label, "The saved pick needs a replacement.")
+        self.named_edge_with(name, label, "The saved pick needs a replacement.", &[])
     }
 
     /// [`Mesh::named_edge`], with the help a refusal gives for this use.
-    pub(crate) fn named_edge_with(&self, name: &PickName, label: &str, help: &str) -> NamedEdge {
+    /// `others` are the row's other stored edges: an edge one of them finds by its own ends is
+    /// not taken for this one (N-135, step 5).
+    pub(crate) fn named_edge_with(&self, name: &PickName, label: &str, help: &str, others: &[&PickName]) -> NamedEdge {
         if !self.exact { return NamedEdge::Unchecked; }
-        match crate::bindings::index_of_edge(self, name, label, help) {
+        match crate::bindings::index_of_edge(self, name, label, help, others) {
             Ok(i) => NamedEdge::Found(i),
             Err(e) => NamedEdge::Lost(e),
         }
@@ -73,8 +131,8 @@ impl Mesh {
 
     /// If a formerly point-picked split junction changes its incident faces, its
     /// original point is still an independent witness on this exact body.
-    pub(crate) fn finish_edge_index(&self, name: &PickName, point: P3, label: &str) -> NamedEdge {
-        let named = self.named_edge(name, label);
+    pub(crate) fn finish_edge_index(&self, name: &PickName, point: P3, label: &str, others: &[&PickName]) -> NamedEdge {
+        let named = self.named_edge_with(name, label, "The saved pick needs a replacement.", others);
         if name.split_junction && matches!(named, NamedEdge::Lost(_)) {
             if let Some(i) = self.edge_at(point) {
                 return NamedEdge::Found(i as usize);
@@ -83,15 +141,15 @@ impl Mesh {
         named
     }
 
-    pub(crate) fn require_finish_edge(&self, name: &PickName, point: P3, label: &str) -> Result<usize, BuildError> {
-        self.finish_edge_index(name, point, label).require(name, label)
+    pub(crate) fn require_finish_edge(&self, name: &PickName, point: P3, label: &str, others: &[&PickName]) -> Result<usize, BuildError> {
+        self.finish_edge_index(name, point, label, others).require(name, label)
     }
 
     /// The edge a build binds a stored name to, or why it cannot: every build that resolves
     /// an edge's name (a Fillet's or a Chamfer's edges, a pattern's direction or axis) asks
     /// here, and a body that is not exact cannot answer.
     pub(crate) fn build_edge_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
-        self.named_edge_with(name, label, help).require(name, label)
+        self.named_edge_with(name, label, help, &[]).require(name, label)
     }
 
     /// For each stored edge of a finishing feature, where it is on this drawing. `points` are
@@ -102,14 +160,15 @@ impl Mesh {
     pub fn stored_edges(&self, points: &[P3], names: &[Option<PickName>], input: (P3, P3)) -> Vec<StoredEdge> {
         let to_mesh = inverse_placement_matrix(placement_matrix(input.0, input.1));
         let at_point = |p: P3| self.edge_at(p).and_then(|e| Some((e, self.edge_pick_point(e as usize, p)?)));
+        let others: Vec<&PickName> = names.iter().flatten().collect();
         points.iter().enumerate().map(|(slot, &stored)| {
             let p = apply(to_mesh, stored);
             if !self.exact { return StoredEdge::Unchecked; }
-            match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge")) {
-                Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost, |at| StoredEdge::Found(e as u32, at)),
-                Some(NamedEdge::Lost(_)) => StoredEdge::Lost,
+            match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge", &others)) {
+                Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost(LostAs::Gone), |at| StoredEdge::Found(e as u32, at)),
+                Some(NamedEdge::Lost(why)) => StoredEdge::Lost(LostAs::of(&names[slot].as_ref().unwrap().description, &why.message)),
                 Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,
-                None => at_point(p).map_or(StoredEdge::Lost, |(e, at)| StoredEdge::Found(e, at)),
+                None => at_point(p).map_or(StoredEdge::Lost(LostAs::Gone), |(e, at)| StoredEdge::Found(e, at)),
             }
         }).collect()
     }
