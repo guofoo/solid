@@ -4,35 +4,75 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4: repairs (in work, not tagged)
 
-**An edge found again: review AL's second read** (decision N-214, branch `refgone2`)
+**An edge found again: review AL's second and third reads** (decisions N-214, N-223, branch `refgone2`)
 
-- *Delete's bar.* A row that makes no face of the build any more (deleted before, or switched
-  off) does not hold a rim split. On a rim split by two notches with a Chamfer between them,
-  Cut 1 deleted alone ("Delete Cut 1 only", the Chamfer left failed) or switched off, Delete
-  on Cut 2 now asks "Delete Cut 2 together with Box 2?" and leaves the Chamfer round the whole
-  rim, 25070.957 mm3 (8000 pi less 0.5 x 2 pi (20 - 1/3)). Before, it named Chamfer 1 as built
-  on Cut 2, and "Delete 3" left the bare cylinder, 25132.741. A row rolled back is the
-  window's to know; the plan reads only what the document says.
-- *Edges.* An edge found from several stored picks carries every end of those picks that no
-  longer holds. Two picks found as one edge, one whose end face is gone and one ending
-  elsewhere, are counted "1 edge, 1 ending elsewhere", by the row's precedence, in either
-  order of the picks, and Edges says both sentences once, as the row does. Before, it counted
-  by the first pick's kind and left the other's sentence out.
-- *A row named "the edge".* What starts a sentence about an edge is decided by what the edge
-  is (two faces of one row, of two rows, or no name and a point), never by reading its words:
-  a row named "the edge", "The edge", "the edge beam" or "edge at home" is said as written,
-  in the notice and in Edges' status for a lost edge ("The edge the edge edge (Line 1 /
-  end) ..."). Before, a row named "the edge" was said as "The edge", which was another row.
-- Held by: `a_rim_whose_other_divider_no_longer_makes_a_face_is_whole_after_the_answer` in
-  `crates/model/tests/delete_table.rs` (with a deleted or switched-off divider counted as
-  staying, both cells fail, 6 faults); `an_edge_found_from_two_picks_carries_both_kinds_of_end_in_either_order`
-  in `app/src/edge_edit/tests.rs`, a Fillet and a Chamfer in both orders against the row's
-  words and the volume by hand (with one end kept per edge, 8 faults);
-  `a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges` in
-  `crates/model/tests/refgone.rs`, each whole sentence (with the start read from the words, 6
-  faults). The rim cell where the third of three notches is deleted now asserts its volume,
-  25015.016 mm3: 8000 pi less two notches and the bevel on the piece, 12.4344005 (with its
-  volume 1000 mm3 off, it fails).
+- *Delete's bar.* A rim of one feature split by other rows is whole after the answer only where
+  every row at its stored ends certainly makes no face then: it goes with the answer, it is no
+  longer in the document, it is itself switched off, or it is a tool (not the stock) of a
+  switched-off row at any depth. Only then may the question leave out the Chamfer on the rim.
+  On a rim split by two notches with a Chamfer between them, with Cut 1 deleted alone or
+  switched off, Delete on Cut 2 asks "Delete Cut 2 together with Box 2?". The Chamfer is then
+  bevelled round the whole rim, 25070.957 mm3. The stock of a switched-off row is live: it
+  passes its stock on. In `stock.solid`, three notches with Cut 3 switched off, Delete on Cut 1
+  names Chamfer 1 again. Before, it asked "Delete Cut 1 together with Box 1?", and Chamfer 1
+  was then left failed at 25080.096 (review AL's third read, finding 1). A rolled-back row is
+  live: the document does not know the bar, and the rows after it come back on Roll Forward.
+- *Edges and the row's notice.* An edge found from several stored picks has one merged record
+  of its unheld ends: each face it no longer ends at, and each face that is gone, once. One
+  model function says it for the row's notice, its panel and Edges, and no caller compares
+  sentences. Before, three picks found as one edge (`trikind.solid`) said each sentence twice
+  in Edges, and the row's own notice already repeated them on `main`; both are repaired. The
+  count stays by edge: "1 edge, 1 ending elsewhere".
+- *Stored words.* What starts a sentence about an edge comes from what the edge is when its
+  words can be made now. A row named "the edge" is said as written. Words that cannot be made
+  now (an owner gone and recorded nowhere, as in files written before removed owners were
+  recorded) are quoted whole: `The edge saved as "the edge between the top of Box 1 and the
+  wall of Hole 1 (owner removed)" is gone`. The mark "(owner removed)" always stays inside the
+  quotation, as the words held for the pick carry it. A pick stored with no words is "The
+  edge saved with no description (owner removed)". Before, `old-after.solid` (format 13) said
+  "The the edge between ..." in Edges (finding 3). A face along a curve that its sketch no
+  longer has is said "along a curve no longer in its sketch". This is decided from the face's
+  curve and the sketch, no longer from the words.
+- Held by:
+  - `a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on` in
+    `crates/model/tests/delete_table.rs`. It is generated from five lists: what the divider is
+    (a Cut, a Hole in the first tool, a pattern's copy, a mirror's copy); its place under its
+    parent (stock, tool); its depth (1, 2); which row on the kept notch's path is switched off
+    (none, the divider, its parent, its grandparent); and which notch is deleted. That is 90
+    cells of 128. 32 cannot be made, because at depth 1 the divider is the notch's Cut's tool.
+    6 more cannot be made, because a Box cannot be switched off. Each case is named in the
+    test. The place where the path enters the switched-off row, stock or tool, is read from
+    the document, and both occur at both depths. Each cell asserts the
+    question's words and each answer's volume against a hand figure. One check over all of
+    them requires that no answer leaves a row failed that the question did not name. With the
+    walk of `983ba2d7` back, that check fails: 22 cells (16 of them a stock under a
+    switched-off row, 6 a switched-off Hole's box) leave the Chamfer failed unnamed.
+  - `a_rolled_back_divider_is_live_and_delete_names_the_chamfer_it_splits` in
+    `app/src/delete_question/tests.rs`.
+  - `an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row`
+    in `app/src/edge_edit/tests.rs`. It has 22 cells: 1, 2 or 3 picks; each kind of end; both
+    orders; a Fillet and a Chamfer. Each cell checks every sentence once in the notice, the
+    panel and Edges, the count, and the volume by hand, then goes through Return, the saved
+    file and its reopening. Beside it, `the_reviewers_held_opposite_and_tricap_say_each_end_once`
+    and the model's `the_records_of_picks_found_as_one_edge_are_one_record_said_once`. With
+    repeats removed by comparing whole messages again, both app tests fail: the app's guard
+    against a repeated sentence fires on Return in the first three-pick cell, and in tricap.
+  - `stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges` in
+    `crates/model/tests/refgone.rs`. It covers the reviewer's `old-before.solid` and
+    `old-after.solid` (now fixtures in `crates/model/tests/refgone/`) and five stored texts made
+    by hand. On the code before, 11 faults; with `"The {description}"` back, the same 11.
+  - `edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start` in
+    `app/src/edge_edit/tests.rs`, for the window's own caller (finding 4). With the slot's raw
+    words passed again, it fails ("1 lost. the edge edge (Line 1 / end) ...").
+- Known limits:
+  - An enabled row that makes no face still holds the rim split: in `clear-miss.solid` Box 1
+    is moved clear of the cylinder, yet Delete on Cut 2 names the Chamfer, which "only" would
+    leave whole.
+  - So does a switched-off pattern's or mirror's source, which is its stock and makes faces,
+    though not the copy's (12 cells of the table, listed there).
+  - Both are overcalls: no answer leaves a row failed unnamed.
+  - The rim's third divider (both notches at the piece's ends deleted, a third kept) is still
+    missed, as in v0.34.3.
 
 ## v0.34.3: repairs (in work, not tagged)
 
