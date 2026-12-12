@@ -1149,16 +1149,24 @@ const DIVIDERS: [Divider; 4] = [Divider::Cut, Divider::HoleInTool, Divider::Patt
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Off { None, Divider, Parent, Grandparent }
 const OFFS: [Off; 4] = [Off::None, Off::Divider, Off::Parent, Off::Grandparent];
+/// The divider's place under its parent: its stock or its tool.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Place { Stock, Tool }
+const PLACES: [Place; 2] = [Place::Stock, Place::Tool];
 
 /// One document of the table: a cylinder of radius 20 and height 20 about the origin; a notch
 /// at the top rim on +X (A) and one on +Z (B), each 6 mm on a side, each its own Cut, made by
-/// `divider`; at depth 2 the divider is the stock of a Cut of its own, whose tool (a 2 mm box)
-/// takes a bite out of its top, above the cylinder, before the notch's Cut takes it; then a
+/// `divider`. At depth 1 the divider is the notch's Cut's tool (a notch is cut by a tool, so
+/// it has no cell as a stock there). At depth 2 the notch's Cut takes a row of the divider's
+/// own: with the divider as its stock, a Cut whose tool (a 2 mm box) takes a bite out of the
+/// divider's top, above the cylinder; with the divider as its tool, a Union of such a box with
+/// it (`place`). Then a
 /// pocket 6 x 6 x 3 in the middle of the bottom (Cut 3 at depth 1), which no rim touches; a
 /// 1 mm Chamfer on the piece of the rim between A and B, named from the build. Returns the
 /// document, the two notches' Cuts, each notch's path up from its divider, the pocket's Cut and
 /// the Chamfer.
-fn notch_table_part(divider: Divider, depth: usize) -> (Document, [ItemId; 2], [Vec<ItemId>; 2], ItemId, ItemId) {
+fn notch_table_part(divider: Divider, depth: usize, place: Place) -> Result<(Document, [ItemId; 2], [Vec<ItemId>; 2], ItemId, ItemId), &'static str> {
+    if depth == 1 && place == Place::Stock { return Err("at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool"); }
     let mut d = Document::new();
     let stock = d.add(ShapeKind::Cylinder);
     d.set_shape(stock, Shape::Cylinder { radius: 20., height: 20. });
@@ -1194,7 +1202,10 @@ fn notch_table_part(divider: Divider, depth: usize) -> (Document, [ItemId; 2], [
         paths[k].push(maker);
         let tool = if depth == 2 {
             let bite = boxed(&mut d, [at[0], 13., at[2]], 2.);
-            let inner = d.combine(CombineMode::Cut, &[maker, bite]).unwrap();
+            let inner = match place {
+                Place::Stock => d.combine(CombineMode::Cut, &[maker, bite]).unwrap(),
+                Place::Tool => d.combine(CombineMode::Union, &[bite, maker]).unwrap(),
+            };
             paths[k].push(inner);
             inner
         } else { maker };
@@ -1214,7 +1225,7 @@ fn notch_table_part(divider: Divider, depth: usize) -> (Document, [ItemId; 2], [
     let name = mesh.edge_name(mesh.edge_at(at).expect("the rim") as usize).expect("its name");
     let chamfer = d.chamfer(pocket, 1., vec![at]).unwrap();
     d.set_pick_names(chamfer, vec![Some(name)]);
-    (d, cuts, paths, pocket, chamfer)
+    Ok((d, cuts, paths, pocket, chamfer))
 }
 
 /// The rows in an item's tree as the tree lists them: its stock's, the row, then its tools'.
@@ -1240,16 +1251,16 @@ fn and_list(names: &[String]) -> String {
 /// the document, it is itself switched off, or it is a tool (not the stock) of a switched-off
 /// row at any depth. The stock of a switched-off row is live: it passes its stock on.
 ///
-/// Generated from the lists: what the divider is (`DIVIDERS`), its depth (1, 2), which row on
-/// the kept notch's path is switched off (`OFFS`), and which notch is deleted (A or B); the
-/// place where the path enters the switched-off row (stock or tool) is read from the document
-/// and both occur at both depths. Each cell: the question's words, then each answer offered on
+/// Generated from the lists: what the divider is (`DIVIDERS`), its place under its parent
+/// (`PLACES`), its depth (1, 2), which row on the kept notch's path is switched off (`OFFS`),
+/// and which notch is deleted (A or B); the place where the path enters the switched-off row
+/// (stock or tool) is read from the document, and both occur at both depths. Each cell: the question's words, then each answer offered on
 /// a copy, with the rows that fail and the volume against a hand figure. One check runs over
 /// every cell: no answer leaves a row failed that the question did not name.
 ///
 /// The overcalls, listed: a switched-off Pattern or Mirror on the kept notch's path leaves only
 /// its source, off the cylinder, but the source is its stock and makes faces, so the end is held
-/// and the Chamfer is named, though "only" would leave it whole round the rim (8 cells); and
+/// and the Chamfer is named, though "only" would leave it whole round the rim (12 cells); and
 /// clear-miss, a Cut switched on whose tool misses the part. Neither leaves a row failed.
 #[test]
 fn a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on() {
@@ -1265,11 +1276,14 @@ fn a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on() {
     let mut unnamed = vec![];
     let (mut cells, mut not_made, mut overcalls) = (0, vec![], 0);
     let mut places = HashSet::new();
-    for divider in DIVIDERS { for depth in [1, 2] { for off in OFFS { for deleted in [0usize, 1] {
+    for divider in DIVIDERS { for under in PLACES { for depth in [1, 2] { for off in OFFS { for deleted in [0usize, 1] {
         let kept = 1 - deleted;
-        let (mut d, cuts, paths, pocket_cut, chamfer) = notch_table_part(divider, depth);
+        let (mut d, cuts, paths, pocket_cut, chamfer) = match notch_table_part(divider, depth, under) {
+            Ok(part) => part,
+            Err(why) => { not_made.push(format!("{divider:?}, the {under:?} of its parent, depth {depth}, {off:?} off, notch {deleted}: {why}")); continue }
+        };
         let name = |d: &Document, id: ItemId| d.item(id).unwrap().name.clone();
-        let label = format!("{divider:?}, depth {depth}, {off:?} off on {}'s path, {} deleted",
+        let label = format!("{divider:?}, the {under:?} of its parent, depth {depth}, {off:?} off on {}'s path, {} deleted",
             ["A", "B"][kept], name(&d, cuts[deleted]));
         let before = top_volume(&d);
         let piece = cylinder - 2. * notch - pocket - before;
@@ -1337,7 +1351,7 @@ fn a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on() {
             if (volume - by_hand).abs() > 1e-3 { faults.push(format!("{label}: after \"only\", {volume}, by hand {by_hand}")); }
         }
         eprintln!("{label} (enters at its {place}): {:?}; after \"{}\": {after:?}, {volume:.3} mm3", plan.question(), plan.confirm_label());
-    }}}}
+    }}}}}
     for depth in [1, 2] { for place in ["stock", "tool"] {
         if !places.contains(&(depth, place)) { faults.push(format!("no cell at depth {depth} switches off a row the path enters at its {place}")); }
     }}
@@ -1346,7 +1360,7 @@ fn a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on() {
     // Chamfer already fails; Delete on Cut 2 still names the Chamfer, which "only" leaves whole
     // round the rim. A row that is in the document and switched on is taken to make its faces.
     {
-        let (mut d, cuts, paths, _, chamfer) = notch_table_part(Divider::Cut, 1);
+        let (mut d, cuts, paths, _, chamfer) = notch_table_part(Divider::Cut, 1, Place::Tool).unwrap();
         d.set_position(paths[0][0], [50., 10., 0.]);
         let mut all = Document::from_json(&d.to_json()).unwrap();
         let plan = all.plan_deletion(&[cuts[1]], &HashSet::new(), false).unwrap();
@@ -1364,8 +1378,8 @@ fn a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on() {
         eprintln!("clear-miss (the limit): {:?}; after \"only\", {volume:.3} mm3", plan.question());
     }
     eprintln!("{cells} cells, {overcalls} of them overcalls; not made: {not_made:#?}");
-    if overcalls != 8 { faults.push(format!("{overcalls} overcalls, not the 8 listed")); }
-    if cells + not_made.len() != 64 { faults.push(format!("{} cells, not 64", cells + not_made.len())); }
+    if overcalls != 12 { faults.push(format!("{overcalls} overcalls, not the 12 listed")); }
+    if cells + not_made.len() != 128 || cells != 90 { faults.push(format!("{cells} cells and {} not made, not 90 of 128", not_made.len())); }
     if !unnamed.is_empty() { faults.push(format!("an answer leaves a row failed that the question did not name:\n  {}", unnamed.join("\n  "))); }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
