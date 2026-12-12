@@ -16,8 +16,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   why and you can choose another end.
 - A clicked line leaving the arc within 5° of its tangent gets a Tangent too, including
   at the closing corner. Click the two 60 mm sides of the link and the two 15 mm
-  caps for four Tangents and two degrees of freedom. Set Length 1 to 70 mm and
-  Radius 1 to 12 mm. All four joints stay smooth and a 10 mm Extrude measures
+  caps for four Tangents and two degrees of freedom. Add a length dimension to
+  Line 1 and a radius dimension to Arc 1, then set Length 1 to 70 mm and Radius 1
+  to 12 mm. All four joints stay smooth and a 10 mm Extrude measures
   21323.893 mm³.
 - An end too close to the tangent line can cost the preceding side its direction.
   Solid now refuses it before placement. The cue and the click both say “No tangent
@@ -31,7 +32,17 @@ One entry per version: what a user can now do, and what is known not to work yet
   three-point arcs. On v0.34.1 and v0.34.2 the Line chain used three points too.
   The earlier link happened to meet the 5° rule for inferring tangency.
 
-**Known problem.** A tangent arc has no preview before you click its end.
+**Still open**
+
+- A tangent arc has no preview before you click its end.
+- The typed link gets only two Tangents, one at each arc’s start, so changing
+  Length 1 to 70 mm can leave two kinks. To smooth them, remove the Length 2
+  dimension and add Tangent between Arc 1 and Line 2 and between Arc 2 and
+  Line 1 at the close.
+- Near the tangent line, the cue and click use a prediction from the preceding
+  side without asking the solver. After a 30 mm line typed at 37° from a free
+  start, Solid refuses an end 20 mm ahead and 0.005 mm off the line even
+  though the sketch can hold that arc of about 40 m radius.
 
 ## v0.34.3: repairs (in work, not tagged)
 
