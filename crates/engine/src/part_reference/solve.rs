@@ -358,8 +358,8 @@ impl ReferenceSketch {
     /// (`UnheldEnd::merged`, keyed by owner and edge; refgone2 round 5, N-238).
     /// The key is unique: `edges` is one projection of one support body for this sketch, the
     /// edges of every source (a free plane's chosen bodies) side by side in it, so two different
-    /// edges have two indices; another sketch is another owner; and a build keeps a sketch's
-    /// records from its first projection only (`Bindings::project_sketch`).
+    /// edges have two indices; another sketch is another owner; and a sketch projected twice
+    /// in one build is projected onto the same subtree of its recipe (`Bindings::project_sketch`).
     pub(crate) fn unheld_ends(&self, edges: &[ProjectedEdge], owner: u64) -> Vec<crate::UnheldEnd> {
         let others: Vec<&PickName> = self.curves.iter().map(|r| &r.2).collect();
         self.curves.iter().filter(|(_, _, name)| name.corner_first().is_none() && name.faces.len() == 2)
