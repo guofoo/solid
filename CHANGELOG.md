@@ -25,9 +25,15 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   suppressed. Mirror 1 and Mirror 2 repeat nothing while it is"), more are counted ("4 rows
   repeat nothing while it is"). A suppression that leaves no repeat newly idle (the top row
   of a chain, or a row below one already off) says what it said before. Enabling says what
-  it said before. Undo of an enabling and Redo of a suppression say the same, naming the row:
-  "Undo edit to Hole 1. Mirror 1 and Mirror 2 repeat nothing while Hole 1 is suppressed.
-  Selected Hole 1".
+  it said before. Wherever an act leaves a repeat idle that was not idle, or not there,
+  before it, the same words follow its own, naming the row: Undo of an enabling and Redo of
+  a suppression ("Undo edit to Hole 1. Mirror 1 and Mirror 2 repeat nothing while Hole 1 is
+  suppressed. Selected Hole 1"), Undo of the deletion of an idle repeat ("Undo deletion of
+  Mirror 2. Mirror 2 repeats nothing while Hole 2 is suppressed. Selected Mirror 2"; Redo of
+  the deletion says nothing of the row that is gone), Roll Forward past idle repeats
+  ("Rolled forward to the whole part. Mirror 1 and Mirror 2 repeat nothing while Hole 2 is
+  suppressed") and Whole body unticked on a repeat of a row that is off ("Repeating the
+  feature on its body. Mirror 2 repeats nothing while Hole 2 is suppressed").
 - It is not health (N-203): the designer switched the seed off, as "(suppressed)" is their
   choice, so the bar does not say it at every take and it is not one of the bar's three
   notices. Selecting the row says "Selected Mirror 1" alone.
@@ -43,12 +49,14 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   Cut and a boss as seed, by Mirrors and by Linear Patterns, the seed or the middle row
   off): every row's caption at every take, the panel, the receipt, the bar at a rename and
   its Undo, and enabled again the captions and the saved bytes as before; a receipt table
-  (one, two, three, four counted, a chain, none, Undo and Redo); the session's three parts
+  (one, two, three, four counted, a chain, none, Undo and Redo; Undo and Redo of a deletion;
+  Roll Forward; Whole body unticked); a part whose failed row is left out beside an idle
+  repeat, whose sentence is `main`'s; the session's three parts
   through the panel's Suppressed box (link 20318.584 and 21323.893; shaft 28279.782 and
   29374.939; flange 103329.314 and 113745.579, the session's hand figure without the six
   counterbores); the model's `seed_off` cells, which name the row beside `repeats_nothing`;
-  and the status table's oracle, which treats the mark as it treats "(suppressed)" and reads
-  any other mark on a repeat that carries no count as a notice.
+  and the status table's oracle, which treats the mark as it treats "(suppressed)" and names
+  a repeat with nothing to repeat that is not marked so.
 
 ## v0.34.3: repairs (in work, not tagged)
 
