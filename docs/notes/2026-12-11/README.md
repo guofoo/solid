@@ -183,3 +183,24 @@ their start, and it reset on the 11th at 13:00.
   longer opens). Sent to the engineer.
 - `port1`'s whole suite at this time: in the app's unit tests, 654 passed, 1 failed (its
   word).
+
+## State at 19:27 by the clock: review AM of `close2` not clean (N-191); the branch is back with its Codex engineer
+
+- **Review AM** (Opus 5.5, ended about 19:25): `review-am-close2.md`, its hand-back word
+  for word (it could not write a file; its probes are in the scratchpad's `reviewAM/`).
+  Not clean on one finding: on AK-3's own chains the commit drops the typed length of the
+  side that swings under "follows from the close", which is false (three freedoms where
+  there were two; the first edit then leans the side 7.5 degrees). **v0.34.2 as tagged
+  does the same one to four pixels off the row.** Otherwise as N-182 asked: 32,764
+  closes, none moved unsaid.
+- **N-191:** a trade only where it adds no freedom; never under the swing; otherwise not
+  squared and said. Follow-up to the engineer: `close2-codex-followup-1.txt`.
+- **`close2`, second round:** the same Codex session resumed at 19:28 (my task
+  `bpprrv2sk`; `codex exec resume` from the worktree; log `codex/close2/codex2.log`,
+  last message `last2.txt`, report `report2.md`). The second read goes to the same
+  reviewer (agent `a00fd75ecb317e78b`, by a message).
+- **Owed to the record:** the fault of v0.34.2 (rows 406 and 409) goes into v0.34.3's
+  changelog piece with figures from a run on the tagged build; I add a line under the
+  corrections of v0.34.2's entry when those figures are in.
+- **At work, five:** `refgone2`'s engineer (Opus, whole runs), review AL (Codex),
+  `close2`'s engineer (Codex), `port1` (Opus), review AN (Opus).

@@ -1,0 +1,34 @@
+The architect again. Your branch `close2` (head `89f453d0`) was read and run by a reviewer of another kind (review AM). **It is not clean on one finding, and comes back to you on the same branch** (worktree /Users/edwardtan/git/solid-new/.worktrees/v015). Read the review whole first: /Users/edwardtan/git/solid-new/docs/notes/2026-12-11/review-am-close2.md . Its probes and logs are in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAM/ (`act/`, `logs/`, `parts/`, `probe/`; a build of `e2c44c40` in `bin-e2c4/`): read them, do not change them.
+
+What it confirmed: no corner moves unsaid in 32,764 closes; AK-3's cue, receipt and file agree to the digit; your rule-outs as you counted them; the runs.
+
+## The finding (its number 1)
+
+On AK-3's own chains (`alever30-ret`, `alever30-click`, `alever-ret`) the commit now **drops a typed length**: the receipt says "The length of Line 4, 30 mm, follows from the close", and that is false. The sketch has 3 degrees of freedom where `e2c44c40` has 2; Length 2 set to 50 then saves Line 4 at 30.257 mm, leaning 7.5 degrees, where `e2c44c40` keeps it 30 and vertical. The 2 mm script loses its typed 8 the same way. Your cell `n182_the_cue_moves…` (the Swing rows) expects that trade: it is the expectation you changed after the cells first failed ("an exact close trades a length"). **The cell was right the first time and the code was wrong.** The reviewer also found that `e2c44c40` (which is v0.34.2 as tagged) already does this where the Alt pointer is 1 to 4 pixels off the row (its rows 406 and 409).
+
+## The ruling (decision N-191; it follows from N-177 (b), N-168 (3) and N-181 (1), which you have read)
+
+1. **A trade is taken only where it is true.** A typed length is left out, and "follows from the close" is said, only where leaving it out adds no freedom: the freedom of the sketch as committed with the trade is not greater than its freedom with that length kept and the closing direction held (the trial that holds both is one the commit already makes). Where the trade would add a freedom, it is not taken. This holds wherever the commit trades, not only at AK-3's row.
+2. **Under (b), the swing, the typed length of the side that swings is the one thing (b) keeps** (N-177 (b): "the typed length is kept and the pointer's direction gives way"). It is never the length that gives way.
+3. **Where the closing direction then cannot be kept with the length kept** (N-182's check: the trial that holds both does not save every corner within what reads as nothing of where it was drawn, after (b)'s said move): the close is not squared, no corner moves, the length stays, and it is said in (d)'s words. At the row where the circle of the typed length only touches the closing axis this is the expected answer: a truthful "was not squared" there is right, and a squared side bought with the designer's typed 30 is wrong.
+4. **No older answer that is true changes.** The rectangle, the L, the shaft, the leaning wall and every other cell where a length gives way today and adds no freedom stay as they are.
+
+## What to do
+
+1. First, by runs, before changing anything: replay the reviewer's three scripts and its rows 406 and 409 on your head and on the frozen v0.34.2 build (/private/tmp/claude-501/s/283008210176/scratchpad/main-bin-v0.34.2/), and write down for each: the cue, the receipt, the freedom the panel shows, the saved corners, and what Length 2 set to 50 (or the script's own first edit) then saves. That table is the test of the repair and goes in your report.
+2. The repair, as ruled. One function still answers for the cue, the click and Return.
+3. The cells. **A column on every row of the close's tables: the freedom after the commit, against the freedom with every typed length kept**; and on every row where a length was typed and kept, the first edit after the close (a neighbouring length changed) with the saved figure against a hand figure. The Swing rows' expectations go back to what the ruling gives; list every expectation you change, old and new, and say for each which ruling makes the new one right. The ruling taken out (trade wherever the old code traded) fails the Swing rows and rows 406 and 409 by their freedom and by their first edit.
+4. The reviewer's finding 3: a cell that fails when the click receipt's new note is taken out; a cell through the window's click path that fails when the old-points check is taken out.
+5. The reviewer's finding 2, and the record: in your changelog piece under v0.34.3, the "Known limit" said as widely as it is (every kind of chain where the cue says vertical and the receipt says not squared: the reviewer counted 240 of 32,764 on its grid, each of them said); and a sentence that **v0.34.2 as tagged traded a typed length under a false sentence** where the Alt pointer was 1 to 4 pixels off the row, with the steps and the figures from your run of step 1, repaired here. v0.34.2's own entry stays word for word as on `main` (merge `main` first: its entry has gained the grade and corrections since you branched).
+
+## The platform, changed since your run
+
+You built in a private copy against a private archive of the old platform, which was right. Since then every worktree's `../mp` (the link /Users/edwardtan/git/solid-new/.worktrees/mp) points to a copy of that same old platform (makepad `15cf31c3a`), with file times of 15:03 today, so **building in your worktree works again** and rebuilds the platform's crates once. Either way is acceptable; say which you used. Do not build against the owner's checkout.
+
+## Rules, as before (every one of your first brief's rules still binds)
+
+Edit files only in your worktree and your report folder (/private/tmp/claude-501/s/283008210176/scratchpad/codex/close2/); commit on `close2` with the configured identity; never `main`, never push, never rewrite history. The app only hidden, with private data and lock folders and a file path; stopped only by the remote client's `quit`; never kill or pkill; the binary has no `--help`. Never type `patch`. No network, no installs. One heavy run at a time on a machine under heavy load (60 to 90 on 18 cores): narrow tests while you work, the whole runs once on the final head (the app's whole crate, the 34 demos, the model's two file tests). A rule-out only in a private copy. Write the head's hash into `head.txt` in your report folder the moment the code and its cells are committed.
+
+## Hand back
+
+Write your report to /private/tmp/claude-501/s/283008210176/scratchpad/codex/close2/report2.md and give the same as your final message, at most 250 words, **Can this be merged** first; the table of step 1 before and after; the commits; every expectation changed, old and new; the ruling taken out and what fails; the two cells of finding 3 and what each fails without; the runs with counts and the head each ran on; what you did not run; what is open.
