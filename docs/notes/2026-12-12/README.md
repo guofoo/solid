@@ -638,3 +638,17 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   Left for after the release check: the run-on edge's name (a field of the engine's
   build error), the panel's "1 edge", the bar's three-line cap and its table, whole runs.
 - **At work, two:** `testtime1` stage 2, review AQ (Codex), to stop at 15:30.
+
+## State at 15:29 by the clock: the release check of v0.34.3 is running alone (N-244)
+
+- **Release check:** started at 15:28:16 on `f5743f34` in `.worktrees/gate`; my task
+  `b1i3w6gf6`; `scratchpad/gate/v0.34.3/` (`check.out`, `build.log`, `tests.log`,
+  `demos.log`, `volumes.log`). **No worker is started until it has ended.**
+- **`testtime1`, stage 2** (Codex; 13:32 to 15:19): `testtime1-handback-codex-2.md`,
+  `testtime1-stage2-table.md`. Head `b3bed562`. CPU down 53 per cent on six tests; wall
+  time unchanged; the takes differ (and differ between two old runs).
+- **Review AQ of `port1`** (Codex; 10:55 to 15:27): `review-aq-port1.md`,
+  `review-aq-port1-lines.tsv.txt`, `review-aq-port1-runs.tsv.txt`. Not clean.
+- **At work: none.** Waiting for the check: `refgone2` Part B and review AL's fifth read of
+  Part A; `arc1` round 4 (`arc1-codex-followup-3.txt`, not sent); `seed1` round 3's rest;
+  `smalls2`'s rest; `testtime1`'s repetitions and whole runs; `port1`'s next round.
