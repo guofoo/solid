@@ -13,6 +13,13 @@ length first, then direction. It keeps a size only if it can hold and removes a 
 The receipt that ends the chain says which sizes were left out, including any the
 sketch could not hold with the join.
 
+When the chain closes, Line tries the closing direction and checks whether it can
+replace a typed length before it tries the joined side’s sizes. Starting on a free
+sketch point brings the free points connected to it into that check. With 32 free
+points the check can take all 64 drags. With 33 it keeps the length and says the
+closing side “was not squared”. A typed end that joins an existing sketch point
+ends the line there.
+
 On Front, click from (-60, -40) through (-30, -40) to (-30, -20), press Escape, then
 start a Line at (-60, -40) and enter `36.0555 33.69`. Return says “Joined at (-30, -20).
 Segment 36.056 mm at 33.69 degrees. Closed outline”. Extrude at 10 mm gives 3000 mm³.
