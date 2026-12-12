@@ -508,3 +508,11 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   15:30 with what is done; resumed after the release check.
 - **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
   (Codex).
+
+## State at 12:51 by the clock: `seed1`'s first hand-back; four points back to it (N-234)
+
+- **`seed1`** (Opus; 12:20 to about 12:49): `seed1-handback-opus-1.md`. Head `8e62f22c`.
+  Resumed at 12:51 for four points (a cell for its `health.rs` line; Undo of a deletion;
+  the oracle of the status tables, which it widened beyond its ruling; the hidden window).
+- **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
