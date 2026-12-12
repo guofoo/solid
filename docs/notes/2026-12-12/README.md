@@ -143,3 +143,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - `refgone2`: the oracle's commit is in (`84661d0c`); its whole run is going.
   `close2`: the third round's whole run passed; its hand-back has not come.
   `port1`: the final run is in the app's last tests (started 01:00).
+
+## State at 04:16 by the clock: `close2`'s third round handed back; third read started (N-207)
+
+- **`close2`** (Codex) ended at 04:14: `close2-handback-codex-3.md` (with its run
+  timings). Head `b7aad797`.
+- **Review AM, third read** (the same Opus reviewer, resumed at 04:16; worktree `reviewA`
+  moved to `b7aad797`): asked for the cost of the new probe and its thread, a true trade
+  refused by a failed probe, freedoms off the axes, the scale; no whole run of the app's
+  crate (N-206).
+- **At work, five:** `refgone2`'s engineer, `port1`, reviews AO, AP and AM (all Opus).
+  No Codex worker is running: the next two places (the port's review, `refgone2`'s second
+  read) are Codex's, and `testtime1`, `seed1` and `smalls2` are divided when they start.
