@@ -64,7 +64,9 @@ run on its branch by an engineer who did not write it before it merges (decision
   row's command, once, after that command's receipt and by the row's name ("Renamed to
   Datum. Sketch 4: ... Fillet 1: The edge Extrude 1 edge ..."), at every take for as long as it
   stands; in the receipt of the row's own command, its selection or Edges, once, and not
-  again after it (with `main`'s status merged in, entering Edges said it twice). The slot's sketch, "... where it was picked; the
+  again after it (with `main`'s status merged in, entering Edges said it twice). It is one of
+  the bar's three notices with every other short one, in the tree's order: a fourth is counted
+  ("1 more row has a notice"), whichever kind it is (N-201). The slot's sketch, "... where it was picked; the
   edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same
   edge to keep it as it is now". The same for G1 (44 mm, "no longer ends at the side of
   Extrude 2 along Circle 1") and for a boss's rim on a web made wider than the boss (review
