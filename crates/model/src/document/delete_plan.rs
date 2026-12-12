@@ -109,7 +109,8 @@ impl DeletePlan {
 /// left out: when they go, the face is whole.
 ///
 /// `gone`, where a deletion is being planned: whether a row goes with the answer, or makes no
-/// face of the build already (`Document::makes_faces`: deleted before, or switched off). A rim of
+/// face of the build already (`Document::makes_faces`: deleted before, switched off, or a tool of a
+/// switched-off row; the stock of a switched-off row is live, N-223). A rim of
 /// one feature (`Document::rim_of_one_feature`) is whole again, and found whole (N-142), only
 /// once every row at its stored ends is gone: its ends then hold nothing (a maker of an end
 /// that is no longer a live row does not hold the rim split: review AL's second read, finding
@@ -300,19 +301,22 @@ impl Document {
         order
     }
 
-    /// Whether row `id` makes faces of the build, as far as the document says: it is in the
-    /// document, it is not switched off, and no row it is taken into is switched off where that
-    /// row passes on only its first input (a switched-off row passes its stock through and drops
-    /// its tools, as `history_recipe` builds it). A row rolled back is the window's to know, not
-    /// the document's.
-    fn makes_faces(&self, mut id: ItemId) -> bool {
-        loop {
-            let Some(item) = self.item(id) else { return false };
-            if item.suppressed { return false; }
-            let Some(parent) = self.parent_of(id).and_then(|p| self.item(p)) else { return true };
-            if parent.suppressed && parent.input_ids().next() != Some(&id) { return false; }
-            id = parent.id;
+    /// Whether row `id` may make faces of the build: false only where it certainly makes none
+    /// (the ruling on review AL's third read, N-223): it is no longer in the document; it is
+    /// itself switched off; or it is a tool, not the stock, of a switched-off row at any depth
+    /// above it. A switched-off row passes its stock on and drops its tools, as `history_recipe`
+    /// builds it, so the stock of a switched-off row is live, and the walk goes on up past it
+    /// without reading its own switch. A row rolled back is live: the document does not know
+    /// the bar, and the rows after it come back on Roll Forward.
+    fn makes_faces(&self, id: ItemId) -> bool {
+        let Some(item) = self.item(id) else { return false };
+        if item.suppressed { return false; }
+        let mut row = id;
+        while let Some(parent) = self.parent_of(row).and_then(|p| self.item(p)) {
+            if parent.suppressed && parent.input_ids().next() != Some(&row) { return false; }
+            row = parent.id;
         }
+        true
     }
 
     fn top_of(&self, id: ItemId) -> ItemId {
