@@ -523,12 +523,19 @@ second click takes the nearest other point within reach.
 **Found by hand on this build, not repaired** (the fourteenth by-hand session, on `main`
 before the tag, decision N-231; every volume it read, about 40, was its hand figure)
 
-- After a Cut splits an edge that a Fillet was picked on, the Fillet fails with “has
-  split”, and Edges says of the saved pick that “it stays as saved until Take Away Lost
-  takes it out”. Click one of the two pieces and the saved pick is taken as the other
-  piece at once: the panel reads “2 edges”, and Return rounds both. It is said, in the
-  panel and in the receipt, but the designer clicked one piece. Being looked into with
-  `refgone2`'s fourth read.
+- **A step back from v0.34.2.** After a Cut splits an edge that a Fillet was picked on,
+  the Fillet fails with “has split”, and Edges says of the saved pick that “it stays as
+  saved until Take Away Lost takes it out”. That sentence is false here: click one of
+  the two pieces and the saved pick is taken as the other piece at once, the panel reads
+  “2 edges”, Take Away Lost is no longer offered, and Return rounds both (36105.889 mm³
+  on the session's part, where the one piece clicked gives 36132.843). It is said, in
+  the panel and in the receipt, but the designer clicked one piece. To round one piece
+  alone, click the other, lit piece away before Return. It comes from this version's
+  own rule for finding an edge again (an edge that another pick of the row is found as
+  is not a candidate: decision N-135, point 5), which takes a click made after the split
+  for a pick that stood beside the saved one; v0.34.2 leaves the saved pick lost.
+  Traced by `refgone2`'s fourth read to the commit that built the rule; repaired in
+  v0.34.4 (decision N-238).
 - A feature cannot be put between a Hole and the Pattern that repeats it. Rolled back to
   before the Pattern, a sketch on a face is taken, and its Extrude Cut is then refused
   (“Linear Pattern 1 repeats this feature. Insert before its seed or after Linear

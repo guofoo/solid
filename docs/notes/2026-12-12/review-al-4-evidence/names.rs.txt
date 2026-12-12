@@ -1,0 +1,43 @@
+#[test]
+fn read_names(){
+ let p=PathBuf::from(std::env::var("S").unwrap());
+ let mut counts=[0usize;9];
+ for path in std::fs::read_to_string(p.join("all.txt")).unwrap().lines(){
+   let f=p.parent().unwrap().join("review4-src").join(path);
+   let d=Document::open(&f).unwrap();counts[0]+=1;
+   for item in d.items(){
+    for (i,n) in item.pick_names.iter().enumerate(){
+     let Some(n)=n else{continue;};counts[1]+=1;
+     let two=n.corner_first().is_none() && matches!(&n.faces[..],[a,b] if a.item!=b.item);
+     if two{counts[2]+=1;}
+     let raw=d.lost_words(Some(n),[0.;3],"is gone");
+     if raw.contains("saved as") || raw.contains("saved with no") {counts[3]+=1;eprintln!("FALLBACK {path} {} {raw}",item.name);}
+     if n.description.contains('"'){counts[4]+=1;eprintln!("QUOTE {path} {} {:?}",item.name,n.description);}
+     if n.description.is_empty(){counts[5]+=1;}
+     if let Some(e)=d.finish_edges(item.id){
+       counts[6]+=1;
+       let named=e.names[i].as_ref().unwrap();
+       let line=d.lost_words(Some(named),e.points[i],"is gone");
+       if line.contains("saved as") || line.contains("saved with no"){counts[7]+=1;eprintln!("SAVED {path} {} {line}",item.name);}
+       if line.matches("(owner removed)").count()>1||line.matches('"').count()>2||line.contains("The the ")||line.contains("The edge the edge between")||!line.ends_with(" is gone")||raw!=line{
+         counts[8]+=1;eprintln!("FLAG {path} {} {raw} => {line}",item.name);
+       }
+     }
+    }
+   }
+ }
+ eprintln!("COUNTS {counts:?}");
+}
+#[test]
+fn read_empties(){
+ for (tag,desc) in [("empty",""),("quotation","edge at \"Head\" / wall"),("suffix","the edge between Box and Hole (owner removed)")]{
+  let mut d=fixture("old-after.solid");
+  let id=by_name(&d,"Chamfer 1");let mut n=d.item(id).unwrap().pick_names[0].clone().unwrap();n.description=desc.into();d.set_pick_names(id,vec![Some(n)]);
+  export_case(&mut d,tag);
+  let d=Document::open(&PathBuf::from(std::env::var("S").unwrap()).join("parts").join(format!("{tag}.solid"))).unwrap();
+  let e=d.finish_edges(id).unwrap();
+  let raw=d.lost_words(d.item(id).unwrap().pick_names[0].as_ref(),e.points[0],"is gone");
+  let line=d.lost_words(e.names[0].as_ref(),e.points[0],"is gone");
+  eprintln!("COMPARE {tag} raw={raw:?} Edges={line:?}");
+ }
+}

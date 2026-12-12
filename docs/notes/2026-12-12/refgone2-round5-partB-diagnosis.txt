@@ -1,0 +1,8 @@
+Part B diagnosis (2026-12-12, on refgone2 at 835aa928, reviewer's d-frozen-lower/first/split.solid, probe zz_probe_split.rs + SOLID_PROBE instrumentation in a restored tree; output probe-split.txt)
+- Fillet 1's one saved pick: "Extrude 1 edge (Line 2 / end)", faces [Extrude 1 side Curve 2, Extrude 1 top], ends = [] (a whole straight edge keeps no ends).
+- After the Cut, two pieces between those faces: display edge 9 (15 mm, ends Extrude1 side C1 / Extrude2 side C1) and 13 (14 mm, ends Extrude1 side C4 / Extrude2 side C3).
+- Both pass `literal` (same_ends: "a name stored without ends takes any"); kept=[9,13]; ends_hold, telling_at trivially true (telling=[]); not whole, not own_whole.
+- Alone (others=1): taken={} -> two free -> nearness does not decide -> Split ("has split"), as the row says.
+- With the click on 9 added to the set (Edges passes added picks as `others` to Mesh::stored_edges): taken={9} by the click's own ends -> free=[13] -> Found(13). With 13 clicked, Found(9). That is the reviewer's trace, N-135 point 5.
+- The clicked piece is among the lost pick's candidates (both pieces are); the row as saved is not resolved by point 5 (Split). Premise of ruling 2 holds.
+- engine does not tell the app a lost pick's candidates: StoredEdge::Lost(LostAs::Split) carries no list (LostAs = Gone | Split | Changed).

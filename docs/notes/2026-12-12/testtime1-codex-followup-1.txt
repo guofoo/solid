@@ -1,0 +1,32 @@
+Stage 2 of `testtime1`, ruled by the architect on your stage 1 table (decision N-236): **the first candidate alone. The test harness waits for the workers' notices instead of spinning. Candidates 2 and 3 are not started.**
+
+## Why this one, and why alone
+
+- Your table: 12,351.67 CPU seconds in rounds where the take changed nothing and in the measured wait paths, 2.28 thousand million unchanged rounds; and the spinning competes with the geometry workers for cores, so the wall time should fall by more than the CPU.
+- It changes **how the harness waits and nothing the application computes**. Every exact build still runs, every cell still starts from its own document. That is the property the other two candidates do not have: a remembered exact answer arrives at once, and several tables exist to check what the status says **while** a build is pending; a copied starting state shares what a cell is supposed to own. They are ruled on after your second table, with this change in.
+
+## What must hold (each is a line of your hand-back)
+
+1. **No test's name, cell, oracle or assertion changes.** The 1,132 names are the same list. The status tables judge the same takes in the same order: the first poll, every take that changes something, every oracle check, the gates' order, the final drain.
+2. **The project's rule on waits** (`AGENTS.md`, "Checking the running app"; decision N-078): a test waits for something it can observe, up to the seconds in `tools/gate/hang-seconds`, and names what it was waiting for if that runs out; no sleep used as a wait, no shorter deadline, no assertion on elapsed time. A blocking wait on a notice with that deadline is inside the rule. A sleep of a few milliseconds in a loop is not.
+3. **Where the change lives.** In the test harness. If a worker has to tell the harness that it has answered, say exactly what was added outside `#[cfg(test)]` code, why it cannot be inside it, and that a release build of the app neither contains it nor behaves differently (the application's own loop is not changed; rule 4, the UI thread never blocks, is about the app and is untouched).
+4. **"Nothing happens" stays meaningful.** Some tests take a number of rounds to see that a status does **not** change, or that a transient does not appear. List every such place (by reading: the loops your counters called "unchanged") and say for each what it becomes: a wait for the next notice that then asserts no change, a bounded count of real events, or left as it is. A test that used to observe a transient between two polls and now sleeps past it is a lost cell: that is a finding, not a saving.
+5. **A missed wake is a named timeout.** Take one notice out (a rule-out, in a private copy): the test that depends on it fails at the deadline naming what it waited for. It does not hang past the deadline, and it does not pass.
+6. **Equivalence, shown and not argued.** With your counters, record for each test of the three status modules a digest of what the oracle saw: for every meaningful take, the take's index, the status line, the tree's captions. Before and after must be identical, test by test. Today for your three costliest status tests and three chosen from the middle of the table; for the whole of the three modules after the release check.
+7. **The measurement again**, same form as stage 1: today the same six tests before and after (CPU seconds user and system, real seconds, yields, unchanged rounds), each run twice; the whole crate after the release check.
+
+## First
+
+`git merge main` (your base is `c3f1a445`; `main` has gained two merged branches in the sketch tools and their tests since, and documents). Your counters stay behind their switch, off by default.
+
+**Other work that touches the same tests, so that you do not collide:** a branch in review (`seed1`) adds cells to `app/src/refresh/tests/seed_off.rs` and changes two functions of the oracle in `app/src/refresh/tests/health_table/notices.rs` (`panel_warning` and `check`). Keep your change to the wait and the round loop; if you must touch `notices.rs`, touch only how it waits.
+
+## The hour
+
+A release check runs alone on this machine this afternoon and waits for every worker. **Hand back by 15:30 by `date`** with what is done by then: tree clean, nothing of yours running, everything committed on `testtime1`. You are resumed after the check for the whole runs. Order the work so that a design that does not hold shows early: items 4 and 5 before the long measurements.
+
+Four threads on every cargo command, as before (`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`). The rules of your first brief stand, all of them (your worktree and your report folder only; commits on `testtime1` only; the app only hidden with private folders and a file path, ended with the remote's `quit`; the binary has no `--help`; never `patch`, `log`, `ni`, `ns`, `nrb`, `nrd`; no network; nothing detached; a rule-out never in the tree a run builds from; times from `date`, figures from a command's output).
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/testtime1/report2.md and `table2.md` beside it, and give as your final message, at most 300 words: the design in four lines (what the harness waits on, where the notice comes from, what was added outside test code); items 1 to 5 each in a line or two (the list of item 4 with its count; the rule-out of item 5); item 6 for the six tests (identical or not, and where not); item 7's figures; what is not done; what you did not run; the head.

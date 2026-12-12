@@ -1,0 +1,14 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -293,6 +293,11 @@
+             if record.ends_elsewhere() { out.elsewhere += 1; } else { out.gone += 1; }
+             out.sentences.push(words);
+         }
++        out.sentences.clear();
++        for record in ends {
++            let Some(words) = self.unheld_end_words(record,built) else { continue };
++            if !out.sentences.contains(&words) {out.sentences.push(words);}
++        }
+         out
+     }
+ }

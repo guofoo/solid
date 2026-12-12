@@ -500,3 +500,99 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `points1b`.
 - **At work, four:** `testtime1`, review AQ, `arc1` round 3, review AL (all Codex). One
   place free, for an Opus worker.
+
+## State at 12:20 by the clock: `seed1` started (N-233)
+
+- **`seed1`** (Opus engineer, started at 12:20): `.worktrees/v016`, branch `seed1` from
+  `main` `182f07a2`; brief `seed1-brief.md`; scratch `scratchpad/seed1/`. Hands back by
+  15:30 with what is done; resumed after the release check.
+- **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
+
+## State at 12:51 by the clock: `seed1`'s first hand-back; four points back to it (N-234)
+
+- **`seed1`** (Opus; 12:20 to about 12:49): `seed1-handback-opus-1.md`. Head `8e62f22c`.
+  Resumed at 12:51 for four points (a cell for its `health.rs` line; Undo of a deletion;
+  the oracle of the status tables, which it widened beyond its ruling; the hidden window).
+- **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
+
+## State at 13:27 by the clock: `arc1` round 3 handed back and in its third read (N-235)
+
+- **`arc1`, round 3** (Codex; 11:28 to 13:26): `arc1-handback-codex-3.md`,
+  `arc1-round3-test-files3.diff.txt`, `-rules3.txt.txt`, `-r3-cut.txt.txt`,
+  `-families3-head.txt` (the first 20 kB of 551 kB). Head `5ca7f45c`. The app without the
+  status tables 1,103; the engine 459; the model 861; 34 demos.
+- **Third read:** review AP (Opus, resumed at 13:27), `.worktrees/v019` at the trial merge
+  `1adb4b3e` (`main` `c5f17a8c` and `5ca7f45c`). Stops at 15:30.
+- **At work, five:** `seed1`, review AP (Opus); `testtime1`, review AQ, review AL (Codex).
+
+## State at 13:33 by the clock: `testtime1` stage 1 in; stage 2 ruled and started (N-236)
+
+- **`testtime1`, stage 1** (Codex; 09:48 to 13:31): `testtime1-handback-codex-1.md`,
+  `testtime1-stage1-table.md`. Head `cae3aa1e`. 30,609 CPU seconds; 86 per cent in the
+  three status modules; 12,352 s spinning in waits.
+- **Stage 2** (the same Codex session, resumed at 13:32): `testtime1-codex-followup-1.txt`:
+  the harness waits for the workers' notices; my task `bkytsqkaw`; outputs `last2.txt`,
+  `report2.md`, `table2.md` in `codex/testtime1/`. Hands back by 15:30; whole runs after
+  the release check.
+- **At work, five:** `seed1`, review AP (Opus); `testtime1` stage 2, review AQ, review AL
+  (Codex).
+
+## State at 13:39 by the clock: `seed1` second hand-back; review AR started (N-237)
+
+- **`seed1`, second round** (Opus; 12:51 to about 13:36): `seed1-handback-opus-2.md`,
+  `seed1-c-link-mark.png`. Head `4ca50850`.
+- **Review AR** (a fresh Codex session, `01a26c31-d76f-7221-ad2d-64c207db7621`, started at 13:38):
+  `.worktrees/reviewA` at the trial merge `ea796de0`; my task `buknj6vt1`; prompt
+  `review-ar-seed1-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/review-seed1/`. Stops at 15:30.
+- **At work, five:** review AP (Opus); `testtime1` stage 2, review AQ, review AL, review AR
+  (Codex).
+
+## State at 13:50 by the clock: review AL's fourth read not clean; a fresh engineer on `refgone2` (N-238)
+
+- **Review AL, fourth read** (Codex; 12:13 to 13:44): `review-al-refgone2-fourth-read.md`
+  (its message and whole report), `review-al-4-evidence/` (nineteen probes as `.txt`,
+  thirteen parts as `.solid.unchecked`). Not clean: repeated sentences for a sketch's
+  lines and for two edges that read alike; an empty saved description misquoted; two
+  clauses no cell holds. The split edge traced to `8d18ccc2` (N-135, point 5).
+- **Round 5:** a fresh Opus engineer, started at 13:50, `.worktrees/refgone2`, brief
+  `refgone2-round5-brief.md`, folder `scratchpad/refgone3/`. Part A (the three designs)
+  today, Part B (the split edge) after the release check. Stops at 15:30.
+- **`CHANGELOG.md`:** the by-hand bullet on the split edge corrected (a step back from
+  v0.34.2; the false sentence; the way to one piece).
+- **At work, five:** review AP, `refgone2` round 5 (Opus); `testtime1` stage 2, review AQ,
+  review AR (Codex).
+
+## State at 13:55 by the clock: `arc1`'s third read clean; `smalls2` started (N-239)
+
+- **Review AP, third read of `arc1`** (Opus; 13:27 to 13:53): `review-ap-arc1-third-read.md`,
+  `review-ap-arc1-third-read-figures.txt`. Clean in what it ran. `arc1` merges after
+  v0.34.3's tag, after a short round 4: `arc1-codex-followup-3.txt` (written, **not yet
+  sent**: it waits for a Codex place after the release check).
+- **`smalls2`** (Opus engineer, started at 13:55): `.worktrees/tester`, branch `smalls2`
+  from `main` `0881881c`; brief `smalls2-brief.md` with today's section; folder
+  `scratchpad/smalls2/`. Stops at 15:30.
+- **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
+  review AR (Codex).
+
+## State at 14:35 by the clock: `refgone2` round 5, first hand-back; four gaps back (N-240)
+
+- **`refgone2`, round 5** (Opus; 13:50 to 14:33): `refgone2-handback-opus-5.md`,
+  `refgone2-round5-partB-diagnosis.txt`. Head `835aa928`. Resumed at 14:35 for four
+  gaps (a sketch's records from its first projection only: evidence and a cell; the guard
+  by selection; Take Away Lost's words; the file tests) and one question (why the saved
+  pick has no stored ends). Stops at 15:30.
+- **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
+  review AR (Codex).
+
+## State at 14:40 by the clock: `smalls2`'s first slice; rulings on B and D.11 (N-241)
+
+- **`smalls2`** (Opus; 13:55 to 14:39): `smalls2-handback-opus-1.md`, frames
+  `smalls2-a4-panel-fit.png`, `smalls2-a5-tree-ellipsis.png`, `smalls2-a7-bar-wrap.png`,
+  the cause `smalls2-a-cause.txt`. Head `e9de24af`. Resumed at 14:40 for B (the edge by the
+  engine's name), D.11 (the refusal at Sketch on Face) and the proof that a one-line
+  status moves nothing. Stops at 15:30.
+- **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
+  review AR (Codex).

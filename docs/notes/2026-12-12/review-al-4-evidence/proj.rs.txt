@@ -1,0 +1,34 @@
+#[test]
+fn read_projected(){
+ use solid_engine::Engine;
+ let here=PathBuf::from(std::env::var("S").unwrap()).join("parts");
+ for (tag,two,how) in [("sk-three",true,0),("sk-same",false,0),("sk-gone",true,1)] {
+  let mut d=Document::open(&here.join("trikind-start.solid")).unwrap();
+  let f=by_name(&d,"Fillet 1");let base=by_name(&d,"Cut 1");let s2=by_name(&d,"Sketch 2");
+  let names=d.item(f).unwrap().pick_names.clone();assert!(d.release(f));
+  if !two {d.sketch_remove_curve(s2,circle_at(&d,s2,-20.)).unwrap();}
+  let mut engine=MeshEngine::new();
+  let mesh=engine.build(&d.tagged_solid_of(base).unwrap()).unwrap();
+  let i=mesh.face_at([0.,0.,20.],[0.,0.,1.]).unwrap() as usize;
+  let (name, grid, plane)=mesh.sketch_support(i).unwrap();
+  let frame=mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+  let edges=mesh.project_edges(&name,frame).unwrap();
+  let sources=edges.iter().filter(|e|e.name.faces==names[0].as_ref().unwrap().faces && e.unique).cloned().collect::<Vec<_>>();
+  eprintln!("SOURCE {tag} {} {:?}",sources.len(),sources.iter().map(|e|e.curve).collect::<Vec<_>>());
+  if sources.len()<2{continue;}
+  let sk=d.add_sketch(plane);
+  d.attach_sketch(sk,base,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+  d.sketch_add(sk,Outline::Circle{center:[0.,0.],radius:2.}).unwrap();
+  let cv=d.convert_edges(sk,&sources,true);eprintln!("ADDED {tag} {cv:?}");if cv.is_err(){continue;}
+  d.extrude_on_body(CombineMode::Cut,base,sk,-20.).unwrap();
+  export_case(&mut d,&format!("{tag}-start"));
+  let g=geometry(&d,s2);
+  let Curve::Circle{center,..}=crv(&g,circle_at(&d,s2,20.)) else {panic!()};
+  if how==1{d.sketch_add(s2,Outline::Circle{center:[20.,0.],radius:5.}).unwrap();d.sketch_remove_curve(s2,circle_at(&d,s2,20.)).unwrap();}
+  else{d.sketch_move_point(s2,center,[20.,0.]).unwrap();}
+  if two{d.sketch_remove_curve(s2,circle_at(&d,s2,-20.)).unwrap();}
+  export_case(&mut d,tag);
+  let m=engine.build(&d.sketch_plane_query(sk).unwrap()).unwrap();
+  eprintln!("PROJECT {tag} {:?} {:?}",m.sketch_error,d.unheld_words(&m.unheld_ends,true));
+ }
+}
