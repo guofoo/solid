@@ -1,0 +1,102 @@
+You are an engineer on Solid, a 3D CAD application in Rust (read `AGENTS.md` in your worktree first, then this brief). Your piece is `points1b`: two small items that a reviewer's fourth read left on a branch that merged this morning. **You are a fresh engineer on purpose**: the branch had four rounds on one class of fault, and the project's rule is that the next goes to someone who starts from the reviewer's reports and not from its author's context. You are reviewed afterwards by the reviewer who wrote those reports.
+
+## Where you work
+
+- Your worktree: /Users/edwardtan/git/solid-new/.worktrees/v016 , on your own branch `points1b`, cut from `main` at `b68dc9da` today. Commit there, one commit an item, tests with the change they hold.
+- Your report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/points1b (logs, private copies, parts, the app's data and lock folders, your report).
+- The worktree's `target/` is warm and built against the right platform copy (reached through `../mp`, read-only): do **not** run `cargo clean`.
+
+## Read first
+
+1. `AGENTS.md` in your worktree.
+2. In `docs/DECISIONS.md`: N-217, N-219, N-222 and N-227 (the join and its note), N-191, N-213 and N-220 (the close's rule that the join meets).
+3. In `docs/notes/2026-12-12/`: `review-ao-points1-fourth-read.md` (what you repair), `review-ao-points1-third-read.md` and `review-ao-points1-second-read.md` (the class of fault), `points1-handback-codex-4.md` (what the last round did).
+4. The changelog's piece "Joining a typed Line to a point" under v0.34.3 in `CHANGELOG.md`: what the feature does, in the designer's words.
+
+## What the feature is, in four lines
+
+In a sketch, a Line's end typed as length and angle that lands within 0.0005 mm of an existing sketch point is joined to it (`prepare_typed_join` in `app/src/sketch_tools/path.rs`). The joined side's typed sizes are then asked one at a time (`Relations::choose_sizes` in `app/src/sketch_tools/relations.rs`): a size that removes no freedom "follows from the join and was not added"; one the sketch cannot hold "could not be held with the join and was not added". The act that commits the chain says those sentences once: `finish_chain` returns a `DrawingReceipt { words, omissions }` (`app/src/sketch_tools.rs`), and a command that replaces the receipt with its own words adds the omissions from that return value. Tests: `app/src/sketch_tools/join_tests.rs` (`joined_receipts_by_exit`, 124 cells; `no_old_note`, 60; `consecutive_notes`, 15), `joined_close_tests.rs`, `typed_ends_tests.rs`.
+
+## Item 1 (finding D): the corner check in the joined side's loop is held by no test
+
+In `choose_sizes` the closure `holds` (the close's corner check: no corner and no existing sketch point moves by an amount that shows at three decimals in millimetres) is called twice for a joined chain: once before the sizes are asked (`if !holds(chain, &self.inferred, None) { return None; }`) and once for each size the trial accepts (`solved.filter(|_| holds(chain, &self.inferred, None))`). The reviewer took both calls out: 51 tests and 14 probes gave the same result. A check no test holds is either dead or one refactor from gone.
+
+**Ruled by the architect (N-227): the check stays and is held by a cell; it goes only with a proof.** Why it should matter: a join is accepted up to a gap of 0.0005 mm, so a typed length can differ from the joined distance by that much. Where the joined point is free to move only across the side (it sits on a line or a circle that crosses the side at a right angle), holding the typed length moves that point by about sqrt(2 x side x difference): 0.17 mm on a side of 30 mm for 0.0005. The trial accepts the size (it removes a freedom); only the corner check sees that a point moved.
+
+Do this, in this order:
+1. **Measure before you write a test.** Build that pose (and its neighbours: the typed length longer and shorter than the joined distance; the joined point free across the side, free along it, fixed; sides of 3, 30 and 300 mm; the chain open and closed) and print, for each, what the trial returns with the size added and where every point is, with the check and without it.
+2. If there is a pose where the check changes what is committed: **cells built as real documents through the Line tool**, asserting on what was built (the receipt's sentence; the saved file reopened: every point at three decimals where it was drawn, the length not stored; an Extrude's volume against a hand figure where the chain closes). Each of the two calls taken out fails a cell on content; show both rule-outs. If the first call (the one that returns `None`) can never be the one that decides, say what `None` does to the designer's act and either hold it with a cell or take it out with the proof below.
+3. If no pose exists where a call changes the outcome: say which earlier check refuses first, as a generated table over the poses above that would fail if that earlier check were weakened, and take the dead call out. Do not leave a call that nothing holds.
+
+## Item 2: the note where a command commits the chain and its fields go to the worker
+
+The reviewer, from reading only, not reproduced: "Hole commits the chain, then `commit_fields` starts a worker, and `hold_input` drops the omissions." (`hold_input` is in `app/src/deferred_input.rs`.) If so, the sentence naming a size left out is never said on that path, which is the fault of the second read (finding A) on one more exit.
+
+1. **Reproduce it first, on the hidden window**, with a joined chain that leaves a size out (the changelog's example typed as `36.0555 33.69` does), ended by pressing Hole, and by every other command that commits a chain being drawn and can defer its answer: find the list in the code (the callers of `finish_chain` and of whatever returns a `DrawingReceipt`: `commands.rs`, `commands/picking.rs`, `features.rs`, `features/sketch_inputs.rs`, `sections.rs`, `sections/editor.rs`, `sketch_ui.rs`, `sketch_ui/picking.rs`), and find what makes the answer go to the worker (the sketch's size, a field being committed).
+2. If it reproduces: the repair follows N-222. **The note is not state.** It travels inside the thing that is held and replayed (the held input, the pending answer), and is said by the status that answers that act; it is never parked in a field of `State`, `Drawing` or `App` for "the next status" to pick up, which is exactly what finding C was (a stale note said by a later, unrelated command). The table `joined_receipts_by_exit` is generated from the list of exits: add the deferred answer as a dimension of that table, so that every exit is a cell with the answer on the window's thread and a cell with it deferred, each asserting the note said exactly once, and `no_old_note` stays green. The repair taken out fails those cells on content.
+3. If it does not reproduce: say why the path cannot be reached with omissions in hand, and hold that with a cell too.
+
+## Changelog
+
+Do not edit `CHANGELOG.md`. Put in your report, under "Changelog", the sentences a designer needs (what is now said or refused, with one example by figures), and whether the line "Not yet checked (review AO's fourth read, decision N-227)" in v0.34.3's piece can go. The architect places them.
+
+## Runs
+
+- While you work, narrow: `cargo test --release --offline -p solid sketch_tools::` and the test you are on.
+- On the final head, once: `sketch_tools::`, `sketch_ui::`, `tests::seam`, `tests::sources`; the model's two file tests (`cargo test --release --offline -p solid-model --test opens_as_main --test sketch_file_roundtrip`); then the app's crate without its three status-table modules, under `/usr/bin/time -p`: `cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings` (the last run of it on this code: 1,085 passed in 1,056 s). **The three status-table modules are not run by you** (they cost about nine core-hours); list them as not run, and **say from your diff whether any path they drive can change**: they type into a feature's field and read the status, so a change in `deferred_input.rs`, in `commit_fields` or in `App::status` is on their path, and I then have them run after today's release check.
+- The hidden window for item 2's reproduction and for one case of item 1.
+
+## The hour
+
+A release check runs alone on this machine this afternoon and waits for every worker. **Hand back by 15:30 by `date`** with what is done: tree clean, nothing of yours running, everything committed on `points1b`. An item not finished is handed back as not finished, with what you measured.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/points1b/report.md and give as your final message, at most 300 words: for item 1, the table of what you measured in a few lines, the cells by name, and what fails with each call taken out (or the proof and what was removed); for item 2, whether it reproduced, by which steps and with which words on the status, where the note now travels, and what fails with the repair out; the runs with counts and real, user and system times, and the head; the changelog sentences; whether your diff is on the status tables' path; everything you did not run.

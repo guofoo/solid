@@ -436,3 +436,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **v0.34.3 holds now:** `smalls1`, `refgone2` (second read), `close2`, `points1`.
 - **At work, four:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ
   (Codex). One place free, for `points1b`.
+
+## State at 11:23 by the clock: `points1b` started (N-227)
+
+- **`points1b`** (a fresh Codex session, `01a26bb5-55e1-7de1-a900-419302758685`, started at 11:22):
+  `.worktrees/v016`, branch `points1b` from `main` `b68dc9da`; my task `beov1g30t`;
+  prompt `points1b-codex-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/points1b/`. Hands back by 15:30; its review is review AO's.
+- **At work, five:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ,
+  `points1b` (Codex).
