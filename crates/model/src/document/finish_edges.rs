@@ -28,6 +28,17 @@ fn edges(count: usize) -> String {
     if count == 1 { "1 edge".into() } else { format!("{count} edges") }
 }
 
+/// A sentence about an edge, from its words ("Extrude 1 edge (Line 1 / end) ...", "edge at
+/// Extrude 1 top / Extrude 3 Circle 1 ..."): it starts with a fixed word, never with a row's
+/// name made to start one. A row's name is never changed, in case or anything else: "stock"
+/// and "Stock" are two rows, and "étau" keeps its first letter (review AL, finding 2).
+fn edge_sentence(words: &str) -> String {
+    if let Some(rest) = words.strip_prefix("edge at ") { return format!("The edge at {rest}"); }
+    // An edge stored without a name: "the edge through 0, 10, 15".
+    if let Some(rest) = words.strip_prefix("the edge ") { return format!("The edge {rest}"); }
+    format!("The edge {words}")
+}
+
 impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
@@ -65,8 +76,8 @@ impl FinishEdges {
     /// out. `lost` holds each lost edge's name followed by those words.
     pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
-        let mut gone = match more.len() { 0 => first.clone(), 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
-        if let Some(c) = gone.get(..1) { gone.replace_range(..1, &c.to_uppercase()); }
+        let first = edge_sentence(first);
+        let gone = match more.len() { 0 => first, 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
         let stays = if more.is_empty() { "it stays as saved until Take Away Lost takes it out" }
             else { "they stay as saved until Take Away Lost takes them out, one a press" };
         format!("{}: {}. {gone}; {stays}. Click an edge to add it, a lit edge to take it away; Return applies",
@@ -231,9 +242,6 @@ impl Document {
             said.push(format!("{} ended at {} where it was picked, and {which} gone; {done}{now}", edge.description, at.join(" and ")));
         }
         if said.is_empty() { return None; }
-        for sentence in &mut said {
-            if let Some(c) = sentence.get(..1) { let up = c.to_uppercase(); sentence.replace_range(..1, &up); }
-        }
-        Some(said.join(". "))
+        Some(said.iter().map(|s| edge_sentence(s)).collect::<Vec<_>>().join(". "))
     }
 }

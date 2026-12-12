@@ -961,3 +961,119 @@ fn the_table_by_every_route_on_real_documents() {
 }
 
 
+
+/// The part's one body as the history builds it.
+fn top_volume(d: &Document) -> f64 {
+    let root = d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+    d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap().rows[&root].mesh.as_ref().unwrap().volume
+}
+
+/// Review AL, finding 3: a rim of one feature split by other rows. A cylinder of radius 20 and
+/// height 20 about the origin; `notches` boxes 6 mm on a side, each its own Cut, at the top rim
+/// on +X, then +Z, then -X; a 1 mm Chamfer on the rim at 45 degrees between +X and +Z, named
+/// from the build. With one notch the rim is one edge with no ends; with more, the Chamfer is
+/// on the piece between the first two notches, ended by their faces.
+fn notched_rim(notches: usize) -> (Document, Vec<ItemId>, ItemId) {
+    let mut d = Document::new();
+    let stock = d.add(ShapeKind::Cylinder);
+    d.set_shape(stock, Shape::Cylinder { radius: 20., height: 20. });
+    d.set_position(stock, [0.; 3]);
+    let mut body = stock;
+    let mut cuts = vec![];
+    for at in [[20., 10., 0.], [0., 10., 20.], [-20., 10., 0.]].into_iter().take(notches) {
+        let tool = d.add(ShapeKind::Box);
+        d.set_shape(tool, Shape::Box { width: 6., height: 6., depth: 6. });
+        d.set_position(tool, at);
+        body = d.combine(CombineMode::Cut, &[body, tool]).unwrap();
+        cuts.push(body);
+    }
+    let at = [200f64.sqrt(), 10., 200f64.sqrt()];
+    let mesh = build(&d, body).unwrap();
+    let name = mesh.edge_name(mesh.edge_at(at).expect("the rim") as usize).expect("its name");
+    let chamfer = d.chamfer(body, 1., vec![at]).unwrap();
+    d.set_pick_names(chamfer, vec![Some(name)]);
+    (d, cuts, chamfer)
+}
+
+/// Delete's question names every row the answer leaves failed (the architect's ruling on review
+/// AL's finding 3): a rim's ends hold nothing only where the rim is whole after the answer, every
+/// row at its stored ends going; where one stays, the rim stays split and the Chamfer on the
+/// piece is named. Each cell: the question's words, then each answer offered on a copy, with
+/// what is built after it: the rows that fail and the volume against a hand figure.
+#[test]
+fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
+    use std::f64::consts::PI;
+    // By hand: the cylinder; a notch, 3 mm deep under the top and 6 mm across at the rim,
+    // 3 (the integral of sqrt(400 - z^2) from -3 to 3, less 17 x 6); a 1 mm Chamfer round the
+    // whole rim, a 0.5 mm2 triangle about the axis at its centroid, 20 - 1/3 from it.
+    let cylinder = PI * 400. * 20.;
+    let notch = 3. * (3. * 391f64.sqrt() + 400. * 0.15f64.asin() - 17. * 6.);
+    let whole_rim = 0.5 * 2. * PI * (20. - 1. / 3.);
+    let changed = "Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.";
+    // `all_fails`: the Chamfer is left failed after "Delete N" (only the known limit); `after`: the
+    // volume by hand once the Chamfer is rebuilt, or fails passing its body on.
+    struct Cell { name: &'static str, notches: usize, delete: &'static [usize], question: &'static str, all_fails: bool, after: f64 }
+    let cells = [
+        // (i) One notch: the rim is one edge, with no end to hold; deleted, the rim is whole and
+        // the Chamfer is rebuilt round all of it.
+        Cell { name: "(i) one notch, deleted", notches: 1, delete: &[0], question: "Delete Cut 1 together with Box 1?", all_fails: false,
+            after: cylinder - whole_rim },
+        // The two notches that end the piece, both deleted, and no other: whole again, as N-142.
+        Cell { name: "two notches, both deleted", notches: 2, delete: &[0, 1], question: "Delete Cut 1 and Cut 2 together with Box 1 and Box 2?",
+            all_fails: false, after: cylinder - whole_rim },
+        // (ii) Review AL's rim-three: the first of three deleted. The second still ends the
+        // piece, which cannot be found as it was picked: the Chamfer is named.
+        Cell { name: "(ii) three notches, the first deleted", notches: 3, delete: &[0],
+            question: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them", all_fails: false, after: cylinder - 2. * notch },
+        // The same with two notches: the one left still splits the rim.
+        Cell { name: "two notches, the first deleted", notches: 2, delete: &[0],
+            question: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them", all_fails: false, after: cylinder - notch },
+        // A notch at neither end of the piece: the piece is as it was.
+        Cell { name: "three notches, the third deleted", notches: 3, delete: &[2], question: "Delete Cut 3 together with Box 3?", all_fails: false,
+            after: f64::NAN },
+        // (iii) The known limit: both notches at the piece's ends deleted, a third elsewhere on
+        // the rim kept. The rim stays split, so the Chamfer fails, but which rows split a rim is
+        // known only from the built body, which the plan does not hold: it is not named.
+        Cell { name: "(iii) three notches, both at the piece's ends deleted (the known limit)", notches: 3, delete: &[0, 1],
+            question: "Delete Cut 1 and Cut 2 together with Box 1 and Box 2?", all_fails: true, after: cylinder - notch },
+    ];
+    let mut faults = vec![];
+    for cell in &cells {
+        let (d, cuts, chamfer) = notched_rim(cell.notches);
+        let before = top_volume(&d);
+        if cell.notches == 3 && (before - 24962.371).abs() > 1e-3 { faults.push(format!("{}: before, {before}, review AL's 24962.371", cell.name)); }
+        if !failed(&d).is_empty() { faults.push(format!("{}: before, {:?}", cell.name, failed(&d))); }
+        let ids: Vec<_> = cell.delete.iter().map(|&k| cuts[k]).collect();
+        let mut all = Document::from_json(&d.to_json()).unwrap();
+        let plan = all.plan_deletion(&ids, &HashSet::new(), false).unwrap();
+        if plan.question() != cell.question { faults.push(format!("{}: asks {:?}, not {:?}", cell.name, plan.question(), cell.question)); }
+        let named = plan.built_on.contains(&chamfer);
+        // "Delete N": what the question names goes; nothing is left failed.
+        all.delete_planned(&plan).unwrap();
+        let fails = failed(&all);
+        let left_failed = fails.iter().any(|f| f == changed);
+        if left_failed != cell.all_fails { faults.push(format!("{}: after \"Delete {}\": {fails:?}", cell.name, plan.rows.len())); }
+        if named && all.item(chamfer).is_some() { faults.push(format!("{}: named, yet the Chamfer stays", cell.name)); }
+        if !named && fails.iter().any(|f| f.starts_with("Chamfer 1: ")) && !cell.name.contains("known limit") {
+            faults.push(format!("{}: the Chamfer fails unnamed: {fails:?}", cell.name));
+        }
+        // The volume by hand: the Chamfer gone (named), or rebuilt round the whole rim, or failed
+        // and passing its body on.
+        let volume = top_volume(&all);
+        let by_hand = if named { cylinder - (cell.notches - cell.delete.len()) as f64 * notch } else { cell.after };
+        if !by_hand.is_nan() && (volume - by_hand).abs() > 1e-3 { faults.push(format!("{}: after \"Delete {}\", {volume}, by hand {by_hand}", cell.name, plan.rows.len())); }
+        // "Delete Cut 1 only", where offered: the Chamfer stays and fails with its reason.
+        if named {
+            if plan.alone_label().is_none() { faults.push(format!("{}: no \"only\"", cell.name)); continue; }
+            let mut only = Document::from_json(&d.to_json()).unwrap();
+            only.delete_rows(&ids, &HashSet::new()).unwrap();
+            let fails = failed(&only);
+            if fails != [changed] { faults.push(format!("{}: after \"only\": {fails:?}", cell.name)); }
+            let volume = top_volume(&only);
+            if (volume - cell.after).abs() > 1e-3 { faults.push(format!("{}: after \"only\", {volume}, by hand {}", cell.name, cell.after)); }
+            if cell.notches == 3 && (volume - 25027.450).abs() > 1e-3 { faults.push(format!("{}: after \"only\", {volume}, review AL's 25027.450", cell.name)); }
+        }
+        eprintln!("{}: {:?}; after \"Delete {}\": {fails:?}, {volume:.3} mm3", cell.name, plan.question(), plan.rows.len());
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}

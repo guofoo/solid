@@ -1071,8 +1071,8 @@ fn open_07(file: &str) -> Document { open_at(&format!("../2026-12-07/review-ag-2
 /// The round of a 2 mm Fillet on a square edge, per mm of its length, by hand.
 const ROUND_2: f64 = 4. - std::f64::consts::PI;
 
-const BRACKET_FILLET: &str = "Fillet 1: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm";
-const BRACKET_SKETCH: &str = "Sketch 4: Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now";
+const BRACKET_FILLET: &str = "Fillet 1: The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm";
+const BRACKET_SKETCH: &str = "Sketch 4: The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now";
 
 /// N-162, by cell: a stored edge found with an end it was picked at no longer at it says so
 /// on its row (the end named, the length now), for as long as it is so and until it is picked
@@ -1091,11 +1091,11 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
         b.d.delete_unasked(&[cut1], &Default::default()).unwrap();
         b
     };
-    let (g1, g1_box) = ("Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm",
-        "Fillet 1: Box 1 edge (front / top) no longer ends at the wall of Cylinder 1 where it was picked; it is rounded from end to end, 44 mm");
+    let (g1, g1_box) = ("Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 44 mm",
+        "Fillet 1: The edge Box 1 edge (front / top) no longer ends at the wall of Cylinder 1 where it was picked; it is rounded from end to end, 44 mm");
     // N-180 (2): a face no longer made is said in the second kind's words, which claim only that.
-    let gone = "Fillet 1: Extrude 1 edge (Line 1 / end) ended at Cylinder 1 (removed) where it was picked, and that face is gone; it is rounded from end to end, 100 mm now";
-    let h1 = "Sketch 4: Edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.931 mm now";
+    let gone = "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at Cylinder 1 (removed) where it was picked, and that face is gone; it is rounded from end to end, 100 mm now";
+    let h1 = "Sketch 4: The edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.931 mm now";
     // (cell, document, what its rows say, its volume, by hand)
     let cells: Vec<(&str, Document, Vec<&str>, f64)> = vec![
         ("the bracket as made (Length 1 50)", bracket_at(50.), vec![], 96115.921),
@@ -1200,7 +1200,7 @@ fn ag4_rim_of_a_boss_on_a_web() {
         d.sketch_move_point(s1, id, [at[0], if at[1] > 0. { 20. } else { -20. }]).unwrap();
     }
     let w1 = built(&d);
-    assert_eq!(w1.says, ["Fillet 1: Edge at Extrude 1 end / Extrude 2 Circle 1 no longer ends at the side of Extrude 1 along Line 1 and the side of Extrude 1 along Line 3 where it was picked; it is rounded from end to end, 94.248 mm"]);
+    assert_eq!(w1.says, ["Fillet 1: The edge at Extrude 1 end / Extrude 2 Circle 1 no longer ends at the side of Extrude 1 along Line 1 and the side of Extrude 1 along Line 3 where it was picked; it is rounded from end to end, 94.248 mm"]);
     let by_hand = 40000. + PI * 225. * 10. + section * 2. * PI * (15. + off);
     assert!((w1.volumes[0] - by_hand).abs() < 1e-3, "{} by hand {by_hand}", w1.volumes[0]);
 }
@@ -1305,7 +1305,7 @@ fn ag5_two_circles_one_deleted() {
     use std::f64::consts::PI;
     let place = temp_place::TempPlace::new("refgone-two-circles");
     std::fs::create_dir_all(&place).unwrap();
-    let said = "Fillet 1: Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now";
+    let said = "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now";
     // By hand: the block, half of the one hole left, and the round on 65 mm, swept square to
     // its end. The round's end meets the circle's wall, a curved face, which the square sweep
     // does not follow: that end differs from the figure by about 0.002 mm3, before and after.
@@ -1378,4 +1378,97 @@ fn h1_the_sketchs_door_keeps_the_rim_as_it_is_now() {
     assert!(after.failing.is_empty(), "{after:?}");
     assert_eq!(after.says, Vec::<String>::new());
     assert!((after.volumes[0] - 58163.4913).abs() < 1e-4, "{}", after.volumes[0]);
+}
+
+/// Review AL, finding 2: a sentence about an edge starts with a fixed word, and a row's name in
+/// it is the name as the person wrote it (the architect's ruling). F1's left piece, circle A
+/// deleted, with the block's row named "stock" and the circles' row "Stock": two rows whose
+/// names differ only in the case of the first letter. The notice names the edge's own row,
+/// "stock", and the row it no longer ends at, "Stock"; before, the first letter was made a
+/// capital and the edge was said to be the other row's. Then the block's row named "étau",
+/// whose first letter is outside ASCII: it is kept as written. The status of Edges for a lost
+/// edge, the other sentence that started with an edge's words, keeps the name the same way (the
+/// middle piece, refused under N-151). Each asserts the whole sentence.
+#[test]
+fn a_rows_name_starts_no_sentence_and_is_said_as_written() {
+    let gone = |owner: &str, cutter: &str| format!("Fillet 1: The edge {owner} edge (Line 1 / end) ended at the side of {cutter} along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now");
+    let mut faults = vec![];
+    for (cell, block, circles) in [("stock and Stock", "stock", "Stock"), ("étau", "étau", "Extrude 2")] {
+        let (mut d, s2, f) = two_circles(&[[-20., -20.], [20., -20.]], [-40., -20., 20.]);
+        d.rename_row(by_name(&d, "Extrude 1"), block).unwrap();
+        if circles != "Extrude 2" { d.rename_row(by_name(&d, "Extrude 2"), circles).unwrap(); }
+        d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+        let name = d.finish_edges(f).unwrap().names[0].clone().unwrap();
+        assert!(name.faces.iter().all(|face| face.item == by_name(&d, block)), "{cell}: the edge is the block's: {name:?}");
+        let b = built(&d);
+        assert!(b.failing.is_empty(), "{cell}: {b:?}");
+        if b.says != [gone(block, circles)] { faults.push(format!("{cell}: says {:?}", b.says)); }
+        assert!((b.volumes[0] - 79200.651).abs() < 1e-3, "{cell}: {}", b.volumes[0]);
+    }
+    // The lost edge's sentence in Edges: the middle piece, both its ends on circles, circle A
+    // deleted, with the block named "stock" and the circles "Stock".
+    let (mut d, s2, f) = two_circles(&[[-20., -20.], [20., -20.]], [0., -20., 20.]);
+    d.rename_row(by_name(&d, "Extrude 1"), "stock").unwrap();
+    d.rename_row(by_name(&d, "Extrude 2"), "Stock").unwrap();
+    d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+    let edges = d.finish_edges(f).unwrap();
+    let input = history(&d).rows[&edges.input].mesh.clone().unwrap();
+    let found = input.stored_edges(&edges.points, &edges.names, edges.input_pose);
+    let lost: Vec<String> = found.iter().zip(&edges.names).filter_map(|(f, n)| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(format!("{} {}", n.as_ref().unwrap().description, why.words())),
+        _ => None,
+    }).collect();
+    assert_eq!(lost, ["stock edge (Line 1 / end) has changed its ends"]);
+    let status = edges.status_lost(1, &lost);
+    if status != "Fillet 1: 1 edge, 1 lost. The edge stock edge (Line 1 / end) has changed its ends; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies" {
+        faults.push(format!("the lost edge in Edges: {status:?}"));
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// Review AL's seventh point: an end that two faces made, one of them no longer made and the
+/// other still made. A block 100 x 40 x 20; a square tool turned to a diamond (its sides from
+/// (-5, 0) to (0, 5), (5, 0), (0, -5) and back, Lines 1 to 4), extruded 80, turned 45 degrees
+/// on X and set at (0, 10, -10): a groove across the top whose two faces along Lines 1 and 4
+/// meet at the front edge's left piece's right end. A 1 mm Chamfer on that piece, named from
+/// the build. Line 1 drawn again on its ends: its face is a new curve's, Line 4's still stands
+/// at the end, and nothing is said. The tool then moved to (0, 16, -4): Line 4's face is still
+/// made but stands elsewhere, so the end is of the first kind, though one of its two faces is
+/// no longer made; with "gone" read when any face of the end is no longer made (the
+/// reviewer's narrow change) it said "those faces are gone". Each cell the whole sentence and
+/// the volume against the reviewer's hand figures (`hand.py`): before, the groove and the
+/// Chamfer on the piece; moved, 80000 - 50 x 20 sqrt 2 - 50 (the groove's 50 mm2 section
+/// along 20 sqrt 2, the Chamfer on all 100 mm).
+#[test]
+fn an_end_two_faces_made_with_one_still_made_is_of_the_first_kind() {
+    let s2 = 2f64.sqrt();
+    let mut d = Document::new();
+    let s = d.add_sketch(Plane::Xy);
+    d.sketch_add(s, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let stock = d.extrude(s, 20.).unwrap();
+    let t = d.add_sketch(Plane::Xy);
+    let sides = [[0., 5.], [5., 0.], [0., -5.], [-5., 0.]].map(|to| Segment::Line { to });
+    let lines = d.sketch_add_path(t, [-5., 0.], &sides, &[]).unwrap();
+    let tool = d.extrude(t, 80.).unwrap();
+    d.set_rotation(tool, [45., 0., 0.]);
+    d.set_position(tool, [0., 10., -10.]);
+    let cut = d.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+    let name = name_at(&d, cut, LEFT);
+    assert!(name.ends.iter().any(|end| end.iter().filter(|face| face.item == tool).count() == 2), "an end two faces made: {name:?}");
+    let f = d.chamfer(cut, 1., vec![LEFT]).unwrap();
+    d.set_pick_names(f, vec![Some(name)]);
+    let before = 80000. - (50. * s2 * 20. - 10f64.powi(3) / 12.) - 22.5 - 1. / (6. * s2);
+    let mut faults = vec![];
+    let mut cell = |label: &str, d: &Document, says: &[&str], by_hand: f64| {
+        let b = built(d);
+        if !b.failing.is_empty() || b.says != says { faults.push(format!("{label}: {b:?}")); }
+        if (b.volumes[0] - by_hand).abs() > 1e-3 { faults.push(format!("{label}: {}, by hand {by_hand}", b.volumes[0])); }
+    };
+    cell("as made", &d, &[], before);
+    redraw(&mut d, t, lines[0], false).unwrap();
+    cell("Line 1 drawn again", &d, &[], before);
+    d.set_position(tool, [0., 16., -4.]);
+    cell("the tool moved", &d, &["Chamfer 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along a curve no longer in its sketch and the side of Extrude 2 along Line 4 where it was picked; it is bevelled from end to end, 100 mm"],
+        80000. - 50. * 20. * s2 - 50.);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
