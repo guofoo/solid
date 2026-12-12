@@ -1,0 +1,106 @@
+Review AM, fourth read of close2, step 1 (2026-12-12, 07:52-08:06 by date). Heads: b7aad797 (private copy tree3), e6ac7fb8 (private copy tree4, git archive; instrument only there).
+Probes: probe/ram_probe4.rs (direct Chain::length_follows on trial sketches), probe/r4_inst_e6.rs (pose instrument), probe/r4_inst_b7.rs, probe/ram_probe4b.rs (reversed tool layout), probe/ram_probe4c.rs (chain-body tool layout).
+Runs: narrow only (ram4_bodies, ram4_tool, ram4_chain_body), CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4, each under 1.1 s of test time.
+
+A. Direct cases (216 per head): free neighbour (10,42,8 candidate,2 link) and rim contact (30 candidate,40,30 link), trial with the candidate length absent and the return vertical; body of m points on P: Slide (H/V 3 mm staircase), Turn (triangulated about the link's near end), First (P 1 mm off contact). Extra 0 or 3 free lines between body and chain. Start fixed (tied) or free.
+b7aad797: 216 refused, truth can change in all 216 (drag 0.5 mm of the far body point and r3_free_length), 0 false trades.
+e6ac7fb8: 183 refused, 33 TRADED, all 33 false (truth can change); instrument agrees with length_follows in all 216; no probe solve failed.
+T = traded on e6ac7fb8 (nothing traded on b7aad797); max body move in either pose:
+tied Neighbour Slide 0       1. 2. 3. 4. 5. 8T 13T 21T 34T | move 4.7e-02 2.1e-02 1.0e-02 1.6e-02 3.0e-03 1.5e-03 5.1e-04 2.1e-04 7.6e-05
+tied Neighbour Slide 3       1. 2. 3. 4. 5. 8T 13T 21T 34T | move 4.7e-02 1.7e-02 9.5e-03 1.7e-02 3.5e-03 1.5e-03 5.6e-04 2.2e-04 8.3e-05
+tied Neighbour Turn 0        1. 2. 3. 4. 5. 8T 13T 21T 34T | move 4.7e-02 6.2e-02 1.5e-02 3.2e-02 1.1e-02 2.4e-03 8.9e-04 1.3e-03 1.4e-03
+tied Neighbour Turn 3        1. 2. 3. 4. 5. 8T 13T 21T 34T | move 4.7e-02 6.9e-02 1.5e-02 3.0e-02 9.7e-03 2.5e-03 1.0e-03 1.4e-03 1.4e-03
+tied Neighbour First 0       1. 2. 3. 4. 5. 8. 13. 21. 34. | move 6.3e-02 3.1e-02 2.1e-03 1.5e-02 8.4e-03 2.4e-03 2.4e-03 1.2e-03 8.5e-04
+tied Neighbour First 3       1. 2. 3. 4. 5. 8. 13. 21. 34. | move 6.3e-02 3.2e-02 1.7e-02 1.8e-02 8.1e-03 4.5e-03 2.3e-03 1.5e-03 7.9e-04
+tied Rim Slide 0             1. 2. 3. 4. 5T 8T 13T 21T 34T | move 9.1e-02 4.0e-02 2.0e-02 3.2e-02 5.9e-03 2.8e-03 9.8e-04 4.0e-04 1.5e-04
+tied Rim Slide 3             1. 2. 3. 4. 5T 8T 13T 21T 34T | move 9.1e-02 3.4e-02 1.8e-02 3.3e-02 6.9e-03 2.9e-03 1.1e-03 4.2e-04 1.6e-04
+tied Rim Turn 0              1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.1e-02 1.3e-01 9.7e-02 1.3e-01 9.3e-02 9.5e-02 8.2e-02 7.4e-02 1.5e-01
+tied Rim Turn 3              1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.1e-02 1.3e-01 1.1e-01 1.2e-01 1.1e-01 8.2e-02 8.4e-02 6.6e-02 1.3e-01
+tied Rim First 0             1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.2e-02 4.0e-02 1.9e-02 3.3e-02 6.5e-03 2.7e-03 1.1e-03 3.4e-04 2.0e-04
+tied Rim First 3             1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.2e-02 3.2e-02 1.9e-02 3.3e-02 6.6e-03 3.2e-03 9.0e-04 5.5e-04 8.6e-05
+free Neighbour Slide 0       1. 2. 3. 4. 5. 8. 13. 21. 34. | move 4.6e-02 2.0e-02 1.3e-02 1.8e-02 7.1e-03 5.7e-03 3.8e-03 2.7e-03 1.7e-03
+free Neighbour Slide 3       1. 2. 3. 4. 5. 8. 13. 21. 34. | move 4.6e-02 2.2e-02 1.1e-02 1.9e-02 9.4e-03 4.5e-03 4.3e-03 2.4e-03 1.8e-03
+free Neighbour Turn 0        1. 2. 3. 4. 5T 8. 13T 21T 34T | move 4.6e-02 2.6e-02 1.7e-02 1.5e-02 8.8e-03 1.2e-02 6.3e-03 5.1e-03 2.9e-03
+free Neighbour Turn 3        1. 2. 3. 4. 5. 8. 13T 21T 34T | move 4.6e-02 2.0e-02 2.1e-02 1.7e-02 7.2e-03 1.1e-02 7.0e-03 6.1e-03 3.6e-03
+free Neighbour First 0       1. 2. 3. 4. 5. 8. 13. 21. 34. | move 6.3e-02 2.4e-02 9.8e-03 2.1e-02 9.7e-03 5.6e-03 4.4e-03 2.8e-03 1.9e-03
+free Neighbour First 3       1. 2. 3. 4. 5. 8. 13. 21. 34. | move 6.3e-02 2.6e-02 1.4e-02 2.3e-02 1.0e-02 5.4e-03 4.6e-03 2.7e-03 1.9e-03
+free Rim Slide 0             1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.2e-02 4.4e-02 2.2e-02 2.7e-02 7.2e-03 7.2e-03 2.9e-03 2.8e-03 1.5e-03
+free Rim Slide 3             1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.2e-02 4.6e-02 1.9e-02 2.6e-02 1.2e-02 3.9e-03 4.3e-03 2.2e-03 1.7e-03
+free Rim Turn 0              1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.2e-02 9.3e-02 1.2e-01 8.7e-02 1.1e-01 1.2e-01 8.0e-02 8.0e-02 6.8e-02
+free Rim Turn 3              1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.2e-02 1.1e-01 1.1e-01 1.0e-01 1.0e-01 1.2e-01 8.8e-02 8.0e-02 4.6e-02
+free Rim First 0             1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.3e-02 4.3e-02 2.3e-02 2.7e-02 6.7e-03 7.2e-03 2.9e-03 2.8e-03 1.5e-03
+free Rim First 3             1. 2. 3. 4. 5. 8. 13. 21. 34. | move 9.3e-02 4.5e-02 1.8e-02 2.6e-02 1.1e-02 4.0e-03 4.3e-03 2.2e-03 1.7e-03
+
+B. Reversed layout through the tool (chain starts on body point P, last typed corner meant to land on the origin): 72 cases per head, identical on both: never traded, last corner not tied, 'less than 0.001 mm off vertical and was not squared', freedom 3. Does not reach the trade.
+
+C. Chain body through the Line tool: from the start a 2 mm typed link with Alt (no direction), n typed 3 mm sides up/right, a typed side back to the start's vertical, close (Return and click). m = n + 2 corners move as one.
+R4C m 3 start [0.0, 0.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 3 start [0.0, 0.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 5 start [0.0, 0.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 5 start [0.0, 0.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 9 start [0.0, 0.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 9 start [0.0, 0.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 13 start [0.0, 0.0] extra 0 Return | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 13 start [0.0, 0.0] extra 0 Click | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 21 start [0.0, 0.0] extra 0 Return | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 21 start [0.0, 0.0] extra 0 Click | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 35 start [0.0, 0.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 35 start [0.0, 0.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 3 start [0.0, 0.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 3 start [0.0, 0.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 5 start [0.0, 0.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 5 start [0.0, 0.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 9 start [0.0, 0.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 9 start [0.0, 0.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 13 start [0.0, 0.0] extra 3 Return | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 13 start [0.0, 0.0] extra 3 Click | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 21 start [0.0, 0.0] extra 3 Return | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 21 start [0.0, 0.0] extra 3 Click | b7: not traded| e6: TRADED FALSE-TRADE
+R4C m 35 start [0.0, 0.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 35 start [0.0, 0.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 3 start [-70.0, -30.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 3 start [-70.0, -30.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 5 start [-70.0, -30.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 5 start [-70.0, -30.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 9 start [-70.0, -30.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 9 start [-70.0, -30.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 13 start [-70.0, -30.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 13 start [-70.0, -30.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 21 start [-70.0, -30.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 21 start [-70.0, -30.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 35 start [-70.0, -30.0] extra 0 Return | b7: not traded| e6: not traded
+R4C m 35 start [-70.0, -30.0] extra 0 Click | b7: not traded| e6: not traded
+R4C m 3 start [-70.0, -30.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 3 start [-70.0, -30.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 5 start [-70.0, -30.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 5 start [-70.0, -30.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 9 start [-70.0, -30.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 9 start [-70.0, -30.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 13 start [-70.0, -30.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 13 start [-70.0, -30.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 21 start [-70.0, -30.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 21 start [-70.0, -30.0] extra 3 Click | b7: not traded| e6: not traded
+R4C m 35 start [-70.0, -30.0] extra 3 Return | b7: not traded| e6: not traded
+R4C m 35 start [-70.0, -30.0] extra 3 Click | b7: not traded| e6: not traded
+
+C, the false trades on e6ac7fb8, whole lines:
+R4C m 13 start [0.0, 0.0] extra 0 Return: TRADED FALSE-TRADE freedom 1; closing Some(Vertical); side 13 without length: drag 0.5 changes it by 6.351e-2, free length Some(16.9983) CAN CHANGE; receipt "Outline added: 6 horizontal, 7 vertical, 12 length dimension, 1 coincident with the origin. The length of Line 13, 17 mm, follows from the close and was not added"
+R4C m 13 start [0.0, 0.0] extra 0 Click: TRADED FALSE-TRADE freedom 1; closing Some(Vertical); side 13 without length: drag 0.5 changes it by 6.351e-2, free length Some(16.9983) CAN CHANGE; receipt "Outline added: 6 horizontal, 7 vertical, 12 length dimension, 1 coincident with the origin. The length of Line 13, 17 mm, follows from the close and was not added"
+R4C m 21 start [0.0, 0.0] extra 0 Return: TRADED FALSE-TRADE freedom 1; closing Some(Vertical); side 21 without length: drag 0.5 changes it by 6.351e-2, free length Some(28.9971) CAN CHANGE; receipt "Outline added: 10 horizontal, 11 vertical, 20 length dimension, 1 coincident with the origin. The length of Line 21, 29 mm, follows from the close and was not added"
+R4C m 21 start [0.0, 0.0] extra 0 Click: TRADED FALSE-TRADE freedom 1; closing Some(Vertical); side 21 without length: drag 0.5 changes it by 6.351e-2, free length Some(28.9971) CAN CHANGE; receipt "Outline added: 10 horizontal, 11 vertical, 20 length dimension, 1 coincident with the origin. The length of Line 21, 29 mm, follows from the close and was not added"
+R4C m 13 start [0.0, 0.0] extra 3 Return: TRADED FALSE-TRADE freedom 13; closing Some(Vertical); side 13 without length: drag 0.5 changes it by 6.351e-2, free length Some(16.9983) CAN CHANGE; receipt "Outline added: 6 horizontal, 7 vertical, 12 length dimension, 1 coincident with the origin. The length of Line 16, 17 mm, follows from the close and was not added"
+R4C m 13 start [0.0, 0.0] extra 3 Click: TRADED FALSE-TRADE freedom 13; closing Some(Vertical); side 13 without length: drag 0.5 changes it by 6.351e-2, free length Some(16.9983) CAN CHANGE; receipt "Outline added: 6 horizontal, 7 vertical, 12 length dimension, 1 coincident with the origin. The length of Line 16, 17 mm, follows from the close and was not added"
+R4C m 21 start [0.0, 0.0] extra 3 Return: TRADED FALSE-TRADE freedom 13; closing Some(Vertical); side 21 without length: drag 0.5 changes it by 6.351e-2, free length Some(28.9971) CAN CHANGE; receipt "Outline added: 10 horizontal, 11 vertical, 20 length dimension, 1 coincident with the origin. The length of Line 24, 29 mm, follows from the close and was not added"
+R4C m 21 start [0.0, 0.0] extra 3 Click: TRADED FALSE-TRADE freedom 13; closing Some(Vertical); side 21 without length: drag 0.5 changes it by 6.351e-2, free length Some(28.9971) CAN CHANGE; receipt "Outline added: 10 horizontal, 11 vertical, 20 length dimension, 1 coincident with the origin. The length of Line 24, 29 mm, follows from the close and was not added"
+C, b7aad797 on the same cases:
+R4C m 13 start [0.0, 0.0] extra 0 Return: not traded freedom 1; closing None; receipt "Outline added: 6 horizontal, 6 vertical, 13 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+R4C m 13 start [0.0, 0.0] extra 0 Click: not traded freedom 1; closing None; receipt "Outline added: 6 horizontal, 6 vertical, 13 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+R4C m 21 start [0.0, 0.0] extra 0 Return: not traded freedom 1; closing None; receipt "Outline added: 10 horizontal, 10 vertical, 21 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+R4C m 21 start [0.0, 0.0] extra 0 Click: not traded freedom 1; closing None; receipt "Outline added: 10 horizontal, 10 vertical, 21 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+R4C m 13 start [0.0, 0.0] extra 3 Return: not traded freedom 13; closing None; receipt "Outline added: 6 horizontal, 6 vertical, 13 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+R4C m 13 start [0.0, 0.0] extra 3 Click: not traded freedom 13; closing None; receipt "Outline added: 6 horizontal, 6 vertical, 13 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+R4C m 21 start [0.0, 0.0] extra 3 Return: not traded freedom 13; closing None; receipt "Outline added: 10 horizontal, 10 vertical, 21 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+R4C m 21 start [0.0, 0.0] extra 3 Click: not traded freedom 13; closing None; receipt "Outline added: 10 horizontal, 10 vertical, 21 length dimension, 1 coincident with the origin. The closing side is less than 0.001 mm off vertical and was not squared"
+
+Whole lines: logs/r4-b7.lines, logs/r4-e6.lines (with the instrument), logs/r4t-tree3.lines, logs/r4t-tree4.lines, logs/r4c-tree3.lines, logs/r4c-tree4.lines.
+Worktree .worktrees/reviewA moved to e6ac7fb8 at 08:05:59 (git status --short empty). No app started in step 1.

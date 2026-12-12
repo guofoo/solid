@@ -228,3 +228,18 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `b7aad797` and it moves it to `e6ac7fb8` itself.
 - **At work, five:** `port1` (Opus), review AP (Opus), review AM (Opus), `refgone2`'s
   second read (Codex), `points1` round 2 (Codex).
+
+## State at 08:11 by the clock: the gap in `close2`'s cost repair is real (N-213); the branch is back with the fresh engineer
+
+- **Review AM, fourth read, step 1** (07:52 to 08:06): `review-am-close2-fourth-read-step1.md`,
+  figures `review-am-close2-r4-step1-figures.txt`. `e6ac7fb8` trades 33 of 216 constructed
+  cases that `b7aad797` rightly refuses, and two chains through the Line tool (13 and 21
+  corners). The body's measured move is the mean the reading predicted.
+- **N-213:** one point dragged at a time again, over the chain's component only, within 64
+  solver calls; over that a trade is declined; two drags a point if AM's cases allow; the
+  component's walk exhaustive over relation kinds; N-209's bound of four is replaced.
+- **`close2`, fresh engineer, round 2:** Codex session resumed at 08:11 in `.worktrees/v015`
+  (my task `bzxiabkqs`; `close2b-codex-followup-1.txt`; outputs `last2.txt`,
+  `report2.md`, `codex2.log` in `codex/close2b/`). Then reviewer AM, both steps.
+- **At work, five:** `port1` (Opus), review AP (Opus), `refgone2`'s second read (Codex),
+  `points1` round 2 (Codex), `close2` round 2 (Codex). Two Opus, three Codex.
