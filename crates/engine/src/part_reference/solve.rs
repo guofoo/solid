@@ -353,7 +353,13 @@ impl ReferenceSketch {
 
     /// The stored lines of this sketch found on `edges` with an end they were picked at no
     /// longer at them (N-162, `edge_match::unheld`), for the sketch's row; `owner` is the
-    /// sketch. A corner, read by its own stored ends, is not one.
+    /// sketch. A corner, read by its own stored ends, is not one. Each record carries the edge
+    /// it is found as, by its index in `edges`, so that lines found as one edge are one record
+    /// (`UnheldEnd::merged`, keyed by owner and edge; refgone2 round 5, N-238).
+    /// The key is unique: `edges` is one projection of one support body for this sketch, the
+    /// edges of every source (a free plane's chosen bodies) side by side in it, so two different
+    /// edges have two indices; another sketch is another owner; and a build keeps a sketch's
+    /// records from its first projection only (`Bindings::project_sketch`).
     pub(crate) fn unheld_ends(&self, edges: &[ProjectedEdge], owner: u64) -> Vec<crate::UnheldEnd> {
         let others: Vec<&PickName> = self.curves.iter().map(|r| &r.2).collect();
         self.curves.iter().filter(|(_, _, name)| name.corner_first().is_none() && name.faces.len() == 2)
@@ -361,6 +367,9 @@ impl ReferenceSketch {
                 let source = self.sources.iter().find(|r| r.0 == *curve).map(|r| r.1);
                 let mut unheld = crate::edge_match::Unheld::default();
                 let (edge, _) = self.find_edge_ends(edges, source, *curve, name, &others, &mut unheld).ok()?;
+                // The edge it is found as: its place in this one projection's list, which holds
+                // every source's edges side by side, so two different edges never share it.
+                let index = edges.iter().position(|e| std::ptr::eq(e, edge));
                 let length = match edge.curve {
                     // A sketch projects only edges parallel to its plane: their own length.
                     Some(crate::ProjectedCurve::Line { a, b }) => (b[0] - a[0]).hypot(b[1] - a[1]),
@@ -373,7 +382,7 @@ impl ReferenceSketch {
                     }
                     None => edge.trace.windows(2).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum(),
                 };
-                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length, edge: None })
+                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length, edge: index })
             }).collect()
     }
 

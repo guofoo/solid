@@ -700,7 +700,8 @@ impl State {
     }
 
     /// What a row's last build says of it beside its volume, as the row's suffix and the words
-    /// for its panel and the status ([`State::counted`]).
+    /// for its panel and the status ([`State::counted`]). Only tests ask it this way.
+    #[cfg(test)]
     pub(super) fn row_notes(&self, id: ItemId) -> Option<(String, String)> {
         self.copies_cut(id)
     }

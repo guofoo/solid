@@ -698,8 +698,17 @@ impl Document {
         self.pick_words(pick, Some(normal[1]))
     }
 
+    /// A pick's words: made now from the document, or else the text stored with it, marked
+    /// "(owner removed)" once. An edge stored with no text, whose words cannot be made now, is
+    /// "the edge saved with no description (owner removed)" (N-223, N-238): the failure on open
+    /// and Edges say that subject, never the mark alone.
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
-        pick.saved_words(|face, saved_curve| self.face_words(pick, face, saved_curve, face_up, None))
+        let face = |face: &solid_engine::SurfaceName, saved_curve: Option<&str>| self.face_words(pick, face, saved_curve, face_up, None);
+        match pick.words(face) {
+            Some(words) => words,
+            None if pick.description.is_empty() && pick.faces.len() == 2 => "the edge saved with no description (owner removed)".into(),
+            None => pick.saved_words(face),
+        }
     }
 
     /// The words of a stored pick made now from the document, or none where they cannot be

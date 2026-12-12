@@ -1081,6 +1081,45 @@ fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
 
+/// Clause (c) of `Document::makes_faces`: a row that is itself switched off makes no face
+/// (refgone2 round 5, A4 (i); review AL's fourth read, `self-off.solid`, `read_self`). The
+/// table's lists cannot carry it: their Hole drills the first tool above the cylinder, so the
+/// Box still makes the rim's end there, and their switched-off row is never the one whose own
+/// face ends the rim. Here a blind Hole, 6 mm across and 3 deep, centred 19 mm from the axis on
+/// the cylinder's top, cuts through the outside rim and makes one stored end of the piece the
+/// Chamfer is on; a Box 6 mm on a side at +Z, Cut 1, makes the other. The Hole switched off,
+/// Delete on Cut 1 leaves the rim whole: the question is "Delete Cut 1 together with Box 1?",
+/// and after it the Chamfer is bevelled round the whole rim, 8000 pi - pi (20 - 1/3) =
+/// 25070.957 mm3, no row failed. With (c) out the plan names the Chamfer.
+#[test]
+fn a_rims_end_made_by_a_row_itself_switched_off_holds_nothing() {
+    use std::f64::consts::PI;
+    let mut d = Document::new();
+    let stock = d.add(ShapeKind::Cylinder);
+    d.set_shape(stock, Shape::Cylinder { radius: 20., height: 20. });
+    d.set_position(stock, [0.; 3]);
+    let hole = d.hole(stock, 6., Some(3.), solid_engine::FacePick { point: [19., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+    let tool = d.add(ShapeKind::Box);
+    d.set_shape(tool, Shape::Box { width: 6., height: 6., depth: 6. });
+    d.set_position(tool, [0., 10., 20.]);
+    let cut = d.combine(CombineMode::Cut, &[hole, tool]).unwrap();
+    let at = [200f64.sqrt(), 10., 200f64.sqrt()];
+    let mesh = build(&d, cut).unwrap();
+    let name = mesh.edge_name(mesh.edge_at(at).expect("the rim") as usize).expect("its name");
+    assert!(name.ends.iter().flatten().any(|f| f.item == hole), "the Hole makes an end of the piece: {:?}", name.ends);
+    let chamfer = d.chamfer(cut, 1., vec![at]).unwrap();
+    d.set_pick_names(chamfer, vec![Some(name)]);
+    assert!(failed(&d).is_empty(), "before: {:?}", failed(&d));
+    assert!(d.set_suppressed(hole, true));
+    let plan = d.plan_deletion(&[cut], &HashSet::new(), false).unwrap();
+    assert_eq!(plan.question(), "Delete Cut 1 together with Box 1?");
+    assert!(!plan.built_on.contains(&chamfer));
+    d.delete_planned(&plan).unwrap();
+    assert!(failed(&d).is_empty(), "after: {:?}", failed(&d));
+    let by_hand = 8000. * PI - PI * (20. - 1. / 3.);
+    assert!((top_volume(&d) - by_hand).abs() < 1e-3 && (by_hand - 25070.957).abs() < 1e-3, "{}, by hand {by_hand}", top_volume(&d));
+}
+
 /// The 1 mm Chamfer on the piece of the rim between the notches on +X and +Z, by hand: at depth
 /// u under the top, the bevel's section is 1 - u wide at radius 20 - u, across the angle the two
 /// notches leave there, a right angle less twice asin(3 / (20 - u)) (each notch's wall is a

@@ -32,9 +32,13 @@ impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
 
-    /// Which edge this is, in words: its lasting name's, or the point it passes through.
+    /// Which edge this is, in words: its lasting name's, or the point it passes through. A name
+    /// [`Document::finish_edges`] leaves with no text was saved with none and cannot be said now.
     pub fn edge_words(name: Option<&PickName>, point: P3) -> String {
-        name.map_or_else(|| format!("the edge through {}, {}, {}", point[0], point[1], point[2]), |n| n.description.clone())
+        name.map_or_else(|| format!("the edge through {}, {}, {}", point[0], point[1], point[2]), |n| match n.description.as_str() {
+            "" => "the edge saved with no description (owner removed)".into(),
+            words => words.to_owned(),
+        })
     }
 
     /// The panel's line for the feature as stored: "2 edges", or "every edge".
@@ -189,7 +193,13 @@ impl Document {
         let input = self.inputs_of(id).first().copied()?;
         let mut names = item.pick_names.clone();
         names.resize(points.len(), None);
-        for name in names.iter_mut().flatten() { self.describe_pick(name); }
+        // What was saved is tested for emptiness before anything is added to it: a pick saved
+        // with no text whose words cannot be made now keeps it, and is said "The edge saved
+        // with no description (owner removed)" ([`Document::edge_subject`]; N-238).
+        for name in names.iter_mut().flatten() {
+            if name.description.is_empty() && self.pick_words_now(name).is_none() { continue; }
+            self.describe_pick(name);
+        }
         Some(FinishEdges {
             name: item.name.clone(), kind, every: points.is_empty(), points, names, input_name: input.name.clone(),
             input: input.id, input_pose: (input.position, input.rotation),
@@ -266,7 +276,8 @@ impl Document {
 /// them: each edge's sentences, and how many edges are of each kind.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct UnheldWords {
-    /// For each edge, in the order of its first stored pick, its sentences, joined.
+    /// For each edge, in the order of its first stored pick, its sentences, joined; edges whose
+    /// words are the same are said once, with how many more they are true of.
     pub sentences: Vec<String>,
     /// Edges with an end whose face is still made (the row's caption "ends elsewhere").
     pub elsewhere: usize,
@@ -285,13 +296,27 @@ impl Document {
     /// `ends` are the records of one row's stored picks; those found as one edge are merged into
     /// one record of the edge ([`solid_engine::UnheldEnd::merged`]), the faces it no longer ends
     /// at and the gone faces each once, and that record is said ([`Document::unheld_end_words`]).
-    /// The counts are by edge. No sentence is compared with another.
+    /// The counts are by edge. Two different edges whose words are the same, word for word
+    /// (two 45 mm pieces of one stored line, both cut off by a deleted curve), are said once,
+    /// followed by how many more edges they are true of: "... The same is true of 1 more edge
+    /// that reads the same" (N-238). The counts still count each of them.
     pub fn unheld_words(&self, ends: &[solid_engine::UnheldEnd], built: bool) -> UnheldWords {
         let mut out = UnheldWords::default();
+        let mut alike: Vec<usize> = Vec::new();
         for record in solid_engine::UnheldEnd::merged(ends) {
             let Some(words) = self.unheld_end_words(&record, built) else { continue };
             if record.ends_elsewhere() { out.elsewhere += 1; } else { out.gone += 1; }
-            out.sentences.push(words);
+            match out.sentences.iter().position(|s| *s == words) {
+                Some(i) => alike[i] += 1,
+                None => { out.sentences.push(words); alike.push(0); }
+            }
+        }
+        for (words, more) in out.sentences.iter_mut().zip(alike) {
+            match more {
+                0 => (),
+                1 => words.push_str(". The same is true of 1 more edge that reads the same"),
+                n => words.push_str(&format!(". The same is true of {n} more edges that read the same")),
+            }
         }
         out
     }
