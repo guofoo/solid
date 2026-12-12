@@ -200,3 +200,192 @@ fn joined_side_reports_and_holds_the_new_size() {
     assert!(g.constraints.iter().any(|(_,c)| matches!(c, Constraint::Angle(_,_,v) if (*v - 0.001146).abs()<1e-6)));
     assert!(g.constraints.iter().any(|(_,c)| matches!(c, Constraint::Length(_,v) if (*v - 10.0006).abs()<1e-6)));
 }
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Keep { Both, Length, Angle, Neither }
+
+fn join_cell(target: Target, keep: Keep, by_click: bool) {
+    let (mut cx, mut app, id) = open();
+    let triangle = target == Target::OpenEnd;
+    let end = if triangle { [-30., -20.] } else { target.make(&mut app, id) };
+    let start = [end[0] - 30., end[1] - 20.];
+    if triangle {
+        // Click both legs, type only the horizontal leg, or type both legs (review AO).
+        click(&mut cx, &mut app, start);
+        for (p, text, typed) in [
+            ([end[0], start[1]], "30 0", matches!(keep, Keep::Length | Keep::Neither)),
+            (end, "20 90", keep == Keep::Neither),
+        ] {
+            if typed {
+                type_in(&mut cx, &mut app, text);
+                return_in_field(&mut cx, &mut app, text);
+            } else { click(&mut cx, &mut app, p); }
+        }
+        finish(&mut cx, &mut app);
+        if keep == Keep::Angle {
+            // Dimension the distance between the open ends before drawing the diagonal.
+            let g = app.s.doc.sketch_geometry(id).unwrap();
+            let a = g.curves[0].1.ends().unwrap().0;
+            let b = g.curves[1].1.ends().unwrap().1;
+            app.s.doc.sketch_constrain(id, Constraint::Distance(a, b, 1300_f64.sqrt())).unwrap();
+        }
+    } else {
+        // The target is held. Leave the start free, on a vertical, at a distance
+        // from the target, or fixed.
+        let a = app.s.doc.sketch_add_point(id, start, &[]).unwrap();
+        let constraint = match keep {
+            Keep::Both => None,
+            Keep::Neither => Some(Constraint::Fix(a)),
+            Keep::Length => {
+                let guide = app.s.doc.sketch_add_point(id, [start[0], start[1] - 15.], &[]).unwrap();
+                app.s.doc.sketch_constrain(id, Constraint::Fix(guide)).unwrap();
+                Some(Constraint::VerticalPoints(a, guide))
+            }
+            Keep::Angle => {
+                let b = if target == Target::Origin {
+                    app.s.doc.sketch_datum(id, SketchDatum::Origin).unwrap()
+                } else {
+                    let on = app.s.on_curve_at(end, end, REACH, Snap::Grid).unwrap();
+                    let snap = app.s.part_snaps(&on).remove(0);
+                    let solid_model::DrawRelation::Coincident(_, b) = snap.draw_relation(&mut app.s.doc, id, 0).unwrap()
+                        else { panic!("expected a part corner") };
+                    b
+                };
+                Some(Constraint::Distance(a, b, 1300_f64.sqrt()))
+            }
+        };
+        if let Some(c) = constraint { app.s.doc.sketch_constrain(id, c).unwrap(); }
+    }
+    let length = matches!(keep, Keep::Both | Keep::Length);
+    let angle = matches!(keep, Keep::Both | Keep::Angle);
+    let left = if triangle { 2 } else { 0 };
+    assert_eq!(app.s.doc.sketch_state(id).unwrap().freedom, left + length as usize + angle as usize);
+    line_tool(&mut cx, &mut app);
+    click(&mut cx, &mut app, start);
+    let pointer = [start[0] + 15., start[1] + 10.];
+    hover(&mut cx, &mut app, pointer);
+    let size = "36.0555 33.69";
+    type_in(&mut cx, &mut app, size);
+    if by_click { press(&mut cx, &mut app, pointer, false); }
+    else { return_in_field(&mut cx, &mut app, size); }
+    finish(&mut cx, &mut app);
+    let receipt = status(&cx, &app);
+    let mut doc = saved(&app);
+    let g = doc.sketch_geometry(id).unwrap();
+    let sk = crate::features::sketch(&doc, id).unwrap();
+    let (line, curve) = g.curves.iter().filter(|(k, _)| !sk.is_construction(*k)).last().unwrap();
+    let (a, b) = curve.ends().unwrap();
+    let span = |doc: &Document| {
+        let points = doc.sketch_geometry(id).unwrap().points;
+        let xy = |p| crate::dimensions::lookup(&points, p).unwrap();
+        super::super::distance(xy(a), xy(b))
+    };
+    assert!((span(&doc) - 1300_f64.sqrt()).abs() < 1e-6, "{receipt} {g:?}");
+    assert_eq!(sk.outlines.len(), triangle as usize, "{receipt}");
+    if target == Target::Part && keep == Keep::Angle {
+        // Dimension already converted this corner. The line shares its point directly.
+        assert!(sk.is_part_point(b), "{g:?}");
+    } else if !triangle {
+        assert!(g.constraints.iter().any(|(_, c)| match *c {
+            Constraint::Coincident(p, q) if p == b || q == b => {
+                let other = if p == b { q } else { p };
+                if target == Target::Part { sk.is_part_point(other) }
+                else { sk.point_datum(other) == Some(SketchDatum::Origin) }
+            }
+            _ => false,
+        }), "{g:?}");
+    }
+    assert_eq!(doc.sketch_state(id).unwrap().freedom, left, "{g:?}");
+    let len = g.constraints.iter().find(|(_, c)| matches!(c, Constraint::Length(k, _) if k == line));
+    let ang = g.constraints.iter().find(|(_, c)| matches!(c, Constraint::Angle(_, k, _) if k == line));
+    assert_eq!((len.is_some(), ang.is_some()), (length, angle), "{receipt} {g:?}");
+    assert!(receipt.contains("Joined at") && receipt.contains("Segment 36.056 mm at 33.69 degrees"), "{receipt}");
+    match keep {
+        Keep::Both => {
+            assert!(!receipt.contains("not added"), "{receipt}");
+            if triangle { assert_eq!(receipt, "Joined at (-30, -20). Segment 36.056 mm at 33.69 degrees. Closed outline"); }
+        }
+        Keep::Length => assert!(receipt.contains("The angle follows from the join and was not added"), "{receipt}"),
+        Keep::Angle => assert!(receipt.contains("The length follows from the join and was not added"), "{receipt}"),
+        Keep::Neither => assert!(receipt.contains("The length and angle follow from the join and were not added"), "{receipt}"),
+    }
+    if let Some(&(key, _)) = len {
+        doc.sketch_set_dimension(id, key, 40.).unwrap();
+        assert!((span(&doc) - 40.).abs() < 1e-6);
+    }
+    if let Some(&(key, Constraint::Angle(_, _, degrees))) = ang {
+        doc.sketch_set_dimension(id, key, degrees + 5.).unwrap();
+        let edited = doc.sketch_geometry(id).unwrap();
+        let xy = |p| crate::dimensions::lookup(&edited.points, p).unwrap();
+        let heading = (xy(b)[1] - xy(a)[1]).atan2(xy(b)[0] - xy(a)[0]).to_degrees().rem_euclid(360.);
+        assert!((heading - degrees - 5.).abs() < 1e-5, "{heading} {degrees}");
+    }
+    if triangle && keep == Keep::Neither {
+        for (mm, vertical) in [(30., 20.), (20., 25.)] {
+            let &(key, _) = g.constraints.iter().find(|(_, c)| matches!(c, Constraint::Length(_, v) if *v == mm)).unwrap();
+            doc.sketch_set_dimension(id, key, mm + 5.).unwrap();
+            assert!((span(&doc) - 35_f64.hypot(vertical)).abs() < 1e-6);
+        }
+    }
+}
+
+#[test]
+fn joined_sizes_by_freedom_target_and_act() {
+    let mut failed = Vec::new();
+    let mut cells = 0;
+    for target in [Target::OpenEnd, Target::Origin, Target::Part] {
+        for keep in [Keep::Both, Keep::Length, Keep::Angle, Keep::Neither] {
+            for click in [false, true] {
+                cells += 1;
+                if std::panic::catch_unwind(|| join_cell(target, keep, click)).is_err() {
+                    failed.push((target, keep, click));
+                }
+            }
+        }
+    }
+    eprintln!("{cells} joined sizes, {} failed", failed.len());
+    assert!(failed.is_empty(), "{failed:?}");
+}
+
+#[test]
+fn joined_axes_by_freedom_and_act() {
+    let mut failed = Vec::new();
+    let mut cells = 0;
+    for (end, text, axis) in [([40., 10.], "30 0", "horizontal"), ([10., 40.], "30 90", "vertical")] {
+        for held in [false, true] {
+            for by_click in [false, true] {
+                cells += 1;
+                if std::panic::catch_unwind(|| axis_cell(end, text, axis, held, by_click)).is_err() {
+                    failed.push((axis, held, by_click));
+                }
+            }
+        }
+    }
+    eprintln!("{cells} joined axes, {} failed", failed.len());
+    assert!(failed.is_empty(), "{failed:?}");
+}
+
+fn axis_cell(end: P2, text: &str, axis: &str, held: bool, by_click: bool) {
+    let (mut cx, mut app, id) = open();
+    let start = [10., 10.];
+    let a = app.s.doc.sketch_add_point(id, start, &[]).unwrap();
+    let b = app.s.doc.sketch_add_point(id, end, &[]).unwrap();
+    if held {
+        let c = if axis == "horizontal" { Constraint::HorizontalPoints(a, b) }
+            else { Constraint::VerticalPoints(a, b) };
+        app.s.doc.sketch_constrain(id, c).unwrap();
+    }
+    click(&mut cx, &mut app, start);
+    type_in(&mut cx, &mut app, text);
+    if by_click { press(&mut cx, &mut app, [25., 25.], false); }
+    else { return_in_field(&mut cx, &mut app, text); }
+    let receipt = status(&cx, &app);
+    let mut doc = saved(&app);
+    let g = doc.sketch_geometry(id).unwrap();
+    assert_eq!(doc.sketch_state(id).unwrap().freedom, 2, "{receipt} {g:?}");
+    let direction = if axis == "horizontal" { Constraint::Horizontal(g.curves[0].0) } else { Constraint::Vertical(g.curves[0].0) };
+    assert_eq!(g.constraints.iter().any(|(_, c)| *c == direction), !held, "{g:?}");
+    assert_eq!(receipt.contains(&format!("The {axis} direction follows from the join and was not added")), held, "{receipt}");
+    let &(key, _) = g.constraints.iter().find(|(_, c)| matches!(c, Constraint::Length(..))).unwrap();
+    doc.sketch_set_dimension(id, key, 35.).unwrap();
+}

@@ -52,8 +52,7 @@ fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
 
 /// A chain, whose directions are asked of the sketch before they are added (rule 2).
 struct Chain {
-    /// Segments whose direction was typed as an angle: kept as typed, not asked (the document
-    /// then leaves out a length it implies).
+    /// Typed angles skip the automatic direction trials. A joined side has its own trials.
     typed: Vec<usize>,
     /// The corner each segment ends at, by segment: the next corner, or the first for the side
     /// that closes the chain.
@@ -450,9 +449,46 @@ struct Relations {
     slot: bool,
     chain: Option<Chain>,
     close: Option<CloseNote>,
+    // In drawing order, length then direction. Decide these after making the joints.
+    join_sizes: Vec<(DrawRelation, Option<DrawRelation>)>,
 }
 
 impl Relations {
+    /// A typed join may already have both ends held. The drawing solver can silently
+    /// discard an implied length, or keep an implied angle. Ask what each size actually
+    /// removes from the solved sketch, keeping earlier sizes when only one is needed.
+    fn choose_sizes(&mut self, trial: impl Fn(&Relations, &[DrawRelation]) -> Option<(usize, usize)>) -> Option<String> {
+        self.add_only_what_holds(&trial);
+        if self.join_sizes.is_empty() { return Some(String::new()); }
+        let mut left = trial(self, &[])?.0;
+        let mut note = String::new();
+        for (length, direction) in std::mem::take(&mut self.join_sizes) {
+            let mut omitted = Vec::new();
+            for size in std::iter::once(length).chain(direction) {
+                let n = self.inferred.len();
+                self.inferred.push(size);
+                let freedom = trial(self, &self.inferred[..n])?.0;
+                if freedom < left {
+                    left = freedom;
+                } else {
+                    self.inferred.pop();
+                    omitted.push(match size {
+                        DrawRelation::Length(..) => "length",
+                        DrawRelation::Horizontal(_) => "horizontal direction",
+                        DrawRelation::Vertical(_) => "vertical direction",
+                        _ => "angle",
+                    });
+                }
+            }
+            match omitted.as_slice() {
+                [one] => note.push_str(&format!(". The {one} follows from the join and was not added")),
+                [a, b] => note.push_str(&format!(". The {a} and {b} follow from the join and were not added")),
+                _ => {}
+            }
+        }
+        Some(note)
+    }
+
     /// Rule 2 of sketch9: a Horizontal or Vertical a chain would get by itself is added only if
     /// the sketch has one freedom fewer with it, so a chain is never given a direction it already
     /// holds or one that conflicts. `trial_of` is made on a copy of the document: the freedom
@@ -757,23 +793,27 @@ impl Drawing {
                         // The size of a side joined to an existing point is already
                         // geometry. Rounding it again could move that point.
                         let size = |v| if mark(click).free { crate::fields::without_noise(v) } else { v };
+                        let closing = closed && i + 1 == edges.len();
+                        if angle.is_some() { typed.push(i); }
+                        let direction = match (line.axis, angle) {
+                            // Drawn square by the pointer or typed along an axis.
+                            (Some(axis), _) => Some(relation(i, axis)),
+                            (None, Some(_)) if closing => None,
+                            (None, Some(_)) if i > 0 => Some(DrawRelation::CornerAngle(i - 1, i)),
+                            (None, Some(a)) => Some(DrawRelation::Heading(i, size(a))),
+                            (None, None) => None,
+                        };
+                        // A typed end has a free placement unless it joined (typed_line).
+                        if closing {
+                            plan.inferred.extend(direction);
+                        } else if at.free {
+                            plan.inferred.push(DrawRelation::Length(i, size(length)));
+                            plan.inferred.extend(direction);
+                        } else {
+                            plan.join_sizes.push((DrawRelation::Length(i, length), direction));
+                        }
                         // The typed direction wins over a nearby automatic snap.
                         at.free = true;
-                        let closing = closed && i + 1 == edges.len();
-                        if !closing {
-                            plan.inferred.push(DrawRelation::Length(i, size(length)));
-                        }
-                        if angle.is_some() { typed.push(i); }
-                        match (line.axis, angle) {
-                            // Drawn square by the pointer or typed along an axis.
-                            (Some(axis), _) => plan.inferred.push(relation(i, axis)),
-                            (None, Some(_)) if closing => {}
-                            (None, Some(_)) if i > 0 => {
-                                plan.inferred.push(DrawRelation::CornerAngle(i - 1, i));
-                            }
-                            (None, Some(a)) => plan.inferred.push(DrawRelation::Heading(i, size(a))),
-                            (None, None) => {}
-                        }
                     }
                     plan.snap(if closed && i + 1 == edges.len() { 0 } else { i + 1 }, self.placements.get(click), self.tie(click));
                     click += 1;
@@ -1003,16 +1043,18 @@ impl Drawing {
         let typed_close = matches!(&effect, Effect::Path { start, segments }
             if matches!(segments.last(), Some(Segment::Line { to } | Segment::Arc { to, .. }) if to == start));
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
-        let message = self.commit_completed(doc,id,effect,links);
+        let mut omissions = String::new();
+        let message = self.commit_completed(doc, id, effect, links, &mut omissions);
         if retained && !self.in_progress() {
             let sk = crate::features::sketch(doc, id).unwrap();
             if typed_close && sk.outlines.len() > before && !message.contains("without automatic") && !message.contains("were dropped") {
                 // The receipt says what was added, as for the other ways of closing (sketch9).
-                return match message.strip_prefix("Path added") {
+                let receipt = match message.strip_prefix("Path added") {
                     Some("") => "Added closed outline".into(),
                     Some(rest) => format!("Outline added{rest}"),
                     None => message,
                 };
+                return receipt + &omissions;
             }
             let kept = if sk.outlines.len() > before {
                 "Closed outline".to_owned()
@@ -1028,12 +1070,12 @@ impl Drawing {
             if message.contains("without automatic") || message.contains("were dropped") {
                 return format!("{kept}. {message}");
             }
-            return kept;
+            return kept + &omissions;
         }
         message
     }
 
-    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, mut effect: Effect, links: &[DrawRelation]) -> String {
+    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, mut effect: Effect, links: &[DrawRelation], omissions: &mut String) -> String {
         let Some(draft) = self.completed.take() else { return "No drawing in progress".into() };
         if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
             self.restore_draft(*draft);
@@ -1120,11 +1162,15 @@ impl Drawing {
         // the edit takes the one that solved the relations it stores, in their order, from the
         // same document: the same computation, not made again (N-156).
         let tried = std::cell::RefCell::new(Vec::new());
-        plan.add_only_what_holds(|trial, kept| {
+        let failure = std::cell::RefCell::new(None);
+        let Some(note) = plan.choose_sizes(|trial, kept| {
             let mut copy = doc.build_snapshot();
             #[cfg(test)]
             EDITS.with(|c| c.set(c.get() + 1));
-            insert(&mut copy, trial).ok()?;
+            if let Err(reason) = insert(&mut copy, trial) {
+                failure.replace(Some(reason));
+                return None;
+            }
             let ties = copy.sketch_geometry(id)?.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
             let freedom = copy.sketch_state(id)?.freedom;
             // The edit takes the copy of the relations kept so far or this one: the two held.
@@ -1134,7 +1180,11 @@ impl Drawing {
             #[cfg(test)]
             HELD.with(|c| c.set(c.get().max(tried.len())));
             Some((freedom, ties))
-        });
+        }) else {
+            self.restore_draft(*draft);
+            return failure.into_inner().unwrap_or_else(|| "Could not solve the joined side".into());
+        };
+        *omissions = note;
         let summary = plan.summary();
         let before = crate::features::sketch(doc, id).map(|sk| sk.constraints.clone()).unwrap_or_default();
         let solved = tried.into_inner().into_iter().rev().find(|(relations, _)| *relations == plan.inferred && take_a_trial());
