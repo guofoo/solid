@@ -324,3 +324,99 @@ fn the_shaft_with_its_hole_suppressed_names_hole_1_on_its_pattern() {
 fn the_flange_with_its_hole_suppressed_names_hole_1_on_its_pattern() {
     by_hand(B_FLANGE, "Hole 1", "Circular Pattern 1", Some("6 of 6 cut"), 103329.314, 113745.579);
 }
+
+/// A block whose Fillet 1 fails in the middle of its history (50 mm on a block 20 high), a Hole
+/// on what it hands on and a Mirror of the Hole; with `suppressed_top`, a Chamfer on top, off.
+fn failing_below_a_chain(suppressed_top: bool) -> String {
+    let mut doc = Document::default();
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
+    doc.set_position(block, [0.; 3]);
+    let fillet = doc.fillet(block, 50., vec![]).unwrap();
+    let hole = doc.hole(fillet, 4., Some(6.), FacePick { point: [20., 10., 10.], normal: [0., 1., 0.] }).unwrap();
+    let mirror = doc.mirror_with_mode(hole, Plane3::Yz, 0., true, false).unwrap();
+    if suppressed_top {
+        let chamfer = doc.chamfer(mirror, 1., vec![]).unwrap();
+        doc.set_suppressed(chamfer, true);
+    }
+    doc.to_json()
+}
+
+/// seed1, the claim of a part with a failed row (review of the hand-back, A): an idle repeat
+/// is not said to be anything the sentence `main` says of it does not already say. The bar's
+/// whole sentence at the take the failure is said and at a later take (a rename).
+#[test]
+fn a_failed_row_beside_an_idle_repeat_keeps_the_parts_sentence() {
+    for top in [false, true] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = Document::from_json(&failing_below_a_chain(top)).unwrap();
+        app.s.worker = Some(display_worker());
+        app.document_changed(&mut cx);
+        round(&mut app, &mut cx);
+        let hole = app.s.doc.items().iter().find(|i| i.name == "Hole 1").unwrap().id;
+        app.pick(&mut cx, Some(hole), false);
+        app.command(&mut cx, Command::Suppress(true));
+        let seen = round(&mut app, &mut cx);
+        let claim = "Fillet 1 failed and is left out. Every other feature of Part 1 that is not suppressed is built";
+        let what = if top { "with Chamfer 1 off on top" } else { "" };
+        assert_eq!(seen.last().unwrap().0, format!("Hole 1 suppressed. Mirror 1 repeats nothing while it is. {claim}"), "{what}\n{seen:#?}");
+        assert_eq!(row(&seen.last().unwrap().1, "Mirror 1"), "Mirror 1 (Hole 1 is suppressed)");
+        let first = app.s.doc.items()[0].id;
+        let message = crate::fields::apply_field(&mut app.s.doc, first, Field::Name, "Elsewhere");
+        app.s.receipt_holds.set(crate::health::Holds { own: Some(first), ..app.s.receipt_holds.get() });
+        app.status(&mut cx, &message);
+        app.document_changed(&mut cx);
+        let later = round(&mut app, &mut cx);
+        assert_eq!(later.last().unwrap().0, format!("Renamed to Elsewhere. {claim}"), "{what}\n{later:#?}");
+        assert_eq!(row(&later.last().unwrap().1, "Mirror 1"), "Mirror 1 (Hole 1 is suppressed)");
+    }
+}
+
+/// seed1 (review of the hand-back, B): the addition is said wherever an act leaves a repeat idle
+/// that was not idle, or not there, before it. Undo of the deletion of an idle repeat brings it
+/// back idle and says so; Redo of the deletion says nothing of a row that is gone.
+#[test]
+fn undo_of_deleting_an_idle_repeat_says_it_repeats_nothing_and_redo_does_not() {
+    let (file, [hole, _, second]) = block("Hole", Route::Mirror);
+    let (mut cx, mut app) = opened(&file);
+    suppressed(&mut app, &mut cx, hole);
+    app.pick(&mut cx, Some(second), false);
+    app.command(&mut cx, Command::Delete);
+    let deleted = round(&mut app, &mut cx);
+    let (seed, gone) = (app.s.doc.item(hole).unwrap().name.clone(), "Mirror 2");
+    assert_eq!(deleted.last().unwrap().0, format!("Removed {gone}. Shift+Delete removes the whole part"));
+    assert!(app.s.doc.item(second).is_none());
+    let undo = history(&mut app, &mut cx, Command::Undo);
+    assert_eq!(undo, format!("Undo deletion of {gone}. {gone} repeats nothing while {seed} is suppressed. Selected {gone}"));
+    assert_eq!(row(&app.s.tree_rows().into_iter().map(|r| r.name).collect::<Vec<_>>(), gone), format!("{gone} ({seed} is suppressed)"));
+    let redo = history(&mut app, &mut cx, Command::Redo);
+    assert_eq!(redo, format!("Redo deletion of {gone}. Nothing selected"));
+}
+
+/// seed1 (B): Roll Forward past repeats that repeat nothing, and Whole body unticked on a repeat
+/// of a row that is off, leave repeats idle that were not: each says so, naming the row.
+#[test]
+fn rolling_forward_and_unticking_whole_body_say_what_they_leave_idle() {
+    let (file, [hole, first, second]) = block("Hole", Route::Mirror);
+    let (mut cx, mut app) = opened(&file);
+    suppressed(&mut app, &mut cx, hole);
+    let seed = app.s.doc.item(hole).unwrap().name.clone();
+    app.pick(&mut cx, Some(first), false);
+    let back = history(&mut app, &mut cx, Command::RollBack);
+    assert_eq!(back, "Rolled back to before Mirror 1. Roll Forward shows the whole part");
+    let forward = history(&mut app, &mut cx, Command::RollForward);
+    assert_eq!(forward, format!("Rolled forward to the whole part. Mirror 1 and Mirror 2 repeat nothing while {seed} is suppressed"));
+    // Mirror 2 copying the whole body (Mirror 1 under it idle), then its box unticked.
+    assert!(app.s.doc.set_whole_body(second, true));
+    app.document_changed(&mut cx);
+    let rows = round(&mut app, &mut cx).last().unwrap().1.clone();
+    assert_eq!(row(&rows, "Mirror 2"), "Mirror 2");
+    app.pick_tree_row(&mut cx, second, false, false, false);
+    assert!(app.ui.widget(&cx, ids!(whole_body)).visible());
+    let checkbox = app.ui.check_box(&cx, ids!(whole_body)).widget_uid();
+    let actions = cx.capture_actions(|cx| cx.widget_action(checkbox, CheckBoxAction::Change(false)));
+    app.handle_actions(&mut cx, &actions);
+    let seen = round(&mut app, &mut cx);
+    assert_eq!(seen.last().unwrap().0, format!("Repeating the feature on its body. Mirror 2 repeats nothing while {seed} is suppressed"), "{seen:#?}");
+    assert_eq!(row(&seen.last().unwrap().1, "Mirror 2"), format!("Mirror 2 ({seed} is suppressed)"));
+}

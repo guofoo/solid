@@ -32,11 +32,6 @@ fn panel_warning(s: &State, id: ItemId, caption: &str) -> Option<String> {
             None => Some(words),
         };
     }
-    // A repeat whose caption carries no count and no state `check` knows: whatever its panel
-    // says is a notice (a count would be on the tree), so a mark this table does not list as a
-    // state is held to the bar's rules for a notice.
-    if matches!(item.kind, Kind::Pattern { .. } | Kind::Mirror { .. }) && count_in(caption).is_none()
-        && !caption.contains(" (not exact") { return Some(words); }
     s.repeat_notice(id).map(|_| words)
 }
 
@@ -70,8 +65,16 @@ pub(super) fn check(app: &App, status: &str) {
         // the tree's caption shows it.
         let unheld = caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
         if !unheld && !matches!(item.kind, Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. } | Kind::Hole { .. }) { continue; }
-        // seed1 (N-203): "(X is suppressed)", a repeat with nothing to repeat because X below it
-        // is switched off, is a state the designer chose, as "(suppressed)" is: no notice.
+        // seed1 (N-203): a feature repeat with nothing to repeat, because a row of its chain is
+        // switched off, reads "(X is suppressed)", X the nearest such row below it, unless it has
+        // a state of its own; without that mark it is a fault. The mark is a state the designer
+        // chose, as "(suppressed)" is: no notice.
+        let state = caption.starts_with(" (failed") || caption.starts_with(" (waiting")
+            || matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
+        if let Some(off) = s.doc.repeats_nothing_for(row.id).filter(|_| !state && !item.suppressed) {
+            let off = &s.doc.item(off).unwrap().name;
+            assert_eq!(caption, format!(" ({off} is suppressed)"), "{} repeats nothing and is not marked so: {status}", item.name);
+        }
         let idle = caption.starts_with(" (") && caption.ends_with(" is suppressed)");
         let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed") && !idle
             && !caption.starts_with(" (waiting") && !matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
