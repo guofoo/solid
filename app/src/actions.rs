@@ -700,7 +700,6 @@ impl App {
             return;
         }
         let project = |p| projection.project(p);
-        let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, project);
         let datum = dimensions::hit_datum_projected(at, project);
         let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
             .then(|| projection.hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
@@ -709,7 +708,10 @@ impl App {
         let message = if let Some(message) = replacement { message } else if let Some(label) = label.filter(|_| open_label) {
             self.s.pick_sketch_label(label as u32, None, false).unwrap_or_else(str::to_owned)
         } else {
-            let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
+            let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| {
+                self.s.next_coincident_point(&g, at, None, project)
+                    .or_else(|| dimensions::hit_projected(&g, at, project))
+            });
             let source = !gathering && pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
             source.then(|| projection.hit(at).and_then(|(p, r)| {
                 self.s.pick_source_at(p, r, additive, datum.is_none())

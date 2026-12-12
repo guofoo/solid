@@ -355,6 +355,13 @@ impl Editor {
         self.pick_session.as_ref().is_some_and(|s| s.command != PickCommand::Copy(CopyTool::Offset))
     }
 
+    pub(crate) fn coincident_first(&self) -> Option<Pick> {
+        match (self.pick_session.as_ref()?.command, self.picked.as_slice()) {
+            (PickCommand::Relation(Relation::Coincident), [first]) => Some(*first),
+            _ => None,
+        }
+    }
+
     pub(crate) fn gathering_support(&self) -> bool {
         self.pick_session.as_ref().is_some_and(|s| s.command == PickCommand::Convert)
     }
