@@ -628,3 +628,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   at the root: a name stored without ends is never resolved by what the row's other
   picks leave over.
 - **At work, three:** `smalls2` (Opus); `testtime1` stage 2, review AQ (Codex).
+
+## State at 15:15 by the clock: `smalls2`, second hand-back
+
+- **`smalls2`** (Opus; 14:40 to 15:15): `smalls2-handback-opus-2.md`. Head `39c59f1b`.
+  B says "this edge" only of the edge picked (the run-on edge unnamed so far); D.11 not
+  built, rightly (a Separate body extrude is accepted, so the refusal is never certain at
+  Sketch on Face: my ruling's condition is not met); a one-line status moves nothing.
+  Left for after the release check: the run-on edge's name (a field of the engine's
+  build error), the panel's "1 edge", the bar's three-line cap and its table, whole runs.
+- **At work, two:** `testtime1` stage 2, review AQ (Codex), to stop at 15:30.
