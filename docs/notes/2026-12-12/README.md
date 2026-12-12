@@ -129,3 +129,17 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `close2`'s engineer, third round (Codex). The two reviews of Codex branches had to be
   of the other kind; the next two places (the port's review, `refgone2`'s second read)
   are Codex's.
+
+## State at 03:58 by the clock: N-195's measurement is in (N-206)
+
+- **The app's whole crate under four threads** (`close2`, third round): 1,106 passed;
+  real 11,523 s, user 32,685 s, sys 4,491 s. Log and times: `codex/close2/round3/app.txt`
+  and `app.time` in the session folder (not copied: 1,100 lines of test names).
+- 57 tests run over a minute: 29 in `refresh::tests::health_table`, 12 in
+  `refresh::tests::orders`, 2 each in `refresh::tests::meanings` and
+  `patterns::tests::circular_axis`, one each in twelve other places.
+- **N-206:** the share stays; `testtime1` first after the release check; a reviewer does
+  not rerun the app's whole crate on a head its engineer ran it on.
+- `refgone2`: the oracle's commit is in (`84661d0c`); its whole run is going.
+  `close2`: the third round's whole run passed; its hand-back has not come.
+  `port1`: the final run is in the app's last tests (started 01:00).
