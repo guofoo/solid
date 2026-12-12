@@ -327,8 +327,10 @@ script_mod! {
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
                             legacy_row_note := PropertyNote{visible: false text: "This older row has no saved Count or Spacing. Its copies still follow the original."}
+                            // As tall as its sentences: a row's notice wraps whole (smalls2 A,
+                            // rule 1; a fixed 42 showed two lines and cut the rest).
                             note_row := View{
-                                width: Fill height: 42
+                                width: Fill height: Fit
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
                             }
                             feature_pick_panel := View{

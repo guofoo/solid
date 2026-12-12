@@ -32,6 +32,13 @@ One entry per version: what a user can now do, and what is known not to work yet
   19.9996 mm", not "Depth 20 mm" (all of a field's receipts: depth, draft, angle, sizes,
   position, rotation, density). Other receipts still round to three decimals by `show_number`
   (planes, patterns, finishes, holes, dimensions, measurements): listed, not changed.
+- In work, not finished: a row's panel shows its notice whole (the note grows with its
+  sentences, as seen on a frame at 1320 x 900; no cell yet, the smallest window not tried); the
+  bar's wrap, its closing words, the table that holds them and the tree's cut captions are not
+  built yet.
+- Not repaired in this piece yet: a fillet's failure that says "beside this edge" of an edge it
+  reached by running on (finding 6); a typed angle shown as its supplement (91 as 89°, 33.69 as
+  213.69°, -60 as 300°); dimension numbers that do not follow line numbers (listed, not asked).
 
 ## v0.34.3: repairs (in work, not tagged)
 
