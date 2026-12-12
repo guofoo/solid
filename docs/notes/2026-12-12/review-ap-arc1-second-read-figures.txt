@@ -1,0 +1,31 @@
+Review AP, second read of arc1 at 07a9bbcb (branch head, not a trial merge). 11:09 to 11:24 PST 2026-12-12.
+Logs: runs/r2-*.log; probes: r2/review_ap2_tests.rs (+ r2/probe-edits.diff: a cfg(test) switch AP_NO_LIMIT in radius_limit).
+
+Narrow runs (clean head): sketch_tools:: sketch_ui:: tests::seam 197 passed (115.43 s); model opens_as_main + sketch_file_roundtrip 3 + 7 passed.
+
+Finding 1 repair
+- Window, clicked link (sides 61 by my click mapping): receipt "... Outline added: 2 horizontal, 4 tangent, 1 coincident with the origin";
+  saved Tangent(1,2) (2,3) (3,4) (4,1), 2 freedoms. Edits (Length 61 and Radius 15 added, then 70 and 12, saved, reopened): turns <= 3.6e-15 deg.
+  Volumes: 25368.583 (hand 10(61x30+225pi)=25368.583), L70 R15 28068.583 (hand 28068.583), L70 R12 21323.893 (hand 10(70x24+144pi)=21323.893).
+- Departures, Line-Arc-Line, tangent arc vs three-point fixture: identical at -7,-5.1,-4.9,-3,0,3,4.9,5.1,7 deg (Tangent at the far joint within 5 deg, none beyond).
+- v0.34.2 window, typed link with three-point arcs: 0 Tangents, 4 freedoms (Horizontal x2, Length 60 x2, origin). arc1 typed link: 2 Tangents, 2 freedoms. No step back.
+  arc1 typed link + R15, Length 1 -> 70: still turns -34.633 deg at Arc 1->Line 2 and 6.177 at the close (typed sides exempt, as main).
+- Consecutive arcs: TangentAt(arc,arc) from the gesture (ruling 2), main's three-point gets none: said ("press Arc again for another tangent arc").
+
+Finding 2 repair: 12 steps per decade from 0.1 to 1e-7 mm off, 20 mm along, each side, formula on and off ("build" = formula off)
+- No case where the formula allowed an end and a relation was dropped (0 silent drops in every case below).
+- H clicked 30 (origin): build and formula 2.154e-4 (fine: first allowed 2.1091e-4, both signs). H typed 30: 2.5163e-4. H typed 0.3: 0.025163. H clicked 3000 / typed 3000: 5.62e-6 (fine 5.148e-6).
+- Free start, start on a corner, fixed start, end on a circle, three sides, three-point arc then line, arc after arc r10/large, two back (short H tied or free then V 3000 typed; H 3000 then V 3):
+  the build refuses below 2e-4..1.2e-2 on its own (pre-existing precision check, same cue words), so the formula is masked; equal or the formula looser, never a drop.
+- Typed angle 37 deg (Front, Top, Right; origin or free start): formula refuses below 5.45e-3 (fine), build keeps all (Angle kept, freedom 3) down to about 4.6e-4..1.2e-3: over-refusal x5-11.
+  Typed 0.3 at 37: formula refuses below 0.02573, build keeps down to 3e-4 (103-104 of 121 fine offsets refused but kept): over-refusal >= x80.
+  direction_limit_scales_with_side asserts a refusal at 37 deg, 30 mm, 0.001 mm: an end the build keeps.
+- Along an existing line: end snaps onto the line, "straight ahead"; not probed off it (Alt not tried).
+- (a) Nothing at the click consults the solve. With the formula off: typed 0.3 H, end 0.012 off: receipt "Arc radius 16666.673 mm, joined and tangent to Line 1", Horizontal gone, nothing said.
+
+Rule-outs (tangent_tests, 11 cells)
+- joint repair out (git apply -R of f6d40829's relations.rs): clicked_link [2 Tangents, wanted 4], consecutive_arcs, departure_angle fail.
+- only the !is_tangent_arc(next) guard out: 5 fail on a doubled Tangent(1,2).
+- limit out (if false && r >= limit): near_line (Horizontal missing), direction_limit_scales_with_side (freedom) fail.
+
+First-read probes on this head: ten hand cells to 1e-9, ruling 4 (1e-4 now refused with the cue), planes, close cases, Undo/Redo (next_ids advance as on main), reopen == memory, resave byte-identical: all as before.

@@ -1,7 +1,7 @@
 //! The segment the Line tool's next act would make (N-144, rule 1): one value, from the last
 //! corner, the pointer, the text of the Size field and Alt. The status says it, the preview draws
 //! it, and the act commits it: with a text in the field, Return or a click (`typed_line`,
-//! `typed_click`, N-147), whose end is tied to nothing; with none, a click (`place_untied`),
+//! `typed_click`, N-147), whose end can join a document point; with none, a click (`place_untied`),
 //! whose end is tied to what the pointer is on, said and lit only then (`field_makes_next`).
 //! Nothing else works out a Line's next segment, its relation or its words. The Rectangle, the
 //! Centre Rectangle, the Circle and the Slot take the same rule from `next_shape` (N-147).
@@ -108,7 +108,8 @@ impl Drawing {
         } else if self.corners.contains(&to) {
             return Some(Next::Say("That corner is already in this chain. Choose a different length or angle.".into()));
         }
-        Some(Next::Line(NextLine { from, to, axis, length: Some(length), angle, unsquared: None }))
+        let line = NextLine { from, to, axis, length: Some(length), angle, unsquared: None };
+        Some(Next::Line(self.typed_join.as_ref().filter(|j| j.request == line).map_or(line, |j| j.side)))
     }
 
     /// Whether the field's text makes the next act (N-147): a click there is the Return the
@@ -403,20 +404,20 @@ impl Drawing {
 
     /// Whether a click with the field blank on something point-like (a point of the sketch, the
     /// origin, an end or centre of the part's edge) at `at` puts the chain's last corner on it and
-    /// ends the line (N-157, ruling 4; N-160, 3): it lies where the last corner is (a typed end
-    /// that landed on it is not tied to it, N-147) and that corner's own click did not already
-    /// land there.
+    /// ends the line (N-157, ruling 4; N-160, 3). A typed landing on the origin or
+    /// a part corner can already be tied. A click there still ends the chain.
     pub(crate) fn click_joins(&self, at: P2) -> bool {
         let Some(&last) = self.corners.last() else { return false };
         self.tool == SketchTool::Line && matches!(self.arc_stage, ArcStage::Straight) && !self.segments.is_empty()
             && !self.near_last_click && distance(at, last) <= JOIN_DISTANCE
-            && self.placements.last().is_none_or(|&(p, placement)| p != at || placement.free)
+            && (self.joined_side().is_some() || self.placements.last().is_none_or(|&(p, placement)| p != at || placement.free))
     }
 
     /// The click of `click_joins`: the last corner goes on what lies at `at` (`placement`, and
     /// the part's `part` snaps), tied to it when the chain is added, and the chain ends there, as
     /// a double click ends it.
     pub(crate) fn join_last(&mut self, at: P2, placement: Placement, part: Vec<crate::part_sketch::Snap>) -> Effect {
+        if self.joined_side().is_some() { return self.finish_path(None); }
         let last = self.corners.len() - 1;
         self.corners[last] = at;
         if let Some(Segment::Line { to } | Segment::Arc { to, .. }) = self.segments.last_mut() { *to = at; }

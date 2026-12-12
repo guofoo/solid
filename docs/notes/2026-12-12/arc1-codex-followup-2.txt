@@ -1,0 +1,61 @@
+Round 3 of `arc1`. Review AP's second read of your head `07a9bbcb` is **clean in what it ran** (no loss of work, no wrong part or number, no false sentence, no step back from v0.34.2), with one finding open and one question answered. This round is: **(1) merge `main` and resolve, (2) the reviewer's sweep kept as a table, (3) three changelog sentences. The refusal's rule does not change.**
+
+Read after your merge (they arrive with `main`): `docs/notes/2026-12-12/review-ap-arc1-second-read.md` (the report), `review-ap-arc1-second-read-figures.txt` (its figures), `review-ap-arc1-second-read-probes.rs.txt` and `review-ap-arc1-second-read-probe-edits.diff.txt` (its probes, and the `cfg(test)` switch it used to turn `radius_limit` off); decisions N-226 and N-228 in `docs/DECISIONS.md`.
+
+## What the review found
+
+- Finding 1 is repaired: the clicked link saves 4 Tangents and 2 freedoms as v0.34.2's does; after Length 70 and Radius 12 every turn is at most 3.6e-15 degrees; volumes 25368.583, 28068.583 and 21323.893 against hand figures. The typed link gets 2 Tangents where v0.34.2 gives none (not a step back) and still kinks by 34.6 degrees after Length 1 = 70.
+- Finding 2: (a) **nothing at the click asks the solver; `radius_limit` alone decides.** With it switched off, a 0.3 mm typed side and an end 0.012 mm off lose the Horizontal in silence. (b) Swept 12 steps a decade from 0.1 to 1e-7 mm off the tangent line, each side, 23 families: **no relation dropped inside what the formula allows, anywhere.** It agrees with the build for a horizontal side (clicked 30: first allowed 2.1091e-4; typed 30: 2.5163e-4; typed 0.3: 0.02516; 3000 mm: 5.15e-6). For free, corner and fixed starts, an end on a circle, three sides, two sides back and arc after arc, the build's own precision check refuses first, with the same words. **After a side with a typed angle (37 degrees; Front, Top, Right) the formula refuses arcs the build keeps whole**: below 5.45e-3 where the build keeps down to about 5e-4 (5 to 11 times), and for a 0.3 mm side at least 80 times. `direction_limit_scales_with_side` asserts one of those refusals.
+- Rule-outs as you gave them. Changelog: every sentence holds; "Set Length 1 ... Radius 1" leaves out that a clicked link has no such dimensions until they are added.
+
+## The ruling (N-228), so that you do not build what N-226 said
+
+N-226 said the click should be decided by the chain's own trial. **That is withdrawn.** I wrote it before the reviewer's figures. The figures say the formula never lets a drop through in 23 families and is masked by the build's own check in most; what a trial at the click would cost is a new solve on the window's thread, which is the cost another piece exists to remove. So `radius_limit` stays what decides the cue and the click, on two conditions: the sweep is kept as a test that fails loudly if a change of solver makes the formula unsafe (part 2), and the changelog says what the refusal is (part 3). Do not tune the typed-angle branch to refuse less: an arc of some tens of metres' radius on a side of 30 mm is not worth a constant nobody can check.
+
+## Part 1: merge `main` and resolve
+
+`git merge main` in your worktree. `main` now holds `close2` (merged at `1c7790d3`) and `points1` (merged at `2f9648c6`). Expect conflicts in `app/src/sketch_tools/relations.rs`, `app/src/sketch_ui.rs` and `CHANGELOG.md`. The resolution keeps all of this, and your report says how, point by point:
+
+1. **`close2`'s rule** (decisions N-191, N-213, N-220; changelog piece "Closing a sketch keeps the corners where you drew them"): a typed length is traded for the closing direction only where no free point connected to the chain can change it (`Chain::length_follows`, drags within a budget, `trade_component.rs`); no corner and no existing point moves by an amount that shows at three decimals.
+2. **`points1`'s join** (N-217, N-219, N-222, N-227; piece "Joining a typed Line to a point"): `choose_sizes(swing, trial, holds)`; the close's directions and trade first, then the joined side's sizes; **`finish_chain` returns a `DrawingReceipt { words, omissions }`, and the note is never parked in a field for a later status to pick up** (that was a finding, twice). Your branch changes `sketch_tools.rs` and `sketch_ui.rs`, where that type now travels: every path of yours that ends or replaces a receipt handles the omissions as its neighbours on `main` do.
+3. **Yours:** only the start a gesture constructed skips the inference; `radius_limit`.
+4. **No expectation of another side changes.** Your branch touches `close_tests.rs`, `path_tests.rs`, `trial_tests.rs` and `dimensions/tests.rs` by four lines each: after the merge show `git diff main -- <each test file you did not create>` in your report and say of every line that it is a signature and not an expected value. A count of solver calls that moves is a finding to bring me, not a number to update.
+5. `CHANGELOG.md`: `main`'s v0.34.3 entry is kept whole, word for word (the `points1` piece now sits inside it); your piece stays under `## v0.34.4` at the top.
+6. **Cells for the meetings, built as real documents through the tools, each with its fault put back:**
+   - arc and close: the link (Line, tangent Arc, Line, tangent Arc onto the first corner) closed by click and by Return, with and without a typed length that the close would trade: after save and reopen every corner where it was drawn at three decimals, what is stored and what is said, one Extrude volume against a hand figure. Say how many free points the close's check counts for a chain with arcs in it (do an arc's centre and its radius enter the walk?), and what happens at the budget.
+   - arc and join: a typed line after a tangent arc whose end lands on an existing point (the join made, the joined side's sizes chosen, the note said once by the act that commits); and a tangent arc as the last segment when a command (Hole, Rib, Sweep, Escape, a tool change) commits the chain: the note said once, no old note.
+   If a meeting cannot happen (the join ends the Line, so no arc follows it in one chain), say so with the line of code that makes it so.
+
+## Part 2: the reviewer's sweep, kept
+
+A generated table in your `tangent_tests`, from lists and not from hand-picked rows: the hold of the side before the arc (Horizontal by click, Vertical by click, a typed length on a squared side, a typed angle of 37 degrees, typed length and angle), its length (0.3, 3, 30, 300, 3000 mm), its start (the origin, free, on another outline's corner, fixed), the plane (Front, Top, Right), which side of the line, how far back the relation at risk is (the side before; two back), what came before (a line, a tangent arc, a three-point arc); and for each, ends from 0.1 down to 1e-7 mm off the tangent line.
+
+- **Safety, asserted at every end the formula allows:** the chain as committed keeps every relation the same chain keeps with its end 1 mm off (the same Horizontal, Vertical, Angle and Length rows, the same freedoms).
+- **The refusal, asserted at every end it refuses:** the cue and the click say the words, and nothing is added to the chain.
+- **Against the build, with the test-only switch off** (take the reviewer's `cfg(test)` switch or write your own; it must not exist in a release build): for each family the first end the build itself keeps whole. Assert that the formula's first allowed end is never nearer the line than that. For the four families the reviewer found in agreement, assert agreement within two steps of the sweep. For the typed-angle families assert only safety and print the factor.
+- A comment at its head saying what a failure means: the platform's solver has changed how it loses rank near a flat tangent arc, and `radius_limit` no longer predicts it. (The platform under this tree is about to change; this table is the alarm.)
+- **Its cost in CPU seconds in your report**; choose the steps a decade so that it stays under about 20 (coarse where the build's own check masks the formula, fine near each family's limit).
+- Rule-out: with `RANK_CUT` loosened tenfold the table fails on a dropped relation: show the run.
+- `direction_limit_scales_with_side` stays, with a comment that the build would keep that end (the reviewer's figure), so that nobody reads it as the build's limit.
+
+## Part 3: the changelog, your piece under v0.34.4
+
+- "Set Length 1 ... Radius 1": say that a link drawn by clicks has those dimensions only once the designer adds them.
+- The typed link: two Tangents are inferred; after a length is edited the designer adds Tangent at Arc 1 to Line 2 and at the close. Under what is still open.
+- A known limit: near the tangent line the arc is refused by a prediction from the side before it, not by asking the solver. After a side with a typed angle it refuses arcs the sketch could hold; give the figures from your table as a designer reads them (the end's distance off the line for a side of 30 mm, and the radius that is).
+
+## Runs, on the final head
+
+- Narrow while you work. Then once: `sketch_tools::`, `sketch_ui::`, `tests::seam`, `tests::sources`; the app's crate without its three status-table modules under `/usr/bin/time -p` (`cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`; the three listed as not run, and say from your diff whether a path they drive changes); the engine's whole crate (`close2` changed it and your merge brings it); the model's two file tests; the 34 demos (`tools/gate/demos.sh`).
+- The model's whole crate last, if it can end before the hour below; otherwise listed as not run (`git diff 07a9bbcb HEAD -- crates/model` in your report either way).
+- `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4` on every cargo command and on the demo script, as before.
+
+## The hour
+
+A release check runs alone on this machine this afternoon and waits for every worker. **Hand back by 15:30 by `date`** with what is done: tree clean, nothing of yours running, everything committed on `arc1`. What is not finished is handed back as not finished.
+
+The rules of your first brief stand, all of them (your worktree and your report folder only; commits on `arc1` only; the app only hidden with private folders and a file path, ended with the remote's `quit`; the binary has no `--help`; never `patch`, `log`, `ni`, `ns`, `nrb`, `nrd`; no network; nothing detached; a rule-out never in the tree a run builds from; times from `date`, figures from a command's output).
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/arc1/report3.md and give as your final message, at most 300 words: the merge commit and how each of the six points of part 1 was kept (the test-file diffs; whether any count moved; the meeting cells by name and what fails with each fault back); the table of part 2 (its lists, how many cells, CPU seconds, the per-family figures in a few lines, the rule-out); the changelog sentences; the runs with counts and real, user and system times, and the head; everything not run.

@@ -157,7 +157,7 @@ impl FeaturePicker {
 }
 
 impl App {
-    pub(super) fn feature_pick_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+    pub(super) fn feature_pick_command(&mut self, cx: &mut Cx, command: Command, omissions: &str) -> bool {
         let request = FeaturePicker::from_command(command);
         if self.s.editor.is_some() && self.s.feature_pick.is_none() || request.is_some() && self.s.pending_feature_name().is_some() {
             return false;
@@ -175,11 +175,15 @@ impl App {
             self.s.feature_pick = None;
         }
         let Some(tool) = request.filter(|tool| tool.needs_picks(&self.s)) else { return false; };
-        self.begin_feature_pick(cx, tool);
+        self.begin_feature_pick_with_note(cx, tool, omissions);
         true
     }
 
     pub(crate) fn begin_feature_pick(&mut self, cx: &mut Cx, tool: FeaturePicker) {
+        self.begin_feature_pick_with_note(cx, tool, "");
+    }
+
+    pub(crate) fn begin_feature_pick_with_note(&mut self, cx: &mut Cx, tool: FeaturePicker, omissions: &str) {
         self.begin_visit(false);
         self.s.choose_tool(Tool::Select);
         // A finish that still needs its first edge or face starts an empty operand list.
@@ -205,7 +209,7 @@ impl App {
         self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
         self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, &tool.next_pick_words(&self.s));
+        self.status(cx, &crate::refresh::join_status(&[&tool.next_pick_words(&self.s), omissions]));
         self.document_changed(cx);
     }
 

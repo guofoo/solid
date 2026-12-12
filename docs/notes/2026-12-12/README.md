@@ -369,3 +369,90 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   in `relations.rs`, part 2 repairs C. Fourth read: review AO.
 - **At work, five:** `port1` (Opus); `arc1` round 2, review AL, `testtime1`, `points1`
   round 4 (Codex). One Opus, four Codex: the reads that follow are Opus's.
+
+## State at 10:30 by the clock: review AL's third read of `refgone2` not clean (N-223); round 4 ruled as three designs
+
+- **Review AL, third read** (Codex; 09:10 to 10:26): `review-al-refgone2-third-read.md`,
+  `review-al-refgone2-third-read-report.md`, sixteen parts in `review-al-3-parts/` (kept
+  as `.solid.unchecked`: `old-after` and `old-before` were written by an older model on
+  purpose). Three steps back from `main`: Delete leaves out a Chamfer where a later notch
+  is switched off; Edges says each sentence twice for three picks; "The the edge between"
+  on a file of an older build. Nothing of round 3 is merged.
+- **N-223:** Delete names a dependent wherever it is not sure; one record of an edge's
+  unheld ends and one function for its sentences; stored text of unknown form is quoted,
+  not dressed. A row rolled back is live (N-214's first ruling corrected).
+- **`refgone2`, round 4:** the Opus engineer resumed between 10:29 and 10:30 with
+  `refgone2-followup-3.md`; narrow runs; hands back by 15:30. Fourth read: review AL.
+- **At work, five:** `port1`, `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`,
+  `points1` round 4 (Codex).
+
+## State at 10:55 by the clock: `port1` handed back; its review (AQ) started (N-224)
+
+- **`port1`** (Opus; read at 10:53): `port1-handback-opus.md`, `port1-differences-final.md`,
+  `port1-changelog-piece.md`. Head `7c75e5f8`. Builds and passes on makepad `57c69fb07`;
+  three cells fail in compare mode only (radii 1.0e-9 to 1.5e-9 from the reference).
+- **Review AQ** (Codex, session `01a26b9c-18b8-79c2-9a9f-443580b314d2`, started at 10:55): worktrees
+  `.worktrees/new/reviewP` (detached `7c75e5f8`, updated platform) and
+  `.worktrees/reviewB` (detached at the tag `v0.34.2`, old platform); my task `bdo2lshw4`;
+  prompt `review-aq-port1-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/review-port1/`. It stops at 15:30 and is resumed after the release check.
+- **At work, five:** `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`, `points1`
+  round 4, review AQ (Codex). One Opus, four Codex.
+
+## State at 11:03 by the clock: `points1` round 4 handed back and in its fourth read (N-225)
+
+- **`points1`, round 4** (Codex; ended 11:02): `points1-handback-codex-4.md`. Head
+  `1c34c2b1`: `main` merged and resolved against `close2`; the join's note returned with
+  the receipt; the app's crate without the status tables 1,085 passed in 1,056 s.
+- **Fourth read:** review AO (Opus, resumed at 11:03), `.worktrees/tester` at the trial
+  merge `592ef3dd` (`main` `eccac7eb` and `1c34c2b1`); its report will be `report-4.md`.
+- **At work, five:** `refgone2`'s engineer, review AO (Opus); `arc1` round 2,
+  `testtime1`, review AQ (Codex).
+
+## State at 11:09 by the clock: `arc1` round 2 handed back and in its second read (N-226)
+
+- **`arc1`, round 2** (Codex; ended 11:07): `arc1-handback-codex-2.md`. Head `07a9bbcb`.
+  The far joint gets its Tangent; an end too near the tangent line is refused. The app's
+  crate without the status tables 1,058 passed in 1,018 s; the model's whole crate 861.
+- **Second read:** review AP (Opus, resumed at 11:09), `.worktrees/v019` at `07a9bbcb`
+  (the branch's head: a trial merge with `main` conflicts in `relations.rs` since `close2`).
+- **N-226:** the refusal near the line is a formula predicting the solver; ruled that the
+  click is decided by the chain's trial, the formula at most a hint for the hover.
+- **Next for `arc1`:** one merge of `main` (with `points1` in it or not, as review AO's
+  fourth read decides), the ruling above, and what review AP finds; then AP reads the
+  resolution.
+- **At work, five:** `refgone2`'s engineer, review AO, review AP (Opus); `testtime1`,
+  review AQ (Codex).
+
+## State at 11:21 by the clock: `points1` merged for v0.34.3 (N-227)
+
+- **Review AO's fourth read** (Opus; 11:03 to 11:18): **clean**.
+  `review-ao-points1-fourth-read.md` (the only copy of its report).
+- **Merged:** `main` `2f9648c6` = the trial merge `592ef3dd` but for four files under
+  `docs/`. The changelog piece moved under v0.34.3, with the one path the read did not
+  reproduce listed as not yet checked.
+- **Left by the read, to a fresh engineer (`points1b`):** finding D (the corner check in
+  the joined side's loop is held by no test) and the Hole path through the worker.
+- **v0.34.3 holds now:** `smalls1`, `refgone2` (second read), `close2`, `points1`.
+- **At work, four:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ
+  (Codex). One place free, for `points1b`.
+
+## State at 11:23 by the clock: `points1b` started (N-227)
+
+- **`points1b`** (a fresh Codex session, `01a26bb5-55e1-7de1-a900-419302758685`, started at 11:22):
+  `.worktrees/v016`, branch `points1b` from `main` `b68dc9da`; my task `beov1g30t`;
+  prompt `points1b-codex-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/points1b/`. Hands back by 15:30; its review is review AO's.
+- **At work, five:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ,
+  `points1b` (Codex).
+
+## State at 11:28 by the clock: `arc1`'s second read clean in what it ran; round 3 briefed (N-228)
+
+- **Review AP's second read** (Opus; 11:09 to 11:24, head `07a9bbcb`):
+  `review-ap-arc1-second-read.md`, `-figures.txt`, `-probes.rs.txt`,
+  `-probe-edits.diff.txt`. Finding 1 repaired; finding 2: no drop inside what the formula
+  allows in 23 families; over-refusal after a typed angle.
+- **N-228:** N-226's trial at the click is withdrawn on those figures; the sweep is kept as
+  a generated table; the limit goes in the changelog.
+- **Round 3 for `arc1`'s Codex engineer:** `arc1-codex-followup-2.txt`: merge `main`
+  (`close2`, `points1`), the table, the changelog; hand back by 15:30; then review AP.

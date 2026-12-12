@@ -481,6 +481,7 @@ impl App {
         // Something point-like where the last corner lies: a click there joins them (ruling 4).
         e.drawing.blank_joins = !e.drawing.pointer_free() && snap != solid_viewport::Snap::Free && on.as_ref().is_some_and(|on| joinable(on) && e.drawing.click_joins(on.at));
         e.on_curve = on.filter(|_| !e.drawing.cue_refuses());
+        self.s.prepare_typed_join(None, alt);
     }
 
     /// Where a click with the field blank lands, what it is tied to there, and whether it is
@@ -531,15 +532,14 @@ impl App {
         if to_square <= to_thing { (squared, None, false) } else { (on.at, Some(on), true) }
     }
     /// What the next act ties its point to, said by the status's tail and lit as the marker:
-    /// what the pointer is on, where that act is a click; nothing where the field's size makes
-    /// it, as its end is tied to nothing (N-147).
+    /// the target at the computed end for a typed Line, otherwise the pointer’s target.
     pub(super) fn next_point_on(&self) -> Option<&sketch_tools::on_curve::OnCurve> {
         let e = self.s.editor.as_ref()?;
-        e.on_curve.as_ref().filter(|_| !e.drawing.field_makes_next())
+        if e.drawing.field_makes_next() { return e.drawing.join_target(); }
+        e.on_curve.as_ref()
     }
     /// The tool's words, with the curve the next point will be tied to and the key that
-    /// places it free (N-093); none where the field's size makes the next act, whose end is
-    /// tied to nothing (N-147).
+    /// places it free (N-093). A typed size never ties to the pointer (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
         // A click on a point where the last corner lies puts the corner on it and ends the line.
@@ -558,6 +558,15 @@ impl App {
         // empty would have tied the point, or closed the chain, say that (N-148, D2).
         if e.drawing.typed_next_makes() {
             let status = status.trim_end_matches('.');
+            if let Some(on) = e.drawing.join_target() {
+                let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
+                let end = if joins(on) { " and ends the line" } else { "" };
+                let target = words.strip_prefix("on ").unwrap_or(&words);
+                if e.drawing.join_needs_worker() {
+                    return format!("{status}. Will try to join {target}");
+                }
+                return format!("{status}. The typed end joins {target}{end}");
+            }
             if e.drawing.typed_passes_the_start() {
                 return format!("{status}. {TYPED_SIZE_USED} close the outline on its first corner");
             }
@@ -604,6 +613,13 @@ impl App {
         self.show_preview(cx);
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
+        self.apply_drawing_effect(cx, effect);
+    }
+
+    /// A pick command starting in this act can keep the commit's omissions.
+    /// A worker publishes its own receipt after the input hold.
+    fn apply_drawing_effect(&mut self, cx: &mut Cx, effect: Effect) -> String {
+        let mut omissions = String::new();
         self.s.begin_interaction(Interaction::Canvas);
         // Delete while Trim or Tangent is armed ends it, and says so: the next click selects,
         // it does not cut or pick for the relation, and what the command had picked is not
@@ -615,13 +631,13 @@ impl App {
                 let message = format!("{name} ended. {}", self.s.delete_sketch_picks());
                 self.sketch_status(cx, &message, None);
                 self.document_changed(cx);
-                return;
+                return omissions;
             }
         }
         let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
-        let Some(e) = &mut self.s.editor else { return };
+        let Some(e) = &mut self.s.editor else { return omissions };
         let message = match effect {
-            effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
+            effect @ (Effect::CheckJoin | Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
                 // In a large sketch the drawing and its ties are solved on the sketch worker,
                 // as a dimension edit is (N-095); input is held until the answer.
                 if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
@@ -634,11 +650,14 @@ impl App {
                         };
                         (message, Some(drawing))
                     });
-                    return;
+                    return omissions;
                 }
-                if let Some(pose)=pose {
-                    self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
-                } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
+                let receipt = if let Some(pose) = pose {
+                    self.s.doc.edit_on_part(e.id, Some(&pose), |doc| Ok(e.drawing.commit_receipt(doc, e.id, effect)))
+                        .unwrap_or_else(|words| sketch_tools::DrawingReceipt { words, ..Default::default() })
+                } else { e.drawing.commit_receipt(&mut self.s.doc, e.id, effect) };
+                omissions = receipt.omissions;
+                receipt.words
             }
             Effect::Trim(at, reach) => {
                 let answer = self.s.trim_at(at, reach);
@@ -653,16 +672,17 @@ impl App {
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
                 let status = e.drawing.status();
+                let joined = e.drawing.join_words();
                 self.update_snap_points(cx);
                 // The cue after the act, made whole as any other is (N-149, rule 3).
                 self.place_the_cue(cx);
                 let e = self.s.editor.as_ref().unwrap();
                 let status = if e.drawing.in_progress() { self.on_curve_status(e.drawing.status()) } else { status };
-                self.status(cx, &status);
+                self.status(cx, joined.as_deref().unwrap_or(&status));
                 self.refresh_title(cx);
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
-                return;
+                return omissions;
             }
             Effect::Say(message) => {
                 self.place_the_cue(cx);
@@ -671,11 +691,12 @@ impl App {
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
                 self.update_snap_points(cx);
-                return;
+                return omissions;
             }
         };
         self.sketch_status(cx, &message, None);
         self.document_changed(cx);
+        omissions
     }
     /// "Trim" while Trim is armed, "Tangent" while the Tangent command gathers its picks.
     pub(super) fn trim_or_tangent_armed(&self) -> Option<&'static str> {
@@ -761,9 +782,12 @@ impl App {
     /// says why.
     pub(super) fn size_returned(&mut self, cx: &mut Cx, text: &str, alt: bool) {
         let Some(e) = &mut self.s.editor else { return };
+        let free = alt || e.drawing.pointer_free();
+        self.s.prepare_typed_join(Some(text), free);
+        let e = self.s.editor.as_mut().unwrap();
         let effect = e.drawing.typed_with(text, alt);
         e.drawing.record_return(alt);
-        let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
+        let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview | Effect::CheckJoin);
         if cleared {
             self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
             e.drawing.set_field("");
