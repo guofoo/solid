@@ -152,3 +152,20 @@ their start, and it reset on the 11th at 13:00.
 - **At work, five:** `refgone2`'s engineer (Opus, whole runs), review AL (Codex),
   `port1` (Opus), review AM (Opus), review AN (Opus). **Codex one, Claude four: the
   next places go to Codex** (the pieces of v0.34.4) to bring the mix back (N-186).
+
+## State at 19:18 by the clock: the port's table of differences (eight rows) and my rulings on it (N-189)
+
+- `port1` at 19:15 (its word): solver comparison 822 passed, 6 failed, 4 ignored (828 and
+  0 on the old platform); demos 34, volumes 39 as recorded; the whole suite running, one
+  app test failed so far (a body of triangles' volume digits, not read). The table as it
+  stood: `port1-differences-at-1915.md`.
+- **Rulings (N-189), sent to the engineer at 19:17:** rows 4 (a zero-length line
+  accepted), 6 (a part of the notes that no longer opens) and 2 (what relations make one
+  stored as two numbers) are repaired in the engine, each with its existing test
+  unchanged; rows 3, 5, 7 and the channels (poses that settle by up to 1.06e-7 mm) are
+  accepted on four conditions shown by runs, and the records are written again only
+  after the repairs, as one commit of records alone; row 1 (a refusal naming one more
+  relation) waits for its probe; row 8 waits to be read.
+- **What this means for v0.34.3:** the port is not a one-day piece. By N-187 (4), v0.34.3
+  is tagged on the copy of the old platform if its three reviews are clean before the
+  port is, and says so.
