@@ -8,22 +8,32 @@ The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst f
 sketch that calls an edge of the part "gone". No new command. Each piece below is read and
 run on its branch by an engineer who did not write it before it merges (decision N-101).
 
-**Closing a sketch keeps the corners where you drew them** (close2, N-182)
+**Closing a sketch keeps the corners where you drew them** (close2, N-182 and N-191)
 
 - When Line or Path closes on its first corner, no corner moves by an amount that shows
   at three decimal places in millimetres except the last corner when the tool moves it
   alone and says so. The tool checks every corner and every existing sketch point in
   the solved drawing before keeping the closing direction or giving up a length for it.
 - AK-3 is fixed. Even very close to the axis, the tool first tries to move the last
-  corner alone. For example, from the origin type 30 to the right and 40 up, then hold
-  Alt and type 30 towards (0, 40.007). The cue says “Segment 40 mm, vertical, 4 corners.
-  A click here closes the outline and moves the last corner 0.007 mm to (0, 40)”.
-  Return reports the move in the receipt. Either way the other corners stay put.
-- **Known limit.** The cue predicts the direction before the solve. With the last
-  corner tied to a nearly vertical line it can say “vertical” while the receipt says
-  “The closing side is less than 0.001 mm off vertical and was not squared”. In that
-  case the receipt is right, by click or Return. The closing side gets no direction
-  and the sketch keeps its lengths.
+  corner alone. From the origin type 30 to the right and 40 up, then hold Alt and
+  type 30 towards (0, 40.007). The cue predicts a 0.007 mm move to (0, 40).
+  The circle of radius 30 just touches the vertical there. Squaring the close would
+  cost a typed length, so the corner stays where drawn. Click and Return both say
+  “The closing side is less than 0.001 mm off vertical and was not squared”.
+- A typed length gives way only if the close holds it without adding a degree of
+  freedom. A side that swings keeps its typed length. **v0.34.2 as tagged** traded
+  a typed length under a false sentence when the Alt pointer was one to four pixels
+  off the row. In the Front sketch from (80, −30), type 35 right, 42.135 up and 5
+  left. Hold Alt, point at (300, 409) or (300, 406) in the original window (one or
+  four pixels above row 410), type 30, then close by Return. The receipt said
+  “The length of Line 4, 30 mm, follows from the close and was not added”.
+  Set Length 2 to 50 and the saved Line 4 measured 30.257 mm, leaning 7.5 degrees
+  from horizontal. It now keeps its 30 mm.
+- **Known limit.** On any chain the cue predicts the direction and the move before
+  the solve. It can say “vertical” or “horizontal” where the receipt says “was not
+  squared”, even with no tie, for example with an earlier Alt side followed by a
+  typed 5. The receipt gives the result, by click or Return. The closing side gets
+  no direction, the corners stay put and the sketch keeps its lengths.
 
 ## v0.34.2: repairs (2026-12-08)
 
