@@ -22,7 +22,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 
 ## State at 00:08 by the clock: the port's repairs of rows 6, 10, 11, 12 done (its word); rows 4 and 1 ruled (N-196)
 
-- **`port1`'s engineer** (a message about 00:30): rows 6, 10, 11 and 12 repaired, tests
+- **`port1`'s engineer** (a message at about 00:07): rows 6, 10, 11 and 12 repaired, tests
   unchanged, being committed one by one with rule-outs; every repair gives the same
   answers on v0.34.2's tree on the old platform. It asked three rulings.
 - **N-196:** row 4's second candidate dropped; four cells of `main`'s record corrected in
