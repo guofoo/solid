@@ -474,7 +474,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **`points1b`** (Codex; 11:22 to 11:51): `points1b-handback-codex.md` (message and whole
   report). Head `ec5daf3d`, tests only. Both corner checks held by a near-tangent arc;
   the Hole path does not reproduce.
-- **Its review:** review AO (Opus, resumed at 11:53), `.worktrees/tester` at the trial
+- **Its review:** review AO (Opus, resumed at 11:52), `.worktrees/tester` at the trial
   merge `0d610095`.
 - **At work, five:** by-hand 14, review AO (Opus); `testtime1`, review AQ, `arc1` round 3
   (Codex). `refgone2`'s fourth read (review AL, Codex) takes the next place.
