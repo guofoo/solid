@@ -2,6 +2,38 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.4: repairs (in work, not tagged)
+
+**An edge found again: review AL's second read** (decision N-214, branch `refgone2`)
+
+- *Delete's bar.* A row that makes no face of the build any more (deleted before, or switched
+  off) does not hold a rim split. On a rim split by two notches with a Chamfer between them,
+  Cut 1 deleted alone ("Delete Cut 1 only", the Chamfer left failed) or switched off, Delete
+  on Cut 2 now asks "Delete Cut 2 together with Box 2?" and leaves the Chamfer round the whole
+  rim, 25070.957 mm3 (8000 pi less 0.5 x 2 pi (20 - 1/3)). Before, it named Chamfer 1 as built
+  on Cut 2, and "Delete 3" left the bare cylinder, 25132.741. A row rolled back is the
+  window's to know; the plan reads only what the document says.
+- *Edges.* An edge found from several stored picks carries every end of those picks that no
+  longer holds. Two picks found as one edge, one whose end face is gone and one ending
+  elsewhere, are counted "1 edge, 1 ending elsewhere", by the row's precedence, in either
+  order of the picks, and Edges says both sentences once, as the row does. Before, it counted
+  by the first pick's kind and left the other's sentence out.
+- *A row named "the edge".* What starts a sentence about an edge is decided by what the edge
+  is (two faces of one row, of two rows, or no name and a point), never by reading its words:
+  a row named "the edge", "The edge", "the edge beam" or "edge at home" is said as written,
+  in the notice and in Edges' status for a lost edge ("The edge the edge edge (Line 1 /
+  end) ..."). Before, a row named "the edge" was said as "The edge", which was another row.
+- Held by: `a_rim_whose_other_divider_no_longer_makes_a_face_is_whole_after_the_answer` in
+  `crates/model/tests/delete_table.rs` (with a deleted or switched-off divider counted as
+  staying, both cells fail, 6 faults); `an_edge_found_from_two_picks_carries_both_kinds_of_end_in_either_order`
+  in `app/src/edge_edit/tests.rs`, a Fillet and a Chamfer in both orders against the row's
+  words and the volume by hand (with one end kept per edge, 8 faults);
+  `a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges` in
+  `crates/model/tests/refgone.rs`, each whole sentence (with the start read from the words, 6
+  faults). The rim cell where the third of three notches is deleted now asserts its volume,
+  25015.016 mm3: 8000 pi less two notches and the bevel on the piece, 12.4344005 (with its
+  volume 1000 mm3 off, it fails).
+
 ## v0.34.3: repairs (in work, not tagged)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
@@ -237,10 +269,8 @@ run on its branch by an engineer who did not write it before it merges (decision
   stored pick again, all five fail (17 faults). In `crates/model/tests/refgone.rs`, a row's
   name said as written ("stock" beside "Stock", "étau", and Edges' status for a lost edge);
   with the capital put back, all three fail. In `crates/model/tests/delete_table.rs`, six
-  cells of a rim split by notches, each the question's words, and in five of them what each
-  answer builds against a hand figure (the sixth, the third of three notches deleted, holds
-  the words only: its volume, 25015.016 mm3 by hand and in the build, is not asserted;
-  review AL's second read); with the rim's ends excused whatever stays (the code before), the
+  cells of a rim split by notches, each the question's words and what each answer builds
+  against a hand figure; with the rim's ends excused whatever stays (the code before), the
   two cells where a notch at an end of the piece stays fail; with the rim's exception taken
   out, the cell where both notches go and the rim is whole fails (and the known limit's
   cell below, whose Chamfer it then names). Two cells hold what review AL found no test of
@@ -302,18 +332,9 @@ run on its branch by an engineer who did not write it before it merges (decision
   after "Edit Sketch," with part of the next word, so Replace Reference cannot be read; on a Fillet with both kinds
   (review AL's middle piece), the panel stops in the first sentence and the status cuts the
   second, so that the end face is gone cannot be read.
-  Left by review AL's second read (decision N-214), none of them a wrong part or number, each
-  to be repaired in v0.34.4: (1) on a rim split by two notches with a Chamfer between them,
-  one notch deleted or suppressed by itself first, Delete on the other names Chamfer 1 as
-  built on it, although "only" leaves the rim whole and the bevel all round it (25070.957 mm3,
-  against 25132.741 with the Chamfer deleted too): the bar reads the rows of this deletion
-  and does not see that the other divider has already gone. The same on the rim of a through
-  Hole, whose faces two features make, which is older than this piece. (2) Two stored picks
-  found as one edge, one with an end face gone and one ending elsewhere: Edges counts the
-  edge by the kind of whichever pick is first ("1 edge, 1 whose end face is gone" or "1
-  ending elsewhere") and leaves the other kind's sentence out; the row and its panel say
-  both. (3) A row named "the edge", or whose name begins with those words, is said with a
-  capital, which can be another row's name.
+  The rim of a through Hole, whose faces two features make, is outside the rim of one
+  feature: with notches deleted from it, Delete may still name a Chamfer on it that "only"
+  would leave whole (review AL's second read, older than this piece).
 
 **The properties panel, edge picks and sketch feedback** (smalls1, by-hand sessions 11 and 12,
 decisions N-157, N-166 and N-178)
