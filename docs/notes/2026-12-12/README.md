@@ -591,7 +591,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 
 - **`smalls2`** (Opus; 13:55 to 14:39): `smalls2-handback-opus-1.md`, frames
   `smalls2-a4-panel-fit.png`, `smalls2-a5-tree-ellipsis.png`, `smalls2-a7-bar-wrap.png`,
-  the cause `smalls2-a-cause.txt`. Head `e9de24af`. Resumed at 14:41 for B (the edge by the
+  the cause `smalls2-a-cause.txt`. Head `e9de24af`. Resumed at 14:40 for B (the edge by the
   engine's name), D.11 (the refusal at Sketch on Face) and the proof that a one-line
   status moves nothing. Stops at 15:30.
 - **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
