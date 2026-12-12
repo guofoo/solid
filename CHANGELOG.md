@@ -2,6 +2,21 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.4
+
+**Joining a typed Line to a point** (`points1`, thirteenth by-hand session). When the gap
+rounds to zero in millimetres, Return or a click joins the typed end as a click there would.
+Hold Alt to place it freely. The receipt gives the joined side's length and angle. On Front,
+draw from (-60, -40) through (-30, -40) to (-30, -20), press Escape, then start a Line at
+(-60, -40) and enter `36.0555 33.69`. Return says “Joined at (-30, -20). Segment 36.056 mm
+at 33.69 degrees. Closed outline”. Extrude at 10 mm gives 3000 mm³.
+
+For a larger gap the end stays where typed. Choosing Coincident keeps the line, and the
+second click takes the nearest other point within reach. **Still open** — a Coincident
+relation between distinct ends puts them at the same coordinates but leaves the outline
+open. With `36.0655 33.69` in the same example, two clicks at (-30, -20) add the relation
+and Extrude still asks for a closed outline.
+
 ## v0.34.3: repairs (in work, not tagged)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
