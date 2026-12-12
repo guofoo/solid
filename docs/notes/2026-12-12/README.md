@@ -106,3 +106,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **`close2`** round 3 and **`arc1`** (both Codex) are running.
 - **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AO (Opus),
   `close2`'s engineer (Codex), `arc1` (Codex).
+
+## State at 03:32 by the clock: two briefs written ahead (N-203, N-204)
+
+- `seed1-brief.md` (N-203: an idle repeat says why on its row, in its panel and in the
+  suppression's receipt; not health on the bar, which corrects N-188 (2)).
+- `smalls2-brief.md` (N-204: sentences read whole; a fillet's failure names the right
+  edge; Fillet's panel; eight small sentences).
+- Both start after v0.34.3's release check (N-193). Not yet briefed: `weld1` (N-202),
+  `conflict1` (N-196, after the port), `cue1` (N-197, after `close2`).
+- **At work, five:** as at 03:28. No hand-back since.
