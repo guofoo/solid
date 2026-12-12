@@ -50,6 +50,10 @@ One entry per version: what a user can now do, and what is known not to work yet
   corner angle to the side before (89°) where 91 was typed from the horizontal (part
   `s3-typed-angle`; also 33.69 as 213.69°, -60 as 300°). Dimension numbers that do not follow
   line numbers: listed, not asked.
+- Left: rolled back between a Hole and its pattern, Sketch on Face on the Hole's body is not
+  refused early, because a later refusal is not certain there: the face sketch's Separate body
+  makes an Extrude that is accepted (a separate extrusion takes no stock). Extrude Cut from that
+  sketch is still refused only when it is pressed, and the sketch stays to be deleted by hand.
 
 ## v0.34.3: repairs (in work, not tagged)
 
