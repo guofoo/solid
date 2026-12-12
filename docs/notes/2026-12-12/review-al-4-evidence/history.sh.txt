@@ -1,0 +1,13 @@
+set -eu
+export H="$R/audit135"
+mkdir "$H"
+git archive db436970 | tar -x -C "$H"
+for rev in db436970 8d18ccc2; do
+ date
+ if [ "$rev" = 8d18ccc2 ];then git archive 8d18ccc2 crates/engine/src | tar -xm -C "$H"; fi
+ (cd "$H";cargo build --offline --locked --release -p solid -p solid-remote-client > "$S/hist-$rev.txt" 2>&1) || { tail -10 "$S/hist-$rev.txt";exit 1; }
+ tail -1 "$S/hist-$rev.txt"
+ python3 "$S/history.py" "$rev"
+ grep -E '^(clicked|lost|returned) rows|^result V' "$S/checks/d-$rev-probe.txt" |cut -c1-180
+ date
+done

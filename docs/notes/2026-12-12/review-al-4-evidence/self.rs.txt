@@ -1,0 +1,19 @@
+#[test]
+fn read_self(){
+ let mut d=Document::new();
+ let b=d.add(ShapeKind::Cylinder);d.set_shape(b,Shape::Cylinder{radius:20.,height:20.});d.set_position(b,[0.;3]);
+ let h=d.hole(b,6.,Some(3.),solid_engine::FacePick{point:[19.,10.,0.],normal:[0.,1.,0.]}).unwrap();
+ let tool=d.add(ShapeKind::Box);d.set_shape(tool,Shape::Box{width:6.,height:6.,depth:6.});d.set_position(tool,[0.,10.,20.]);
+ let cut=d.combine(CombineMode::Cut,&[h,tool]).unwrap();
+ let at=[200f64.sqrt(),10.,200f64.sqrt()];let n=name_at(&d,cut,at);
+ eprintln!("ENDS {:?}",n.ends);
+ let c=d.chamfer(cut,1.,vec![at]).unwrap();d.set_pick_names(c,vec![Some(n)]);
+ let before=built(&d);eprintln!("BEFORE {before:?}");assert!(before.failing.is_empty());
+ assert!(d.set_suppressed(h,true));
+ let p=d.delete_plan(&[cut],&HashSet::new()).unwrap();let yes=p.built_on.contains(&c);
+ eprintln!("ASK {} {:?}",p.question(),p.alone_label());
+ if std::env::var_os("ORIGINAL").is_some(){export_case(&mut d,"self-off");}
+ d.delete_rows(&[cut],&HashSet::new()).unwrap();
+ let a=built(&d);eprintln!("ONLY {a:?}");
+ assert!(!yes && a.failing.is_empty() && (a.volumes[0]-25070.957).abs()<1e-3);
+}
