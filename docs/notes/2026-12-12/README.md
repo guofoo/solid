@@ -164,3 +164,17 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   repair names too much; the cell stands; the engineer narrows the repair (message sent
   about 04:49).
 - Reviews AO, AP and AM are running; `refgone2`'s engineer is in its whole run.
+
+## State at 05:31 by the clock: `close2`'s third read (N-209); a fresh engineer on the cost
+
+- **Review AM, third read** (handed back about 05:27): `review-am-close2-third-read.md`,
+  `review-am-close2-r3-figures.txt`. Every answer right; one finding: a close holds the
+  window's thread 33 s beside 63 free arcs.
+- **N-209:** a fixed number of solves; a fresh engineer (N-103).
+- **`close2`, fresh engineer:** a new Codex session started at 05:30 in `.worktrees/v015`
+  (my task `bw76mw1g9`; prompt `close2b-codex-prompt.txt`; outputs in `codex/close2b/`).
+  Its session id is in `codex/close2b/codex.log`.
+- Kept outside the temporary folder: `.worktrees/keep/main-bin-v0.34.2/` and
+  `.worktrees/keep/common-rules.md` (files unused for some days were emptied at 00:01).
+- **At work, five:** `refgone2`'s engineer, `port1`, reviews AO and AP (Opus); `close2`'s
+  fresh engineer (Codex).
