@@ -1,0 +1,55 @@
+accent 79200.65 [] [] 
+bothb  [] [] ERROR
+bothbx 79914.159 ['[]'] [True, True] 
+bothdeleted 79914.159 [] [] ERROR
+chamfer 79182.093 ['[]'] [True, True] 
+coalesced 79414.159 ["['Cut 1 (suppressed)']"] [True, True] 
+collision 79200.65 [] [] 
+deletefillet 79200.65 [] [] 
+early  [] [] ERROR
+early2  [] [] ERROR
+early2x  [] [] 
+earlyx  [] [] 
+fail 34662.23,34700 ["['Fillet 1 (failed)']"] [True, True] 
+failedchamfer 79214.602 [] [] 
+g1 34662.23 ['[]'] [True, True] 
+g2 105951.531 ["['Hole 1 (4 of 4 cut)', 'Fillet 1 (ends elsewhere)']"] [True, True] 
+g2fillet 105951.531 ["['Hole 1 (4 of 4 cut)', 'Sketch 4 (ends elsewhere)']"] [True, True] 
+g2release 105951.531 ["['Fillet 1 (ends elsewhere)']"] [True, True] 
+gap5x 58163 ["['Sketch 4 (end face gone)']"] [] 
+gapcheck  [] [] 
+h1 58163 ['[]'] [True, True] 
+h1free 58163 ['[]'] [True, True] 
+h2cut 41687.77 [] [] 
+hole 79414.159 ['[]'] [True, True] 
+imported  [] [] ERROR
+importedx 80000 [] [] 
+k1 35178 [] [] ERROR
+k1b  [] [] ERROR
+k1bx 35178 ['[]'] [True, True] 
+middle 78407.743 ['[]'] [True, True] 
+mirror 79200.65 ['[]'] [True, True] 
+mixed 77608.39 ['[]'] [True, True] 
+mixedfailed 78429.204 [] [] 
+notch 57323 ['[]'] [True, True] 
+off  [] [] ERROR
+offx 79204.94,79978.54 [] [] 
+one-click  [] [] ERROR
+one-clickx  [] [] 
+original 78423.84 [] [] 
+out 58163 ['[]'] [True, True] 
+refused 79214.602 [] [] 
+restocked  [] [] ERROR
+rim  [] [] ERROR
+rimx 24962.4,25027.45 [] [True] 
+split50 95758.39 [] [] 
+suppress 79204.94 [] [] 
+suppressed 79978.54 [] [] 
+tc1 79200.65 ['[]'] [True, True] 
+twice  [] [] 
+twofaces-held 78646.502 [] [] 
+twofaces 78535.786 ['[]'] [True, True] 
+web-original 28622.01 [] [] 
+web 47089.11 ['[]'] [True, True] 
+wholegone 41726.426 [] [] 
+quit, exit 0, pgrep gone 68

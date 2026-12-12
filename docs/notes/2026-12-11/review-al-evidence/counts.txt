@@ -1,0 +1,25 @@
+whole-app.txt 3 [1080, 1, 4, 0]
+test combine::time_row_selection_and_one_box_edit ... ignored, controller timing on a release build
+test edge_edit::tests::edges_counts_each_kind_of_unheld_end_by_edge ... FAILED
+test parts::replacements::time_bracket_replacement_with_a_picked_face_and_edge_and_section ... ignored, manual release timing
+error: test failed, to rerun pass `-p solid --bin solid`
+test time_sketch_dimension_and_drag ... ignored, manual hidden-window release latency
+test demo_sketches_agree_with_the_reference_solver ... ignored, replays every release demo on the hidden GPU window
+error: 1 target failed:
+edge_edit:: 24 passed 23
+patterns:: 68 passed 68
+whole-engine.txt 43 [458, 0, 0, 0]
+
+edge_match:: 7 passed 7
+whole-model.txt 85 [856, 0, 4, 1]
+test measure_the_designers_new_features ... ignored, a measurement: run alone with --ignored --nocapture
+test measure_the_knobs_reversed_hole_to_next ... ignored, a measurement: run alone with --ignored --nocapture
+test where_the_time_goes ... ignored
+test five_thousand_mapped_gauges ... ignored, 5,000-placement process memory and timing measurement
+patterns:: 9 passed 9
+refgone test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 516.19s
+delete_table test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 782.43s
+sketch_file_roundtrip test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.77s
+silent_ends test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+opens_as_main test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+volumes test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s

@@ -252,3 +252,23 @@ their start, and it reset on the 11th at 13:00.
   `points1-codex-prompt.txt`. Not started: it waits for review AL's run to end.
 - **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex, ending), `port1`
   (Opus), review AN (Opus), review AM's second read (Opus).
+
+## State at 22:31 by the clock: review AL ended (not clean, as ruled in N-192; two gaps in the tests added); `points1` started on Codex
+
+- **Review AL** ended at 22:30 (exit 0, its worktree clean, nothing of its left running):
+  `review-al-refgone2-codex.md` is now its final report with its last message;
+  `review-al-evidence/` holds the parts (as `.solid.unchecked`), its tests and its narrow
+  changes. The five findings stand as ruled (N-192). New at the end, two gaps in the
+  tests and no fault of the build: the failed-Chamfer guard is held by no test of its
+  own, and one face remaining at an end that two faces make is held by none. Both sent
+  to the engineer at 22:31 as an addition: a cell each, shown failing under the reviewer's
+  narrow change. Its second read (the four hand-over items with the repairs) is by
+  `codex exec resume` of session `01a26753-3271-7eb2-8314-044bb9b67b2f`.
+- **`points1`** (v0.34.4, N-188): a Codex engineer on `gpt-6.3-astra`, high effort,
+  started at 22:31 in `.worktrees/v016` on the branch `points1` (my task `bhjom7kyr`;
+  session `01a268f3-0811-7b12-8f51-0b18b88565ce`; folder `codex/points1/` in the scratchpad).
+- **Seen and not touched:** a `solid` window the owner started from their own terminal at
+  20:34 in the main checkout (`samples/plate.solid`).
+- **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AN (Opus),
+  review AM's second read (Opus), `points1` (Codex). `arc1` (Codex, prompt
+  `arc1-codex-prompt.txt`, worktree `.worktrees/v017`) takes the next free place.
