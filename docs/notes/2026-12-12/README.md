@@ -423,3 +423,16 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   resolution.
 - **At work, five:** `refgone2`'s engineer, review AO, review AP (Opus); `testtime1`,
   review AQ (Codex).
+
+## State at 11:21 by the clock: `points1` merged for v0.34.3 (N-227)
+
+- **Review AO's fourth read** (Opus; 11:03 to 11:18): **clean**.
+  `review-ao-points1-fourth-read.md` (the only copy of its report).
+- **Merged:** `main` `2f9648c6` = the trial merge `592ef3dd` but for four files under
+  `docs/`. The changelog piece moved under v0.34.3, with the one path the read did not
+  reproduce listed as not yet checked.
+- **Left by the read, to a fresh engineer (`points1b`):** finding D (the corner check in
+  the joined side's loop is held by no test) and the Hole path through the worker.
+- **v0.34.3 holds now:** `smalls1`, `refgone2` (second read), `close2`, `points1`.
+- **At work, four:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ
+  (Codex). One place free, for `points1b`.
