@@ -55,3 +55,18 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   accepted; the axes of a freedom are asserted by meaning.
 - **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), `close2`'s engineer
   (Codex, third round), `points1` (Codex), `arc1` (Codex).
+
+## State at 00:26 by the clock: the port's last open rows ruled (N-199); a platform regression for the owner
+
+- **`port1`'s engineer** (a message about 00:20): row 14 corrected by itself (the current
+  path settles 4, not 2; the platform's doing); rows 8 and 9 measured; row 13 (a) probed
+  with two hand figures; row 13 (b) within 1.5 times and 6.5 times cheaper in CPU; the
+  conditions of N-189 and N-190 with figures. Its changelog draft:
+  `port1-changelog-piece-draft.md` (a copy, if it existed when this was written).
+- **N-199:** rows 8 and 9 are the platform's (the mesh of a shelled curved body is worse
+  since `f748b1293`, `csg_sdf` `surface_mesh.rs`): the two cells are kept as named faults,
+  our bound and the rule untouched. **To the owner, with the figures.** Row 14 accepted
+  on the corrected facts; row 13 accepted.
+- **Left of the port:** the records commit, the merge of `main`, the final whole run, the
+  Codex review, my N-085 comparison.
+- **At work, five:** as at 00:15.
