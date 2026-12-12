@@ -398,3 +398,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `codex/review-port1/`. It stops at 15:30 and is resumed after the release check.
 - **At work, five:** `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`, `points1`
   round 4, review AQ (Codex). One Opus, four Codex.
+
+## State at 11:03 by the clock: `points1` round 4 handed back and in its fourth read (N-225)
+
+- **`points1`, round 4** (Codex; ended 11:02): `points1-handback-codex-4.md`. Head
+  `1c34c2b1`: `main` merged and resolved against `close2`; the join's note returned with
+  the receipt; the app's crate without the status tables 1,085 passed in 1,056 s.
+- **Fourth read:** review AO (Opus, resumed at 11:04), `.worktrees/tester` at the trial
+  merge `592ef3dd` (`main` `eccac7eb` and `1c34c2b1`); its report will be `report-4.md`.
+- **At work, five:** `refgone2`'s engineer, review AO (Opus); `arc1` round 2,
+  `testtime1`, review AQ (Codex).
