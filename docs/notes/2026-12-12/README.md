@@ -576,3 +576,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `scratchpad/smalls2/`. Stops at 15:30.
 - **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
   review AR (Codex).
+
+## State at 14:35 by the clock: `refgone2` round 5, first hand-back; four gaps back (N-240)
+
+- **`refgone2`, round 5** (Opus; 13:50 to 14:33): `refgone2-handback-opus-5.md`,
+  `refgone2-round5-partB-diagnosis.txt`. Head `835aa928`. Resumed at 14:35 for four
+  gaps (a sketch's records from its first projection only: evidence and a cell; the guard
+  by selection; Take Away Lost's words; the file tests) and one question (why the saved
+  pick has no stored ends). Stops at 15:30.
+- **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
+  review AR (Codex).
