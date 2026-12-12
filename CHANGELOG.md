@@ -269,8 +269,10 @@ run on its branch by an engineer who did not write it before it merges (decision
   stored pick again, all five fail (17 faults). In `crates/model/tests/refgone.rs`, a row's
   name said as written ("stock" beside "Stock", "étau", and Edges' status for a lost edge);
   with the capital put back, all three fail. In `crates/model/tests/delete_table.rs`, six
-  cells of a rim split by notches, each the question's words and what each answer builds
-  against a hand figure; with the rim's ends excused whatever stays (the code before), the
+  cells of a rim split by notches, each the question's words, and in five of them what each
+  answer builds against a hand figure (the sixth, the third of three notches deleted, holds
+  the words only: its volume, 25015.016 mm3 by hand and in the build, is not asserted;
+  review AL's second read); with the rim's ends excused whatever stays (the code before), the
   two cells where a notch at an end of the piece stays fail; with the rim's exception taken
   out, the cell where both notches go and the rim is whole fails (and the known limit's
   cell below, whose Chamfer it then names). Two cells hold what review AL found no test of
@@ -332,9 +334,18 @@ run on its branch by an engineer who did not write it before it merges (decision
   after "Edit Sketch," with part of the next word, so Replace Reference cannot be read; on a Fillet with both kinds
   (review AL's middle piece), the panel stops in the first sentence and the status cuts the
   second, so that the end face is gone cannot be read.
-  The rim of a through Hole, whose faces two features make, is outside the rim of one
-  feature: with notches deleted from it, Delete may still name a Chamfer on it that "only"
-  would leave whole (review AL's second read, older than this piece).
+  Left by review AL's second read (decision N-214), none of them a wrong part or number, each
+  to be repaired in v0.34.4: (1) on a rim split by two notches with a Chamfer between them,
+  one notch deleted or suppressed by itself first, Delete on the other names Chamfer 1 as
+  built on it, although "only" leaves the rim whole and the bevel all round it (25070.957 mm3,
+  against 25132.741 with the Chamfer deleted too): the bar reads the rows of this deletion
+  and does not see that the other divider has already gone. The same on the rim of a through
+  Hole, whose faces two features make, which is older than this piece. (2) Two stored picks
+  found as one edge, one with an end face gone and one ending elsewhere: Edges counts the
+  edge by the kind of whichever pick is first ("1 edge, 1 whose end face is gone" or "1
+  ending elsewhere") and leaves the other kind's sentence out; the row and its panel say
+  both. (3) A row named "the edge", or whose name begins with those words, is said with a
+  capital, which can be another row's name.
 
 **The properties panel, edge picks and sketch feedback** (smalls1, by-hand sessions 11 and 12,
 decisions N-157, N-166 and N-178)
