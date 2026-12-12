@@ -116,3 +116,16 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - Both start after v0.34.3's release check (N-193). Not yet briefed: `weld1` (N-202),
   `conflict1` (N-196, after the port), `cue1` (N-197, after `close2`).
 - **At work, five:** as at 03:28. No hand-back since.
+
+## State at 03:39 by the clock: `arc1` handed back and in review (N-205)
+
+- **`arc1`** (Codex) ended about 03:36: `arc1-handback-codex.md`. No regression between
+  the builds; the tangent arc built; the link measures its hand figure.
+- **Review AP** (Opus) started at 03:39 on a trial merge `66cfbde3` in the `v019` worktree:
+  `review-ap-arc1-brief.md`.
+- `arc1` and `points1` conflict with each other in `app/src/sketch_ui.rs` and the
+  changelog; each merges into `main` alone without a conflict.
+- **At work, five:** `refgone2`'s engineer, `port1`, review AO, review AP (all Opus);
+  `close2`'s engineer, third round (Codex). The two reviews of Codex branches had to be
+  of the other kind; the next two places (the port's review, `refgone2`'s second read)
+  are Codex's.
