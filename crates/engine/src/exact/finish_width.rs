@@ -83,6 +83,8 @@ fn setback(
 
 struct Strip {
     face: usize,
+    /// Whether the edge the strip is beside was picked (or is a piece of a picked curve).
+    beside_picked: bool,
     opposite: usize,
     width: f64,
     need: f64,
@@ -95,6 +97,7 @@ fn strips(
     k: &Kernel,
     b: &mut Body,
     picked: &[usize],
+    here: Option<&[usize]>,
     size: f64,
     round: bool,
 ) -> Result<Vec<Strip>, BrepError> {
@@ -198,8 +201,13 @@ fn strips(
                     };
                     let height =
                         matches!(root, Trim::Ring(r) if (dot(r.axis,run).abs()-width).abs() < TOL);
+                    // Beside the picked edge, or a piece of its curve; else beside an edge
+                    // the finish reached by running on (smalls2 B).
+                    let beside_picked = here.is_none_or(|here| here.iter().any(|&p| p == i
+                        || trims.get(p).and_then(Option::as_ref).is_some_and(|t| t.same_curve(root))));
                     result.push(Strip {
                         face,
+                        beside_picked,
                         opposite: j,
                         width,
                         need,
@@ -220,6 +228,7 @@ pub(super) fn shortage(
     steps: Vec<BrepStep>,
     stop: &dyn Fn() -> bool,
     picked: &[u32],
+    picked_here: Option<&[u32]>,
     origins: &Origins,
     size: f64,
     round: bool,
@@ -231,8 +240,10 @@ pub(super) fn shortage(
         .filter(|(_, e)| !e.smooth && (picked.is_empty() || picked.contains(&e.id)))
         .map(|(i, _)| i)
         .collect();
+    let here: Option<Vec<usize>> = picked_here.map(|ids| edges.iter().enumerate()
+        .filter(|(_, e)| ids.contains(&e.id)).map(|(i, _)| i).collect());
     let strips = worker.read_body_cancellable(steps, Some(stop), move |k, b| {
-        strips(k, b, &selected, size, round)
+        strips(k, b, &selected, here.as_deref(), size, round)
     })?;
     let Some(s) = strips.into_iter().min_by(|a, b| {
         (a.width / a.need)
@@ -265,8 +276,12 @@ pub(super) fn shortage(
         .and_then(|id| origins.tags.iter().find(|t| t.item == id))
         .map(|t| format!(" of {}", t.label))
         .unwrap_or_default();
+    // "This edge" is said only of an edge that was picked; one the finish reaches by running on
+    // round the tangent chain is said as such (smalls2 B: a fillet picked on the link's near
+    // edge failed "beside this edge" of the far one).
     Ok(Some(Width {
         face: format!("The {kind}{label}"),
+        picked: s.beside_picked,
         both: s.both,
         width: s.width,
         need: s.need,

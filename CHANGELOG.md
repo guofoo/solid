@@ -39,9 +39,17 @@ One entry per version: what a user can now do, and what is known not to work yet
   status bar wraps onto as many lines as its sentence needs, the hint kept at its right (seen
   on a frame: two lines at 1320 x 900 for the three-part failure). Not built yet: the cap of
   three lines with closing words, and the table that holds the fit.
-- Not repaired in this piece yet: a fillet's failure that says "beside this edge" of an edge it
-  reached by running on (finding 6); a typed angle shown as its supplement (91 as 89°, 33.69 as
-  213.69°, -60 as 300°); dimension numbers that do not follow line numbers (listed, not asked).
+- A fillet or chamfer that fails says "beside this edge" only of the edge that was picked (or a
+  piece of its curve). Where the narrow face is beside an edge it reached by running on round
+  the tangent chain, it says "beside an edge this fillet runs on to from the edge picked" (the
+  link picked on its near edge, r5.5 and r11; finding 6). Not yet: that edge named as Edges
+  names it (the engine's lasting name, by the architect's ruling), and the panel's "1 edge"
+  saying that the fillet runs on and over how many edges. Held by `fillet_runs_on` (r4 builds,
+  19598.262 as by hand).
+- Left: a typed angle shown as its supplement. From the second side on, the Line tool stores the
+  corner angle to the side before (89°) where 91 was typed from the horizontal (part
+  `s3-typed-angle`; also 33.69 as 213.69°, -60 as 300°). Dimension numbers that do not follow
+  line numbers: listed, not asked.
 
 ## v0.34.3: repairs (in work, not tagged)
 

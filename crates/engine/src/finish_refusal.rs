@@ -8,6 +8,8 @@ pub(crate) struct Width {
     pub width: f64,
     pub need: f64,
     pub direction: &'static str,
+    /// Whether the edge the face is beside was picked, or reached by running on.
+    pub picked: bool,
 }
 
 fn mm(x: f64) -> String {
@@ -38,9 +40,10 @@ pub(crate) fn refusal(
         } else {
             format!("A {size} mm {tool} needs")
         };
+        let edge = if w.picked { "this edge".to_owned() } else { format!("an edge this {tool} runs on to from the edge picked") };
         return BuildError {
             message: format!(
-                "{} is {} mm {} beside this edge. {demand} {} mm.",
+                "{} is {} mm {} beside {edge}. {demand} {} mm.",
                 w.face, have, w.direction, need
             ),
             ..FeatureRefusal::FinishWidth.into()

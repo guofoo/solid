@@ -30,6 +30,18 @@ impl Chain {
     }
 }
 
+/// Of a chain's members, the one whose own line passes nearest the point: the edge picked there.
+pub(super) fn nearest_member(edges: &[BrepEntity], ids: &[u32], point: P3) -> Option<u32> {
+    edges.iter().filter(|e| ids.contains(&e.id) && e.points.len() >= 2).map(|e| {
+        let d = e.points.windows(2).map(|w| {
+            let closest = makepad_csg_brep_model::query::on_segment(point, w[0], w[1]);
+            let d = sub(closest, point);
+            dot(d, d)
+        }).fold(f64::INFINITY, f64::min);
+        (e.id, d)
+    }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(id, _)| id)
+}
+
 pub(super) fn chains(
     edges: &[BrepEntity],
     stop: &dyn Fn() -> bool,
