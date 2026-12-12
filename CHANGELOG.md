@@ -24,13 +24,17 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   suppressed. Mirror 1 repeats nothing while it is"; two or three are named ("Hole 1
   suppressed. Mirror 1 and Mirror 2 repeat nothing while it is"), more are counted ("4 rows
   repeat nothing while it is"). A suppression that leaves no repeat newly idle (the top row
-  of a chain, or a row below one already off) says what it said before. Enabling says what
-  it said before. Wherever an act leaves a repeat idle that was not idle, or not there,
-  before it, the same words follow its own, naming the row: Undo of an enabling and Redo of
-  a suppression ("Undo edit to Hole 1. Mirror 1 and Mirror 2 repeat nothing while Hole 1 is
-  suppressed. Selected Hole 1"), Undo of the deletion of an idle repeat ("Undo deletion of
-  Mirror 2. Mirror 2 repeats nothing while Hole 2 is suppressed. Selected Mirror 2"; Redo of
-  the deletion says nothing of the row that is gone), Roll Forward past idle repeats
+  of a chain, or a row below one already off) says what it said before. An enabling that
+  restores work says what it said before. Wherever an edit leaves a repeat idle that was not idle, or not there,
+  before it, the same words follow what the edit itself said, naming the row (one rule,
+  wherever the document is refreshed after an edit, N-242): Undo of an enabling and Redo of
+  a suppression ("Undo edit to Hole 1. Selected Hole 1. Mirror 1 and Mirror 2 repeat nothing
+  while Hole 1 is suppressed"), Undo of the deletion of an idle repeat ("Undo deletion of
+  Mirror 2. Selected Mirror 2. Mirror 2 repeats nothing while Hole 2 is suppressed"; Redo of
+  the deletion says nothing of the row that is gone), an enabling that leaves the row idle
+  ("Linear Pattern 1 enabled. Linear Pattern 1 repeats nothing while Hole 1 is suppressed"),
+  a Mirror or Pattern made on a row that is off ("Created Mirror 1. Mirror 1 repeats nothing
+  while Hole 1 is suppressed": no copies claimed, no advice on the plane or offset), Roll Forward past idle repeats
   ("Rolled forward to the whole part. Mirror 1 and Mirror 2 repeat nothing while Hole 2 is
   suppressed") and Whole body unticked on a repeat of a row that is off ("Repeating the
   feature on its body. Mirror 2 repeats nothing while Hole 2 is suppressed").

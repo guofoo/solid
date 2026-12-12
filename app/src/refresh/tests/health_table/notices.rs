@@ -75,7 +75,9 @@ pub(super) fn check(app: &App, status: &str) {
             let off = &s.doc.item(off).unwrap().name;
             assert_eq!(caption, format!(" ({off} is suppressed)"), "{} repeats nothing and is not marked so: {status}", item.name);
         }
-        let idle = caption.starts_with(" (") && caption.ends_with(" is suppressed)");
+        // Idle by the model, not by the caption's words (N-242): a live row whose caption ended
+        // so by a fault is not excused.
+        let idle = !state && !item.suppressed && s.doc.repeats_nothing_for(row.id).is_some();
         let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed") && !idle
             && !caption.starts_with(" (waiting") && !matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
         let warning = eligible.then(|| if unheld { Some(unheld_warning(s, row.id, &row.name)) } else { panel_warning(s, row.id, &row.name) }).flatten();
@@ -83,7 +85,7 @@ pub(super) fn check(app: &App, status: &str) {
         let named = status.split(&prefix).skip(1).filter(|text| by_count(text)
             || text.starts_with("The cut ") || text.starts_with("The tool adds ")
             || text.starts_with("The bodies ") || text.starts_with("The copies ")
-            || text.starts_with("A copy ") || text.starts_with("The repeated feature ")
+            || text.starts_with("A copy ") || text.starts_with("The repeated feature ") || text.starts_with("The repeated feature,")
             || text.starts_with("The edge ")).count();
         if let Some(words) = warning {
             total += 1;
@@ -213,4 +215,34 @@ fn an_unheld_end_among_the_three_said_leaves_a_union_counted_in_every_order() {
         has: &["Renamed to Plate", "Cut 1: The cut removes no material", concat!("Fillet 1: ", g1_fillet!()),
             "Union 1: The bodies do not touch", "1 more row has a notice"],
         not: &["Union 2:"], panel: &[("Fillet 1", g1_fillet!())] }]);
+}
+
+/// Review AR (N-242): an idle Mirror ahead of three and of four Unions apart. The bar says the
+/// three real notices, and "1 more row has a notice" only for four: no place is kept for the
+/// idle row. The oracle rejects the idle row's panel sentence said on the bar.
+#[test]
+fn an_idle_repeat_takes_no_place_among_the_three_notices() {
+    for n in [3, 4] {
+        let (mut cx, mut app) = empty();
+        app.s.doc = Document::from_json(include_str!("../../../../../crates/model/tests/seed_off/by-hand-13-c-link.solid")).unwrap();
+        assert!(app.s.doc.set_suppressed(5, true));
+        for _ in 0..n {
+            let a = app.s.doc.add(ShapeKind::Box);
+            let b = app.s.doc.add(ShapeKind::Box);
+            app.s.doc.set_position(a, [0.; 3]);
+            app.s.doc.set_position(b, [60., 0., 0.]);
+            app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        }
+        app.document_changed(&mut cx);
+        let seen = round(&mut app, &mut cx);
+        let status = &seen.last().unwrap().0;
+        for i in 1..=3 { assert!(status.contains(&format!("Union {i}: The bodies do not touch")), "{n}: {status}"); }
+        assert_eq!(status.contains("1 more row has a notice"), n == 4, "{n}: {status}");
+        assert!(!status.contains("Mirror 1"), "{n}: {status}");
+        let row = app.s.tree_rows().into_iter().find(|r| r.name.starts_with("Mirror 1")).unwrap().name;
+        assert_eq!(row, "Mirror 1 (Cut 1 is suppressed)");
+        let wrong = format!("{status}. Mirror 1: The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until Cut 1 is enabled");
+        let app = std::panic::AssertUnwindSafe(&app);
+        assert!(std::panic::catch_unwind(|| check(&app, &wrong)).is_err(), "{n}: the oracle let the idle row's sentence through");
+    }
 }

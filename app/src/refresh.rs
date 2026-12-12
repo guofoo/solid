@@ -181,6 +181,22 @@ impl App {
         self.refresh_document(cx, false);
     }
 
+    /// The one rule of seed1 (N-242): at every refresh after an edit, each feature repeat that
+    /// repeats nothing now and did not before (or was not there) is named after what the edit
+    /// itself said, whatever the command. One idle before and still idle is not said again.
+    fn say_newly_idle(&mut self, cx: &mut Cx) {
+        let now = self.s.idle_repeats();
+        let Some(before) = self.s.idle_seen.replace(now.clone()) else { return };
+        // The receipt of this revision is the edit's own; an older one is not added to.
+        let receipt = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision());
+        let subject = receipt.and_then(|e| e.holds.own);
+        let Some(words) = self.s.idle_receipt(&before, &now, subject) else { return };
+        match receipt.map(|e| e.answer.clone()).filter(|a| !a.is_empty()) {
+            Some(answer) => self.replace_receipt(cx, join_status(&[answer, words])),
+            None => self.publish_answer(cx, &words, true),
+        }
+    }
+
     pub(crate) fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
         if let Some(previous) = self.s.take_stale_measurement() {
             if self.ui.label(cx, ids!(status)).text() == previous.status() {
@@ -202,6 +218,7 @@ impl App {
                 None => self.publish_answer(cx, &notes, true),
             }
         }
+        self.say_newly_idle(cx);
         self.displayed_revision = self.s.doc.revision();
         let previous_root_revision = self.s.root_builds.revision;
         let s = &mut self.s;

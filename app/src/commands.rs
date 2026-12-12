@@ -408,10 +408,7 @@ impl App {
             }
             Command::UsePick => self.use_pick(cx),
             Command::RollBack | Command::RollForward => {
-                let idle = self.s.idle_repeats();
                 let text = if matches!(command, Command::RollBack) { self.s.roll_back() } else { self.s.roll_forward() };
-                // Rows rolled forward that repeat nothing say so (seed1, N-203).
-                let text = self.s.idle_receipt(&idle, None).map_or(text.clone(), |idle| format!("{text}. {idle}"));
                 self.status(cx, &text);
                 self.document_changed(cx);
             }

@@ -244,14 +244,14 @@ fn the_receipt_of_a_suppression_names_the_repeats_it_leaves_with_nothing_to_repe
     let enabled = round(&mut app, &mut cx).last().unwrap().0.clone();
     assert!(enabled.starts_with(&format!("{nh} enabled")) && !enabled.contains("repeat"), "{enabled}");
     let undo = history(&mut app, &mut cx, Command::Undo);
-    assert_eq!(undo, format!("Undo edit to {nh}. 4 rows repeat nothing while {nh} is suppressed. Selected {nh}"));
+    assert_eq!(undo, format!("Undo edit to {nh}. Selected {nh}. 4 rows repeat nothing while {nh} is suppressed"));
     let redo = history(&mut app, &mut cx, Command::Redo);
     assert!(redo.starts_with(&format!("Redo edit to {nh}. ")) && !redo.contains("repeat"), "{redo}");
     history(&mut app, &mut cx, Command::Undo);
     let undo = history(&mut app, &mut cx, Command::Undo);
     assert!(undo.starts_with(&format!("Undo edit to {nh}. ")) && !undo.contains("repeat"), "{undo}");
     let redo = history(&mut app, &mut cx, Command::Redo);
-    assert_eq!(redo, format!("Redo edit to {nh}. 4 rows repeat nothing while {nh} is suppressed. Selected {nh}"));
+    assert_eq!(redo, format!("Redo edit to {nh}. Selected {nh}. 4 rows repeat nothing while {nh} is suppressed"));
     history(&mut app, &mut cx, Command::Undo);
     // A row below one already off: what stands on it is already idle, named by the nearer row;
     // nothing is added, and the mark still names the nearer row.
@@ -261,6 +261,13 @@ fn the_receipt_of_a_suppression_names_the_repeats_it_leaves_with_nothing_to_repe
     assert_eq!(row(&rows, &nd), format!("{nd} ({nb} is suppressed)"));
     assert_eq!(row(&rows, &na), format!("{na} ({nh} is suppressed)"));
     assert!(!panel(&app, &cx).contains("makes nothing"), "the suppressed row's panel: {}", panel(&app, &cx));
+    // Review AR, finding 3 (N-242): switching off a row that is already idle adds nothing; an
+    // enabling that leaves the row idle says so, by the same rule.
+    assert_eq!(suppressed(&mut app, &mut cx, a), format!("{na} suppressed"));
+    app.pick(&mut cx, Some(a), false);
+    app.command(&mut cx, Command::Suppress(false));
+    let enabled = round(&mut app, &mut cx).last().unwrap().0.clone();
+    assert_eq!(enabled, format!("{na} enabled. {na} repeats nothing while {nh} is suppressed"));
 }
 
 /// The thirteenth by-hand session's step, through the window: select the seed in the tree,
@@ -387,7 +394,7 @@ fn undo_of_deleting_an_idle_repeat_says_it_repeats_nothing_and_redo_does_not() {
     assert_eq!(deleted.last().unwrap().0, format!("Removed {gone}. Shift+Delete removes the whole part"));
     assert!(app.s.doc.item(second).is_none());
     let undo = history(&mut app, &mut cx, Command::Undo);
-    assert_eq!(undo, format!("Undo deletion of {gone}. {gone} repeats nothing while {seed} is suppressed. Selected {gone}"));
+    assert_eq!(undo, format!("Undo deletion of {gone}. Selected {gone}. {gone} repeats nothing while {seed} is suppressed"));
     assert_eq!(row(&app.s.tree_rows().into_iter().map(|r| r.name).collect::<Vec<_>>(), gone), format!("{gone} ({seed} is suppressed)"));
     let redo = history(&mut app, &mut cx, Command::Redo);
     assert_eq!(redo, format!("Redo deletion of {gone}. Nothing selected"));

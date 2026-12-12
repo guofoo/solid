@@ -218,6 +218,10 @@ pub(crate) struct State {
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
     pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
+    /// The feature repeats that repeated nothing, with the row each named, when the document was
+    /// last refreshed (seed1, N-242): what the next edit's receipt is compared with. None until
+    /// the first refresh of a document.
+    pub(crate) idle_seen: Option<Vec<(ItemId, ItemId)>>,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
     pub(crate) bodies: HashMap<ItemId, BuiltBody>,
     /// Fit was pressed while the document's first part was being built (N-088).
@@ -591,6 +595,7 @@ impl Default for State {
             edge_hole: None,
             sketch_readout: Default::default(),
             receipt_holds: Default::default(),
+            idle_seen: None,
             failures: HashMap::new(),
             bodies: HashMap::new(),
             fit_when_shown: false,

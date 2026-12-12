@@ -895,9 +895,9 @@ impl State {
     /// "it" is `subject`, the row the receipt's own words name ("Cut 1 suppressed. Mirror 1
     /// repeats nothing while it is"); any other row is named. Up to three are named; more are
     /// counted.
-    pub(crate) fn idle_receipt(&self, before: &[(ItemId, ItemId)], subject: Option<ItemId>) -> Option<String> {
+    pub(crate) fn idle_receipt(&self, before: &[(ItemId, ItemId)], now: &[(ItemId, ItemId)], subject: Option<ItemId>) -> Option<String> {
         let mut groups: Vec<(ItemId, Vec<String>)> = Vec::new();
-        for (row, off) in self.idle_repeats() {
+        for &(row, off) in now {
             if before.iter().any(|&(was, _)| was == row) { continue; }
             let name = self.doc.item(row).map_or(String::new(), |item| item.name.clone());
             match groups.iter_mut().find(|(o, _)| *o == off) {
@@ -1051,7 +1051,11 @@ impl State {
                 }
                 let feature = self.doc.item(id)?;
                 let mut message = creation.status(&feature.name, &source);
-                if repeatable {
+                if self.doc.repeats_nothing(id) {
+                    // Made on a row that is off: no copy is claimed and no advice given; the
+                    // receipt's addition says why it repeats nothing (seed1, N-242).
+                    message = format!("Created {}", feature.name);
+                } else if repeatable {
                     if feature.kind.whole_body() == Some(true) {
                         message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source}"));
                     } else if let Some(notice) = coincidence {

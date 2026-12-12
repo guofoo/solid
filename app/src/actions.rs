@@ -589,12 +589,8 @@ impl App {
             }
         }
         if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {
-            let idle = self.s.idle_repeats();
             if self.s.doc.set_whole_body(id, value) {
-                let message = if value { "Copying the whole body" } else { "Repeating the feature on its body" };
-                // A feature repeat on a row that is off repeats nothing (seed1, N-203).
-                let message = self.s.idle_receipt(&idle, None).map_or(message.to_owned(), |idle| format!("{message}. {idle}"));
-                self.status(cx, &message);
+                self.status(cx, if value { "Copying the whole body" } else { "Repeating the feature on its body" });
                 self.document_changed(cx);
             }
         }
