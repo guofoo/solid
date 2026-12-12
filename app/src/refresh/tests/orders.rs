@@ -84,6 +84,10 @@ fn sample(app: &mut App, cx: &mut Cx, seen: &mut Seen) {
         eprintln!("    {}\n        {marked:?}", app.ui.label(cx, ids!(status)).text());
     }
     seen.push((app.ui.label(cx, ids!(status)).text(), rows));
+    #[cfg(feature = "testtime")]
+    if let Some((status, rows)) = seen.last() {
+        solid_engine::testtime::observation("ordered", combine::TAKES.get(), status, rows);
+    }
 }
 
 /// Let these through, take once, hold again, and look.

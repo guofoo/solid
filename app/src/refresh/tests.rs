@@ -63,6 +63,8 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
         let rows: Vec<_> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
         let status = app.ui.label(cx, ids!(status)).text();
         if seen.last().is_none_or(|(s, r)| *s != status || *r != rows) {
+            #[cfg(feature = "testtime")]
+            solid_engine::testtime::observation("sample", combine::TAKES.get(), &status, &rows);
             seen.push((status, rows.clone()));
         }
         if quiet(app) { break; }
@@ -72,6 +74,10 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
         std::thread::yield_now();
         #[cfg(feature = "testtime")]
         if combine::TAKES.get() == poll.0 { solid_engine::testtime::unchanged(poll.1); }
+    }
+    #[cfg(feature = "testtime")]
+    if let Some((status, rows)) = seen.last() {
+        solid_engine::testtime::observation("settled", combine::TAKES.get(), status, rows);
     }
     seen
 }

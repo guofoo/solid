@@ -17,7 +17,11 @@ use std::{
 static FILE: OnceLock<Mutex<File>> = OnceLock::new();
 static EVENT: AtomicU64 = AtomicU64::new(1);
 
-pub fn open(path: std::path::PathBuf) {
+type Split = fn() -> Option<(u64, u64)>;
+static SPLIT: OnceLock<Split> = OnceLock::new();
+
+pub fn open(path: std::path::PathBuf, split: Split) {
+    SPLIT.set(split).unwrap();
     let file = File::create_new(path.join(format!("{}.tsv", std::process::id()))).unwrap();
     FILE.set(Mutex::new(file)).unwrap();
 }
@@ -64,6 +68,7 @@ impl Counters {
 struct Owner {
     test: Arc<str>,
     worker: String,
+    start: std::time::Instant,
 }
 
 thread_local! {
@@ -79,11 +84,17 @@ thread_local! {
 pub fn child(thread: &std::thread::Thread) -> impl FnOnce() {
     let name = thread.name().unwrap_or("-").to_owned();
     let parent = OWNER.with(|slot| slot.get().map(|owner| owner.test.clone()));
+    let start = std::time::Instant::now();
     let owner = match parent {
-        Some(test) => Owner { test, worker: name },
+        Some(test) => Owner {
+            test,
+            worker: name,
+            start,
+        },
         None => Owner {
             test: name.into(),
             worker: "test".into(),
+            start,
         },
     };
     move || {
@@ -97,12 +108,20 @@ pub fn child(thread: &std::thread::Thread) -> impl FnOnce() {
 
 impl Drop for Owner {
     fn drop(&mut self) {
+        let real = self.start.elapsed().as_nanos();
+        let split = SPLIT.get().and_then(|read| read());
         COUNTERS.with_borrow_mut(|c| {
             c.switch(Phase::Other as usize);
             let [other, round, gate, wait, mesh, solve, json, window, observe] = c.ns;
             emit(format_args!("T\t{}\t{}\t{}\t{other}\t{round}\t{gate}\t{wait}\t{mesh}\t{solve}\t{json}\t{window}\t{observe}\t{}\t{}\t{}",
                 self.test, self.worker, c.last, c.yields, c.empty, c.idle));
         });
+        if let Some((user, system)) = split {
+            emit(format_args!(
+                "U\t{}\t{}\t{user}\t{system}\t{real}",
+                self.test, self.worker
+            ));
+        }
         if self.worker == "test" && self.test.starts_with("refresh::tests::") {
             emit(format_args!(
                 "Q\t{}\t{}\t{:?}",
@@ -152,6 +171,11 @@ pub fn unchanged(since: u64) {
         c.empty += 1;
         c.idle += thread_cpu().saturating_sub(since);
     });
+}
+
+/// Preserve the raw strings so a digest mismatch can be traced to its first take.
+pub fn observation(kind: &str, index: usize, status: &str, rows: &[String]) {
+    record(format_args!("O\t{kind}\t{index}\t{status:?}\t{rows:?}"));
 }
 
 pub fn count(cells: usize) {

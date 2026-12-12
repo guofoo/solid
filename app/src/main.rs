@@ -17,7 +17,7 @@
 static TESTTIME: extern "C" fn() = {
     extern "C" fn install() {
         if let Some(dir) = std::env::var_os("SOLID_TESTTIME") {
-            solid_engine::testtime::open(dir.into());
+            solid_engine::testtime::open(dir.into(), tests::thread_times);
             std::thread::add_spawn_hook(solid_engine::testtime::child);
         }
     }

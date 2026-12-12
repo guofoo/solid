@@ -2,6 +2,35 @@
 
 use super::*;
 
+/// THREAD_EXTENDED_INFO begins with user and system CPU in nanoseconds.
+/// Read our own thread only, just before its exit.
+#[cfg(all(feature = "testtime", target_os = "macos"))]
+pub(crate) fn thread_times() -> Option<(u64, u64)> {
+    extern "C" {
+        fn pthread_self() -> *mut std::ffi::c_void;
+        fn pthread_mach_thread_np(thread: *mut std::ffi::c_void) -> u32;
+        fn thread_info(thread: u32, flavor: i32, info: *mut i32, count: *mut u32) -> i32;
+    }
+    let mut info = [0_u64; 32];
+    let mut count = (std::mem::size_of_val(&info) / 4) as u32;
+    // SAFETY: pthread_self is live throughout the call. The output is aligned
+    // for the two u64 fields and count bounds the write in units of i32.
+    let rc = unsafe {
+        thread_info(pthread_mach_thread_np(pthread_self()), 5, info.as_mut_ptr().cast(), &mut count)
+    };
+    (rc == 0 && count >= 4).then_some((info[0], info[1]))
+}
+
+#[cfg(feature = "testtime")]
+pub(crate) fn record_take(app: &App, cx: &Cx) {
+    if !std::thread::current().name().is_some_and(|s| s.starts_with("refresh::tests::")) { return; }
+    // Exclude this diagnostic read from the window's own mark-walk count.
+    let marks = combine::tree::MARKS.get();
+    let rows: Vec<_> = app.s.tree_rows().into_iter().map(|row| row.name).collect();
+    combine::tree::MARKS.set(marks);
+    solid_engine::testtime::observation("take", combine::TAKES.get(), &app.ui.label(cx, ids!(status)).text(), &rows);
+}
+
 pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
     #[cfg(feature = "testtime")]
     let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);

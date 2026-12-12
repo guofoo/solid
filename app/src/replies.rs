@@ -227,6 +227,8 @@ impl App {
         let _ = checked;
         self.publish_notices(cx, failures, revolve_notices, changed);
         if changed { self.refresh_selected_hole_count(cx); }
+        #[cfg(all(test, feature = "testtime"))]
+        if changed { crate::tests::record_take(self, cx); }
     }
 
     /// Display results change the view's cached meshes, without editing the document.
@@ -258,6 +260,8 @@ impl App {
         let _ = (errors, checked);
         self.publish_notices(cx, failures, Vec::new(), changed);
         if changed { self.refresh_selected_hole_count(cx); }
+        #[cfg(all(test, feature = "testtime"))]
+        if changed { crate::tests::record_take(self, cx); }
     }
 
     fn take_root_display(&mut self, cx: &mut Cx, failures: &mut Vec<String>,
