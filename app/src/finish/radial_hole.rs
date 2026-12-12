@@ -69,6 +69,13 @@ impl State {
             .cylinder_hole_guide(id, self.hole_inputs.get(&source)?)
     }
 
+    /// The Angle a cylindrical Hole's field shows and its sentence says: one number, from one
+    /// place (smalls1 item 3a: the field read 180 where the sentence read "Angle 0°").
+    pub(crate) fn cylinder_hole_angle(&self, id: ItemId) -> Option<f64> {
+        let place = self.doc.cylinder_hole(id)?;
+        Some(self.cylinder_hole_guide(id).map_or(place.angle, |g| g.measured.angle))
+    }
+
     pub(crate) fn cylinder_hole_overlay(&self) -> Option<(SceneSketch, SceneLabel)> {
         let [id] = self.inputs().rows()[..] else {
             return None;

@@ -53,7 +53,7 @@ fn remembered_entry<I: Copy, T: Iterator<Item=(I,[P3;3])>>(faces:impl Fn()->T,p:
         && entry_in(faces(),p,n.map(|v|-v),-gap..=0.).is_none()) {
         return Ok(hit);
     }
-    Err(BuildError::new("The face is no longer at the stored point. Pick it again."))
+    Err(BuildError::stale_pick("The face is no longer at the stored point. Pick it again."))
 }
 
 impl crate::Mesh {
@@ -325,7 +325,7 @@ pub(super) fn blend(
             .min_by(|a, b| a.1.total_cmp(&b.1))
             .unwrap();
         if distance2 > tolerance.powi(2) {
-            return Err(BuildError::new("The edge is no longer at the stored point. Pick it again."));
+            return Err(BuildError::stale_pick("The edge is no longer at the stored point. Pick it again."));
         }
         chosen[i] = true;
     }

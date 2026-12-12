@@ -1,0 +1,55 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.18s
+     Running tests/audit_side.rs (target/release/build/solid-model/3082984828a24108/out/audit_side-3082984828a24108)
+
+running 8 tests
+test audit_case_collision ... CASE case-collision byte_equal=true Built { failing: [], volumes: [79200.65090904731], written: ["79200.65"], says: ["Fillet 1: Stock edge (Line 1 / end) ended at the side of Stock along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"] }
+row #2 stock, row #4 Stock, stored and live PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "stock edge (Line 1 / end)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(4), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(1), parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None }
+
+thread 'audit_case_collision' (160800824) panicked at crates/model/tests/audit_side.rs:1512:5:
+The cutter is not the edge's owner
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test audit_case_unicode ... CASE case-accent byte_equal=true Built { failing: [], volumes: [79200.65090904731], written: ["79200.65"], says: ["Fillet 1: étau edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"] }
+
+thread 'audit_case_unicode' (160800889) panicked at crates/model/tests/audit_side.rs:1520:5:
+no initial capital
+FAILED
+test audit_coalesced ... CASE two-picks byte_equal=true Built { failing: [], volumes: [78637.28605508724], written: ["78637.29"], says: [] }
+CASE two-become-one byte_equal=true Built { failing: [], volumes: [79414.159265312], written: ["79414.159"], says: ["Fillet 1: Extrude 1 edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"] }
+CASE unicode byte_equal=true Built { failing: [], volumes: [79414.159265312], written: ["79414.159"], says: ["Fillet 1: élément edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"] }
+CASE lowercase byte_equal=true Built { failing: [], volumes: [79414.159265312], written: ["79414.159"], says: ["Fillet 1: Stock edge (Line 1 / end) ended at the wall of Cylinder 1 where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"] }
+ok
+test audit_import ... CASE step-before byte_equal=true Built { failing: [], volumes: [79192.09346927295], written: ["79192.093"], says: [] }
+import before PickName { faces: [SurfaceName { item: 1, role: "imported face 2", curve: None, parents: [] }, SurfaceName { item: 1, role: "imported face 6", curve: None, parents: [] }], description: "Stock edge (imported face 2 / imported face 6)", removed_owners: {}, ends: [[SurfaceName { item: 1, role: "imported face 3", curve: None, parents: [] }], [SurfaceName { item: 2, role: "wall", curve: None, parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [None, None], location: None } after Lost(BuildError { message: "Chamfer: Stock edge (imported face 2 / imported face 6) has changed its ends. The saved pick needs a replacement.", hole_failure: None, feature: Some(ErrorFeature { label: "Chamfer", detail_start: Some(9) }), kind: MissingPick }) None
+CASE step-after byte_equal=true Built { failing: [("Chamfer 1", "Chamfer 1: Stock edge (imported face 2 / imported face 6) has changed its ends. The saved pick needs a replacement.")], volumes: [80000.0], written: ["80000.000"], says: [] }
+ok
+test audit_mirror_chamfer ... CASE fillet-mirror byte_equal=true Built { failing: [], volumes: [79200.65091757778], written: ["79200.65"], says: ["Fillet 1: Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"] }
+CASE chamfer-mirror byte_equal=true Built { failing: [], volumes: [79182.09346895892], written: ["79182.093"], says: ["Chamfer 1: Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 65 mm now"] }
+CASE chamfer-mirror-failed byte_equal=true Built { failing: [("Chamfer 1", "The face of Extrude 1 is 20 mm wide beside this edge. A 30 mm chamfer needs 30 mm.")], volumes: [79214.60183644881], written: ["79214.602"], says: [] }
+CASE fillet-left byte_equal=true Built { failing: [], volumes: [79200.65090904731], written: ["79200.65"], says: ["Fillet 1: Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"] }
+CASE chamfer-left byte_equal=true Built { failing: [], volumes: [79182.09346913401], written: ["79182.093"], says: ["Chamfer 1: Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 65 mm now"] }
+CASE chamfer-left-failed byte_equal=true Built { failing: [("Chamfer 1", "The face of Extrude 1 is 20 mm wide beside this edge. A 30 mm chamfer needs 30 mm.")], volumes: [79214.60183654397], written: ["79214.602"], says: [] }
+ok
+test audit_notch ... CASE notch-in byte_equal=true Built { failing: [], volumes: [57322.57802830344], written: ["57323"], says: ["Sketch 4: Edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.242 mm now"] }
+CASE notch-out byte_equal=true Built { failing: [], volumes: [58163.491289848585], written: ["58163"], says: ["Sketch 4: Edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.931 mm now"] }
+ok
+test audit_one_edge_both_kinds ... CASE mixed-middle byte_equal=true Built { failing: [], volumes: [78407.74348952384], written: ["78407.743"], says: ["Fillet 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"] }
+CASE mixed-failed byte_equal=true Built { failing: [("Fillet 1", "The face of Extrude 1 is 15 mm wide beside this edge. A 30 mm fillet needs 30 mm.")], volumes: [78429.20367323226], written: ["78429.204"], says: [] }
+ok
+test audit_two_at_one_end ... diamond name PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(4), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None } init lengths [20.0, 20.0, 20.0, 20.0, 100.0, 40.0, 100.0, 40.0, 44.99999999999999, 40.0, 100.0, 40.0, 44.99999999999999, 8.660254037844387, 8.660254037844387, 8.660254037844389, 8.660254037844389, 8.660254037844387, 8.660254037844387, 8.660254037844387, 8.660254037844389, 28.284271247461902, 18.284271247461916, 28.284271247461906, 28.28427124746189]
+CASE diamond-before byte_equal=true Built { failing: [], volumes: [78646.50191983006], written: ["78646.502"], says: [] }
+CASE diamond-redraw byte_equal=true Built { failing: [], volumes: [78646.50191983006], written: ["78646.502"], says: [] }
+CASE diamond-shift byte_equal=true Built { failing: [], volumes: [78535.78643762693], written: ["78535.786"], says: ["Chamfer 1: Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along a curve no longer in its sketch and the side of Extrude 2 along Line 4 where it was picked; it is bevelled from end to end, 100 mm"] }
+diamond shifted UnheldEnd { owner: 0, name: PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(4), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None }, missing: [SurfaceName { item: 4, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 4, role: "side", curve: Some(4), parents: [] }], gone: [], length: 100.0 }
+ok
+
+failures:
+
+failures:
+    audit_case_collision
+    audit_case_unicode
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 25 filtered out; finished in 21.84s
+
+error: test failed, to rerun pass `-p solid-model --test audit_side`

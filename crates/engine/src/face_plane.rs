@@ -265,7 +265,7 @@ impl Mesh {
         plane: Plane,
         preview_normal: Option<P3>,
     ) -> Result<SketchFrame, BuildError> {
-        let missing = || BuildError::new(format!("{} is gone. Pick a flat face.", name.description));
+        let missing = || BuildError::stale_pick(format!("{} is gone. Pick a flat face.", name.description));
         let owner = name.faces.first().ok_or_else(missing)?.item;
         let &(axes, origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
         let turn = |p| axes.map(|row| dot(row, p));

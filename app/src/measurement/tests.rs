@@ -339,6 +339,8 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         }
         app.command(&mut cx, Command::Section);
         app.command(&mut cx, command);
+        // Fillet with the part selected opens and asks; Return takes every edge (smalls1 item 1).
+        if matches!(command, Command::Finish(_)) { assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey)); }
         assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Building"));
         app.command(&mut cx, Command::Tool(Tool::Measure));
         for point in [[0., 0., 0.], [3., 4., 0.]] {

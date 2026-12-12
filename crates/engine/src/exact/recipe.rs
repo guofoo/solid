@@ -551,7 +551,7 @@ pub(super) fn lower(
                         a.distance_squared(point).total_cmp(&b.distance_squared(point))
                     }).ok_or_else(unsupported)?;
                     if chain.distance_squared(point) > tolerance.powi(2) {
-                        return Err(BuildError::new("The edge is no longer at the stored point. Pick it again."));
+                        return Err(BuildError::stale_pick("The edge is no longer at the stored point. Pick it again."));
                     }
                     chosen[i] = true;
                 }

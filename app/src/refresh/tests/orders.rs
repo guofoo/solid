@@ -100,7 +100,7 @@ fn take(app: &mut App, cx: &mut Cx, seen: &mut Seen, release: &[(Answer, Option<
             None => app.s.gate_release(answer),
         }
     }
-    app.take_built(cx);
+    health_table::notices::take(app, cx);
     app.s.gate_hold_all();
     sample(app, cx, seen);
 }
@@ -162,7 +162,7 @@ fn take_in_order(app: &mut App, cx: &mut Cx, order: Order, histories: usize) -> 
                 let waiting = app.s.gate_waiting();
                 let Some(at) = (0..3).map(|i| (next + i) % 3).find(|&i| waiting.contains(&kinds[i])) else {
                     if quiet(app) { break; }
-                    app.take_built(cx);
+                    health_table::notices::take(app, cx);
                     assert!(std::time::Instant::now() < end, "{order:?}: nothing came and the round is not over: {seen:#?}");
                     std::thread::yield_now();
                     continue;

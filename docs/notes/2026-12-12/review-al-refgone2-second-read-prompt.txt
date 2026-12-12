@@ -1,0 +1,77 @@
+This is the second read of `refgone2`, by you, the reviewer of the first (your report: /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/report.md, "Not clean at bde1c82d", findings 1 to 5 and test gaps 6 and 7). The engineer has repaired them, merged `main` twice and added one cell. You change nothing in the repository: findings only. The rules of your first prompt bind you still; they are repeated at the end with what has changed since (your share of the machine).
+
+## What has changed since `bde1c82d`
+
+- **The head is `e679051c`.** Your worktree /Users/edwardtan/git/solid-new/.worktrees/audit is now detached there, clean. `git log --oneline --first-parent bde1c82d..HEAD` lists it: `97a3513f` and `3ae30b6e` (the engineer's four hand-over items, which you left out on purpose, and their changelog), `2d81c3e3` (your findings 1, 2, 3 and cells for your gaps 6 and 7), `28654040` (the changelog for them), `503b950f` and `2797011e` (merges of `main`: the first brought another branch, `smalls1`, with three conflicts), `fb4ed822` (a method renamed), `84661d0c` (one status-table cell and its oracle, decision N-201), `e679051c` (one changelog sentence).
+- **The platform.** Your worktree now builds in place: its `../mp` (that is `.worktrees/mp`) is a copy of the platform v0.34.2 was tagged on (makepad `15cf31c3a`, relax `dec2c5b01`). You need no archive of your own for the platform. The worktree's `target/` holds artifacts from before that copy existed: **run `cargo clean --release` there once before your first build** (artifacts built against another platform revision link without an error and give wrong answers).
+- **Read first:** the rulings your findings got: /Users/edwardtan/git/solid-new/docs/notes/2026-12-11/refgone2-followup-1.md (and N-192, N-201 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md on `main`; your worktree's copy stops before N-201). The engineer's two hand-backs: /Users/edwardtan/git/solid-new/docs/notes/2026-12-11/refgone2-handback-opus.md (the four items) and /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/refgone2-handback-opus-2.md (the merges, the cell, the whole runs). **The second hand-back does not show the failure of the three repairs' cells with each repair taken out: that is yours to show.**
+
+## What to do, in this order
+
+1. **Your findings 1, 2 and 3, replayed on the head**, with your own parts and audits, in the hidden window and in the harness.
+   - 1 (`two-picks`, `two-become-one`, `audit_coalesced_set`): "Picked", the count of ends not held, Return's receipt and the guard on the last edge each count the one edge once; the file saved after Return holds one name, once, still so on reopen; Escape leaves both stored picks as saved; Undo of Return brings both back; unsuppress without Return finds both pieces again; the volume against your hand figure (79414.159).
+   - 2 (`case-collision`, `case-accent`, `audit_case_collision`, `audit_case_unicode`): the sentence starts with a fixed word and no letter of a row's name is changed, in the notice and in Edges' status for a lost edge.
+   - 3 (`rim-three`, `audit_partly_restored_rim`): Delete's question names Chamfer 1; what each answer builds, against your figures (24962.371 before; 25027.450 with the notch back and the bevel lost). The ruling's third case (the dividers at both ends of the piece deleted, a third elsewhere on the rim kept): what the question says, what is built, and whether the changelog's line about it under what is left is true, with figures.
+   - Your two narrow mutations (6: the built condition on a Chamfer; 7: `all` made `any` for an end two faces made) now have to fail a test of the branch's own, not only your audits.
+2. **Each repair taken out, in a private copy** (never in the tree a run builds from): Edges counting by stored pick again; the capital put back on the first letter (both places in `crates/model/src/document/finish_edges.rs`); the rim's exception made unconditional again; and N-201's two rule-outs as the second hand-back states them. Name the branch's tests that fail, and on what: a content assertion counts, a wait that ran out does not. A repair whose test does not fail without it is a finding.
+3. **The four hand-over items you left out** (first hand-back, items 1 to 3; item 4 is your own first read's rule-outs): the bar no longer says a row's notice twice on entering Edges; a refused answer ends Edges; the `kept()` test fails on its assertion, not on a wait, with `kept()` made `set()`; the status table's eleven cells for an unheld end, with the two rule-outs given there (the sketch cells were never run under the second: run them). `edges_counts_each_kind_of_unheld_end_by_edge` passes now: does it reach the second and third form, which you could not certify?
+4. **The merges `503b950f` and `2797011e`**, as you read `4aff3031`: is a test of either side dropped or weakened (the names of the tests in both parents against the merge); the three conflicts as the second hand-back describes them. In `crates/engine/src/part_reference.rs` and `bindings.rs` the branch's edge rule now carries `main`'s kinds for a lost pick (`stale_pick`, `split_pick`, decision N-166): on a real part, what does a designer read for a sketch's reference whose edge is gone, whose end changed, and which has split, and is any word of `smalls1`'s (the pick named by its part) lost or said of the wrong thing? `smalls1`'s three named cells in `app/src/refresh/tests/health_table/notices.rs` were given `panel: &[]` to compile: does that leave anything unasserted that `main` asserts?
+5. **N-201's oracle** (`84661d0c`, `notices.rs`, `check`). The ruling: one cap of three for every short notice, an unheld end among them, in the tree's order; the oracle keeps a rule of its own and does not ask the code under test what should be said; one loop; two named cells; two rule-outs. The engineer names a limit: the panel's words, which the oracle reads, and the bar's are built by the same function. Say what fault this oracle cannot see, and whether the literal sentences of the two named cells close it.
+6. **The changelog under v0.34.3** (`28654040`, `e679051c`): every sentence of this branch's piece against a run of yours; your finding 5's two sentences as corrected; the count of notices and its date; what is listed as not repaired (the notice cut short at 1320 x 900, which is another branch's; the rim's limit). v0.34.2's entry is `main`'s to the byte, and `smalls1`'s piece is whole.
+7. **The tracked parts**, with your `compare.sh` and `corpus.rs`, head against the tag (your tag figures stand): no newly failed row, no part nobody edited with a new notice or another volume, and the changelog's count.
+8. **One step to the side of each repair, as far as the time allows.** For instance: three stored picks found as one edge; two found as one beside a third that stands alone; the divided edge kept by Return and its dividing row then brought back (one name is saved now: what is said, and is anything lost without a word); a Chamfer where your part has a Fillet; two rows whose names differ in case after the first letter; a row named "The edge"; both dividers of a rim of two deleted; a hole's rim in place of a cylinder's.
+9. **Your first read's window cases whose words changed**, as far as the time allows: the notice now starts "The edge"; after, Redo and the reopened resave byte for byte across each door.
+
+## Runs
+
+- **Not the app's whole crate**: the engineer ran it on `84661d0c` under the thread limit (1,110 passed, 0 failed, 2 ignored; it costs about ten core-hours), and the one commit after it changes `CHANGELOG.md` alone (check that with `git diff --stat 84661d0c HEAD`). **Not the model's whole crate** either unless a finding needs it: it ran on `2797011e` (861 passed) and nothing under `crates/` changed after (check with `git diff --stat 2797011e HEAD`).
+- Yours: the engine's whole crate once; the model's `refgone`, `delete_table`, `silent_ends`, `opens_as_main` and the file round trips (`every_tracked_part_round_trips` and the sketch file tests); the app's `edge_edit::`, `patterns::`, `tests::seam` and `refresh::tests::health_table::notices`, and whatever your rule-outs name; `tools/gate/volumes.sh`.
+- Demos: the engineer's 34 on `84661d0c` stand and none is asked of you. If a finding needs one, the stock `tools/gate/demos.sh` is within the rules as it is (its scripts start the app hidden with private folders, and the two export forms `--export-step` and `--export-stl` open no window).
+
+## The hour
+
+v0.34.3 is cut today, 2026-12-12, at 16:00, and this branch is in it only if this read is clean and merged before then. That is for your ordering, not a limit on the truth: items 1 to 7 decide clean or not clean and are not cut; 8 and 9 are run as far as the time allows and listed where it does not. If 1 to 7 need longer than the hour gives, take it: the branch then goes into the next version.
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/report-2.md as you go, **its first line the verdict so far, kept current** (I read the file while you work). Your final message, at most 300 words: **Clean** or **Not clean** first (clean: no loss of work, no wrong part or number, no false sentence, in what you ran); each finding in two lines, worst first, with the steps, the part's file and the test or probe that shows it; the rule-outs with what each fails; what you did not run. Say plainly where you are not sure. Before you end, the worktree is as you found it (`git status --short` empty, HEAD at `e679051c`) and nothing of yours is running.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree (the engineer's is
+  `.worktrees/refgone2`: do not go there), or under `docs/notes/`. Do not wrap your commands
+  in a sandbox of your own.
+- You commit nothing. Never push; never rewrite history; never a bare `git stash`.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start (the owner has a window of their own open). Never press
+  Open, Import STEP, Save As, Export STL or Export STEP in a window (they open the system's
+  file panel on the owner's screen); never Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195, new since your first read, where the figure was 6: the machine has 18
+  cores and up to five workers; a test binary otherwise starts 18 threads of its own, and
+  three whole runs at once put the load at 75). One heavy run at a time; narrow tests while
+  you work. A long run is waited for in the foreground; nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`; such a copy needs the platform beside it as your
+  first read arranged), or make it only when nothing is running and restore the tree before
+  the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.

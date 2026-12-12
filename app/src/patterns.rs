@@ -1011,42 +1011,42 @@ pub(super) fn params(item: &Item) -> Vec<(&'static str, String)> {
     match item.kind {
         Kind::Pattern { pattern: PatternKind::Linear { axis, spacing, count }, .. } => vec![
             ("Axis", axis_name(axis).into()),
-            ("Spacing", show_number(spacing)),
+            ("Spacing", crate::fields::field_number(spacing)),
             ("Count", count.to_string()),
         ],
         Kind::Pattern { pattern: PatternKind::LinearGrid { axis, spacing, count, second }, .. } => vec![
             (if axis.is_some() { "Axis" } else { "Direction" }, axis.map_or("Edge", axis_name).into()),
-            ("Spacing", show_number(spacing)),
+            ("Spacing", crate::fields::field_number(spacing)),
             ("Count", count.to_string()),
             ("Axis 2", axis_name(second.axis).into()),
-            ("Second Spacing", show_number(second.spacing)),
+            ("Second Spacing", crate::fields::field_number(second.spacing)),
             ("Second Count", second.count.to_string()),
         ],
         Kind::Pattern { pattern: PatternKind::LinearEdge { spacing, count }, .. } => vec![
             ("Direction", "Edge".into()),
-            ("Spacing", show_number(spacing)),
+            ("Spacing", crate::fields::field_number(spacing)),
             ("Count", count.to_string()),
         ],
         Kind::Pattern { pattern: PatternKind::LinearCylinder { spacing, count }, .. } => vec![
             ("Direction", "Cylinder axis".into()),
-            ("Spacing", show_number(spacing)),
+            ("Spacing", crate::fields::field_number(spacing)),
             ("Count", count.to_string()),
         ],
         Kind::Pattern { pattern: PatternKind::CircularPick { angle, count }, .. } => vec![
             ("Axis", item.pick_names.first().and_then(Option::as_ref).map_or_else(|| "Missing axis".into(), |n| format!("the axis of {}", n.description))),
-            ("Angle", show_number(angle)),
+            ("Angle", crate::fields::field_number(angle)),
             ("Count", count.to_string()),
         ],
         Kind::Pattern { pattern: PatternKind::Circular { axis, center, angle, count }, .. } => vec![
             ("Axis", axis_name(axis).into()),
-            (CENTRE[0], show_number(center[0])),
-            (CENTRE[1], show_number(center[1])),
-            (CENTRE[2], show_number(center[2])),
-            ("Angle", show_number(angle)),
+            (CENTRE[0], crate::fields::field_number(center[0])),
+            (CENTRE[1], crate::fields::field_number(center[1])),
+            (CENTRE[2], crate::fields::field_number(center[2])),
+            ("Angle", crate::fields::field_number(angle)),
             ("Count", count.to_string()),
         ],
         Kind::Mirror { plane, offset, .. } => {
-            vec![("Plane", if item.pick_names.is_empty() { plane_name(plane) } else { "Picked face" }.into()), ("Offset", show_number(offset))]
+            vec![("Plane", if item.pick_names.is_empty() { plane_name(plane) } else { "Picked face" }.into()), ("Offset", crate::fields::field_number(offset))]
         }
         _ => Vec::new(),
     }

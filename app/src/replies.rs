@@ -400,9 +400,10 @@ impl App {
         if let Some((id, Ok(Some(face)))) = hole_fields {
             let solid_model::Kind::Hole { at, sketch: None, .. } = self.s.doc.item(id).unwrap().kind else { return hole_worker_stopped };
             let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
-            for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
+            let edges = self.s.doc.hole_edge_distances(id).is_some();
+            for (i, (path, (_, text))) in [ids!(param2), ids!(param3)].into_iter().zip(crate::fields::shown::hole_place(Some(uv), edges)).enumerate() {
                 self.ui.widget(cx, path).set_visible(cx, true);
-                self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
+                self.show_field(cx, path, Field::Size(i + 2), text);
             }
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
             self.s.shown_hole_face = Some(face);

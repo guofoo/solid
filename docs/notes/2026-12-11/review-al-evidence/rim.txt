@@ -1,0 +1,25 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.51s
+     Running tests/audit_rim.rs (target/release/build/solid-model/e2e95debeb180540/out/audit_rim-e2e95debeb180540)
+
+running 1 test
+rim pick: PickName { faces: [SurfaceName { item: 1, role: "top", curve: None, parents: [] }, SurfaceName { item: 1, role: "wall", curve: None, parents: [] }], description: "Cylinder 1 edge (top / wall)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "front", curve: None, parents: [] }], [SurfaceName { item: 4, role: "right", curve: None, parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [None, None], location: None } length 25.39319525214305
+CASE rim-three byte_equal=true Built { failing: [], volumes: [24962.37062083526], written: ["24962.4"], says: [] }
+Delete first Cut says "Delete Cut 1 together with Box 1?", built on []
+CASE rim-two byte_equal=true Built { failing: [("Chamfer 1", "Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.")], volumes: [25027.450415266], written: ["25027.450"], says: [] }
+
+thread 'audit_partly_restored_rim' (161660974) panicked at crates/model/tests/audit_rim.rs:1427:5:
+assertion `left == right` failed: Delete's answer disagrees with the build
+  left: false
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test audit_partly_restored_rim ... FAILED
+
+failures:
+
+failures:
+    audit_partly_restored_rim
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 1.94s
+
+error: test failed, to rerun pass `-p solid-model --test audit_rim`

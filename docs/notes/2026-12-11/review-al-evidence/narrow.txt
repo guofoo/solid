@@ -1,0 +1,23 @@
+Fri Dec 11 22:18:35 PST 2026
+current-guard 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1081 filtered out; finished in 0.20s
+Fri Dec 11 22:18:49 PST 2026
+current-diamond 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.09s
+Fri Dec 11 22:18:51 PST 2026
+chamfer 101
+test edge_edit::tests::audit_failed_chamfer ... FAILED
+test edge_edit::tests::edges_counts_each_kind_of_unheld_end_by_edge ... FAILED
+test result: FAILED. 24 passed; 2 failed; 0 ignored; 0 measured; 1056 filtered out; finished in 14.35s
+Fri Dec 11 22:19:16 PST 2026
+diamond-engine 0
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 136 filtered out; finished in 0.00s
+Fri Dec 11 22:19:19 PST 2026
+diamond-model 101
+test audit_one_remaining_face ... FAILED
+test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 536.45s
+Fri Dec 11 22:28:23 PST 2026
+diamond-app 101
+test edge_edit::tests::edges_counts_each_kind_of_unheld_end_by_edge ... FAILED
+test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 1056 filtered out; finished in 18.40s
+Fri Dec 11 22:28:46 PST 2026
