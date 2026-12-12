@@ -456,3 +456,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   a generated table; the limit goes in the changelog.
 - **Round 3 for `arc1`'s Codex engineer:** `arc1-codex-followup-2.txt`: merge `main`
   (`close2`, `points1`), the table, the changelog; hand back by 15:30; then review AP.
+
+## State at 11:43 by the clock: `refgone2` round 4 handed back; by-hand session 14 started (N-229)
+
+- **`refgone2`, round 4** (Opus; 11:38): `refgone2-handback-opus-4.md`. Head `b5dba7fc`.
+  Its fourth read (review AL, Codex) is **written and waiting for a Codex place**:
+  `review-al-refgone2-fourth-read-prompt.txt` (in the scratchpad:
+  `codex/review-refgone2/followup3.txt`); `.worktrees/audit` is detached at `b5dba7fc`.
+- **By-hand session 14** (Opus, started at 11:43): `by-hand-14-brief.md`; its folder
+  `scratchpad/tester14/`; the frozen build `scratchpad/main-bin-2f9648c6/` (durable copy
+  `.worktrees/keep/main-bin-2f9648c6/`); stops at 13:45. Its message is its report.
+- **At work, five:** by-hand 14 (Opus); `testtime1`, review AQ, `points1b`, `arc1` round 3
+  (Codex).
