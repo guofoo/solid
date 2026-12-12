@@ -564,3 +564,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   v0.34.2; the false sentence; the way to one piece).
 - **At work, five:** review AP, `refgone2` round 5 (Opus); `testtime1` stage 2, review AQ,
   review AR (Codex).
+
+## State at 13:55 by the clock: `arc1`'s third read clean; `smalls2` started (N-239)
+
+- **Review AP, third read of `arc1`** (Opus; 13:27 to 13:53): `review-ap-arc1-third-read.md`,
+  `review-ap-arc1-third-read-figures.txt`. Clean in what it ran. `arc1` merges after
+  v0.34.3's tag, after a short round 4: `arc1-codex-followup-3.txt` (written, **not yet
+  sent**: it waits for a Codex place after the release check).
+- **`smalls2`** (Opus engineer, started at 13:55): `.worktrees/tester`, branch `smalls2`
+  from `main` `0881881c`; brief `smalls2-brief.md` with today's section; folder
+  `scratchpad/smalls2/`. Stops at 15:30.
+- **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
+  review AR (Codex).

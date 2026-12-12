@@ -116,3 +116,52 @@ longest string and its frame; B, C and each item of D as repaired, cut or left, 
 cell and what it fails without; the runs with counts, wall time and the head (the app's
 whole crate; the model's and the engine's whole crates if you touched them; the 34 demos;
 the 39 volumes as recorded); the changelog piece under v0.34.4; what you did not run.
+
+---
+
+## Added on 2026-12-12 at the start of the work (decision N-239)
+
+What two later sources read on the window, in the same family. Same rules as above: a cell
+that fails with the repair out for each one repaired; cut from the bottom where the hour
+runs out, each cut item a line in the changelog.
+
+**A, a fourth rule: the tree never cuts a caption without a sign** (decision N-237;
+picture `docs/notes/2026-12-12/seed1-c-link-mark.png`). At the tree's default width a row
+reads "Mirror 1 (Cut 1 is suppres": cut inside a word, with nothing to show that it was
+cut. The rule: a caption that does not fit ends with an ellipsis at a place it can be
+read to, and the whole caption can be read somewhere without changing the window (say
+where: the row's panel already carries the name and, for a mark, its sentence). First the
+cause, as for the bar: what cuts it, whether the tree's width can be changed by the
+designer, what the platform's label offers. The mark's words are another branch's
+(`seed1`, not merged when you start): you repair the cutting, with any long caption (a
+row renamed to forty letters shows it on `main` today).
+
+**D, three more items** (the fourteenth by-hand session,
+`docs/notes/2026-12-12/by-hand-14-report.md`, findings 4, 5 and 2; its parts beside it
+in `by-hand-14-parts/`, kept as `.solid.unchecked`):
+
+9. A projected edge clicked in a sketch says "Selected centreline. Press Delete to remove
+   it". It is not a centreline. The sentence names what was clicked as the sketch's own
+   list names it.
+10. The status says "Depth 20 mm" of a depth of 19.9996 while the panel's field shows it
+    right. A size in the status is the size as the panel shows it: one function for both.
+    Look for the same in the other sizes a receipt says (a length, a radius, an angle), and
+    list what you find.
+11. *Report, do not build:* Roll Back to before a Pattern, Sketch on Face on the Hole's
+    body, Extrude Cut: refused ("Linear Pattern 1 repeats this feature. Insert before its
+    seed or after Linear Pattern 1"), after the sketch is drawn, and the sketch is left at
+    the top of the tree to be deleted by hand. Where is the earliest step at which the
+    refusal is known (Sketch on Face at that position?), and what would it touch to say it
+    there? Three lines in your hand-back; the architect rules.
+
+**Beside you:** `refgone2` (a fifth round, in work) changes `app/src/patterns.rs`,
+`app/src/edge_edit*` and `crates/model/src/document/finish_edges.rs`; `seed1` (in review)
+changes `app/src/combine/tree.rs`, `app/src/patterns.rs` and the oracle of the status
+tables. Keep D.7 dropped (it is repaired on `refgone2`). Touch `finish_edges.rs` only if
+B needs it, and say so.
+
+**The hour:** a release check runs alone on this machine this afternoon and waits for
+every worker. At 15:30 by `date` you stop, with everything committed on your branch, the
+tree clean and nothing of yours running; you are resumed after the check. So today: A's
+cause (the bar, the panel and the tree) written down, then C, B and D from the top with
+narrow runs only. The whole runs named under "Hand back" come after the check.
