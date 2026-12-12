@@ -6,10 +6,12 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Joining a typed Line to a point** (`points1`, thirteenth by-hand session). Return or a
 click joins the typed end to a sketch point outside the chain being drawn, the origin or a
-part corner when the gap is less than 0.0005 mm (0.000 mm at the window’s precision).
-Hold Alt to place it freely. The receipt gives the joined side’s length and angle. Each
-size is kept only if it removes a freedom, length first, then direction. The receipt says
-which sizes were left out.
+part corner when the gap is at most 0.0005 mm and the sketch accepts the join.
+If the join itself cannot hold, the end stays where typed. Hold Alt to place it freely.
+The receipt gives the joined side’s length and angle. With the join made, Line tries
+length first, then direction. It keeps a size only if it can hold and removes a freedom.
+The receipt that ends the chain says which sizes were left out, including any the
+sketch could not hold with the join.
 
 On Front, click from (-60, -40) through (-30, -40) to (-30, -20), press Escape, then
 start a Line at (-60, -40) and enter `36.0555 33.69`. Return says “Joined at (-30, -20).
