@@ -169,3 +169,17 @@ their start, and it reset on the 11th at 13:00.
 - **What this means for v0.34.3:** the port is not a one-day piece. By N-187 (4), v0.34.3
   is tagged on the copy of the old platform if its three reviews are clean before the
   port is, and says so.
+
+## State at 19:20 by the clock: N-189 (3) corrected (N-190): the port's repairs are two, not three
+
+- The engineer stopped before building my ruling on row 2 and showed it could not pass
+  the test unchanged: the failing record (`LEFT` in `one_pose.rs`) counts equalities the
+  engine has never made one (ruling 6 (ii), not done), as the old solver's bits happened
+  to leave them. My "which undoes `exact2a`" was false; I had ruled from the table's
+  line without reading the test. Read since (lines 82 to 120, 188 to 192): it is as the
+  engineer says.
+- **N-190:** row 2 joins the accepted poses, on the same conditions and two more; the
+  repairs that remain are row 4 (a zero-length line accepted) and row 6 (a part that no
+  longer opens). Sent to the engineer.
+- `port1`'s whole suite at this time: in the app's unit tests, 654 passed, 1 failed (its
+  word).
