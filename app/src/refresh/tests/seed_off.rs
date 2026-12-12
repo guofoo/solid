@@ -427,3 +427,33 @@ fn rolling_forward_and_unticking_whole_body_say_what_they_leave_idle() {
     assert_eq!(seen.last().unwrap().0, format!("Repeating the feature on its body. Mirror 2 repeats nothing while {seed} is suppressed"), "{seen:#?}");
     assert_eq!(row(&seen.last().unwrap().1, "Mirror 2"), format!("Mirror 2 ({seed} is suppressed)"));
 }
+
+/// Review AR, findings 1 and 2 (N-242): a Linear Pattern made on a Hole that is off claims no
+/// copies; a Duplicate of an idle chain names the new idle rows.
+#[test]
+fn creating_or_duplicating_on_a_row_that_is_off_claims_no_copies_and_names_the_idle_rows() {
+    let mut doc = Document::default();
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
+    doc.set_position(block, [0.; 3]);
+    let hole = doc.hole(block, 4., Some(6.), FacePick { point: [20., 10., 10.], normal: [0., 1., 0.] }).unwrap();
+    let (mut cx, mut app) = opened(&doc.to_json());
+    suppressed(&mut app, &mut cx, hole);
+    app.pick(&mut cx, Some(hole), false);
+    app.command(&mut cx, Command::Pattern(crate::patterns::PatternTool::Linear));
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.pending_pattern.is_some() {
+        assert!(std::time::Instant::now() < end, "the Linear Pattern was not made");
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    let seen = round(&mut app, &mut cx);
+    let status = &seen.last().unwrap().0;
+    assert_eq!(status, "Created Linear Pattern 1. Linear Pattern 1 repeats nothing while Hole 1 is suppressed", "{seen:#?}");
+    assert_eq!(row(&seen.last().unwrap().1, "Linear Pattern 1"), "Linear Pattern 1 (Hole 1 is suppressed)");
+    // Duplicate the idle Pattern: the copy is new and idle, and named.
+    let pattern = app.s.doc.items().iter().find(|i| i.name == "Linear Pattern 1").unwrap().id;
+    app.pick(&mut cx, Some(pattern), false);
+    let duplicated = history(&mut app, &mut cx, Command::Duplicate);
+    assert_eq!(duplicated, "Duplicated. Linear Pattern 1 copy repeats nothing while Hole 2 is suppressed");
+}
