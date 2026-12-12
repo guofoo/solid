@@ -77,26 +77,32 @@ pub fn hit(g: &SketchGeometry, p: P2, reach: f64) -> Option<Pick> {
 }
 
 pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
-    nearest(g.points.iter().filter_map(|&(id, p)| {
-        let pixel = project(p)?;
-        let distance = length(sub(at, pixel));
-        if distance > POINT_PICK_PIXELS { return None; }
-        // At low zoom even a short edge needs a pickable middle. Reserve a
-        // third of its projected length at each end for its corners.
-        let reach = g.curves.iter().filter_map(|&(_, curve)| {
-            let Curve::Line { a, b } = curve else { return None };
-            let other = if a == id { b } else if b == id { a } else { return None };
-            let span = length(sub(pixel, project(lookup(&g.points, other)?)?));
-            (span > 1e-6).then_some(span / 3.)
-        }).fold(POINT_PICK_PIXELS, f64::min);
-        (distance <= reach).then_some((Pick::Point(id), distance))
-    }), POINT_PICK_PIXELS).or_else(|| {
+    nearest(point_hits(g, at, POINT_PICK_PIXELS, &project, true), POINT_PICK_PIXELS).or_else(|| {
         nearest(g.curves.iter().filter_map(|&(id, _)| {
             let distance = g.curve_segments(id).ok()?.into_iter().filter_map(|[a, b]| {
                 Some(solid_viewport::math::dist_point_segment_2d(at, project(a)?, project(b)?))
             }).min_by(f64::total_cmp)?;
             Some((Pick::Curve(id), distance))
         }), 8.)
+    })
+}
+
+fn point_hits<'a>(g: &'a SketchGeometry, at: P2, radius: f64, project: &'a impl Fn(P2) -> Option<P2>,
+    projected: bool) -> impl Iterator<Item = (Pick, f64)> + 'a {
+    g.points.iter().filter_map(move |&(id, p)| {
+        let pixel = project(p)?;
+        let distance = length(sub(at, pixel));
+        if distance > radius { return None; }
+        // At low zoom even a short edge needs a pickable middle. Reserve a
+        // third of its projected length at each end for its corners.
+        if !projected { return Some((Pick::Point(id), distance)); }
+        let reach = g.curves.iter().filter_map(|&(_, curve)| {
+            let Curve::Line { a, b } = curve else { return None };
+            let other = if a == id { b } else if b == id { a } else { return None };
+            let span = length(sub(pixel, project(lookup(&g.points, other)?)?));
+            (span > 1e-6).then_some(span / 3.)
+        }).fold(radius, f64::min);
+        (distance <= reach).then_some((Pick::Point(id), distance))
     })
 }
 
@@ -175,15 +181,32 @@ impl Pick {
 }
 
 impl State {
+    // Coincident's second pick competes at the click, in the same coordinates and with
+    // the same reach as the first. Keep short edges' middles available for Point On.
+    pub(super) fn next_coincident_point(&self, g: &SketchGeometry, at: P2, plane_reach: Option<f64>,
+        project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
+        let first = self.editor.as_ref()?.coincident_first()?;
+        let reach = plane_reach.unwrap_or(POINT_PICK_PIXELS);
+        let origin = project([0.; 2]).map(|q| (Pick::Datum(SketchDatum::Origin), length(sub(at, q))));
+        point_hits(g, at, reach, &project, plane_reach.is_none()).chain(origin)
+            .filter(|&(pick, d)| pick != first && d <= reach)
+            .min_by(|a, b| a.1.total_cmp(&b.1)).map(|(pick, _)| pick)
+    }
+
     pub fn select_sketch(&mut self, pick: Option<Pick>, additive: bool) -> String {
         let Some(e) = &mut self.editor else {
             return String::new();
         };
         let sk = features::sketch(&self.doc, e.id).unwrap();
+        // With no other point in reach keep the first pick and its prompt. In particular
+        // do not toggle it off, or redirect a second pick of a part point to the first.
+        if let Some(first) = e.coincident_first() {
+            if pick == Some(first) { return "That point is already selected".into(); }
+        }
         // At a snap, the projected datum and the drawn point occupy the same pixel.
         // Picking that pixel edits the drawn point. The datum itself is available along its curve.
         let pick = pick.map(|hit| match hit {
-            Pick::Point(p) if sk.is_part_point(p) => sk.constraints.iter().find_map(|&(_,c)| match c {
+            Pick::Point(p) if sk.is_part_point(p) && e.coincident_first().is_none() => sk.constraints.iter().find_map(|&(_,c)| match c {
                 Constraint::Coincident(a,b) if a == p && !sk.is_part_point(b) => Some(Pick::Point(b)),
                 Constraint::Coincident(a,b) if b == p && !sk.is_part_point(a) => Some(Pick::Point(a)),
                 _ => None,
@@ -237,7 +260,7 @@ impl State {
             .editor
             .as_ref()
             .and_then(|e| self.pick_geometry(e.id))
-            .and_then(|g| hit(&g, p, reach));
+            .and_then(|g| self.next_coincident_point(&g, p, Some(reach), Some).or_else(|| hit(&g, p, reach)));
         let datum = hit_datum(p, reach, Some);
         if pick.is_none() && datum != Some(Pick::Datum(SketchDatum::Origin)) {
             if let Some(msg) = self.pick_source_at(p, reach, shift, datum.is_none()) { return msg; }

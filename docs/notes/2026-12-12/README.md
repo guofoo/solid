@@ -346,3 +346,183 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Next for `points1` and `arc1`:** each merges `main` and resolves in `relations.rs`
   against `close2`, and its reviewer reads the resolution.
 - **At work, four:** `port1`, review AO (Opus); `arc1` round 2, review AL (Codex).
+
+## State at 09:48 by the clock: `testtime1` stage 1 started in the free place (N-221)
+
+- **`testtime1`, stage 1** (measurement only): a Codex engineer, session `01a26b5e-b06e-7e30-9fbe-0a5edbdee232`,
+  started at 09:48 in `.worktrees/v018` on branch `testtime1` (from `main` `c3f1a445`); my
+  task `bpimkffux`; prompt `testtime1-codex-prompt.txt`; outputs `last.txt`, `table.md`,
+  `report.md`, `codex.log` in `codex/testtime1/`. Hands back by 15:30.
+- **At work, five:** `port1`, review AO (Opus); `arc1` round 2, review AL, `testtime1`
+  (Codex).
+
+## State at 10:10 by the clock: review AO's third read of `points1` in, one finding (N-222); round 4 merges `main` and repairs it
+
+- **Review AO, third read** (Opus; 09:44 to 10:07): `review-ao-points1-third-read.md`,
+  `review-ao-points1-third-read-working-notes.md`. A and B hold. Finding C: an earlier
+  chain's note is said again by Rib, Hole or Sweep on an act that committed nothing.
+- **N-222:** the note is part of what a commit returns, not state; the pending strings and
+  the hook in `App::status` come out.
+- **`points1`, round 4:** the Codex session resumed at 10:09 in `.worktrees/v016` (my
+  task `b6h3gn8mj`; `points1-codex-followup-3.txt`; outputs `last4.txt`, `report4.md`,
+  `codex4.log` in `codex/points1/`): part 1 merges `main` and resolves against `close2`
+  in `relations.rs`, part 2 repairs C. Fourth read: review AO.
+- **At work, five:** `port1` (Opus); `arc1` round 2, review AL, `testtime1`, `points1`
+  round 4 (Codex). One Opus, four Codex: the reads that follow are Opus's.
+
+## State at 10:30 by the clock: review AL's third read of `refgone2` not clean (N-223); round 4 ruled as three designs
+
+- **Review AL, third read** (Codex; 09:10 to 10:26): `review-al-refgone2-third-read.md`,
+  `review-al-refgone2-third-read-report.md`, sixteen parts in `review-al-3-parts/` (kept
+  as `.solid.unchecked`: `old-after` and `old-before` were written by an older model on
+  purpose). Three steps back from `main`: Delete leaves out a Chamfer where a later notch
+  is switched off; Edges says each sentence twice for three picks; "The the edge between"
+  on a file of an older build. Nothing of round 3 is merged.
+- **N-223:** Delete names a dependent wherever it is not sure; one record of an edge's
+  unheld ends and one function for its sentences; stored text of unknown form is quoted,
+  not dressed. A row rolled back is live (N-214's first ruling corrected).
+- **`refgone2`, round 4:** the Opus engineer resumed between 10:29 and 10:30 with
+  `refgone2-followup-3.md`; narrow runs; hands back by 15:30. Fourth read: review AL.
+- **At work, five:** `port1`, `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`,
+  `points1` round 4 (Codex).
+
+## State at 10:55 by the clock: `port1` handed back; its review (AQ) started (N-224)
+
+- **`port1`** (Opus; read at 10:53): `port1-handback-opus.md`, `port1-differences-final.md`,
+  `port1-changelog-piece.md`. Head `7c75e5f8`. Builds and passes on makepad `57c69fb07`;
+  three cells fail in compare mode only (radii 1.0e-9 to 1.5e-9 from the reference).
+- **Review AQ** (Codex, session `01a26b9c-18b8-79c2-9a9f-443580b314d2`, started at 10:55): worktrees
+  `.worktrees/new/reviewP` (detached `7c75e5f8`, updated platform) and
+  `.worktrees/reviewB` (detached at the tag `v0.34.2`, old platform); my task `bdo2lshw4`;
+  prompt `review-aq-port1-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/review-port1/`. It stops at 15:30 and is resumed after the release check.
+- **At work, five:** `refgone2`'s engineer (Opus); `arc1` round 2, `testtime1`, `points1`
+  round 4, review AQ (Codex). One Opus, four Codex.
+
+## State at 11:03 by the clock: `points1` round 4 handed back and in its fourth read (N-225)
+
+- **`points1`, round 4** (Codex; ended 11:02): `points1-handback-codex-4.md`. Head
+  `1c34c2b1`: `main` merged and resolved against `close2`; the join's note returned with
+  the receipt; the app's crate without the status tables 1,085 passed in 1,056 s.
+- **Fourth read:** review AO (Opus, resumed at 11:03), `.worktrees/tester` at the trial
+  merge `592ef3dd` (`main` `eccac7eb` and `1c34c2b1`); its report will be `report-4.md`.
+- **At work, five:** `refgone2`'s engineer, review AO (Opus); `arc1` round 2,
+  `testtime1`, review AQ (Codex).
+
+## State at 11:09 by the clock: `arc1` round 2 handed back and in its second read (N-226)
+
+- **`arc1`, round 2** (Codex; ended 11:07): `arc1-handback-codex-2.md`. Head `07a9bbcb`.
+  The far joint gets its Tangent; an end too near the tangent line is refused. The app's
+  crate without the status tables 1,058 passed in 1,018 s; the model's whole crate 861.
+- **Second read:** review AP (Opus, resumed at 11:09), `.worktrees/v019` at `07a9bbcb`
+  (the branch's head: a trial merge with `main` conflicts in `relations.rs` since `close2`).
+- **N-226:** the refusal near the line is a formula predicting the solver; ruled that the
+  click is decided by the chain's trial, the formula at most a hint for the hover.
+- **Next for `arc1`:** one merge of `main` (with `points1` in it or not, as review AO's
+  fourth read decides), the ruling above, and what review AP finds; then AP reads the
+  resolution.
+- **At work, five:** `refgone2`'s engineer, review AO, review AP (Opus); `testtime1`,
+  review AQ (Codex).
+
+## State at 11:21 by the clock: `points1` merged for v0.34.3 (N-227)
+
+- **Review AO's fourth read** (Opus; 11:03 to 11:18): **clean**.
+  `review-ao-points1-fourth-read.md` (the only copy of its report).
+- **Merged:** `main` `2f9648c6` = the trial merge `592ef3dd` but for four files under
+  `docs/`. The changelog piece moved under v0.34.3, with the one path the read did not
+  reproduce listed as not yet checked.
+- **Left by the read, to a fresh engineer (`points1b`):** finding D (the corner check in
+  the joined side's loop is held by no test) and the Hole path through the worker.
+- **v0.34.3 holds now:** `smalls1`, `refgone2` (second read), `close2`, `points1`.
+- **At work, four:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ
+  (Codex). One place free, for `points1b`.
+
+## State at 11:23 by the clock: `points1b` started (N-227)
+
+- **`points1b`** (a fresh Codex session, `01a26bb5-55e1-7de1-a900-419302758685`, started at 11:22):
+  `.worktrees/v016`, branch `points1b` from `main` `b68dc9da`; my task `beov1g30t`;
+  prompt `points1b-codex-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/points1b/`. Hands back by 15:30; its review is review AO's.
+- **At work, five:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ,
+  `points1b` (Codex).
+
+## State at 11:28 by the clock: `arc1`'s second read clean in what it ran; round 3 briefed (N-228)
+
+- **Review AP's second read** (Opus; 11:09 to 11:24, head `07a9bbcb`):
+  `review-ap-arc1-second-read.md`, `-figures.txt`, `-probes.rs.txt`,
+  `-probe-edits.diff.txt`. Finding 1 repaired; finding 2: no drop inside what the formula
+  allows in 23 families; over-refusal after a typed angle.
+- **N-228:** N-226's trial at the click is withdrawn on those figures; the sweep is kept as
+  a generated table; the limit goes in the changelog.
+- **Round 3 for `arc1`'s Codex engineer:** `arc1-codex-followup-2.txt`: merge `main`
+  (`close2`, `points1`), the table, the changelog; hand back by 15:30; then review AP.
+
+## State at 11:43 by the clock: `refgone2` round 4 handed back; by-hand session 14 started (N-229)
+
+- **`refgone2`, round 4** (Opus; 11:38): `refgone2-handback-opus-4.md`. Head `b5dba7fc`.
+  Its fourth read (review AL, Codex) is **written and waiting for a Codex place**:
+  `review-al-refgone2-fourth-read-prompt.txt` (in the scratchpad:
+  `codex/review-refgone2/followup3.txt`); `.worktrees/audit` is detached at `b5dba7fc`.
+- **By-hand session 14** (Opus, started at 11:43): `by-hand-14-brief.md`; its folder
+  `scratchpad/tester14/`; the frozen build `scratchpad/main-bin-2f9648c6/` (durable copy
+  `.worktrees/keep/main-bin-2f9648c6/`); stops at 13:45. Its message is its report.
+- **At work, five:** by-hand 14 (Opus); `testtime1`, review AQ, `points1b`, `arc1` round 3
+  (Codex).
+
+## State at 11:52 by the clock: `points1b` handed back and in review (N-230)
+
+- **`points1b`** (Codex; 11:22 to 11:51): `points1b-handback-codex.md` (message and whole
+  report). Head `ec5daf3d`, tests only. Both corner checks held by a near-tangent arc;
+  the Hole path does not reproduce.
+- **Its review:** review AO (Opus, resumed at 11:52), `.worktrees/tester` at the trial
+  merge `0d610095`.
+- **At work, five:** by-hand 14, review AO (Opus); `testtime1`, review AQ, `arc1` round 3
+  (Codex). `refgone2`'s fourth read (review AL, Codex) takes the next place.
+
+## State at 12:14 by the clock: by-hand 14 done, nothing stops the tag; `refgone2`'s fourth read started (N-231)
+
+- **By-hand session 14** (Opus; 11:42:45 to 12:12:03): `by-hand-14-report.md`,
+  `by-hand-14-notes.md`, `by-hand-14-parts/` (30 parts, `.solid.unchecked`),
+  `by-hand-14-pics/`. Marks 23, 22, 15. Five findings, listed in v0.34.3's entry and
+  placed (N-231); the changelog's second example of the close corrected.
+- **Review AL's fourth read of `refgone2`** (Codex, the same session, resumed at 12:13):
+  my task `b2p6j5gm4`; outputs `last4.txt`, `report-4.md`, `codex4.log` in
+  `codex/review-refgone2/`; with an eighth item, the session's finding 1. Stops at 15:30.
+- **At work, five:** review AO (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
+
+## State at 12:19 by the clock: `points1b` merged for v0.34.3 (N-232)
+
+- **Review AO of `points1b`** (Opus; 11:52 to 12:18): **clean**. `review-ao-points1b.md`.
+- **Merged:** `main` `2b748dc1` (two test files). The changelog's "Not yet checked" line
+  replaced by what is checked; an older fault of the open path listed (N-232).
+- **v0.34.3 holds now:** `smalls1`, `refgone2` (second read), `close2`, `points1`,
+  `points1b`.
+- **At work, four:** `testtime1`, review AQ, `arc1` round 3, review AL (all Codex). One
+  place free, for an Opus worker.
+
+## State at 12:20 by the clock: `seed1` started (N-233)
+
+- **`seed1`** (Opus engineer, started at 12:20): `.worktrees/v016`, branch `seed1` from
+  `main` `182f07a2`; brief `seed1-brief.md`; scratch `scratchpad/seed1/`. Hands back by
+  15:30 with what is done; resumed after the release check.
+- **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
+
+## State at 12:51 by the clock: `seed1`'s first hand-back; four points back to it (N-234)
+
+- **`seed1`** (Opus; 12:20 to about 12:49): `seed1-handback-opus-1.md`. Head `8e62f22c`.
+  Resumed at 12:51 for four points (a cell for its `health.rs` line; Undo of a deletion;
+  the oracle of the status tables, which it widened beyond its ruling; the hidden window).
+- **At work, five:** `seed1` (Opus); `testtime1`, review AQ, `arc1` round 3, review AL
+  (Codex).
+
+## State at 13:27 by the clock: `arc1` round 3 handed back and in its third read (N-235)
+
+- **`arc1`, round 3** (Codex; 11:28 to 13:26): `arc1-handback-codex-3.md`,
+  `arc1-round3-test-files3.diff.txt`, `-rules3.txt.txt`, `-r3-cut.txt.txt`,
+  `-families3-head.txt` (the first 20 kB of 551 kB). Head `5ca7f45c`. The app without the
+  status tables 1,103; the engine 459; the model 861; 34 demos.
+- **Third read:** review AP (Opus, resumed at 13:27), `.worktrees/v019` at the trial merge
+  `1adb4b3e` (`main` `c5f17a8c` and `5ca7f45c`). Stops at 15:30.
+- **At work, five:** `seed1`, review AP (Opus); `testtime1`, review AQ, review AL (Codex).

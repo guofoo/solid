@@ -1,0 +1,373 @@
+//! Review AP, second read: probes. Temporary: removed before the review ends.
+use super::stay_tests::*;
+use super::*;
+use crate::App;
+use makepad_widgets::{Cx, KeyCode};
+use solid_engine::{Constraint, Curve, Plane};
+use solid_model::ItemId;
+use solid_viewport::Snap;
+
+fn arc_key(cx: &mut Cx, app: &mut App) -> String {
+    assert!(app.sketch_key(cx, KeyCode::KeyA, false));
+    status(cx, app)
+}
+
+fn open_on(plane: Plane) -> (Cx, App, ItemId) {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.new_sketch(plane);
+    line_tool(&mut cx, &mut app);
+    let id = app.s.editor.as_ref().unwrap().id;
+    (cx, app, id)
+}
+
+fn typed(cx: &mut Cx, app: &mut App, toward: P2, text: &str) {
+    hover(cx, app, toward);
+    type_in(cx, app, text);
+    return_in_field(cx, app, text);
+}
+
+type Setup = fn(&mut Cx, &mut App, ItemId);
+
+struct Out {
+    refused: bool,
+    cue: String,
+    missing: Vec<String>,
+    tangent: bool,
+    freedom: usize,
+}
+
+fn sig(c: &Constraint) -> String { format!("{c:?}") }
+
+/// Draw the chain, press Arc, hover and click an end `along` the last side's end direction and
+/// `off` across it (signed), Escape, and read the sketch.
+fn run(plane: Plane, setup: Setup, along: f64, off: f64, no_limit: bool) -> (Out, Vec<String>) {
+    super::tangent::AP_NO_LIMIT.with(|c| c.set(no_limit));
+    let (mut cx, mut app, id) = open_on(plane);
+    setup(&mut cx, &mut app, id);
+    let d = drawing(&app);
+    let i = d.segments.len();
+    let (a, from) = (d.corners[i - 1], d.corners[i]);
+    let v = match d.segments[i - 1] {
+        Segment::Line { .. } => [from[0] - a[0], from[1] - a[1]],
+        Segment::Arc { through, .. } => {
+            let (c, cw) = solid_engine::arc_center(a, through, from).unwrap();
+            let s = if cw { -1. } else { 1. };
+            [s * (c[1] - from[1]), s * (from[0] - c[0])]
+        }
+    };
+    let l = v[0].hypot(v[1]);
+    let u = [v[0] / l, v[1] / l];
+    let end = [from[0] + along * u[0] - off * u[1], from[1] + along * u[1] + off * u[0]];
+    let before_curves = app.s.doc.sketch_geometry(id).unwrap().curves.len();
+    arc_key(&mut cx, &mut app);
+    let cue = hover(&mut cx, &mut app, end);
+    press(&mut cx, &mut app, end, false);
+    let refused = drawing(&app).tangent_armed();
+    finish(&mut cx, &mut app);
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    let arcs: Vec<_> = g.curves.iter().skip(before_curves).filter(|(_, c)| matches!(c, Curve::Arc { .. })).map(|x| x.0).collect();
+    let touches_arc = |c: &Constraint| {
+        let s = sig(c);
+        arcs.iter().any(|k| matches!(c, Constraint::Tangent(a, b) | Constraint::TangentAt(a, b, _) if a == k || b == k)) && s.starts_with("Tangent")
+    };
+    let tangent = g.constraints.iter().any(|(_, c)| touches_arc(c));
+    let sigs: Vec<String> = g.constraints.iter().filter(|(_, c)| !touches_arc(c)).map(|(_, c)| sig(c)).collect();
+    let freedom = app.s.doc.sketch_state(id).map_or(999, |s| s.freedom);
+    super::tangent::AP_NO_LIMIT.with(|c| c.set(false));
+    (Out { refused, cue, missing: vec![], tangent, freedom }, sigs)
+}
+
+fn sweep(name: &str, plane: Plane, setup: Setup) {
+    // The reference: a far end, no limit.
+    let (_, reference) = run(plane, setup, 20., 2., true);
+    let (_, reference_neg) = run(plane, setup, 20., -2., true);
+    println!("AP2 {name}: reference relations (excluding the arc's tangency) {reference:?}");
+    for sign in [1., -1.] {
+        let reference = if sign > 0. { &reference } else { &reference_neg };
+        let mut rows = Vec::new();
+        let mut true_kept_from: Option<f64> = None; // smallest off from which, upward, all kept with no limit
+        let mut formula_from: Option<f64> = None; // smallest off the formula lets through
+        let mut silent: Vec<f64> = Vec::new();
+        let mut over: Vec<f64> = Vec::new();
+        let mut true_all_up = true;
+        // From large to small.
+        let steps: Vec<f64> = (0..=12 * 6).map(|k| 10f64.powf(-1. - k as f64 / 12.)).collect();
+        for &off in &steps {
+            let (raw, sigs_raw) = run(plane, setup, 20., sign * off, true);
+            let raw_missing: Vec<_> = reference.iter().filter(|r| !sigs_raw.contains(r)).cloned().collect();
+            let raw_ok = !raw.refused && raw_missing.is_empty() && raw.tangent;
+            let (lim, sigs_lim) = run(plane, setup, 20., sign * off, false);
+            let lim_missing: Vec<_> = reference.iter().filter(|r| !sigs_lim.contains(r)).cloned().collect();
+            if true_all_up && raw_ok { true_kept_from = Some(off); } else { true_all_up = false; }
+            if !lim.refused {
+                formula_from = Some(off);
+                if !lim_missing.is_empty() || !lim.tangent { silent.push(off); }
+            } else if raw_ok {
+                over.push(off);
+            }
+            let _ = &lim.missing;
+            rows.push(format!("{off:.3e}: raw {} {:?} f{} | formula {} {:?} f{} cue {:?}",
+                if raw.refused { "refused" } else if raw_ok { "kept" } else { "DROPS" }, raw_missing, raw.freedom,
+                if lim.refused { "refused" } else if lim_missing.is_empty() && lim.tangent { "kept" } else { "DROPS" }, lim_missing, lim.freedom,
+                if lim.refused { lim.cue.clone() } else { String::new() }));
+        }
+        println!("AP2 {name} sign {sign}: build keeps all down to {true_kept_from:?}; formula allows down to {formula_from:?}; silent drops allowed at {} offsets {:?}; refused though kept by the build at {} offsets (largest {:?})",
+            silent.len(), silent.iter().take(6).collect::<Vec<_>>(), over.len(), over.first());
+        for r in rows.iter().filter(|r| r.contains("DROPS") || r.contains("refused")).take(400) { println!("    {r}"); }
+    }
+}
+
+fn h(cx: &mut Cx, app: &mut App, len: f64) { click(cx, app, [0., 0.]); click(cx, app, [len, 0.]); }
+fn s_h30(cx: &mut Cx, app: &mut App, _: ItemId) { h(cx, app, 30.) }
+fn s_h3000(cx: &mut Cx, app: &mut App, _: ItemId) { h(cx, app, 3000.) }
+fn s_t03(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [0., 0.]); typed(cx, app, [30., 0.], "0.3") }
+fn s_t3000(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [0., 0.]); typed(cx, app, [3000., 0.], "3000") }
+fn s_t30(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [0., 0.]); typed(cx, app, [30., 0.], "30") }
+fn s_free(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [17.3, 9.1]); click(cx, app, [47.3, 9.1]); }
+fn s_free_v(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [17.3, 9.1]); click(cx, app, [17.3, 39.1]); }
+fn s_angle37(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [0., 0.]); typed(cx, app, [24., 18.], "30 37") }
+fn s_angle37_free(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [11., 7.]); typed(cx, app, [35., 25.], "30 37") }
+fn s_angle37_3000(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [0., 0.]); typed(cx, app, [2400., 1800.], "3000 37") }
+fn s_angle37_03(cx: &mut Cx, app: &mut App, _: ItemId) { click(cx, app, [0., 0.]); typed(cx, app, [0.24, 0.18], "0.3 37") }
+fn s_corner_start(cx: &mut Cx, app: &mut App, id: ItemId) {
+    app.s.doc.sketch_add_point(id, [10., 10.], &[]).unwrap();
+    app.update_snap_points(cx);
+    hover_as(cx, app, [10., 10.], Snap::Point(0));
+    press_as(cx, app, [10., 10.], Snap::Point(0), false);
+    click(cx, app, [40., 10.]);
+}
+fn s_fixed_start(cx: &mut Cx, app: &mut App, id: ItemId) {
+    let p = app.s.doc.sketch_add_point(id, [10., 10.], &[]).unwrap();
+    app.s.doc.sketch_constrain(id, Constraint::Fix(p)).unwrap();
+    app.update_snap_points(cx);
+    hover_as(cx, app, [10., 10.], Snap::Point(0));
+    press_as(cx, app, [10., 10.], Snap::Point(0), false);
+    click(cx, app, [40., 10.]);
+}
+fn s_on_circle(cx: &mut Cx, app: &mut App, id: ItemId) {
+    app.s.doc.sketch_add(id, Outline::Circle { center: [40., 30.], radius: 20. }).unwrap();
+    click(cx, app, [10., 10.]);
+    click(cx, app, [40., 10.]);
+}
+fn s_on_line(cx: &mut Cx, app: &mut App, id: ItemId) {
+    // A side along an existing line: its end on that line.
+    app.s.doc.sketch_add(id, Outline::Rect { center: [30., 20.], size: [100., 20.] }).unwrap();
+    click(cx, app, [0., 10.]);
+    click(cx, app, [40., 10.]);
+}
+fn s_two_back_axis(cx: &mut Cx, app: &mut App, _: ItemId) {
+    // Side 1 ends on the horizontal axis (tied, so its direction goes through the trial); side 2 vertical.
+    click(cx, app, [-30., 0.]);
+    click(cx, app, [0.5, 0.]);
+    click(cx, app, [0.5, 30.]);
+}
+fn s_two_back_short_long(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [0., 5.]);
+    click(cx, app, [0.3, 0.]);
+    click(cx, app, [0.3, 3000.]);
+}
+fn s_three_sides(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [0., 0.]);
+    click(cx, app, [30., 0.]);
+    click(cx, app, [30., 20.]);
+    click(cx, app, [10., 20.]);
+}
+fn s_three_point_then_line(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [0., 0.]);
+    click(cx, app, [30., 0.]);
+    app.s.editor.as_mut().unwrap().drawing.three_point_arc();
+    click(cx, app, [30., 20.]);
+    click(cx, app, [40., 10.]);
+    click(cx, app, [10., 20.]);
+}
+fn s_arc_after_arc(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [0., 0.]);
+    click(cx, app, [30., 0.]);
+    arc_key(cx, app);
+    click(cx, app, [30., 20.]);
+}
+fn s_arc_after_arc_big(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [0., 0.]);
+    click(cx, app, [30., 0.]);
+    arc_key(cx, app);
+    click(cx, app, [70., 2.]);
+}
+
+#[test]
+fn ap2_sweep_baseline() { sweep("H clicked 30 (Front)", Plane::Xy, s_h30); }
+#[test]
+fn ap2_sweep_lengths() {
+    sweep("H typed 0.3", Plane::Xy, s_t03);
+
+}
+#[test]
+fn ap2_sweep_starts() {
+    sweep("H free start", Plane::Xy, s_free);
+    sweep("V free start", Plane::Xy, s_free_v);
+    sweep("H start on a corner", Plane::Xy, s_corner_start);
+    sweep("H start fixed", Plane::Xy, s_fixed_start);
+}
+#[test]
+fn ap2_sweep_angles() {
+    sweep("typed 30 at 37 (Front)", Plane::Xy, s_angle37);
+    sweep("typed 30 at 37 (Top)", Plane::Xz, s_angle37);
+    sweep("typed 30 at 37 (Right)", Plane::Yz, s_angle37);
+    sweep("typed 30 at 37 free start", Plane::Xy, s_angle37_free);
+    sweep("typed 3000 at 37", Plane::Xy, s_angle37_3000);
+    sweep("typed 0.3 at 37", Plane::Xy, s_angle37_03);
+}
+#[test]
+fn ap2_sweep_ties() {
+    sweep("end on a circle", Plane::Xy, s_on_circle);
+    sweep("along an existing line", Plane::Xy, s_on_line);
+}
+#[test]
+fn ap2_sweep_chains() {
+    sweep("two back: side 1 on the axis, side 2 vertical 30", Plane::Xy, s_two_back_axis);
+    sweep("two back: 0.3 side then 3000 side", Plane::Xy, s_two_back_short_long);
+    sweep("three sides", Plane::Xy, s_three_sides);
+    sweep("three-point arc then line", Plane::Xy, s_three_point_then_line);
+    sweep("arc after arc r10", Plane::Xy, s_arc_after_arc);
+    sweep("arc after arc large", Plane::Xy, s_arc_after_arc_big);
+}
+
+fn turns(doc: &solid_model::Document, id: ItemId) -> Vec<f64> {
+    let g = doc.sketch_geometry(id).unwrap();
+    let sk = crate::features::sketch(doc, id).unwrap();
+    let at = |p| g.points.iter().find(|r| r.0 == p).unwrap().1;
+    let dir = |c: &Curve, end: bool| -> P2 { match *c {
+        Curve::Line { a, b } => { let (p, q) = (at(a), at(b)); [q[0] - p[0], q[1] - p[1]] }
+        Curve::Arc { center, start, end: e, clockwise } => { let c = at(center); let p = at(if end { e } else { start }); let s = if clockwise { -1. } else { 1. }; [s * (c[1] - p[1]), s * (p[0] - c[0])] }
+        _ => [0., 0.],
+    }};
+    let cs: Vec<_> = g.curves.iter().filter(|(k, _)| sk.datum_axis(*k).is_none()).map(|x| x.1).collect();
+    (0..cs.len()).filter_map(|i| { let j = (i + 1) % cs.len(); (cs[i].ends()?.1 == cs[j].ends()?.0).then(|| {
+        let (u, v) = (dir(&cs[i], true), dir(&cs[j], false)); (u[0] * v[1] - u[1] * v[0]).atan2(u[0] * v[0] + u[1] * v[1]).to_degrees() }) }).collect()
+}
+
+/// The window's saved link (env AP_FILE): Length 1 and Radius 1 added as a designer would, then
+/// set to 70 and 12; turns at each joint and the Extrude's volume.
+#[test]
+fn ap2_window_link_edits() {
+    let Ok(path) = std::env::var("AP_FILE") else { return };
+    let mut doc = solid_model::Document::open(std::path::Path::new(&path)).unwrap();
+    let id = doc.items().iter().find(|i| i.name == "Sketch 1").unwrap().id;
+    let g = doc.sketch_geometry(id).unwrap();
+    println!("AP2 window file: tangents {:?} freedom {}", g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Tangent(..) | Constraint::TangentAt(..))).map(|x| x.1).collect::<Vec<_>>(), doc.sketch_state(id).unwrap().freedom);
+    let vol = |doc: &solid_model::Document| { let mut d = solid_model::Document::from_json(&doc.to_json()).unwrap(); let body = d.extrude(id, 10.).unwrap();
+        let m = solid_engine::MeshEngine::new().build_within(&d.tagged_solid_of(body).unwrap(), crate::worker_failures::GATE_WAIT).unwrap(); (m.volume, m.exact) };
+    println!("AP2 before edits: turns {:?} volume {:?}", turns(&doc, id), vol(&doc));
+    let line1 = g.curves[0].0; let arc1 = g.curves[1].0;
+    let l = doc.sketch_constrain(id, Constraint::Length(line1, 61.)).unwrap();
+    let r = doc.sketch_constrain(id, Constraint::Radius(arc1, 15.)).unwrap();
+    println!("AP2 dims added: freedom {} redundant {:?}", doc.sketch_state(id).unwrap().freedom, doc.sketch_state(id).unwrap().redundant);
+    doc.sketch_set_dimension(id, l, 70.).unwrap();
+    println!("AP2 L70: turns {:?} volume {:?}", turns(&doc, id), vol(&doc));
+    doc.sketch_set_dimension(id, r, 12.).unwrap();
+    let p = std::path::Path::new(&path).with_extension("edited.solid");
+    doc.save(&p).unwrap();
+    let back = solid_model::Document::open(&p).unwrap();
+    println!("AP2 L70 R12 (reopened): turns {:?} volume {:?}", turns(&back, id), vol(&back));
+}
+
+#[test]
+fn ap2_departures() {
+    for close in [false, true] {
+        for deg in [-7., -5.1, -4.9, -3., 0., 3., 4.9, 5.1, 7.] {
+            let mut said = Vec::new();
+            for old in [true, false] {
+                let (mut cx, mut app, id) = open_on(Plane::Xy);
+                click(&mut cx, &mut app, [0., 0.]);
+                click(&mut cx, &mut app, [30., 0.]);
+                if old { app.s.editor.as_mut().unwrap().drawing.three_point_arc(); click(&mut cx, &mut app, [30., 20.]); click(&mut cx, &mut app, [40., 10.]); }
+                else { arc_key(&mut cx, &mut app); click(&mut cx, &mut app, [30., 20.]); }
+                let r: f64 = deg;
+                let (s, c) = r.to_radians().sin_cos();
+                if !close {
+                    click(&mut cx, &mut app, [30. - 20. * c, 20. + 20. * s]);
+                    finish(&mut cx, &mut app);
+                } else {
+                    // Back to a corner, then a cap that closes on the first corner a few degrees off Line 1.
+                    click(&mut cx, &mut app, [0., 20.]);
+                    let end = [0., 0.];
+                    let _ = (s, c);
+                    if old { app.s.editor.as_mut().unwrap().drawing.three_point_arc(); click(&mut cx, &mut app, end); click(&mut cx, &mut app, [-10. * (1. + r.to_radians()), 10.]); }
+                    else { arc_key(&mut cx, &mut app); click(&mut cx, &mut app, end); }
+                }
+                let g = app.s.doc.sketch_geometry(id).unwrap();
+                let t: Vec<_> = g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Tangent(..) | Constraint::TangentAt(..))).map(|x| x.1).collect();
+                said.push(format!("{} {:?} turns {:?}", if old { "three-point" } else { "tangent" }, t, turns(&app.s.doc, id).iter().map(|x| (x * 1000.).round() / 1000.).collect::<Vec<_>>()));
+            }
+            println!("AP2 departure close {close} {deg}: {said:?}");
+            if close { break; }
+        }
+    }
+}
+
+fn s_short_h_then_long_v(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [-3., 5.]);
+    click(cx, app, [0., 5.]);
+    typed(cx, app, [0., 300.], "3000");
+}
+fn s_short_h_tied_then_long_v(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [-3., 0.]);
+    click(cx, app, [0., 0.]);
+    typed(cx, app, [0., 300.], "3000");
+}
+fn s_long_h_then_short_v(cx: &mut Cx, app: &mut App, _: ItemId) {
+    click(cx, app, [0., 0.]);
+    typed(cx, app, [300., 0.], "3000");
+    click(cx, app, [3000., 3.]);
+}
+#[test]
+fn ap2_sweep_two_back_more() {
+    sweep("short H (3, free) then V 3000 typed", Plane::Xy, s_short_h_then_long_v);
+    sweep("short H (3, ends on origin) then V 3000 typed", Plane::Xy, s_short_h_tied_then_long_v);
+    sweep("H 3000 typed then V 3 clicked", Plane::Xy, s_long_h_then_short_v);
+}
+
+fn fine(name: &str, plane: Plane, setup: Setup, lo: f64, hi: f64) {
+    let (_, reference) = run(plane, setup, 20., 2., true);
+    for sign in [1., -1.] {
+        let mut first_allowed = None; let mut drops = Vec::new(); let mut over = Vec::new();
+        for k in 0..=120 {
+            let off = lo * (hi / lo).powf(k as f64 / 120.);
+            let (o, s) = run(plane, setup, 20., sign * off, false);
+            if !o.refused {
+                if first_allowed.is_none() { first_allowed = Some(off); }
+                if reference.iter().any(|r| !s.contains(r)) || !o.tangent { drops.push(off); }
+            } else {
+                let (r, rs) = run(plane, setup, 20., sign * off, true);
+                if !r.refused && r.tangent && reference.iter().all(|x| rs.contains(x)) { over.push(off); }
+            }
+        }
+        println!("AP2 fine {name} sign {sign}: first allowed {first_allowed:?}; allowed but dropped {:?}; refused but build keeps {} (max {:?})", drops, over.len(), over.last());
+    }
+}
+#[test]
+fn ap2_fine() {
+    fine("H clicked 30", Plane::Xy, s_h30, 1.5e-4, 3e-4);
+    fine("H typed 30", Plane::Xy, s_t30, 1.8e-4, 3.6e-4);
+    fine("H typed 0.3", Plane::Xy, s_t03, 0.018, 0.036);
+    fine("typed 30 at 37", Plane::Xy, s_angle37, 3e-4, 8e-3);
+    fine("typed 0.3 at 37", Plane::Xy, s_angle37_03, 3e-4, 3e-2);
+    fine("H clicked 3000", Plane::Xy, s_h3000, 1.5e-6, 1e-5);
+}
+
+#[test]
+fn ap2_silent_without_limit() {
+    for no_limit in [true, false] {
+        super::tangent::AP_NO_LIMIT.with(|c| c.set(no_limit));
+        let (mut cx, mut app, id) = open_on(Plane::Xy);
+        s_t03(&mut cx, &mut app, id);
+        arc_key(&mut cx, &mut app);
+        let end = [0.3 + 20., 0.012];
+        let cue = hover(&mut cx, &mut app, end);
+        let rec = press(&mut cx, &mut app, end, false);
+        finish(&mut cx, &mut app);
+        let esc = status(&cx, &app);
+        let g = app.s.doc.sketch_geometry(id).unwrap();
+        println!("AP2 silent (no limit {no_limit}): cue {cue:?} click {rec:?} escape {esc:?} relations {:?}", g.constraints.iter().map(|x| x.1).collect::<Vec<_>>());
+        super::tangent::AP_NO_LIMIT.with(|c| c.set(false));
+    }
+}

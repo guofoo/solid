@@ -1,0 +1,35 @@
+diff --git a/app/src/sketch_tools.rs b/app/src/sketch_tools.rs
+index e0432c40..f1d73f08 100644
+--- a/app/src/sketch_tools.rs
++++ b/app/src/sketch_tools.rs
+@@ -807,6 +807,10 @@ mod tests {
+ 
+ #[cfg(test)]
+ mod tangent_tests;
++#[cfg(test)]
++mod review_ap2_tests;
++#[cfg(test)]
++mod review_ap_tests;
+ mod tangent;
+ 
+ #[cfg(test)]
+diff --git a/app/src/sketch_tools/tangent.rs b/app/src/sketch_tools/tangent.rs
+index e5368158..ff5482cd 100644
+--- a/app/src/sketch_tools/tangent.rs
++++ b/app/src/sketch_tools/tangent.rs
+@@ -73,6 +73,8 @@ impl Drawing {
+     /// freedom taken and drops the earlier Horizontal or Vertical. Predict
+     /// that loss without a trial solve on hover.
+     fn radius_limit(&self, side: usize, tangent: P2) -> f64 {
++        #[cfg(test)]
++        if AP_NO_LIMIT.with(|c| c.get()) { return f64::INFINITY; }
+         const RANK_CUT: f64 = 1e-9;
+         // Measured at L = 3, 30 and 300 mm. With a Length and a fixed start
+         // the limiting pivot ratio is (L/R)² / √2. Use that bound for a
+@@ -167,3 +169,6 @@ fn through_point(from: P2, v: P2, to: P2, limit: f64) -> Result<(P2, f64), Strin
+     }
+     Ok((through, distance(from, center)))
+ }
++
++#[cfg(test)]
++thread_local! { pub(crate) static AP_NO_LIMIT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }

@@ -1,0 +1,55 @@
+074fdfac8e47df8b70bddca8686cf6f45bb6b0c6
+Sat Dec 12 11:34:00 PST 2026
+far exit 101
+thread 'sketch_tools::tangent_tests::meetings::arc_close' (172247186) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:63:13:
+  left: "Arc radius 15 mm, joined and tangent to Line 2. Outline added: 2 horizontal, 1 coincident, 2 tangent, 1 coincident with the origin"
+ right: "Arc radius 15 mm, joined and tangent to Line 2. Outline added: 2 horizontal, 4 tangent, 1 coincident with the origin"
+thread 'sketch_tools::tangent_tests::meetings::joined_cap' (172247204) panicked at app/src/sketch_tools/tangent_tests/joints.rs:13:5:
+  left: 2
+ right: 3
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.62s
+Sat Dec 12 11:34:05 PST 2026
+centre exit 101
+thread 'sketch_tools::tangent_tests::meetings::arc_trade' (172248222) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:122:13:
+  left: 6
+ right: 8
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.31s
+Sat Dec 12 11:34:11 PST 2026
+join exit 101
+thread 'sketch_tools::tangent_tests::meetings::arc_trade' (172249108) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:28:30:
+thread 'sketch_tools::tangent_tests::meetings::arc_join' (172249107) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:158:9:
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.31s
+Sat Dec 12 11:34:18 PST 2026
+note exit 101
+thread 'sketch_tools::tangent_tests::meetings::arc_exit' (172250288) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:197:9:
+thread 'sketch_tools::tangent_tests::meetings::arc_join' (172250289) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:162:9:
+  left: 0
+ right: 1
+thread 'sketch_tools::tangent_tests::meetings::joined_cap' (172250305) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:262:5:
+  left: 0
+ right: 1
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.60s
+Sat Dec 12 11:34:24 PST 2026
+cap exit 101
+thread 'sketch_tools::tangent_tests::meetings::joined_cap' (172251380) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:262:5:
+  left: 0
+ right: 1
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.61s
+Sat Dec 12 11:34:31 PST 2026
+preview exit 101
+thread 'sketch_tools::tangent_tests::meetings::arc_exit' (172252152) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:218:9:
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.61s
+Sat Dec 12 11:34:37 PST 2026
+three exit 101
+thread 'sketch_tools::tangent_tests::meetings::arc_exit' (172253002) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:218:9:
+thread 'sketch_tools::tangent_tests::meetings::arc_join' (172253003) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:157:9:
+thread 'sketch_tools::tangent_tests::meetings::arc_close' (172253001) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:28:30:
+thread 'sketch_tools::tangent_tests::meetings::arc_trade' (172253004) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:28:30:
+thread 'sketch_tools::tangent_tests::meetings::escape_after_one_click_arc' (172253010) panicked at app/src/sketch_tools/tangent_tests/meetings.rs:280:5:
+  left: 2
+ right: 3
+thread 'sketch_tools::tangent_tests::meetings::joined_cap' (172253014) panicked at app/src/sketch_tools/tangent_tests/joints.rs:13:5:
+  left: 0
+ right: 3
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.18s
+Sat Dec 12 11:34:43 PST 2026

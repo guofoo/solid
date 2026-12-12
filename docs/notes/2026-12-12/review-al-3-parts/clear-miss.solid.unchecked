@@ -1,0 +1,64 @@
+{
+  "format": "solid-document",
+  "version": 13,
+  "units": "mm",
+  "next_id": 7,
+  "items": [
+    {
+      "id": 1,
+      "name": "Cylinder 1",
+      "shape": {"type": "cylinder", "radius": 20.0, "height": 20.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 6.0, "height": 6.0, "depth": 6.0},
+      "position": [50.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [1, 2]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Box 2",
+      "shape": {"type": "box", "width": 6.0, "height": 6.0, "depth": 6.0},
+      "position": [0.0, 10.0, 20.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Cut 2",
+      "combine": {"mode": "cut", "inputs": [3, 4]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":1,"role":"top"},{"item":1,"role":"wall"}],"description":"Cylinder 1 edge (top / wall)","curve_labels":[null,null],"ends":[[{"item":2,"role":"front"}],[{"item":4,"role":"right"}]]}],
+      "chamfer": {"source": 5, "size": 1.0, "edges": [[14.142135623730951, 10.0, 14.142135623730951]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}
