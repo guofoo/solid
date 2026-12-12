@@ -14,6 +14,16 @@ One entry per version: what a user can now do, and what is known not to work yet
   its end”. Click (30, 20) for “Arc radius 10 mm, joined and tangent to Line 1”.
   An end directly ahead or behind on the tangent line makes no arc. The cue explains
   why and you can choose another end.
+- A clicked line leaving the arc within 5° of its tangent gets a Tangent too, including
+  at the closing corner. Click the two 60 mm sides of the link and the two 15 mm
+  caps for four Tangents and two degrees of freedom. Set Length 1 to 70 mm and
+  Radius 1 to 12 mm. All four joints stay smooth and a 10 mm Extrude measures
+  21323.893 mm³.
+- An end too close to the tangent line can cost the preceding side its direction.
+  Solid now refuses it before placement. The cue and the click both say “No tangent
+  arc here. Choose an end farther from the tangent line”. The limit depends on the
+  side and its dimensions. After a clicked 30 mm horizontal line, 20 mm farther
+  along, 0.000210 mm off the line is refused and 0.000211 mm keeps Horizontal.
 - The link with two typed 60 mm sides and two 15 mm caps closes when the last arc
   ends on the first corner. It keeps both lengths and both Tangents. Extruded 10 mm,
   it measures 25068.583 mm³.
