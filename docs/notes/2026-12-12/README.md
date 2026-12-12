@@ -549,3 +549,18 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `codex/review-seed1/`. Stops at 15:30.
 - **At work, five:** review AP (Opus); `testtime1` stage 2, review AQ, review AL, review AR
   (Codex).
+
+## State at 13:50 by the clock: review AL's fourth read not clean; a fresh engineer on `refgone2` (N-238)
+
+- **Review AL, fourth read** (Codex; 12:13 to 13:44): `review-al-refgone2-fourth-read.md`
+  (its message and whole report), `review-al-4-evidence/` (nineteen probes as `.txt`,
+  thirteen parts as `.solid.unchecked`). Not clean: repeated sentences for a sketch's
+  lines and for two edges that read alike; an empty saved description misquoted; two
+  clauses no cell holds. The split edge traced to `8d18ccc2` (N-135, point 5).
+- **Round 5:** a fresh Opus engineer, started at 13:50, `.worktrees/refgone2`, brief
+  `refgone2-round5-brief.md`, folder `scratchpad/refgone3/`. Part A (the three designs)
+  today, Part B (the split edge) after the release check. Stops at 15:30.
+- **`CHANGELOG.md`:** the by-hand bullet on the split edge corrected (a step back from
+  v0.34.2; the false sentence; the way to one piece).
+- **At work, five:** review AP, `refgone2` round 5 (Opus); `testtime1` stage 2, review AQ,
+  review AR (Codex).

@@ -1,0 +1,18 @@
+
+fn outer_check(tag:&str,role:&str) {
+    let path=std::path::PathBuf::from(std::env::var("S").unwrap()).join("parts").join(format!("{tag}.solid"));
+    let (mut cx,mut app)=widget_tree_without_a_window();
+    app.s.doc=solid_model::Document::open(&path).unwrap();
+    let f=app.s.doc.items().iter().find(|i|i.name==role).unwrap().id;
+    let input=app.s.doc.finish_edges(f).unwrap().input;
+    exact_input(&mut app,input);
+    let mesh=exact_input(&mut app,f);
+    eprintln!("{tag} volume={} ids={:?} {:?}",mesh.volume,mesh.unheld_ends.iter().map(|e|e.edge).collect::<Vec<_>>(),app.s.unheld_end_words(f));
+    assert_eq!(mesh.unheld_ends.len(),2);
+    assert_ne!(mesh.unheld_ends[0].edge,mesh.unheld_ends[1].edge);
+    app.command(&mut cx,Command::Pick(Some(f), false));
+    app.command(&mut cx,Command::EditEdges);
+    assert_eq!(count(&app,&cx),"2 edges, 2 whose end face is gone");
+}
+#[test] fn audit_outer_fillet(){outer_check("outer","Fillet 1");}
+#[test] fn audit_outer_chamfer(){outer_check("outer-c","Chamfer 1");}

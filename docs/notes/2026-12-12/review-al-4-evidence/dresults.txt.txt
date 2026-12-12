@@ -1,0 +1,20 @@
+area 1.9314165294229655 moment 1.294249588268896 lower 28.971247941344483 upper 26.953548106036926 bevel 60.08888888888889
+prior fillet stage 37156.320876209335 part 37096.23198732045
+split fillet stage 36221.90275490383 part 36161.81386601494
+both fillet stage 36165.97795885645 part 36105.88906996756
+lower fillet stage 36192.931506962486 part 36132.8426180736
+upper fillet stage 36194.94920679779 part 36134.860317908904
+d-8d18ccc2-probe ['36161.814', '36105.889', '36161.814', '36105.889'] ['Picked: 2 edges, 29 mm in all'] take False undo split False redo after True [(20.0, [[(2, 4)], [(12, 3)]]), (7.162, [[(2, 1)], [(12, 1)]])]
+d-db436970-probe ['36161.814', '36161.814', '36161.814', '36161.814'] ['Picked: 1 edge, 15 mm in all'] take False undo split False redo after True [(20.0, []), (7.162, [[(2, 1)], [(12, 1)]])]
+d-frozen-away ['36161.814', '36132.843', '36161.814', '36132.843'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(7.162, [[(2, 1)], [(12, 1)]])]
+d-frozen-lower ['36161.814', '36105.889', '36161.814', '36105.889'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(20.0, [[(2, 4)], [(12, 3)]]), (7.162, [[(2, 1)], [(12, 1)]])]
+d-frozen-skip-again ['36161.814', '36105.889', '36161.814', '36105.889'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(20.0, [[(2, 4)], [(12, 3)]]), (7.162, [[(2, 1)], [(12, 1)]])]
+d-frozen-upper ['36161.814', '36105.889', '36161.814', '36105.889'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(20.0, [[(2, 1)], [(12, 1)]]), (27.713, [[(2, 4)], [(12, 3)]])]
+d-head-away ['36161.814', '36132.843', '36161.814', '36132.843'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(7.162, [[(2, 1)], [(12, 1)]])]
+d-head-lower ['36161.814', '36105.889', '36161.814', '36105.889'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(20.0, [[(2, 4)], [(12, 3)]]), (7.162, [[(2, 1)], [(12, 1)]])]
+d-head-skip-again ['36161.814', '36105.889', '36161.814', '36105.889'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(20.0, [[(2, 4)], [(12, 3)]]), (7.162, [[(2, 1)], [(12, 1)]])]
+d-head-upper ['36161.814', '36105.889', '36161.814', '36105.889'] ['Picked: 2 edges, 29 mm in all'] take False undo split True redo after True [(20.0, [[(2, 1)], [(12, 1)]]), (27.713, [[(2, 4)], [(12, 3)]])]
+d-tag-away ['36161.814', '36161.814', '36161.814', '36161.814'] ['Picked: 1 edge, 15 mm in all'] take False undo split True redo after True [(20.0, []), (7.162, [[(2, 1)], [(12, 1)]]), (27.713, [[(2, 4)], [(12, 3)]])]
+d-tag-lower ['36161.814', '36161.814', '36161.814', '36161.814'] ['Picked: 1 edge, 15 mm in all'] take False undo split True redo after True [(20.0, []), (7.162, [[(2, 1)], [(12, 1)]])]
+d-tag-skip-again ['36161.814', '36132.843', '36161.814', '36132.843'] ['Picked: 1 edge, 15 mm in all'] take True undo split True redo after True [(7.162, [[(2, 1)], [(12, 1)]])]
+d-tag-upper ['36161.814', '36161.814', '36161.814', '36161.814'] ['Picked: 1 edge, 14 mm in all'] take False undo split True redo after True [(20.0, []), (27.713, [[(2, 4)], [(12, 3)]])]
