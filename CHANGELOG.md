@@ -73,6 +73,11 @@ this piece, 2026-12-11; the part and its volume are right).
   “The length of Line 4, 30 mm, follows from the close and was not added”.
   Set Length 2 to 50 and the saved Line 4 measured 30.257 mm, leaning 7.5 degrees
   from horizontal. It now keeps its 30 mm.
+- **Known limit.** When the close needs to check a typed length, it can try
+  two drags each on up to 32 free points connected to the chain (64 solver
+  calls). If the check would take more, the close keeps the typed length
+  and says the closing side “was not squared”. Unconnected curves and
+  mechanisms that share only a fixed point do not count toward the limit.
 - **Known limit.** On any chain the cue predicts the direction and the move before
   the solve. It can say “vertical” or “horizontal” where the receipt says “was not
   squared”, even with no tie, for example with an earlier Alt side followed by a
