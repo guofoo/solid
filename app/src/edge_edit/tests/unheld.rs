@@ -141,9 +141,17 @@ fn sketch_cell(cell: &str, circles: &[[f64; 2]], lines: &[f64], moved: &[[f64; 2
     if notice != said { faults.push(format!("{cell}: the row's notice says {notice:?}, not {said:?}")); }
     let panel = app.s.combination_notice(sk).unwrap_or_default();
     if panel != said { faults.push(format!("{cell}: the panel says {panel:?}")); }
-    app.command(&mut cx, Command::Pick(Some(sk), false));
-    let selected = status(&app, &cx);
-    if selected.matches(said).count() != 1 { faults.push(format!("{cell}: selected, the status says {selected:?}")); }
+    // The application's own guard against a repeated sentence (`tests::status`) panics on the
+    // selection's status: taken as this cell's fault, so the table says every cell.
+    let picked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        app.command(&mut cx, Command::Pick(Some(sk), false));
+        status(&app, &cx)
+    }));
+    match picked {
+        Ok(selected) => if selected.matches(said).count() != 1 { faults.push(format!("{cell}: selected, the status says {selected:?}")); },
+        Err(e) => faults.push(format!("{cell}: selected, the status repeats a sentence: {:?}",
+            e.downcast_ref::<String>().map(String::as_str).unwrap_or("(no message)").chars().take(160).collect::<String>())),
+    }
     eprintln!("{cell}: {notice:?}");
 }
 
