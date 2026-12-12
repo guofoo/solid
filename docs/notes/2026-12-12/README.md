@@ -287,3 +287,18 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   in `codex/arc1/`). Second read: review AP.
 - **At work, five:** `port1`, `refgone2`'s engineer, review AO (Opus); `close2` round 2,
   `arc1` round 2 (Codex). Three Opus, two Codex.
+
+## State at 08:59 by the clock: review AO's second read of `points1` in, two findings (N-217); the branch is back with its engineer for a short third round
+
+- **Review AO, second read** (Opus; 08:41 to 08:56): `review-ao-points1-second-read.md`,
+  `review-ao-points1-second-read-working-notes.md`. No loss of work, no wrong part or
+  number. Finding A: a size the join left out is not said when a click closes the outline.
+  Finding B: a joined size the solver refuses refuses the whole side.
+- **N-217:** the note is said by whichever act commits the chain; a refused size is left
+  out and said; a refused join places the end where typed.
+- **`points1`, round 3:** the Codex session resumed at 08:58 in `.worktrees/v016` (my task
+  `bmkn7o29m`; `points1-codex-followup-2.txt`; outputs `last3.txt`, `report3.md`,
+  `codex3.log` in `codex/points1/`). Third read: review AO, on a new trial merge.
+- **At work, five:** `port1` and `refgone2`'s engineer (Opus; each waiting on a run of its
+  own at 08:58: the model's `exact_time` and `delete_table`); `close2` round 2 (its demos
+  were running at 08:58), `arc1` round 2, `points1` round 3 (Codex). Two Opus, three Codex.
