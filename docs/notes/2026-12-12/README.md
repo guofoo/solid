@@ -526,3 +526,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Third read:** review AP (Opus, resumed at 13:27), `.worktrees/v019` at the trial merge
   `1adb4b3e` (`main` `c5f17a8c` and `5ca7f45c`). Stops at 15:30.
 - **At work, five:** `seed1`, review AP (Opus); `testtime1`, review AQ, review AL (Codex).
+
+## State at 13:33 by the clock: `testtime1` stage 1 in; stage 2 ruled and started (N-236)
+
+- **`testtime1`, stage 1** (Codex; 09:48 to 13:31): `testtime1-handback-codex-1.md`,
+  `testtime1-stage1-table.md`. Head `cae3aa1e`. 30,609 CPU seconds; 86 per cent in the
+  three status modules; 12,352 s spinning in waits.
+- **Stage 2** (the same Codex session, resumed at 13:32): `testtime1-codex-followup-1.txt`:
+  the harness waits for the workers' notices; my task `bkytsqkaw`; outputs `last2.txt`,
+  `report2.md`, `table2.md` in `codex/testtime1/`. Hands back by 15:30; whole runs after
+  the release check.
+- **At work, five:** `seed1`, review AP (Opus); `testtime1` stage 2, review AQ, review AL
+  (Codex).
