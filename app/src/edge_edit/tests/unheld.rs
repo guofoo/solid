@@ -134,7 +134,8 @@ fn a_sketchs_lines_found_as_one_edge_say_each_sentence_once_in_every_place() {
     sketch_cell("sk-same", &[right, inside], &[-17.5, 37.5], &[right], &[], &format!("{sentence}{door}"),
         80000. - 80. * PI - 1000. * PI, &mut faults);
     // One build projects Sketch 3 twice where a later sketch stands on Cut 2 (Cut 2 is Cut
-    // 3's stock and Sketch 4's support): its records come from one projection, each said once.
+    // 3's stock and Sketch 4's support): the same edges, so each sentence is still said once.
+    // (Records added again from the second projection carry the same edges and merge.)
     let both = format!("{subject} no longer ends at the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. \
         {subject} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now");
     sketch_cell_on("three lines, both, under a later sketch", &[left, right, inside], &[-37.5, 0., 37.5], &[right], &[left],
