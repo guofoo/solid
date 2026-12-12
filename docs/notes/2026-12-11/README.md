@@ -272,3 +272,41 @@ their start, and it reset on the 11th at 13:00.
 - **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AN (Opus),
   review AM's second read (Opus), `points1` (Codex). `arc1` (Codex, prompt
   `arc1-codex-prompt.txt`, worktree `.worktrees/v017`) takes the next free place.
+
+## State at 23:29 by the clock: review AN clean, `smalls1` merged (N-193); v0.34.3 is cut on 12-12 at 16:00; `arc1` started on Codex
+
+- **Review AN** (Opus 5.5) handed back clean on `988cc161`: `review-an-smalls1.md`, word
+  for word. One small thing left and said in the changelog piece (Fillet's panel with a
+  part's last row selected).
+- **The merge:** `14d94b98` on `main`, made in the `gate` worktree (which now stands at
+  it). The merged tree is the reviewed head in everything but the changelog, the README
+  and `docs/`; the reviewer's runs stand for it; nothing was run again by me.
+- **N-193:** the merge, and the timebox: v0.34.3 is cut on 2026-12-12 at 16:00 with what
+  is merged after a clean review by then.
+- **Open branches after the merge:** `refgone2` conflicts in `health_table.rs`,
+  `crates/engine/src/part_reference.rs` and the changelog: its engineer was told at 23:27
+  to merge `main` before its whole runs and how (N-069). `close2`: the changelog only.
+  `port1`: nothing. `points1` (started before the merge) merges `main` at its hand-back.
+- **`arc1`** (v0.34.4, N-188): a Codex engineer on `gpt-6.3-astra`, high effort, started
+  about 23:28 in `.worktrees/v017` on the branch `arc1`, at `main` with `smalls1` in it
+  (my task `bn2me6r2y`; session `01a26927-3033-79d1-afaa-47106c6c2066`; folder
+  `codex/arc1/`; prompt `arc1-codex-prompt.txt` as sent).
+- **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AM's second read
+  of `close2` (Opus), `points1` (Codex), `arc1` (Codex). Free worktrees: `reviewB`,
+  `audit` (kept for review AL's second read), `v018`, `v019` (the branch `smalls1` is
+  merged), `tester`, `fixhist`.
+
+## State at 23:34 by the clock: the port's whole suite ended (13 failures, seven new rows); ruled as N-194
+
+- **`port1`'s engineer** reported at about 23:30: on `2528fb2a`, 16:53 to 23:28, 2,487 passed,
+  13 failed, 8 ignored (the old platform: 2,500, 0, 8). Six failures are rows 1 to 7;
+  seven are new, rows 8 to 14. Its table as it stood: `port1-differences-at-2340.md`.
+- **N-194:** rows 10, 11 and 12 are repairs in the engine (their tests unchanged); row 1
+  is judged relation by relation after row 12's repair; rows 8 and 9 (two volumes
+  written three places coarser) are not accepted until the cause of the bound is known;
+  row 13 (a) waits for a probe, 13 (b) and 14 accepted on conditions. Sent to the
+  engineer by a message at 23:34.
+- **The port and the cut:** with five repairs and two open judgements it is unlikely to
+  merge by 12-12 16:00; v0.34.3 is then tagged on the copy of the old platform (N-187 (4)).
+- **At work, five:** as before (`refgone2`'s engineer, `port1`, review AM's second read,
+  `points1`, `arc1`).
