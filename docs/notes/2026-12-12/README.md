@@ -538,3 +538,14 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   the release check.
 - **At work, five:** `seed1`, review AP (Opus); `testtime1` stage 2, review AQ, review AL
   (Codex).
+
+## State at 13:39 by the clock: `seed1` second hand-back; review AR started (N-237)
+
+- **`seed1`, second round** (Opus; 12:51 to about 13:36): `seed1-handback-opus-2.md`,
+  `seed1-c-link-mark.png`. Head `4ca50850`.
+- **Review AR** (a fresh Codex session, `01a26c31-d76f-7221-ad2d-64c207db7621`, started at 13:38):
+  `.worktrees/reviewA` at the trial merge `ea796de0`; my task `buknj6vt1`; prompt
+  `review-ar-seed1-prompt.txt`; outputs `last.txt`, `report.md`, `codex.log` in
+  `codex/review-seed1/`. Stops at 15:30.
+- **At work, five:** review AP (Opus); `testtime1` stage 2, review AQ, review AL, review AR
+  (Codex).
