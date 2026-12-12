@@ -355,7 +355,14 @@ line in `DECISIONS.md` naming the source commit.
 
 - Makepad and Relax are sibling checkouts at `../mp/makepad` (branch `work`) and `../mp/relax`
   (branch `main`). They are read-only for this project and the owner updates them.
-- Last checked 2026-11-30: Makepad `1af3f268f`, Relax `ba05435b4`. Platform crates used:
+- **Revisions.** Checked 2026-11-30: Makepad `1af3f268f`, Relax `ba05435b4`. From 2026-12-04
+  17:22 to 2026-12-10 11:56 the checkouts stood at Makepad `15cf31c3a` (branch `main`) and
+  Relax `dec2c5b01`: v0.34.2 was built, checked and tagged on those. Since 2026-12-10 11:56
+  they stand at Makepad `57c69fb07` (branch `work`) and Relax `044548143`, and **the tree does
+  not build against them yet** (six errors in `vendor/csg_brep_model`; decision N-187). Until
+  the port is merged, every worktree builds against a copy of the earlier revisions
+  (`.worktrees/mp-v0.34.2`, reached through the link `.worktrees/mp`), and the main checkout
+  does not build. Platform crates used:
   `makepad-widgets`, `makepad-csg-graph`, `makepad-csg-cad` (solids, edges, the sketch solver),
   `makepad-csg-mesh`, `makepad-strict-json`, `makepad-remote`.
 - Relax's JIT (`makepad run`: run from source, edits patched into the running app) is not set up

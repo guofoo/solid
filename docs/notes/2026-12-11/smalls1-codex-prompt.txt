@@ -1,0 +1,67 @@
+You are an engineer on a 3D CAD application written in Rust (the project is at /Users/edwardtan/git/solid-new). You take over a branch in its third round from engineers who will not come back: you have written none of its code and start without its authors' context. The architect (who wrote this) reads what you hand back; a reviewer of another kind, who wrote none of it, will read and run your branch before it merges.
+
+**Read these, whole, first, and follow them:**
+1. /Users/edwardtan/git/solid-new/docs/notes/2026-12-07/handover/smalls1-handover.md : where the branch stood, what to read and in which order, what is left to do.
+2. /Users/edwardtan/git/solid-new/docs/notes/2026-12-07/smalls1-brief-3.md : **the brief of this round** (decisions N-178 and N-175 (4), and a reviewer's finding on a table). Its paragraph "The release check" is over: build and test as you need. Where the briefs speak of "a task you can stop" and of messages to the architect, read: a run you wait for in the foreground, and files in your report folder (below). The earlier briefs it names (`docs/notes/2026-12-06/smalls1-brief.md` and the `smalls1` files in `docs/notes/2026-12-07/`) say what F0 to F5 are.
+3. /Users/edwardtan/git/solid-new/docs/notes/2026-12-07/review-aj-smalls1-2.md and its evidence folder `review-aj-2-evidence/`; in /Users/edwardtan/git/solid-new/docs/DECISIONS.md on `main`: N-178, N-166, N-175 (4), N-165.
+4. /Users/edwardtan/git/solid-new/AGENTS.md (the one on `main`).
+
+**Your worktree is /Users/edwardtan/git/solid-new/.worktrees/v019 , on the branch `smalls1`.** **Your report folder is /private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/** (private copies, logs, the app's data and lock folders, pictures, your report).
+
+What has changed since the hand-over note was written:
+- **v0.34.2 was tagged on 2026-12-08 without this branch**, and an engineer who worked for two minutes merged `main` into it again: the head is `f3ac28fd`, a clean tree, with this branch's changelog text as one piece under "## v0.34.3: repairs (in work, not tagged)" and v0.34.2's entry said to be `main`'s word for word. **Neither that merge nor the one before it (`89b7fb4c`) was ever built or run.** First: `git merge main` once more (it brings today's `AGENTS.md`); check that v0.34.2's entry in `CHANGELOG.md` is `main`'s to the byte (`git diff main -- CHANGELOG.md` shows only your piece under v0.34.3) and that no line of `main`'s changelog is lost; then build, and compile every test (`cargo test --release --offline --no-run`). Read both merges' resolutions (`git show 89b7fb4c`, `git show f3ac28fd`): no test of either side dropped or weakened. If a cell of the status tables (`app/src/refresh/tests/health_table.rs`, `orders.rs`) fails on the merged head because of a repair of this branch, say which in your report before changing it.
+- No release check is running; nobody will write "stand still" to you.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds, `CARGO_BUILD_JOBS=6`. The machine is shared with up to four other workers:
+  one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.
+
+## What to do
+
+Items 2 to 5 of the brief: (2) F2b: with review AJ's diff applied (/Users/edwardtan/git/solid-new/docs/notes/2026-12-07/review-aj-2-evidence/f2-sites-back.diff : the twelve field sites put back to `show_number`) the tree does not compile, or cells fail; build the smaller of the two ways decision N-178 names; **the reviewer's diff is the test of it: apply it in a private copy with `git apply` and show what happens**; (3) the cells N-175 (4) owes the status table, and the stale comment; (4) the reviewer's table finding: `STATUS1_OUT_HOLD=1` fails none of D's three cells; either a D cell is made to feel the hold or the changelog and the table's comment say truly which cell holds it; show the switch out failing what you name; (5) the changelog, as a commit of its own, every quoted sentence and number one you ran.
+
+**Write the head's hash into /private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/head.txt the moment the code is committed.** Then the runs: you run the whole test crate of every crate whose tests you touched: the app's whole crate (`cargo test --release --offline -p solid`; the status table in it is a long run) and the 34 demos (`tools/gate/demos.sh`), once, on the final head; the model's two file tests (`cargo test --release --offline -p solid-model --test sketch_file_roundtrip --test opens_as_main`).
+
+## Hand back
+
+Write your report to /private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/report.md , and give the same as your final message, at most 250 words, **Can this be merged** first (yes, or what stands against it); the commits; the merges and how the changelog stands; review AJ's diff applied (does not compile, or which cells fail); the new cells and what each fails without; the hold's switch; the runs with counts and the head each ran on; what you did not run; what is open.
