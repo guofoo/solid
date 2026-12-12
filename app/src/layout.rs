@@ -453,14 +453,15 @@ script_mod! {
                     }
                     rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
-                        status := Label{text: "Ready" draw_text.color: #x4b5563}
+                        // The status takes the bar's width and wraps; the bar grows and the view
+                        // gives up the height (smalls2 A, rule 2: one line ran off the window).
+                        status := Label{width: Fill text: "Ready" draw_text.color: #x4b5563}
                         open_conflict := Row{visible: false width: Fit
                             open_conflict_text := Label{text: "" draw_text.color: #x4b5563}
                             open_anyway := Button{text: "Open Anyway"}
                             cancel_open := Button{text: "Cancel"}
                         }
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
-                        Filler{}
                         hint := Label{text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
                     }
                     tree_menu := TreeMenu{}

@@ -36,7 +36,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   sentences, as seen on a frame at 1320 x 900; no cell yet, the smallest window not tried); a
   tree caption longer than its row ends with an ellipsis at a word ("Linear Pattern 1 (3 of..."),
   the row's panel carrying its name and notice (seen on a frame; no cell or demo step yet); the
-  bar's wrap, its closing words and the table that holds them are not built yet.
+  status bar wraps onto as many lines as its sentence needs, the hint kept at its right (seen
+  on a frame: two lines at 1320 x 900 for the three-part failure). Not built yet: the cap of
+  three lines with closing words, and the table that holds the fit.
 - Not repaired in this piece yet: a fillet's failure that says "beside this edge" of an edge it
   reached by running on (finding 6); a typed angle shown as its supplement (91 as 89°, 33.69 as
   213.69°, -60 as 300°); dimension numbers that do not follow line numbers (listed, not asked).
