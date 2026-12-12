@@ -88,11 +88,13 @@ One entry per version: what a user can now do, and what is known not to work yet
     and two of different lengths said each once, on a Fillet and a Chamfer, through Return and
     the reopened file), and the model's `words_alike_of_different_edges_are_said_once_with_how_many_more`
     (1, 2 and 3 alike) in `crates/model/tests/finish_edges.rs`. With the fold out, or with the
-    number left off, 12 faults in the app's and the model's test fails.
+    number left off, the app's test fails (14 faults with the fold out, two of them the
+    application's guard against a repeated sentence on selecting the row) and the model's fails.
   - `a_pick_saved_with_no_description_is_said_so_on_open_on_selection_and_in_edges` in
     `app/src/edge_edit/tests/unheld.rs`: the description emptied through the model, saved and
-    opened. With the old order in `Document::finish_edges` it fails on Edges' words; without
-    the words for no description it fails on the failure's.
+    opened, then Take Away Lost's receipt. With the old order in `Document::finish_edges` it
+    fails on Edges' words; without the words for no description, on the failure's; without
+    them in the slot's words, on Take Away Lost's ("Took away the lost edge, .").
   - `a_face_along_a_curve_still_in_its_sketch_is_never_said_gone_by_its_words` in
     `crates/model/tests/finish_edges.rs`. With the old test of the words' suffix back, it fails
     on the Loft's side.
