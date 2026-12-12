@@ -246,10 +246,8 @@ impl RadialHole {
             .get(i)
             .and_then(Option::as_ref)
             .ok_or_else(|| {
-                BuildError::about_feature(
-                    &self.label,
-                    format_args!("{} is no longer cylindrical. {help}", self.face.description),
-                )
+                BuildError::stale_pick(format!("{} is no longer cylindrical. {help}", self.face.description))
+                    .with_feature(&self.label)
             })?;
         if self.shape != HoleShape::Straight {
             let seat = if matches!(self.shape, HoleShape::Counterbore { .. }) {

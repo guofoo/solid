@@ -12,7 +12,9 @@
 //! - the edit's receipt is there, once, at the start;
 //! - "Showing X" names a row the tree does not mark, and the body on the screen is that row's.
 //! Cells by name (the review's findings 1 to 4 and N-139's three cases) are taken in every order
-//! of the kinds of answer and settle on one string.
+//! of the kinds of answer and settle on one string. At each take, `notices` compares short
+//! counts and the panel warnings of combinations and repeats with the bar (N-175).
+pub(super) mod notices;
 use super::*;
 use super::orders::{self, Order};
 use crate::answer_gate::Answer;
@@ -574,6 +576,7 @@ fn cell(doc: &Doc, edit_kind: Edit, after: Then) -> Option<Vec<String>> {
     settled(&mut app, &mut cx);
     let status = app.ui.label(&cx, ids!(status)).text();
     let rows = app.s.tree_rows();
+    notices::check(&app, &status);
     let mut faults = oracle(&words, &status, &read_tree(&rows));
     // Every edit of the table has a receipt (review AI, finding 6).
     if words.is_empty() { faults.push(format!("the edit has no receipt: {status}")); }
@@ -982,12 +985,12 @@ const UNHELD_FILLETS: [Named; 4] = [
         has: &["Renamed to Block", concat!("Fillet 1: ", fillet_elsewhere!())], not: &[], own: Some("Block"),
         panel: &[("Fillet 1", fillet_elsewhere!())] },
     Named { name: "unheld: a Fillet that ends elsewhere, selected", start: g1_fillet, edit: select_fillet,
-        has: &[fillet_elsewhere!()], not: &["Fillet 1: Extrude"], own: None, panel: &[("Fillet 1", fillet_elsewhere!())] },
+        has: &[fillet_elsewhere!()], not: &["Fillet 1: The edge"], own: None, panel: &[("Fillet 1", fillet_elsewhere!())] },
     Named { name: "unheld: a Fillet whose end face is gone, another row renamed", start: hole_deleted_fillet, edit: rename_box,
         has: &["Renamed to Block", concat!("Fillet 1: ", fillet_gone!())], not: &[], own: Some("Block"),
         panel: &[("Fillet 1", fillet_gone!())] },
     Named { name: "unheld: a Fillet whose end face is gone, selected", start: hole_deleted_fillet, edit: select_fillet,
-        has: &[fillet_gone!()], not: &["Fillet 1: Extrude"], own: None, panel: &[("Fillet 1", fillet_gone!())] },
+        has: &[fillet_gone!()], not: &["Fillet 1: The edge"], own: None, panel: &[("Fillet 1", fillet_gone!())] },
 ];
 
 const UNHELD_CHAMFERS: [Named; 3] = [
@@ -998,7 +1001,7 @@ const UNHELD_CHAMFERS: [Named; 3] = [
         has: &["Renamed to Notches", concat!("Chamfer 1: ", chamfer_gone!())], not: &[], own: Some("Notches"),
         panel: &[("Chamfer 1", chamfer_gone!())] },
     Named { name: "unheld: a Chamfer whose end face is gone, selected", start: chamfer_end_face_gone, edit: select_chamfer,
-        has: &[chamfer_gone!()], not: &["Chamfer 1: Extrude"], own: None, panel: &[("Chamfer 1", chamfer_gone!())] },
+        has: &[chamfer_gone!()], not: &["Chamfer 1: The edge"], own: None, panel: &[("Chamfer 1", chamfer_gone!())] },
 ];
 
 const UNHELD_SKETCHES: [Named; 4] = [
@@ -1006,13 +1009,13 @@ const UNHELD_SKETCHES: [Named; 4] = [
         has: &["Renamed to Datum", concat!("Sketch 4: ", b1_sketch!()), concat!("Fillet 1: ", b1_fillet!())], not: &[], own: Some("Datum"),
         panel: &[("Sketch 4", b1_sketch!()), ("Fillet 1", b1_fillet!())] },
     Named { name: "unheld: a sketch that ends elsewhere, selected", start: bracket_at_60, edit: select_sketch_4,
-        has: &[b1_sketch!(), concat!("Fillet 1: ", b1_fillet!())], not: &["Sketch 4: Extrude"], own: None,
+        has: &[b1_sketch!(), concat!("Fillet 1: ", b1_fillet!())], not: &["Sketch 4: The edge"], own: None,
         panel: &[("Sketch 4", b1_sketch!())] },
     Named { name: "unheld: a sketch whose end face is gone, another row renamed", start: link_line_drawn_again, edit: rename_sketch_2,
         has: &["Renamed to Bosses", concat!("Sketch 4: ", h1_sketch!())], not: &[], own: Some("Bosses"),
         panel: &[("Sketch 4", h1_sketch!())] },
     Named { name: "unheld: a sketch whose end face is gone, selected", start: link_line_drawn_again, edit: select_sketch_4,
-        has: &[h1_sketch!()], not: &["Sketch 4: Edge"], own: None, panel: &[("Sketch 4", h1_sketch!())] },
+        has: &[h1_sketch!()], not: &["Sketch 4: The edge"], own: None, panel: &[("Sketch 4", h1_sketch!())] },
 ];
 
 #[test]
@@ -1024,35 +1027,32 @@ fn an_unheld_end_is_health_on_a_chamfer_in_every_order() { run_named(&UNHELD_CHA
 #[test]
 fn an_unheld_end_is_health_on_a_sketch_in_every_order() { run_named(&UNHELD_SKETCHES); }
 
+fn count_in(caption: &str) -> Option<(usize, usize)> {
+    let (_, rest) = caption.split_once(" (")?;
+    let count = rest.trim_end_matches(')').rsplit(", ").next()?.strip_suffix(" cut")?;
+    let (cut, of) = count.split_once(" of ")?;
+    Some((cut.parse().ok()?, of.parse().ok()?))
+}
+
 /// The counts the tree shows ("Mirror 1 (2 of 2 cut)"), by row, for rows not marked failed
 /// (a failed row's count is its failure's reason).
 fn tree_counts(app: &App) -> HashMap<String, (usize, usize)> {
     app.s.tree_rows().into_iter().filter(|r| !r.heading && !r.name.contains("(failed")).filter_map(|r| {
-        let (name, rest) = r.name.split_once(" (")?;
-        let count = rest.trim_end_matches(')').rsplit(", ").next()?.strip_suffix(" cut")?;
-        let (cut, of) = count.split_once(" of ")?;
-        Some((name.to_owned(), (cut.parse().ok()?, of.parse().ok()?)))
+        Some((r.name.split_once(" (")?.0.to_owned(), count_in(&r.name)?))
     }).collect()
 }
 
-/// The counts in the status against the tree, at any take (N-165): a count the tree shows
-/// short of its total is health, said once by its row's name ("Mirror 1: 1 of 2 ..."), unless
-/// a sketch or a question holds the bar; a full count is said by no row's name, and is the
-/// receipt's, after it, where the row is the receipt's own (`own`); a row the tree shows no
-/// count for is said with none. Read from the tree's captions alone.
+/// Short notices are checked against the tree and panels. A full count
+/// follows only its own receipt, without the row name. A row with no
+/// count on the tree has none on the bar.
 fn notices_against_tree(app: &App, status: &str, receipt: &str, own: Option<&str>) -> Vec<String> {
     let mut faults = Vec::new();
+    notices::check(app, status);
     let counts = tree_counts(app);
-    let held = app.s.editor.is_some() || app.s.delete_question.is_some() || app.s.confirm_discard.is_some();
     for item in app.s.doc.items() {
-        let by_name = |rest: &str| matches!(rest.split_whitespace().take(3).collect::<Vec<_>>().as_slice(),
-            [n, "of", m] if n.parse::<usize>().is_ok() && m.parse::<usize>().is_ok());
-        let said = status.split(&format!("{}: ", item.name)).skip(1).filter(|rest| by_name(rest)).count();
+        let said = status.split(&format!("{}: ", item.name)).skip(1).filter(|rest| by_count(rest)).count();
         match counts.get(&item.name) {
-            Some(&(cut, of)) if cut < of => {
-                let expected = if held { 0 } else { 1 };
-                if said != expected { faults.push(format!("the tree shows {} ({cut} of {of}), short, and the status says it {said} times by name: {status}", item.name)); }
-            }
+            Some(&(cut, of)) if cut < of => continue, // checked with the other short rows above
             Some(&(cut, of)) => {
                 if said > 0 { faults.push(format!("the tree shows {} ({cut} of {of}), full, and the status says it by name: {status}", item.name)); }
                 if own == Some(item.name.as_str()) && !status.starts_with(&format!("{receipt}. {cut} of {of} ")) {
@@ -1100,14 +1100,14 @@ fn take_with_long_build(app: &mut App, cx: &mut Cx, (whole, kinds): (bool, [Answ
             let history = app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
                 || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
             if history && pending.iter().all(|id| withheld.contains(id)) { break; }
-            app.take_built(cx);
+            notices::take(app, cx);
             assert!(std::time::Instant::now() < end, "{label}: nothing came and the round is not over");
             std::thread::yield_now();
             continue;
         };
         next = at + 1;
         if whole { app.s.gate_release(kinds[at]) } else { app.s.gate_release_some(kinds[at], 1) }
-        app.take_built(cx);
+        notices::take(app, cx);
         app.s.gate_hold_all();
         let status = app.ui.label(cx, ids!(status)).text();
         if !status.starts_with(receipt) { faults.push(format!("{label}: the receipt \"{receipt}\" is not at the start: {status}")); }
@@ -1292,6 +1292,25 @@ fn quick_cell(quick: &Quick) {
 #[test] fn finding_d_a_sketch_s_cue() { quick_cell(&QUICK[6]); }
 #[test] fn finding_d_delete_s_question() { quick_cell(&QUICK[7]); }
 #[test] fn finding_d_new_s_question() { quick_cell(&QUICK[8]); }
+
+/// The enclosure's three D cells have full counts only. Here a short count
+/// arrives while New holds the bar. STATUS1_OUT_HOLD must expose it, as in
+/// the named cell that opens a sketch beside an already short count.
+#[test]
+fn finding_d_new_while_a_short_count_arrives() {
+    let question = "This document has unsaved changes. Click New again to discard them";
+    for order in orders::orders(1) {
+        let (mut cx, mut app) = plate_with_four_holes();
+        app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+        app.s.gate_release(Answer::History);
+        app.s.gate_hold_all();
+        point_off_plate(&mut app, &mut cx);
+        assert_eq!(new_question(&mut app, &mut cx).as_deref(), Some(question));
+        let seen = orders::round_in_order(&mut app, &mut cx, order, 1);
+        assert_eq!(tree_counts(&app).get("Hole 1"), Some(&(4, 5)), "{order:?}: {seen:?}");
+        for (status, _) in seen { assert_eq!(status, question, "{order:?}"); }
+    }
+}
 
 /// N-163: New's question to discard unsaved changes is a question like Delete's. While it
 /// stands, at every take of a failure arriving in every order, the bar reads the question's

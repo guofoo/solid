@@ -1321,7 +1321,8 @@ fn converted_angles_and_fractional_lengths_use_the_field_precision_in_status() {
     let box_id = doc.add(ShapeKind::Box);
     let row = doc.pattern(box_id,PatternKind::Circular { axis:Axis::Y,center:[0.;3],angle:180.,count:3 }).unwrap();
     assert_eq!(apply_field(&mut doc,row,Field::Size(4),"1rad"),"Angle 57.296 degrees");
-    assert_eq!(params(doc.item(row).unwrap())[4].1,"57.296");
+    // The field shows the stored number to six decimals; the status keeps three (smalls1 item 4).
+    assert_eq!(params(doc.item(row).unwrap())[4].1,"57.29578");
     assert!(matches!(doc.item(row).unwrap().kind, Kind::Pattern {pattern: PatternKind::Circular {angle,..},..}
         if (angle-1f64.to_degrees()).abs()<1e-12));
     assert_eq!(apply_field(&mut doc,box_id,Field::Rotation(1),"-1rad"),"Rotation Y -57.296 degrees");

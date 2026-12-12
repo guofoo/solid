@@ -251,7 +251,9 @@ struct RowSelection {
 }
 
 struct SketchMotion {
-    anchors: Vec<(String, String)>,
+    /// What moved, how far, and whether a Fix on it could have held it (N-157: the sketch
+    /// still has a freedom after the edit that the moved point or curve has a part in).
+    anchors: Vec<(String, String, bool)>,
     dimension: String,
     bore: Option<ItemId>,
 }
@@ -1712,11 +1714,13 @@ impl Document {
 
     fn note_sketch_motion(&mut self, motion: &SketchMotion, undo: bool) {
         let dimension = &motion.dimension;
-        for (name, distance) in &motion.anchors {
+        for (name, distance, could_hold) in &motion.anchors {
             self.sketch_motion_notices.push(if undo {
                 format!("{name} moved back {distance} mm when {dimension} was restored.")
-            } else {
+            } else if *could_hold {
                 format!("{name} moved {distance} mm to make room for {dimension}. Fix it to hold it.")
+            } else {
+                format!("{name} moved {distance} mm to make room for {dimension}.")
             });
         }
         if let Some(id) = motion.bore {

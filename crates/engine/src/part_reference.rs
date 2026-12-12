@@ -563,7 +563,7 @@ impl Mesh {
         let f = self
             .face_info
             .get(face)
-            .ok_or_else(|| BuildError::new("Pick the hole face again."))?;
+            .ok_or_else(|| BuildError::stale_pick("Pick the hole face again."))?;
         let normal = f
             .normal
             .ok_or_else(|| BuildError::new("Two edge distances need a flat hole face."))?;
@@ -590,9 +590,11 @@ impl Mesh {
         let cx = Context { same: &same, makers: self.makers.as_deref(), at_end: &at_end, others: &[], near: None, whole: &whole, end_faces: &end_faces };
         let e = match find(self.part_edges.iter().enumerate().map(|(i, e)| (i, &e.name)), name, &cx) {
             EdgeMatch::Found(i) => &self.part_edges[i],
-            EdgeMatch::Gone => return Err(BuildError::new(format!(
+            EdgeMatch::Gone => return Err(BuildError::stale_pick(format!(
                 "{} is missing from the part. Pick two edges again.", name.description))),
-            other => return Err(BuildError::new(format!(
+            EdgeMatch::Split => return Err(BuildError::split_pick(format!(
+                "{} Pick two edges again.", EdgeMatch::Split.words(&name.description).unwrap_or_default()))),
+            other => return Err(BuildError::stale_pick(format!(
                 "{} Pick two edges again.", other.words(&name.description).unwrap_or_default()))),
         };
         self.parallel_line(e, frame)
@@ -610,7 +612,7 @@ impl Mesh {
             self.boundary_line(name, frame).and_then(|l| {
                 name.edge_distance()
                     .map(|d| l.offset(d))
-                    .ok_or_else(|| BuildError::new("Pick two edges for the hole again."))
+                    .ok_or_else(|| BuildError::stale_pick("Pick two edges for the hole again."))
             })
         });
         let p = a?.meet(b?).ok_or_else(|| BuildError::new(format!(

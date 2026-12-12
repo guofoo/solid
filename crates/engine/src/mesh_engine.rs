@@ -578,7 +578,7 @@ fn build_error(graph: &csg::Graph, failure: csg::Failure) -> BuildError {
                 csg::BoolMode::Difference => "The cut removes the entire base body.",
                 csg::BoolMode::Intersection => "The intersection is empty because the bodies share no volume.",
             };
-            return BuildError::new(message);
+            return BuildError::empty_result(message);
         }
     }
     if failure.message == "cancelled" {
@@ -663,7 +663,7 @@ fn lower(
                     let input = engine.build_preview(source, stop)?;
                     for (index, pick) in entries.iter().enumerate() {
                         let face = input.flat_face_at(tag.edge_hit(index, pick.point), pick.normal)
-                            .ok_or_else(|| BuildError::new("The face is no longer at the stored point. Pick it again."))?;
+                            .ok_or_else(|| BuildError::stale_pick("The face is no longer at the stored point. Pick it again."))?;
                         if let (Some(prior), Solid::Hole { shape, diameter, depth, at, .. }) = (tag.prior_hole(), solid.as_ref()) {
                             let at = input.replacement_entry(face as usize, Some(prior), *at);
                             picks.repaired_hole = Some(at);

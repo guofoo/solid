@@ -92,7 +92,7 @@ impl RepeatReferenceKind {
             };
             (rebuilt.as_ref(), part)
         };
-        let part = part.ok_or_else(|| BuildError::new("The part is no longer at the picked point. Pick it again."))?;
+        let part = part.ok_or_else(|| BuildError::stale_pick("The part is no longer at the picked point. Pick it again."))?;
         // Some approximate bodies retain names for other commands.
         let name = mesh.exact.then(|| match part {
             MeshPart::Edge(i) => mesh.edge_name_at(i as usize, hit.point),

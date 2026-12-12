@@ -189,13 +189,13 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
                 *ask.unheld.borrow_mut() = crate::edge_match::unheld(name, i, &cx);
                 return Ok(i);
             }
-            EdgeMatch::Split => return Err(BuildError::new(format!("{} {split_help}", found.words(&name.description).unwrap_or_default())).with_feature(label)),
+            EdgeMatch::Split => return Err(BuildError::split_pick(format!("{} {split_help}", found.words(&name.description).unwrap_or_default())).with_feature(label)),
             other => other.words(&name.description).unwrap_or_default(),
         };
         return Err(BuildError::missing_pick(format!("{words} {split_help}")).with_feature(label));
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
-        BuildError::new(format!("{} has split. {split_help}", name.description))
+        BuildError::split_pick(format!("{} has split. {split_help}", name.description))
     } else {
         BuildError::missing_pick(format!("{} is gone. {split_help}", name.description))
     };
@@ -515,8 +515,8 @@ impl Mesh {
         let f = &self.face_info[i];
         let n = f
             .normal
-            .ok_or_else(|| BuildError::new("The named face is no longer flat."))?;
-        let p = self.project_named_entry(i, name, at).ok_or_else(|| BuildError::new("The named face is no longer flat."))?.point;
+            .ok_or_else(|| BuildError::stale_pick("The named face is no longer flat."))?;
+        let p = self.project_named_entry(i, name, at).ok_or_else(|| BuildError::stale_pick("The named face is no longer flat."))?.point;
         let inside = self
             .indices
             .chunks_exact(3)
@@ -848,7 +848,7 @@ impl Bindings {
                         let i = mesh.face_index(name, "Mirror",
                             "Choose Front, Top or Right in Plane, or recreate the mirror with another face.")?;
                         let face = &mesh.face_info[i];
-                        let normal = turn(face.normal.ok_or_else(|| BuildError::new(format!("{} is no longer flat.", name.description)))?);
+                        let normal = turn(face.normal.ok_or_else(|| BuildError::stale_pick(format!("{} is no longer flat.", name.description)))?);
                         let point = place(face.middle);
                         let point = std::array::from_fn(|k| point[k] + normal[k] * *offset);
                         Across { face: FacePick { point, normal }, keep: *keep }
@@ -983,7 +983,7 @@ impl Bindings {
                     };
                     if saved.is_none() && hit.is_none() {
                         let part = if edge { "edge" } else { "face" };
-                        return Err(BuildError::new(format!("The {part} is no longer at the stored point. Pick it again.")));
+                        return Err(BuildError::stale_pick(format!("The {part} is no longer at the stored point. Pick it again.")));
                     }
                     saved.cloned().or_else(|| {
                         let id = hit? as usize;
@@ -998,7 +998,7 @@ impl Bindings {
                     let id = match &name {
                         Some(n) => mesh.pick_index(n,edge,&tag.label)?,
                         None => mesh.flat_face_at(tag.hit_point(click.point),click.normal)
-                            .ok_or_else(||BuildError::new("Pick the replacement face again."))? as usize,
+                            .ok_or_else(||BuildError::stale_pick("Pick the replacement face again."))? as usize,
                     };
                     let repair = mesh.replacement_entry(id, tag.prior_hole(), click);
                     click = repair.0;
@@ -1549,10 +1549,7 @@ fn land(
                         .iter()
                         .any(|(s, f, _)| *s >= 0. && s <= t && dot(f.normal, at.normal) < 0.))
         }) else {
-            return Err(BuildError::about_feature(
-                label,
-                "The face is no longer at the stored point. Pick it again.",
-            ));
+            return Err(BuildError::stale_pick("The face is no longer at the stored point. Pick it again.").with_feature(label));
         };
         for (axis, hits) in axes.iter_mut().zip(&mut lines) {
             for (p, n) in axis.point.iter_mut().zip(axis.normal) {
@@ -1850,7 +1847,7 @@ fn hole_to_next(
             let mesh = build(solid, ResolveInput::ExtrusionNext)?
                 .ok_or_else(|| BuildError::about_feature(label, "Up to Next needs an exact body."))?;
             let (_, start) = mesh.hole_entry(*at)
-                .ok_or_else(|| BuildError::about_feature(label, "The face is no longer at the stored point. Pick it again."))?;
+                .ok_or_else(|| BuildError::stale_pick("The face is no longer at the stored point. Pick it again.").with_feature(label))?;
             let drill = crate::finish::normal(*at)?.map(|v| -v);
             let mut check = crate::extrusion_end::DrillCheck::default();
             *depth = Some(crate::extrusion_end::drill_next_depth(&mesh, start.point, drill, *diameter / 2., stop, &mut check).map_err(refuse)?);

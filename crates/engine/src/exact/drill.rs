@@ -49,7 +49,7 @@ pub(super) fn cutters(
                         .iter()
                         .any(|(d, s, _)| *d >= 0. && *d <= t && dot(s.normal, n) < -1e-10))
             {
-                return Err(BuildError::new(
+                return Err(BuildError::stale_pick(
                     "The face is no longer at the stored point. Pick it again.",
                 ));
             }

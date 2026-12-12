@@ -259,7 +259,7 @@ impl HolePlacement {
             n.set_edge_distance(
                 val.copysign(
                     n.edge_distance()
-                        .ok_or_else(|| BuildError::new("Pick both edges again."))?,
+                        .ok_or_else(|| BuildError::stale_pick("Pick both edges again."))?,
                 ),
             );
         }

@@ -366,3 +366,28 @@ fn changing_the_section_plane_preserves_an_uncommitted_offset() {
     enter(&mut app, &mut cx, key);
     assert_eq!(field.text(), "5");
 }
+
+/// smalls1 item 3a: the Angle field of a Hole on a round face shows the number its sentence
+/// says, made by one function: the field read "180" where the sentence read "Angle 0°".
+#[test]
+fn a_radial_holes_angle_field_and_its_sentence_say_one_number() {
+    use solid_engine::{Engine, MeshHit, MeshPart};
+    for (point, normal) in [([22.5, 0., 0.], [1., 0., 0.]), ([-22.5, 0., 0.], [-1., 0., 0.]),
+        ([0., 0., 22.5], [0., 0., 1.]), ([0., 0., -22.5], [0., 0., -1.]), ([15.909903, 5., 15.909903], [0.707107, 0., 0.707107])] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let stock = app.s.doc.add(ShapeKind::Cylinder);
+        app.s.doc.set_shape(stock, Shape::Cylinder { radius: 22.5, height: 40. });
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = mesh.face_at(point, normal).unwrap();
+        let place = mesh.cylinder_hole_pick(MeshHit { part: MeshPart::Face(face), point, normal }).unwrap().unwrap();
+        let hole = app.s.doc.hole_on_cylinder(stock, place, 4.2).unwrap();
+        app.s.hole_inputs.insert(stock, mesh.clone());
+        app.s.accept_measure(stock, Ok(mesh));
+        app.pick(&mut cx, Some(hole), false);
+        app.refresh_panels(&mut cx);
+        assert_eq!(app.ui.label(&cx, ids!(param3_label)).text(), "Angle");
+        let field = app.ui.text_input(&cx, ids!(param3)).text();
+        let sentence = app.ui.label(&cx, ids!(cylinder_zero_words)).text();
+        assert_eq!(sentence.split('°').next(), Some(format!("Angle {field}").as_str()), "{point:?}: field {field:?}, sentence {sentence:?}");
+    }
+}

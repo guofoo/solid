@@ -55,7 +55,7 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
     let mut seen: Vec<(String, Vec<String>)> = Vec::new();
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
-        app.take_built(cx);
+        health_table::notices::take(app, cx);
         let rows: Vec<_> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
         let status = app.ui.label(cx, ids!(status)).text();
         if seen.last().is_none_or(|(s, r)| *s != status || *r != rows) {
