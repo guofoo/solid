@@ -23,6 +23,11 @@ impl Drawing {
             // A blank text is read as Return reads it: no length.
             _ => return Effect::Say(next::read_line_size(text).err().unwrap_or_default()),
         };
+        if self.join_needs_worker() { return Effect::CheckJoin; }
+        self.place_typed_line(line)
+    }
+
+    fn place_typed_line(&mut self, line: next::NextLine) -> Effect {
         let to = line.to;
         if to == self.corners[0] {
             let effect = self.finish_path(Some(Segment::Line { to }));
@@ -104,6 +109,8 @@ pub(super) struct Join {
     pub(super) side: next::NextLine,
     on: on_curve::OnCurve,
     part: Vec<crate::part_sketch::Snap>,
+    revision: u64,
+    worker: bool,
 }
 
 impl crate::State {
@@ -111,15 +118,18 @@ impl crate::State {
     /// passing close to a curve gets no Point On. Alt still places the end freely.
     pub(crate) fn prepare_typed_join(&mut self, text: Option<&str>, free: bool) {
         let Some(e) = self.editor.as_mut() else { return };
-        e.drawing.typed_join = None;
+        let previous = e.drawing.typed_join.take();
+        let id = e.id;
         let text = text.unwrap_or(&e.drawing.field);
         if free || text.trim().is_empty() || !e.drawing.takes_line_size() { return; }
         let Some(next::Next::Line(request)) = e.drawing.next_line(text, free) else { return };
         let to = request.to;
         if e.drawing.is_corner(to) { return; }
-        let Some(on) = self.on_curve_at(to, to, 0.0005, solid_viewport::Snap::Grid) else { return };
+        // Inclusive even when the exact half-step formats upward at three decimals.
+        const JOIN_LIMIT: f64 = 0.0005;
+        let Some(on) = self.on_curve_at(to, to, JOIN_LIMIT, solid_viewport::Snap::Grid) else { return };
         let drawing = &self.editor.as_ref().unwrap().drawing;
-        if !crate::sketch_ui::joinable(&on) || drawing.is_corner(on.at) || !reads_as_nothing(distance(to, on.at)) { return; }
+        if !crate::sketch_ui::joinable(&on) || drawing.is_corner(on.at) || distance(to, on.at) > JOIN_LIMIT { return; }
         let part = self.part_snaps(&on);
         let mut side = request;
         side.to = on.at;
@@ -134,11 +144,62 @@ impl crate::State {
                 side.angle = Some(dy.atan2(dx).to_degrees().rem_euclid(360.));
             }
         }
-        self.editor.as_mut().unwrap().drawing.typed_join = Some(Join { request, side, on, part });
+        // Reuse the decision while the same typed end is under the pointer. A large
+        // sketch is only solved on the edit worker, at the act (N-095).
+        let revision = self.doc.revision();
+        let worker = crate::features::sketch(&self.doc, id).is_some_and(crate::dimension_edit::large)
+            && !crate::dimension_edit::drawn_here();
+        let checked = previous.is_some_and(|j| !j.worker && j.revision == revision && j.request == request && j.on == on);
+        let join = Join { request, side, on, part, revision, worker };
+        if !worker && !checked {
+            let mut copy = self.doc.build_snapshot();
+            let mut trial = drawing.clone();
+            trial.typed_join = Some(join.clone());
+            let holds = match self.display_pose(id) {
+                Some(pose) => copy.edit_on_part(id, Some(&pose), |doc| Ok(trial.try_join(doc, id).is_some())).unwrap_or(false),
+                None => trial.try_join(&mut copy, id).is_some(),
+            };
+            if !holds { return; }
+        }
+        self.editor.as_mut().unwrap().drawing.typed_join = Some(join);
     }
 }
 
 impl Drawing {
+    pub(crate) fn join_needs_worker(&self) -> bool {
+        self.typed_join.as_ref().is_some_and(|j| j.worker)
+    }
+
+    /// Solve the actual edit. Where the chain continues, test it as an open
+    /// path on a copy and keep just the draft. Only the joint must hold.
+    fn try_join(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<String> {
+        let side = self.typed_join.as_ref()?.side;
+        let effect = self.place_typed_line(side);
+        if effect == Effect::Preview {
+            let mut copy = doc.build_snapshot();
+            let before = copy.revision();
+            let mut probe = self.clone();
+            let path = probe.finish_path(None);
+            probe.commit(&mut copy, id, path);
+            if copy.revision() == before { return None; }
+            return self.join_words();
+        }
+        let before = doc.revision();
+        let receipt = self.commit(doc, id, effect);
+        (doc.revision() != before).then_some(receipt)
+    }
+
+    pub(super) fn check_join(&mut self, doc: &mut solid_model::Document, id: u64) -> String {
+        let mut trial = self.clone();
+        if let Some(receipt) = trial.try_join(doc, id) {
+            *self = trial;
+            return receipt;
+        }
+        let request = self.typed_join.take().unwrap().request;
+        self.place_typed_line(request);
+        "The end could not join and was placed where typed".into()
+    }
+
     pub(crate) fn join_target(&self) -> Option<&on_curve::OnCurve> {
         self.typed_join.as_ref().map(|join| &join.on)
     }

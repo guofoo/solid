@@ -140,3 +140,145 @@ fn joined_receipts_by_exit() {
     eprintln!("{cells} receipt cells, {} failed", failed.len());
     assert!(failed.is_empty(), "{failed:?}");
 }
+
+fn legs(cx: &mut Cx, app: &mut App) {
+    click(cx, app, [-60., -40.]);
+    for side in ["30 0", "20 90"] { enter(cx, app, side, false); }
+    finish(cx, app);
+    line_tool(cx, app);
+    click(cx, app, [-60., -40.]);
+}
+
+fn split_diagonal(by_click: bool) {
+    let (mut cx, mut app, id) = open();
+    legs(&mut cx, &mut app);
+    enter(&mut cx, &mut app, "18.027756377319946 33.69006752597977", false);
+    enter(&mut cx, &mut app, "18.02775 33.69", by_click);
+    let receipt = status(&cx, &app);
+    assert!(!in_progress(&app), "{receipt}");
+    let mut doc = saved(&app);
+    let g = doc.sketch_geometry(id).unwrap();
+    assert_eq!(crate::features::sketch(&doc, id).unwrap().outlines.len(), 1);
+    assert_eq!(doc.sketch_state(id).unwrap().freedom, 2);
+    assert!(receipt.contains("Joined at (-30, -20)") && receipt.contains("Closed outline"), "{receipt}");
+    assert!(receipt.contains("length and angle") && receipt.contains("were not added"), "{receipt}");
+    let sizes: Vec<_> = g.constraints.iter().filter_map(|(_, c)| match c {
+        Constraint::Length(line, _) | Constraint::Angle(_, line, _) => Some(*line),
+        _ => None,
+    }).collect();
+    assert_eq!(sizes, [1, 2, 3, 3], "{g:?}");
+    for (key, value) in [(3, 35.), (4, 25.)] {
+        doc.sketch_set_dimension(id, key, value).unwrap();
+        let p = doc.sketch_geometry(id).unwrap().points;
+        let xy = |k| crate::dimensions::lookup(&p, k).unwrap();
+        assert!(near(xy(3), [xy(1)[0] + 35., xy(1)[1] + if key == 3 { 20. } else { 25. }], 1e-6));
+    }
+}
+
+#[test]
+fn split_return() { split_diagonal(false); }
+#[test]
+fn split_click() { split_diagonal(true); }
+
+fn no_outline(by_click: bool) {
+    let (mut cx, mut app, id) = open();
+    // Closing this gap needs a new outline ID. The free line needs none.
+    let json = app.s.doc.to_json().replace(r#""items": ["#, r#""next_outline_id": 9223372036854775806, "items": ["#);
+    app.s.doc = Document::from_json(&json).unwrap();
+    legs(&mut cx, &mut app);
+    let size = "36.0555 33.69";
+    let pointer = [-40., -30.];
+    hover(&mut cx, &mut app, pointer);
+    type_in(&mut cx, &mut app, size);
+    let preview = cue(&cx, &app);
+    let (sin, cos) = 33.69_f64.to_radians().sin_cos();
+    let want = [-60. + 36.0555 * cos, -40. + 36.0555 * sin];
+    assert!(!preview.status.contains("typed end joins"), "{}", preview.status);
+    assert!(near(preview.end.unwrap(), want, 1e-8));
+    if by_click { press(&mut cx, &mut app, pointer, false); }
+    else { return_in_field(&mut cx, &mut app, size); }
+    assert!(in_progress(&app) && !status(&cx, &app).contains("Joined"), "{}", status(&cx, &app));
+    finish(&mut cx, &mut app);
+    let doc = saved(&app);
+    let g = doc.sketch_geometry(id).unwrap();
+    let (_, b) = g.curves[2].1.ends().unwrap();
+    assert_ne!(b, 3);
+    assert!(near(crate::dimensions::lookup(&g.points, b).unwrap(), want, 1e-6), "{g:?}");
+    assert!(g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Length(3, v) if *v == 36.0555)));
+    assert!(g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Angle(_, 3, v) if *v == 33.69)));
+}
+#[test]
+fn refused_join_return() { no_outline(false); }
+#[test]
+fn refused_join_click() { no_outline(true); }
+
+fn settle(cx: &mut Cx, app: &mut App) {
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.input_is_held() {
+        assert!(std::time::Instant::now() < deadline, "waiting for the join worker");
+        app.handle_signal(cx);
+        app.replay_deferred_input(cx);
+        std::thread::yield_now();
+    }
+}
+
+#[test]
+fn worker_join() {
+    for origin in [false, true] {
+        for refused in [false, true] {
+            if origin && refused { continue; }
+            let (mut cx, mut app, id) = open();
+            if refused {
+                let json = app.s.doc.to_json().replace(r#""items": ["#, r#""next_outline_id": 9223372036854775806, "items": ["#);
+                app.s.doc = Document::from_json(&json).unwrap();
+            }
+            if origin { click(&mut cx, &mut app, [-30., -20.]); }
+            else { legs(&mut cx, &mut app); }
+            let path: Vec<_> = (1..=64).map(|i| Segment::Line { to: [i as f64, 65.] }).collect();
+            app.s.doc.sketch_add_path(id, [0., 65.], &path, &[]).unwrap();
+            let before = app.s.doc.revision();
+            let size = "36.0555 33.69";
+            type_in(&mut cx, &mut app, size);
+            assert!(cue(&cx, &app).status.contains("Will try to join"));
+            return_in_field(&mut cx, &mut app, size);
+            assert!(app.input_is_held());
+            settle(&mut cx, &mut app);
+            let receipt = status(&cx, &app);
+            assert_eq!(receipt.contains("Joined at"), !refused, "{receipt}");
+            assert_eq!(in_progress(&app), origin || refused, "{receipt}");
+            assert_eq!(before == app.s.doc.revision(), origin || refused);
+            if in_progress(&app) {
+                app.sketch_key(&mut cx, KeyCode::Escape, false);
+                settle(&mut cx, &mut app);
+            }
+            let doc = saved(&app);
+            assert_eq!(crate::features::sketch(&doc, id).unwrap().outlines.len(), usize::from(!origin && !refused));
+            let g = doc.sketch_geometry(id).unwrap();
+            let xy = |p| crate::dimensions::lookup(&g.points, p).unwrap();
+            let end = if origin { [0., 0.] } else { [-30., -20.] };
+            let start = [end[0] - 30., end[1] - 20.];
+            let (sin, cos) = 33.69_f64.to_radians().sin_cos();
+            let want = if refused { [start[0] + 36.0555 * cos, start[1] + 36.0555 * sin] } else { end };
+            assert!(g.curves.iter().any(|(_, c)| c.ends().is_some_and(|(a,b)|
+                near(xy(a), start, 1e-6) && near(xy(b), want, 1e-6) ||
+                near(xy(b), start, 1e-6) && near(xy(a), want, 1e-6)
+            )), "{receipt}");
+        }
+    }
+}
+
+#[test]
+fn join_limit() {
+    for gap in [0.0005, 0.0005001] {
+        let (mut cx, mut app, id) = open();
+        // Leave exactly this gap perpendicular to the typed side, without
+        // subtracting coordinates that would round the boundary down.
+        click(&mut cx, &mut app, [-10., gap]);
+        enter(&mut cx, &mut app, "10 0", false);
+        finish(&mut cx, &mut app);
+        let receipt = status(&cx, &app);
+        assert_eq!(receipt.contains("Joined at"), gap <= 0.0005, "{gap} {receipt}");
+        let g = saved(&app).sketch_geometry(id).unwrap();
+        assert_eq!(g.constraints.iter().any(|(_,c)| matches!(c, Constraint::Coincident(..))), gap <= 0.0005);
+    }
+}

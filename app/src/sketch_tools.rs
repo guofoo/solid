@@ -23,6 +23,7 @@ pub enum SketchTool {
 #[derive(Debug, PartialEq)]
 pub enum Effect {
     Preview,
+    CheckJoin,
     Add(Outline),
     Path { start: P2, segments: Vec<Segment> },
     Centreline(P2, P2),

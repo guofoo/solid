@@ -354,7 +354,7 @@ impl App {
                             self.s.prepare_typed_join(None, free);
                             let e = self.s.editor.as_mut().unwrap();
                             let effect = e.drawing.place_landed(point, reach, sketch_tools::Placement { point: None, free }, Vec::new(), Vec::new());
-                            if effect == Effect::Preview { e.drawing.clicked_at(point); }
+                            if matches!(effect, Effect::Preview | Effect::CheckJoin) { e.drawing.clicked_at(point); }
                             if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
                             self.drawing_effect(cx, effect);
                             continue;

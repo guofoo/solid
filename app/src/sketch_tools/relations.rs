@@ -463,15 +463,18 @@ impl Relations {
         let mut left = trial(self, &[])?.0;
         let mut note = String::new();
         for (length, direction) in std::mem::take(&mut self.join_sizes) {
-            let mut omitted = Vec::new();
+            let mut implied = Vec::new();
+            let mut refused = Vec::new();
             for size in std::iter::once(length).chain(direction) {
                 let n = self.inferred.len();
                 self.inferred.push(size);
-                let freedom = trial(self, &self.inferred[..n])?.0;
-                if freedom < left {
+                // A rejected size says nothing about the joint or the next size.
+                let solved = trial(self, &self.inferred[..n]);
+                if let Some((freedom, _)) = solved.filter(|&(freedom, _)| freedom < left) {
                     left = freedom;
                 } else {
                     self.inferred.pop();
+                    let omitted = if solved.is_some() { &mut implied } else { &mut refused };
                     omitted.push(match size {
                         DrawRelation::Length(..) => "length",
                         DrawRelation::Horizontal(_) => "horizontal direction",
@@ -480,9 +483,14 @@ impl Relations {
                     });
                 }
             }
-            match omitted.as_slice() {
+            match implied.as_slice() {
                 [one] => note.push_str(&format!(". The {one} follows from the join and was not added")),
                 [a, b] => note.push_str(&format!(". The {a} and {b} follow from the join and were not added")),
+                _ => {}
+            }
+            match refused.as_slice() {
+                [one] => note.push_str(&format!(". The {one} could not be held with the join and was not added")),
+                [a, b] => note.push_str(&format!(". The {a} and {b} could not be held with the join and were not added")),
                 _ => {}
             }
         }
@@ -996,6 +1004,7 @@ impl Drawing {
     }
 
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
+        if effect == Effect::CheckJoin { return self.check_join(doc, id); }
         let Some(draft) = self.completed.as_ref().filter(|d| !d.part_snaps.is_empty()) else {
             return self.commit_outline(doc, id, effect, &[]);
         };

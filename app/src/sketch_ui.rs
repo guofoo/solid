@@ -562,6 +562,9 @@ impl App {
                 let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
                 let end = if joins(on) { " and ends the line" } else { "" };
                 let target = words.strip_prefix("on ").unwrap_or(&words);
+                if e.drawing.join_needs_worker() {
+                    return format!("{status}. Will try to join {target}");
+                }
                 return format!("{status}. The typed end joins {target}{end}");
             }
             if e.drawing.typed_passes_the_start() {
@@ -627,7 +630,7 @@ impl App {
         let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
         let Some(e) = &mut self.s.editor else { return };
         let message = match effect {
-            effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
+            effect @ (Effect::CheckJoin | Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
                 // In a large sketch the drawing and its ties are solved on the sketch worker,
                 // as a dimension edit is (N-095); input is held until the answer.
                 if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
@@ -773,7 +776,7 @@ impl App {
         let e = self.s.editor.as_mut().unwrap();
         let effect = e.drawing.typed_with(text, alt);
         e.drawing.record_return(alt);
-        let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
+        let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview | Effect::CheckJoin);
         if cleared {
             self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
             e.drawing.set_field("");
