@@ -244,14 +244,14 @@ fn the_receipt_of_a_suppression_names_the_repeats_it_leaves_with_nothing_to_repe
     let enabled = round(&mut app, &mut cx).last().unwrap().0.clone();
     assert!(enabled.starts_with(&format!("{nh} enabled")) && !enabled.contains("repeat"), "{enabled}");
     let undo = history(&mut app, &mut cx, Command::Undo);
-    assert!(undo.starts_with(&format!("Undo edit to {nh}. 4 rows repeat nothing while {nh} is suppressed. ")), "{undo}");
+    assert_eq!(undo, format!("Undo edit to {nh}. 4 rows repeat nothing while {nh} is suppressed. Selected {nh}"));
     let redo = history(&mut app, &mut cx, Command::Redo);
     assert!(redo.starts_with(&format!("Redo edit to {nh}. ")) && !redo.contains("repeat"), "{redo}");
     history(&mut app, &mut cx, Command::Undo);
     let undo = history(&mut app, &mut cx, Command::Undo);
     assert!(undo.starts_with(&format!("Undo edit to {nh}. ")) && !undo.contains("repeat"), "{undo}");
     let redo = history(&mut app, &mut cx, Command::Redo);
-    assert!(redo.starts_with(&format!("Redo edit to {nh}. 4 rows repeat nothing while {nh} is suppressed. ")), "{redo}");
+    assert_eq!(redo, format!("Redo edit to {nh}. 4 rows repeat nothing while {nh} is suppressed. Selected {nh}"));
     history(&mut app, &mut cx, Command::Undo);
     // A row below one already off: what stands on it is already idle, named by the nearer row;
     // nothing is added, and the mark still names the nearer row.
