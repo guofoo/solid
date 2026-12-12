@@ -57,6 +57,8 @@ pub struct Drawing {
     typed_size: bool,
     /// A typed size hits a document point at its computed end, independent of the pointer.
     typed_join: Option<path::Join>,
+    /// What the last commit left out, also needed by a tool that commits the chain.
+    pub(crate) join_note: String,
     /// Each straight segment a click or a typed length made, by its index: the value the cue
     /// showed for it (`next::NextLine`), whose relation and sizes it is given (N-144).
     made: Vec<(usize, next::NextLine)>,

@@ -1045,34 +1045,35 @@ impl Drawing {
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
         let mut omissions = String::new();
         let message = self.commit_completed(doc, id, effect, links, &mut omissions);
-        if retained && !self.in_progress() {
+        if self.in_progress() { return message; }
+        self.join_note = omissions;
+        let receipt = if retained {
             let sk = crate::features::sketch(doc, id).unwrap();
             if typed_close && sk.outlines.len() > before && !message.contains("without automatic") && !message.contains("were dropped") {
                 // The receipt says what was added, as for the other ways of closing (sketch9).
-                let receipt = match message.strip_prefix("Path added") {
+                match message.strip_prefix("Path added") {
                     Some("") => "Added closed outline".into(),
                     Some(rest) => format!("Outline added{rest}"),
                     None => message,
-                };
-                return receipt + &omissions;
-            }
-            let kept = if sk.outlines.len() > before {
-                "Closed outline".to_owned()
-            } else if !sk.outline_marks().1.is_empty() {
-                sk.outline_warning().unwrap()
+                }
             } else {
-                "Kept as an open path. An outline must be closed to extrude".to_owned()
-            };
-            let kept = match joined {
-                Some(words) => format!("{words}. {kept}"),
-                None => kept,
-            };
-            if message.contains("without automatic") || message.contains("were dropped") {
-                return format!("{kept}. {message}");
+                let kept = if sk.outlines.len() > before {
+                    "Closed outline".to_owned()
+                } else if !sk.outline_marks().1.is_empty() {
+                    sk.outline_warning().unwrap()
+                } else {
+                    "Kept as an open path. An outline must be closed to extrude".to_owned()
+                };
+                let kept = match joined {
+                    Some(words) => format!("{words}. {kept}"),
+                    None => kept,
+                };
+                if message.contains("without automatic") || message.contains("were dropped") {
+                    format!("{kept}. {message}")
+                } else { kept }
             }
-            return kept + &omissions;
-        }
-        message
+        } else { message };
+        receipt + &self.join_note
     }
 
     fn commit_completed(&mut self, doc: &mut Document, id: ItemId, mut effect: Effect, links: &[DrawRelation], omissions: &mut String) -> String {

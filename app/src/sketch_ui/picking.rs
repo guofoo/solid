@@ -176,6 +176,7 @@ impl App {
                 if self.input_is_held() || self.s.editor.as_ref().is_none_or(|e| e.drawing.in_progress()) {
                     return true;
                 }
+                self.s.join_note = std::mem::take(&mut self.s.editor.as_mut().unwrap().drawing.join_note);
             }
         }
         let Some(e) = &mut self.s.editor else { return false; };

@@ -26,6 +26,12 @@ pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
 
 impl App {
     pub(crate) fn status(&mut self, cx: &mut Cx, text: &str) {
+        let note = std::mem::take(&mut self.s.join_note);
+        let receipt;
+        let text = if note.is_empty() { text } else {
+            receipt = join_status(&[text, note.trim_start_matches(". ")]);
+            &receipt
+        };
         self.publish_answer(cx, text, self.displayed_revision != self.s.doc.revision());
     }
 

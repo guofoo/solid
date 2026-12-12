@@ -389,3 +389,6 @@ fn axis_cell(end: P2, text: &str, axis: &str, held: bool, by_click: bool) {
     let &(key, _) = g.constraints.iter().find(|(_, c)| matches!(c, Constraint::Length(..))).unwrap();
     doc.sketch_set_dimension(id, key, 35.).unwrap();
 }
+
+#[path = "join_tests.rs"]
+mod joins;

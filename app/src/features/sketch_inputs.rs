@@ -15,6 +15,7 @@ impl State {
         }
         if e.drawing.in_progress() {
             let message = e.drawing.finish_chain(&mut self.doc, id);
+            self.join_note = std::mem::take(&mut e.drawing.join_note);
             if e.drawing.in_progress() {
                 return Err(message.unwrap_or_else(|| "Finish drawing the sketch before making the Hole.".into()));
             }
@@ -47,6 +48,7 @@ impl State {
                 return Err(format!("{name} has an unfinished outline. Close it before making the feature."));
             }
             let message = e.drawing.finish_chain(&mut self.doc, id);
+            self.join_note = std::mem::take(&mut e.drawing.join_note);
             if e.drawing.in_progress() {
                 return Err(message.unwrap_or_else(|| "Finish drawing the sketch before making the feature.".into()));
             }
