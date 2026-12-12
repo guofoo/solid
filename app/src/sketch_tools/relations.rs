@@ -69,7 +69,7 @@ enum CloseNote {
     Traded { side: usize, length: f64 },
     /// The direction was left out, the closing side already held, and the length was kept.
     Held,
-    /// The trial would have moved a point by a distance the user could read (N-182).
+    /// Squaring would have moved a point visibly or cost a length (N-182, N-191).
     NotSquared { start: P2, last: P2, axis: Axis },
 }
 
@@ -329,23 +329,27 @@ fn unsquared_receipt(start: P2, last: P2, axis: Axis) -> String {
 }
 
 /// What a close by Return did that no cue at the pointer said (N-164, N-168).
-#[derive(Clone, Copy, Debug, PartialEq)]
 enum CloseMade {
     /// The last corner moved from, to; the closing side squared along the axis.
-    Moved(P2, P2, Axis),
+    Moved {
+        from: P2, to: P2, axis: Axis,
+        squared: Effect,
+        /// A typed side swings only in trials that hold this direction (N-191).
+        swing: Option<DrawRelation>,
+    },
     /// The closing side, from the last corner to the first, lies off the axis and was not
     /// squared.
     NotSquared { start: P2, last: P2, axis: Axis },
 }
 
 impl CloseMade {
-    fn words(self) -> String {
+    fn words(&self) -> String {
         let n = crate::fields::show_number;
         let name = |axis| match axis { Axis::Horizontal => "horizontal", Axis::Vertical => "vertical" };
-        match self {
+        match *self {
             // A move that reads as nothing is made and not said (N-169, 3).
-            CloseMade::Moved(from, to, _) if reads_as_nothing(distance(from, to)) => String::new(),
-            CloseMade::Moved(from, to, axis) => format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {}",
+            CloseMade::Moved { from, to, .. } if reads_as_nothing(distance(from, to)) => String::new(),
+            CloseMade::Moved { from, to, axis, .. } => format!(". The last corner moved {} mm to ({}, {}) so that the closing side is {}",
                 n(distance(from, to)), n(to[0]), n(to[1]), name(axis)),
             CloseMade::NotSquared { start, last, axis } => format!(". {}", unsquared_receipt(start, last, axis)),
         }
@@ -479,6 +483,14 @@ impl SegmentDirections {
     }
 }
 
+/// Counts on the solved copy, including what the model actually kept.
+#[derive(Clone, Copy)]
+struct Trial {
+    freedom: usize,
+    ties: usize,
+    lengths: usize,
+}
+
 #[derive(Default)]
 struct Relations {
     inferred: Vec<DrawRelation>,
@@ -505,15 +517,15 @@ impl Relations {
     /// out here: the document's own answer and the fallback that keeps the snapped joints stand.
     ///
     /// At the close a direction outranks a typed length (N-157, ruling 1): when the closing side's
-    /// direction is left out, the trial is made once more with it kept and the typed length
-    /// chosen by gives_way left out. The trade must preserve freedom and ties.
+    /// direction is left out, except in a swing, try it once more with the typed length
+    /// chosen by gives_way left out. The trade must preserve freedom and ties (N-191).
     /// The receipt says which length,
     /// or that the closing side follows from the lengths. `trial_of` is also given the relations
     /// accepted so far, whose copy the edit may yet take (the others need not be kept).
     /// The last trial to hold the closing direction must also leave the sketch and the
     /// chain where they were drawn (N-182), whether or not a length gave way.
-    fn add_only_what_holds(&mut self,
-        trial_of: impl Fn(&Relations, &[DrawRelation]) -> Option<(usize, usize)>,
+    fn add_only_what_holds(&mut self, swing: Option<P2>,
+        trial_of: impl Fn(&Relations, &[DrawRelation]) -> Option<Trial>,
         stayed: impl Fn(&Chain, &[DrawRelation]) -> bool,
     ) {
         let Some(chain) = &self.chain else { return };
@@ -538,38 +550,52 @@ impl Relations {
             ..Relations::default()
         };
         let Some(mut left) = trial_of(&with(&chosen), &Relations::default()) else { return };
+        let mut closing = None;
         for &k in &asked {
             let kept = with(&chosen);
             chosen[k] = true;
-            match trial_of(&with(&chosen), &kept) {
-                Some((freedom, ties)) if freedom + 1 == left.0 || (freedom == left.0 && ties + 1 == left.1) => left = (freedom, ties),
+            let trial = trial_of(&with(&chosen), &kept);
+            if let Some(axis) = chain.closing_axis(self.inferred[k]) { closing = Some((k, axis, trial)); }
+            match trial {
+                Some(t) if t.freedom + 1 == left.freedom || (t.freedom == left.freedom && t.ties + 1 == left.ties) => left = t,
                 _ => chosen[k] = false,
             }
         }
-        let closing = asked.iter().find_map(|&k| chain.closing_axis(self.inferred[k]).map(|axis| (k, axis)));
-        if let Some((closing, axis)) = closing {
+        if let Some((closing, axis, both)) = closing {
             let mut traded = None;
-            if !chosen[closing] {
+            // A swing can give up only the pointer's direction. If the
+            // trial fails, keep the lengths and the original corner.
+            let mut refuse = !chosen[closing] && swing.is_some();
+            if !chosen[closing] && !refuse {
                 self.close = Some(CloseNote::Held);
                 if let Some(length) = self.trade(&chosen, axis) {
                     let kept = with(&chosen);
                     let mut swap = chosen.clone();
                     swap[closing] = true;
                     swap[length] = false;
-                    if trial_of(&with(&swap), &kept) == Some(left) {
-                        chosen = swap;
-                        let DrawRelation::Length(side, mm) = self.inferred[length] else { unreachable!() };
-                        self.close = Some(CloseNote::Traded { side, length: mm });
-                        traded = Some(length);
+                    let trade = trial_of(&with(&swap), &kept);
+                    if let Some(t) = trade.filter(|t| t.freedom == left.freedom && t.ties == left.ties) {
+                        // N-191. At tangency the two freedoms can read alike
+                        // even though a length is independent. When the trial
+                        // with both solved, require it to have left out a size
+                        // as implied. With inconsistent rounded sizes only
+                        // the trial without the direction holds all lengths.
+                        refuse = both.is_some_and(|held| t.freedom > held.freedom || held.lengths >= left.lengths);
+                        if !refuse {
+                            chosen = swap;
+                            let DrawRelation::Length(side, mm) = self.inferred[length] else { unreachable!() };
+                            self.close = Some(CloseNote::Traded { side, length: mm });
+                            traded = Some(length);
+                        }
                     }
                 }
             }
-            // On a visible move, take the previous trial without the closing
+            // On refusal, take the previous trial without the closing
             // direction. It still has every typed length.
-            if chosen[closing] && !stayed(chain, &with(&chosen).inferred) {
+            if refuse || (chosen[closing] && !stayed(chain, &with(&chosen).inferred)) {
                 chosen[closing] = false;
                 if let Some(length) = traded { chosen[length] = true; }
-                let last = chain.corners[chain.corners.len() - 2];
+                let last = swing.unwrap_or(chain.corners[chain.corners.len() - 2]);
                 self.close = Some(CloseNote::NotSquared { start: chain.corners[0], last, axis });
             }
         }
@@ -679,6 +705,21 @@ impl Relations {
             .collect::<Vec<_>>()
             .join(", ")
     }
+}
+
+/// Even when no new relation is counted, a closing click needs to say
+/// if the trial overruled its cue.
+fn added(name: &str, summary: &str, note: &str, moved: &str) -> String {
+    let mut what = if !summary.is_empty() {
+        format!("{name} added: {summary}")
+    } else if name == "Outline" {
+        "Added closed outline".into()
+    } else {
+        format!("{name} added")
+    };
+    what.push_str(note);
+    what.push_str(moved);
+    what
 }
 
 impl Drawing {
@@ -876,7 +917,7 @@ impl Drawing {
     /// nothing to move, and the relations are made again from the moved outline; otherwise the
     /// closing side's direction is left out and no corner moves. What was done, for a close by
     /// Return to say.
-    fn square_the_close(&self, effect: &mut Effect, plan: &mut Relations, links: &[DrawRelation]) -> Option<CloseMade> {
+    fn square_the_close(&self, effect: &Effect, plan: &mut Relations, links: &[DrawRelation]) -> Option<CloseMade> {
         let end = |s: &Segment| match *s { Segment::Line { to } | Segment::Arc { to, .. } => to };
         // The closing side's index, `n`: the Line's outline draws it after its last segment; the
         // Path tool's closing click adds it as the last segment, a line to the first corner.
@@ -911,11 +952,17 @@ impl Drawing {
         let mut corners = vec![*start];
         corners.extend(segments[..n].iter().map(end));
         let lever = self.closing_lever(&corners, |i| matches!(segments[i], Segment::Line { .. }), axis, false);
+        let swing = before.length.map(|_| plan.inferred[k]);
         match close_square(*start, last, axis, tied, Some(before), lever) {
             CloseSquare::Already => None,
             CloseSquare::Moves(moved) => {
-                if let Segment::Line { to } = &mut segments[n - 1] { *to = moved; }
-                Some(CloseMade::Moved(last, moved, axis))
+                let mut segments = segments.clone();
+                segments[n - 1] = Segment::Line { to: moved };
+                let squared = match effect {
+                    Effect::Path { .. } => Effect::Path { start: *start, segments },
+                    _ => Effect::Add(Outline::Path { start: *start, segments }),
+                };
+                Some(CloseMade::Moved { from: last, to: moved, axis, squared, swing })
             }
             CloseSquare::Not => {
                 plan.inferred.remove(k);
@@ -1067,7 +1114,7 @@ impl Drawing {
         message
     }
 
-    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, mut effect: Effect, links: &[DrawRelation]) -> String {
+    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
         let Some(draft) = self.completed.take() else { return "No drawing in progress".into() };
         if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
             self.restore_draft(*draft);
@@ -1095,13 +1142,14 @@ impl Drawing {
             }
         }
         let mut plan = draft.relations(&effect);
-        let moved = draft.square_the_close(&mut effect, &mut plan, links);
-        if matches!(moved, Some(CloseMade::Moved(..))) {
-            plan = draft.relations(&effect);
+        let moved = draft.square_the_close(&effect, &mut plan, links);
+        // N-191: the trial without a swing's closing direction is the fallback.
+        // Make it with the original corner so taking that copy undoes the move too.
+        let mut swing = None;
+        if let Some(CloseMade::Moved { squared, from, swing: direction, .. }) = &moved {
+            plan = draft.relations(squared);
+            swing = direction.map(|_| *from);
         }
-        // A close by Return has no cue at the pointer: its receipt is where a move, or a side
-        // left unsquared, is said (N-164, 1; N-168, 1). The closing click's cue said it before.
-        let moved = moved.filter(|_| !self.completed_by_click).map(CloseMade::words).unwrap_or_default();
         if let Effect::Add(Outline::Rect { size, .. }) = effect {
             draft.rectangle_sizes(size, &mut plan.inferred);
         }
@@ -1130,7 +1178,11 @@ impl Drawing {
             Effect::Point(_) => "Point",
             _ => "Outline",
         };
-        let insert = |doc: &mut Document, plan: &Relations| match &effect {
+        let geometry = |plan: &Relations| match &moved {
+            Some(CloseMade::Moved { squared, swing, .. }) if swing.is_none_or(|r| plan.inferred.contains(&r)) => squared,
+            _ => &effect,
+        };
+        let insert = |doc: &mut Document, plan: &Relations| match geometry(plan) {
             Effect::Path { start, segments } => doc.sketch_add_path(id, *start, segments, &plan.inferred).map(|_| ()),
             Effect::Add(o) => {
                 let outline =
@@ -1154,12 +1206,14 @@ impl Drawing {
         // the edit takes the one that solved the relations it stores, in their order, from the
         // same document: the same computation, not made again (N-156).
         let tried = std::cell::RefCell::new(Vec::new());
-        plan.add_only_what_holds(|trial, kept| {
+        plan.add_only_what_holds(swing, |trial, kept| {
             let mut copy = doc.build_snapshot();
             #[cfg(test)]
             EDITS.with(|c| c.set(c.get() + 1));
             insert(&mut copy, trial).ok()?;
-            let ties = crate::features::sketch(&copy, id)?.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
+            let constraints = &crate::features::sketch(&copy, id)?.constraints;
+            let ties = constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
+            let lengths = constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::Length(..))).count();
             let freedom = copy.sketch_state(id)?.freedom;
             // The edit takes the copy of the relations kept so far or this one: the two held.
             let mut tried = tried.borrow_mut();
@@ -1167,13 +1221,17 @@ impl Drawing {
             tried.push((trial.inferred.clone(), copy));
             #[cfg(test)]
             HELD.with(|c| c.set(c.get().max(tried.len())));
-            Some((freedom, ties))
+            Some(Trial { freedom, ties, lengths })
         }, |chain, selected| {
             let tried = tried.borrow();
             let Some((_, copy)) = tried.iter().find(|(r, _)| r == selected) else { return false };
             crate::features::sketch(doc, id).zip(crate::features::sketch(copy, id))
                 .is_some_and(|(before, solved)| chain.stayed(before, solved))
         });
+        // A click already had a cue. Both ways of closing must say when
+        // the trial overruled it, without also reporting a move we undid.
+        let moved = moved.as_ref().filter(|_| !self.completed_by_click && !matches!(plan.close, Some(CloseNote::NotSquared { .. })))
+            .map(CloseMade::words).unwrap_or_default();
         let summary = plan.summary();
         let before = crate::features::sketch(doc, id).map(|sk| sk.constraints.clone()).unwrap_or_default();
         let solved = tried.into_inner().into_iter().rev().find(|(relations, _)| *relations == plan.inferred && take_a_trial());
@@ -1214,9 +1272,7 @@ impl Drawing {
             .and_then(|curve| doc.sketch_curve_name(id, curve));
         let note = plan.close.map(|note| format!(". {}", note.words(&plan, doc, id, line))).unwrap_or_default();
         match result {
-            Ok(()) if !summary.is_empty() => format!("{name} added: {summary}{note}{moved}"),
-            Ok(()) if name == "Outline" => format!("Added closed outline{note}{moved}"),
-            Ok(()) => format!("{name} added{note}"),
+            Ok(()) => added(name, &summary, &note, &moved),
             Err(reason) => {
                 // Sketch-local allocation fails before the solver runs. Refuse the whole edit.
                 let reason = if summary.is_empty() || reason == "No sketch ids left." {
