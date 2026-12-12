@@ -1,0 +1,89 @@
+`points1`, round 4: two things in one round. Your repairs of A and B were read and run by review AO on a trial merge with your head `49ecc15d`, and **both hold** (on the window by Return and click; 40 of 124 cells fail without A; all six tests fail without B; every changelog sentence true; no loss of work, no wrong part or number). **One finding is left, in the way A was repaired, and another branch has merged into `main` in the file where you work.** Same branch, same worktree (/Users/edwardtan/git/solid-new/.worktrees/v016), same rules; they are repeated at the end.
+
+The reviewer's report, read-only for you: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-ao-points1-third-read.md and `review-ao-points1-third-read-working-notes.md` beside it.
+
+## Part 1: merge `main` and resolve against `close2`
+
+`close2` merged into `main` this morning (`1c7790d3`). `git merge main` conflicts in `app/src/sketch_tools/relations.rs`. You wrote one side; this is the other side:
+
+- `Relations::add_only_what_holds` is now `(&mut self, swing: Option<P2>, trial_of: impl Fn(..) -> Option<Trial>, holds: impl Fn(&Chain, &[DrawRelation], Option<usize>) -> bool)`, and a trial is a `Trial { freedom, ties }` where you read a tuple's `.0`. `swing` and `holds` have to be threaded through `choose_sizes`.
+- `Chain::length_follows` decides whether a typed length may be traded for the closing direction: it drags each free point connected to the chain (new file `trade_component.rs`, the walk over relation kinds) once along each axis, within a budget of 64 solver calls; over 32 connected free points it declines and the receipt says "was not squared". Decisions N-213 and N-220 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md on `main`; its tests are `close_tests.rs` and `trade_tests.rs`, and some of them count solver calls exactly.
+- `close2`'s promise, which your side must not break: when a chain closes, no corner moves by an amount that shows at three decimals, but the last corner where the tool moves it alone and says so; a typed length gives way only where no freedom of the sketch as committed without it changes it.
+
+**What the resolution has to keep, each shown by a cell or a run:**
+1. Every test of both sides passes with no expectation changed. If one of `close2`'s exact count cells would change, stop and say which and why before changing it: a chain that joins nothing must make exactly the solver calls it makes on `main`.
+2. The order stays as ruled (decision N-219): the close's automatic directions and its trade first, then the joined side's sizes. Adding a size afterwards can only take freedoms away, so a trade already made stays true; **but `close2`'s check that the corners are held (`holds`) must judge the relations that are finally committed, the joined side's sizes among them**, or you show by cells that a joined side's sizes cannot move a corner (they are the lengths and directions the joined geometry already has: say to how many decimals, since B's cause was a rounding to six).
+3. A chain with a joined side that closes (by click, by Return, by a typed length), with and without a trade: the corners where drawn to three decimals, what is stored, what is said, the volume against a hand figure.
+4. A join onto a **free** point brings that point's mechanism into the chain's component, so the budget can be passed sooner and a trade declined: one cell each side of the limit, and a sentence in the changelog.
+5. Both checks assume the chain's sides are the curves appended in drawing order: say whether a join that ends the line on an existing point keeps that true.
+
+Review AO's list of what this meeting needs is section 7 of /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-ao-points1-second-read-working-notes.md ; points 4 and 5 above and "the exact count cells move with any added trial" are what `close2`'s reviewer added to it.
+
+## Part 2: finding C, an earlier chain's note said again on an act that committed nothing
+
+Steps on the hidden window: legs `30 0`, `20 90`, Escape; Line from (-60,-40), `36.0555 33.69` Return (the note is said, rightly). With Line still on, click (20,20), then press Rib: "Dropped the line because it had no complete segment. The length and angle follow from the join and were not added". Hole and Sweep do the same. With Undo between the join and the click, the note of a chain that no longer exists is said.
+
+Cause as the reviewer read it: `Drawing::join_note` is set at a commit and not cleared when it is said; `sketch_inputs.rs` lines 18 and 51 take it whether or not `finish_chain` committed anything; and `App::status` appends whatever is pending to the next status, whoever writes it.
+
+**Ruling: the note is not state. It is part of what a commit returns, and it is said by the code that says that commit's receipt, once.** Take out `State::join_note`, `Drawing::join_note` as a field that outlives the commit, and the lines in `App::status` that append it: a status must not be changed by what an earlier command left behind. `finish_chain` (or what it calls) hands its caller what was committed and what the join left out; a command that replaces the receipt with its own words (Hole, Sweep, Rib, a feature, Coincident, Finish Sketch) puts the note into those words itself, from that return value, and only when a chain was committed by this act. Clearing the pending string in the two places the reviewer found is not the repair: the next place that forgets would say it again.
+
+Cells, generated from your list of exits (the 124's list): for each exit, (a) the chain with a joined side is committed by it: the note is in that act's words, once; (b) **a joined chain was committed earlier and this act commits nothing** (a one-corner line dropped, no line in work, a refusal): no note; (c) the same with Undo between; (d) two joined chains in a row with different omissions: each act says its own. Rule-out: with the old pending note put back, (b) and (c) fail on their words.
+
+## The changelog
+
+What part 1 adds (point 4's sentence, and anything of `close2`'s piece that a joined side changes). Nothing about C: it never shipped. A commit of its own; the piece stays under the version where it is.
+
+## Runs, on your final head
+
+- `CARGO_BUILD_JOBS=4`, `RUST_TEST_THREADS=4` on every cargo command and script.
+- `cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings` under `/usr/bin/time -p` (the three modules listed as not run; with part 2 done `App::status` is as on `main`, so they cannot see this branch at all: confirm that with `git diff main -- app/src/refresh.rs` being empty).
+- The engine's whole crate (`close2` changed it; your merge brings it in): `cargo test --release --offline -p solid-engine`.
+- `cargo test --release --offline -p solid-model --test opens_as_main --test sketch_file_roundtrip`.
+- `tools/gate/demos.sh`.
+- A, B and C replayed on the hidden window; one closing chain with a joined side and a trade.
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/points1/report4.md and give as your final message, at most 300 words: how the conflict was resolved and what each of the five points shows; whether any count cell moved; where the note now travels and what was taken out; the cells by name and what fails with the pending note back; the runs with their figures; what you did not run; the head. **The cut of v0.34.3 is today at 16:00 and this branch is in it if a clean read of this round is done before then: that is for your ordering (part 1 first, since it decides whether the branch can merge at all), not a reason to hand back anything unproven.** This is the third repair round on what a join stores and says; if a fault of that kind is found after it, the work goes to an engineer who starts fresh (AGENTS.md).
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start (the owner has a window of their own open). Never press
+  Open, Import STEP, Save As, Export STL or Export STEP in a window (they open the system's
+  file panel on the owner's screen); never Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195). The machine is shared with up to four other workers: one heavy run at a
+  time; narrow tests while you work; the long run once, on the final head. A long run is
+  waited for in the foreground; nothing of yours is left running when you end, and nothing
+  is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.

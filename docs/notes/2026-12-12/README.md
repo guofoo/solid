@@ -355,3 +355,17 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `report.md`, `codex.log` in `codex/testtime1/`. Hands back by 15:30.
 - **At work, five:** `port1`, review AO (Opus); `arc1` round 2, review AL, `testtime1`
   (Codex).
+
+## State at 10:10 by the clock: review AO's third read of `points1` in, one finding (N-222); round 4 merges `main` and repairs it
+
+- **Review AO, third read** (Opus; 09:44 to 10:07): `review-ao-points1-third-read.md`,
+  `review-ao-points1-third-read-working-notes.md`. A and B hold. Finding C: an earlier
+  chain's note is said again by Rib, Hole or Sweep on an act that committed nothing.
+- **N-222:** the note is part of what a commit returns, not state; the pending strings and
+  the hook in `App::status` come out.
+- **`points1`, round 4:** the Codex session resumed at 10:09 in `.worktrees/v016` (my
+  task `b6h3gn8mj`; `points1-codex-followup-3.txt`; outputs `last4.txt`, `report4.md`,
+  `codex4.log` in `codex/points1/`): part 1 merges `main` and resolves against `close2`
+  in `relations.rs`, part 2 repairs C. Fourth read: review AO.
+- **At work, five:** `port1` (Opus); `arc1` round 2, review AL, `testtime1`, `points1`
+  round 4 (Codex). One Opus, four Codex: the reads that follow are Opus's.
