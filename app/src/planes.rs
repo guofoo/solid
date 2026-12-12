@@ -38,7 +38,7 @@ pub(super) fn params(plane: &ReferencePlane) -> Vec<(&'static str, String)> {
     };
     vec![
         ("From", origin.into()),
-        ("Distance", show_number(plane.offset)),
+        ("Distance", crate::fields::field_number(plane.offset)),
     ]
 }
 

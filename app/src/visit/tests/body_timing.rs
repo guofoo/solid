@@ -349,6 +349,10 @@ fn cell(
     until(&mut cx, &mut app, "queued press", |app| {
         !app.input_is_held()
     });
+    // Fillet and Chamfer open on a selected part and ask; Return takes every edge (smalls1 item 1).
+    if matches!(tool, Tool::Fillet | Tool::Chamfer) && app.s.feature_pick.is_some() {
+        app.feature_pick_key(&mut cx, KeyCode::ReturnKey);
+    }
     if tool == Tool::Mirror && app.s.mirror_waiting() {
         app.mirror_chosen(&mut cx, Some(Plane3::Yz));
     }

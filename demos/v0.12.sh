@@ -493,7 +493,7 @@ PY
 )
 click $(iso_xy $boss_face)
 expect_status "Section on face"
-[ "$(field 0)" = Face ] && [ "$(field 1)" = 8.202 ] || fail "the 25° face plane fields are $(field 0) | $(field 1)"
+[ "$(field 0)" = Face ] && [ "$(field 1)" = 8.201903 ] || fail "the 25° face plane fields are $(field 0) | $(field 1)"
 park
 frame section-on-face
 set -- $(pixels cap section-on-face)

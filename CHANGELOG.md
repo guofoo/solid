@@ -8,6 +8,50 @@ The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst f
 sketch that calls an edge of the part "gone". No new command. Each piece below is read and
 run on its branch by an engineer who did not write it before it merges (decision N-101).
 
+**The properties panel, edge picks and sketch feedback** (smalls1, by-hand sessions 11 and 12,
+decisions N-157, N-166 and N-178)
+
+- With a part or a feature row selected, Chamfer and Fillet wait for edges. The prompt names the
+  part that Return will act on. For example, "Chamfer: click the edges. Return takes every edge
+  of Part 1". Escape cancels without an undo step. Already selected edges are used immediately.
+  A face selected first still leaves the tool waiting for edges.
+- A healthy plane or sketch no longer suggests a repair. Use Pick stays available to move a
+  sketch from a base plane onto a face. A failed row with a lost pick keeps its repair advice.
+  The engine identifies failures by kind, so a Hole that removes the entire body asks for a
+  smaller diameter, and an oversized Chamfer asks for a smaller size. An unclassified failure
+  still gets pick advice where the row accepts a new pick. This can suggest a pick even when
+  the problem is a size.
+- Length and angle fields show up to six decimal places without trailing zeros. Depths of
+  20.00002 and 19.9996 now look different. A sketch dimension's Value keeps all its digits.
+  The field table exercises the formatters. Additional tests read the inputs for ordinary and
+  attached placement, a sketch point, section Offset and Hole coordinates. They check the
+  worker's reply and the panel refresh separately. Restoring the old formatting at the sites
+  in review AJ's diff fails all nine panel tests. The radius and section demos now expect
+  12.34567 and 8.201903 respectively.
+- On a round face, the Hole's Angle field and its explanation agree. A pick whose maker is
+  unknown is described by its part or cleared once the tool consumes it. The part panel omits
+  the last row's hole count. Counts stay on the rows because a repeat can include its seed.
+- A sketch reports displaced centrelines and the reference geometry a typed dimension moved.
+  This includes the centre of a circle or arc when its radius or diameter changes, the second
+  point of a distance and the reference line for an angle or a distance or diameter to a line.
+  The advice to Fix appears only when the moved geometry still has a freedom. Corners use the
+  length format. A finished sketch counts centrelines separately from paths.
+- The status tests compare combination and repeat warnings with the tree and row panels as
+  answers arrive (N-175). Selecting a short Hole row gives its count once without repeating
+  its name. Four and five Unions whose bodies are apart show the first three warnings and
+  count the rest. A Mirror coincident with its seed reports that the copies add no material.
+  The enclosure's original D cases have full counts. A new D case checks that New's question
+  stays alone while Hole 1 reaches 4 of 5. The sketch cue beside a short count also checks
+  that hold.
+
+Known limits remain. A clicked position can show all six decimals. A length edit reports moved
+centrelines only. Drawn corners can move silently, even on another side of the profile. A feature Mirror
+stays beside its seed so it repeats the intended feature (N-050). The earlier investigation
+could not reproduce the extra Undos for a dimension edit. Relation names in sketch receipts
+can still differ from the panel. With a part's last row selected, Fillet's panel says
+"Picked: Hole 1" where Return then rounds every edge of that part (found by the review of
+this piece, 2026-12-11; the part and its volume are right).
+
 **Closing a sketch keeps the corners where you drew them** (close2, N-182 and N-191)
 
 - When Line or Path closes on its first corner, no corner moves by an amount that shows
@@ -1044,6 +1088,21 @@ New from the session, not repaired:
   edge, a drag in the Line tool, a radius on a free arc, "Fix it", "Solving sketch", the
   Corners digits, a curve redrawn, the draft's preview; the sketch's Mirror, Trim, Shell,
   Sweep and Loft.
+
+Found on 2026-12-11 after the grade below was given, by the independent review of the next
+release's repair of the close (`close2`, decision N-191). It is not in this entry's known
+problems, and four reads of `close1` did not find it:
+
+- **A typed length is dropped at a close under a false sentence.** In a sketch on Front,
+  Line from (80, -30): type 35 to the right, 42.135 up and 5 to the left; hold Alt, point
+  one to four pixels above the row on which the next side would lie level (in the
+  review's window (300, 409) or (300, 406), the row being 410), type 30, and close with
+  Return. The receipt says "The length of Line 4, 30 mm, follows from the close and was
+  not added". It does not follow: the sketch then has three degrees of freedom (two with
+  the pointer exactly on the row, where the length is kept), and with Length 2 set to 50
+  Line 4 measures 30.257 mm and leans 7.5 degrees. The reviewer's and the engineer's
+  replays on this build agree on these figures. The grade stands as it was given; this
+  is counted against the next release if it is not repaired there.
 
 **Architect's grade, given on 2026-12-11 at 15:34 on this release: 81 of 100** (90
 passes; decision N-046). The grades before it: 75 on v0.34.1, 76 on v0.34, 83 on v0.33.5,

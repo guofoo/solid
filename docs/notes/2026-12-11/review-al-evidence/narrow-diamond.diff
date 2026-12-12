@@ -1,0 +1,11 @@
+--- crates/engine/src/edge_match.rs
++++ crates/engine/src/edge_match.rs
+@@ -275,7 +275,7 @@
+     for end in &name.ends {
+         let told: Vec<&SurfaceName> = end.iter().filter(|f| !name.faces.contains(f)).collect();
+         if told.is_empty() || told.iter().any(|f| (cx.at_end)(i, f)) { continue; }
+-        let gone = cx.makers.is_some_and(|m| told.iter().all(|f| !m.makes(f)));
++        let gone = cx.makers.is_some_and(|m| told.iter().any(|f| !m.makes(f)));
+         if gone { &mut out.gone } else { &mut out.elsewhere }.extend(told.into_iter().cloned());
+     }
+     out

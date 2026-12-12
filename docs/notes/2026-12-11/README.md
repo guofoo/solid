@@ -204,3 +204,109 @@ their start, and it reset on the 11th at 13:00.
   corrections of v0.34.2's entry when those figures are in.
 - **At work, five:** `refgone2`'s engineer (Opus, whole runs), review AL (Codex),
   `close2`'s engineer (Codex), `port1` (Opus), review AN (Opus).
+
+## State at 21:56 by the clock: `refgone2` handed back; review AL not clean on three faults (N-192); the branch is back with its engineer
+
+- **`refgone2`'s engineer** (Opus 5.5) handed back about 21:45: `refgone2-handback-opus.md`.
+  Head `899ff6dd`; its word: model 857, engine 458, app 1,090, 34 demos, 39 volumes, all
+  on the v0.34.2 platform.
+- **Review AL** (Codex, on `bde1c82d`): `review-al-refgone2-codex.md` is its report as it
+  stood at 21:24; its run was still replaying two demos (a missing fixture and a changed
+  click in its own copy, by its own account). The final text replaces this file when the
+  run ends. Five findings: two stored picks found as one edge are counted twice and saved
+  as one name twice; a capital letter changes a row's name in the notice (and in
+  `status_lost`, which v0.34.2 has too); Delete is silent about a Chamfer on a rim that
+  stays split (this branch's own regression); the notice is cut short at 1320 x 900 (the
+  layout's, `smalls2`); two sentences of the changelog.
+- **N-192:** the rulings. **Follow-up to the engineer:** `refgone2-followup-1.md`, sent by
+  a message at 21:55 to the same agent (`a6f3a2c24e8ac7c64`). The second read goes to the
+  same Codex session (`01a26753-3271-7eb2-8314-044bb9b67b2f`, by `codex exec resume`
+  once its run has ended), and covers the four hand-over items with the repairs.
+- **`port1`:** its whole suite still running (its log last written 21:54); one file
+  changed and not committed (`crates/engine/src/sketch/solver.rs`).
+- **At work, five:** `refgone2`'s engineer (Opus, second round), review AL (Codex, ending),
+  `close2`'s engineer (Codex, second round), `port1` (Opus), review AN (Opus). The next
+  free place goes to `points1` on Codex (brief `points1-brief.md`).
+
+## State at 22:01 by the clock: `close2`'s second round handed back; the second read is with reviewer AM
+
+- **`close2`'s Codex engineer** ended its second round at 21:56 (exit 0):
+  `close2-handback-codex-2.md`, its replays `close2-round2-replays.md`. Head `b2b374a1`
+  (code `6b9ad666`). Its word: at AK-3's rows and at rows 406 and 409 the close is now
+  not squared, nothing moves, every typed length is kept (three freedoms, Line 4 still
+  30 mm after Length 2 to 50); app 1,087, 34 demos, file tests 3 and 7.
+- **What I read in it and have not ruled:** the changelog's own first example (30 right,
+  40 up, Alt and 30 towards (0, 40.007)) is now "was not squared", while the cue still
+  says the last corner moves 0.007 mm to (0, 40). The cue announcing what the commit
+  does not do is listed as a known limit "on any chain". Whether "commit what the cue
+  says" (swing to where the circle touches, keep every typed length, square) is the
+  better answer at those rows is mine to rule after the second read: question 6 to the
+  reviewer measures what a designer gets who adds Vertical by hand.
+- **The second read:** reviewer AM (the same Opus agent `a00fd75ecb317e78b`, by a message
+  at 22:01; worktree `.worktrees/reviewA`, to be moved to `b2b374a1`). Seven questions,
+  in my message (N-191 on the grid; the 12 changed expectations; no true older answer
+  changed; the rule-outs; the cue; the step aside; its findings 2 and 3).
+- **v0.34.2's changelog:** the false trade added under its corrections, with the figures
+  the reviewer and the engineer both measured on the tagged build.
+- **`points1`:** branch made in `.worktrees/v016` from `main`; its Codex prompt is
+  `points1-codex-prompt.txt`. Not started: it waits for review AL's run to end.
+- **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex, ending), `port1`
+  (Opus), review AN (Opus), review AM's second read (Opus).
+
+## State at 22:31 by the clock: review AL ended (not clean, as ruled in N-192; two gaps in the tests added); `points1` started on Codex
+
+- **Review AL** ended at 22:30 (exit 0, its worktree clean, nothing of its left running):
+  `review-al-refgone2-codex.md` is now its final report with its last message;
+  `review-al-evidence/` holds the parts (as `.solid.unchecked`), its tests and its narrow
+  changes. The five findings stand as ruled (N-192). New at the end, two gaps in the
+  tests and no fault of the build: the failed-Chamfer guard is held by no test of its
+  own, and one face remaining at an end that two faces make is held by none. Both sent
+  to the engineer at 22:31 as an addition: a cell each, shown failing under the reviewer's
+  narrow change. Its second read (the four hand-over items with the repairs) is by
+  `codex exec resume` of session `01a26753-3271-7eb2-8314-044bb9b67b2f`.
+- **`points1`** (v0.34.4, N-188): a Codex engineer on `gpt-6.3-astra`, high effort,
+  started at 22:31 in `.worktrees/v016` on the branch `points1` (my task `bhjom7kyr`;
+  session `01a268f3-0811-7b12-8f51-0b18b88565ce`; folder `codex/points1/` in the scratchpad).
+- **Seen and not touched:** a `solid` window the owner started from their own terminal at
+  20:34 in the main checkout (`samples/plate.solid`).
+- **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AN (Opus),
+  review AM's second read (Opus), `points1` (Codex). `arc1` (Codex, prompt
+  `arc1-codex-prompt.txt`, worktree `.worktrees/v017`) takes the next free place.
+
+## State at 23:29 by the clock: review AN clean, `smalls1` merged (N-193); v0.34.3 is cut on 12-12 at 16:00; `arc1` started on Codex
+
+- **Review AN** (Opus 5.5) handed back clean on `988cc161`: `review-an-smalls1.md`, word
+  for word. One small thing left and said in the changelog piece (Fillet's panel with a
+  part's last row selected).
+- **The merge:** `14d94b98` on `main`, made in the `gate` worktree (which now stands at
+  it). The merged tree is the reviewed head in everything but the changelog, the README
+  and `docs/`; the reviewer's runs stand for it; nothing was run again by me.
+- **N-193:** the merge, and the timebox: v0.34.3 is cut on 2026-12-12 at 16:00 with what
+  is merged after a clean review by then.
+- **Open branches after the merge:** `refgone2` conflicts in `health_table.rs`,
+  `crates/engine/src/part_reference.rs` and the changelog: its engineer was told at 23:27
+  to merge `main` before its whole runs and how (N-069). `close2`: the changelog only.
+  `port1`: nothing. `points1` (started before the merge) merges `main` at its hand-back.
+- **`arc1`** (v0.34.4, N-188): a Codex engineer on `gpt-6.3-astra`, high effort, started
+  about 23:28 in `.worktrees/v017` on the branch `arc1`, at `main` with `smalls1` in it
+  (my task `bn2me6r2y`; session `01a26927-3033-79d1-afaa-47106c6c2066`; folder
+  `codex/arc1/`; prompt `arc1-codex-prompt.txt` as sent).
+- **At work, five:** `refgone2`'s engineer (Opus), `port1` (Opus), review AM's second read
+  of `close2` (Opus), `points1` (Codex), `arc1` (Codex). Free worktrees: `reviewB`,
+  `audit` (kept for review AL's second read), `v018`, `v019` (the branch `smalls1` is
+  merged), `tester`, `fixhist`.
+
+## State at 23:34 by the clock: the port's whole suite ended (13 failures, seven new rows); ruled as N-194
+
+- **`port1`'s engineer** reported at about 23:30: on `2528fb2a`, 16:53 to 23:28, 2,487 passed,
+  13 failed, 8 ignored (the old platform: 2,500, 0, 8). Six failures are rows 1 to 7;
+  seven are new, rows 8 to 14. Its table as it stood: `port1-differences-at-2340.md`.
+- **N-194:** rows 10, 11 and 12 are repairs in the engine (their tests unchanged); row 1
+  is judged relation by relation after row 12's repair; rows 8 and 9 (two volumes
+  written three places coarser) are not accepted until the cause of the bound is known;
+  row 13 (a) waits for a probe, 13 (b) and 14 accepted on conditions. Sent to the
+  engineer by a message at 23:34.
+- **The port and the cut:** with five repairs and two open judgements it is unlikely to
+  merge by 12-12 16:00; v0.34.3 is then tagged on the copy of the old platform (N-187 (4)).
+- **At work, five:** as before (`refgone2`'s engineer, `port1`, review AM's second read,
+  `points1`, `arc1`).

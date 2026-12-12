@@ -1,0 +1,11 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -195,7 +195,7 @@
+         let length = millimetres(end.length);
+         let (done, now) = match &item.kind {
+             Kind::Fillet { .. } if built => (format!("it is rounded from end to end, {length} mm"), " now"),
+-            Kind::Chamfer { .. } if built => (format!("it is bevelled from end to end, {length} mm"), " now"),
++            Kind::Chamfer { .. } if true => (format!("it is bevelled from end to end, {length} mm"), " now"),
+             Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Sketch(_) => (format!("the edge is {length} mm now"), ""),
+             _ => return None,
+         };

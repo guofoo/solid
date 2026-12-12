@@ -64,7 +64,7 @@ const RADIUS: f64 = 2.;
 const SIZE: f64 = 1.;
 const THICKNESS: f64 = 2.;
 mod radial_hole;
-pub(crate) use radial_hole::{coordinate as cylinder_coordinate, edit_position as edit_cylinder_hole_position};
+pub(crate) use radial_hole::edit_position as edit_cylinder_hole_position;
 
 const DIAMETER: f64 = 5.;
 /// What a Hole's Depth list shows for a hole through the part.

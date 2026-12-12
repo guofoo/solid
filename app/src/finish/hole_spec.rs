@@ -10,14 +10,14 @@ pub(crate) fn fields(spec: HoleSpec, drill: f64) -> Vec<(&'static str, String)> 
     match spec.shape {
         HoleShape::Counterbore { diameter, depth } => {
             out.extend([
-                ("Bore diameter", show_number(diameter)),
-                ("Bore depth", show_number(depth)),
+                ("Bore diameter", crate::fields::field_number(diameter)),
+                ("Bore depth", crate::fields::field_number(depth)),
             ]);
         }
         HoleShape::Countersink { diameter, angle } => {
             out.extend([
-                ("Sink diameter", show_number(diameter)),
-                ("Angle (deg)", show_number(angle)),
+                ("Sink diameter", crate::fields::field_number(diameter)),
+                ("Angle (deg)", crate::fields::field_number(angle)),
             ]);
         }
         _ => {}

@@ -3,8 +3,19 @@ use super::*;
 #[test]
 fn a_repair_tells_its_order_and_a_single_reference_finishes_at_the_click() {
     let (mut cx, mut app, f) = fixture();
+    // Failed, the sketch tells its repair (N-166: a failure whose kind is not known keeps it).
+    app.s.record_failure(f.points, solid_engine::BuildError::new("Points: the face is gone."));
     app.pick_tree_row(&mut cx, f.points, false, false, false);
-    assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Press Use Pick, then click the new flat face"));
+    let note = app.ui.label(&cx, ids!(selection_note)).text();
+    assert!(note.contains("Press Use Pick, then click the new flat face"), "{note}");
+    assert!(app.ui.widget(&cx, ids!(use_pick)).visible());
+    // Healthy, it offers no repair in its panel (smalls1 item 9), and Use Pick stays the command
+    // that moves it onto a face (N-166, the v0.15 demo).
+    app.s.failures.remove(&f.points);
+    app.pick_tree_row(&mut cx, f.points, false, false, false);
+    let note = app.ui.label(&cx, ids!(selection_note)).text();
+    assert!(!note.contains("Press Use Pick"), "{note}");
+    assert!(app.ui.widget(&cx, ids!(use_pick)).visible());
     let before = app.s.selected_value();
     app.command(&mut cx, Command::UsePick);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Click the new flat face");
@@ -103,9 +114,31 @@ fn repair(kind: Repair, button: bool) -> Result<(), String> {
     app.s.accept_body(body, Ok(mesh.clone()));
     app.refresh_panels(&mut cx);
     app.pick_tree_row(&mut cx, id, false, false, false);
+    // A suppressed finish offers its new pick in the panel. A sketch or a plane that has not
+    // failed offers none (smalls1 item 9) and keeps its Use Pick button (N-166); failed, it
+    // tells its repair, and a failure whose kind is not known keeps it (N-166).
+    let note = app.ui.label(&cx, ids!(selection_note)).text();
+    if !app.ui.widget(&cx, ids!(use_pick)).visible() { return Err("no button".into()); }
+    match app.s.repair_instruction(id) {
+        Some(order) if modifier => if !note.contains(&order) { return Err(format!("missing order {order}")); },
+        None if !modifier => if note.contains("Press Use Pick") || note.contains("Press Replace Reference") {
+            return Err(format!("a repair offered: {note}"));
+        },
+        offered => return Err(format!("offered {offered:?}")),
+    }
+    if !modifier {
+        app.s.record_failure(id, solid_engine::BuildError::new("The face is gone."));
+        app.pick_tree_row(&mut cx, id, false, false, false);
+        let note = app.ui.label(&cx, ids!(selection_note)).text();
+        let order = app.s.repair_instruction(id).ok_or("failed: no repair")?;
+        let failure = app.s.failure_text(id).unwrap_or_default();
+        if !note.contains(&order) || !failure.contains(&order) || !app.ui.widget(&cx, ids!(use_pick)).visible() {
+            return Err(format!("failed: panel {note:?}, failure {failure:?}"));
+        }
+        app.s.failures.remove(&id);
+        app.pick_tree_row(&mut cx, id, false, false, false);
+    }
     let selected = app.s.selected_value();
-    let order = app.s.repair_instruction(id).unwrap();
-    if !app.ui.label(&cx, ids!(selection_note)).text().contains(&order) { return Err(format!("missing order {order}")); }
     let bytes = saved(&mut app);
     app.command(&mut cx, Command::UsePick);
     let input = app.s.repair_input().unwrap_or(body);
