@@ -295,3 +295,18 @@ their start, and it reset on the 11th at 13:00.
   of `close2` (Opus), `points1` (Codex), `arc1` (Codex). Free worktrees: `reviewB`,
   `audit` (kept for review AL's second read), `v018`, `v019` (the branch `smalls1` is
   merged), `tester`, `fixhist`.
+
+## State at 23:34 by the clock: the port's whole suite ended (13 failures, seven new rows); ruled as N-194
+
+- **`port1`'s engineer** reported at about 23:30: on `2528fb2a`, 16:53 to 23:28, 2,487 passed,
+  13 failed, 8 ignored (the old platform: 2,500, 0, 8). Six failures are rows 1 to 7;
+  seven are new, rows 8 to 14. Its table as it stood: `port1-differences-at-2340.md`.
+- **N-194:** rows 10, 11 and 12 are repairs in the engine (their tests unchanged); row 1
+  is judged relation by relation after row 12's repair; rows 8 and 9 (two volumes
+  written three places coarser) are not accepted until the cause of the bound is known;
+  row 13 (a) waits for a probe, 13 (b) and 14 accepted on conditions. Sent to the
+  engineer by a message at 23:34.
+- **The port and the cut:** with five repairs and two open judgements it is unlikely to
+  merge by 12-12 16:00; v0.34.3 is then tagged on the copy of the old platform (N-187 (4)).
+- **At work, five:** as before (`refgone2`'s engineer, `port1`, review AM's second read,
+  `points1`, `arc1`).
