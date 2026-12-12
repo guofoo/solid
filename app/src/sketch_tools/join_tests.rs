@@ -282,3 +282,6 @@ fn join_limit() {
         assert_eq!(g.constraints.iter().any(|(_,c)| matches!(c, Constraint::Coincident(..))), gap <= 0.0005);
     }
 }
+
+#[path = "joined_close_tests.rs"]
+mod close;
