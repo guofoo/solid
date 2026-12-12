@@ -125,3 +125,30 @@ their start, and it reset on the 11th at 13:00.
   building from nothing, and the owner's own programs. Every long run takes hours.
 - **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex), `smalls1` (Codex),
   `port1` (Opus), review AM (Opus).
+
+## State at 18:31 by the clock: `smalls1` handed back by its Codex engineer; review AN (Opus) started on it; the port's first difference
+
+- **`smalls1`** (Codex, ended 18:30, exit 0): head `988cc161`, clean tree, "can be merged
+  after independent review". Report: `smalls1-handback-codex.md`; rule-out diffs, logs
+  and runs: `smalls1-evidence/`. Its word: review AJ's diff applied compiles and fails
+  nine panel tests; each new status cell fails with its repair out, and
+  `STATUS1_OUT_HOLD=1` now fails D; app 1,103 passed, 0 failed, 4 ignored; file tests 3
+  and 7; 34 demos; in a private copy on the v0.34.2 platform. Not run by it: the whole
+  of model and engine, the volumes, the hidden window. **Its last commit renames a
+  fixture (`app/src/history/lost_picks.rs` to `lost_picks_tests.rs`) so that the guard
+  of the seam passes: the first thing the reviewer is asked to judge.**
+- **Review AN of `smalls1`** (Claude, Opus 5.5, agent `a7cf23e6b7d874559`):
+  `.worktrees/reviewB` detached at `988cc161`; scratch `reviewAN/`.
+- **`port1`** at 17:48 on `2528fb2a` (its word): kernel 2589 passed, 0 failed; facade 44
+  passed, 0 failed, 10 ignored; demos 34 passed; volumes 39 as recorded. The solver
+  comparison at 363 of about 828 with **one failure so far**:
+  `fully_fixed_edits_match_review_j_baseline` (a refusal names one more relation,
+  "Coincident: Point 1, Origin"; its reading: platform commit `f748b1293` pins every
+  singly-held Fix exactly, so a stalled solve's residual lands on the origin's
+  coincidence). It will probe every row of that table after the runs. The whole suite
+  is still to run.
+- **Review AM of `close2`**: waiting on its own runs (since about 17:45).
+- **The machine:** load 75 at 18:30.
+- **At work, five:** `refgone2`'s engineer (Opus, whole runs), review AL (Codex),
+  `port1` (Opus), review AM (Opus), review AN (Opus). **Codex one, Claude four: the
+  next places go to Codex** (the pieces of v0.34.4) to bring the mix back (N-186).

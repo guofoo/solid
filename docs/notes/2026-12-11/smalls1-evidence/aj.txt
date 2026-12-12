@@ -1,0 +1,78 @@
+24e03108801a0534835fef3bb2adce702508488b
+Fri Dec 11 15:03:19 PST 2026
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/crates/worker)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/vendor/csg_brep)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/app)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/crates/viewport)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/smalls1/out/crates/model)
+warning: unused variable: `edges`
+   --> app/src/replies.rs:403:17
+    |
+403 |             let edges = self.s.doc.hole_edge_distances(id).is_some();
+    |                 ^^^^^ help: if this is intentional, prefix it with an underscore: `_edges`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 22s
+     Running unittests src/main.rs (target/release/build/solid/3a22a54225150af3/out/solid-3a22a54225150af3)
+
+running 9 tests
+
+thread 'fields::tests::panels::section_offset' (160661131) panicked at app/src/fields/tests/panels.rs:12:5:
+section: section_offset: "8.202", expected "8.201903"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test fields::tests::panels::section_offset ... FAILED
+
+thread 'fields::tests::panels::picked_sketch_point' (160661127) panicked at app/src/fields/tests/panels.rs:12:5:
+U and V: param0: "20", expected "20.00002", param1: "20", expected "19.9996"
+test fields::tests::panels::picked_sketch_point ... FAILED
+
+thread 'fields::tests::panels::placement_and_attached_placement' (160661128) panicked at app/src/fields/tests/panels.rs:39:5:
+[(1, pos_x, "20", 20.00002), (1, pos_y, "20", 19.9996), (1, pos_z, "0.123", 0.123456), (1, rot_x, "1", 1.0004), (1, rot_y, "2.001", 2.0005), (1, rot_z, "3.001", 3.0006), (2, pos_x, "1", 1.0004), (2, pos_y, "2.001", 2.0005), (2, pos_z, "3.001", 3.0006), (2, rot_x, "20", 20.00002), (2, rot_y, "20", 19.9996), (2, rot_z, "0.123", 0.123456)]
+
+thread 'fields::tests::panels::flat_hole_worker_reply' (160661126) panicked at app/src/fields/tests/panels.rs:12:5:
+flat face: param2: "8", expected "8.00002", param3: "3.123", expected "3.123456"
+
+thread 'fields::tests::panels::flat_hole_panel_refresh' (160661125) panicked at app/src/fields/tests/panels.rs:12:5:
+flat face: param2: "8", expected "8.00002", param3: "3.123", expected "3.123456"
+
+thread 'fields::tests::panels::edge_distances_panel_refresh' (160661123) panicked at app/src/fields/tests/panels.rs:12:5:
+flat face: param2: "12", expected "11.99998", param3: "11.877", expected "11.876544"
+
+thread 'fields::tests::panels::edge_distances_worker_reply' (160661124) panicked at app/src/fields/tests/panels.rs:12:5:
+flat face: param2: "12", expected "11.99998", param3: "11.877", expected "11.876544"
+test fields::tests::panels::placement_and_attached_placement ... FAILED
+test fields::tests::panels::edge_distances_panel_refresh ... FAILED
+test fields::tests::panels::flat_hole_panel_refresh ... FAILED
+test fields::tests::panels::flat_hole_worker_reply ... FAILED
+test fields::tests::panels::edge_distances_worker_reply ... FAILED
+
+thread 'fields::tests::panels::radial_hole_before_the_guide' (160661129) panicked at app/src/fields/tests/panels.rs:12:5:
+round face: param2: "9.838", expected "9.837769", param3: "20", expected "19.9996"
+
+thread 'fields::tests::panels::radial_hole_when_the_guide_arrives' (160661130) panicked at app/src/fields/tests/panels.rs:12:5:
+round face: param2: "9.838", expected "9.837769", param3: "20", expected "19.9996"
+test fields::tests::panels::radial_hole_before_the_guide ... FAILED
+test fields::tests::panels::radial_hole_when_the_guide_arrives ... FAILED
+
+failures:
+
+failures:
+    fields::tests::panels::edge_distances_panel_refresh
+    fields::tests::panels::edge_distances_worker_reply
+    fields::tests::panels::flat_hole_panel_refresh
+    fields::tests::panels::flat_hole_worker_reply
+    fields::tests::panels::picked_sketch_point
+    fields::tests::panels::placement_and_attached_placement
+    fields::tests::panels::radial_hole_before_the_guide
+    fields::tests::panels::radial_hole_when_the_guide_arrives
+    fields::tests::panels::section_offset
+
+test result: FAILED. 0 passed; 9 failed; 0 ignored; 0 measured; 1085 filtered out; finished in 0.23s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+EXIT 101
+Fri Dec 11 15:05:43 PST 2026

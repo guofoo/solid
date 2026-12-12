@@ -1,0 +1,11 @@
+--- a/app/src/health.rs
++++ b/app/src/health.rs
+@@ -88,7 +88,7 @@
+         let (mut notices, mut more_notices) = (0, 0);
+         for (part, list) in parts.iter() {
+             // The part's rows whose notice, as the tree shows it now, says something is missing.
+-            let short: Vec<String> = list.iter().filter(|r| matches!(r.mark, Mark::Built | Mark::Building) && holds.notice != Some(r.id))
++            let short: Vec<String> = list.iter().filter(|r| matches!(r.mark, Mark::Built | Mark::Building))
+                 .filter_map(|r| self.row_notice(r.id).filter(|n| n.short).map(|n| (r.id, n)))
+                 .filter_map(|(id, n)| Some(format!("{}: {}", self.doc.item(id)?.name, n.words))).collect();
+             #[cfg(test)]

@@ -1,0 +1,28 @@
+88731d56deb583b203f04851abb1b126f821e9cb
+Fri Dec 11 15:07:07 PST 2026
+cargo test --release --offline -p solid-model --test sketch_file_roundtrip --test opens_as_main
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.13s
+     Running tests/opens_as_main.rs (target/release/build/solid-model/85b85633410eb2ba/out/opens_as_main-85b85633410eb2ba)
+
+running 3 tests
+test sketches_authored_through_the_commands_answer_and_solve_as_on_main ... ok
+test freedoms_are_bounded_and_move_the_right_way_as_relations_come_and_go ... ok
+test every_saved_file_main_opens_opens_the_same_here ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/7b40e18b26edb382/out/sketch_file_roundtrip-7b40e18b26edb382)
+
+running 7 tests
+test a_hand_edited_dimension_repairs_once_and_reports_the_movement ... ok
+test a_same_version_save_and_an_undone_edit_keep_the_original_spelling ... ok
+test a_typed_revolve_profile_with_a_diameter_and_a_point_ring_stays_put ... ok
+test a_face_rebuild_and_an_unrelated_sketch_edit_leave_the_free_ear_where_it_was ... ok
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.95s
+
+Fri Dec 11 15:07:25 PST 2026
+EXIT 0
