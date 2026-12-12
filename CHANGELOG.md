@@ -451,7 +451,11 @@ this piece, 2026-12-11; the part and its volume are right).
   four pixels above row 410), type 30, then close by Return. The receipt said
   “The length of Line 4, 30 mm, follows from the close and was not added”.
   Set Length 2 to 50 and the saved Line 4 measured 30.257 mm, leaning 7.5 degrees
-  from horizontal. It now keeps its 30 mm.
+  from horizontal. It now keeps its 30 mm. The side still leans after that edit (7.4
+  degrees, the first corner 3.9 mm from where it was drawn, by the fourteenth by-hand
+  session's figures): a side drawn with Alt has no direction and nothing holds the
+  start, and the status says so (“Sketch 1 has 3 degrees of freedom left”). What is
+  repaired is the length and the false sentence, not the lean.
 - **Known limit.** When the close needs to check a typed length, it can try
   two drags each on up to 32 free points connected to the chain (64 solver
   calls). If the check would take more, the close keeps the typed length
@@ -512,10 +516,49 @@ second click takes the nearest other point within reach.
   leaves a gap of about 0.000044 mm. Clicking the first corner instead closes the outline.
 - Where the joined side’s angle is kept, the example typed at 33.69 degrees shows
   “Angle 1 = 213.69°” because the closed outline runs along that line in reverse.
-- Not yet checked (review AO's fourth read, decision N-227): where Hole commits a joined
-  chain whose fields then go to the worker, the sentence naming a size that was left out
-  may not be said. It was read in the code and not reproduced. The sizes kept and the
-  outline are the same either way.
+- Older than this release and not repaired (found beside `points1b`, decision N-232;
+  v0.34.2 does the same): where a typed end meets an arc almost at a tangent and is not
+  joined, ending the chain with Escape keeps it as an open path, makes the meeting a
+  Tangent and moves the arc's end to make it one, by 0.0007 to 0.0014 mm in the cases
+  tried, which shows at three decimals. The receipt “Kept as an open path…” does not
+  name the Tangent.
+
+**Checked after the merge** (`points1b`, decision N-232; tests only)
+
+- A command that ends the chain says the sentence about the sizes left out in a large
+  sketch too, where the answer comes from the worker. From a fixed point at (-30, -20)
+  type `36.0555 33.69` to the origin, then press Hole with a point to drill: “Created
+  Hole 1: at the point of sketch 1. The length and angle follow from the join and were
+  not added”.
+- If keeping a joined side’s typed length would move an earlier corner by an amount
+  that shows at three decimal places, Line leaves the length out and says “The length
+  could not be held with the join and was not added”; if the join itself would, the
+  end stays where typed. This is met where the chain reaches the join through an arc
+  that is almost tangent.
+
+**Found by hand on this build, not repaired** (the fourteenth by-hand session, on `main`
+before the tag, decision N-231; every volume it read, about 40, was its hand figure)
+
+- After a Cut splits an edge that a Fillet was picked on, the Fillet fails with “has
+  split”, and Edges says of the saved pick that “it stays as saved until Take Away Lost
+  takes it out”. Click one of the two pieces and the saved pick is taken as the other
+  piece at once: the panel reads “2 edges”, and Return rounds both. It is said, in the
+  panel and in the receipt, but the designer clicked one piece. Being looked into with
+  `refgone2`'s fourth read.
+- A feature cannot be put between a Hole and the Pattern that repeats it. Rolled back to
+  before the Pattern, a sketch on a face is taken, and its Extrude Cut is then refused
+  (“Linear Pattern 1 repeats this feature. Insert before its seed or after Linear
+  Pattern 1”); the sketch stays, shown at the top of the tree, and has to be deleted and
+  drawn again before the Hole.
+- With every side of an outline typed, a click on the first corner does not close it
+  until the pointer has been moved away and back; the status says “move the pointer
+  farther from the corner” though the open end is 10 mm from it. Return closes it.
+- A projected edge of the part, clicked in a sketch, is called a centreline (“Selected
+  centreline. Press Delete to remove it”).
+- The status rounds a depth it reports (“Depth 20 mm” for 19.9996; the field shows the
+  figure). A join that leaves the sketch fully defined says “The angle could not be held
+  with the join” where the angle follows from it. A typed end that joins the origin does
+  not end the line as one that joins a sketch point does.
 
 ## v0.34.2: repairs (2026-12-08)
 
