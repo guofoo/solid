@@ -1018,6 +1018,21 @@ New from the session, not repaired:
   Corners digits, a curve redrawn, the draft's preview; the sketch's Mirror, Trim, Shell,
   Sweep and Loft.
 
+Found on 2026-12-11 after the grade below was given, by the independent review of the next
+release's repair of the close (`close2`, decision N-191). It is not in this entry's known
+problems, and four reads of `close1` did not find it:
+
+- **A typed length is dropped at a close under a false sentence.** In a sketch on Front,
+  Line from (80, -30): type 35 to the right, 42.135 up and 5 to the left; hold Alt, point
+  one to four pixels above the row on which the next side would lie level (in the
+  review's window (300, 409) or (300, 406), the row being 410), type 30, and close with
+  Return. The receipt says "The length of Line 4, 30 mm, follows from the close and was
+  not added". It does not follow: the sketch then has three degrees of freedom (two with
+  the pointer exactly on the row, where the length is kept), and with Length 2 set to 50
+  Line 4 measures 30.257 mm and leans 7.5 degrees. The reviewer's and the engineer's
+  replays on this build agree on these figures. The grade stands as it was given; this
+  is counted against the next release if it is not repaired there.
+
 **Architect's grade, given on 2026-12-11 at 15:34 on this release: 81 of 100** (90
 passes; decision N-046). The grades before it: 75 on v0.34.1, 76 on v0.34, 83 on v0.33.5,
 85 on v0.33.1, 78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.

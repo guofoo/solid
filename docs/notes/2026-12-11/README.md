@@ -227,3 +227,28 @@ their start, and it reset on the 11th at 13:00.
 - **At work, five:** `refgone2`'s engineer (Opus, second round), review AL (Codex, ending),
   `close2`'s engineer (Codex, second round), `port1` (Opus), review AN (Opus). The next
   free place goes to `points1` on Codex (brief `points1-brief.md`).
+
+## State at 22:01 by the clock: `close2`'s second round handed back; the second read is with reviewer AM
+
+- **`close2`'s Codex engineer** ended its second round at 21:56 (exit 0):
+  `close2-handback-codex-2.md`, its replays `close2-round2-replays.md`. Head `b2b374a1`
+  (code `6b9ad666`). Its word: at AK-3's rows and at rows 406 and 409 the close is now
+  not squared, nothing moves, every typed length is kept (three freedoms, Line 4 still
+  30 mm after Length 2 to 50); app 1,087, 34 demos, file tests 3 and 7.
+- **What I read in it and have not ruled:** the changelog's own first example (30 right,
+  40 up, Alt and 30 towards (0, 40.007)) is now "was not squared", while the cue still
+  says the last corner moves 0.007 mm to (0, 40). The cue announcing what the commit
+  does not do is listed as a known limit "on any chain". Whether "commit what the cue
+  says" (swing to where the circle touches, keep every typed length, square) is the
+  better answer at those rows is mine to rule after the second read: question 6 to the
+  reviewer measures what a designer gets who adds Vertical by hand.
+- **The second read:** reviewer AM (the same Opus agent `a00fd75ecb317e78b`, by a message
+  at 22:01; worktree `.worktrees/reviewA`, to be moved to `b2b374a1`). Seven questions,
+  in my message (N-191 on the grid; the 12 changed expectations; no true older answer
+  changed; the rule-outs; the cue; the step aside; its findings 2 and 3).
+- **v0.34.2's changelog:** the false trade added under its corrections, with the figures
+  the reviewer and the engineer both measured on the tagged build.
+- **`points1`:** branch made in `.worktrees/v016` from `main`; its Codex prompt is
+  `points1-codex-prompt.txt`. Not started: it waits for review AL's run to end.
+- **At work, five:** `refgone2`'s engineer (Opus), review AL (Codex, ending), `port1`
+  (Opus), review AN (Opus), review AM's second read (Opus).
