@@ -361,3 +361,6 @@ fn join_limit() {
 
 #[path = "joined_close_tests.rs"]
 mod close;
+
+#[path = "joined_corner_tests.rs"]
+mod corners;
