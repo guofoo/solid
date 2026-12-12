@@ -445,3 +445,14 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `codex/points1b/`. Hands back by 15:30; its review is review AO's.
 - **At work, five:** `refgone2`'s engineer, review AP (Opus); `testtime1`, review AQ,
   `points1b` (Codex).
+
+## State at 11:28 by the clock: `arc1`'s second read clean in what it ran; round 3 briefed (N-228)
+
+- **Review AP's second read** (Opus; 11:09 to 11:24, head `07a9bbcb`):
+  `review-ap-arc1-second-read.md`, `-figures.txt`, `-probes.rs.txt`,
+  `-probe-edits.diff.txt`. Finding 1 repaired; finding 2: no drop inside what the formula
+  allows in 23 families; over-refusal after a typed angle.
+- **N-228:** N-226's trial at the click is withdrawn on those figures; the sweep is kept as
+  a generated table; the limit goes in the changelog.
+- **Round 3 for `arc1`'s Codex engineer:** `arc1-codex-followup-2.txt`: merge `main`
+  (`close2`, `points1`), the table, the changelog; hand back by 15:30; then review AP.
