@@ -619,3 +619,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   New, at Recent, after recovery).
 - **At work, four:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ
   (Codex). No worker is started now: the release check follows their hand-backs.
+
+## State at 15:08 by the clock: `refgone2` round 5, Part A whole (N-243)
+
+- **`refgone2`, round 5, second hand-back** (Opus; 14:35 to about 15:08):
+  `refgone2-handback-opus-6.md`. Head `ee72fda7`. Part A waits for review AL's fifth read
+  (after the release check). Part B (the split edge) after the check, with N-243's rule
+  at the root: a name stored without ends is never resolved by what the row's other
+  picks leave over.
+- **At work, three:** `smalls2` (Opus); `testtime1` stage 2, review AQ (Codex).
