@@ -17,6 +17,7 @@ use solid_engine::{Outline, Segment};
 use solid_viewport::{Snap, ViewportAction as Action};
 
 mod inventory;
+mod law;
 mod part;
 mod sketch;
 
@@ -239,6 +240,7 @@ fn hand(cx: &Cx, app: &App, focus: Option<LiveId>) -> String {
 #[derive(Clone, Copy, Debug)]
 enum PressSave {
     Alone,
+    Blur,
     Return,
     Escape,
 }
@@ -247,6 +249,8 @@ struct Observation {
     built: Vec<u8>,
     file: Option<Vec<u8>>,
     before: String,
+    at_press: String,
+    typed: bool,
     after: String,
     bar: String,
     draft: bool,
@@ -271,11 +275,44 @@ fn run(case: Case, press: PressSave) -> Observation {
     )
 }
 
+// A TextInput needs an actual area for Makepad to send it text keys.
+// Lay out the field and deliver the focus event, without a native window.
+fn caret(cx: &mut Cx, app: &App, id: LiveId) -> (DrawPass, DrawList2d) {
+    let widget = app.ui.widget(cx, &[id]);
+    let size = dvec2(170., 32.);
+    let pass = DrawPass::new(cx);
+    pass.set_size(cx, size);
+    let mut list = DrawList2d::new(cx);
+    {
+        let event = DrawEvent::default();
+        let mut draw = CxDraw::new(cx, &event);
+        let mut canvas = Cx2d::new(&mut draw);
+        canvas.begin_pass(&pass, None);
+        list.begin_always(&mut canvas);
+        canvas.begin_root_turtle(size, Layout::flow_down());
+        widget.draw_walk_all(&mut canvas, &mut Scope::empty(), Walk::fixed(size.x, size.y));
+        canvas.end_pass_sized_turtle();
+        list.end(&mut canvas);
+        canvas.end_pass(&pass);
+    }
+    let prev = cx.keyboard.key_focus();
+    app.ui.text_input(cx, &[id]).set_key_focus(cx);
+    cx.action(());
+    cx.handle_actions();
+    let focus = cx.keyboard.key_focus();
+    widget.handle_event(cx, &Event::KeyFocus(KeyFocusEvent { prev, focus }), &mut Scope::empty());
+    assert!(cx.key_focus_takes_text(), "caret in {id:?}");
+    (pass, list)
+}
+
 fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
     let place = TempPlace::new("savehand");
     let path = place.join("part.solid");
     let (mut cx, mut app, focus) = case.start();
     app.s.path = Some(path.clone());
+    let _layout = focus
+        .filter(|_| matches!(press, PressSave::Alone))
+        .map(|id| caret(&mut cx, &app, id));
     let built = app.s.doc.to_json().into_bytes();
     let before = hand(&cx, &app, focus);
     if !matches!(press, PressSave::Alone) {
@@ -286,7 +323,9 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
                 &mut cx,
                 &mut app,
                 id,
-                if cancel {
+                if matches!(press, PressSave::Blur) {
+                    TextInputAction::KeyFocusLost
+                } else if cancel {
                     TextInputAction::Escaped
                 } else {
                     TextInputAction::Returned(value, Default::default())
@@ -320,10 +359,17 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
             app.command(&mut cx, Command::Save);
         }
         Route::Button => {
-            if let (PressSave::Alone, Some(id)) = (press, focus) {
-                field_action(&mut cx, &mut app, id, TextInputAction::KeyFocusLost);
+            if matches!(case, Case::Toolbar(_)) && matches!(press, PressSave::Alone) {
+                let field = app.ui.text_input(&cx, &[focus.unwrap()]).widget_uid();
+                let button = app.ui.button(&cx, ids!(save_doc)).widget_uid();
+                let batch = cx.capture_actions(|cx| {
+                    cx.widget_action(field, TextInputAction::KeyFocusLost);
+                    cx.widget_action(button, ButtonAction::Clicked(Default::default()));
+                });
+                app.handle_actions(&mut cx, &batch);
+            } else {
+                toolbar(&mut cx, &mut app);
             }
-            toolbar(&mut cx, &mut app);
         }
         Route::Shortcut(modifiers) => app.handle_event(
             &mut cx,
@@ -334,13 +380,27 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
             }),
         ),
     }
+    let at_press = hand(&cx, &app, focus);
+    if _layout.is_some() {
+        // The window loop transfers key focus after handling an event.
+        // Deferred input checks this before it can replay a held Save.
+        cx.action(());
+        cx.handle_actions();
+        assert_eq!(cx.key_focus(), cx.next_key_focus());
+    }
     crate::tests::wait_for_file(&mut cx, &mut app);
     // Take the file answer first. A feature submitted before Save may
     // still change the document and replace the bar after that answer.
     let receipt = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
     settle(&mut cx, &mut app);
     let bar = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
-    let bar = if app.s.worker.is_none() && receipt.starts_with("Saved ") && receipt != bar {
+    if case.lands() && matches!(press, PressSave::Alone) {
+        assert!(
+            receipt.contains("still being made") && bar.starts_with(&receipt),
+            "{case:?} {receipt} => {bar}"
+        );
+    }
+    let bar = if app.s.worker.is_none() && receipt.starts_with("Saved ") && !bar.starts_with(&receipt) {
         format!("{receipt} => {bar}")
     } else {
         bar
@@ -373,8 +433,28 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
                     && !e.picked.is_empty()
         })
         || app.s.hole_draft.is_some();
+    if case.lands() && matches!(press, PressSave::Alone) {
+        assert!(
+            app.s.doc.is_modified(),
+            "{case:?} answer left the document clean: {bar}"
+        );
+        let landed = app.s.doc.to_json().into_bytes();
+        assert!(landed != built, "{case:?} did not land: {bar}");
+        app.command(&mut cx, Command::Save);
+        settle(&mut cx, &mut app);
+        assert!(!app.s.doc.is_modified(), "{case:?} second Save");
+        assert!(
+            !status(&cx, &app).contains("not in the file"),
+            "{case:?} stale omission: {}",
+            status(&cx, &app)
+        );
+        assert!(std::fs::read(&path).unwrap() == landed, "{case:?} second file");
+        Document::open(&path).unwrap();
+    }
     Observation {
         built,
+        at_press,
+        typed: focus.is_some(),
         before,
         after,
         bar,
@@ -385,13 +465,28 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
 
 fn cell(case: Case) -> String {
     use PressSave::*;
-    let s = run(case, Alone);
+    let s = run_via(case, Alone, Route::Button);
+    let k = run_via(
+        case,
+        Alone,
+        Route::Shortcut(KeyModifiers {
+            logo: true,
+            ..Default::default()
+        }),
+    );
+    assert!(s.file == k.file, "{case:?} files");
+    assert_eq!(
+        (&s.before, &s.at_press, &s.after, &s.bar),
+        (&k.before, &k.at_press, &k.after, &k.bar),
+        "{case:?}"
+    );
     let r = run(case, Return);
     let e = run(case, Escape);
     for other in [&r, &e] {
         assert_eq!(s.before, other.before, "{case:?}");
         assert!(s.built == other.built, "different starting documents for {case:?}");
     }
+    case.check(&s, &r, &e);
     let equal = match (
         s.file.is_some() && s.file == r.file,
         s.file.is_some() && s.file == e.file,
@@ -412,8 +507,8 @@ fn cell(case: Case) -> String {
         ),
         None => "no-write".into(),
     };
-    let different = s.draft || s.file.is_none();
-    let said = different && s.bar.contains("not saved");
+    let different = s.draft || s.file.is_none() || case.omitted().is_some();
+    let said = different && (s.bar.contains("not saved") || s.bar.contains("not in the file"));
     let first = s
         .bar
         .split_once("Saved ")
@@ -498,7 +593,10 @@ fn routes_to_save() {
             crate::commands::shortcut(KeyCode::KeyS, modifiers, false),
             Some(Command::Save)
         ));
-        assert!(crate::commands::shortcut(KeyCode::KeyS, modifiers, true).is_none());
+        assert!(matches!(
+            crate::commands::shortcut(KeyCode::KeyS, modifiers, true),
+            Some(Command::Save)
+        ));
         assert_eq!(direct, check(Route::Shortcut(modifiers)));
     }
 }

@@ -308,6 +308,22 @@ impl App {
         self.view_status(cx, &format!("Section Offset {offset} mm"));
     }
 
+    pub(crate) fn enter_save_section(&mut self, cx: &mut Cx) -> Option<String> {
+        self.s.view_section()?;
+        for (path, field) in SECTION_FIELDS {
+            let text = self.ui.text_input(cx, path).text();
+            let shown = self.s.section.field_text(field);
+            if text == shown { continue; }
+            self.end_panel_input(cx, path[0], &FieldExit::Blur(text.clone()));
+            let answer = self.s.section.edit(field, &text)
+                .unwrap_or_else(|_| crate::save_hand::kept(&shown));
+            self.sync_section(cx);
+            self.sync_section_fields(cx);
+            return Some(answer);
+        }
+        None
+    }
+
     fn apply_section_field(&mut self, cx: &mut Cx, field: SectionField, text: &str) {
         if text == self.s.section.field_text(field) { return; }
         match self.s.section.edit(field,text) {

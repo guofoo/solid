@@ -716,7 +716,7 @@ impl App {
         self.finish_file(cx);
         self.take_sketch_presentation(cx);
         if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
-            self.take_built(cx);
+            self.take_built_after_save(cx);
             self.show_export_dialog_when_ready(cx);
         }
         self.file_notifications(cx);

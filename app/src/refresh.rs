@@ -54,6 +54,14 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
+        self.publish(cx, text, keep, false);
+    }
+
+    pub(crate) fn saved_answer(&mut self, cx: &mut Cx, text: &str, in_hand: bool) {
+        self.publish(cx, text, true, in_hand);
+    }
+
+    fn publish(&mut self, cx: &mut Cx, text: &str, keep: bool, save_in_hand: bool) {
         // The cancellation said earlier in this input stays beside a later receipt: a value,
         // set after the cancellation's own words were published, left out only where the
         // receipt is those words said again, whole; a receipt that holds them among others
@@ -64,6 +72,7 @@ impl App {
         let holds = self.s.receipt_holds.take();
         let mut edit = EditStatus::new(revision, text.to_owned(), keep, holds);
         edit.visit = visit;
+        edit.save_in_hand = save_in_hand;
         let rows = self.s.marked_rows();
         edit.health = self.s.health(&rows, holds);
         edit.notices = self.s.own_notice(&rows, holds);
@@ -137,7 +146,7 @@ impl App {
     }
 
     /// The status written from its pieces, joined once.
-    fn show_edit_status(&mut self, cx: &mut Cx) {
+    pub(crate) fn show_edit_status(&mut self, cx: &mut Cx) {
         let Some(edit) = self.edit_status.as_ref() else { return };
         let message = edit.message();
         // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
@@ -145,7 +154,7 @@ impl App {
         #[cfg(test)]
         crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        self.show_status(cx, &message);
+        self.show_message(cx, &message, edit.save_in_hand);
     }
 
     /// The status made again from the state after a take or an edit: the health from the
@@ -186,6 +195,10 @@ impl App {
     }
 
     pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
+        self.show_message(cx, text, false);
+    }
+
+    fn show_message(&mut self, cx: &mut Cx, text: &str, saved: bool) {
         self.pending_sketch_hint = None;
         let closing;
         let text = match (&self.s.file, self.closing) {
@@ -196,12 +209,34 @@ impl App {
             (Some(file), _) => file.operation.message(),
             (None, _) => text,
         };
-        self.write_status(cx, text);
+        let saved = saved && self.s.file.is_none();
+        self.write_bar(cx, text, saved);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
-        self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+        self.ui.widget(cx, ids!(hint)).set_visible(cx, !saved && !self.s.measuring());
     }
 
     pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
+        self.write_bar(cx, text, false);
+    }
+
+    // N-283: give the receipt, omissions and health the whole bar together.
+    // A selection hint cannot push a Save receipt outside the window.
+    fn write_bar(&mut self, cx: &mut Cx, text: &str, saved: bool) {
+        use makepad_widgets::makepad_draw::shader::draw_text::TextOverflow;
+        // N-272. Keep the existing 40-point bar even when a receipt
+        // wraps. Use the padding for the extra lines, keeping the font.
+        if let Some(mut bar) = self.ui.view(cx, ids!(status_bar)).borrow_mut() {
+            bar.walk.height = if saved { Size::Fixed(40.) } else { Size::fit() };
+            bar.layout.padding.top = if saved { -5. } else { 6. };
+            bar.layout.padding.bottom = if saved { -3. } else { 6. };
+        }
+        if let Some(mut label) = self.ui.label(cx, ids!(status)).borrow_mut() {
+            label.walk.width = if saved { Size::fill() } else { Size::fit() };
+            label.draw_text.text_style.line_spacing = if saved { 0.85 } else { 1.2 };
+            label.max_lines = if saved { 3 } else { 0 };
+            label.text_overflow = if saved { TextOverflow::Ellipsis } else { TextOverflow::Clip };
+        }
+        self.ui.widget(cx, ids!(status_space)).set_visible(cx, !saved);
         #[cfg(test)]
         crate::tests::status::check(text);
         self.ui.label(cx, ids!(status)).set_text(cx, text);

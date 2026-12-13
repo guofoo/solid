@@ -95,6 +95,8 @@ impl App {
                 self.publish_panel_text(cx, ids!(copy_count), binding, &count.to_string());
             }
         }
+        self.remember_form(cx, &[live_id!(copy_count), live_id!(copy_spacing), live_id!(copy_direction),
+            live_id!(copy_second_count), live_id!(copy_second_spacing)]);
     }
 
     pub(crate) fn open_sketch_copy(&mut self, cx: &mut Cx, tool: CopyTool, previous: Option<CopyTool>) -> String {

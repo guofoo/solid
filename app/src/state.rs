@@ -118,7 +118,7 @@ pub(crate) enum FileResult {
     Opened(Document, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Elsewhere(Elsewhere),
     SaveConflict(String, Result<disk::Observed, String>),
-    Saved(u64, Option<String>, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
+    Saved(u64, Option<crate::save_hand::Receipt>, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Recovered(Document, Option<solid_model::FileVersion>, Option<Arc<disk::OpenDocument>>, recovery::Record, Option<PathBuf>),
     Exported(String),
     ExportDestination(solid_model::CheckedOutput, export::Format),

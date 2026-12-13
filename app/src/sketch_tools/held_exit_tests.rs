@@ -118,7 +118,7 @@ const OPEN: &str = "Kept as an open path. An outline must be closed to extrude";
 fn receipt_parts(first: Act, receipt: String) -> Vec<String> {
     let mut words = Vec::new();
     if first == Save {
-        let note = receipt.strip_prefix("Saved <file>. ").unwrap();
+        let note = receipt.strip_suffix(". Saved <file>").unwrap();
         assert!(note.starts_with("Path added"), "{note}");
         words.extend([note.to_owned(), "Saved <file>".into()]);
     } else {
@@ -251,7 +251,7 @@ fn two_path_saves_consume_two_different_answers() {
     let second = read(&cx, &app, &path);
     let doc = Document::open(&path).unwrap();
     assert_eq!(crate::features::sketch(&doc, 1).unwrap().curves.len(), 24);
-    assert_eq!(second.words, "Saved <file>. Path added: 1 vertical");
+    assert_eq!(second.words, "Path added: 1 vertical. Saved <file>");
     assert_ne!(first.file, second.file);
     assert_eq!(second.file.unwrap(), second.snapshot.as_bytes());
     assert!(!app.s.editor.as_ref().unwrap().drawing.in_progress());

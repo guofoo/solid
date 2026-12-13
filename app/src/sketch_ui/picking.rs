@@ -212,6 +212,8 @@ impl App {
         e.pick_session = Some(PickSession { command, revision: self.s.doc.revision() });
         if let Some(tool) = command.pattern() {
             self.open_sketch_copy(cx, tool, None);
+        } else if matches!(command, PickCommand::Fillet | PickCommand::Copy(CopyTool::Offset)) {
+            self.remember_form(cx, ids!(sketch_size));
         }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         let prompt = self.sketch_pick_prompt().unwrap();

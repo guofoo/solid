@@ -462,6 +462,7 @@ pub(crate) struct EditStatus {
     pub(crate) answer: String,
     /// Earlier presses in this replay. Each retains its own answer.
     pub(crate) earlier: Vec<String>,
+    pub(crate) save_in_hand: bool,
     /// A still pointer can finish this camera answer on the next draw.
     pub(crate) view_answer: Option<(usize, [f64; 2])>,
     /// The edit's addition about newly idle repeats survives a worker
@@ -483,7 +484,7 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
+        Self { revision, answer, save_in_hand: false, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }

@@ -129,6 +129,7 @@ const CALLERS: &[(&str, &str, &str, &[Act])] = &[
         &[],
     ),
     ("file_commands.rs", "save_to", "write_document", &[]),
+    ("file_commands.rs", "save_in_hand", "write_document", &[]),
     (
         "file_commands.rs",
         "answer_open_elsewhere",

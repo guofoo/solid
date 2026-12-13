@@ -84,6 +84,7 @@ mod picks;
 use state::selection;
 mod visit;
 mod file_commands;
+mod save_hand;
 mod commands;
 mod actions;
 #[cfg(test)]
@@ -258,8 +259,11 @@ impl App {
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.cancel_question(cx, event) { return; }
         if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
+        // A Save click belongs to the active editor, including the inspector.
+        let save_press = (self.inspector.is_some() || self.s.confirm_discard.is_some() || self.s.section_face_pending())
+            && self.is_save_event(cx, event);
         if let Event::MouseDown(m)=event {
-            if self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
+            if !save_press && self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
                 && !self.ui.widget(cx,ids!(driving_row)).area().rect(cx).contains(m.abs) {
                 self.dismiss_dimension_inspector(cx);
             }
@@ -270,7 +274,7 @@ impl App {
             self.refresh_panels(cx);
             return;
         }
-        if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
+        if !save_press && (self.s.confirm_discard.is_some() || self.s.section_face_pending()) {
             if let Some(input) = self.input_interaction(cx, event) {
                 if !self.hold_input(deferred_input::After::Interaction(input)) && self.s.begin_interaction(input) {
                     self.sync_section(cx);
