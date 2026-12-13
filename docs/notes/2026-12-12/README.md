@@ -818,3 +818,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   `refgone2` (the hint), `smalls2` (Opus).
 - **Waiting for places (both Codex):** review AL's seventh read of `refgone2` (prompt
   drafted in the scratchpad), `seed1`'s fifth round.
+
+## State at 23:42 by the clock: three hand-backs (N-265)
+
+- **`refgone2`:** the hint repaired (`refgone2-handback-opus-10.md`, head `bf17cb52`; the
+  tag has the same wrong number). Review AL's seventh read started at 23:41
+  (`review-al-refgone2-seventh-read-prompt.txt`), in `.worktrees/audit`.
+- **`seed1`:** round 5 (N-264) started at 23:41 by resuming the Codex engineer.
+- **`closework1`:** stage 2 handed back (`closework1-handback-codex-2.md`, head
+  `41d4de34`). Its review, AV (Opus, fresh; `review-av-closework1-brief.md`, with WORKTREE
+  to be filled in), **waits for an Opus place**.
+- **Running (five):** review AL, `seed1` round 5 (Codex); `port1`, review AU of
+  `testtime1`, `smalls2` round 2 (Opus).
