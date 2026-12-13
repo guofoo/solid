@@ -347,6 +347,7 @@ impl App {
             self.publish_panel_text(cx, path, Some(panel_text::Binding::Section), &self.s.section.field_text(field));
         }
         if self.ui.button(cx, ids!(section_on_face)).clicked(actions) && self.s.accepts_commands() {
+            if self.s.picking_sketch_support() { self.end_visit(cx); }
             if self.s.editor.is_some() {
                 self.status(cx, "Finish the sketch first");
             } else if self.s.section.picking_face {

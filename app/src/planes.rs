@@ -190,6 +190,7 @@ impl State {
 
 /// Plane refuses a face that is not flat with its reason and what to do (by-hand session 8).
 pub(super) const ROUND_FACE: &str = "A plane needs a flat face, or two parallel flat faces: this face is round. A plane through a round face's axis is not made yet: pick a flat face, or a base plane";
+pub(super) const WAIT_FOR_PLANE: &str = "Wait for the plane, or repair its face with Use Pick";
 pub(super) const CHOOSE_PLANE: &str = "Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.";
 
 impl State {
@@ -497,7 +498,7 @@ impl App {
 
     pub(super) fn start_plane_sketch(&mut self, cx: &mut Cx, plane: ItemId) {
         let Some(frame) = self.s.plane_frame(plane) else {
-            self.status(cx, "Wait for the plane, or repair its face with Use Pick");
+            self.status(cx, WAIT_FOR_PLANE);
             return;
         };
         let Some(id) = self.s.doc.add_sketch_on_plane(plane) else {

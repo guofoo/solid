@@ -167,7 +167,8 @@ impl App {
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         let handled = self.execute_command(cx, command);
         // A feature tool's words stand for this revision as an edit's receipt does.
-        if picking::FeaturePicker::from_command(command).is_some() {
+        if picking::FeaturePicker::from_command(command).is_some()
+            && (!matches!(command, Command::Finish(Finish::SketchOnFace)) || self.s.picking_sketch_support()) {
             let shown = self.ui.label(cx, ids!(status)).text();
             match self.edit_status.as_mut() {
                 Some(edit) if edit.edit => {}
@@ -445,7 +446,7 @@ impl App {
 
     /// Selection: select all, visibility and colour, picking rows, bodies and parts.
     fn selection_command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        if self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
+        if self.accept_sketch_support(cx, command) || self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
         let Some(command) = self.feature_pick_selection(cx, command) else { return true; };
         match command {
             Command::SelectAll => {
@@ -490,6 +491,7 @@ impl App {
 
     /// The view: section, display mode, perspective, fit and the standard views.
     fn view_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if self.s.picking_sketch_support() { self.end_visit(cx); }
         match command {
             Command::Section => self.toggle_section(cx),
             Command::Display(mode) => self.set_display(cx, mode),

@@ -177,6 +177,14 @@ impl App {
                 self.publish_panel_text(cx, ids!(sketch_size), None, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
+            // A face picked by the tool can end rollback on another part.
+            // Publish the sketch receipt before the tree adds newly idle repeats.
+            let tool = self.s.visit.as_ref().and_then(|visit| visit.tool());
+            if let (Ok(message), Some(crate::commands::picking::FeaturePicker::Finish(Finish::SketchOnFace))) = (&answer, tool) {
+                self.field_answer(cx, message);
+                self.document_changed(cx);
+                return;
+            }
             if answer.is_ok() { self.document_changed(cx); }
             self.field_answer(cx, &answer.unwrap_or_else(|e| e));
         } else {

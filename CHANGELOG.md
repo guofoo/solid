@@ -2,6 +2,29 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.5 (in work, untagged)
+
+Press **Sketch on Face** and click a flat face or a reference plane to start drawing.
+You can still pick the face or plane first. If a click misses, try again or press Escape
+to keep your original selection.
+
+**Known problems**
+
+These commands still need the selection first. If you see one of these messages,
+make the selection and press the command again.
+
+| Command | Message |
+| --- | --- |
+| Extrude | Select an unused sketch with a closed outline |
+| Edit Sketch | Select a sketch in the tree to edit it |
+| Union, Cut, Intersect | Select two or more bodies: the first one selected is the base |
+| Duplicate | Select something to duplicate |
+| Delete, Shift+Delete | Select something to delete |
+| Roll Back | Select one feature in the tree to roll back |
+| Remove Feature | Select one finishing feature |
+| Use Pick | Select a feature to repair |
+| Edges | Select one Fillet or Chamfer, then press Edges |
+
 ## v0.34.4 (in work, untagged)
 
 **Closing a chain in a busy sketch**

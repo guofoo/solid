@@ -24,8 +24,9 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
   units and expressions such as `1in + 2mm`. Angles take `deg` or `rad`. **Duplicate** copies
   the selected body into a part of its own ("Box 1 copy").
 - **Planes**: choose **Plane** for a base-plane offset, select a named flat face for a face
-  offset, or Shift-select two parallel faces for a midway plane. Pick the border or row for
-  Sketch on Face, use it with a body for Mirror, or use Section’s On Face.
+  offset, or Shift-select two parallel faces for a midway plane. Click the plane’s border or
+  its row before or after pressing **Sketch on Face**. You can also use the plane with a
+  body for Mirror or with Section’s On Face.
 - **Sketches**: on Front, Top, Right, a flat face of a body, or a reference Plane. Lines, arcs,
   corner and centre rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, midpoint, fix) and driving dimensions
@@ -121,10 +122,11 @@ constrained sketch with a slot, and a revolved boss), `flange.solid` (a bolt cir
 Five minutes, no script:
 
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Depth.
-2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
-   clicks, **Finish Sketch**, **Extrude Cut**. The pocket follows the face when you resize the
-   plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
-   the finished sketch before pressing **Extrude**.
+2. Press **Sketch on Face**, then click the top face of the body. You can also click the
+   face with **Select** first, then press **Sketch on Face**. Choose **Circle**, click the
+   centre and a point on the rim, then press **Finish Sketch** and **Extrude Cut**.
+   The pocket follows the face when you resize the plate. **Extrude** makes a joined boss.
+   For a separate solid, check **Separate body** on the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Under **Part 1**, select **Sketch 1** beneath **Extrude 1**, **Edit Sketch**, then **Dimension** and click a side.
    Type the new length and press Return. Click a point and a side for a distance, or

@@ -26,7 +26,7 @@ impl FeaturePicker {
     pub(crate) fn from_command(command: Command) -> Option<Self> {
         match command {
             Command::Finish(Finish::Hole) => Some(Self::Hole),
-            Command::Finish(tool @ (Finish::Fillet | Finish::Chamfer | Finish::Shell)) => Some(Self::Finish(tool)),
+            Command::Finish(tool) => Some(Self::Finish(tool)),
             Command::Pattern(tool) => Some(Self::Pattern(tool)),
             Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)) => Some(Self::Rib),
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => Some(Self::Cut),
@@ -47,6 +47,8 @@ impl FeaturePicker {
             // edge of the part.
             Self::Finish(Finish::Fillet | Finish::Chamfer) =>
                 rows.len() <= 1 && !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Edge(_))),
+            Self::Finish(Finish::SketchOnFace) => state.doc.remaining_item_ids() > 0
+                && state.sketch_support().is_err(),
             Self::Finish(Finish::Shell) => rows.len() <= 1 &&
                 !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Face(_))),
             Self::Pattern(PatternTool::Mirror) => rows.is_empty() ||
@@ -67,6 +69,7 @@ impl FeaturePicker {
         match self {
             Self::Finish(Finish::Fillet) => "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.",
             Self::Finish(Finish::Chamfer) => "Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.",
+            Self::Finish(Finish::SketchOnFace) => "Click a flat face of a part of its own or a plane to start a sketch.",
             Self::Finish(Finish::Shell) => "Pick flat faces to leave open on one body. Press Return or Apply.",
             Self::Pattern(PatternTool::Mirror) => "Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.",
             Self::Pattern(PatternTool::Linear) => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",
@@ -130,6 +133,7 @@ impl FeaturePicker {
 
     fn field(self) -> (&'static str, String) {
         match self {
+            Self::Finish(Finish::SketchOnFace) => ("", String::new()),
             Self::Finish(tool) => {
                 let (name, value) = tool.starting_size().unwrap();
                 (name, crate::fields::field_number(value))
@@ -144,7 +148,7 @@ impl FeaturePicker {
     }
 
     fn opens_form(self) -> bool {
-        !matches!(self, Self::Hole | Self::Revolve | Self::RevolveCut)
+        !matches!(self, Self::Hole | Self::Revolve | Self::RevolveCut | Self::Finish(Finish::SketchOnFace))
     }
 
     fn count(self) -> Option<u32> {
@@ -188,7 +192,9 @@ impl App {
         self.s.choose_tool(Tool::Select);
         // A finish that still needs its first edge or face starts an empty operand list.
         // The face selected before pressing the command remains blue (review V3).
-        if matches!(tool, FeaturePicker::Finish(_)) && !self.s.inputs().parts().is_empty() {
+        if tool == FeaturePicker::Finish(Finish::SketchOnFace) {
+            self.s.take_tool_row(None, false, false);
+        } else if matches!(tool, FeaturePicker::Finish(_)) && !self.s.inputs().parts().is_empty() {
             self.s.set_tool_rows(Vec::new());
             self.s.clear_tool_topology();
         }
@@ -211,6 +217,33 @@ impl App {
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, &crate::refresh::join_status(&[&tool.next_pick_words(&self.s), omissions]));
         self.document_changed(cx);
+    }
+
+    /// A single support completes the pick. Use the same selection checks and
+    /// sketch placement as a press made after selecting the support.
+    pub(super) fn accept_sketch_support(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if !self.s.picking_sketch_support() { return false; }
+        match command {
+            Command::Part(Some(hit), _) => {
+                let answer = self.s.take_tool_part(Some(hit), false);
+                if self.s.inputs().parts() != [hit] {
+                    self.status(cx, &answer);
+                    return true;
+                }
+            }
+            Command::Pick(id, _) => self.s.take_tool_row(id, false, false),
+            Command::PickHeading(id, _) => self.s.take_tool_row(Some(id), false, true),
+            Command::Part(None, _) => (),
+            _ => return false,
+        }
+        if let Err(reason) = self.s.sketch_support() {
+            self.s.take_tool_row(None, false, false);
+            self.status(cx, &reason);
+        } else {
+            self.s.feature_pick = None;
+            self.execute_command(cx, Command::Finish(Finish::SketchOnFace));
+        }
+        true
     }
 
     pub(super) fn accept_hole_pick(&mut self, cx: &mut Cx, command: Command) -> bool {
@@ -389,6 +422,7 @@ impl App {
     }
 
     pub(crate) fn sync_feature_pick(&self, cx: &mut Cx) {
+        self.ui.button(cx, ids!(sketch_on_face)).set_open_with(cx, self.s.picking_sketch_support(), Animate::No);
         let pick = self.s.feature_pick.filter(|p| p.tool.opens_form() && p.revision == self.s.doc.revision());
         self.ui.widget(cx, ids!(feature_pick_panel)).set_visible(cx, pick.is_some());
         if let Some(pick) = pick {
@@ -546,6 +580,10 @@ impl App {
 }
 
 impl State {
+    pub(crate) fn picking_sketch_support(&self) -> bool {
+        self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Finish(Finish::SketchOnFace))
+    }
+
     pub(crate) fn hole_picking(&self) -> bool {
         self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Hole)
     }
