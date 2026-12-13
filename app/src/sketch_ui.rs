@@ -640,20 +640,19 @@ impl App {
         let Some(e) = &mut self.s.editor else { return omissions };
         let message = match effect {
             effect @ (Effect::CheckJoin | Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
-                // In a large sketch the drawing and its ties are solved on the sketch worker,
-                // as a dimension edit is (N-095); input is held until the answer.
-                #[cfg(feature = "closework")]
-                let simulate = sketch_tools::closework::window(&self.s.doc, e.id, &e.drawing, &effect);
-                #[cfg(not(feature = "closework"))]
-                let simulate = false;
-                if (simulate || sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large)) && !crate::dimension_edit::drawn_here() {
+                if sketch(&self.s.doc, e.id).is_some_and(|sk| e.drawing.needs_worker(sk, &effect))
+                    && !crate::dimension_edit::drawn_here() {
                     let id = e.id;
                     let mut drawing = Box::new(e.drawing.clone());
                     self.spawn_sketch_edit(cx, id, None, move |doc| {
+                        #[cfg(test)]
+                        sketch_tools::closework::on_worker();
                         let message = match pose {
                             Some(pose) => doc.edit_on_part(id, Some(&pose), |doc| Ok(drawing.commit(doc, id, effect))).unwrap_or_else(|e| e),
                             None => drawing.commit(doc, id, effect),
                         };
+                        #[cfg(test)]
+                        drawing.collect_probes();
                         (message, Some(drawing))
                     });
                     return omissions;

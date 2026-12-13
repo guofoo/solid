@@ -1065,6 +1065,35 @@ const HOLDS: [Hold; 7] = [Hold::ClickedSquare, Hold::FixedLine, Hold::FixedPoint
 #[derive(Clone, Copy, Debug)]
 enum Step { P(P2), Tied(P2, SketchTie), Free(P2), Arc(P2, P2), Typed(P2, f64), TypedFree(P2, f64), TypedAngle(f64, f64) }
 
+// Direct document tests have no window to drain. Run expensive commits on
+// a worker and return the counters from the thread that did the work.
+fn routed(d: &mut Drawing, doc: &mut Document, id: ItemId, effect: Effect, counting: bool) -> (String, usize, usize) {
+    let worker = d.needs_worker(crate::features::sketch(doc, id).unwrap(), &effect);
+    let run = move |d: &mut Drawing, doc: &mut Document| {
+        let prior = COUNTING.replace(counting);
+        let probes = PROBES.get();
+        let calls = solid_engine::solver_work::calls();
+        let receipt = d.commit(doc, id, effect);
+        COUNTING.set(prior);
+        (receipt, PROBES.get() - probes, solid_engine::solver_work::calls() - calls)
+    };
+    if !worker { return run(d, doc); }
+    let mut draft = std::mem::take(d);
+    let mut file = std::mem::replace(doc, Document::new());
+    let (send, receive) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        closework::on_worker();
+        let answer = run(&mut draft, &mut file);
+        send.send((draft, file, answer)).unwrap();
+    });
+    let (draft, file, answer) = receive.recv_timeout(crate::worker_failures::GATE_WAIT)
+        .expect("waiting for the drawing receipt and its saved edit");
+    worker.join().unwrap();
+    *d = draft;
+    *doc = file;
+    answer
+}
+
 /// Take one step with `d`.
 fn step(d: &mut Drawing, step: Step) -> Effect {
     let place = Placement { point: None, free: false };
@@ -1105,7 +1134,7 @@ fn draw_steps(doc: &mut Document, id: ItemId, steps: &[Step], close: Close) -> (
         Close::Click => d.place(first, 0.1, place),
         _ => { d.hover(last); d.close() }
     };
-    (d.commit(doc, id, effect), drawn, read)
+    (routed(&mut d, doc, id, effect, false).0, drawn, read)
 }
 
 /// Where the engine takes no closed outline from the chain `steps` draws: the cue with the
@@ -2245,7 +2274,6 @@ fn a_free_height_keeps_the_typed_angle_trade() {
 /// curve or away from everything. Count just Return, without the test-only
 /// replay that checks taking a trial gives the same bytes as a fresh edit.
 fn trading_close(arcs: bool, n: usize, tied: bool) -> (Document, ItemId, String, usize) {
-    use super::relations::COUNTING;
     let mut doc = Document::new();
     let id = doc.add_sketch(Plane::Xy);
     let mut first = Step::P([-70., -30.]);
@@ -2272,11 +2300,8 @@ fn trading_close(arcs: bool, n: usize, tied: bool) -> (Document, ItemId, String,
     }
     drawing.hover(*drawing.corners.last().unwrap());
     let effect = drawing.close();
-    COUNTING.with(|c| c.set(true));
-    solid_engine::solver_work::take();
-    let receipt = drawing.commit(&mut doc, id, effect);
-    let calls = solid_engine::solver_work::take().calls;
-    COUNTING.with(|c| c.set(false));
+    let (receipt, probes, calls) = routed(&mut drawing, &mut doc, id, effect, true);
+    PROBES.set(probes);
     (doc, id, receipt, calls)
 }
 
@@ -2352,3 +2377,6 @@ fn a_short_return_keeps_the_trade_when_a_probe_needs_a_finer_solve() {
 
 #[path = "trade_tests.rs"]
 mod trade_tests;
+
+#[path = "close_worker_tests.rs"]
+mod worker;

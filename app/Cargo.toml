@@ -18,6 +18,3 @@ makepad-civil-time = { workspace = true }
 name = "dialog_reply"
 path = "../demos/manual/dialog_reply.rs"
 crate-type = ["rlib"]
-
-[features]
-closework = []

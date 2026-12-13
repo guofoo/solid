@@ -58,6 +58,8 @@ impl DrawingReceipt {
 #[derive(Default, Clone)]
 pub struct Drawing {
     pub tool: SketchTool,
+    #[cfg(test)]
+    worker_probes: usize,
     corners: Vec<P2>,
     pub(super) part_snaps: Vec<(usize, crate::part_sketch::Snap)>,
     /// The curves each click landed on, by click (N-093).
@@ -987,5 +989,5 @@ mod key_order_tests {
 #[cfg(test)]
 mod path_tests;
 
-#[cfg(feature = "closework")]
+#[cfg(test)]
 pub(crate) use relations::closework;

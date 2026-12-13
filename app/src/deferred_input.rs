@@ -113,6 +113,7 @@ pub(super) struct DeferredInput {
     before_backlog: usize,
     settling_focus: bool,
     waiting_for_edit: bool,
+    drawing_receipt: Option<String>,
 }
 
 #[cfg(test)]
@@ -171,6 +172,14 @@ impl App {
         self.replay_deferred_input(cx);
     }
 
+    // A press made before the solve answered must not erase the drawing's
+    // receipt. Keep it across focus changes until this backlog drains.
+    pub(super) fn before_replay(&mut self, message: String) {
+        if !self.deferred_input.queue.is_empty() {
+            self.deferred_input.drawing_receipt = Some(message);
+        }
+    }
+
     pub(super) fn replay_deferred_input(&mut self, cx: &mut Cx) -> usize {
         if self.deferred_input.settling_focus || self.deferred_input.waiting_for_edit {
             return 0;
@@ -192,6 +201,15 @@ impl App {
             if !self.deferred_input.queue.is_empty() && self.command_edit_pending() {
                 self.deferred_input.waiting_for_edit = true;
                 break;
+            }
+        }
+        if self.deferred_input.queue.is_empty() {
+            if let (Some(drawing), Some(edit)) = (self.deferred_input.drawing_receipt.take(), &self.edit_status) {
+                // Join just the answers. The most recent command still owns
+                // its notices and the document's current health follows once.
+                if edit.answer != drawing {
+                    self.replace_receipt(cx, refresh::join_status(&[drawing.as_str(), &edit.answer]));
+                }
             }
         }
         applied

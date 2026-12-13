@@ -23,6 +23,11 @@ pub fn take() -> Work {
     WORK.with(Cell::take)
 }
 
+/// Read a span within a larger measurement without resetting its counts.
+pub fn calls() -> usize {
+    WORK.get().calls
+}
+
 fn add(count: impl FnOnce(&mut Work)) {
     WORK.with(|work| {
         let mut w = work.get();

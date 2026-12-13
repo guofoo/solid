@@ -4,6 +4,17 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4 (in work, untagged)
 
+**Closing a chain in a busy sketch**
+
+- Closing a Line chain can take time even in a sketch of middling size. Solid
+  now estimates the work before it starts. For a costly close the window stays
+  responsive and shows “Solving sketch”. Input waits for the answer. You see
+  what the close did, including any typed length that gave way, followed by
+  the result of the tool, row or key you pressed while waiting.
+- The threshold was set on one machine. A solve still cannot be cancelled.
+  When the check would need more than 32 connected free points, Solid still
+  keeps the typed length and says the closing side was not squared.
+
 **Arc in a Line chain** (arc1, by-hand session 13, decision N-188)
 
 - After a line or an arc, press Arc and click the end once. The arc starts at the last

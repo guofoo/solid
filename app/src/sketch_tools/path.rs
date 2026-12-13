@@ -155,12 +155,10 @@ impl crate::State {
                 side.angle = Some(dy.atan2(dx).to_degrees().rem_euclid(360.));
             }
         }
-        // Reuse the decision while the same typed end is under the pointer. A large
-        // sketch is only solved on the edit worker, at the act (N-095).
+        // Reuse the decision while the same typed end is under the pointer. Costly
+        // joins are solved only on the edit worker at the act (N-095, N-262).
         let revision = self.doc.revision();
-        #[cfg(all(test, feature = "closework"))]
-        closework::note("join", &self.doc, id, drawing, None);
-        let worker = crate::features::sketch(&self.doc, id).is_some_and(crate::dimension_edit::large)
+        let worker = crate::features::sketch(&self.doc, id).is_some_and(|sk| drawing.needs_worker(sk, &Effect::CheckJoin))
             && !crate::dimension_edit::drawn_here();
         let checked = previous.is_some_and(|j| !j.worker && j.revision == revision && j.request == request && j.on == on);
         let join = Join { request, side, on, part, revision, worker };
