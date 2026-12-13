@@ -745,3 +745,11 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   (Codex); `port1` (Opus, its whole suite running).
 - **Next places go to Opus:** the reviewer of `seed1` round 4, whatever reviews AS and AL
   find, `closework1`.
+
+## State at 21:28 by the clock: `seed1` round 4 handed back (N-258); review AT started
+
+- **`seed1`:** head `147ebad7` (`seed1-handback-codex-5.md`); review AT (Opus, fresh)
+  in `.worktrees/reviewA` (`review-at-seed1-round4-brief.md`), started at 21:28.
+- **`port1`:** its whole suite still running on the merged head `811dbbf5`.
+- **Running (five):** `testtime1`, review AS of `smalls2`, review AL of `refgone2`
+  (Codex); `port1`, review AT of `seed1` (Opus).
