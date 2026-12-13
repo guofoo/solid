@@ -45,7 +45,7 @@ enum ArcStage {
 }
 
 /// Only the command making this edit may carry its omissions into a replacement prompt.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(crate) struct DrawingReceipt {
     pub words: String,
     pub omissions: String,
@@ -67,6 +67,9 @@ pub struct Drawing {
     placements: Vec<(P2, Placement)>,
     // Retain the draft until the document accepts the edit.
     completed: Option<Box<Drawing>>,
+    // A chain solved for a following act. That act takes this once, even
+    // on refusal, where the draft itself remains available for correction.
+    path_answer: Option<Box<Result<DrawingReceipt, String>>>,
     completed_by_click: bool,
     free_return: bool,
     typed_size: bool,

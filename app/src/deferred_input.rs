@@ -5,6 +5,8 @@ use std::collections::VecDeque;
 pub(super) enum After {
     Command(Command),
     Execute(Command),
+    Chain(Box<dyn FnOnce(&mut App, &mut Cx)>),
+    PickedRow(ItemId, bool),
     Close(Discard),
     RemoteQuit,
     Save(PathBuf, WriteMode, SaveRequest),
@@ -172,6 +174,29 @@ impl App {
         self.replay_deferred_input(cx);
     }
 
+    /// N-268. Keep the exact point of resumption. The original act owns
+    /// the receipt, including the different policies for a refused path
+    /// (drop on Finish, retain on Save, refuse a feature). Queue it ahead
+    /// of any later presses, just as for a dimension edit during replay.
+    pub(crate) fn defer_chain(&mut self, cx: &mut Cx, resume: impl FnOnce(&mut App, &mut Cx) + 'static) -> bool {
+        let Some(e) = &self.s.editor else { return false };
+        let id = e.id;
+        if !features::sketch(&self.s.doc, id).is_some_and(|sk| e.drawing.costly_path(sk)) {
+            return false;
+        }
+        let mut drawing = Box::new(e.drawing.clone());
+        self.spawn_sketch_edit(cx, id, None, move |doc| {
+            #[cfg(test)]
+            sketch_tools::closework::on_worker();
+            drawing.prepare_path(doc, id);
+            (String::new(), Some(drawing))
+        });
+        if self.dimension_edit.is_some() {
+            self.hold_input(After::Chain(Box::new(resume)));
+        }
+        true
+    }
+
     // A press made before the solve answered must not erase the drawing's
     // receipt. Keep it across focus changes until this backlog drains.
     pub(super) fn before_replay(&mut self, message: String) {
@@ -293,6 +318,14 @@ impl App {
         match next {
             After::Command(command) => {
                 self.command(cx, command);
+            }
+            After::PickedRow(id, double) => self.after_tree_row(cx, id, double),
+            After::Chain(resume) => {
+                // A stale reply or a failed worker must not start the same
+                // solve again, or run the act without its prerequisite.
+                if self.s.editor.as_ref().is_some_and(|e| e.drawing.path_ready()) {
+                    resume(self, cx);
+                }
             }
             After::Execute(command) => {
                 self.execute_command(cx, command);

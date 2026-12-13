@@ -11,7 +11,16 @@ One entry per version: what a user can now do, and what is known not to work yet
   responsive and shows “Solving sketch”. Input waits for the answer. You see
   what the close did, including any typed length that gave way, followed by
   the result of the tool, row or key you pressed while waiting.
-- The threshold was set on one machine. A solve still cannot be cancelled.
+- The same check applies when you end a chain with Finish Sketch, select
+  another row, start a feature or save a Path in progress. Solid keeps the
+  press and carries it out when the path has been solved.
+- For a costly typed join, the cue says “Will try to join …” until Solid
+  checks the joint. This always applies from 64 curves or 64 constraints.
+  Below that it depends on the drawing. For example, joining a free point
+  beside 25 separate arcs still gives a definite answer. At 26 arcs the
+  check waits for Return or a click.
+- The threshold was set on one machine. The tests count solver calls and
+  cannot detect a solver that takes longer per call. A solve still cannot be cancelled.
   When the check would need more than 32 connected free points, Solid still
   keeps the typed length and says the closing side was not squared.
 

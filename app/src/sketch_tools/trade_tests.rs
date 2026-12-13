@@ -342,7 +342,9 @@ fn neighbour_through_a_construction_link() { neighbour_return(1); }
 fn neighbour_through_a_parallel_equal_arm() { neighbour_return(10); }
 
 #[test]
-fn refused_drag_is_why_the_close_keeps_the_length() {
+// A mechanism check at the coordinate limit, not a designer's example.
+// Only the outward drag fails. The length really does follow here.
+fn a_refused_drag_at_the_coordinate_limit_alone_declines_the_trade() {
     let mut doc = Document::new();
     let id = doc.add_sketch(Plane::Xy);
     let start = [-70., -30.];

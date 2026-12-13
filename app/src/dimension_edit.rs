@@ -224,8 +224,12 @@ impl App {
                     }
                     if drawing {
                         let committed = edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit));
-                        self.sketch_status(cx, &message, None);
-                        self.before_replay(message);
+                        // A following act takes the prepared path's receipt
+                        // itself. It decides what to say on refusal, too.
+                        if !self.s.editor.as_ref().is_some_and(|e| e.drawing.path_ready()) {
+                            self.sketch_status(cx, &message, None);
+                            self.before_replay(message);
+                        }
                         if committed { self.prepared_dimension_display = prepared; }
                         self.document_changed(cx);
                         return;

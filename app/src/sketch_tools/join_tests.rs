@@ -350,13 +350,14 @@ fn hole_and_dimension_blur() {
             cx.widget_action(hole.widget_uid(), ButtonAction::Clicked(Default::default()));
         });
         app.handle_actions(&mut cx, &actions);
-        assert_eq!(app.input_is_held(), blur);
+        assert!(app.input_is_held());
+        assert_eq!(app.dimension_edit.as_ref().unwrap().submitted.is_some(), blur);
         if blur {
             assert!(app.s.editor.is_some());
             assert!(matches!(app.dimension_edit.as_ref().and_then(|edit| edit.submitted.as_ref()),
                 Some((owner, Field::Dimension(key), value)) if *owner == id && *key == dim && value == "2.5"));
-            settle(&mut cx, &mut app);
         }
+        settle(&mut cx, &mut app);
         assert!(app.s.editor.is_none());
         assert!(!app.s.shown_fields.iter().any(|(_, field, _)| matches!(field,
             Field::Dimension(_) | Field::RoundMeasure(_) | Field::Driving(..) | Field::ExtrusionEnd)));

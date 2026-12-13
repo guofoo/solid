@@ -2,6 +2,8 @@
 use super::*;
 use solid_model::{Sketch, SketchTie};
 
+const LIMIT: usize = 14_000_000;
+
 struct Work {
     per_call: usize,
     calls: usize,
@@ -16,18 +18,15 @@ impl Work {
 }
 
 impl Drawing {
-    /// N-262. The grid's free rectangle took 10 calls, a tie to an arc 43
-    /// (allow another 34 per contact), then two drags per connected point
-    /// up to the 32-point budget. Cubic size best tracked the grid. The
-    /// extra 16 component cubes cover the high cost per drag even on just
-    /// eight Equal arcs with 31 connected points. On this machine 7 ns/unit
-    /// covered the worst rate. 14 million leaves about a tenth of a second
-    /// of window CPU, with 66.5 ms the worst retained commit measured.
+    /// N-268, extended grid. D is the largest of point, curve and
+    /// constraint counts after allowing a side and two relations per side.
+    /// The two cubes price whole-sketch solves and motion of a connected
+    /// group. See work() for the measured families. At 7 ns/unit, 14M
+    /// targets 98 ms of window CPU on the measurement machine. The old
+    /// 64-curve or 64-constraint floor still applies to every edit.
+    /// Worst kept on this grid: 57.82 ms, worst rate below 7 ns/unit.
     pub(crate) fn needs_worker(&self, sk: &Sketch, effect: &Effect) -> bool {
-        if crate::dimension_edit::large(sk) {
-            return true;
-        }
-        self.work(sk, effect).units() > 14_000_000
+        crate::dimension_edit::large(sk) || self.work(sk, effect).units() > LIMIT
     }
 
     fn work(&self, sk: &Sketch, effect: &Effect) -> Work {
@@ -39,62 +38,157 @@ impl Drawing {
             Effect::CheckJoin => d.segments.len().saturating_add(1),
             _ => 4,
         };
-        let contacts = d
-            .ties
-            .iter()
-            .fold(d.part_snaps.len(), |n, (_, ties)| {
-                n.saturating_add(ties.len())
-            })
-            .saturating_add(
-                d.placements
-                    .iter()
-                    .filter(|(_, at)| at.point.is_some())
-                    .count(),
-            )
-            .saturating_add(usize::from(join));
         let size = sk
             .points
             .len()
             .max(sk.curves.len())
             .saturating_add(sides)
             .max(sk.constraints.len().saturating_add(sides.saturating_mul(2)));
-        // A pending join or projected edge can still introduce references.
-        let old = if contacts == 0 {
-            0
-        } else if join || !d.part_snaps.is_empty() {
-            sk.points.len()
-        } else {
-            d.reached(sk)
-        };
-        let free = sides.saturating_add(old).min(32);
-        Work {
-            calls: (10 + 2 * free).saturating_add(contacts.saturating_mul(34)),
-            per_call: size.saturating_pow(3).saturating_add(16 * free.pow(3)),
-        }
-    }
-
-    fn reached(&self, sk: &Sketch) -> usize {
-        let mut g = sk.geometry();
-        sk.hold_part(&mut g);
-        let ties = self.ties.iter().flat_map(|(_, v)| v.iter());
-        let points =
-            self.placements
-                .iter()
-                .filter_map(|(_, at)| at.point)
-                .chain(ties.clone().filter_map(|tie| match tie {
-                    SketchTie::Point(p) => Some(*p),
-                    _ => None,
-                }));
-        let curves = ties.filter_map(|tie| match tie {
+        let target = if join { d.join_target() } else { None };
+        let ties = d
+            .ties
+            .iter()
+            .flat_map(|(_, ties)| ties)
+            .chain(target.into_iter().flat_map(|on| &on.ties));
+        let curves = ties.clone().filter_map(|tie| match tie {
             SketchTie::Curve(k) => Some(*k),
             _ => None,
         });
-        trade_component::attached(&g, points, curves)
+        let points = d
+            .placements
+            .iter()
+            .filter_map(|(_, at)| at.point)
+            .chain(ties.filter_map(|tie| match tie {
+                SketchTie::Point(p) => Some(*p),
+                _ => None,
+            }));
+        // A projected edge is fixed. Pay for the contact, without walking
+        // from every other point in the sketch. For a pending typed join
+        // the cue has already picked the exact target.
+        let contacts = d
+            .part_snaps
+            .len()
+            .saturating_add(curves.clone().count())
+            .saturating_add(target.map_or(0, |on| {
+                on.ties
+                    .iter()
+                    .filter(|t| matches!(t, SketchTie::Edge(..)))
+                    .count()
+            }));
+        let circle = curves.clone().any(|k| {
+            sk.curves
+                .iter()
+                .any(|(id, c)| *id == k && matches!(c, solid_engine::Curve::Circle { .. }))
+        });
+        let points_count = points.clone().count();
+        let trade = d.may_trade(effect);
+        let joined = join || d.joined_side().is_some();
+        let reached =
+            if !(trade || joined) || (points_count == 0 && curves.clone().next().is_none()) {
+                0
+            } else {
+                let mut g = sk.geometry();
+                sk.hold_part(&mut g);
+                trade_component::attached(&g, points, curves)
+            };
+        let free = if trade {
+            sides.saturating_add(reached).min(32)
+        } else {
+            0
+        };
+        // Free rectangle 10 solves plus test replay. The middle arc took
+        // 71 with replay and 14 drags. A circle in an Equal group took
+        // 111 even without a drag. Point joints just share the vertex.
+        // No trade: open tie 12, three arcs 21, joined point 10. Reserve
+        // extra trials for the joined size and for curve attachments.
+        let calls = if trade {
+            (14 + 2 * free + 54 * usize::from(circle))
+                .saturating_add(44usize.saturating_mul(contacts))
+        } else if !joined
+            && contacts == 0
+            && sides <= 3
+            && sk.constraints.is_empty()
+            && matches!(effect, Effect::Path { .. })
+            && points_count == 1
+        {
+            // A short open path sharing one existing vertex: one
+            // insertion, 1–4 solves on the 63 and 90 curve outlines.
+            4
+        } else {
+            (12 + 16 * usize::from(joined)).saturating_add(24usize.saturating_mul(contacts))
+        };
+        // Free lines use the Cartesian shortcut (60 lines, 6 ms).
+        // On a curved tie the call allowance includes a fresh test edit
+        // absent from the app (57/71 on the middle arc). A plain, free
+        // polyline attached by one vertex cost 8 ms for 31 points.
+        let mut price = size.saturating_pow(3);
+        if sk
+            .curves
+            .iter()
+            .all(|(_, c)| matches!(c, solid_engine::Curve::Line { .. }))
+        {
+            price /= 4;
+        } else if trade && contacts > 0 {
+            price = (price / 5).saturating_mul(4);
+        }
+        if !trade && contacts > 1 {
+            // With several landings a failed insertion can diagnose
+            // each contact and retry with ties, then without them
+            // (three arcs, 42 calls, 28 ms or 316 ms on conflict).
+            price = price.saturating_mul(contacts.saturating_add(2));
+        }
+        let group = if joined {
+            reached.min(32).max(free)
+        } else {
+            free
+        };
+        let factor = if reached > 0 && contacts == 0 && sk.constraints.is_empty() {
+            4
+        } else {
+            16
+        };
+        Work {
+            calls,
+            per_call: price.saturating_add(factor * group.pow(3)),
+        }
+    }
+
+    // No drag loop on an open path, a sloping return, a closing arc or
+    // a chain without opposing typed runs. Use the same pick as the trade.
+    fn may_trade(&self, effect: &Effect) -> bool {
+        if self.made.is_empty()
+            || !matches!(
+                effect,
+                Effect::Add(Outline::Path { .. }) | Effect::Path { .. }
+            )
+        {
+            return false;
+        }
+        let plan = self.relations(effect);
+        let Some(chain) = &plan.chain else {
+            return false;
+        };
+        let Some(axis) = plan.inferred.iter().find_map(|&r| chain.closing_axis(r)) else {
+            return false;
+        };
+        let sides: Vec<_> = self
+            .made
+            .iter()
+            .filter(|(i, _)| i + 1 < chain.far_corners.len())
+            .map(|(_, side)| {
+                (
+                    side.length,
+                    [side.to[0] - side.from[0], side.to[1] - side.from[1]],
+                )
+            })
+            .collect();
+        gives_way(&sides, axis).is_some()
     }
 }
 
 #[cfg(test)]
 thread_local! {
+    pub(crate) static WINDOW_COMMITS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static WORKER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
@@ -113,17 +207,23 @@ impl Drawing {
 #[cfg(test)]
 pub(super) struct Count {
     before: usize,
+    predicted: usize,
     per_call: usize,
 }
 
 #[cfg(test)]
 pub(super) fn watch(d: &Drawing, doc: &Document, id: ItemId, effect: &Effect) -> Option<Count> {
-    if WORKER.get() || crate::dimension_edit::drawn_here() {
+    if WORKER.get() {
+        return None;
+    }
+    WINDOW_COMMITS.set(WINDOW_COMMITS.get() + 1);
+    if crate::dimension_edit::drawn_here() {
         return None;
     }
     let work = d.work(crate::features::sketch(doc, id)?, effect);
     Some(Count {
         before: solid_engine::solver_work::calls(),
+        predicted: work.units(),
         per_call: work.per_call,
     })
 }
@@ -135,13 +235,20 @@ impl Drop for Count {
             return;
         }
         let calls = solid_engine::solver_work::calls() - self.before;
-        // Price the actual solves at both cubic sizes. The most expensive
-        // count retained on the grid was 13,762,560. Allow 25% for the
-        // test-only fresh edit that checks the bytes of a reused trial.
+        // Count actual solves at the route's own price. Allow 25% above
+        // the route for test-only replays of accepted trial edits. This
+        // cannot detect a solver that gets slower per call (N-268).
         let work = calls.saturating_mul(self.per_call);
         assert!(
-            work <= 17_203_200,
+            work <= LIMIT + LIMIT / 4,
             "window sketch commit: {calls} calls, {work} weighted"
+        );
+        // The explicit comparison mode tries every direction, including
+        // those the product skips. It still pays the same ceiling above.
+        assert!(
+            try_every_direction() || work <= self.predicted,
+            "window sketch commit: {calls} calls, {work} weighted, forecast {}",
+            self.predicted
         );
     }
 }

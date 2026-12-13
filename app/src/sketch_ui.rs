@@ -149,6 +149,13 @@ impl App {
     }
     pub(super) fn sketch_command(&mut self, cx: &mut Cx, command: SketchCommand) {
         if self.begin_sketch_picks(cx, command) { return; }
+        let ends_chain = match command {
+            SketchCommand::Finish => true,
+            SketchCommand::Sections(sections::Sections::Sweep | sections::Sections::Rib) =>
+                self.s.editor.as_ref().is_some_and(|e| self.s.doc.parent_of(e.id).is_none()),
+            _ => false,
+        };
+        if ends_chain && self.defer_chain(cx, move |app, cx| app.sketch_command(cx, command)) { return; }
         let finishing = self
             .s
             .editor

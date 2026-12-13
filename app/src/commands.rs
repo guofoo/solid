@@ -205,7 +205,14 @@ impl App {
         }
         let mut omissions = String::new();
         if matches!(command, Command::Finish(Finish::Hole)) && self.s.editor.is_some() {
-            if self.ask_for_hole_body(cx) { return true; }
+            let editor = self.s.editor.as_ref().unwrap();
+            if !editor.drawing.path_ready() {
+                if self.s.doc.parent_of(editor.id).is_none() && !self.s.doc.sketch_hole_points(editor.id).is_empty()
+                    && self.defer_chain(cx, move |app, cx| { app.execute_command(cx, command); }) {
+                    return true;
+                }
+                if self.ask_for_hole_body(cx) { return true; }
+            }
             match self.s.finish_sketch_for_hole() {
                 Ok(note) => omissions = note,
                 Err(reason) => {

@@ -93,7 +93,7 @@ mod new_features;
 
 mod clocks;
 mod seam;
-mod sources;
+pub(crate) mod sources;
 mod temp_places;
 mod demo_lines;
 

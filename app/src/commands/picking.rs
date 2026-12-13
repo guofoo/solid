@@ -247,15 +247,30 @@ impl App {
             _ => prompt.into(),
         };
         let building = self.s.feature_in_flight().is_some();
-        if self.s.editor.is_some() && self.s.doc.revision() != revision { self.s.finish_sketch(); }
+        if self.s.editor.is_some() && self.s.doc.revision() != revision {
+            return self.finish_picked_hole(cx, message, building);
+        }
         // A refused pick selects nothing and changes no selection (review I2, finding 1): only a
         // sketch held while the person chooses which part to drill stays picked.
         let held = self.s.selected_hole_sketch().is_some_and(|sketch| self.s.hole_sketch_waits_for_its_part(sketch));
         if !building && !held && self.s.doc.revision() == revision {
             if let Some(visit) = &mut self.s.visit { visit.refuse(before); }
         }
-        let answer = if building || held { format!("{}. {message}", self.s.picked_status()) }
-            else if message == prompt { message } else { self.s.feature_pick_message(message) };
+        self.report_hole_pick(cx, message, building || held)
+    }
+
+    // The pick already took effect. Resume only the remaining finish.
+    pub(crate) fn finish_picked_hole(&mut self, cx: &mut Cx, message: String, building: bool) -> bool {
+        let words = message.clone();
+        if self.defer_chain(cx, move |app, cx| { app.finish_picked_hole(cx, words, building); }) { return true; }
+        self.s.finish_sketch();
+        let held = self.s.selected_hole_sketch().is_some_and(|sketch| self.s.hole_sketch_waits_for_its_part(sketch));
+        self.report_hole_pick(cx, message, building || held)
+    }
+
+    fn report_hole_pick(&mut self, cx: &mut Cx, message: String, picked: bool) -> bool {
+        let answer = if picked { format!("{}. {message}", self.s.picked_status()) }
+            else if message == FeaturePicker::Hole.prompt() { message } else { self.s.feature_pick_message(message) };
         self.status(cx, &answer);
         self.document_changed(cx);
         true
@@ -430,7 +445,7 @@ impl App {
         true
     }
 
-    fn apply_feature_pick(&mut self, cx: &mut Cx) -> bool {
+    pub(crate) fn apply_feature_pick(&mut self, cx: &mut Cx) -> bool {
         self.apply_feature_pick_with_axis(cx, None)
     }
 
@@ -449,6 +464,14 @@ impl App {
         if pick.revision != self.s.doc.revision() {
             self.status(cx, "The document changed. Start the feature again.");
             self.document_changed(cx);
+            return true;
+        }
+        if matches!(pick.tool, FeaturePicker::Sections(sections::Sections::Sweep))
+            && self.s.editor.as_ref().is_some_and(|e| self.s.doc.parent_of(e.id).is_none())
+            && self.defer_chain(cx, move |app, cx| {
+                app.s.feature_pick = Some(FeaturePick { revision: app.s.doc.revision(), ..pick });
+                app.apply_feature_pick_with_axis(cx, axis_click);
+            }) {
             return true;
         }
         let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();

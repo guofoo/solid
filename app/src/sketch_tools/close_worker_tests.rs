@@ -5,22 +5,23 @@ use crate::sketch_tools::stay_tests::{open, settle, status};
 use crate::{features::SketchCommand, App, Command};
 use makepad_widgets::{Cx, KeyCode};
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum Case {
     Middle,
     Outline,
+    Ninety,
     Equal,
     Boundary(usize),
     Large,
 }
 
-fn rectangle(case: Case) -> (Cx, App, ItemId, Effect) {
-    let (mut cx, mut app, id) = open();
+fn background(case: Case) -> (Cx, App, ItemId, Step) {
+    let (cx, mut app, id) = open();
     let doc = &mut app.s.doc;
     let mut first = Step::P([-70., -30.]);
     let n = match case {
         Case::Outline => 36,
-        Case::Middle | Case::Equal => 63,
+        Case::Middle | Case::Equal | Case::Ninety => 63,
         Case::Boundary(n) => n,
         Case::Large => 0,
     };
@@ -49,10 +50,17 @@ fn rectangle(case: Case) -> (Cx, App, ItemId, Effect) {
                 doc.sketch_constrain(id, Constraint::Equal(32, c)).unwrap();
             }
         }
-        Case::Outline => {
-            let mut prev = doc.sketch_add_point(id, [251.5, 75.], &[]).unwrap();
+        Case::Outline | Case::Ninety => {
+            let h = 3. / 2_f64.sqrt();
+            let [x, y] = if matches!(case, Case::Ninety) {
+                [236. + h, 87. + h]
+            } else {
+                [251.5, 75.]
+            };
+            let contact = if matches!(case, Case::Ninety) { 1 } else { 14 };
+            let mut prev = doc.sketch_add_point(id, [x, y], &[]).unwrap();
             for i in 1..=27 {
-                let p = [251.5 - i as f64, 75. - 0.5 * (i % 2) as f64];
+                let p = [x - i as f64, y - 0.5 * (i % 2) as f64];
                 let next = doc.sketch_add_point(id, p, &[]).unwrap();
                 doc.sketch_add_curve(
                     id,
@@ -62,7 +70,7 @@ fn rectangle(case: Case) -> (Cx, App, ItemId, Effect) {
                     },
                 )
                 .unwrap();
-                if i == 14 {
+                if i == contact {
                     first = Step::Tied(p, SketchTie::Point(next));
                 }
                 prev = next;
@@ -79,6 +87,11 @@ fn rectangle(case: Case) -> (Cx, App, ItemId, Effect) {
         _ => {}
     }
     let other = doc.add_sketch(Plane::Xy);
+    (cx, app, other, first)
+}
+
+fn rectangle(case: Case) -> (Cx, App, ItemId, Effect) {
+    let (mut cx, mut app, other, first) = background(case);
     let d = &mut app.s.editor.as_mut().unwrap().drawing;
     d.set_reach(8. / 3.29, false);
     for s in [
@@ -182,7 +195,7 @@ fn held_input_follows_the_receipt() {
 #[test]
 fn typed_join_pointer_move_obeys_the_bound() {
     use crate::sketch_tools::stay_tests::{click, hover, type_in};
-    for n in [0, 4, 8, 16, 24] {
+    for n in [0, 4, 8, 16, 24, 25, 26, 30, 64] {
         let (mut cx, mut app, id) = open();
         for i in 0..n {
             let x = 300. + 10. * i as f64;
@@ -211,8 +224,14 @@ fn typed_join_pointer_move_obeys_the_bound() {
             let calls = solid_engine::solver_work::calls() - before;
             let d = &app.s.editor.as_ref().unwrap().drawing;
             assert!(d.join_target().is_some());
-            assert_eq!(d.join_needs_worker(), n >= 8);
-            assert_eq!(calls == 0, n >= 8 || x == -49.);
+            assert_eq!(d.join_needs_worker(), n >= 26);
+            assert_eq!(calls == 0, n >= 26 || x == -49.);
         }
     }
 }
+
+#[path = "chain_exit_tests.rs"]
+mod exits;
+
+#[path = "everyday_tests.rs"]
+mod everyday;
