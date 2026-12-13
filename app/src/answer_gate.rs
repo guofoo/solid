@@ -40,7 +40,15 @@ pub(crate) struct AnswerGate {
 
 impl AnswerGate {
     pub(crate) fn holding_all() -> Self {
-        Self { held: ANSWERS.into_iter().collect(), ..Default::default() }
+        let gate = Self { held: ANSWERS.into_iter().collect(), ..Default::default() };
+        #[cfg(feature = "testtime")]
+        gate.record_holds();
+        gate
+    }
+
+    #[cfg(feature = "testtime")]
+    pub(crate) fn record_holds(&self) {
+        solid_engine::testtime::gate(ANSWERS.map(|kind| self.held.contains(&kind)), &self.withheld);
     }
 
     /// A final answer for a withheld body: kept until the body is no longer withheld.
@@ -60,6 +68,8 @@ impl AnswerGate {
             if *left == 0 {
                 self.budget.remove(&answer);
                 self.held.insert(answer);
+                #[cfg(feature = "testtime")]
+                self.record_holds();
             }
         }
     }
@@ -166,6 +176,8 @@ impl State {
         let request = self.history.request.clone();
         let gate = self.gate.as_mut().unwrap();
         gate.held.remove(&answer);
+        #[cfg(feature = "testtime")]
+        gate.record_holds();
         gate.budget.remove(&answer);
         if answer == Answer::History { gate.released = request; }
     }
@@ -180,5 +192,7 @@ impl State {
         let gate = self.gate.as_mut().unwrap();
         gate.held = ANSWERS.into_iter().collect();
         gate.budget.clear();
+        #[cfg(feature = "testtime")]
+        gate.record_holds();
     }
 }

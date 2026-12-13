@@ -1,0 +1,8 @@
+date
+sh "$S/probe.sh" reach
+python3 "$S/bridge.py" > "$S/bridge.txt" 2>&1
+date
+python3 "$S/control.py" > "$S/control-rule.txt" 2>&1
+date
+python3 "$S/oldside.py" pp-far pp-true-3 pp-false-3 pp-true-4 pp-false-4 tag42 > "$S/oldside.txt" 2>&1
+date

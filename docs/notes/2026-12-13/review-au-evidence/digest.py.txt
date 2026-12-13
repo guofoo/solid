@@ -1,0 +1,28 @@
+# Review AU: SHA-256 over the settled observations, in the form table 3 describes:
+# sorted full test names; name, NUL, each settled record (Debug status, TAB, Debug captions, LF), NUL.
+import sys, hashlib, collections, glob
+tsv, names_file = sys.argv[1], sys.argv[2]
+mods = ('health_table', 'orders', 'meanings')
+names = sorted(l[:-6] for l in open(names_file).read().splitlines()
+               if l.endswith(': test') and any(l.startswith('refresh::tests::' + m + '::') for m in mods))
+obs = collections.defaultdict(list)
+per = collections.Counter()
+with open(tsv, 'rb') as f:
+    for line in f:
+        if not line.endswith(b'\n'): continue
+        r = line[:-1].split(b'\t')
+        if len(r) > 4 and r[2] == b'O' and r[3] == b'settled':
+            obs[r[0].decode()].append(b'\t'.join(r[5:]) + b'\n')
+def digest(ns):
+    h = hashlib.sha256()
+    for n in ns:
+        h.update(n.encode() + b'\0')
+        for x in obs[n]: h.update(x)
+        h.update(b'\0')
+    return h.hexdigest()
+extra = set(obs) - set(names)
+print('tests', len(names), 'settled', sum(len(obs[n]) for n in names), 'unlisted-with-obs', len(extra))
+print('all', digest(names))
+for m in mods:
+    ns = [n for n in names if n.split('::')[2] == m]
+    print(m, len(ns), sum(len(obs[n]) for n in ns), digest(ns))

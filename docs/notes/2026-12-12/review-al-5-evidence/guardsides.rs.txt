@@ -1,0 +1,15 @@
+fn read_fold_guard(tag:&str,role:&str,body:&str){
+ let path=std::path::PathBuf::from(std::env::var("S").unwrap()).join("parts").join(format!("{tag}.solid"));
+ let (mut cx,mut app)=widget_tree_without_a_window();
+ app.s.doc=solid_model::Document::open(&path).unwrap();
+ let f=app.s.doc.items().iter().find(|i|i.name==role).unwrap().id;
+ let root=app.s.doc.items().iter().find(|i|i.name==body).unwrap().id;
+ exact_input(&mut app,root);
+ eprintln!("NOTICE {tag} {:?}",app.s.change_notice(f));
+ app.command(&mut cx,Command::Pick(Some(f),false));
+}
+#[test] fn audit_fold_two_groups(){read_fold_guard("groups","Fillet 1","Fillet 1");}
+#[test] fn audit_fold_two_groups_chamfer(){read_fold_guard("groups-c","Chamfer 1","Chamfer 1");}
+#[test] fn audit_fold_two_groups_sketch(){read_fold_guard("groups-sk","Sketch 3","Cut 2");}
+#[test] fn audit_fold_partial(){read_fold_guard("partial","Chamfer 1","Chamfer 1");}
+#[test] fn audit_fold_three(){read_fold_guard("threealike","Chamfer 1","Chamfer 1");}

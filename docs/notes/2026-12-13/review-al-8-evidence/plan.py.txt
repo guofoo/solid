@@ -1,0 +1,10 @@
+from pathlib import Path
+r=Path(__file__).resolve().parent
+table=[tuple(l.split()[0][5:].rsplit('-',1)) for l in (r/'before.txt').read_text().splitlines() if l.startswith('head-')]
+table=[('ordercase-'+q,'ll' if q=='order' else 'aa') if n=='ordercase' else (n,q) for n,q in table]
+six=[('split-c','tl'),('split-c','lu'),('gone','c'),('changed','c'),('thrice','b'),('three-next','b'),('two-lost','jt'),('second-bevel','jt'),('split','l'),('split','t'),('tag42','lz'),('split','lut')]
+extra=[('tag42',n) for n in ['zltu','zulu','zltul','zultu','zulut','zulul','zltuu','zltue']]+[('fresh-two','daatt'),('fresh-two','datctb'),('fresh-two','dab'),('fresh-cham','datcb')]
+def prefixes(seq):
+ return list(dict.fromkeys((n,q[:k]) for n,q in seq for k in range(1,len(q)+1)))
+if __name__=='__main__':
+ for tag,t in [('7',table),('7+6',table+six),('plus',table+six+extra)]:print(tag,len(t),sum(len(q) for n,q in t),len(prefixes(t)))

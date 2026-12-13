@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -581,7 +581,7 @@
+             return message;
+         }
+         let edit = self.s.edge_edit.as_ref().unwrap();
+-        let (points, names): (Vec<_>, Vec<_>) = edit.kept().into_iter().map(|s| (s.point, s.name.clone())).unzip();
++        let (points, mut names): (Vec<_>, Vec<_>) = edit.kept().into_iter().map(|s| (s.point, s.name.clone())).unzip(); names.reverse();
+         let count = points.len();
+         self.s.pending_pattern = None;
+         match self.s.edge_set_job(id, points, names) {

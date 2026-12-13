@@ -1,0 +1,22 @@
+from drive import *
+import difflib
+for n,p in [('s3-rect-return','Sketch 1'),('s4-twofail','Linear Pattern 1'),('s7-fillet','Fillet 1')]:
+ for tag in [True,False]:
+  key=n+('-tag' if tag else '-head')
+  with Win(n,tag,key) as w:
+   size(w);w.wait('Opened ');w.wait(p);ready(w)
+   w.snap(key+'-open')
+   row(w,p);ready(w)
+   if n=='s7-fillet':w.wait('19598.262')
+   if n=='s4-twofail':w.wait('3 of 3 holes cut')
+   w.snap(key+'-row')
+   size(w,1320,820);w.snap(key+'-820')
+   if n=='s4-twofail':
+    w.field(3,'6');w.wait('Copy 6 lands');size(w,900,700);ready(w);w.snap(key+'-3lines')
+ for k in ['open','row','820']+(['3lines'] if n=='s4-twofail' else []):
+  def lines(s):
+   u=(R/'frames'/(n+'-'+s+'-'+k+'.txt')).read_text()
+   return re.sub(r'^#\w+ ','',u,flags=re.M).splitlines(True)
+  x,y=lines('tag'),lines('head')
+  print(n,k,len(x)-1,len(y)-1)
+  (R/(n+'-'+k+'.diff')).write_text(''.join(difflib.unified_diff(x,y,n=0)))

@@ -1,0 +1,41 @@
+#[test]
+fn read_census2(){
+ let p=PathBuf::from(std::env::var("S").unwrap());
+ let mut counts=[0usize;16];
+ for path in std::fs::read_to_string(p.join("all.txt")).unwrap().lines(){
+   let f=p.parent().unwrap().join("review6-src").join(path);
+   let d=Document::open(&f).unwrap();counts[0]+=1;
+   for item in d.items(){
+    let picks:Vec<_>=item.pick_names.iter().flatten().collect();
+    if item.pick_names.len()<2 {continue}
+    counts[1]+=1;
+    for (i,n) in item.pick_names.iter().enumerate(){
+     let Some(n)=n else{continue;};counts[2]+=1;
+     if !n.ends.is_empty(){continue}
+     counts[3]+=1;
+     if picks.len()>1{counts[4]+=1;}
+     if n.faces.len()!=2{continue}
+     counts[5]+=1;
+     if picks.len()>1{counts[10]+=1;}
+     if picks.iter().filter(|p|p.faces.len()==2).count()>1{counts[11]+=1;}
+     if n.faces[0].item==n.faces[1].item{counts[12]+=1;}
+     if n.split_junction{counts[13]+=1;}
+     if item.name.starts_with("Sketch "){counts[14]+=1;}
+     if d.finish_edges(item.id).is_some() && picks.len()>1{counts[15]+=1;}
+     if picks.len()<=1{eprintln!("ONLY {path} {} slots {}",item.name,item.pick_names.len());}
+     if d.finish_edges(item.id).is_some(){counts[6]+=1;}
+     if n.corner_first().is_none(){counts[7]+=1;}
+     for (j,m) in item.pick_names.iter().enumerate(){
+       let Some(m)=m else{continue;};
+       if i==j || m.faces.len()!=2{continue}
+       if n.faces==m.faces || (n.faces[0]==m.faces[1] && n.faces[1]==m.faces[0]) {
+         counts[8]+=1;
+         if n.faces==m.faces{counts[9]+=1;}
+         eprintln!("PAIR {path} {} {i} {j}",item.name);
+       }
+     }
+    }
+   }
+ }
+ eprintln!("CASE files,rows,named,noends,multinamed,two,finish,noncorner,pairs,ordered,multinamed2,multiedge2,sameitem,junction,sketch,finishmulti {counts:?}");
+}

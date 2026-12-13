@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -442,7 +442,7 @@
+             ClickAnswer::PutBack(back) => {
+                 for i in back { edit.out[i] = false; }
+                 self.relight_edge_edit();
+-                edges.put_back(&what, &self.edges_line())
++                format!("Picked: {what}. Added to {}. {}", edges.name, self.edges_line())
+             }
+             ClickAnswer::TakesPlace(i, slot) => {
+                 edit.take_out(i);

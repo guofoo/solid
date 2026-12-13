@@ -1,0 +1,66 @@
+== add
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [back] bar: 'Rolled back to before Hole 1. Roll Forward shows the whole part'
+  [back] marked rows: ['Hole 1 (rolled back)', 'Linear Pattern 1 (rolled back)', 'Mirror 1 (rolled back)']
+  [added] bar: 'Added Sphere 1. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed'
+  [added] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [fit] bar: 'Fit to view'
+  [fit] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [next-select] bar: 'Selected Box 2'
+  [next-select] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [next-rename] bar: 'Renamed to Other'
+  [next-rename] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+== pick
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [back] bar: 'Rolled back to before Hole 1. Roll Forward shows the whole part'
+  [back] marked rows: ['Hole 1 (rolled back)', 'Linear Pattern 1 (rolled back)', 'Mirror 1 (rolled back)']
+  [picked] bar: 'Selected Box 2. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed'
+  [picked] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [fit] bar: 'Fit to view'
+  [fit] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [next-rename] bar: 'Renamed to Other'
+  [next-rename] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+== heading
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [back] bar: 'Rolled back to before Hole 1. Roll Forward shows the whole part'
+  [back] marked rows: ['Hole 1 (rolled back)', 'Linear Pattern 1 (rolled back)', 'Mirror 1 (rolled back)']
+  [heading] bar: 'Selected Part 2. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed'
+  [heading] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [fit] bar: 'Fit to view'
+  [fit] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [next-select] bar: 'Selected Box 2'
+  [next-select] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [next-rename] bar: 'Renamed to Other'
+  [next-rename] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+== all
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [back] bar: 'Rolled back to before Hole 1. Roll Forward shows the whole part'
+  [back] marked rows: ['Hole 1 (rolled back)', 'Linear Pattern 1 (rolled back)', 'Mirror 1 (rolled back)']
+  [all] bar: 'Selected 2 objects: Mirror 1, Box 2. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed'
+  [all] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [fit] bar: 'Fit to view'
+  [fit] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [next-select] bar: 'Selected Box 2'
+  [next-select] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+  [next-rename] bar: 'Renamed to Other'
+  [next-rename] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)', 'Mirror 1 (Hole 1 is suppressed)']
+== name-off
+  [renamed] bar: 'Renamed to waiting room'
+  [renamed] marked rows: ['waiting room (suppressed)', 'Linear Pattern 1 (waiting room is suppressed)', 'Mirror 1 (waiting room is suppressed)']
+  [selected] bar: 'Selected Mirror 1'
+  [selected] marked rows: ['waiting room (suppressed)', 'Linear Pattern 1 (waiting room is suppressed)', 'Mirror 1 (waiting room is suppressed)']
+  [next-select] bar: 'Selected Box 2'
+  [next-select] marked rows: ['waiting room (suppressed)', 'Linear Pattern 1 (waiting room is suppressed)', 'Mirror 1 (waiting room is suppressed)']
+  [next-rename] bar: 'Renamed to Other'
+  [next-rename] marked rows: ['waiting room (suppressed)', 'Linear Pattern 1 (waiting room is suppressed)', 'Mirror 1 (waiting room is suppressed)']
+== name-first
+  [renamed] bar: 'Renamed to waiting room'
+  [renamed] marked rows: ['Linear Pattern 1 (2 of 2 cut)', 'Mirror 1 (4 of 4 cut)']
+  [suppressed] bar: 'waiting room suppressed. Linear Pattern 1 and Mirror 1 repeat nothing while it is'
+  [suppressed] marked rows: ['waiting room (suppressed)', 'Linear Pattern 1 (waiting room is suppressed)', 'Mirror 1 (waiting room is suppressed)']
+  [selected] bar: 'Selected Mirror 1'
+  [selected] marked rows: ['waiting room (suppressed)', 'Linear Pattern 1 (waiting room is suppressed)', 'Mirror 1 (waiting room is suppressed)']

@@ -1,0 +1,11 @@
+from pathlib import Path
+s=Path(__file__).resolve().parent
+def read(f):
+ return {p:(m,v) for p,m,v in (l.split('\t') for l in (s/f).read_text().splitlines())}
+a,b=map(read,['../read5/corpus-tag.tsv','corpus-head.tsv'])
+print('before',len(a),'head',len(b),'missing',len(a.keys()-b.keys()),'added',len(b.keys()-a.keys()))
+for k in b.keys()-a.keys():print('new:',k,b[k])
+changed=[k for k in a if a[k]!=b[k]]
+print('changed',len(changed),'with different notices',sum(a[k][1]!=b[k][1] for k in changed),'timeouts',sum('timed out' in b[k][0] for k in changed))
+for k in changed:print(k,a[k][0][:60],b[k][0][:100])
+(s/'deltas-real-tag.txt').write_text(''.join(k+'\n' for k in changed))

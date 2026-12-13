@@ -1,0 +1,9 @@
+bridge-save quit 73113 exit 0 pgrep gone True
+bridge-tag-ui-a quit 73499 exit 0 pgrep gone True
+bridge-tag-model-a quit 73962 exit 0 pgrep gone True
+bridge-head-ui-a quit 74589 exit 0 pgrep gone True
+bridge-head-ui-c quit 75151 exit 0 pgrep gone True
+bridge-head-ui-aa quit 75542 exit 0 pgrep gone True
+bridge-head-model-a quit 75835 exit 0 pgrep gone True
+bridge-head-model-c quit 76241 exit 0 pgrep gone True
+bridge-head-model-aa quit 76572 exit 0 pgrep gone True

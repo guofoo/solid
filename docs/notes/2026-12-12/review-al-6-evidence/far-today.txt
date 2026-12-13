@@ -1,0 +1,37 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review6-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review6-src/crates/model)
+warning: unused variable: `support`
+ --> crates/model/tests/planevol.rs:5:6
+  |
+5 |  for support in [true] {
+  |      ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_support`
+  |
+  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "planevol") generated 1 warning (run `cargo fix --test "planevol" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.62s
+     Running tests/planevol.rs (target/release/build/solid-model/323a7b282f3cdb29/out/planevol-323a7b282f3cdb29)
+
+running 1 test
+CHOICE before=[(8, Some(0.0)), (13, Some(55.0))]
+TAKEN {}
+CHOICE before=[(8, Some(0.0)), (13, Some(55.0))]
+TAKEN {}
+CHOICE before=[(8, Some(0.0)), (13, Some(55.0))]
+TAKEN {}
+CHOICE before=[(8, Some(0.0)), (13, Some(55.0))]
+TAKEN {}
+VOLUME pp-far-before [0, 2] Some((2699.9999999999995, 0)) None
+CHOICE before=[(8, Some(30.0)), (13, Some(25.0))]
+TAKEN {}
+CHOICE before=[(8, Some(30.0)), (13, Some(25.0))]
+TAKEN {}
+CHOICE before=[(8, Some(30.0)), (13, Some(25.0))]
+TAKEN {}
+CHOICE before=[(8, Some(30.0)), (13, Some(25.0))]
+TAKEN {}
+VOLUME pp-far [0, 2] Some((2699.9999999999995, 0)) None
+test volume_of_sibling ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

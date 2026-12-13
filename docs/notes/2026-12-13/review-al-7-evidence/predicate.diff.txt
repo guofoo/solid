@@ -1,0 +1,11 @@
+--- crates/model/src/document.rs
++++ crates/model/src/document.rs
+@@ -718,7 +718,7 @@
+         while let Some(rest) = text.strip_suffix(SavedPick::MARK) { text = rest.trim_end(); }
+         // A stored text names something only if it has a letter or a digit (N-259): a
+         // zero-width space, punctuation or a no-break space alone is said as no description.
+-        if !text.chars().any(char::is_alphanumeric) { text = ""; }
++        
+         let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten()).any(|f| self.item(f.item).is_none());
+         SavedPick { text: text.to_owned(), owner_removed, edge: pick.faces.len() != 1 }
+     }

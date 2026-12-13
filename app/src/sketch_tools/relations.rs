@@ -459,6 +459,7 @@ impl Chain {
             DrawRelation::Fix(k) | DrawRelation::Coincident(k, _) | DrawRelation::Origin(k)
             | DrawRelation::PointOn(k, _) | DrawRelation::OnAxis(k, _) | DrawRelation::Shared(k, _) => k == end,
             DrawRelation::Tangent(a, b) | DrawRelation::CornerAngle(a, b) => a == i || b == i,
+            DrawRelation::TangentArc(k) => k == i || k == i + 1,
             DrawRelation::Heading(k, _) => k == i,
             DrawRelation::Horizontal(_) | DrawRelation::Vertical(_) | DrawRelation::Length(..) | DrawRelation::Diameter(..) => false,
         })
@@ -773,7 +774,7 @@ impl Relations {
         let mut made = [0; 10];
         for (_, c) in new {
             match c {
-                C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) => made[3] += 1,
+                C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) | C::TangentAt(..) => made[3] += 1,
                 C::PointOn(..) => made[2] += 1, C::Length(..) => made[6] += 1, C::Angle(..) => made[7] += 1,
                 C::Diameter(..) => made[9] += 1, _ => {}
             }
@@ -800,7 +801,7 @@ impl Relations {
                 DrawRelation::Horizontal(_) => 0,
                 DrawRelation::Vertical(_) => 1,
                 DrawRelation::Coincident(..) | DrawRelation::Shared(..) | DrawRelation::PointOn(..) | DrawRelation::OnAxis(..) => 2,
-                DrawRelation::Tangent(..) => 3,
+                DrawRelation::Tangent(..) | DrawRelation::TangentArc(_) => 3,
                 DrawRelation::Fix(_) => 5,
                 DrawRelation::Length(..) if self.rectangle => continue,
                 DrawRelation::Length(..) => 6,
@@ -863,6 +864,7 @@ impl Drawing {
     fn place_untied(&mut self, p: P2, reach: f64, at: Placement) -> Effect {
         self.completed = None;
         self.placements.push((p, at));
+        let tangent = self.tangent_armed();
         let arc_end = matches!(self.arc_stage, ArcStage::Through(_))
             .then(|| self.placements.iter().rev().nth(1).copied()).flatten();
         // The straight segment a click here makes, as the cue showed it (N-144): kept with the
@@ -880,7 +882,7 @@ impl Drawing {
             }
         }
         let end = arc_end.map_or(at, |(_, at)| at);
-        if self.tool == SketchTool::Line && end.point.is_some() && !end.free
+        if !tangent && self.tool == SketchTool::Line && end.point.is_some() && !end.free
             && effect == Effect::Preview && !self.arc_armed() && !self.segments.is_empty() {
             effect = self.finish_path(None);
         }
@@ -934,7 +936,7 @@ impl Drawing {
                 }
             }
             Effect::Add(Outline::Path { start, segments }) | Effect::Path { start, segments } => {
-                // Each completed segment owns its end click. An arc also owns a through click.
+                // Each segment owns its end click. Only a three-point arc has a through click.
                 let mut edges = segments.clone();
                 let end = |seg: &Segment| match *seg {
                     Segment::Line { to } | Segment::Arc { to, .. } => to,
@@ -998,8 +1000,14 @@ impl Drawing {
                             SegmentDirections { start: v, end: v, curved: false, free: at.free }
                         }
                         Segment::Arc { through, .. } => {
-                            let free = at.free || mark(click).free;
-                            click += 1;
+                            let free = if self.is_tangent_arc(i) {
+                                plan.inferred.push(DrawRelation::TangentArc(i));
+                                at.free
+                            } else {
+                                let free = at.free || mark(click).free;
+                                click += 1;
+                                free
+                            };
                             let (c, cw) = solid_engine::arc_center(from, through, to).expect("validated arc");
                             let sign = if cw { -1. } else { 1. };
                             let tangent = |p: P2| [sign * (c[1] - p[1]), sign * (p[0] - c[0])];
@@ -1018,7 +1026,9 @@ impl Drawing {
                 }
                 for (i, current) in tangents.iter().enumerate() {
                     let next = (i + 1) % tangents.len();
-                    if (next != 0 || closed) && current.tangent_to(&tangents[next]) {
+                    // Only the start of a constructed arc already has its Tangent.
+                    // Test its other joint as usual, even at the close.
+                    if (next != 0 || closed) && !self.is_tangent_arc(next) && current.tangent_to(&tangents[next]) {
                         plan.inferred.push(DrawRelation::Tangent(i, next));
                     }
                 }
@@ -1220,6 +1230,7 @@ impl Drawing {
         let typed_close = matches!(&effect, Effect::Path { start, segments }
             if matches!(segments.last(), Some(Segment::Line { to } | Segment::Arc { to, .. }) if to == start));
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
+        let arc = self.completed.as_mut().filter(|d| d.tangent_armed()).and_then(|d| d.take_arc_receipt());
         let mut omissions = String::new();
         let message = self.commit_completed(doc, id, effect, links, &mut omissions);
         if self.in_progress() { return DrawingReceipt::plain(message); }
@@ -1249,6 +1260,7 @@ impl Drawing {
                 } else { kept }
             }
         } else { message };
+        let receipt = match arc { Some(words) => format!("{words}. {receipt}"), None => receipt };
         DrawingReceipt { words: receipt + &omissions, omissions: omissions.trim_start_matches(". ").to_owned() }
     }
 
@@ -1425,7 +1437,8 @@ impl Drawing {
             Ok(()) => added(name, &summary, &note, &moved),
             Err(reason) => {
                 // Sketch-local allocation fails before the solver runs. Refuse the whole edit.
-                let reason = if summary.is_empty() || reason == "No sketch ids left." {
+                let required = plan.inferred.iter().any(|r| matches!(r, DrawRelation::TangentArc(_)));
+                let reason = if required || summary.is_empty() || reason == "No sketch ids left." {
                     reason
                 } else {
                     // A shared path endpoint is geometry. Keep the joint when a suggested
@@ -1513,7 +1526,7 @@ mod tests {
             let before = doc.sketch_geometry(id);
             place(&mut d, [-10., 0.], Some(1), false);
             place(&mut d, [0., 0.], None, false);
-            d.arc();
+            d.three_point_arc();
             let r = angle.to_radians();
             let rot = |x: f64, y: f64| [r.cos() * x - r.sin() * y, r.sin() * x + r.cos() * y];
             place(&mut d, rot(0., 10.), None, false);
@@ -1681,14 +1694,14 @@ mod placement_tests {
         d.arc();
         d.click([2., 0.], 1.);
         d.backspace();
-        assert_eq!(d.status(), "Arc: click the start");
+        assert_eq!(d.status(), "Arc: click the start (three-point arc)");
         assert!(matches!(d.escape(), Effect::Say(_)));
         d.click([0., 0.], 1.);
         d.click([10., 0.], 1.);
-        d.arc();
+        d.three_point_arc();
         assert_eq!(d.close(), Effect::Preview);
         d.backspace();
-        assert_eq!(d.status(), "Arc: click the end");
+        assert_eq!(d.status(), "Arc: click the end (three-point arc)");
         assert_eq!(d.close(), Effect::Preview);
         let e = d.click([5., 5.], 1.);
         assert!(matches!(e, Effect::Add(Outline::Path { ref segments, .. }) if segments.len() == 2));
@@ -1704,7 +1717,7 @@ mod placement_tests {
         let mut d = Drawing::default();
         d.click([2., 0.], 1.);
         d.click([2., 10.], 1.);
-        d.arc();
+        d.three_point_arc();
         d.click([2., 0.], 1.);
         let e = d.click([-3., 5.], 1.);
         let reason = d.commit(&mut doc, id, e);
@@ -1740,7 +1753,7 @@ mod placement_tests {
         let mut d = Drawing::default();
         d.click([-10., 0.], 1.);
         d.click([0., 0.], 1.);
-        d.arc();
+        d.three_point_arc();
         d.click([0., 10.], 1.);
         d.place([5., 5.], 1., Placement { point: None, free: true });
         let e = d.close();

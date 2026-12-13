@@ -1,0 +1,26 @@
+--- crates/model/src/document/delete_plan.rs
++++ crates/model/src/document/delete_plan.rs
+@@ -308,15 +308,14 @@
+     /// builds it, so the stock of a switched-off row is live, and the walk goes on up past it
+     /// without reading its own switch. A row rolled back is live: the document does not know
+     /// the bar, and the rows after it come back on Roll Forward.
+-    fn makes_faces(&self, id: ItemId) -> bool {
+-        let Some(item) = self.item(id) else { return false };
+-        if item.suppressed { return false; }
+-        let mut row = id;
+-        while let Some(parent) = self.parent_of(row).and_then(|p| self.item(p)) {
+-            if parent.suppressed && parent.input_ids().next() != Some(&row) { return false; }
+-            row = parent.id;
+-        }
+-        true
++    fn makes_faces(&self, mut id: ItemId) -> bool {
++        loop {
++            let Some(item) = self.item(id) else { return false };
++            if item.suppressed { return false; }
++            let Some(parent) = self.parent_of(id).and_then(|p| self.item(p)) else { return true };
++            if parent.suppressed && parent.input_ids().next() != Some(&id) { return false; }
++            id = parent.id;
++        }
+     }
+ 
+     fn top_of(&self, id: ItemId) -> ItemId {

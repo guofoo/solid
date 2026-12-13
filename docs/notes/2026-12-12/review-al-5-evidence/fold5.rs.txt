@@ -1,0 +1,52 @@
+#[test]
+fn read_groups(){
+ use solid_engine::{Engine,ProjectedCurve};
+ for tag in ["groups","groups-c","groups-sk","pair-sk","pair-lopsided"]{
+    let mut d=Document::new();
+    let s=d.add_sketch(Plane::Xy);d.sketch_add(s,Outline::Rect{center:[0.,0.],size:[100.,40.]}).unwrap();
+    let b=d.extrude(s,20.).unwrap();
+    let c=d.add_sketch(Plane::Xy);
+    let both=tag.starts_with("groups");
+    let mut pts=vec![];
+    for &y in &[-20.,20.]{
+     if y>0. && !both {continue;}
+     for x in [-30.,0.,30.]{d.sketch_add(c,Outline::Circle{center:[x,y],radius:5.}).unwrap();}
+     for x in [-42.,42.] { pts.push([x,y,20.]); }
+    }
+    let mut e=MeshEngine::new();
+    let tool=d.extrude(c,40.).unwrap();
+    let cut=d.combine(CombineMode::Cut,&[b,tool]).unwrap();
+    let m=e.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+    let names=pts.iter().map(|&p|m.edge_name(m.edge_at(p).unwrap() as usize)).collect::<Vec<_>>();
+    let (f,owner)=if tag.ends_with("sk"){
+      let face=m.face_at([0.,0.,20.],[0.,0.,1.]).unwrap() as usize;
+      let (name,grid,plane)=m.sketch_support(face).unwrap();let frame=m.resolve_sketch_plane(&name,&grid,plane).unwrap();
+      let edges=m.project_edges(&name,frame).unwrap();
+      let mut selected=Vec::new();
+      for p in pts {
+       let edge=edges.iter().find(|a| a.unique && matches!(a.curve,Some(ProjectedCurve::Line{a,b}) if (a[1]-p[1]).abs()<1e-3 && (b[1]-p[1]).abs()<1e-3 && (a[0]+b[0])*p[0]>0. && (a[0]+b[0]).abs()>80.)).unwrap();
+       selected.push(edge.clone());
+      }
+      let sk=d.add_sketch(plane);
+      d.attach_sketch(sk,cut,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+      d.sketch_add(sk,Outline::Circle{center:[0.,0.],radius:2.}).unwrap();d.convert_edges(sk,&selected,true).unwrap();
+      (d.extrude_on_body(CombineMode::Cut,cut,sk,-20.).unwrap().0,sk)
+    }else{
+      let f=if tag.ends_with("-c"){d.chamfer(cut,1.,pts)}else{d.fillet(cut,1.,pts)}.unwrap();
+      d.set_pick_names(f,names);(f,f)
+    };
+    export_case(&mut d,&format!("{tag}-start"));
+    for (id,curve) in geometry(&d,c).curves{
+       if let Curve::Circle{center,..}=curve{
+         let at=geometry(&d,c).points.iter().find(|v|v.0==center).unwrap().1;
+         if at[0].abs()>10. {d.sketch_remove_curve(c,id).unwrap();}
+         else if tag=="pair-lopsided" {d.sketch_move_point(c,center,[5.,at[1]]).unwrap();}
+       }
+    }
+    export_case(&mut d,tag);
+    if let Ok(m)=e.build(&d.tagged_solid_of(f).unwrap()){
+       let mine=m.unheld_ends.iter().filter(|x|x.owner==owner).cloned().collect::<Vec<_>>();
+       let words=d.unheld_words(&mine,true);eprintln!("FOLD {tag} volume={} records={} more={} words={words:?}",m.volume,mine.len(),words.text().matches("The same is true").count());
+    }
+ }
+}

@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -114,7 +114,7 @@
+         // Each in the one rule's words, as its row says it (review AG, F3), after the model's
+         // subject for the edge (N-223).
+         self.set().into_iter().zip(&self.found).filter_map(|(s, f)| match f {
+-            StoredEdge::Lost(why) => Some(doc.lost_words(s.name.as_ref(), s.point, &why.words())),
++            StoredEdge::Lost(why) => Some(format!("{} {}", s.words, why.words())),
+             _ => None,
+         }).collect()
+     }

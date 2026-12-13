@@ -1,0 +1,18 @@
+from partb import *
+def xmove(w,value):
+ w.row('Extrude 2')
+ m=re.search(r'#([0-9a-f]+) text_field ="(-?\d+)" focusable,editable 1154,620 ',w.ui())
+ assert m,'X of Extrude 2'
+ print(w.rc('ui','type','node='+m[1],'t='+str(value),'from=0','to='+str(len(m[2]))))
+ w.key('ReturnKey');w.snap('x'+str(value))
+def change(w):
+ xmove(w,20)
+ w.row('Sketch 3');w.press('Edit Sketch')
+ wait(w.ui,lambda u:'button "Finish Sketch"' in u,'edit sketch')
+ w.snap('editing',True);w.click(908,614);w.snap('right');w.press('Dimension');w.snap('measure',True)
+ w.key('Escape');w.press('Finish Sketch');w.snap('closed');w.save('converted')
+ xmove(w,-40)
+ w.row('Extrude 3');w.snap('inspect',True);w.save('written')
+for v in ['tag','head']:
+ binary(v)
+ exercise('far-'+v,p/'pp-true-1.solid',case,change)

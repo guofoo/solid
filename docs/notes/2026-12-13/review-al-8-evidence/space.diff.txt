@@ -1,0 +1,23 @@
+--- crates/model/tests/refgone.rs
++++ crates/model/tests/refgone.rs
+@@ -46,9 +46,7 @@
+ 
+ /// A sketch's refusal of a relation the table makes again while it redraws (N-267: review AL's
+ /// seventh read, finding 5).
+-fn constrained(d: &mut Document, s: ItemId, c: Constraint) -> Result<(), String> {
+-    d.sketch_constrain(s, c).map(|_| ()).map_err(|e| said_once("a sketch's refusal", &e).to_owned())
+-}
++
+ 
+ /// A lost edge's sentence in Edges' status, as the window makes it.
+ fn lost_sentence(d: &Document, name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
+@@ -72,6 +70,9 @@
+     assert!(outside.is_empty(), "read outside the reading block:\n{}", outside.join("\n"));
+ }
+ // ---- reading: end
++fn constrained(d: &mut Document, s: ItemId, c: Constraint) -> Result<(), String> {
++    d.sketch_constrain (s, c).map(|_| ()).map_err(|e| said_once("a sketch's refusal", &e).to_owned())
++}
+ 
+ use solid_engine::{Constraint, Curve, MeshEngine, NamedEdge, Outline, PickName, Plane, Segment};
+ use solid_model::{CombineMode, DrawRelation, Document, HistoryBuild, ItemId, Kind, Shape, ShapeKind};

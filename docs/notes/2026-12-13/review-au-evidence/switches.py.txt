@@ -1,0 +1,71 @@
+# Review AU: runtime switches in the private copy only (never in the worktree).
+import sys, pathlib
+root = pathlib.Path(sys.argv[1])
+def edit(path, old, new, count=1):
+    p = root / path
+    s = p.read_text()
+    n = s.count(old)
+    assert n == count, (path, old, n)
+    p.write_text(s.replace(old, new))
+P = "if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else "
+edit("app/src/tests.rs", "        if app.s.file.is_some() {\n            crate::tests::worker_notice::wait(",
+     "        " + P + "if app.s.file.is_some() {\n            crate::tests::worker_notice::wait(")
+edit("app/src/refresh/tests/meanings.rs", "        if app.s.history.receive.is_none() && combine::TAKES.get() == before {",
+     "        " + P + "if app.s.history.receive.is_none() && combine::TAKES.get() == before {")
+edit("app/src/refresh/tests.rs", "        if combine::TAKES.get() == before {\n",
+     "        " + P + "if combine::TAKES.get() == before {\n")
+edit("app/src/refresh/tests/health_table.rs", "            if combine::TAKES.get() == before {\n                crate::tests::worker_notice::wait(",
+     "            " + P + "if combine::TAKES.get() == before {\n                crate::tests::worker_notice::wait(")
+edit("app/src/refresh/tests/health_table.rs", "        if TAKES.get() == before && !super::quiet(&mut app) {",
+     "        " + P + "if TAKES.get() == before && !super::quiet(&mut app) {")
+edit("app/src/refresh/tests/orders.rs", "                    if combine::TAKES.get() == before {\n",
+     "                    " + P + "if combine::TAKES.get() == before {\n")
+edit("app/src/refresh/tests/orders.rs", '        crate::tests::worker_notice::wait(end, format_args!("every {answer:?} answer in {order:?}, seen {seen:#?}"));',
+     '        ' + P + '{ crate::tests::worker_notice::wait(end, format_args!("every {answer:?} answer in {order:?}, seen {seen:#?}")); }')
+edit("app/src/refresh/tests/orders.rs", '        crate::tests::worker_notice::wait(end, format_args!("histories of the present round in {order:?}, seen {seen:#?}"));',
+     '        ' + P + '{ crate::tests::worker_notice::wait(end, format_args!("histories of the present round in {order:?}, seen {seen:#?}")); }')
+# The mailbox: AU_POLL, AU_TWICE.
+edit("app/src/tests/worker_notice.rs", """    move || {
+        #[cfg(feature = "testtime")]
+        let notice = solid_engine::testtime::notice();
+        #[cfg(not(feature = "testtime"))]
+        let notice = ();
+        let _ = send.send(notice);
+    }
+}""", """    let times = if std::env::var_os("AU_TWICE").is_some() { 2 } else { 1 };
+    move || {
+        for _ in 0..times {
+            #[cfg(feature = "testtime")]
+            let notice = solid_engine::testtime::notice();
+            #[cfg(not(feature = "testtime"))]
+            let notice = ();
+            let _ = send.send(notice);
+        }
+    }
+}
+
+/// Review AU: the old harness's spin in place of the wait, chosen at run time.
+pub(crate) fn poll() -> bool {
+    static POLL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *POLL.get_or_init(|| std::env::var_os("AU_POLL").is_some())
+}""")
+# A notice dropped: one history part's (test only), or the exact stage's per-body wake (engine).
+edit("app/src/combine.rs", "                    #[cfg(test)]\n                    part_ready();",
+     "                    #[cfg(test)]\n                    if std::env::var_os(\"AU_DROP_PART\").is_none() { part_ready(); }")
+edit("crates/engine/src/display_worker.rs", """                true,
+            ));
+            drop(s);
+            (shared.wake)();
+        }
+    }
+}""", """                true,
+            ));
+            drop(s);
+            if std::env::var_os("AU_DROP_EXACT").is_none() { (shared.wake)(); }
+        }
+    }
+}""")
+# Fault 1, refreshflake (524a220f): a nested answer taken after the part's history.
+edit("app/src/replies.rs", "                    if result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() { continue; }",
+     "                    if std::env::var_os(\"AU_FAULT_TURN\").is_none() && (result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some()) { continue; }")
+print("ok")

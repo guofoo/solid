@@ -1,0 +1,12 @@
+from windows5 import *
+for tool in ('fillet','chamfer'):
+ base=p/('invisible-'+tool+'.solid')
+ for tag,text in [('invisible',None),('hidden',None),('dots','…!?'),('hangul','\u3164'),('number','⅞'),('twomarks','(owner removed) (owner removed)'),('letters','山9\u200b(owner removed)'),('combining','\u0301\u030a')]:
+  key=tag+'-'+tool
+  if text:
+   d=json.loads(base.read_text())
+   for item in d['items']:
+    for a in item.get('pick_names',[]):
+     if a and a['description']=='\u200b':a['description']=text
+   (p/(key+'.solid')).write_text(json.dumps(d,ensure_ascii=False))
+  probe(key,empty)

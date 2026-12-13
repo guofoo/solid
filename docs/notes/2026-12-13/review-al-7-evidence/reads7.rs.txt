@@ -1,0 +1,6 @@
+#[test]
+fn read_refusals(){
+ for (_,cell,r,_) in cells() {
+   if let Err(err)=r{eprintln!("READ refusal {cell}: {err}");}
+ }
+}

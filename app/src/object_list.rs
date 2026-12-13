@@ -67,6 +67,9 @@ script_mod! {
 /// One row as the app describes it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ObjectRow {
+    /// Keep the state alongside the rendered caption for the window oracles.
+    #[cfg(test)]
+    pub(crate) mark: crate::combine::tree::Mark,
     pub id: u64,
     pub name: String,
     pub build_note: Option<&'static str>,

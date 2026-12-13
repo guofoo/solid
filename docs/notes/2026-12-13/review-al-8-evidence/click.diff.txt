@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -484,7 +484,7 @@
+             StoredEdge::Lost(why) => why.pieces().contains(&edge),
+             _ => false,
+         });
+-        if let Some(i) = split { return ClickAnswer::TakesPlace(i, slot); }
++        let _ = split;
+         // A set never holds the same edge twice: a name it holds already is not added.
+         if edit.set().iter().any(|held| solid_engine::same_edge_name(held.name.as_ref(), slot.name.as_ref())) {
+             return ClickAnswer::AlreadyIn;

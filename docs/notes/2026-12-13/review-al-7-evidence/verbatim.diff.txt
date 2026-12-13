@@ -1,0 +1,15 @@
+--- crates/model/src/document.rs
++++ crates/model/src/document.rs
+@@ -714,11 +714,7 @@
+     /// nothing and is no description. Every caller says a saved pick from these two, never from
+     /// the stored text itself.
+     pub fn saved_pick(&self, pick: &solid_engine::PickName) -> SavedPick {
+-        let mut text = pick.description.trim();
+-        while let Some(rest) = text.strip_suffix(SavedPick::MARK) { text = rest.trim_end(); }
+-        // A stored text names something only if it has a letter or a digit (N-259): a
+-        // zero-width space, punctuation or a no-break space alone is said as no description.
+-        if !text.chars().any(char::is_alphanumeric) { text = ""; }
++        let text = &pick.description;
+         let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten()).any(|f| self.item(f.item).is_none());
+         SavedPick { text: text.to_owned(), owner_removed, edge: pick.faces.len() != 1 }
+     }

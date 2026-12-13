@@ -16,7 +16,7 @@ enum Step {
     Click(P2, Vec<SketchTie>),
     /// A length typed with the pointer at a point.
     Typed(P2, &'static str),
-    /// The Arc key.
+    /// A three-point arc fixture for testing inferred tangencies.
     Arc,
 }
 
@@ -63,7 +63,7 @@ fn draw(setup: fn() -> (Document, ItemId, [u32; 2]), steps: &[Step], close: Clos
                 d.typed(text)
             }
             Step::Arc => {
-                d.arc();
+                d.three_point_arc();
                 Effect::Preview
             }
         };

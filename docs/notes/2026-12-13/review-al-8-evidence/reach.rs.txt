@@ -1,0 +1,31 @@
+#[test]
+fn read_middle(){
+ let mut d=Document::new();
+ let s=d.add_sketch(Plane::Xy);
+ d.sketch_add(s,Outline::Rect{center:[0.,0.],size:[100.,40.]}).unwrap();
+ let b=d.extrude(s,20.).unwrap();
+ let c=d.add_sketch(Plane::Xy);
+ d.sketch_add(c,Outline::Circle{center:[0.,8.],radius:5.}).unwrap();
+ let tool=d.extrude(c,40.).unwrap();
+ let cut=d.combine(CombineMode::Cut,&[b,tool]).unwrap();
+ let whole=name_at(&d,cut,[0.,-20.,20.]);
+ let t=d.add_sketch(Plane::Xy);
+ d.sketch_add(t,Outline::Rect{center:[-8.5,-20.],size:[37.,14.]}).unwrap();
+ let mid=d.extrude(t,40.).unwrap();
+ let cut2=d.combine(CombineMode::Cut,&[cut,mid]).unwrap();
+ assert!(d.set_suppressed(cut2,true));
+ let f=d.fillet(cut2,1.,vec![[0.,-20.,20.]]).unwrap();
+ d.set_pick_names(f,vec![Some(whole.clone())]);
+ export_case(&mut d,"bridge-one");
+ d.sketch_add(c,Outline::Circle{center:[-27.,-20.],radius:5.}).unwrap();
+ d.sketch_add(c,Outline::Circle{center:[10.,-20.],radius:5.}).unwrap();
+ export_case(&mut d,"bridge-start");
+ let left=name_at(&d,cut,[-42.,-20.,20.]);
+ let right=name_at(&d,cut,[35.,-20.,20.]);
+ d.delete_rows(&[f],&HashSet::new()).unwrap();
+ let g=d.fillet(cut2,1.,vec![[0.,-20.,20.],[-42.,-20.,20.],[35.,-20.,20.]]).unwrap();
+ d.set_pick_names(g,vec![Some(whole),Some(left),Some(right)]);
+ export_case(&mut d,"bridge-two");
+ assert!(d.set_suppressed(cut2,false));
+ export_case(&mut d,"bridge-joined");
+}

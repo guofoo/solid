@@ -1,0 +1,8 @@
+from steps import *
+for k in ['order','corder','reverse']:
+ shutil.copyfile(Path(os.environ['P'])/'windows'/('save-'+k)/'first/saved.solid',p/('ordercase-'+k+'.solid'))
+for n in ['fresh-reverse','ordercase-corder','ordercase-order','ordercase-reverse']:
+ exercise('step-head-'+n+'-'+('ll' if n.endswith('-order') else 'aa'),p/(n+'.solid'),case,lambda w:go(w,'fresh-cham' if n.endswith('corder') else n,'ll' if n.endswith('-order') else 'aa'))
+replay('tag42','ll lu uu')
+replay('fresh-mixed','b bt')
+replay('two-lost','tt')

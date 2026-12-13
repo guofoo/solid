@@ -1,0 +1,22 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.56s
+     Running tests/refgone.rs (target/release/build/solid-model/de03ad3915ef9a1d/out/refgone-de03ad3915ef9a1d)
+
+running 1 test
+INSERTED edge at Fillet 1 blend / Box 1 bottom. It needs a replacement. It needs a replacement. edge at Fillet 1 blend / Box 1 bottom has changed its ends.
+said once: the torus: Chamfer 1's failure
+
+thread 'a_closed_rim_between_a_plane_and_a_torus_is_refused' (182638468) panicked at crates/model/tests/support/said_once.rs:23:45:
+the torus: Chamfer 1's failure: "It needs a replacement" said twice in "Chamfer 1: edge at Fillet 1 blend / Box 1 bottom. It needs a replacement. It needs a replacement. edge at Fillet 1 blend / Box 1 bottom has changed its ends. The saved pick needs a replacement."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_closed_rim_between_a_plane_and_a_torus_is_refused ... FAILED
+
+failures:
+
+failures:
+    a_closed_rim_between_a_plane_and_a_torus_is_refused
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 7.96s
+
+error: test failed, to rerun pass `-p solid-model --test refgone`

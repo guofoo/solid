@@ -1,0 +1,127 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review7-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.11s
+     Running tests/refgone.rs (target/release/build/solid-model/de03ad3915ef9a1d/out/refgone-de03ad3915ef9a1d)
+
+running 2 tests
+test the_failures_and_notices_this_file_reads_are_read_here ... ok
+RETURNED refusal to sketch_constrain: Missing point 2. Conflicts with Coincident: Point 10, Point 2. It needs a replacement. It needs a replacement.
+RETURNED refusal to sketch_constrain: Missing point 5. Conflicts with Coincident: Point 6, Point 5. It needs a replacement. It needs a replacement.
+RETURNED refusal to sketch_constrain: Missing point 2. Conflicts with Coincident: Point 3, Point 2. It needs a replacement. It needs a replacement.
+RETURNED refusal to sketch_constrain: Missing point 3. Conflicts with Coincident: Point 4, Point 3. It needs a replacement. It needs a replacement.
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Union 1's failure
+said once: refgone, Extrude 2's failure
+said once: refgone, Sketch 2's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says has been running for over 60 seconds
+said once: refgone, Hole 2's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+said once: refgone, Hole 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+said once: refgone, Hole 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Hole 2's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Hole 2's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Union 1's failure
+said once: refgone, Extrude 2's failure
+said once: refgone, Sketch 2's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Hole 2's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 3's failure
+said once: refgone, Sketch 3's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Linear Pattern 1's failure
+said once: refgone, Mirror 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+edge references: 804 found, 6 called lost while an edge between their faces is there, 21 rightly gone, 76 in rows that wait
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 338.80s
+

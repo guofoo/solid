@@ -1,0 +1,48 @@
+use solid_engine::{Engine as Engine5,ProjectedCurve};
+#[test]
+fn read_driven() {
+ let mut d=Document::new();
+ let mut engine=MeshEngine::new();let mut ids=vec![];let mut sketches=vec![];
+ for y in [0.,60.] {
+  let s=d.add_sketch(Plane::Xy);
+  d.sketch_add(s,Outline::Rect{center:[0.,y],size:[100.,40.]}).unwrap();
+  let b=d.extrude(s,20.).unwrap();
+  let c=d.add_sketch(Plane::Xy);
+  d.sketch_add(c,Outline::Circle{center:[20.,y-20.],radius:5.}).unwrap();
+  let e=d.extrude(c,40.).unwrap();
+  let cut=d.combine(CombineMode::Cut,&[b,e]).unwrap();ids.push(cut);sketches.push(c);
+ }
+ let sk=d.add_sketch_placed(Plane::Xy,[0.,0.,40.],[0.;3]).unwrap();
+ d.sketch_add(sk,Outline::Rect{center:[-17.5,10.],size:[65.,60.]}).unwrap();
+ let q=engine.build(&d.sketch_projection_query(sk,&ids,&Default::default(),&Default::default()).unwrap()).unwrap();
+ let mut picks=vec![];
+ for (i,edge) in q.sketch_edges.iter().enumerate(){
+  if let Some(ProjectedCurve::Line{a,b})=edge.curve {
+    if (a[1]-b[1]).abs()<1e-5 && (a[1]+20.).abs().min((a[1]-40.).abs())<1e-5 {
+     eprintln!("CHOICE {i} {:?} {:?} {:?} unique={} ends={:?}",edge.source,a,b,edge.unique,edge.name.ends);
+     if edge.unique && edge.name.ends.len()==2 && a[0].min(b[0])< -40. && !picks.iter().any(|e:&solid_engine::ProjectedEdge|e.source==edge.source){picks.push(edge.clone())}
+    }
+  }
+ }
+ eprintln!("PICKS {}",picks.len());assert_eq!(picks.len(),2);
+ let cv=d.edit_on_part(sk,None,|d|d.convert_edges(sk,&picks,true)).unwrap();
+ let g=geometry(&d,sk);
+ eprintln!("PROFILE {g:?}");
+ d.edit_on_part(sk,None,|doc|doc.sketch_constrain_many(sk,&[Constraint::Equal(1,cv[0]),Constraint::Length(2,60.)])).unwrap();
+ let fe=d.extrude(sk,3.).unwrap();
+ for i in 0..=2{
+  if i>0{
+    let c=sketches[i-1];
+    let Curve::Circle{center,..}=crv(&geometry(&d,c),circle_at(&d,c,20.))else{panic!()};
+    d.sketch_move_point(c,center,[20.,60.*(i-1) as f64]).unwrap();
+  }
+  let tag=format!("driven-{i}");
+  export_case(&mut d,&tag);
+  let q=engine.build(&d.sketch_plane_query(sk).unwrap()).unwrap();
+  let m=engine.build(&d.tagged_solid_of(fe).unwrap()).unwrap();
+  eprintln!("FREE {i} ids={ids:?} sketch={sk} row={fe} curves={cv:?} error={:?} query_records={} built_records={} volume={}",q.sketch_error,q.unheld_ends.len(),m.unheld_ends.len(),m.volume);
+  if let Some(g)=q.sketch_geometry.as_ref(){
+    eprintln!("GEOMETRY {i} {:?} {:?}",g.curves,g.points);
+  }
+ }
+}

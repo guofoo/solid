@@ -661,7 +661,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   faults listed and made pieces after the port.
 - **Release check:** running alone since 15:28:16 (task `b1i3w6gf6`).
 
-## State at 18:18 by the clock: v0.34.3 is tagged (N-247); the grade is 84
+## State at 18:17 by the clock: v0.34.3 is tagged (N-247); the grade is 84
 
 - **Release check:** green, 15:28 to 18:17 on `f5743f34` (`release-check-v0.34.3.md`, its
   script beside it): 2,620 tests, 34 demos, 39 volumes, the solver comparison 861, v0.34's
@@ -672,3 +672,161 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   Waiting for a place: `testtime1` (Codex), `seed1` (Opus). Their messages:
   `after-check-messages.md`, `review-al-refgone2-fifth-read-prompt.txt`,
   `arc1-codex-followup-3.txt`, `port1-round-after-review-aq-brief.md`.
+
+## State at 18:26 by the clock: the port's third check ruled (N-248); `arc1` round 4 back, being checked
+
+- **`port1`:** A1 and A2 built; A3 ruled within a bound (a crossing judged at the sketch's
+  zero); the class goes to `zero1` after the port.
+- **`arc1`:** round 4 handed back (`arc1-handback-codex-4.md`, head `4fbdcba5`); review
+  AP's short fourth read is running in `.worktrees/v019`; then it merges.
+- **Running (five):** review AL's fifth read (Codex), `refgone2` Part B, `smalls2`,
+  `port1`, review AP's check (all Opus). `testtime1` (Codex) takes the next place.
+
+## State at 18:40 by the clock: `arc1` is merged (N-250); `testtime1` resumed
+
+- **`main`:** `a8d0d7cd` = the tag v0.34.3 + `arc1` (review AP's fourth read clean:
+  `review-ap-arc1-fourth-read.md`).
+- **`port1`:** the crossing at the zero is out of the port at the bound (N-249); its diff:
+  `port1-a3-crossing.diff.txt`; the engineer goes on with B, C, the class table, the merge
+  and the suite.
+- **Running (five):** review AL's fifth read and `testtime1` (Codex;
+  `testtime1-codex-followup-2.txt`); `refgone2` Part B, `smalls2`, `port1` (Opus).
+  Waiting: `seed1` (Opus), then `closework1` (brief not written).
+
+## State at 19:10 by the clock: `refgone2` Part B handed back (N-252); `seed1` resumed
+
+- **`refgone2`:** Part B at `8c67a43c` (`refgone2-handback-opus-7.md`); review AL reads it
+  as its sixth read when the fifth has ended (`review-al-refgone2-sixth-read-prompt.txt`;
+  move `.worktrees/audit` to `8c67a43c` first).
+- **`port1`:** part B of its round ruled (N-251); the engineer is waiting on its own runs.
+- **`closework1`:** brief written (`closework1-brief.md`), not started.
+- **Running (five):** review AL's fifth read, `testtime1` (Codex); `smalls2`, `port1`,
+  `seed1` (Opus).
+
+## State at 19:42 by the clock: `seed1` round 3 whole (N-253), back with its reviewer
+
+- **`seed1`:** head `3dd33e4c` (`seed1-handback-opus-4.md`); review AR's second read
+  started at 19:42 (`review-ar-seed1-second-read-prompt.txt`), in `.worktrees/reviewA`.
+- **Running (five):** review AL's fifth read, `testtime1`, review AR (Codex); `smalls2`,
+  `port1` (Opus, each waiting on its own runs).
+- **Waiting:** `refgone2` Part B for review AL's sixth read; `closework1` for a place.
+
+## State at 19:48 by the clock: review AL's fifth read ruled (N-254); `refgone2` round 6 started
+
+- **`refgone2`:** fifth read not clean on words (`review-al-refgone2-fifth-read.md`,
+  `review-al-5-evidence/`); round 6 with the same engineer on top of Part B (`8c67a43c`);
+  then review AL reads Part B and round 6 together.
+- **Running (five):** `testtime1`, review AR of `seed1` (Codex); `smalls2`, `port1`,
+  `refgone2` round 6 (Opus).
+- **Waiting:** `closework1` (brief written). New on the roadmap: `refsay1`.
+
+## State at 20:18 by the clock: review AR's second read ruled (N-255); a fresh engineer on `seed1`
+
+- **`seed1`:** second read not clean (`review-ar-seed1-second-read.md`,
+  `review-ar-2-evidence/`); round 4 with a fresh Codex engineer (`seed1-round4-brief.md`),
+  in `.worktrees/v016`; its review goes to an Opus reviewer.
+- **Running (five):** `testtime1`, `seed1` round 4 (Codex); `smalls2`, `port1`,
+  `refgone2` round 6 (Opus).
+
+## State at 20:34 by the clock: `smalls2` whole (N-256), with a fresh reviewer
+
+- **`smalls2`:** head `b2dd2bd4` (`smalls2-handback-opus-3.md`); review AS (Codex, fresh)
+  started at 20:34 in `.worktrees/v015` (`review-as-smalls2-prompt.txt`).
+- **`port1`:** A, B, C committed, `main` merged (`811dbbf5`); the whole suite is running
+  on the merged head on the updated platform.
+- **Running (five):** `testtime1`, `seed1` round 4, review AS (Codex); `port1`,
+  `refgone2` round 6 (Opus).
+
+## State at 20:53 by the clock: `refgone2` round 6 handed back (N-257); review AL's sixth read started
+
+- **`refgone2`:** head `62905860` (`refgone2-handback-opus-8.md`); review AL reads Part B
+  and round 6 together (`review-al-refgone2-sixth-read-prompt.txt`), in `.worktrees/audit`.
+- **Running (five):** `testtime1`, `seed1` round 4, review AS of `smalls2`, review AL
+  (Codex); `port1` (Opus, its whole suite running).
+- **Next places go to Opus:** the reviewer of `seed1` round 4, whatever reviews AS and AL
+  find, `closework1`.
+
+## State at 21:28 by the clock: `seed1` round 4 handed back (N-258); review AT started
+
+- **`seed1`:** head `147ebad7` (`seed1-handback-codex-5.md`); review AT (Opus, fresh)
+  in `.worktrees/reviewA` (`review-at-seed1-round4-brief.md`), started at 21:28.
+- **`port1`:** its whole suite still running on the merged head `811dbbf5`.
+- **Running (five):** `testtime1`, review AS of `smalls2`, review AL of `refgone2`
+  (Codex); `port1`, review AT of `seed1` (Opus).
+
+## State at 22:31 by the clock: review AL's sixth read not clean (N-259); `refgone2` round 7
+
+- **`refgone2`:** the sixth read (`review-al-refgone2-sixth-read.md`,
+  `review-al-6-evidence/`) found a wrong part with nothing said (540 mm3 on the tag, 2700
+  on the head, one file), caused by N-243's root rule, which is withdrawn. Round 7 to the
+  same Opus engineer (`refgone2-round7-message.md`), sent at 22:31. Review AL reads a
+  seventh time afterwards.
+- **Running (five):** `testtime1`, review AS of `smalls2` (Codex); `port1`, review AT of
+  `seed1`, `refgone2` round 7 (Opus).
+
+## State at 22:43 by the clock: `testtime1` stage 2 whole (N-260); review AU started
+
+- **`testtime1`:** head `c2ba64c4` (`testtime1-handback-codex-3.md`, tables
+  `testtime1-stage2-table3.md`, `testtime1-stage2-states3.md`): the three status modules at
+  13,200 CPU seconds from 32,987, the same 6,968 settled observations. Review AU (Opus,
+  fresh) in `.worktrees/v019` (`review-au-testtime1-brief.md`), started at 22:43. Stage 3
+  (exact builds remembered in tests, seven conditions) after it.
+- **Running (five):** review AS of `smalls2` (Codex); `port1`, review AT of `seed1`,
+  `refgone2` round 7, review AU of `testtime1` (Opus).
+- **Next places go to Codex:** `closework1`, review AL's seventh read, `testtime1` stage 3.
+
+## State at 22:48 by the clock: review AS of `smalls2` not clean (N-261); `closework1` started
+
+- **`smalls2`:** review AS (`review-as-smalls2.md`, `review-as-evidence/`): five demos
+  red, three false sentences, two repairs with no cell. The round's message is written
+  (`smalls2-round2-message.md`) and **not yet sent**: it goes to the same Opus engineer
+  when an Opus place is free.
+- **`closework1`:** stage 1 (measurement only), a fresh Codex engineer in
+  `.worktrees/fixhist`, branch `closework1` from `main`, started at 22:46
+  (`closework1-codex-prompt.txt`).
+- **Named:** `approx1` (the link at r5.5 shows two things by two paths; on the tag too).
+- **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
+  round 7, review AU of `testtime1` (Opus).
+
+## State at 23:02 by the clock: `closework1` stage 1 in, stage 2 started (N-262)
+
+- **`closework1`:** the measurement (`closework1-handback-codex-1.md`, `closework1-grid.csv`,
+  `closework1-counts.txt`): up to 4.6 s of the window's thread for one closing Return; the
+  measure `W` and the bound of 14,000,000 units accepted. Stage 2 (the build) by resuming
+  the same Codex session at 23:02 (`closework1-codex-followup-1.txt`).
+- **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
+  round 7, review AU of `testtime1` (Opus). `smalls2`'s round waits for an Opus place.
+
+## State at 23:28 by the clock: `refgone2` round 7 handed back (N-263); one item back before the read
+
+- **`refgone2`:** head `43281e5b` (`refgone2-handback-opus-9.md`): the tag's line back in
+  the matcher, the tables with the hand figures (1260, 540, 1620, 1980). One false length
+  in Edges' hint (14 mm for a 15 mm piece), which the engineer reported, went back to it
+  at 23:28. Review AL's seventh read follows.
+- **Running (five):** `closework1` stage 2 (Codex); `port1`, review AT of `seed1`, review
+  AU of `testtime1`, `refgone2` (Opus). `smalls2`'s round waits for an Opus place.
+
+## State at 23:40 by the clock: review AT of `seed1` not clean (N-264); `smalls2`'s round sent
+
+- **`seed1`:** review AT (`review-at-seed1-round4.md`): the four repairs hold; a second act
+  made while a check hides an idle mark gets the idle sentence. The rule is corrected
+  (idle is a fact of the document under the rollback, never of a build). The fifth round's
+  message is written (`seed1-codex-followup-1.txt`) and **not yet sent**: the same Codex
+  engineer, when a place is free.
+- **`smalls2`:** the round after review AS was sent to its Opus engineer at 23:40.
+- **Running (five):** `closework1` stage 2 (Codex); `port1`, review AU of `testtime1`,
+  `refgone2` (the hint), `smalls2` (Opus).
+- **Waiting for places (both Codex):** review AL's seventh read of `refgone2` (prompt
+  drafted in the scratchpad), `seed1`'s fifth round.
+
+## State at 23:42 by the clock: three hand-backs (N-265)
+
+- **`refgone2`:** the hint repaired (`refgone2-handback-opus-10.md`, head `bf17cb52`; the
+  tag has the same wrong number). Review AL's seventh read started at 23:41
+  (`review-al-refgone2-seventh-read-prompt.txt`), in `.worktrees/audit`.
+- **`seed1`:** round 5 (N-264) started at 23:41 by resuming the Codex engineer.
+- **`closework1`:** stage 2 handed back (`closework1-handback-codex-2.md`, head
+  `41d4de34`). Its review, AV (Opus, fresh; `review-av-closework1-brief.md`, with WORKTREE
+  to be filled in), **waits for an Opus place**.
+- **Running (five):** review AL, `seed1` round 5 (Codex); `port1`, review AU of
+  `testtime1`, `smalls2` round 2 (Opus).

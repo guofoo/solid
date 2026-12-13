@@ -1,0 +1,21 @@
+#[test]
+fn read_both(){
+ let mut d=Document::new();
+ let s=d.add_sketch(Plane::Xy);
+ d.sketch_add(s,Outline::Rect{center:[0.,0.],size:[100.,40.]}).unwrap();
+ let b=d.extrude(s,20.).unwrap();
+ let first=name_at(&d,b,[0.,20.,20.]);let second=name_at(&d,b,[0.,-20.,20.]);
+ let c=d.add_sketch(Plane::Xy);
+ for center in [[-27.,-20.],[10.,-20.],[-5.,20.]] {d.sketch_add(c,Outline::Circle{center,radius:5.}).unwrap();}
+ let tool=d.extrude(c,40.).unwrap();let cut=d.combine(CombineMode::Cut,&[b,tool]).unwrap();
+ let t=d.add_sketch(Plane::Xy);
+ d.sketch_add(t,Outline::Rect{center:[-8.5,-20.],size:[37.,14.]}).unwrap();
+ let mid=d.extrude(t,40.).unwrap();
+ let cut2=d.combine(CombineMode::Cut,&[cut,mid]).unwrap();
+ assert!(d.set_suppressed(cut2,true));assert!(d.set_suppressed(cut,true));
+ let f=d.fillet(cut2,1.,vec![[0.,20.,20.],[0.,-20.,20.]]).unwrap();
+ d.set_pick_names(f,vec![Some(first),Some(second)]);
+ export_case(&mut d,"switch-start");
+ assert!(d.set_suppressed(cut,false));
+ export_case(&mut d,"switch-one");
+}

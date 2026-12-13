@@ -1,0 +1,369 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.34s
+     Running tests/delete_table.rs (target/release/build/solid-model/9bdae5aab87574ee/out/delete_table-9bdae5aab87574ee)
+
+running 3 tests
+said once: Delete's table, a failure
+said once: Delete's question
+Cut 1 deleted alone: before ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."]; "Delete Cut 2 together with Box 2?" Delete 2; after [], 25070.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+said once: Delete's question
+(i) one notch, deleted: "Delete Cut 1 together with Box 1?"; after "Delete 2": [], 25070.957 mm3
+said once: Delete's question
+Cut 1 switched off: before ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."]; "Delete Cut 2 together with Box 2?" Delete 2; after [], 25070.957 mm3
+test a_rim_whose_other_divider_no_longer_makes_a_face_is_whole_after_the_answer ... ok
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Stock of its parent, depth 2, None off on B's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Cut 1 and Box 2 go with them"; after "Delete 5": [], 24972.096 mm3
+two notches, both deleted: "Delete Cut 1 and Cut 2 together with Box 1 and Box 2?"; after "Delete 4": [], 25070.957 mm3
+said once: Delete's question
+said once: Delete's question
+said once: Delete's table, a failure
+said once: Delete's table, a failure
+Cut, the Stock of its parent, depth 2, None off on A's path, Cut 4 deleted (enters at its nothing): "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Cut 3 and Box 4 go with them"; after "Delete 5": [], 24972.096 mm3
+(ii) three notches, the first deleted: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them"; after "Delete 3": [], 25027.450 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+two notches, the first deleted: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them"; after "Delete 3": [], 25080.096 mm3
+said once: Delete's question
+three notches, the third deleted: "Delete Cut 3 together with Box 3?"; after "Delete 2": [], 25015.016 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 1, Cut 1 and Box 2?"; after "Delete 4": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+(iii) three notches, both at the piece's ends deleted (the known limit): "Delete Cut 1 and Cut 2 together with Box 1 and Box 2?"; after "Delete 4": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 25080.096 mm3
+test a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole ... ok
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): "Delete Cut 4 together with Box 3, Cut 3 and Box 4?"; after "Delete 4": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+Cut, the Stock of its parent, depth 2, Grandparent off on B's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 1, Cut 1 and Box 2?"; after "Delete 4": [], 24962.957 mm3
+said once: Delete's question
+Cut, the Stock of its parent, depth 2, Grandparent off on A's path, Cut 4 deleted (enters at its tool): "Delete Cut 4 together with Box 3, Cut 3 and Box 4?"; after "Delete 4": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Tool of its parent, depth 1, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them"; after "Delete 3": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Tool of its parent, depth 1, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 goes with them"; after "Delete 3": [], 24972.096 mm3
+said once: Delete's question
+Cut, the Tool of its parent, depth 1, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 1?"; after "Delete 2": [], 24962.957 mm3
+said once: Delete's question
+Cut, the Tool of its parent, depth 1, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 2?"; after "Delete 2": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): "Delete Cut 1 together with Box 1?"; after "Delete 2": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 25080.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 2?"; after "Delete 2": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Tool of its parent, depth 2, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 2, Union 1 and Box 1 go with them"; after "Delete 5": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+Cut, the Tool of its parent, depth 2, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 4, Union 2 and Box 3 go with them"; after "Delete 5": [], 24972.096 mm3
+said once: Delete's question
+Cut, the Tool of its parent, depth 2, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1 and Box 1?"; after "Delete 4": [], 24962.957 mm3
+said once: Delete's question
+Cut, the Tool of its parent, depth 2, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2 and Box 3?"; after "Delete 4": [], 24962.957 mm3
+said once: Delete's question
+Cut, the Tool of its parent, depth 2, Grandparent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1 and Box 1?"; after "Delete 4": [], 24962.957 mm3
+said once: Delete's question
+Cut, the Tool of its parent, depth 2, Grandparent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2 and Box 3?"; after "Delete 4": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Stock of its parent, depth 2, None off on B's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Hole 1, Cut 1 and Box 2 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Stock of its parent, depth 2, None off on A's path, Cut 4 deleted (enters at its nothing): "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Hole 2, Cut 3 and Box 4 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 1, Hole 1, Cut 1 and Box 2?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted (enters at its itself): "Delete Cut 4 together with Box 3, Hole 2, Cut 3 and Box 4?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 1, Hole 1, Cut 1 and Box 2?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): "Delete Cut 4 together with Box 3, Hole 2, Cut 3 and Box 4?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+HoleInTool, the Stock of its parent, depth 2, Grandparent off on B's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 1, Hole 1, Cut 1 and Box 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+HoleInTool, the Stock of its parent, depth 2, Grandparent off on A's path, Cut 4 deleted (enters at its tool): "Delete Cut 4 together with Box 3, Hole 2, Cut 3 and Box 4?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 1, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Hole 1 go with them"; after "Delete 4": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 1, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Hole 2 go with them"; after "Delete 4": [], 24972.096 mm3
+test a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on has been running for over 60 seconds
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted (enters at its itself): "Delete Cut 1 together with Box 1 and Hole 1?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 2 and Hole 2?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+HoleInTool, the Tool of its parent, depth 1, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 1 and Hole 1?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+HoleInTool, the Tool of its parent, depth 1, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 2 and Hole 2?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): "Delete Cut 1 together with Box 1 and Hole 1?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 25080.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 2 and Hole 2?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 2, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 2, Union 1, Box 1 and Hole 1 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 2, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 4, Union 2, Box 3 and Hole 2 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted (enters at its itself): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Hole 1?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+HoleInTool, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Hole 2?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+HoleInTool, the Tool of its parent, depth 2, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Hole 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+HoleInTool, the Tool of its parent, depth 2, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Hole 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+HoleInTool, the Tool of its parent, depth 2, Grandparent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Hole 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+HoleInTool, the Tool of its parent, depth 2, Grandparent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Hole 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Stock of its parent, depth 2, None off on B's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Linear Pattern 1, Cut 1 and Box 2 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Stock of its parent, depth 2, None off on A's path, Cut 4 deleted (enters at its nothing): "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Linear Pattern 2, Cut 3 and Box 4 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+PatternCopy, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 1, Linear Pattern 1, Cut 1 and Box 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted (enters at its itself): "Delete Cut 4 together with Box 3, Linear Pattern 2, Cut 3 and Box 4?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 1, Linear Pattern 1, Cut 1 and Box 2?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): "Delete Cut 4 together with Box 3, Linear Pattern 2, Cut 3 and Box 4?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+PatternCopy, the Stock of its parent, depth 2, Grandparent off on B's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 1, Linear Pattern 1, Cut 1 and Box 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Stock of its parent, depth 2, Grandparent off on A's path, Cut 4 deleted (enters at its tool): "Delete Cut 4 together with Box 3, Linear Pattern 2, Cut 3 and Box 4?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Tool of its parent, depth 1, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Linear Pattern 1 go with them"; after "Delete 4": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Tool of its parent, depth 1, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Linear Pattern 2 go with them"; after "Delete 4": [], 24972.096 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted (enters at its itself): "Delete Cut 1 together with Box 1 and Linear Pattern 1?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 2 and Linear Pattern 2?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 1, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 1 and Linear Pattern 1?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 1, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 2 and Linear Pattern 2?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): "Delete Cut 1 together with Box 1 and Linear Pattern 1?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 25080.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 2 and Linear Pattern 2?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Tool of its parent, depth 2, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 2, Union 1, Box 1 and Linear Pattern 1 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+PatternCopy, the Tool of its parent, depth 2, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 4, Union 2, Box 3 and Linear Pattern 2 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted (enters at its itself): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Linear Pattern 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Linear Pattern 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 2, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Linear Pattern 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 2, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Linear Pattern 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 2, Grandparent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Linear Pattern 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+PatternCopy, the Tool of its parent, depth 2, Grandparent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Linear Pattern 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Stock of its parent, depth 2, None off on B's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Mirror 1, Cut 1 and Box 2 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Stock of its parent, depth 2, None off on A's path, Cut 4 deleted (enters at its nothing): "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Mirror 2, Cut 3 and Box 4 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+MirrorCopy, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 1, Mirror 1, Cut 1 and Box 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted (enters at its itself): "Delete Cut 4 together with Box 3, Mirror 2, Cut 3 and Box 4?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 1, Mirror 1, Cut 1 and Box 2?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): "Delete Cut 4 together with Box 3, Mirror 2, Cut 3 and Box 4?"; after "Delete 5": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+MirrorCopy, the Stock of its parent, depth 2, Grandparent off on B's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 1, Mirror 1, Cut 1 and Box 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Stock of its parent, depth 2, Grandparent off on A's path, Cut 4 deleted (enters at its tool): "Delete Cut 4 together with Box 3, Mirror 2, Cut 3 and Box 4?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Tool of its parent, depth 1, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Mirror 1 go with them"; after "Delete 4": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Tool of its parent, depth 1, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Mirror 2 go with them"; after "Delete 4": [], 24972.096 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted (enters at its itself): "Delete Cut 1 together with Box 1 and Mirror 1?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 2 and Mirror 2?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 1, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 1 and Mirror 1?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 1, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 2 and Mirror 2?"; after "Delete 3": [], 24962.957 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): "Delete Cut 1 together with Box 1 and Mirror 1?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 25080.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): "Delete Cut 2 together with Box 2 and Mirror 2?"; after "Delete 3": ["Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement."], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Tool of its parent, depth 2, None off on B's path, Cut 1 deleted (enters at its nothing): "Delete Cut 1 and what is built on it: Chamfer 1? Box 2, Union 1, Box 1 and Mirror 1 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+said once: Delete's table, a failure
+MirrorCopy, the Tool of its parent, depth 2, None off on A's path, Cut 2 deleted (enters at its nothing): "Delete Cut 2 and what is built on it: Chamfer 1? Box 4, Union 2, Box 3 and Mirror 2 go with them"; after "Delete 6": [], 24972.096 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted (enters at its itself): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Mirror 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted (enters at its itself): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Mirror 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 2, Parent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Mirror 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 2, Parent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Mirror 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 2, Grandparent off on B's path, Cut 1 deleted (enters at its tool): "Delete Cut 1 together with Box 2, Union 1, Box 1 and Mirror 1?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+MirrorCopy, the Tool of its parent, depth 2, Grandparent off on A's path, Cut 2 deleted (enters at its tool): "Delete Cut 2 together with Box 4, Union 2, Box 3 and Mirror 2?"; after "Delete 5": [], 24962.957 mm3
+said once: Delete's question
+clear-miss (the limit): "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 goes with them"; after "only", 24962.957 mm3
+90 cells, 12 of them overcalls; not made: [
+    "Cut, the Stock of its parent, depth 1, None off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 1, None off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 1, Divider off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 1, Divider off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 1, Parent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 1, Parent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 1, Grandparent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 1, Grandparent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "Cut, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted: Box 3 cannot be switched off",
+    "Cut, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted: Box 1 cannot be switched off",
+    "Cut, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted: Box 2 cannot be switched off",
+    "Cut, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted: Box 1 cannot be switched off",
+    "Cut, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted: Box 3 cannot be switched off",
+    "Cut, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted: Box 1 cannot be switched off",
+    "HoleInTool, the Stock of its parent, depth 1, None off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "HoleInTool, the Stock of its parent, depth 1, None off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "HoleInTool, the Stock of its parent, depth 1, Divider off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "HoleInTool, the Stock of its parent, depth 1, Divider off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "HoleInTool, the Stock of its parent, depth 1, Parent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "HoleInTool, the Stock of its parent, depth 1, Parent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "HoleInTool, the Stock of its parent, depth 1, Grandparent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "HoleInTool, the Stock of its parent, depth 1, Grandparent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, None off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, None off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, Divider off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, Divider off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, Parent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, Parent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, Grandparent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "PatternCopy, the Stock of its parent, depth 1, Grandparent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, None off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, None off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, Divider off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, Divider off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, Parent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, Parent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, Grandparent off, notch 0: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+    "MirrorCopy, the Stock of its parent, depth 1, Grandparent off, notch 1: at depth 1 the divider is the notch's Cut's tool: a notch is cut by a tool",
+]
+
+thread 'a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on' (182645117) panicked at crates/model/tests/delete_table.rs:1434:5:
+35 faults:
+Cut, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 1, Cut 1 and Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Cut 1 and Box 2 go with them"
+Cut, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): asks "Delete Cut 4 together with Box 3, Cut 3 and Box 4?", not "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Cut 3 and Box 4 go with them"
+Cut, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): asks "Delete Cut 1 together with Box 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them"
+Cut, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 goes with them"
+HoleInTool, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 1, Hole 1, Cut 1 and Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Hole 1, Cut 1 and Box 2 go with them"
+HoleInTool, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted (enters at its itself): asks "Delete Cut 4 together with Box 3, Hole 2, Cut 3 and Box 4?", not "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Hole 2, Cut 3 and Box 4 go with them"
+HoleInTool, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 1, Hole 1, Cut 1 and Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Hole 1, Cut 1 and Box 2 go with them"
+HoleInTool, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): asks "Delete Cut 4 together with Box 3, Hole 2, Cut 3 and Box 4?", not "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Hole 2, Cut 3 and Box 4 go with them"
+HoleInTool, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted (enters at its itself): asks "Delete Cut 1 together with Box 1 and Hole 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Hole 1 go with them"
+HoleInTool, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 2 and Hole 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Hole 2 go with them"
+HoleInTool, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): asks "Delete Cut 1 together with Box 1 and Hole 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Hole 1 go with them"
+HoleInTool, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 2 and Hole 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Hole 2 go with them"
+HoleInTool, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted (enters at its itself): asks "Delete Cut 1 together with Box 2, Union 1, Box 1 and Hole 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 2, Union 1, Box 1 and Hole 1 go with them"
+HoleInTool, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 4, Union 2, Box 3 and Hole 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 4, Union 2, Box 3 and Hole 2 go with them"
+PatternCopy, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 1, Linear Pattern 1, Cut 1 and Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Linear Pattern 1, Cut 1 and Box 2 go with them"
+PatternCopy, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted (enters at its itself): asks "Delete Cut 4 together with Box 3, Linear Pattern 2, Cut 3 and Box 4?", not "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Linear Pattern 2, Cut 3 and Box 4 go with them"
+PatternCopy, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 1, Linear Pattern 1, Cut 1 and Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Linear Pattern 1, Cut 1 and Box 2 go with them"
+PatternCopy, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): asks "Delete Cut 4 together with Box 3, Linear Pattern 2, Cut 3 and Box 4?", not "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Linear Pattern 2, Cut 3 and Box 4 go with them"
+PatternCopy, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted (enters at its itself): asks "Delete Cut 1 together with Box 1 and Linear Pattern 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Linear Pattern 1 go with them"
+PatternCopy, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 2 and Linear Pattern 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Linear Pattern 2 go with them"
+PatternCopy, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): asks "Delete Cut 1 together with Box 1 and Linear Pattern 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Linear Pattern 1 go with them"
+PatternCopy, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 2 and Linear Pattern 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Linear Pattern 2 go with them"
+PatternCopy, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted (enters at its itself): asks "Delete Cut 1 together with Box 2, Union 1, Box 1 and Linear Pattern 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 2, Union 1, Box 1 and Linear Pattern 1 go with them"
+PatternCopy, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 4, Union 2, Box 3 and Linear Pattern 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 4, Union 2, Box 3 and Linear Pattern 2 go with them"
+MirrorCopy, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 1, Mirror 1, Cut 1 and Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Mirror 1, Cut 1 and Box 2 go with them"
+MirrorCopy, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted (enters at its itself): asks "Delete Cut 4 together with Box 3, Mirror 2, Cut 3 and Box 4?", not "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Mirror 2, Cut 3 and Box 4 go with them"
+MirrorCopy, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 1, Mirror 1, Cut 1 and Box 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 1, Mirror 1, Cut 1 and Box 2 go with them"
+MirrorCopy, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted (enters at its stock): asks "Delete Cut 4 together with Box 3, Mirror 2, Cut 3 and Box 4?", not "Delete Cut 4 and what is built on it: Chamfer 1? Box 3, Mirror 2, Cut 3 and Box 4 go with them"
+MirrorCopy, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted (enters at its itself): asks "Delete Cut 1 together with Box 1 and Mirror 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Mirror 1 go with them"
+MirrorCopy, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 2 and Mirror 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Mirror 2 go with them"
+MirrorCopy, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted (enters at its stock): asks "Delete Cut 1 together with Box 1 and Mirror 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 and Mirror 1 go with them"
+MirrorCopy, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted (enters at its stock): asks "Delete Cut 2 together with Box 2 and Mirror 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 and Mirror 2 go with them"
+MirrorCopy, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted (enters at its itself): asks "Delete Cut 1 together with Box 2, Union 1, Box 1 and Mirror 1?", not "Delete Cut 1 and what is built on it: Chamfer 1? Box 2, Union 1, Box 1 and Mirror 1 go with them"
+MirrorCopy, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted (enters at its itself): asks "Delete Cut 2 together with Box 4, Union 2, Box 3 and Mirror 2?", not "Delete Cut 2 and what is built on it: Chamfer 1? Box 4, Union 2, Box 3 and Mirror 2 go with them"
+an answer leaves a row failed that the question did not name:
+  Cut, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted, "Delete 4": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  Cut, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted, "Delete 4": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  Cut, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted, "Delete 2": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  Cut, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted, "Delete 2": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Stock of its parent, depth 2, Divider off on B's path, Cut 2 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Stock of its parent, depth 2, Divider off on A's path, Cut 4 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Tool of its parent, depth 1, Divider off on B's path, Cut 1 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Tool of its parent, depth 1, Divider off on A's path, Cut 2 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Tool of its parent, depth 2, Divider off on B's path, Cut 1 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  HoleInTool, the Tool of its parent, depth 2, Divider off on A's path, Cut 2 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  PatternCopy, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  PatternCopy, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  PatternCopy, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  PatternCopy, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  MirrorCopy, the Stock of its parent, depth 2, Parent off on B's path, Cut 2 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  MirrorCopy, the Stock of its parent, depth 2, Parent off on A's path, Cut 4 deleted, "Delete 5": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  MirrorCopy, the Tool of its parent, depth 1, Grandparent off on B's path, Cut 1 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+  MirrorCopy, the Tool of its parent, depth 1, Grandparent off on A's path, Cut 2 deleted, "Delete 3": Chamfer 1: Chamfer 1: Cylinder 1 edge (top / wall) has changed its ends. The saved pick needs a replacement.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on ... FAILED
+
+failures:
+
+failures:
+    a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 164.76s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`

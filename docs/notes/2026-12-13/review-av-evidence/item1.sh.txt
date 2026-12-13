@@ -1,0 +1,18 @@
+#!/bin/zsh
+V=/private/tmp/claude-501/s/283008210176/scratchpad/reviewAV
+M=/private/tmp/claude-501/s/283008210176/scratchpad/reviewAM
+TAG=/Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.3
+for round in 1 2; do
+for b in head tag; do
+  B=$V/bin-head; [ $b = tag ] && B=$TAG
+  for d in arcs63 comp32u arcs63eq8; do
+    D=$M/w/r5files/$d.solid; [ $d = arcs63 ] && D=$M/w/r3files/arcs63.solid
+    R=$V/w/i1-$round-$b-$d
+    echo "== $round $b $d $(date +%T)"
+    python3 -I -B $V/tools/av.py $B $R $V/act/arcs-close-wait.act $D > $V/logs/i1-$round-$b-$d.log 2>&1
+    echo "exit $? $(date +%T)"
+    grep -E "uicpu|key ReturnKey|waited|gone|after Save" $V/logs/i1-$round-$b-$d.log | cut -c1-300
+  done
+done
+done
+pgrep -lf "$V/w/i1-" || echo "no app of mine left"

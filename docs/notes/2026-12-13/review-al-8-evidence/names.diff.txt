@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -440,7 +440,7 @@
+                 edges.removed(&what, &self.edges_line())
+             }
+             ClickAnswer::PutBack(back) => {
+-                for i in back { edit.out[i] = false; }
++                for i in back { edit.out[i] = false; edit.stored[i].name.as_mut().unwrap().description.push_str(" not as stored"); }
+                 self.relight_edge_edit();
+                 edges.put_back(&what, &self.edges_line())
+             }

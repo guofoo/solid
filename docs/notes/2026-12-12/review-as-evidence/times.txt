@@ -1,0 +1,70 @@
+Sat Dec 12 20:38:22 PST 2026 1797136702 v0.1.1-checks tools/gate/demos.sh demos/v0.1.1-checks.sh
+Sat Dec 12 20:53:24 PST 2026 1797137604 v0.1.1-checks exit=1 elapsed=902
+Sat Dec 12 20:53:24 PST 2026 1797137604 v0.1 tools/gate/demos.sh demos/v0.1.sh
+Sat Dec 12 20:53:28 PST 2026 1797137608 v0.1 exit=0 elapsed=4
+Sat Dec 12 20:53:29 PST 2026 1797137608 v0.10 tools/gate/demos.sh demos/v0.10.sh
+Sat Dec 12 20:53:45 PST 2026 1797137625 v0.10 exit=0 elapsed=17
+Sat Dec 12 20:53:45 PST 2026 1797137625 v0.11 tools/gate/demos.sh demos/v0.11.sh
+Sat Dec 12 20:54:29 PST 2026 1797137669 v0.11 exit=0 elapsed=44
+Sat Dec 12 20:54:29 PST 2026 1797137669 v0.12 tools/gate/demos.sh demos/v0.12.sh
+Sat Dec 12 21:09:37 PST 2026 1797138577 v0.12 exit=1 elapsed=908
+Sat Dec 12 21:09:37 PST 2026 1797138577 v0.2 tools/gate/demos.sh demos/v0.2.sh
+Sat Dec 12 21:09:53 PST 2026 1797138593 v0.2 exit=0 elapsed=16
+Sat Dec 12 21:09:53 PST 2026 1797138593 v0.3 tools/gate/demos.sh demos/v0.3.sh
+Sat Dec 12 21:24:55 PST 2026 1797139495 v0.3 exit=1 elapsed=902
+Sat Dec 12 21:24:55 PST 2026 1797139495 v0.4 tools/gate/demos.sh demos/v0.4.sh
+Sat Dec 12 21:25:09 PST 2026 1797139509 v0.4 exit=0 elapsed=14
+Sat Dec 12 21:25:09 PST 2026 1797139509 v0.5 tools/gate/demos.sh demos/v0.5.sh
+Sat Dec 12 21:40:11 PST 2026 1797140411 v0.5 exit=1 elapsed=902
+Sat Dec 12 21:40:11 PST 2026 1797140411 v0.7 tools/gate/demos.sh demos/v0.7.sh
+Sat Dec 12 21:40:41 PST 2026 1797140441 v0.7 exit=0 elapsed=30
+Sat Dec 12 21:40:41 PST 2026 1797140441 v0.8 tools/gate/demos.sh demos/v0.8.sh
+Sat Dec 12 21:40:52 PST 2026 1797140452 v0.8 exit=0 elapsed=11
+Sat Dec 12 21:40:52 PST 2026 1797140452 v0.9 tools/gate/demos.sh demos/v0.9.sh
+Sat Dec 12 21:56:19 PST 2026 1797141379 v0.9 exit=1 elapsed=927
+Sat Dec 12 21:56:23 PST 2026 1797141383 layout python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/layout.py
+Sat Dec 12 21:56:43 PST 2026 1797141403 layout exit=0 elapsed=20
+Sat Dec 12 21:57:13 PST 2026 1797141433 app-out cargo test --release --offline -p solid --bin solid -- bar_fit fillet_and_chamfer_act_at_once_only_on_picked_edges a_typed_circle_s_receipt_says_the_diameter_it_made a_projected_edge_clicked_is_named_as_the_sketch_names_it a_receipt_says_a_size_as_its_field_shows_it the_select_other_tip_is_its_own_sentence_after_a_prompt_with_no_full_stop the_status_counts_copies_of_the_row_not_holes edge_edit::
+Sat Dec 12 22:02:06 PST 2026 1797141726 app-out exit=101 elapsed=293
+Sat Dec 12 22:02:06 PST 2026 1797141726 display-out cargo test --release --offline -p solid-model --test fillet_runs_on
+Sat Dec 12 22:02:16 PST 2026 1797141736 display-out exit=0 elapsed=10
+Sat Dec 12 22:02:16 PST 2026 1797141736 model-out cargo test --release --offline -p solid-model --test delete_with_dependents --test fillet_runs_on -- a_plane_under_one_part the_edge_the_narrow
+Sat Dec 12 22:02:24 PST 2026 1797141744 model-out exit=101 elapsed=8
+Sat Dec 12 22:02:29 PST 2026 1797141749 edge-out cargo test --release --offline -p solid-model --test fillet_runs_on -- the_edge_the_narrow
+Sat Dec 12 22:02:35 PST 2026 1797141755 edge-out exit=101 elapsed=6
+Sat Dec 12 22:03:40 PST 2026 1797141820 isolate-out cargo test --release --offline -p solid --bin solid -- bar_fit edge_edit:: picking the_select_other_tip_is_its_own_sentence_after_a_prompt_with_no_full_stop
+Sat Dec 12 22:04:30 PST 2026 1797141870 isolate-out exit=101 elapsed=50
+Sat Dec 12 22:04:33 PST 2026 1797141873 sideA python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/sideA.py
+Sat Dec 12 22:04:55 PST 2026 1797141895 sideA exit=0 elapsed=22
+Sat Dec 12 22:04:55 PST 2026 1797141895 sideB python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/sideB.py
+Sat Dec 12 22:05:31 PST 2026 1797141931 sideB exit=0 elapsed=36
+Sat Dec 12 22:05:34 PST 2026 1797141934 settleB python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/settleB.py
+Sat Dec 12 22:05:46 PST 2026 1797141946 settleB exit=0 elapsed=12
+Sat Dec 12 22:05:46 PST 2026 1797141946 sideCD python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/sideCD.py
+Sat Dec 12 22:06:00 PST 2026 1797141960 sideCD exit=0 elapsed=14
+Sat Dec 12 22:06:05 PST 2026 1797141965 boundary cargo test --release --offline -p solid --bin solid -- reviewer_boundary_width --nocapture
+Sat Dec 12 22:06:15 PST 2026 1797141975 boundary exit=0 elapsed=10
+Sat Dec 12 22:06:27 PST 2026 1797141987 extras python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/extras.py
+Sat Dec 12 22:06:37 PST 2026 1797141997 extras exit=0 elapsed=10
+Sat Dec 12 22:06:51 PST 2026 1797142011 roll python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/roll.py
+Sat Dec 12 22:07:19 PST 2026 1797142039 roll exit=0 elapsed=28
+Sat Dec 12 22:07:23 PST 2026 1797142043 roll2 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/roll2.py
+Sat Dec 12 22:07:28 PST 2026 1797142048 roll2 exit=0 elapsed=5
+Sat Dec 12 22:07:41 PST 2026 1797142061 exact-width cargo test --release --offline -p solid --bin solid -- reviewer_boundary_width --nocapture
+Sat Dec 12 22:07:45 PST 2026 1797142065 exact-width exit=0 elapsed=4
+Sat Dec 12 22:07:59 PST 2026 1797142079 last python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/last.py
+Sat Dec 12 22:08:07 PST 2026 1797142087 last exit=0 elapsed=8
+Sat Dec 12 22:08:07 PST 2026 1797142087 files python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/files.py
+Sat Dec 12 22:09:31 PST 2026 1797142171 files exit=0 elapsed=84
+Sat Dec 12 22:09:35 PST 2026 1797142175 engine cargo test --release --offline -p solid-engine
+Sat Dec 12 22:18:16 PST 2026 1797142696 engine exit=0 elapsed=521
+Sat Dec 12 22:18:16 PST 2026 1797142696 model cargo test --release --offline -p solid-model --test delete_with_dependents --test fillet_runs_on
+Sat Dec 12 22:18:33 PST 2026 1797142713 model exit=0 elapsed=17
+Sat Dec 12 22:18:33 PST 2026 1797142713 app cargo test --release --offline -p solid --bin solid -- bar_fit edge_edit:: picking fields tests::seam tests::sources refresh::tests::health_table::notices a_full_count_is_the_tree_s_and_its_own_receipt_s_in_every_order a_typed_circle_s_receipt_says_the_diameter_it_made a_projected_edge_clicked_is_named_as_the_sketch_names_it the_select_other_tip_is_its_own_sentence_after_a_prompt_with_no_full_stop the_status_counts_copies_of_the_row_not_holes
+Sat Dec 12 22:39:52 PST 2026 1797143992 app exit=0 elapsed=1279
+Sat Dec 12 22:39:52 PST 2026 1797143992 volumes tools/gate/volumes.sh
+Sat Dec 12 22:42:03 PST 2026 1797144123 volumes exit=0 elapsed=131
+Sat Dec 12 22:42:26 PST 2026 1797144146 closing python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/closing.py
+Sat Dec 12 22:42:42 PST 2026 1797144162 closing exit=0 elapsed=16
+Sat Dec 12 22:42:49 PST 2026 1797144169 reopen55 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/reopen55.py
+Sat Dec 12 22:42:54 PST 2026 1797144174 reopen55 exit=0 elapsed=5

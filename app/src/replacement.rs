@@ -250,8 +250,12 @@ impl App {
             section: self.s.view_section(), previous_hits: self.s.body_picks(id),
         };
         let send = self.replacements.as_ref().unwrap().send.clone();
+        #[cfg(test)]
+        let wake = crate::tests::worker_notice::wake_ui();
+        #[cfg(not(test))]
+        let wake = SignalToUI::set_ui_signal;
         viewport.prepare_body_replacement(id, generation, move || {
-            if send.send(request.prepare(prior)).is_ok() { SignalToUI::set_ui_signal(); }
+            if send.send(request.prepare(prior)).is_ok() { wake(); }
         });
     }
 

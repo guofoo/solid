@@ -1,0 +1,29 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/app)
+warning: unused variable: `doc`
+   --> app/src/edge_edit.rs:169:20
+    |
+169 |     fn lost(&self, doc: &solid_model::Document) -> Vec<String> {
+    |                    ^^^ help: if this is intentional, prefix it with an underscore: `_doc`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.70s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 1 test
+
+thread 'edge_edit::tests::edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start' (182631954) panicked at app/src/edge_edit/tests.rs:1748:5:
+"Fillet 1: 1 edge, 1 lost. the edge edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies", not "Fillet 1: 1 edge, 1 lost. The edge the edge edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edge_edit::tests::edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start ... FAILED
+
+failures:
+
+failures:
+    edge_edit::tests::edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p solid --bin solid`

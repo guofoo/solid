@@ -2,7 +2,157 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.34.4: repairs (in work, not tagged)
+## v0.34.4 (in work, untagged)
+
+**Arc in a Line chain** (arc1, by-hand session 13, decision N-188)
+
+- After a line or an arc, press Arc and click the end once. The arc starts at the last
+  corner and shares that point with the preceding side. Solid adds a Tangent there.
+  The next click draws a line, or press Arc again for another tangent arc. Undo takes
+  the finished chain and its relations together.
+- Draw from (0, 0) to (30, 0) and press Arc. The cue reads “Arc tangent to Line 1: click
+  its end”. Click (30, 20) for “Arc radius 10 mm, joined and tangent to Line 1”.
+  An end directly ahead or behind on the tangent line makes no arc. The cue explains
+  why and you can choose another end.
+- A clicked line leaving the arc within 5° of its tangent gets a Tangent too, including
+  at the closing corner. Click the two 60 mm sides of the link and the two 15 mm
+  caps for four Tangents and two degrees of freedom. Add a length dimension to
+  Line 1 and a radius dimension to Arc 1, then set Length 1 to 70 mm and Radius 1
+  to 12 mm. All four joints stay smooth and a 10 mm Extrude measures
+  21323.893 mm³.
+- An end too close to the tangent line can cost the preceding side its direction.
+  Solid now refuses it before placement. The cue and the click both say “No tangent
+  arc here. Choose an end farther from the tangent line”. The limit depends on the
+  side and its dimensions. After a clicked 30 mm horizontal line, 20 mm farther
+  along, 0.000210 mm off the line is refused and 0.000211 mm keeps Horizontal.
+- The link with two typed 60 mm sides and two 15 mm caps closes when the last arc
+  ends on the first corner. It keeps both lengths and both Tangents. Extruded 10 mm,
+  it measures 25068.583 mm³.
+- Without a preceding side, Arc still takes three points. The start cue now says
+  “(three-point arc)” and in Line the end cue says it too.
+  The Path tool also keeps three-point arcs. On v0.34.1 and v0.34.2 the Line chain used three points too.
+  The earlier link happened to meet the 5° rule for inferring tangency.
+
+**Still open**
+
+- A tangent arc has no preview before you click its end.
+- The typed link gets only two Tangents, one at each arc’s start, so changing
+  Length 1 to 70 mm can leave two kinks. To smooth them, remove the Length 2
+  dimension and add Tangent between Arc 1 and Line 2 and between Arc 2 and
+  Line 1 at the close.
+- Near the tangent line, the cue and click use a prediction from the preceding
+  side without asking the solver. After a 30 mm line typed at 37° from a free
+  start, Solid refuses an end 20 mm ahead and 0.005 mm off the line even
+  though the sketch can hold that arc of about 40 m radius.
+  The smallest radius refused in our tests was 7.99 m after a typed 0.3 mm
+  side, with the end 20 mm ahead and 0.02503 mm off the tangent line.
+- After a 30 mm line typed at 37° and a tangent arc of radius 2 m or more
+  (200 mm ahead, 10 mm off), changing the length to 30.5 or 40 mm fails
+  with “the constraints cannot all hold”, even with Tangent added by hand
+  to a three-point arc.
+
+**A Mirror or a Pattern whose seed is switched off says why it makes nothing** (decisions N-188 (2), N-203, branch `seed1`)
+
+The thirteenth by-hand session ticked Suppressed on Cut 1 of its link plate, Hole 1 of its
+shaft and Hole 1 of its flange: each time the repeat standing on it stayed an unmarked row
+whose panel said nothing ("Silently does nothing"). The part was right (21323.893 mm3 on
+the link, both holes gone) and stays as it was: a repeat that stands on a row that makes
+nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing said so.
+
+- The row says why, naming the nearest row of its chain below it that is switched off:
+  "Mirror 1 (Cut 1 is suppressed)". In a Mirror of a Pattern of a Hole with the Hole off,
+  both repeats name the Hole; with the Pattern off, the Pattern reads "(suppressed)" and the
+  Mirror names the Pattern. The mark is there at every take while it is true and is gone in
+  the take the row is enabled. A row that is itself suppressed, rolled back, failed, waiting
+  or being checked keeps the mark it had.
+- Its panel says: "The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until
+  Cut 1 is enabled".
+- The receipt of the suppression names the repeats it leaves with nothing to repeat: "Cut 1
+  suppressed. Mirror 1 repeats nothing while it is"; two or three are named ("Hole 1
+  suppressed. Mirror 1 and Mirror 2 repeat nothing while it is"), more are counted ("4 rows
+  repeat nothing while it is"). A suppression that leaves no repeat newly idle (the top row
+  of a chain, or a row below one already off) says what it said before. An enabling that
+  restores work says what it said before. Wherever an edit leaves a repeat idle that was not idle, or not there,
+  before it, the same words follow what the edit itself said, naming the row (one rule,
+  wherever the document is refreshed after an edit, N-242): Undo of an enabling and Redo of
+  a suppression ("Undo edit to Hole 1. Selected Hole 1. Mirror 1 and Mirror 2 repeat nothing
+  while Hole 1 is suppressed"), Undo of the deletion of an idle repeat ("Undo deletion of
+  Mirror 2. Selected Mirror 2. Mirror 2 repeats nothing while Hole 2 is suppressed"; Redo of
+  the deletion says nothing of the row that is gone), an enabling that leaves the row idle
+  ("Linear Pattern 1 enabled. Linear Pattern 1 repeats nothing while Hole 1 is suppressed"),
+  a Mirror or Pattern made on a row that is off ("Created Mirror 1. Mirror 1 repeats nothing
+  while Hole 1 is suppressed": no copies claimed, no advice on the plane or offset), Roll Forward past idle repeats
+  ("Rolled forward to the whole part. Mirror 1 and Mirror 2 repeat nothing while Hole 2 is
+  suppressed") and Whole body unticked on a repeat of a row that is off ("Repeating the
+  feature on its body. Mirror 2 repeats nothing while Hole 2 is suppressed").
+- It is not health (N-203): the designer switched the seed off, as "(suppressed)" is their
+  choice, so the bar does not say it at every take and it is not one of the bar's three
+  notices. Selecting the row says "Selected Mirror 1" alone.
+- Nothing else changes: no volume, no saved file, no count of a row that still repeats
+  something. A whole-body Mirror or Pattern repeats the body as it stands and is not this
+  case.
+- *Corrected* (from v0.34.2's entry): "a repeat or a combination that adds or removes
+  nothing ... is part of the health: it is said ... at every take" was too wide. A repeat
+  that makes nothing because a row of its chain is switched off has no notice and is not
+  said at every take: it is a state the designer chose, shown on its row and in its panel,
+  and said on the bar only in the receipt of the edit that made it.
+- Held by: the app's `seed_off` table (the reviewer's enclosure, and a block with a Hole, a
+  Cut and a boss as seed, by Mirrors and by Linear Patterns, the seed or the middle row
+  off): every row's caption at every take, the panel, the receipt, the bar at a rename and
+  its Undo, and enabled again the captions and the saved bytes as before; a receipt table
+  (one, two, three, four counted, a chain, none, Undo and Redo; Undo and Redo of a deletion;
+  Roll Forward; Whole body unticked); a part whose failed row is left out beside an idle
+  repeat, whose sentence is `main`'s; the session's three parts
+  through the panel's Suppressed box (link 20318.584 and 21323.893; shaft 28279.782 and
+  29374.939; flange 103329.314 and 113745.579, the session's hand figure without the six
+  counterbores); the model's `seed_off` cells, which name the row beside `repeats_nothing`;
+  and the status table's oracle, which treats the mark as it treats "(suppressed)", names
+  a repeat with nothing to repeat that is not marked so, and takes "idle" from the model, so
+  a live row whose caption reads "(X is suppressed)" by a fault is caught.
+- The receipt names repeats that became idle in the document. A check or failure
+  can temporarily cover the mark on a row. When the mark returns, the bar stays
+  silent about it. If only the cause changes, the mark names the new cause and
+  the bar stays silent. Roll back before a suppressed Hole 1, then add a Sphere.
+  The bar now says "Added Sphere 1. Linear Pattern 1 and
+  Mirror 1 repeat nothing while Hole 1 is suppressed". Selecting another part also
+  ends the rollback and names the repeats straight away. The next edit gets its own
+  receipt.
+- The receipt table uses the commands (`Command`), the panel controls in
+  `property_actions` and the typed fields (`Field`, left by Return, Blur and Escape).
+  It starts with each of the Hole, its Linear Pattern and the Pattern's Mirror off in
+  turn, with the whole part shown or rolled back before the Hole or before the Pattern.
+  It also tries each entry with the Pattern off while the Mirror reads "(checking)".
+  For each entry it drives, the table asks the model which repeats were idle before
+  and after the action and checks that the bar names exactly the new ones. It lists the entries
+  it cannot drive and why. The inventory checks command and field variants and the
+  widget names used directly as `ids!(name)` or `&[id!(name)]` in `property_actions`,
+  including calls split by spaces, comments or line breaks.
+- Other cells cover a Mirror (Right plane), a Linear Pattern and a Circular Pattern
+  (Y axis) made on a Hole that is off
+  ("Created Circular Pattern 1. Circular Pattern 1 repeats nothing while Hole 1 is
+  suppressed", the part 64000 mm3), a Mirror of an idle Pattern, and a Mirror of the link's
+  Cut 1 off, with no advice to change the plane; a file opened, a document from Recent and a
+  recovered document with idle repeats say nothing of them, nor does New; an edit that is
+  refused says nothing and the suppression after it is named whole; Undo of a suppression
+  and the same suppression again names it again.
+
+**The tests cost less** (testtime1, decisions N-206, N-260, N-273)
+
+- Nothing a designer sees changes: the program built for use is the same code, and differs
+  from the one before only in the line numbers of its panic messages.
+- The app's tests have no event loop, and each one polled for its workers' answers on a
+  spinning thread. A test now waits for a worker's notice, up to the number of seconds in
+  `tools/gate/hang-seconds`, and names what it waited for if that runs out. The three
+  tables of the status bar take about 13,300 seconds of CPU where they took 32,987, with
+  the same 70 tests; the faults of the record put back fail the same cells with the same
+  counts both ways.
+- Known: the instrument that measured this (`--features testtime`) is built by nothing and
+  needs an unstable hook of the standard library; three of the status tables' rule-out
+  switches and the notices oracle's two have not been run since the change; no cell of
+  the table of orders holds the answer taken out of turn that v0.34.2 repaired; one
+  record of the long-build cells depends on the machine's load (Hole 29 runs out of CPU
+  time on a busy machine and gives its real reason on a quiet one; the test passes both
+  ways).
 
 **Sentences on the window that are cut off, and sentences that say the wrong thing**
 (decisions N-188, N-192, N-193, N-204, N-239, branch `smalls2`)

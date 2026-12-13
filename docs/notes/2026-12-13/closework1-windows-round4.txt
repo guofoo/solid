@@ -1,0 +1,95 @@
+== head (9d0111d8)
+Sun Dec 13 03:25:14 PST 2026
+9d0111d83d58f0c7d6272d15191c4eedce17a647
+first status Solving sketch
+second status Solving sketch
+DONE head-final arcs63 finish2 Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final arcs63 save Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Saved <file>
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final arcs63 undo Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final arcs63 rows Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Sketch 2. Selected Sketch 1
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final arcs63 holeundo Kept as an open path. An outline must be closed to extrude. Select the sketch and the part to drill (Shift-click the part), then press Hole. Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final comp32 finish2 Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final comp32 save Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Saved <file>
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final comp32 undo Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final comp32 rows Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Selected Sketch 2. Selected Sketch 1
+exit 0 pgrep 1
+first status Solving sketch
+second status Solving sketch
+DONE head-final comp32 holeundo Kept as an open path. An outline must be closed to extrude. Select the sketch and the part to drill (Shift-click the part), then press Hole. Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+Sun Dec 13 03:25:26 PST 2026
+real 12.05
+user 6.62
+sys 3.33
+
+== tag (v0.34.3)
+Sun Dec 13 03:00:24 PST 2026
+27acd8c5334b5f5739c72f0d6f345cce7f970a49
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+second status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+DONE tag arcs63 finish2 Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+second status Saving ...
+DONE tag arcs63 save Saved <file>
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+second status Undo Line. Selected Sketch 1
+DONE tag arcs63 undo Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Sketch 2
+second status Selected Sketch 1
+DONE tag arcs63 rows Selected Sketch 1
+exit 0 pgrep 1
+first status Select the sketch and the part to drill (Shift-click the part), then press Hole
+second status Undo Line. Selected Sketch 1
+DONE tag arcs63 holeundo Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+second status Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+DONE tag comp32 finish2 Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+second status Saving ...
+DONE tag comp32 save Saved <file>
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+second status Undo Line. Selected Sketch 1
+DONE tag comp32 undo Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Selected Sketch 2
+second status Selected Sketch 1
+DONE tag comp32 rows Selected Sketch 1
+exit 0 pgrep 1
+first status Select the sketch and the part to drill (Shift-click the part), then press Hole
+second status Undo Line. Selected Sketch 1
+DONE tag comp32 holeundo Undo Line. Selected Sketch 1
+exit 0 pgrep 1
+Sun Dec 13 03:00:34 PST 2026
+real 10.32
+user 4.59
+sys 1.75

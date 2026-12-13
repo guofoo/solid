@@ -1,0 +1,19 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -66,14 +66,8 @@
+         let [first, more @ ..] = lost else { return self.status(count) };
+         let first = first.clone();
+         let gone = match more.len() { 0 => first, 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
+-        let stays = match (split, more.is_empty(), count > 1) {
+-            (true, true, true) => "a click on one of its pieces takes its place, or Take Away Lost takes it out",
+-            (true, true, false) => "a click on one of its pieces takes its place",
+-            (true, false, _) => "a click on a piece of the first takes its place; Take Away Lost takes the lost ones out, one a press",
+-            (false, true, true) => "it stays as saved until Take Away Lost takes it out",
+-            (false, true, false) => "it stays as saved until another edge is added and Take Away Lost takes it out",
+-            (false, false, _) => "they stay as saved until Take Away Lost takes them out, one a press",
+-        };
++        let stays = if more.is_empty() { "it stays as saved until Take Away Lost takes it out" }
++            else { "they stay as saved until Take Away Lost takes them out, one a press" };
+         format!("{}: {}. {gone}; {stays}. Click an edge to add it, a lit edge to take it away; Return applies",
+             self.name, Self::edit_count(count, lost.len()))
+     }

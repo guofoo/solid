@@ -1,0 +1,10 @@
+from windows5 import *
+for tool in ('fillet','chamfer'):
+ for tag,text in [('aftermark','(owner removed)\u200b'),('insidemark','(owner removed)\u200b(owner removed)'),('realmark','Old wall (owner removed)\u200b')]:
+  key=tag+'-'+tool
+  d=json.loads((p/('invisible-'+tool+'.solid')).read_text())
+  for item in d['items']:
+   for a in item.get('pick_names',[]):
+    if a and a['description']=='\u200b':a['description']=text
+  (p/(key+'.solid')).write_text(json.dumps(d,ensure_ascii=False))
+  probe(key,empty)

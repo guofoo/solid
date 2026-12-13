@@ -6,6 +6,24 @@
 //! sends the root solids to the modeling worker (`solid-engine`), gives the view the bodies and
 //! refreshes the panels. Sketch solves run here. Body evaluation runs on the worker.
 
+#![cfg_attr(all(test, feature = "testtime", target_os = "macos"), feature(thread_spawn_hook))]
+
+// Opt in with RUSTC_BOOTSTRAP=solid SOLID_TESTTIME=<private directory>
+// cargo test --release --offline -p solid --features testtime. The spawn hook
+// must be installed on the harness thread before libtest starts its first test.
+#[cfg(all(test, feature = "testtime", target_os = "macos"))]
+#[used]
+#[link_section = "__DATA,__mod_init_func"]
+static TESTTIME: extern "C" fn() = {
+    extern "C" fn install() {
+        if let Some(dir) = std::env::var_os("SOLID_TESTTIME") {
+            solid_engine::testtime::open(dir.into(), tests::thread_times);
+            std::thread::add_spawn_hook(solid_engine::testtime::child);
+        }
+    }
+    install
+};
+
 pub use makepad_widgets;
 
 mod close_prompt;

@@ -1,0 +1,14 @@
+import ui
+from first import *
+def binary(which):
+ ui.b={'head':b,'tag':Path(os.environ['V']).resolve()}[which]
+def see(w,label):
+ u=w.snap(label,True)
+ print(label,[(v,x,y) for v,x,y in re.findall('static_text "(.*?)" (\\d+),(\\d+)',u) if int(y)>=860 or v.startswith(('Picked:','1 edge','2 edge')) or 'volume ' in v],flush=True)
+ return u
+def begin(w):
+ w.volume('open');w.row("Hole 1");w.press('Roll Back'); w.press('Front');see(w,'front')
+ w.click(647,473);see(w,'pick');w.press('Sketch on Face');w.press('Rectangle');see(w,'rect')
+if __name__=='__main__':
+ binary('frozen')
+ exercise('d-mapping',r/'parts/d-edit.solid',case,begin)

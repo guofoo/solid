@@ -2,7 +2,8 @@
 //! a warning with no count, so read the row's panel as well. Never ask the
 //! status for its classification or its list of notices. A row the tree shows
 //! "ends elsewhere" or "end face gone" (N-180) is a notice of the same kind, under
-//! the same cap of three and in the same tree order (N-201).
+//! the same cap of three and in the same tree order (N-201). A repeat the tree shows "(X is
+//! suppressed)" is a state, as "(suppressed)" is, and no notice (seed1, N-203).
 use super::*;
 use solid_model::{CombineMode, Kind, Plane3};
 
@@ -51,27 +52,45 @@ fn unheld_warning(s: &State, id: ItemId, caption: &str) -> String {
     words
 }
 
-pub(super) fn check(app: &App, status: &str) {
+pub(in crate::refresh::tests) fn check(app: &App, status: &str) { check_rows(app, app.s.tree_rows(), status) }
+
+/// The oracle on the rows given (the tree's own, or the tree's with one caption put wrong by a
+/// cell that shows a fault is caught).
+fn check_rows(app: &App, rows: Vec<crate::object_list::ObjectRow>, status: &str) {
     let s = &app.s;
     let held = s.editor.is_some() || s.delete_question.is_some() || s.confirm_discard.is_some();
     let in_receipt = app.edit_status.as_ref().and_then(|edit| edit.holds.notice);
     let mut total = 0usize;
     let mut end = 0;
-    for row in s.tree_rows().into_iter().filter(|r| !r.heading) {
+    for row in rows.into_iter().filter(|r| !r.heading) {
         let item = s.doc.item(row.id).unwrap();
         let caption = row.name.strip_prefix(&item.name).unwrap();
-        // N-201: an edge the row stores found with an end it was picked at no longer at it, as
-        // the tree's caption shows it.
-        let unheld = caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
+        // A designer can call a seed "waiting room" or "failed attempt". Only
+        // the typed mark says which state has precedence. Check the cause and
+        // spelling independently, including a false idle caption on a live row.
+        let live = matches!(row.mark, Mark::Built | Mark::Building);
+        let off = s.doc.repeats_nothing_for(row.id).filter(|_| !item.suppressed);
+        match row.mark {
+            Mark::Idle(cause) => {
+                assert_eq!(Some(cause), off, "wrong idle cause on {}", row.name);
+                let name = &s.doc.item(cause).unwrap().name;
+                assert_eq!(caption, format!(" ({name} is suppressed)"), "wrong mark on {}: {status}", item.name);
+            }
+            Mark::Built | Mark::Building => {
+                assert!(off.is_none(), "{} repeats nothing and is not marked so: {status}", item.name);
+                assert!(!caption.ends_with(" is suppressed)"), "{} is not idle and reads {:?}: {status}", item.name, row.name);
+            }
+            Mark::Waiting(_) | Mark::Checking | Mark::Failed | Mark::RolledBack | Mark::Suppressed => {}
+        }
+        let unheld = live && caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
         if !unheld && !matches!(item.kind, Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. } | Kind::Hole { .. }) { continue; }
-        let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed")
-            && !caption.starts_with(" (waiting") && !matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
+        let eligible = live && !held && in_receipt != Some(row.id);
         let warning = eligible.then(|| if unheld { Some(unheld_warning(s, row.id, &row.name)) } else { panel_warning(s, row.id, &row.name) }).flatten();
         let prefix = format!("{}: ", item.name);
         let named = status.split(&prefix).skip(1).filter(|text| by_count(text)
             || text.starts_with("The cut ") || text.starts_with("The tool adds ")
             || text.starts_with("The bodies ") || text.starts_with("The copies ")
-            || text.starts_with("A copy ") || text.starts_with("The repeated feature ")
+            || text.starts_with("A copy ") || text.starts_with("The repeated feature ") || text.starts_with("The repeated feature,")
             || text.starts_with("The edge ")).count();
         if let Some(words) = warning {
             total += 1;
@@ -83,7 +102,7 @@ pub(super) fn check(app: &App, status: &str) {
                 continue;
             }
         }
-        if !caption.starts_with(" (failed") {
+        if row.mark != Mark::Failed {
             assert_eq!(named, 0, "unexpected notice for {} in {status}", row.name);
         }
     }
@@ -201,4 +220,63 @@ fn an_unheld_end_among_the_three_said_leaves_a_union_counted_in_every_order() {
         has: &["Renamed to Plate", "Cut 1: The cut removes no material", concat!("Fillet 1: ", g1_fillet!()),
             "Union 1: The bodies do not touch", "1 more row has a notice"],
         not: &["Union 2:"], panel: &[("Fillet 1", g1_fillet!())] }]);
+}
+
+/// Review AR (N-242): an idle Mirror ahead of three and of four Unions apart. The bar says the
+/// three real notices, and "1 more row has a notice" only for four: no place is kept for the
+/// idle row. The oracle rejects the idle row's panel sentence said on the bar.
+#[test]
+fn an_idle_repeat_takes_no_place_among_the_three_notices() {
+    for n in [3, 4] {
+        let (mut cx, mut app) = empty();
+        app.s.doc = Document::from_json(include_str!("../../../../../crates/model/tests/seed_off/by-hand-13-c-link.solid")).unwrap();
+        assert!(app.s.doc.set_suppressed(5, true));
+        for _ in 0..n {
+            let a = app.s.doc.add(ShapeKind::Box);
+            let b = app.s.doc.add(ShapeKind::Box);
+            app.s.doc.set_position(a, [0.; 3]);
+            app.s.doc.set_position(b, [60., 0., 0.]);
+            app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        }
+        app.document_changed(&mut cx);
+        let seen = round(&mut app, &mut cx);
+        let status = &seen.last().unwrap().0;
+        for i in 1..=3 { assert!(status.contains(&format!("Union {i}: The bodies do not touch")), "{n}: {status}"); }
+        assert_eq!(status.contains("1 more row has a notice"), n == 4, "{n}: {status}");
+        assert!(!status.contains("Mirror 1"), "{n}: {status}");
+        let row = app.s.tree_rows().into_iter().find(|r| r.name.starts_with("Mirror 1")).unwrap().name;
+        assert_eq!(row, "Mirror 1 (Cut 1 is suppressed)");
+        let wrong = format!("{status}. Mirror 1: The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until Cut 1 is enabled");
+        let app = std::panic::AssertUnwindSafe(&app);
+        assert!(std::panic::catch_unwind(|| check(&app, &wrong)).is_err(), "{n}: the oracle let the idle row's sentence through");
+    }
+}
+
+/// Round 3, item 3 (N-242): the oracle's "idle" is the model's. A live Union with a notice whose
+/// caption a fault ended in " is suppressed)" is caught: with its notice said, by its caption;
+/// with its notice left out (as if the fault excused it), by the notice as well.
+#[test]
+fn a_live_row_marked_idle_by_a_fault_is_not_excused() {
+    let (mut cx, mut app) = empty();
+    app.s.doc.add(ShapeKind::Box);
+    let a = app.s.doc.add(ShapeKind::Box);
+    let b = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.set_position(a, [0.; 3]);
+    app.s.doc.set_position(b, [60., 0., 0.]);
+    let union = app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    let said = typed(&mut app, &mut cx, "Box 1", Field::Name, "Plate");
+    let seen = round(&mut app, &mut cx);
+    let status = seen.last().unwrap().0.clone();
+    assert_eq!(status, format!("{said}. Union 1: The bodies do not touch"));
+    check(&app, &status);
+    let faulty = |rows: Vec<crate::object_list::ObjectRow>| rows.into_iter().map(|mut row| {
+        if row.id == union && !row.heading { row.name = "Union 1 (Box 2 is suppressed)".into(); }
+        row
+    }).collect::<Vec<_>>();
+    let app = std::panic::AssertUnwindSafe(&app);
+    for status in [status.clone(), said.clone()] {
+        let rows = faulty(app.s.tree_rows());
+        assert!(std::panic::catch_unwind(|| check_rows(&app, rows, &status)).is_err(),
+            "the oracle excused a live row marked idle by a fault, the bar saying {status:?}");
+    }
 }
