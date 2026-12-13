@@ -455,3 +455,11 @@ are in `docs/DECISIONS.md` from N-266.
 - **Binaries of the tag:** `.worktrees/keep/main-bin-v0.34.4/`.
 - **In work for v0.34.5:** `facefirst1` (correction), `smalls2` round 4, `refsay1` stage
   2, review AQ's third read of `port1`.
+
+## State at 12:55 by the clock: `savehand1` stage 1 started (N-296)
+
+- **`savehand1` stage 1** (a fresh Codex engineer, `.worktrees/v016`, branch
+  `savehand1` from `main`): an inventory of what Save does with a tool in hand, a
+  generated table, a page on two laws. No repair. Brief: `savehand1-stage1-brief.txt`.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read, `savehand1`
+  stage 1 (Codex); `smalls2` round 4, `refsay1` stage 2 (Opus).
