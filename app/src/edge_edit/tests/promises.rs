@@ -281,12 +281,15 @@ struct Table<'a> {
     round: bool,
     faults: Vec<String>,
     promises: usize,
-    /// The states no click or press can make, each with why.
+    /// The states not made by one act or two from entry, each with why.
     unmade: Vec<String>,
     /// The picks this copy took away by a click, with the edge each was lit as.
     taken: Vec<(Kind, u32)>,
     /// The piece whose click answered the first split pick in this state, if one did.
     answered: Option<u32>,
+    /// Whether the last entry took a lost pick away by two clicks, and how many states were made so.
+    by_two: bool,
+    twice: usize,
 }
 
 impl Table<'_> {
@@ -316,7 +319,8 @@ impl Table<'_> {
 
     /// Edges entered on a copy of the state: the row as the state stores it, the edges it adds
     /// clicked, and each pick it takes away clicked on its lit edge (a lost one pressed away
-    /// when it is the first lost). A state no click or press can make is said as what it is.
+    /// when it is the first lost, else by two clicks on its first piece). A state not made so is
+    /// said as what it is.
     fn enter(&mut self, state: &State) -> Result<(), String> {
         if self.app.s.edge_edit.is_some() {
             self.app.handle_event(&mut self.cx, &Event::KeyDown(KeyEvent { key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0. }));
@@ -328,6 +332,7 @@ impl Table<'_> {
         if self.app.s.edge_edit.is_none() { return Err(format!("Edges did not start: {}", self.status())); }
         self.taken.clear();
         self.answered = None;
+        self.by_two = false;
         let mut added = vec![];
         for &kind in &state.add {
             let e = self.block.mesh.edge_at(self.block.at(kind)).unwrap();
@@ -345,7 +350,12 @@ impl Table<'_> {
             let Some((e, _)) = self.edit().found.get(at).and_then(|f| f.lit()) else {
                 // A lost pick is taken away by Take Away Lost, which takes the first lost one.
                 let first = self.edit().found.iter().position(|f| matches!(f, StoredEdge::Lost(_)));
-                if first != Some(at) { return Err(format!("{kind:?} is lost and not the first lost: no click or press takes it away")); }
+                if first != Some(at) {
+                    // Two clicks take a lost pick that has split away when it is the first that
+                    // has: a piece takes its place, and a second click on that piece takes it out.
+                    self.two_clicks(kind, at)?;
+                    continue;
+                }
                 self.app.command(&mut self.cx, Command::TakeAwayLostEdge);
                 let said = self.status();
                 if !said.starts_with("Took away the lost edge") { return Err(format!("taking {kind:?} away is refused: {said:?}")); }
@@ -366,6 +376,30 @@ impl Table<'_> {
         Ok(())
     }
 
+    /// A lost pick at `at` of the set, not the first lost, taken away by two clicks (review AL's
+    /// ninth read: `new-mix`, `new-mixrear`): its first piece clicked takes its place, and a
+    /// second click on that piece takes the piece out; the set afterwards is the set before
+    /// without that pick, and nothing else changed. Where those two clicks do not do that, the
+    /// state is not made by one act or two from entry, and the error says why.
+    fn two_clicks(&mut self, kind: Kind, at: usize) -> Result<(), String> {
+        let not_made = |why: String| Err(format!("{kind:?} is lost and not the first lost, and not made by one act or two from entry: {why}"));
+        let before = self.names();
+        let Some((_, pieces)) = self.edit().lost_places().into_iter().find(|(p, _)| *p == at) else { return not_made("it is not lost".into()) };
+        let Some(&piece) = pieces.first() else { return not_made("it has not split, so no piece takes its place".into()) };
+        let said = self.click_edge(piece);
+        if !said.contains("It takes the place of the edge that had split") || self.names().contains(&before[at]) {
+            return not_made(format!("a click on its first piece says {said:?}"));
+        }
+        let said = self.click_edge(piece);
+        let mut expected = before.clone();
+        expected.remove(at);
+        if !said.starts_with("Took away ") || self.names() != expected {
+            return not_made(format!("a second click on that piece says {said:?}"));
+        }
+        self.by_two = true;
+        Ok(())
+    }
+
     /// A click on `e` on a copy of the state, checked on the drawing (N-275): a lit edge clicked
     /// is dark afterwards, an unlit one lit, unless the click is refused and says so; every
     /// other edge whose light changed is named in the receipt with its length; a lit edge taken
@@ -373,7 +407,8 @@ impl Table<'_> {
     fn click(&mut self, cell: &str, state: &State, e: u32) -> Option<Click> {
         if let Err(what) = self.enter(state) { self.faults.push(format!("{cell}: the copy: {what}")); return None; }
         let (before, names_before) = (self.lit(), self.names());
-        let lit_as_e = self.edit().found.iter().filter(|f| f.lit().is_some_and(|(x, _)| x == e)).count();
+        let words_before: Vec<String> = self.edit().set().iter().map(|s| s.words.clone()).collect();
+        let lit_as: Vec<bool> = (0..names_before.len()).map(|i| self.edit().found.get(i).and_then(|f| f.lit()).is_some_and(|(x, _)| x == e)).collect();
         let receipt = self.click_edge(e);
         let (after, names_after) = (self.lit(), self.names());
         self.promises += 1;
@@ -383,21 +418,26 @@ impl Table<'_> {
             if after != before || names_after != names_before { self.faults.push(format!("{cell}: refused, and the set changed: {receipt:?}")); }
         } else if before.contains(&e) {
             if after.contains(&e) { self.faults.push(format!("{cell}: says {receipt:?}, and the edge clicked is still lit")); }
-            // The picks that went with it, beyond those lit as it, are each said.
-            let went = names_before.len() - names_after.len() - lit_as_e.min(names_before.len() - names_after.len());
-            let says = receipt.contains(", and with it the lost edge");
-            if (went > 0) != says { self.faults.push(format!("{cell}: {went} lost picks went with the edge; the receipt says {receipt:?}")); }
-            if went > 1 && !receipt.contains(", and with it the lost edges ") { self.faults.push(format!("{cell}: {went} lost picks went with it; {receipt:?}")); }
+            // The picks that went with it, beyond those lit as it, are each said by their words:
+            // the places of the set before that the set after no longer holds.
+            let mut kept = names_after.iter().peekable();
+            let gone: Vec<usize> = (0..names_before.len()).filter(|&i| if kept.peek() == Some(&&names_before[i]) { kept.next(); false } else { true }).collect();
+            let went: Vec<String> = if kept.peek().is_none() { gone.iter().filter(|&&i| !lit_as[i]).map(|&i| words_before[i].clone()).collect() } else { Vec::new() };
+            let said = went_said(&receipt);
+            if !same_words(&said, &went) { self.faults.push(format!("{cell}: the lost picks {went:?} went with the edge; the receipt says {receipt:?}")); }
         } else if !after.contains(&e) {
             self.faults.push(format!("{cell}: says {receipt:?}, and the edge clicked is not lit"));
         }
-        // Every other edge whose light changed is named, with its length, and no other.
-        let lengths = |set: Vec<u32>| -> Vec<String> { set.into_iter().map(|x| format!("{} mm", show_number(self.length(x)))).collect() };
+        // Every other edge whose light changed is named, by the words of that edge and its
+        // length by hand, and no other.
+        let lengths = |set: Vec<u32>| -> Vec<String> { set.into_iter().map(|x| {
+            let words = self.app.s.part_words(&self.hit(x)).unwrap_or_else(|why| format!("edge {x} has no words: {why}"));
+            format!("{words}, {} mm", show_number(self.length(x)))
+        }).collect() };
         let now = lengths(after.difference(&before).copied().filter(|x| *x != e).collect());
         let dark = lengths(before.difference(&after).copied().filter(|x| *x != e).collect());
         let named = |label: &str| -> Vec<String> {
-            receipt.split_once(label).map(|(_, rest)| rest.split(". ").next().unwrap_or("").split("; ")
-                .map(|w| w.rsplit(", ").next().unwrap_or("").to_string()).collect()).unwrap_or_default()
+            receipt.split_once(label).map(|(_, rest)| rest.split(". ").next().unwrap_or("").split("; ").map(str::to_string).collect()).unwrap_or_default()
         };
         if named("Lit now as well: ") != now { self.faults.push(format!("{cell}: lit now as well {now:?}; the receipt says {receipt:?}")); }
         if named("No longer lit: ") != dark { self.faults.push(format!("{cell}: no longer lit {dark:?}; the receipt says {receipt:?}")); }
@@ -455,9 +495,13 @@ impl Table<'_> {
             if state.add.is_empty() { String::new() } else { format!(", {:?} added", state.add) },
             if state.answered { ", the first split pick answered by a click" } else { "" });
         if let Err(what) = self.enter(state) {
-            eprintln!("{cell}: cannot be made by a click: {what}");
+            eprintln!("{cell}: not made by one act or two from entry: {what}");
             self.unmade.push(what);
             return;
+        }
+        if self.by_two {
+            eprintln!("{cell}: made by two clicks on a piece");
+            self.twice += 1;
         }
         if state.answered {
             // The click that answered the first split pick left its piece lit: the hint names it.
@@ -579,6 +623,42 @@ impl Table<'_> {
     }
 }
 
+/// What a receipt says of the lost picks that went with the edge clicked: whether it says
+/// "the lost edges" (several), and its list of their words; none where it says none went.
+fn went_said(receipt: &str) -> Option<(bool, String)> {
+    let (_, rest) = receipt.split_once(", and with it ")?;
+    let (several, rest) = match rest.strip_prefix("the lost edges ") {
+        Some(rest) => (true, rest),
+        None => (false, rest.strip_prefix("the lost edge ")?),
+    };
+    Some((several, rest.split_once(", which would have been found as that edge.").map_or(rest, |(list, _)| list).to_string()))
+}
+
+/// Whether a receipt names exactly the lost picks `went`, by their words: one after "the lost
+/// edge", several after "the lost edges" in some order, joined by commas and a last "and".
+fn same_words(said: &Option<(bool, String)>, went: &[String]) -> bool {
+    let Some((several, said)) = said else { return went.is_empty() };
+    if went.is_empty() || *several != (went.len() > 1) { return false; }
+    // The order the receipt gives them in: each one's place in its list, found in turn.
+    let mut order: Vec<(usize, &String)> = vec![];
+    for w in went {
+        let mut start = 0;
+        let place = loop {
+            let Some(p) = said.get(start..).and_then(|rest| rest.find(w.as_str())).map(|p| p + start) else { return false };
+            if !order.iter().any(|(q, _)| *q == p) { break p; }
+            start = p + 1;
+        };
+        order.push((place, w));
+    }
+    order.sort();
+    let list: Vec<&str> = order.into_iter().map(|(_, w)| w.as_str()).collect();
+    let expected = match list.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+        _ => list[0].to_string(),
+    };
+    *said == expected
+}
+
 fn answer_kind(a: &ClickAnswer) -> &'static str {
     match a {
         ClickAnswer::Refused => "Refused", ClickAnswer::TakenOut { .. } => "TakenOut", ClickAnswer::Every => "Every",
@@ -588,14 +668,15 @@ fn answer_kind(a: &ClickAnswer) -> &'static str {
 }
 
 /// What a run of the table gives: how many states it made, how many promises and clicks it
-/// carried out, its faults, and the states no click or press can make with why.
-struct Run { states: usize, promises: usize, faults: Vec<String>, unmade: Vec<String> }
+/// carried out, its faults, the states not made by one act or two from entry with why, and
+/// how many were made by two clicks on a piece.
+struct Run { states: usize, promises: usize, faults: Vec<String>, unmade: Vec<String>, twice: usize }
 
 /// The table over one tool, one block and these states.
 fn run(round: bool, shape: Shape, states: &[State]) -> Run {
     let (cx, mut app) = widget_tree_without_a_window();
     let block = block_of(&mut app, shape);
-    let mut t = Table { cx, app, block: &block, row: ItemId::default(), round, faults: vec![], promises: 0, unmade: vec![], taken: vec![], answered: None };
+    let mut t = Table { cx, app, block: &block, row: ItemId::default(), round, faults: vec![], promises: 0, unmade: vec![], taken: vec![], answered: None, by_two: false, twice: 0 };
     let mut made = 0;
     for state in states {
         // The row as the state stores it, made anew by the model.
@@ -613,7 +694,7 @@ fn run(round: bool, shape: Shape, states: &[State]) -> Run {
         t.state(state);
         made += 1;
     }
-    Run { states: made, promises: t.promises, faults: t.faults, unmade: t.unmade }
+    Run { states: made, promises: t.promises, faults: t.faults, unmade: t.unmade, twice: t.twice }
 }
 
 /// The table over one tool and some of the states of one block, as round 8 called it: `three`,
@@ -625,22 +706,22 @@ fn table(round: bool, three: bool, kinds: &[Kind], sizes: &[usize], first: Optio
     run(round, if three { Shape::Three } else { Shape::Two }, &all)
 }
 
-/// One table's line: its states, how many no click can make and why, its promises and clicks,
+/// One table's line: its states, how many not made by one act or two and why, its promises and clicks,
 /// its faults.
 fn said(name: &str, run: &Run) {
     let mut why: std::collections::BTreeMap<&str, usize> = Default::default();
     for w in &run.unmade {
         // The reason, by its kind.
         let kind = if w.contains("needs an edge") { "the set's last edge, kept"
-        } else if w.contains("is lost and not the first lost") { "a lost pick not the first lost"
+        } else if w.contains("is lost and not the first lost") { "a lost pick not the first lost, and no two clicks on a piece take it away"
         } else if w.contains("no pick has split") { "no pick has split to answer"
         } else if w.contains("went out of the set with an earlier click") { "gone with an earlier click"
         } else if w.contains("the first split pick's first piece") { "the first piece is lit, not a place to take"
         } else { w.as_str() };
         *why.entry(kind).or_default() += 1;
     }
-    eprintln!("{name}: {} states, {} made and {} not makeable ({why:?}), {} promises and clicks carried out, {} faults",
-        run.states, run.states - run.unmade.len(), run.unmade.len(), run.promises, run.faults.len());
+    eprintln!("{name}: {} states, {} made ({} of them by two clicks on a piece) and {} not made by one act or two from entry ({why:?}), {} promises and clicks carried out, {} faults",
+        run.states, run.states - run.unmade.len(), run.twice, run.unmade.len(), run.promises, run.faults.len());
 }
 
 fn holds(name: &str, run: Run) { all_hold(vec![(name.to_string(), run)]); }
@@ -671,7 +752,7 @@ const THREE: [Kind; 7] = [Kind::Whole, Kind::Left, Kind::Middle, Kind::Right, Ki
 /// other edge whose light changed named in the receipt; the panel's count and its total by
 /// hand; the hint); Take Away Lost pressed until it takes none; for a pick said to stay as
 /// saved, a click on every edge of the body leaves it in the set and lost; for "until another
-/// edge is added", an edge added and a press. A state no click or press can make is printed as
+/// edge is added", an edge added and a press. A state not made by one act or two from entry is printed as
 /// what it is, with why, and counted.
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks() {
