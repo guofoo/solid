@@ -1744,7 +1744,7 @@ fn edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start() {
     app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     let entered = status(&app, &cx);
-    let expected = "Fillet 1: 1 edge, 1 lost. The edge the edge edge (Line 1 / end) has changed its ends; it stays as saved until Take Away Lost takes it out.";
+    let expected = "Fillet 1: 1 edge, 1 lost. The edge the edge edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out.";
     assert!(entered.starts_with(expected), "{entered:?}, not {expected:?}");
 }
 

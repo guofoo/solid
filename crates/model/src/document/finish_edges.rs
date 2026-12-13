@@ -56,14 +56,24 @@ impl FinishEdges {
     }
 
     /// The status with edges that are lost: the first is named with why, in the words its row
-    /// gives ("... has split", "... has changed its ends", "... is gone"), and how to take it
-    /// out. `lost` holds each lost edge's sentence ([`Document::lost_words`]).
-    pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
+    /// gives ("... has split", "... has changed its ends", "... is gone"), and what the next
+    /// press does with it. `lost` holds each lost edge's sentence ([`Document::lost_words`]);
+    /// `split`, that the first has split into pieces this drawing shows. What it says is true of
+    /// what a click will do, and names no button that will refuse (N-259): a click on a piece
+    /// of a pick that has split takes its place, and Take Away Lost keeps the last edge of the
+    /// set (`count`), so it is named for one lost edge only beside another edge.
+    pub fn status_lost(&self, count: usize, lost: &[String], split: bool) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
         let first = first.clone();
         let gone = match more.len() { 0 => first, 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
-        let stays = if more.is_empty() { "it stays as saved until Take Away Lost takes it out" }
-            else { "they stay as saved until Take Away Lost takes them out, one a press" };
+        let stays = match (split, more.is_empty(), count > 1) {
+            (true, true, true) => "a click on one of its pieces takes its place, or Take Away Lost takes it out",
+            (true, true, false) => "a click on one of its pieces takes its place",
+            (true, false, _) => "a click on a piece of the first takes its place; Take Away Lost takes the lost ones out, one a press",
+            (false, true, true) => "it stays as saved until Take Away Lost takes it out",
+            (false, true, false) => "it stays as saved until another edge is added and Take Away Lost takes it out",
+            (false, false, _) => "they stay as saved until Take Away Lost takes them out, one a press",
+        };
         format!("{}: {}. {gone}; {stays}. Click an edge to add it, a lit edge to take it away; Return applies",
             self.name, Self::edit_count(count, lost.len()))
     }
@@ -101,8 +111,8 @@ impl FinishEdges {
         format!("Picked: {what}. It takes the place of the edge that had split in {}. {line}", self.name)
     }
 
-    pub fn lost_taken(&self, what: &str, count: usize, lost: &[String]) -> String {
-        format!("Took away the lost edge, {what}. {}", self.status_lost(count, lost))
+    pub fn lost_taken(&self, what: &str, count: usize, lost: &[String], split: bool) -> String {
+        format!("Took away the lost edge, {what}. {}", self.status_lost(count, lost, split))
     }
 
     /// Take Away Lost with no lost edge.

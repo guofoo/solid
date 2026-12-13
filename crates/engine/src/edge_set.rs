@@ -49,15 +49,6 @@ impl LostAs {
     pub fn pieces(&self) -> &[u32] {
         match self { Self::Split(pieces) => pieces, _ => &[] }
     }
-
-    /// Which, from the words a build gave for the edge named `description`: the rule's own
-    /// sentences ("<edge> has split.", "<edge> has changed its ends."); anything else is gone.
-    /// A split's pieces are filled by the caller.
-    pub(crate) fn of(description: &str, message: &str) -> Self {
-        if message.contains(&format!("{description} has split.")) { Self::Split(Vec::new()) }
-        else if message.contains(&format!("{description} has changed its ends.")) { Self::Changed }
-        else { Self::Gone }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -204,14 +195,9 @@ impl Mesh {
             if !self.exact { return StoredEdge::Unchecked; }
             match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge", &others)) {
                 Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost(LostAs::Gone), |at| StoredEdge::Found(e as u32, at)),
-                Some(NamedEdge::Lost(why)) => {
-                    let name = names[slot].as_ref().unwrap();
-                    match LostAs::of(&name.description, &why.message) {
-                        LostAs::Split(_) => StoredEdge::Lost(LostAs::Split(
-                            crate::bindings::split_pieces(self, name, &others).into_iter().map(|e| e as u32).collect())),
-                        lost => StoredEdge::Lost(lost),
-                    }
-                }
+                // How it is lost comes with the refusal, from where the match was decided
+                // (N-259); a refusal that is not a match's is gone.
+                Some(NamedEdge::Lost(why)) => StoredEdge::Lost(why.lost.unwrap_or(LostAs::Gone)),
                 Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,
                 None => at_point(p).map_or(StoredEdge::Lost(LostAs::Gone), |(e, at)| StoredEdge::Found(e, at)),
             }

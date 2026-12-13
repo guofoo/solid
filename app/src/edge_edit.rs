@@ -119,6 +119,14 @@ impl EdgeEdit {
         }).collect()
     }
 
+    /// Whether the first lost edge of the set has split into pieces the body shown has: a click
+    /// on one of them takes its place.
+    fn first_lost_split(&self) -> bool {
+        if self.lit_on.is_none() { return false; }
+        self.found.iter().find(|f| matches!(f, StoredEdge::Lost(_)))
+            .is_some_and(|f| matches!(f, StoredEdge::Lost(why) if !why.pieces().is_empty()))
+    }
+
     /// How many edges of the set are not checked yet: the drawing shown is not exact.
     fn unchecked(&self) -> usize {
         if self.lit_on.is_none() { return self.set().len(); }
@@ -266,7 +274,7 @@ impl State {
         let count = edit.edge_count();
         let lost = edit.lost(&self.doc);
         if lost.is_empty() && edit.unchecked() > 0 { return edges.status_checking(count, edit.unchecked()); }
-        let line = edges.status_lost(count, &lost);
+        let line = edges.status_lost(count, &lost, edit.first_lost_split());
         // An edge found with an end it was picked at no longer at it says so, each in its own
         // sentence as its row says it, and how Return keeps it as it is now (N-162, N-171,
         // N-180). A row that has not built has rounded nothing: its words say only the length.
@@ -412,7 +420,7 @@ impl State {
         self.relight_edge_edit();
         let edit = self.edge_edit.as_mut().unwrap();
         edit.told = edit.summary();
-        edges.lost_taken(&words, edit.edge_count(), &edit.lost(&self.doc))
+        edges.lost_taken(&words, edit.edge_count(), &edit.lost(&self.doc), edit.first_lost_split())
     }
 
     /// Whether Finish would leave the set as it was.

@@ -11,6 +11,55 @@ mod temp_place;
 mod said_once;
 use said_once::said_once;
 
+// ---- reading (N-259): begin
+// Every failure and notice this file reads is read by one of these, each under the guard that
+// no sentence stands twice (N-254); `the_failures_and_notices_this_file_reads_are_read_here`
+// checks the source that they are read nowhere else.
+
+/// A row's failure in a history build.
+fn reason_of<'a>(place: &str, row: &'a solid_model::HistoryRow) -> Option<&'a str> { row.reason().map(|why| said_once(place, why)) }
+
+/// A build's refusal.
+fn message_of(place: &str, e: &solid_engine::BuildError) -> String { said_once(place, &e.message).to_owned() }
+
+/// A sketch's failure in its own build.
+fn sketch_failure(m: &solid_engine::Mesh) -> Option<String> { m.sketch_error.as_ref().map(|e| said_once("a sketch's failure", &e.message).to_owned()) }
+
+/// A row's notice of its stored edges found with an end elsewhere, as built.
+fn notice_of(place: &str, d: &Document, records: &[solid_engine::UnheldEnd]) -> solid_model::UnheldWords {
+    let words = d.unheld_words(records, true);
+    said_once(place, &words.text());
+    words
+}
+
+/// Edges' status with lost edges, none split.
+fn status_of(place: &str, edges: &solid_model::FinishEdges, count: usize, lost: &[String]) -> String {
+    said_once(place, &edges.status_lost(count, lost, false)).to_owned()
+}
+
+/// A lost edge's sentence in Edges' status, as the window makes it.
+fn lost_sentence(d: &Document, name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
+    said_once("a lost edge", &d.lost_words(name, point, why)).to_owned()
+}
+
+/// The words this file reads failures and notices by, outside this block.
+const READS: [&str; 6] = [concat!(".rea", "son()"), concat!(".mess", "age"), concat!("unheld_", "words("), concat!("status_", "lost("),
+    concat!("lost_", "words("), concat!("sketch_", "error")];
+
+#[test]
+fn the_failures_and_notices_this_file_reads_are_read_here() {
+    let (begin, end) = (concat!("// ---- reading (N-259): ", "begin"), concat!("// ---- reading: ", "end"));
+    let mut inside = false;
+    let mut outside = vec![];
+    for (n, line) in include_str!("refgone.rs").lines().enumerate() {
+        if line.contains(begin) { inside = true; }
+        if line.contains(end) { inside = false; }
+        if !inside && READS.iter().any(|w| line.contains(w)) { outside.push(format!("{}: {}", n + 1, line.trim())); }
+    }
+    assert!(outside.is_empty(), "read outside the reading block:\n{}", outside.join("\n"));
+}
+// ---- reading: end
+
 use solid_engine::{Constraint, Curve, MeshEngine, NamedEdge, Outline, PickName, Plane, Segment};
 use solid_model::{CombineMode, DrawRelation, Document, HistoryBuild, ItemId, Kind, Shape, ShapeKind};
 use std::collections::HashSet;
@@ -49,9 +98,8 @@ fn built_with(d: &Document) -> (Built, Vec<HistoryBuild>) {
             format!("{:.*}", places, v.shown())
         }));
         for id in d.tree_order() {
-            if let Some(why) = history.rows.get(&id).and_then(|r| r.reason()) {
-                let name = d.item(id).unwrap().name.clone();
-                said_once(&format!("refgone, {name}'s failure"), why);
+            let name = d.item(id).unwrap().name.clone();
+            if let Some(why) = history.rows.get(&id).and_then(|r| reason_of(&format!("refgone, {name}'s failure"), r)) {
                 failing.push((name, why.to_owned()));
             }
         }
@@ -476,7 +524,7 @@ fn fillet_row(b: &Block) -> (Option<String>, Option<std::sync::Arc<solid_engine:
     let root = b.d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
     let h = b.d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
     let row = &h.rows[&b.fillet];
-    (row.reason().map(str::to_owned), row.mesh.clone())
+    (reason_of("refgone, the Fillet's failure", row).map(str::to_owned), row.mesh.clone())
 }
 
 fn blends(m: &solid_engine::Mesh) -> usize {
@@ -653,7 +701,7 @@ fn case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words() {
         solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
         _ => None,
     }).collect();
-    let status = edges.status_lost(edges.points.len(), &sentences);
+    let status = status_of("case 1: Edges", &edges, edges.points.len(), &sentences);
     assert!(status.contains("Extrude 1 edge (Arc 1 / top) has changed its ends") && !status.contains("is gone"), "{status}");
     // The part without the window (Cut 1) and without Fillet 1, from the same document.
     let cut = by_name(&d, "Cut 1");
@@ -706,7 +754,7 @@ fn solved(d: &Document, h: &HistoryBuild, s: ItemId) -> std::sync::Arc<solid_eng
     use solid_engine::Engine;
     let q = d.drawing_plane_in_history(s, &h.omitted).expect("Sketch 4 has its query");
     let m = MeshEngine::new().build(&q).expect("Sketch 4 builds");
-    assert!(m.sketch_error.is_none(), "{:?}", m.sketch_error);
+    if let Some(why) = sketch_failure(&m) { panic!("Sketch 4 fails: {why}"); }
     m.sketch_geometry.clone().expect("a solved sketch")
 }
 
@@ -916,7 +964,7 @@ fn a_closed_rim_between_a_plane_and_a_torus_is_refused() {
     assert!(!stock.is_whole_rim(whole), "a plane and a torus");
     let row = &h.rows[&chamfer];
     // The words name the edge as the build describes it today.
-    let why = row.reason().unwrap_or("");
+    let why = reason_of("the torus: Chamfer 1's failure", row).unwrap_or("");
     assert!(why.starts_with("Chamfer 1: edge at Fillet 1 blend / ") && why.ends_with(" has changed its ends. The saved pick needs a replacement."), "{why}");
     let passed = row.mesh.as_ref().unwrap();
     assert!((passed.volume - stock.volume).abs() < 1e-9 * stock.volume);
@@ -1078,8 +1126,7 @@ fn unheld_in(d: &Document, h: &HistoryBuild) -> Vec<String> {
     for owner in owners {
         let mine: Vec<_> = records.iter().filter(|r| r.owner == owner).cloned().collect();
         let name = &d.item(owner).unwrap().name;
-        let said = d.unheld_words(&mine, true);
-        said_once(&format!("refgone, {name}'s notice"), &said.text());
+        let said = notice_of(&format!("refgone, {name}'s notice"), d, &mine);
         words.extend(said.sentences.into_iter().map(|w| format!("{name}: {w}")));
     }
     words.sort();
@@ -1443,8 +1490,8 @@ fn a_rows_name_starts_no_sentence_and_is_said_as_written() {
         solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
         _ => None,
     }).collect();
-    let status = edges.status_lost(1, &sentences);
-    if status != "Fillet 1: 1 edge, 1 lost. The edge stock edge (Line 1 / end) has changed its ends; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies" {
+    let status = status_of("the stock: Edges", &edges, 1, &sentences);
+    if status != "Fillet 1: 1 edge, 1 lost. The edge stock edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies" {
         faults.push(format!("the lost edge in Edges: {status:?}"));
     }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
@@ -1484,18 +1531,14 @@ fn a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges() {
             solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
             _ => None,
         }).collect();
-        let status = edges.status_lost(1, &lost);
-        let expected = format!("Fillet 1: 1 edge, 1 lost. The edge {block} edge (Line 1 / end) has changed its ends; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies");
+        let status = status_of("Edges", &edges, 1, &lost);
+        let expected = format!("Fillet 1: 1 edge, 1 lost. The edge {block} edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies");
         if status != expected { faults.push(format!("{block:?}: Edges says {status:?}, not {expected:?}")); }
         eprintln!("{block:?} and {circles:?}: {:?}; {status:?}", b.says);
     }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
 
-/// A lost edge's sentence in Edges' status, as the window makes it.
-fn lost_sentence(d: &Document, name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
-    d.lost_words(name, point, why)
-}
 
 /// Review AL's seventh point: an end that two faces made, one of them no longer made and the
 /// other still made. A block 100 x 40 x 20; a square tool turned to a diamond (its sides from
@@ -1598,8 +1641,7 @@ fn the_records_of_picks_found_as_one_edge_are_one_record_said_once() {
         if records.len() != picks.len() || edges.len() != if opposite { 2 } else { 1 } || edges.contains(&None) {
             faults.push(format!("{cell}: {} records on edges {edges:?}", records.len()));
         }
-        let words = d.unheld_words(&records, true);
-        said_once(&format!("{cell}: the notice"), &words.text());
+        let words = notice_of(&format!("{cell}: the notice"), &d, &records);
         let (expected, counts) = if opposite {
             (vec![elsewhere("The edge Extrude 1 edge (Line 3 / end)", 3), gone.clone()], (1, 1))
         } else {
@@ -1666,8 +1708,8 @@ fn stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges() {
         solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
         _ => None,
     }).collect();
-    let status = edges.status_lost(1, &lost);
-    let expected = format!("Chamfer 1: 1 edge, 1 lost. {} is gone; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies", saved_as(text));
+    let status = status_of("old-after: Edges", &edges, 1, &lost);
+    let expected = format!("Chamfer 1: 1 edge, 1 lost. {} is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies", saved_as(text));
     if status != expected { faults.push(format!("old-after: Edges says {status:?}, not {expected:?}")); }
     // Names made by hand.
     let face = |item: u64, role: &str| solid_engine::SurfaceName { item, role: role.into(), curve: None, parents: vec![] };
@@ -1677,10 +1719,119 @@ fn stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges() {
         let expected = format!("{} is gone", saved_as(text));
         if lost != expected { faults.push(format!("{text:?}: lost, {lost:?}, not {expected:?}")); }
         let end = solid_engine::UnheldEnd { owner: f, name, missing: vec![face(1, "top")], gone: vec![], length: 10., edge: Some(0) };
-        let said = d.unheld_words(&[end], true).sentences;
+        let said = notice_of(&format!("{text:?}: the notice"), &d, &[end]).sentences;
         let expected = vec![format!("{} no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", saved_as(text))];
         if said != expected { faults.push(format!("{text:?}: the notice {said:?}, not {expected:?}")); }
     }
     eprintln!("old-after: {:?}; {status:?}", b.failing);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+// ------------------------------------------------- a whole name beside a piece (N-259)
+
+/// Where the first line of a sketch's reference (the whole top front edge, saved without
+/// ends) beside a second reference of the same sketch on one piece of it ends up.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Beside { Nearer, Far, Tie, Farther, ThreeOneHeld, ThreeTwoHeld }
+
+/// The root rule of N-243 withdrawn (review AL's sixth read, N-259): a reference saved without
+/// ends beside another reference of the same row on one of its pieces is, as on the v0.34.3
+/// tag, not taken for the piece the other holds: the matcher is shared, and a sketch's caller
+/// breaks a tie by the nearest middle, so without that rule the whole name lands on the piece
+/// the other reference holds (`pp-far`: 540 on the tag, 2700 without). Generated from the
+/// matcher's callers that pass the row's other references, here the sketch's two (a sketch on
+/// the part's face, through `project_sketch`; a sketch on a free plane, through
+/// `prepare_plane_projection`; both by `find_edge_ends`) by the states. Built by the model as
+/// review AL built them (`pieceplane.rs`; no name is edited): a 100 x 40 x 20 block cut by a
+/// circle of radius 5 at (10, 0); the whole top front edge converted as Line 5 of Sketch 3 (on
+/// the top face, or on a plane at z 40), a 12 mm wide rectangle whose width is Equal to it,
+/// extruded 3 mm (Extrude 3); the circle moved to (10, -20), splitting the edge, and the right
+/// piece (15 to 50) converted too, held by its own ends. Then the states:
+/// - the held piece the nearer to the first line's stored middle (x 0): the circle moved to
+///   x -10, the first line the left piece, 35 x 12 x 3 = 1260 mm3; to x -30, 15 x 12 x 3 = 540;
+/// - the exact tie: x 0, the left piece, 45 x 12 x 3 = 1620;
+/// - the held piece the farther (the control): x 10, the left piece, 55 x 12 x 3 = 1980;
+/// - three pieces, one held: the circle at x -20 and a second at x -35; of the two not held
+///   (-50 to -40, -30 to -25) the nearer, 5 x 12 x 3 = 180;
+/// - three pieces, two held: a second circle at x -30 and the left piece (-50 to -35) converted
+///   as a third line, then the first circle moved to x 35 and the second to x 20; the one not
+///   held, 25 to 30, 5 x 12 x 3 = 180 (the nearest to x 0 is the held piece -50 to 15).
+#[test]
+fn a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag() {
+    use solid_engine::{Engine, ProjectedCurve};
+    let mut faults = vec![];
+    let mut cells = 0;
+    for on_face in [true, false] {
+        for (state, by_hand) in [(Beside::Nearer, 1260.), (Beside::Far, 540.), (Beside::Tie, 1620.), (Beside::Farther, 1980.),
+            (Beside::ThreeOneHeld, 180.), (Beside::ThreeTwoHeld, 180.)] {
+            let cell = format!("{}, {state:?}", if on_face { "on the face" } else { "on a free plane" });
+            let mut d = Document::new();
+            let mut engine = MeshEngine::new();
+            let s = d.add_sketch(Plane::Xy);
+            d.sketch_add(s, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+            let b = d.extrude(s, 20.).unwrap();
+            let c = d.add_sketch(Plane::Xy);
+            d.sketch_add(c, Outline::Circle { center: [10., 0.], radius: 5. }).unwrap();
+            let tool = d.extrude(c, 40.).unwrap();
+            let cut = d.combine(CombineMode::Cut, &[b, tool]).unwrap();
+            let top = engine.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+            let face = top.face_at([0., 10., 20.], [0., 0., 1.]).unwrap() as usize;
+            let (name, grid, plane) = top.sketch_support(face).unwrap();
+            let frame = top.resolve_sketch_plane(&name, &grid, plane).unwrap();
+            let sk = if on_face {
+                let id = d.add_sketch(plane);
+                d.attach_sketch(id, cut, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
+                id
+            } else { d.add_sketch_placed(Plane::Xy, [0., 0., 40.], [0.; 3]).unwrap() };
+            d.sketch_add(sk, Outline::Rect { center: [0., 0.], size: [100., 12.] }).unwrap();
+            // The piece of the top front edge from `from` to `to` (in x), as the sketch projects it.
+            let convert = |d: &mut Document, from: f64, to: f64| {
+                let edges = if on_face {
+                    MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap().project_edges(&name, frame).unwrap()
+                } else {
+                    MeshEngine::new().build(&d.sketch_projection_query(sk, &[cut], &Default::default(), &Default::default()).unwrap()).unwrap().sketch_edges.to_vec()
+                };
+                let e = edges.iter().find(|e| e.unique && e.name.faces.len() == 2 && e.name.faces.iter().any(|f| f.role == "top")
+                    && matches!(e.curve, Some(ProjectedCurve::Line { a, b }) if (a[1] + 20.).abs() < 1e-5 && (b[1] + 20.).abs() < 1e-5
+                        && (a[0].min(b[0]) - from).abs() < 1e-5 && (a[0].max(b[0]) - to).abs() < 1e-5))
+                    .unwrap_or_else(|| panic!("no piece of the top front edge from {from} to {to}")).clone();
+                d.edit_on_part(sk, None, |d| d.convert_edges(sk, &[e], true)).unwrap()[0]
+            };
+            let first = convert(&mut d, -50., 50.);
+            d.edit_on_part(sk, None, |d| d.sketch_constrain_many(sk, &[Constraint::Equal(1, first), Constraint::Length(2, 12.)])).unwrap();
+            let Curve::Circle { center, .. } = crv(&geometry(&d, c), circle_at(&d, c, 10.)) else { panic!() };
+            let fe = d.extrude(sk, 3.).unwrap();
+            d.sketch_move_point(c, center, [10., -20.]).unwrap();
+            let second = convert(&mut d, 15., 50.);
+            if first == second { faults.push(format!("{cell}: one line")); }
+            match state {
+                Beside::Nearer => d.sketch_move_point(c, center, [-10., -20.]).unwrap(),
+                Beside::Far => d.sketch_move_point(c, center, [-30., -20.]).unwrap(),
+                Beside::Tie => d.sketch_move_point(c, center, [0., -20.]).unwrap(),
+                Beside::Farther => {}
+                Beside::ThreeOneHeld => {
+                    d.sketch_move_point(c, center, [-20., -20.]).unwrap();
+                    d.sketch_add(c, Outline::Circle { center: [-35., -20.], radius: 5. }).unwrap();
+                }
+                Beside::ThreeTwoHeld => {
+                    d.sketch_add(c, Outline::Circle { center: [-30., -20.], radius: 5. }).unwrap();
+                    convert(&mut d, -50., -35.);
+                    let Curve::Circle { center: other, .. } = crv(&geometry(&d, c), circle_at(&d, c, -30.)) else { panic!() };
+                    d.sketch_move_point(c, center, [35., -20.]).unwrap();
+                    d.sketch_move_point(c, other, [20., -20.]).unwrap();
+                }
+            }
+            match MeshEngine::new().build(&d.tagged_solid_of(fe).unwrap()) {
+                Ok(m) if (m.volume - by_hand).abs() > 1e-6 => faults.push(format!("{cell}: Extrude 3 is {} mm3, by hand {by_hand}", m.volume)),
+                Ok(_) => {}
+                Err(e) => faults.push(format!("{cell}: Extrude 3 fails: {}", message_of(&cell, &e))),
+            }
+            let b = built(&d);
+            if !b.failing.is_empty() { faults.push(format!("{cell}: {:?}", b.failing)); }
+            eprintln!("{cell}: {:?}", b.volumes);
+            cells += 1;
+        }
+    }
+    assert_eq!(cells, 12);
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }

@@ -235,12 +235,8 @@ fn find_with<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, nam
         _ => {}
     }
     let pool = if literal.is_empty() { kept } else { literal };
-    // An edge another reference of this row finds by its own ends is that reference's. Not for
-    // a name stored without ends (N-243): it was the whole of what its two faces had in common
-    // when it was picked (`Bindings::unique_edge_name` keeps no ends for such an edge), so
-    // another pick between the same two faces was made after the edge split, on a piece of
-    // this pick's own edge, and takes nothing from it.
-    let taken: HashSet<usize> = cx.others.iter().filter(|o| !name.ends.is_empty() && ***o != *name)
+    // An edge another reference of this row finds by its own ends is that reference's.
+    let taken: HashSet<usize> = cx.others.iter().filter(|o| ***o != *name)
         .filter_map(|o| {
             let mut own = edges.clone().filter(|(_, p)| (cx.same)(&p.faces, &o.faces) && same_ends(cx, o, p));
             match (own.next(), own.next()) { (Some((i, _)), None) => Some(i), _ => None }
@@ -468,18 +464,15 @@ mod tests {
         }
     }
 
-    /// N-243: a name stored without ends was the whole of what its two faces had in common, so
-    /// another reference of the row on one of its pieces takes nothing from it: it has split,
-    /// with or without that reference (before, N-135 point 5 found it as the other piece).
     #[test]
-    fn of_two_pieces_a_name_without_ends_loses_none_to_another_reference_of_the_row() {
+    fn of_two_pieces_the_one_another_reference_of_the_row_holds_is_not_taken() {
         let mut stored = edge([vec![], vec![]]);
         stored.ends.clear();
         let a = edge([vec![], vec![face(2, "side", Some(4))]]);
         let b = edge([vec![], vec![face(2, "side", Some(5))]]);
         let edges = [a.clone(), b.clone()];
         assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[]), EdgeMatch::Split);
-        assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[&stored, &a]), EdgeMatch::Split);
-        assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[&stored, &b]), EdgeMatch::Split);
+        assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[&stored, &a]), EdgeMatch::Found(1));
+        assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[&stored, &b]), EdgeMatch::Found(0));
     }
 }

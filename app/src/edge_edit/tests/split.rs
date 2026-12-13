@@ -85,7 +85,10 @@ fn split_cell(cell: &str, round: bool, circles: &[[f64; 2]], pieces: &[(f64, f64
     app.command(&mut cx, Command::EditEdges);
     let entered = status(&app, &cx);
     said_once(cell, "Edges", &entered, faults);
-    if !entered.contains(&format!("{row}: 1 edge, 1 lost. ")) || !entered.contains(" has split; it stays as saved until Take Away Lost takes it out") {
+    // Before the click, what a click will do, and no button that will refuse (N-259): Take
+    // Away Lost keeps the last edge.
+    if !entered.contains(&format!("{row}: 1 edge, 1 lost. ")) || !entered.contains(" has split; a click on one of its pieces takes its place. Click an edge")
+        || entered.contains("Take Away Lost") {
         faults.push(format!("{cell}: Edges says {entered:?}"));
     }
     let said = click(&mut app, &mut cx, cut, piece_at(clicked[0]));
@@ -147,9 +150,9 @@ fn volume_or_failed(doc: &solid_model::Document, f: ItemId, input: ItemId) -> f6
     }
 }
 
-/// A click elsewhere changes nothing about a pick that has split: it stays lost "until Take
-/// Away Lost takes it out", which is then true (N-238, 3; N-243), and Take Away Lost does take
-/// it out. The 2-piece Fillet, a click on the block's top back edge.
+/// A click elsewhere changes nothing about a pick that has split: it stays lost, and with
+/// another edge in the set Edges names Take Away Lost, which then takes it out (N-238, 3;
+/// N-259). The 2-piece Fillet, a click on the block's top back edge.
 #[test]
 fn a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost() {
     let (mut cx, mut app) = widget_tree_without_a_window();
@@ -159,43 +162,130 @@ fn a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost() {
     app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     let said = click(&mut app, &mut cx, cut, [0., 20., 20.]);
-    assert!(said.contains("Added to Fillet 1. Fillet 1: 2 edges, 1 lost. ") && said.contains(" has split; it stays as saved until Take Away Lost takes it out"), "{said}");
+    assert!(said.contains("Added to Fillet 1. Fillet 1: 2 edges, 1 lost. ") && said.contains(" has split; a click on one of its pieces takes its place, or Take Away Lost takes it out"), "{said}");
     app.command(&mut cx, Command::TakeAwayLostEdge);
     let taken = status(&app, &cx);
     assert!(taken.starts_with("Took away the lost edge, ") && taken.contains("Fillet 1: 1 edge. "), "{taken}");
     assert_eq!(app.s.inputs().parts().len(), 1);
 }
 
-/// N-243: a name stored without ends takes nothing from another pick of its row between the
-/// same two faces, which can only have been made after its edge split, on a piece of it. A
-/// Fillet holding the 2-piece edge's saved pick (without ends) beside its left piece's own
-/// name: the row fails with "has split" (before, the left piece took itself and the saved pick
-/// was found as the right piece by elimination, N-135 point 5: both rounded), and Edges says
-/// "2 edges, 1 lost". By hand, the row failed passes its body on: 80000 - 500 pi - 250 pi.
+/// Where a whole name stands beside a piece (N-259).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Beside { Nearer, Farther, Tie, ThreeOneHeld, ThreeTwoHeld }
+
+/// The root rule of N-243 withdrawn (review AL's sixth read, N-259): a Fillet's or a Chamfer's
+/// pick saved without ends (the whole top front edge, the one edge between its two faces when
+/// picked) beside a pick of the same row on one of its pieces, as v0.34.2's and v0.34.3's
+/// window saved it (`tag42.solid`: a click on a piece added it beside the whole pick), builds as
+/// the tag builds it: the whole pick is found as the piece the other does not hold. Generated
+/// from the states, for a Fillet and a Chamfer, each a file written by the test and opened:
+/// - two pieces (a circle of radius 5 at x 10 on the front line; -50 to 5 and 15 to 50), the
+///   left held, the whole pick's stored point on the held piece (`Nearer`) or on the other
+///   (`Farther`); the circle at x 0 and the point in the gap between the pieces (`Tie`): both
+///   pieces finished, "2 edges", none lost;
+/// - three pieces (circles at x -20 and 20), the right held: the whole pick has split between
+///   the other two, as on the tag ("2 edges, 1 lost"; the row fails and passes its body on);
+/// - three pieces, the left and right held: the whole pick is the middle, "3 edges".
+///
+/// By hand: 80000 - 500 pi (a circle wholly inside) - 250 pi for each circle on the front line,
+/// less each finished piece's length times 1 - pi / 4 (round) or 1 / 2 (bevel) a mm, and what a
+/// circle's wall adds where a piece ends at it (0.0018305 or 0.008367 each). Before this round,
+/// every cell but the three-piece split failed with "has split".
 #[test]
-fn a_pick_without_ends_takes_nothing_from_a_piece_beside_it() {
+fn a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag() {
+    let place = crate::tests::temp_place::TempPlace::new("beside");
+    let mut faults = vec![];
+    let mut cells = 0;
     for round in [true, false] {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        let (cut, s2, f) = kinds_block(&mut app, &[[0., 12.]], &[[0., -20., 20.]], round);
-        let saved = app.s.doc.item(f).unwrap().pick_names[0].clone().unwrap();
-        assert!(saved.ends.is_empty(), "{saved:?}");
-        app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [10., -20.], radius: 5. }).unwrap();
-        let mesh = exact_input(&mut app, cut);
-        let left = mesh.edge_name(mesh.edge_at([-22.5, -20., 20.]).unwrap() as usize).unwrap();
-        assert!(!left.ends.is_empty() && left.faces == saved.faces, "{left:?}");
-        app.s.doc.delete_rows(&[f], &std::collections::HashSet::new()).unwrap();
-        let g = if round { app.s.doc.fillet(cut, 1., vec![[0., -20., 20.], [-22.5, -20., 20.]]) } else { app.s.doc.chamfer(cut, 1., vec![[0., -20., 20.], [-22.5, -20., 20.]]) }.unwrap();
-        app.s.doc.set_pick_names(g, vec![Some(saved), Some(left)]);
-        let row = app.s.doc.item(g).unwrap().name.clone();
-        match MeshEngine::new().build(&app.s.doc.tagged_solid_of(g).unwrap()) {
-            Ok(part) => panic!("{row} builds, {} mm3: the saved pick was taken as the other piece", part.volume),
-            Err(e) => assert!(e.message.contains("has split"), "{}", e.message),
+        let (per_mm, wall) = if round { (1. - PI / 4., 0.0018305) } else { (0.5, 0.008367) };
+        for state in [Beside::Nearer, Beside::Farther, Beside::Tie, Beside::ThreeOneHeld, Beside::ThreeTwoHeld] {
+            let cell = format!("{}, {state:?}", if round { "Fillet" } else { "Chamfer" });
+            // The circles on the front line, the pieces (from, to, walls), the pieces held, where
+            // the whole pick's point is, and the pieces finished (none where it has split).
+            let (circles, pieces, held, at, finished): (Vec<[f64; 2]>, Vec<(f64, f64, f64)>, Vec<usize>, f64, Vec<usize>) = match state {
+                Beside::Nearer => (vec![[10., -20.]], vec![(-50., 5., 1.), (15., 50., 1.)], vec![0], -22.5, vec![0, 1]),
+                Beside::Farther => (vec![[10., -20.]], vec![(-50., 5., 1.), (15., 50., 1.)], vec![0], 32.5, vec![0, 1]),
+                Beside::Tie => (vec![[0., -20.]], vec![(-50., -5., 1.), (5., 50., 1.)], vec![0], 0., vec![0, 1]),
+                Beside::ThreeOneHeld => (vec![[-20., -20.], [20., -20.]], vec![(-50., -25., 1.), (-15., 15., 2.), (25., 50., 1.)], vec![2], 0., vec![]),
+                Beside::ThreeTwoHeld => (vec![[-20., -20.], [20., -20.]], vec![(-50., -25., 1.), (-15., 15., 2.), (25., 50., 1.)], vec![0, 2], 0., vec![0, 1, 2]),
+            };
+            let (_, mut app) = widget_tree_without_a_window();
+            let (cut, s2, f) = kinds_block(&mut app, &[[0., 12.]], &[[0., -20., 20.]], round);
+            let whole = app.s.doc.item(f).unwrap().pick_names[0].clone().unwrap();
+            if !whole.ends.is_empty() { faults.push(format!("{cell}: the whole pick is saved with ends")); continue; }
+            for &center in &circles { app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center, radius: 5. }).unwrap(); }
+            let mesh = exact_input(&mut app, cut);
+            let middle = |k: usize| { let (a, b, _) = pieces[k]; [(a + b) / 2., -20., 20.] };
+            let mut points = vec![[at, -20., 20.]];
+            let mut names = vec![Some(whole)];
+            for &k in &held { points.push(middle(k)); names.push(mesh.edge_name(mesh.edge_at(middle(k)).unwrap() as usize)); }
+            app.s.doc.delete_rows(&[f], &std::collections::HashSet::new()).unwrap();
+            let g = if round { app.s.doc.fillet(cut, 1., points) } else { app.s.doc.chamfer(cut, 1., points) }.unwrap();
+            app.s.doc.set_pick_names(g, names);
+            let path = place.join(&format!("{cell}.solid").replace([',', ' '], "-"));
+            app.s.doc.save(&path).unwrap();
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            app.s.doc = solid_model::Document::open(&path).unwrap();
+            let row = app.s.doc.item(g).unwrap().name.clone();
+            let base = 80000. - 500. * PI - circles.len() as f64 * 250. * PI;
+            let by_hand = base - finished.iter().map(|&k| { let (a, b, w) = pieces[k]; (b - a) * per_mm + w * wall }).sum::<f64>();
+            exact_input(&mut app, cut);
+            match MeshEngine::new().build(&app.s.doc.tagged_solid_of(g).unwrap()) {
+                Ok(part) if finished.is_empty() => faults.push(format!("{cell}: {row} builds, {}, where it has split on the tag", part.volume)),
+                Ok(part) => { app.s.accept_body(g, Ok(part)); }
+                Err(e) if finished.is_empty() && e.message.contains("has split") => { app.s.accept_body(g, Err(e)); }
+                Err(e) => { faults.push(format!("{cell}: {row} fails: {}", e.message)); continue; }
+            }
+            let v = volume_or_failed(&app.s.doc, g, cut);
+            if (v - by_hand).abs() > 1e-3 { faults.push(format!("{cell}: {v}, by hand {by_hand}")); }
+            app.s.set_input_rows(vec![g]);
+            app.command(&mut cx, Command::EditEdges);
+            let expected = if finished.is_empty() { "2 edges, 1 lost".to_owned() } else { format!("{} edges", finished.len()) };
+            if count(&app, &cx) != expected { faults.push(format!("{cell}: Edges counts {:?}, not {expected:?}", count(&app, &cx))); }
+            said_once(&cell, "Edges", &status(&app, &cx), &mut faults);
+            eprintln!("{cell}: {v:.3}; {}", count(&app, &cx));
+            cells += 1;
         }
-        let v = volume_or_failed(&app.s.doc, g, cut);
-        assert!((v - (80000. - 750. * PI)).abs() < 1e-3, "{v}");
-        app.s.set_input_rows(vec![g]);
-        app.command(&mut cx, Command::EditEdges);
-        assert_eq!(count(&app, &cx), "2 edges, 1 lost");
-        assert!(status(&app, &cx).contains(" has split; it stays as saved until Take Away Lost takes it out"), "{}", status(&app, &cx));
+    }
+    assert_eq!(cells, 10);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// The click's rule gives way to putting back (N-259): on a whole pick beside a pick on one of
+/// its two pieces (as the tag saved it, `tag42.solid`), the lit piece clicked is taken away, and
+/// the whole pick, alone, has split; a click on that same piece again puts it back as it was
+/// stored ("Added", "2 edges", none lost), where a click on the other piece takes the whole
+/// pick's place. For a Fillet and a Chamfer.
+#[test]
+fn a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_picks_place() {
+    for round in [true, false] {
+        for again in [true, false] {
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let (cut, s2, f) = kinds_block(&mut app, &[[0., 12.]], &[[0., -20., 20.]], round);
+            let whole = app.s.doc.item(f).unwrap().pick_names[0].clone().unwrap();
+            app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [10., -20.], radius: 5. }).unwrap();
+            let mesh = exact_input(&mut app, cut);
+            let left = mesh.edge_name(mesh.edge_at([-22.5, -20., 20.]).unwrap() as usize);
+            app.s.doc.delete_rows(&[f], &std::collections::HashSet::new()).unwrap();
+            let g = if round { app.s.doc.fillet(cut, 1., vec![[0., -20., 20.], [-22.5, -20., 20.]]) } else { app.s.doc.chamfer(cut, 1., vec![[0., -20., 20.], [-22.5, -20., 20.]]) }.unwrap();
+            app.s.doc.set_pick_names(g, vec![Some(whole), left]);
+            let row = app.s.doc.item(g).unwrap().name.clone();
+            app.s.set_input_rows(vec![g]);
+            app.command(&mut cx, Command::EditEdges);
+            assert_eq!(count(&app, &cx), "2 edges", "{row}");
+            let taken = click(&mut app, &mut cx, cut, [-22.5, -20., 20.]);
+            assert!(taken.starts_with("Took away ") && taken.contains(" has split; a click on one of its pieces takes its place. Click an edge")
+                && !taken.contains("Take Away Lost"), "{taken}");
+            assert_eq!(count(&app, &cx), "1 edge, 1 lost");
+            if again {
+                let said = click(&mut app, &mut cx, cut, [-30., -20., 20.]);
+                assert!(said.contains(&format!("Added to {row}. {row}: 2 edges. ")), "{said}");
+                assert_eq!(count(&app, &cx), "2 edges");
+            } else {
+                let said = click(&mut app, &mut cx, cut, [30., -20., 20.]);
+                assert!(said.contains(&format!("It takes the place of the edge that had split in {row}. {row}: 1 edge. ")), "{said}");
+                assert_eq!(count(&app, &cx), "1 edge");
+            }
+        }
     }
 }

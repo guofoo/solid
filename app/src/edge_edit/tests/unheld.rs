@@ -331,7 +331,8 @@ fn partial_cell(cell: &str, round: bool, done: &str, by_hand: f64, faults: &mut 
 /// Fillet and a Chamfer:
 /// - stored texts: empty; spaces; a tab; the mark; a space and the mark; words; words and the
 ///   mark; words, the mark and a space; words beginning "the edge" and "The edge"; words with
-///   a quotation mark inside;
+///   a quotation mark inside; and (N-259: a text names something only with a letter or a
+///   digit) U+200B alone, U+200B before the mark, punctuation alone, a no-break space;
 /// - places: the failure on open, the panel (the failure with its repair), the selection's
 ///   status, Edges, the notice, Take Away Lost's receipt.
 ///
@@ -350,11 +351,13 @@ fn partial_cell(cell: &str, round: bool, done: &str, by_hand: f64, faults: &mut 
 #[test]
 fn a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place() {
     let fixture = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../crates/model/tests/refgone/old-after.solid");
-    let texts: [(&str, Option<&str>); 11] = [
+    let texts: [(&str, Option<&str>); 15] = [
         ("", None), ("     ", None), ("\t", None), ("(owner removed)", None), (" (owner removed)", None),
         ("Box 1 rim", Some("Box 1 rim")), ("Box 1 rim (owner removed)", Some("Box 1 rim")), ("Box 1 rim (owner removed) ", Some("Box 1 rim")),
         ("the edge between the top of Box 1 and the wall of Hole 1", Some("the edge between the top of Box 1 and the wall of Hole 1")),
         ("The edge of Hole 1", Some("The edge of Hole 1")), ("the \"rim\" of Hole 1", Some("the \"rim\" of Hole 1")),
+        // N-259: a text with no letter or digit names nothing.
+        ("\u{200B}", None), ("\u{200B} (owner removed)", None), ("-.;\"", None), ("\u{A0}", None),
     ];
     let place = crate::tests::temp_place::TempPlace::new("stored-text");
     let mut faults = vec![];
@@ -400,7 +403,7 @@ fn a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place()
             said.push(("the selection's status", status(&app, &cx), failure.clone()));
             app.s.set_input_rows(vec![f]);
             app.command(&mut cx, Command::EditEdges);
-            said.push(("Edges", status(&app, &cx), format!("{row}: 1 edge, 1 lost. {subject} is gone; it stays as saved until Take Away Lost takes it out. Click an edge")));
+            said.push(("Edges", status(&app, &cx), format!("{row}: 1 edge, 1 lost. {subject} is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge")));
             let face = |item: u64, role: &str| solid_engine::SurfaceName { item, role: role.into(), curve: None, parents: vec![] };
             let end = solid_engine::UnheldEnd { owner: f, name: saved.clone(), missing: vec![face(edges.input, "top")], gone: vec![], length: 10., edge: Some(0) };
             said.push(("the notice", app.s.doc.unheld_words(&[end], true).text(),
@@ -425,6 +428,6 @@ fn a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place()
             cells += 1;
         }
     }
-    assert_eq!(cells, 22);
+    assert_eq!(cells, 30);
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
