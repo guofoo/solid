@@ -280,7 +280,9 @@ fn a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_pick
             assert_eq!(count(&app, &cx), "1 edge, 1 lost");
             if again {
                 let said = click(&mut app, &mut cx, cut, [-30., -20., 20.]);
-                assert!(said.contains(&format!("Put back in {row} as it was stored. {row}: 2 edges. ")), "{said}");
+                // Put back, the piece's own name lets the whole pick find the other piece again,
+                // and the receipt says so (N-275, c).
+                assert!(said.contains(&format!("Put back in {row} as it was stored. Lit now as well: Extrude 1 edge (Line 1 / end), 35 mm. {row}: 2 edges. ")), "{said}");
                 assert_eq!(count(&app, &cx), "2 edges");
             } else {
                 let said = click(&mut app, &mut cx, cut, [30., -20., 20.]);
@@ -320,7 +322,7 @@ fn a_piece_out_and_back_is_saved_by_the_name_that_finds_it() {
             let (at, again) = if whole_piece { ([32.5, -20., 20.], [40., -20., 20.]) } else { ([-22.5, -20., 20.], [-30., -20., 20.]) };
             click(&mut app, &mut cx, cut, at);
             let said = click(&mut app, &mut cx, cut, again);
-            let expected = if whole_piece { format!("Added to {row}. {row}: 2 edges. ") } else { format!("Put back in {row} as it was stored. {row}: 2 edges. ") };
+            let expected = if whole_piece { format!("Added to {row}. {row}: 2 edges. ") } else { format!("Put back in {row} as it was stored. Lit now as well: Extrude 1 edge (Line 1 / end), 35 mm. {row}: 2 edges. ") };
             assert!(said.contains(&expected), "{row}, the {} piece: {said}", if whole_piece { "whole's" } else { "named" });
             finish_with_round(&mut app, &mut cx);
             answered(&mut app, &mut cx);

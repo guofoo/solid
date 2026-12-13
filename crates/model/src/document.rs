@@ -714,10 +714,12 @@ impl Document {
     /// the stored text itself.
     pub fn saved_pick(&self, pick: &solid_engine::PickName) -> SavedPick {
         // The mark is taken out wherever it stands, every time it stands (N-267: a zero-width
-        // space after it left it at no end); what is either side of it is kept, one space
-        // apart, where it has a letter or a number.
-        let parts: Vec<&str> = pick.description.split(SavedPick::MARK).map(str::trim)
-            .filter(|t| t.chars().any(char::is_alphanumeric)).collect();
+        // space after it left it at no end), and nothing else (N-275, review AL's eighth read,
+        // finding 3: a sign, a unit or a symbol beside it is kept): what is either side of it is
+        // kept as it is, one space apart, only spaces and invisible marks closed up.
+        let blank = |c: char| c.is_whitespace() || matches!(c, '\u{200B}'..='\u{200D}' | '\u{2060}' | '\u{FEFF}');
+        let parts: Vec<&str> = pick.description.split(SavedPick::MARK).map(|t| t.trim_matches(blank))
+            .filter(|t| !t.is_empty()).collect();
         let mut text = parts.join(" ");
         // A stored text names something only if it has a letter or a number (N-259): a
         // zero-width space, punctuation or a no-break space alone is said as no description.

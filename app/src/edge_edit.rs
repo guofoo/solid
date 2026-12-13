@@ -60,13 +60,18 @@ pub(crate) struct EdgeEdit {
 enum ClickAnswer {
     /// A lit edge, the set's last: kept.
     Refused,
-    /// A lit edge: every edge of the set found as it is taken out; `listed`, the first taken
-    /// from a feature on every edge, which then lists the others by name.
-    TakenOut { listed: bool },
+    /// A lit edge: the edges of the set at `taken` (its places) are taken out: every one found
+    /// as it, and then each that the set left would find as it, until it is lit by none (N-275:
+    /// a click is a statement about the edge clicked); `went_with`, those of them that were
+    /// not found as it before the click (a lost pick that could only be that edge once its
+    /// piece's name was gone). `listed`, the first taken from a feature on every edge, which
+    /// then lists the others by name.
+    TakenOut { listed: bool, taken: Vec<usize>, went_with: Vec<usize> },
     /// An unlit edge while the set means every edge: nothing changes.
     Every,
     /// Stored edges taken away in this edit that the click's edge is found as again, each by
-    /// its stored name alone: put back as they were stored.
+    /// its stored name alone, where the set they would make, resolved whole, lights the edge
+    /// clicked (N-275): put back as they were stored.
     PutBack(Vec<usize>),
     /// A piece of the lost pick at this place of the set: the piece, by its own name, takes
     /// its place (N-238).
@@ -77,6 +82,38 @@ enum ClickAnswer {
     AlreadyIn,
     /// No edge the feature can take.
     NotAnEdge,
+}
+
+/// Which pick of the set an edge of a draft is: a stored one (its place among the stored), one
+/// added in this edit (its place among the added), or the one a click adds.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Pick { Stored(usize), Added(usize), New }
+
+/// A set as it stands or as a click would leave it (N-275): which stored picks are out of it,
+/// and the edges added, each with which pick it is. A click is decided on the set it would
+/// leave, resolved whole as the drawing resolves it, and applied by taking that set.
+#[derive(Clone, Debug)]
+struct Draft { out: Vec<bool>, added: Vec<(Pick, EdgeSlot)> }
+
+impl Draft {
+    /// Take the `i`th edge of the set out of it.
+    fn take_out(&mut self, i: usize) {
+        let mut seen = 0;
+        for slot in 0..self.out.len() {
+            if self.out[slot] { continue; }
+            if seen == i { self.out[slot] = true; return; }
+            seen += 1;
+        }
+        self.added.remove(i - seen);
+    }
+
+    /// Take the edges at these places of the set out of it.
+    fn take_out_all(&mut self, places: &[usize]) {
+        let mut places = places.to_vec();
+        places.sort_unstable_by(|a, b| b.cmp(a));
+        places.dedup();
+        for i in places { self.take_out(i); }
+    }
 }
 
 /// What a press of Take Away Lost does next (N-267).
@@ -157,13 +194,50 @@ impl EdgeEdit {
 
     /// Take the `i`th edge of the set out of it.
     fn take_out(&mut self, i: usize) {
-        let mut seen = 0;
-        for (slot, out) in self.out.iter_mut().enumerate() {
-            if *out { continue; }
-            if seen == i { self.out[slot] = true; return; }
-            seen += 1;
+        let mut draft = self.draft();
+        draft.take_out(i);
+        self.take(draft);
+    }
+
+    /// The set as it stands, as a draft a click can change.
+    fn draft(&self) -> Draft {
+        Draft { out: self.out.clone(), added: self.added.iter().cloned().enumerate().map(|(j, s)| (Pick::Added(j), s)).collect() }
+    }
+
+    /// The edges of a draft's set, in its order, each with which pick it is.
+    fn picks<'a>(&'a self, draft: &'a Draft) -> Vec<(Pick, &'a EdgeSlot)> {
+        self.stored.iter().enumerate().filter(|(i, _)| !draft.out[*i]).map(|(i, s)| (Pick::Stored(i), s))
+            .chain(draft.added.iter().map(|(p, s)| (*p, s))).collect()
+    }
+
+    /// Where each edge of a draft's set is found on `mesh`: the whole set resolved at once, by
+    /// the resolver the drawing uses (`seed_edge_edit`), so a name found by elimination against
+    /// another is found so here too.
+    fn resolve(&self, draft: &Draft, mesh: &Mesh, pose: (P3, P3)) -> Vec<(Pick, StoredEdge)> {
+        let picks = self.picks(draft);
+        let points: Vec<_> = picks.iter().map(|(_, s)| s.point).collect();
+        let names: Vec<_> = picks.iter().map(|(_, s)| s.name.clone()).collect();
+        picks.iter().map(|(p, _)| *p).zip(mesh.stored_edges(&points, &names, pose)).collect()
+    }
+
+    /// The set a click's answer leaves; none for an answer that changes nothing (or, taking an
+    /// edge from a feature on every edge, lists the others first).
+    fn after(&self, answer: &ClickAnswer) -> Option<Draft> {
+        let mut draft = self.draft();
+        match answer {
+            ClickAnswer::TakenOut { listed: false, taken, .. } if !self.every() => draft.take_out_all(taken),
+            ClickAnswer::PutBack(back) => for &i in back { draft.out[i] = false; },
+            ClickAnswer::TakesPlace(i, slot) => { draft.take_out(*i); draft.added.push((Pick::New, slot.clone())); }
+            ClickAnswer::Added(slot) => draft.added.push((Pick::New, slot.clone())),
+            _ => return None,
         }
-        self.added.remove(i - seen);
+        Some(draft)
+    }
+
+    /// Take a draft as the set.
+    fn take(&mut self, draft: Draft) {
+        self.out = draft.out;
+        self.added = draft.added.into_iter().map(|(_, s)| s).collect();
     }
 
     fn lost(&self, doc: &solid_model::Document) -> Vec<String> {
@@ -404,81 +478,131 @@ impl State {
         self.pick_intent += 1;
         let count = self.edge_counts().map_or(0, |(n, _)| n);
         let answer = self.click_answer(&edges, &mesh, edge, hit.point);
+        let before = self.lit_edges(edges.input);
         let edit = self.edge_edit.as_mut().unwrap();
         edit.clicked = match answer {
             ClickAnswer::TakenOut { .. } | ClickAnswer::NotAnEdge | ClickAnswer::Every | ClickAnswer::AlreadyIn => None,
             _ => Some((hit, mesh.clone())),
         };
-        match answer {
-            ClickAnswer::Refused => edges.last_edge(),
-            ClickAnswer::NotAnEdge => edges.not_an_edge(),
-            ClickAnswer::Every => self.edges_line(),
-            ClickAnswer::AlreadyIn => edges.already_in(&what, &self.edges_line()),
-            ClickAnswer::TakenOut { listed } => {
-                if edit.every() {
-                    // Every edge becomes the list of the others, by name, from this click on.
-                    if edit.stored.is_empty() {
-                        let every: Vec<_> = mesh.every_finish_edge().into_iter().filter_map(|(e, p)| {
-                            let (point, name) = mesh.finish_edge(e, p, edges.input_pose)?;
-                            Some((EdgeSlot { words: self.doc.edge_words(name.as_ref(), point), point, name }, e))
-                        }).collect();
-                        edit.found = every.iter().map(|(slot, e)| StoredEdge::Found(*e, slot.point)).collect();
-                        edit.stored = every.into_iter().map(|(slot, _)| slot).collect();
-                        edit.out = vec![false; edit.stored.len()];
-                    } else {
-                        let points: Vec<_> = edit.stored.iter().map(|s| s.point).collect();
-                        let names: Vec<_> = edit.stored.iter().map(|s| s.name.clone()).collect();
-                        edit.found = mesh.stored_edges(&points, &names, edges.input_pose);
-                    }
-                    edit.listed = true;
+        // The words of the lost picks that go with the edge clicked, as the set holds them now.
+        let went: Vec<String> = match &answer {
+            ClickAnswer::TakenOut { went_with, .. } => { let set = edit.set(); went_with.iter().map(|&i| set[i].words.clone()).collect() }
+            _ => Vec::new(),
+        };
+        match &answer {
+            ClickAnswer::Refused => return edges.last_edge(),
+            ClickAnswer::NotAnEdge => return edges.not_an_edge(),
+            ClickAnswer::Every => return self.edges_line(),
+            ClickAnswer::AlreadyIn => return edges.already_in(&what, &self.edges_line()),
+            ClickAnswer::TakenOut { .. } if edit.every() => {
+                // Every edge becomes the list of the others, by name, from this click on.
+                if edit.stored.is_empty() {
+                    let every: Vec<_> = mesh.every_finish_edge().into_iter().filter_map(|(e, p)| {
+                        let (point, name) = mesh.finish_edge(e, p, edges.input_pose)?;
+                        Some((EdgeSlot { words: self.doc.edge_words(name.as_ref(), point), point, name }, e))
+                    }).collect();
+                    edit.found = every.iter().map(|(slot, e)| StoredEdge::Found(*e, slot.point)).collect();
+                    edit.stored = every.into_iter().map(|(slot, _)| slot).collect();
+                    edit.out = vec![false; edit.stored.len()];
+                } else {
+                    let points: Vec<_> = edit.stored.iter().map(|s| s.point).collect();
+                    let names: Vec<_> = edit.stored.iter().map(|s| s.name.clone()).collect();
+                    edit.found = mesh.stored_edges(&points, &names, edges.input_pose);
                 }
+                edit.listed = true;
                 for i in (0..edit.found.len()).rev() {
                     if edit.found[i].lit().is_some_and(|(e, _)| e == edge) { edit.take_out(i); }
                 }
-                self.relight_edge_edit();
-                if listed { return edges.listed_from_every(&what, count - 1); }
-                edges.removed(&what, &self.edges_line())
             }
-            ClickAnswer::PutBack(back) => {
-                for i in back { edit.out[i] = false; }
-                self.relight_edge_edit();
-                edges.put_back(&what, &self.edges_line())
+            _ => {
+                // The set the decision left, taken whole; the edge a click adds is said by the
+                // words of the click.
+                let Some(mut draft) = edit.after(&answer) else { return self.edges_line() };
+                for (pick, slot) in &mut draft.added {
+                    if *pick == Pick::New { slot.words = what.clone(); }
+                }
+                edit.take(draft);
             }
-            ClickAnswer::TakesPlace(i, slot) => {
-                edit.take_out(i);
-                edit.added.push(EdgeSlot { words: what.clone(), ..slot });
-                self.relight_edge_edit();
-                edges.piece_taken(&what, &self.edges_line())
-            }
-            ClickAnswer::Added(slot) => {
-                edit.added.push(EdgeSlot { words: what.clone(), ..slot });
-                self.relight_edge_edit();
-                format!("Picked: {what}. Added to {}. {}", edges.name, self.edges_line())
-            }
+        }
+        self.relight_edge_edit();
+        // Whatever else the click changed on the drawing is said, read from the edges lit
+        // before and after it, not from the answer (N-275, c).
+        let line = format!("{}{}", self.lights_changed(edges.input, &mesh, edge, &before), self.edges_line());
+        match answer {
+            ClickAnswer::TakenOut { listed: true, .. } => edges.listed_from_every(&what, count - 1),
+            ClickAnswer::TakenOut { .. } => edges.removed_with(&what, &went, &line),
+            ClickAnswer::PutBack(_) => edges.put_back(&what, &line),
+            ClickAnswer::TakesPlace(..) => edges.piece_taken(&what, &line),
+            _ => format!("Picked: {what}. Added to {}. {line}", edges.name),
         }
     }
 
+    /// The edges of `body` lit as the set.
+    fn lit_edges(&self, body: ItemId) -> std::collections::BTreeSet<u32> {
+        self.inputs().parts().iter().filter(|p| p.body == body).filter_map(|p| match p.part { Part::Edge(e) => Some(e), _ => None }).collect()
+    }
+
+    /// Each edge of `body` other than `clicked` lit now and not in `before`, and each in
+    /// `before` not lit now, in words and length (N-275, c).
+    fn lights_changed(&self, body: ItemId, mesh: &Mesh, clicked: u32, before: &std::collections::BTreeSet<u32>) -> String {
+        let now = self.lit_edges(body);
+        let words = |e: &u32| {
+            let info = &mesh.edge_info[*e as usize];
+            let hit = PickedPart { body, part: Part::Edge(*e), point: info.middle, normal: [0.; 3] };
+            format!("{}, {} mm", self.part_words(&hit).unwrap_or_else(|_| "an edge".into()), crate::fields::show_number(info.length))
+        };
+        let lit: Vec<String> = now.difference(before).filter(|e| **e != clicked).map(words).collect();
+        let dark: Vec<String> = before.difference(&now).filter(|e| **e != clicked).map(words).collect();
+        solid_model::FinishEdges::lights_changed(&lit, &dark)
+    }
+
     /// What a click on `edge` of the exact body `mesh`, near `near`, does to the set (N-267):
-    /// the one decision, of the edit as it stands. A lit edge is taken out, the last kept; on a
-    /// feature on every edge an unlit edge changes nothing; an edge taken away in this edit and
-    /// found again by its stored name alone is put back; a piece of a lost pick that has split
+    /// the one decision, of the edit as it stands, made on the set it would leave and the edge
+    /// clicked (N-275). A lit edge is taken out with every pick found as it, and then with each
+    /// pick the set left would find as it, so it is lit by none; the last kept (and a click
+    /// that would leave no edge). On a feature on every edge an unlit edge changes nothing. An
+    /// edge taken away in this edit and found again by its stored name alone is put back, where
+    /// the set that makes, resolved whole, lights it; a piece of a lost pick that has split
     /// takes its place (the first such pick's); another edge is added by its own name, unless
     /// the set holds that name already.
     fn click_answer(&self, edges: &solid_model::FinishEdges, mesh: &Mesh, edge: u32, near: P3) -> ClickAnswer {
         let Some(edit) = self.edge_edit.as_ref() else { return ClickAnswer::NotAnEdge };
+        let pose = edges.input_pose;
+        let lights = |found: &StoredEdge| found.lit().is_some_and(|(e, _)| e == edge);
         let lit = self.inputs().parts().iter().any(|p| p.body == edges.input && p.part == Part::Edge(edge));
         if lit {
             if self.edge_counts().map_or(0, |(n, _)| n) <= 1 { return ClickAnswer::Refused; }
-            return ClickAnswer::TakenOut { listed: edit.every() && !edit.listed };
+            if edit.every() { return ClickAnswer::TakenOut { listed: !edit.listed, taken: Vec::new(), went_with: Vec::new() }; }
+            let places = edit.set().len();
+            let mut taken: Vec<usize> = (0..edit.found.len().min(places)).filter(|&i| lights(&edit.found[i])).collect();
+            let mut went_with = Vec::new();
+            loop {
+                let mut draft = edit.draft();
+                draft.take_out_all(&taken);
+                let kept: Vec<usize> = (0..places).filter(|i| !taken.contains(i)).collect();
+                if kept.is_empty() { return ClickAnswer::Refused; }
+                let more: Vec<usize> = edit.resolve(&draft, mesh, pose).iter().zip(&kept)
+                    .filter(|((_, f), _)| lights(f)).map(|(_, &i)| i).collect();
+                if more.is_empty() { break; }
+                went_with.extend(&more);
+                taken.extend(more);
+            }
+            return ClickAnswer::TakenOut { listed: false, taken, went_with };
         }
         if edit.every() { return ClickAnswer::Every; }
         let back: Vec<usize> = (0..edit.stored.len()).filter(|&i| edit.out[i]).collect();
         let points: Vec<_> = back.iter().map(|&i| edit.stored[i].point).collect();
         let names: Vec<_> = back.iter().map(|&i| edit.stored[i].name.clone()).collect();
-        let put_back: Vec<usize> = mesh.stored_edges(&points, &names, edges.input_pose).into_iter().zip(&back)
-            .filter(|(f, _)| f.lit().is_some_and(|(e, _)| e == edge)).map(|(_, &i)| i).collect();
-        if !put_back.is_empty() { return ClickAnswer::PutBack(put_back); }
-        let Some((point, name)) = mesh.finish_edge(edge, near, edges.input_pose) else { return ClickAnswer::NotAnEdge };
+        let put_back: Vec<usize> = mesh.stored_edges(&points, &names, pose).into_iter().zip(&back)
+            .filter(|(f, _)| lights(f)).map(|(_, &i)| i).collect();
+        if !put_back.is_empty() {
+            // Put back only where the set it makes, resolved whole, lights the edge clicked: a
+            // name that finds it only by elimination against one not coming back does not.
+            let answer = ClickAnswer::PutBack(put_back);
+            let lit_after = edit.after(&answer).is_some_and(|d| edit.resolve(&d, mesh, pose).iter().any(|(_, f)| lights(f)));
+            if lit_after { return answer; }
+        }
+        let Some((point, name)) = mesh.finish_edge(edge, near, pose) else { return ClickAnswer::NotAnEdge };
         let slot = EdgeSlot { words: self.doc.edge_words(name.as_ref(), point), point, name };
         let split = (0..edit.found.len()).find(|&i| match &edit.found[i] {
             StoredEdge::Lost(why) => why.pieces().contains(&edge),
@@ -506,6 +630,12 @@ impl State {
         let (Some(edges), Some(edit)) = (self.edited_edges(), self.edge_edit.as_ref()) else { return Vec::new() };
         let Some(mesh) = edit.lit_on.clone() else { return Vec::new() };
         let middles: std::collections::HashMap<u32, P3> = mesh.every_finish_edge().into_iter().collect();
+        // The lost picks a click on a lit edge takes out with it (N-275).
+        let mut going = std::collections::HashSet::new();
+        for e in self.lit_edges(edges.input) {
+            let near = middles.get(&e).copied().unwrap_or([0.; 3]);
+            if let ClickAnswer::TakenOut { went_with, .. } = self.click_answer(&edges, &mesh, e, near) { going.extend(went_with); }
+        }
         edit.lost_places().into_iter().zip(sentences).map(|((i, pieces), sentence)| {
             let answers: Vec<_> = pieces.iter().map(|&piece| {
                 let near = middles.get(&piece).copied().unwrap_or([0.; 3]);
@@ -517,6 +647,7 @@ impl State {
                 takes_place: answers.iter().any(|a| matches!(a, ClickAnswer::TakesPlace(at, _) if *at == i)),
                 put_back: put_back_pieces > 0,
                 put_back_pieces,
+                goes_with: going.contains(&i),
             }
         }).collect()
     }

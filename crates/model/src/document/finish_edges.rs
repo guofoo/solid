@@ -36,6 +36,9 @@ pub struct LostPick {
     pub put_back: bool,
     /// How many of its pieces answer so.
     pub put_back_pieces: usize,
+    /// A click on a lit piece takes it out with that piece (N-275): once the piece's own name is
+    /// gone it could only be found as that piece, and a click leaves the edge it is on dark.
+    pub goes_with: bool,
 }
 
 fn edges(count: usize) -> String {
@@ -76,8 +79,10 @@ impl FinishEdges {
     /// pieces answers, as the click's own decision answers it (N-267); `presses`, how many
     /// presses of Take Away Lost will each take one out. Each clause states only what is so: a
     /// click that takes a lost edge's place, of the edges some piece answers so for; a piece
-    /// taken away in this edit that a click puts back, where there is one; "stays as saved",
-    /// of the edges no click answers; Take Away Lost, for the presses that will be taken.
+    /// taken away in this edit that a click puts back, where there is one; a click on a lit
+    /// piece that takes a lost edge out with it (N-275), of the edges it does so for; "stays as
+    /// saved", of the edges no click answers; Take Away Lost, for the presses that will be
+    /// taken.
     pub fn status_lost(&self, count: usize, lost: &[LostPick], presses: usize) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
         let gone = match more.len() {
@@ -105,7 +110,8 @@ impl FinishEdges {
             }
         };
         let replaced: Vec<usize> = (0..lost.len()).filter(|&k| lost[k].takes_place).collect();
-        let stays: Vec<usize> = (0..lost.len()).filter(|&k| !lost[k].takes_place && !lost[k].put_back).collect();
+        let going: Vec<usize> = (0..lost.len()).filter(|&k| lost[k].goes_with).collect();
+        let stays: Vec<usize> = (0..lost.len()).filter(|&k| !lost[k].takes_place && !lost[k].put_back && !lost[k].goes_with).collect();
         let put_back = lost.iter().any(|l| l.put_back);
         let mut clauses = vec![];
         if put_back {
@@ -121,6 +127,13 @@ impl FinishEdges {
                 (true, _) => format!("a click on {other} of its pieces takes its place"),
                 (false, true) => format!("a click on {other} of the pieces of a lost edge takes that edge's place"),
                 (false, false) => format!("a click on {other} of the pieces of {} takes its place", which(&replaced)),
+            });
+        }
+        if !going.is_empty() {
+            clauses.push(match (one, going.len() == lost.len()) {
+                (true, _) => "a click on a lit piece takes it out with that piece".to_string(),
+                (false, true) => "a click on a lit piece of a lost edge takes that edge out with it".to_string(),
+                (false, false) => format!("a click on a lit piece of {} takes that edge out with it", which(&going)),
             });
         }
         let take = match (presses, one) {
@@ -224,6 +237,24 @@ impl FinishEdges {
     /// The edge just added or taken away, by its words, then the status line as it now is.
     pub fn added(&self, what: &str, line: &str) -> String { format!("Added {what}. {line}") }
     pub fn removed(&self, what: &str, line: &str) -> String { format!("Took away {what}. {line}") }
+
+    /// A lit edge taken away with the lost edges that would have been found as it once its own
+    /// name was gone (N-275): each is named, and goes with it, so the edge clicked is dark.
+    pub fn removed_with(&self, what: &str, went: &[String], line: &str) -> String {
+        let Some((last, rest)) = went.split_last() else { return self.removed(what, line) };
+        let (noun, list) = if rest.is_empty() { ("the lost edge", last.clone()) } else { ("the lost edges", format!("{} and {last}", rest.join(", "))) };
+        format!("Took away {what}, and with it {noun} {list}, which would have been found as that edge. {line}")
+    }
+
+    /// What else a click changed on the drawing (N-275, c): each edge other than the one
+    /// clicked that is lit now and was not, and each that was lit and is not, by its words and
+    /// length; nothing when no other edge changed.
+    pub fn lights_changed(now: &[String], dark: &[String]) -> String {
+        let mut said = String::new();
+        if !now.is_empty() { said += &format!("Lit now as well: {}. ", now.join("; ")); }
+        if !dark.is_empty() { said += &format!("No longer lit: {}. ", dark.join("; ")); }
+        said
+    }
 
     /// Finish with the same edges as before: no edit.
     pub fn unchanged(&self, count: usize) -> String { format!("{} keeps its {}: nothing changed", self.name, edges(count)) }

@@ -334,7 +334,9 @@ fn partial_cell(cell: &str, round: bool, done: &str, by_hand: f64, faults: &mut 
 ///   a quotation mark inside; and (N-259: a text names something only with a letter or a
 ///   digit) U+200B alone, U+200B before the mark, punctuation alone, a no-break space; and
 ///   (N-267: the mark wherever it stands) the mark with U+200B after it, alone, twice and
-///   after words, the mark in the middle of words, the mark twice after words;
+///   after words, the mark in the middle of words, the mark twice after words; and (N-275: the
+///   mark taken out and nothing else changed, spaces closed up) a minus sign, a unit, a degree
+///   sign, a diameter and a plus-minus sign on each side of the mark;
 /// - places: the failure on open, the panel (the failure with its repair), the selection's
 ///   status, Edges, the notice, Take Away Lost's receipt.
 ///
@@ -353,7 +355,7 @@ fn partial_cell(cell: &str, round: bool, done: &str, by_hand: f64, faults: &mut 
 #[test]
 fn a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place() {
     let fixture = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../crates/model/tests/refgone/old-after.solid");
-    let texts: [(&str, Option<&str>); 20] = [
+    let texts: [(&str, Option<&str>); 26] = [
         ("", None), ("     ", None), ("\t", None), ("(owner removed)", None), (" (owner removed)", None),
         ("Box 1 rim", Some("Box 1 rim")), ("Box 1 rim (owner removed)", Some("Box 1 rim")), ("Box 1 rim (owner removed) ", Some("Box 1 rim")),
         ("the edge between the top of Box 1 and the wall of Hole 1", Some("the edge between the top of Box 1 and the wall of Hole 1")),
@@ -365,6 +367,11 @@ fn a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place()
         ("(owner removed)\u{200B}", None), ("(owner removed)\u{200B}(owner removed)", None),
         ("Old wall (owner removed)\u{200B}", Some("Old wall")), ("Box 1 (owner removed) rim", Some("Box 1 rim")),
         ("Box 1 rim (owner removed) (owner removed)", Some("Box 1 rim")),
+        // N-275 (review AL's eighth read, finding 3): the mark taken out and nothing else, so a
+        // sign, a unit or a symbol on either side of it stays.
+        ("\u{2212} (owner removed) 12 mm", Some("\u{2212} 12 mm")), ("12 mm (owner removed) \u{2212}", Some("12 mm \u{2212}")),
+        ("45 (owner removed) \u{B0}", Some("45 \u{B0}")), ("\u{B0} (owner removed) 45", Some("\u{B0} 45")),
+        ("\u{D8}10 (owner removed) \u{B1}", Some("\u{D8}10 \u{B1}")), ("\u{B1} (owner removed) \u{D8}10", Some("\u{B1} \u{D8}10")),
     ];
     let place = crate::tests::temp_place::TempPlace::new("stored-text");
     let mut faults = vec![];
@@ -435,6 +442,6 @@ fn a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place()
             cells += 1;
         }
     }
-    assert_eq!(cells, 40);
+    assert_eq!(cells, 52);
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
