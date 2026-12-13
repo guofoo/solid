@@ -1,0 +1,44 @@
+Stage 3 of `testtime1`: exact builds remembered in the app's tests. Same branch, same worktree (/Users/edwardtan/git/solid-new/.worktrees/v018).
+
+Where things stand. Review AU of your head `c2ba64c4` is **clean**, and the branch is merged into `main` (`8407e065`). Read the review whole before anything else: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/review-au-testtime1.md (its scripts are beside it in `review-au-evidence/`; its switch copy, with a planted fault in `au/app/src/replies.rs`, is in /private/tmp/claude-501/s/283008210176/scratchpad/reviewAU/ , read only). Decisions N-260, N-273 and N-274 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md carry the ruling this message gives. Before the merge the architect ran the app's tests outside the three status modules on your head: 1,109 passed, none failed, no wait ran out.
+
+**Start by merging `main` into `testtime1`** (a fast-forward: `main` holds your head, a changelog piece for your work under `## v0.34.4`, a sentence in `docs/ARCHITECTURE.md` under Threads, and by now probably the branch `seed1`, whose tests are new callers of your wait).
+
+## What is built
+
+Your third table: of 374,769 exact builds the three status modules ask for, 346,584 repeat one already made in the same process, 11,192 of the 13,200 CPU seconds left. Remember them, in the app's tests only, under these conditions. Each is a condition of the merge, and the hand-back shows each by a run.
+
+1. **In tests only.** `cargo build --release --offline -p solid` holds none of it: show it as review AU did (the program built for use from `main` and from your head at one path; what differs, by section; no string of the memory's in it). **It stands on nothing unstable and on no feature that nothing builds**: plain `cargo test --release --offline -p solid`, on the stable compiler, without `RUSTC_BOOTSTRAP`, has it. It does not use the `testtime` instrument and works with that feature off.
+2. **Inside the worker's computation.** The same messages in the same order through the same gates; only the building is replaced by a lookup. That includes what a build says on its way: a build that passed its first allowance and sent its notice (`still_building`), that was retried, that left a row reading "(checking)" for a while, does all of that again when its answer is remembered. The long-build cells (N-139, N-159) judge exactly those states.
+3. **What is never remembered:** a failure, a timeout, a cancelled or replaced build, a build whose answer depends on the CPU allowance it was given. Review AU's Hole 29 is the case: "out of CPU time" on a busy machine and the real reason on a quiet one. A request whose earlier attempt ended in any of these builds again, and the allowance a later attempt sees is what it would have seen without the memory.
+4. **The key is the whole request as the worker reads it.** A request that cannot be keyed whole is not remembered. Say in the hand-back what the key holds and what kinds of request are left out.
+5. **In memory, for one test process.** Nothing is written to disk, nothing outlives the process, nothing crosses from one `cargo test` to the next. (A reviewer who puts a fault back into the engine must see it in every answer of that run.)
+6. **What is handed out equals a fresh build.** The memory serves many tests on many threads of one process. List every field of the remembered types that is filled lazily or can change after the build (review AU names `extrusion_next_faces` on a shared `Arc<Mesh>`, the engine's `kept` and `meshes`, the pick hints taken from the previous mesh) and say for each why sharing it between tests is safe, or hand out a copy. Nothing a test does to an answer can reach another test.
+7. **That a build is a function of its request is shown before any answer is reused: a comparing mode** builds every repeat and compares it with what was remembered (geometry, names, bounds, volume, and the messages of condition 2), over the three modules whole and over the rest of the app's tests. One difference stops the stage and comes to the architect with the two answers: it would be a finding about the kernel or the engine, and is not yours to repair or to key around.
+8. **The modes**, by one environment variable that you name: remembering (the default of the app's tests), comparing, and off (every build made, as today). The release check runs in the comparing mode, so no tag rests on a remembered answer: write the line into `tools/gate/` where the check's commands are, and the variable into `AGENTS.md` under Commands, in two lines.
+9. **The size is measured and bounded:** the test process's largest resident size with the memory off and on, for the three modules and for the rest of the app's tests; a bound on what it keeps, and what happens at the bound (it builds; it never fails a test).
+
+## Are the cheaper tests the same tests
+
+The same question review AU asked of your wait, asked of the memory. A remembered answer arrives sooner, and a table that judges passing states could see fewer of them.
+
+- **Settled observations.** Off, comparing and remembering: the same 70 tests pass, and the settled observations are compared record by record, not only by one digest. Review AU showed the digest is not reproducible between runs (one record of `the_cost_of_one_edit_of_a_thirty_row_part`, the Hole 29 above). Every record that differs is listed with its cause. A test that fails only with the memory on is a finding, reported, and is not repaired with a wait.
+- **Gated cells:** where the test's own releases fix the order, the whole sequence of observations is the same with the memory on and off, not only the last. Show it on the gated tables.
+- **Ungated rounds:** your count of states by method from stage 2, again, memory on against off, and say what it can and cannot show.
+- **The faults of the record, put back, memory on and off, from one binary.** The same cells fail with the same counts: review AU's four (`STATUS1_OUT_CLASS`, `_EVERY_PART`, `_TRUE_CLAIM`, `_EDIT_COMPOSE`), the three nobody has run since your wait went in (`STATUS1_OUT_OWN_COUNT`, `_SHORT_HEALTH`, `_HOLD`), the notices oracle's two rule-outs of N-201, and the reviewer's planted fault on passing states (a count one too many only while a row reads "(checking)": "8 faults in 14 orders" on test E both ways in its runs).
+
+## Three things review AU found beside the wait
+
+- **A fault of the record that no cell of `orders` holds** (its finding 4): with refreshflake's guard (`524a220f`, a nested answer taken after the part's history, `replies.rs`) taken out, all 16 tests of `orders` pass, by notices and by polling. Add the cell: it fails on content with the guard out and passes with it in, memory on and off.
+- **`part_ready`** (its finding 6): the notice for each history part changes no test's result when it is taken out. Either a cell that fails without it, or take it out and say so. Not a third state.
+- **The instrument** (`--features testtime`) stays as it is, built by hand. Nothing of this stage depends on it. If you measure with it, also give the plain figure (user plus sys of the whole run).
+
+## Runs (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; one heavy run at a time)
+
+The three status modules whole, three times: off, comparing, remembering (tests passed, real/user/sys, largest resident size). The rest of the app's tests (`--skip` the three modules): comparing, then remembering. The rule-outs above. The program built for use compared with `main`'s. The engine's and the model's tests that touch what you changed. Not the demos and not the volumes: nothing in the program built for use changes.
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/testtime1/s3/report.md as you go. Final message, at most 300 words: what the key holds and what is left out; conditions 1 to 9, each with the run that shows it; the three modules' CPU seconds off, comparing and remembering; the comparing mode's count of repeats compared and of differences; the records that differ between runs and why; each rule-out, memory on and off; the new cell; `part_ready`; what you did not run; the head. If the comparing mode finds a difference, stop there and hand back with the two answers.
+
+The rules are as they were: commit on the branch only; no `patch` typed (in this shell it fetches from npm: use `git apply` or `/usr/bin/patch`); the app's window is not needed and is not started (`solid --help`, `solid` alone or an unknown flag opens a real window: never); never `kill` or `pkill`; a run of more than a minute is started so that you can stop it, and nothing is left running; times in notes come from `date`.
