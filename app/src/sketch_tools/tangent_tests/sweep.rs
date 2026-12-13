@@ -307,6 +307,11 @@ fn sweep(case: Case, chain: &Chain, sign: f64) -> usize {
     }
     let x = results[allowed].0;
     let radius = |y: f64| (400. + y * y) / (2. * y);
+    // Precision can alternate. Measure the smallest refused radius from
+    // refused samples themselves, independently of the first accepted end.
+    if let Some(&(off, end)) = results.iter().find(|(_, e)| !e.allowed) {
+        println!("Refused R {:.6} off {off:.9} {case:?} sign {sign} whole {}", radius(off), end.whole);
+    }
     println!(
         "{case:?} sign {sign} allowed {x:.6e} whole {:.6e} rows {:.6e} factors {:.3}/{:.3} R {:.3}",
         results[whole].0,

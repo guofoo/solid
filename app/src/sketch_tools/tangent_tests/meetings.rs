@@ -281,3 +281,43 @@ fn escape_after_one_click_arc() {
     assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Tangent(2, 3)));
     undo_chain(&mut app, id);
 }
+
+#[test]
+fn required_tangent() {
+    // The line leaving the cap is inside the 5° inference band, but its
+    // fixed ends prevent that second Tangent. Retrying without automatic
+    // relations would also drop the first Tangent we promised.
+    let (mut cx, mut app, id) = open();
+    for at in [[30., 20.], [10., 21.]] {
+        let p = app.s.doc.sketch_add_point(id, at, &[]).unwrap();
+        app.s.doc.sketch_constrain(id, Constraint::Fix(p)).unwrap();
+    }
+    app.update_snap_points(&mut cx);
+    click(&mut cx, &mut app, [0., 0.]);
+    enter(&mut cx, &mut app, "30 0");
+    arc(&mut cx, &mut app);
+    let made = click(&mut cx, &mut app, [30., 20.]);
+    assert!(made.ends_with("joined and tangent to Line 1"), "{made}");
+    let before = app.s.doc.revision();
+    let words = click(&mut cx, &mut app, [10., 21.]);
+    assert!(words.contains("the constraints cannot all hold"), "{words}");
+    assert_eq!(app.s.doc.revision(), before, "{words}");
+    assert!(app.s.doc.sketch_geometry(id).unwrap().curves.is_empty());
+    assert!(in_progress(&app));
+    assert_eq!(drawing(&app).segments.len(), 3);
+}
+
+#[test]
+fn arc_receipt_once() {
+    let (mut cx, mut app, id) = open();
+    click(&mut cx, &mut app, [0., 0.]);
+    click(&mut cx, &mut app, [30., 0.]);
+    arc(&mut cx, &mut app);
+    let made = click(&mut cx, &mut app, [30., 20.]);
+    let next = click(&mut cx, &mut app, [10., 20.]);
+    assert_eq!(made, "Arc radius 10 mm, joined and tangent to Line 1");
+    assert!(next.starts_with("4 corners."), "{next}");
+    assert!(!next.contains("Arc radius"), "{next}");
+    finish(&mut cx, &mut app);
+    assert_eq!(saved(&mut cx, &mut app).sketch_geometry(id).unwrap().curves.len(), 3);
+}
