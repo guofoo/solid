@@ -224,7 +224,7 @@ are in `docs/DECISIONS.md` from N-266.
   from what is clean when reviews AS, AV and AL have reported: one integration branch, the
   whole suite, every demo and the volumes once on it, a by-hand session (N-231), a release
   check alone, the tag. The port merges after it.
-- **`smalls2`:** review AS's second read started 05:27 (Codex, `.worktrees/v015` at
+- **`smalls2`:** review AS's second read started 05:24 by its log (written here first as 05:27) (Codex, `.worktrees/v015` at
   `f631ccb7`, `review-as-smalls2-second-read-prompt.txt`). The engineer's whole runs on
   that head are still going; its report is to be saved as `smalls2-handback-opus-6.md`
   (the reviewer looks for that name).
