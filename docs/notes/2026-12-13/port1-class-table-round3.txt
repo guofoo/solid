@@ -1,0 +1,40 @@
+zero1's class table (N-248): literal geometric tests on a settled sketch, port1 head. "zero" = judged at the sketch's zero; "literal" = not.
+
+At the zero (4):
+- engine sketch.rs:184 has_three_corners: three different corners; any outline at open/build; zero (A1).
+- engine sketch.rs:252 Outline::retraces -> Boundary::retraces_at: two sides overlap; open/build; zero (A1).
+- engine contact.rs lobes `shared` guard -> retraces_at: overlap before the lobe split; build; zero (A1).
+- engine solver.rs:605-613 `same` (line ends one): Coincident/edit/open; zero (row 4).
+
+Literal, engine:
+- contact.rs:521-523 lobes `crosses` (contacts' `proper`, exact signs): two sides cross; build and open (A3).
+- contact.rs:39 END = 16 eps: a contact at an end vs inside; lobe split.
+- sketch.rs:493 Boundary::retraces (exact side == 0): kept for meets; literal.
+- sketch.rs:511 Boundary::meets (exact signs, == 0): sides touch; nested outlines.
+- sketch.rs:143 Arc::through d < 1e-12 absolute: arc points in a line.
+- sketch.rs:243 contour area <= 1e-12 absolute: "encloses no usable area".
+- contact.rs:166 crosses_ray: point inside an outline (nesting, holes).
+- revolve.rs:132-133 a[0] == b[0], == 0: side on/parallel to the axis (revolve).
+- solver.rs:989-990 8 eps * radius: point at a circle's extreme (equalities found).
+- solver.rs:1379 x*v == y*u: point on two parallel lines (redundancy).
+- fill.rs:17, footprint.rs:147, 257: eps-relative orderings.
+Literal, model:
+- document/sketch/fillet.rs:78 cross <= 1e-12 absolute: corner sides parallel (Fillet).
+- ties.rs:211, intersections.rs:95 det <= 1e-12 relative: parallel lines (ties, Trim).
+- offset.rs:225 cross <= 1e-10 relative: parallel (Offset).
+- trim.rs:535 + 1e-12: choice of piece (Trim).
+Literal, platform (csg_cad, verdict taken by the engine):
+- sketch.rs:294 + 636-670 self_intersects/segments_cross, exact signs: "the outline crosses itself" (A3).
+- region.rs:123-150 clean_loop: points within 1e-9 absolute per axis merged, collinear within 1e-10 relative dropped -> "the shape has no area".
+- sketch.rs:412 circumcenter d < 1e-12 absolute: "the arc's points are in a line".
+- sketch.rs:349, 430, 454: arc sizes (< 1e-12, rr < d/2 - 1e-9) absolute.
+- region.rs:87, 217, 274, 313: region boolean, area > 1e-12, cross < 1e-14 / 1e-12 absolute.
+
+Added after review AQ's second read (N-280), rows not judged (for zero1, none changed):
+- engine revolve.rs:67 exact zero axis length; :99, :107 axis crossing and side at +-1e-9 mm (beside :132).
+- engine contact.rs:87, 125, 150: zero determinant and tangency in the contact tests.
+- engine footprint.rs:97, 247: zero area and zero span.
+- model document/sketch/copies.rs:43: an existing line's direction refused only at exact zero length.
+- model document/sketch/intersections.rs:5 and trim.rs:113, 148, 400-437: EPS 1e-7 and TIE 1e-5 for contact, de-duplication and tied meetings (a deliberate tie policy).
+- A1 reads the outline's extent for overlap and the path's ends' extent for corners, not accuracy::scale over the whole sketch with circle diameters.
+Round 3: the reader's path is literal again (the tag's): sketch.rs has_three_corners(AsRead), contact.rs lobes guard (AsRead), solver.rs check_endpoints at reads (8 eps).

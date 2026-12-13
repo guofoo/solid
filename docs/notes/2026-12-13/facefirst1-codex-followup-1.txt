@@ -1,0 +1,41 @@
+One correction, and it is to my brief, not to your work. Your report is received (head
+`7222ff6b`): the mechanism fits, the five points are built, 819 cells, the three saved
+files equal.
+
+**Point (e) of the law was too wide.** I wrote "Escape, or any other command, puts the tool
+down". You built that, and so a command that only moves the camera or changes what is
+displayed now ends Sketch on Face (`view_command` ends the visit when
+`picking_sketch_support()`), where the same commands leave Fillet, Hole and the other
+pickers in hand ("views normally stay", as your report says of the mechanism). A designer
+presses Sketch on Face, finds the face is on the far side, presses a standard view or Fit,
+and clicks the face: with the law as I wrote it that click only selects, which is the fault
+this piece exists to remove.
+
+**The law, corrected:**
+(e) Escape, or another command **that the other pickers end on**, puts the tool down with
+    nothing made, as built. **A command that the other pickers stay in hand through (the
+    standard views, Fit, the display modes, perspective, and whatever else `view_command`
+    holds that leaves a Fillet in hand) leaves Sketch on Face in hand too:** the cue is on
+    the bar again after the command's own words have been said, as the other pickers show
+    it, and the next click on a flat face or a plane is taken. Section and Section's On
+    Face: do what the other pickers do with them, and say which that is.
+
+What to change: the two places that end the visit on a view command
+(`app/src/commands.rs` in `view_command`, and `app/src/inspect_view.rs` if the other
+pickers stay in hand there); the table's cells for those commands, which now assert the
+tool still in hand, the document, selection and Undo history untouched, and the next click
+taken with the same saved bytes as select-then-press; the changelog's piece and the README
+if either says that any command ends it. Generate the list of "commands the pickers stay
+in hand through" from the code or from a run with Fillet in hand, not by hand, and say in
+the report how.
+
+Show that the changed cells fail on `7222ff6b`.
+
+Runs, four threads: your table and the narrow modules; the thirteen demos as before; the
+app's whole crate with the three status modules once more on the final head (the machine
+is quiet now: about an hour). Report any status cell whose words change against your last
+run.
+
+Hand back as before, at most 200 words: what changed, the list and how it was made, the
+cells that fail on `7222ff6b`, the runs with counts and real/user/sys seconds, what you did
+not run, the head, the tree clean and nothing running. Same rules as your brief.

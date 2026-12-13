@@ -1,0 +1,59 @@
+PRESS Start { off: 0, before: None, checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 0, before: None, checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 0, before: None, checking: false } Finish(SketchOnFace) "Selected the top of Box 2"
+CLICK Start { off: 0, before: None, checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline"
+
+PRESS Start { off: 0, before: Some(0), checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 0, before: Some(0), checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 0, before: Some(0), checking: false } Finish(SketchOnFace) "Selected the top of Box 2. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed"
+CLICK Start { off: 0, before: Some(0), checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed"
+
+PRESS Start { off: 0, before: Some(1), checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 0, before: Some(1), checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 0, before: Some(1), checking: false } Finish(SketchOnFace) "Selected the top of Box 2. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed"
+CLICK Start { off: 0, before: Some(1), checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline. Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed"
+
+PRESS Start { off: 1, before: None, checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 1, before: None, checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 1, before: None, checking: false } Finish(SketchOnFace) "Selected the top of Box 2"
+CLICK Start { off: 1, before: None, checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline"
+
+PRESS Start { off: 1, before: Some(0), checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 1, before: Some(0), checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 1, before: Some(0), checking: false } Finish(SketchOnFace) "Selected the top of Box 2. Mirror 1 repeats nothing while Linear Pattern 1 is suppressed"
+CLICK Start { off: 1, before: Some(0), checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline. Mirror 1 repeats nothing while Linear Pattern 1 is suppressed"
+
+PRESS Start { off: 1, before: Some(1), checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 1, before: Some(1), checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 1, before: Some(1), checking: false } Finish(SketchOnFace) "Selected the top of Box 2. Mirror 1 repeats nothing while Linear Pattern 1 is suppressed"
+CLICK Start { off: 1, before: Some(1), checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline. Mirror 1 repeats nothing while Linear Pattern 1 is suppressed"
+
+PRESS Start { off: 2, before: None, checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 2, before: None, checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 2, before: None, checking: false } Finish(SketchOnFace) "Selected the top of Box 2"
+CLICK Start { off: 2, before: None, checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline"
+
+PRESS Start { off: 2, before: Some(0), checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 2, before: Some(0), checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 2, before: Some(0), checking: false } Finish(SketchOnFace) "Selected the top of Box 2"
+CLICK Start { off: 2, before: Some(0), checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline"
+
+PRESS Start { off: 2, before: Some(1), checking: false } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own"
+PRESS Start { off: 2, before: Some(1), checking: false } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch."
+
+CLICK Start { off: 2, before: Some(1), checking: false } Finish(SketchOnFace) "Selected the top of Box 2"
+CLICK Start { off: 2, before: Some(1), checking: false } Finish(SketchOnFace) "Line: click the corners. Return closes the outline"
+
+PRESS Start { off: 1, before: None, checking: true } Finish(SketchOnFace) "To sketch on a face, pick a flat face of a part of its own. Hole 1 failed and is left out. Every other feature of Part 1 that is not suppressed is built"
+PRESS Start { off: 1, before: None, checking: true } Finish(SketchOnFace) "Click a flat face of a part of its own or a plane to start a sketch. Hole 1 failed and is left out. Every other feature of Part 1 that is not suppressed is built"
+
+CLICK Start { off: 1, before: None, checking: true } Finish(SketchOnFace) "Selected the top of Box 2. Hole 1 failed and is left out. Every other feature of Part 1 that is not suppressed is built"
+CLICK Start { off: 1, before: None, checking: true } Finish(SketchOnFace) "Line: click the corners. Return closes the outline"

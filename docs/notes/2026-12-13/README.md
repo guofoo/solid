@@ -410,3 +410,16 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** `facefirst1` (Codex); `smalls2` round 4, `port1` round 3 (Opus);
   the version's two runs in `.worktrees/v019` (status modules; the rest, demos, volumes,
   comparison).
+
+## State at 12:06 by the clock: the version's runs green so far; `facefirst1` and `port1` round 3 in (N-292)
+
+- **v0.34.4's runs on `d236c6bb`:** status modules 72 passed; the rest 2,680 passed, 0
+  failed, 8 ignored; demos 34 of 34; volumes 39 as recorded. The solver comparison (the
+  model's crate with `SOLID_SKETCH_COMPARE=1`) is running; then the entry's head, the
+  grade, README, roadmap, tag.
+- **`facefirst1`:** in at `7222ff6b` (`facefirst1-handback-codex.md`); my law's point (e)
+  corrected (a view command leaves the tool in hand): follow-up 1 sent 12:04
+  (`facefirst1-codex-followup-1.txt`). Its review by a fresh Opus engineer after that.
+- **`port1` round 3:** in at `e579e635` (`port1-handback-opus-3.md`). Review AQ's third
+  read started 12:06 (`review-aq-port1-third-read-prompt.txt`).
+- **`smalls2` round 4:** running.
