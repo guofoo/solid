@@ -505,9 +505,10 @@ impl State {
     fn lost_picks(&self, sentences: &[String]) -> Vec<solid_model::LostPick> {
         let (Some(edges), Some(edit)) = (self.edited_edges(), self.edge_edit.as_ref()) else { return Vec::new() };
         let Some(mesh) = edit.lit_on.clone() else { return Vec::new() };
+        let middles: std::collections::HashMap<u32, P3> = mesh.every_finish_edge().into_iter().collect();
         edit.lost_places().into_iter().zip(sentences).map(|((i, pieces), sentence)| {
             let answers: Vec<_> = pieces.iter().map(|&piece| {
-                let near = mesh.edge_info.get(piece as usize).map_or([0.; 3], |e| e.middle);
+                let near = middles.get(&piece).copied().unwrap_or([0.; 3]);
                 self.click_answer(&edges, &mesh, piece, near)
             }).collect();
             let put_back_pieces = answers.iter().filter(|a| matches!(a, ClickAnswer::PutBack(_))).count();

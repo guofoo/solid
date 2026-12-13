@@ -253,9 +253,10 @@ fn a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag() {
 
 /// The click's rule gives way to putting back (N-259): on a whole pick beside a pick on one of
 /// its two pieces (as the tag saved it, `tag42.solid`), the lit piece clicked is taken away, and
-/// the whole pick, alone, has split; a click on that same piece again puts it back as it was
-/// stored ("Added", "2 edges", none lost), where a click on the other piece takes the whole
-/// pick's place. For a Fillet and a Chamfer.
+/// the whole pick, alone, has split, and Edges says what each piece's click does (N-267); a
+/// click on that same piece again puts it back as it was stored ("Put back", "2 edges", none
+/// lost), where a click on the other piece takes the whole pick's place. For a Fillet and a
+/// Chamfer.
 #[test]
 fn a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_picks_place() {
     for round in [true, false] {
@@ -274,18 +275,62 @@ fn a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_pick
             app.command(&mut cx, Command::EditEdges);
             assert_eq!(count(&app, &cx), "2 edges", "{row}");
             let taken = click(&mut app, &mut cx, cut, [-22.5, -20., 20.]);
-            assert!(taken.starts_with("Took away ") && taken.contains(" has split; a click on one of its pieces takes its place. Click an edge")
+            assert!(taken.starts_with("Took away ") && taken.contains(" has split; a click on the piece taken away puts it back; a click on another of its pieces takes its place. Click an edge")
                 && !taken.contains("Take Away Lost"), "{taken}");
             assert_eq!(count(&app, &cx), "1 edge, 1 lost");
             if again {
                 let said = click(&mut app, &mut cx, cut, [-30., -20., 20.]);
-                assert!(said.contains(&format!("Added to {row}. {row}: 2 edges. ")), "{said}");
+                assert!(said.contains(&format!("Put back in {row} as it was stored. {row}: 2 edges. ")), "{said}");
                 assert_eq!(count(&app, &cx), "2 edges");
             } else {
                 let said = click(&mut app, &mut cx, cut, [30., -20., 20.]);
                 assert!(said.contains(&format!("It takes the place of the edge that had split in {row}. {row}: 1 edge. ")), "{said}");
                 assert_eq!(count(&app, &cx), "1 edge");
             }
+        }
+    }
+}
+
+/// "Put back as it was stored" is true of a name that finds the clicked piece by itself (review
+/// AL's seventh read, finding 4, N-267): on a whole pick beside a pick on one of its two pieces
+/// (`tag42`'s kind), the piece picked by its ends taken away and clicked again is put back,
+/// and Return saves the two names as they were; the piece the set lit through the whole name,
+/// taken away and clicked again, is picked anew by its own ends, as on the tag, and Return
+/// saves the other piece's name and the clicked piece's, both with ends. The body is the same:
+/// both pieces finished. For a Fillet and a Chamfer.
+#[test]
+fn a_piece_out_and_back_is_saved_by_the_name_that_finds_it() {
+    for round in [true, false] {
+        for whole_piece in [false, true] {
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let (cut, s2, f) = kinds_block(&mut app, &[[0., 12.]], &[[0., -20., 20.]], round);
+            let whole = app.s.doc.item(f).unwrap().pick_names[0].clone().unwrap();
+            app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [10., -20.], radius: 5. }).unwrap();
+            let mesh = exact_input(&mut app, cut);
+            let name = |at: [f64; 3]| mesh.edge_name(mesh.edge_at(at).unwrap() as usize);
+            let (lower, upper) = (name([-22.5, -20., 20.]), name([32.5, -20., 20.]));
+            app.s.doc.delete_rows(&[f], &std::collections::HashSet::new()).unwrap();
+            let points = vec![[0., -20., 20.], [-22.5, -20., 20.]];
+            let g = if round { app.s.doc.fillet(cut, 1., points) } else { app.s.doc.chamfer(cut, 1., points) }.unwrap();
+            app.s.doc.set_pick_names(g, vec![Some(whole.clone()), lower.clone()]);
+            let before = volume(&app.s.doc, g);
+            let row = app.s.doc.item(g).unwrap().name.clone();
+            app.s.set_input_rows(vec![g]);
+            app.command(&mut cx, Command::EditEdges);
+            let (at, again) = if whole_piece { ([32.5, -20., 20.], [40., -20., 20.]) } else { ([-22.5, -20., 20.], [-30., -20., 20.]) };
+            click(&mut app, &mut cx, cut, at);
+            let said = click(&mut app, &mut cx, cut, again);
+            let expected = if whole_piece { format!("Added to {row}. {row}: 2 edges. ") } else { format!("Put back in {row} as it was stored. {row}: 2 edges. ") };
+            assert!(said.contains(&expected), "{row}, the {} piece: {said}", if whole_piece { "whole's" } else { "named" });
+            finish_with_round(&mut app, &mut cx);
+            answered(&mut app, &mut cx);
+            answer_taken(&mut app, &mut cx);
+            let saved = app.s.doc.item(g).unwrap().pick_names.clone();
+            let expected = if whole_piece { vec![lower.clone(), upper.clone()] } else { vec![Some(whole.clone()), lower.clone()] };
+            assert_eq!(saved, expected, "{row}, the {} piece out and back", if whole_piece { "whole's" } else { "named" });
+            assert!(saved.iter().flatten().all(|n| !n.ends.is_empty()) == whole_piece);
+            let after = volume(&app.s.doc, g);
+            assert!(close(after, before), "{row}: {after}, before {before}");
         }
     }
 }
@@ -336,7 +381,7 @@ fn after_any_click_in_edges_the_hint_gives_the_length_of_the_edge_it_names() {
             for (outcome, click_at, names, says) in [
                 (Outcome::Added, left, left, "Added to"),
                 (Outcome::TakenOut, a, left, "Took away"),
-                (Outcome::PutBack, near(a), a, "Added to"),
+                (Outcome::PutBack, near(a), a, "Put back in"),
                 (Outcome::TakenOut, a, left, "Took away"),
                 (Outcome::TakesPlace, b, b, "It takes the place of the edge that had split"),
                 (Outcome::TakenOut, [-50., -20., 13.], b, "Took away"),

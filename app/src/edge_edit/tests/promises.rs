@@ -15,7 +15,7 @@ enum Kind { Whole, Left, Middle, Right, Rim }
 struct Block {
     cut: ItemId,
     mesh: Arc<Mesh>,
-    picks: Vec<(Kind, P3, PickName)>,
+    saved: Vec<(Kind, P3, PickName)>,
     hand: Vec<(P3, f64)>,
 }
 
@@ -68,7 +68,7 @@ fn block(app: &mut App, three: bool) -> Block {
         let e = mesh.edge_at(at).unwrap() as usize;
         assert!((mesh.edge_info[e].length - length).abs() < 1e-9, "the piece at {at:?} is {} mm, by hand {length}", mesh.edge_info[e].length);
     }
-    Block { cut, mesh, picks, hand }
+    Block { cut, mesh, saved: picks, hand }
 }
 
 /// One state of the table: the stored set, in its order, and the places in it (ascending) of
@@ -157,7 +157,7 @@ impl Table<'_> {
         self.taken.clear();
         for &place in &state.away {
             let kind = state.set[place];
-            let name = self.block.picks.iter().find(|p| p.0 == kind).unwrap().2.clone();
+            let name = self.block.saved.iter().find(|p| p.0 == kind).unwrap().2.clone();
             let set = self.names();
             let Some(at) = set.iter().position(|n| n.as_ref() == Some(&name)) else { return Err(format!("{kind:?} is no longer in the set")) };
             let Some((e, _)) = self.edit().found.get(at).and_then(|f| f.lit()) else {
@@ -364,7 +364,7 @@ fn table(round: bool, three: bool, kinds: &[Kind], sizes: &[usize], first: Optio
             t.app.handle_event(&mut t.cx, &Event::KeyDown(KeyEvent { key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0. }));
         }
         if t.app.s.doc.item(old).is_some() { t.app.s.doc.delete_rows(&[old], &std::collections::HashSet::new()).unwrap(); }
-        let picks: Vec<_> = state.set.iter().map(|k| block.picks.iter().find(|p| p.0 == *k).unwrap().clone()).collect();
+        let picks: Vec<_> = state.set.iter().map(|k| block.saved.iter().find(|p| p.0 == *k).unwrap().clone()).collect();
         let points = picks.iter().map(|p| p.1).collect();
         let f = if round { t.app.s.doc.fillet(block.cut, 1., points) } else { t.app.s.doc.chamfer(block.cut, 1., points) }.unwrap();
         t.app.s.doc.set_pick_names(f, picks.into_iter().map(|p| Some(p.2)).collect());
