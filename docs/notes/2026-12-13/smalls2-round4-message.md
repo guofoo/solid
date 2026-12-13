@@ -31,6 +31,18 @@ Your own whole run says it (`merged/app.txt`: 1,215 passed, 4 failed): four cell
 sentence with the stop your round 2 added. The stop stays; the four expectations take it.
 Look for the same in anything else `main` brought that reads a panel's words.
 
+**And one test of the model is red on that head** (your own run, `merged/em.txt`, which
+ended after the review): `refgone`'s
+`the_designers_parts_edited_every_everyday_way_build_as_the_table_says`, 4 of 96 cells, all
+on `link.solid`: the table holds "... is 1 mm wide beside this edge. A 3 mm fillet needs
+3 mm." and your branch now says "... beside this edge, edge at Extrude 1 top / Extrude 3
+Circle 1. A 3 mm fillet needs 3 mm." The sentence is the one N-261 asked for (the failure
+names its edge); the record was not moved with it (N-130: a recorded table is checked
+against what the branch changes). The four cells take the new sentence, each changed line
+with its reason as the table's other changed lines carry theirs; nothing else in the table
+moves, and its volumes are compared to the digit before and after. Then the model's whole
+crate is run, and the engine's.
+
 ## 2. A receipt goes off the window behind a long hint (worse than the tag)
 
 At 900 by 700: Box 1 renamed to ten words "Mounting" and "middle", its front picked. The
@@ -105,7 +117,7 @@ rows in the hand-back (the reviewer's `ground.swift` measures them).
 - **the app's whole crate, the three status modules included** (N-130: this round changes
   what the bar's text is; your last took 2 h 16 min): 0 failed;
 - `tools/gate/demos.sh`, all 34;
-- the engine's and the model's tests only if you touch those crates.
+- the model's whole crate and the engine's (the red table above is the model's).
 
 ## Hand back
 
