@@ -137,6 +137,10 @@ impl App {
             // take only a click in the view: a row or a heading pressed ends their visit before
             // the press runs, so the row pressed is the selection afterwards, not the one from
             // before the tool.
+            // A plane starts the sketch, a body is refused, an unrelated row ends the tool.
+            Command::Pick(Some(id), _) if self.s.picking_sketch_support() =>
+                self.s.doc.item(id).is_some_and(|row| row.is_body() || row.reference_plane().is_some()),
+            Command::Part(None, _) if self.s.picking_sketch_support() => true,
             Command::Pick(Some(_), _) | Command::PickHeading(..) => tool.is_some(),
             Command::Part(None, _) | Command::Pick(None, _) => false,
             Command::Part(Some(_), _) => visit.end_face().is_some() || tool.is_some() || self.s.edge_edit.is_some() || visit.repairing(),

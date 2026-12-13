@@ -323,7 +323,7 @@ impl App {
         if self.s.measuring() && matches!(self.s.measurement, Measurement::Two(..)) {
             self.status(cx, &self.s.measurement.status());
         } else {
-            self.status(cx, fallback);
+            self.view_answer(cx, fallback);
         }
     }
 

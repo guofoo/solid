@@ -121,10 +121,11 @@ constrained sketch with a slot, and a revolved boss), `flange.solid` (a bolt cir
 Five minutes, no script:
 
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Depth.
-2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
-   clicks, **Finish Sketch**, **Extrude Cut**. The pocket follows the face when you resize the
-   plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
-   the finished sketch before pressing **Extrude**.
+2. Press **Sketch on Face**, then click the top face of the body. You can also click the
+   face with **Select** first, then press **Sketch on Face**. Choose **Circle**, click the
+   centre and a point on the rim, then press **Finish Sketch** and **Extrude Cut**.
+   The pocket follows the face when you resize the plate. **Extrude** makes a joined boss.
+   For a separate solid, check **Separate body** on the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Under **Part 1**, select **Sketch 1** beneath **Extrude 1**, **Edit Sketch**, then **Dimension** and click a side.
    Type the new length and press Return. Click a point and a side for a distance, or
