@@ -205,7 +205,7 @@ impl EdgeEdit {
     }
 
     /// The edges of a draft's set, in its order, each with which pick it is.
-    fn picks<'a>(&'a self, draft: &'a Draft) -> Vec<(Pick, &'a EdgeSlot)> {
+    fn members<'a>(&'a self, draft: &'a Draft) -> Vec<(Pick, &'a EdgeSlot)> {
         self.stored.iter().enumerate().filter(|(i, _)| !draft.out[*i]).map(|(i, s)| (Pick::Stored(i), s))
             .chain(draft.added.iter().map(|(p, s)| (*p, s))).collect()
     }
@@ -214,10 +214,10 @@ impl EdgeEdit {
     /// the resolver the drawing uses (`seed_edge_edit`), so a name found by elimination against
     /// another is found so here too.
     fn resolve(&self, draft: &Draft, mesh: &Mesh, pose: (P3, P3)) -> Vec<(Pick, StoredEdge)> {
-        let picks = self.picks(draft);
-        let points: Vec<_> = picks.iter().map(|(_, s)| s.point).collect();
-        let names: Vec<_> = picks.iter().map(|(_, s)| s.name.clone()).collect();
-        picks.iter().map(|(p, _)| *p).zip(mesh.stored_edges(&points, &names, pose)).collect()
+        let members = self.members(draft);
+        let points: Vec<_> = members.iter().map(|(_, s)| s.point).collect();
+        let names: Vec<_> = members.iter().map(|(_, s)| s.name.clone()).collect();
+        members.iter().map(|(p, _)| *p).zip(mesh.stored_edges(&points, &names, pose)).collect()
     }
 
     /// The set a click's answer leaves; none for an answer that changes nothing (or, taking an
