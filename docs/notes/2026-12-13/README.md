@@ -519,3 +519,13 @@ are in `docs/DECISIONS.md` from N-266.
   Then review AS reads the diff, then I merge.
 - **Running (five):** review AQ's third read, `savehand1` stage 2, `facefirst1`
   follow-up 2 (Codex); `refsay1` stage 2, `smalls2` round 5 (Opus).
+
+## State at 14:24 by the clock: `facefirst1` follow-up 2 in (`35327038`); review AW checks it
+
+- `facefirst1-handback-codex-3.md`: `main` merged (`ceab27e8`), the cue is "Click a flat
+  face or a plane to start a sketch on it." (two lines), 27 picking tests with the 855
+  cells, 13 demos. I read the diff: the string and the table's constant.
+- **Review AW** (resumed 14:24, `.worktrees/v017` at `35327038`): the two lines, the
+  changelog's resolution, the table, one window. Clean → I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
+  stage 2, `smalls2` round 5, review AW (Opus).
