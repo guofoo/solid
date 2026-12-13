@@ -1,0 +1,48 @@
+Tenth read of `refgone2`, and a narrow one: at `264cec92`, the branch's head, which now
+holds `main` (with `closework1`). Your worktree
+/Users/edwardtan/git/solid-new/.worktrees/audit is detached there and clean. Same rules as
+before (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; hidden windows only, closed
+with `quit`; never Open, Save As, Import or Export on a window; the binary has no `--help`;
+`patch` never typed bare; no source change left behind).
+
+Your ninth read was ruled in decision N-284 (docs/DECISIONS.md on `main`). It confirmed no
+lost work, no wrong part and no wrong number in the repaired clicks, and found a red seam
+test of round 9. The verdict that decides a merge is N-101's: a read is clean when it
+confirms **no loss of work and no wrong part or number**; what else you find is listed by
+you and ruled by the architect one by one. Round 10 was small and mechanical, and this read
+is of that round only:
+/Users/edwardtan/git/solid-new/docs/notes/2026-12-13/refgone2-handback-opus-14.md (what it
+was asked: `refgone2-round10-message.md` beside it). `git diff 9d2dfe41 HEAD` shows the
+round with the merge of `main`; `git diff main...HEAD` the branch against `main`.
+
+What to do, in this order, and nothing wider:
+
+1. **The seam.** `tests::seam` passes. The window no longer reads the mesh's edges in
+   `lights_changed`: say what it asks instead and whether the guard's list was widened (it
+   must not be). If a query was added to the engine, its test fails with the query's answer
+   changed. On the window, one click that makes another edge light and one that makes
+   another go dark (your `sametwo` click 55 is one; a `tag-switch` direction the other):
+   the receipt's name and length are what they were in your ninth read, and the volumes
+   (78409.89; 73241.69 or 73245.34).
+2. **The table.** Your two changes (`unnamed.diff`, `wronglit.diff`) now fail the promises'
+   tests. The two states (`new-mix`, `new-mixrear`) are made and held. The counts the
+   hand-back gives are the ones the run prints.
+3. **Nothing else moved.** `git diff 9d2dfe41 HEAD -- app/src/edge_edit.rs` is the seam's
+   change and no other; no sentence of the Edges edit differs (your 118 prefixes against
+   your ninth read's records: zero differences, or each named).
+4. **The merge of `main`.** The changelog keeps both sides' pieces; the comparison's
+   sentence now says its baseline (nine against `13c546de`, 49 against the tag); the older
+   hint on a part that stores one edge twice is listed.
+5. **One run:** the app's crate outside the three status modules (`--skip
+   refresh::tests::health_table --skip refresh::tests::orders --skip
+   refresh::tests::meanings`): 0 failed. It is the run that found the seam.
+
+Not to run: the status tables, the demos, the volumes, the whole model (once, on the tree of
+the version); no new hunting in the clicks (your ninth read stands).
+
+Your final message is the report, at most 250 words, its first line one of: "Clean by
+N-101" (no loss of work, no wrong part or number, no red test), or "Not clean" with which of
+the three. Then items 1 to 5 in a line or two each, anything else you saw as a list, the
+runs with counts and times, every probe you did not run, the state of the worktree. Write
+the same to
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/report-10.md .
