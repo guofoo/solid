@@ -475,3 +475,13 @@ are in `docs/DECISIONS.md` from N-266.
   (`savehand1-stage2-message.txt`). Its read → an Opus engineer.
 - **Running (five):** `facefirst1` follow-up 1, review AQ's third read, `savehand1`
   stage 2 (Codex); `smalls2` round 4, `refsay1` stage 2 (Opus).
+
+## State at 13:40 by the clock: `facefirst1`'s correction in (N-298); review AW started
+
+- **`facefirst1` follow-up 1:** `facefirst1-handback-codex-2.md` (head `f82651be`):
+  the tool stays in hand through the views, Fit, Perspective and the display modes; 855
+  cells; the app's whole crate 1,286 passed; 13 demos.
+- **Review AW** (a fresh Opus engineer, `.worktrees/v017` detached at `f82651be`,
+  started 13:40): `review-aw-facefirst1-brief.md`. Clean → I merge it for v0.34.5.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `smalls2`
+  round 4, `refsay1` stage 2, review AW (Opus).
