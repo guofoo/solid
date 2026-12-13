@@ -276,7 +276,8 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   two clicks on its first piece (it takes the place, then goes; review AL's ninth read made
   `[Rim, Whole]` and `[Rim, Bottom]` so). 10,282 states, of which 8,160 one act or two from
   entry make (524 of them by those two clicks); the other 2,122 are not made by one act or two
-  from entry and are printed with why (1,136 a lost pick that is not the first lost and that
+  from entry (some of them a third act makes: add another edge, then take two away, review
+  AL's tenth read) and are printed with why (1,136 a lost pick that is not the first lost and that
   no two clicks on a piece take away, 356 no split pick to answer, 352 the last edge kept, 208
   a pick gone with an earlier click, 70 the first piece lit, not a place to take); 113,652
   promises and clicks carried out, no fault. With every name after "and with it" written
@@ -831,7 +832,7 @@ ran on a copy of it: the tree does not build against the platform as it is today
   Box 1 and Box 2?", then says "Chamfer 1 failed. Chamfer 1: Cylinder 1 edge (top / wall) has
   changed its ends", at 25080.096 mm3 (the cylinder less one notch, no bevel). Knowing it
   needs the body before the question, as a Hole's measured end does; it is not done here.
-  At 1320 x 900 the window cuts the notice short (the layout is `smalls2`'s, v0.34.4): on
+  At 1320 x 900 the window cuts the notice short (the layout is `smalls2`'s, which left v0.34.4 for v0.34.5, decision N-283): on
   H1, Sketch 4's caption ends in an ellipsis, its panel shows two lines and the status stops
   after "Edit Sketch," with part of the next word, so Replace Reference cannot be read; on a Fillet with both kinds
   (review AL's middle piece), the panel stops in the first sentence and the status cuts the

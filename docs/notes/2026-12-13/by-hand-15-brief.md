@@ -63,7 +63,9 @@ The pieces, as the changelog's entry "v0.34.4 (in work, untagged)" heads them:
   /private/tmp/claude-501/s/283008210176/scratchpad/tester15
   In it: `last-visit.md`, the whole report of the fourteenth visit (on the build that
   became v0.34.3), and `old/`: copies of the parts that visit saved, and two busy sketches
-  for piece 1, `busy-63-arcs.solid` (Sketch 1 holds 63 arcs) and `busy-32-linked.solid`.
+  a reviewer used for piece 1, `busy-63-arcs.solid` and `busy-32-linked.solid` (if one
+  does not open, say so and draw a busy sketch of your own: 40 or more curves in one
+  sketch, joined end to end).
   Pictures go in `pics/`, parts you save in `parts/`. Work on copies you make in `parts/`,
   never on the files in `old/`.
 
@@ -157,8 +159,8 @@ or hangs, or work is lost;
 (d) you need a workaround, and what it cost.
 Known, one line at most if you hit them: everything the entry lists as known, still open
 or left (read those lists before you start); an Extrude from a base-plane sketch over a
-part makes a new part (a Union joins them); a long notice in the status bar is cut at the
-window's edge (its row's panel has it whole).
+part makes a new part (a Union joins them); a row's notice is cut at the end of the
+status bar and after two lines in its panel (its repair is the next version's).
 
 ## What to hand back
 
