@@ -1,0 +1,60 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-seed1/copy/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.91s
+     Running unittests src/main.rs (target/release/build/solid/57a96834221dc7f1/out/solid-57a96834221dc7f1)
+
+running 3 tests
+
+thread 'refresh::tests::seed_off::table::review_valid_name' (176222110) panicked at app/src/refresh/tests/health_table/notices.rs:86:13:
+Linear Pattern 1 is not idle and reads "Linear Pattern 1 (waiting room is suppressed)": waiting room suppressed. Linear Pattern 1 and Mirror 1 repeat nothing while it is
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::seed_off::table::review_valid_name ... FAILED
+
+thread 'refresh::tests::seed_off::table::review_add_in_rollback' (176222108) panicked at app/src/refresh/tests/seed_off/table.rs:115:17:
+add sphere: the bar does not say "Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed": Added Sphere 1
+[
+    (
+        "Added Sphere 1",
+        [
+            "Part 1",
+            "Box 1",
+            "Hole 1 (suppressed)",
+            "Linear Pattern 1 (Hole 1 is suppressed)",
+            "Mirror 1 (Hole 1 is suppressed)",
+            "Part 2",
+            "Sphere 1",
+        ],
+    ),
+]
+test refresh::tests::seed_off::table::review_add_in_rollback ... FAILED
+
+thread 'refresh::tests::seed_off::table::review_implicit_roll' (176222109) panicked at app/src/refresh/tests/seed_off/table.rs:115:17:
+select other part: the bar does not say "Linear Pattern 1 and Mirror 1 repeat nothing while Hole 1 is suppressed": Selected Box 2
+[
+    (
+        "Selected Box 2",
+        [
+            "Part 1",
+            "Box 1",
+            "Hole 1 (suppressed)",
+            "Linear Pattern 1 (Hole 1 is suppressed)",
+            "Mirror 1 (Hole 1 is suppressed)",
+            "Part 2",
+            "Box 2",
+        ],
+    ),
+]
+test refresh::tests::seed_off::table::review_implicit_roll ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::seed_off::table::review_add_in_rollback
+    refresh::tests::seed_off::table::review_implicit_roll
+    refresh::tests::seed_off::table::review_valid_name
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 1194 filtered out; finished in 2.47s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+real 8.18
+user 14.56
+sys 2.13

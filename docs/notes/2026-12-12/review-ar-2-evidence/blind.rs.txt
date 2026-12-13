@@ -1,0 +1,32 @@
+
+#[test]
+fn review_valid_name() {
+    let mut c = Cell::new();
+    c.app.s.doc.rename_row(c.rows[0], "waiting room").unwrap();
+    c.app.document_changed(&mut c.cx);
+    c.settle();
+    c.off(c.rows[0]);
+}
+#[test]
+fn review_implicit_roll() {
+    let mut c = Cell::new();
+    let second = c.app.s.doc.add(ShapeKind::Box);
+    c.app.document_changed(&mut c.cx);
+    c.settle();
+    c.off(c.rows[0]);
+    c.pick(c.rows[0]);
+    c.run(Command::RollBack);
+    c.settle();
+    assert!(idle(&c.app).is_empty());
+    checked(&mut c, "select other part", None, |x| x.run(Command::Pick(Some(second), false)));
+}
+#[test]
+fn review_add_in_rollback() {
+    let mut c = Cell::new();
+    c.off(c.rows[0]);
+    c.pick(c.rows[0]);
+    c.run(Command::RollBack);
+    c.settle();
+    assert!(idle(&c.app).is_empty());
+    checked(&mut c, "add sphere", None, |x| x.run(Command::Add(ShapeKind::Sphere)));
+}

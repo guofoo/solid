@@ -1,0 +1,21 @@
+from faults import *
+for kind,file in [('Command','state'),('Field','fields'),('Box','actions'),('SpacedBox','actions')]:
+ p=root/app/(file+'.rs')
+ old=p.read_text()
+ if file=='actions':
+  a='fn property_actions(&mut self, cx: &mut Cx, actions: &Actions) {'
+  extra='\n        let _ = self.ui.check_box(cx, ids!'+(' ' if kind=='SpacedBox' else '')+'(review_probe)).changed(actions);'
+ else:
+  a='pub(crate) enum '+kind+' {'
+  extra='\n    ReviewProbe,'
+ assert old.count(a)==1
+ out=base/('generator-'+kind+'.txt')
+ start=now()
+ try:
+  p.write_text(old.replace(a,a+extra))
+  with out.open('w') as f:code=sp.call(['/usr/bin/time','-p','cargo','test','--release','--offline','-p','solid','--bin','solid','the_table_holds_every_entry'],cwd=root,stdout=f,stderr=sp.STDOUT)
+ finally:p.write_text(old)
+ lines=out.read_text().splitlines()
+ result=kind+' '+start+' to '+now()+' exit '+str(code)+' '+str([l for l in lines if l.startswith(('test result','real ','user ','sys ')) or 'table.rs:' in l][:9])
+ print(result)
+ with (base.parent/'report-2.md').open('a') as f:f.write('- Generator '+result+'\n')

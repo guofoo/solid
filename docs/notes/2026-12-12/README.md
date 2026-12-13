@@ -719,3 +719,11 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Running (five):** `testtime1`, review AR of `seed1` (Codex); `smalls2`, `port1`,
   `refgone2` round 6 (Opus).
 - **Waiting:** `closework1` (brief written). New on the roadmap: `refsay1`.
+
+## State at 20:18 by the clock: review AR's second read ruled (N-255); a fresh engineer on `seed1`
+
+- **`seed1`:** second read not clean (`review-ar-seed1-second-read.md`,
+  `review-ar-2-evidence/`); round 4 with a fresh Codex engineer (`seed1-round4-brief.md`),
+  in `.worktrees/v016`; its review goes to an Opus reviewer.
+- **Running (five):** `testtime1`, `seed1` round 4 (Codex); `smalls2`, `port1`,
+  `refgone2` round 6 (Opus).
