@@ -59,8 +59,25 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   through the panel's Suppressed box (link 20318.584 and 21323.893; shaft 28279.782 and
   29374.939; flange 103329.314 and 113745.579, the session's hand figure without the six
   counterbores); the model's `seed_off` cells, which name the row beside `repeats_nothing`;
-  and the status table's oracle, which treats the mark as it treats "(suppressed)" and names
-  a repeat with nothing to repeat that is not marked so.
+  and the status table's oracle, which treats the mark as it treats "(suppressed)", names
+  a repeat with nothing to repeat that is not marked so, and takes "idle" from the model, so
+  a live row whose caption reads "(X is suppressed)" by a fault is caught.
+- The one rule is held by a table generated from three lists read from the sources: the
+  commands (`Command`, 40 variants), the panel's boxes and buttons that are not commands
+  (`property_actions`) and the typed fields (`Field`, left by Return, Blur and Escape). Each
+  entry that can leave a repeat idle (Undo, Redo, Suppress on and off, Linear Pattern,
+  Circular Pattern, Mirror, Roll Forward, Duplicate, Whole body) is driven on a Hole, a
+  Linear Pattern of it and a Mirror of that, each off in turn, and the bar names exactly the
+  rows the model says are newly idle; each that cannot is driven in its group's cell, with
+  the Hole off, and adds nothing; each not driven is listed with the reason. A command, box
+  or field added to its list without a place fails the table. Cells beside it: a Mirror
+  (Right plane), a Linear Pattern and a Circular Pattern (Y axis) made on a Hole that is off
+  ("Created Circular Pattern 1. Circular Pattern 1 repeats nothing while Hole 1 is
+  suppressed", the part 64000 mm3), a Mirror of an idle Pattern, and a Mirror of the link's
+  Cut 1 off, with no advice to change the plane; a file opened, a document from Recent and a
+  recovered document with idle repeats say nothing of them, nor does New; an edit that is
+  refused says nothing and the suppression after it is named whole; Undo of a suppression
+  and the same suppression again names it again.
 
 ## v0.34.3: repairs (in work, not tagged)
 
