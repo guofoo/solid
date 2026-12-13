@@ -4,7 +4,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4: repairs (in work, not tagged)
 
-**A click on a piece of an edge that has split** (decisions N-238, N-243, N-259, branch `refgone2`)
+**A click on a piece of an edge that has split** (decisions N-238, N-243, N-259, N-263, N-267, branch `refgone2`)
 
 - *What was wrong, in v0.34.3 too.* After a Cut splits an edge that a Fillet or a Chamfer was
   picked on, the row fails with "has split", and Edges said the saved pick "stays as saved
@@ -17,28 +17,66 @@ One entry per version: what a user can now do, and what is known not to work yet
 - *Now.* A click in Edges on a piece of a pick that has split takes that pick's place, in its
   own words: "Picked: ... It takes the place of the edge that had split in Fillet 1. Fillet 1:
   1 edge". The other piece stays unlit, one more click away. The one exception: a piece taken
-  away in this edit and clicked again is put back as it was stored, where the click's rule
-  would have it replace the pick that has split (held by
+  away in this edit whose stored name finds it by itself is put back as it was stored ("Put
+  back in Fillet 1 as it was stored"), where the click's rule would have it replace the pick
+  that has split (held by
   `a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_picks_place`:
-  Fillet and Chamfer, the piece again or the other piece; with the old promise back, it
-  fails). A click elsewhere leaves the pick lost; Escape leaves the row as saved; Undo after
+  Fillet and Chamfer, the piece again or the other piece). A piece the set lit through the
+  whole name beside its siblings is not put back: taken away and clicked again it is picked
+  anew by its own ends, as on the tag, and the body is the same but the saved names are not
+  (on `tag42`'s kind, the whole and the lower piece become the lower and the upper; held by
+  `a_piece_out_and_back_is_saved_by_the_name_that_finds_it`, both kinds, both pieces, through
+  Return). A click elsewhere leaves the pick lost; Escape leaves the row as saved; Undo after
   Return brings the saved pick back. On `d-edit`, in the window: the row failed, 36161.814
   mm3; the lower piece alone, 36132.843; both, 36105.889.
-- *What Edges says before a click* is true of what the click will do and names no button that
-  will refuse: with the pick that has split the only edge, "has split; a click on one of its
-  pieces takes its place"; with another edge beside it, "..., or Take Away Lost takes it out";
-  a lost edge that has not split and is the only edge, "it stays as saved until another edge
-  is added and Take Away Lost takes it out". With the old sentence back, the 100-cell table,
-  the split table's click elsewhere and the exception's cell fail (100 faults in the first).
-- *The hint after a click in Edges* gives the length of the edge picked last (N-263). It read
-  the last edge of the set in the set's own order, so a stored edge taken out and clicked
-  again was given another edge's length, in v0.34.3 too: on `tag42.solid`, with the left
-  edge added and the lower piece taken out and clicked again, "Picked: ... (Line 2 / end)"
-  beside "Edge of Extrude 1, 30 mm" for the 15 mm piece. Held by
-  `after_any_click_in_edges_the_hint_gives_the_length_of_the_edge_it_names` in
-  `app/src/edge_edit/tests/split.rs`, 28 cells over every outcome of a click (added, taken
-  out, put back, taking a split pick's place, refused), each asserting the hint's edge and
-  its length on the mesh; with the old reading, the 4 put-back cells fail.
+- *What Edges says before a click* is asked of what the click will do (N-267). One function
+  decides what a click on an edge does (taken out; kept as the last edge; put back, with the
+  stored picks that come back; takes the place of a lost pick; added; already in), and one
+  what Take Away Lost does next (takes the first lost pick; keeps the last edge; none is
+  lost). The click's handler applies the answer and decides nothing itself, and the closing
+  clause of Edges' status asks the same function of every piece of every lost pick: a click
+  that takes a lost pick's place is promised only of the picks some piece answers so for; a
+  piece taken away in this edit that a click puts back is said so; "stays as saved" is said
+  only of picks no click answers; Take Away Lost is promised for the presses that will each
+  take one, which is all but the last where every pick is lost. Before, a hand table read three
+  facts of the first lost pick, and two promises were false (review AL's seventh read): on
+  `tag42` with the lower piece taken away, "a click on one of its pieces takes its place",
+  where a click on the lower piece puts it back and the whole pick finds the upper again; and
+  on `fresh-mixed` (a gone rim, then a split edge) "they stay as saved until Take Away Lost
+  takes them out", where a click on a piece takes the second's place and the second press is
+  refused. Now, on those two: "The edge ... has split; a click on the piece taken away puts it
+  back; a click on another of its pieces takes its place"; "The edge at Extrude 1 end /
+  Extrude 2 Circle 1 is gone, and 1 more is lost; a click on one of the pieces of the second
+  takes its place; the first stays as saved; Take Away Lost takes out all but the last, one a
+  press". A put-back's receipt says "Put back", no longer "Added". Held by
+  `every_promise_edges_makes_before_a_click_is_carried_out_*` in
+  `app/src/edge_edit/tests/promises.rs`: review AL's block (a 100 mm front edge cut into 18,
+  27 and 35 mm; the whole name without ends, each piece by its ends, a rim whose hole is
+  deleted), stored sets of one, two and three of them in every order, with nothing, each one
+  and each two taken away (a lit pick by a click, a lost one by Take Away Lost where it is the
+  first lost), for a Fillet and a Chamfer, and `tag42`'s kind in both stored orders: 1,052
+  states, of which 918 a click makes (the other 134 are printed as what they are: a pick
+  taken away that is lost and not the first lost, or the last edge), and 7,860 promises
+  carried out on copies of the states (each piece of each lost pick clicked, with the set
+  after it, the receipt, the panel's count and total length and the hint; Take Away Lost
+  pressed until it takes none; for a pick said to stay as saved, a click on every edge of the
+  body). With the hand table back, 446 faults; with "takes its place" answered for a
+  put-back piece, 204; with one press too many promised, 148. The claim is as wide as this
+  table: these blocks, these kinds of pick, these two tools.
+- *The hint after a click in Edges* describes the edge clicked, by the click's hit, where the
+  click leaves it lit; after a click that takes an edge away, the edge still lit that came
+  last (N-263, N-267). It read the last edge of the set in the set's own order, so a stored
+  edge taken out and clicked again was given another edge's length, in v0.34.3 too: on
+  `tag42.solid`, with the left edge added and the lower piece taken out and clicked again,
+  "Picked: ... (Line 2 / end)" beside "Edge of Extrude 1, 30 mm" for the 15 mm piece. Round
+  7's reading by order of arrival was still wrong where one click lights two edges (a piece
+  put back and the whole pick finding another piece again): 27 mm for the 18 mm piece on
+  `fresh-reverse`, 14 for 15 on `tag42` with its names swapped (review AL's seventh read).
+  Held by `after_any_click_in_edges_the_hint_gives_the_length_of_the_edge_it_names` in
+  `app/src/edge_edit/tests/split.rs`, 28 cells over every outcome of a click, and by the
+  promises table above in every carried-out click that leaves its edge lit (the hint's length
+  the piece's by hand: 18, 27, 35; 55, 35), both stored orders. With the order of arrival as
+  the source again, 74 faults in the promises table, every one a click that lights two edges.
 - *A whole pick beside a pick on one of its pieces builds as on the tag.* v0.34.2's and
   v0.34.3's window saved such rows (a click on a piece added it beside the whole pick), and
   a sketch's references come to the same when one line is converted from the whole edge and
@@ -66,8 +104,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   in `app/src/edge_edit/tests/split.rs`, 100 cells from the lists: Fillet, Chamfer; 2 and 3
   pieces; which piece is clicked; a second click on another piece or none; Return, Escape,
   Undo, Redo, the file reopened. Each asserts the saved picks, the status's words and the
-  volume against a hand figure. Without the click's rule, 470 faults: the pick stays lost
-  beside the piece. And by `a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost`.
+  volume against a hand figure. Without the click's rule, 584 faults on this round's code:
+  the pick stays lost beside the piece. And by `a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost`.
 
 **An edge found again: review AL's second, third and fourth reads** (decisions N-214, N-223, N-238, branch `refgone2`)
 
@@ -118,11 +156,13 @@ One entry per version: what a user can now do, and what is known not to work yet
   recorded) are quoted whole: `The edge saved as "the edge between the top of Box 1 and the
   wall of Hole 1 (owner removed)" is gone`. The mark "(owner removed)" always stays inside the
   quotation, as the words held for the pick carry it. One function of the model,
-  `Document::saved_pick`, answers two facts for a saved pick: its visible text (trimmed, a
-  stored mark "(owner removed)" taken off its end, with or without a space before it), and
+  `Document::saved_pick`, answers two facts for a saved pick: its visible text (every stored
+  mark "(owner removed)" taken out wherever it stands, what is left trimmed and joined by a
+  space), and
   whether an owner is removed (from the document, not from the text). Every place builds its
-  words from those two. Text with no letter or digit (spaces, a zero-width space, a no-break
-  space, punctuation alone), or only the mark, is "the edge saved
+  words from those two. Text with no letter or number (`char::is_alphanumeric`, which counts
+  "⅞"; spaces, a zero-width space, a no-break space, punctuation alone), or only the mark, is
+  "the edge saved
   with no description (owner removed)", in the failure on open ("Chamfer 1: the edge saved
   with no description (owner removed) is gone"), the panel, the selection's status, Edges and
   Take Away Lost's receipt; the mark is said once. Before, the file's own path quoted only the
@@ -130,7 +170,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   removed) is gone" (on `main` too: review AL's fourth read, finding 2); spaces left no
   subject ("Chamfer 1:      (owner removed) is gone") and the mark alone was said twice
   ("(owner removed) (owner removed)": review AL's fifth read, on constructed files, on `main`
-  too). Before, `old-after.solid` (format 13) said "The the edge between ..." in Edges
+  too), and so was the mark with a zero-width space after it, which no end of the text held
+  ("(owner removed)\u{200B} (owner removed)": review AL's seventh read, `aftermark`). Before, `old-after.solid` (format 13) said "The the edge between ..." in Edges
   (finding 3). A face along a curve that its sketch no longer has is said "along a curve no
   longer in its sketch". This is decided from the face's curve and the sketch, no longer from
   the words. No document the app can make tells that from the old test of the words' suffix
@@ -188,22 +229,29 @@ One entry per version: what a user can now do, and what is known not to work yet
   - The guard that no sentence stands twice, over every cell of every table this branch has:
     the row's notice, its panel and the selection's status of Edges' cells, the sketch
     records' cells and the split table's (with Edges' status and each click's), the stored
-    texts' places, and in the model every failure and notice the `refgone` tests read (each
-    read by one block of reading functions under the guard; a source check,
-    `the_failures_and_notices_this_file_reads_are_read_here`, finds them read nowhere else;
-    with review AL's doubled sentence put into the engine, the torus's cell stops at the
-    guard) and every question, failure and receipt of Delete's table.
+    texts' places, and in the model the texts the `refgone` tests read by seven spellings (a
+    row's reason, a build's message, a sketch's error, a sketch's refusal of a relation, the
+    notice's words, Edges' status, a lost edge's sentence), each read by one block of reading
+    functions under the guard; a source check,
+    `the_failures_and_notices_this_file_reads_are_read_here`, finds those spellings nowhere
+    else in the file. It checks spellings, not every text: the refusals of a Delete or a
+    Suppress the table's rows record ("not made: ...") are held by the table's exact
+    comparison with its recorded lines. With review AL's doubled sentence put into the engine,
+    the torus's cell stops at the guard; put into a sketch's refusal (`shadow.diff`), the
+    table of everyday edits does. And every question, failure and receipt of Delete's table.
   - `a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place` in
-    `app/src/edge_edit/tests/unheld.rs`, 30 cells from two lists, for a Fillet and a Chamfer:
+    `app/src/edge_edit/tests/unheld.rs`, 40 cells from two lists, for a Fillet and a Chamfer:
     the stored texts (empty; spaces; a tab; the mark; a space and the mark; words; words and
     the mark; words, the mark and a space; words beginning "the edge" and "The edge"; words with
     a quotation mark inside; a zero-width space alone and before the mark; punctuation alone;
-    a no-break space), each written into `old-after.solid` by the test and opened; and
+    a no-break space; the mark with a zero-width space after it, alone, twice and after words;
+    the mark in the middle of words; the mark twice after words), each written into `old-after.solid` by the test and opened; and
     the places (the failure on open, the panel, the selection's status, Edges, the notice, Take
     Away Lost's receipt). Each place whole: a visible subject, every visible character of the
     stored words, the mark once. The notice is the model's function on the opened pick, with
     an end elsewhere: a pick whose words cannot be made now is never found, so no file gives
-    it a notice. With the stored text taken as it is, 120 faults.
+    it a notice. On this round's code: with the stored text taken as it is, 312 faults; with
+    the mark taken off the end only, 108; without the test for a letter or a number, 72.
   - `stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges` in
     `crates/model/tests/refgone.rs`. It covers the reviewer's `old-before.solid` and
     `old-after.solid` (now fixtures in `crates/model/tests/refgone/`) and five stored texts made
