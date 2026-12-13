@@ -1,0 +1,81 @@
+Stage 3 of `testtime1`, continued. Same branch, same worktree
+(/Users/edwardtan/git/solid-new/.worktrees/v018), same rules (four threads; one heavy run at
+a time; nothing under `vendor/`). Your hold was the right call, and the finding is worth
+more than the stage: decision N-285 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md
+rules on it. In short:
+
+## 1. The notice is not a function of the request: what is remembered sends nothing on its way
+
+Your pair (Shell 1, root 6, revision 2): two fresh builds of one request, all 55 fields of
+the mesh equal, one sent `still_building` and one did not. The notice says the build passed
+its first allowance of CPU time, and that depends on the machine and on what the worker
+already holds, not on the request. So my condition 2 was wrong where it said that what a
+build says on its way is replayed, and condition 7 with it where it compared "the messages
+of condition 2".
+
+**Ruled:**
+- **Only an answer whose build finished within its first allowance is admitted.** A build
+  that passed it is made every time, live, with its own messages: the long path stays the
+  real one in every mode, and the tests that watch a row being checked keep watching a real
+  build.
+- **A hit replays no message.** It is the final answer and nothing else.
+- **The comparing mode compares what the request determines**: everything it compares now,
+  without the notice. A fresh repeat that passes its allowance where the remembered build
+  did not is counted, printed at the end of the run with the count of comparisons, and is
+  not a failure.
+- If one line can say why the second build of your pair was quicker (something the worker
+  already held?), say it; do not hunt for it.
+
+## 2. The bound gave the memory nothing to do
+
+The comparing run of the three modules stored 1,566 answers, compared 1,652 repeats and
+declined 40,236 requests because the store was full. Your table 3 of stage 2 promised
+346,584 of 374,769 builds and 11,192 of 13,200 CPU seconds; a store that stops admitting
+after the first minutes cannot give that.
+
+**Ruled:**
+- **First a count, before more code:** one pass over the three modules and one over the
+  rest, storing no mesh: for every eligible request its key's hash, the CPU its build cost,
+  and the size its answer would take. From it: distinct requests, repeats, the CPU the
+  repeats cost, and how that CPU is spread (how much of it the 1,000, 4,000 and 16,000 most
+  repeated requests hold). That says what any bound can give.
+- **The bound is on the process, and a full store forgets its least recently used answer**
+  in place of declining the new one. The machine has 128 GB and up to five workers: the
+  app's test process stays under **12 GB** at its largest resident size with the memory on
+  (it was 2.06 GB off and 3.26 GB comparing). Choose the store's own limits from the count
+  so that it holds, and say the figures.
+- If the count says the memory cannot save at least a third of the three modules' CPU under
+  that bound, stop there and say so: the stage is then not worth its code, and that is a
+  result.
+
+## 3. Hole 29
+
+The one settled record that differs between your off and comparing runs
+(`the_cost_of_one_edit_of_a_thirty_row_part`: the real reason on one run, "out of CPU time"
+on the other) is review AU's case: a build near its limit on a busy machine. It is not this
+stage's. It is left out of the record-by-record comparison by name, counted and listed.
+
+## 4. Then the stage as briefed
+
+In this order, each only if the one before holds:
+1. the comparing mode whole (the three modules, then the rest): zero differences in what
+   the request determines; a difference in any field of a mesh stops the stage as before;
+2. the remembering mode: the same 70 tests, the settled observations record by record
+   against off (Hole 29 apart), the rest of the app's tests; CPU and real seconds and the
+   largest resident size, each mode;
+3. the rule-outs you listed as not run, paired (memory off and on): each fails on content in
+   both;
+4. the replay branch of the engine's test; the model's tests; `tools/gate/tests.sh` runs the
+   comparing mode.
+
+Not the demos and not the volumes (nothing they run is touched; say so if that is wrong).
+
+## Hand back
+
+Write the report as you go, in
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/testtime1/s3/report.md (add to it;
+keep the hold's section). Final message, at most 300 words: the count (distinct, repeats,
+CPU of the repeats, the spread); the bound chosen and the largest size; the comparing
+mode's result with the count of notice-only differences; the three modules' CPU seconds off,
+comparing and remembering; the rest's; the rule-outs; everything not run; the head; the
+tree clean and nothing of yours running.

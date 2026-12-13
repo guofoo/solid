@@ -1,0 +1,56 @@
+first first notice true 
+fresh fresh notice false Ok(
+55 fields
+item_frames 377 377
+same unordered entries 5
+incomplete_reference_faces 20 20
+same unordered entries 5
+measure_trims 10205 10205
+same unordered entries 25
+makers 106 106
+same Makers entries [['(1, None)', '(2, None)', '(3, None)', '(5, None)', '(6, None)'], ['1: []', '2: []', '3: []', '5: []', '6: []']]
+surface_axes 258 258
+same unordered entries 2
+same after map ordering True
+volume 20108.47891858697 20108.47891858697
+area 20335.912547936186 20335.912547936186
+exact_bounds Some([[-40.0, -2.4492935982947064e-16, -20.0], [40.0, 20.0, 20.0]]) Some([[-40.0, -2.4492935982947064e-16, -20.0], [40.0, 20.0, 20.0]])
+min [-40.0, -2.4492937e-16, -20.0] [-40.0, -2.4492937e-16, -20.0]
+max [40.0, 20.0, 20.0] [40.0, 20.0, 20.0]
+centre [-2.4869075190135184, 9.982767242831363, -5.562963407787849e-12] [-2.4869075190135184, 9.982767242831363, -5.562963407787849e-12]
+HistoriesFirst 5 42 "Extrude 1 failed. 13 features wait for it" "Ready"
+different rows [('Extrude 1 (failed)', 'Extrude 1'), ('Union 1 (waiting for Extrude 1)', 'Union 1'), ('Extrude 2 (waiting for Extrude 1)', 'Extrude 2'), ('Sketch 2 (waiting for Extrude 1)', 'Sketch 2'), ('Mirror 1 (waiting for Extrude 1)', 'Mirror 1'), ('Chamfer 1 (waiting for Extrude 1)', 'Chamfer 1'), ('Hole 1 (waiting for Extrude 1)', 'Hole 1'), ('Sketch 3 (waiting for Extrude 1)', 'Sketch 3'), ('Cut 1 (waiting for Extrude 1)', 'Cut 1'), ('Extrude 3 (waiting for Extrude 1)', 'Extrude 3'), ('Sketch 4 (waiting for Extrude 1)', 'Sketch 4'), ('Fillet 1 (waiting for Extrude 1)', 'Fillet 1 (checking)'), ('Extrude 4 (waiting for Extrude 1)', 'Extrude 4 (checking)'), ('Sketch 5 (waiting for Extrude 1)', 'Sketch 5')]
+HistoriesFirst 6 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 11 features wait for it"
+different rows [('Plane 1 (waiting for Extrude 1)', 'Plane 1'), ('Extrude 4 (waiting for Extrude 1)', 'Extrude 4 (checking)'), ('Sketch 5 (waiting for Extrude 1)', 'Sketch 5')]
+HistoriesFirst 7 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 13 features wait for it"
+different rows [('Plane 1 (waiting for Extrude 1)', 'Plane 1')]
+HistoriesFirst 8 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 13 features wait for it"
+different rows [('Plane 1 (waiting for Extrude 1)', 'Plane 1')]
+HistoriesFirst 9 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 13 features wait for it"
+different rows [('Plane 1 (waiting for Extrude 1)', 'Plane 1')]
+HistoriesFirst 10 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 11 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 12 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 13 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 14 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 15 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 16 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 17 42 "Extrude 1 failed. 14 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows []
+HistoriesFirst 18 84 "Ready" "Extrude 1 failed. 14 features wait for it"
+different rows [('Plane 1', 'Plane 1 (waiting for Extrude 1)'), ('Extrude 1', 'Extrude 1 (failed)'), ('Union 1', 'Union 1 (waiting for Extrude 1)'), ('Extrude 2', 'Extrude 2 (waiting for Extrude 1)'), ('Sketch 2', 'Sketch 2 (waiting for Extrude 1)'), ('Mirror 1', 'Mirror 1 (waiting for Extrude 1)'), ('Chamfer 1', 'Chamfer 1 (waiting for Extrude 1)'), ('Hole 1', 'Hole 1 (waiting for Extrude 1)'), ('Sketch 3', 'Sketch 3 (waiting for Extrude 1)'), ('Cut 1', 'Cut 1 (waiting for Extrude 1)'), ('Extrude 3', 'Extrude 3 (waiting for Extrude 1)'), ('Sketch 4', 'Sketch 4 (waiting for Extrude 1)'), ('Fillet 1 (checking)', 'Fillet 1 (waiting for Extrude 1)'), ('Extrude 4 (checking)', 'Extrude 4 (waiting for Extrude 1)'), ('Sketch 5', 'Sketch 5 (waiting for Extrude 1)')]
+HistoriesFirst 19 84 "Extrude 1 failed. 11 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows [('Plane 1', 'Plane 1 (waiting for Extrude 1)'), ('Extrude 4 (checking)', 'Extrude 4 (waiting for Extrude 1)'), ('Sketch 5', 'Sketch 5 (waiting for Extrude 1)')]
+HistoriesFirst 20 84 "Extrude 1 failed. 13 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows [('Plane 1', 'Plane 1 (waiting for Extrude 1)')]
+HistoriesFirst 21 84 "Extrude 1 failed. 13 features wait for it" "Extrude 1 failed. 14 features wait for it"
+different rows [('Plane 1', 'Plane 1 (waiting for Extrude 1)')]
+settled 1 1 "Hole 29 failed. The hole axis no longer meets the body. Showing Hole 28" "Hole 29 failed. Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again. Showing Hole 28"
+different rows [('Hole 29 (failed)', 'Hole 29 (failed: out of CPU time)')]
