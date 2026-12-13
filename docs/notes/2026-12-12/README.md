@@ -660,3 +660,15 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   fallback at open; B: the comparison's predicate; C: the changelog draft; D: two older
   faults listed and made pieces after the port.
 - **Release check:** running alone since 15:28:16 (task `b1i3w6gf6`).
+
+## State at 18:18 by the clock: v0.34.3 is tagged (N-247); the grade is 84
+
+- **Release check:** green, 15:28 to 18:17 on `f5743f34` (`release-check-v0.34.3.md`, its
+  script beside it): 2,620 tests, 34 demos, 39 volumes, the solver comparison 861, v0.34's
+  demo four more times.
+- **Grade:** 84 of 100 (23, 22, 15 from the fourteenth by-hand session; 16 and 8 mine).
+- **Starting now:** review AL's fifth read of `refgone2` (Codex), `arc1` round 4 (Codex),
+  `refgone2` Part B (Opus), `smalls2`'s rest (Opus), the port's next round (Opus).
+  Waiting for a place: `testtime1` (Codex), `seed1` (Opus). Their messages:
+  `after-check-messages.md`, `review-al-refgone2-fifth-read-prompt.txt`,
+  `arc1-codex-followup-3.txt`, `port1-round-after-review-aq-brief.md`.
