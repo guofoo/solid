@@ -69,6 +69,96 @@ const CALLERS: &[(&str, &str, &str, &[Act])] = &[
         &[],
     ),
     ("working_files.rs", "run", "finish_chain", &[]),
+    // One more level out, including every destination of Save.
+    ("actions.rs", "file_dialog_actions", "write_document", &[]),
+    (
+        "commands/picking.rs",
+        "finish_picked_hole",
+        "finish_sketch",
+        &[],
+    ),
+    (
+        "commands.rs",
+        "execute_command",
+        "finish_sketch_for_hole",
+        &[],
+    ),
+    (
+        "deferred_input.rs",
+        "apply_deferred_input",
+        "write_document",
+        &[],
+    ),
+    ("disk/recovery.rs", "write_document", "write_document", &[]),
+    (
+        "disk/recovery.rs",
+        "handle_save_choices",
+        "write_document",
+        &[],
+    ),
+    (
+        "disk/recovery.rs",
+        "handle_save_choices",
+        "write_document",
+        &[],
+    ),
+    (
+        "features/sketch_inputs.rs",
+        "finish_sketch_for_hole",
+        "finish_sketch",
+        &[],
+    ),
+    (
+        "features/sketch_inputs.rs",
+        "finish_sketch_for_feature",
+        "prepare_feature_sketch",
+        &[],
+    ),
+    (
+        "features/sketch_inputs.rs",
+        "finish_sketch_for_feature",
+        "finish_sketch",
+        &[],
+    ),
+    (
+        "features.rs",
+        "make_feature_at_depth",
+        "finish_sketch_for_feature",
+        &[],
+    ),
+    ("file_commands.rs", "save_to", "write_document", &[]),
+    (
+        "file_commands.rs",
+        "answer_open_elsewhere",
+        "write_document",
+        &[],
+    ),
+    ("picks.rs", "pick_item", "finish_sketch", &[]),
+    (
+        "sections/editor.rs",
+        "ask_for_section_sketches",
+        "prepare_feature_sketch",
+        &[],
+    ),
+    (
+        "sections/editor.rs",
+        "build_picked_sections",
+        "prepare_feature_sketch",
+        &[],
+    ),
+    (
+        "sections/editor.rs",
+        "build_picked_sections",
+        "finish_sketch",
+        &[],
+    ),
+    (
+        "sections.rs",
+        "start_sections",
+        "finish_sketch_for_feature",
+        &[],
+    ),
+    ("sketch_ui.rs", "sketch_command", "finish_sketch", &[]),
 ];
 
 #[test]
@@ -82,18 +172,40 @@ fn chain_commit_callers() {
         let Ok(file) = path.strip_prefix(sources::root().join("app/src")) else {
             continue;
         };
+        // Document-only fixtures also call State directly. Guard the
+        // production callers, including those in files with inline tests.
+        let fixture = file.components().any(|c| c.as_os_str() == "tests")
+            || file.to_string_lossy().ends_with("tests.rs");
         let code = sources::code_alone(&std::fs::read_to_string(&path).unwrap());
+        let code = code.replace('(', " ( ");
         let tokens: Vec<_> = code
-            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .split(|c: char| !c.is_alphanumeric() && c != '_' && c != '(')
             .filter(|s| !s.is_empty())
             .collect();
         let mut caller = "";
-        for pair in tokens.windows(2) {
+        let mut test = false;
+        for (index, pair) in tokens.windows(2).enumerate() {
             if pair[0] == "fn" {
+                test = index > 0 && tokens[index - 1] == "test";
                 caller = pair[1];
                 continue;
             }
-            if CALLERS.iter().any(|r| r.2 == pair[1]) {
+            // Keep the original five guarded even in fixtures and when
+            // someone takes a function pointer instead of calling it.
+            let direct = matches!(
+                pair[1],
+                "commit_receipt"
+                    | "commit_path"
+                    | "save_chain"
+                    | "finish_chain"
+                    | "finish_for_command"
+            );
+            if direct
+                || (!test
+                    && !fixture
+                    && tokens.get(index + 2) == Some(&"(")
+                    && CALLERS.iter().any(|r| r.2 == pair[1]))
+            {
                 actual.push(format!("{} {caller} {}", file.display(), pair[1]));
             }
         }
@@ -136,6 +248,34 @@ fn act(cx: &mut Cx, app: &mut App, action: Act, other: ItemId) {
     app.command(cx, command);
 }
 
+fn draft(app: &mut App, act_kind: Act, refuse: bool) {
+    let d = &mut app.s.editor.as_mut().unwrap().drawing;
+    d.set_reach(8. / 3.29, false);
+    if act_kind == Save {
+        d.choose(SketchTool::Path);
+    }
+    // Three successive contacts. A short path with just one point
+    // joint can be cheap even on the 63-curve polyline.
+    let h = 3. / 2_f64.sqrt();
+    let (x, y) = (200. + h, 60. + h);
+    for (at, curve) in [([x, y], 1), ([x + 9., y], 2), ([x + 18., y + 9.], 12)] {
+        assert_eq!(
+            step(d, Step::Tied(at, SketchTie::Curve(curve))),
+            Effect::Preview
+        );
+    }
+    assert_eq!(step(d, Step::P([x, y + 18.])), Effect::Preview);
+    if refuse {
+        // Simulate a stale joined size. The old landing is now a
+        // different arc. Holding the new landing would move the
+        // joint, so choose_sizes must refuse the entire edit.
+        // This is injected draft state, not a pointer sequence.
+        d.ties[1].1[0] = SketchTie::Curve(3);
+        d.made[0].1.length = Some(9.);
+        d.made[0].1.angle = Some(0.);
+    }
+}
+
 fn compare(case: Case, act_kind: Act, refuse: bool, source: &str, other: ItemId) {
     let run = |here: bool| {
         let (mut cx, mut app, id) = open();
@@ -143,31 +283,7 @@ fn compare(case: Case, act_kind: Act, refuse: bool, source: &str, other: ItemId)
         let place = TempPlace::new("chain-exit");
         let path = place.join("saved.solid");
         app.s.path = Some(path.clone());
-        let d = &mut app.s.editor.as_mut().unwrap().drawing;
-        d.set_reach(8. / 3.29, false);
-        if act_kind == Save {
-            d.choose(SketchTool::Path);
-        }
-        // Three successive contacts. A short path with just one point
-        // joint can be cheap even on the 63-curve polyline.
-        let h = 3. / 2_f64.sqrt();
-        let (x, y) = (200. + h, 60. + h);
-        for (at, curve) in [([x, y], 1), ([x + 9., y], 2), ([x + 18., y + 9.], 12)] {
-            assert_eq!(
-                step(d, Step::Tied(at, SketchTie::Curve(curve))),
-                Effect::Preview
-            );
-        }
-        assert_eq!(step(d, Step::P([x, y + 18.])), Effect::Preview);
-        if refuse {
-            // Simulate a stale joined size. The old landing is now a
-            // different arc. Holding the new landing would move the
-            // joint, so choose_sizes must refuse the entire edit.
-            // This is injected draft state, not a pointer sequence.
-            d.ties[1].1[0] = SketchTie::Curve(3);
-            d.made[0].1.length = Some(9.);
-            d.made[0].1.angle = Some(0.);
-        }
+        draft(&mut app, act_kind, refuse);
         app.document_changed(&mut cx);
         let before = crate::features::sketch(&app.s.doc, id)
             .unwrap()
@@ -266,3 +382,6 @@ fn ninety() {
 fn twenty() {
     table(Case::Boundary(20));
 }
+
+#[path = "held_exit_tests.rs"]
+mod held_exits;

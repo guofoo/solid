@@ -471,6 +471,9 @@ impl App {
             && self.defer_chain(cx, move |app, cx| {
                 app.s.feature_pick = Some(FeaturePick { revision: app.s.doc.revision(), ..pick });
                 app.apply_feature_pick_with_axis(cx, axis_click);
+                // A picker left open on refusal belongs to the press's
+                // original revision, as it does for a synchronous path.
+                if app.s.feature_pick.is_some() { app.s.feature_pick = Some(pick); }
             }) {
             return true;
         }

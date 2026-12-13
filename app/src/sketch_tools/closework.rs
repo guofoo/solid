@@ -238,6 +238,8 @@ impl Drop for Count {
         // Count actual solves at the route's own price. Allow 25% above
         // the route for test-only replays of accepted trial edits. This
         // cannot detect a solver that gets slower per call (N-268).
+        // A price too low for this sketch also understates this count:
+        // the ceiling uses the same price per call as the route.
         let work = calls.saturating_mul(self.per_call);
         assert!(
             work <= LIMIT + LIMIT / 4,

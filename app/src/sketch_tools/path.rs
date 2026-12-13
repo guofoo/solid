@@ -69,8 +69,14 @@ impl Drawing {
         self.needs_worker(sketch, &Effect::Path { start, segments: segments.to_vec() })
     }
 
-    pub(crate) fn prepare_path(&mut self, doc: &mut solid_model::Document, id: u64) {
-        self.path_answer = Some(Box::new(self.commit_path(doc, id)));
+    pub(crate) fn prepare_path(&mut self, doc: &mut solid_model::Document, id: u64) -> String {
+        let answer = self.commit_path(doc, id);
+        let words = match &answer {
+            Ok(receipt) => receipt.words.clone(),
+            Err(reason) => reason.clone(),
+        };
+        self.path_answer = Some(Box::new(answer));
+        words
     }
 
     pub fn finish_chain(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<DrawingReceipt> {

@@ -136,6 +136,7 @@ impl App {
     }
 
     pub(super) fn open_field_choice(&mut self, cx: &mut Cx, key: LiveId) {
+        if self.replaying_drawing() && self.field_choice(key).is_none() { return; }
         self.commit_fields(cx, None);
         if self.hold_input(deferred_input::After::FieldChoice(key)) { return; }
         let Some((id, choices, _, shown)) = self.field_choice(key) else {

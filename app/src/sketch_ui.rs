@@ -107,6 +107,7 @@ impl App {
         let Ok(k) = u32::try_from(id) else { return };
         let message = match self.s.pick_sketch_label(k, plane_hit, additive) {
             Ok(message) => message,
+            Err(_) if self.replaying_drawing() => return,
             Err(reason) => { self.status(cx, reason); return; }
         };
         let e = self.s.editor.as_mut().unwrap();

@@ -117,6 +117,7 @@ impl App {
     }
 
     pub(crate) fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if self.missing_drawing_target(command) { return true; }
         self.input_scope(cx, |app, cx| app.dispatch_command(cx, command))
     }
 

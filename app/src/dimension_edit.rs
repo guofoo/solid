@@ -211,7 +211,14 @@ impl App {
         let pending = self.dimension_edit.take().unwrap();
         let drawing = pending.submitted.is_none();
         if self.s.doc.revision() != pending.revision {
-            self.status(cx, if drawing { "The sketch changed. Draw it again" } else { "The sketch changed. Enter the dimension again" });
+            let message = if drawing && self.chain_waiting() {
+                "The sketch changed. The chain is still open. The command was not carried out"
+            } else if drawing {
+                "The sketch changed. Draw it again"
+            } else {
+                "The sketch changed. Enter the dimension again"
+            };
+            self.status(cx, message);
             self.refresh_selection_panels(cx);
         } else {
             match answer {
@@ -224,14 +231,16 @@ impl App {
                     }
                     if drawing {
                         let committed = edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit));
-                        // A following act takes the prepared path's receipt
-                        // itself. It decides what to say on refusal, too.
-                        if !self.s.editor.as_ref().is_some_and(|e| e.drawing.path_ready()) {
-                            self.sketch_status(cx, &message, None);
-                            self.before_replay(message);
-                        }
+                        // A resumed command can consume the answer and publish
+                        // its own prompt. Keep the original for later presses.
+                        self.sketch_status(cx, &message, None);
+                        self.before_replay(message);
                         if committed { self.prepared_dimension_display = prepared; }
-                        self.document_changed(cx);
+                        // A row press still has to make its selection. Publishing
+                        // now would seal the wrong selection into Undo history.
+                        if !self.s.editor.as_ref().is_some_and(|e| e.drawing.path_ready()) {
+                            self.document_changed(cx);
+                        }
                         return;
                     }
                     self.status(cx, &message);

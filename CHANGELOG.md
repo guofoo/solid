@@ -13,7 +13,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   the result of the tool, row or key you pressed while waiting.
 - The same check applies when you end a chain with Finish Sketch, select
   another row, start a feature or save a Path in progress. Solid keeps the
-  press and carries it out when the path has been solved.
+  press and carries it out when the path has been solved. The bar keeps
+  the path's receipt ahead of the answers to later presses, in order.
+  A press on a button that has since disappeared does nothing.
 - For a costly typed join, the cue says “Will try to join …” until Solid
   checks the joint. This always applies from 64 curves or 64 constraints.
   Below that it depends on the drawing. For example, joining a free point
@@ -55,6 +57,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Still open**
 
+- Solid can briefly show “Solving sketch” and hold input even for a quick
+  close, for example with one arc among 40 lines or a rectangle started
+  on a vertex of a free 63-point polyline.
 - A tangent arc has no preview before you click its end.
 - The typed link gets only two Tangents, one at each arc’s start, so changing
   Length 1 to 70 mm can leave two kinks. To smooth them, remove the Length 2
