@@ -264,7 +264,7 @@ are in `docs/DECISIONS.md` from N-266.
   `review-as-2-evidence/` with the frames). Round 4 is **written, not sent**:
   `smalls2-round4-message.md` → the same Opus engineer in `.worktrees/tester`, when its
   whole runs on `f631ccb7` have ended and it has handed them back (its app run: 1,215
-  passed, 4 failed; engine, model and demos were still going at 06:40). **Not in v0.34.4.**
+  passed, 4 failed; engine, model and demos were still going at 06:39). **Not in v0.34.4.**
 - **`port1`:** round 3 **sent 06:37** to its Opus engineer (`.worktrees/new/port1`).
 - **v0.34.4** = `main` (`testtime1`, `seed1`) + `closework1` and `refgone2` if the reads now
   running are clean. To do when it is put together: the roadmap's v0.34.4 line (take
