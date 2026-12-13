@@ -508,3 +508,14 @@ are in `docs/DECISIONS.md` from N-266.
   the cue. Then review AW checks the diff and I merge.
 - **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
   read, `facefirst1` follow-up 2 (Codex); `refsay1` stage 2 (Opus).
+
+## State at 14:23 by the clock: review AS's third read clean (N-301); `smalls2` round 5 sent
+
+- **Review AS, third read:** `review-as-smalls2-third-read.md`: clean by N-101 at
+  `b976d2ff`. Ruled: `says_failure` keeps "Showing <row>" (repaired before the merge);
+  the stale fit and the hover's leave at 640 → a fresh engineer, `barfit1`, after the
+  merge; the rest listed.
+- **`smalls2` round 5** (the same Opus engineer, sent 14:23): `smalls2-round5-message.md`.
+  Then review AS reads the diff, then I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, `facefirst1`
+  follow-up 2 (Codex); `refsay1` stage 2, `smalls2` round 5 (Opus).
