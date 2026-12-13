@@ -1,0 +1,52 @@
+Sun Dec 13 05:25:10 PST 2026 1797168310 build cargo build --release --offline -p solid -p solid-remote-client
+Sun Dec 13 05:25:35 PST 2026 1797168335 build exit=0 elapsed=25
+Sun Dec 13 05:27:20 PST 2026 1797168440 replay python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/replay.py
+Sun Dec 13 05:28:11 PST 2026 1797168491 replay exit=0 elapsed=51
+Sun Dec 13 05:28:22 PST 2026 1797168502 app cargo test --offline --release -p solid --bin solid -- refresh::tests::bar_fit rename_exits field_numbers sketch_tools:: n4_inspecting_a_legacy_hole_row converted_angles_and_fractional_lengths
+Sun Dec 13 05:36:11 PST 2026 1797168971 view python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/view.py
+Sun Dec 13 05:36:19 PST 2026 1797168979 view exit=0 elapsed=8
+Sun Dec 13 05:36:40 PST 2026 1797169000 view2 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/view.py
+Sun Dec 13 05:37:05 PST 2026 1797169025 view2 exit=0 elapsed=25
+Sun Dec 13 05:37:14 PST 2026 1797169034 layout python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/layout.py
+Sun Dec 13 05:37:28 PST 2026 1797169048 layout exit=0 elapsed=14
+Sun Dec 13 05:38:28 PST 2026 1797169108 side python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/side.py
+Sun Dec 13 05:39:12 PST 2026 1797169152 side exit=0 elapsed=44
+Sun Dec 13 05:39:20 PST 2026 1797169160 merge python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/merge.py
+Sun Dec 13 05:39:45 PST 2026 1797169185 merge exit=0 elapsed=25
+Sun Dec 13 05:45:56 PST 2026 1797169556 files python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/files.py
+Sun Dec 13 05:46:58 PST 2026 1797169618 files exit=0 elapsed=62
+Sun Dec 13 05:47:50 PST 2026 1797169670 app exit=0 elapsed=1168
+Sun Dec 13 05:47:51 PST 2026 1797169671 model cargo test --offline --release -p solid-model --test delete_with_dependents --test fillet_runs_on
+Sun Dec 13 05:48:06 PST 2026 1797169686 model exit=0 elapsed=15
+Sun Dec 13 05:48:06 PST 2026 1797169686 engine cargo test --release --offline -p solid-engine
+Sun Dec 13 05:54:11 PST 2026 1797170051 engine exit=0 elapsed=365
+Sun Dec 13 05:54:17 PST 2026 1797170057 out1model cargo test --offline --release -p solid-model --test delete_with_dependents -- shared_plane reviewers_twins
+Sun Dec 13 05:57:36 PST 2026 1797170256 out1model exit=101 elapsed=199
+Sun Dec 13 05:57:36 PST 2026 1797170256 out1app cargo test --offline --release -p solid --bin solid -- bar_fit rename_exits field_numbers n4_inspecting_a_legacy_hole_row
+Sun Dec 13 06:00:20 PST 2026 1797170420 last python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/last.py
+Sun Dec 13 06:00:42 PST 2026 1797170442 last exit=0 elapsed=22
+Sun Dec 13 06:00:52 PST 2026 1797170452 clear python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/clear.py
+Sun Dec 13 06:00:54 PST 2026 1797170454 clear exit=0 elapsed=2
+Sun Dec 13 06:19:18 PST 2026 1797171558 out1app exit=101 elapsed=1302
+Sun Dec 13 06:19:18 PST 2026 1797171558 out2model cargo test --offline --release -p solid-model --test fillet_runs_on
+Sun Dec 13 06:19:36 PST 2026 1797171576 out2model exit=101 elapsed=18
+Sun Dec 13 06:19:36 PST 2026 1797171576 out2app cargo test --offline --release -p solid --bin solid -- bar_fit
+Sun Dec 13 06:19:57 PST 2026 1797171597 out2app exit=101 elapsed=21
+Sun Dec 13 06:19:58 PST 2026 1797171598 outsplit cargo test --offline --release -p solid --bin solid -- bar_fit
+Sun Dec 13 06:20:21 PST 2026 1797171621 outsplit exit=101 elapsed=23
+Sun Dec 13 06:20:21 PST 2026 1797171621 oldbuild cargo build --offline --release -p solid -p solid-remote-client
+Sun Dec 13 06:20:34 PST 2026 1797171634 oldbuild exit=0 elapsed=13
+Sun Dec 13 06:20:34 PST 2026 1797171634 demoout python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/read2/demoout.py
+Sun Dec 13 06:20:47 PST 2026 1797171647 demoout exit=0 elapsed=13
+Sun Dec 13 06:21:20 PST 2026 1797171680 seedcheck cargo test --release --offline -p solid --bin solid -- seed_off::a_repeat_with_nothing seed_off::the_flange_with_its_hole seed_off::the_link_with_its_cut seed_off::the_shaft_with_its_hole
+Sun Dec 13 06:21:59 PST 2026 1797171719 seedcheck exit=101 elapsed=39
+Sun Dec 13 06:21:59 PST 2026 1797171719 outstatus cargo test --offline --release -p solid --bin solid -- bar_fit::a_panel_sentence
+Sun Dec 13 06:22:11 PST 2026 1797171731 outstatus exit=101 elapsed=12
+Sun Dec 13 06:22:11 PST 2026 1797171731 outnote cargo test --offline --release -p solid --bin solid -- bar_fit::a_panel_sentence
+Sun Dec 13 06:22:17 PST 2026 1797171737 outnote exit=0 elapsed=6
+Sun Dec 13 06:22:27 PST 2026 1797171747 outwrap cargo test --offline --release -p solid --bin solid -- bar_fit::a_panel_sentence
+Sun Dec 13 06:22:32 PST 2026 1797171752 outwrap exit=101 elapsed=5
+Sun Dec 13 06:22:32 PST 2026 1797171752 demos tools/gate/demos.sh demos/v0.1.1-checks.sh demos/v0.1.sh demos/v0.10.sh demos/v0.11.sh demos/v0.12.sh demos/v0.2.sh demos/v0.3.sh demos/v0.4.sh demos/v0.5.sh demos/v0.7.sh demos/v0.8.sh demos/v0.9.sh demos/v0.20.sh demos/v0.24.sh demos/v0.30.sh demos/v0.34.sh
+Sun Dec 13 06:29:52 PST 2026 1797172192 demos exit=0 elapsed=440
+Sun Dec 13 06:29:52 PST 2026 1797172192 volumes tools/gate/volumes.sh
+Sun Dec 13 06:33:17 PST 2026 1797172397 volumes exit=0 elapsed=205

@@ -1,0 +1,11 @@
+narrow 17791 Counter({'open': 11545, 'edit': 3440, 'inspect': 2806})
+unequal 168 over 1e-9 73
+largest and closest ['3.2499780644457127e-1', '5.589962270846627e-9', '1.7200000000000002e-8', '3.2000313510138767e-9', '5.286437954055145e-12', 'edit', 'false'] ['3.2499780644457127e-1', '5.589962270846627e-9', '1.7200000000000002e-8', '3.2000313510138767e-9', '5.286437954055145e-12', 'edit', 'false']
+stored 10 floor Counter({'true': 10}) largest ['3.229739708000455e-1', '4.263256414560601e-14', '1.3200000000000002e-13', 'true', '[(-65.0, -64.99999999999996)]'] closest ['3.229739708000455e-1', '4.263256414560601e-14', '1.3200000000000002e-13', 'true', '[(-65.0, -64.99999999999996)]']
+legacy and large Counter()
+full 98970 Counter({'open': 48270, 'edit': 29279, 'inspect': 21332, 'explain': 45, 'legacy open': 44})
+unequal 178 over 1e-9 81
+largest and closest ['3.2499780644457127e-1', '5.589962270846627e-9', '1.7200000000000002e-8', '3.2000313510138767e-9', '5.286437954055145e-12', 'edit', 'false'] ['3.2499780644457127e-1', '5.589962270846627e-9', '1.7200000000000002e-8', '3.2000313510138767e-9', '5.286437954055145e-12', 'edit', 'false']
+stored 11 floor Counter({'true': 11}) largest ['3.229739708000455e-1', '4.263256414560601e-14', '1.3200000000000002e-13', 'true', '[(-65.0, -64.99999999999996)]'] closest ['3.229739708000455e-1', '4.263256414560601e-14', '1.3200000000000002e-13', 'true', '[(-65.0, -64.99999999999996)]']
+legacy and large Counter()
+Counter({'solved': 63135, '': 21480, 'solvedsolved': 10875, 'refused': 3640, 'solvedsolvedsolved': 3580, 'refusedrefused': 693, 'solvedsolvedsolvedsolved': 675, 'refusedsolved': 250, 'solvedrefused': 148, 'refusedsolvedsolved': 51, 'refusedrefusedsolved': 44, 'refusedsolvedrefused': 16, 'solvedsolvedrefused': 13, 'solvedrefusedsolved': 12, 'refusedrefusedrefused': 8, 'solvedrefusedrefused': 7, 'refusedsolvedsolvedsolved': 5, 'solvedrefusedsolvedsolved': 3, 'mismatch': 1, 'solvedsolvedsolvedrefused': 1})

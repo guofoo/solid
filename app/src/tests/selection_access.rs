@@ -28,6 +28,7 @@ pub(super) fn check(code: &str, path: &Path) {
             let exported = prefix.contains("pub(") || prefix.contains("pub ");
             let receiver = before.rsplit("impl ").next().unwrap().split('{').next().unwrap().trim();
             let member = matches!((name, result.as_str()), ("rows", "&[ItemId]") | ("parts", "&[PickedPart]")
+                | ("last_part", "Option<&PickedPart>")
                 | ("heading_ids" | "subpart_owners", "&HashSet<ItemId>"));
             let input = name == "inputs" && result == "&Selection";
             let test_copy = name == "selected_value" && prefix.contains("#[cfg(test)]") && result == "Selection";

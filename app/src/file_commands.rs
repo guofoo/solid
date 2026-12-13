@@ -278,6 +278,7 @@ impl App {
         let path = self.s.file.take().unwrap().path;
         let written = matches!(result, Ok(FileResult::Saved(..) | FileResult::Exported(_)));
         self.apply_file_result(cx, operation, path, result);
+        self.collect_answer(cx);
         // A quit held for this write: close now that it is confirmed. Anything else
         // (a failure, a decision to make) keeps the window open to say so.
         if let Closing::AfterSave(kind) | Closing::AfterCopy(kind) = std::mem::take(&mut self.closing) {
@@ -297,7 +298,10 @@ impl App {
                 self.close_save_choices(cx);
                 self.acknowledge_file_save(&path, revision, version, lease);
                 let mut message = format!("Saved {}", path.display());
-                if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
+                if let Some(note) = note.filter(|text| !self.carries_path_note(text)) {
+                    message.push_str(". ");
+                    message.push_str(&note);
+                }
                 self.note_missing_lease(&mut message);
                 self.receipt(cx, &message);
                 self.refresh_panels(cx);

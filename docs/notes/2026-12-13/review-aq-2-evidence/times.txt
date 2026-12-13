@@ -1,0 +1,136 @@
+Sun Dec 13 00:26:40 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP build cargo build --release --offline -p solid -p solid-remote-client
+Sun Dec 13 00:27:05 PST 2026 build exit=0 seconds=25
+Sun Dec 13 00:27:05 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP baseline cargo test --release --offline --no-fail-fast -p solid-engine --test sketch -p solid-model --test fallback_at_open
+Sun Dec 13 00:27:09 PST 2026 baseline exit=0 seconds=4
+Sun Dec 13 00:27:13 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP replay python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/window.py new old
+Sun Dec 13 00:27:17 PST 2026 replay exit=0 seconds=4
+Sun Dec 13 00:27:17 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP noA1 cargo test --release --offline --no-fail-fast -p solid-engine --test sketch -p solid-model --test fallback_at_open -- a_paths_corners a_part_whose
+Sun Dec 13 00:27:24 PST 2026 noA1 exit=101 seconds=7
+Sun Dec 13 00:27:24 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP noA2 cargo test --release --offline -p solid-model --test fallback_at_open the_fallback
+Sun Dec 13 00:27:29 PST 2026 noA2 exit=101 seconds=5
+Sun Dec 13 00:27:30 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB oldA cargo test --release --offline --no-fail-fast -p solid-engine --test sketch -p solid-model --test fallback_at_open -- a_paths_corners a_part_whose the_fallback
+Sun Dec 13 00:27:48 PST 2026 oldA exit=101 seconds=18
+Sun Dec 13 00:27:48 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB oldAverdict cargo test --release --offline -p solid-model --test fallback_at_open a_part_whose
+Sun Dec 13 00:27:49 PST 2026 oldAverdict exit=0 seconds=1
+Sun Dec 13 00:27:57 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP tracked-new cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked -- --nocapture
+Sun Dec 13 00:28:06 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP thin python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/thin.py
+Sun Dec 13 00:28:06 PST 2026 tracked-new exit=0 seconds=9
+Sun Dec 13 00:28:06 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB tracked-old cargo test --release --offline -p solid-model --test sketch_file_roundtrip every_tracked -- --nocapture
+Sun Dec 13 00:28:11 PST 2026 thin exit=0 seconds=5
+Sun Dec 13 00:28:25 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP flat python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/flat.py
+Sun Dec 13 00:28:26 PST 2026 tracked-old exit=0 seconds=20
+Sun Dec 13 00:28:32 PST 2026 flat exit=0 seconds=7
+Sun Dec 13 00:28:36 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP reopen python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/reopen.py
+Sun Dec 13 00:28:38 PST 2026 reopen exit=0 seconds=2
+Sun Dec 13 00:28:58 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP cross-head cargo test --release --offline --no-fail-fast -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 00:28:59 PST 2026 cross-head exit=0 seconds=1
+Sun Dec 13 00:28:59 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP cross-withdrawn cargo test --release --offline --no-fail-fast -p solid-model --test aq2 --test fallback_at_open -- --nocapture --test-threads=1
+Sun Dec 13 00:29:07 PST 2026 cross-withdrawn exit=101 seconds=8
+Sun Dec 13 00:29:15 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP cross-undo1 cargo test --release --offline --no-fail-fast -p solid-model --test aq2 cross -- --nocapture --test-threads=1
+Sun Dec 13 00:29:22 PST 2026 cross-undo1 exit=0 seconds=7
+Sun Dec 13 00:29:22 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB cross-tag cargo test --release --offline --no-fail-fast -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 00:29:23 PST 2026 cross-tag exit=0 seconds=1
+Sun Dec 13 00:30:15 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB tag cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 00:30:20 PST 2026 tag exit=0 seconds=5
+Sun Dec 13 00:30:20 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP head cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 00:30:40 PST 2026 head exit=0 seconds=20
+Sun Dec 13 00:30:41 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB back cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 00:30:44 PST 2026 back exit=0 seconds=3
+Sun Dec 13 00:30:58 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP volnew cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 01:34:14 PST 2026 volnew exit=0 seconds=3796
+Sun Dec 13 01:34:14 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB volold cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 02:52:09 PST 2026 volold exit=0 seconds=4675
+Sun Dec 13 02:52:14 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP none cargo test --release --offline --no-fail-fast -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 02:52:25 PST 2026 none exit=0 seconds=11
+Sun Dec 13 02:52:25 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP open cargo test --release --offline --no-fail-fast -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 02:52:25 PST 2026 open exit=101 seconds=0
+Sun Dec 13 02:52:25 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP reopen cargo test --release --offline --no-fail-fast -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 02:52:25 PST 2026 reopen exit=101 seconds=0
+Sun Dec 13 02:52:25 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP miss cargo test --release --offline --no-fail-fast -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 02:52:25 PST 2026 miss exit=101 seconds=0
+Sun Dec 13 02:52:25 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP eighth cargo test --release --offline --no-fail-fast -p solid-model --test fully_fixed_edits -- fully_fixed_edits_match
+Sun Dec 13 02:52:27 PST 2026 eighth exit=101 seconds=2
+Sun Dec 13 02:52:28 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP raw cargo test --release --offline --no-fail-fast -p solid-model --test fully_fixed_edits -- fully_fixed_edits_match
+Sun Dec 13 02:52:28 PST 2026 raw exit=101 seconds=0
+Sun Dec 13 02:52:46 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP pillow cargo test --release --offline --no-fail-fast -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 02:52:49 PST 2026 pillow exit=0 seconds=3
+Sun Dec 13 02:53:00 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB backraw cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 02:53:05 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP touch python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/channel.py
+Sun Dec 13 02:53:09 PST 2026 backraw exit=0 seconds=9
+Sun Dec 13 02:53:09 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP strict cargo test --release --offline --no-fail-fast -p solid-model --test fully_fixed_edits --test worker_snapshots --test sketch_more
+Sun Dec 13 02:53:12 PST 2026 touch exit=0 seconds=7
+Sun Dec 13 02:54:46 PST 2026 strict exit=0 seconds=97
+Sun Dec 13 02:54:46 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP compare cargo test --release --offline --no-fail-fast -p solid-model
+Sun Dec 13 04:26:22 PST 2026 compare exit=101 seconds=5496
+Sun Dec 13 04:26:27 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP fast-writes cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 04:26:29 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP arcwin python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/arcs-ui.py chain single typed clicked
+Sun Dec 13 04:26:33 PST 2026 fast-writes exit=0 seconds=6
+Sun Dec 13 04:26:35 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP ref-writes cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 04:26:36 PST 2026 ref-writes exit=0 seconds=1
+Sun Dec 13 04:26:37 PST 2026 arcwin exit=0 seconds=8
+Sun Dec 13 04:26:38 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP catch-all cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 04:26:40 PST 2026 catch-all exit=101 seconds=2
+Sun Dec 13 04:26:40 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP after-settle cargo test --release --offline -p solid-model --test opening_quietly -- --nocapture
+Sun Dec 13 04:26:51 PST 2026 after-settle exit=0 seconds=11
+Sun Dec 13 04:27:04 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP arc-tests cargo test --release --offline -p solid --bin solid -- sketch_tools::tangent_tests --nocapture --test-threads=1
+Sun Dec 13 04:27:24 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP finite python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/arc-limit.py
+Sun Dec 13 04:27:24 PST 2026 finite exit=1 seconds=0
+Sun Dec 13 04:27:29 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP finite2 python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/arc-limit.py
+Sun Dec 13 04:27:29 PST 2026 finite2 exit=1 seconds=0
+Sun Dec 13 04:27:33 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP finite3 python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/arc-limit.py
+Sun Dec 13 04:27:37 PST 2026 finite3 exit=0 seconds=4
+Sun Dec 13 04:28:12 PST 2026 arc-tests exit=0 seconds=68
+Sun Dec 13 04:28:12 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP probe cargo test --release --offline -p solid-engine --lib a_drag_probe_returns
+Sun Dec 13 04:28:27 PST 2026 probe exit=0 seconds=15
+Sun Dec 13 04:28:27 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP kernel cargo test --release --offline --no-fail-fast --manifest-path /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/kbuild/tree/Cargo.toml -p makepad-csg-brep
+Sun Dec 13 04:28:53 PST 2026 kernel exit=0 seconds=26
+Sun Dec 13 04:28:53 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP facade cargo test --release --offline --no-fail-fast -p makepad-csg-brep-model
+Sun Dec 13 04:30:00 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP tilt python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/tilt.py
+Sun Dec 13 04:30:02 PST 2026 tilt exit=0 seconds=2
+Sun Dec 13 04:30:10 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP snap python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/snap.py
+Sun Dec 13 04:30:12 PST 2026 snap exit=0 seconds=2
+Sun Dec 13 04:32:13 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP again python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/again.py
+Sun Dec 13 04:34:37 PST 2026 again exit=0 seconds=144
+Sun Dec 13 05:03:56 PST 2026 facade exit=0 seconds=2103
+Sun Dec 13 05:03:56 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP volumes tools/gate/volumes.sh
+Sun Dec 13 05:08:23 PST 2026 volumes exit=0 seconds=267
+Sun Dec 13 05:08:23 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP demos tools/gate/demos.sh demos/v0.34.sh demos/v0.33.sh demos/v0.32.sh demos/v0.28.sh demos/v0.25.sh demos/v0.22.sh
+Sun Dec 13 05:14:03 PST 2026 demos exit=0 seconds=340
+Sun Dec 13 05:14:08 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB old-sweep cargo test --release --offline -p solid --bin solid -- sketch_tools::tangent_tests::sweep --nocapture --test-threads=1
+Sun Dec 13 05:14:53 PST 2026 old-sweep exit=0 seconds=45
+Sun Dec 13 05:14:54 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP extra-new cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 05:15:05 PST 2026 extra-new exit=0 seconds=11
+Sun Dec 13 05:15:06 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP radii-ref cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 05:15:06 PST 2026 radii-ref exit=0 seconds=0
+Sun Dec 13 05:15:06 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP numbers-new cargo test --release --offline --no-fail-fast -p solid-model --test one_pose --test opens_as_main --test settle_cost -- --nocapture
+Sun Dec 13 05:15:15 PST 2026 numbers-new exit=0 seconds=9
+Sun Dec 13 05:15:17 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB extra-old cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 05:15:35 PST 2026 extra-old exit=0 seconds=18
+Sun Dec 13 05:15:35 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB numbers-old cargo test --release --offline --no-fail-fast -p solid-model --test one_pose --test opens_as_main --test settle_cost -- --nocapture
+Sun Dec 13 05:16:18 PST 2026 numbers-old exit=0 seconds=43
+Sun Dec 13 05:16:24 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP angle-new cargo test --release --offline -p solid --bin solid ap3_flat_edit_more -- --nocapture
+Sun Dec 13 05:16:31 PST 2026 angle-new exit=0 seconds=7
+Sun Dec 13 05:16:31 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB angle-old cargo test --release --offline -p solid --bin solid ap3_flat_edit_more -- --nocapture
+Sun Dec 13 05:16:41 PST 2026 angle-old exit=0 seconds=10
+Sun Dec 13 05:16:41 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP counts-new cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 05:16:45 PST 2026 counts-new exit=0 seconds=4
+Sun Dec 13 05:16:46 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP close-new cargo test --release --offline -p solid --bin solid the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times -- --nocapture
+Sun Dec 13 05:16:53 PST 2026 close-new exit=0 seconds=7
+Sun Dec 13 05:16:53 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB counts-old cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 05:17:05 PST 2026 counts-old exit=0 seconds=12
+Sun Dec 13 05:17:05 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB close-old cargo test --release --offline -p solid --bin solid the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times -- --nocapture
+Sun Dec 13 05:17:55 PST 2026 close-old exit=0 seconds=50
+Sun Dec 13 05:17:58 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP last-new cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 05:18:01 PST 2026 last-new exit=0 seconds=3
+Sun Dec 13 05:18:01 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/reviewB last-old cargo test --release --offline -p solid-model --test aq2 -- --nocapture --test-threads=1
+Sun Dec 13 05:18:04 PST 2026 last-old exit=0 seconds=3
+Sun Dec 13 05:18:04 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP outB cargo test --release --offline --no-fail-fast -p solid-model --test fully_fixed_edits --test worker_snapshots --test sketch_more
+Sun Dec 13 05:18:15 PST 2026 outB exit=101 seconds=11
+Sun Dec 13 05:18:49 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP moreUI python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/path-ui.py
+Sun Dec 13 05:18:54 PST 2026 moreUI exit=1 seconds=5
+Sun Dec 13 05:18:54 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP flat-again python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/reopen.py
+Sun Dec 13 05:18:57 PST 2026 flat-again exit=0 seconds=3
+Sun Dec 13 05:18:57 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP path-tests cargo test --release --offline -p solid --bin solid sketch_tools::path_tests::
+Sun Dec 13 05:19:06 PST 2026 /Users/edwardtan/git/solid-new/.worktrees/new/reviewP redo python3 -I /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/second/redo.py
+Sun Dec 13 05:19:10 PST 2026 path-tests exit=0 seconds=13
+Sun Dec 13 05:19:12 PST 2026 redo exit=0 seconds=6

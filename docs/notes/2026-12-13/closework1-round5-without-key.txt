@@ -1,0 +1,24 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/fixhist/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.63s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 1 test
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent' (185184768) panicked at app/src/sketch_tools/held_key_tests.rs:146:9:
+assertion `left == right` failed
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent ... FAILED
+
+failures:
+
+failures:
+    sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1250 filtered out; finished in 0.28s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+real 6.69
+user 7.04
+sys 0.80

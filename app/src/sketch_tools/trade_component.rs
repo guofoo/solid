@@ -14,6 +14,15 @@ use Entity::*;
 /// of radius. Only explicit holds break a path. A point that merely looks
 /// determined at contact can still move when its neighbour turns.
 pub(super) fn points(g: &SketchGeometry, chain: &[(CurveId, Curve)]) -> HashSet<PointId> {
+    reached(g, chain.iter().map(|&(k, _)| Side(k)))
+}
+
+/// The same walk before insertion, seeded by the draft's contacts.
+pub(super) fn attached(g: &SketchGeometry, points: impl Iterator<Item = PointId>, curves: impl Iterator<Item = CurveId>) -> usize {
+    reached(g, points.map(Point).chain(curves.map(Side))).len()
+}
+
+fn reached(g: &SketchGeometry, seeds: impl Iterator<Item = Entity>) -> HashSet<PointId> {
     let mut fixed: HashSet<_> = g.origin.into_iter().map(Point).collect();
     let mut sized = HashSet::new();
     for &(_, c) in &g.constraints {
@@ -55,7 +64,7 @@ pub(super) fn points(g: &SketchGeometry, chain: &[(CurveId, Curve)]) -> HashSet<
             for other in nodes { join(first, other); }
         }
     }
-    let mut pending: Vec<_> = chain.iter().map(|&(k, _)| Side(k)).collect();
+    let mut pending: Vec<_> = seeds.filter(|node| !fixed.contains(node)).collect();
     let mut seen = HashSet::new();
     while let Some(node) = pending.pop() {
         if seen.insert(node) {

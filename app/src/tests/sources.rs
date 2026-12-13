@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 #[path = "selection_fields.rs"] mod selection_fields;
 
-pub(super) fn root() -> &'static Path {
+pub(crate) fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
 }
 
@@ -12,7 +12,7 @@ pub(super) fn root() -> &'static Path {
 /// (notes and throw-away probes), `target/` and hidden folders (`.git`, the worktrees). The list
 /// is not written out, so a new crate or folder of tests is read without anyone adding it; and
 /// each member of the workspace must be among what was read.
-pub(super) fn rust_files() -> Vec<PathBuf> {
+pub(crate) fn rust_files() -> Vec<PathBuf> {
     fn walk(root: &Path, dir: &Path, found: &mut Vec<PathBuf>) {
         for entry in std::fs::read_dir(dir).unwrap().flatten() {
             let path = entry.path();

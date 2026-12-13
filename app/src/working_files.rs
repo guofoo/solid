@@ -108,6 +108,9 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
             Work::Snapshot(revision, snapshot, path, baseline, link_target, draft) => {
                 let mut doc = snapshot.into_document();
                 if let Some((id, mut drawing)) = draft {
+                    // Already on the working-files worker, off the window thread.
+                    #[cfg(test)]
+                    sketch_tools::closework::on_worker();
                     drawing.finish_chain(&mut doc, id);
                 }
                 let mut next = None;

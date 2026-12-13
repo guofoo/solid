@@ -1,0 +1,96 @@
+windows/view-both-c/first/entryBack.png 432 8c1b81ae5d3a0d98 9032d190ac862161
+x 842-949 
+y 608-611 
+windows/view-both-c/first/entryBottom.png 432 583bb62962ae8f18 5c334305c3ec4992
+x 350-457 
+y 548-551 
+windows/view-both-c/first/entryFront.png 108 468bad66ed5db176 60e82a7fe9ccb1db
+x 350-457 
+y 611-611 
+windows/view-both-c/first/entryTop.png 108 562f2359a7d90c36 17e82a62899fcfd1
+x 350-457 
+y 428-428 
+windows/view-both-c/first/oneBack.png 0 0 5565e5797dc0161
+x 
+y 
+windows/view-both-c/first/oneBottom.png 432 607de1f429416718 976f9ed39a579745
+x 350-457 
+y 428-431 
+windows/view-both-c/first/oneFront.png 432 d41aa043ff652318 d869511e152c57b1
+x 350-457 
+y 608-611 
+windows/view-both-c/first/oneTop.png 108 7e089d84264f9476 83d7d9d63ef618e
+x 350-457 
+y 551-551 
+windows/view-both-c/first/resultBack.png 756 7ef7eaecd11dc3ca a217e6ba364e502f
+x 620-781 842-949 
+y 608-611 
+windows/view-both-c/first/resultBottom.png 1080 98b181756b6bfd2c 345efdbc29a6fbc8
+x 350-457 518-679 
+y 428-431 548-551 
+windows/view-both-c/first/resultFront.png 594 c92340851fe50321 310df70906d1bf09
+x 350-457 518-679 
+y 608-611 
+windows/view-both-c/first/resultTop.png 268 78017cf8ae159838 99a960996b0e93c9
+x 350-457 518-648 651-679 
+y 428-428 551-551 
+windows/view-both-c/first/twoBack.png 432 8c1b81ae5d3a0d98 998e858c1ad97d0d
+x 842-949 
+y 608-611 
+windows/view-both-c/first/twoBottom.png 864 f02bdfdd40b45030 515887df8bee17fb
+x 350-457 
+y 428-431 548-551 
+windows/view-both-c/first/twoFront.png 432 d41aa043ff652318 7908cb78aed5f625
+x 350-457 
+y 608-611 
+windows/view-both-c/first/twoTop.png 216 8d754fdd4ee70e4c db906ce9982edbd5
+x 350-457 
+y 428-428 551-551 
+windows/view-both/first/entryBack.png 432 8c1b81ae5d3a0d98 9032d190ac862161
+x 842-949 
+y 608-611 
+windows/view-both/first/entryBottom.png 432 583bb62962ae8f18 5c334305c3ec4992
+x 350-457 
+y 548-551 
+windows/view-both/first/entryFront.png 108 468bad66ed5db176 60e82a7fe9ccb1db
+x 350-457 
+y 611-611 
+windows/view-both/first/entryTop.png 108 562f2359a7d90c36 17e82a62899fcfd1
+x 350-457 
+y 428-428 
+windows/view-both/first/oneBack.png 0 0 5565e5797dc0161
+x 
+y 
+windows/view-both/first/oneBottom.png 432 607de1f429416718 976f9ed39a579745
+x 350-457 
+y 428-431 
+windows/view-both/first/oneFront.png 432 d41aa043ff652318 d869511e152c57b1
+x 350-457 
+y 608-611 
+windows/view-both/first/oneTop.png 108 7e089d84264f9476 83d7d9d63ef618e
+x 350-457 
+y 551-551 
+windows/view-both/first/resultBack.png 756 7ef7eaecd11dc3ca a217e6ba364e502f
+x 620-781 842-949 
+y 608-611 
+windows/view-both/first/resultBottom.png 1080 98b181756b6bfd2c 345efdbc29a6fbc8
+x 350-457 518-679 
+y 428-431 548-551 
+windows/view-both/first/resultFront.png 594 c92340851fe50321 310df70906d1bf09
+x 350-457 518-679 
+y 608-611 
+windows/view-both/first/resultTop.png 268 78017cf8ae159838 99a960996b0e93c9
+x 350-457 518-648 651-679 
+y 428-428 551-551 
+windows/view-both/first/twoBack.png 432 8c1b81ae5d3a0d98 998e858c1ad97d0d
+x 842-949 
+y 608-611 
+windows/view-both/first/twoBottom.png 864 f02bdfdd40b45030 515887df8bee17fb
+x 350-457 
+y 428-431 548-551 
+windows/view-both/first/twoFront.png 432 d41aa043ff652318 7908cb78aed5f625
+x 350-457 
+y 608-611 
+windows/view-both/first/twoTop.png 216 8d754fdd4ee70e4c db906ce9982edbd5
+x 350-457 
+y 428-428 551-551 

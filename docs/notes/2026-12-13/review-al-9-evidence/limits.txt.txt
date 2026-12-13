@@ -1,0 +1,70 @@
+head-driven-0 quit 53858 exit 0 pgrep gone True
+head-driven-1 quit 53987 exit 0 pgrep gone True
+head-driven-2 quit 54136 exit 0 pgrep gone True
+head-loft-start open V 78228.771
+head-loft-start edges rows [] bar ['Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'Edge of Box 1, 42.5 
+head-loft-start quit 54307 exit 0 pgrep gone True
+head-loft-moved open V 76450
+head-loft-moved edges rows [] bar ['Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'Edge of Box 1, 100 m
+head-loft-moved quit 54498 exit 0 pgrep gone True
+head-loft-stated open V 76450
+head-loft-stated edges rows [] bar ['Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'Edge of Box 1, 100 m
+head-loft-stated quit 54649 exit 0 pgrep gone True
+tag-driven-0 quit 54834 exit 0 pgrep gone True
+tag-driven-1 quit 54999 exit 0 pgrep gone True
+tag-driven-2 quit 55175 exit 0 pgrep gone True
+tag-loft-start open V 78228.771
+tag-loft-start edges rows [] bar ['Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'Edge of Box 1, 42.5 
+tag-loft-start quit 55357 exit 0 pgrep gone True
+tag-loft-moved open V 76450
+tag-loft-moved edges rows [] bar ['Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'Edge of Box 1, 100 m
+tag-loft-moved quit 55557 exit 0 pgrep gone True
+tag-loft-stated open V 76450
+tag-loft-stated edges rows [] bar ['Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'Edge of Box 1, 100 m
+tag-loft-stated quit 55740 exit 0 pgrep gone True
+limit-rim-three open V 24962.4
+limit-rim-three question? ['Delete Cut 1 and Cut 2 together with Box 1 and Box 2?'] ['Delete', 'Delete 4']
+limit-rim-three answer V 25080.096
+limit-rim-three quit 55928 exit 0 pgrep gone True
+limit-clear-miss open V 25080.096
+limit-clear-miss question? ['Delete Cut 2 and what is built on it: Chamfer 1? Box 2 goes with them'] ['Delete', 'Delete 3', 'Delete Cut 2 only']
+limit-clear-miss answer V 25070.957
+limit-clear-miss quit 56488 exit 0 pgrep gone True
+limit-stock open V 25015
+limit-stock question? ['Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them'] ['Delete', 'Delete 3', 'Delete Cut 1 only']
+limit-stock answer V 25080.096
+limit-stock quit 56974 exit 0 pgrep gone True
+limit-array-skip open V 25027.45
+limit-array-skip question? ['Delete Cut 2 and what is built on it: Chamfer 1? Box 2 goes with them'] ['Delete', 'Delete 3', 'Delete Cut 2 only']
+limit-array-skip answer V 25080.096
+limit-array-skip quit 57424 exit 0 pgrep gone True
+limit-mirror-skip open V 25027.45
+limit-mirror-skip question? ['Delete Cut 2 and what is built on it: Chamfer 1? Box 2 goes with them'] ['Delete', 'Delete 3', 'Delete Cut 2 only']
+limit-mirror-skip answer V 25080.096
+limit-mirror-skip quit 57789 exit 0 pgrep gone True
+limit-self-off open V 25080.096
+limit-self-off question? ['Delete Cut 1 together with Box 1?'] ['Delete', 'Delete 2']
+limit-self-off answer V 25070.957
+limit-self-off quit 58209 exit 0 pgrep gone True
+limit-pair-suppress open V 25080.096
+limit-pair-suppress question? ['Delete Cut 2 together with Box 2?'] ['Delete', 'Delete 2']
+limit-pair-suppress answer V 25070.957
+limit-pair-suppress quit 58668 exit 0 pgrep gone True
+limit-trikind open V 78407.743
+limit-trikind quit 59146 exit 0 pgrep gone True
+limit-sk-three quit 59328 exit 0 pgrep gone True
+limit-groups open V 78390.57
+limit-groups quit 59506 exit 0 pgrep gone True
+limit-groups-c open V 78339.17
+limit-groups-c quit 60092 exit 0 pgrep gone True
+limit-groups-sk quit 60407 exit 0 pgrep gone True
+limit-partial open V 157078.407
+limit-partial quit 60621 exit 0 pgrep gone True
+limit-outer open V 79195.28
+limit-outer quit 60932 exit 0 pgrep gone True
+limit-prefix-lost open V 79214.602
+limit-prefix-lost quit 61298 exit 0 pgrep gone True
+limit-prefix-said open V 79200.65
+limit-prefix-said quit 61463 exit 0 pgrep gone True
+limit-old-after open V 128000
+limit-old-after quit 61759 exit 0 pgrep gone True

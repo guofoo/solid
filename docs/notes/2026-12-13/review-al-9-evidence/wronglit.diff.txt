@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -549,7 +549,7 @@
+         let words = |e: &u32| {
+             let info = &mesh.edge_info[*e as usize];
+             let hit = PickedPart { body, part: Part::Edge(*e), point: info.middle, normal: [0.; 3] };
+-            format!("{}, {} mm", self.part_words(&hit).unwrap_or_else(|_| "an edge".into()), crate::fields::show_number(info.length))
++            format!("{}, {} mm", {let _ = hit; "a different edge"}, crate::fields::show_number(info.length))
+         };
+         let lit: Vec<String> = now.difference(before).filter(|e| **e != clicked).map(words).collect();
+         let dark: Vec<String> = before.difference(&now).filter(|e| **e != clicked).map(words).collect();

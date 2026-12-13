@@ -1,0 +1,77 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/fixhist/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.96s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 2 tests
+shortcut KeyQ, shift=false
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent' (185178019) panicked at app/src/sketch_tools/held_key_tests.rs:146:9:
+assertion `left == right` failed
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent ... FAILED
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyQ, shift=false
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Select: click a body to select it. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Select: click a body to select it"
+shortcut KeyW, shift=false
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyW, shift=false
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Move: drag an arrow, or drag the body over the ground. Alt turns snapping off"
+shortcut KeyE, shift=false
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyE, shift=false
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Rotate: drag a ring. Alt turns snapping off. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Rotate: drag a ring. Alt turns snapping off"
+shortcut KeyF, shift=false
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyF, shift=false
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Fit to view. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Fit to view"
+shortcut KeyQ, shift=true
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyQ, shift=true
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Select: click a body to select it. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Select: click a body to select it"
+shortcut KeyW, shift=true
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyW, shift=true
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Move: drag an arrow, or drag the body over the ground. Alt turns snapping off. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Move: drag an arrow, or drag the body over the ground. Alt turns snapping off"
+shortcut KeyE, shift=true
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyE, shift=true
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Rotate: drag a ring. Alt turns snapping off. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Rotate: drag a ring. Alt turns snapping off"
+shortcut KeyF, shift=true
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:74:5:
+assertion `left == right` failed: KeyF, shift=true
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Fit to view. The sketch key no longer applies"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Fit to view"
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text' (185178020) panicked at app/src/sketch_tools/held_key_tests.rs:105:5:
+[(KeyQ, false), (KeyW, false), (KeyE, false), (KeyF, false), (KeyQ, true), (KeyW, true), (KeyE, true), (KeyF, true)]
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text ... FAILED
+
+failures:
+
+failures:
+    sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent
+    sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 1.25s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+real 8.10
+user 8.18
+sys 0.87

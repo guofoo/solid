@@ -1,0 +1,91 @@
+diff --git a/crates/engine/src/sketch/solver.rs b/crates/engine/src/sketch/solver.rs
+index d854b215..bafca67c 100644
+--- a/crates/engine/src/sketch/solver.rs
++++ b/crates/engine/src/sketch/solver.rs
+@@ -290,12 +290,12 @@ impl Adapter {
+     ) -> Result<cad::Report, SolveError> {
+         if let Some(Handle::Round(r, None)) = holds.fillet.filter(|_| fast).and_then(|id| self.curves.get(&id)) {
+             if holds.sizes.is_empty() {
+-                if let Some(report) = round_sizes::try_size(&mut self.system, *r, options) { return Ok(report); }
++                if let Some(report) = round_sizes::try_size(&mut self.system, *r, options) { if std::env::var_os("TRACEAQ").is_some(){eprintln!("try_size");} return Ok(report); }
+             }
+         }
+         if holds.points.is_empty() && holds.sizes.is_empty() && holds.fillet.is_none() {
+             if fast {
+-                if let Some(report) = cartesian::solve(&mut self.system, options) { return Ok(report); }
++                if let Some(report) = cartesian::solve(&mut self.system, options) { if std::env::var_os("TRACEAQ").is_some(){eprintln!("cartesian");} return Ok(report); }
+             }
+             return Ok(self.system.counted(options));
+         }
+@@ -1025,7 +1025,7 @@ fn solve(
+     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>,
+ ) -> Result<Solved, SolveError> {
+     let _timer = crate::sketch_trace::span(if matches!(purpose, Purpose::Inspect) { "inspect" } else { "solve" });
+-    let result = solve_using(sketch, drag, purpose, holds, !crate::sketch_trace::reference());
++    if std::env::var_os("TRACEAQ").is_some(){eprintln!("call read={} edit={}",matches!(purpose,Purpose::ReadStored),matches!(purpose,Purpose::Edit(_)));} let result = solve_using(sketch, drag, purpose, holds, !crate::sketch_trace::reference());
+     if comparison::enabled() {
+         comparison::compare(sketch, drag, purpose, holds, &result, &solve_using(sketch, drag, purpose, holds, false));
+     }
+@@ -1061,7 +1061,7 @@ fn solve_using(
+             && matches!(purpose, Purpose::Inspect | Purpose::ReadStored | Purpose::ReadDirectedAngles)
+             && adapter.verify_pose(sketch, &rows).is_ok() =>
+         {
+-            let mut report = adapter.system.counted(&cad::Options { max_iterations: 0, ..options });
++            if std::env::var_os("TRACEAQ").is_some(){eprintln!("verified seed, general zero-step, fast={fast}");} let mut report = adapter.system.counted(&cad::Options { max_iterations: 0, ..options });
+             report.converged = true;
+             kept = true;
+             report
+diff --git a/crates/engine/src/sketch/solver/comparison.rs b/crates/engine/src/sketch/solver/comparison.rs
+index 83a3b90c..56c10d41 100644
+--- a/crates/engine/src/sketch/solver/comparison.rs
++++ b/crates/engine/src/sketch/solver/comparison.rs
+@@ -79,7 +79,7 @@ fn difference(
+ /// 3. what a file keeps is the same: for a solve whose pose is stored, the numbers stored after
+ ///    the engine's own passes (the settle, N-119) are the same bits on both paths.
+ fn geometry(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>, a: &Solved, b: &Solved) -> Option<String> {
+-    let legacy = matches!(purpose, Purpose::ReadDirectedAngles);
++    let aq=std::env::var("AQ").unwrap_or_default(); let legacy = matches!(purpose, Purpose::ReadDirectedAngles);
+     let Ok((adapter, _)) = build_system(sketch, legacy) else { return None };
+     let zero = accuracy::options(&adapter.system).tolerance * accuracy::scale(&adapter.system);
+     let miss = |s: &Solved| build_system(&posed(sketch, s), legacy).map_or(f64::INFINITY, |(adapter, _)| accuracy::miss(&adapter.system));
+@@ -97,12 +97,13 @@ fn geometry(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpo
+         (legacy || accuracy::miss(&adapter.system) <= crate::SMALLEST_LENGTH).then_some(crate::SMALLEST_LENGTH)
+     };
+     let purpose_name = match purpose { Purpose::Probe => "probe", Purpose::Inspect => "inspect", Purpose::Edit(_) => "edit", Purpose::ExplainRepeat(_) => "explain", Purpose::ReadStored => "open", Purpose::ReadDirectedAngles => "legacy open" };
++    let mut bad=a.clone();if aq=="miss" && !bad.radii.is_empty(){bad.radii[0].1+=0.1;}let a=&bad;
+     let (Some(allow_a), Some(allow_b)) = (allowance(a), allowance(b)) else {
+         let path = if allowance(a).is_none() { "fast" } else { "reference" };
+         return Some(format!("the {path} path does not hold its relations (miss {:e} mm; {purpose_name}, drag {drag:?}, holds {:?})",
+             miss(if path == "fast" { a } else { b }), holds.points));
+     };
+-    let bound = allow_a + allow_b;
++    let bound = if aq=="raw"{0.0}else{allow_a+allow_b};
+     if let Some(path) = std::env::var_os("SOLID_SKETCH_MARGIN_LOG") {
+         use std::io::Write;
+         let apart = a.points.iter().zip(&b.points).map(|((_, x), (_, y))| (x[0] - y[0]).hypot(x[1] - y[1]))
+@@ -125,6 +126,8 @@ fn geometry(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpo
+         // what "a file opened and saved is the same file" rests on.
+         Purpose::ReadStored | Purpose::ReadDirectedAngles => {
+             let (x, y) = (stored_numbers(sketch, a), stored_numbers(sketch, b));
++            let mut y=y;
++            if aq=="open" && !y.is_empty(){y[0]^=1;}
+             if x != y {
+                 return Some(format!("an open stores different numbers on the two paths: {:?}", differing(&x, &y)));
+             }
+@@ -143,7 +146,7 @@ fn geometry(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpo
+             // adapter's stop, the answers' own bound stands.
+             let floor = matches!((oa, ob), (SettleOutcome::Floor(_), SettleOutcome::Floor(_)));
+             let extent = build_system(&ga, false).map_or(1.0, |(adapter, _)| accuracy::scale(&adapter.system));
+-            let near = if floor { 2.0 * settle::FLOOR * extent } else { bound };
++            let near = if floor { 2.0 * settle::FLOOR * extent * if aq=="eighth"{0.125}else{1.0} } else { bound };
+             let apart = x.iter().zip(&y).map(|(&p, &q)| (f64::from_bits(p) - f64::from_bits(q)).abs()).fold(0f64, f64::max);
+             if let Some(path) = std::env::var_os("SOLID_SKETCH_STORED_LOG") {
+                 if x != y {
+@@ -158,6 +161,7 @@ fn geometry(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpo
+             let (taken, stored) = if crate::sketch_trace::reference() { (&gb, &y) } else { (&ga, &x) };
+             let reopened = solve_using(taken, None, Purpose::ReadStored, Holds::default(), !crate::sketch_trace::reference())
+                 .map(|solved| settled(taken, false, &[], solved));
++            let reopened=reopened.map(|mut r|{if aq=="reopen" && !r.points.is_empty(){r.points[0].1[0]=f64::from_bits(r.points[0].1[0].to_bits()^1);}r});
+             match reopened {
+                 Ok(r) if stored_numbers(taken, &r) == *stored => {}
+                 Ok(r) => return Some(format!("what an edit stored moves when opened again: {:?}", differing(stored, &stored_numbers(taken, &r)))),

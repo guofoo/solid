@@ -1,0 +1,12 @@
+
+thread 'tests::seam::the_window_asks_the_engine_for_pick_meaning' (186547464) panicked at app/src/tests/seam.rs:339:5:
+use an engine or document pick query:
+app/src/edge_edit.rs:550: .edge_info
+
+
+failures:
+    tests::seam::the_window_asks_the_engine_for_pick_meaning
+
+test result: FAILED. 1158 passed; 1 failed; 2 ignored; 0 measured; 72 filtered out; finished in 1502.61s
+
+error: test failed, to rerun pass `-p solid --bin solid`

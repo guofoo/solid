@@ -1,0 +1,17 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.69s
+     Running tests/aq2.rs (target/release/build/solid-model/c15366224d9eab4e/out/aq2-c15366224d9eab4e)
+
+running 1 test
+test cross ... CROSS f1c-0-input ok same=true None
+CROSS f1c-1-input refused This Solid document is damaged: item 1 Outline 1: A path needs at least three different corners.
+CROSS windows/old-flat0/flat0 ok same=true None
+CROSS windows/old-flat1/flat1 ok same=true None
+CROSS windows/old-flat2/flat2 ok same=true None
+CROSS crossing0 refused This Solid document is damaged: item 1 Outline 1: A path needs at least three different corners.
+CROSS crossing1 refused This Solid document is damaged: item 1 Outline 1: A path needs at least three different corners.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

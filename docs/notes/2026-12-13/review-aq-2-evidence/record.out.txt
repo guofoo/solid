@@ -1,0 +1,17 @@
+files 537 record changes 49
+537 original raw byte changes 83 moved points 425 in 72 unpaired points 0 max (1.0578224193206893e-07, 'docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid', (1, 4), [-8.430767516867255e-06, 1.182571465786895e-12], [-8.535451307389004e-06, -1.5203642655194126e-08])
+example (6.9114415975021106e-09, 'docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid', (1, 7), [80.62500000615536, 9.980449645709088], [80.6250000057234, 9.980449638811159])
+49 original raw byte changes 49 moved points 392 in 49 unpaired points 0 max (1.0578224193206893e-07, 'docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid', (1, 4), [-8.430767516867255e-06, 1.182571465786895e-12], [-8.535451307389004e-06, -1.5203642655194126e-08])
+example (6.9114415975021106e-09, 'docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid', (1, 7), [80.62500000615536, 9.980449645709088], [80.6250000057234, 9.980449638811159])
+537 tag raw byte changes 49 moved points 288 in 49 unpaired points 0 max (2.1706508728495454e-10, 'docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid', (1, 4), [-8.535236424268955e-06, -1.5172942543861486e-08], [-8.535451307389004e-06, -1.5203642655194126e-08])
+example None
+49 tag raw byte changes 49 moved points 288 in 49 unpaired points 0 max (2.1706508728495454e-10, 'docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid', (1, 4), [-8.535236424268955e-06, -1.5172942543861486e-08], [-8.535451307389004e-06, -1.5203642655194126e-08])
+example None
+537 tag head byte changes 0 moved points 0 in 0 unpaired points 0 max None
+example None
+49 tag head byte changes 0 moved points 0 in 0 unpaired points 0 max None
+example None
+1266 tag raw byte changes 112 moved points 2030 in 112 unpaired points 0 max (7.752863600870297e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid', (3, 135), [11.999999922471366, 76.95000000000286], [12.000000000000002, 76.94999999999999])
+example None
+1266 tag head byte changes 8 moved points 1056 in 8 unpaired points 0 max (7.752863600870297e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid', (3, 135), [11.999999922471366, 76.95000000000286], [12.000000000000002, 76.94999999999999])
+example None

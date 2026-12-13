@@ -1,0 +1,21 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review9-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.08s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 1 test
+expected rejection Fillet, [Rim, Whole], [Whole] taken away Whole is lost and not the first lost: no click or press takes it away
+REACHED Whole out=[false, true] added=0 lit=0 lost=1
+nonfirst: 1 states, 1 made and 0 not makeable ({}), 0 promises and clicks carried out, 0 faults
+expected rejection Chamfer, [Rim, Whole], [Whole] taken away Whole is lost and not the first lost: no click or press takes it away
+REACHED Whole out=[false, true] added=0 lit=0 lost=1
+nonfirst: 1 states, 1 made and 0 not makeable ({}), 0 promises and clicks carried out, 0 faults
+expected rejection Fillet, [Rim, Bottom], [Bottom] taken away Bottom is lost and not the first lost: no click or press takes it away
+REACHED Bottom out=[false, true] added=0 lit=0 lost=1
+nonfirst: 1 states, 1 made and 0 not makeable ({}), 0 promises and clicks carried out, 0 faults
+expected rejection Chamfer, [Rim, Bottom], [Bottom] taken away Bottom is lost and not the first lost: no click or press takes it away
+REACHED Bottom out=[false, true] added=0 lit=0 lost=1
+nonfirst: 1 states, 1 made and 0 not makeable ({}), 0 promises and clicks carried out, 0 faults
+test edge_edit::tests::promises::reached_two ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1233 filtered out; finished in 2.19s
+

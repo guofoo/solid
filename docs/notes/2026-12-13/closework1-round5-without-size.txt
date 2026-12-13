@@ -1,0 +1,41 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/fixhist/app)
+warning: unused variable: `text`
+   --> app/src/deferred_input.rs:446:43
+    |
+446 |             After::Event(Event::TextInput(text)) if drawing && false
+    |                                           ^^^^ help: if this is intentional, prefix it with an underscore: `_text`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.51s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 2 tests
+size starters "(+-.0123456789"
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::size_starters_without_a_key' (185191727) panicked at app/src/sketch_tools/held_key_tests.rs:130:9:
+assertion `left == right` failed: (
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. The sketch key no longer applies"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::size_starters_without_a_key ... FAILED
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_text' (185191728) panicked at app/src/sketch_tools/held_value_tests.rs:144:5:
+assertion `left == right` failed: Text
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Selected Sketch 2"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 21 paths, no closed outline. Selected Sketch 2. The sketch key no longer applies"
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_text ... FAILED
+
+failures:
+
+failures:
+    sketch_tools::relations::close_tests::worker::exits::held_exits::keys::size_starters_without_a_key
+    sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_text
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 0.20s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+real 8.74
+user 7.26
+sys 0.86

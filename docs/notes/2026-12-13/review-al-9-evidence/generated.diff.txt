@@ -1,0 +1,37 @@
+--- app/src/edge_edit/tests/promises.rs
++++ app/src/edge_edit/tests/promises.rs
+@@ -766,3 +766,34 @@
+ fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b() {
+     holds("three, Chamfer, b", table(false, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim, Kind::BottomLeft])));
+ }
++#[test]
++fn review_generate(){
++ use Kind::*;
++ let place=crate::tests::temp_place::TempPlace::new("review-generate");
++ for (label,shape,picks) in [
++  ("left",Shape::Three,vec![Left]),("right",Shape::Three,vec![Right]),
++  ("pair",Shape::Two,vec![Whole,Left,Right]),("quartet",Shape::Three,vec![Whole,Left,Middle,Right]),
++  ("rear",Shape::Three,vec![Whole,Bottom]),("both",Shape::Three,vec![Whole,Bottom,BottomLeft]),
++  ("mix",Shape::Three,vec![Rim,Whole]),("mixrev",Shape::Three,vec![Whole,Rim]),
++  ("mixrear",Shape::Three,vec![Rim,Bottom]),("justlost",Shape::Three,vec![Rim,Left]),
++  ("double",Shape::Two,vec![Whole,Whole]),("twice",Shape::Three,vec![Whole,Whole]),
++  ("spare",Shape::Three,vec![Whole,Left,Middle,Right,Rim]),("five",Shape::Four,vec![Left,Middle,Whole,Right,Fourth]),
++  ("six",Shape::Six,vec![Rim,Hole(1),Hole(2),Hole(3),Hole(4),Whole]),
++  ("second",Shape::Three,vec![Whole,Left,Right]),("dupall",Shape::Two,vec![Whole,Whole,Left,Right]),
++  ("dupleft",Shape::Two,vec![Whole,Whole,Left]),("other",Shape::Three,vec![Whole,Left,Middle,Right,Bottom]),
++ ]{
++  for round in [true,false]{
++   let (_cx,mut app)=widget_tree_without_a_window();let block=block_of(&mut app,shape);
++   let names:Vec<_>=picks.iter().map(|k|block.saved.iter().find(|p|p.0==*k).unwrap().clone()).collect();
++   let pts=names.iter().map(|p|p.1).collect();
++   let d=&mut app.s.doc;
++   let id=if round {d.fillet(block.cut,1.,pts)}else{d.chamfer(block.cut,1.,pts)}.unwrap();
++   d.set_pick_names(id,names.into_iter().map(|p|p.2).collect());
++   let file=format!("new-{label}{}.solid",if round{""}else{"-c"});
++   let path=place.join(&file);d.save(&path).unwrap();
++   let out=std::path::PathBuf::from(std::env::var("S").unwrap()).join("parts").join(file);
++   std::fs::copy(&path,&out).unwrap();
++   eprintln!("saved {:?}",out);
++  }
++ }
++}

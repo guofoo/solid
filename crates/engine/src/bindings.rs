@@ -175,29 +175,33 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
         if !own.is_empty() && candidates().all(|(_, p)| border(p).is_disjoint(&own)) {
             return Err(BuildError::missing_pick(format!(
                 "{} is gone: a cut or a change of size removed all of it. {split_help}", name.description,
-            )).with_feature(label));
+            )).with_feature(label).lost_as(crate::LostAs::Gone));
         }
     }
     if let Some(ask) = edge.filter(|_| name.faces.len() == 2 && name.corner_first().is_none()) {
-        use crate::edge_match::{find, Context, EdgeMatch};
+        use crate::edge_match::{find_pieces, Context, EdgeMatch};
         let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
         let cx = Context { same: &same, makers: ask.makers, at_end: ask.at_end,
             others: ask.others, near: None, whole: ask.whole, end_faces: ask.end_faces };
-        let found = find(names.clone(), name, &cx);
-        let words = match found {
+        // How it is lost is carried from here, where the match is decided, with a split's
+        // pieces (N-238, N-259): no caller reads it back from the words.
+        let (found, pieces) = find_pieces(names.clone(), name, &cx);
+        let (words, lost) = match found {
             EdgeMatch::Found(i) => {
                 *ask.unheld.borrow_mut() = crate::edge_match::unheld(name, i, &cx);
                 return Ok(i);
             }
-            EdgeMatch::Split => return Err(BuildError::split_pick(format!("{} {split_help}", found.words(&name.description).unwrap_or_default())).with_feature(label)),
-            other => other.words(&name.description).unwrap_or_default(),
+            EdgeMatch::Split => return Err(BuildError::split_pick(format!("{} {split_help}", found.words(&name.description).unwrap_or_default()))
+                .with_feature(label).lost_as(crate::LostAs::Split(pieces.into_iter().map(|e| e as u32).collect()))),
+            EdgeMatch::Changed => (found.words(&name.description).unwrap_or_default(), crate::LostAs::Changed),
+            other => (other.words(&name.description).unwrap_or_default(), crate::LostAs::Gone),
         };
-        return Err(BuildError::missing_pick(format!("{words} {split_help}")).with_feature(label));
+        return Err(BuildError::missing_pick(format!("{words} {split_help}")).with_feature(label).lost_as(lost));
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
-        BuildError::split_pick(format!("{} has split. {split_help}", name.description))
+        BuildError::split_pick(format!("{} has split. {split_help}", name.description)).lost_as(crate::LostAs::Split(Vec::new()))
     } else {
-        BuildError::missing_pick(format!("{} is gone. {split_help}", name.description))
+        BuildError::missing_pick(format!("{} is gone. {split_help}", name.description)).lost_as(crate::LostAs::Gone)
     };
     Err(reason.with_feature(label))
 }
@@ -311,7 +315,7 @@ impl Mesh {
         self.unique_edge_name(edge,self.edge_names.get(edge)?.as_ref()?)
     }
 
-    fn edge_candidates(&self) -> impl Iterator<Item=(usize,&PickName)> + Clone {
+    pub(crate) fn edge_candidates(&self) -> impl Iterator<Item=(usize,&PickName)> + Clone {
         self.edge_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?)))
 
     }

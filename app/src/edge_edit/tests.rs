@@ -1402,3 +1402,352 @@ fn a_failed_chamfer_says_in_edges_only_the_length_and_a_built_one_that_it_is_bev
     }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
+
+/// Review AL's second read, finding 2, and the architect's ruling (N-214): an edge found by
+/// several stored picks carries every unheld end of those picks. The two-circle block, the two
+/// outer pieces of its top front edge picked (left, then right, or right, then left); the right
+/// circle moved to (20, 0), into the block, and the left deleted: both picks are found as the
+/// whole 100 mm edge, the left with its end face gone, the right ending elsewhere (its circle's
+/// wall is still made). Edges counts the one edge by the row caption's precedence, "ending
+/// elsewhere", and says each sentence once: the same words as the row's own notice, in either
+/// order of the picks, for a Fillet and a Chamfer. The volume by hand: the block, less the
+/// moved circle's half in it, 500 pi, less a 1 mm round, 100 (1 - pi / 4), or bevel, 50, along
+/// the 100 mm.
+#[test]
+fn an_edge_found_from_two_picks_carries_both_kinds_of_end_in_either_order() {
+    use solid_model::CombineMode;
+    let mut faults = vec![];
+    for (row, round) in [("Fillet 1", true), ("Chamfer 1", false)] {
+        let mut kinds = Vec::new();
+        for gone_first in [true, false] {
+            let cell = format!("{row}, the {} pick first", if gone_first { "deleted circle's" } else { "moved circle's" });
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let d = &mut app.s.doc;
+            let s1 = d.add_sketch(solid_engine::Plane::Xy);
+            d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+            let e1 = d.extrude(s1, 20.).unwrap();
+            let s2 = d.add_sketch(solid_engine::Plane::Xy);
+            for x in [-20., 20.] { d.sketch_add(s2, solid_engine::Outline::Circle { center: [x, -20.], radius: 5. }).unwrap(); }
+            let e2 = d.extrude(s2, 40.).unwrap();
+            let cut = d.combine(CombineMode::Cut, &[e1, e2]).unwrap();
+            let mut points = vec![[-40., -20., 20.], [40., -20., 20.]];
+            if !gone_first { points.reverse(); }
+            let mesh = exact_input(&mut app, cut);
+            let names: Vec<_> = points.iter().map(|&p| mesh.edge_name(mesh.edge_at(p).unwrap() as usize)).collect();
+            let f = if round { app.s.doc.fillet(cut, 1., points) } else { app.s.doc.chamfer(cut, 1., points) }.unwrap();
+            app.s.doc.set_pick_names(f, names);
+            let g = app.s.doc.sketch_geometry(s2).unwrap();
+            let circles: Vec<_> = g.curves.iter().filter_map(|(id, c)| match c {
+                solid_engine::Curve::Circle { center, .. } => g.points.iter().find(|p| p.0 == *center).map(|p| (*id, *center, p.1[0])),
+                _ => None,
+            }).collect();
+            for &(id, centre, x) in &circles {
+                if x > 0. { app.s.doc.sketch_move_point(s2, centre, [x, 0.]).unwrap(); } else { app.s.doc.sketch_remove_curve(s2, id).unwrap(); }
+            }
+            exact_input(&mut app, cut);
+            let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).unwrap();
+            let by_hand = 80000. - 500. * PI - if round { 100. * (1. - PI / 4.) } else { 50. };
+            if (part.volume - by_hand).abs() > 1e-3 { faults.push(format!("{cell}: {}, by hand {by_hand}", part.volume)); }
+            app.s.accept_body(f, Ok(part));
+            // The row's notice, as its panel says it: both sentences, then the door.
+            let notice = app.s.combination_notice(f).unwrap_or_default();
+            let door = ". Open Edges and press Return to keep it as it is now";
+            let Some(sentences) = notice.strip_suffix(door) else { faults.push(format!("{cell}: the row says {notice:?}")); continue };
+            if sentences.matches("no longer ends at").count() != 1 || sentences.matches("and that face is gone").count() != 1 {
+                faults.push(format!("{cell}: the row says {notice:?}"));
+            }
+            app.s.set_input_rows(vec![f]);
+            app.command(&mut cx, Command::EditEdges);
+            let (lit, counted, entered) = (app.s.inputs().parts().len(), count(&app, &cx), status(&app, &cx));
+            if lit != 1 || counted != "1 edge, 1 ending elsewhere" { faults.push(format!("{cell}: Edges lights {lit}, counts {counted:?}")); }
+            let expected = format!("{row}: {sentences}; Return keeps it as it is now. {row}: 1 edge. Click an edge");
+            if !entered.starts_with(&expected) { faults.push(format!("{cell}: Edges says {entered:?}, not {expected:?}")); }
+            let mut said: Vec<_> = sentences.split(". The edge ").map(|s| s.trim_start_matches("The edge ").to_owned()).collect();
+            said.sort();
+            kinds.push((counted, said));
+        }
+        if kinds.len() == 2 && kinds[0] != kinds[1] { faults.push(format!("{row}: the two orders differ: {kinds:?}")); }
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// The block of review AL's kinds of end: 100 x 40 x 20 (Sketch 1, Extrude 1), less Extrude 2's
+/// circles of radius 5 at `circles` (Sketch 2, one Cut), with a 1 mm Fillet or Chamfer on the
+/// edges at `points`, each named from the build. Returns the Cut, Sketch 2 and the row.
+fn kinds_block(app: &mut App, circles: &[[f64; 2]], points: &[[f64; 3]], round: bool) -> (ItemId, ItemId, ItemId) {
+    use solid_model::CombineMode;
+    let d = &mut app.s.doc;
+    let s1 = d.add_sketch(solid_engine::Plane::Xy);
+    d.sketch_add(s1, solid_engine::Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let s2 = d.add_sketch(solid_engine::Plane::Xy);
+    for &center in circles { d.sketch_add(s2, solid_engine::Outline::Circle { center, radius: 5. }).unwrap(); }
+    let e2 = d.extrude(s2, 40.).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[e1, e2]).unwrap();
+    let mesh = exact_input(app, cut);
+    let names: Vec<_> = points.iter().map(|&p| mesh.edge_name(mesh.edge_at(p).unwrap() as usize)).collect();
+    assert!(names.iter().all(Option::is_some), "{names:?}");
+    let f = if round { app.s.doc.fillet(cut, 1., points.to_vec()) } else { app.s.doc.chamfer(cut, 1., points.to_vec()) }.unwrap();
+    app.s.doc.set_pick_names(f, names);
+    (cut, s2, f)
+}
+
+/// The circle of Sketch 2 whose centre is at `at`.
+fn circle_of(doc: &solid_model::Document, s2: ItemId, at: [f64; 2]) -> (u32, u32) {
+    let g = doc.sketch_geometry(s2).unwrap();
+    g.curves.iter().find_map(|(id, c)| match c {
+        solid_engine::Curve::Circle { center, .. } if g.points.iter().any(|p| p.0 == *center && p.1 == at) => Some((*id, *center)),
+        _ => None,
+    }).unwrap()
+}
+
+/// The guard that no sentence of one place stands twice (review AL's fifth read, N-254), the
+/// application's own test (`tests::status`) over any text a table reads: a row's notice, its
+/// panel, a status. What it finds is the cell's fault. Each place it reads is printed, "said
+/// once: {cell}: {place}", so a run counts the cells it ran over.
+pub(super) fn said_once(cell: &str, place: &str, text: &str, faults: &mut Vec<String>) {
+    eprintln!("said once: {cell}: {place}");
+    if let Some(twice) = crate::tests::status::said_twice(text) { faults.push(format!("{cell}: {place} says {twice:?} twice: {text:?}")); }
+}
+
+/// One cell of the table of edges found from several picks: the part made, its changes, then
+/// the row's notice, its panel and Edges' status each said against `sentences`, each sentence
+/// exactly once; the counts; the volume by hand; then Return, the receipt, the file written,
+/// its reopening, and the row plain after it.
+#[allow(clippy::too_many_arguments)]
+fn edges_cell(cell: &str, circles: &[[f64; 2]], points: &[[f64; 3]], round: bool, deleted: &[[f64; 2]], moved: &[([f64; 2], [f64; 2])],
+    sentences: &[String], counted: &str, edges: usize, by_hand: f64, tolerance: f64, faults: &mut Vec<String>) {
+    let (cx, mut app) = widget_tree_without_a_window();
+    let (cut, s2, f) = kinds_block(&mut app, circles, points, round);
+    for &(from, to) in moved { let (_, centre) = circle_of(&app.s.doc, s2, from); app.s.doc.sketch_move_point(s2, centre, to).unwrap(); }
+    for &at in deleted { let (id, _) = circle_of(&app.s.doc, s2, at); app.s.doc.sketch_remove_curve(s2, id).unwrap(); }
+    edges_cell_on(cell, cx, app, cut, f, sentences, counted, edges, by_hand, tolerance, faults);
+}
+
+/// [`edges_cell`] on a document made already: `f` the Fillet or Chamfer on the body `cut`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn edges_cell_on(cell: &str, mut cx: Cx, mut app: App, cut: ItemId, f: ItemId, sentences: &[String], counted: &str, edges: usize,
+    by_hand: f64, tolerance: f64, faults: &mut Vec<String>) {
+    exact_input(&mut app, cut);
+    let part = match MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()) {
+        Ok(part) => part,
+        Err(e) => { faults.push(format!("{cell}: the row fails: {}", e.message)); return; }
+    };
+    if (part.volume - by_hand).abs() > tolerance { faults.push(format!("{cell}: {}, by hand {by_hand}", part.volume)); }
+    let before = part.volume;
+    app.s.accept_body(f, Ok(part));
+    let row = app.s.doc.item(f).unwrap().name.clone();
+    let door = ". Open Edges and press Return to keep it as it is now";
+    let said = sentences.join(". ");
+    let once = |text: &str, place: &str, faults: &mut Vec<String>| {
+        for s in sentences { if text.matches(s.as_str()).count() != 1 { faults.push(format!("{cell}: {place} says {s:?} {} times: {text:?}", text.matches(s.as_str()).count())); } }
+    };
+    // The row's notice and its panel.
+    let notes = app.s.row_notes(f).map(|(_, words)| words).unwrap_or_default();
+    if notes != format!("{said}{door}") { faults.push(format!("{cell}: the row says {notes:?}, not {:?}", format!("{said}{door}"))); }
+    once(&notes, "the row", faults);
+    said_once(cell, "the row's notice", &notes, faults);
+    let panel = app.s.combination_notice(f).unwrap_or_default();
+    if panel != format!("{said}{door}") { faults.push(format!("{cell}: the panel says {panel:?}")); }
+    once(&panel, "the panel", faults);
+    said_once(cell, "the panel", &panel, faults);
+    // The row selected: the status says each sentence once, under the application's own guard
+    // against a repeated sentence (`tests::status`), whose panic is this cell's fault.
+    let picked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        app.command(&mut cx, Command::Pick(Some(f), false));
+        status(&app, &cx)
+    }));
+    match picked {
+        Ok(selected) => { once(&selected, "the selection's status", faults); said_once(cell, "the selection's status", &selected, faults); }
+        Err(e) => faults.push(format!("{cell}: selected, the status repeats a sentence: {:?}",
+            e.downcast_ref::<String>().map(String::as_str).unwrap_or("(no message)").chars().take(160).collect::<String>())),
+    }
+    // Edges.
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    let (lit, count_words, entered) = (app.s.inputs().parts().len(), count(&app, &cx), status(&app, &cx));
+    if lit != edges || count_words != counted { faults.push(format!("{cell}: Edges lights {lit}, counts {count_words:?}, not {edges} and {counted:?}")); }
+    let expected = format!("{row}: {said}; Return keeps it as it is now. {row}: {}. Click an edge", if edges == 1 { "1 edge".into() } else { format!("{edges} edges") });
+    if !entered.starts_with(&expected) { faults.push(format!("{cell}: Edges says {entered:?}, not {expected:?}")); }
+    once(&entered, "Edges", faults);
+    said_once(cell, "Edges", &entered, faults);
+    // Return: one name for each edge, the edge's own as it is now, in the file and on reopening.
+    finish_with_round(&mut app, &mut cx);
+    answered(&mut app, &mut cx);
+    let receipt = status(&app, &cx);
+    let has = if edges == 1 { "1 edge".into() } else { format!("{edges} edges") };
+    if !receipt.starts_with(&format!("{row} now has {has}")) { faults.push(format!("{cell}: the receipt {receipt:?}")); }
+    if failed_in_round(&mut app, &mut cx, f) { faults.push(format!("{cell}: {row} fails after Return")); }
+    let written = app.s.doc.finish_edges(f).unwrap().names;
+    let mesh = exact_input(&mut app, cut);
+    if written.len() != edges || written.iter().any(|n| n.as_ref().is_none_or(|n| mesh.unheld_end(n, &[]).is_some())) {
+        faults.push(format!("{cell}: the file holds {written:?}"));
+    }
+    let again = reopened(&app.s.doc);
+    if again.finish_edges(f).unwrap().names != written || again.to_json() != app.s.doc.to_json() { faults.push(format!("{cell}: reopened, it differs")); }
+    if let Some(notes) = app.s.row_notes(f) { faults.push(format!("{cell}: after Return the row says {notes:?}")); }
+    let after = volume(&app.s.doc, f);
+    if (after - before).abs() > 1e-3 { faults.push(format!("{cell}: {after} after Return, {before} before")); }
+    eprintln!("{cell}: {entered:?}; {count_words}; {before:.3} mm3");
+}
+
+/// Review AL's third read, finding 2, and the ruling (N-223): one merged record of an edge's
+/// unheld ends, the faces it no longer ends at and the gone faces each once, and one model
+/// function that says it, for the row's notice, its panel and Edges. Generated from the lists:
+/// picks found as one edge (1, 2, 3); the kinds of end (ending elsewhere, end face gone, both;
+/// for three, the reviewer's overlap: the outer picks one kind each and the middle both); the
+/// order of the picks; Fillet and Chamfer. The block's top front edge is in three pieces
+/// between the circles at x -20 and 20 (left, middle, right); the right circle is moved to
+/// (20, 0), inside the block, and the left deleted, as each cell needs (a third circle stays
+/// wholly inside at (0, 5)). The volume by hand:
+/// 80000, less 250 pi for each circle half on the front line and 500 pi for one wholly inside,
+/// less the 1 mm round, 1 - pi / 4 a mm, or bevel, 0.5 a mm, along the edge (an end on a
+/// circle's wall is about 0.002 mm3 off a square end for the round, 0.01 for the bevel).
+#[test]
+fn an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row() {
+    let (l, m, r) = ([-40., -20., 20.], [0., -20., 20.], [40., -20., 20.]);
+    let (left, right) = ([-20., -20.], [20., -20.]);
+    let subject = "The edge Extrude 1 edge (Line 1 / end)";
+    let mut faults = vec![];
+    let mut cells = 0;
+    for round in [true, false] {
+        let (done, per_mm, end_off) = if round { ("rounded", 1. - PI / 4., 0.005) } else { ("bevelled", 0.5, 0.02) };
+        // The faces it no longer ends at, each once, in the order of the picks that say them.
+        let elsewhere = |len: u32, circles: &[u32]| {
+            let at: Vec<String> = circles.iter().map(|c| format!("the side of Extrude 2 along Circle {c}")).collect();
+            format!("{subject} no longer ends at {} where it was picked; it is {done} from end to end, {len} mm", at.join(" and "))
+        };
+        let gone = |len: u32| format!("{subject} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is {done} from end to end, {len} mm now");
+        let inside = |c: [f64; 2]| (c, [c[0], 0.]);
+        // (picks, kind, picked, circles deleted, circles moved inside, the edge's length, the
+        // circles whose walls it no longer ends at, in the picks' order, whether it ended at a
+        // deleted one, circles cut whole, circles cut half). The edge runs to a block's end or to
+        // a circle's wall: 100 or 65 mm. The middle piece alone with one kind is refused (N-151),
+        // so a pair with one kind is the outer two.
+        for (n, kind, picked, deleted, moved, len, elsewhere_at, was_gone, whole_holes, half_holes) in [
+            (1, "ending elsewhere", vec![r], vec![left], vec![inside(right)], 100, vec![2], false, 1., 0.),
+            (1, "end face gone", vec![l], vec![left], vec![], 65, vec![], true, 0., 1.),
+            (1, "both", vec![m], vec![left], vec![inside(right)], 100, vec![2], true, 1., 0.),
+            (2, "ending elsewhere", vec![l, r], vec![], vec![inside(left), inside(right)], 100, vec![1, 2], false, 2., 0.),
+            (2, "end face gone", vec![l, r], vec![left, right], vec![], 100, vec![], true, 0., 0.),
+            (2, "both", vec![l, r], vec![left], vec![inside(right)], 100, vec![2], true, 1., 0.),
+            (3, "the overlap", vec![l, m, r], vec![left], vec![inside(right)], 100, vec![2], true, 1., 0.),
+        ] {
+            for reversed in if n == 1 { vec![false] } else { vec![false, true] } {
+                let mut points = picked.clone();
+                let mut circles = elsewhere_at.clone();
+                if reversed { points.reverse(); circles.reverse(); }
+                let cell = format!("{}, {n} pick{}, {kind}{}", if round { "Fillet" } else { "Chamfer" }, if n == 1 { "" } else { "s" },
+                    if reversed { ", reversed" } else { "" });
+                // One record: the faces it no longer ends at first, then the gone ones.
+                let mut sentences = vec![];
+                if !circles.is_empty() { sentences.push(elsewhere(len, &circles)); }
+                if was_gone { sentences.push(gone(len)); }
+                let counted = if !circles.is_empty() { "1 edge, 1 ending elsewhere" } else { "1 edge, 1 whose end face is gone" };
+                // A third circle, wholly inside the block at (0, 5), keeps Sketch 2 a profile when
+                // both on the front line are deleted.
+                let by_hand = 80000. - (whole_holes + 1.) * 500. * PI - half_holes * 250. * PI - len as f64 * per_mm;
+                edges_cell(&cell, &[left, right, [0., 5.]], &points, round, &deleted, &moved,
+                    &sentences, counted, 1, by_hand, if len == 100 { 1e-3 } else { end_off }, &mut faults);
+                cells += 1;
+            }
+        }
+    }
+    assert_eq!(cells, 22);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// The reviewer's other parts of finding 2, made here as `kinds.rs` makes them: `held`, the
+/// overlap's two outer picks and the top back edge, held, on a Chamfer (two edges, one ending
+/// elsewhere; 80000 - 500 pi - 2 x 50 = 78329.204); `opposite`, a third circle at (0, 20) on
+/// the back line, the outer pieces of the top front and the top back edges picked, reversed,
+/// both front circles deleted and the back one moved to (0, 0), on a Fillet (two edges, one of
+/// each kind; 80000 - 500 pi - 2 x 100 (1 - pi / 4) = 78386.283); `tricap`, the overlap with
+/// three more parts, each a Union of two 10 mm cubes apart, whose notices with the Fillet's are
+/// more than the three said (one Fillet edge after Return, and the three Unions).
+#[test]
+fn the_reviewers_held_opposite_and_tricap_say_each_end_once() {
+    let mut faults = vec![];
+    let front = "The edge Extrude 1 edge (Line 1 / end)";
+    let back = "The edge Extrude 1 edge (Line 3 / end)";
+    // held
+    let sentences = [
+        format!("{front} no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is bevelled from end to end, 100 mm"),
+        format!("{front} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now"),
+    ];
+    edges_cell("held", &[[-20., -20.], [20., -20.]], &[[-40., -20., 20.], [40., -20., 20.], [0., 20., 20.]], false, &[[-20., -20.]],
+        &[([20., -20.], [20., 0.])], &sentences, "2 edges, 1 ending elsewhere", 2, 80000. - 500. * PI - 100., 1e-3, &mut faults);
+    // opposite
+    let sentences = [
+        format!("{back} no longer ends at the side of Extrude 2 along Circle 3 where it was picked; it is rounded from end to end, 100 mm"),
+        format!("{front} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"),
+    ];
+    let mut points = vec![[-40., -20., 20.], [40., -20., 20.], [-40., 20., 20.], [40., 20., 20.]];
+    points.reverse();
+    edges_cell("opposite", &[[-20., -20.], [20., -20.], [0., 20.]], &points, true, &[[-20., -20.], [20., -20.]], &[([0., 20.], [0., 0.])],
+        &sentences, "2 edges, 1 ending elsewhere, 1 whose end face is gone", 2, 80000. - 500. * PI - 200. * (1. - PI / 4.), 1e-3, &mut faults);
+    // tricap
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let (cut, s2, f) = kinds_block(&mut app, &[[-20., -20.], [20., -20.]], &[[-40., -20., 20.], [0., -20., 20.], [40., -20., 20.]], true);
+    let (_, centre) = circle_of(&app.s.doc, s2, [20., -20.]);
+    app.s.doc.sketch_move_point(s2, centre, [20., 0.]).unwrap();
+    let (id, _) = circle_of(&app.s.doc, s2, [-20., -20.]);
+    app.s.doc.sketch_remove_curve(s2, id).unwrap();
+    let mut unions = vec![];
+    for k in 0..3 {
+        let cubes: Vec<_> = [0., 60.].iter().map(|&x| {
+            let c = app.s.doc.add(ShapeKind::Box);
+            app.s.doc.set_shape(c, solid_model::Shape::Box { width: 10., height: 10., depth: 10. });
+            app.s.doc.set_position(c, [x, 0., 300. + k as f64 * 40.]);
+            c
+        }).collect();
+        unions.push(app.s.doc.combine(solid_model::CombineMode::Union, &cubes).unwrap());
+    }
+    exact_input(&mut app, cut);
+    for &u in &unions { exact_input(&mut app, u); }
+    let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).unwrap();
+    let by_hand = 80000. - 500. * PI - 100. * (1. - PI / 4.);
+    if (part.volume - by_hand).abs() > 1e-3 { faults.push(format!("tricap: {}, by hand {by_hand}", part.volume)); }
+    app.s.accept_body(f, Ok(part));
+    let sentences = [
+        format!("{front} no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm"),
+        format!("{front} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"),
+    ];
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    let entered = status(&app, &cx);
+    for s in &sentences { if entered.matches(s.as_str()).count() != 1 { faults.push(format!("tricap: Edges says {s:?} {} times: {entered:?}", entered.matches(s.as_str()).count())); } }
+    if count(&app, &cx) != "1 edge, 1 ending elsewhere" { faults.push(format!("tricap: counts {:?}", count(&app, &cx))); }
+    finish_with_round(&mut app, &mut cx);
+    answered(&mut app, &mut cx);
+    if failed_in_round(&mut app, &mut cx, f) { faults.push("tricap: the Fillet fails after Return".into()); }
+    let written = reopened(&app.s.doc).finish_edges(f).unwrap().names;
+    if written.len() != 1 || unions.iter().any(|&u| app.s.doc.item(u).is_none()) { faults.push(format!("tricap: after Return {written:?}")); }
+    eprintln!("tricap: {entered:?}");
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// Review AL's third read, finding 4, and the ruling (N-223): the window's own caller of a lost
+/// edge's words. The block's row named "the edge"; the middle piece of the top front edge
+/// picked, the left circle deleted, so the pick's ends are refused (N-151) and it is lost:
+/// Edges' status names the block's row as written, after the sentence's own start. With the
+/// raw words passed (the old caller) it said "1 lost. the edge edge (Line 1 / end)".
+#[test]
+fn edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let (cut, s2, f) = kinds_block(&mut app, &[[-20., -20.], [20., -20.]], &[[0., -20., 20.]], true);
+    let block = app.s.doc.items().iter().find(|i| i.name == "Extrude 1").unwrap().id;
+    app.s.doc.rename_row(block, "the edge").unwrap();
+    let (id, _) = circle_of(&app.s.doc, s2, [-20., -20.]);
+    app.s.doc.sketch_remove_curve(s2, id).unwrap();
+    exact_input(&mut app, cut);
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    let entered = status(&app, &cx);
+    let expected = "Fillet 1: 1 edge, 1 lost. The edge the edge edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out.";
+    assert!(entered.starts_with(expected), "{entered:?}, not {expected:?}");
+}
+
+mod unheld;
+mod split;
+mod promises;

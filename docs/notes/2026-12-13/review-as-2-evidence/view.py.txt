@@ -1,0 +1,68 @@
+from drive import *
+def rect(z):return tuple(map(int,re.search(r'(-?\d+),(-?\d+) (\d+)x(\d+)',z).groups()))
+def canvas(w):return rect(w.rc('ui find role=canvas'))
+def status(w):
+ s=w.rc('ui find path=status')
+ return (s.split('static_text "',1)[1].rsplit('"',1)[0],rect(s) if 'offscreen' not in s else (0,0,0,0))
+def settle(w):w.rc('settled')
+def click(w,p):w.rc(f'click x={p[0]} y={p[1]} wait=1');settle(w)
+def move(w,p):w.rc(f'move x={p[0]} y={p[1]} wait=1');settle(w);return status(w)
+def rename(w,current,n):
+ row(w,current[:25]);z=w.rc('ui find role=text_field nth=0')
+ assert z.startswith('#'),z
+ result=w.rc('ui','type','node='+z.split()[0][1:],'t='+n,'from=0','to='+str(len(current)))
+ assert result.startswith('handled'),result
+ w.key('ReturnKey');ready(w);settle(w)
+ text,r=status(w);assert text=='Renamed to '+n,(text,n)
+ return n
+def scroll(w,p,d):w.rc(f'mouse k=scroll x={p[0]} y={p[1]} dy={d} wait=1');settle(w)
+def operate(w,W,H):
+ def snap(n):w.snap('v'+str(W)+'-'+n)
+ size(w,W,H);w.wait('Opened ');row(w,'Box 1');w.wait('240000');w.press('Iso');w.press('Fit')
+ x,y,b,h=v=canvas(w);p=(x+b//2,y+h//2);ey=y+h-8
+ for zoom in [-600,-180,410,-600]:
+  scroll(w,p,zoom);w.press('Fillet');edge=None
+  for xi in range(x+4,min(x+b-6,W-411),4):
+   s=move(w,(xi,ey))[0];m=re.search(r'Under the pointer: Box 1 (edge \([^)]*\))',s)
+   if m:edge=(xi+1,ey);ename=m[1];break
+  w.key('Escape');move(w,p)
+  if edge:break
+  snap('noedge'+str(zoom))
+ assert edge
+ print('view, edge, centre',v,edge,ename,p)
+ name='Box 1'
+ for count,words in enumerate([1,18 if W==1320 else 10,32 if W==1320 else 17,65]):
+  for site,at in [('middle',p),('strip',edge)]:
+   name=rename(w,name,' '.join(['Mounting']*words)+' '+site)
+   text,r=status(w);lines=round(r[-1]/19.3)
+   print('picks',count,site,len(name),lines,r,canvas(w))
+   if site=='strip':snap('pre'+str(count))
+   click(w,at);ready(w)
+   said=status(w)[0];want='Selected the front of '+name if at==p else 'Selected '+name+' '+ename
+   print('selected',said==want,canvas(w)==v,said[:23],said[-33:])
+   if said!=want or status(w)[1][2]==0:snap('wrong'+str(count)+site)
+ name=rename(w,name,' '.join(['Mounting']*(30 if W==1320 else 12)))
+ row(w,'Mounting');w.press('Fillet')
+ a=move(w,edge);snap('tip')
+ a2=move(w,edge);off=move(w,(edge[0]+40,ey));back=move(w,edge)
+ print('move',a==a2==back,off[0][:58],a[1],off[1],canvas(w))
+ click(w,edge);snap('picked');w.key('Escape');move(w,p);snap('clear')
+ name=rename(w,name,' '.join(['Mounting']*(30 if W==1320 else 17))+' wheel')
+ snap('wheel0');scroll(w,edge,120);snap('wheel1')
+ for k,dx,dy in [('down',0,0),('move',-26,-22),('move',-86,-58),('up',-86,-58)]:print(w.rc(f'mouse k={k} x={edge[0]+dx} y={ey+dy} wait=1'))
+ settle(w);snap('orbit')
+ name=rename(w,name,' '.join(['Mounting']*(30 if W==1320 else 17))+' menu')
+ print(w.rc(f'click x={edge[0]} y={ey} b=1 wait=1'));settle(w);snap('menu');w.key('Escape')
+ name=rename(w,name,' '.join(['Mounting']*65))
+ size(w,640,700);snap('65at640');size(w,W,H)
+ name=rename(w,name,' '.join(['Mounting']*300)+' END');snap('300');print('max',len(name),status(w)[1],v)
+ w.press('New');settle(w);snap('dialog');w.key('Escape')
+def box(i):return dict(id=i,name=f'Box {i}',position=[(i-1)*120,0,0],rotation=[0,0,0],color=[138,160,186],visible=True,shape=dict(type='box',width=100.,height=60.,depth=40.))
+def writeboxes(n,k): (D/(n+'.solid')).write_text(json.dumps(dict(format='solid-document',version=10,units='mm',next_id=k+1,items=[box(i+1) for i in range(k)])))
+if __name__=='__main__':
+ import traceback
+ for W,H in [(1320,820),(900,700)]:
+  key='box'+str(W);writeboxes(key,1)
+  with Win(key) as w:
+   try:operate(w,W,H)
+   except Exception: traceback.print_exc();w.snap('stop'+str(W))

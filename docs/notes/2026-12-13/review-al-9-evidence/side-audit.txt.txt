@@ -1,0 +1,120 @@
+side-head-both-Kc [0,0,2] [0,0] diff 78429.204 K?:3-2/18 c-:2-2/0
+side-head-both-Kcc [0,0,2] [0,0,2] same 78429.204 K?:3-2/18 c-:2-2/0 cP:3-2/18
+side-head-both-aKc [0,0,2] [0,2] diff 78429.204 aR:3-1/36 K?:3-1/36 c-:2-1/18
+side-head-both-aKcm [0,0,2] [2,2] diff 78419.54 aR:3-1/36 K?:3-1/36 c-:2-1/18 mR:2-0/45
+side-head-double-a [0,0] [2,2] diff 77624.49 aR:2-0/90
+side-head-double-aa [0,0] [0] diff 77643.806 aR:2-0/90 a-:1-1/0
+side-head-double-ac [0,0] [2] diff 77632 aR:2-0/90 c-:1-0/55
+side-head-double-c [0,0] [2,2] diff 77624.49 cR:2-0/90
+side-head-dupall-a [0,0,2,2] [2] diff 77636.29 aW:1-0/35
+side-head-dupall-aa [0,0,2,2] [2,2] diff 77624.49 aW:1-0/35 aP:2-0/90
+side-head-dupall-c [0,0,2,2] [2] diff 77632 cW:1-0/55
+side-head-dupleft-a [0,0,2] [0,0] diff 77643.806 a-:2-2/0
+side-head-dupleft-aa [0,0,2] [2,2] diff 77624.49 a-:2-2/0 aP:2-0/90
+side-head-dupleft-c [0,0,2] [2] diff 77632 c-:1-0/55
+side-head-five-b [2,2,0,2,2] [2,2,2] diff 77634.57 bW:3-0/43
+side-head-five-ba [2,2,0,2,2] [2,2] diff 77638.44 bW:3-0/43 a-:2-0/25
+side-head-five-i [2,2,0,2,2] [2,2,2] diff 77630.92 iW:3-0/60
+side-head-five-ii [2,2,0,2,2] [2,2,2,2] diff 77628.77 iW:3-0/60 iP:4-0/70
+side-head-justlost-a [0,2] [0] diff 78429.204 a-:1-1/0
+side-head-justlost-aa [0,2] [0,2] same 78429.204 a-:1-1/0 aP:2-1/18
+side-head-justlost-at [0,2] [0] diff 78429.204 a-:1-1/0 t!:1-1/0
+side-head-justlost-ta [0,2] [2] diff 78425.34 tT:1-0/18 a!:1-0/18
+side-head-left-a [2] [2] same 78425.34 a!:1-0/18
+side-head-left-b [2] [2,2] diff 78419.54 b+:2-0/45
+side-head-left-ba [2] [2] diff 78423.41 b+:2-0/45 a-:1-0/27
+side-head-mix-a [0,0] [0,2] diff 78429.204 aR:2-1/18
+side-head-mix-aa [0,0] [0] diff 78429.204 aR:2-1/18 a-:1-1/0
+side-head-mix-aat [0,0] [0] diff 78429.204 aR:2-1/18 a-:1-1/0 t!:1-1/0
+side-head-mix-b [0,0] [0,2] diff 78429.204 bR:2-1/27
+side-head-mix-bb [0,0] [0] diff 78429.204 bR:2-1/27 b-:1-1/0
+side-head-mix-t [0,0] [0] diff 78429.204 tT:1-1/0
+side-head-mixrear-Km [0,0] [0,2] diff 78429.204 K?:2-2/0 mR:2-1/27
+side-head-mixrear-Kmm [0,0] [0] diff 78429.204 K?:2-2/0 mR:2-1/27 m-:1-1/0
+side-head-mixrear-t [0,0] [0] diff 78429.204 tT:1-1/0
+side-head-mixrev-a [0,0] [0,2] diff 78429.204 aR:2-1/18
+side-head-mixrev-aa [0,0] [0] diff 78429.204 aR:2-1/18 a-:1-1/0
+side-head-mixrev-t [0,0] [0] diff 78429.204 tT:1-1/0
+side-head-other-a [0,2,2,2,0] [2,2,0] diff 78429.204 aW:3-1/62
+side-head-other-abKc [0,2,2,2,0] [2,2] diff 78417.83 aW:3-1/62 b-:2-1/35 K?:2-1/35 cR:2-0/53
+side-head-other-at [0,2,2,2,0] [2,2] diff 78415.89 aW:3-1/62 tT:2-0/62
+side-head-pair-a [0,2,2] [2] diff 77636.29 aW:1-0/35
+side-head-pair-aUe [0,2,2] [0,2,2] same 77643.806 aW:1-0/35 U?:3-1/90 eX:3-0/0
+side-head-pair-aa [0,2,2] [2,2] diff 77624.49 aW:1-0/35 aP:2-0/90
+side-head-pair-aac [0,2,2] [2] diff 77632 aW:1-0/35 aP:2-0/90 c-:1-0/55
+side-head-pair-ac [0,2,2] [2] diff 77636.29 aW:1-0/35 c!:1-0/35
+side-head-pair-aca [0,2,2] [2,2] diff 77624.49 aW:1-0/35 c!:1-0/35 aP:2-0/90
+side-head-pair-ae [0,2,2] [0,2,2] same 77643.806 aW:1-0/35 eX:3-0/0
+side-head-pair-ahat [0,2,2] [2,2,0] diff 77616 aW:1-0/35 h+:2-0/75 aP:3-0/130 tP:3-0/130
+side-head-pair-at [0,2,2] [2] diff 77636.29 aW:1-0/35 tW:1-0/35
+side-head-pair-c [0,2,2] [2] diff 77632 cW:1-0/55
+side-head-pair-c-a [0,2,2] [2] diff 77626.297 aW:1-0/35
+side-head-pair-c-aUe [0,2,2] [0,2,2] same 77643.806 aW:1-0/35 U?:3-1/90 eX:3-0/0
+side-head-pair-c-aa [0,2,2] [2,2] diff 77598.789 aW:1-0/35 aP:2-0/90
+side-head-pair-c-ac [0,2,2] [2] diff 77626.297 aW:1-0/35 c!:1-0/35
+side-head-pair-c-ae [0,2,2] [0,2,2] same 77643.806 aW:1-0/35 eX:3-0/0
+side-head-pair-c-c [0,2,2] [2] diff 77616.297 cW:1-0/55
+side-head-pair-c-cc [0,2,2] [2,2] diff 77598.789 cW:1-0/55 cP:2-0/90
+side-head-pair-cc [0,2,2] [2,2] diff 77624.49 cW:1-0/55 cP:2-0/90
+side-head-quartet-a [0,2,2,2] [2,2] diff 78415.89 aW:2-0/62
+side-head-quartet-aa [0,2,2,2] [2,2,2] diff 78412.03 aW:2-0/62 aP:3-0/80
+side-head-quartet-ac [0,2,2,2] [2] diff 78423.41 aW:2-0/62 c-:1-0/27
+side-head-quartet-acb [0,2,2,2] [2] diff 78423.41 aW:2-0/62 c-:1-0/27 b!:1-0/27
+side-head-quartet-at [0,2,2,2] [2,2] diff 78415.89 aW:2-0/62 tW:2-0/62
+side-head-quartet-b [0,2,2,2] [2,2] diff 78417.83 bW:2-0/53
+side-head-quartet-bUe [0,2,2,2] [0,2,2,2] same 78429.204 bW:2-0/53 U?:4-1/80 eX:4-0/0
+side-head-quartet-bb [0,2,2,2] [2,2,2] diff 78412.03 bW:2-0/53 bP:3-0/80
+side-head-quartet-be [0,2,2,2] [0,2,2,2] same 78429.204 bW:2-0/53 eX:4-0/0
+side-head-quartet-c [0,2,2,2] [2,2] diff 78419.54 cW:2-0/45
+side-head-quartet-c-a [0,2,2,2] [2,2] diff 78398.179 aW:2-0/62
+side-head-quartet-c-aa [0,2,2,2] [2,2,2] diff 78389.17 aW:2-0/62 aP:3-0/80
+side-head-quartet-c-bb [0,2,2,2] [2,2,2] diff 78389.17 bW:2-0/53 bP:3-0/80
+side-head-quartet-c-be [0,2,2,2] [0,2,2,2] same 78429.204 bW:2-0/53 eX:4-0/0
+side-head-quartet-c-cb [0,2,2,2] [2] diff 78420.195 cW:2-0/45 b-:1-0/18
+side-head-quartet-cc [0,2,2,2] [2,2,2] diff 78412.03 cW:2-0/45 cP:3-0/80
+side-head-rear-Km [0,0] [0,2] diff 78429.204 K?:2-2/0 mR:2-1/27
+side-head-rear-Kmm [0,0] [0] diff 78429.204 K?:2-2/0 mR:2-1/27 m-:1-1/0
+side-head-rear-a [0,0] [0,2] diff 78429.204 aR:2-1/18
+side-head-rear-aKm [0,0] [2,2] diff 78419.54 aR:2-1/18 K?:2-1/18 mR:2-0/45
+side-head-rear-aa [0,0] [0] diff 78429.204 aR:2-1/18 a-:1-1/0
+side-head-right-b [2] [2,2] diff 78415.89 b+:2-0/62
+side-head-right-bc [2] [2] diff 78423.41 b+:2-0/62 c-:1-0/27
+side-head-right-c [2] [2] same 78421.69 c!:1-0/35
+side-head-six-b [0,0,0,0,0,0] [0,0,0,0,0,2] diff 78429.204 bR:6-5/27
+side-head-six-tttttb [0,0,0,0,0,0] [2] diff 78423.41 tT:5-5/0 tT:4-4/0 tT:3-3/0 tT:2-2/0 tT:1-1/0 bR:1-0/27
+side-head-spare-a [0,2,2,2,0] [2,2,0] diff 78429.204 aW:3-1/62
+side-head-spare-aa [0,2,2,2,0] [2,2,2,0] diff 78429.204 aW:3-1/62 aP:4-1/80
+side-head-spare-ae [0,2,2,2,0] [0,2,2,2,0] same 78429.204 aW:3-1/62 eX:5-0/0
+side-head-spare-at [0,2,2,2,0] [2,2] diff 78415.89 aW:3-1/62 tT:2-0/62
+side-head-switch-at [0,0,2,2] [2] diff 73241.69 aW:2-1/35 tT:1-0/35
+side-head-switch-atc [0,0,2,2] [2] diff 73241.69 aW:2-1/35 tT:1-0/35 c!:1-0/35
+side-head-switch-taUe [0,0,2,2] [0,0,2,2] same 73249.204 tT:3-1/53 aW:1-0/35 U?:4-2/53 eX:4-0/0
+side-head-switch-taa [0,0,2,2] [2,2] diff 73237.83 tT:3-1/53 aW:1-0/35 aP:2-0/53
+side-head-switch-taca [0,0,2,2] [2,2] diff 73237.83 tT:3-1/53 aW:1-0/35 c!:1-0/35 aP:2-0/53
+side-head-switch-tae [0,0,2,2] [0,0,2,2] same 73249.204 tT:3-1/53 aW:1-0/35 eX:4-0/0
+side-head-switch-tat [0,0,2,2] [2] diff 73241.69 tT:3-1/53 aW:1-0/35 tW:1-0/35
+side-head-switch-tcc [0,0,2,2] [2,2] diff 73237.83 tT:3-1/53 cW:1-0/18 cP:2-0/53
+side-head-twice-ab [0,0] [2,2] diff 78419.54 aR:2-1/18 bR:2-0/45
+side-head-twice-abc [0,0] [2,2,2] diff 78412.03 aR:2-1/18 bR:2-0/45 c+:3-0/80
+side-tag-double-a [0,0] [2,2] diff 77624.49 a+:2-0/90
+side-tag-pair-a [0,2,2] [2,2] diff 77624.49 a-:2-0/90
+side-tag-pair-aa [0,2,2] [2] diff 77636.29 a-:2-0/90 a-:1-0/35
+side-tag-pair-aaa [0,2,2] [2,2] diff 77624.49 a-:2-0/90 a-:1-0/35 a+:2-0/90
+side-tag-pair-c [0,2,2] [2,2] diff 77624.49 c-:2-0/90
+side-tag-pair-c-aa [0,2,2] [2] diff 77626.297 a-:2-0/90 a-:1-0/35
+side-tag-pair-c-aaa [0,2,2] [2,2] diff 77598.789 a-:2-0/90 a-:1-0/35 a+:2-0/90
+side-tag-pair-cc [0,2,2] [2] diff 77632 c-:2-0/90 c-:1-0/55
+side-tag-pair-ccc [0,2,2] [2,2] diff 77624.49 c-:2-0/90 c-:1-0/55 c+:2-0/90
+side-tag-quartet-a [0,2,2,2] [2,2,2] diff 78412.03 a-:3-0/80
+side-tag-quartet-aa [0,2,2,2] [2,2] diff 78415.89 a-:3-0/80 a-:2-0/62
+side-tag-quartet-aaa [0,2,2,2] [2,2,2] diff 78412.03 a-:3-0/80 a-:2-0/62 a+:3-0/80
+side-tag-quartet-bb [0,2,2,2] [2,2] diff 78417.83 b-:3-0/80 b-:2-0/53
+side-tag-quartet-bbb [0,2,2,2] [2,2,2] diff 78412.03 b-:3-0/80 b-:2-0/53 b+:3-0/80
+side-tag-quartet-c-aa [0,2,2,2] [2,2] diff 78398.179 a-:3-0/80 a-:2-0/62
+side-tag-quartet-c-aaa [0,2,2,2] [2,2,2] diff 78389.17 a-:3-0/80 a-:2-0/62 a+:3-0/80
+side-tag-spare-aa [0,2,2,2,0] [2,2,0] diff 78429.204 a-:4-1/80 a-:3-1/62
+side-tag-switch-taa [0,0,2,2] [2] diff 73241.69 tT:3-1/53 a-:2-0/53 a-:1-0/35
+side-tag-switch-taaa [0,0,2,2] [2,2] diff 73237.83 tT:3-1/53 a-:2-0/53 a-:1-0/35 a+:2-0/53
+side-tag-switch-tcc [0,0,2,2] [2] diff 73245.34 tT:3-1/53 c-:2-0/53 c-:1-0/18
+side-tag-switch-tccc [0,0,2,2] [2,2] diff 73237.83 tT:3-1/53 c-:2-0/53 c-:1-0/18 c+:2-0/53
+side-tag-twice-ab [0,0] [2,2,2] diff 78412.03 a+:3-2/18 b+:3-0/80

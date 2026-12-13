@@ -1,0 +1,30 @@
+use solid_model::Document;
+use solid_engine::{Curve,Constraint};
+use std::{fs,path::PathBuf};
+#[test] fn ten(){
+ let t=PathBuf::from(std::env::var("T").unwrap());
+ for i in 0..10{
+  let value=[9.14627,10.05349,11.73639,12.10101,13.356799,14.232333,15.91207,16.12347,17.40893,18.31613][i];
+  let src=t.join("tag").join(format!("{:04}.solid",1269+i));
+  let mut d=Document::open(&src).unwrap();let g=d.sketch_geometry(1).unwrap();
+  let id=g.constraints.iter().find(|(_,c)|matches!(c,Constraint::Diameter(1,_))).unwrap().0;
+  eprintln!("START {i} size {value}");
+  d.sketch_set_dimension(1,id,value).unwrap();
+  let a=d.to_json();
+  let get=|d:&Document|match d.sketch_geometry(1).unwrap().curves[0].1 {Curve::Circle{radius,..}=>radius,_=>panic!()};
+  eprintln!("READ {i} before {} {:x}",get(&d),get(&d).to_bits());
+  let reread=Document::from_json(&a).unwrap();
+  let b=reread.to_json();
+  eprintln!("END {i} reopened {} {:x} equal={}",get(&reread),get(&reread).to_bits(),a==b);
+  assert_eq!(get(&d).to_bits(),(value/2.).to_bits());
+  assert_eq!(a,b);
+  fs::write(t.join(format!("size{i}.solid")),a).unwrap();
+ }
+}
+#[test] fn probe_store(){
+ let mut d=Document::new();let s=d.add_sketch(solid_engine::Plane::Xy);
+ d.sketch_add_path(s,[0.,0.],&[solid_engine::Segment::Line{to:[5.,0.]}],&[solid_model::DrawRelation::Fix(0),solid_model::DrawRelation::Length(0,5.)]).unwrap();
+ let g=d.sketch_geometry(s).unwrap();let before=d.to_json();let points=g.points.clone();let mut n=0;
+ for i in 1..=10 {let theta=i as f64*0.12;let p=g.probe_points((2,[5.*theta.cos(),5.*theta.sin()])).unwrap();if p!=points{n+=1}assert_eq!(g.points,points);assert_eq!(before,d.to_json());}
+ assert_eq!(n,10);println!("probe returns changed {n}, saved 0");
+}

@@ -1,0 +1,62 @@
+//! REVIEW AV PROBE (temporary, third read): seed1's idle sentence behind a held chain act.
+use super::*;
+use crate::sketch_tools::stay_tests::{open, settle, status};
+use crate::features::SketchCommand;
+use crate::Command;
+use solid_engine::FacePick;
+use solid_model::{Axis, PatternKind, Shape, ShapeKind, SketchPoint::At};
+
+fn setup(chain: bool) -> (makepad_widgets::Cx, crate::App, ItemId, ItemId, ItemId) {
+    let (mut cx, mut app, id) = open();
+    let doc = &mut app.s.doc;
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
+    doc.set_position(block, [0.; 3]);
+    let hole = doc.hole(block, 4., Some(6.), FacePick { point: [20., 10., 10.], normal: [0., 1., 0.] }).unwrap();
+    let pattern = doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 8., count: 2 }).unwrap();
+    for i in 0..63 {
+        let x = 200. + 9. * (i % 9) as f64;
+        let y = 60. + 9. * (i / 9) as f64;
+        doc.sketch_add_curve(id, LooseCurve::Arc { center: At([x, y]), start: At([x + 3., y]), end: At([x, y + 3.]), clockwise: false }).unwrap();
+    }
+    app.document_changed(&mut cx);
+    if chain {
+        let d = &mut app.s.editor.as_mut().unwrap().drawing;
+        let h = 3. / 2_f64.sqrt();
+        let (x, y) = (200. + h, 60. + h);
+        for (at, curve) in [([x, y], 1), ([x + 9., y], 2), ([x + 18., y + 9.], 12)] {
+            step(d, Step::Tied(at, SketchTie::Curve(curve)));
+        }
+        step(d, Step::P([x, y + 18.]));
+        app.document_changed(&mut cx);
+    }
+    (cx, app, block, hole, pattern)
+}
+
+#[test]
+fn av5_idle_behind_a_held_finish() {
+    for (label, later) in [("then a row", true), ("last", false)] {
+        let (mut cx, mut app, block, hole, _) = setup(true);
+        app.command(&mut cx, Command::Sketch(SketchCommand::Finish));
+        let held = app.input_is_held();
+        app.pick_tree_row(&mut cx, hole, false, false, false);
+        app.command(&mut cx, Command::Suppress(true));
+        if later { app.pick_tree_row(&mut cx, block, false, false, false); }
+        settle(&mut cx, &mut app);
+        println!("AV5 held Finish, Hole row, Suppress, {label}: held={held} | {}", status(&cx, &app));
+    }
+    // The same presses with no held act, each after the one before has answered.
+    for (label, later) in [("then a row", true), ("last", false)] {
+        let (mut cx, mut app, block, hole, _) = setup(false);
+        app.command(&mut cx, Command::Sketch(SketchCommand::Finish));
+        settle(&mut cx, &mut app);
+        let first = status(&cx, &app);
+        app.pick_tree_row(&mut cx, hole, false, false, false);
+        settle(&mut cx, &mut app);
+        app.command(&mut cx, Command::Suppress(true));
+        settle(&mut cx, &mut app);
+        let sup = status(&cx, &app);
+        if later { app.pick_tree_row(&mut cx, block, false, false, false); settle(&mut cx, &mut app); }
+        println!("AV5 one by one, {label}: Finish: {first} | Suppress: {sup} | last: {}", status(&cx, &app));
+    }
+}

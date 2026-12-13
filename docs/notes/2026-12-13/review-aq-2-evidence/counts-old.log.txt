@@ -1,0 +1,10 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/reviewB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.71s
+     Running tests/aq2.rs (target/release/build/solid-model/d7efdfa12e67acac/out/aq2-d7efdfa12e67acac)
+
+running 1 test
+test every ... TOTAL files 950 sketches 1983 counts {"coincident": (487, 4), "equal circles": (377, 0), "left: equal arcs": (113, 24), "left: equal lines": (88, 11), "left: horizontal": (2012, 102), "left: typed arc size": (280, 113), "left: vertical": (1865, 182), "typed circle diameter": (632, 0), "typed circle radius": (3, 0)}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.09s
+

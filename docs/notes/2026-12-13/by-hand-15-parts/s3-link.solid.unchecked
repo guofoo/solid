@@ -1,0 +1,26 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [15, null, null], "next_ids": [16, 8, 18], "points": [{"id": 9, "at": [0.0, 0.0]}, {"id": 10, "at": [70.0, 1.6665178949046083e-15]}, {"id": 11, "at": [70.0, 24.000000000000004]}, {"id": 12, "at": [3.8665085352300934e-18, 24.000000000000004]}, {"id": 13, "at": [70.0, 12.000000000000002]}, {"id": 14, "at": [4.1225895908060974e-17, 12.000000000000002]}, {"id": 15, "at": [0.0, 0.0]}], "curves": [{"id": 4, "number": 1, "type": "line", "a": 9, "b": 10}, {"id": 5, "number": 1, "type": "arc", "center": 13, "start": 10, "end": 11, "clockwise": false}, {"id": 6, "number": 2, "type": "line", "a": 11, "b": 12}, {"id": 7, "number": 2, "type": "arc", "center": 14, "start": 12, "end": 9, "clockwise": false}], "constraints": [{"id": 8, "type": "horizontal", "curve": 4}, {"id": 9, "type": "tangent", "a": 4, "b": 5}, {"id": 10, "type": "horizontal", "curve": 6}, {"id": 11, "type": "tangent", "a": 6, "b": 7}, {"id": 12, "type": "tangent", "a": 5, "b": 6}, {"id": 13, "type": "tangent", "a": 7, "b": 4}, {"id": 14, "type": "fix", "point": 15}, {"id": 15, "type": "coincident", "a": 9, "b": 15}, {"id": 16, "number": 1, "type": "length", "curve": 4, "value": 70.0}, {"id": 17, "number": 1, "type": "radius", "curve": 5, "value": 12.0}], "outlines": [{"id": 1, "curves": [4, 5, 6, 7]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

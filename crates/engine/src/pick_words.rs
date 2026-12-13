@@ -44,17 +44,6 @@ impl FaceWords {
 }
 
 impl PickName {
-    /// Render a saved pick against the current document, keeping its last description when an owner is gone.
-    pub fn saved_words(
-        &self,
-        face: impl FnMut(&SurfaceName, Option<&str>) -> Option<FaceWords>,
-    ) -> String {
-        self.words(face).unwrap_or_else(|| {
-            if self.description.ends_with(" (owner removed)") { self.description.clone() }
-            else { format!("{} (owner removed)", self.description) }
-        })
-    }
-
     pub fn words(
         &self,
         face: impl FnMut(&SurfaceName, Option<&str>) -> Option<FaceWords>,

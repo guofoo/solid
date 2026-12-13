@@ -1,0 +1,28 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review9-src/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review9-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.63s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 1 test
+Fillet, [Whole, Whole], [] taken away: Fillet 1: 2 edges, 2 lost. The edge Extrude 1 edge (Line 1 / end) has split, and 1 more is lost; a click on one of the pieces of the first takes its place; the second stays as saved; Take Away Lost takes out all but the last, one a press. Click an edge to add it, a lit edge to take it away; Return applies
+two whole names: 1 states, 1 made and 0 not makeable ({}), 26 promises and clicks carried out, 6 faults
+
+thread 'edge_edit::tests::promises::review_same_two' (184652688) panicked at app/src/edge_edit/tests/promises.rs:655:5:
+6 faults:
+FAULT two whole names: Fillet, [Whole, Whole], [] taken away, a click on piece 8 of lost edge 1: takes a place, and says "Picked: Extrude 1 edge (Line 1 / end). It takes the place of the edge that had split in Fillet 1. Lit now as well: Extrude 1 edge (Line 1 / end), 35 mm. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"
+FAULT two whole names: Fillet, [Whole, Whole], [] taken away, a click on piece 13 of lost edge 1: takes a place, and says "Picked: Extrude 1 edge (Line 1 / end). It takes the place of the edge that had split in Fillet 1. Lit now as well: Extrude 1 edge (Line 1 / end), 55 mm. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"
+FAULT two whole names: Fillet, [Whole, Whole], [] taken away, a click on piece 8 of lost edge 2: takes a place, and says "Picked: Extrude 1 edge (Line 1 / end). It takes the place of the edge that had split in Fillet 1. Lit now as well: Extrude 1 edge (Line 1 / end), 35 mm. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"
+FAULT two whole names: Fillet, [Whole, Whole], [] taken away, a click on piece 13 of lost edge 2: takes a place, and says "Picked: Extrude 1 edge (Line 1 / end). It takes the place of the edge that had split in Fillet 1. Lit now as well: Extrude 1 edge (Line 1 / end), 55 mm. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"
+FAULT two whole names: Fillet, [Whole, Whole], [] taken away: lost edge 2 stays as saved, and a click on edge 8 changes it ("Picked: Extrude 1 edge (Line 1 / end). It takes the place of the edge that had split in Fillet 1. Lit now as well: Extrude 1 edge (Line 1 / end), 35 mm. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was")
+FAULT two whole names: Fillet, [Whole, Whole], [] taken away: lost edge 2 stays as saved, and a click on edge 13 changes it ("Picked: Extrude 1 edge (Line 1 / end). It takes the place of the edge that had split in Fillet 1. Lit now as well: Extrude 1 edge (Line 1 / end), 55 mm. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edge_edit::tests::promises::review_same_two ... FAILED
+
+failures:
+
+failures:
+    edge_edit::tests::promises::review_same_two
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1233 filtered out; finished in 0.51s
+
+error: test failed, to rerun pass `-p solid --bin solid`

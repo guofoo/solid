@@ -1,0 +1,45 @@
+from view import *
+import traceback
+def shot(w,n):
+ settle(w);w.snap(n)
+def side(W,H):
+ prefix='more'+str(W)
+ with Win('reverse',label=prefix+'tree') as w:
+  size(w,W,H);w.wait('Opened ');ready(w);row(w,'Sketch 4');ready(w)
+  if W==900:
+   shot(w,prefix+'treeBefore');w.click(110,605);shot(w,prefix+'treeAfter')
+  row(w,'Fillet 1');shot(w,prefix+'fillet')
+  size(w,765,700);shot(w,prefix+'otherWidth')
+  size(w,W,H);row(w,'Plane 1');w.field(0,' '.join(['Mounting']*(65 if W==900 else 145)));ready(w);shot(w,prefix+'treeLong')
+  w.click(113,606);shot(w,prefix+'treeClick')
+ with Win('s4-twofail',label=prefix+'more') as w:
+  size(w,W,H);w.wait('Opened ');ready(w);row(w,'Linear Pattern 1');w.field(3,9);w.wait('Copy 9 lands');ready(w)
+  row(w,'Plane 1');row(w,'Linear Pattern 1');shot(w,prefix+'sel9')
+  w.field(0,' '.join(['Mounting']*(30 if W==1320 else 16)));ready(w);shot(w,prefix+'close')
+  w.press('Choose axis');shot(w,prefix+'choices');w.key('Escape')
+  row(w,'Plane 1');w.field(0,' '.join(['Mounting']*(30 if W==1320 else 16))+' plane');ready(w);shot(w,prefix+'beforeDelete');w.key('Delete');shot(w,prefix+'dialog');w.key('Escape')
+ for tag in [True,False]:
+  key=prefix+('tag' if tag else 'head')
+  writeboxes(key,1)
+  with Win(key,tag) as w:
+   size(w,W,H);w.wait('Opened ');row(w,'Box 1');w.wait('240000');w.press('Iso');w.press('Fit')
+   x,y,b,h=canvas(w);center=x+b//2,y+h//2
+   scroll(w,center,-600)
+   name=' '.join(['Mounting']*(18 if W==1320 else 10))+' middle'
+   row(w,'Box 1');w.field(0,name);ready(w);settle(w);click(w,center);ready(w);shot(w,key+'hint')
+   if tag:continue
+   name=rename(w,name,' '.join(['Mounting']*(30 if W==1320 else 17))+' drag')
+   edge=(372 if W==1320 else 352,y+h-8)
+   shot(w,key+'before')
+   for k,dx,dy in [('down',0,0),('move',-26,-22),('move',-86,-58),('up',-86,-58)]:w.rc(f'mouse k={k} x={edge[0]+dx} y={edge[1]+dy} wait=1')
+   shot(w,key+'after')
+   name=rename(w,name,' '.join(['Mounting']*(30 if W==1320 else 12)))
+   row(w,'Mounting');w.press('Fillet')
+   a=move(w,center);shot(w,key+'hover');move(w,(x+1,y+6));shot(w,key+'hover2');move(w,(120,170));shot(w,key+'away')
+   w.key('Escape');name=rename(w,name,' '.join(['Mounting']*(30 if W==1320 else 17))+' tooltip')
+   move(w,(374,101));shot(w,key+'tooltip')
+   name=rename(w,name,' '.join(['Mounting']*65))
+   shot(w,key+'65');size(w,1,1);shot(w,key+'tiny');size(w,W,H)
+for W,H in [(900,700),(1320,820)]:
+ try:side(W,H)
+ except Exception:traceback.print_exc()

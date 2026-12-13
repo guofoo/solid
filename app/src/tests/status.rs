@@ -52,14 +52,26 @@ pub(crate) fn check(text: &str) {
 }
 
 fn sentences<'a>(piece: &'a str, text: &str, seen: &mut std::collections::HashSet<&'a str>) {
+    if let Some(sentence) = repeated(piece, seen) { panic!("duplicate sentence {sentence:?} in {text:?}"); }
+}
+
+/// The first sentence of `piece` that `seen` holds already, or that `piece` says twice.
+fn repeated<'a>(piece: &'a str, seen: &mut std::collections::HashSet<&'a str>) -> Option<&'a str> {
     let mut start = 0;
     for (index, end) in piece.match_indices(['.', '?', '!']).chain(std::iter::once((piece.len(), ""))) {
         let after = index + end.len();
         if after < piece.len() && !piece[after..].starts_with(char::is_whitespace) { continue; }
         let sentence = piece[start..index].trim();
-        assert!(sentence.is_empty() || seen.insert(sentence), "duplicate sentence {sentence:?} in {text:?}");
+        if !sentence.is_empty() && !seen.insert(sentence) { return Some(sentence); }
         start = after;
     }
+    None
+}
+
+/// The guard's own test of one text, which a table asserts over any place (a row's notice, its
+/// panel, a status; N-254): the first sentence it says twice.
+pub(crate) fn said_twice(text: &str) -> Option<String> {
+    repeated(text, &mut Default::default()).map(str::to_owned)
 }
 
 /// Check boundaries using the individual workers' messages, so digits, feature

@@ -1,0 +1,35 @@
+import json,math,sys,collections
+from pathlib import Path
+t=Path(__file__).parent
+lst=(t/'list').read_text().splitlines()
+folder=Path('crates/model/tests/fixtures/opens-as-main')
+paths=[l[5:] for l in (folder/'corpus.txt').read_text().splitlines() if l.startswith('file ')]
+changed=set((t.parent/'changed-files').read_text().splitlines())
+print('files',len(paths),'record changes',len(changed))
+def flat(f):
+ d={}
+ def walk(z):
+  if isinstance(z,list):
+   for v in z:walk(v)
+  elif isinstance(z,dict):
+   if 'sketch' in z and isinstance(z['sketch'],dict):
+    for p in z['sketch'].get('points',[]):d[(z['id'],p['id'])]=p['at']
+   for v in z.values():walk(v)
+ walk(json.loads(f.read_bytes()));return d
+def report(a,b,files):
+ def where(k,name):return Path(name) if k=='original' else t/k/('%04d.solid'%lst.index(name))
+ moves=[];different=0;names=set();loss=0
+ for name in files:
+  f,g=where(a,name),where(b,name)
+  if f.read_bytes()==g.read_bytes():continue
+  different+=1
+  x,y=flat(f),flat(g)
+  loss+=len(x.keys()^y.keys())
+  for i in x.keys()&y.keys():
+   if x[i]!=y[i]:moves.append((math.dist(x[i],y[i]),name,i,x[i],y[i]));names.add(name)
+ print(len(files),a,b,'byte changes',different,'moved points',len(moves),'in',len(names),'unpaired points',loss,'max',max(moves,default=None))
+ print('example',next((m for m in moves if 80.62500000615536 in m[3]),None))
+for a,b in [('original','raw'),('tag','raw'),('tag','head')]:
+ for files in [paths,sorted(changed)]:report(a,b,files)
+report('tag','raw',lst[:1266])
+report('tag','head',lst[:1266])

@@ -55,13 +55,45 @@ impl Drawing {
         Effect::Preview
     }
 
+    pub(crate) fn path_ready(&self) -> bool {
+        self.path_answer.is_some()
+    }
+
+    // The replay already owns the complete receipt. A command that
+    // normally replaces it need not copy its omissions into its prompt.
+    pub(crate) fn path_receipt_kept(&mut self) {
+        if let Some(Ok(receipt)) = self.path_answer.as_deref_mut() {
+            receipt.omissions.clear();
+        }
+    }
+
+    pub(crate) fn take_path_answer(&mut self) -> Option<Result<DrawingReceipt, String>> {
+        self.path_answer.take().map(|answer| *answer)
+    }
+
+    pub(crate) fn costly_path(&self, sketch: &solid_model::Sketch) -> bool {
+        if self.path_ready() || crate::dimension_edit::drawn_here() { return false; }
+        let Some((start, segments)) = self.recoverable_path() else { return false };
+        self.needs_worker(sketch, &Effect::Path { start, segments: segments.to_vec() })
+    }
+
+    pub(crate) fn prepare_path(&mut self, doc: &mut solid_model::Document, id: u64) -> String {
+        let answer = self.commit_path(doc, id);
+        let words = match &answer {
+            Ok(receipt) => receipt.words.clone(),
+            Err(reason) => reason.clone(),
+        };
+        self.path_answer = Some(Box::new(answer));
+        words
+    }
+
     pub fn finish_chain(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<DrawingReceipt> {
-        if !self.in_progress() { return None; }
+        if !self.path_ready() && !self.in_progress() { return None; }
         match self.tool {
-            SketchTool::Line if !self.segments.is_empty() => Some(self.commit_path(doc, id)
+            SketchTool::Line if self.path_ready() || !self.segments.is_empty() => Some(self.commit_path(doc, id)
                 .unwrap_or_else(|reason| DrawingReceipt::plain(format!("Dropped the unfinished line. {reason}")))),
             SketchTool::Line => Some(DrawingReceipt::plain("Dropped the line because it had no complete segment".into())),
-            SketchTool::Path if self.segments.is_empty() => Some(DrawingReceipt::plain("Dropped the path because it had no complete segment".into())),
+            SketchTool::Path if !self.path_ready() && self.segments.is_empty() => Some(DrawingReceipt::plain("Dropped the path because it had no complete segment".into())),
             SketchTool::Path => Some(self.commit_path(doc, id)
                 .unwrap_or_else(|reason| DrawingReceipt::plain(format!("Dropped the unfinished path. {reason}")))),
             _ => None,
@@ -79,9 +111,9 @@ impl Drawing {
     }
 
     pub fn save_chain(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<String> {
-        if !self.in_progress() { return None; }
+        if !self.path_ready() && !self.in_progress() { return None; }
         Some(match self.tool {
-            SketchTool::Path if !self.segments.is_empty() => self.commit_path(doc, id)
+            SketchTool::Path if self.path_ready() || !self.segments.is_empty() => self.commit_path(doc, id)
                 .map(|receipt| receipt.words).unwrap_or_else(|reason| format!("The path was not saved. {reason}")),
             SketchTool::Path => "The unfinished path was not saved. Add a segment or press Escape to drop it.".into(),
             SketchTool::Line if !self.segments.is_empty() => "The unfinished outline was not saved. Close it or press Escape to keep an open path.".into(),
@@ -91,6 +123,7 @@ impl Drawing {
     }
 
     fn commit_path(&mut self, doc: &mut solid_model::Document, id: u64) -> Result<DrawingReceipt, String> {
+        if let Some(answer) = self.take_path_answer() { return answer; }
         let incomplete_arc = matches!(self.arc_stage, ArcStage::Through(_));
         let effect = self.finish_path(None);
         let mut receipt = self.commit_receipt(doc, id, effect);
@@ -155,24 +188,24 @@ impl crate::State {
                 side.angle = Some(dy.atan2(dx).to_degrees().rem_euclid(360.));
             }
         }
-        // Reuse the decision while the same typed end is under the pointer. A large
-        // sketch is only solved on the edit worker, at the act (N-095).
+        // Reuse the decision while the same typed end is under the pointer. Costly
+        // joins are solved only on the edit worker at the act (N-095, N-262).
         let revision = self.doc.revision();
-        let worker = crate::features::sketch(&self.doc, id).is_some_and(crate::dimension_edit::large)
-            && !crate::dimension_edit::drawn_here();
         let checked = previous.is_some_and(|j| !j.worker && j.revision == revision && j.request == request && j.on == on);
-        let join = Join { request, side, on, part, revision, worker };
+        let drawing = &mut self.editor.as_mut().unwrap().drawing;
+        drawing.typed_join = Some(Join { request, side, on, part, revision, worker: false });
+        let worker = crate::features::sketch(&self.doc, id).is_some_and(|sk| drawing.needs_worker(sk, &Effect::CheckJoin))
+            && !crate::dimension_edit::drawn_here();
+        drawing.typed_join.as_mut().unwrap().worker = worker;
         if !worker && !checked {
-            let mut copy = self.doc.build_snapshot();
             let mut trial = drawing.clone();
-            trial.typed_join = Some(join.clone());
+            let mut copy = self.doc.build_snapshot();
             let holds = match self.display_pose(id) {
                 Some(pose) => copy.edit_on_part(id, Some(&pose), |doc| Ok(trial.try_join(doc, id).is_some())).unwrap_or(false),
                 None => trial.try_join(&mut copy, id).is_some(),
             };
-            if !holds { return; }
+            if !holds { self.editor.as_mut().unwrap().drawing.typed_join = None; }
         }
-        self.editor.as_mut().unwrap().drawing.typed_join = Some(join);
     }
 }
 

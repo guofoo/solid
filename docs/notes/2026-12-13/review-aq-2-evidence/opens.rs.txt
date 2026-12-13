@@ -1,0 +1,26 @@
+#[path="support/opening_table.rs"]
+mod opening_table;
+use std::{path::PathBuf,fs};
+use solid_model::Document;
+#[test] fn compare_files(){
+ let t=PathBuf::from(std::env::var("T").unwrap());
+ let stage=std::env::var("STAGE").unwrap();
+ let dir=t.join(&stage);fs::create_dir_all(&dir).unwrap();
+ let mut issues=0;
+ for (k,(key,text)) in opening_table::cells().into_iter().enumerate(){
+  let cell=std::panic::catch_unwind(||{
+   let (note,d)=opening_table::opened(&text);
+   let Some(d)=d else{return(note,String::new(),false)};
+   let saved=d.save_snapshot().into_document().to_json();
+   let again=Document::from_json(&saved).unwrap().to_json();
+   let stable=again==saved;
+   (note,saved,stable)
+  });
+  match cell{
+   Ok((note,saved,stable))=>{fs::write(dir.join(format!("{k}.solid")),saved).unwrap();println!("CELL\t{k}\t{key}\t{stable}\t{note}");}
+   Err(_)=>{issues+=1;println!("PANIC\t{k}\t{key}");}
+  }
+ }
+ println!("caught {issues} panics");
+ assert_eq!(issues,0);
+}

@@ -1,0 +1,21 @@
+set -e
+. "$R/timed.sh"
+export CARGO_TARGET_DIR="$R/archive/target"
+for step in one two split old; do
+ python3 "$R/revert.py" "$step"
+ (
+ cd "$R/archive"
+ case "$step" in
+ one)
+ timed_review_run out1model cargo test --offline --release -p solid-model --test delete_with_dependents -- shared_plane reviewers_twins || true
+ timed_review_run out1app cargo test --offline --release -p solid --bin solid -- bar_fit rename_exits field_numbers n4_inspecting_a_legacy_hole_row || true;;
+ two)
+ timed_review_run out2model cargo test --offline --release -p solid-model --test fillet_runs_on || true
+ timed_review_run out2app cargo test --offline --release -p solid --bin solid -- bar_fit || true;;
+ split)
+ timed_review_run outsplit cargo test --offline --release -p solid --bin solid -- bar_fit || true;;
+ old)
+ timed_review_run oldbuild cargo build --offline --release -p solid -p solid-remote-client;;
+ esac
+ )
+done

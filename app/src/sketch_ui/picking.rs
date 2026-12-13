@@ -171,8 +171,17 @@ impl App {
         // The point just typed must be in the sketch before Coincident starts
         // picking. Choosing Pick directly would discard the entire draft.
         if request == Some(PickCommand::Relation(Relation::Coincident)) {
-            if let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.takes_line_size() && e.drawing.corner_count() > 1) {
-                let effect = e.drawing.escape();
+            if let Some(answer) = self.s.editor.as_mut().and_then(|e| e.drawing.take_path_answer()) {
+                match answer {
+                    Ok(receipt) => omissions = receipt.omissions,
+                    Err(reason) => {
+                        self.sketch_status(cx, &reason, None);
+                        return true;
+                    }
+                }
+            } else if self.s.editor.as_ref().is_some_and(|e| e.drawing.takes_line_size() && e.drawing.corner_count() > 1) {
+                if self.defer_chain(cx, move |app, cx| app.sketch_command(cx, command)) { return true; }
+                let effect = self.s.editor.as_mut().unwrap().drawing.escape();
                 omissions = self.apply_drawing_effect(cx, effect);
                 if self.input_is_held() || self.s.editor.as_ref().is_none_or(|e| e.drawing.in_progress()) {
                     return true;

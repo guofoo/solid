@@ -1,6 +1,9 @@
 #[path = "trade_component.rs"]
 mod trade_component;
 
+#[path = "closework.rs"]
+pub(crate) mod closework;
+
 use super::*;
 use solid_model::{Document, DrawRelation, ItemId, LooseCurve, SketchPoint};
 
@@ -1181,6 +1184,8 @@ impl Drawing {
     }
 
     pub(crate) fn commit_receipt(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> DrawingReceipt {
+        #[cfg(test)]
+        let _count = closework::watch(self, doc, id, &effect);
         if effect == Effect::CheckJoin { return DrawingReceipt::plain(self.check_join(doc, id)); }
         let Some(draft) = self.completed.as_ref().filter(|d| !d.part_snaps.is_empty()) else {
             return self.commit_outline(doc, id, effect, &[]);
