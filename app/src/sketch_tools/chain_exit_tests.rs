@@ -24,6 +24,8 @@ use Act::*;
 
 // Entries without acts are internal edges of the same call graph. Keep
 // multiplicity so another call in the same function is visible too.
+// Guard direct callers and one level above them. A new command calling
+// self.s.start_sections(Sections::Rib) is one level farther and goes unseen.
 const CALLERS: &[(&str, &str, &str, &[Act])] = &[
     (
         "features.rs",

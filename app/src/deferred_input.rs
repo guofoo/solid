@@ -441,9 +441,9 @@ impl App {
                     cx.quit();
                 }
             }
-            // A typed size can reach us directly as text from the
-            // viewport, with no corresponding SketchKey.
-            After::Event(Event::TextInput(text)) if drawing && !text.input.is_empty()
+            // Text may arrive alone or after KeyDown has already run a
+            // shortcut. Only a size starter was input to the drawing.
+            After::Event(Event::TextInput(text)) if drawing && text.input.starts_with(sketch_ui::starts_line_size)
                 && self.s.editor.is_none() && !cx.key_focus_takes_text() =>
             {
                 self.unapplied(cx, "The sketch key no longer applies");
@@ -544,7 +544,7 @@ impl App {
                 self.apply_deferred_field(cx, owner, key, field, exit)
             }
             After::SketchKey(key, alt) => {
-                let typed = key.to_char(false).is_some();
+                let typed = key.to_char(false).is_some_and(sketch_ui::starts_line_size);
                 if !self.sketch_key(cx, key, alt) && (!drawing || typed) {
                     self.unapplied(cx, "The sketch key no longer applies");
                 }

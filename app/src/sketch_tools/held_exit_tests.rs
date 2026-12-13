@@ -300,3 +300,6 @@ fn changed_document_keeps_the_open_chain_and_cancels_finish() {
 
 #[path = "held_value_tests.rs"]
 mod values;
+
+#[path = "held_key_tests.rs"]
+mod keys;

@@ -5,6 +5,11 @@ use features::{sketch, sketch_plane};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
+/// The first character that opens Size while the pointer stays over the drawing.
+pub(super) fn starts_line_size(c: char) -> bool {
+    c.is_ascii_digit() || matches!(c, '.' | '+' | '-' | '(')
+}
+
 /// How a person keeps a point placed on a curve free of it (N-093).
 const ON_CURVE_KEY: &str = "; hold Alt to place it free";
 /// Where a typed size sets aside what a click would have tied the point to (N-148).
@@ -812,7 +817,7 @@ impl App {
 
     /// Start numeric entry without taking the pointer off the intended heading.
     pub(super) fn start_line_entry(&mut self, cx: &mut Cx, text: &str) -> bool {
-        if !text.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '.' | '+' | '-' | '('))
+        if !text.starts_with(starts_line_size)
             || !cx.has_key_focus(self.ui.widget(cx, ids!(viewport)).area())
             || !self.s.editor.as_ref().is_some_and(|e| e.drawing.takes_line_size())
             || self.s.file.is_some() || self.s.confirm_discard.is_some() || self.s.open_elsewhere.is_some() {

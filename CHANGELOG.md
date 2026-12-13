@@ -15,7 +15,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   another row, start a feature or save a Path in progress. Solid keeps the
   press and carries it out when the path has been solved. The bar keeps
   the path's receipt ahead of the answers to later presses, in order.
-  A press on a button that has since disappeared does nothing.
+  A shortcut you press while waiting still runs. If Solid can no longer
+  use a value you typed, it tells you once, after the receipt. A press
+  on a button that has since disappeared does nothing.
 - For a costly typed join, the cue says “Will try to join …” until Solid
   checks the joint. This always applies from 64 curves or 64 constraints.
   Below that it depends on the drawing. For example, joining a free point
