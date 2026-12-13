@@ -882,14 +882,6 @@ impl State {
             off = off.name, name = item.name))
     }
 
-    /// Every feature repeat the tree marks "(X is suppressed)", with X, in the document's order;
-    /// a row rolled back keeps its own mark.
-    pub(crate) fn idle_repeats(&self) -> Vec<(ItemId, ItemId)> {
-        let rolled = self.rolled_rows();
-        self.doc.items().iter().filter(|item| !item.suppressed && !rolled.contains(&item.id))
-            .filter_map(|item| Some((item.id, self.doc.repeats_nothing_for(item.id)?))).collect()
-    }
-
     /// The receipt's addition for an edit that left feature repeats with nothing to repeat
     /// (seed1, N-203): those idle now that were not in `before`, named by the row they wait on.
     /// "it" is `subject`, the row the receipt's own words name ("Cut 1 suppressed. Mirror 1

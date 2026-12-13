@@ -122,6 +122,31 @@ fn checked(cell: &mut Cell, what: &str, subject: Option<ItemId>, act: impl FnOnc
     words
 }
 
+/// Review AR's first two cells. The next selection must not inherit the sentence.
+fn implicit_roll_forward(add: bool) {
+    let mut c = Cell::new();
+    let other = (!add).then(|| c.app.s.doc.add(ShapeKind::Box));
+    c.app.document_changed(&mut c.cx);
+    c.settle();
+    c.off(c.rows[0]);
+    c.pick(c.rows[0]);
+    c.run(Command::RollBack);
+    c.settle();
+    assert!(idle(&c.app).is_empty());
+    let command = match other {
+        Some(id) => Command::Pick(Some(id), false),
+        None => Command::Add(ShapeKind::Sphere),
+    };
+    checked(&mut c, &format!("{command:?}"), None, |c| c.run(command)).unwrap();
+    checked(&mut c, "next selection", None, |c| c.pick(c.rows[0]));
+}
+
+#[test]
+fn adding_a_sphere_ends_rollback() { implicit_roll_forward(true); }
+
+#[test]
+fn selecting_another_part_ends_rollback() { implicit_roll_forward(false); }
+
 /// The places an entry can be in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Reach {

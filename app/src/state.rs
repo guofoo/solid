@@ -218,9 +218,8 @@ pub(crate) struct State {
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
     pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
-    /// The feature repeats that repeated nothing, with the row each named, when the document was
-    /// last refreshed (seed1, N-242): what the next edit's receipt is compared with. None until
-    /// the first refresh of a document.
+    /// The feature repeats that repeated nothing, with the row each named, when the tree was
+    /// last shown (N-242, N-255). None until the first tree of this document.
     pub(crate) idle_seen: Option<Vec<(ItemId, ItemId)>>,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
     pub(crate) bodies: HashMap<ItemId, BuiltBody>,

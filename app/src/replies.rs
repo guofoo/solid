@@ -248,7 +248,7 @@ impl App {
         if changed {
             #[cfg(test)]
             combine::TREES.with(|n| n.set(n.get() + 1));
-            self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+            self.show_tree(cx);
             // The sketch's readout belongs to its current edit or inspection.
             if self.s.editor.is_none() && self.dimension_edit.is_none() {
                 self.refresh_measure(cx);

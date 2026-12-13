@@ -88,12 +88,17 @@ impl State {
         if self.feature_building(item) { Mark::Building } else { Mark::Built }
     }
 
+    #[cfg(test)]
     pub(crate) fn tree_rows(&self) -> Vec<ObjectRow> {
+        self.rows_for_marks(&self.marked_rows())
+    }
+
+    pub(crate) fn rows_for_marks(&self, marks: &[MarkedRow]) -> Vec<ObjectRow> {
         let rolled = self.rolled_rows();
         let mut parts = self.doc.part_headings().iter();
         let selected: HashSet<_> = self.tree_selection().into_iter().collect();
         let picked: HashSet<_> = self.tool_rows().into_iter().collect();
-        self.marked_rows().into_iter().map(|row| {
+        marks.iter().map(|row| {
             let item = self.doc.item(row.id).unwrap();
             if row.heading {
                 let (id, name) = parts.next().expect("one heading per body");

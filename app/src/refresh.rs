@@ -1,6 +1,7 @@
 //! What the window shows: the status line, the scene, the tree, the panels and the title.
 
 use super::*;
+use crate::combine::tree::{Mark, MarkedRow};
 
 /// Join complete status messages. Keep the punctuation a worker already supplied.
 pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
@@ -184,8 +185,11 @@ impl App {
     /// The one rule of seed1 (N-242): at every refresh after an edit, each feature repeat that
     /// repeats nothing now and did not before (or was not there) is named after what the edit
     /// itself said, whatever the command. One idle before and still idle is not said again.
-    fn say_newly_idle(&mut self, cx: &mut Cx) {
-        let now = self.s.idle_repeats();
+    fn say_newly_idle(&mut self, cx: &mut Cx, marks: &[MarkedRow]) {
+        let now: Vec<_> = marks.iter().filter_map(|row| match row.mark {
+            Mark::Idle(off) => Some((row.id, off)),
+            _ => None,
+        }).collect();
         let Some(before) = self.s.idle_seen.replace(now.clone()) else { return };
         // The receipt of this revision is the edit's own; an older one is not added to.
         let receipt = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision());
@@ -218,7 +222,6 @@ impl App {
                 None => self.publish_answer(cx, &notes, true),
             }
         }
-        self.say_newly_idle(cx);
         self.displayed_revision = self.s.doc.revision();
         let previous_root_revision = self.s.root_builds.revision;
         let s = &mut self.s;
@@ -409,11 +412,31 @@ impl App {
         }
     }
 
+    /// Selection upkeep may end a rollback and preparing a build may retire a failure.
+    /// Read only the marks actually published, including when a worker replaces the rows
+    /// without refreshing the document (N-255).
+    pub(crate) fn show_tree(&mut self, cx: &mut Cx) {
+        let marks = self.s.marked_rows();
+        self.say_newly_idle(cx, &marks);
+        let rows = self.s.rows_for_marks(&marks);
+        #[cfg(test)]
+        {
+            assert_eq!(rows.len(), marks.len());
+            let mut shown = Vec::new();
+            for (row, mark) in rows.iter().zip(&marks) {
+                assert_eq!((row.id, row.heading), (mark.id, mark.heading));
+                if let Mark::Idle(off) = mark.mark { shown.push((row.id, off)); }
+            }
+            assert_eq!(self.s.idle_seen.as_ref(), Some(&shown), "idle marks at the window");
+        }
+        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, rows);
+    }
+
     pub(crate) fn refresh_panels(&mut self, cx: &mut Cx) {
         let _timer = solid_engine::sketch_trace::span("panel");
         #[cfg(test)]
         combine::TREES.with(|n| n.set(n.get() + 1));
-        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+        self.show_tree(cx);
         self.refresh_selection_panels(cx);
         self.refresh_title(cx);
     }
