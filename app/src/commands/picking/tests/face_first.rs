@@ -14,7 +14,7 @@ use Click::*;
 const CLICKS: &[Click] = &[Flat, PlaneView, PlaneRow, Round, Edge, Nested, Body, Heading, Empty];
 
 #[derive(Debug, Clone, Copy)]
-enum Exit { Take, Escape, Button(Command), Row }
+enum Exit { Take, Escape, Button(Command), Row, OnFace }
 
 struct Scene {
     source: String,
@@ -114,7 +114,7 @@ fn check_exit(scene: &Scene, cx: &mut Cx, app: &mut App, exit: Exit, next: Optio
             Exit::Button(command) => { app.command(cx, command); }
             Exit::Row => app.pick_tree_row(cx, scene.f.sketch, false, false, false),
             Exit::Escape => (),
-            Exit::Take => unreachable!(),
+            Exit::Take | Exit::OnFace => unreachable!(),
         }
         wait_for_file(cx, app);
         let answer = words(cx, app).replace(&*path.to_string_lossy(), "file").replace(path.file_name().unwrap().to_str().unwrap(), "file");
@@ -150,11 +150,52 @@ fn check_exit(scene: &Scene, cx: &mut Cx, app: &mut App, exit: Exit, next: Optio
     }
 }
 
+fn on_face(cx: &mut Cx, app: &mut App) {
+    let id = app.ui.button(cx, ids!(section_on_face)).widget_uid();
+    let actions = cx.capture_actions(|cx| cx.widget_action(id, ButtonAction::Clicked(Default::default())));
+    app.handle_actions(cx, &actions);
+}
+
+/// Run every button with Fillet active. Only a button that leaves Fillet in
+/// hand should leave Sketch on Face waiting for its own click too.
+fn columns(scene: &Scene) -> Vec<(Exit, Option<String>)> {
+    let mut columns = vec![(Exit::Take, None), (Exit::Escape, None), (Exit::Row, None)];
+    let buttons = App::TOOLBAR_COMMANDS.iter().map(|&(_, cmd)| cmd)
+        .chain(crate::inspect_view::DISPLAY_BUTTONS.map(|(_, mode, _)| Command::Display(mode)));
+    let place = TempPlace::new("fillet-view");
+    for cmd in buttons {
+        let (mut cx, mut app) = scene.open();
+        app.s.path = Some(place.join("part.solid"));
+        app.command(&mut cx, Command::Finish(Finish::Fillet));
+        app.command(&mut cx, cmd);
+        wait_for_file(&mut cx, &mut app);
+        let kept = app.s.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Finish(Finish::Fillet));
+        if kept || matches!(cmd, Command::Section) {
+            println!("{cmd:?} kept Fillet = {kept}, {:?}", words(&cx, &app));
+        }
+        columns.push((Exit::Button(cmd), kept.then(|| words(&cx, &app))));
+    }
+
+    // On Face is available only after Section has been switched on. It
+    // borrows one click for the section before the feature takes its pick.
+    let (mut cx, mut app) = scene.open();
+    app.command(&mut cx, Command::Section);
+    app.command(&mut cx, Command::Finish(Finish::Fillet));
+    on_face(&mut cx, &mut app);
+    assert!(app.s.section_face_pending());
+    scene.click(&mut cx, &mut app, Flat);
+    assert!(app.s.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Finish(Finish::Fillet)));
+    assert_eq!(words(&cx, &app), "Section on face");
+    println!("On Face kept Fillet after its section click");
+    columns.push((Exit::OnFace, Some(words(&cx, &app))));
+    columns
+}
+
 #[test]
 fn clicks_by_exits() {
     let scene = Scene::new();
-    let mut exits = vec![Exit::Take, Exit::Escape, Exit::Row];
-    exits.extend(App::TOOLBAR_COMMANDS.iter().map(|&(_, command)| Exit::Button(command)));
+    let exits = columns(&scene);
+    let mut dropped = Vec::new();
     let mut cells = 0;
     for &click in CLICKS {
         let valid = matches!(click, Flat | PlaneView | PlaneRow);
@@ -163,9 +204,10 @@ fn clicks_by_exits() {
         scene.click(&mut cx, &mut control, target);
         control.command(&mut cx, PRESS);
         let expected = saved_sketch(&mut cx, &mut control, target);
-        for &exit in &exits {
+        for &(exit, ref view) in &exits {
             let cell = format!("{click:?} then {exit:?}");
             let (mut cx, mut app) = scene.open();
+            if matches!(exit, Exit::OnFace) { app.command(&mut cx, Command::Section); }
             let before = snapshot(&app);
             let revision = app.s.doc.revision();
             app.command(&mut cx, PRESS);
@@ -182,7 +224,27 @@ fn clicks_by_exits() {
             assert_eq!(app.s.doc.revision(), revision, "{cell}");
             assert_eq!(snapshot(&app), before, "{cell}");
             assert!(app.pending_face_sketch.is_none() && app.s.editor.is_none() && nothing_staged(&app), "{cell}");
-            if matches!(exit, Exit::Take) {
+            if let Some(view) = view {
+                match exit {
+                    Exit::Button(command) => { app.command(&mut cx, command); }
+                    Exit::OnFace => {
+                        on_face(&mut cx, &mut app);
+                        assert!(app.s.section_face_pending(), "{cell}");
+                        scene.click(&mut cx, &mut app, Flat);
+                        assert!(!app.s.section_face_pending(), "{cell}");
+                    }
+                    _ => unreachable!(),
+                }
+                assert_eq!(snapshot(&app), before, "{cell}");
+                assert_eq!(app.s.doc.revision(), revision, "{cell}");
+                if !app.s.picking_sketch_support() {
+                    dropped.push(format!("{cell}: {}", words(&cx, &app)));
+                    continue;
+                }
+                assert!(app.ui.button(&cx, ids!(sketch_on_face)).open(), "{cell}");
+                assert_eq!(words(&cx, &app), format!("{view}. {CUE}"), "{cell}");
+            }
+            if view.is_some() || matches!(exit, Exit::Take) {
                 scene.click(&mut cx, &mut app, target);
                 assert_eq!(saved_sketch(&mut cx, &mut app, target), expected, "{cell}");
             } else {
@@ -191,7 +253,9 @@ fn clicks_by_exits() {
             cells += 1;
         }
     }
-    println!("{} clicks x {} exits ({} buttons) = {cells} cells", CLICKS.len(), exits.len(), App::TOOLBAR_COMMANDS.len());
+    assert!(dropped.is_empty(), "{} dropped the tool:\n{}", dropped.len(), dropped.join("\n"));
+    let views = exits.iter().filter(|(_, view)| view.is_some()).count();
+    println!("{} clicks x {} columns = {cells} cells, {} through views", CLICKS.len(), exits.len(), CLICKS.len() * views);
 }
 
 /// Exercise the window's own commands, including the reference pick which
@@ -214,9 +278,7 @@ fn commands_asking_for_a_pick() {
         } else { None };
         app.command(&mut cx, command);
         if matches!(command, Command::Section) {
-            let id = app.ui.button(&cx, ids!(section_on_face)).widget_uid();
-            let actions = cx.capture_actions(|cx| cx.widget_action(id, ButtonAction::Clicked(Default::default())));
-            app.handle_actions(&mut cx, &actions);
+            on_face(&mut cx, &mut app);
         }
         let cue = words(&cx, &app);
         if !["Pick ", "Select ", "Click ", "Plane: click ", "Choose "].iter().any(|w| cue.starts_with(w)) {
@@ -276,4 +338,31 @@ fn escape(cx: &mut Cx, app: &mut App) {
     app.handle_event(cx, &Event::KeyDown(KeyEvent {
         key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
     }));
+}
+
+#[test]
+fn on_face_returns_the_next_click_to_the_sketch_after_a_plane_or_cancel() {
+    let scene = Scene::new();
+    let (mut cx, mut control) = scene.open();
+    scene.click(&mut cx, &mut control, Flat);
+    control.command(&mut cx, PRESS);
+    let expected = saved_sketch(&mut cx, &mut control, Flat);
+    for end in ["plane", "escape", "repeat"] {
+        let (mut cx, mut app) = scene.open();
+        app.command(&mut cx, Command::Section);
+        let before = snapshot(&app);
+        app.command(&mut cx, PRESS);
+        on_face(&mut cx, &mut app);
+        assert_eq!(words(&cx, &app), "Pick a flat face for Section");
+        match end {
+            "plane" => scene.click(&mut cx, &mut app, PlaneView),
+            "escape" => escape(&mut cx, &mut app),
+            _ => on_face(&mut cx, &mut app),
+        }
+        let message = if end == "plane" { "Section on Plane 1" } else { "Section face pick cancelled" };
+        assert_eq!(words(&cx, &app), format!("{message}. {CUE}"), "{end}");
+        assert_eq!(snapshot(&app), before, "{end}");
+        scene.click(&mut cx, &mut app, Flat);
+        assert_eq!(saved_sketch(&mut cx, &mut app, Flat), expected, "{end}");
+    }
 }

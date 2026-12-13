@@ -491,7 +491,6 @@ impl App {
 
     /// The view: section, display mode, perspective, fit and the standard views.
     fn view_command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        if self.s.picking_sketch_support() { self.end_visit(cx); }
         match command {
             Command::Section => self.toggle_section(cx),
             Command::Display(mode) => self.set_display(cx, mode),

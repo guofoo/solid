@@ -275,7 +275,7 @@ impl App {
                 if !self.hold_input(deferred_input::After::Interaction(input)) && self.s.begin_interaction(input) {
                     self.sync_section(cx);
                     if input == Interaction::Escape && !cx.key_focus_takes_text() {
-                        self.status(cx, "Section face pick cancelled");
+                        self.view_answer(cx, "Section face pick cancelled");
                         return;
                     }
                 }
