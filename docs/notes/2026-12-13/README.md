@@ -378,3 +378,15 @@ are in `docs/DECISIONS.md` from N-266.
   (`review-av-byhand15-probes-message.md`). Then decision N-290 rules each: stops the tag,
   repaired now, or listed.
 - **The version's runs:** the status modules on `d236c6bb` since 08:31, still running.
+
+## State at 09:30 by the clock: the by-hand findings ruled (N-290); nothing stops the tag
+
+- **Review AV's four probes** (`review-av-byhand15-probes.md`): each observation is the
+  same as on the tag or better; every pair of saved files identical.
+- **Ruled (N-290):** all listed in the changelog (v0.34.4, "Found by hand on this build, not
+  repaired"); new pieces in the roadmap's v0.34.5 row: `facefirst1`, `chainsay1`,
+  `savehand1`; the sentence said twice goes to `smalls2`'s round 4 (its message, still not
+  sent, has a new section 6: merge `main` again, and that item).
+- **Left for the tag:** the version's runs (status modules running; then the rest, demos,
+  volumes, the comparison); the entry's head (release check, grade), README's status line,
+  the roadmap's status paragraph; `git tag v0.34.4`.

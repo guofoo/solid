@@ -110,6 +110,31 @@ rows in the hand-back (the reviewer's `ground.swift` measures them).
   three with its version of that change. Say exactly what you take out and what fails, and
   let the hand-back's count be the one the command gives.
 
+## 6. Added at 09:30 on 2026-12-13, before sending (decisions N-289, N-290)
+
+- **`main` has moved since your last merge: merge it again first.** `heldcue1` (the cue
+  under a still pointer finishes only its own camera answer) and `refgone2` (a click on a
+  piece of a split edge) are merged and v0.34.4 is being tagged from them. As text only the
+  changelog conflicts; `refresh.rs`, `edge_edit.rs`, `parts.rs`, `patterns.rs`, `fields.rs`,
+  `sketch_ui.rs`, `deferred_input.rs`, `commands.rs`, `tests/status.rs` and three files of
+  the engine and the model merge by themselves, which says nothing about what they mean
+  together: `heldcue1` adds `cue_status(cx, text, view)` to `refresh.rs`, beside your
+  `fit_status`. The model's `refgone` table, which your run found red in 4 of 96 cells, is
+  changed by `refgone2`: run it on the merged head before you touch it.
+- **A row's failure is said twice after Return in Edges** (the fifteenth by-hand session,
+  confirmed by review AV on this build and on the tag; decision N-290). The part:
+  /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/by-hand-15-parts/s9-lostplus4.solid.unchecked
+  (copy it under a `.solid` name). Edges on Fillet 1 ("2 edges, 1 lost"): take the piece
+  away, Return, add it back, Return. The bar: "Fillet 1 now has 2 edges, and it failed:
+  Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. The saved pick needs a
+  replacement. Undo takes the edit back. Fillet 1 failed. Fillet 1: Extrude 1 edge
+  (Line 1 / top) has changed its ends. The saved pick needs a replacement. Showing
+  Mirror 1". A receipt that already carries the row's failure does not take the row's
+  notice again: that is the fold you built in `gesture_status`, on one more path. Find
+  where the second copy comes from before you change anything, and hold it with a cell
+  that asserts the whole bar (`edge_edit/tests.rs`, about line 1042, checks only its
+  start). The same on the tag, so it is a repair and not a step back.
+
 ## Runs, on the final head (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; one heavy run at a time)
 
 - `refresh::tests::seed_off`, `bar_fit`, `rename_exits`, `field_numbers`, the notices' table,
@@ -121,7 +146,7 @@ rows in the hand-back (the reviewer's `ground.swift` measures them).
 
 ## Hand back
 
-Your final message is the report, at most 400 words: items 1 to 5 in the order above, each
+Your final message is the report, at most 400 words: items 1 to 6 in the order above, each
 with what was changed and what fails with it out; the hint's rule as you built it; the three
 frames (the long name at 900, Sketch 4 at 900, one line against the tag) named by path; the
 runs with counts and real/user/sys seconds; everything you did not run; the head; the tree

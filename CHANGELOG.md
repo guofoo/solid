@@ -524,6 +524,59 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
     extrusion of it, from 11700 to 18000 mm3, with nothing said. The projection for a free
     plane (`prepare_plane_projection`) never collects the unheld ends.
 
+**Found by hand on this build, not repaired** (the fifteenth by-hand session, on `main`
+before the tag, decision N-290: two new parts built, about 35 volumes read and every one
+its hand figure, no work lost, no crash, no wait of more than a second; a reviewer then
+tried four of its observations on this build and on v0.34.3, and the files saved by the
+two were the same byte for byte)
+
+- **Sketch on Face takes two presses.** Pressed with nothing selected it says “To sketch on
+  a face, pick a flat face of a part of its own”, and the face clicked next is only
+  selected: the button has to be pressed again. SolidWorks starts the sketch on that
+  click. Older than this version; the session's first trip. Its repair is `facefirst1`.
+- **A Fillet's pick does not say how far the tangent chain carries it.** The panel counts
+  the edge that was clicked (“1 edge, 8 mm in all”) and the receipt says “Created Fillet 2”;
+  the feature follows the tangent chain, as documented since v0.2x and as SolidWorks does:
+  on the session's lug one 8 mm vertical edge clicked rounded the whole top outline, some
+  140 mm, at 17344.726 mm³. Nothing says so before Return (`chainsay1`). A Fillet started
+  from an edge already selected is created at once at 2 mm, before its radius can be set.
+- **A piece of an edge that is cut in two again** (a Mirror of the Cut, which goes in
+  before the Fillet) is said to have “changed its ends”, not to have split, and a click on
+  one of its pieces adds it beside the lost pick (“2 edges, 1 lost”) where after a split
+  it takes the pick's place: Take Away Lost is needed as well (`refsay1`). After that
+  Return the row's failure is in the bar twice: “Fillet 1 now has 2 edges, and it failed:
+  Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. The saved pick needs a
+  replacement. Undo takes the edit back. Fillet 1 failed. Fillet 1: Extrude 1 edge
+  (Line 1 / top) has changed its ends. The saved pick needs a replacement.” The same on
+  v0.34.3 (`smalls2`).
+- Both pieces of a split edge carry the same words in a receipt (“Extrude 1 edge
+  (Line 2 / end)”): the receipt cannot say which piece was taken, the panel's length and
+  the picture can. An end face's notice speaks of “copy 2 of Mirror 1” for a Mirror that
+  makes one copy (`refsay1`).
+- **Save with a tool in hand does three things and says none.** With Edges open and an
+  edge just added, the pick is dropped and the file is as it was (“Saved …”); with a
+  Fillet's radius typed and not entered, the typed radius is saved; with a Hole being
+  placed, nothing of it is saved. The same on v0.34.3. A sketch's Path in progress is
+  added and said (“Path added … Saved …”); the other tools have no such law yet
+  (`savehand1`).
+- **A typed outline.** With all four sides of a rectangle typed by length, the outline
+  closes on the fourth Return and the receipt says that Line 3's length “follows from the
+  close and was not added”; Line 4's typed length is not kept either and is not named (the
+  shape is right; the file holds Length 1 and Length 2). With the sides typed as length
+  and angle (“40 0”, “30 90”, “40 180”), the cue at the first corner says “A click here
+  closes the outline” and the click gives “Kept as an open path”: three lines and no
+  outline. Both the same on v0.34.3 (`selfclose1`, `cue1`). The click on the first corner
+  that did nothing until the pointer had moved (v0.34.3's list) was met by neither the
+  session nor the reviewer, on either build.
+- **Keys typed during “Solving sketch” behind a close that leaves the tool live.** The
+  close's receipt comes first and once (on v0.34.3 it is never seen: the Return's answer
+  takes the bar). Digits typed in the wait get no answer, and a Return with them is
+  answered as the drawing's (“A line outline needs at least three corners”) where the same
+  keys typed after the answer are the size field's (“Click the first point before entering
+  a size”). No test holds this case.
+- Not repaired from the fourteenth session: a feature cannot be put between a Hole and the
+  Pattern that repeats it, and a second Pattern of one Hole is refused (v0.34.3's list).
+
 ## v0.34.3: repairs (2026-12-12)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
