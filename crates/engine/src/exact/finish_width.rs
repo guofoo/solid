@@ -417,7 +417,7 @@ mod tests {
                             let ids: Vec<_> = picked.iter().map(|&i| listed[i].id).collect();
                             let facade = query::face_width_beside(&k, &b, &ids)?;
                             // A chamfer twice the width: every narrower strip is short.
-                            let engine = strips(&k, &mut b, &picked, 2. * width, false)?
+                            let engine = strips(&k, &mut b, &picked, None, 2. * width, false)?
                                 .into_iter()
                                 .min_by(|a, c| (a.width / a.need).total_cmp(&(c.width / c.need)))
                                 .map(|s| s.width);
