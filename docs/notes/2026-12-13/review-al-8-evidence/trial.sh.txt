@@ -1,0 +1,9 @@
+set -eu
+date
+sh "$S/probe.sh" arms > "$S/arms-run.txt"
+test -e "$S/parts/bank-many.solid"
+python3 "$S/mkfile8.py"
+python3 "$S/armui.py" > "$S/arms-ui.txt" 2>&1
+date
+python3 "$S/rule8.py" promises > "$S/promise-rule.txt" 2>&1
+date

@@ -1,0 +1,9 @@
+arcs63 finish 201.959833 15.636208 True True Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+arcs63 row 184.292459 15.90175 True True Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Sketch 2
+arcs63 hole 198.378333 15.215709 True True Select the sketch and the part to drill (Shift-click the part), then press Hole
+arcs63 save 182.658 9.553917 True True Saved <file>. Path added: 2 horizontal, 1 vertical, 1 coincident
+arcs63 join 3.107834 3.967459 True True Joined at (-40, -30). Segment 30 mm at 0 degrees. Kept as an open path. An outline must be closed to extrude
+comp32 finish 114.521666 11.3975 True True Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+comp32 row 97.771 11.060375 True True Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Selected Sketch 2
+comp32 hole 116.533208 9.477541 True True Select the sketch and the part to drill (Shift-click the part), then press Hole
+comp32 save 39.782458 7.748042 True True Saved <file>. Path added: 2 horizontal, 1 vertical, 1 coincident

@@ -1,0 +1,42 @@
+import collections,math,json,re,os,csv
+from pathlib import Path
+r=Path(__file__).parent
+files=(r/'list').read_text().splitlines()+['designed-%02d'%i for i in range(20)]
+items=collections.defaultdict(dict);edits={}
+for stage in ['tag','head','back']:
+ for line in (r/(stage+'.log')).read_text().splitlines():
+  if 'SAVED\t' in line:
+   st,n,k,b,dim=line.split('SAVED\t',1)[1].split('\t',4);items[st][int(n)]=(int(k),int(b),dim)
+  if line.startswith('EDIT\t'):
+   _,n,kind=line.split('\t');edits[int(n)]=kind
+def get(st,i):return (r/st/f'{i:04}.solid').read_bytes()
+def changes(a,b,where=()):
+ if a==b:return
+ if isinstance(a,dict) and isinstance(b,dict):
+  for k in sorted(a.keys()|b.keys()):yield from changes(a.get(k),b.get(k),where+(k,))
+ elif isinstance(a,list) and isinstance(b,list) and len(a)==len(b):
+  for j,(x,y) in enumerate(zip(a,b)):yield from changes(x,y,where+(j,))
+ else:
+  yield where,(abs(a-b) if isinstance(a,(float,int)) and isinstance(b,(float,int)) else None),a,b
+sets={'tracked':[i for i in range(1266) if items['tag'][i][0]],'designer':list(range(1266,1269)),'made':list(range(1269,1289)),'all':list(edits)}
+for which,nums in sets.items():
+ print(which,len(nums),collections.Counter(edits[i].split()[0] for i in nums if i in edits))
+ for x,y in [('tag','head'),('tag','raw'),('head','rehead'),('head','back'),('tag','back'),('edit','reedit'),('edit','backedit')]:
+  dif=[]; dim=[]; missing=[]; kinds=collections.Counter(); maximum=(0.,'')
+  with (r/f'{which}-{x}-{y}.tsv').open('w') as out:
+   for i in nums:
+    if i not in items[x] or i not in items[y]:missing.append(i);continue
+    if items[x][i]!=items[y][i]:dim.append(i)
+    a=get(x,i);b=get(y,i)
+    if a==b:continue
+    dif.append(i)
+    diff=list(changes(json.loads(a),json.loads(b)))
+    if not diff:kinds['format']+=1
+    for path,d,p,q in diff:
+     key='.'.join(str(v) for v in path if isinstance(v,str));kinds[key]+=1
+     if d:maximum=max(maximum,(d,files[i]))
+     print(i,files[i],path,d,str(p)[:100],str(q)[:100],sep='\t',file=out)
+  print(x,y,'eq',len(nums)-len(dif)-len(missing),'diff',len(dif),'missing',len(missing),'dim/body diff',len(dim),dim[:5],'max',maximum,'changes',kinds.most_common(6))
+print('total opened', {k:len(v) for k,v in items.items()})
+print('edits unique',sum(get('edit',i)!=get('head',i) for i in edits))
+print('arc tangent absent',sum(b'"type": "tangent"' not in get('edit',i) for i in edits if edits[i].startswith('arc')))

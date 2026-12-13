@@ -279,6 +279,8 @@ impl Document {
 
     /// The document as the text of a file.
     pub fn to_json(&self) -> String {
+        #[cfg(feature = "testtime")]
+        let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Json);
         let suppressed_combine = self.items().iter().any(|i| i.suppressed && matches!(i.kind, Kind::Combine { .. }));
         let needs_twelve = self.items().iter().any(|i| {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
@@ -456,6 +458,8 @@ impl Document {
     /// The document in the text of a file. Geometry adjusted on open is reported by `open_notes` and marked modified. The error
     /// is a sentence for the person who tried to open the file.
     pub fn from_json(text: &str) -> Result<Document, String> {
+        #[cfg(feature = "testtime")]
+        let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Json);
         read(text.as_bytes())
     }
 

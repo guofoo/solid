@@ -1,0 +1,11 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -119,7 +119,7 @@
+             let other = if put_back { "another" } else { "one" };
+             clauses.push(match (one, replaced.len() == lost.len()) {
+                 (true, _) => format!("a click on {other} of its pieces takes its place"),
+-                (false, true) => format!("a click on {other} of the pieces of a lost edge takes that edge's place"),
++                (false, true) => format!("a click on {other} of its pieces takes its place"),
+                 (false, false) => format!("a click on {other} of the pieces of {} takes its place", which(&replaced)),
+             });
+         }

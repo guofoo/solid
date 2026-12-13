@@ -1,0 +1,16 @@
+from armui import *
+def toggle(w):
+ w.snap('before')
+ w.row('Cut 2');w.snap('select')
+ print(w.rc('ui','act','q=role=check_box name="Suppressed"','toggle','wait=1'))
+ w.snap('on');w.save('on')
+def use(w,q):
+ toggle(w);do(w,'br',q)
+binary('tag')
+exercise('bridge-save',p/'bridge-start.solid',case,lambda w:do(w,'br','ac'))
+stored=r/'windows/bridge-save/first/after.solid'
+for which in ['tag','head']:
+ binary(which)
+ for n,f in [('ui',stored),('model',p/'bridge-two.solid')]:
+  for q in ['a','c','aa'] if which=='head' else ['a']:
+   exercise('bridge-'+which+'-'+n+'-'+q,f,case,lambda w:use(w,q))

@@ -1,0 +1,47 @@
+8e1575228a8514759179defce55eff3907f637c8
+Sun Dec 13 05:32:34 PST 2026
+entry
+assertions 9
+101
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 1.25s
+error: test failed, to rerun pass `-p solid --bin solid`
+real 8.10
+user 8.18
+sys 0.87
+Sun Dec 13 05:32:42 PST 2026
+key
+assertions 1
+101
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1250 filtered out; finished in 0.28s
+error: test failed, to rerun pass `-p solid --bin solid`
+real 6.69
+user 7.04
+sys 0.80
+Sun Dec 13 05:32:50 PST 2026
+size
+assertions 2
+101
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 0.20s
+error: test failed, to rerun pass `-p solid --bin solid`
+real 8.74
+user 7.26
+sys 0.86
+Sun Dec 13 05:32:59 PST 2026
+idle
+assertions 2
+101
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 0.90s
+error: test failed, to rerun pass `-p solid --bin solid`
+real 7.40
+user 9.59
+sys 1.05
+Sun Dec 13 05:33:07 PST 2026
+label
+assertions 1
+101
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1250 filtered out; finished in 0.16s
+error: test failed, to rerun pass `-p solid --bin solid`
+real 6.26
+user 4.59
+sys 0.84
+Sun Dec 13 05:33:14 PST 2026

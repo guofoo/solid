@@ -1,0 +1,16 @@
+--- crates/model/src/document.rs
++++ crates/model/src/document.rs
+@@ -717,11 +717,11 @@
+         // space after it left it at no end); what is either side of it is kept, one space
+         // apart, where it has a letter or a number.
+         let parts: Vec<&str> = pick.description.split(SavedPick::MARK).map(str::trim)
+-            .filter(|t| t.chars().any(char::is_alphanumeric)).collect();
++            .filter(|t| !t.is_empty()).collect();
+         let mut text = parts.join(" ");
+         // A stored text names something only if it has a letter or a number (N-259): a
+         // zero-width space, punctuation or a no-break space alone is said as no description.
+-        if !text.chars().any(char::is_alphanumeric) { text.clear(); }
++        
+         let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten()).any(|f| self.item(f.item).is_none());
+         SavedPick { text, owner_removed, edge: pick.faces.len() != 1 }
+     }

@@ -1,0 +1,213 @@
+//! REVIEW AV PROBE (temporary, second read): cliffs in the measure, the join cue with
+//! real rectangles, and a document changed between the press and the answer.
+use super::*;
+use crate::sketch_tools::stay_tests::{settle, status};
+use crate::Command;
+use makepad_widgets::makepad_draw::makepad_platform::makepad_hal::clock::thread_cpu_ns;
+use solid_model::SketchPoint::{At, Existing};
+
+fn arcs(doc: &mut Document, id: ItemId, n: usize) -> Vec<u32> {
+    (0..n).map(|i| {
+        let x = 200. + 9. * (i % 9) as f64;
+        let y = 60. + 9. * (i / 9) as f64;
+        doc.sketch_add_curve(id, LooseCurve::Arc { center: At([x, y]), start: At([x + 3., y]), end: At([x, y + 3.]), clockwise: false }).unwrap()
+    }).collect()
+}
+
+fn rects(doc: &mut Document, id: ItemId, n: usize, hv: bool) {
+    for r in 0..n {
+        let x = 100. + 12. * (r % 10) as f64;
+        let y = 100. + 10. * (r / 10) as f64;
+        let cs = doc.sketch_add_path(id, [x, y], &[Segment::Line { to: [x + 8., y] }, Segment::Line { to: [x + 8., y + 6.] }, Segment::Line { to: [x, y + 6.] }, Segment::Line { to: [x, y] }], &[]).unwrap();
+        if hv {
+            for (i, c) in cs.iter().enumerate() {
+                doc.sketch_constrain(id, if i % 2 == 0 { Constraint::Horizontal(*c) } else { Constraint::Vertical(*c) }).unwrap();
+            }
+        }
+    }
+}
+
+fn measure(name: &str, doc: Document, id: ItemId, d: Drawing, effect: Effect) {
+    let sk = crate::features::sketch(&doc, id).unwrap();
+    let (p, c, k) = (sk.points.len(), sk.curves.len(), sk.constraints.len());
+    let (pred, per_call, units) = d.av_work(sk, &effect);
+    let large = crate::dimension_edit::large(sk);
+    let worker = d.needs_worker(sk, &effect);
+    let (receipt, calls, ns) = std::thread::spawn(move || {
+        closework::on_worker();
+        let (mut doc, mut d) = (doc, d);
+        solid_engine::solver_work::take();
+        let t = thread_cpu_ns();
+        let receipt = d.commit(&mut doc, id, effect);
+        let ns = thread_cpu_ns() - t;
+        (receipt, solid_engine::solver_work::take().calls, ns)
+    }).join().unwrap();
+    println!("AV3 {name} | P {p} C {c} K {k} | W {units} route {}{} | calls predicted {pred} actual {calls} | weighted {} | cpu {:.3} ms | {}",
+        if worker { "worker" } else { "window" }, if large { " (floor)" } else { "" }, calls * per_call,
+        ns as f64 / 1e6, receipt.chars().take(110).collect::<String>());
+}
+
+fn drawing() -> Drawing { let mut d = Drawing::default(); d.set_reach(8. / 3.29, false); d }
+
+fn closed(name: &str, doc: Document, id: ItemId, steps: &[Step]) {
+    let mut d = drawing();
+    for &s in steps { step(&mut d, s); }
+    d.hover(*d.corners.last().unwrap());
+    let effect = d.close();
+    measure(name, doc, id, d, effect);
+}
+
+fn open_path(name: &str, doc: Document, id: ItemId, steps: &[Step]) {
+    let mut d = drawing();
+    d.choose(SketchTool::Path);
+    d.set_reach(8. / 3.29, false);
+    for &s in steps { step(&mut d, s); }
+    let effect = d.finish_path(None);
+    measure(name, doc, id, d, effect);
+}
+
+fn tie45(doc: &Document, id: ItemId, c: u32) -> Step {
+    let g = doc.sketch_geometry(id).unwrap();
+    let curve = g.curves.iter().find(|r| r.0 == c).unwrap().1;
+    let centre = curve.center().unwrap();
+    let at = g.points.iter().find(|r| r.0 == centre).unwrap().1;
+    let h = 3. / 2_f64.sqrt();
+    Step::Tied([at[0] + h, at[1] + h], SketchTie::Curve(c))
+}
+
+const RECT: [Step; 3] = [Step::TypedAngle(30., 0.), Step::TypedAngle(40., 90.), Step::TypedAngle(30., 180.)];
+
+fn polyline(doc: &mut Document, id: ItemId, n: usize) -> Vec<(u32, [f64; 2])> {
+    let mut pts = vec![];
+    let mut at = [-100., 75.];
+    let mut prev = doc.sketch_add_point(id, at, &[]).unwrap();
+    pts.push((prev, at));
+    for i in 1..n {
+        at = [-100. - 3. * i as f64, 75. - 1.5 * (i % 2) as f64];
+        let next = doc.sketch_add_point(id, at, &[]).unwrap();
+        doc.sketch_add_curve(id, LooseCurve::Line { a: Existing(prev), b: Existing(next) }).unwrap();
+        pts.push((next, at));
+        prev = next;
+    }
+    pts
+}
+
+#[test]
+fn av3_cliffs() {
+    // A. A free typed rectangle among N rectangles, with and without one circle, with and
+    // without the H/V relations the Rectangle tool writes.
+    for n in [10, 15, 18, 20, 22, 25, 30] {
+        for hv in [false, true] {
+            for circle in [false, true] {
+                let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+                rects(&mut doc, id, n, hv);
+                if circle { doc.sketch_add_curve(id, LooseCurve::Circle { center: At([-200., 150.]), radius: 4. }).unwrap(); }
+                let mut steps = vec![Step::P([-70., -30.])]; steps.extend(RECT);
+                closed(&format!("A rects={n} hv={hv} circle={circle}"), doc, id, &steps);
+            }
+        }
+    }
+    // B. Lines alone against lines plus one arc.
+    for n in [20, 40, 50, 58] {
+        for arc in [false, true] {
+            let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+            for i in 0..n { let y = 100. + 3. * i as f64; doc.sketch_add_curve(id, LooseCurve::Line { a: At([100., y]), b: At([120., y]) }).unwrap(); }
+            if arc { arcs(&mut doc, id, 1); }
+            let mut steps = vec![Step::P([-70., -30.])]; steps.extend(RECT);
+            closed(&format!("B lines={n} arc={arc}"), doc, id, &steps);
+        }
+    }
+    // C. An open path of three sides held at one vertex against two, on a free polyline.
+    for n in [31, 48, 60] {
+        for two in [false, true] {
+            let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+            let pts = polyline(&mut doc, id, n);
+            let (p0, a0) = pts[n / 2];
+            let (p1, a1) = pts[n / 2 + 6];
+            let mut steps = vec![Step::Tied(a0, SketchTie::Point(p0)), Step::P([a0[0], a0[1] - 20.]), Step::P([a1[0], a1[1] - 20.])];
+            steps.push(if two { Step::Tied(a1, SketchTie::Point(p1)) } else { Step::P([a1[0], a1[1] - 5.]) });
+            open_path(&format!("C polyline={n} held at two={two}"), doc, id, &steps);
+        }
+    }
+    // D. A rectangle tied to a lone circle against one tied to an arc of the same radius.
+    for n in [0, 8, 14, 20, 30, 40] {
+        for circle in [false, true] {
+            let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+            arcs(&mut doc, id, n);
+            let c = if circle {
+                doc.sketch_add_curve(id, LooseCurve::Circle { center: At([-200., 150.]), radius: 3. }).unwrap()
+            } else {
+                doc.sketch_add_curve(id, LooseCurve::Arc { center: At([-200., 150.]), start: At([-197., 150.]), end: At([-200., 153.]), clockwise: false }).unwrap()
+            };
+            let mut steps = vec![tie45(&doc, id, c)]; steps.extend(RECT);
+            closed(&format!("D arcs={n} circle={circle}"), doc, id, &steps);
+        }
+    }
+    // E. A rectangle started on a vertex of a connected group of 27..63 points.
+    for n in [27, 28, 31, 33, 40, 50, 63] {
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        let pts = polyline(&mut doc, id, n);
+        let (p0, a0) = pts[n / 2];
+        let mut steps = vec![Step::Tied(a0, SketchTie::Point(p0))]; steps.extend(RECT.map(|s| match s { Step::TypedAngle(l, a) => Step::TypedAngle(l, a + 180.), s => s }));
+        closed(&format!("E group={n}"), doc, id, &steps);
+    }
+    // F. Finding 3's sketch: a rectangle tied to a circle Equal to seven others, beside N arcs.
+    for n in [0, 8, 14] {
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        arcs(&mut doc, id, n);
+        let cs: Vec<u32> = (0..8).map(|i| doc.sketch_add_curve(id, LooseCurve::Circle { center: At([-200. + 8. * i as f64, 150.]), radius: 4. }).unwrap()).collect();
+        for &k in &cs[1..] { doc.sketch_constrain(id, Constraint::Equal(cs[0], k)).unwrap(); }
+        let mut steps = vec![tie45(&doc, id, cs[0])]; steps.extend(RECT);
+        closed(&format!("F circle-eq8 arcs={n}"), doc, id, &steps);
+    }
+}
+
+#[test]
+fn av3_join_cue_real_rectangles() {
+    use crate::sketch_tools::stay_tests::{click, hover, open, return_in_field, status, type_in};
+    for n in [5, 10, 15] {
+        for hv in [false, true] {
+            let (mut cx, mut app, id) = open();
+            rects(&mut app.s.doc, id, n, hv);
+            let point = app.s.doc.sketch_add_point(id, [-40., -30.], &[]).unwrap();
+            app.document_changed(&mut cx);
+            click(&mut cx, &mut app, [-70., -30.]);
+            type_in(&mut cx, &mut app, "30 0");
+            let cue = hover(&mut cx, &mut app, [-50., -30.]);
+            let worker = app.s.editor.as_ref().unwrap().drawing.join_needs_worker();
+            return_in_field(&mut cx, &mut app, "30 0");
+            let held = app.input_is_held();
+            settle(&mut cx, &mut app);
+            println!("AV3J rects={n} hv={hv} point={point} join_needs_worker={worker} held={held} | cue: {cue} | answer: {}", status(&cx, &app));
+        }
+    }
+}
+
+#[test]
+fn av3_document_changed_before_the_answer() {
+    use crate::sketch_tools::stay_tests::open;
+    use crate::features::SketchCommand;
+    let (mut cx, mut app, id) = open();
+    arcs(&mut app.s.doc, id, 63);
+    let other = app.s.doc.add_sketch(Plane::Xy);
+    app.document_changed(&mut cx);
+    let d = &mut app.s.editor.as_mut().unwrap().drawing;
+    let h = 3. / 2_f64.sqrt();
+    let (x, y) = (200. + h, 60. + h);
+    for (at, curve) in [([x, y], 1), ([x + 9., y], 2), ([x + 18., y + 9.], 12)] {
+        step(d, Step::Tied(at, SketchTie::Curve(curve)));
+    }
+    step(d, Step::P([x, y + 18.]));
+    app.document_changed(&mut cx);
+    let before = crate::features::sketch(&app.s.doc, id).unwrap().curves.len();
+    app.command(&mut cx, Command::Sketch(SketchCommand::Finish));
+    println!("AV3D after press: held={} status={}", app.input_is_held(), status(&cx, &app));
+    // Something outside the held input changes the document (a stand-in for any change
+    // that reaches the document while the answer is out).
+    app.s.doc.sketch_add_point(other, [1., 1.], &[]).unwrap();
+    settle(&mut cx, &mut app);
+    let after = crate::features::sketch(&app.s.doc, id).unwrap().curves.len();
+    println!("AV3D after answer: editor open={} in_progress={} path_ready={} curves {before}->{after} held={} status={}",
+        app.s.editor.is_some(), app.s.editor.as_ref().is_some_and(|e| e.drawing.in_progress()),
+        app.s.editor.as_ref().is_some_and(|e| e.drawing.path_ready()), app.input_is_held(), status(&cx, &app));
+}

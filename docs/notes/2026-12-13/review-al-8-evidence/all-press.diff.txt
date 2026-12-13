@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -103,7 +103,7 @@
+     fn presses(mut count: usize, mut lost: usize) -> usize {
+         let mut n = 0;
+         while let Self::Takes(_) = Self::next(count, (lost > 0).then_some(0)) { n += 1; count -= 1; lost -= 1; }
+-        n
++        n+1
+     }
+ }
+ 

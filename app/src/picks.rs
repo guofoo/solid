@@ -99,7 +99,20 @@ impl App {
             self.command(cx, Command::PickHeading(id,additive));
             return;
         }
-        self.pick_row(cx, id, additive, double);
+        let edit = double && features::sketch(&self.s.doc, id).is_some();
+        self.pick_row(cx, id, additive && !edit, false);
+        // The selection itself can be waiting for an open path. Keep
+        // the second click and the highlight behind it, in that order.
+        if !self.hold_input(deferred_input::After::PickedRow(id, double)) {
+            self.after_tree_row(cx, id, double);
+        }
+    }
+
+    pub(super) fn after_tree_row(&mut self, cx: &mut Cx, id: ItemId, double: bool) {
+        if double && self.s.editor.is_none() && self.s.inputs().rows() == [id]
+            && features::sketch(&self.s.doc, id).is_some() {
+            self.command(cx, Command::Sketch(SketchCommand::Edit));
+        }
         if self.s.inputs().rows() == [id] && self.s.editor.is_none() {
             self.s.lit_feature = Some(id);
             self.refresh_scene_selection(cx);
@@ -129,6 +142,7 @@ impl App {
             if id == Some(editor.id) {
                 return;
             }
+            if self.defer_chain(cx, move |app, cx| app.pick_item(cx, id, additive, heading)) { return; }
             Some(self.s.finish_sketch())
         } else {
             None

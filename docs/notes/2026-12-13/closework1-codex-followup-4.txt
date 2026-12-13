@@ -1,0 +1,34 @@
+Round 4, an addition, on top of `9d0111d8`, same branch, same worktree (/Users/edwardtan/git/solid-new/.worktrees/fixhist). Your round is in and its table is what was asked. Before it goes to the reviewer the architect read `deferred_input.rs` and found two places where the code does what the ruling's words said and the words were wrong. Both are mine; decision N-276 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md corrects N-273. Then you merge `main`, so that the reviewer reads what will be merged.
+
+## 1. What is dropped without a word, and what is not
+
+N-273 said "a held press that can no longer be made is dropped without a word", for every kind of held input. That is right for the case it was written for (Finish Sketch pressed twice) and wrong as a rule for all kinds: during a replay that carries a receipt, the head now also drops, in silence, a value typed into a field that is no longer shown, a pick made on a drawing that has been replaced, and typed keys of the sketch. Before your round each of those said so ("The edited field changed while solving the sketch. Enter the value again", "The edited field is no longer displayed. Select it and enter the value again", "The displayed part changed while solving the sketch. Pick it again", "The sketch key no longer applies"). A designer who typed a number while "Solving sketch" was up and sees nothing of it afterwards has lost it without being told.
+
+**The rule, corrected:**
+- **A held input that carries nothing of the designer's and has no target any more is dropped without a word**: a button (the second Finish Sketch, a tool of a sketch that is closed), a row that is gone, Escape, a menu or a panel that is closed, a toggle on a control that is gone. As your round has it.
+- **A held input that carries a value or a pick and cannot be applied says so, after the receipt and after the answers of the presses before it, with the sentence it said before round 4**: typed text and a set value (`SET_VALUE`, `REPLACE_TEXT`, `After::Field`, a field's choice), a pick on the drawing (the action batch whose mesh is gone), and typed characters of the sketch (`After::SketchKey` for a character, a digit or Return after them; not Escape). The same sentence is said once in a replay however many keys it answers.
+- The receipt is never replaced by any of them.
+
+Cells, in your held table's form: behind Finish Sketch on the dear sketch, a value typed into a field of the sketch that closes; a pick on the drawing that is replaced; "30 0" and Return typed as sketch keys. Each asserts the receipt whole and first, then the sentence once, and that nothing was done to the document. Rule-out: the `!drawing` guard back on each (the cell fails on the missing sentence).
+
+## 2. The receipt once, every answer whole: no sentence is cut out of rendered text
+
+N-273 said "nothing is said twice". I meant the receipt. `ordered_answers` now cuts every answer into sentences at ". " and drops a sentence it has seen. That is surgery on rendered text that holds names a designer chose, and it makes two faults:
+- **A name with a full stop and a space in it is cut in two**: rows named "Mk. A plate" and "Rev. A plate", both clicked behind a held act, give "Selected Mk. A plate. Selected Rev" (the second "A plate" was "seen"). Check that a row can be so named (if a name cannot hold ". ", say so and show it); if it can, this is the cell.
+- **Two presses that say the same thing are shown as one**: Undo twice behind a held act reads as one Undo.
+
+**The rule, corrected:** the receipt is said once, and each press's answer is said whole, in the order pressed. Where an answer carries the receipt inside it (Finish Sketch's, Save's, a joined side's), the receipt is taken out of it as a whole, by its whole text, not by sentences. Nothing else is taken out of any answer: two presses that answer alike are both said ("Undo Line. Selected Sketch 1. Undo Line. Selected Sketch 1" after two Undos, if that is what each says), and "Selected Sketch 1. Undo Line. Selected Sketch 1" after a row and an Undo. The table's oracle is then what it should have been: the receipt, then the answer the window's route gives to each press made after the one before it has answered, whole, in order. Cells: the two rows with a full stop in their names; Undo twice; a row then Undo. Rule-out: `ordered_answers` as it is at `9d0111d8` fails them.
+
+Your five window sequences are run again on the head; say where the words differ from round 4's (the row-and-row and the Undo lines should not; a sequence with a repeated selection will).
+
+## 3. Merge `main`
+
+`main` has moved (`git log --oneline closework1..main`): the app's tests now wait for the workers' notices in place of polling (`testtime1`, merged: `app/src/tests/worker_notice.rs`, `tests::wait_for_file`, `refresh::tests::round`), and `seed1` is in. `git merge main` into your branch conflicts in `app/src/tests.rs` (both sides add modules: keep both). Your 312 cells with their worker gates are new callers of that wait. If one of them fails or sits to the limit under it, that is a finding: report it with the test's name and what it waited for, and do not repair it with a sleep, a spin or a shorter deadline.
+
+## Runs, on the merged head (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; one heavy run at a time)
+
+`sketch_tools::` and `sketch_ui::`; `deferred_input`, `dimension_edit`, `disk::`, `tests::sources`, `held_exits::`; the app's crate without the three status modules; `demos/v0.34.sh` and `demos/v0.33.sh` by `tools/gate/demos.sh`; the five window sequences beside the tag's program. Not the status tables, not the other demos, not the volumes.
+
+## Hand back
+
+Add to /private/tmp/claude-501/s/283008210176/scratchpad/codex/closework1/r4/report.md (a section "Addition"). Final message, at most 200 words: item 1, the kinds that say their sentence and the kinds that are silent, the cells, what fails with each guard back; item 2, whether a name can hold ". ", the cells, what fails with the old function back, where the window's words changed; item 3, the merge's conflicts and anything the new wait showed; the runs with counts and real/user/sys seconds; what you did not run; the head. The rules are as they were: no `patch` typed (use `git apply` or `/usr/bin/patch`), the app only hidden with private folders and a file path and stopped with `quit`, never `solid --help`, never `kill`, nothing left running, commit on the branch only.

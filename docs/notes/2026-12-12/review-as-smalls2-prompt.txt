@@ -1,0 +1,94 @@
+You are a reviewer on Solid, a 3D CAD application written in Rust (the project is at /Users/edwardtan/git/solid-new). You review a branch you wrote none of, and you start without its author's context: that is the point. The branch was written by an engineer of another kind than you. You change nothing in the repository: findings only.
+
+## What the branch is
+
+`smalls2`, a repair for v0.34.4, from what two by-hand sessions found on the window (a designer who had not seen the code). Four parts, lettered as in its brief:
+- **A. What is said can be read whole.** The status bar ran off the window in one line; a row's notice was cut after two lines in its panel; a caption too long for the tree was cut without a sign. Now: the bar wraps, three lines at most, cut after its last whole sentence with closing words ("There is more: select a marked row in the tree to read it"), the edit's receipt always whole; the panel shows a row's notice whole; the tree cuts a caption with an ellipsis.
+- **B. A fillet's failure names the edge the narrow face is beside.** A fillet that runs round a tangent chain and fails said "5 mm wide beside this edge" of the edge picked, which had 11 mm beside it. Now the edge is named, and the sentence says the fillet runs on to it.
+- **C. The Fillet's panel says what Return will do** ("1 edge picked ... runs on ... 4 edges in all").
+- **D. Small words** (ten of them: "repeated 2 times" beside a count of 3, an angle typed 91 shown as 89, a dimension's number, a circle's receipt, Delete's words on a plane, a projected edge called a centreline, a depth rounded in the status, and others). D.11 (an early refusal at Sketch on Face) was rightly not built.
+
+The commits: `git log --oneline --no-merges v0.34.3..b2dd2bd4` shows the branch's own; `main` at the tag v0.34.3 is merged in.
+
+## Read first, in this order
+
+1. /Users/edwardtan/git/solid-new/AGENTS.md : the rules, and what a reviewer does ("A reviewer replays the known faults, puts each back to see the tests fail, goes one step to the side, and lists every probe it did not run"; "A review is clean when it confirms no loss of work and no wrong part or number").
+2. The brief the engineer worked from: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/smalls2-brief.md (with the section added at its end). Decisions N-237, N-239, N-241, N-244 and N-256 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md . **Each ruling is the architect's and may be wrong: where a ruling lets a false sentence, a cut sentence or a silence through, say so as a finding against the ruling.**
+3. The engineer's three hand-backs in that notes folder: `smalls2-handback-opus-1.md`, `-2.md`, `-3.md`, with `smalls2-a-cause.txt` and the three pictures `smalls2-a*.png`.
+4. The by-hand reports the findings came from: `docs/notes/2026-12-11/by-hand-13-report.md` (findings 5, 6 and 7) and `docs/notes/2026-12-12/by-hand-14-report.md` (findings 4 and 5).
+5. The piece's entry under `## v0.34.4` in the branch's `CHANGELOG.md`: every sentence of it is a claim to check against a run.
+
+## Where you work
+
+- Your worktree: /Users/edwardtan/git/solid-new/.worktrees/v015 , detached at the branch's head `b2dd2bd4`. Its `target/` is warm; do not run `cargo clean`. You build and run there and commit nothing.
+- Your report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2 (logs, private copies, parts, the app's data and lock folders, your report).
+- "What `main` does" is the tag's frozen program: /Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.3/solid (and `solid-remote` beside it). Use it for every comparison with the tag; do not build the tag.
+
+## What to do, in this order
+
+1. **Replay each finding on the window**, hidden, at 1320 by 900 and at one smaller size: by-hand 13's findings 5 (a notice of a Linear Pattern of six with two copies off the part; two failing parts), 6 (the fillet on a tangent chain: the link's r11 case in the hand-backs) and 7; by-hand 14's findings 4 and 5. Give the words and, for A, grab frames: is every sentence that is shown whole, and where the bar is cut, is it cut at a sentence's end with the closing words, the receipt first and whole? Take the longest status the engineer names (637 characters) and two of your own making.
+2. **What the layout change moved.** The engineer's first try moved the node that twelve demo scripts read the status from, and it then padded the status so that the node is where the tag's was. **It ran one of those twelve demos.** Find the twelve (they read the status at a fixed place) and run all of them, each by `tools/gate/demos.sh demos/<name>.sh`. Then compare the window's accessibility nodes and a frame with the tag's program on three parts with a one-line status: has anything else moved, and is anything now clipped or overlapped that was not (the bar at three lines: what does it cover or push)?
+3. **Each repair put back out** in a private archive (see the rules), to see its cell fail on content: the bar's cap; the panel's wrap; the tree's ellipsis; the edge's name in the fillet's failure (the new field on the engine's build error); the panel's run line; and four of the small words of D of your choosing.
+4. **One step to the side of each:**
+   - A: a status of exactly three lines; one whose first sentence alone is longer than three lines (what is the receipt then?); a window narrower than the closing words; a notice with no sentence end in it; right-to-left or wide characters in a row's name; a caption exactly at the tree's width; the tree scrolled sideways.
+   - B: the edge named when the fillet runs on over three or more edges; when the narrow face is beside the picked edge itself; a Chamfer on the same chain; a fillet that fails for another reason on a chain (is an edge named that should not be?); the same failure after save and reopen. The engineer says the run is counted only while the part fails: what does the panel say of a chain when the fillet succeeds, and is that sentence true?
+   - C and D: each changed sentence in one neighbouring case the cells do not hold (a count of 2; an angle typed 269; a circle with a radius dimension in place of a diameter).
+5. **Truth of numbers and files:** nothing this branch does should change a volume or a saved byte. The three designer parts and three parts of your own: volumes on the branch and on the tag's program equal; a file opened and saved on the branch is byte for byte what the tag's program saves.
+6. **The seam:** the new field on the engine's error and how the app words it: no kernel type in `app`, nothing under `vendor/` changed (`git diff --stat v0.34.3 b2dd2bd4 -- vendor` is empty), and the app does not work out for itself what the engine should say.
+
+## Runs
+
+The engine's **whole** crate (the engineer changed engine code and ran only its `--lib` tests, and says its lib tests did not compile at one of its own commits: say whether every commit's claim stands at the head); the model's tests the branch touches; the app's `fillet_runs_on`, `bar_fit`, `edge_edit::`, `picking`, `fields`, `tests::seam`, `tests::sources` and the notices table (`refresh::tests::health_table::notices`); the twelve demos of item 2; the volumes script. Not the app's or the model's whole crate, not the other status tables, not the other demos: those are run once on the tree that holds this version's branches. Four threads on every cargo command (`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`).
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/report.md as you go, and give as your final message, at most 300 words: **Clean or Not clean** first (clean: no loss of work, no wrong part or number, no false sentence, no sentence cut inside itself, nothing moved or covered on the window that the brief did not ask for, no demo failing, each repair held by a cell that fails with it out); the findings with steps and words, worst first, each marked against the code or against a ruling; the twelve demos by name with their verdicts; the side steps in a line each; the runs with counts and times; every probe you did not run.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree than your two, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit nothing, on any branch. Never push; never rewrite history; never a bare
+  `git stash`.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- The platform checkouts (`/Users/edwardtan/git/mp/makepad`, `/Users/edwardtan/git/mp/relax`), the copy of the old
+  platform and `../solid` are read-only: nothing is edited, built or cleaned inside them.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.
+
+

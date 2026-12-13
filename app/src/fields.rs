@@ -460,6 +460,11 @@ pub(crate) struct EditStatus {
     /// The document's revision when the receipt was written.
     pub(crate) revision: u64,
     pub(crate) answer: String,
+    /// Earlier presses in this replay. Each retains its own answer.
+    pub(crate) earlier: Vec<String>,
+    /// The edit's addition about newly idle repeats survives a worker
+    /// replacing the receipt's own words.
+    pub(crate) idle_words: Option<String>,
     /// The receipt is an edit's (or Save's, Undo's, Redo's): it was written before the display
     /// had drawn its revision, or stands for that revision whatever the display has drawn.
     pub(crate) edit: bool,
@@ -476,15 +481,21 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, edit, holds, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
+        Self { revision, answer, earlier: Vec::new(), edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }
 
     /// The receipt as said: the command's words, and Delete's hint while nothing follows them.
     pub(crate) fn receipt(&self) -> String {
+        let last = self.last_answer();
+        if self.earlier.is_empty() { return last; }
+        refresh::join_status(&self.earlier.iter().chain([&last]).collect::<Vec<_>>())
+    }
+
+    pub(crate) fn last_answer(&self) -> String {
         let hint = (self.holds.hint && !self.follows()).then_some(crate::health::DELETE_HINT);
-        refresh::join_status(&[Some(self.answer.as_str()), hint, self.visit.as_deref()].into_iter().flatten().collect::<Vec<_>>())
+        refresh::join_status(&[Some(self.answer.as_str()), self.idle_words.as_deref(), hint, self.visit.as_deref()].into_iter().flatten().collect::<Vec<_>>())
     }
 
     pub(crate) fn message(&self) -> String {

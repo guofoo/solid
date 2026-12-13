@@ -1,0 +1,8 @@
+from rules import *
+fn=c/'crates/model/tests/inspect_reads7.rs'
+assert not fn.exists()
+try:
+ fn.write_text(original('crates/model/tests/refgone.rs')+'\n'+(s/'reads7.rs').read_text())
+ exec((s/'unchecked.py').read_text().replace("'redraw',","'shadow',").replace('--test refgone -- redrawn redraw_broken','--test inspect_reads7 -- read_refusals'))
+finally:
+ if fn.exists():fn.rename(s/'inspect_reads7.rs')

@@ -1,0 +1,16 @@
+Sun Dec 13 05:51:58 PST 2026
+model -p solid-model --lib --test delete_table --test refgone --test finish_edges -- --nocapture
+model returned 0
+passed 148 failed 0 ignored 0
+Sun Dec 13 06:08:32 PST 2026
+Sun Dec 13 06:08:32 PST 2026
+app -p solid --bin solid -- edge_edit:: selection:: parts:: tests::sources --nocapture
+app returned 0
+thread 'tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused' (186096820) panicked at app/src/te
+thread 'tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer' (186096821) panicked at
+thread 'tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection' (186096822) panicked at app
+thread 'tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring' (186096823) panicked at app/src/tests/sel
+thread 'tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused' (186096824) panicked at app/src/tests/se
+thread 'tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused' (186096825) panicked at app/src/tests/sel
+passed 82 failed 0 ignored 1
+Sun Dec 13 06:14:45 PST 2026

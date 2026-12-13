@@ -1,0 +1,6 @@
+from dprobe import *
+def notch(w):
+ begin(w);w.click(840,495);w.click(1029,448);see(w,'box');w.press('Finish Sketch');w.press('Extrude Cut');see(w,'cut')
+if __name__=='__main__':
+ binary('frozen')
+ exercise('d-map2',r/'parts/d-edit.solid',case,notch)

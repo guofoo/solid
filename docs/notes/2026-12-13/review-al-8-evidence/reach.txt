@@ -1,0 +1,16 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.72s
+     Running tests/inspect_reach.rs (target/release/build/solid-model/e3cb510362a788c7/out/inspect_reach-e3cb510362a788c7)
+
+running 2 tests
+test read_middle ... CASE bridge-one byte_equal=true Built { failing: [], volumes: [78407.7434895404], written: ["78407.743"], says: [] }
+said once: refgone, Fillet 1's failure
+CASE bridge-start byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.")], volumes: [76858.40734621901], written: ["76858.407"], says: [] }
+CASE bridge-two byte_equal=true Built { failing: [], volumes: [76841.2319840681], written: ["76841.23"], says: [] }
+said once: refgone, Fillet 1's failure
+CASE bridge-joined byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.")], volumes: [72463.8055096893], written: ["72463.806"], says: [] }
+ok
+test the_failures_and_notices_this_file_reads_are_read_here ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 1.78s
+

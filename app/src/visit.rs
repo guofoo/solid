@@ -91,6 +91,8 @@ impl App {
     /// anything back, and everything that names rows of the old document by id goes with it.
     pub(crate) fn replace_document(&mut self, cx: &mut Cx, doc: Document) {
         self.end_visit(cx);
+        // Another document's idle repeats are not this one's (seed1, N-242).
+        self.s.idle_seen = None;
         self.s.feature_pick = None;
         self.cancel_plane_pick(cx);
         self.cancel_pattern_pick(cx);

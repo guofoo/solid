@@ -1,0 +1,25 @@
+Sun Dec 13 05:31:35 PST 2026
+0d75aeff905768fd9337fdfcb6be6090fe74cdeb
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+second status Fit to view
+DONE tag F Fit to view
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+second status Move: drag an arrow, or drag the body over the ground. Alt turns snapping off
+DONE tag W Move: drag an arrow, or drag the body over the ground. Alt turns snapping off
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+second status Rotate: drag a ring. Alt turns snapping off
+DONE tag E Rotate: drag a ring. Alt turns snapping off
+exit 0 pgrep 1
+first status Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+second status Select: click a body to select it
+DONE tag Q Select: click a body to select it
+exit 0 pgrep 1
+before J 4 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+DONE tag J 4 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+exit 0 pgrep 1
+Sun Dec 13 05:31:42 PST 2026
+real 6.94
+user 2.59
+sys 0.83

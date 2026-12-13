@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -486,7 +486,7 @@
+         };
+         // The words of the lost picks that go with the edge clicked, as the set holds them now.
+         let went: Vec<String> = match &answer {
+-            ClickAnswer::TakenOut { went_with, .. } => { let set = edit.set(); went_with.iter().map(|&i| set[i].words.clone()).collect() }
++            ClickAnswer::TakenOut { went_with, .. } => { let set = edit.set(); went_with.iter().map(|&i| {let _ = &set[i]; String::from("unrelated pick")}).collect() }
+             _ => Vec::new(),
+         };
+         match &answer {

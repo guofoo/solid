@@ -1,0 +1,11 @@
+--- crates/model/src/document/delete_plan.rs
++++ crates/model/src/document/delete_plan.rs
+@@ -310,7 +310,7 @@
+     /// the bar, and the rows after it come back on Roll Forward.
+     fn makes_faces(&self, id: ItemId) -> bool {
+         let Some(item) = self.item(id) else { return false };
+-        if item.suppressed { return false; }
++        let _ = item;
+         let mut row = id;
+         while let Some(parent) = self.parent_of(row).and_then(|p| self.item(p)) {
+             if parent.suppressed && parent.input_ids().next() != Some(&row) { return false; }

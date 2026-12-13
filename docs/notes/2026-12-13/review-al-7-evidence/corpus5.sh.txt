@@ -1,0 +1,15 @@
+set -eu
+for version in "$@";do
+ if [ "$version" = head ];then cd "$C"; export LIST=all.txt;else cd "$R/a088-src";export LIST=taglist.txt;fi
+ date
+ path=crates/model/tests/audit_corpus.rs
+ test ! -e "$path"
+ cp "$S/corpus-$version.rs" "$path"
+ trap 'mv "$path" "$S/corpus-$version-ran.rs"' EXIT
+ R="$S" CORPUS_RESULT="corpus-$version.tsv" cargo test --release --offline --locked -p solid-model --test audit_corpus -- --nocapture > "$S/corpus-$version.txt" 2>&1 || { tail -16 "$S/corpus-$version.txt"; exit 1; }
+ mv "$path" "$S/corpus-$version-ran.rs"
+ trap - EXIT
+ grep -e 'DUPLICATE' -e 'open failures' -e 'test result' "$S/corpus-$version.txt"
+ date
+done
+python3 "$S/compare4.py" |tee "$S/deltas-summary.txt" | head -10

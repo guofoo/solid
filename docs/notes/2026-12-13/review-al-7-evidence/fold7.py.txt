@@ -1,0 +1,5 @@
+from follow5 import *
+for tag in ['groups','groups-c','groups-sk','partial','outer','sk-same','sk-gone','sk-three','trikind']:
+ role='Sketch 3' if tag.endswith('-sk') or tag.startswith('sk-') else 'Fillet 1' if tag in ['groups','outer','trikind'] else 'Chamfer 1'
+ if (p/(tag+'.solid')).exists():
+  probe(tag,sketch if role=='Sketch 3' else lambda w:fold(w,role));loadagain(tag,role)

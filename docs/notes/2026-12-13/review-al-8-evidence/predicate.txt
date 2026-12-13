@@ -1,0 +1,343 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+warning: variable does not need to be mutable
+   --> crates/model/src/document.rs:721:13
+    |
+721 |         let mut text = parts.join(" ");
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 1 warning (run `cargo fix --lib -p solid-model` to apply 1 suggestion)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.54s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 1 test
+said once: Fillet, "": the failure on open
+said once: Fillet, "": the panel
+said once: Fillet, "": the selection's status
+said once: Fillet, "": Edges
+said once: Fillet, "": the notice
+said once: Fillet, "": Take Away Lost's receipt
+said once: Fillet, "     ": the failure on open
+said once: Fillet, "     ": the panel
+said once: Fillet, "     ": the selection's status
+said once: Fillet, "     ": Edges
+said once: Fillet, "     ": the notice
+said once: Fillet, "     ": Take Away Lost's receipt
+said once: Fillet, "\t": the failure on open
+said once: Fillet, "\t": the panel
+said once: Fillet, "\t": the selection's status
+said once: Fillet, "\t": Edges
+said once: Fillet, "\t": the notice
+said once: Fillet, "\t": Take Away Lost's receipt
+said once: Fillet, "(owner removed)": the failure on open
+said once: Fillet, "(owner removed)": the panel
+said once: Fillet, "(owner removed)": the selection's status
+said once: Fillet, "(owner removed)": Edges
+said once: Fillet, "(owner removed)": the notice
+said once: Fillet, "(owner removed)": Take Away Lost's receipt
+said once: Fillet, " (owner removed)": the failure on open
+said once: Fillet, " (owner removed)": the panel
+said once: Fillet, " (owner removed)": the selection's status
+said once: Fillet, " (owner removed)": Edges
+said once: Fillet, " (owner removed)": the notice
+said once: Fillet, " (owner removed)": Take Away Lost's receipt
+said once: Fillet, "Box 1 rim": the failure on open
+said once: Fillet, "Box 1 rim": the panel
+said once: Fillet, "Box 1 rim": the selection's status
+said once: Fillet, "Box 1 rim": Edges
+said once: Fillet, "Box 1 rim": the notice
+said once: Fillet, "Box 1 rim": Take Away Lost's receipt
+said once: Fillet, "Box 1 rim (owner removed)": the failure on open
+said once: Fillet, "Box 1 rim (owner removed)": the panel
+said once: Fillet, "Box 1 rim (owner removed)": the selection's status
+said once: Fillet, "Box 1 rim (owner removed)": Edges
+said once: Fillet, "Box 1 rim (owner removed)": the notice
+said once: Fillet, "Box 1 rim (owner removed)": Take Away Lost's receipt
+said once: Fillet, "Box 1 rim (owner removed) ": the failure on open
+said once: Fillet, "Box 1 rim (owner removed) ": the panel
+said once: Fillet, "Box 1 rim (owner removed) ": the selection's status
+said once: Fillet, "Box 1 rim (owner removed) ": Edges
+said once: Fillet, "Box 1 rim (owner removed) ": the notice
+said once: Fillet, "Box 1 rim (owner removed) ": Take Away Lost's receipt
+said once: Fillet, "the edge between the top of Box 1 and the wall of Hole 1": the failure on open
+said once: Fillet, "the edge between the top of Box 1 and the wall of Hole 1": the panel
+said once: Fillet, "the edge between the top of Box 1 and the wall of Hole 1": the selection's status
+said once: Fillet, "the edge between the top of Box 1 and the wall of Hole 1": Edges
+said once: Fillet, "the edge between the top of Box 1 and the wall of Hole 1": the notice
+said once: Fillet, "the edge between the top of Box 1 and the wall of Hole 1": Take Away Lost's receipt
+said once: Fillet, "The edge of Hole 1": the failure on open
+said once: Fillet, "The edge of Hole 1": the panel
+said once: Fillet, "The edge of Hole 1": the selection's status
+said once: Fillet, "The edge of Hole 1": Edges
+said once: Fillet, "The edge of Hole 1": the notice
+said once: Fillet, "The edge of Hole 1": Take Away Lost's receipt
+said once: Fillet, "the \"rim\" of Hole 1": the failure on open
+said once: Fillet, "the \"rim\" of Hole 1": the panel
+said once: Fillet, "the \"rim\" of Hole 1": the selection's status
+said once: Fillet, "the \"rim\" of Hole 1": Edges
+said once: Fillet, "the \"rim\" of Hole 1": the notice
+said once: Fillet, "the \"rim\" of Hole 1": Take Away Lost's receipt
+said once: Fillet, "\u{200b}": the failure on open
+said once: Fillet, "\u{200b}": the panel
+said once: Fillet, "\u{200b}": the selection's status
+said once: Fillet, "\u{200b}": Edges
+said once: Fillet, "\u{200b}": the notice
+said once: Fillet, "\u{200b}": Take Away Lost's receipt
+said once: Fillet, "\u{200b} (owner removed)": the failure on open
+said once: Fillet, "\u{200b} (owner removed)": the panel
+said once: Fillet, "\u{200b} (owner removed)": the selection's status
+said once: Fillet, "\u{200b} (owner removed)": Edges
+said once: Fillet, "\u{200b} (owner removed)": the notice
+said once: Fillet, "\u{200b} (owner removed)": Take Away Lost's receipt
+said once: Fillet, "-.;\"": the failure on open
+said once: Fillet, "-.;\"": the panel
+said once: Fillet, "-.;\"": the selection's status
+said once: Fillet, "-.;\"": Edges
+said once: Fillet, "-.;\"": the notice
+said once: Fillet, "-.;\"": Take Away Lost's receipt
+said once: Fillet, "\u{a0}": the failure on open
+said once: Fillet, "\u{a0}": the panel
+said once: Fillet, "\u{a0}": the selection's status
+said once: Fillet, "\u{a0}": Edges
+said once: Fillet, "\u{a0}": the notice
+said once: Fillet, "\u{a0}": Take Away Lost's receipt
+said once: Fillet, "(owner removed)\u{200b}": the failure on open
+said once: Fillet, "(owner removed)\u{200b}": the panel
+said once: Fillet, "(owner removed)\u{200b}": the selection's status
+said once: Fillet, "(owner removed)\u{200b}": Edges
+said once: Fillet, "(owner removed)\u{200b}": the notice
+said once: Fillet, "(owner removed)\u{200b}": Take Away Lost's receipt
+said once: Fillet, "(owner removed)\u{200b}(owner removed)": the failure on open
+said once: Fillet, "(owner removed)\u{200b}(owner removed)": the panel
+said once: Fillet, "(owner removed)\u{200b}(owner removed)": the selection's status
+said once: Fillet, "(owner removed)\u{200b}(owner removed)": Edges
+said once: Fillet, "(owner removed)\u{200b}(owner removed)": the notice
+said once: Fillet, "(owner removed)\u{200b}(owner removed)": Take Away Lost's receipt
+said once: Fillet, "Old wall (owner removed)\u{200b}": the failure on open
+said once: Fillet, "Old wall (owner removed)\u{200b}": the panel
+said once: Fillet, "Old wall (owner removed)\u{200b}": the selection's status
+said once: Fillet, "Old wall (owner removed)\u{200b}": Edges
+said once: Fillet, "Old wall (owner removed)\u{200b}": the notice
+said once: Fillet, "Old wall (owner removed)\u{200b}": Take Away Lost's receipt
+said once: Fillet, "Box 1 (owner removed) rim": the failure on open
+said once: Fillet, "Box 1 (owner removed) rim": the panel
+said once: Fillet, "Box 1 (owner removed) rim": the selection's status
+said once: Fillet, "Box 1 (owner removed) rim": Edges
+said once: Fillet, "Box 1 (owner removed) rim": the notice
+said once: Fillet, "Box 1 (owner removed) rim": Take Away Lost's receipt
+said once: Fillet, "Box 1 rim (owner removed) (owner removed)": the failure on open
+said once: Fillet, "Box 1 rim (owner removed) (owner removed)": the panel
+said once: Fillet, "Box 1 rim (owner removed) (owner removed)": the selection's status
+said once: Fillet, "Box 1 rim (owner removed) (owner removed)": Edges
+said once: Fillet, "Box 1 rim (owner removed) (owner removed)": the notice
+said once: Fillet, "Box 1 rim (owner removed) (owner removed)": Take Away Lost's receipt
+said once: Chamfer, "": the failure on open
+said once: Chamfer, "": the panel
+said once: Chamfer, "": the selection's status
+said once: Chamfer, "": Edges
+said once: Chamfer, "": the notice
+said once: Chamfer, "": Take Away Lost's receipt
+said once: Chamfer, "     ": the failure on open
+said once: Chamfer, "     ": the panel
+said once: Chamfer, "     ": the selection's status
+said once: Chamfer, "     ": Edges
+said once: Chamfer, "     ": the notice
+said once: Chamfer, "     ": Take Away Lost's receipt
+said once: Chamfer, "\t": the failure on open
+said once: Chamfer, "\t": the panel
+said once: Chamfer, "\t": the selection's status
+said once: Chamfer, "\t": Edges
+said once: Chamfer, "\t": the notice
+said once: Chamfer, "\t": Take Away Lost's receipt
+said once: Chamfer, "(owner removed)": the failure on open
+said once: Chamfer, "(owner removed)": the panel
+said once: Chamfer, "(owner removed)": the selection's status
+said once: Chamfer, "(owner removed)": Edges
+said once: Chamfer, "(owner removed)": the notice
+said once: Chamfer, "(owner removed)": Take Away Lost's receipt
+said once: Chamfer, " (owner removed)": the failure on open
+said once: Chamfer, " (owner removed)": the panel
+said once: Chamfer, " (owner removed)": the selection's status
+said once: Chamfer, " (owner removed)": Edges
+said once: Chamfer, " (owner removed)": the notice
+said once: Chamfer, " (owner removed)": Take Away Lost's receipt
+said once: Chamfer, "Box 1 rim": the failure on open
+said once: Chamfer, "Box 1 rim": the panel
+said once: Chamfer, "Box 1 rim": the selection's status
+said once: Chamfer, "Box 1 rim": Edges
+said once: Chamfer, "Box 1 rim": the notice
+said once: Chamfer, "Box 1 rim": Take Away Lost's receipt
+said once: Chamfer, "Box 1 rim (owner removed)": the failure on open
+said once: Chamfer, "Box 1 rim (owner removed)": the panel
+said once: Chamfer, "Box 1 rim (owner removed)": the selection's status
+said once: Chamfer, "Box 1 rim (owner removed)": Edges
+said once: Chamfer, "Box 1 rim (owner removed)": the notice
+said once: Chamfer, "Box 1 rim (owner removed)": Take Away Lost's receipt
+said once: Chamfer, "Box 1 rim (owner removed) ": the failure on open
+said once: Chamfer, "Box 1 rim (owner removed) ": the panel
+said once: Chamfer, "Box 1 rim (owner removed) ": the selection's status
+said once: Chamfer, "Box 1 rim (owner removed) ": Edges
+said once: Chamfer, "Box 1 rim (owner removed) ": the notice
+said once: Chamfer, "Box 1 rim (owner removed) ": Take Away Lost's receipt
+said once: Chamfer, "the edge between the top of Box 1 and the wall of Hole 1": the failure on open
+said once: Chamfer, "the edge between the top of Box 1 and the wall of Hole 1": the panel
+said once: Chamfer, "the edge between the top of Box 1 and the wall of Hole 1": the selection's status
+said once: Chamfer, "the edge between the top of Box 1 and the wall of Hole 1": Edges
+said once: Chamfer, "the edge between the top of Box 1 and the wall of Hole 1": the notice
+said once: Chamfer, "the edge between the top of Box 1 and the wall of Hole 1": Take Away Lost's receipt
+said once: Chamfer, "The edge of Hole 1": the failure on open
+said once: Chamfer, "The edge of Hole 1": the panel
+said once: Chamfer, "The edge of Hole 1": the selection's status
+said once: Chamfer, "The edge of Hole 1": Edges
+said once: Chamfer, "The edge of Hole 1": the notice
+said once: Chamfer, "The edge of Hole 1": Take Away Lost's receipt
+said once: Chamfer, "the \"rim\" of Hole 1": the failure on open
+said once: Chamfer, "the \"rim\" of Hole 1": the panel
+said once: Chamfer, "the \"rim\" of Hole 1": the selection's status
+said once: Chamfer, "the \"rim\" of Hole 1": Edges
+said once: Chamfer, "the \"rim\" of Hole 1": the notice
+said once: Chamfer, "the \"rim\" of Hole 1": Take Away Lost's receipt
+said once: Chamfer, "\u{200b}": the failure on open
+said once: Chamfer, "\u{200b}": the panel
+said once: Chamfer, "\u{200b}": the selection's status
+said once: Chamfer, "\u{200b}": Edges
+said once: Chamfer, "\u{200b}": the notice
+said once: Chamfer, "\u{200b}": Take Away Lost's receipt
+said once: Chamfer, "\u{200b} (owner removed)": the failure on open
+said once: Chamfer, "\u{200b} (owner removed)": the panel
+said once: Chamfer, "\u{200b} (owner removed)": the selection's status
+said once: Chamfer, "\u{200b} (owner removed)": Edges
+said once: Chamfer, "\u{200b} (owner removed)": the notice
+said once: Chamfer, "\u{200b} (owner removed)": Take Away Lost's receipt
+said once: Chamfer, "-.;\"": the failure on open
+said once: Chamfer, "-.;\"": the panel
+said once: Chamfer, "-.;\"": the selection's status
+said once: Chamfer, "-.;\"": Edges
+said once: Chamfer, "-.;\"": the notice
+said once: Chamfer, "-.;\"": Take Away Lost's receipt
+said once: Chamfer, "\u{a0}": the failure on open
+said once: Chamfer, "\u{a0}": the panel
+said once: Chamfer, "\u{a0}": the selection's status
+said once: Chamfer, "\u{a0}": Edges
+said once: Chamfer, "\u{a0}": the notice
+said once: Chamfer, "\u{a0}": Take Away Lost's receipt
+said once: Chamfer, "(owner removed)\u{200b}": the failure on open
+said once: Chamfer, "(owner removed)\u{200b}": the panel
+said once: Chamfer, "(owner removed)\u{200b}": the selection's status
+said once: Chamfer, "(owner removed)\u{200b}": Edges
+said once: Chamfer, "(owner removed)\u{200b}": the notice
+said once: Chamfer, "(owner removed)\u{200b}": Take Away Lost's receipt
+said once: Chamfer, "(owner removed)\u{200b}(owner removed)": the failure on open
+said once: Chamfer, "(owner removed)\u{200b}(owner removed)": the panel
+said once: Chamfer, "(owner removed)\u{200b}(owner removed)": the selection's status
+said once: Chamfer, "(owner removed)\u{200b}(owner removed)": Edges
+said once: Chamfer, "(owner removed)\u{200b}(owner removed)": the notice
+said once: Chamfer, "(owner removed)\u{200b}(owner removed)": Take Away Lost's receipt
+said once: Chamfer, "Old wall (owner removed)\u{200b}": the failure on open
+said once: Chamfer, "Old wall (owner removed)\u{200b}": the panel
+said once: Chamfer, "Old wall (owner removed)\u{200b}": the selection's status
+said once: Chamfer, "Old wall (owner removed)\u{200b}": Edges
+said once: Chamfer, "Old wall (owner removed)\u{200b}": the notice
+said once: Chamfer, "Old wall (owner removed)\u{200b}": Take Away Lost's receipt
+said once: Chamfer, "Box 1 (owner removed) rim": the failure on open
+said once: Chamfer, "Box 1 (owner removed) rim": the panel
+said once: Chamfer, "Box 1 (owner removed) rim": the selection's status
+said once: Chamfer, "Box 1 (owner removed) rim": Edges
+said once: Chamfer, "Box 1 (owner removed) rim": the notice
+said once: Chamfer, "Box 1 (owner removed) rim": Take Away Lost's receipt
+said once: Chamfer, "Box 1 rim (owner removed) (owner removed)": the failure on open
+said once: Chamfer, "Box 1 rim (owner removed) (owner removed)": the panel
+said once: Chamfer, "Box 1 rim (owner removed) (owner removed)": the selection's status
+said once: Chamfer, "Box 1 rim (owner removed) (owner removed)": Edges
+said once: Chamfer, "Box 1 rim (owner removed) (owner removed)": the notice
+said once: Chamfer, "Box 1 rim (owner removed) (owner removed)": Take Away Lost's receipt
+
+thread 'edge_edit::tests::unheld::a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place' (182595282) panicked at app/src/edge_edit/tests/unheld.rs:439:5:
+72 faults:
+Fillet, "\u{200b}": the failure on open says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "\u{200b}": the panel says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "\u{200b}": the selection's status says "Selected Fillet 1. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "\u{200b}": Edges says "Fillet 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Fillet 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Fillet, "\u{200b}": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm"
+Fillet, "\u{200b}": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Fillet 1: 1 edge. "
+Fillet, "\u{200b} (owner removed)": the failure on open says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "\u{200b} (owner removed)": the panel says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "\u{200b} (owner removed)": the selection's status says "Selected Fillet 1. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "\u{200b} (owner removed)": Edges says "Fillet 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Fillet 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Fillet, "\u{200b} (owner removed)": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm"
+Fillet, "\u{200b} (owner removed)": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Fillet 1: 1 edge. "
+Fillet, "-.;\"": the failure on open says "Fillet 1: -.;\" (owner removed) is gone. The saved pick needs a replacement.", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "-.;\"": the panel says "Fillet 1: -.;\" (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "-.;\"": the selection's status says "Selected Fillet 1. Fillet 1: -.;\" (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "-.;\"": Edges says "Fillet 1: 1 edge, 1 lost. The edge saved as \"-.;\" (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Fillet 1 failed. Fillet 1: -.;\" (owner removed) is gone. The saved pick needs a replacement", not "Fillet 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Fillet, "-.;\"": the notice says "The edge saved as \"-.;\" (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm"
+Fillet, "-.;\"": Take Away Lost's receipt says "Took away the lost edge, -.;\" (owner removed). Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Fillet 1 failed. Fillet 1: -.;\" (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Fillet 1: 1 edge. "
+Fillet, "(owner removed)\u{200b}": the failure on open says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "(owner removed)\u{200b}": the panel says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "(owner removed)\u{200b}": the selection's status says "Selected Fillet 1. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "(owner removed)\u{200b}": Edges says "Fillet 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Fillet 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Fillet, "(owner removed)\u{200b}": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm"
+Fillet, "(owner removed)\u{200b}": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Fillet 1: 1 edge. "
+Fillet, "(owner removed)\u{200b}(owner removed)": the failure on open says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "(owner removed)\u{200b}(owner removed)": the panel says "Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "(owner removed)\u{200b}(owner removed)": the selection's status says "Selected Fillet 1. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "(owner removed)\u{200b}(owner removed)": Edges says "Fillet 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Fillet 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Fillet, "(owner removed)\u{200b}(owner removed)": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm"
+Fillet, "(owner removed)\u{200b}(owner removed)": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Fillet 1 failed. Fillet 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Fillet 1: 1 edge. "
+Fillet, "Old wall (owner removed)\u{200b}": the failure on open says "Fillet 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Fillet 1: Old wall (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "Old wall (owner removed)\u{200b}": the panel says "Fillet 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: Old wall (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "Old wall (owner removed)\u{200b}": the selection's status says "Selected Fillet 1. Fillet 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Fillet 1: Old wall (owner removed) is gone. The saved pick needs a replacement."
+Fillet, "Old wall (owner removed)\u{200b}": Edges says "Fillet 1: 1 edge, 1 lost. The edge saved as \"Old wall \u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Fillet 1 failed. Fillet 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Fillet 1: 1 edge, 1 lost. The edge saved as \"Old wall (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Fillet, "Old wall (owner removed)\u{200b}": the notice says "The edge saved as \"Old wall \u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm", not "The edge saved as \"Old wall (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is rounded from end to end, 10 mm"
+Fillet, "Old wall (owner removed)\u{200b}": Take Away Lost's receipt says "Took away the lost edge, Old wall \u{200b} (owner removed). Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Fillet 1 failed. Fillet 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, Old wall (owner removed). Fillet 1: 1 edge. "
+Chamfer, "\u{200b}": the failure on open says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "\u{200b}": the panel says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "\u{200b}": the selection's status says "Selected Chamfer 1. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "\u{200b}": Edges says "Chamfer 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Chamfer 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Chamfer, "\u{200b}": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"
+Chamfer, "\u{200b}": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Chamfer 1: 1 edge. "
+Chamfer, "\u{200b} (owner removed)": the failure on open says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "\u{200b} (owner removed)": the panel says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "\u{200b} (owner removed)": the selection's status says "Selected Chamfer 1. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "\u{200b} (owner removed)": Edges says "Chamfer 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Chamfer 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Chamfer, "\u{200b} (owner removed)": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"
+Chamfer, "\u{200b} (owner removed)": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Chamfer 1: 1 edge. "
+Chamfer, "-.;\"": the failure on open says "Chamfer 1: -.;\" (owner removed) is gone. The saved pick needs a replacement.", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "-.;\"": the panel says "Chamfer 1: -.;\" (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "-.;\"": the selection's status says "Selected Chamfer 1. Chamfer 1: -.;\" (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "-.;\"": Edges says "Chamfer 1: 1 edge, 1 lost. The edge saved as \"-.;\" (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Chamfer 1 failed. Chamfer 1: -.;\" (owner removed) is gone. The saved pick needs a replacement", not "Chamfer 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Chamfer, "-.;\"": the notice says "The edge saved as \"-.;\" (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"
+Chamfer, "-.;\"": Take Away Lost's receipt says "Took away the lost edge, -.;\" (owner removed). Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Chamfer 1 failed. Chamfer 1: -.;\" (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Chamfer 1: 1 edge. "
+Chamfer, "(owner removed)\u{200b}": the failure on open says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "(owner removed)\u{200b}": the panel says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "(owner removed)\u{200b}": the selection's status says "Selected Chamfer 1. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "(owner removed)\u{200b}": Edges says "Chamfer 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Chamfer 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Chamfer, "(owner removed)\u{200b}": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"
+Chamfer, "(owner removed)\u{200b}": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Chamfer 1: 1 edge. "
+Chamfer, "(owner removed)\u{200b}(owner removed)": the failure on open says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "(owner removed)\u{200b}(owner removed)": the panel says "Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "(owner removed)\u{200b}(owner removed)": the selection's status says "Selected Chamfer 1. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: the edge saved with no description (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "(owner removed)\u{200b}(owner removed)": Edges says "Chamfer 1: 1 edge, 1 lost. The edge saved as \"\u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Chamfer 1: 1 edge, 1 lost. The edge saved with no description (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Chamfer, "(owner removed)\u{200b}(owner removed)": the notice says "The edge saved as \"\u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", not "The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"
+Chamfer, "(owner removed)\u{200b}(owner removed)": Take Away Lost's receipt says "Took away the lost edge, \u{200b} (owner removed). Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Chamfer 1 failed. Chamfer 1: \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, the edge saved with no description (owner removed). Chamfer 1: 1 edge. "
+Chamfer, "Old wall (owner removed)\u{200b}": the failure on open says "Chamfer 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement.", not "Chamfer 1: Old wall (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "Old wall (owner removed)\u{200b}": the panel says "Chamfer 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: Old wall (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "Old wall (owner removed)\u{200b}": the selection's status says "Selected Chamfer 1. Chamfer 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick", not "Chamfer 1: Old wall (owner removed) is gone. The saved pick needs a replacement."
+Chamfer, "Old wall (owner removed)\u{200b}": Edges says "Chamfer 1: 1 edge, 1 lost. The edge saved as \"Old wall \u{200b} (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies. Chamfer 1 failed. Chamfer 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Chamfer 1: 1 edge, 1 lost. The edge saved as \"Old wall (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge"
+Chamfer, "Old wall (owner removed)\u{200b}": the notice says "The edge saved as \"Old wall \u{200b} (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", not "The edge saved as \"Old wall (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"
+Chamfer, "Old wall (owner removed)\u{200b}": Take Away Lost's receipt says "Took away the lost edge, Old wall \u{200b} (owner removed). Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was. Chamfer 1 failed. Chamfer 1: Old wall \u{200b} (owner removed) is gone. The saved pick needs a replacement", not "Took away the lost edge, Old wall (owner removed). Chamfer 1: 1 edge. "
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edge_edit::tests::unheld::a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place ... FAILED
+
+failures:
+
+failures:
+    edge_edit::tests::unheld::a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 2.55s
+
+error: test failed, to rerun pass `-p solid --bin solid`

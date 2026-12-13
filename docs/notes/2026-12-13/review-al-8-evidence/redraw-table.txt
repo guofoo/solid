@@ -1,0 +1,98 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/bytemuck)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax/session)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax/lex)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/live_id/id_macros)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax_api/macro)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax_api)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax/base)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/cpu_budget)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/micro_serde)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/error_log)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/key_code)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/script/derive_impl)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax/backend)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/script/derive)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/math)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/html)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/shader)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/stack_budget)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/ttf-parser)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/core_util)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/regex)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/script)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/simd-adler32)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/apple_sys)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_exact)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/bitflags)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/base64)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/script/compute)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/fast_inflate)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/byteorder)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/civil_time)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/network)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/rustybuzz)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/fxhash)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/zune/zune-png)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/sdfer)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/toml_parser)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/strict_json)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/remote)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/font_core)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/gpu_trace)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/a11y)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/platform/hal)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/mp/makepad/libs/jobs)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/vendor/csg_brep)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/worker)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 55s
+     Running tests/refgone.rs (target/release/build/solid-model/de03ad3915ef9a1d/out/refgone-de03ad3915ef9a1d)
+
+running 2 tests
+test the_failures_and_notices_this_file_reads_are_read_here ... ok
+RETURNED refusal to sketch_constrain: Missing point 2. Conflicts with Coincident: Point 10, Point 2. It needs a replacement. It needs a replacement.
+said once: a sketch's refusal
+
+thread 'the_designers_parts_edited_every_everyday_way_build_as_the_table_says' (181805560) panicked at crates/model/tests/support/said_once.rs:23:45:
+a sketch's refusal: "It needs a replacement" said twice in "Missing point 2. Conflicts with Coincident: Point 10, Point 2. It needs a replacement. It needs a replacement."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says ... FAILED
+
+failures:
+
+failures:
+    the_designers_parts_edited_every_everyday_way_build_as_the_table_says
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test refgone`

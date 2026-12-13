@@ -1,0 +1,269 @@
+//! REVIEW AV PROBE (temporary): commits the grid was not fitted on.
+use super::*;
+use makepad_widgets::makepad_draw::makepad_platform::makepad_hal::clock::thread_cpu_ns;
+use solid_model::SketchPoint::{At, Existing};
+
+fn arcs(doc: &mut Document, id: ItemId, n: usize) -> Vec<u32> {
+    (0..n).map(|i| {
+        let x = 200. + 9. * (i % 9) as f64;
+        let y = 60. + 9. * (i / 9) as f64;
+        doc.sketch_add_curve(id, LooseCurve::Arc { center: At([x, y]), start: At([x + 3., y]), end: At([x, y + 3.]), clockwise: false }).unwrap()
+    }).collect()
+}
+
+fn measure(name: &str, doc: Document, id: ItemId, d: Drawing, effect: Effect) {
+    let sk = crate::features::sketch(&doc, id).unwrap();
+    let (p, c, k) = (sk.points.len(), sk.curves.len(), sk.constraints.len());
+    let (pred, per_call, units) = d.av_work(sk, &effect);
+    let worker = d.needs_worker(sk, &effect);
+    let kind = format!("{:?}", std::mem::discriminant(&effect));
+    let (receipt, calls, ns) = std::thread::spawn(move || {
+        closework::on_worker();
+        let (mut doc, mut d) = (doc, d);
+        solid_engine::solver_work::take();
+        let t = thread_cpu_ns();
+        let receipt = d.commit(&mut doc, id, effect);
+        let ns = thread_cpu_ns() - t;
+        (receipt, solid_engine::solver_work::take().calls, ns)
+    }).join().unwrap();
+    let ceiling = calls.saturating_mul(per_call);
+    println!("AV {name} | P {p} C {c} K {k} | W {units} route {} | calls predicted {pred} actual {calls} | weighted {ceiling} {} | cpu {:.3} ms | {:.2} ns/unit | {kind} | {}",
+        if worker { "worker" } else { "window" }, if ceiling > 17_203_200 { "OVER-CEILING" } else { "under" },
+        ns as f64 / 1e6, ns as f64 / units as f64, receipt.chars().take(150).collect::<String>());
+}
+
+fn drawing() -> Drawing { let mut d = Drawing::default(); d.set_reach(8. / 3.29, false); d }
+
+fn run_steps(name: &str, doc: Document, id: ItemId, steps: &[Step]) {
+    let mut d = drawing();
+    for &s in steps { step(&mut d, s); }
+    d.hover(*d.corners.last().unwrap());
+    let effect = d.close();
+    measure(name, doc, id, d, effect);
+}
+
+fn tie45(doc: &Document, id: ItemId, c: u32) -> Step {
+    let g = doc.sketch_geometry(id).unwrap();
+    let curve = g.curves.iter().find(|r| r.0 == c).unwrap().1;
+    let centre = curve.center().unwrap();
+    let at = g.points.iter().find(|r| r.0 == centre).unwrap().1;
+    let h = 3. / 2_f64.sqrt();
+    Step::Tied([at[0] + h, at[1] + h], SketchTie::Curve(c))
+}
+
+const RECT: [Step; 3] = [Step::TypedAngle(30., 0.), Step::TypedAngle(40., 90.), Step::TypedAngle(30., 180.)];
+
+#[test]
+fn av_unfitted() {
+    for n in [0, 8, 20, 40, 63] {
+        // 1. A chain of arcs tied to the middle arc, closed by Return.
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        let a = arcs(&mut doc, id, n.max(1));
+        let first = tie45(&doc, id, a[a.len() / 2]);
+        let Step::Tied(s, _) = first else { unreachable!() };
+        run_steps(&format!("arcchain n={n}"), doc, id, &[first,
+            Step::Arc([s[0] + 30., s[1]], [s[0] + 15., s[1] - 6.]),
+            Step::Arc([s[0] + 30., s[1] - 30.], [s[0] + 36., s[1] - 15.]),
+            Step::Arc([s[0], s[1] - 30.], [s[0] + 15., s[1] - 36.])]);
+        // 1b. Arcs and typed lines (a trade can happen).
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        let a = arcs(&mut doc, id, n.max(1));
+        let first = tie45(&doc, id, a[a.len() / 2]);
+        let Step::Tied(s, _) = first else { unreachable!() };
+        run_steps(&format!("arcmix n={n}"), doc, id, &[first, Step::TypedAngle(30., 0.),
+            Step::Arc([s[0] + 30., s[1] - 40.], [s[0] + 38., s[1] - 20.]), Step::TypedAngle(30., 180.)]);
+        // 2. A chain tied to a circle Equal to seven more (no spline or ellipse in the tools).
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        arcs(&mut doc, id, n.saturating_sub(8));
+        let circles: Vec<u32> = (0..8).map(|i| doc.sketch_add_curve(id, LooseCurve::Circle { center: At([-200. + 12. * i as f64, 150.]), radius: 4. }).unwrap()).collect();
+        for &c in &circles[1..] { doc.sketch_constrain(id, Constraint::Equal(circles[0], c)).unwrap(); }
+        let first = tie45(&doc, id, circles[0]);
+        let Step::Tied(s, _) = first else { unreachable!() };
+        let _ = s;
+        let mut steps = vec![first]; steps.extend(RECT);
+        run_steps(&format!("circle-eq8 n={n}"), doc, id, &steps);
+        // 3. A close onto a construction line of a free construction polyline of 28 points.
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        arcs(&mut doc, id, n.saturating_sub(27));
+        let mut prev = doc.sketch_add_point(id, [-100., 75.], &[]).unwrap();
+        let mut tie = None;
+        for i in 1..=27 {
+            let p = [-100. - 3. * i as f64, 75. - 1.5 * (i % 2) as f64];
+            let next = doc.sketch_add_point(id, p, &[]).unwrap();
+            let l = doc.sketch_add_curve(id, LooseCurve::Line { a: Existing(prev), b: Existing(next) }).unwrap();
+            if i == 14 { tie = Some(l); }
+            prev = next;
+        }
+        let g = doc.sketch_geometry(id).unwrap();
+        let (pa, pb) = g.curves.iter().find(|r| r.0 == tie.unwrap()).unwrap().1.ends().unwrap();
+        let at = |q: u32| g.points.iter().find(|r| r.0 == q).unwrap().1;
+        let (qa, qb) = (at(pa), at(pb));
+        let mid = [(qa[0] + qb[0]) / 2., (qa[1] + qb[1]) / 2.];
+        let mut steps = vec![Step::Tied(mid, SketchTie::Curve(tie.unwrap()))]; steps.extend(RECT);
+        run_steps(&format!("construction-close n={n}"), doc, id, &steps);
+        // 6. A chain of 30 sides, free and tied to the middle arc.
+        let gon: Vec<Step> = (0..29).map(|i| Step::TypedAngle(10., 12. * i as f64)).collect();
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        arcs(&mut doc, id, n);
+        let mut steps = vec![Step::P([-70., -30.])]; steps.extend(gon.iter().copied());
+        run_steps(&format!("30-gon free n={n}"), doc, id, &steps);
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        let a = arcs(&mut doc, id, n.max(1));
+        let mut steps = vec![tie45(&doc, id, a[a.len() / 2])]; steps.extend(gon.iter().copied());
+        run_steps(&format!("30-gon tied n={n}"), doc, id, &steps);
+    }
+    // 4. Many dimensions, few curves: arcs fully dimensioned, 4 constraints each.
+    for m in [6, 10, 12, 15] {
+        for tied in [false, true] {
+            let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+            let a = arcs(&mut doc, id, m);
+            let g = doc.sketch_geometry(id).unwrap();
+            for &c in &a {
+                let curve = g.curves.iter().find(|r| r.0 == c).unwrap().1;
+                let solid_engine::Curve::Arc { center, start, end, .. } = curve else { unreachable!() };
+                for k in [Constraint::Fix(center), Constraint::Radius(c, 3.), Constraint::HorizontalPoints(center, start), Constraint::VerticalPoints(center, end)] {
+                    doc.sketch_constrain(id, k).unwrap();
+                }
+            }
+            let mut steps = vec![if tied { tie45(&doc, id, a[m / 2]) } else { Step::P([-70., -30.]) }]; steps.extend(RECT);
+            run_steps(&format!("dims m={m} tied={tied}"), doc, id, &steps);
+        }
+    }
+}
+
+#[test]
+fn av_part_edge() {
+    use solid_engine::{Engine, MeshEngine};
+    for (n, rects) in [(0, 0), (8, 0), (20, 0), (40, 0), (0, 8), (0, 14)] {
+        let (_cx, mut app, id) = crate::sketch_tools::stay_tests::open();
+        arcs(&mut app.s.doc, id, n);
+        for r in 0..rects {
+            let x = 100. + 12. * r as f64;
+            app.s.doc.sketch_add_path(id, [x, 100.], &[Segment::Line { to: [x + 8., 100.] }, Segment::Line { to: [x + 8., 106.] }, Segment::Line { to: [x, 106.] }, Segment::Line { to: [x, 100.] }], &[]).unwrap();
+        }
+        let stock = app.s.doc.add(solid_model::ShapeKind::Box);
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
+        let (fname, grid, plane) = mesh.sketch_support(face).unwrap();
+        let frame = mesh.resolve_sketch_plane(&fname, &grid, plane).unwrap();
+        app.s.doc.attach_sketch(id, stock, fname.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
+        let support = crate::part_sketch::Support::on_face(&mesh, &fname, frame).unwrap();
+        let [a, b] = support.edges.iter().filter_map(|e| e.curve?.ends()).next().unwrap();
+        let snap = support.snap([(a[0] + b[0]) / 2., (a[1] + b[1]) / 2.], 0.1).unwrap();
+        let mut d = drawing();
+        assert_eq!(d.place_on_part(snap, 0.1, Placement::default()), Effect::Preview);
+        for text in ["30 0", "40 90", "30 180"] { d.typed(text); }
+        let effect = d.close();
+        let doc = std::mem::replace(&mut app.s.doc, Document::new());
+        measure(&format!("part-edge n={n} rects={rects}"), doc, id, d, effect);
+    }
+}
+
+#[test]
+fn av_everyday() {
+    // A rectangle by Line with a typed trade in a sketch of ten lines, and one started on a corner of
+    // the first of N real rectangles.
+    for lines in [10, 30, 60] {
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        for i in 0..lines { let y = 100. + 3. * i as f64; doc.sketch_add_curve(id, LooseCurve::Line { a: At([100., y]), b: At([120., y]) }).unwrap(); }
+        let mut steps = vec![Step::P([-70., -30.])]; steps.extend(RECT);
+        run_steps(&format!("rect free lines={lines}"), doc, id, &steps);
+    }
+    for rects in [3, 5, 10, 13, 15] {
+        let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+        for r in 0..rects {
+            let x = 100. + 12. * r as f64;
+            doc.sketch_add_path(id, [x, 100.], &[Segment::Line { to: [x + 8., 100.] }, Segment::Line { to: [x + 8., 106.] }, Segment::Line { to: [x, 106.] }, Segment::Line { to: [x, 100.] }], &[]).unwrap();
+        }
+        let g = doc.sketch_geometry(id).unwrap();
+        let (pid, at) = *g.points.iter().find(|r| r.1 == [100., 100.]).unwrap();
+        let mut steps = vec![Step::Tied(at, SketchTie::Point(pid))]; steps.extend(RECT.map(|s| match s { Step::TypedAngle(l, a) => Step::TypedAngle(l, a + 180.), s => s }));
+        run_steps(&format!("rect on a corner rects={rects}"), doc, id, &steps);
+    }
+}
+
+fn circles(doc: &mut Document, id: ItemId, m: usize, link: &str) -> Vec<u32> {
+    let cs: Vec<u32> = (0..m).map(|i| doc.sketch_add_curve(id, LooseCurve::Circle { center: At([-200. + 8. * i as f64, 150.]), radius: 4. }).unwrap()).collect();
+    for i in 1..m {
+        let k = match link { "eq" => Constraint::Equal(cs[0], cs[i]), "tan" => Constraint::Tangent(cs[i - 1], cs[i]), _ => Constraint::Equal(cs[i - 1], cs[i]) };
+        doc.sketch_constrain(id, k).unwrap();
+    }
+    cs
+}
+
+#[test]
+fn av_sweep() {
+    for (kind, m, link) in [("circle-eq", 8, "eq"), ("circle-eq", 16, "eq"), ("circle-eq", 31, "eq"), ("circle-tan", 8, "tan"), ("circle-tan", 16, "tan"), ("circle-chain-eq", 12, "chain")] {
+        let mut worst = (0.0f64, String::new());
+        let mut first_worker = false;
+        for n in (0..=63usize).step_by(2) {
+            if n + m >= 64 { break; }
+            let mut doc = Document::new(); let id = doc.add_sketch(Plane::Xy);
+            arcs(&mut doc, id, n);
+            let cs = circles(&mut doc, id, m, link);
+            let mut d = drawing();
+            for s in std::iter::once(tie45(&doc, id, cs[0])).chain(RECT) { step(&mut d, s); }
+            d.hover(*d.corners.last().unwrap());
+            let effect = d.close();
+            let sk = crate::features::sketch(&doc, id).unwrap();
+            let worker = d.needs_worker(sk, &effect);
+            if worker && first_worker { continue; }
+            first_worker |= worker;
+            let (_, per_call, units) = d.av_work(sk, &effect);
+            let (receipt, calls, ns) = std::thread::spawn(move || {
+                closework::on_worker();
+                let (mut doc, mut d) = (doc, d);
+                solid_engine::solver_work::take();
+                let t = thread_cpu_ns();
+                let r = d.commit(&mut doc, id, effect);
+                (r, solid_engine::solver_work::take().calls, thread_cpu_ns() - t)
+            }).join().unwrap();
+            let line = format!("AVS {kind}{m} n={n} W {units} {} calls {calls} weighted {} cpu {:.3} ms {:.2} ns/unit | {}", if worker { "worker" } else { "window" },
+                calls * per_call, ns as f64 / 1e6, ns as f64 / units as f64, receipt.chars().take(90).collect::<String>());
+            println!("{line}");
+            if !worker && ns as f64 / 1e6 > worst.0 { worst = (ns as f64 / 1e6, line); }
+        }
+        println!("AVWORST {kind}{m}: {}", worst.1);
+    }
+}
+
+fn app_with(n: usize, m: usize) -> (makepad_widgets::Cx, crate::App, ItemId, Step) {
+    let (cx, mut app, id) = crate::sketch_tools::stay_tests::open();
+    arcs(&mut app.s.doc, id, n);
+    let cs = circles(&mut app.s.doc, id, m.max(1), "eq");
+    let first = if m == 0 { let a = arcs(&mut app.s.doc, id, 1); tie45(&app.s.doc, id, a[0]) } else { tie45(&app.s.doc, id, cs[0]) };
+    (cx, app, id, first)
+}
+
+#[test]
+fn av_ceiling_and_finish() {
+    // A closing Return through the window's dispatcher that the route keeps on the window.
+    for n in [12, 14] {
+        let (mut cx, mut app, _id, first) = app_with(n, 8);
+        app.document_changed(&mut cx);
+        let d = &mut app.s.editor.as_mut().unwrap().drawing;
+        for s in std::iter::once(first).chain(RECT) { step(d, s); }
+        d.hover(*d.corners.last().unwrap());
+        let effect = d.close();
+        let t = thread_cpu_ns();
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| app.drawing_effect(&mut cx, effect)));
+        let ns = thread_cpu_ns() - t;
+        println!("AVC close circle-eq8 n={n}: held={} panicked={} cpu {:.3} ms", app.input_is_held(), r.is_err(), ns as f64 / 1e6);
+    }
+    // An open chain ended by Finish Sketch (the third place that commits a chain).
+    for n in [20, 40, 62] {
+        let (mut cx, mut app, _id, first) = app_with(n, 0);
+        app.document_changed(&mut cx);
+        let d = &mut app.s.editor.as_mut().unwrap().drawing;
+        for s in std::iter::once(first).chain(RECT) { step(d, s); }
+        let sk = crate::features::sketch(&app.s.doc, app.s.editor.as_ref().unwrap().id).unwrap();
+        let effect = Effect::Path { start: [0., 0.], segments: vec![] };
+        let _ = (sk, effect);
+        let t = thread_cpu_ns();
+        let before = solid_engine::solver_work::calls();
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| app.s.finish_sketch()));
+        let ns = thread_cpu_ns() - t;
+        println!("AVC finish open chain n={n}: panicked={} calls {} cpu {:.3} ms | {:?}", r.is_err(), solid_engine::solver_work::calls() - before, ns as f64 / 1e6,
+            r.as_ref().map(|s| s.chars().take(80).collect::<String>()).ok());
+    }
+}

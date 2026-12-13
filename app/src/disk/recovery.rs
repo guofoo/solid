@@ -19,6 +19,7 @@ impl Observed {
     }
 }
 
+#[derive(Clone)]
 pub(crate) enum SaveRequest {
     Ordinary,
     SaveAs,
@@ -45,6 +46,13 @@ impl App {
         if self.commit_reply_field(cx) == Some(false) {
             self.hold_input(deferred_input::After::Save(path, mode, request));
             return;
+        }
+        if self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == crate::SketchTool::Path) {
+            let save = (path.clone(), request.clone());
+            if self.defer_chain(cx, move |app, cx| {
+                let (path, request) = save;
+                app.write_document(cx, path, mode, request);
+            }) { return; }
         }
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));

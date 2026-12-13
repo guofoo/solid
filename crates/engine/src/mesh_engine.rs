@@ -163,8 +163,25 @@ impl MeshEngine {
             if let Some(notice) = long.as_ref().filter(|_| deadline.clock.spent() >= first) { notice(); }
             stop() || deadline.expired()
         };
+        #[cfg(feature = "testtime")]
+        let timing = crate::testtime::Attempt::begin(&deadline.clock);
         let result = deadline.clock.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
-        if deadline.expired() {
+        let expired = deadline.expired();
+        #[cfg(feature = "testtime")]
+        {
+            let flags = [extrusion_next_faces, exact.reuse_kept, exact.exchange_steps.is_some()];
+            let (mesh, kind, error) = match &result {
+                _ if expired => (None, "timeout", None),
+                Ok(Refinement::Ready(mesh)) => (Some(mesh.as_ref()), "ok", None),
+                Ok(Refinement::Unsupported(_)) => (None, "unsupported", None),
+                Ok(Refinement::TimedOut) => (None, "timeout", None),
+                Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => (None, "cancelled", None),
+                Err(e) if e.gave_up_for_time() => (None, "timeout", None),
+                Err(e) => (None, "error", Some(e)),
+            };
+            timing.finish(&deadline.clock, solid, flags, mesh, kind, error);
+        }
+        if expired {
             self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
             exact.reuse_kept = self.preview_first;
@@ -175,6 +192,8 @@ impl MeshEngine {
     }
 
     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        #[cfg(feature = "testtime")]
+        let _phase = crate::testtime::span(crate::testtime::Phase::Mesh);
         let mut repaired_hole = None;
         let built = guarded(|| {
             let mut graph = csg::Graph::new();

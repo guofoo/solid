@@ -1,0 +1,33 @@
+from windows5 import *
+from sideui import delete_rows
+import ui
+def reopened(w):
+ w.snap('open');w.row('Sketch 3');w.snap('select')
+def loadagain(tag,role):
+ a=r/'windows'/tag/'first'
+ if (a/'after.solid').exists():
+  if role=='Sketch 3':exercise(tag+'-again',a/'after.solid',case,reopened)
+  else:exercise(tag+'-again',a/'after.solid',review,'escape',role)
+def fold(w,role):
+ w.snap('open');w.volume('open');w.row(role);w.snap('select',True)
+ w.press('Edges');w.snap('edges',True);w.key('Escape');w.save('after')
+def run(build):
+ ui.b=b if build!='tag' else r.parent/'a088-src/target/release'
+ for tag in ['loft-start','loft-moved','free-0','free-1','free-2','later-2','groups','groups-c','groups-sk','pair-sk','pair-lopsided','threealike','twoandone','partial','mixedpair']:
+  if build=='retry' and tag not in ['loft-start','loft-moved','threealike','twoandone','partial','mixedpair']:continue
+  path=p/(tag+'.solid')
+  if not path.exists():continue
+  key=build+'-'+tag
+  if tag.startswith('free'):
+   def free(w):
+    w.snap('open');w.row('Sketch 5');w.snap('select',True);w.press('Edit Sketch');w.snap('editing',True);w.key('Escape')
+   exercise(key,path,case,free)
+  elif tag.endswith('-sk') or tag.startswith('later'):
+   exercise(key,path,case,sketch)
+   if build!='tag':loadagain(key,'Sketch 3')
+  else:
+   role='Fillet 1' if tag in ['groups','pair-lopsided'] else 'Chamfer 1'
+   exercise(key,path,case,lambda w:fold(w,role))
+   if build!='tag' and not tag.startswith('loft'):loadagain(key,role)
+if __name__=='__main__':
+ run(sys.argv[1])

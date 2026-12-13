@@ -32,14 +32,24 @@ fn type_in(app: &App, cx: &mut Cx, key: LiveId, text: &str) {
 
 /// The failed history of Chamfer 1 at 15 mm, held at the window's mailbox.
 fn take_failed_history(app: &mut App, cx: &mut Cx) -> history::EvaluatedPart {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);
     let limit = std::time::Instant::now() + worker_failures::GATE_WAIT;
     loop {
         if let Some(rx) = app.s.history.receive.take() {
-            return rx.recv_timeout(worker_failures::GATE_WAIT).expect("waiting for the failed history");
+            #[cfg(feature = "testtime")]
+            let from = solid_engine::testtime::stamp();
+            let answer = rx.recv_timeout(worker_failures::GATE_WAIT).expect("waiting for the failed history");
+            #[cfg(feature = "testtime")]
+            solid_engine::testtime::history_wait(from);
+            return answer;
         }
         assert!(std::time::Instant::now() < limit, "waiting for the failed root to request history");
+        let before = combine::TAKES.get();
         app.take_built(cx);
-        std::thread::yield_now();
+        if app.s.history.receive.is_none() && combine::TAKES.get() == before {
+            crate::tests::worker_notice::wait(limit, format_args!("the failed root to request history"));
+        }
     }
 }
 
@@ -417,6 +427,8 @@ fn table(panel: &str) {
             }
         }
     }
+    #[cfg(feature = "testtime")]
+    solid_engine::testtime::count(lines.len());
     for line in &lines { println!("MEANING {line}"); }
     assert!(failures.is_empty(), "{} of {} runs failed:\n{}", failures.len(), failures.len() + lines.len(), failures.join("\n"));
     // Every control of the panel was changed in at least one run.

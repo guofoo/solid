@@ -1,0 +1,289 @@
+# Notes of 2026-12-13
+
+The day's reviews, hand-backs, briefs and prompts, kept as they reached the architect
+(AGENTS.md rule 12). The state before midnight is in `../2026-12-12/README.md`; decisions
+are in `docs/DECISIONS.md` from N-266.
+
+## State at 00:26 by the clock: the port handed back with its whole suite green (N-266)
+
+- **`port1`:** head `cdf09fb0` on the updated platform (`port1-handback-opus-2.md`,
+  `port1-zero-class-table.txt`): 2,648 tests passed, none failed; 39 volumes as recorded;
+  34 demos. Review AQ's second read (Codex, the same session) started at 00:26
+  (`review-aq-port1-second-read-prompt.txt`), in `.worktrees/new/reviewP` at `cdf09fb0`,
+  with `.worktrees/reviewB` at the tag v0.34.3 for the old platform.
+- **Waiting for an Opus place:** review AV of `closework1` (brief in
+  `../2026-12-12/review-av-closework1-brief.md`; its worktree is `.worktrees/v017`,
+  detached at `41d4de34`).
+- **Running (five):** review AL's seventh read of `refgone2`, `seed1` round 5, review AQ
+  of `port1` (Codex); review AU of `testtime1`, `smalls2` round 2 (Opus).
+
+## State at 00:29 by the clock: `seed1` round 5 in; review AV of `closework1` started (N-266)
+
+- **`port1`:** the kernel review that is the architect's is done for `cdf09fb0` (nothing
+  under `vendor/` since the facade commit read in N-246; the volumes run by the architect:
+  `port1-volumes-by-the-architect.txt`, 39 as recorded).
+- **`seed1`:** round 5 handed back (`seed1-handback-codex-6.md`, head `cc3b7aab`, 840
+  cells). Review AT's second read is written (`review-at-seed1-second-read-message.md`) and
+  **not yet sent**: it waits for an Opus place; `.worktrees/reviewA` is to be moved to
+  `cc3b7aab` first.
+- **`closework1`:** review AV (Opus, fresh) started at 00:28 in `.worktrees/v017`.
+- **Running (five):** review AL's seventh read of `refgone2`, review AQ's second read of
+  `port1` (Codex); review AU of `testtime1`, `smalls2` round 2, review AV (Opus).
+
+## State at 00:55 by the clock: review AL's seventh read not clean; round 8 sent (N-267)
+
+- **`refgone2`:** the seventh read (`review-al-refgone2-seventh-read.md`,
+  `review-al-7-evidence/`): no lost work and no wrong body; a wrong hint length and two
+  false promises before a click. Round 8 (`refgone2-round8-message.md`) sent to the same
+  Opus engineer, in `.worktrees/refgone2`. Afterwards review AL reads an eighth time
+  (Codex, the same session; `.worktrees/audit` to be moved to the new head).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1` (Codex); `refgone2` round 8,
+  review AU of `testtime1`, `smalls2` round 2, review AV of `closework1` (Opus).
+
+## State at 01:00 by the clock: review AV of `closework1` not clean; round 3 started (N-268)
+
+- **`closework1`:** review AV (`review-av-closework1.md`, `review-av-evidence/`): the three
+  dear cases no longer hold the window and the receipt survives held input; not clean on
+  the route (the acts that end a chain on their way; everyday commits sent to the worker).
+  Round 3 (`closework1-codex-followup-2.txt`) started by resuming the Codex engineer, in
+  `.worktrees/fixhist`. Afterwards review AV reads again (Opus; `.worktrees/v017` to be
+  moved to the new head).
+- **For the port's merge:** the price of a unit of the measure (7 ns) is measured again on
+  the updated platform with the branch's instrument.
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 3 (Codex);
+  `refgone2` round 8, review AU of `testtime1`, `smalls2` round 2 (Opus).
+
+## State at 02:04 by the clock: `closework1` round 3 in; review AV reads again (N-269)
+
+- **`closework1`:** round 3 handed back (`closework1-handback-codex-3.md`, head `27acd8c5`,
+  grid `closework1-grid-round3.csv`, window figures `closework1-window-compare-round3.txt`):
+  twelve acts ask the route (120 cells), the measure held on both sides. Review AV's second
+  read (`review-av-closework1-second-read-message.md`) sent, in `.worktrees/v017` at
+  `27acd8c5`. If it finds the measure wrong at the edge of a case: no fourth fit, a ruling
+  on trying on the window under a count (N-269).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1` (Codex); `refgone2` round 8,
+  review AU of `testtime1`, `smalls2` round 2, review AV's second read (Opus).
+
+## State at 02:12 by the clock: `refgone2` round 8 in; one addition before the eighth read (N-270)
+
+- **`refgone2`:** round 8 handed back (`refgone2-handback-opus-11.md`, head `8ec6f8e5`):
+  one decision for a click, the clause rendered from it, 1,052 states and 7,860 promises
+  carried out. One addition sent back first (`refgone2-round8-addition.md`): states with two
+  split picks. Review AL's eighth read is drafted in the session folder
+  (`scratchpad/codex/review-refgone2/followup7.draft.txt`, `HEAD8` to be filled in); it
+  starts when the addition is handed back (Codex, the same session; `.worktrees/audit`).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1` (Codex); `refgone2`'s addition,
+  review AU of `testtime1`, `smalls2` round 2, review AV's second read (Opus).
+
+## State at 02:21 by the clock: review AL's eighth read of `refgone2` started (N-271)
+
+- **`refgone2`:** the addition handed back (`refgone2-handback-opus-12.md`, head
+  `13c546de`: 3,862 states, 23,474 promises). Review AL's eighth read
+  (`review-al-refgone2-eighth-read-prompt.txt`) started, in `.worktrees/audit`. Clean: it
+  merges. Not clean on the words or the hint: a fresh engineer (N-103).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2` (Codex); review AU of `testtime1`, `smalls2` round 2, review AV's second read
+  of `closework1` (Opus).
+
+## State at 02:34 by the clock: `smalls2` round 2 in with two demos red; round 3 sent (N-272)
+
+- **`smalls2`:** round 2 handed back (`smalls2-handback-opus-4.md`, head `005e67e9`): the
+  eight rulings built; demos 31 of 34, then v0.30 corrected; v0.20 and v0.24 red since the
+  bar first wrapped. Ruled: the view does not move when a sentence arrives (the further
+  lines are painted over the canvas and take no input). Round 3
+  (`smalls2-round3-message.md`) sent to the same Opus engineer, in `.worktrees/tester`.
+  Afterwards review AS reads again (Codex; `.worktrees/v015` to be moved to the new head).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2` (Codex); review AU of `testtime1`, `smalls2` round 3, review AV's second read
+  of `closework1` (Opus).
+
+## State at 02:46 by the clock: review AU clean; review AV's second read not clean; review AT sent (N-273)
+
+- **`testtime1`:** review AU **clean** (`review-au-testtime1.md`, `review-au-evidence/`).
+  Before the merge, the architect's run of the app's tests outside the three status
+  modules on the branch's head `c2ba64c4` (started 02:43 in `.worktrees/v018`; its log in
+  the session folder `scratchpad/testtime1-merge/app.txt`). Green: merge, with a changelog
+  line and a sentence in the architecture file about the instrument's unstable hook.
+- **`closework1`:** review AV's second read **not clean** (`review-av-closework1-second-read.md`):
+  a receipt lost behind a held press; two cells missing; the forecast's cliff (listed, no
+  fourth fit; `meter1` after the port, in the roadmap). Round 4
+  (`closework1-codex-followup-3.txt`) is written and **not yet started**: it waits for a
+  place (resume the Codex engineer in `.worktrees/fixhist`).
+- **`seed1`:** review AT's second read sent at 02:42 (`review-at-seed1-second-read-message.md`),
+  in `.worktrees/reviewA` at `cc3b7aab`.
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2` (Codex); `smalls2` round 3, review AT's second read (Opus); the architect's run
+  of `testtime1`.
+
+## State at 02:59 by the clock: `testtime1` merged into `main` (N-274)
+
+- **`testtime1`:** the architect's run on `c2ba64c4` (the app's tests outside the three
+  status modules: 1,109 passed, none failed, 4 ignored; 891.54 / 4,311.54 / 196.45 s; the
+  log is kept as `testtime1-app-run-by-the-architect.txt`). Merged into `main` as
+  `8407e065`, with a changelog piece and a sentence in the architecture file. Its third
+  stage (N-260's seven conditions, with review AU's additions in N-274) is **not yet
+  briefed**: it waits for a place (the Codex engineer's session, `.worktrees/v018`).
+- **`closework1`:** round 4 started at 02:58 (Codex, `.worktrees/fixhist`).
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2`, `closework1` round 4 (Codex); `smalls2` round 3, review AT's second read of
+  `seed1` (Opus).
+
+## State at 03:45 by the clock: `seed1` merged; review AL's eighth read not clean, a fresh engineer on `refgone2`; `testtime1` stage 3 started (N-275)
+
+- **`seed1`:** review AT's second read **clean** (`review-at-seed1-second-read.md`,
+  `review-at-2-evidence/`). Merged into `main` as `8cc26bf1` after the architect's run on
+  the trial merge (`seed1-merge-run-by-the-architect.txt`: 1,142 and 7 passed). N-242's
+  order (after `smalls2`) dropped. `main`'s code is now `a8d0d7cd` + `testtime1` + `seed1`.
+- **`refgone2`:** review AL's eighth read **not clean** (`review-al-refgone2-eighth-read.md`,
+  `review-al-8-evidence/`): "Took away" leaves the edge rounded, "Put back" leaves it dark
+  (both older than the branch), a sign lost from a stored description (round 8). Round 9 by
+  a **fresh Opus engineer** (`refgone2-round9-brief.md`), started 03:45 in
+  `.worktrees/refgone2`. Then review AL's ninth read (the same Codex session, `.worktrees/audit`
+  moved to the new head). The ninth read is the last before v0.34.4 is put together.
+- **`testtime1`:** stage 3 started 03:28 (Codex, `.worktrees/v018`,
+  `testtime1-codex-followup-3.txt`).
+- **Every branch still out merges `main` before its own merge** (it now holds `testtime1`'s
+  wait and `seed1`): `smalls2` (conflicts: the changelog, `sketch_tools/relations.rs`),
+  `closework1` (with `seed1`: `app/src/tests.rs`), `refgone2` and `port1` (the changelog).
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 4, `testtime1`
+  stage 3 (Codex); `smalls2` round 3 (waiting on a run of its own), `refgone2` round 9 (Opus).
+
+## State at 03:53 by the clock: `closework1` round 4 in, an addition sent before the read (N-276)
+
+- **`closework1`:** round 4 in at `9d0111d8` (`closework1-handback-codex-4.md`,
+  `closework1-windows-round4.txt`): 192 held cells, the receipt first through every held
+  input. The architect's reading of `deferred_input.rs` corrects two sentences of N-273
+  (what is dropped in silence; no answer cut into sentences) and asks for the merge of
+  `main`: `closework1-codex-followup-4.txt`, started 03:53 (Codex, `.worktrees/fixhist`,
+  outputs `last5.txt` / `codex5.log` in the session folder). **Review AV's third read is
+  not yet sent**: it follows this addition (Opus, the same reviewer; `.worktrees/v017`,
+  now detached at `9d0111d8`, is moved to the new head first; the message is to be written
+  from N-273, N-276 and the two hand-backs).
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 4's addition,
+  `testtime1` stage 3 (Codex); `smalls2` round 3 (waiting on a run of its own), `refgone2`
+  round 9 (Opus).
+
+## State at 04:07 by the clock: `smalls2` round 3 in, merging `main` before the read (N-277)
+
+- **`smalls2`:** round 3 in at `d2ea8d1b` (`smalls2-handback-opus-5.md`,
+  `smalls2-frame-three-lines.png`): the view does not move; 34 demos pass. The engineer
+  now merges `main` and runs the app's whole crate with the status tables, the engine's and
+  the model's tests and every demo (`smalls2-merge-main-message.md`, sent 04:06). It sends
+  the merged head by message as soon as it builds. **Review AS's second read is not yet
+  written or sent**: Codex, the same session, `.worktrees/v015` moved to the merged head;
+  from `../2026-12-12/review-as-smalls2.md`, `../2026-12-12/smalls2-round2-message.md`,
+  `smalls2-handback-opus-4.md`, `smalls2-round3-message.md`, `smalls2-handback-opus-5.md`.
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 4's addition,
+  `testtime1` stage 3 (Codex); `smalls2` (merge and runs), `refgone2` round 9 (Opus).
+
+## State at 04:44 by the clock: `closework1` holds `main`, review AV's third read started (N-278)
+
+- **`closework1`:** the addition in (`c88afb02`) and `main` merged (`0d75aeff`):
+  `closework1-handback-codex-5.md`. Review AV's third read started 04:45 (Opus, the same
+  reviewer, `.worktrees/v017` at `0d75aeff`, `review-av-closework1-third-read-message.md`).
+  Clean: the architect merges (the branch holds `main` at `eb2d8464`; `main` has only
+  notes since).
+- **`smalls2`:** merged head `f631ccb7`; its engineer's whole runs are going. **Review AS's
+  second read takes the next free place**: the prompt is drafted in the session folder
+  (`scratchpad/codex/review-smalls2/followup1.draft.txt`; fill in the head and the
+  engineer's last message), Codex, the same session, `.worktrees/v015` to be moved to
+  `f631ccb7`.
+- **Running (five):** review AQ's second read of `port1`, `testtime1` stage 3 (Codex);
+  `smalls2`'s runs, `refgone2` round 9, review AV's third read (Opus).
+
+## State at 05:07 by the clock: `refgone2` round 9 in, review AL's ninth read started on a trial merge (N-279)
+
+- **`refgone2`:** round 9 in at `9d2dfe41` (`refgone2-handback-opus-13.md`,
+  `refgone2-r9-compare.txt`), by the fresh Opus engineer. Review AL's ninth read started
+  05:08 (Codex, the same session; `review-al-refgone2-ninth-read-prompt.txt`) in
+  `.worktrees/audit` at **`d4622248`, the architect's trial merge of `9d2dfe41` onto `main`
+  (`9568af46`)**. Clean: `main` merges `refgone2` with the same changelog resolution
+  (`git show d4622248:CHANGELOG.md`), and the tree outside `docs/` must equal the trial's.
+  Not clean: the version is put together without the branch (N-275), unless what is found
+  is a matter of the record.
+- **Next free place:** review AS's second read of `smalls2` (the draft
+  `review-as-smalls2-second-read-prompt.draft.txt`; head `f631ccb7`).
+- **Running (five):** review AQ's second read of `port1`, `testtime1` stage 3, review AL's
+  ninth read (Codex); `smalls2`'s runs, review AV's third read of `closework1` (Opus).
+
+## State at 05:25 by the clock: review AQ's second read of the port not clean; v0.34.4 does not wait for it (N-280)
+
+- **`port1`:** review AQ's second read **not clean** (`review-aq-port1-second-read.md`,
+  `review-aq-2-evidence/`): two files the tag's window saves are refused as damaged; the
+  comparison red in one test over the model's whole crate; the record. Round 3 is
+  **written, not sent**: `port1-round3-message.md` → the port's Opus engineer, in
+  `.worktrees/new/port1`, at the next free place. Then review AQ's third read (the same
+  Codex session, `.worktrees/new/reviewP`).
+- **v0.34.4 does not wait for the port.** It is put together on the old platform's copy
+  from what is clean when reviews AS, AV and AL have reported: one integration branch, the
+  whole suite, every demo and the volumes once on it, a by-hand session (N-231), a release
+  check alone, the tag. The port merges after it.
+- **`smalls2`:** review AS's second read started 05:24 by its log (written here first as 05:27) (Codex, `.worktrees/v015` at
+  `f631ccb7`, `review-as-smalls2-second-read-prompt.txt`). The engineer's whole runs on
+  that head are still going; its report is to be saved as `smalls2-handback-opus-6.md`
+  (the reviewer looks for that name).
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
+  second read of `smalls2` (Codex); `smalls2`'s runs, review AV's third read of
+  `closework1` (Opus).
+
+## State at 05:28 by the clock: review AV's third read of `closework1` not clean; round 5 started (N-281)
+
+- **`closework1`:** review AV's third read **not clean** (`review-av-closework1-third-read.md`,
+  `review-av-3-evidence/`): "The sketch key no longer applies" after a shortcut that was
+  carried out; the idle sentence's repair without a cell. Round 5 to the same Codex engineer
+  (`closework1-codex-followup-5.txt`), in `.worktrees/fixhist`. Then review AV's fourth read
+  (the same Opus reviewer, `.worktrees/v017`).
+- **`port1`:** round 3 still **written, not sent** (`port1-round3-message.md`): the next
+  free place.
+- **`smalls2`:** the engineer's whole runs on `f631ccb7` are still going (its script
+  `merged.sh`); review AS's second read is running beside them.
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
+  second read of `smalls2`, `closework1` round 5 (Codex); `smalls2`'s runs (Opus).
+
+## State at 06:26 by the clock: `closework1` round 5 in; review AV's fourth read started (N-282)
+
+- **`closework1`:** round 5 handed back at `8e157522` (`closework1-handback-codex-6.md`,
+  `closework1-round5-*.txt`). Review AV's fourth read started (the same Opus reviewer,
+  `.worktrees/v017` at `8e157522`, `review-av-closework1-fourth-read-message.md`). Clean →
+  the branch merges `main` if it has moved in code, and I merge it.
+- **`port1`:** round 3 still **written, not sent** (`port1-round3-message.md`).
+- **`smalls2`:** the engineer's run of the app's whole crate on `f631ccb7` is past two hours
+  and still going (1,214 tests passed in its log at 06:25, none failed).
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
+  second read of `smalls2` (Codex); `smalls2`'s runs, review AV's fourth read (Opus).
+
+## State at 06:39 by the clock: review AS's second read of `smalls2` not clean; `smalls2` leaves v0.34.4; the port's round 3 sent (N-283)
+
+- **`smalls2`:** review AS's second read **not clean** (`review-as-smalls2-second-read.md`,
+  `review-as-2-evidence/` with the frames). Round 4 is **written, not sent**:
+  `smalls2-round4-message.md` → the same Opus engineer in `.worktrees/tester`, when its
+  whole runs on `f631ccb7` have ended and it has handed them back (its app run: 1,215
+  passed, 4 failed; engine, model and demos were still going at 06:39). **Not in v0.34.4.**
+- **`port1`:** round 3 **sent 06:37** to its Opus engineer (`.worktrees/new/port1`).
+- **v0.34.4** = `main` (`testtime1`, `seed1`) + `closework1` and `refgone2` if the reads now
+  running are clean. To do when it is put together: the roadmap's v0.34.4 line (take
+  `smalls2` out), the changelog's known problems (a long notice cut at the bar's edge).
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2` (Codex);
+  `smalls2`'s runs, review AV's fourth read of `closework1`, `port1` round 3 (Opus).
+
+## State at 06:45 by the clock: `closework1` merged; `refgone2` round 10 (N-284)
+
+- **`closework1`: MERGED into `main` as `f9593b5a`** on review AV's fourth read
+  (`review-av-closework1-fourth-read.md`): one fault left, no work lost, listed under
+  "Still open"; its repair is the piece `heldcue1` (a fresh engineer).
+- **`refgone2`:** review AL's ninth read (`review-al-refgone2-ninth-read.md`,
+  `review-al-9-evidence/`): no lost work or wrong number; a red seam test from round 9.
+  Round 10 (`refgone2-round10-message.md`) to round 9's Opus engineer; then one narrow read
+  by review AL; clean → merged; not → out of v0.34.4.
+- **v0.34.4** = `main` + `refgone2` if clean. Then: the whole suite, every demo and the
+  volumes once on `main`; a by-hand session; a release check alone; the tag. To do when it
+  is put together: the roadmap's v0.34.4 line (take `smalls2` out, add `heldcue1` to what
+  follows).
+- **`smalls2`:** round 4 written, not sent (waits for its engineer's runs to end).
+- **`port1`:** round 3 running since 06:37.

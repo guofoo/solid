@@ -1,0 +1,27 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.96s
+     Running tests/finish_edges.rs (target/release/build/solid-model/e325b3bf50ee4511/out/finish_edges-e325b3bf50ee4511)
+
+running 1 test
+
+thread 'each_distinct_sentence_is_said_once_with_how_many_edges_it_is_true_of' (182624305) panicked at crates/model/tests/finish_edges.rs:120:5:
+8 faults:
+two alike: ["The edge Box 1 edge (top / front) no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, 45 mm. The same is true of 1 more edge that reads the same"], 2 ending elsewhere, 0 gone; not ["The edge Box 1 edge (top / front) and 1 more edge that reads the same no longer end at the right of Box 1 where they were picked; each is rounded from end to end, 45 mm"], (2, 0)
+three alike: ["The edge Box 1 edge (top / front) no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, 45 mm. The same is true of 2 more edges that read the same"], 3 ending elsewhere, 0 gone; not ["The edge Box 1 edge (top / front) and 2 more edges that read the same no longer end at the right of Box 1 where they were picked; each is rounded from end to end, 45 mm"], (3, 0)
+two groups: ["The edge Box 1 edge (top / front) no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, 45 mm. The same is true of 1 more edge that reads the same", "The edge Box 1 edge (top / front) no longer ends at the left of Box 1 where it was picked; it is rounded from end to end, 45 mm. The same is true of 1 more edge that reads the same"], 4 ending elsewhere, 0 gone; not ["The edge Box 1 edge (top / front) and 1 more edge that reads the same no longer end at the right of Box 1 where they were picked; each is rounded from end to end, 45 mm", "The edge Box 1 edge (top / front) and 1 more edge that reads the same no longer end at the left of Box 1 where they were picked; each is rounded from end to end, 45 mm"], (4, 0)
+two groups: said twice, "The same is true of 1 more edge that reads the same"
+partial: ["The edge Box 1 edge (top / front) ended at a face that is no longer made where it was picked, and that face is gone; it is rounded from end to end, 100 mm now", "The edge Box 1 edge (top / front) no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, 100 mm. The edge Box 1 edge (top / front) ended at a face that is no longer made where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"], 1 ending elsewhere, 1 gone; not ["The edge Box 1 edge (top / front) and 1 more edge that reads the same ended at a face that is no longer made where they were picked, and that face is gone; each is rounded from end to end, 100 mm now", "The edge Box 1 edge (top / front) no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, 100 mm"], (1, 1)
+partial: said twice, "The edge Box 1 edge (top / front) ended at a face that is no longer made where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"
+partial, reversed: ["The edge Box 1 edge (top / front) no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, 100 mm. The edge Box 1 edge (top / front) ended at a face that is no longer made where it was picked, and that face is gone; it is rounded from end to end, 100 mm now", "The edge Box 1 edge (top / front) ended at a face that is no longer made where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"], 1 ending elsewhere, 1 gone; not ["The edge Box 1 edge (top / front) no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, 100 mm", "The edge Box 1 edge (top / front) and 1 more edge that reads the same ended at a face that is no longer made where they were picked, and that face is gone; each is rounded from end to end, 100 mm now"], (1, 1)
+partial, reversed: said twice, "The edge Box 1 edge (top / front) ended at a face that is no longer made where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test each_distinct_sentence_is_said_once_with_how_many_edges_it_is_true_of ... FAILED
+
+failures:
+
+failures:
+    each_distinct_sentence_is_said_once_with_how_many_edges_it_is_true_of
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test finish_edges`

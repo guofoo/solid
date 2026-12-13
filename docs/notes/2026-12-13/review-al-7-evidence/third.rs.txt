@@ -1,0 +1,13 @@
+#[test]
+fn read_newsplit(){
+ for (lab,path) in [
+ ("whole","parts/fresh-two.solid"),
+ ("renew","windows/step-head-fresh-two-bb/first/after.solid"),
+ ("tagrenew","windows/again-tag-fresh-two-bb/first/after.solid")
+ ]{
+ let r=std::path::PathBuf::from(std::env::var("R").unwrap());
+ let mut d=Document::open(&r.join(path)).unwrap();
+ let c=by_name(&d,"Sketch 2");
+ d.sketch_add(c,Outline::Circle{center:[-10.,-20.],radius:3.}).unwrap();
+ export_case(&mut d,&format!("third-{lab}"));
+ }}

@@ -1,0 +1,17 @@
+Sun Dec 13 02:50:54 PST 2026 whole -p solid --bin solid -- two_edges_that_read_alike two_groups_and_a_shared_sentence a_sketchs_lines_found_as_one_edge
+Sun Dec 13 02:51:25 PST 2026 whole 101
+thread 'edge_edit::tests::unheld::two_groups_and_a_shared_sentence_say_each_sentence_once' (182622903) panicked at app/src/tests/status.rs:46:53:
+thread 'edge_edit::tests::unheld::two_groups_and_a_shared_sentence_say_each_sentence_once' (182622903) panicked at app/src/tests/status.rs:46:53:
+thread 'edge_edit::tests::unheld::two_edges_that_read_alike_are_said_once_with_how_many_more' (182622902) panicked at app/src/edge_edit/tests/unheld.rs:223:5:
+14 faults:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 1171 filtered out; finished in 6.85s
+Sun Dec 13 02:51:26 PST 2026 whole-model -p solid-model --test finish_edges -- each_distinct_sentence
+Sun Dec 13 02:51:28 PST 2026 whole-model 101
+thread 'each_distinct_sentence_is_said_once_with_how_many_edges_it_is_true_of' (182624305) panicked at crates/model/tests/finish_edges.rs:120:5:
+8 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+Sun Dec 13 02:51:28 PST 2026 noedge -p solid --bin solid -- a_sketchs_lines_found_as_one_edge
+Sun Dec 13 02:51:58 PST 2026 noedge 101
+thread 'edge_edit::tests::unheld::a_sketchs_lines_found_as_one_edge_say_each_sentence_once_in_every_place' (182627386) panicked at app/src/edge_edit/tests/unheld.rs:147:5:
+24 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 6.49s

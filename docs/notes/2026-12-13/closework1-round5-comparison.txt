@@ -1,0 +1,5 @@
+F 15613 bytes match. Fit to view
+W 15613 bytes match. Move: drag an arrow, or drag the body over the ground. Alt turns snapping off
+E 15613 bytes match. Rotate: drag a ring. Alt turns snapping off
+Q 15613 bytes match. Select: click a body to select it
+J 15613 bytes match. 4 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length

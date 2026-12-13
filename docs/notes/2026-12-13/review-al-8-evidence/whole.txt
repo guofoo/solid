@@ -1,0 +1,111 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 23.74s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 3 tests
+said once: Fillet, alike: the row's notice
+said once: Fillet, alike: the panel
+said once: Fillet, alike: the selection's status
+said once: Fillet, alike: Edges
+said once: 1 line on the edge, Elsewhere: the row's notice
+said once: 1 line on the edge, Elsewhere: the panel
+said once: 1 line on the edge, Elsewhere: the selection's status
+1 line on the edge, Elsewhere: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+said once: Fillet, groups: the row's notice
+said once: Fillet, groups: the panel
+
+thread 'edge_edit::tests::unheld::two_groups_and_a_shared_sentence_say_each_sentence_once' (182622903) panicked at app/src/tests/status.rs:46:53:
+duplicate sentence "The same is true of 1 more edge that reads the same" in "Selected Fillet 1. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (Line 3 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+said once: Fillet, groups: Edges
+
+thread 'edge_edit::tests::unheld::two_groups_and_a_shared_sentence_say_each_sentence_once' (182622903) panicked at app/src/tests/status.rs:46:53:
+duplicate sentence "The same is true of 1 more edge that reads the same" in "Building Fillet 1 with 4 edges. Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (Line 3 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+test edge_edit::tests::unheld::two_groups_and_a_shared_sentence_say_each_sentence_once ... FAILED
+said once: 1 line on the edge, Gone: the row's notice
+said once: 1 line on the edge, Gone: the panel
+said once: 1 line on the edge, Gone: the selection's status
+1 line on the edge, Gone: "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 65 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+said once: 1 line on the edge, Both: the row's notice
+said once: 1 line on the edge, Both: the panel
+said once: 1 line on the edge, Both: the selection's status
+1 line on the edge, Both: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+Fillet, alike: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same; Return keeps it as it is now. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 2 edges, 2 whose end face is gone; 79195.284 mm3
+said once: Fillet, different lengths: the row's notice
+said once: Fillet, different lengths: the panel
+said once: Fillet, different lengths: the selection's status
+said once: Fillet, different lengths: Edges
+said once: 2 lines on the edge, Elsewhere: the row's notice
+said once: 2 lines on the edge, Elsewhere: the panel
+said once: 2 lines on the edge, Elsewhere: the selection's status
+2 lines on the edge, Elsewhere: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 and the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+said once: 2 lines on the edge, Gone: the row's notice
+said once: 2 lines on the edge, Gone: the panel
+said once: 2 lines on the edge, Gone: the selection's status
+2 lines on the edge, Gone: "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+said once: 2 lines on the edge, Both: the row's notice
+said once: 2 lines on the edge, Both: the panel
+said once: 2 lines on the edge, Both: the selection's status
+2 lines on the edge, Both: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+Fillet, different lengths: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 50 mm now. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 40 mm now; Return keeps it as it is now. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 2 edges, 2 whose end face is gone; 79195.284 mm3
+said once: Chamfer, alike: the row's notice
+said once: Chamfer, alike: the panel
+said once: Chamfer, alike: the selection's status
+said once: Chamfer, alike: Edges
+said once: 3 lines on the edge, Elsewhere: the row's notice
+said once: 3 lines on the edge, Elsewhere: the panel
+said once: 3 lines on the edge, Elsewhere: the selection's status
+3 lines on the edge, Elsewhere: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 and the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+said once: 3 lines on the edge, Gone: the row's notice
+said once: 3 lines on the edge, Gone: the panel
+said once: 3 lines on the edge, Gone: the selection's status
+3 lines on the edge, Gone: "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+Chamfer, alike: "Chamfer 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same; Return keeps it as it is now. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 2 edges, 2 whose end face is gone; 79169.585 mm3
+said once: Chamfer, different lengths: the row's notice
+said once: Chamfer, different lengths: the panel
+said once: Chamfer, different lengths: the selection's status
+said once: Chamfer, different lengths: Edges
+said once: 3 lines on the edge, Both: the row's notice
+said once: 3 lines on the edge, Both: the panel
+said once: 3 lines on the edge, Both: the selection's status
+3 lines on the edge, Both: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+said once: sk-same: the row's notice
+said once: sk-same: the panel
+said once: sk-same: the selection's status
+sk-same: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+Chamfer, different lengths: "Chamfer 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 50 mm now. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 40 mm now; Return keeps it as it is now. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 2 edges, 2 whose end face is gone; 79169.585 mm3
+
+thread 'edge_edit::tests::unheld::two_edges_that_read_alike_are_said_once_with_how_many_more' (182622902) panicked at app/src/edge_edit/tests/unheld.rs:223:5:
+14 faults:
+Fillet, alike: the row says "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now", not "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is rounded from end to end, 45 mm now. Open Edges and press Return to keep it as it is now"
+Fillet, alike: the row says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is rounded from end to end, 45 mm now" 0 times: "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Fillet, alike: the panel says "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Fillet, alike: the panel says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is rounded from end to end, 45 mm now" 0 times: "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Fillet, alike: the selection's status says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is rounded from end to end, 45 mm now" 0 times: "Selected Fillet 1. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Fillet, alike: Edges says "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same; Return keeps it as it is now. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was", not "Fillet 1: The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is rounded from end to end, 45 mm now; Return keeps it as it is now. Fillet 1: 2 edges. Click an edge"
+Fillet, alike: Edges says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is rounded from end to end, 45 mm now" 0 times: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same; Return keeps it as it is now. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"
+Chamfer, alike: the row says "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now", not "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is bevelled from end to end, 45 mm now. Open Edges and press Return to keep it as it is now"
+Chamfer, alike: the row says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is bevelled from end to end, 45 mm now" 0 times: "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Chamfer, alike: the panel says "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Chamfer, alike: the panel says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is bevelled from end to end, 45 mm now" 0 times: "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Chamfer, alike: the selection's status says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is bevelled from end to end, 45 mm now" 0 times: "Selected Chamfer 1. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+Chamfer, alike: Edges says "Chamfer 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same; Return keeps it as it is now. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was", not "Chamfer 1: The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is bevelled from end to end, 45 mm now; Return keeps it as it is now. Chamfer 1: 2 edges. Click an edge"
+Chamfer, alike: Edges says "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same ended at the side of Extrude 2 along a curve no longer in its sketch where they were picked, and that face is gone; each is bevelled from end to end, 45 mm now" 0 times: "Chamfer 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same; Return keeps it as it is now. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"
+test edge_edit::tests::unheld::two_edges_that_read_alike_are_said_once_with_how_many_more ... FAILED
+said once: three lines, both, under a later sketch: the row's notice
+said once: three lines, both, under a later sketch: the panel
+said once: three lines, both, under a later sketch: the selection's status
+three lines, both, under a later sketch: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; the edge is 100 mm now. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+test edge_edit::tests::unheld::a_sketchs_lines_found_as_one_edge_say_each_sentence_once_in_every_place ... ok
+
+failures:
+
+failures:
+    edge_edit::tests::unheld::two_edges_that_read_alike_are_said_once_with_how_many_more
+    edge_edit::tests::unheld::two_groups_and_a_shared_sentence_say_each_sentence_once
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 1171 filtered out; finished in 6.85s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -199,7 +199,8 @@ impl State {
     /// What the panel says about a combination: the density its mass uses, and what the last
     /// build of it found. Lasting, so not repeated in the status after every edit.
     pub(super) fn combination_notice(&self, id: ItemId) -> Option<String> {
-        self.notices(id, true)
+        // A repeat whose chain has a row switched off says why it makes nothing (seed1, N-203).
+        self.idle_words(id).or_else(|| self.notices(id, true))
     }
 
     /// What the status says of a combination after it is built or selected: only what the
@@ -686,24 +687,38 @@ impl State {
         if self.history.request.as_ref().is_some_and(|(r,d,requested)|
             *r == revision && *d == document && ids.iter().all(|id| requested.contains(id))) { return Ok(()); }
         if self.failed_worker.is_none() || self.failed_worker.as_ref().and_then(solid_engine::Worker::failure).is_some() {
+            #[cfg(test)]
+            let wake = crate::tests::worker_notice::wake_ui();
+            #[cfg(not(test))]
+            let wake = super::SignalToUI::set_ui_signal;
             self.failed_worker = Some(solid_engine::Worker::new(
-                Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal),
+                Box::new(solid_engine::MeshEngine::new()), Box::new(wake),
             ).map_err(|error| format!("The repair preview worker could not start: {error}"))?);
         }
         self.history.request = Some((revision, document, ids.clone()));
         let doc = self.doc.build_snapshot();
         let (send, receive) = std::sync::mpsc::channel();
         self.history.receive = Some(receive);
+        #[cfg(all(test, feature = "testtime"))]
+        let origin = solid_engine::testtime::document(|| doc.to_json(), self.rollback, "history");
+        // The worker's final wake follows the entire batch. A test can take
+        // each individual history before that batch completes.
+        #[cfg(test)]
+        let part_ready = crate::tests::worker_notice::notifier();
         self.failed_worker.as_ref().unwrap().submit_task(move |engine, stop| {
             let mut bodies = Vec::new();
             for id in ids {
                 if stop() { break; }
+                #[cfg(all(test, feature = "testtime"))]
+                let _origin = origin.enter(id);
                 if let Some(history) = doc.build_history(id, engine, stop) {
                     if history.rows[&id].mesh.is_none() {
                         if let Some(mesh) = draft_preview(&doc, id, engine, stop) { bodies.push((id, Ok(mesh))); }
                     }
                     let view = history.rows[&id].mesh.as_ref().map(|mesh| Arc::new(view_mesh(mesh)));
                     let _ = send.send(super::history::EvaluatedPart { revision, document, root: id, history, view });
+                    #[cfg(test)]
+                    part_ready();
                 }
             }
             solid_engine::Built { revision, bodies }

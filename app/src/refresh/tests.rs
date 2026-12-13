@@ -52,18 +52,34 @@ fn a_fit_pressed_before_the_first_part_is_shown_fits_the_part_when_it_arrives() 
 /// every history asked for in this round (a body shown in a part's place, rolled back, has a
 /// history of its own).
 pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Round);
     let mut seen: Vec<(String, Vec<String>)> = Vec::new();
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
+        #[cfg(feature = "testtime")]
+        let poll = solid_engine::testtime::poll_start();
+        let before = combine::TAKES.get();
         health_table::notices::take(app, cx);
         let rows: Vec<_> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
         let status = app.ui.label(cx, ids!(status)).text();
         if seen.last().is_none_or(|(s, r)| *s != status || *r != rows) {
+            #[cfg(feature = "testtime")]
+            solid_engine::testtime::observation("sample", combine::TAKES.get(), &status, &rows);
             seen.push((status, rows.clone()));
         }
         if quiet(app) { break; }
         assert!(std::time::Instant::now() < end, "the round did not end: {seen:#?}");
-        std::thread::yield_now();
+        // Drain again immediately after a change, including a new history request.
+        if combine::TAKES.get() == before {
+            #[cfg(feature = "testtime")]
+            solid_engine::testtime::unchanged(poll);
+            crate::tests::worker_notice::wait(end, format_args!("display, nested build or history answer in round {seen:#?}"));
+        }
+    }
+    #[cfg(feature = "testtime")]
+    if let Some((status, rows)) = seen.last() {
+        solid_engine::testtime::observation("settled", combine::TAKES.get(), status, rows);
     }
     seen
 }
@@ -72,7 +88,7 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
 /// has answered, and so has every history asked for in this round.
 fn quiet(app: &mut App) -> bool {
     app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
-        && !app.s.tree_rows().iter().any(|r| r.name.ends_with("(checking)"))
+        && !app.s.marked_rows().iter().any(|r| r.mark == Mark::Checking)
         && app.s.doc.roots().iter().filter(|r| r.is_body() && app.s.failures.contains_key(&r.id))
             .all(|r| app.s.history.parts.contains_key(&r.id))
         && app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision

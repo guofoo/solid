@@ -1,0 +1,16 @@
+
+use solid_model::Document;
+#[test]fn volume_of_sibling(){
+ let base=std::path::PathBuf::from(std::env::var("S").unwrap());
+ for support in [false,true] {
+  for stage in 1..=4 {
+   let n=format!("pp-{support}-{stage}");
+   let d=Document::open(&base.join("parts").join(format!("{n}.solid"))).unwrap();
+   let sk=d.items().iter().find(|i|i.name=="Sketch 3").unwrap();
+   let root=d.items().iter().find(|i|i.name=="Extrude 3").unwrap().id;
+   let h=d.build_history(root,&mut solid_engine::MeshEngine::new(),&||false).unwrap();
+   let row=&h.rows[&root];
+   eprintln!("VOLUME {n} {:?} {:?} {:?}",sk.pick_names.iter().skip(1).map(|p|p.as_ref().unwrap().ends.len()).collect::<Vec<_>>(),row.mesh.as_ref().map(|m|(m.volume,m.unheld_ends.len())),row.reason());
+  }
+ }
+}

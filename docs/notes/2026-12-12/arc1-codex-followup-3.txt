@@ -29,3 +29,6 @@ Four threads on every cargo command (`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`). 
 ## Hand back
 
 At most 200 words: the merge (what met); item 2, each line: the cell's name and what fails with the line changed, or the line removed and why; item 3's three sentences as written, the smallest refused radius and its family; the runs with counts and real/user/sys seconds; what you did not run; the head.
+
+
+Added at the tag: v0.34.3 is tagged, and `main` is its commit (`a088e022`). Its entry in the changelog is closed (a release-check paragraph at its head, known problems and the grade at its end): keep it word for word in the merge.

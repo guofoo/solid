@@ -1,0 +1,42 @@
+Review AL, ninth read of `refgone2`. Your eighth read (not clean at `13c546de`) became decision N-275, and the branch went to a fresh engineer, who did not write the earlier rounds. Your worktree /Users/edwardtan/git/solid-new/.worktrees/audit is now detached at **`d4622248`: a trial merge, made by the architect, of the branch's head `9d2dfe41` onto `main`** (the changelog keeps both sides' pieces; nothing else conflicted). You read what would be merged. Put this read's files in a new folder `read9/` beside the others and write `report-9.md` as you go (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/).
+
+## Read first
+
+- Decision N-275 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md: the ruling your findings became.
+- The fresh engineer's brief and its hand-back: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/refgone2-round9-brief.md and /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/refgone2-handback-opus-13.md (its comparison with your step records is `refgone2-r9-compare.txt` beside it; its logs and window transcripts are in /private/tmp/claude-501/s/283008210176/scratchpad/refgone2-r9/ , read only).
+- The round's work: `git diff 13c546de 9d2dfe41` (seven files; `edge_match.rs`, `vendor/` and the file format untouched: check). What `main` brings into the trial merge (`arc1`, `testtime1`'s wait for the app's tests, `seed1`) was reviewed on its own and is yours only where it meets this branch.
+
+## The ruling in three lines
+
+A click in Edges is a statement about the edge clicked. (a) A lit edge that is clicked is not lit afterwards: the decision takes out every pick that lights it and every pick the set left would find as it, and the receipt names what went. (b) An unlit edge that is clicked and not refused is lit afterwards: "put back as it was stored" only where the resulting set, resolved whole, lights it; otherwise the edge by its own name. (c) Any other edge whose light changes is named in the receipt, and no promise in the status is made of a pick that a promised click would change otherwise.
+
+## The question
+
+Clean means: no loss of work; no wrong part or number; no sentence, before a click or after it, that is not true of the drawing; each repair held by a cell that fails with it out. "Clean" or "Not clean" as the first words.
+
+## Items
+
+1. **Your five findings, replayed on the hidden window** with your own parts and drivers: `tag-switch` both sides (after one Take Away Lost, one click on a lit piece: the edge dark, the receipt true, Return 73241.69 for the 35 alone and 73245.34 for the 18 alone, by your hand figures), `coverboth`, `coverall`, `sametwo`, `same-abc`; `tag42` `zulu` and `zltu` and the Chamfer's `datcb`, `fresh-two` `datctb` (the clicked edge lit; the volume by hand: the engineer gives 36136.92 and 76794.891); the six sign parts; `plural.diff` and `covercheck.diff` (each now fails or passes as the hand-back says); the changelog's counts against the table's.
+2. **The law, read from the drawing and not from the answer.** For every click you make: the lit mask (your `mask.c`), the panel's count and total, the hint, the saved names, the volume. A "took away" that leaves the edge lit, an "added" or "put back" that leaves it dark, a light that changed elsewhere and is not named ("Lit now as well", "No longer lit"), a promise in the status that the next click breaks: each is a finding.
+3. **One step to the side of the law**, the states a fresh engineer would not think of:
+   - **Out and back.** A click takes a piece's name out together with the lost whole that would have found it; the same edge clicked again. What comes back, is the edge lit, what does the receipt say, and is the saved file after out-and-back the original, byte for byte, wherever it was before this round?
+   - Escape after a click that took a lost pick with it; Take Away Lost after one; Return, then Undo, then Edges again.
+   - A click whose taking-out would leave the set empty (refused: said how?), and the last edge beside lost picks.
+   - Both tools; a view from which a piece is hidden; a pick whose piece is taken by another row.
+   - The engineer's five kinds of state "that cannot be made" (1,668 + 356 + 344 + 208 + 70): pick two of each kind and try to reach them by clicks on the window. One reached is a gap in the table.
+4. **Each repair put back to its fault**, in a private copy: the counts of the hand-back (1,176; 16; 200; 70; 144; 216; 24), on content and not on a wait. With rule-out counts, say what the count is of (cells or assertions) and that the run went to the end of every table.
+5. **Head against tag over your step records** (`differ.py`): the engineer names nine prefixes that differ, all where the law asks. Each of the nine is the law's, and there is no tenth: files, lit masks, counts, totals, volumes.
+6. **Opening and saving**: `every_tracked_part_round_trips`; your six controls on the tag's program and the head; `tools/gate/volumes.sh` (39 as recorded).
+7. **The record**: the changelog's piece for this branch, sentence by sentence against what you saw; the known problems it lists.
+
+## Runs (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; one heavy run at a time)
+
+The model's `--lib`, `--test refgone`, `--test delete_table`, `--test finish_edges`; the app's `edge_edit::`, `selection::`, `parts::`, `tests::sources`; the round trip; the volumes. **And last, once, because this is the trial merge: the app's crate outside the three status modules** (`cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`): the app's tests now wait for their workers' notices, and this branch's tables have not been run under that wait. A test that sits to the limit there is a finding with its name. Not the engine's crate (no engine file in the round's diff: check), not the demos, not the status tables.
+
+## Hand back
+
+`report-9.md`, and a final message of at most 300 words: the verdict first; findings worst first, each with the part, the clicks, what was seen and what was expected, and whether it is this round's or older; items 1 to 7 in a line each; the runs with counts and times; every probe you did not run; the state you leave (detached at `d4622248`, tree clean, every hidden window quit and confirmed gone, nothing running).
+
+This read is the branch's last before the version is put together (N-275): say plainly, for each finding, whether it is a loss of work or a wrong part, a false sentence, or a matter of the record.
+
+The rules are as they were: read-only on the worktree except private copies in your folder; the app only hidden, with private data and lock folders and a file path, stopped with the remote client's `quit` and never with `kill`; `solid --help`, a bare `solid` or an unknown flag opens a real window and is never typed; no `patch` typed (use `git apply` or `/usr/bin/patch`); nothing pushed, nothing installed, no network; times from `date`.

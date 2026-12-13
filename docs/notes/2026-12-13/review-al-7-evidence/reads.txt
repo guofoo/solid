@@ -1,0 +1,21 @@
+20:fn reason_of<'a>(place: &str, row: &'a solid_model::HistoryRow) -> Option<&'a str> { row.reason().map(|why| said_once(place, why)) }
+23:fn message_of(place: &str, e: &solid_engine::BuildError) -> String { said_once(place, &e.message).to_owned() }
+26:fn sketch_failure(m: &solid_engine::Mesh) -> Option<String> { m.sketch_error.as_ref().map(|e| said_once("a sketch's failure", &e.message).to_owned()) }
+30:    let words = d.unheld_words(records, true);
+31:    said_once(place, &words.text());
+37:    said_once(place, &edges.status_lost(count, lost, false)).to_owned()
+42:    said_once("a lost edge", &d.lost_words(name, point, why)).to_owned()
+147:                // The row fails for another reason (a kernel refusal, a size): its edge was found.
+184:        let Curve::Line { a, b } = old else { return Err("Trim is made here on a line".into()) };
+221:            other => return Err(format!("{other:?} is not made again here")),
+224:        if let Err(e) = d.sketch_constrain(s, again) {
+225:            if !e.contains("redundant") && !e.contains("Missing point") { return Err(format!("{again:?}: {e}")); }
+234:    let Curve::Line { a, b } = crv(&g, line) else { return Err("not a line".into()) };
+249:    let Kind::Extrude { height, both, .. } = d.item(id).unwrap().kind.clone() else { return Err("not an Extrude".into()) };
+464:            Err(e) => format!("{cell} | not made: {e}"),
+1130:        words.extend(said.sentences.into_iter().map(|w| format!("{name}: {w}")));
+1650:        if words.sentences != expected || (words.elsewhere, words.gone) != counts {
+1651:            faults.push(format!("{cell}: {:?}, {} ending elsewhere, {} gone; not {expected:?}", words.sentences, words.elsewhere, words.gone));
+1653:        eprintln!("{cell}: {:?}", words.text());
+1722:        let said = notice_of(&format!("{text:?}: the notice"), &d, &[end]).sentences;
+1827:                Err(e) => faults.push(format!("{cell}: Extrude 3 fails: {}", message_of(&cell, &e))),

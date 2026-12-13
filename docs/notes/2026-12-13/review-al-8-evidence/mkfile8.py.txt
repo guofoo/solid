@@ -1,0 +1,22 @@
+from pathlib import Path
+import json,os
+p=Path(os.environ['S'])/'parts'
+def new(n,idx,s='many',cham=False):
+ d=json.loads((p/('bank-'+s+'.solid')).read_text())
+ f=next(k for k in d['items'] if k.get('fillet'))
+ f['pick_names']=[f['pick_names'][i] for i in idx]
+ f['fillet']['edges']=[f['fillet']['edges'][i] for i in idx]
+ if cham:
+  f['chamfer']=f.pop('fillet');f['chamfer']['size']=f['chamfer'].pop('radius');f['name']='Chamfer 1'
+ (p/(n+'.solid')).write_text(json.dumps(d))
+for k in range(6):
+ new('ord'+str(k+1),list(range(k))+[5]+list(range(k,5)))
+new('allgone',[0,1,2]);new('keepgone',[0,1,15]);new('keepone',[0,15]);new('onegone',[0])
+new('single',[5]);new('firstthird',[5,0,7]);new('three',[5,7,6]);new('back',[6]);new('mixedback',[5,0,6])
+new('four',[5],'four');new('manyback',[5,9,10,15]);new('twoout',[5,9,15],'two')
+new('twoout-c',[5,9,15],'two',True)
+new('coverall',[5,9,10,16]);new('coverboth',[5,9,10],'two')
+new('same',[5,5]);new('sametwo',[5,5],'two')
+new('onlyback',[5,9,10,16,15])
+new('secondfourth',[0,5,1,7,2])
+new('twoedge',[5,9,6,11,0])

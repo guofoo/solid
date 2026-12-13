@@ -5,6 +5,11 @@ use features::{sketch, sketch_plane};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
+/// The first character that opens Size while the pointer stays over the drawing.
+pub(super) fn starts_line_size(c: char) -> bool {
+    c.is_ascii_digit() || matches!(c, '.' | '+' | '-' | '(')
+}
+
 /// How a person keeps a point placed on a curve free of it (N-093).
 const ON_CURVE_KEY: &str = "; hold Alt to place it free";
 /// Where a typed size sets aside what a click would have tied the point to (N-148).
@@ -107,6 +112,7 @@ impl App {
         let Ok(k) = u32::try_from(id) else { return };
         let message = match self.s.pick_sketch_label(k, plane_hit, additive) {
             Ok(message) => message,
+            Err(_) if self.replaying_drawing() => return,
             Err(reason) => { self.status(cx, reason); return; }
         };
         let e = self.s.editor.as_mut().unwrap();
@@ -149,6 +155,13 @@ impl App {
     }
     pub(super) fn sketch_command(&mut self, cx: &mut Cx, command: SketchCommand) {
         if self.begin_sketch_picks(cx, command) { return; }
+        let ends_chain = match command {
+            SketchCommand::Finish => true,
+            SketchCommand::Sections(sections::Sections::Sweep | sections::Sections::Rib) =>
+                self.s.editor.as_ref().is_some_and(|e| self.s.doc.parent_of(e.id).is_none()),
+            _ => false,
+        };
+        if ends_chain && self.defer_chain(cx, move |app, cx| app.sketch_command(cx, command)) { return; }
         let finishing = self
             .s
             .editor
@@ -182,7 +195,8 @@ impl App {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 }
                 e.picked.clear();
-                e.drawing.arc();
+                let Some(sk) = sketch(&self.s.doc, e.id) else { return };
+                e.drawing.arc_in_sketch(sk);
                 e.drawing.status()
             }
             SketchCommand::Tool(tool) => {
@@ -542,6 +556,7 @@ impl App {
     /// places it free (N-093). A typed size never ties to the pointer (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
+        if e.on_curve.is_some() && e.drawing.refuses_arc_end() { return status; }
         // A click on a point where the last corner lies puts the corner on it and ends the line.
         if let (true, Some(on)) = (e.drawing.blank_joins && e.drawing.in_progress() && !e.drawing.field_makes_next(), e.on_curve.as_ref()) {
             let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
@@ -552,7 +567,7 @@ impl App {
         // (N-149, rule 2): `place_the_cue` ties nothing there, and the close and the typed
         // start are not offered (`blank_click_closes`, `typed_passes_the_start`).
         // A point of the sketch joined by a Line's click ends the line (N-149, rule 3).
-        let ends = e.drawing.tool == SketchTool::Line && e.drawing.in_progress();
+        let ends = e.drawing.tool == SketchTool::Line && e.drawing.in_progress() && !e.drawing.tangent_armed();
         let joins = |on: &sketch_tools::on_curve::OnCurve| ends && on.point().is_some();
         // With a size typed the end goes where the size puts it: where a click with the field
         // empty would have tied the point, or closed the chain, say that (N-148, D2).
@@ -638,16 +653,19 @@ impl App {
         let Some(e) = &mut self.s.editor else { return omissions };
         let message = match effect {
             effect @ (Effect::CheckJoin | Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
-                // In a large sketch the drawing and its ties are solved on the sketch worker,
-                // as a dimension edit is (N-095); input is held until the answer.
-                if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
+                if sketch(&self.s.doc, e.id).is_some_and(|sk| e.drawing.needs_worker(sk, &effect))
+                    && !crate::dimension_edit::drawn_here() {
                     let id = e.id;
                     let mut drawing = Box::new(e.drawing.clone());
                     self.spawn_sketch_edit(cx, id, None, move |doc| {
+                        #[cfg(test)]
+                        sketch_tools::closework::on_worker();
                         let message = match pose {
                             Some(pose) => doc.edit_on_part(id, Some(&pose), |doc| Ok(drawing.commit(doc, id, effect))).unwrap_or_else(|e| e),
                             None => drawing.commit(doc, id, effect),
                         };
+                        #[cfg(test)]
+                        drawing.collect_probes();
                         (message, Some(drawing))
                     });
                     return omissions;
@@ -671,6 +689,7 @@ impl App {
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
+                let receipt = e.drawing.take_arc_receipt();
                 let status = e.drawing.status();
                 let joined = e.drawing.join_words();
                 self.update_snap_points(cx);
@@ -678,7 +697,7 @@ impl App {
                 self.place_the_cue(cx);
                 let e = self.s.editor.as_ref().unwrap();
                 let status = if e.drawing.in_progress() { self.on_curve_status(e.drawing.status()) } else { status };
-                self.status(cx, joined.as_deref().unwrap_or(&status));
+                self.status(cx, receipt.or(joined).as_deref().unwrap_or(&status));
                 self.refresh_title(cx);
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
@@ -798,7 +817,7 @@ impl App {
 
     /// Start numeric entry without taking the pointer off the intended heading.
     pub(super) fn start_line_entry(&mut self, cx: &mut Cx, text: &str) -> bool {
-        if !text.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '.' | '+' | '-' | '('))
+        if !text.starts_with(starts_line_size)
             || !cx.has_key_focus(self.ui.widget(cx, ids!(viewport)).area())
             || !self.s.editor.as_ref().is_some_and(|e| e.drawing.takes_line_size())
             || self.s.file.is_some() || self.s.confirm_discard.is_some() || self.s.open_elsewhere.is_some() {

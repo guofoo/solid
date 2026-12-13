@@ -17,6 +17,7 @@ fn joined_close(act: End, held_x: bool, extra: usize) {
     }
     click(&mut cx, &mut app, start);
     enter(&mut cx, &mut app, "36.0555 33.69", false);
+    settle(&mut cx, &mut app);
     assert!(status(&cx, &app).contains("Joined at (0, 0)"), "{}", status(&cx, &app));
     for size in ["40 180", "8 270", "10 0"] { enter(&mut cx, &mut app, size, false); }
     hover(&mut cx, &mut app, start);
@@ -30,7 +31,9 @@ fn joined_close(act: End, held_x: bool, extra: usize) {
         }
         _ => unreachable!(),
     }
-    let probes = PROBES.get();
+    let worker = app.dimension_edit.is_some();
+    settle(&mut cx, &mut app);
+    let probes = if worker { drawing(&app).worker_probes } else { PROBES.get() };
     let receipt = status(&cx, &app);
     let mut doc = saved(&app);
     let g = doc.sketch_geometry(id).unwrap();

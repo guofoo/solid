@@ -1,0 +1,41 @@
+from plan import *
+import sys,subprocess,re,json,hashlib,collections
+def tag(v,n,q):return 'step-'+v+'-'+n+'-'+q
+def base(v,n,q):return r/'windows'/tag(v,n,q)/'first'
+def events(v,n,q):
+ t=(r/'checks'/(tag(v,n,q)+'.txt')).read_text()
+ d=base(v,n,q)
+ st=(d/('step'+str(len(q)-1)+q[-1]+'.txt')).read_text()
+ hint=re.search(r'static_text "Edge of [^,]*, ([0-9.]+) mm[^"]+" (\S+)',st)
+ total=re.search(r'static_text "Picked: (\d+) edges?, ([0-9.]+) mm in all',st)
+ count=re.search(r'static_text "(\d+ edges?(?:, \d+ lost)?)"',st)
+ words=next((l for l in st.splitlines() if 'static_text "' in l and '" 11,86' in l),'')
+ volume=re.search(r'result V (\S+)',t)[1]
+ dat=(d/'after.solid').read_bytes()
+ bits=[(i['name'],i.get('pick_names'),(i.get('fillet') or i.get('chamfer'))['edges']) for i in json.loads(dat)['items'] if i.get('fillet') or i.get('chamfer')]
+ x={'count':count[1] if count else None,'lit/total':total.groups() if total else None,'names':bits,'volume':volume,'bytes':hashlib.sha256(dat).hexdigest(),'absent':t.count('absent Take Away Lost')}
+ return x,hint[1] if hint else None,words
+def compare(pairs):
+ paths=[]; missing=[];kept=[]
+ for n,q in pairs:
+  if not all((base(v,n,q)/'after.solid').exists() for v in ['old','head']):missing.append((n,q));continue
+  kept.append((n,q))
+  for v in ['old','head']:
+   paths.append(str(base(v,n,q)/('step'+str(len(q)-1)+q[-1]+'.png')))
+ masks={s.split()[0]:s.split()[1:] for s in subprocess.check_output([str(r/'mask'),*paths],text=True).splitlines()}
+ delta=collections.Counter();stats=collections.Counter()
+ for i,(n,q) in enumerate(kept):
+  old,oh,_=events('old',n,q); head,hh,word=events('head',n,q)
+  dif=[k for k in head if old[k]!=head[k]]
+  a,b=[masks[paths[2*i+k]] for k in range(2)]
+  if a[:2]!=b[:2]:dif.append('lit-pixels')
+  if a[2]!=b[2]:stats['frame']+=1
+  if oh!=hh:stats['hint']+=1
+  if dif:delta.update(dif)
+  if q[-1]=='t' and 'absent' in (r/'checks'/(tag('head',n,q)+'.txt')).read_text():stats['absent']+=1
+  summary=next((x for x in ['Put back','It takes','Took away','Added to','needs an edge','Click an edge:','cancelled'] if x in word),'')
+  print(n,q,head['count'],head['lit/total'],head['volume'],oh,'->',hh,summary,'masks',a[0],b[0],dif)
+ print('compared',len(kept),'missing',missing[:5],'differences',delta,'extra',stats)
+for title,src in [('table',table),('six',table+six),('plus',table+six+extra)]:
+ print(title)
+ compare(prefixes(src))

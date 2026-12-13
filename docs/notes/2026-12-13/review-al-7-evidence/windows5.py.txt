@@ -1,0 +1,17 @@
+from first import *
+p=r/'parts'
+def sketch(w):
+ w.snap('open');w.volume('open');w.row('Sketch 3');w.snap('select',True);w.save('after')
+def empty(w):
+ w.snap('open');w.volume('open')
+ w.row(next(k.split(' (')[0] for k in rows(w.ui()) if k.startswith(('Chamfer 1','Fillet 1'))))
+ w.snap('select',True);w.press('Edges');w.snap('edges',True);w.press('Take Away Lost');w.snap('last')
+ w.click(520,521);u=w.snap('added');assert 'Added to' in u
+ w.press('Take Away Lost');w.snap('taken',True);w.key('Escape');w.save('escaped')
+def probe(tag,fn):exercise(tag,p/(tag+'.solid'),case,fn)
+if __name__=='__main__':
+ print(date(),flush=True)
+ for tag in ['sk-same','sk-gone','sk-three']:probe(tag,sketch)
+ for tag in ['outer','outer-c']:exercise(tag,p/(tag+'.solid'),review,'reopen','Fillet 1' if tag=='outer' else 'Chamfer 1')
+ probe('empty',empty);probe('self-off',rim)
+ print(date(),flush=True)

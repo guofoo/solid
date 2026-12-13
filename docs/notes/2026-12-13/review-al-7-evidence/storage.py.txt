@@ -1,0 +1,12 @@
+from pathlib import Path
+import json
+s=Path(__file__).resolve().parent
+for n in ['tag42','fresh-two','split','fresh-mixed']:
+ def bits(fn):
+  data=json.loads(fn.read_text())
+  feat=next(i for i in data['items'] if i.get('fillet'))
+  return [(tuple(round(x,1) for x in q),len(a.get('ends',[])) if a else None) for q,a in zip(feat['fillet']['edges'],feat['pick_names'])]
+ base=bits(s/'parts'/(n+'.solid'))
+ print(n,base)
+ for a in sorted((s/'windows').glob('*-*-'+n+'-*/first/after.solid')):
+  b=bits(a);print(a.parents[1].name, b if b!=base else 'same')

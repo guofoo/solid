@@ -1,0 +1,66 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review6-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review6-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.20s
+     Running tests/planevol.rs (target/release/build/solid-model/323a7b282f3cdb29/out/planevol-323a7b282f3cdb29)
+
+running 1 test
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {}
+VOLUME pp-false-1 [0] Some((1980.0000000000005, 0)) None
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {13}
+VOLUME pp-false-2 [0, 2] Some((1980.0000000000005, 0)) None
+CHOICE before=[(8, Some(32.5)), (13, Some(22.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(32.5)), (13, Some(22.5))]
+TAKEN {13}
+VOLUME pp-false-3 [0, 2] Some((1260.0000000000002, 0)) None
+CHOICE before=[(8, Some(27.5)), (13, Some(27.500000000000004))]
+TAKEN {13}
+CHOICE before=[(8, Some(27.5)), (13, Some(27.500000000000004))]
+TAKEN {13}
+VOLUME pp-false-4 [0, 2] Some((1620.0000000000002, 0)) None
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {}
+VOLUME pp-true-1 [0] Some((1980.0000000000005, 0)) None
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(22.499999999999996)), (13, Some(32.5))]
+TAKEN {13}
+VOLUME pp-true-2 [0, 2] Some((1980.0000000000005, 0)) None
+CHOICE before=[(8, Some(32.5)), (13, Some(22.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(32.5)), (13, Some(22.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(32.5)), (13, Some(22.5))]
+TAKEN {13}
+CHOICE before=[(8, Some(32.5)), (13, Some(22.5))]
+TAKEN {13}
+VOLUME pp-true-3 [0, 2] Some((1260.0000000000002, 0)) None
+CHOICE before=[(8, Some(27.5)), (13, Some(27.500000000000004))]
+TAKEN {13}
+CHOICE before=[(8, Some(27.5)), (13, Some(27.500000000000004))]
+TAKEN {13}
+CHOICE before=[(8, Some(27.5)), (13, Some(27.500000000000004))]
+TAKEN {13}
+CHOICE before=[(8, Some(27.5)), (13, Some(27.500000000000004))]
+TAKEN {13}
+VOLUME pp-true-4 [0, 2] Some((1620.0000000000002, 0)) None
+test volume_of_sibling ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+

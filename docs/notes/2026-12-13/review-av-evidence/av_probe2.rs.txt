@@ -1,0 +1,25 @@
+//! REVIEW AV PROBE (temporary): the typed join's cue in a sketch of free rectangles.
+use super::*;
+use crate::sketch_tools::stay_tests::{click, hover, open, status, type_in};
+
+#[test]
+fn av_join_cue() {
+    for rects in [0, 4, 5, 6, 8] {
+        let (mut cx, mut app, id) = open();
+        for r in 0..rects {
+            let x = 100. + 12. * r as f64;
+            app.s.doc.sketch_add_path(id, [x, 100.], &[Segment::Line { to: [x + 8., 100.] }, Segment::Line { to: [x + 8., 106.] }, Segment::Line { to: [x, 106.] }, Segment::Line { to: [x, 100.] }], &[]).unwrap();
+        }
+        app.s.doc.sketch_add_point(id, [-40., -30.], &[]).unwrap();
+        app.document_changed(&mut cx);
+        click(&mut cx, &mut app, [-70., -30.]);
+        type_in(&mut cx, &mut app, "30 0");
+        app.s.editor.as_mut().unwrap().drawing.typed_join = None;
+        let before = solid_engine::solver_work::calls();
+        hover(&mut cx, &mut app, [-50., -30.]);
+        let calls = solid_engine::solver_work::calls() - before;
+        let d = &app.s.editor.as_ref().unwrap().drawing;
+        let pts = crate::features::sketch(&app.s.doc, id).unwrap().points.len();
+        println!("AVJ rects={rects} points={pts} worker={} preview solves={calls} | {}", d.join_needs_worker(), status(&cx, &app));
+    }
+}

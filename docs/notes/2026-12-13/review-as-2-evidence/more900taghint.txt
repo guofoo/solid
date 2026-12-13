@@ -1,0 +1,113 @@
+#47 window "more900tag.solid * - Solid" 0,0 900x700
+#4f static_text "more900tag.solid * - Solid [remote]" offscreen
+#5b menu_bar
+#5e button "New" focusable 4,3 28x34 [focus,press]
+#5f button "Open" focusable 32,3 33x34 [focus,press]
+#60 button "Recent" focusable 64,3 42x34 [focus,press]
+#61 button "Import STEP" focusable 107,3 75x34 [focus,press]
+#62 button "Save" focusable 181,3 29x34 [focus,press]
+#63 button "Save As" focusable 211,3 47x34 [focus,press]
+#64 button "Export STL" focusable 258,3 64x34 [focus,press]
+#65 button "Export STEP" focusable 322,3 73x34 [focus,press]
+#67 button "Undo" focusable 397,3 34x34 [focus,press]
+#68 button "Redo" focusable 432,3 34x34 [focus,press]
+#6a button "Select" focusable 468,3 40x34 [focus,press]
+#6b button "Move" focusable 508,3 35x34 [focus,press]
+#6c button "Rotate" focusable 543,3 42x34 [focus,press]
+#6d button "Measure" focusable 584,3 53x34 [focus,press]
+#6f button "Duplicate" focusable 641,3 59x34 [focus,press]
+#70 button "Delete" focusable 699,3 42x34 [focus,press]
+#72 button "Fit" focusable 741,3 20x34 [focus,press]
+#73 button "Front" focusable 761,3 34x34 [focus,press]
+#74 button "Back" focusable 795,3 32x34 [focus,press]
+#75 button "Top" focusable 828,3 25x34 [focus,press]
+#76 button "Bottom" focusable 853,3 47x34 [focus,press]
+#77 button "Right" focusable 899,3 1x34 [focus,press]
+#78 button "Left" focusable,offscreen [focus,press]
+#79 button "Iso" focusable,offscreen [focus,press]
+#7a button "Perspective" focusable,offscreen [focus,press]
+#7b button "Section" focusable,offscreen [focus,press]
+#7c button "Shaded Edges" focusable,offscreen [focus,press]
+#7d button "Shaded" focusable,offscreen [focus,press]
+#7e button "Wireframe" focusable,offscreen [focus,press]
+#85 button "Box" focusable 8,43 28x34 [focus,press]
+#86 button "Cylinder" focusable 38,43 54x34 [focus,press]
+#87 button "Sphere" focusable 93,43 47x34 [focus,press]
+#88 button "Cone" focusable 142,43 35x34 [focus,press]
+#89 button "Torus" focusable 179,43 38x34 [focus,press]
+#8b button "Sketch Front" focusable 230,43 79x34 [focus,press]
+#8c button "Sketch Top" focusable 311,43 69x34 [focus,press]
+#8d button "Sketch Right" focusable 382,43 78x34 [focus,press]
+#8e button "Sketch on Face" focusable 462,43 92x34 [focus,press]
+#8f button "Edit Sketch" focusable 556,43 71x34 [focus,press]
+#90 button "Rib" focusable 629,43 25x34 [focus,press]
+#92 button "Extrude" focusable 8,83 51x34 [focus,press]
+#93 button "Extrude Cut" focusable 61,83 74x34 [focus,press]
+#94 button "Revolve" focusable 137,83 51x34 [focus,press]
+#95 button "Revolve Cut" focusable 190,83 74x34 [focus,press]
+#96 button "Sweep" focusable 265,83 45x34 [focus,press]
+#97 button "Loft" focusable 312,83 28x34 [focus,press]
+#99 button "Fillet" focusable 353,83 35x34 [focus,press]
+#9a button "Chamfer" focusable 390,83 55x34 [focus,press]
+#9b button "Shell" focusable 447,83 35x34 [focus,press]
+#9c button "Hole" focusable 483,83 33x34 [focus,press]
+#9d button "Linear Pattern" focusable 518,83 87x34 [focus,press]
+#9e button "Circular Pattern" focusable 607,83 96x34 [focus,press]
+#9f button "Mirror" focusable 705,83 41x34 [focus,press]
+#a1 button "Union" focusable 759,83 40x34 [focus,press]
+#a2 button "Cut" focusable 800,83 26x34 [focus,press]
+#a3 button "Intersect" focusable 828,83 59x34 [focus,press]
+#a4 button "Plane" focusable 889,83 11x34 [focus,press]
+#1d4 static_text "Selected the front of Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting middle" 11,669 771x22
+#1db static_text "Flat face of Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting middle, 6000 mm2. Shell, Hole or Sketch on Face" 796,669 104x22
+#f5 static_text "Objects" 13,132 53x30
+#fa button "Roll Back" focusable 4,630 68x22 [focus,press]
+#f7 list 0/2 0,171 230x452 [scroll_into_view,scroll]
+#1ee check_box on focusable 6,180 12x12 [focus,toggle]
+#1f1 button "Part 1" focusable 54,176 170x23 [focus,press]
+#20b button "Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting middle" focusable 70,206 154x23 [focus,press]
+#20c scroll_bar 0/0..496.72 horizontal 73,219 138x10 [set_value,scroll]
+#100 static_text "Properties" 663,132 71x30
+#12d static_text "Name" 663,174 62x22
+#12e text_field ="Mounting Mounting Mounting Mounting Moun…" focusable,editable 734,174 156x22 [focus,set_value,set_text_selection,replace_text]
+#134 static_text "Selected: 1 face, 6000 mm2 in all" 663,208 227x19
+#147 static_text "Size (mm)" 663,264 224x30
+#149 static_text "Width" 663,304 62x22
+#14a text_field ="100" focusable,editable 734,304 156x22 [focus,set_value,set_text_selection,replace_text]
+#14e static_text "Height" 663,336 62x22
+#14f text_field ="60" focusable,editable 734,336 156x22 [focus,set_value,set_text_selection,replace_text]
+#153 static_text "Depth" 663,368 62x22
+#154 text_field ="40" focusable,editable 734,368 156x22 [focus,set_value,set_text_selection,replace_text]
+#188 static_text "100 x 60 x 40 mm, volume 240000 mm3" 663,400 217x38
+#18a scroll_bar 0/0..2.2 vertical 870,400 10x36 [set_value,scroll]
+#18b static_text "Mass 240 g" 663,442 214x20
+#18d static_text "area 24800 mm2, centre (0, 0, 0)" 663,468 217x19
+#192 static_text 663,510 217x19
+#197 static_text "Part 1 position (mm)" 663,596 224x30
+#199 static_text "X" 663,636 62x22
+#19a text_field ="0" focusable,editable 734,636 156x22 [focus,set_value,set_text_selection,replace_text]
+#19d static_text "Y" offscreen
+#19e text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1a1 static_text "Z" offscreen
+#1a2 text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1a4 static_text "Rotation (degrees)" offscreen
+#1a6 static_text "X" offscreen
+#1a7 text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1aa static_text "Y" offscreen
+#1ab text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1ae static_text "Z" offscreen
+#1af text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1b2 static_text "Density (g/cm³)" offscreen
+#1b3 text_field ="1" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1b6 static_text "Colour" offscreen
+#1b8 button focusable,offscreen [focus,press]
+#1b9 button focusable,offscreen [focus,press]
+#1ba button focusable,offscreen [focus,press]
+#1bb button focusable,offscreen [focus,press]
+#1bc button focusable,offscreen [focus,press]
+#1bd button focusable,offscreen [focus,press]
+#1be button focusable,offscreen [focus,press]
+#1bf button focusable,offscreen [focus,press]
+#1c1 scroll_bar 0/0..332. vertical 890,124 10x532 [set_value,scroll]
+#fd canvas "3D view" focused 231,121 418x538
+-- 112 matches

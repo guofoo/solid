@@ -1,0 +1,16 @@
+from pathlib import Path
+import re,subprocess
+r=Path(__file__).resolve().parent
+reap=subprocess.run(['pgrep','-x','solid'],text=True,capture_output=True)
+assert reap.returncode in [0,1]
+for base in ['windows']:
+ starts,closed=[],[]
+ for f in (r/base).rglob('*.log'):
+  s=f.read_text(errors='replace')
+  starts+=re.findall(r'\[makepad-remote\] pid=(\d+)',s)
+  if 'remote quit' not in s and '[makepad-remote] pid=' in s:print('no quit in',f.relative_to(r))
+ if base=='demo/output':
+  closed=[l.split()[0] for l in (r/'demo-pids.txt').read_text().splitlines()]
+ else:
+  for f in (r/'checks').glob('*.txt'):closed+=re.findall(r'^quit (\d+) exit 0 pgrep gone True',f.read_text(),re.M)
+ print(base,len(starts),'pid lines,',len(closed),'confirmed,',set(starts)-set(closed),'missing confirmations,',set(closed)-set(starts),'extra confirmations',set(starts)&set(reap.stdout.split()),'matching live pids')

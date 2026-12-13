@@ -1,0 +1,63 @@
+from ui import *
+def case(tag,source,fn):
+    folder=r/'windows'/tag
+    folder.mkdir(parents=True,exist_ok=False)
+    path=folder/'part.solid'
+    shutil.copyfile(source,path)
+    w=W(path,folder/'first')
+    try:
+        w.ready()
+        fn(w)
+    finally:w.quit()
+def rim(w):
+    w.volume('open');w.row('Cut 1');w.press('Delete')
+    u=w.snap('question',True)
+    print('question?',re.findall('static_text "(Delete [^"]*)"',u))
+    if 'button "Delete 2"' in u:w.press('Delete 2')
+    elif 'button "Delete Cut 1 only"' in u:w.press('Delete Cut 1 only')
+    elif 'button "Cancel"' in u:print('did not confirm',rows(u));return
+    w.snap('answer',True);w.volume('answer');w.save('after')
+    w.press('Undo');w.snap('Undo');w.volume('Undo');w.save('Undo')
+    w.press('Redo');w.snap('Redo');w.volume('Redo');w.save('Redo')
+def coalesce(w):
+    w.row('Fillet 1');w.press('Edges');w.snap('edges')
+    w.click(465,577);w.snap('removed',True)
+    w.key('ReturnKey');w.snap('return',True)
+    if 'button "Cancel Edges"' in w.ui():w.key('Escape')
+    w.save('escaped')
+def sup(w):
+    w.volume('open')
+    w.row('Cut 1');u=w.snap('cut')
+    if 'check_box "Suppressed"' in u:
+        assert 'handled:' in w.rc('ui','act','q=role=check_box name="Suppressed"','toggle','wait=1')
+    else:
+        m=re.search(r'button "Cut 1 \(suppressed\)" focusable (\d+),(\d+) (\d+)x(\d+)',u);assert m
+        x,y,ww,hh=map(int,m.groups())
+        for act in ('move','click'):w.rc('mouse','k='+act,'x='+str(x+ww//2),'y='+str(y+hh//2),'b=1','wait=1')
+        u=w.ui();(w.run/'menu.txt').write_text(u)
+        m=re.search(r'menu_item "Unsuppress"[^\n]*? (\d+),(\d+) (\d+)x(\d+)',u);assert m
+        x,y,ww,hh=map(int,m.groups());w.click(x+ww//2,y+hh//2)
+    for tag in ['on','Undo','Redo']:
+        if tag!='on':w.press(tag)
+        w.snap(tag,True);w.volume(tag);w.save(tag)
+def early(tag,source):
+    folder=r/'windows'/tag;folder.mkdir(parents=True,exist_ok=False)
+    path=folder/'part.solid';shutil.copyfile(source,path)
+    w=W(path,folder/'first')
+    try:
+        wait(lambda:w.sink.read_text(errors='replace'),lambda u:'[makepad-remote] pid='+str(w.p.pid)+' ' in u,'own pid')
+        u=wait(w.ui,lambda u:any(n.startswith('Fillet 1') for n in rows(u)),'initial Fillet row')
+        row=next(n for n in rows(u) if n.startswith('Fillet 1'));print('first',row,status(u))
+        print(w.rc('ui','act','q=role=button name="'+row+'"','press','wait=1'))
+        if 'button "Edges"' not in w.ui():return
+        w.press('Edges')
+        u=w.ui();print('entered',status(u));(w.run/'early.txt').write_text(u)
+        w.snap('settled',True)
+        w.key('Escape')
+    finally:w.quit()
+if __name__=='__main__':
+    tag=sys.argv[1];src=Path(sys.argv[2])
+    if tag.startswith('early'):early(tag,src)
+    elif tag.startswith('rim'):case(tag,src,rim)
+    elif tag.startswith('off'):case(tag,src,sup)
+    else:case(tag,src,coalesce)

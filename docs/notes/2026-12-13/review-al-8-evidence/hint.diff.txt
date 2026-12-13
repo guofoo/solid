@@ -1,0 +1,11 @@
+--- app/src/parts.rs
++++ app/src/parts.rs
+@@ -88,7 +88,7 @@
+ 
+     pub(super) fn picked_hint(&self) -> Option<String> {
+         // After a click in Edges that left its edge lit, that edge, by the hit (N-267).
+-        self.describe_part(self.edge_click_hint().or(self.inputs().last_part())?).ok()
++        self.describe_part(self.inputs().last_part()?).ok()
+     }
+ 
+     pub(super) fn pickable_body(&self, id: ItemId) -> Result<(&solid_model::Item, &Mesh), &'static str> {

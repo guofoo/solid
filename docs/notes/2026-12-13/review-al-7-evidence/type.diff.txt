@@ -1,0 +1,11 @@
+--- crates/engine/src/edge_set.rs
++++ crates/engine/src/edge_set.rs
+@@ -197,7 +197,7 @@
+                 Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost(LostAs::Gone), |at| StoredEdge::Found(e as u32, at)),
+                 // How it is lost comes with the refusal, from where the match was decided
+                 // (N-259); a refusal that is not a match's is gone.
+-                Some(NamedEdge::Lost(why)) => StoredEdge::Lost(why.lost.unwrap_or(LostAs::Gone)),
++                Some(NamedEdge::Lost(why)) => StoredEdge::Lost(LostAs::Gone),
+                 Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,
+                 None => at_point(p).map_or(StoredEdge::Lost(LostAs::Gone), |(e, at)| StoredEdge::Found(e, at)),
+             }

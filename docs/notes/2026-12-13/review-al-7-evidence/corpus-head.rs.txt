@@ -1,0 +1,60 @@
+struct Late(MeshEngine);
+impl solid_engine::Engine for Late {
+    fn build(&mut self, solid: &solid_engine::Solid) -> Result<std::sync::Arc<solid_engine::Mesh>,solid_engine::BuildError> {
+        self.0.build_within(solid,std::time::Duration::from_secs(120))
+    }
+}
+use solid_engine::MeshEngine;
+use solid_model::Document;
+use std::path::PathBuf;
+#[test]
+fn audit_corpus() {
+    let r=PathBuf::from(std::env::var("R").unwrap());
+    let index=std::fs::read_to_string(r.join(std::env::var("LIST").unwrap())).unwrap();
+    let files:Vec<_>=index.lines().collect();
+    let next=std::sync::atomic::AtomicUsize::new(0);
+    let out=std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|s| for _ in 0..4 { s.spawn(||loop {
+        let k=next.fetch_add(1,std::sync::atomic::Ordering::SeqCst);
+        let Some(file)=files.get(k) else {break};
+        let mut measures=Vec::new();
+        let mut notes=std::collections::BTreeSet::<String>::new();
+        match Document::open(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").join(file)) {
+            Err(e)=>measures.push(format!("OPEN ERROR {e:?}")),
+            Ok(d)=>{
+                for root in d.roots().into_iter().filter(|r|r.is_body()) {
+                    match d.build_history(root.id,&mut Late(MeshEngine::new()),&||false) {
+                        None=>measures.push("BUILD ERROR".to_string()),
+                        Some(h)=>{
+                            measures.push(h.rows.get(&root.id).and_then(|row|row.mesh.as_ref()).map_or("no mesh".to_owned(),|m|format!("{}:{:.6}",m.exact,m.volume)));
+                            let mut records=Vec::<solid_engine::UnheldEnd>::new();
+                            for id in d.tree_order() {
+                                if let Some(row)=h.rows.get(&id) {
+                                    if let Some(why)=row.reason(){measures.push(format!("fail {id}: {why}"))}
+                                    for u in row.mesh.iter().flat_map(|m|&m.unheld_ends) {
+                                        if !records.iter().any(|v|v.owner==u.owner&&v.name==u.name){records.push(u.clone())}
+                                    }
+                                }
+                            }
+                            for id in d.tree_order(){
+                              let mine:Vec<_>=records.iter().filter(|u|u.owner==id).cloned().collect();
+                              let lines=d.unheld_words(&mine,true).sentences;
+                              let mut printed=std::collections::BTreeSet::new();
+                              for words in lines {
+                                for line in words.split(". "){
+                                  if !printed.insert(line.to_string()) {eprintln!("DUPLICATE {file} {id} {line}");}
+                                }
+                                notes.insert(format!("{id} {words}"));
+                              }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        out.lock().unwrap().push(format!("{file}\t{measures:?}\t{notes:?}"));
+    }); });
+    let mut lines=out.into_inner().unwrap(); lines.sort();
+    eprintln!("{} files, {} open failures, {} build errors, {} with notices",lines.len(),lines.iter().filter(|l|l.contains("OPEN ERROR")).count(),lines.iter().filter(|l|l.contains("BUILD ERROR")).count(),lines.iter().filter(|l|!l.ends_with("\t{}")).count());
+    std::fs::write(r.join(std::env::var("CORPUS_RESULT").unwrap()),lines.join("\n")+"\n").unwrap();
+}

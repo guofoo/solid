@@ -1,0 +1,16 @@
+#!/bin/sh
+# Review AU: one run of named tests. Usage: run.sh <log name> <binary> [ENV=VALUE ...] -- <test args>
+set -u
+R=/private/tmp/claude-501/s/283008210176/scratchpad/reviewAU
+log="$R/logs/$1.txt"; bin="$2"; shift 2
+envs=""
+while [ "$1" != "--" ]; do envs="$envs $1"; shift; done
+shift
+export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4
+export MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR="$R/data" SOLID_LOCK_DIR="$R/locks"
+cd "${APPDIR:-/Users/edwardtan/git/solid-new/.worktrees/v019/app}"
+{ date; echo "bin=$bin env=$envs args=$*"; } > "$log"
+env $envs /usr/bin/time -p /Users/edwardtan/git/solid-new/.worktrees/v019/tools/gate/cargo-runner.sh "$bin" "$@" >> "$log" 2>&1
+echo "exit=$?" >> "$log"
+date >> "$log"
+grep -E '^test result|^real|^user|^sys|^exit=|timed out waiting|panicked at' "$log" | head -20

@@ -868,6 +868,46 @@ impl State {
         }
     }
 
+    /// The panel's sentence for a feature repeat the tree marks "(X is suppressed)" (seed1,
+    /// N-203): what it repeats is switched off, and it makes nothing until that is enabled. None
+    /// for a row that is itself suppressed or failed: its own mark speaks.
+    pub(crate) fn idle_words(&self, id: ItemId) -> Option<String> {
+        let item = self.doc.item(id)?;
+        if item.suppressed || self.failures.contains_key(&id) { return None; }
+        let off = self.doc.item(self.doc.repeats_nothing_for(id)?)?;
+        Some(format!("The repeated feature, {off}, is suppressed: {name} makes nothing until {off} is enabled",
+            off = off.name, name = item.name))
+    }
+
+    /// The receipt's addition for an edit that left feature repeats with nothing to repeat
+    /// (seed1, N-203): those idle now that were not in `before`, named by the row they wait on.
+    /// "it" is `subject`, the row the receipt's own words name ("Cut 1 suppressed. Mirror 1
+    /// repeats nothing while it is"); any other row is named. Up to three are named; more are
+    /// counted.
+    pub(crate) fn idle_receipt(&self, before: &[(ItemId, ItemId)], now: &[(ItemId, ItemId)], subject: Option<ItemId>) -> Option<String> {
+        let mut groups: Vec<(ItemId, Vec<String>)> = Vec::new();
+        for &(row, off) in now {
+            if before.iter().any(|&(was, _)| was == row) { continue; }
+            let name = self.doc.item(row).map_or(String::new(), |item| item.name.clone());
+            match groups.iter_mut().find(|(o, _)| *o == off) {
+                Some((_, names)) => names.push(name),
+                None => groups.push((off, vec![name])),
+            }
+        }
+        let said: Vec<String> = groups.into_iter().map(|(off, names)| {
+            let rows = match names.as_slice() {
+                [one] => format!("{one} repeats"),
+                [one, two] => format!("{one} and {two} repeat"),
+                [one, two, three] => format!("{one}, {two} and {three} repeat"),
+                more => format!("{} rows repeat", more.len()),
+            };
+            let off = if subject == Some(off) { "it is".to_owned() }
+                else { format!("{} is suppressed", self.doc.item(off).map_or("", |o| o.name.as_str())) };
+            format!("{rows} nothing while {off}")
+        }).collect();
+        (!said.is_empty()).then(|| said.join(". "))
+    }
+
     pub(super) fn repeat_notice(&self, id: ItemId) -> Option<&'static str> {
         let item = self.doc.item(id)?;
         if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false)
@@ -1000,7 +1040,11 @@ impl State {
                 }
                 let feature = self.doc.item(id)?;
                 let mut message = creation.status(&feature.name, &source);
-                if repeatable {
+                if self.doc.repeats_nothing(id) {
+                    // Made on a row that is off: no copy is claimed and no advice given; the
+                    // receipt's addition says why it repeats nothing (seed1, N-242).
+                    message = format!("Created {}", feature.name);
+                } else if repeatable {
                     if feature.kind.whole_body() == Some(true) {
                         message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source}"));
                     } else if let Some(notice) = coincidence {

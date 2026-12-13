@@ -1,0 +1,11 @@
+from armui import *
+from mkfile8 import new
+clicks.update(m=(707,610),y=(803,610))
+new('together',[5,9,6,11])
+new('double',[5,9,7])
+new('allrestore',[5,9,10,16,15])
+new('ordlate',[0,1,2,3,4,5,7])
+for n,seqs in [('together','aa aKcKm aKccFa aKcmFb aKctt aKctFa'),('double','aa abp apb att'),('allrestore','abca abcbb'),('ordlate','bpttttt tttttpt'),('twoedge','aKcmFbt aKccFabt aKcFaattt'),('coverboth','aa cc'),('coverall','bb')]:
+ for q in seqs.split():
+  key='arm-'+n+'-'+q
+  if not (r/'windows'/key).exists():exercise(key,p/(n+'.solid'),case,lambda w:do(w,n,q))

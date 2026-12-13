@@ -1,0 +1,26 @@
+#[test]
+fn read_nth(){
+ for shape in ["many","four","two"]{
+  let mut d=Document::new();
+  let s=d.add_sketch(Plane::Xy);
+  d.sketch_add(s,Outline::Rect{center:[0.,0.],size:[100.,40.]}).unwrap();
+  let b=d.extrude(s,20.).unwrap();
+  let c=d.add_sketch(Plane::Xy);
+  for x in [-40.,-20.,0.,20.,40.] { d.sketch_add(c,Outline::Circle{center:[x,2.],radius:3.}).unwrap(); }
+  let tool=d.extrude(c,40.).unwrap();let cut=d.combine(CombineMode::Cut,&[b,tool]).unwrap();
+  let mut bank=vec![];
+  for x in [-40.,-20.,0.,20.,40.]{
+    let p=[x+3.,2.,20.]; bank.push((p,name_at(&d,cut,p)));
+  }
+  for p in [[0.,-20.,20.],[0.,-20.,0.],[0.,20.,20.],[0.,20.,0.]]{bank.push((p,name_at(&d,cut,p)));}
+  let xs:&[f64]=match shape{"four"=>&[-30.,-5.,25.],"two"=>&[10.],_=>&[-27.,10.]};
+  for &x in xs{d.sketch_add(c,Outline::Circle{center:[x,-20.],radius:if shape=="four"{4.}else{5.}}).unwrap();}
+  d.sketch_add(c,Outline::Circle{center:[-5.,20.],radius:5.}).unwrap();
+  for x in [-40.,-20.,0.,20.,40.] {let id=circle_at(&d,c,x);d.sketch_remove_curve(c,id).unwrap();}
+  for p in [[-42.,-20.,20.],[35.,-20.,20.],[-42.,-20.,0.],[35.,-20.,0.],[-45.,20.,20.],[40.,20.,20.],[50.,0.,20.]] {bank.push((p,name_at(&d,cut,p)));}
+  if shape=="many"{bank.push(([-10.,-20.,20.],name_at(&d,cut,[-10.,-20.,20.])));}
+  let f=d.fillet(cut,1.,bank.iter().map(|z|z.0).collect()).unwrap();
+  d.set_pick_names(f,bank.into_iter().map(|z|Some(z.1)).collect());
+  export_case(&mut d,&format!("bank-{shape}"));
+ }
+}

@@ -1,0 +1,7 @@
+from recover import *
+def use_live(a):
+ return a.replace('TakeAway::presses(count, lost.len())','TakeAway::presses(count, lost.len())+1',1)
+mutate('live',ed,use_live,args)
+def rename(a):
+ return a.replace('let (points, names): (Vec<_>, Vec<_>) = edit.kept().into_iter().map(|s| (s.point, s.name.clone())).unzip();','let (points, mut names): (Vec<_>, Vec<_>) = edit.kept().into_iter().map(|s| (s.point, s.name.clone())).unzip(); names.reverse();')
+mutate('reverse-draft',ed,rename,app+'a_piece_out_and_back_is_saved')

@@ -1,0 +1,31 @@
+from pathlib import Path
+import sys,os,subprocess as sp
+mode=sys.argv[1]; root=Path(os.environ['R'])/'archive'
+def old(path,rev='HEAD'):
+ return sp.check_output(['git','show',rev+':'+path],text=True)
+def put(path,text):
+ (root/path).write_text(text)
+def change(path,a,b):
+ text=(root/path).read_text();assert text.count(a)==1,(a,text.count(a));put(path,text.replace(a,b))
+app='app/src/'
+files=[app+p+'.rs' for p in ['layout','refresh','object_list','commands','fields','selection/panel']]+['crates/engine/src/exact.rs','crates/model/src/document/delete_plan.rs']
+for p in files:
+ if (root/p).read_text()!=old(p):put(p,old(p))
+if mode=='one':
+ change(app+'layout.rs','note_floor := View{width: 0 height: 42}','note_floor := View{width: 0 height: 0}')
+ change(app+'layout.rs','height: 28 margin: Inset{right: -4}', 'height: Fit margin: Inset{right: -4}')
+ change(app+'object_list.rs',' text_overflow: TextOverflow.Ellipsis','')
+ change(app+'commands.rs','own: crate::health::Holds::field_own(field, id)','own: Some(id)')
+ change(app+'fields.rs','it stays {}", field_number(old)','it stays {}", show_number(old)')
+ change(app+'refresh.rs','ids!(edges_said)).set_text(cx, said)','ids!(edges_said)).set_text(cx, "")')
+ p=app+'selection/panel.rs';s=old(p);change(p,s[s.index('s.combination_notice(id).map'):s.index('        } else if part_panel',s.index('s.combination_notice(id).map'))],'s.combination_notice(id).unwrap_or_default()\n')
+ p=files[-1];s=old(p);change(p,s[s.index('let outside = others_going'):s.index('let others = rows',s.index('let outside = others_going'))],'let outside = !others_going.is_empty();\n                ')
+if mode=='two':
+ change(files[-2],'mesh.finish_runs = origins.finish_runs.clone();','mesh.finish_runs.clear();')
+ p=app+'refresh.rs';s=old(p);a=s.index('    let Some(pieces) = pieces else');b=s.index('\n}',a)
+ change(p,s[a:b],'    said.to_owned()')
+if mode=='old':
+ p=app+'layout.rs';put(p,old(p,'005e67e9'))
+if mode=='split':
+ p=app+'refresh.rs';s=old(p);t=old(p,'b2dd2bd4');a=s.index('    let Some(pieces) = pieces else');b=s.index('\n}',a)
+ change(p,s[a:b],'    let text = said; let keep = pieces.map_or(0, |p| p.receipt.len());\n'+t[t.index('    if fits(text)'):t.index('\n}',t.index('    if fits(text)'))])

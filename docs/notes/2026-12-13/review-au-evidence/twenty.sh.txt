@@ -1,0 +1,8 @@
+#!/bin/zsh
+R=/private/tmp/claude-501/s/283008210176/scratchpad/reviewAU; B=$R/bin/au/solid-85e275a5d373a0bb; export APPDIR=$R/au/app
+SET="$(cat $R/logs/orders-set.txt) refresh::tests::orders::the_status_counts_the_waiting_rows_in_every_order"
+for i in {1..20}; do
+  $R/scripts/run.sh twenty-$i $B -- --exact ${=SET} > /dev/null
+  printf '%s %s %s\n' $i "$(grep '^test result' $R/logs/twenty-$i.txt)" "$(grep -E '^(real|user|sys)' $R/logs/twenty-$i.txt | tr '\n' ' ')"
+done
+echo TWENTY-DONE

@@ -1,0 +1,11 @@
+from dcut import *
+def make(w):
+ notch(w);w.change('Blind','Through All');see(w,'through');w.press('Roll Forward');see(w,'all');w.volume('split');w.save('split')
+def edit(w):
+ w.press('Front');w.row('Fillet 1');w.press('Edges');u=see(w,'lost')
+ if 'Take Away Lost' in rows(u):w.press('Take Away Lost');see(w,'refused')
+ w.click(934,570);see(w,'lower')
+def run(w):make(w);edit(w)
+if __name__=='__main__':
+ binary('frozen')
+ exercise('d-map3',r/'parts/d-edit.solid',case,run)

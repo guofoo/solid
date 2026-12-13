@@ -1,0 +1,15 @@
+Sun Dec 13 02:51:58 PST 2026 article -p solid-model --test refgone -- stored_words_of_unknown_form
+Sun Dec 13 02:52:06 PST 2026 article 101
+thread 'stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges' (182629531) panicked at crates/model/tests/refgone.rs:1740:5:
+11 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.21s
+Sun Dec 13 02:52:06 PST 2026 caller -p solid --bin solid -- edges_says_a_lost_edge_on_a_row_named_the_edge
+Sun Dec 13 02:52:21 PST 2026 caller 101
+thread 'edge_edit::tests::edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start' (182631954) panicked at app/src/edge_edit/tests.rs:1748:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 0.26s
+Sun Dec 13 02:52:21 PST 2026 strings -p solid --bin solid -- an_edge_found_from_several_picks the_reviewers_held_opposite
+Sun Dec 13 02:52:50 PST 2026 strings 101
+thread 'edge_edit::tests::the_reviewers_held_opposite_and_tricap_say_each_end_once' (182634515) panicked at app/src/tests/status.rs:46:53:
+thread 'edge_edit::tests::an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row' (182634514) panicked at app/src/tests/status.rs:46:53:
+thread 'edge_edit::tests::an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row' (182634514) panicked at app/src/tests/status.rs:46:53:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1172 filtered out; finished in 15.21s

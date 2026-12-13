@@ -1,0 +1,8 @@
+Sat Dec 12 22:10:37 PST 2026 project-app -p solid --bin solid -- edge_edit::
+Sat Dec 12 22:15:25 PST 2026 project-app 0
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 1128 filtered out; finished in 266.04s
+projections 38 repeat 3 same 3
+Sat Dec 12 22:15:25 PST 2026 project-model -p solid-model --test refgone --
+Sat Dec 12 22:24:48 PST 2026 project-model 0
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 555.36s
+projections 950 repeat 0 same 0

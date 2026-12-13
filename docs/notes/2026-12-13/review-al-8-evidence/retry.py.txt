@@ -1,0 +1,10 @@
+from steps import *
+from plan import *
+for n,q in prefixes(table+six+extra):
+ for v in ['old','head']:
+  tag='step-'+v+'-'+n+'-'+q
+  if (r/'windows'/tag/'first/after.solid').exists():continue
+  binary(v)
+  print(date(),tag,flush=True)
+  exercise(tag,p/(n+'.solid'),case,lambda w:go(w,n,q))
+print(date())

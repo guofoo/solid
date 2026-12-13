@@ -1,0 +1,40 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review5-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.67s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 5 tests
+NOTICE threealike Some("The edge Plate edge (Line 1 / end) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now. The same is true of 2 more edges that read the same. Open Edges and press Return to keep it as it is now")
+test edge_edit::tests::audit_fold_three ... ok
+NOTICE partial Some("The edge Plate edge (Line 1 / end) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now. The edge Plate edge (Line 1 / end) no longer ends at the side of Extrude 1 along Circle 3 where it was picked; it is bevelled from end to end, 100 mm. The edge Plate edge (Line 1 / end) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now. Open Edges and press Return to keep it as it is now")
+
+thread 'edge_edit::tests::audit_fold_partial' (175354112) panicked at app/src/tests/status.rs:51:9:
+duplicate sentence "The edge Plate edge (Line 1 / end) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now" in "Selected Chamfer 1. The edge Plate edge (Line 1 / end) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now. The edge Plate edge (Line 1 / end) no longer ends at the side of Extrude 1 along Circle 3 where it was picked; it is bevelled from end to end, 100 mm. The edge Plate edge (Line 1 / end) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now. Open Edges and press Return to keep it as it is now"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edge_edit::tests::audit_fold_partial ... FAILED
+NOTICE groups-c Some("The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (Line 3 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now")
+
+thread 'edge_edit::tests::audit_fold_two_groups_chamfer' (175354115) panicked at app/src/tests/status.rs:51:9:
+duplicate sentence "The same is true of 1 more edge that reads the same" in "Selected Chamfer 1. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (Line 3 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+test edge_edit::tests::audit_fold_two_groups_chamfer ... FAILED
+NOTICE groups-sk Some("The edge Extrude 1 edge (start / Line 1) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (start / Line 3) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 45 mm now. The same is true of 1 more edge that reads the same. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now")
+
+thread 'edge_edit::tests::audit_fold_two_groups_sketch' (175354209) panicked at app/src/tests/status.rs:51:9:
+duplicate sentence "The same is true of 1 more edge that reads the same" in "Selected Sketch 3. The edge Extrude 1 edge (start / Line 1) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (start / Line 3) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 45 mm now. The same is true of 1 more edge that reads the same. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now"
+test edge_edit::tests::audit_fold_two_groups_sketch ... FAILED
+NOTICE groups Some("The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (Line 3 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now")
+
+thread 'edge_edit::tests::audit_fold_two_groups' (175354114) panicked at app/src/tests/status.rs:51:9:
+duplicate sentence "The same is true of 1 more edge that reads the same" in "Selected Fillet 1. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. The edge Extrude 1 edge (Line 3 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 45 mm now. The same is true of 1 more edge that reads the same. Open Edges and press Return to keep it as it is now"
+test edge_edit::tests::audit_fold_two_groups ... FAILED
+
+failures:
+
+failures:
+    edge_edit::tests::audit_fold_partial
+    edge_edit::tests::audit_fold_two_groups
+    edge_edit::tests::audit_fold_two_groups_chamfer
+    edge_edit::tests::audit_fold_two_groups_sketch
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 1162 filtered out; finished in 0.50s
+
+error: test failed, to rerun pass `-p solid --bin solid`

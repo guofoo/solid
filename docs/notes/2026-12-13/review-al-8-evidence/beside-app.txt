@@ -1,0 +1,33 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.21s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 1 test
+said once: Fillet, ThreeOneHeld: Edges
+Fillet, ThreeOneHeld: 76858.407; 2 edges, 1 lost
+said once: Chamfer, ThreeOneHeld: Edges
+Chamfer, ThreeOneHeld: 76858.407; 2 edges, 1 lost
+
+thread 'edge_edit::tests::split::a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag' (182618574) panicked at app/src/edge_edit/tests/split.rs:251:5:
+8 faults:
+Fillet, Nearer: Fillet 1 fails: Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+Fillet, Farther: Fillet 1 fails: Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+Fillet, Tie: Fillet 1 fails: Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+Fillet, ThreeTwoHeld: Fillet 1 fails: Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+Chamfer, Nearer: Chamfer 1 fails: Chamfer 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+Chamfer, Farther: Chamfer 1 fails: Chamfer 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+Chamfer, Tie: Chamfer 1 fails: Chamfer 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+Chamfer, ThreeTwoHeld: Chamfer 1 fails: Chamfer 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edge_edit::tests::split::a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag ... FAILED
+
+failures:
+
+failures:
+    edge_edit::tests::split::a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 6.24s
+
+error: test failed, to rerun pass `-p solid --bin solid`

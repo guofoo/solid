@@ -85,6 +85,16 @@ pub(super) fn open() -> (Cx, App, ItemId) {
     (cx, app, id)
 }
 
+pub(super) fn settle(cx: &mut Cx, app: &mut App) {
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.input_is_held() {
+        assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker");
+        app.handle_signal(cx);
+        app.replay_deferred_input(cx);
+        std::thread::yield_now();
+    }
+}
+
 pub(super) fn drawing(app: &App) -> &super::Drawing {
     &app.s.editor.as_ref().unwrap().drawing
 }

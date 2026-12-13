@@ -1,0 +1,8 @@
+from rules import *
+def twice(a):
+ return a.replace('Ok(self.sketch_constrain_many(sketch, &[c])?[0])','''Ok(self.sketch_constrain_many(sketch, &[c]).map_err(|e| {
+            let words = format!("{e} It needs a replacement. It needs a replacement.");
+            eprintln!("RETURNED refusal to sketch_constrain: {words}");
+            words
+        })?[0])''')
+mutate('redraw','crates/model/src/document/sketch.rs',twice,'-p solid-model --test refgone -- redrawn redraw_broken the_failures_and_notices_this_file_reads')

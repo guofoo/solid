@@ -1,0 +1,22 @@
+set -u
+export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4 CARGO_NET_OFFLINE=true
+run_cases(){
+ name=$1; shift
+ date
+ echo "$name $*"
+ cargo test --release --locked --offline --no-fail-fast "$@" > "$S/head-$name.txt" 2>&1
+ echo "$name returned $?"
+ grep -E 'FAILED|panicked at|^error' "$S/head-$name.txt" | head -10 | cut -c1-150
+ awk '/^test result:/{p+=$4;f+=$6;i+=$8}END{print "passed",p,"failed",f,"ignored",i}' "$S/head-$name.txt"
+ date
+}
+for t do
+case "$t" in
+ files) run_cases files -p solid-model --test sketch_file_roundtrip -- every_tracked_part_round_trips --nocapture ;;
+ engine) run_cases engine -p solid-engine ;;
+ app) run_cases app -p solid --bin solid -- edge_edit:: tests::seam tests::sources --nocapture ;;
+ model) export REFGONE_TABLE="$S/head-cells.txt"
+ run_cases model -p solid-model --test delete_table --test refgone --test finish_edges -- --nocapture;;
+ volumes) date; tools/gate/volumes.sh > "$S/head-volumes.txt" 2>&1; echo "volumes returned $?"; head -1 "$S/head-volumes.txt"; date;;
+esac
+done

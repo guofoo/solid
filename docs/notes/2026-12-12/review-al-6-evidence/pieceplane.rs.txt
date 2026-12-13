@@ -1,0 +1,44 @@
+use solid_engine::{Engine as Eng6,ProjectedCurve};
+#[test]
+fn read_pieceplane() {
+ for support in [false,true] {
+ let mut d=Document::new();let mut engine=MeshEngine::new();
+ let s=d.add_sketch(Plane::Xy);
+ d.sketch_add(s,Outline::Rect{center:[0.,0.],size:[100.,40.]}).unwrap();
+ let b=d.extrude(s,20.).unwrap();
+ let c=d.add_sketch(Plane::Xy);
+ d.sketch_add(c,Outline::Circle{center:[10.,0.],radius:5.}).unwrap();
+ let tool=d.extrude(c,40.).unwrap();let cut=d.combine(CombineMode::Cut,&[b,tool]).unwrap();
+ let top=engine.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+ let face=top.face_at([0.,10.,20.],[0.,0.,1.]).unwrap() as usize;
+ let (name,grid,plane)=top.sketch_support(face).unwrap();let frame=top.resolve_sketch_plane(&name,&grid,plane).unwrap();
+ let sk=if support {
+    let id=d.add_sketch(plane);
+    d.attach_sketch(id,cut,name.clone(),grid,plane,(frame.position,frame.rotation)).unwrap();id
+ } else {d.add_sketch_placed(Plane::Xy,[0.,0.,40.],[0.;3]).unwrap()};
+ d.sketch_add(sk,Outline::Rect{center:[0.,0.],size:[100.,12.]}).unwrap();
+ let pick=|d:&mut Document,whole:bool| {
+   let mut eng=MeshEngine::new();
+   let edges=if support{eng.build(&d.tagged_solid_of(cut).unwrap()).unwrap().project_edges(&name,frame).unwrap()}
+   else{eng.build(&d.sketch_projection_query(sk,&[cut],&Default::default(),&Default::default()).unwrap()).unwrap().sketch_edges.clone().to_vec()};
+   let e=edges.iter().find(|e| e.unique && e.name.faces.len()==2 && e.name.faces.iter().any(|f|f.role=="top") && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if (a[1]+20.).abs()<1e-5 && (b[1]+20.).abs()<1e-5 && a[0].max(b[0])>49. && (a[0].min(b[0]) < -49.) ==whole));
+   let Some(e)=e else{for m in edges{eprintln!("CAND {:?} {:?}",m.curve,m.name.faces);}panic!("no match");};
+   eprintln!("CONVERT {support} {:?} {:?} {:?}",e.curve,e.name.faces,e.name.ends);
+   d.edit_on_part(sk,None,|d|d.convert_edges(sk,&[e.clone()],true)).unwrap()[0]
+ };
+ let first=pick(&mut d,true);
+ d.edit_on_part(sk,None,|d|d.sketch_constrain_many(sk,&[Constraint::Equal(1,first),Constraint::Length(2,12.)])).unwrap();
+ let Curve::Circle{center,..}=crv(&geometry(&d,c),circle_at(&d,c,10.))else{panic!()};
+ let fe=d.extrude(sk,3.).unwrap();
+ for stage in 0..=4{
+  if stage==1 {d.sketch_move_point(c,center,[10.,-20.]).unwrap();}
+  if stage==2 {let second=pick(&mut d,false);assert_ne!(first,second);}
+  if stage==3 {d.sketch_move_point(c,center,[-10.,-20.]).unwrap();}
+  if stage==4 {d.sketch_move_point(c,center,[0.,-20.]).unwrap();}
+  let label=format!("pp-{support}-{stage}");
+  let result=engine.build(&d.tagged_solid_of(fe).unwrap()).map(|m|(m.volume,m.unheld_ends.clone())).map_err(|e|e.message);
+  eprintln!("PIECE {label} {result:?}");
+  export_case(&mut d,&label);
+ }
+ }
+}

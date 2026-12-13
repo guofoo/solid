@@ -2,10 +2,20 @@
 
 use super::*;
 
-pub(crate) fn display_worker() -> DisplayWorker { DisplayWorker::new(SignalToUI::set_ui_signal) }
+pub(crate) fn display_worker() -> DisplayWorker {
+    #[cfg(test)]
+    let wake = crate::tests::worker_notice::wake_ui();
+    #[cfg(not(test))]
+    let wake = SignalToUI::set_ui_signal;
+    DisplayWorker::new(wake)
+}
 
 fn build_worker<R: Send + 'static>() -> std::io::Result<TaskWorker<R>> {
-    TaskWorker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
+    #[cfg(test)]
+    let wake = crate::tests::worker_notice::wake_ui();
+    #[cfg(not(test))]
+    let wake = SignalToUI::set_ui_signal;
+    TaskWorker::new(Box::new(MeshEngine::for_command()), Box::new(wake))
 }
 
 pub(crate) fn ensure_build_worker<R: Send + 'static>(worker: &mut Option<TaskWorker<R>>) -> Result<(), String> {
@@ -143,6 +153,8 @@ impl App {
         let update_history = scene_changed;
         if let Some(built) = self.s.next_failed_preview() {
             if built.revision == self.s.root_builds.revision {
+                #[cfg(all(test, feature = "testtime"))]
+                crate::tests::delivered(&self.s, "preview", None, true);
                 for (root, result) in built.bodies {
                     if let Ok(mesh) = result { self.s.accept_failed_preview(root, mesh); }
                 }
@@ -153,6 +165,8 @@ impl App {
         let mut restored_support = false;
         for answer in answers {
             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
+                #[cfg(all(test, feature = "testtime"))]
+                crate::tests::delivered(&self.s, "history", Some(answer.root), true);
                 restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
                     .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target)));
                 self.s.install_history(answer);
@@ -170,6 +184,8 @@ impl App {
         while let Some((built, final_answer)) = self.s.next_nested_answer() {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
+                    #[cfg(all(test, feature = "testtime"))]
+                    crate::tests::delivered(&self.s, "nested", Some(id), final_answer);
                     if final_answer { self.s.nested_builds.finish(id); }
                     // The part's history came first and is final for this row (refreshflake).
                     if result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() { continue; }
@@ -227,6 +243,8 @@ impl App {
         let _ = checked;
         self.publish_notices(cx, failures, revolve_notices, changed);
         if changed { self.refresh_selected_hole_count(cx); }
+        #[cfg(all(test, feature = "testtime"))]
+        if changed { crate::tests::record_take(self, cx); }
     }
 
     /// Display results change the view's cached meshes, without editing the document.
@@ -248,7 +266,7 @@ impl App {
         if changed {
             #[cfg(test)]
             combine::TREES.with(|n| n.set(n.get() + 1));
-            self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+            self.show_tree(cx);
             // The sketch's readout belongs to its current edit or inspection.
             if self.s.editor.is_none() && self.dimension_edit.is_none() {
                 self.refresh_measure(cx);
@@ -258,6 +276,8 @@ impl App {
         let _ = (errors, checked);
         self.publish_notices(cx, failures, Vec::new(), changed);
         if changed { self.refresh_selected_hole_count(cx); }
+        #[cfg(all(test, feature = "testtime"))]
+        if changed { crate::tests::record_take(self, cx); }
     }
 
     fn take_root_display(&mut self, cx: &mut Cx, failures: &mut Vec<String>,
@@ -270,6 +290,8 @@ impl App {
             let showing_pick = self.s.inputs().parts().last().is_some_and(|p| p.body == id)
                 && self.ui.label(cx, ids!(status)).text() == self.s.picked_status();
             if self.publish_replacement(cx, ready, failures) {
+                #[cfg(all(test, feature = "testtime"))]
+                crate::tests::delivered(&self.s, "replacement", Some(id), true);
                 scene_changed = true;
                 checked.push(id);
                 if showing_pick && !self.s.inputs().parts().is_empty() {
@@ -350,6 +372,8 @@ impl App {
             });
             self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(ready);
             for (id, result) in built.bodies {
+                #[cfg(all(test, feature = "testtime"))]
+                crate::tests::delivered(&self.s, "display", Some(id), final_answer);
                 // Validation may already have supplied a current mesh for this recipe.
                 if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
                 if let Ok(mesh) = &result {

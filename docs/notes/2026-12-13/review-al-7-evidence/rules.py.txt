@@ -1,0 +1,33 @@
+from pathlib import Path
+import subprocess,sys,os,difflib
+s=Path(os.environ["S"]); c=Path(os.environ["C"])
+assert os.environ["CARGO_BUILD_JOBS"]==os.environ["RUST_TEST_THREADS"]=="4"
+def stamp():return subprocess.check_output(['date'],text=True).strip()
+def original(f,ref='HEAD'):return subprocess.check_output(['git','show',ref+':'+f],text=True)
+def mutate(tag,f,fn,args):
+ p=c/f;a=original(f);assert a==p.read_text()
+ b=fn(a);assert a!=b
+ (s/(tag+'.diff')).write_text(''.join(difflib.unified_diff(a.splitlines(True),b.splitlines(True),f,f)))
+ out=s/(tag+'.txt')
+ print(stamp(),tag,args,flush=True)
+ try:
+  p.write_text(b)
+  with out.open('w') as dest:
+   code=subprocess.run(('cargo test --release --locked --offline '+args+' --nocapture').split(),cwd=c,stdout=dest,stderr=subprocess.STDOUT).returncode
+ finally:p.write_text(a)
+ print(stamp(),tag,code,flush=True)
+ for line in out.read_text().splitlines():
+  if any(t in line for t in [' faults:', 'panicked at','test result:','error[','cells, 12 of them']):print(line[:175],flush=True)
+ assert 'test result:' in out.read_text(),tag
+dp='crates/model/src/document/delete_plan.rs'
+def clause(a):
+ def change(src):
+  i=src.index('    fn makes_faces('); j=src.index('    fn top_of',i)
+  old=original(dp,'983ba2d7')
+  v=src[i:j]
+  repl={'old':old[old.index('    fn makes_faces('):old.index('    fn top_of')], 'b':v.replace('else { return false }','else { return true }'),'c':v.replace('if item.suppressed { return false; }','let _ = item;'),'d':v.replace('if parent.suppressed &&','if false && parent.suppressed &&')}
+  return src[:i]+repl[a]+src[j:]
+ return change
+if __name__=='__main__':
+ for a in sys.argv[1:]:
+  mutate('walk-'+a,dp,clause(a),'-p solid-model --test delete_table -- a_switched_off_row_on_a_rims a_rim_whose_other a_rim_split_by_cuts')

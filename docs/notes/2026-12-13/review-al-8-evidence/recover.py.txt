@@ -1,0 +1,57 @@
+from rules import *
+app='-p solid --bin solid -- '
+args=app+'every_promise_edges_makes_before'
+ed='app/src/edge_edit.rs'
+pa='app/src/parts.rs'
+fe='crates/model/src/document/finish_edges.rs'
+pr='app/src/edge_edit/tests/promises.rs'
+doc='crates/model/src/document.rs'
+mr='crates/model/tests/refgone.rs'
+def hand(a):
+ old=original(fe,'bf17cb52')
+ return a[:a.index('        format!("{}: {}. {gone};')]+'''        let split=first.takes_place || first.put_back;
+'''+old[old.index('        let stays = match'):old.index('    /// The status while some named')]+a[a.index('    /// What a click and Take Away Lost'):]
+def put(a):
+ line='        if !put_back.is_empty() { return ClickAnswer::PutBack(put_back); }'
+ where='        if let Some(i) = split { return ClickAnswer::TakesPlace(i, slot); }'
+ return a.replace(line,'').replace(where,where+'\n'+line)
+def many(a):return a.replace('a click on {other} of the pieces of a lost edge takes that edge\'s place','a click on {other} of its pieces takes its place')
+def press(a):return a.replace('        n\n    }\n}', '        n+1\n    }\n}',1)
+def hint(a):return a.replace('self.edge_click_hint().or(self.inputs().last_part())?', 'self.inputs().last_part()?')
+def skip(a):return a.replace('        if let Some(i) = split { return ClickAnswer::TakesPlace(i, slot); }','        let _ = split;')
+def verb(a):return a[:a.index('        // The mark is taken out wherever')]+'''        let text = pick.description.clone();
+'''+a[a.index('        let owner_removed = pick.faces'):]
+def predicate(a):return a.replace('.filter(|t| t.chars().any(char::is_alphanumeric))','.filter(|t| !t.is_empty())').replace('if !text.chars().any(char::is_alphanumeric) { text.clear(); }','')
+def move(a):
+ b=a.index('fn constrained(')
+ e=a.index('\n}',b)+2
+ return (a[:b]+a[e:]).replace('// ---- reading: end','// ---- reading: end\n'+a[b:e])
+def pre(a):
+ return original(pr,'8ec6f8e5')
+def wrongnames(a):
+ return a.replace('if !put_back.is_empty() { return ClickAnswer::PutBack(put_back); }','if false { return ClickAnswer::PutBack(put_back); }')
+def step(tag):
+ f,change={'hand':(fe,hand),'put':(ed,put),'press':(ed,press),'many':(fe,many),'hint':(pa,hint)}[tag]
+ mutate(tag,f,change,args)
+if 'promises' in sys.argv:
+ for t in ['hand','put','press','many','hint']:step(t)
+if 'pre' in sys.argv:
+ mutate('pre',pr,pre,args)
+ path=c/pr
+ try:
+  path.write_text(pre(''))
+  for t in ['hand','put','press','hint']:
+   f,change={'hand':(fe,hand),'put':(ed,put),'press':(ed,press),'hint':(pa,hint)}[t]
+   mutate('pre-'+t,f,change,args)
+ finally:path.write_text(original(pr))
+if 'record' in sys.argv:
+ for tag,fn in [('verbatim',verb),('predicate',predicate)]:
+  mutate(tag,doc,fn,app+'a_picks_stored_text_is_said')
+ mutate('outside',mr,move,'-p solid-model --test refgone -- the_failures_and_notices_this_file_reads')
+ mutate('outandback',ed,wrongnames,app+'a_piece_out_and_back_is_saved')
+ mutate('receipt',ed,lambda a:a.replace('edges.put_back(&what, &self.edges_line())','format!("Picked: {what}. Added to {}. {}", edges.name, self.edges_line())'),app+'a_piece_taken_away_and_clicked a_piece_out_and_back')
+ mutate('click',ed,skip,app+'a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit')
+if 'beside' in sys.argv:
+ def badroot(a):return a.replace('filter(|o| ***o != *name)','filter(|o| !name.ends.is_empty() && ***o != *name)')
+ for tag,flt in [('beside-model','-p solid-model --test refgone -- a_whole_reference_beside'),('beside-app',app+'a_whole_pick_beside')]:
+  mutate(tag,'crates/engine/src/edge_match.rs',badroot,flt)

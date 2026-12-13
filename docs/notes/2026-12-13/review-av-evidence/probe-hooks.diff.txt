@@ -1,0 +1,28 @@
+diff --git a/app/src/sketch_tools/close_tests.rs b/app/src/sketch_tools/close_tests.rs
+index bb6059cc..0543ce8d 100644
+--- a/app/src/sketch_tools/close_tests.rs
++++ b/app/src/sketch_tools/close_tests.rs
+@@ -2364,3 +2364,6 @@ mod trade_tests;
+ 
+ #[path = "close_worker_tests.rs"]
+ mod worker;
++
++#[path = "av_probe.rs"]
++mod av_probe;
+diff --git a/app/src/sketch_tools/closework.rs b/app/src/sketch_tools/closework.rs
+index e6d03133..65354779 100644
+--- a/app/src/sketch_tools/closework.rs
++++ b/app/src/sketch_tools/closework.rs
+@@ -177,3 +177,12 @@ pub(crate) fn routed<T: Send + 'static>(
+     *doc = file;
+     answer
+ }
++
++// REVIEW AV PROBE (temporary): the measure's figures.
++#[cfg(test)]
++impl Drawing {
++    pub(crate) fn av_work(&self, sk: &Sketch, effect: &Effect) -> (usize, usize, usize) {
++        let w = self.work(sk, effect);
++        (w.calls, w.per_call, w.units())
++    }
++}
