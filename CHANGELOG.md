@@ -44,11 +44,24 @@ One entry per version: what a user can now do, and what is known not to work yet
   start, Solid refuses an end 20 mm ahead and 0.005 mm off the line even
   though the sketch can hold that arc of about 40 m radius.
 
-## v0.34.3: repairs (in work, not tagged)
+## v0.34.3: repairs (2026-12-12)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
-sketch that calls an edge of the part "gone". No new command. Each piece below is read and
-run on its branch by an engineer who did not write it before it merges (decision N-101).
+sketch that calls an edge of the part "gone". No new command. Each piece below was read and
+run on its branch by an engineer who did not write it before it merged (decision N-101).
+This time the build was used by hand before its tag and not after it (the fourteenth
+by-hand session, decision N-231): what that found is the last list of the pieces below,
+and its first line is a step back from v0.34.2.
+
+The release check on `f5743f34`, alone on the machine, on 2026-12-12 from 15:28 to 18:17:
+2620 tests passed and none failed (8 ignored; 1 h 41 min, 13.6 hours of CPU); 34 demo
+scripts, each judged by its exit status and its last line; the table of volumes (39 bodies
+as recorded); the solver comparison (861 passed); v0.34's demo four more times. The
+tag is on a later commit that differs from the checked one in documents only (this entry,
+the README, the roadmap, the decisions and the notes). **The release is built on Makepad
+`15cf31c3a`, the platform as it was before the owner's update of 2026-12-10, and the check
+ran on a copy of it: the tree does not build against the platform as it is today**
+(decision N-187). The port is built, and its review is not clean (decision N-245).
 
 **An edge that is on the screen is found again** (decisions N-135, N-142, N-146, N-151, N-154, N-158, N-162, N-171, N-176, N-180, branches `refgone`, `refgone2`)
 
@@ -421,7 +434,11 @@ this piece, 2026-12-11; the part and its volume are right).
   four pixels above row 410), type 30, then close by Return. The receipt said
   “The length of Line 4, 30 mm, follows from the close and was not added”.
   Set Length 2 to 50 and the saved Line 4 measured 30.257 mm, leaning 7.5 degrees
-  from horizontal. It now keeps its 30 mm.
+  from horizontal. It now keeps its 30 mm. The side still leans after that edit (7.4
+  degrees, the first corner 3.9 mm from where it was drawn, by the fourteenth by-hand
+  session's figures): a side drawn with Alt has no direction and nothing holds the
+  start, and the status says so (“Sketch 1 has 3 degrees of freedom left”). What is
+  repaired is the length and the false sentence, not the lean.
 - **Known limit.** When the close needs to check a typed length, it can try
   two drags each on up to 32 free points connected to the chain (64 solver
   calls). If the check would take more, the close keeps the typed length
@@ -482,10 +499,129 @@ second click takes the nearest other point within reach.
   leaves a gap of about 0.000044 mm. Clicking the first corner instead closes the outline.
 - Where the joined side’s angle is kept, the example typed at 33.69 degrees shows
   “Angle 1 = 213.69°” because the closed outline runs along that line in reverse.
-- Not yet checked (review AO's fourth read, decision N-227): where Hole commits a joined
-  chain whose fields then go to the worker, the sentence naming a size that was left out
-  may not be said. It was read in the code and not reproduced. The sizes kept and the
-  outline are the same either way.
+- Older than this release and not repaired (found beside `points1b`, decision N-232;
+  v0.34.2 does the same): where a typed end meets an arc almost at a tangent and is not
+  joined, ending the chain with Escape keeps it as an open path, makes the meeting a
+  Tangent and moves the arc's end to make it one, by 0.0007 to 0.0014 mm in the cases
+  tried, which shows at three decimals. The receipt “Kept as an open path…” does not
+  name the Tangent.
+
+**Checked after the merge** (`points1b`, decision N-232; tests only)
+
+- A command that ends the chain says the sentence about the sizes left out in a large
+  sketch too, where the answer comes from the worker. From a fixed point at (-30, -20)
+  type `36.0555 33.69` to the origin, then press Hole with a point to drill: “Created
+  Hole 1: at the point of sketch 1. The length and angle follow from the join and were
+  not added”.
+- If keeping a joined side’s typed length would move an earlier corner by an amount
+  that shows at three decimal places, Line leaves the length out and says “The length
+  could not be held with the join and was not added”; if the join itself would, the
+  end stays where typed. This is met where the chain reaches the join through an arc
+  that is almost tangent.
+
+**Found by hand on this build, not repaired** (the fourteenth by-hand session, on `main`
+before the tag, decision N-231; every volume it read, about 40, was its hand figure)
+
+- **A step back from v0.34.2.** After a Cut splits an edge that a Fillet was picked on,
+  the Fillet fails with “has split”, and Edges says of the saved pick that “it stays as
+  saved until Take Away Lost takes it out”. That sentence is false here: click one of
+  the two pieces and the saved pick is taken as the other piece at once, the panel reads
+  “2 edges”, Take Away Lost is no longer offered, and Return rounds both (36105.889 mm³
+  on the session's part, where the one piece clicked gives 36132.843). It is said, in
+  the panel and in the receipt, but the designer clicked one piece. To round one piece
+  alone, click the other, lit piece away before Return. It comes from this version's
+  own rule for finding an edge again (an edge that another pick of the row is found as
+  is not a candidate: decision N-135, point 5), which takes a click made after the split
+  for a pick that stood beside the saved one; v0.34.2 leaves the saved pick lost.
+  Traced by `refgone2`'s fourth read to the commit that built the rule; repaired in
+  v0.34.4 (decision N-238).
+- A feature cannot be put between a Hole and the Pattern that repeats it. Rolled back to
+  before the Pattern, a sketch on a face is taken, and its Extrude Cut is then refused
+  (“Linear Pattern 1 repeats this feature. Insert before its seed or after Linear
+  Pattern 1”); the sketch stays, shown at the top of the tree, and has to be deleted and
+  drawn again before the Hole.
+- With every side of an outline typed, a click on the first corner does not close it
+  until the pointer has been moved away and back; the status says “move the pointer
+  farther from the corner” though the open end is 10 mm from it. Return closes it.
+- A projected edge of the part, clicked in a sketch, is called a centreline (“Selected
+  centreline. Press Delete to remove it”).
+- The status rounds a depth it reports (“Depth 20 mm” for 19.9996; the field shows the
+  figure). A join that leaves the sketch fully defined says “The angle could not be held
+  with the join” where the angle follows from it. A typed end that joins the origin does
+  not end the line as one that joins a sketch point does.
+
+**Known problems of the release as a whole** (beside those each piece above lists; v0.34.2's
+stand unless a piece above says it repaired one)
+
+- **A step back from v0.34.2:** one piece of a split edge clicked in Edges rounds both
+  pieces (the first line of the list above). It is said, on the panel and in the receipt,
+  and it is not what was clicked. Repaired in v0.34.4 (decisions N-238 and N-243).
+- **The release does not build against the platform as it was updated on 2026-12-10.** It
+  needs Makepad `15cf31c3a`. The port (`port1`) is built: on the updated platform its
+  reviewer passed the kernel's 2,589 tests, the facade's 44, the engine's 453, the model's
+  832, the 34 demos and the 39 volumes. Its review is not clean (decision N-245): at its
+  head a sketch with two sides lying on each other, which v0.34.2 refuses, is built as an
+  approximate body, and an arc can lose its through-point when a file is opened.
+  Not merged.
+- **Built or in work, and not in this release** (each is v0.34.4's):
+  - *The later rounds of the first piece* (`refgone2`; decisions N-214, N-223, N-238): the
+    three things its second read left stand as that piece lists them at its end.
+  - *Arc pressed in a Line chain makes an arc through three points*, not one tangent to
+    the chain (`arc1`: built, its third read clean, decision N-239).
+  - *A Mirror or a Pattern whose seed is suppressed does nothing and says nothing*
+    (`seed1`: built, its review not clean, decision N-242).
+  - *A row's notice is cut* at the end of the status bar and after two lines in its
+    panel, and a caption too long for the tree is cut without a mark; *a fillet that
+    fails on a tangent chain speaks of the edge that was picked*, where the narrow face
+    is beside another edge of the chain (`smalls2`, in work).
+  - *A curve deleted and drawn again is a new curve* to everything that named the old one
+    (`redraw1`, decision N-155): not started.
+- **Found on v0.34.2 by the review of the port, in code this release does not change, and
+  not tried on this build** (decisions N-196 and N-245):
+  - A loose line shorter than the sketch's zero (1e-10 mm in a sketch of unit size) takes
+    a Coincident between its own two ends, and the relation is saved.
+  - With a point on a circle, a Coincident between a line's own two ends is accepted in
+    four cases: the ends are left 4.1e-10 mm apart and the circle's radius goes from 10
+    to 12.76.
+  - A refusal can name a relation, or a Fix, whose removal does not let the edit through:
+    on the clevis, a dimension set to 27 names "Horizontal: Line 2".
+- **The thirteenth by-hand session's findings on v0.34.2 that no piece above repairs**
+  stand as that entry lists them: "Hole 1 repeated 2 times" beside a count of 3, an angle
+  typed 91 shown as 89, a dimension's number that does not follow its line's, a circle's
+  receipt without its diameter, Delete's words on Plane 1, Mirror wanting its plane
+  selected first. So do those of the twelfth that the second piece above does not say it
+  repaired (no Midpoint inferred while drawing, no Coincident of a sketch point with an
+  edge of the part, a drag in the Line tool that orbits, "1e6" taken without a question).
+- **Undo steps through a visit to a sketch one sketch edit at a time.**
+- **What a whole run of the tests costs.** The app's test crate takes 8.5 hours of CPU
+  (measured alone, at four threads), 86% of it in 70 tests of what the status says after
+  an edit (decision N-236); the tests of this release's check took 1 h 41 min on 18 cores
+  for that reason, and every round of every branch pays it. No test was dropped to tag
+  (`testtime1`, v0.34.4).
+- **Not tried by the session on this build** (its own list): crash recovery, the exports,
+  Arc in a chain, an angle typed as 91, the Corners field, the last line of "Still open"
+  and the second pointer row of the close's second example.
+
+**Architect's grade, given on 2026-12-12 at 18:17 on this release: 84 of 100** (90
+passes; decision N-046). The grades before it: 81 on v0.34.2, 75 on v0.34.1, 76 on v0.34,
+83 on v0.33.5, 85 on v0.33.1, 78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 23 of 25 (the tester's mark, on `main` before the tag) | Two new parts were built, and every claim the session tried held: the edge that was called gone is found, with true words and the hand volume; Delete's question named exactly the row that then failed; the close held corner by corner in the saved files and the join's example word for word. But a feature cannot be put between a Hole and the Pattern that repeats it, and the refusal cost a sketch drawn twice. |
+| It tells the truth | 22 of 25 (the tester's mark, on `main` before the tag) | About 40 volumes, each the hand figure to every digit shown; resaves byte for byte; no work lost. But "it stays as saved until Take Away Lost takes it out" is false once a piece of a split edge is clicked, and Return then rounds a piece that was not clicked; an example of the close's piece said less than the whole (the side still leans; corrected before the tag); a projected edge is called a centreline. |
+| A SolidWorks user needs no guide | 15 of 20 (the tester's mark, on `main` before the tag) | As on v0.34.2. Two parts were built without a guide. What cost a workaround: a click on the first corner of a typed outline that does nothing until the pointer has moved, the insert between a Hole and its Pattern, and a lost edge that cannot be replaced by clicking one piece. |
+| The code can be kept | 16 of 20 | The rule that finds an edge again is one function with one recorded table, the close's rule is one condition that was read clean, and no kernel type crossed the seam. But the fifth point of that function, which the architect ruled (N-135), is the step back, and a designer found it by hand where the reads of that piece had not; what the second read of `refgone2` left has since taken three rounds and a fresh engineer and is not in this release; the close's check of a typed length runs on the window's thread, 3.1 s in the worst sketch found against 0.7 (listed; rule 4); a run of the app's tests costs 8.5 hours of CPU; and the tree is tied to a platform that has moved, with the port's review showing that the engine's own checks lean on the solver's last digits in more places than the three first named. One less than on v0.34.2. |
+| The record is honest | 8 of 10 | The build was used by hand before its tag; what that found is in this entry, the step back first and called one; every sentence the session tried held. But one example needed the session to make it whole; three decisions and the roadmap gave the cost of a test run as "ten core-hours" where it measures 8.5 (corrected at the tag); and the first piece of this entry runs to three hundred lines, more than a session can try by hand. |
+
+The grade rose by three, and the marks a designer gives rose in two of the three lines.
+It is six short. The designer's three lines are where the points are: a click on a piece
+of a split edge that takes the lost pick's place, a notice that can be read whole, a
+repeat that says its seed is off, a tangent arc from the end of a chain, and a typed
+outline that a click on its first corner closes. All five are built or in work as
+v0.34.4, and nothing new starts before they are read clean (decision N-101). The code's
+points come back with the port, with the cheaper tests and with the close's check off the
+window's thread.
 
 ## v0.34.2: repairs (2026-12-08)
 

@@ -1,0 +1,24 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v017/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.27s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 1 test
+test sketch_tools::tangent_tests::sweep::limits ... FAILED
+
+failures:
+
+---- sketch_tools::tangent_tests::sweep::limits stdout ----
+
+thread 'sketch_tools::tangent_tests::sweep::limits' (172269147) panicked at app/src/sketch_tools/tangent_tests/sweep.rs:263:13:
+assertion `left == right` failed: unsafe Case { hold: Horizontal, length: 30.0, start: Origin, plane: Xy, after: Direct } sign 1 off 0.00017782794100389227
+  left: Some(Kept { rows: [Tangent(1, 2), Fix(5), Coincident(1, 5)], freedom: 4 })
+ right: Some(Kept { rows: [Horizontal(1), Tangent(1, 2), Fix(5), Coincident(1, 5)], freedom: 3 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sketch_tools::tangent_tests::sweep::limits
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1167 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid --bin solid`

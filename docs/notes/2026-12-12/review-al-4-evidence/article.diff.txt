@@ -1,0 +1,17 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -163,12 +163,8 @@
+     /// through.
+     pub(crate) fn edge_subject(&self, name: Option<&PickName>, point: P3) -> String {
+         let Some(n) = name else { return format!("The edge through {}, {}, {}", point[0], point[1], point[2]) };
+-        match self.pick_words_now(n) {
+-            Some(words) if n.corner_first().is_none() && matches!(n.faces.as_slice(), [a, b] if a.item != b.item) => format!("The {words}"),
+-            Some(words) => format!("The edge {words}"),
+-            None if n.description.is_empty() => "The edge saved with no description (owner removed)".into(),
+-            None => format!("The edge saved as \"{}\"", self.pick_description(n)),
+-        }
++        if n.corner_first().is_none() && matches!(n.faces.as_slice(), [a,b] if a.item != b.item) { format!("The {}", self.pick_description(n)) }
++        else { format!("The edge {}", self.pick_description(n)) }
+     }
+ 
+     /// A lost edge's sentence for Edges' status: which edge ([`Document::edge_subject`]), then

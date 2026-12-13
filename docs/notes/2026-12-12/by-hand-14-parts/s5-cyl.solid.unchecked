@@ -1,0 +1,48 @@
+{
+  "format": "solid-document",
+  "version": 38,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Cylinder 1",
+      "shape": {"type": "cylinder", "radius": 15.0, "height": 40.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Hole 1",
+      "pick_names": [{"faces":[{"item":1,"role":"wall"}],"description":"the wall of Cylinder 1","curve_labels":[null]}],
+      "hole": {"source": 1, "diameter": 5.0, "depth": null, "cylinder": {"from_end": 23.904285, "angle": 0.0, "upper": false}},
+      "suppressed": false,
+      "position": [0.0, 20.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Plane 1",
+      "plane": {"offset": 0.0, "base": "yz"},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [118, 165, 193],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Mirror 1",
+      "plane_link": {"plane": 3, "separate": false},
+      "mirror": {"source": 2, "whole_body": false, "plane": "yz", "offset": 0.0, "keep": true},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

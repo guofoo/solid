@@ -1,0 +1,27 @@
+The fifth read of `refgone2`, on your fourth read's findings as a fresh engineer repaired them. Your fourth report was the brief: the earlier engineer was not resumed. Decisions N-238, N-240 and N-243 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md say what was ruled of each of your findings.
+
+**What you read:** your worktree /Users/edwardtan/git/solid-new/.worktrees/audit is detached at `ee72fda7`, the head of `refgone2` after round 5's Part A (`git log --oneline b5dba7fc..ee72fda7`; `main` is merged in, twice). Its `target/` is warm; do not run `cargo clean`. Part B (the split edge of your item 8) is **not** in this head: it is being built on top by the same engineer and you read it afterwards; do not judge its absence.
+
+**The engineer's own account** (read after the code, not before): /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/refgone2-round5-brief.md (what it was asked), `refgone2-handback-opus-5.md` and `refgone2-handback-opus-6.md` beside it (what it says it did).
+
+## In this order
+
+1. **Your four findings, replayed on the head, on the window and in your own probes** (`read4/`): `sk-same`, `sk-gone`, `sk-three` (each sentence once in the notice, the selection's status and the panel); `outer` and `outer-c` (79195.284 and 79169.585; the sentence once, followed by "The same is true of 1 more edge that reads the same"; Edges still counts two edges); `empty.solid` (the failure on open, Edges, the notice, and Take Away Lost's receipt: "the edge saved with no description (owner removed)"); `self-off` (25070.957, "Delete Cut 1 together with Box 1?"); `curve-all.diff` (the engineer says the two methods differ on an end at a Loft's side whose curve is still in its section, and made that a cell).
+2. **Each repair put back out** in your private archive, to see its cell fail on content: the record's edge (`edge: None`); the fold out, and the fold kept with the number left off; the emptiness tested after `describe_pick`; clause (c) of `makes_faces`; the suffix test in place of the curve test; Take Away Lost's words.
+3. **One step to the side of each:**
+   - *The record's key.* A sketch's record is keyed by its owner and the index of the edge in one projection's list. The engineer measured 182 builds in 1,256 where a sketch is projected twice (its support's recipe stands twice in the recipe) and found no two projections that differ, and it keeps `main`'s rule (records from every projection, by owner and name). Try to make two projections of one sketch in one build that differ (a support used as a later row's stock after a row that changes it; a sketch on a free plane with two chosen bodies): are two different edges ever merged into one record, or one edge said twice?
+   - *The fold.* Three edges alike on the window; two alike and one of another length; one that ends elsewhere and one whose face is gone on edges that otherwise read alike (two sentences, not folded); the fold in a sketch's notice; the fold through save and reopen; what Edges' counts say beside it. Is "that reads the same" ever said of edges the designer would not call alike?
+   - *Stored text.* A description of spaces only; a description that is only the mark; the same pick on a Fillet and on a Chamfer.
+   - *Delete's plan.* The (c) case with a Pattern or a Mirror as the row switched off; the case one level deeper.
+4. **The corpus and the saves, as before:** the 1,268 tracked files with no new notice and no notice said twice; your 36 earlier sequences' bytes; the 104 lines of the `refgone` table unchanged.
+5. **The changelog piece** under `## v0.34.4`: every sentence against a run; `main`'s v0.34.3 entry untouched by the branch (compare with the merged parent, as you did).
+
+## Runs
+
+The engine's whole crate; the model's `refgone`, `delete_table`, `finish_edges`, `silent_ends`, the delete tests and the file tests; the app's `edge_edit::`, `patterns::`, `tests::seam`, `delete_question`, `refresh::tests::health_table::notices`; the volumes script. Not the app's or the model's whole crate, not the demos. Four threads on every cargo command (`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`).
+
+The rules of your first prompt stand, all of them (findings only, you commit nothing and leave the worktree as you found it; edits only in your worktree while you work and in your report folder; the app only hidden with private folders and a file path, ended with the remote's `quit`, never `kill`; the binary has no `--help`; never `patch`, `log`, `ni`, `ns`, `nrb`, `nrd`; no network; nothing detached; a rule-out never in the tree a run builds from; times from `date`, figures from a command's own output).
+
+## Hand back
+
+Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/report-5.md as you go, and give as your final message, at most 300 words: **Clean or Not clean** first (clean: no loss of work, no wrong part or number, no false or repeated sentence, no step back from `main`, and each repair held by a cell that fails with it out); the findings with steps and figures, worst first; each of your four earlier findings as gone or not; the side steps in a line each; the runs with counts and times; every probe you did not run.

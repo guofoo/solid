@@ -1,0 +1,46 @@
+Review AP, third read of arc1 on trial merge 1adb4b3e (main c5f17a8c + arc1 5ca7f45c). From 13:27 PST 2026-12-12.
+Rule-outs in a private copy r3/cp/solid (git archive of 1adb4b3e, own target cloned), never in the worktree.
+
+Item 0 (13:27:34-13:29:28): sketch_tools:: 230 passed, 0 failed (runs/r3-item0.log).
+  joins::corners::{joined_span,tangent_refuses_join,tangent_refuses_only_length} and joins::* pass.
+  joined_corner_tests line 91: click start, then Arc with no segment -> arc() falls to three_point_arc;
+  clicks top (end), through, then the line: still a three-point arc near tangent (the test is what its name says).
+
+Window (target/release/solid at 1adb4b3e, hidden, private folders):
+  typed link (60 typed twice, cap clicked (60,30), close onto origin) by click and by Return:
+    receipt "Arc radius 15 mm, joined and tangent to Line 2. Outline added: 2 horizontal, 2 tangent, 2 length dimension, 1 coincident with the origin"
+    corners (0,0) (60,0) (60,30) (0,30), centres (60,15) (0,15); 2 DOF; volume 25068.583 (hand 10(1800+225pi)=25068.583); reopened copy: same points, 25068.583.
+  clicked link closed by Return: "... 2 horizontal, 4 tangent, 1 coincident with the origin"; Tangent (1,2)(3,4)(2,3)(4,1); 2 DOF; 25068.583.
+  typed 20 after tangent arc ending on fixed Point 1, landing on fixed Point 2: "Joined at (10, 20). Segment 20 mm at 180 degrees. Kept as an open path. ... The length and horizontal direction follow from the join and were not added" (note once); saved arc end = point 1, line 1->2, Tangent(1,2), no Length/Horizontal on line 2.
+  tangent arc last, then Hole (no body; free point present): chain committed, Tangent(7,8), receipt "Select the sketch and the part to drill ...", no "Arc radius" repeated.
+  Hole with no hole points: refused "Sketch 1 has no point for a Hole..." and the chain stayed in progress (3 corners); Escape then kept it with Tangent(4,5).
+  Rib, Sweep: each refused for its own reason, chain committed with Horizontal + Tangent, no repeated arc words.
+
+Rule-outs (private copy; r3/mut/*.diff and *.txt; filter tangent_tests:: --skip sweep unless said):
+  three (arc() -> End): 16 fail incl. all six meetings cells.   far (tangent arc's far joint free): 5 fail (arc_close, joined_cap, clicked_link, departure_angle, consecutive_arcs).
+  guard (!is_tangent_arc(next) out): 7 fail.   join (!tangent out): 4 fail (arc_join, arc_trade ...).
+  arcwords (arc prefix dropped at commit): arc_close, joined_cap, two_typed_sides... fail.   omit (omissions not in words): arc_exit, arc_join, joined_cap fail.
+  preview (receipt.or(joined) -> joined): 5 fail incl. arc_exit.   centre (main's trade_component centre): arc_trade fails.
+  record (tangent_arcs.push out): 10 fail.   retclose (Return in Tangent stage refused): arc_close + 1 fail.   closeword (closing arc's words): 3 fail.
+  required (TangentArc no longer forces refusal on a failed insert): 0 fail in sketch_tools:: + sketch_ui:: (242 passed).
+  peek (take_arc_receipt clones instead of takes): 0 fail in sketch_tools:: + sketch_ui:: (242 passed).
+  RANK_CUT 1e-10 (x10 looser): sweep fails "unsafe" at 0.00017783 mm, Horizontal(1) dropped, freedom 4 vs 3.
+  RANK_CUT 1e-8 (x10 tighter): sweep fails the agreement assertion (whole-allowed<=2) on H 30 Origin Direct: allowed to 6.69e-4, build keeps to 2.116e-4.
+
+Sweep reading: lists (5 holds x 5 lengths x 5 starts x 3 planes x 4-9 chains x 2 signs) and a log grid; allowed end: rows and freedom equal to the reference; refused end: cue and click words, drawing unchanged;
+  build compared through #[cfg(test)] NO_LIMIT. Over-refusal asserted only for Origin+Direct+H/Sized (<=2 samples); in its table 654 families are refused at >x2 the build's limit, 438 at >x20 (max x298, mostly after an arc).
+
+37 degrees (ap3_probe, 30 mm typed at 37 deg, 20 mm along):
+  Origin start: rows equal down to 5e-4, freedom 3 vs reference 2 from 0.0053 down: the build's limit is 0.0054 = first allowed.
+  Free start: freedom 4 = reference down to 0.0049, 5 from 0.0048: build limit ~0.0048, allowed 0.0054 (x1.1). The engineer is right on rows+freedom; my second read compared rows only (5e-4).
+  Clicked 30 mm H: 0.000211 allowed and kept, 0.000210 refused (and the build drops Horizontal there): the changelog's figures.
+
+Length edit after a gentle tangent arc (ap3_flat_edit_more): typed 30 at 37 deg, R >= 2000 mm (20 along 0.1 off; 200 along 10 off):
+  Length 1 -> 40 or 30.5 refused "the constraints cannot all hold"; R 667 fine; H clicked side fine at every R tried.
+  The same geometry as a three-point arc with Tangent added by hand: refused the same (solver, as on main). On main the typed side got no Tangent (exempt), so no refusal arose by itself.
+
+Changelog: v0.34.3 untouched (diff only adds the v0.34.4 block). Checked: cue/receipt words (window), 4 Tangents 2 DOF (window), Length 70 R 12 -> 28068.583 then 21323.893 reopened (probe on the window file), typed link 25068.583 by click and Return,
+  0.000210/0.000211, 37 deg free start 0.005 held, typed link Length 70 as is: kinks -36.486 and 1.064 deg; the remedy: turns 0, 28068.583 = hand. Not stated: the new cue words "(three-point arc)".
+My probes (r1+r2, 28): 26 pass; ap_undo_redo_save_reopen known probe bug (NotFound); ap2_window_link_edits needed a file without Extrude, rerun ok.
+Narrow: sketch_tools:: 230, sketch_ui:: + tests::seam + tests::sources 24, model opens_as_main 3 + sketch_file_roundtrip 7: all pass.
+Not run: whole crates, demos, volumes, refresh tables (from reading: Hole with no editor never reaches arc1's code; arc words need a tangent-armed completed draft).

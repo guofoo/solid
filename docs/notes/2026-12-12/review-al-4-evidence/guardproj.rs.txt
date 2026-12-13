@@ -1,0 +1,17 @@
+
+fn projected_check(tag:&str) {
+    let path=std::path::PathBuf::from(std::env::var("S").unwrap()).join("parts").join(format!("{tag}.solid"));
+    let (mut cx,mut app)=widget_tree_without_a_window();
+    app.s.doc=solid_model::Document::open(&path).unwrap();
+    let sk=app.s.doc.items().iter().find(|i|i.name=="Sketch 3").unwrap().id;
+    let body=app.s.doc.items().iter().find(|i|i.name=="Cut 2").unwrap().id;
+    let mesh=exact_input(&mut app,body);
+    eprintln!("{tag} volume={} projected={:?} {:?}",mesh.volume,mesh.unheld_ends.iter().map(|e|e.edge).collect::<Vec<_>>(),app.s.unheld_end_words(sk));
+    assert!((mesh.volume-78177.876).abs()<0.001);
+    app.command(&mut cx,Command::Pick(Some(sk), false));
+    let m=status(&app,&cx);
+    assert_eq!(m.matches("where it was picked").count(),if tag=="sk-three"{2}else{1},"{m}");
+}
+#[test] fn audit_projected_same(){projected_check("sk-same");}
+#[test] fn audit_projected_gone(){projected_check("sk-gone");}
+#[test] fn audit_projected_both(){projected_check("sk-three");}

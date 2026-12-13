@@ -1,0 +1,20 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -239,10 +239,14 @@
+                 }
+                 let mut one = PickName::new(vec![face.clone()], String::new());
+                 one.removed_owners = end.name.removed_owners.clone();
++                let words = self.pick_description(&one);
+                 // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
+-                // no name to give: the face is said along a curve no longer in its sketch, as
+-                // the face's curve and the sketch say (N-223).
+-                one.saved_words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch")))
++                // no name to give: "Curve 5" is the words' stand-in.
++                match face.curve.map(|c| format!(" along Curve {c}")) {
++                    Some(stand_in) if words.ends_with(&stand_in) =>
++                        format!("{} along a curve no longer in its sketch", &words[..words.len() - stand_in.len()]),
++                    _ => words,
++                }
+             }).collect();
+             at.dedup();
+             at
