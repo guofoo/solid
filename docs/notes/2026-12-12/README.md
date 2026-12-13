@@ -702,3 +702,11 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **`closework1`:** brief written (`closework1-brief.md`), not started.
 - **Running (five):** review AL's fifth read, `testtime1` (Codex); `smalls2`, `port1`,
   `seed1` (Opus).
+
+## State at 19:42 by the clock: `seed1` round 3 whole (N-253), back with its reviewer
+
+- **`seed1`:** head `3dd33e4c` (`seed1-handback-opus-4.md`); review AR's second read
+  started at 19:42 (`review-ar-seed1-second-read-prompt.txt`), in `.worktrees/reviewA`.
+- **Running (five):** review AL's fifth read, `testtime1`, review AR (Codex); `smalls2`,
+  `port1` (Opus, each waiting on its own runs).
+- **Waiting:** `refgone2` Part B for review AL's sixth read; `closework1` for a place.
