@@ -710,3 +710,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Running (five):** review AL's fifth read, `testtime1`, review AR (Codex); `smalls2`,
   `port1` (Opus, each waiting on its own runs).
 - **Waiting:** `refgone2` Part B for review AL's sixth read; `closework1` for a place.
+
+## State at 19:48 by the clock: review AL's fifth read ruled (N-254); `refgone2` round 6 started
+
+- **`refgone2`:** fifth read not clean on words (`review-al-refgone2-fifth-read.md`,
+  `review-al-5-evidence/`); round 6 with the same engineer on top of Part B (`8c67a43c`);
+  then review AL reads Part B and round 6 together.
+- **Running (five):** `testtime1`, review AR of `seed1` (Codex); `smalls2`, `port1`,
+  `refgone2` round 6 (Opus).
+- **Waiting:** `closework1` (brief written). New on the roadmap: `refsay1`.
