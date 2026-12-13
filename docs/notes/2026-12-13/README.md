@@ -271,3 +271,19 @@ are in `docs/DECISIONS.md` from N-266.
   `smalls2` out), the changelog's known problems (a long notice cut at the bar's edge).
 - **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2` (Codex);
   `smalls2`'s runs, review AV's fourth read of `closework1`, `port1` round 3 (Opus).
+
+## State at 06:45 by the clock: `closework1` merged; `refgone2` round 10 (N-284)
+
+- **`closework1`: MERGED into `main` as `f9593b5a`** on review AV's fourth read
+  (`review-av-closework1-fourth-read.md`): one fault left, no work lost, listed under
+  "Still open"; its repair is the piece `heldcue1` (a fresh engineer).
+- **`refgone2`:** review AL's ninth read (`review-al-refgone2-ninth-read.md`,
+  `review-al-9-evidence/`): no lost work or wrong number; a red seam test from round 9.
+  Round 10 (`refgone2-round10-message.md`) to round 9's Opus engineer; then one narrow read
+  by review AL; clean → merged; not → out of v0.34.4.
+- **v0.34.4** = `main` + `refgone2` if clean. Then: the whole suite, every demo and the
+  volumes once on `main`; a by-hand session; a release check alone; the tag. To do when it
+  is put together: the roadmap's v0.34.4 line (take `smalls2` out, add `heldcue1` to what
+  follows).
+- **`smalls2`:** round 4 written, not sent (waits for its engineer's runs to end).
+- **`port1`:** round 3 running since 06:37.

@@ -1,0 +1,37 @@
+--- app/src/edge_edit/tests/promises.rs
++++ app/src/edge_edit/tests/promises.rs
+@@ -455,8 +455,20 @@
+             if state.add.is_empty() { String::new() } else { format!(", {:?} added", state.add) },
+             if state.answered { ", the first split pick answered by a click" } else { "" });
+         if let Err(what) = self.enter(state) {
+-            eprintln!("{cell}: cannot be made by a click: {what}");
+-            self.unmade.push(what);
++            let second=state.set[1];
++            eprintln!("expected rejection {cell} {what}");
++            let piece=self.edit().lost_places()[1].1[0];
++            let reply=self.click_edge(piece);
++            assert!(reply.contains("It takes the place"),"{reply}");
++            let retire=self.click_edge(piece);
++            assert!(retire.starts_with("Took away"),"{retire}");
++            let e=self.edit();
++            assert_eq!(e.out,vec![false,true]);
++            assert!(e.added.is_empty());
++            assert!(self.lit().is_empty());
++            assert_eq!(e.lost_count(),1);
++            assert_eq!(e.edge_count(),1);
++            eprintln!("REACHED {second:?} out={:?} added={} lit={} lost={}",e.out,e.added.len(),self.lit().len(),e.lost_count());
+             return;
+         }
+         if state.answered {
+@@ -766,3 +778,11 @@
+ fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b() {
+     holds("three, Chamfer, b", table(false, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim, Kind::BottomLeft])));
+ }
++
++#[test]
++fn reached_two(){
++ for kind in [Kind::Whole,Kind::Bottom]{
++  let s=State{set:vec![Kind::Rim,kind],away:vec![1],add:vec![],answered:false};
++  for round in [true,false] {holds("nonfirst",run(round,Shape::Three,std::slice::from_ref(&s)));}
++ }
++}

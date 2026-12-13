@@ -1,0 +1,13 @@
+--- app/src/edge_edit/tests/promises.rs
++++ app/src/edge_edit/tests/promises.rs
+@@ -766,3 +766,10 @@
+ fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b() {
+     holds("three, Chamfer, b", table(false, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim, Kind::BottomLeft])));
+ }
++
++#[test]
++fn review_same_two(){
++ let mut cases=aways(vec![Kind::Whole,Kind::Whole],&[]);
++ cases.truncate(1);
++ holds("two whole names",run(true,Shape::Two,&cases));
++}
