@@ -1,0 +1,504 @@
+//! Save with an unfinished edit (N-296). Compare bytes read from disk.
+//! Each line records the state, file equality, Save/Return+Save/Escape+Save
+//! files, then three flags (window represented / omission named / finish
+//! named before Saved), hands before -> after, and the full Save status.
+//! "built" is the starting document, "edit" fingerprints changed bytes
+//! for review only. No write cannot be equal to either control file.
+//! A dropped pick is absent from both the file and the resulting window.
+//! The hands therefore matter even when the first flag is Y.
+//!
+//! Each branch gets its own window controller, its own path and the actual file worker.
+use super::*;
+use crate::dimensions::{Command as Relation, Pick};
+use crate::measurement::Tool as Mode;
+use crate::sketch_copies::CopyTool;
+use crate::tests::{temp_place::TempPlace, widget_tree_without_a_window};
+use solid_engine::{Outline, Segment};
+use solid_viewport::{Snap, ViewportAction as Action};
+
+mod inventory;
+mod part;
+mod sketch;
+
+#[derive(Clone, Copy, Debug)]
+enum Case {
+    Visit(Tool, Stage),
+    Form(Tool, &'static str),
+    Panel(&'static str),
+    Field(&'static str),
+    Draw(SketchTool, &'static str),
+    Pick(SketchCommand, &'static str),
+    Drag(Mode),
+    PointDrag,
+    Toolbar(&'static str),
+    Submitted(&'static str),
+}
+
+fn status(cx: &Cx, app: &App) -> String {
+    app.ui.label(cx, ids!(status)).text()
+}
+
+fn viewport(cx: &mut Cx, app: &mut App, action: Action) {
+    let id = app.ui.solid_viewport(cx, ids!(viewport)).widget_uid();
+    let batch = cx.capture_actions(|cx| cx.widget_action(id, action));
+    app.handle_actions(cx, &batch);
+}
+
+fn field_action(cx: &mut Cx, app: &mut App, id: LiveId, action: TextInputAction) {
+    let uid = app.ui.text_input(cx, &[id]).widget_uid();
+    let batch = cx.capture_actions(|cx| cx.widget_action(uid, action));
+    app.handle_actions(cx, &batch);
+}
+
+fn type_text(cx: &mut Cx, app: &mut App, id: LiveId, value: &str) -> LiveId {
+    let input = app.ui.text_input(cx, &[id]);
+    input.set_key_focus(cx);
+    input.set_text(cx, value);
+    field_action(cx, app, id, TextInputAction::Changed(value.into()));
+    assert_eq!(input.text(), value);
+    id
+}
+
+fn settle(cx: &mut Cx, app: &mut App) {
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.worker.is_some() && app.s.doc.items().iter().any(|i| app.s.part_round_running(i.id))
+        || app.input_is_held()
+        || app.s.file.is_some()
+        || app.s.pending_feature_name().is_some()
+        || app.pending_hole_points.is_some()
+        || app.hole_creation_notice.is_some()
+            && app
+                .s
+                .props_item
+                .is_some_and(|id| app.hole_coordinate_pending(id, Field::Size(2)))
+        || app.edge_reply.is_some()
+        || app.pending_plane.is_some()
+        || app.pending_face_sketch.is_some()
+    {
+        assert!(
+            std::time::Instant::now() < end,
+            "waiting for edit and file answers: {}",
+            status(cx, app)
+        );
+        app.handle_event(cx, &Event::Signal);
+        std::thread::yield_now();
+    }
+}
+
+type Start = (Cx, App, Option<LiveId>);
+
+impl Case {
+    fn start(self) -> Start {
+        match self {
+            Self::Visit(tool, stage) => part::visit(tool, stage),
+            Self::Form(tool, step) => part::form(tool, step),
+            Self::Panel(step) => part::panel(step),
+            Self::Field(step) => part::field(step),
+            Self::Draw(tool, step) => sketch::draw(tool, step),
+            Self::Pick(cmd, step) => sketch::pick(cmd, step),
+            Self::Drag(mode) => part::drag(mode),
+            Self::PointDrag => sketch::point_drag(),
+            Self::Toolbar(step) => part::field(step),
+            Self::Submitted(step) => part::submitted(step),
+        }
+    }
+}
+
+// Read the state the window draws. A hidden field with stale text isn't a form.
+// Keep the text of the specific widget edited as well, even if it went away.
+fn hand(cx: &Cx, app: &App, focus: Option<LiveId>) -> String {
+    let s = &app.s;
+    let mut parts = vec![format!("{:?}", s.tool)];
+    let text = |id| app.ui.text_input(cx, &[id]).text();
+    if let Some(id) = s.props_item {
+        parts.push(format!("props={id}"));
+    }
+    if s.drag.is_some() {
+        for id in s.inputs().rows() {
+            let item = s.doc.item(*id).unwrap();
+            parts.push(format!("at={:?} rotation={:?}", item.position, item.rotation));
+        }
+    }
+    if let Some(key) = focus {
+        parts.push(format!("text={:?}", text(key)));
+    }
+    let lit = shown_selection(cx, app);
+    if !lit.is_empty() {
+        parts.push(format!("blue={lit:?}"));
+    }
+    let input = s.inputs();
+    if !input.rows().is_empty() {
+        parts.push(format!("rows={:?}", input.rows()));
+    }
+    for p in input.parts() {
+        parts.push(format!("{}:{:?}", p.body, p.part));
+    }
+    if let Some(p) = s.feature_pick {
+        parts.push(format!("{:?}", of(p.tool)));
+    }
+    if app.ui.widget(cx, ids!(feature_pick_panel)).visible() {
+        parts.push(format!(
+            "form={:?}/{:?}",
+            text(live_id!(feature_pick_value)),
+            text(live_id!(feature_pick_count))
+        ));
+    }
+    for (yes, name) in [
+        (s.visit.is_some(), "visit"),
+        (s.edge_edit.is_some(), "Edges"),
+        (s.pattern_waiting(), "pattern?"),
+        (s.revolve_waiting(), "axis?"),
+        (s.plane_waiting(), "plane?"),
+        (s.sketch_pick_target.is_some(), "repair?"),
+        (s.end_face_target().is_some(), "end?"),
+        (s.delete_question.is_some(), "delete?"),
+        (s.section_face_pending(), "section?"),
+        (app.inspector.is_some(), "inspect"),
+        (s.drag.is_some(), "drag"),
+        (s.hole_draft.is_some(), "hole-draft"),
+    ] {
+        if yes {
+            parts.push(name.into());
+        }
+    }
+    if s.confirm_discard.is_some() {
+        parts.push("discard?".into());
+    }
+    if app.pending_plane.is_some() {
+        parts.push("building-plane".into());
+    }
+    if app.pending_face_sketch.is_some() {
+        parts.push("building-sketch".into());
+    }
+    if let Some((_, _, uv)) = s.hole_draft {
+        parts.push(format!("uv={uv:?}"));
+    }
+    if app.input_is_held() {
+        parts.push("held".into());
+    }
+    if let Some(words) = s.edges_count_words() {
+        parts.push(words);
+    }
+    if let Some(h) = &s.edge_hole {
+        parts.push(format!("HoleEdges(first={})", h.first.is_some()));
+    }
+    if s.measuring() {
+        parts.push(s.measurement.status());
+    }
+    if s.view_section().is_some() {
+        parts.push(format!("section={}", text(live_id!(section_offset))));
+    }
+    if let Some(name) = s.pending_feature_name() {
+        parts.push(format!("building={name}"));
+    }
+    if let Some(e) = &s.editor {
+        let d = &e.drawing;
+        parts.push(format!(
+            "sk{}={:?} corners={} end={:?} size={:?}",
+            e.id,
+            d.tool,
+            d.corner_count(),
+            d.last_corner(),
+            text(live_id!(sketch_size))
+        ));
+        if d.arc_armed() {
+            parts.push(d.status());
+        }
+        if e.drag.is_some() {
+            parts.push("point-drag".into());
+        }
+        if e.choosing_reference {
+            parts.push("reference?".into());
+        }
+        if !e.source_picks.is_empty() {
+            parts.push(format!("sources={}", e.source_picks.len()));
+        }
+        if !e.picked.is_empty() {
+            parts.push(format!("lit={:?}", e.picked));
+        }
+        if let Some(session) = &e.pick_session {
+            parts.push(format!("{:?}", session.command()));
+        }
+        if let Some(copy) = e.pending_copy {
+            parts.push(format!("copy={copy:?}"));
+        }
+        if app.ui.view(cx, ids!(sketch_pattern_fields)).visible() {
+            let mut values = vec![text(live_id!(copy_count))];
+            if app.ui.view(cx, ids!(copy_row_fields)).visible() {
+                values.extend([text(live_id!(copy_spacing)), text(live_id!(copy_direction))]);
+                if app.ui.view(cx, ids!(copy_grid_fields)).visible() {
+                    values.extend([text(live_id!(copy_second_count)), text(live_id!(copy_second_spacing))]);
+                }
+            }
+            parts.push(format!("{}={values:?}", app.ui.label(cx, ids!(copy_heading)).text()));
+        }
+    }
+    parts.join(" ")
+}
+
+#[derive(Clone, Copy, Debug)]
+enum PressSave {
+    Alone,
+    Return,
+    Escape,
+}
+
+struct Observation {
+    built: Vec<u8>,
+    file: Option<Vec<u8>>,
+    before: String,
+    after: String,
+    bar: String,
+    draft: bool,
+}
+
+#[derive(Clone, Copy)]
+enum Route {
+    Command,
+    Button,
+    Shortcut(KeyModifiers),
+}
+
+fn run(case: Case, press: PressSave) -> Observation {
+    run_via(
+        case,
+        press,
+        if matches!(case, Case::Toolbar(_)) {
+            Route::Button
+        } else {
+            Route::Command
+        },
+    )
+}
+
+fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
+    let place = TempPlace::new("savehand");
+    let path = place.join("part.solid");
+    let (mut cx, mut app, focus) = case.start();
+    app.s.path = Some(path.clone());
+    let built = app.s.doc.to_json().into_bytes();
+    let before = hand(&cx, &app, focus);
+    if !matches!(press, PressSave::Alone) {
+        let cancel = matches!(press, PressSave::Escape);
+        if let Some(id) = focus {
+            let value = app.ui.text_input(&cx, &[id]).text();
+            field_action(
+                &mut cx,
+                &mut app,
+                id,
+                if cancel {
+                    TextInputAction::Escaped
+                } else {
+                    TextInputAction::Returned(value, Default::default())
+                },
+            );
+        } else {
+            key(
+                &mut cx,
+                &mut app,
+                if cancel { KeyCode::Escape } else { KeyCode::ReturnKey },
+                false,
+            );
+            // The controller hands this Escape to the viewport. Its reply cancels the preview.
+            if cancel && matches!(case, Case::PointDrag) {
+                viewport(
+                    &mut cx,
+                    &mut app,
+                    Action::SketchDrag {
+                        point: sketch::ORIGIN,
+                        snap: Snap::Free,
+                        reach: 0.1,
+                    },
+                );
+                viewport(&mut cx, &mut app, Action::SketchDragEnd);
+            }
+        }
+        settle(&mut cx, &mut app);
+    }
+    match route {
+        Route::Command => {
+            app.command(&mut cx, Command::Save);
+        }
+        Route::Button => {
+            if let (PressSave::Alone, Some(id)) = (press, focus) {
+                field_action(&mut cx, &mut app, id, TextInputAction::KeyFocusLost);
+            }
+            toolbar(&mut cx, &mut app);
+        }
+        Route::Shortcut(modifiers) => app.handle_event(
+            &mut cx,
+            &Event::KeyDown(KeyEvent {
+                key_code: KeyCode::KeyS,
+                modifiers,
+                ..Default::default()
+            }),
+        ),
+    }
+    crate::tests::wait_for_file(&mut cx, &mut app);
+    // Take the file answer first. A feature submitted before Save may
+    // still change the document and replace the bar after that answer.
+    let receipt = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
+    settle(&mut cx, &mut app);
+    let bar = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
+    let bar = if app.s.worker.is_none() && receipt.starts_with("Saved ") && receipt != bar {
+        format!("{receipt} => {bar}")
+    } else {
+        bar
+    };
+    let after = hand(&cx, &app, focus);
+    let file = if path.exists() {
+        let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{case:?} {press:?} {bar}: {e}"));
+        Document::open(&path).unwrap();
+        Some(bytes)
+    } else {
+        assert!(!path.exists());
+        None
+    };
+    // Ignore view-only settings and ordinary selection. Count unfinished
+    // selections for an operation, including a point awaiting its mate.
+    let draft = matches!(case, Case::Pick(..) | Case::Draw(..))
+        && focus.is_some_and(|id| {
+            let value = app.ui.text_input(&cx, &[id]).text();
+            !value.is_empty() && file.as_ref() == Some(&built)
+        })
+        || file.as_ref().is_some_and(|b| *b != app.s.doc.to_json().as_bytes())
+        || app.s.editor.as_ref().is_some_and(|e| {
+            e.drawing.in_progress()
+                || e.drag.is_some()
+                || !e.source_picks.is_empty()
+                || (e.gathering_picks()
+                    || e.choosing_reference
+                    || e.pending_copy.is_some()
+                    || e.drawing.tool == SketchTool::Dimension && !matches!(e.picked.as_slice(), [Pick::Label(_)]))
+                    && !e.picked.is_empty()
+        })
+        || app.s.hole_draft.is_some();
+    Observation {
+        built,
+        before,
+        after,
+        bar,
+        file,
+        draft,
+    }
+}
+
+fn cell(case: Case) -> String {
+    use PressSave::*;
+    let s = run(case, Alone);
+    let r = run(case, Return);
+    let e = run(case, Escape);
+    for other in [&r, &e] {
+        assert_eq!(s.before, other.before, "{case:?}");
+        assert!(s.built == other.built, "different starting documents for {case:?}");
+    }
+    let equal = match (
+        s.file.is_some() && s.file == r.file,
+        s.file.is_some() && s.file == e.file,
+    ) {
+        (true, true) => "both",
+        (true, false) => "Return",
+        (false, true) => "Escape",
+        _ => "neither",
+    };
+    // FNV-1a distinguishes edited snapshots in the record. Equality above
+    // and equality with the starting document below use all the bytes.
+    let change = |o: &Observation| match &o.file {
+        Some(bytes) if bytes == &s.built => "built".to_string(),
+        Some(bytes) => format!(
+            "edit-{:016x}",
+            bytes.iter().fold(0xcbf29ce484222325u64, |a, b| (a ^ u64::from(*b))
+                .wrapping_mul(0x100000001b3))
+        ),
+        None => "no-write".into(),
+    };
+    let different = s.draft || s.file.is_none();
+    let said = different && s.bar.contains("not saved");
+    let first = s
+        .bar
+        .split_once("Saved ")
+        .is_some_and(|(prefix, _)| !prefix.trim().is_empty());
+    let yn = |v| if v { "Y" } else { "N" };
+    format!(
+        "{case:?} | {equal} | {}/{}/{} | {}/{}/{} | {} -> {} | {}",
+        change(&s),
+        change(&r),
+        change(&e),
+        yn(!different),
+        yn(said),
+        yn(first),
+        s.before,
+        s.after,
+        s.bar
+    )
+}
+
+#[test]
+fn save_with_work_in_hand() {
+    let mut expected = include_str!("savehand/cells.txt").lines();
+    for case in inventory::cases() {
+        let line = cell(case);
+        eprintln!("CELL {line}");
+        assert_eq!(Some(line.as_str()), expected.next(), "{case:?}");
+    }
+    assert_eq!(expected.next(), None, "obsolete Save cells");
+}
+
+#[test]
+fn size_of_the_inventory() {
+    use Case::*;
+    let cases = inventory::cases();
+    let mut counts = [0; 9];
+    let mut unique = std::collections::BTreeSet::new();
+    for case in &cases {
+        assert!(unique.insert(format!("{case:?}")), "duplicate {case:?}");
+        let i = match case {
+            Visit(..) => 0,
+            Form(..) => 1,
+            Panel(_) => 2,
+            Field(_) => 3,
+            Draw(..) => 4,
+            Pick(..) => 5,
+            Drag(_) | PointDrag => 6,
+            Submitted(_) => 7,
+            Toolbar(_) => 8,
+        };
+        counts[i] += 1;
+    }
+    assert_eq!(counts, [49, 51, 21, 21, 50, 56, 3, 7, 4]);
+    assert_eq!(cases.len(), 262);
+}
+
+fn toolbar(cx: &mut Cx, app: &mut App) {
+    let uid = app.ui.button(cx, ids!(save_doc)).widget_uid();
+    let batch = cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default())));
+    app.handle_actions(cx, &batch);
+}
+
+#[test]
+fn routes_to_save() {
+    assert!(App::TOOLBAR_COMMANDS
+        .iter()
+        .any(|(id, c)| *id == ids!(save_doc) && matches!(c, Command::Save)));
+    let check = |route| {
+        let case = Case::Draw(SketchTool::Path, "segment");
+        let s = run_via(case, PressSave::Alone, route);
+        assert_ne!(s.file.as_ref().unwrap(), &s.built);
+        (s.file, s.bar, s.after)
+    };
+    let direct = check(Route::Command);
+    assert_eq!(direct, check(Route::Button));
+    for logo in [true, false] {
+        let modifiers = KeyModifiers {
+            logo,
+            control: !logo,
+            ..Default::default()
+        };
+        assert!(matches!(
+            crate::commands::shortcut(KeyCode::KeyS, modifiers, false),
+            Some(Command::Save)
+        ));
+        assert!(crate::commands::shortcut(KeyCode::KeyS, modifiers, true).is_none());
+        assert_eq!(direct, check(Route::Shortcut(modifiers)));
+    }
+}
