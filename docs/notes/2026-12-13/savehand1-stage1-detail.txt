@@ -1,0 +1,881 @@
+PROPOSAL FOR THE ARCHITECT   /   one page
+
+Count a change to the bytes, status or what is left in hand once per row. The proposals
+include the four mouse routes separately. They do not count a new focused Cmd-S binding.
+An untouched control, plain selection or view is not a missing document edit. Keep an
+empty tool open without a warning. Retain open questions. Name any actual omission.
+Return here means one press in the current field or tool, not cycling through fields
+until Apply. Do not infer readiness from matching files alone. Return can advance to
+Count, open an axis question, fail, or merely add an intermediate vertex.
+
+                    rows       Law A                           Law B
+                         finish keep warn order busy drag   keep warn busy drag
+Visit                 49      6   37    .     .    4    .     43    .    4    .
+Form                  51     21   27    .     .    3    .     48    .    3    .
+Panel                 21      4    7    1     .    .    .     11    1    .    .
+Field                 21     17    4    .     .    .    .     21    .    .    .
+Draw                  50      7    .    7     5    .    .      5    7    .    .
+Pick                  56     11    .   28     .    .    .      .   39    .    .
+Drag                   3      .    .    .     .    .    3      .    .    .    3
+Submitted              7      .    .    .     .    6    .      .    .    6    .
+Toolbar                4      2    2    .     .    .    .      4    .    .    .
+Total                262     68   77   36     5   13    3    132   47   13    3
+Changed                      202                             195
+
+A finishes 49 newly, announces 19 already accepted field edits and puts five Path
+receipts first. On refusal restore the draft. For edges-name, finish the focused name
+only and retain the picks. Reuse the actual finish handlers in commands/picking.rs,
+edge_edit.rs, sketch_ui.rs, sketch_copies/panel.rs, fields.rs and dimension_edit.rs.
+A minute-by-minute Save can now finish an outline or cut, round every edge of a body,
+or accept a default pattern. A receipt reports that edit after the decision was made.
+
+B takes a built snapshot first and restores focus and previews. Keep means a change to
+retain work or context. Warn means only the missing-work message changes. In B even
+a complete Path or valid typed radius remains provisional. A habitual Save keeps the
+designer in the tool, but they must finish explicitly before sending a file.
+
+Both need ordinary Save handled before dispatch_command ends visits, before focus loss
+in actions.rs and before commit_reply_field and save_chain in disk/recovery.rs. Carry
+receipts through deferred_input.rs and file_commands.rs. Keep Save As and close separate.
+For a drag, write the last released pose using DragStart or the pre-preview sketch. For
+13 outstanding checks/builds A can await an already requested answer asynchronously.
+B writes built rows now, leaves the request running and names it as pending. Preserve the
+existing ordering behind held Return and Finish Edges. A settled file must stay dirty if
+a later build changes it.
+
+Recommend B with a persistent draft indication and the same Save shortcut in text fields.
+For example, “Saved <file>. The replacement edge is still pending. Finish Edges to include
+it.” Keep the warning until finish or cancel. Saving should never decide which metal to cut.
+
+
+SAVE IN HAND   /   STAGE 1   /   v0.34.4 behaviour
+
+Read the flags together with the before and after columns. Save can make the window agree
+with the file by discarding a pick. There are 85 gaps after Save, 24 explicit omission
+messages, 55 successful writes with silent gaps and six commands with no output file.
+Separately, 114 rows lose the visit marker. That count includes completed submissions and
+empty tools. It is not a count of lost designs. See the full evidence below.
+
+How this inventory is made
+
+app/src/visit/tests/savehand/inventory.rs iterates App::TOOLBAR_COMMANDS and sends every
+non-text shortcut across the indexed KeyCodes and all logo/control/shift/alt combinations
+through the same classification. Duplicated commands share the dispatch arm. A count of 88
+and a check on the key names catch additions. The ten constraint buttons are a separate
+loop in actions.rs, checked for count and membership. FeaturePicker::from_command and
+visit::tests::{of,TOOLS,stages,controls} supply 17 tools and their visit prefixes. Exhaustive
+matches cover command, relation, copy, drawing and Field variants. The cases at each prefix
+come from needs_picks, ready_on_pick, the property and form exits, and the pending states
+in State, Editor and App. The counts and the ordered transcript are both asserted.
+These are representatives of behaviour, not every combination of coordinates, part shape,
+worker interleaving, panel and selection. The individual classes below identify the folds.
+
+ * Visit takes every existing stage including refusals and submitted builds. Form adds
+   preselection, command-first, extra picks, default and typed values, axis and plane,
+   spacing vs Count, an invalid value and open-editor routes. The same Sketch commands on
+   both strips share a route. A lone sketch can also go straight to a feature. A plain
+   Extrude creates its row synchronously. The Cut row covers the pending extrusion worker.
+   Body-selected Fillet/Chamfer can round or bevel every edge on Return. Hole can ask for
+   a face or for the part to drill. Clicking the face already submits it.
+ * Panel covers controls, Measure before and after both clicks, Section view/face/offset/
+   drag, Delete and discard questions, question after preselection, Up to Face, Use Pick,
+   edge replacement/removal, inspection and rejected Hole coordinates. New/Open/Import
+   share the dirty discard path. No OS file chooser is exercised. Row and choice menus
+   have no draft of their own before a choice. Committed choices are immediate or enter
+   one of the pickers. File conflicts and dialogs are outside an ordinary Save with a path.
+ * Field includes all property exit variants. Components of one vector and other numeric
+   Size slots share the field path except Hole location and feature drivers. Axis, Round
+   and End are TextInput controller probes. A mouse click can open the choice list instead.
+   'axis-place' is the two picks waiting for a dimension label, 'large-dimension' the
+   worker path, 'edges-name' a name change with a second edge lit. Toolbar repeats four
+   fields through focus loss then button click, including invalid edits. The same gesture
+   in these rows would give a misleading result if modelled as a direct command alone.
+ * Draw covers SketchTool, Arc on Line and Path, typed sizes before and during placement,
+   straight/curved, open/closable, a half arc, exhausted IDs, the worker and Save behind
+   a prior Return. New Front/Top/Right start the same drawing, Edit enters Pick. Trim,
+   Point, Fix and sketch Fillet take effect at the completing click. They leave no
+   additional ready form. Pick covers each relation prefix, converted/support references,
+   offset, mirror, row/grid/ring, a preselected seed, centre-first, and reopened patterns.
+   Size in idle Pick represents the shared free text box. Nonterminal pattern fields
+   advance focus on Return. Row and Ring also have separate terminal and edit cases.
+ * Drag uses real Move and Rotate actions on a built box and a sketch point preview.
+   Section changes only the view. Submitted covers all five pending_feature_name routes
+   with Form (Hole and Circular included), plus Edges, face sketch and reference plane.
+   Failed in-flight cases and a second Hole edge are also in Visit. A pending face
+   replacement uses the same deferred face path. A completed operation is a built row.
+ * Keys Q/W/E select Select (Pick in the editor), Move and Rotate. Plain A in the sketch
+   arms Arc outside shortcut(). Alt modifies snapping. Return and keypad Enter share
+   the finish route, Escape cancels or changes the active step, Backspace rewinds a chain
+   or deletes, Delete can ask, Shift-Delete deletes a part. F fits. Modified A/B/D/N/O/
+   S/Y/Z cover Select All, Rebuild, Duplicate, New/Open, Save, Redo and Undo. Shift with
+   modified Z redoes and with modified S requests Save As. These do not create extra
+   modeling tools. Navigation, display, immediate document/history edits, finish/cancel,
+   release, apply and answer buttons do not add unfinished states. Shape buttons lead to
+   Size, name, placement and material fields. The complete toolbar mapping follows.
+   convert   Command::Sketch(SketchCommand::Part(part_sketch::Action::Convert))
+   replace_edge   Command::Sketch(SketchCommand::Part(part_sketch::Action::Replace))
+   release_edge   Command::Sketch(SketchCommand::Part(part_sketch::Action::Release))
+   sketch_front   Command::Sketch(SketchCommand::New(Plane::Xy))
+   sketch_top   Command::Sketch(SketchCommand::New(Plane::Xz))
+   sketch_right   Command::Sketch(SketchCommand::New(Plane::Yz))
+   sketch_on_face   Command::Finish(Finish::SketchOnFace)
+   fillet   Command::Finish(Finish::Fillet)
+   chamfer   Command::Finish(Finish::Chamfer)
+   shell   Command::Finish(Finish::Shell)
+   hole   Command::Finish(Finish::Hole)
+   linear_pattern   Command::Pattern(patterns::PatternTool::Linear)
+   circular_pattern   Command::Pattern(patterns::PatternTool::Circular)
+   mirror   Command::Pattern(patterns::PatternTool::Mirror)
+   roll_back   Command::RollBack
+   roll_forward   Command::RollForward
+   add_plane   Command::Plane
+   remove_feature   Command::RemoveFeature
+   use_pick   Command::UsePick
+   edit_edges   Command::EditEdges
+   finish_edges   Command::FinishEdges
+   cancel_edges   Command::CancelEdges
+   take_away_lost   Command::TakeAwayLostEdge
+   edit_sketch   Command::Sketch(SketchCommand::Edit)
+   finish_sketch   Command::Sketch(SketchCommand::Finish)
+   sketch_line   Command::Sketch(SketchCommand::Tool(SketchTool::Line))
+   sketch_circle   Command::Sketch(SketchCommand::Tool(SketchTool::Circle))
+   sketch_arc   Command::Sketch(SketchCommand::Arc)
+   sketch_centreline   Command::Sketch(SketchCommand::Tool(SketchTool::Centreline))
+   sketch_path   Command::Sketch(SketchCommand::Tool(SketchTool::Path))
+   sketch_slot   Command::Sketch(SketchCommand::Tool(SketchTool::Slot))
+   sketch_mirror   Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Mirror))
+   sketch_row   Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Row))
+   sketch_ring   Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Ring))
+   sketch_offset   Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Offset))
+   sketch_fillet   Command::Sketch(SketchCommand::Fillet)
+   sketch_trim   Command::Sketch(SketchCommand::Tool(SketchTool::Trim))
+   sketch_point   Command::Sketch(SketchCommand::Tool(SketchTool::Point))
+   sketch_centre_rect   Command::Sketch(SketchCommand::Tool(SketchTool::CentreRectangle))
+   sketch_rectangle   Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))
+   sketch_pick   Command::Sketch(SketchCommand::Tool(SketchTool::Pick))
+   extrude   Command::Sketch(SketchCommand::Feature(Feature::Extrude))
+   extrude_cut   Command::Sketch(SketchCommand::Feature(Feature::Cut))
+   sweep   Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))
+   rib   Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))
+   loft   Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))
+   revolve   Command::Sketch(SketchCommand::Feature(Feature::Revolve))
+   revolve_cut   Command::Sketch(SketchCommand::Feature(Feature::RevolveCut))
+   sketch_extrude   Command::Sketch(SketchCommand::Feature(Feature::Extrude))
+   sketch_extrude_cut   Command::Sketch(SketchCommand::Feature(Feature::Cut))
+   sketch_revolve   Command::Sketch(SketchCommand::Feature(Feature::Revolve))
+   sketch_revolve_cut   Command::Sketch(SketchCommand::Feature(Feature::RevolveCut))
+   sketch_rib   Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))
+   sketch_hole   Command::Finish(Finish::Hole)
+   sketch_sweep   Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))
+   sketch_loft   Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))
+   new_doc   Command::Discard(Discard::New)
+   open_doc   Command::Discard(Discard::Open)
+   import_step   Command::Discard(Discard::Import)
+   save_doc   Command::Save
+   save_as   Command::SaveAs
+   export_stl   Command::ExportStl
+   export_step   Command::ExportStep
+   undo   Command::Undo
+   redo   Command::Redo
+   duplicate   Command::Duplicate
+   view_fit   Command::Fit
+   add_box   Command::Add(ShapeKind::Box)
+   add_cylinder   Command::Add(ShapeKind::Cylinder)
+   add_sphere   Command::Add(ShapeKind::Sphere)
+   add_cone   Command::Add(ShapeKind::Cone)
+   add_torus   Command::Add(ShapeKind::Torus)
+   combine_union   Command::Combine(CombineMode::Union)
+   combine_cut   Command::Combine(CombineMode::Cut)
+   combine_intersect   Command::Combine(CombineMode::Intersect)
+   tool_select   Command::Tool(Tool::Select)
+   tool_move   Command::Tool(Tool::Move)
+   tool_rotate   Command::Tool(Tool::Rotate)
+   tool_measure   Command::Tool(Tool::Measure)
+   view_front   Command::View(StandardView::Front)
+   view_back   Command::View(StandardView::Back)
+   view_top   Command::View(StandardView::Top)
+   view_bottom   Command::View(StandardView::Bottom)
+   view_right   Command::View(StandardView::Right)
+   view_left   Command::View(StandardView::Left)
+   view_iso   Command::View(StandardView::Isometric)
+   perspective   Command::Perspective
+   section_toggle   Command::Section
+
+Evidence and limits
+
+Three fresh controllers and private TempPlace paths per state, 786 runs. Each arm starts
+with matching serialized document and matching hand. The test reads actual native file
+bytes, reopens each of 777 writes and compares byte vectors. All six no-write Save rows
+lack any file on a new path. The three drag Return arms also write nothing. No existing
+file is truncated in this probe. Return/Escape deliver the text widget's own action
+when a field is being typed. Otherwise the real key is sent, including where ignored.
+For sketch drag Escape the test also supplies the viewport's return-to-origin and release.
+The comparison arms let the answer settle before Save. For a submission already under
+way, Return may simply give the answer time to arrive. The Save arm takes the file answer
+before draining outstanding features, one reproducible scheduling order. An already
+held close or Finish Edges still has priority over Save. This does not predict all
+possible races. The split cases run the display worker through the part's round. The
+ordinary fixtures drive a widget tree without a window, with built inputs as needed.
+Only the hidden runs below check the full display stack.
+
+Save button save_doc in actions.rs and logo/control S in commands::shortcut dispatch
+Command::Save via App::command. routes_to_save checks the mapping and clicks the real
+controller button and sends both KeyDown events on a Path, comparing file, hands and
+status. With text focus shortcut returns None. On a mouse press the field can blur first.
+dispatch_command ends unrelated visits, cancels questions and restores prior selection.
+execute_command calls commit_fields(None) for Finish, Use Pick, Pattern, Plane, Sections
+and sketch Feature. Save instead goes through file_command, save, save_to and write_document,
+which calls replies.rs commit_reply_field as a blur before taking the snapshot. An invalid
+direct field can return early with no queued continuation. In the mouse route blur has
+already reset the text and Save then silently writes the old value. The sketch Size box,
+copy controls and feature picker fields do not use the property reply path.
+
+Reading cells.txt
+
+Name | equality | Save/Return+Save/Escape+Save | represented/omission named/finish first
+| hands before -> after | full normalized status. Each status substitutes <file> for
+the test path. An arrow => separates a Save receipt and a later worker message. Built
+means byte-identical to the start, edit gives the FNV-1a fingerprint for review, and
+no-write records absence. Equality uses the bytes directly. Return and Escape columns
+are exclusive. Both means all three files match. Neither includes absence. A bare N
+in either announcement column includes no such event. The only first receipt is the
+held prior Return. Standalone Save adds Path first in the model and reports it second.
+
+Blue is the displayed selection, rows and body:part identify tool inputs and lit parts.
+Props identifies the row in Properties. Text tracks the typed widget even if now hidden.
+Only form, visit, Edges, edit controls and active picker names show an open form. An
+invisible leftover widget string is not recoverable work. The first flag compares the
+settled model to the file and also checks remaining sketch gestures, tool picks, typed
+sketch inputs, Hole drafts and drags. Ordinary highlights and view settings do not count.
+No-write is a gap. A visible warning has to name the omission. A build error, bare number
+error or drag position alone does not tell a designer what failed to reach the file.
+
+The ten neither rows
+  Line closable and arc-made save the prior sketch without any draft geometry. Return
+  closes an outline and Escape retains an open path.
+  Placing Hole and submitted Revolve save the earlier body. Both controls include the
+  finished new feature. The window can show “Saved <file>” then “Created Hole 1”.
+  Drag Move, Rotate and PointDrag refuse Save. So do a bad radius, a bad dimension
+  and Through All on a Union via direct Command::Save. None produces a file.
+Other high-impact rows
+  Both Linear spacing files match because Return only moves to Count. All three lose
+  the form by the time Save is done. At Count, Return would build the pattern.
+  The ready Fillet, Chamfer, Shell, Rib, Cut, Sweep, Loft, Mirror, Plane, Linear,
+  Use Pick and Edges rows can drop real work even when the first flag reads Y.
+  A name typed with two Edges lit survives while the extra edge goes away.
+  A rejected Hole centre at (45,0), sketch copy forms and constraints can stay in
+  hand under “Saved <file>”. A submitted Fillet, Cut, Sweep and two Circular patterns
+  also land after the earlier snapshot. Save can cancel the pending face/plane picks.
+  A finished Path segment before half an arc is saved with “Dropped the unfinished arc”.
+  The recorded rows below give the exact wording for each case.
+
+Working file, by code inspection only
+
+working_files.rs snapshot/key observes revision plus Drawing::recoverable_path. The
+worker takes Document::file_snapshot and calls finish_chain on a drawing clone. Line
+or Path with completed segments can therefore be present as an open path if accepted.
+No isolated first point, pending arc through-point, unconfirmed closure, raw text,
+picker/repair state, sketch pattern draft, rejected Hole location or pending worker
+result is serialized. Confirmed property edits and later accepted builds can enter a
+subsequent snapshot. Body Move/Rotate write live placements into the grouped document,
+so a timer can capture the in-progress pose, without the drag state. A sketch drag is
+a preview. saved_working_file rebases and queues a snapshot for a still-modified document
+or recoverable chain, otherwise retires the old copy. The timer is asynchronous and
+the working file is not a second copy of everything shown. No crash was run.
+
+Verification   /   savehand1   /   5219e373
+
+Offline release, CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4. Built solid tests with
+--no-run before the first run and built solid and solid-remote-client. The focused
+visit::tests::savehand:: run passed 3/3, with all 262 lines matching cells.txt.
+The combined --bin solid run passed 40/40 including the same three. Filters were
+visit::tests:: tests::deep_history_opens_through_the_window_controller_and_worker
+tests::temp_places:: tests::clocks:: tests::seam::. See recorded.txt and modules.txt.
+Development included two compile errors (Plane qualification and a bool match arm),
+failing fixture probes (support, removal of the only edge, a synchronous Extrude and
+an unchanged initial sphere radius among them) and deliberate comparisons against an
+empty record. Corrected the setups and recorded the complete table before replay.
+No old expectation changed. No full crate, demos, volumes, crash or fault reinsertion.
+
+Hidden release checks
+
+All windows used the Makepad remote on Metal (Apple M5 Max), MAKEPAD_HIDE_WINDOWS=1,
+private data and locks, and a local copy under this folder. The UI dumps, saved files
+and grabbed frames are alongside this document. Each check used ordinary Save with a
+path. No native file panel was used. Each app received remote quit and was checked gone.
+
+1. Panel("split"), edges.solid from a-split.solid.unchecked. Open Fillet 1, Edges, click
+   the 8 mm piece. The bar says “It takes the place of the edge that had split in Fillet 1.”
+   Picked shows “1 edge, 8 mm in all”. Clicking Save closes the panel and clears that
+   highlight. The failed row is selected, with “1 edge” and the Edges button again.
+   cmp against the source is identical. The entire final bar reads
+   “Saved <file>. Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 1 / top) has split. The
+   saved pick needs a replacement. Showing Cut 1”. See edges-before and edges-after.
+
+2. Field/Toolbar("sphere"), round.solid. Enter radius 2 and save, then append 5 without
+   Return. Clicking Save leaves 25 in the field, changes only radius from 2.0 to 25.0
+   against round-original.solid and says “Saved <file>”. A further minus sign as the
+   entire entry is silently reset to 25 on toolbar Save. See round-before, round-after,
+   invalid-settled. The invalid numeric comparison in the table uses the Fillet field.
+   Also repeated 2 to 25 on Fillet 1 in radius.solid from a-22piece.solid.unchecked.
+   Cmd-S while focused left “Selected Fillet 1”, the text 25 and file radius 2.
+   Toolbar Save kept the text 25, changed only radius on disk and eventually reported
+   “Saved <file>. Fillet 1 failed. The face of Extrude 1 is 10 mm wide beside this edge.
+   A 25 mm fillet needs 25 mm. Showing Cut 1”. See radius-key and radius-settled.
+   The simple fixture in Field("radius") does not have that display failure.
+
+3. Form(Linear, "value"), pattern.solid from a-22piece.solid.unchecked. Click Linear
+   Pattern then Fillet 1. Enter 65 in Spacing, Count still 3. Clicking Save says
+   “Saved <file>”. The form and pick vanish. “Nothing selected. Add a shape from the
+   toolbar, or click one to select it.” cmp against the source is identical. See
+   pattern-before and pattern-after. The test uses a box for the same picker.
+
+Extra control. Draw(Path, "segment"), short.solid, new Front sketch, Path, two clicks
+and Cmd-S outside text. “Saved <file>. Path added: 1 horizontal”. One horizontal line
+is on disk and the chain has ended. Compare the table's held Return case, which really
+does read “Path added: 1 horizontal. Saved <file>”. See short-after.
+
+Counts from the recorded rows
+
+class total Return Escape both neither gap said receipt none ended edited
+Drag 3 0 0 0 3 3 0 0 3 0 0
+Draw 50 7 5 36 2 31 24 1 0 0 6
+Field 21 17 0 1 3 4 0 0 3 1 17
+Form 51 0 23 27 1 3 0 0 0 51 0
+Panel 21 0 4 17 0 1 0 0 0 7 0
+Pick 56 0 11 45 0 39 0 0 0 0 0
+Submitted 7 0 5 1 1 4 0 0 0 7 1
+Toolbar 4 2 0 2 0 0 0 0 0 1 2
+Total 262 26 55 171 10 85 24 1 6 114 26
+Visit 49 0 7 42 0 0 0 0 0 47 0
+
+Changed rows by law. Same includes an already adequate warning. Pending means busy.
+
+Law A     Law B     State
+same      same      Pick(Part(Convert), "empty")
+warn      warn      Pick(Part(Convert), "source")
+warn      warn      Pick(Part(Replace), "waiting")
+same      same      Draw(Line, "empty")
+same      same      Draw(Line, "first")
+warn      warn      Draw(Line, "size-first")
+same      same      Draw(Line, "typed")
+same      same      Draw(Line, "invalid")
+same      same      Draw(Line, "segment")
+finish    same      Draw(Line, "closable")
+finish    same      Draw(Line, "typed-close")
+same      same      Draw(Line, "tangent")
+finish    same      Draw(Line, "arc-made")
+same      same      Draw(Circle, "empty")
+same      same      Draw(Circle, "first")
+warn      warn      Draw(Circle, "size-first")
+finish    same      Draw(Circle, "typed")
+same      same      Draw(Line, "arc")
+same      same      Draw(Line, "arc-end")
+same      same      Draw(Line, "arc-through")
+same      same      Draw(Centreline, "empty")
+same      same      Draw(Centreline, "first")
+same      same      Draw(Path, "empty")
+same      same      Draw(Path, "first")
+order     keep      Draw(Path, "segment")
+same      same      Draw(Path, "arc-end")
+same      same      Draw(Path, "arc-through")
+order     keep      Draw(Path, "arc-made")
+order     keep      Draw(Path, "partial-arc")
+same      same      Draw(Path, "refused")
+order     keep      Draw(Path, "busy")
+same      same      Draw(Path, "held")
+order     keep      Draw(Path, "tangent")
+same      same      Draw(Slot, "empty")
+same      same      Draw(Slot, "first")
+same      same      Draw(Slot, "centres")
+warn      warn      Draw(Slot, "size-first")
+finish    same      Draw(Slot, "typed")
+same      same      Pick(Copy(Mirror), "empty")
+warn      warn      Pick(Copy(Mirror), "one")
+finish    warn      Pick(Copy(Mirror), "ready")
+same      same      Pick(Copy(Row), "empty")
+warn      warn      Pick(Copy(Row), "count-first")
+finish    warn      Pick(Copy(Row), "ready")
+finish    warn      Pick(Copy(Row), "selected")
+warn      warn      Pick(Copy(Row), "count")
+warn      warn      Pick(Copy(Row), "spacing")
+finish    warn      Pick(Copy(Row), "direction")
+warn      warn      Pick(Copy(Row), "grid-count")
+finish    warn      Pick(Copy(Row), "grid")
+same      same      Pick(Copy(Row), "reopen")
+finish    warn      Pick(Copy(Row), "edit")
+same      same      Pick(Copy(Ring), "empty")
+warn      warn      Pick(Copy(Ring), "count-first")
+warn      warn      Pick(Copy(Ring), "one")
+warn      warn      Pick(Copy(Ring), "centre")
+finish    warn      Pick(Copy(Ring), "ready")
+finish    warn      Pick(Copy(Ring), "selected")
+finish    warn      Pick(Copy(Ring), "count")
+same      same      Pick(Copy(Ring), "reopen")
+finish    warn      Pick(Copy(Ring), "edit")
+same      same      Pick(Copy(Offset), "empty")
+warn      warn      Pick(Copy(Offset), "size")
+warn      warn      Pick(Copy(Offset), "one")
+warn      warn      Pick(Copy(Offset), "selected")
+finish    warn      Pick(Copy(Offset), "typed")
+same      same      Pick(Fillet, "empty")
+warn      warn      Pick(Fillet, "size")
+same      same      Draw(Trim, "empty")
+same      same      Draw(Point, "empty")
+same      same      Draw(CentreRectangle, "empty")
+same      same      Draw(CentreRectangle, "first")
+warn      warn      Draw(CentreRectangle, "size-first")
+finish    same      Draw(CentreRectangle, "typed")
+same      same      Draw(Rectangle, "empty")
+same      same      Draw(Rectangle, "first")
+warn      warn      Draw(Rectangle, "size-first")
+finish    same      Draw(Rectangle, "typed")
+same      same      Draw(Pick, "empty")
+same      same      Draw(Pick, "selected")
+warn      warn      Draw(Pick, "size")
+same      same      Panel("select")
+same      same      Panel("move")
+drag      drag      Drag(Move)
+same      same      Panel("rotate")
+drag      drag      Drag(Rotate)
+same      same      Panel("measure")
+same      same      Panel("measure-one")
+same      same      Panel("measure-two")
+same      same      Panel("section")
+keep      keep      Panel("section-face")
+same      same      Panel("section-value")
+same      same      Panel("section-drag")
+keep      keep      Panel("delete")
+same      same      Pick(Constrain(Horizontal), "empty")
+warn      warn      Pick(Constrain(Horizontal), "point")
+same      same      Pick(Constrain(Vertical), "empty")
+warn      warn      Pick(Constrain(Vertical), "point")
+same      same      Pick(Constrain(Parallel), "empty")
+warn      warn      Pick(Constrain(Parallel), "one")
+same      same      Pick(Constrain(Perpendicular), "empty")
+warn      warn      Pick(Constrain(Perpendicular), "one")
+same      same      Pick(Constrain(Tangent), "empty")
+warn      warn      Pick(Constrain(Tangent), "one")
+warn      warn      Pick(Constrain(Tangent), "round")
+warn      warn      Pick(Constrain(Tangent), "point")
+warn      warn      Pick(Constrain(Tangent), "point-line")
+same      same      Pick(Constrain(Equal), "empty")
+warn      warn      Pick(Constrain(Equal), "one")
+warn      warn      Pick(Constrain(Equal), "round")
+same      same      Pick(Constrain(Coincident), "empty")
+warn      warn      Pick(Constrain(Coincident), "point")
+warn      warn      Pick(Constrain(Coincident), "one")
+same      same      Pick(Constrain(Fix), "empty")
+same      same      Draw(Dimension, "empty")
+warn      warn      Draw(Dimension, "first")
+same      same      Pick(Constrain(Midpoint), "empty")
+warn      warn      Pick(Constrain(Midpoint), "point")
+warn      warn      Pick(Constrain(Midpoint), "one")
+keep      keep      Visit(Fillet, Nothing)
+finish    keep      Visit(Fillet, FirstPick)
+keep      keep      Visit(Fillet, Refused)
+pending   pending   Visit(Fillet, Building)
+same      same      Visit(Fillet, WorkerRefused)
+keep      keep      Form(Fillet, "control")
+finish    keep      Form(Fillet, "body")
+keep      keep      Form(Fillet, "value-first")
+finish    keep      Form(Fillet, "value")
+finish    keep      Form(Fillet, "two")
+keep      keep      Form(Fillet, "invalid")
+keep      keep      Visit(Chamfer, Nothing)
+finish    keep      Visit(Chamfer, FirstPick)
+keep      keep      Visit(Chamfer, Refused)
+keep      keep      Form(Chamfer, "control")
+finish    keep      Form(Chamfer, "body")
+keep      keep      Form(Chamfer, "value-first")
+finish    keep      Form(Chamfer, "value")
+finish    keep      Form(Chamfer, "two")
+keep      keep      Form(Chamfer, "invalid")
+keep      keep      Visit(Shell, Nothing)
+finish    keep      Visit(Shell, FirstPick)
+keep      keep      Visit(Shell, Refused)
+keep      keep      Form(Shell, "control")
+keep      keep      Form(Shell, "body")
+keep      keep      Form(Shell, "value-first")
+finish    keep      Form(Shell, "value")
+finish    keep      Form(Shell, "two")
+keep      keep      Visit(Hole, Nothing)
+keep      keep      Visit(Hole, FirstPick)
+keep      keep      Visit(Hole, Refused)
+keep      keep      Form(Hole, "body")
+keep      keep      Form(Hole, "in-sketch")
+pending   pending   Form(Hole, "placing")
+keep      keep      Visit(Mirror, Nothing)
+keep      keep      Visit(Mirror, FirstPick)
+keep      keep      Visit(Mirror, Question)
+keep      keep      Form(Mirror, "control")
+keep      keep      Form(Mirror, "value-first")
+finish    keep      Form(Mirror, "value")
+finish    keep      Form(Mirror, "plane")
+keep      keep      Visit(Linear, Nothing)
+finish    keep      Visit(Linear, FirstPick)
+keep      keep      Form(Linear, "value-first")
+keep      keep      Form(Linear, "value")
+finish    keep      Form(Linear, "count")
+finish    keep      Form(Linear, "axis")
+finish    keep      Form(Linear, "axis-count")
+keep      keep      Visit(Circular, Nothing)
+keep      keep      Visit(Circular, FirstPick)
+keep      keep      Visit(Circular, Question)
+keep      keep      Form(Circular, "value-first")
+keep      keep      Form(Circular, "value")
+keep      keep      Form(Circular, "count")
+pending   pending   Form(Circular, "axis")
+pending   pending   Form(Circular, "axis-count")
+keep      keep      Visit(Rib, Nothing)
+keep      keep      Visit(Rib, FirstPick)
+keep      keep      Form(Rib, "control")
+keep      keep      Form(Rib, "value-first")
+keep      keep      Form(Rib, "body")
+finish    keep      Form(Rib, "ready")
+finish    keep      Form(Rib, "value")
+keep      keep      Visit(Cut, Nothing)
+keep      keep      Visit(Cut, FirstPick)
+keep      keep      Form(Cut, "control")
+keep      keep      Form(Cut, "value-first")
+keep      keep      Form(Cut, "body")
+finish    keep      Form(Cut, "ready")
+finish    keep      Form(Cut, "value")
+keep      keep      Visit(Revolve, Nothing)
+keep      keep      Visit(Revolve, Refused)
+keep      keep      Visit(Revolve, Question)
+keep      keep      Visit(RevolveCut, Nothing)
+keep      keep      Visit(RevolveCut, Refused)
+keep      keep      Visit(RevolveCut, Question)
+pending   pending   Visit(RevolveCut, Building)
+same      same      Visit(RevolveCut, WorkerRefused)
+keep      keep      Visit(Sweep, Nothing)
+keep      keep      Visit(Sweep, FirstPick)
+finish    keep      Form(Sweep, "ready")
+keep      keep      Form(Sweep, "in-sketch")
+finish    keep      Form(Sweep, "ready-in-sketch")
+keep      keep      Visit(Loft, Nothing)
+keep      keep      Visit(Loft, FirstPick)
+finish    keep      Form(Loft, "ready")
+keep      keep      Form(Loft, "in-sketch")
+finish    keep      Form(Loft, "ready-in-sketch")
+keep      keep      Visit(Plane, Nothing)
+keep      keep      Visit(Plane, Refused)
+finish    keep      Visit(Plane, Question)
+keep      keep      Form(Plane, "control")
+keep      keep      Visit(UsePick, Nothing)
+pending   pending   Visit(UsePick, FirstPick)
+keep      keep      Visit(Edges, Nothing)
+finish    keep      Visit(Edges, FirstPick)
+keep      keep      Visit(HoleEdges, Nothing)
+keep      keep      Visit(HoleEdges, FirstPick)
+keep      keep      Visit(HoleEdges, Refused)
+pending   pending   Visit(HoleEdges, Building)
+drag      drag      PointDrag
+keep      keep      Panel("preselected-axis")
+keep      keep      Panel("preselected-plane")
+keep      keep      Panel("discard")
+finish    keep      Panel("remove-edge")
+keep      keep      Panel("up-to-face")
+finish    keep      Panel("use-edges")
+finish    keep      Panel("split")
+finish    keep      Panel("take-away")
+keep      keep      Panel("inspect")
+warn      warn      Panel("hole-draft")
+finish    keep      Field("sphere")
+finish    keep      Field("radius")
+keep      keep      Field("bad-radius")
+finish    keep      Field("name")
+finish    keep      Field("part-name")
+finish    keep      Field("position")
+finish    keep      Field("rotation")
+finish    keep      Field("density")
+finish    keep      Field("driving")
+keep      keep      Field("axis-place")
+finish    keep      Field("axis")
+finish    keep      Field("round")
+finish    keep      Field("large-dimension")
+finish    keep      Field("through")
+keep      keep      Field("end")
+finish    keep      Field("outline")
+finish    keep      Field("point")
+finish    keep      Field("dimension")
+keep      keep      Field("bad-dimension")
+finish    keep      Field("hole-x")
+finish    keep      Field("edges-name")
+finish    keep      Toolbar("sphere")
+keep      keep      Toolbar("bad-radius")
+keep      keep      Toolbar("bad-dimension")
+finish    keep      Toolbar("edges-name")
+pending   pending   Submitted("fillet")
+same      same      Submitted("edges")
+pending   pending   Submitted("cut")
+pending   pending   Submitted("revolve")
+pending   pending   Submitted("sweep")
+pending   pending   Submitted("plane")
+pending   pending   Submitted("face")
+
+Full recorded inventory, in dispatch order
+
+Pick(Part(Convert), "empty") | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] sk2=Pick corners=0 end=None size="" Convert -> Select props=2 blue=[(2, false)] rows=[2] sk2=Pick corners=0 end=None size="" Convert | Saved <file>
+Pick(Part(Convert), "source") | both | built/built/built | N/N/N | Select props=2 blue=[(2, false)] rows=[2] sk2=Pick corners=0 end=None size="" sources=1 -> Select props=2 blue=[(2, false)] rows=[2] sk2=Pick corners=0 end=None size="" sources=1 | Saved <file>
+Pick(Part(Replace), "waiting") | both | built/built/built | N/N/N | Select props=2 blue=[(2, false)] rows=[2] sk2=Pick corners=0 end=None size="" reference? lit=[Curve(1)] -> Select props=2 blue=[(2, false)] rows=[2] sk2=Pick corners=0 end=None size="" reference? lit=[Curve(1)] | Saved <file>
+Draw(Line, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=0 end=None size="" | Saved <file>
+Draw(Line, "first") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="" | Saved <file>. The unfinished outline was not saved. Add a segment or press Escape to drop it.
+Draw(Line, "size-first") | both | built/built/built | N/N/N | Select props=1 text="15 45" blue=[(1, false)] rows=[1] sk1=Line corners=0 end=None size="15 45" -> Select props=1 text="15 45" blue=[(1, false)] rows=[1] sk1=Line corners=0 end=None size="15 45" | Saved <file>
+Draw(Line, "typed") | both | built/built/built | N/Y/N | Select props=1 text="15 45" blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="15 45" -> Select props=1 text="15 45" blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="15 45" | Saved <file>. The unfinished outline was not saved. Add a segment or press Escape to drop it.
+Draw(Line, "invalid") | both | built/built/built | N/Y/N | Select props=1 text="-" blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="-" -> Select props=1 text="-" blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="-" | Saved <file>. The unfinished outline was not saved. Add a segment or press Escape to drop it.
+Draw(Line, "segment") | Return | built/built/edit-815866f26a555a7a | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=2 end=Some([30.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=2 end=Some([30.0, 10.0]) size="" | Saved <file>. The unfinished outline was not saved. Close it or press Escape to keep an open path.
+Draw(Line, "closable") | neither | built/edit-2a3271883ceab09b/edit-53e15b79692a61f7 | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=3 end=Some([30.0, 25.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=3 end=Some([30.0, 25.0]) size="" | Saved <file>. The unfinished outline was not saved. Close it or press Escape to keep an open path.
+Draw(Line, "typed-close") | Escape | built/edit-2a3271883ceab09b/built | N/Y/N | Select props=1 text="25 216.86989764584402" blue=[(1, false)] rows=[1] sk1=Line corners=3 end=Some([30.0, 25.0]) size="25 216.86989764584402" -> Select props=1 text="25 216.86989764584402" blue=[(1, false)] rows=[1] sk1=Line corners=3 end=Some([30.0, 25.0]) size="25 216.86989764584402" | Saved <file>. The unfinished outline was not saved. Close it or press Escape to keep an open path.
+Draw(Line, "tangent") | Return | built/built/edit-815866f26a555a7a | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=2 end=Some([30.0, 10.0]) size="" Arc tangent to Line 1: click its end -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=2 end=Some([30.0, 10.0]) size="" Arc tangent to Line 1: click its end | Saved <file>. The unfinished outline was not saved. Close it or press Escape to keep an open path.
+Draw(Line, "arc-made") | neither | built/edit-25ee10853bfe81c1/edit-b5f01a91ac7a9de9 | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=2 end=Some([30.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=2 end=Some([30.0, 10.0]) size="" | Saved <file>. The unfinished outline was not saved. Close it or press Escape to keep an open path.
+Draw(Circle, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Circle corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Circle corners=0 end=None size="" | Saved <file>
+Draw(Circle, "first") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Circle corners=1 end=Some([10.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Circle corners=1 end=Some([10.0, 10.0]) size="" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Circle, "size-first") | both | built/built/built | N/N/N | Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Circle corners=0 end=None size="6" -> Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Circle corners=0 end=None size="6" | Saved <file>
+Draw(Circle, "typed") | Escape | built/edit-7cbb9677ed7b4fd6/built | N/Y/N | Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Circle corners=1 end=Some([10.0, 10.0]) size="6" -> Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Circle corners=1 end=Some([10.0, 10.0]) size="6" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Line, "arc") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=0 end=None size="" Arc: click the start (three-point arc) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=0 end=None size="" Arc: click the start (three-point arc) | Saved <file>
+Draw(Line, "arc-end") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="" Arc: click the end (three-point arc) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="" Arc: click the end (three-point arc) | Saved <file>. The unfinished outline was not saved. Add a segment or press Escape to drop it.
+Draw(Line, "arc-through") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="" Arc: click a point on the arc -> Select props=1 blue=[(1, false)] rows=[1] sk1=Line corners=1 end=Some([10.0, 10.0]) size="" Arc: click a point on the arc | Saved <file>. The unfinished outline was not saved. Add a segment or press Escape to drop it.
+Draw(Centreline, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Centreline corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Centreline corners=0 end=None size="" | Saved <file>
+Draw(Centreline, "first") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Centreline corners=1 end=Some([10.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Centreline corners=1 end=Some([10.0, 10.0]) size="" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Path, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" | Saved <file>
+Draw(Path, "first") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=1 end=Some([10.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=1 end=Some([10.0, 10.0]) size="" | Saved <file>. The unfinished path was not saved. Add a segment or press Escape to drop it.
+Draw(Path, "segment") | Return | edit-815866f26a555a7a/edit-815866f26a555a7a/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=2 end=Some([30.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" | Saved <file>. Path added: 1 horizontal
+Draw(Path, "arc-end") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=1 end=Some([10.0, 10.0]) size="" Arc: click the end -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=1 end=Some([10.0, 10.0]) size="" Arc: click the end | Saved <file>. The unfinished path was not saved. Add a segment or press Escape to drop it.
+Draw(Path, "arc-through") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=1 end=Some([10.0, 10.0]) size="" Arc: click a point on the arc -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=1 end=Some([10.0, 10.0]) size="" Arc: click a point on the arc | Saved <file>. The unfinished path was not saved. Add a segment or press Escape to drop it.
+Draw(Path, "arc-made") | Return | edit-b5f01a91ac7a9de9/edit-b5f01a91ac7a9de9/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=2 end=Some([30.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" | Saved <file>. Path added
+Draw(Path, "partial-arc") | Return | edit-815866f26a555a7a/edit-815866f26a555a7a/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=2 end=Some([30.0, 10.0]) size="" Arc: click a point on the arc -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" | Saved <file>. Path added: 1 horizontal. Dropped the unfinished arc
+Draw(Path, "refused") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=2 end=Some([30.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=2 end=Some([30.0, 10.0]) size="" | Saved <file>. The path was not saved. No sketch ids left.
+Draw(Path, "busy") | Return | edit-6b05827509a7a1f5/edit-6b05827509a7a1f5/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=2 end=Some([30.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" | Saved <file>. Path added: 1 horizontal
+Draw(Path, "held") | both | edit-6b05827509a7a1f5/edit-6b05827509a7a1f5/edit-6b05827509a7a1f5 | Y/N/Y | Select props=1 blue=[(1, false)] rows=[1] held sk1=Path corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" | Path added: 1 horizontal. Saved <file>
+Draw(Path, "tangent") | Return | edit-815866f26a555a7a/edit-815866f26a555a7a/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=2 end=Some([30.0, 10.0]) size="" Arc: click the end -> Select props=1 blue=[(1, false)] rows=[1] sk1=Path corners=0 end=None size="" | Saved <file>. Path added: 1 horizontal
+Draw(Slot, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Slot corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Slot corners=0 end=None size="" | Saved <file>
+Draw(Slot, "first") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Slot corners=1 end=Some([10.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Slot corners=1 end=Some([10.0, 10.0]) size="" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Slot, "centres") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Slot corners=2 end=Some([30.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Slot corners=2 end=Some([30.0, 10.0]) size="" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Slot, "size-first") | both | built/built/built | N/N/N | Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Slot corners=0 end=None size="6" -> Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Slot corners=0 end=None size="6" | Saved <file>
+Draw(Slot, "typed") | Escape | built/edit-9270a5848f034f3e/built | N/Y/N | Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Slot corners=2 end=Some([30.0, 10.0]) size="6" -> Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Slot corners=2 end=Some([30.0, 10.0]) size="6" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Pick(Copy(Mirror), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Mirror) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Mirror) | Saved <file>
+Pick(Copy(Mirror), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Mirror) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Mirror) | Saved <file>
+Pick(Copy(Mirror), "ready") | Escape | built/edit-14b5b047d88f7a37/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Curve(2)] Copy(Mirror) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Curve(2)] Copy(Mirror) | Saved <file>
+Pick(Copy(Row), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Row) copy=Row Sketch Row=["2", "10", "X"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Row) copy=Row Sketch Row=["2", "10", "X"] | Saved <file>
+Pick(Copy(Row), "count-first") | both | built/built/built | N/N/N | Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Row) copy=Row Sketch Row=["5", "10", "X"] -> Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Row) copy=Row Sketch Row=["5", "10", "X"] | Saved <file>
+Pick(Copy(Row), "ready") | Escape | built/edit-8d5968858c0ead07/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "X"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "X"] | Saved <file>
+Pick(Copy(Row), "selected") | Escape | built/edit-8d5968858c0ead07/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] copy=Row Sketch Row=["2", "10", "X"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] copy=Row Sketch Row=["2", "10", "X"] | Saved <file>
+Pick(Copy(Row), "count") | both | built/built/built | N/N/N | Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["5", "10", "X"] -> Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["5", "10", "X"] | Saved <file>
+Pick(Copy(Row), "spacing") | both | built/built/built | N/N/N | Select props=1 text="25" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "25", "X"] -> Select props=1 text="25" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "25", "X"] | Saved <file>
+Pick(Copy(Row), "direction") | Escape | built/edit-9abc0b17cd3e6ad6/built | N/N/N | Select props=1 text="Y" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "Y"] -> Select props=1 text="Y" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "Y"] | Saved <file>
+Pick(Copy(Row), "grid-count") | both | built/built/built | N/N/N | Select props=1 text="4" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "X", "4", "10"] -> Select props=1 text="4" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "X", "4", "10"] | Saved <file>
+Pick(Copy(Row), "grid") | Escape | built/edit-6e93dd3c229c64b9/built | N/N/N | Select props=1 text="14" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "X", "2", "14"] -> Select props=1 text="14" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Row) copy=Row Sketch Row=["2", "10", "X", "2", "14"] | Saved <file>
+Pick(Copy(Row), "reopen") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Row=["2", "10", "X"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Row=["2", "10", "X"] | Saved <file>
+Pick(Copy(Row), "edit") | Escape | built/edit-a03fa1ba6ac97490/built | N/N/N | Select props=1 text="15" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Row=["2", "15", "X"] -> Select props=1 text="15" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Row=["2", "15", "X"] | Saved <file>
+Pick(Copy(Ring), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Ring) copy=Ring Sketch Ring=["4"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Ring) copy=Ring Sketch Ring=["4"] | Saved <file>
+Pick(Copy(Ring), "count-first") | both | built/built/built | N/N/N | Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Ring) copy=Ring Sketch Ring=["5"] -> Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Ring) copy=Ring Sketch Ring=["5"] | Saved <file>
+Pick(Copy(Ring), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Ring) copy=Ring Sketch Ring=["4"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Ring) copy=Ring Sketch Ring=["4"] | Saved <file>
+Pick(Copy(Ring), "centre") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Datum(Origin)] Copy(Ring) copy=Ring Sketch Ring=["4"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Datum(Origin)] Copy(Ring) copy=Ring Sketch Ring=["4"] | Saved <file>
+Pick(Copy(Ring), "ready") | Escape | built/edit-0f794d953f6f6a7d/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Datum(Origin)] Copy(Ring) copy=Ring Sketch Ring=["4"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Datum(Origin)] Copy(Ring) copy=Ring Sketch Ring=["4"] | Saved <file>
+Pick(Copy(Ring), "selected") | Escape | built/edit-0f794d953f6f6a7d/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Datum(Origin)] copy=Ring Sketch Ring=["4"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Datum(Origin)] copy=Ring Sketch Ring=["4"] | Saved <file>
+Pick(Copy(Ring), "count") | Escape | built/edit-451249ec8afda829/built | N/N/N | Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Datum(Origin)] Copy(Ring) copy=Ring Sketch Ring=["5"] -> Select props=1 text="5" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1), Datum(Origin)] Copy(Ring) copy=Ring Sketch Ring=["5"] | Saved <file>
+Pick(Copy(Ring), "reopen") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Ring=["4"] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Ring=["4"] | Saved <file>
+Pick(Copy(Ring), "edit") | Escape | built/edit-a588050f553871af/built | N/N/N | Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Ring=["6"] -> Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Edit Sketch Ring=["6"] | Saved <file>
+Pick(Copy(Offset), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Offset) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Copy(Offset) | Saved <file>
+Pick(Copy(Offset), "size") | both | built/built/built | N/N/N | Select props=1 text="3" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="3" Copy(Offset) -> Select props=1 text="3" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="3" Copy(Offset) | Saved <file>
+Pick(Copy(Offset), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Offset) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Copy(Offset) | Saved <file>
+Pick(Copy(Offset), "selected") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] copy=Offset -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] copy=Offset | Saved <file>
+Pick(Copy(Offset), "typed") | Escape | built/edit-b4d0fa394bdd6fe8/built | N/N/N | Select props=1 text="3" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="3" lit=[Curve(1)] Copy(Offset) -> Select props=1 text="3" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="3" lit=[Curve(1)] Copy(Offset) | Saved <file>
+Pick(Fillet, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Fillet -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Fillet | Saved <file>
+Pick(Fillet, "size") | both | built/built/built | N/N/N | Select props=1 text="3" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="3" Fillet -> Select props=1 text="3" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="3" Fillet | Saved <file>
+Draw(Trim, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Trim corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Trim corners=0 end=None size="" | Saved <file>
+Draw(Point, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Point corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Point corners=0 end=None size="" | Saved <file>
+Draw(CentreRectangle, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=0 end=None size="" | Saved <file>
+Draw(CentreRectangle, "first") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=1 end=Some([10.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=1 end=Some([10.0, 10.0]) size="" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(CentreRectangle, "size-first") | both | built/built/built | N/N/N | Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=0 end=None size="15 12" -> Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=0 end=None size="15 12" | Saved <file>
+Draw(CentreRectangle, "typed") | Escape | built/edit-8f19cd247ccf6306/built | N/Y/N | Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=1 end=Some([10.0, 10.0]) size="15 12" -> Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=CentreRectangle corners=1 end=Some([10.0, 10.0]) size="15 12" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Rectangle, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Rectangle corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Rectangle corners=0 end=None size="" | Saved <file>
+Draw(Rectangle, "first") | both | built/built/built | N/Y/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Rectangle corners=1 end=Some([10.0, 10.0]) size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Rectangle corners=1 end=Some([10.0, 10.0]) size="" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Rectangle, "size-first") | both | built/built/built | N/N/N | Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=Rectangle corners=0 end=None size="15 12" -> Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=Rectangle corners=0 end=None size="15 12" | Saved <file>
+Draw(Rectangle, "typed") | Escape | built/edit-139f5e2f66d74405/built | N/Y/N | Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=Rectangle corners=1 end=Some([10.0, 10.0]) size="15 12" -> Select props=1 text="15 12" blue=[(1, false)] rows=[1] sk1=Rectangle corners=1 end=Some([10.0, 10.0]) size="15 12" | Saved <file>. The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+Draw(Pick, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" | Saved <file>
+Draw(Pick, "selected") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] | Saved <file>
+Draw(Pick, "size") | both | built/built/built | N/N/N | Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="6" -> Select props=1 text="6" blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="6" | Saved <file>
+Panel("select") | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Panel("move") | both | built/built/built | Y/N/N | Move props=2 blue=[(2, false)] rows=[2] -> Move props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Drag(Move) | neither | no-write/no-write/edit-cbb75f206b6a5559 | N/N/N | Move props=1 at=[5.0, 10.0, 0.0] rotation=[0.0, 0.0, 0.0] blue=[(1, false)] rows=[1] drag -> Move props=1 at=[5.0, 10.0, 0.0] rotation=[0.0, 0.0, 0.0] blue=[(1, false)] rows=[1] drag | Move 5, 0, 0 mm
+Panel("rotate") | both | built/built/built | Y/N/N | Rotate props=2 blue=[(2, false)] rows=[2] -> Rotate props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Drag(Rotate) | neither | no-write/no-write/edit-cbb75f206b6a5559 | N/N/N | Rotate props=1 at=[0.0, 10.0, 0.0] rotation=[0.0, 32.0, 0.0] blue=[(1, false)] rows=[1] drag -> Rotate props=1 at=[0.0, 10.0, 0.0] rotation=[0.0, 32.0, 0.0] blue=[(1, false)] rows=[1] drag | Rotate 32 degrees about Y
+Panel("measure") | both | built/built/built | Y/N/N | Measure Pick the first point to measure -> Measure Pick the first point to measure | Saved <file>
+Panel("measure-one") | both | built/built/built | Y/N/N | Measure Pick the second point to measure -> Measure Pick the second point to measure | Saved <file>
+Panel("measure-two") | both | built/built/built | Y/N/N | Measure the top of Box 1 to the right of Box 1: 0 mm. Face angle 90° -> Measure the top of Box 1 to the right of Box 1: 0 mm. Face angle 90° | Saved <file>
+Panel("section") | both | built/built/built | Y/N/N | Select section=0 -> Select section=0 | Saved <file>
+Panel("section-face") | both | built/built/built | Y/N/N | Select section? -> Select section=0 | Saved <file>
+Panel("section-value") | both | built/built/built | Y/N/N | Select text="7" section=7 -> Select text="7" section=7 | Saved <file>
+Panel("section-drag") | both | built/built/built | Y/N/N | Select section=4 -> Select section=4 | Saved <file>
+Panel("delete") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] delete? -> Select props=1 blue=[(1, false)] rows=[1] | Saved <file>
+Pick(Constrain(Horizontal), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Horizontal) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Horizontal) | Saved <file>
+Pick(Constrain(Horizontal), "point") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Horizontal) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Horizontal) | Saved <file>
+Pick(Constrain(Vertical), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Vertical) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Vertical) | Saved <file>
+Pick(Constrain(Vertical), "point") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Vertical) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Vertical) | Saved <file>
+Pick(Constrain(Parallel), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Parallel) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Parallel) | Saved <file>
+Pick(Constrain(Parallel), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Parallel) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Parallel) | Saved <file>
+Pick(Constrain(Perpendicular), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Perpendicular) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Perpendicular) | Saved <file>
+Pick(Constrain(Perpendicular), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Perpendicular) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Perpendicular) | Saved <file>
+Pick(Constrain(Tangent), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Tangent) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Tangent) | Saved <file>
+Pick(Constrain(Tangent), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Tangent) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Tangent) | Saved <file>
+Pick(Constrain(Tangent), "round") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Relation(Tangent) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Relation(Tangent) | Saved <file>
+Pick(Constrain(Tangent), "point") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Tangent) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Tangent) | Saved <file>
+Pick(Constrain(Tangent), "point-line") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2), Curve(2)] Relation(Tangent) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2), Curve(2)] Relation(Tangent) | Saved <file>
+Pick(Constrain(Equal), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Equal) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Equal) | Saved <file>
+Pick(Constrain(Equal), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Equal) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Equal) | Saved <file>
+Pick(Constrain(Equal), "round") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Relation(Equal) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(1)] Relation(Equal) | Saved <file>
+Pick(Constrain(Coincident), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Coincident) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Coincident) | Saved <file>
+Pick(Constrain(Coincident), "point") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Coincident) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Coincident) | Saved <file>
+Pick(Constrain(Coincident), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Coincident) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Coincident) | Saved <file>
+Pick(Constrain(Fix), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Fix) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Fix) | Saved <file>
+Draw(Dimension, "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Dimension corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Dimension corners=0 end=None size="" | Saved <file>
+Draw(Dimension, "first") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Dimension corners=0 end=None size="" lit=[Point(1)] -> Select props=1 blue=[(1, false)] rows=[1] sk1=Dimension corners=0 end=None size="" lit=[Point(1)] | Saved <file>
+Pick(Constrain(Midpoint), "empty") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Midpoint) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" Relation(Midpoint) | Saved <file>
+Pick(Constrain(Midpoint), "point") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Midpoint) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Point(2)] Relation(Midpoint) | Saved <file>
+Pick(Constrain(Midpoint), "one") | both | built/built/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Midpoint) -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" lit=[Curve(2)] Relation(Midpoint) | Saved <file>
+Visit(Fillet, Nothing) | both | built/built/built | Y/N/N | Select Fillet form="2"/"" visit -> Select | Saved <file>
+Visit(Fillet, FirstPick) | Escape | built/edit-d5a3aaf4eaa984aa/built | Y/N/N | Select rows=[2] 2:Edge(0) Fillet form="2"/"" visit -> Select | Saved <file>
+Visit(Fillet, Refused) | both | built/built/built | Y/N/N | Select Fillet form="2"/"" visit -> Select | Saved <file>
+Visit(Fillet, Building) | both | built/built/built | Y/N/N | Select rows=[2] 2:Edge(0) visit building=Fillet -> Select | Saved <file> => The face of Box 1 is 30 mm wide beside this edge. A 500 mm fillet needs 500 mm.
+Visit(Fillet, WorkerRefused) | both | built/built/built | Y/N/N | Select -> Select | Saved <file>
+Form(Fillet, "control") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] Fillet form="2"/"" visit -> Select props=1 blue=[(1, false)] rows=[2] 2:Face(5) | Saved <file>
+Form(Fillet, "body") | Escape | built/edit-f2b23c3d1accf514/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] Fillet form="2"/"" visit -> Select props=1 blue=[(1, false)] rows=[1] | Saved <file>
+Form(Fillet, "value-first") | both | built/built/built | Y/N/N | Select text="3" Fillet form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Fillet, "value") | Escape | built/edit-95b6ad3d21c6301b/built | Y/N/N | Select text="3" rows=[1] 1:Edge(1) Fillet form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Fillet, "two") | Escape | built/edit-68478b523d37e9c4/built | Y/N/N | Select rows=[1] 1:Edge(1) 1:Edge(11) Fillet form="2"/"" visit -> Select | Saved <file>
+Form(Fillet, "invalid") | both | built/built/built | Y/N/N | Select text="-" rows=[1] 1:Edge(1) Fillet form="-"/"" visit -> Select text="-" | Saved <file>
+Visit(Chamfer, Nothing) | both | built/built/built | Y/N/N | Select Chamfer form="1"/"" visit -> Select | Saved <file>
+Visit(Chamfer, FirstPick) | Escape | built/edit-962ce78b8df9295b/built | Y/N/N | Select rows=[2] 2:Edge(0) Chamfer form="1"/"" visit -> Select | Saved <file>
+Visit(Chamfer, Refused) | both | built/built/built | Y/N/N | Select Chamfer form="1"/"" visit -> Select | Saved <file>
+Form(Chamfer, "control") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] Chamfer form="1"/"" visit -> Select props=1 blue=[(1, false)] rows=[2] 2:Face(5) | Saved <file>
+Form(Chamfer, "body") | Escape | built/edit-8dc3974e96925c8c/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] Chamfer form="1"/"" visit -> Select props=1 blue=[(1, false)] rows=[1] | Saved <file>
+Form(Chamfer, "value-first") | both | built/built/built | Y/N/N | Select text="3" Chamfer form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Chamfer, "value") | Escape | built/edit-80b1626cf8010558/built | Y/N/N | Select text="3" rows=[1] 1:Edge(1) Chamfer form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Chamfer, "two") | Escape | built/edit-6bca58d7d58ccaf4/built | Y/N/N | Select rows=[1] 1:Edge(1) 1:Edge(11) Chamfer form="1"/"" visit -> Select | Saved <file>
+Form(Chamfer, "invalid") | both | built/built/built | Y/N/N | Select text="-" rows=[1] 1:Edge(1) Chamfer form="-"/"" visit -> Select text="-" | Saved <file>
+Visit(Shell, Nothing) | both | built/built/built | Y/N/N | Select Shell form="2"/"" visit -> Select | Saved <file>
+Visit(Shell, FirstPick) | Escape | built/edit-334a6e8d20e74ba5/built | Y/N/N | Select rows=[2] 2:Face(5) Shell form="2"/"" visit -> Select | Saved <file>
+Visit(Shell, Refused) | both | built/built/built | Y/N/N | Select Shell form="2"/"" visit -> Select | Saved <file>
+Form(Shell, "control") | both | built/built/built | Y/N/N | Select props=7 blue=[(7, false)] rows=[7] Shell form="2"/"" visit -> Select props=7 blue=[(7, false)] rows=[7] | Saved <file>
+Form(Shell, "body") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] Shell form="2"/"" visit -> Select props=1 blue=[(1, false)] rows=[1] | Saved <file>
+Form(Shell, "value-first") | both | built/built/built | Y/N/N | Select text="3" Shell form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Shell, "value") | Escape | built/edit-1ff864df1784bdd5/built | Y/N/N | Select text="3" rows=[1] 1:Face(5) Shell form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Shell, "two") | Escape | built/edit-5dddb42d3c655963/built | Y/N/N | Select rows=[1] 1:Face(5) 1:Face(4) Shell form="2"/"" visit -> Select | Saved <file>
+Visit(Hole, Nothing) | both | built/built/built | Y/N/N | Select Hole visit -> Select | Saved <file>
+Visit(Hole, FirstPick) | both | built/built/built | Y/N/N | Select rows=[5] Hole visit -> Select | Saved <file>
+Visit(Hole, Refused) | both | built/built/built | Y/N/N | Select Hole visit -> Select | Saved <file>
+Form(Hole, "body") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] Hole visit -> Select props=1 blue=[(1, false)] rows=[1] | Saved <file>
+Form(Hole, "in-sketch") | both | built/built/built | Y/N/N | Select props=3 blue=[(3, false)] rows=[3] Hole visit sk3=Pick corners=0 end=None size="" -> Select props=3 blue=[(3, false)] rows=[3] sk3=Pick corners=0 end=None size="" | Saved <file>
+Form(Hole, "placing") | neither | built/edit-515d8d65e314b9d0/edit-515d8d65e314b9d0 | N/N/N | Select rows=[1] 1:Face(5) Hole visit building=Hole -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file> => Created Hole 1
+Visit(Mirror, Nothing) | both | built/built/built | Y/N/N | Select Mirror form=""/"" visit -> Select | Saved <file>
+Visit(Mirror, FirstPick) | both | built/built/built | Y/N/N | Select rows=[2] Mirror form=""/"" visit -> Select | Saved <file>
+Visit(Mirror, Question) | both | built/built/built | Y/N/N | Select rows=[2] visit pattern? -> Select | Saved <file>
+Form(Mirror, "control") | both | built/built/built | Y/N/N | Select props=7 blue=[(7, false)] rows=[7] Mirror form=""/"" visit -> Select props=7 blue=[(7, false)] rows=[7] | Saved <file>
+Form(Mirror, "value-first") | both | built/built/built | Y/N/N | Select text="Right" Mirror form="Right"/"" visit -> Select text="Right" | Saved <file>
+Form(Mirror, "value") | Escape | built/edit-6a5567dfcd3abfbd/built | Y/N/N | Select text="Right" rows=[1] Mirror form="Right"/"" visit -> Select text="Right" | Saved <file>
+Form(Mirror, "plane") | Escape | built/edit-d6827f44eebe73d7/built | Y/N/N | Select rows=[1] 1:Face(5) Mirror form=""/"" visit -> Select | Saved <file>
+Visit(Linear, Nothing) | both | built/built/built | Y/N/N | Select Linear form=""/"3" visit -> Select | Saved <file>
+Visit(Linear, FirstPick) | Escape | built/edit-6d7a2037e6439dd9/built | Y/N/N | Select rows=[2] Linear form=""/"3" visit -> Select | Saved <file>
+Form(Linear, "value-first") | both | built/built/built | Y/N/N | Select text="65" Linear form="65"/"3" visit -> Select text="65" | Saved <file>
+Form(Linear, "value") | both | built/built/built | Y/N/N | Select text="65" rows=[1] Linear form="65"/"3" visit -> Select text="65" | Saved <file>
+Form(Linear, "count") | Escape | built/edit-d8738c9346a9d78a/built | Y/N/N | Select text="4" rows=[1] Linear form=""/"4" visit -> Select text="4" | Saved <file>
+Form(Linear, "axis") | Escape | built/edit-94eca9d1d8293f62/built | Y/N/N | Select rows=[1] 1:Edge(1) Linear form=""/"3" visit -> Select | Saved <file>
+Form(Linear, "axis-count") | Escape | built/edit-8283b9e550af5297/built | Y/N/N | Select text="4" rows=[1] 1:Edge(1) Linear form=""/"4" visit -> Select text="4" | Saved <file>
+Visit(Circular, Nothing) | both | built/built/built | Y/N/N | Select Circular form="360"/"6" visit -> Select | Saved <file>
+Visit(Circular, FirstPick) | both | built/built/built | Y/N/N | Select rows=[2] Circular form="360"/"6" visit -> Select | Saved <file>
+Visit(Circular, Question) | both | built/built/built | Y/N/N | Select rows=[2] visit pattern? -> Select | Saved <file>
+Form(Circular, "value-first") | both | built/built/built | Y/N/N | Select text="120" Circular form="120"/"6" visit -> Select text="120" | Saved <file>
+Form(Circular, "value") | both | built/built/built | Y/N/N | Select text="120" rows=[1] Circular form="120"/"6" visit -> Select text="120" | Saved <file>
+Form(Circular, "count") | both | built/built/built | Y/N/N | Select text="4" rows=[1] Circular form="360"/"4" visit -> Select text="4" | Saved <file>
+Form(Circular, "axis") | Escape | built/edit-7001603128dbb243/built | N/N/N | Select rows=[1] visit building=Circular Pattern -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file> => Circular Pattern 1: 6 of Box 1 about the picked axis
+Form(Circular, "axis-count") | Escape | built/edit-ef5caa39b9552ea1/built | N/N/N | Select rows=[1] visit building=Circular Pattern -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file> => Circular Pattern 1: 4 of Box 1 about the picked axis
+Visit(Rib, Nothing) | both | built/built/built | Y/N/N | Select Rib form="6"/"" visit -> Select | Saved <file>
+Visit(Rib, FirstPick) | both | built/built/built | Y/N/N | Select rows=[5] Rib form="6"/"" visit -> Select | Saved <file>
+Form(Rib, "control") | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] Rib form="6"/"" visit -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Form(Rib, "value-first") | both | built/built/built | Y/N/N | Select text="3" Rib form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Rib, "body") | both | built/built/built | Y/N/N | Select rows=[2] Rib form="6"/"" visit -> Select | Saved <file>
+Form(Rib, "ready") | Escape | built/edit-a40e9e35e72f3bed/built | Y/N/N | Select rows=[2, 3] Rib form="6"/"" visit -> Select | Saved <file>
+Form(Rib, "value") | Escape | built/edit-45830695e739d6e2/built | Y/N/N | Select text="3" rows=[2, 3] Rib form="3"/"" visit -> Select text="3" | Saved <file>
+Visit(Cut, Nothing) | both | built/built/built | Y/N/N | Select Cut form="10"/"" visit -> Select | Saved <file>
+Visit(Cut, FirstPick) | both | built/built/built | Y/N/N | Select rows=[6] Cut form="10"/"" visit -> Select | Saved <file>
+Form(Cut, "control") | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] Cut form="10"/"" visit -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Form(Cut, "value-first") | both | built/built/built | Y/N/N | Select text="3" Cut form="3"/"" visit -> Select text="3" | Saved <file>
+Form(Cut, "body") | both | built/built/built | Y/N/N | Select rows=[1] Cut form="10"/"" visit -> Select | Saved <file>
+Form(Cut, "ready") | Escape | built/edit-d149bb8d9b20eb71/built | Y/N/N | Select rows=[1, 2] Cut form="10"/"" visit -> Select | Saved <file>
+Form(Cut, "value") | Escape | built/edit-8dbcee635d9ecc31/built | Y/N/N | Select text="3" rows=[1, 2] Cut form="3"/"" visit -> Select text="3" | Saved <file>
+Visit(Revolve, Nothing) | both | built/built/built | Y/N/N | Select Revolve visit -> Select | Saved <file>
+Visit(Revolve, Refused) | both | built/built/built | Y/N/N | Select Revolve visit -> Select | Saved <file>
+Visit(Revolve, Question) | both | built/built/built | Y/N/N | Select rows=[6] visit axis? -> Select | Saved <file>
+Visit(RevolveCut, Nothing) | both | built/built/built | Y/N/N | Select RevolveCut visit -> Select | Saved <file>
+Visit(RevolveCut, Refused) | both | built/built/built | Y/N/N | Select RevolveCut visit -> Select | Saved <file>
+Visit(RevolveCut, Question) | both | built/built/built | Y/N/N | Select rows=[6] visit axis? -> Select | Saved <file>
+Visit(RevolveCut, Building) | both | built/built/built | Y/N/N | Select rows=[6] visit building=Revolve Cut -> Select | Saved <file> => The cut meets no part, so it removes no material. Move the sketch onto the part.
+Visit(RevolveCut, WorkerRefused) | both | built/built/built | Y/N/N | Select -> Select | Saved <file>
+Visit(Sweep, Nothing) | both | built/built/built | Y/N/N | Select Sweep form=""/"" visit -> Select | Saved <file>
+Visit(Sweep, FirstPick) | both | built/built/built | Y/N/N | Select rows=[6] Sweep form=""/"" visit -> Select | Saved <file>
+Form(Sweep, "ready") | Escape | built/edit-71254f06283960c6/built | Y/N/N | Select rows=[1, 2] Sweep form=""/"" visit -> Select | Saved <file>
+Form(Sweep, "in-sketch") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" | Saved <file>
+Form(Sweep, "ready-in-sketch") | Escape | built/edit-71254f06283960c6/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1, 2] Sweep form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" | Saved <file>
+Visit(Loft, Nothing) | both | built/built/built | Y/N/N | Select Loft form=""/"" visit -> Select | Saved <file>
+Visit(Loft, FirstPick) | both | built/built/built | Y/N/N | Select rows=[6] Loft form=""/"" visit -> Select | Saved <file>
+Form(Loft, "ready") | Escape | built/edit-7d89496e744904d7/built | Y/N/N | Select rows=[1, 2] Loft form=""/"" visit -> Select | Saved <file>
+Form(Loft, "in-sketch") | both | built/built/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1] Loft form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" | Saved <file>
+Form(Loft, "ready-in-sketch") | Escape | built/edit-7d89496e744904d7/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[1, 2] Loft form=""/"" visit sk1=Pick corners=0 end=None size="" -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" | Saved <file>
+Visit(Plane, Nothing) | both | built/built/built | Y/N/N | Select visit plane? -> Select | Saved <file>
+Visit(Plane, Refused) | both | built/built/built | Y/N/N | Select visit plane? -> Select | Saved <file>
+Visit(Plane, Question) | Escape | built/edit-87aca9c6e7356678/built | Y/N/N | Select rows=[2] 2:Face(5) visit plane? -> Select | Saved <file>
+Form(Plane, "control") | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] visit plane? -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Visit(UsePick, Nothing) | both | built/built/built | Y/N/N | Select props=5 blue=[(5, false)] rows=[5] visit repair? -> Select props=5 blue=[(5, false)] rows=[5] | Saved <file>
+Visit(UsePick, FirstPick) | Escape | built/edit-777cbebe11b528be/built | Y/N/N | Select props=5 blue=[(5, false)] rows=[5] 2:Face(3) visit repair? building-sketch -> Select props=5 blue=[(5, false)] rows=[5] | Saved <file>
+Visit(Edges, Nothing) | both | built/built/built | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] visit Edges 1 edge -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>
+Visit(Edges, FirstPick) | Escape | built/edit-1f747477dbbf5d46/built | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] 3:Edge(0) 3:Edge(1) visit Edges 2 edges -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>
+Visit(HoleEdges, Nothing) | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] visit HoleEdges(first=false) -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Visit(HoleEdges, FirstPick) | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] 2:Edge(0) visit HoleEdges(first=true) -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Visit(HoleEdges, Refused) | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] visit HoleEdges(first=false) -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Visit(HoleEdges, Building) | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] 2:Edge(0) 2:Edge(0) visit HoleEdges(first=true) -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+PointDrag | neither | no-write/no-write/built | N/N/N | Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" point-drag -> Select props=1 blue=[(1, false)] rows=[1] sk1=Pick corners=0 end=None size="" point-drag | Point 1 at (22, 18). Sketch 1 has 7 degrees of freedom left. Circle 1 can still change radius
+Panel("preselected-axis") | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] visit pattern? -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Panel("preselected-plane") | both | built/built/built | Y/N/N | Select props=2 blue=[(2, false)] rows=[2] visit pattern? -> Select props=2 blue=[(2, false)] rows=[2] | Saved <file>
+Panel("discard") | both | built/built/built | Y/N/N | Select discard? -> Select | Saved <file>
+Panel("remove-edge") | Escape | built/edit-6e6afecdaad75489/built | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] 3:Edge(1) visit Edges 1 edge -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>
+Panel("up-to-face") | both | built/built/built | Y/N/N | Select props=11 blue=[(11, false)] rows=[11] visit end? -> Select props=11 blue=[(11, false)] rows=[11] | Saved <file>. Union 1: The bodies do not touch
+Panel("use-edges") | Escape | built/edit-6e6afecdaad75489/built | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] 4:Edge(1) visit repair? -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>
+Panel("split") | Escape | built/edit-75c00b0020d81be2/built | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] 7:Edge(13) visit Edges 1 edge -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>. Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 1 / top) has split. The saved pick needs a replacement. Showing Cut 1
+Panel("take-away") | Escape | built/edit-f6c2da2e6d77edaf/built | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] 7:Edge(0) visit Edges 1 edge -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>. Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 1 / top) has split. The saved pick needs a replacement. Showing Cut 1
+Panel("inspect") | both | built/built/built | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] inspect -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>
+Panel("hole-draft") | both | built/built/built | N/N/N | Select props=2 blue=[(2, false)] rows=[2] hole-draft uv=[45.0, 0.0] -> Select props=2 blue=[(2, false)] rows=[2] hole-draft uv=[45.0, 0.0] | Saved <file>
+Field("sphere") | Return | edit-68c28a46794996d5/edit-68c28a46794996d5/built | Y/N/N | Select props=8 text="25" blue=[(8, false)] rows=[8] -> Select props=8 text="25" blue=[(8, false)] rows=[8] | Saved <file>
+Field("radius") | Return | edit-f9e6258f36d2749e/edit-f9e6258f36d2749e/built | Y/N/N | Select props=4 text="25" blue=[(4, false)] rows=[4] -> Select props=4 text="25" blue=[(4, false)] rows=[4] | Saved <file>
+Field("bad-radius") | neither | no-write/built/built | N/N/N | Select props=4 text="-" blue=[(4, false)] rows=[4] -> Select props=4 text="-" blue=[(4, false)] rows=[4] | "-" is not a number
+Field("name") | Return | edit-4aed1c18966e050a/edit-4aed1c18966e050a/built | Y/N/N | Select props=4 text="Round" blue=[(4, false)] rows=[4] -> Select props=4 text="Round" blue=[(4, false)] rows=[4] | Saved <file>
+Field("part-name") | Return | edit-47e5ddf7e0a45d35/edit-47e5ddf7e0a45d35/built | Y/N/N | Select props=4 text="Carrier" blue=[(4, true)] rows=[4] -> Select props=4 text="Carrier" blue=[(4, true)] rows=[4] | Saved <file>
+Field("position") | Return | edit-8d3742093f06e297/edit-8d3742093f06e297/built | Y/N/N | Select props=4 text="4" blue=[(4, false)] rows=[4] -> Select props=4 text="4" blue=[(4, false)] rows=[4] | Saved <file>
+Field("rotation") | Return | edit-dc224b420142522d/edit-dc224b420142522d/built | Y/N/N | Select props=4 text="20" blue=[(4, false)] rows=[4] -> Select props=4 text="20" blue=[(4, false)] rows=[4] | Saved <file>
+Field("density") | Return | edit-8f0b15e7a2f1b95d/edit-8f0b15e7a2f1b95d/built | Y/N/N | Select props=4 text="2" blue=[(4, false)] rows=[4] -> Select props=4 text="2" blue=[(4, false)] rows=[4] | Saved <file>
+Field("driving") | Return | edit-3427d3ace27e1e82/edit-3427d3ace27e1e82/built | Y/N/N | Select props=4 text="3" blue=[(4, false)] rows=[4] inspect -> Select props=4 text="3" blue=[(4, false)] rows=[4] | Saved <file>
+Field("axis-place") | both | built/built/built | N/N/N | Select props=8 blue=[(8, false)] rows=[8] sk8=Dimension corners=0 end=None size="" lit=[Point(3), Curve(1)] -> Select props=8 blue=[(8, false)] rows=[8] sk8=Dimension corners=0 end=None size="" lit=[Point(3), Curve(1)] | Saved <file>
+Field("axis") | Return | edit-87eec81492f600b7/edit-87eec81492f600b7/built | Y/N/N | Select props=8 text="Diameter" blue=[(8, false)] rows=[8] sk8=Dimension corners=0 end=None size="" lit=[Label(2)] -> Select props=8 text="Diameter" blue=[(8, false)] rows=[8] sk8=Dimension corners=0 end=None size="" lit=[Label(2)] | Saved <file>
+Field("round") | Return | edit-04d83f9ff3ba3dff/edit-04d83f9ff3ba3dff/built | Y/N/N | Select props=10 text="Nearest side" blue=[(10, false)] rows=[10] sk10=Dimension corners=0 end=None size="" lit=[Label(1)] -> Select props=10 text="Nearest side" blue=[(10, false)] rows=[10] sk10=Dimension corners=0 end=None size="" lit=[Label(1)] | Saved <file>
+Field("large-dimension") | Return | edit-04962f58040b4bc8/edit-04962f58040b4bc8/built | Y/N/N | Select props=8 text="12" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] -> Select props=8 text="12" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] | Saved <file>
+Field("through") | Return | edit-ac975df7cec7cc98/edit-ac975df7cec7cc98/built | Y/N/N | Select props=11 text="Through All" blue=[(11, false)] rows=[11] -> Select props=11 text="Through All" blue=[(11, false)] rows=[11] | Saved <file>
+Field("end") | neither | no-write/built/built | N/N/N | Select props=11 text="Through All" blue=[(11, false)] rows=[11] -> Select props=11 text="Through All" blue=[(11, false)] rows=[11] | Through All is available for cuts. Union 1: The bodies do not touch
+Field("outline") | Return | edit-68b7763f45732625/edit-68b7763f45732625/built | Y/N/N | Select props=8 text="9" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Curve(1)] -> Select props=8 text="9" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Curve(1)] | Saved <file>
+Field("point") | Return | edit-58db195d3d52a4eb/edit-58db195d3d52a4eb/built | Y/N/N | Select props=8 text="7" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Point(1)] -> Select props=8 text="7" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Point(1)] | Saved <file>
+Field("dimension") | Return | edit-35e13b573a7cd0ee/edit-35e13b573a7cd0ee/built | Y/N/N | Select props=8 text="12" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] -> Select props=8 text="12" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] | Saved <file>
+Field("bad-dimension") | neither | no-write/built/built | N/N/N | Select props=8 text="-" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] -> Select props=8 text="-" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] | "-" is not a number. Sketch 3 has 2 degrees of freedom left. Point 1 can still move
+Field("hole-x") | Return | edit-aba05114006ab82a/edit-aba05114006ab82a/built | Y/N/N | Select props=2 text="7" blue=[(2, false)] rows=[2] -> Select props=2 text="7" blue=[(2, false)] rows=[2] | Saved <file>
+Field("edges-name") | Return | edit-4aed1c18966e050a/edit-4aed1c18966e050a/built | Y/N/N | Select props=4 text="Round" blue=[(4, false)] rows=[4] 3:Edge(0) 3:Edge(1) visit Edges 2 edges -> Select props=4 text="Round" blue=[(4, false)] rows=[4] | Saved <file>
+Toolbar("sphere") | Return | edit-68c28a46794996d5/edit-68c28a46794996d5/built | Y/N/N | Select props=8 text="25" blue=[(8, false)] rows=[8] -> Select props=8 text="25" blue=[(8, false)] rows=[8] | Saved <file>
+Toolbar("bad-radius") | both | built/built/built | Y/N/N | Select props=4 text="-" blue=[(4, false)] rows=[4] -> Select props=4 text="2" blue=[(4, false)] rows=[4] | Saved <file>
+Toolbar("bad-dimension") | both | built/built/built | Y/N/N | Select props=8 text="-" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] -> Select props=8 text="6" blue=[(8, false)] rows=[8] sk8=Pick corners=0 end=None size="" lit=[Label(1)] | Saved <file>
+Toolbar("edges-name") | Return | edit-4aed1c18966e050a/edit-4aed1c18966e050a/built | Y/N/N | Select props=4 text="Round" blue=[(4, false)] rows=[4] 3:Edge(0) 3:Edge(1) visit Edges 2 edges -> Select props=4 text="Round" blue=[(4, false)] rows=[4] | Saved <file>
+Submitted("fillet") | Escape | built/edit-d5a3aaf4eaa984aa/built | N/N/N | Select rows=[2] 2:Edge(0) visit building=Fillet -> Select props=8 blue=[(8, false)] rows=[8] | Saved <file> => Created Fillet 2
+Submitted("edges") | both | edit-1f747477dbbf5d46/edit-1f747477dbbf5d46/edit-1f747477dbbf5d46 | Y/N/N | Select props=4 blue=[(4, false)] rows=[4] 3:Edge(0) 3:Edge(1) visit Edges held 2 edges building=Fillet -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file>
+Submitted("cut") | Escape | built/edit-d149bb8d9b20eb71/built | N/N/N | Select rows=[1, 2] visit building=Extrude Cut -> Select props=4 blue=[(4, false)] rows=[4] | Saved <file> => Cut 1 is Blind at 10 mm. Change End or Depth on the right
+Submitted("revolve") | neither | built/edit-34d1e66909ea36c2/edit-34d1e66909ea36c2 | N/N/N | Select rows=[6] visit building=Revolve -> Select props=8 blue=[(8, false)] rows=[8] | Saved <file> => Created Revolve 1 about Vertical axis
+Submitted("sweep") | Escape | built/edit-71254f06283960c6/built | N/N/N | Select rows=[1, 2] visit building=Sweep -> Select props=3 blue=[(3, false)] rows=[3] | Saved <file> => Sweep 1: Sketch 1 along Sketch 2
+Submitted("plane") | Escape | built/edit-87aca9c6e7356678/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[2] 2:Face(5) visit building-plane -> Select props=1 blue=[(1, false)] rows=[2] 2:Face(5) | Saved <file>
+Submitted("face") | Escape | built/edit-5b064042d03a2ca0/built | Y/N/N | Select props=1 blue=[(1, false)] rows=[2] 2:Face(5) visit building-sketch -> Select props=1 blue=[(1, false)] rows=[2] 2:Face(5) | Saved <file>
