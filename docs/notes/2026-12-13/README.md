@@ -54,3 +54,15 @@ are in `docs/DECISIONS.md` from N-266.
 - **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
 - **Running (five):** review AQ's second read of `port1`, `closework1` round 3 (Codex);
   `refgone2` round 8, review AU of `testtime1`, `smalls2` round 2 (Opus).
+
+## State at 02:04 by the clock: `closework1` round 3 in; review AV reads again (N-269)
+
+- **`closework1`:** round 3 handed back (`closework1-handback-codex-3.md`, head `27acd8c5`,
+  grid `closework1-grid-round3.csv`, window figures `closework1-window-compare-round3.txt`):
+  twelve acts ask the route (120 cells), the measure held on both sides. Review AV's second
+  read (`review-av-closework1-second-read-message.md`) sent, in `.worktrees/v017` at
+  `27acd8c5`. If it finds the measure wrong at the edge of a case: no fourth fit, a ruling
+  on trying on the window under a count (N-269).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1` (Codex); `refgone2` round 8,
+  review AU of `testtime1`, `smalls2` round 2, review AV's second read (Opus).
