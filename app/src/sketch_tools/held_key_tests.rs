@@ -14,7 +14,7 @@ fn text(cx: &mut Cx, app: &mut App, c: char) {
     );
 }
 
-fn key(cx: &mut Cx, app: &mut App, code: KeyCode, shift: bool) {
+pub(super) fn key(cx: &mut Cx, app: &mut App, code: KeyCode, shift: bool) {
     let press = KeyEvent {
         key_code: code,
         modifiers: KeyModifiers {
@@ -30,7 +30,7 @@ fn key(cx: &mut Cx, app: &mut App, code: KeyCode, shift: bool) {
 
 // Run the real Save command after reading the answer. Each file has its
 // own path and its own writer. The bytes must agree across both routes.
-fn saved_after(cx: &mut Cx, app: &mut App, path: &Path) -> Vec<u8> {
+pub(super) fn saved_after(cx: &mut Cx, app: &mut App, path: &Path) -> Vec<u8> {
     assert!(app.command(cx, Command::Save));
     answered(cx, app);
     let bytes = std::fs::read(path).unwrap();

@@ -412,12 +412,12 @@ impl App {
         }
         Some(points)
     }
-    pub(super) fn hover_sketch(&mut self, cx: &mut Cx, point: solid_engine::P2) {
+    pub(super) fn hover_sketch(&mut self, cx: &mut Cx, point: solid_engine::P2, view: Option<usize>) {
         let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
             return;
         };
         e.drawing.hover(point);
-        self.show_drawing_cue(cx);
+        self.drawing_cue(cx, view);
     }
     /// Alt went down or up: a typed segment's cue follows it at once, as Return with Alt then
     /// makes it (N-144).
@@ -430,6 +430,10 @@ impl App {
     /// said and drawn (N-140, N-144, N-147): with a size in the field that act is its Return or
     /// a click, and the view's point snaps are left out; otherwise a click.
     pub(super) fn show_drawing_cue(&mut self, cx: &mut Cx) {
+        self.drawing_cue(cx, None);
+    }
+
+    fn drawing_cue(&mut self, cx: &mut Cx, view: Option<usize>) {
         let held = self.input_is_held();
         let field = self.ui.text_input(cx, ids!(sketch_size)).text();
         let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
@@ -442,7 +446,7 @@ impl App {
         let e = self.s.editor.as_ref().unwrap();
         let status = e.drawing.status();
         let status = self.on_curve_status(status);
-        if !held { self.status(cx, &status); }
+        if !held { self.cue_status(cx, status, view); }
         self.show_preview(cx);
     }
     /// What the pointer is near and what a click there would land on, worked out anew for the
@@ -617,13 +621,13 @@ impl App {
     }
     /// The curve under the pointer has changed: light it, and name it before the first click
     /// of a tool too. `was` says a curve was named before, so the tool's words come back.
-    pub(super) fn show_on_curve(&mut self, cx: &mut Cx, was: bool) {
+    pub(super) fn show_on_curve(&mut self, cx: &mut Cx, was: bool, view: Option<usize>) {
         let Some(e) = &self.s.editor else { return };
         // Off the curve, the tool's words come back only in place of the words said for it.
         let ours = was && self.ui.label(cx, ids!(status)).text().ends_with(ON_CURVE_KEY);
         if !e.drawing.in_progress() && !self.input_is_held() && (e.on_curve.is_some() || ours) {
             let status = self.on_curve_status(e.drawing.status());
-            self.status(cx, &status);
+            self.cue_status(cx, status, view);
         }
         self.show_preview(cx);
     }

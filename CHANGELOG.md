@@ -18,6 +18,12 @@ One entry per version: what a user can now do, and what is known not to work yet
   A shortcut you press while waiting still runs. If Solid can no longer
   use a value you typed, it tells you once, after the receipt. A press
   on a button that has since disappeared does nothing.
+- Press Save with a Path in progress, then F while Solid is solving the
+  sketch. The bar tells you what the Path added and which file was saved
+  before it describes the point under the pointer in the fitted view. Move
+  the pointer and the new cue replaces the message as usual (`heldcue1`,
+  decisions N-284 and N-287: the fourth review of this work found the
+  receipt missing there, and a fresh engineer repaired it).
 - For a costly typed join, the cue says “Will try to join …” until Solid
   checks the joint. This always applies from 64 curves or 64 constraints.
   Below that it depends on the drawing. For example, joining a free point
@@ -62,11 +68,6 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Solid can briefly show “Solving sketch” and hold input even for a quick
   close, for example with one arc among 40 lines or a rectangle started
   on a vertex of a free 63-point polyline.
-- Press Save with a Path in progress in a large sketch, then F before the
-  answer comes: the path is added and the file is saved, but the bar goes
-  straight to the Path's cue and never shows “Saved …”, which v0.34.3 does
-  show. Found by the fourth review of this work (decision N-284); its
-  repair is the piece `heldcue1`.
 - A tangent arc has no preview before you click its end.
 - The typed link gets only two Tangents, one at each arc’s start, so changing
   Length 1 to 70 mm can leave two kinks. To smooth them, remove the Length 2
