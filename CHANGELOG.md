@@ -65,6 +65,11 @@ One entry per version: what a user can now do, and what is known not to work yet
   (review E, S6): a long failure there is read by scrolling. A notice's last sentence in the
   panel ends with its stop ("... count or plane."). The demo scripts read the status by what
   it is (`status_text` in `demos/lib/gate.sh`, the label named `status`), not at a fixed point.
+- Known, not repaired: a status of two or three lines takes its height from the canvas, so the
+  view moves when the bar wraps, and it can wrap under the pointer (the first hover's tip). The
+  demos v0.20 (Circular Pattern's axis taken on the side face, not the rim edge) and v0.24 (the
+  triangle's closing click snapped to the part) fail on it since the bar first wrapped
+  (`e9de24af`; both pass on the commit before it and on `main`).
 - Smallest window: none is set. The platform offers none on this machine (its macOS backend
   has no least size; the platform is not edited): the app takes 1 x 1, where the bar is off the
   window, and a receipt of 65 words at 640 wide leaves the canvas 137 points (review AS). Listed.
