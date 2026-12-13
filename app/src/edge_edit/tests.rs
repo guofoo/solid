@@ -899,7 +899,9 @@ fn edges_stands_on_the_body_the_build_gives_the_feature() {
     assert_eq!(history.rows[&f].waiting_for, Some(a), "the Fillet waits for Intersect 1");
     app.command(&mut cx, Command::CancelEdges);
     app.command(&mut cx, Command::EditEdges);
-    let said = "Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be changed until it does. Escape keeps Fillet 1 as it was";
+    // The refusal says Intersect 1's failure; the rest of its part's sentence follows (N-301).
+    let said = "Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be changed until it does. \
+        Escape keeps Fillet 1 as it was. Nothing of Part 1 is shown";
     assert_eq!(status(&app, &cx), said);
     assert!(app.s.inputs().parts().is_empty(), "nothing lit");
     app.command(&mut cx, Command::Part(Some(hit), false));
