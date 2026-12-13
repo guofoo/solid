@@ -83,6 +83,8 @@ fn setback(
 
 struct Strip {
     face: usize,
+    /// The edge the strip is beside: its index among the body's edges.
+    edge: usize,
     /// Whether the edge the strip is beside was picked (or is a piece of a picked curve).
     beside_picked: bool,
     opposite: usize,
@@ -207,6 +209,7 @@ fn strips(
                         || trims.get(p).and_then(Option::as_ref).is_some_and(|t| t.same_curve(root))));
                     result.push(Strip {
                         face,
+                        edge: i,
                         beside_picked,
                         opposite: j,
                         width,
@@ -278,9 +281,22 @@ pub(super) fn shortage(
         .unwrap_or_default();
     // "This edge" is said only of an edge that was picked; one the finish reaches by running on
     // round the tangent chain is said as such (smalls2 B: a fillet picked on the link's near
-    // edge failed "beside this edge" of the far one).
+    // edge failed "beside this edge" of the far one). Either is named by its lasting name, for
+    // the model to word from the body the finish is made on, as the Edges panel words a pick.
+    let lasting = origins.lasting_faces(&faces, &names);
+    let beside = &edges[s.edge];
+    let edge = match beside.faces.as_slice() {
+        &[a, b] if a != b && beside.points.len() >= 2 => {
+            let (first, last) = (beside.points[0], beside.points[beside.points.len() - 1]);
+            let closed = dot(sub(first, last), sub(first, last)) < 1e-18;
+            super::names::EdgeOrigins::new(&edges, &lasting, &names)
+                .edge([a, b], &beside.points, closed).map(|(name, _, _)| name)
+        }
+        _ => None,
+    };
     Ok(Some(Width {
         face: format!("The {kind}{label}"),
+        edge,
         picked: s.beside_picked,
         both: s.both,
         width: s.width,

@@ -126,3 +126,29 @@ pub(super) fn chains(
     }
     Ok(result)
 }
+
+/// Of each shown edge (by its index among the body's edges), the tangent run a finish picked
+/// on it covers, named by the first shown edge of the run: the chain [`chains`] gives the
+/// finish selector, said by the panel ("runs on over 6 edges", smalls2 B).
+pub(crate) fn runs(edges: &[BrepEntity], shown: &[usize]) -> Vec<u32> {
+    let samples: Vec<_> = edges
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| {
+            !e.smooth && e.points.len() >= 2 && e.faces.len() == 2 && e.faces[0] != e.faces[1]
+        })
+        .map(|(i, e)| (i, e.points.as_slice()))
+        .collect();
+    let index: std::collections::HashMap<usize, u32> = shown.iter().enumerate().map(|(d, &m)| (m, d as u32)).collect();
+    let mut run = vec![u32::MAX; shown.len()];
+    for (d, &member) in shown.iter().enumerate() {
+        if run[d] != u32::MAX { continue; }
+        run[d] = d as u32;
+        for j in makepad_csg_brep_model::names::chain(&samples, &[member]) {
+            if let Some(&other) = index.get(&j) {
+                if run[other as usize] == u32::MAX { run[other as usize] = d as u32; }
+            }
+        }
+    }
+    run
+}

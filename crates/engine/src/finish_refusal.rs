@@ -10,6 +10,8 @@ pub(crate) struct Width {
     pub direction: &'static str,
     /// Whether the edge the face is beside was picked, or reached by running on.
     pub picked: bool,
+    /// The lasting name of the edge the face is beside, where it has one.
+    pub edge: Option<crate::PickName>,
 }
 
 fn mm(x: f64) -> String {
@@ -41,11 +43,13 @@ pub(crate) fn refusal(
             format!("A {size} mm {tool} needs")
         };
         let edge = if w.picked { "this edge".to_owned() } else { format!("an edge this {tool} runs on to from the edge picked") };
+        let beside = w.edge.map(|name| Box::new(crate::BesideEdge { name, said: format!(" beside {edge}."), picked: w.picked, tool }));
         return BuildError {
             message: format!(
                 "{} is {} mm {} beside {edge}. {demand} {} mm.",
                 w.face, have, w.direction, need
             ),
+            beside,
             ..FeatureRefusal::FinishWidth.into()
         };
     }
