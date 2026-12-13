@@ -1,0 +1,96 @@
+run	finish PST	exit	wall seconds	passed	failed	ignored
+clean-old	10:56:56	0	41			
+base12	10:59:44	0	168	48	0	0
+out12a	10:59:57	101	7	46	2	0
+out12b	11:00:06	101	8	46	2	0
+out1a	11:00:12	101	6	0	1	0
+out1b	11:00:15	101	3	0	1	0
+out4	11:00:22	101	7	0	1	0
+ratio	11:00:41	0	18	3	0	0
+side-new	11:01:02	0	6	3	0	0
+out6	11:01:14	101	11	0	1	0
+out10-compile	11:01:17	101	3			
+out10a	11:01:38	101	21	9	1	0
+out11	11:01:44	101	6	9	1	0
+out10	11:02:07	101	7	7	3	0
+side-new2	11:02:15	0	8	5	0	0
+base-solver	11:02:21	0	6	10	0	0
+strict3	11:02:24	101	3	0	3	0
+narrow-new	11:02:59	0	35	3	0	0
+narrow-out11	11:03:33	0	33	3	0	0
+side-old	11:06:55	0	190	5	0	0
+old-base	11:07:02	0	6	55	0	0
+old4	11:07:09	0	7	4	0	0
+old12	11:07:18	101	9	46	2	0
+old1	11:09:08	0	110	3	0	0
+old11	11:09:35	0	26	8	0	0
+more-old	11:09:50	0	9	5	0	0
+model-focus	11:10:32	0	41	32	0	0
+cost-new	11:10:43	0	11	1	0	0
+more-new	11:10:44	0	1	5	0	0
+full-new	12:09:32	0	3519	832	0	4
+full-old	13:14:52	0	3916	828	0	4
+tiny-new	13:15:05	0	7	1	0	0
+kernel	13:19:15	0	249	2589	0	0
+frozen-pilot	13:26:32	0	20			
+frozen-parts	13:26:43	1	7			
+frozen-bc	13:27:20	0	14			
+frozen-channel	13:27:43	0	12			
+frozen-channel2	13:28:03	0	14			
+cost-old	13:28:57	0	42	1	0	0
+early-tag2	13:29:02	0	0	1	0	0
+initial-old	13:29:11	0	9			
+cones-old	13:29:24	0	9	1	0	0
+facade	13:56:47	0	2252	44	0	10
+engine	14:02:46	0	359	453	0	0
+build	14:03:54	0	68			
+app	14:06:15	0	141	305	0	0
+app-extra	14:08:59	0	164	29	0	0
+volumes	14:11:19	0	140			
+win-new-zeros	14:11:29	0	6			
+win-new-f1c	14:11:29	0	0			
+win-new-knob	14:11:30	0	1			
+win-new-channel	14:11:32	0	2			
+win-new-cones	14:11:55	0	23			
+win-new-parts	14:12:23	0	28			
+win-new-initial	14:12:35	0	12			
+cones-new	14:13:14	0	10	1	0	0
+new-close-build	14:13:15	0	1			
+new-close	14:13:16	0	1	1	0	0
+new-stair	14:13:17	0	1	1	0	0
+new-cost	14:13:25	0	7	1	0	0
+win-channel-close	14:14:04	0	1			
+win-further	14:14:07	0	3			
+win-more-old	14:14:29	0	8			
+win-more-new	14:14:35	0	6			
+cross	14:14:47	0	2			
+win-small-old	14:15:07	1	5			
+win-small-new	14:15:13	1	6			
+cross-short	14:15:15	0	1			
+arc-old	14:18:36	0	2	3	0	0
+demos	14:28:28	0	903			
+old-close-build	14:29:33	0	65			
+old-close	14:30:03	0	30	1	0	0
+old-stair	14:30:04	0	1	1	0	0
+old-cost	14:30:44	0	40	1	0	0
+old-kept-app	14:32:56	101	132	0	1	0
+arc-new	14:33:02	0	1	3	0	0
+arc-clone	14:33:09	0	2	3	0	0
+win-arc	14:33:40	0	1			
+solo1	14:34:30	0	80	3	0	0
+plain-0	14:34:41	0	7	107	0	0
+plain-1	14:34:42	0	1	0	0	0
+plain-2	14:46:53	0	731	29	0	0
+plain-3	14:55:06	0	493	1	0	0
+plain-4	14:59:15	0	249	13	0	0
+plain-5	15:04:45	0	330	2	0	0
+plain-6	15:09:32	0	287	2	0	0
+plain-7	15:12:39	0	187	17	0	0
+plain-8	15:16:16	0	217	16	0	0
+plain-9	15:18:34	0	138	14	0	0
+plain-10	15:20:53	0	139	12	0	1
+plain-11	15:23:07	0	134	33	0	0
+plain-12	15:25:29	0	137	66	0	0
+plain-13	15:26:56	0	87	520	0	3
+final-pose-new	15:27:13	0	1	3	0	0
+final-pose-old	15:27:18	0	5	3	0	0

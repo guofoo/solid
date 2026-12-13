@@ -1,0 +1,29 @@
+#!/bin/sh
+# The release check of v0.34.3 (decisions N-103, N-193, N-195): runs alone, on the whole
+# machine (no CARGO_BUILD_JOBS, no RUST_TEST_THREADS), in the gate's own worktree, detached
+# at the commit given, on the copy of the platform that the tree builds against (N-187).
+#   check.sh <commit>
+set -u
+G=/Users/edwardtan/git/solid-new/.worktrees/gate
+O=/private/tmp/claude-501/s/283008210176/scratchpad/gate/v0.34.3
+commit=${1:?the commit to check}
+unset CARGO_BUILD_JOBS RUST_TEST_THREADS
+cd "$G" || exit 2
+if [ -n "$(git status --short)" ]; then echo "gate worktree is not clean"; git status --short; exit 2; fi
+git checkout -q --detach "$commit" || exit 2
+echo "check of $(git log --oneline -1 | cut -c1-80)"
+echo "platform link: $(readlink /Users/edwardtan/git/solid-new/.worktrees/mp)"
+echo "start $(date '+%H:%M:%S'); load $(uptime | sed 's/.*load averages: //')"
+
+echo "== build"; /usr/bin/time -p cargo build --release --offline -p solid -p solid-remote-client > "$O/build.log" 2>&1; echo "build status $?"; tail -n 4 "$O/build.log"
+echo "== tests (whole workspace) $(date '+%H:%M:%S')"
+/usr/bin/time -p cargo test --release --offline --no-fail-fast > "$O/tests.log" 2>&1; echo "tests status $?"
+grep -c "^test result:" "$O/tests.log"
+grep "^test result:" "$O/tests.log" | awk '{p+=$4; f+=$6; i+=$8} END {print "passed", p, "failed", f, "ignored", i}'
+grep -E "^test .* \.\.\. FAILED|^failures:|panicked at|^error" "$O/tests.log" | sort | uniq -c | head -40
+tail -n 4 "$O/tests.log"
+echo "== demos $(date '+%H:%M:%S')"
+/usr/bin/time -p tools/gate/demos.sh > "$O/demos.log" 2>&1; echo "demos status $?"; grep -v "^PASS " "$O/demos.log" | tail -n 12
+echo "== volumes $(date '+%H:%M:%S')"
+/usr/bin/time -p tools/gate/volumes.sh > "$O/volumes.log" 2>&1; echo "volumes status $?"; tail -n 6 "$O/volumes.log"
+echo "end $(date '+%H:%M:%S'); tree: $(git status --short | wc -l | tr -d ' ') changed files"

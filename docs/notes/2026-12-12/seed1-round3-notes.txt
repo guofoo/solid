@@ -1,0 +1,27 @@
+seed1 round 3 (N-242), notes, 2026-12-12
+
+The one place: App::say_newly_idle (app/src/refresh.rs), called from refresh_document, which
+every edit reaches through document_changed after its receipt is published (the same place
+the name notes are added to the receipt). Baseline: State::idle_seen, set at every refresh,
+reset to None in App::replace_document (New, Open, recovery, Import: "the one way the window's
+document is swapped"). Subject ("it"): the receipt's holds.own when the receipt is of this
+revision. A receipt of an older revision is not added to: the words are published alone.
+
+The list to generate from: the Command enum, app/src/state.rs:69, dispatched in
+App::dispatch_command (app/src/commands.rs). Edits that are not Commands and also reach the
+one place through document_changed: the panel's boxes (Suppressed is a Command; Whole body,
+Keep original, rib flip, separate body, Use Pick on a Hole are in actions.rs property_actions),
+typed fields (FieldExit), sketch edits, drags. A table generated from Command covers the
+first group only.
+
+Commands the generator cannot drive (planned list, the table is not built today):
+- Save, SaveAs, ExportStl, ExportStep, Discard(Open...): the rules forbid them (file panels, a
+  Save with no path); Save of a document with a path is drivable only with a path set.
+- Finish(Fillet|Chamfer|Shell), EditEdges, FinishEdges, CancelEdges, TakeAwayLostEdge: need
+  edge or face picks from a built mesh; drivable with work, not today.
+- Sketch(..): many sub-commands, each a sketch edit; not repeats.
+- Plane: needs a plane pick; Pattern(Circular|Mirror) need an axis or plane pick after the
+  command (Linear is driven in a cell).
+- Part(..), Pick, PickHeading, SelectAll, Visibility, Colour, Section, Display, Fit, View,
+  Perspective, Tool: no edit of the chain (Colour and Visibility edit the document but cannot
+  make a repeat idle); to be cells that assert nothing is added.
