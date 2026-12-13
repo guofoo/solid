@@ -642,7 +642,11 @@ impl App {
             effect @ (Effect::CheckJoin | Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
                 // In a large sketch the drawing and its ties are solved on the sketch worker,
                 // as a dimension edit is (N-095); input is held until the answer.
-                if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
+                #[cfg(feature = "closework")]
+                let simulate = sketch_tools::closework::window(&self.s.doc, e.id, &e.drawing, &effect);
+                #[cfg(not(feature = "closework"))]
+                let simulate = false;
+                if (simulate || sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large)) && !crate::dimension_edit::drawn_here() {
                     let id = e.id;
                     let mut drawing = Box::new(e.drawing.clone());
                     self.spawn_sketch_edit(cx, id, None, move |doc| {

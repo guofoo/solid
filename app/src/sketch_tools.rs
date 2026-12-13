@@ -986,3 +986,6 @@ mod key_order_tests {
 
 #[cfg(test)]
 mod path_tests;
+
+#[cfg(feature = "closework")]
+pub(crate) use relations::closework;

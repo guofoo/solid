@@ -1,6 +1,10 @@
 #[path = "trade_component.rs"]
 mod trade_component;
 
+#[cfg(feature = "closework")]
+#[path = "closework.rs"]
+pub(crate) mod closework;
+
 use super::*;
 use solid_model::{Document, DrawRelation, ItemId, LooseCurve, SketchPoint};
 
@@ -405,6 +409,8 @@ impl Chain {
     fn length_follows(&self, sketch: &solid_model::Sketch, state: &solid_engine::Solved,
         selected: &[DrawRelation], first: usize, side: usize,
     ) -> bool {
+        #[cfg(feature = "closework")]
+        let _check = closework::check();
         if state.freedom == 0 { return true; }
         let untied = !selected.iter().any(|r| tied_corner(r).is_some());
         if untied && state.freedom == 2 { return true; }
@@ -430,6 +436,8 @@ impl Chain {
         let connected = trade_component::points(&g, sides);
         let free: std::collections::HashSet<_> = state.free_points.iter().copied()
             .filter(|p| connected.contains(p)).collect();
+        #[cfg(feature = "closework")]
+        closework::free(free.len());
         if free.len() > BUDGET / AXES { return false; }
         for &(point, [x, y]) in &g.points {
             if !free.contains(&point) { continue; }
@@ -1178,6 +1186,8 @@ impl Drawing {
     }
 
     pub(crate) fn commit_receipt(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> DrawingReceipt {
+        #[cfg(all(test, feature = "closework"))]
+        closework::note("receipt", doc, id, self, Some(&effect));
         if effect == Effect::CheckJoin { return DrawingReceipt::plain(self.check_join(doc, id)); }
         let Some(draft) = self.completed.as_ref().filter(|d| !d.part_snaps.is_empty()) else {
             return self.commit_outline(doc, id, effect, &[]);

@@ -158,6 +158,8 @@ impl crate::State {
         // Reuse the decision while the same typed end is under the pointer. A large
         // sketch is only solved on the edit worker, at the act (N-095).
         let revision = self.doc.revision();
+        #[cfg(all(test, feature = "closework"))]
+        closework::note("join", &self.doc, id, drawing, None);
         let worker = crate::features::sketch(&self.doc, id).is_some_and(crate::dimension_edit::large)
             && !crate::dimension_edit::drawn_here();
         let checked = previous.is_some_and(|j| !j.worker && j.revision == revision && j.request == request && j.on == on);
