@@ -1,0 +1,22 @@
+from drive import *
+import hashlib
+def change(a):
+ a[-1]['extrude']['height']=13.125
+make('plain','pad',change)
+make('hub','disk',lambda a:a.__delitem__(slice(2,None)))
+make('s7-fillet','round',lambda a:a[-1]['fillet'].update(radius=3.))
+for n in ['a-shaft','b-flange','c-link','pad','disk','round']:
+ results=[]
+ for tag in [True,False]:
+  key=n+('-tag-save' if tag else '-head-save')
+  with Win(key,tag,src=n) as w:
+   size(w);w.wait('Opened ');w.wait('Part 1');ready(w);row(w,'Part 1');ready(w)
+   def read():
+    return re.search(r'volume ([0-9.]+) mm3',w.ui())
+   v=until(read,'final exact volume '+n)[1]
+   w.press('Save');w.wait('Saved ');ready(w);w.snap(key)
+   data=w.file.read_bytes()
+   print(key,v,len(data),hashlib.sha256(data).hexdigest(),flush=True)
+   results.append((v,w.file))
+ a,b=results
+ print(n,'same volume',a[0]==b[0],'cmp',sp.call(['cmp','-s',a[1],b[1]]),flush=True)

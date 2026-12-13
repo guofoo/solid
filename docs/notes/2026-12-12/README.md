@@ -774,3 +774,16 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Running (five):** review AS of `smalls2` (Codex); `port1`, review AT of `seed1`,
   `refgone2` round 7, review AU of `testtime1` (Opus).
 - **Next places go to Codex:** `closework1`, review AL's seventh read, `testtime1` stage 3.
+
+## State at 22:48 by the clock: review AS of `smalls2` not clean (N-261); `closework1` started
+
+- **`smalls2`:** review AS (`review-as-smalls2.md`, `review-as-evidence/`): five demos
+  red, three false sentences, two repairs with no cell. The round's message is written
+  (`smalls2-round2-message.md`) and **not yet sent**: it goes to the same Opus engineer
+  when an Opus place is free.
+- **`closework1`:** stage 1 (measurement only), a fresh Codex engineer in
+  `.worktrees/fixhist`, branch `closework1` from `main`, started at 22:46
+  (`closework1-codex-prompt.txt`).
+- **Named:** `approx1` (the link at r5.5 shows two things by two paths; on the tag too).
+- **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
+  round 7, review AU of `testtime1` (Opus).

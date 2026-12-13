@@ -1,0 +1,13 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/archive/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.45s
+     Running unittests src/main.rs (target/release/build/solid/cd3fe71dda570d20/out/solid-cd3fe71dda570d20)
+
+running 1 test
+candidate WWWWWWWiiii1111G 140 truncated false
+candidate WWWWWWWiiii1111Gi 143.42667 truncated true
+no-stop 256 unchanged true lines 9
+no-stop 270 unchanged true lines 10
+test refresh::tests::bar_fit::reviewer_boundary_width ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1161 filtered out; finished in 0.19s
+

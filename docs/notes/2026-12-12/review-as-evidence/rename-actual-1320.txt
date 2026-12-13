@@ -1,0 +1,140 @@
+#47 window "normal.solid * - Solid" 0,0 1320x900
+#4f static_text "normal.solid * - Solid [remote]" offscreen
+#5b menu_bar
+#5e button "New" focusable 4,3 28x34 [focus,press]
+#5f button "Open" focusable 32,3 33x34 [focus,press]
+#60 button "Recent" focusable 64,3 42x34 [focus,press]
+#61 button "Import STEP" focusable 107,3 75x34 [focus,press]
+#62 button "Save" focusable 181,3 29x34 [focus,press]
+#63 button "Save As" focusable 211,3 47x34 [focus,press]
+#64 button "Export STL" focusable 258,3 64x34 [focus,press]
+#65 button "Export STEP" focusable 322,3 73x34 [focus,press]
+#67 button "Undo" focusable 397,3 34x34 [focus,press]
+#68 button "Redo" focusable 432,3 34x34 [focus,press]
+#6a button "Select" focusable 468,3 40x34 [focus,press]
+#6b button "Move" focusable 508,3 35x34 [focus,press]
+#6c button "Rotate" focusable 543,3 42x34 [focus,press]
+#6d button "Measure" focusable 584,3 53x34 [focus,press]
+#6f button "Duplicate" focusable 641,3 59x34 [focus,press]
+#70 button "Delete" focusable 699,3 42x34 [focus,press]
+#72 button "Fit" focusable 760,3 20x34 [focus,press]
+#73 button "Front" focusable 780,3 34x34 [focus,press]
+#74 button "Back" focusable 815,3 32x34 [focus,press]
+#75 button "Top" focusable 847,3 25x34 [focus,press]
+#76 button "Bottom" focusable 872,3 47x34 [focus,press]
+#77 button "Right" focusable 919,3 34x34 [focus,press]
+#78 button "Left" focusable 953,3 26x34 [focus,press]
+#79 button "Iso" focusable 979,3 22x34 [focus,press]
+#7a button "Perspective" focusable 1001,3 71x34 [focus,press]
+#7b button "Section" focusable 1072,3 47x34 [focus,press]
+#7c button "Shaded Edges" focusable 1119,3 85x34 [focus,press]
+#7d button "Shaded" focusable 1204,3 47x34 [focus,press]
+#7e button "Wireframe" focusable 1252,3 64x34 [focus,press]
+#85 button "Box" focusable 8,43 28x34 [focus,press]
+#86 button "Cylinder" focusable 38,43 54x34 [focus,press]
+#87 button "Sphere" focusable 93,43 47x34 [focus,press]
+#88 button "Cone" focusable 142,43 35x34 [focus,press]
+#89 button "Torus" focusable 179,43 38x34 [focus,press]
+#8b button "Sketch Front" focusable 230,43 79x34 [focus,press]
+#8c button "Sketch Top" focusable 311,43 69x34 [focus,press]
+#8d button "Sketch Right" focusable 382,43 78x34 [focus,press]
+#8e button "Sketch on Face" focusable 462,43 92x34 [focus,press]
+#8f button "Edit Sketch" focusable 556,43 71x34 [focus,press]
+#90 button "Rib" focusable 629,43 25x34 [focus,press]
+#92 button "Extrude" focusable 8,83 51x34 [focus,press]
+#93 button "Extrude Cut" focusable 61,83 74x34 [focus,press]
+#94 button "Revolve" focusable 137,83 51x34 [focus,press]
+#95 button "Revolve Cut" focusable 190,83 74x34 [focus,press]
+#96 button "Sweep" focusable 265,83 45x34 [focus,press]
+#97 button "Loft" focusable 312,83 28x34 [focus,press]
+#99 button "Fillet" focusable 353,83 35x34 [focus,press]
+#9a button "Chamfer" focusable 390,83 55x34 [focus,press]
+#9b button "Shell" focusable 447,83 35x34 [focus,press]
+#9c button "Hole" focusable 483,83 33x34 [focus,press]
+#9d button "Linear Pattern" focusable 518,83 87x34 [focus,press]
+#9e button "Circular Pattern" focusable 607,83 96x34 [focus,press]
+#9f button "Mirror" focusable 705,83 41x34 [focus,press]
+#a1 button "Union" focusable 759,83 40x34 [focus,press]
+#a2 button "Cut" focusable 800,83 26x34 [focus,press]
+#a3 button "Intersect" focusable 828,83 59x34 [focus,press]
+#a4 button "Plane" focusable 889,83 38x34 [focus,press]
+#1db static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 929,869 380x22
+#1d5 static_text "Renamed to Corner holes. 4 of 4 holes cut" 11,869 914x20
+#f5 static_text "Objects" 13,132 53x30
+#fa button "Roll Back" focusable 4,830 68x22 [focus,press]
+#f7 list 0/15 0,171 230x652 [scroll_into_view,scroll]
+#1ee check_box on focusable 6,180 12x12 [focus,toggle]
+#1f1 button "Plane 1" focusable 54,176 170x23 [focus,press]
+#1f9 check_box on focusable 6,210 12x12 [focus,toggle]
+#1fc button "Part 1" focusable 54,206 170x23 [focus,press]
+#207 button "Extrude 1" focusable 70,236 154x23 [focus,press]
+#212 button "Sketch 1" focusable 86,266 138x23 [focus,press]
+#21d button "Union 1" focusable 70,296 154x23 [focus,press]
+#228 button "Extrude 2" focusable 86,326 138x23 [focus,press]
+#233 button "Sketch 2" focusable 102,356 122x23 [focus,press]
+#23e button "Mirror 1" focusable 70,386 154x23 [focus,press]
+#249 button "Chamfer 1" focusable 70,416 154x23 [focus,press]
+#296 button "Corner holes (4 of 4 cut)" focusable 70,446 154x23 [focus,press]
+#25f button "Sketch 3" focusable 86,476 138x23 [focus,press]
+#26a button "Cut 1" focusable 70,506 154x23 [focus,press]
+#275 button "Extrude 3" focusable 86,536 138x23 [focus,press]
+#280 button "Sketch 4" focusable 102,566 122x23 [focus,press]
+#28b button "Fillet 1" focusable 70,596 154x23 [focus,press]
+#100 static_text "Properties" 1083,132 71x30
+#12d static_text "Name" 1083,174 62x22
+#12e text_field ="Corner holes" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]
+#134 static_text "4 of 4 holes cut" 1083,208 227x19
+#147 static_text "Size (mm) · At the 4 points of Sketch 3" 1083,247 224x49
+#149 static_text "Diameter" 1083,306 62x22
+#14a text_field ="6.6" focusable,editable 1154,306 156x22 [focus,set_value,set_text_selection,replace_text]
+#14e static_text "Depth" 1083,338 62x22
+#151 button "Choose depth" focusable 1285,338 25x22 [focus,press]
+#14f text_field ="Through All" focusable,editable 1154,338 125x22 [focus,set_value,set_text_selection,replace_text]
+#153 static_text "Points" 1083,370 62x22
+#154 text_field ="4" focusable,editable 1154,370 156x22 [focus,set_value,set_text_selection,replace_text]
+#158 static_text "Sketch" 1083,402 62x22
+#159 text_field ="Sketch 3" focusable,editable 1154,402 156x22 [focus,set_value,set_text_selection,replace_text]
+#15d static_text "Kind" 1083,434 62x22
+#160 button "Choose hole kind" focusable 1285,434 25x22 [focus,press]
+#15e text_field ="Simple" focusable,editable 1154,434 125x22 [focus,set_value,set_text_selection,replace_text]
+#162 static_text "Size" 1083,466 62x22
+#165 button "Choose screw size" focusable 1285,466 25x22 [focus,press]
+#163 text_field ="custom" focusable,editable 1154,466 125x22 [focus,set_value,set_text_selection,replace_text]
+#171 check_box "Reverse Direction" off focusable 1080,495 134x28 [focus,toggle]
+#177 button "Edit points" focusable 1080,530 76x22 [focus,press]
+#17d check_box "Suppressed" off focusable 1080,559 100x28 [focus,toggle]
+#17f button "Remove Feature" focusable 1080,594 110x22 [focus,press]
+#189 static_text "100 x 65 x 50 mm, volume 97285.522 mm3" 1083,626 217x38
+#18b scroll_bar 0/0..2.2 vertical 1290,626 10x36 [set_value,scroll]
+#18c static_text "Mass 97.286 g" 1083,668 214x20
+#18e static_text "area 26747.282 mm2, centre (0, 20.39, -9.966)" 1083,694 217x38
+#190 scroll_bar 0/0..2.2 vertical 1290,694 10x36 [set_value,scroll]
+#193 static_text 1083,736 217x19
+#198 static_text "Corner holes position in Part 1 (mm)" 1083,822 224x37
+#19a static_text "X" offscreen
+#19b text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#19e static_text "Y" offscreen
+#19f text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1a2 static_text "Z" offscreen
+#1a3 text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1a5 static_text "Rotation (degrees)" offscreen
+#1a7 static_text "X" offscreen
+#1a8 text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1ab static_text "Y" offscreen
+#1ac text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1af static_text "Z" offscreen
+#1b0 text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1b3 static_text "Density (g/cm³)" offscreen
+#1b4 text_field ="1" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]
+#1b7 static_text "Colour" offscreen
+#1b9 button focusable,offscreen [focus,press]
+#1ba button focusable,offscreen [focus,press]
+#1bb button focusable,offscreen [focus,press]
+#1bc button focusable,offscreen [focus,press]
+#1bd button focusable,offscreen [focus,press]
+#1be button focusable,offscreen [focus,press]
+#1bf button focusable,offscreen [focus,press]
+#1c0 button focusable,offscreen [focus,press]
+#1c2 scroll_bar 0/0..377.4 vertical 1310,124 10x732 [set_value,scroll]
+#fd canvas "3D view" focused 231,121 838x738
+-- 139 matches

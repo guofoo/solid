@@ -1,0 +1,24 @@
+#4f static_text "field.solid * - Solid [remote]" offscreen
+#1db static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 929,789 380x22
+#1d5 static_text "Radius 12.34567 mm" 11,789 914x20
+#f5 static_text "Objects" 13,132 53x30
+#100 static_text "Properties" 1083,132 71x30
+#12d static_text "Name" 1083,174 62x22
+#147 static_text "Size (mm)" 1083,216 224x30
+#149 static_text "Radius" 1083,256 62x22
+#14e static_text "Height" 1083,288 62x22
+#189 static_text "24.691 x 40 x 24.691 mm, volume 19153.105 mm3" 1083,320 217x38
+#18c static_text "Mass 19.153 g" 1083,362 214x20
+#18e static_text "area 4060.461 mm2, centre (0, 20, 0)" 1083,388 217x38
+#193 static_text 1083,430 217x19
+#198 static_text "Part 1 position (mm)" 1083,516 224x30
+#19a static_text "X" 1083,556 62x22
+#19e static_text "Y" 1083,588 62x22
+#1a2 static_text "Z" 1083,620 62x22
+#1a5 static_text "Rotation (degrees)" 1083,660 120x30
+#1a7 static_text "X" 1083,700 62x22
+#1ab static_text "Y" 1083,732 62x22
+#1af static_text "Z" 1083,764 62x15
+#1b3 static_text "Density (g/cm³)" offscreen
+#1b7 static_text "Colour" offscreen
+-- 23 matches
