@@ -401,3 +401,12 @@ are in `docs/DECISIONS.md` from N-266.
   review by a fresh Opus engineer.
 - **Running (four):** `facefirst1` (Codex); `smalls2`'s runs, `port1` round 3 (Opus); the
   version's status-modules run.
+
+## State at 09:38 by the clock: `smalls2` round 4 sent
+
+- **`smalls2`:** its engineer handed back the merged runs (`smalls2-handback-opus-6.md`;
+  head `40aa2f87`: the four `seed_off` cells and the four `refgone` cells repaired).
+  Round 4 sent 09:38 (`smalls2-round4-message.md`, six items). Then review AS's third read.
+- **Running (five):** `facefirst1` (Codex); `smalls2` round 4, `port1` round 3 (Opus);
+  the version's two runs in `.worktrees/v019` (status modules; the rest, demos, volumes,
+  comparison).
