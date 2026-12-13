@@ -1,0 +1,42 @@
+#[test]
+fn read_bars(){
+ for tag in ["threealike","twoandone","mixedpair","partial"] {
+ let mut d=Document::new();
+ let mut plates=vec![];let mut picks=vec![];let mut holes=vec![];
+ let n=if ["mixedpair","partial"].contains(&tag){2}else{3};
+ for i in 0..n{
+    let y=60.*i as f64;
+    let s=d.add_sketch(Plane::Xy);
+    let width=if tag=="twoandone" && i==2{80.}else{100.};
+    d.sketch_add(s,Outline::Rect{center:[0.,y],size:[width,40.]}).unwrap();
+    let b=d.extrude(s,20.).unwrap(); d.rename(b,"Plate");
+    plates.push(b);
+    picks.push([-30.,y-20.,20.]);
+    holes.push([0.,y-20.]);
+    if tag=="partial" && i==1 {holes.push([20.,y-20.]);picks.push([35.,y-20.,20.]);}
+ }
+ let bridge=d.add(ShapeKind::Box);
+ d.set_shape(bridge,Shape::Box{width:4.,height:60.*(n-1) as f64,depth:4.});d.set_position(bridge,[30.,30.*(n-1) as f64,8.]);
+ let mut root=bridge;
+ for p in plates{root=d.combine(CombineMode::Union,&[root,p]).unwrap();}
+ let sk=d.add_sketch(Plane::Xy);
+ for &center in &holes{d.sketch_add(sk,Outline::Circle{center,radius:5.}).unwrap();}
+ d.sketch_add(sk,Outline::Circle{center:[0.,0.],radius:5.}).unwrap();
+ let tool=d.extrude(sk,40.).unwrap();
+ let cut=d.combine(CombineMode::Cut,&[root,tool]).unwrap();
+ let names=picks.iter().map(|&p|Some(name_at(&d,cut,p))).collect();
+ let f=d.chamfer(cut,1.,picks).unwrap();d.set_pick_names(f,names);
+ export_case(&mut d,&format!("{tag}-start"));
+ for (id,curve) in geometry(&d,sk).curves{
+   let Curve::Circle{center,..}=curve else {continue};
+   let at=geometry(&d,sk).points.iter().find(|v|v.0==center).unwrap().1;
+   if at[1]==0.{continue;}
+   if tag=="mixedpair" && at[1]==40. || tag=="partial" && at[0]==20. {
+     d.sketch_move_point(sk,center,[at[0],at[1]+20.]).unwrap();
+   }else{d.sketch_remove_curve(sk,id).unwrap();}
+ }
+ export_case(&mut d,tag);
+ let (b,h)=built_with(&d);
+ if let Some(m)=h[0].rows[&f].mesh.as_ref(){let words=d.unheld_words(&m.unheld_ends,true);eprintln!("BAR {tag} {:?} count={} {} {:?}",b.volumes,words.elsewhere,words.gone,words.text());}
+ }
+}

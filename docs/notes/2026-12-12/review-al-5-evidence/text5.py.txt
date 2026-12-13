@@ -1,0 +1,12 @@
+from windows5 import *
+source=json.loads((p/'empty.solid').read_text())
+for kind in ['chamfer','fillet']:
+ for label,text in [('blank','    '),('mark','(owner removed)'),('spmark',' (owner removed)'),('empty','')]:
+  if kind=='chamfer' and label=='empty':continue
+  data=json.loads(json.dumps(source));i=data['items'][-1]
+  if kind=='fillet':
+   i['name']='Fillet 1';i['fillet']=i.pop('chamfer');i['fillet']['radius']=i['fillet'].pop('size')
+  i['pick_names'][0]['description']=text
+  tag=label+'-'+kind
+  (p/(tag+'.solid')).write_text(json.dumps(data,indent=2))
+  probe(tag,empty)

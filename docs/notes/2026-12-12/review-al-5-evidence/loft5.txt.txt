@@ -1,0 +1,50 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review5-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.61s
+     Running tests/inspect_loft5.rs (target/release/build/solid-model/748b35d1049af049/out/inspect_loft5-748b35d1049af049)
+
+running 1 test
+test read_loft5 ... LOFT 3 volume=6000 exact=true edges=12 named=true
+EDGE 0 [-10.0, -20.0, 0.0] None
+EDGE 1 [-5.0, -20.0, 40.0] None
+EDGE 2 [0.0, -25.0, 0.0] None
+EDGE 3 [-7.5, -25.0, 20.0] None
+EDGE 4 [0.0, -25.0, 40.0] None
+EDGE 5 [7.5, -25.0, 20.0] None
+EDGE 6 [10.0, -20.0, 0.0] None
+EDGE 7 [5.0, -20.0, 40.0] None
+EDGE 8 [7.5, -15.0, 20.0] None
+EDGE 9 [0.0, -15.0, 0.0] None
+EDGE 10 [0.0, -15.0, 40.0] None
+EDGE 11 [-7.5, -15.0, 20.0] None
+LOFT 5 volume=78250 exact=true edges=24 named=true
+EDGE 0 [50.0, 0.0, 20.0] Some(([SurfaceName { item: 4, role: "front", curve: None, parents: [] }, SurfaceName { item: 4, role: "right", curve: None, parents: [] }], []))
+EDGE 1 [0.0, 20.0, 20.0] Some(([SurfaceName { item: 4, role: "front", curve: None, parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [] }], []))
+EDGE 2 [-50.0, 0.0, 0.0] Some(([SurfaceName { item: 4, role: "back", curve: None, parents: [] }, SurfaceName { item: 4, role: "left", curve: None, parents: [] }], []))
+EDGE 3 [-50.0, 0.0, 20.0] Some(([SurfaceName { item: 4, role: "front", curve: None, parents: [] }, SurfaceName { item: 4, role: "left", curve: None, parents: [] }], []))
+EDGE 4 [50.0, 0.0, 0.0] Some(([SurfaceName { item: 4, role: "back", curve: None, parents: [] }, SurfaceName { item: 4, role: "right", curve: None, parents: [] }], []))
+EDGE 5 [50.0, 20.0, 10.0] Some(([SurfaceName { item: 4, role: "right", curve: None, parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [] }], []))
+EDGE 6 [-50.0, -20.0, 10.0] Some(([SurfaceName { item: 4, role: "bottom", curve: None, parents: [] }, SurfaceName { item: 4, role: "left", curve: None, parents: [] }], []))
+EDGE 7 [-30.0, -20.0, 0.0] Some(([SurfaceName { item: 4, role: "back", curve: None, parents: [] }, SurfaceName { item: 4, role: "bottom", curve: None, parents: [] }], [[], [SurfaceName { item: 4, role: "left", curve: None, parents: [] }]]))
+EDGE 8 [50.0, -20.0, 10.0] Some(([SurfaceName { item: 4, role: "bottom", curve: None, parents: [] }, SurfaceName { item: 4, role: "right", curve: None, parents: [] }], []))
+EDGE 9 [28.75, -20.0, 20.0] Some(([SurfaceName { item: 4, role: "bottom", curve: None, parents: [] }, SurfaceName { item: 4, role: "front", curve: None, parents: [] }], [[], [SurfaceName { item: 4, role: "right", curve: None, parents: [] }]]))
+EDGE 10 [-50.0, 20.0, 10.0] Some(([SurfaceName { item: 4, role: "left", curve: None, parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [] }], []))
+EDGE 11 [0.0, 20.0, 0.0] Some(([SurfaceName { item: 4, role: "back", curve: None, parents: [] }, SurfaceName { item: 4, role: "top", curve: None, parents: [] }], []))
+EDGE 12 [30.0, -20.0, 0.0] Some(([SurfaceName { item: 4, role: "back", curve: None, parents: [] }, SurfaceName { item: 4, role: "bottom", curve: None, parents: [] }], [[], [SurfaceName { item: 4, role: "right", curve: None, parents: [] }]]))
+EDGE 13 [-28.75, -20.0, 20.0] Some(([SurfaceName { item: 4, role: "bottom", curve: None, parents: [] }, SurfaceName { item: 4, role: "front", curve: None, parents: [] }], [[], [SurfaceName { item: 4, role: "left", curve: None, parents: [] }]]))
+EDGE 14 [-10.0, -17.5, 0.0] None
+EDGE 15 [10.0, -17.5, 0.0] None
+EDGE 16 [0.0, -15.0, 0.0] None
+EDGE 17 [-7.5, -17.5, 20.0] None
+EDGE 18 [7.5, -17.5, 20.0] None
+EDGE 19 [0.0, -15.0, 20.0] None
+EDGE 20 [-8.75, -20.0, 10.0] None
+EDGE 21 [8.75, -20.0, 10.0] None
+EDGE 22 [-8.75, -15.0, 10.0] None
+EDGE 23 [8.75, -15.0, 10.0] None
+LOFT NAME Some(PickName { faces: [SurfaceName { item: 4, role: "bottom", curve: None, parents: [] }, SurfaceName { item: 4, role: "front", curve: None, parents: [] }], description: "Box 1 edge (bottom / front)", removed_owners: {}, ends: [[], [SurfaceName { item: 4, role: "left", curve: None, parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [None, None], location: None })
+CASE loft-start byte_equal=true Built { failing: [], volumes: [78228.77083333331], written: ["78228.771"], says: [] }
+CASE loft-moved byte_equal=true Built { failing: [], volumes: [76450.00000000003], written: ["76450.000"], says: [] }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.14s
+

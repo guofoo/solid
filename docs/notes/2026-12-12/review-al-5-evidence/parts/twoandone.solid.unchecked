@@ -1,0 +1,137 @@
+{
+  "format": "solid-document",
+  "version": 27,
+  "units": "mm",
+  "next_id": 15,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [5, 5, 5], "points": [{"id": 1, "at": [-50.0, -20.0]}, {"id": 2, "at": [50.0, -20.0]}, {"id": 3, "at": [50.0, 20.0]}, {"id": 4, "at": [-50.0, 20.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Plate",
+      "extrude": {"sketch": 1, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xy", "next_ids": [5, 5, 5], "points": [{"id": 1, "at": [-50.0, 40.0]}, {"id": 2, "at": [50.0, 40.0]}, {"id": 3, "at": [50.0, 80.0]}, {"id": 4, "at": [-50.0, 80.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}], "outlines": [{"id": 2, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Plate",
+      "extrude": {"sketch": 3, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Sketch 3",
+      "sketch": {"plane": "xy", "next_ids": [5, 5, 5], "points": [{"id": 1, "at": [-40.0, 100.0]}, {"id": 2, "at": [40.0, 100.0]}, {"id": 3, "at": [40.0, 140.0]}, {"id": 4, "at": [-40.0, 140.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}], "outlines": [{"id": 3, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [168, 156, 200],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Plate",
+      "extrude": {"sketch": 5, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [122, 176, 176],
+      "visible": true
+    },
+    {
+      "id": 7,
+      "name": "Box 1",
+      "part_number": 4,
+      "shape": {"type": "box", "width": 4.0, "height": 120.0, "depth": 4.0},
+      "position": [30.0, 60.0, 8.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 8,
+      "name": "Union 1",
+      "combine": {"mode": "union", "inputs": [7, 2]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 9,
+      "name": "Union 2",
+      "combine": {"mode": "union", "inputs": [8, 4]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 10,
+      "name": "Union 3",
+      "combine": {"mode": "union", "inputs": [9, 6]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 11,
+      "name": "Sketch 4",
+      "sketch": {"plane": "xy", "next_ids": [5, 5, 1], "points": [{"id": 4, "at": [0.0, 0.0]}], "curves": [{"id": 4, "number": 4, "type": "circle", "center": 4, "radius": 5.0}], "constraints": [], "outlines": [{"id": 7, "curves": [4]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 12,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 11, "height": 40.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 13,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [10, 12]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 14,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":1},{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"Plate edge (Line 1 / end)","curve_labels":["Line 1",null],"ends":[[{"item":2,"role":"side","curve":4}],[{"item":12,"role":"side","curve":1}]]},{"faces":[{"item":4,"role":"side","curve":1},{"item":4,"role":"top","parents":[{"item":4,"role":"outline 2","arity":0}]}],"description":"Plate edge (Line 1 / end)","curve_labels":["Line 1",null],"ends":[[{"item":4,"role":"side","curve":4}],[{"item":12,"role":"side","curve":2}]]},{"faces":[{"item":6,"role":"side","curve":1},{"item":6,"role":"top","parents":[{"item":6,"role":"outline 3","arity":0}]}],"description":"Plate edge (Line 1 / end)","curve_labels":["Line 1",null],"ends":[[{"item":6,"role":"side","curve":4}],[{"item":12,"role":"side","curve":3}]]}],
+      "chamfer": {"source": 13, "size": 1.0, "edges": [[-30.0, -20.0, 20.0], [-30.0, 40.0, 20.0], [-30.0, 100.0, 20.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    }
+  ]
+}
