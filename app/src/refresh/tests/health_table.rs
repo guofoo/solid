@@ -566,8 +566,12 @@ fn shown_body(app: &App, status: &str) -> Vec<String> {
 /// One cell: the document, the edit and what follows, settled; the oracle's faults, or `None`
 /// where the edit does not apply.
 fn cell(doc: &Doc, edit_kind: Edit, after: Then) -> Option<Vec<String>> {
+    #[cfg(feature = "testtime")]
+    let fixture = solid_engine::testtime::fixture(doc.name);
     let (mut cx, mut app) = (doc.start)();
     settled(&mut app, &mut cx);
+    #[cfg(feature = "testtime")]
+    drop(fixture);
     let words = edit(&mut app, &mut cx, doc, edit_kind)?;
     let words = if matches!(after, Then::Nothing) { words } else {
         settled(&mut app, &mut cx);
@@ -603,6 +607,8 @@ fn run_table(docs: std::ops::Range<usize>) {
             }
         }
     }
+    #[cfg(feature = "testtime")]
+    solid_engine::testtime::count(cells);
     eprintln!("health table: {cells} cells, {failed} with faults");
     assert!(faults.is_empty(), "{failed} of {cells} cells:\n{}", faults.join("\n"));
 }
@@ -667,8 +673,12 @@ fn every_order(named: &Named) -> Vec<String> {
     let mut faults = Vec::new();
     let mut settled_on: Vec<(Order, String)> = Vec::new();
     for order in orders::orders(1) {
+        #[cfg(feature = "testtime")]
+        let fixture = solid_engine::testtime::fixture(named.name);
         let (mut cx, mut app) = (named.start)();
         settled(&mut app, &mut cx);
+        #[cfg(feature = "testtime")]
+        drop(fixture);
         // The gate in place before the edit, the history the start settled on counted as
         // taken: an edit that asks for no history is not waited on for one.
         app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
@@ -1090,21 +1100,32 @@ const LONG_ORDERS: [(bool, [Answer; 3]); 12] = {
 /// until nothing else is to come; after every take the status is read against the tree.
 fn take_with_long_build(app: &mut App, cx: &mut Cx, (whole, kinds): (bool, [Answer; 3]), own: Option<&str>,
     receipt: &str, faults: &mut Vec<String>, label: &str) {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Gate);
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     let withheld = app.s.gate.as_ref().unwrap().withheld.clone();
+    #[cfg(feature = "testtime")]
+    let mut wait_span = None;
     let mut next = 0;
     loop {
         let waiting = app.s.gate_waiting();
         let Some(at) = (0..3).map(|i| (next + i) % 3).find(|&i| waiting.contains(&kinds[i])) else {
+            #[cfg(feature = "testtime")]
+            wait_span.get_or_insert_with(|| solid_engine::testtime::span(solid_engine::testtime::Phase::Wait));
             let pending: Vec<ItemId> = app.s.root_builds.pending.iter().chain(&app.s.nested_builds.pending).copied().collect();
             let history = app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
                 || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
             if history && pending.iter().all(|id| withheld.contains(id)) { break; }
+            let before = combine::TAKES.get();
             notices::take(app, cx);
             assert!(std::time::Instant::now() < end, "{label}: nothing came and the round is not over");
-            std::thread::yield_now();
+            if combine::TAKES.get() == before {
+                crate::tests::worker_notice::wait(end, format_args!("{label} pending display, nested or history answer"));
+            }
             continue;
         };
+        #[cfg(feature = "testtime")]
+        drop(wait_span.take());
         next = at + 1;
         if whole { app.s.gate_release(kinds[at]) } else { app.s.gate_release_some(kinds[at], 1) }
         notices::take(app, cx);
@@ -1130,14 +1151,20 @@ fn notice_said_in_the_take_the_tree_shows_it(named: &Named) {
     {
         for order in LONG_ORDERS.into_iter().take(orders) {
             let label = format!("{}, {order:?}", named.name);
+            #[cfg(feature = "testtime")]
+            let fixture = solid_engine::testtime::fixture(named.name);
             let (mut cx, mut app) = (named.start)();
             settled(&mut app, &mut cx);
+            #[cfg(feature = "testtime")]
+            drop(fixture);
             app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
             app.s.gate_release(Answer::History);
             app.s.gate_hold_all();
             let counted = |item: &solid_model::Item| item.kind.repeatable() || matches!(item.kind, solid_model::Kind::Hole { .. });
             let withheld: HashSet<ItemId> = app.s.doc.items().iter().filter(|i| i.is_body() && !counted(i)).map(|i| i.id).collect();
             app.s.gate.as_mut().unwrap().withheld = withheld;
+            #[cfg(feature = "testtime")]
+            app.s.gate.as_ref().unwrap().record_holds();
             let words = (named.edit)(&mut app, &mut cx);
             take_with_long_build(&mut app, &mut cx, order, named.own, &words, &mut faults, &format!("{label}, the edit"));
             let status = app.ui.label(&cx, ids!(status)).text();
@@ -1149,6 +1176,8 @@ fn notice_said_in_the_take_the_tree_shows_it(named: &Named) {
             let renamed = typed(&mut app, &mut cx, &row, Field::Name, "Renamed row");
             take_with_long_build(&mut app, &mut cx, order, Some("Renamed row"), &renamed, &mut faults, &format!("{label}, a later rename"));
             app.s.gate.as_mut().unwrap().withheld.clear();
+            #[cfg(feature = "testtime")]
+            app.s.gate.as_ref().unwrap().record_holds();
             for answer in crate::answer_gate::ANSWERS { app.s.gate_release(answer); }
             settled(&mut app, &mut cx);
             let status = app.ui.label(&cx, ids!(status)).text();
@@ -1259,13 +1288,19 @@ fn quick_cell(quick: &Quick) {
             if quick.counts_first {
                 let withheld: HashSet<ItemId> = app.s.doc.items().iter().filter(|i| i.is_body() && !counted(i)).map(|i| i.id).collect();
                 app.s.gate.as_mut().unwrap().withheld = withheld;
+                #[cfg(feature = "testtime")]
+                app.s.gate.as_ref().unwrap().record_holds();
                 take_with_long_build(&mut app, &mut cx, order, own, &words, &mut faults, &format!("{label}, the first edit"));
             }
         }
         let Some(words) = (quick.then)(&mut app, &mut cx) else { faults.push(format!("{label}: the second command did not apply")); continue };
         take_with_long_build(&mut app, &mut cx, order, quick.own, &words, &mut faults, &format!("{label}, the second command"));
         app.s.gate.as_mut().unwrap().withheld.clear();
+        #[cfg(feature = "testtime")]
+        app.s.gate.as_ref().unwrap().record_holds();
         take_with_long_build(&mut app, &mut cx, order, quick.own, &words, &mut faults, &format!("{label}, the long builds"));
+        #[cfg(feature = "testtime")]
+        solid_engine::testtime::gate([false; 3], &HashSet::new());
         app.s.gate = None;
         settled(&mut app, &mut cx);
         let status = app.ui.label(&cx, ids!(status)).text();
@@ -1419,9 +1454,12 @@ fn the_cost_of_one_edit_of_a_thirty_row_part() {
     counted(&mut app, &mut cx, &mut |app, cx| words = size(app, cx, "Box 1", 1, "12"));
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !super::quiet(&mut app) {
+        let before = combine::TAKES.get();
         counted(&mut app, &mut cx, &mut |app, cx| app.take_built(cx));
         assert!(std::time::Instant::now() < end, "the round did not end");
-        std::thread::yield_now();
+        if TAKES.get() == before && !super::quiet(&mut app) {
+            crate::tests::worker_notice::wait(end, format_args!("the thirty-row part to finish building"));
+        }
     }
     let status = app.ui.label(&cx, ids!(status)).text();
     eprintln!("cost of one edit of a {rows}-row part, the window's own work: {marks} walks of the marks, {sentences} parts' sentences made, {takes} takes that changed the window; \"{status}\"");

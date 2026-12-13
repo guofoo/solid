@@ -9,6 +9,9 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "testtime")]
+#[doc(hidden)]
+pub mod testtime;
 mod display;
 pub mod measurement;
 mod combination;

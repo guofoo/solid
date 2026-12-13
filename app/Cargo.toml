@@ -5,6 +5,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+testtime = ["solid-model/testtime"]
+
 [dependencies]
 solid-engine = { workspace = true }
 solid-model = { workspace = true }

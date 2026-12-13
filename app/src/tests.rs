@@ -2,12 +2,54 @@
 
 use super::*;
 
+pub(crate) mod worker_notice;
+
+/// THREAD_EXTENDED_INFO begins with user and system CPU in nanoseconds.
+/// Read our own thread only, just before its exit.
+#[cfg(all(feature = "testtime", target_os = "macos"))]
+pub(crate) fn thread_times() -> Option<(u64, u64)> {
+    extern "C" {
+        fn pthread_self() -> *mut std::ffi::c_void;
+        fn pthread_mach_thread_np(thread: *mut std::ffi::c_void) -> u32;
+        fn thread_info(thread: u32, flavor: i32, info: *mut i32, count: *mut u32) -> i32;
+    }
+    let mut info = [0_u64; 32];
+    let mut count = (std::mem::size_of_val(&info) / 4) as u32;
+    // SAFETY: pthread_self is live throughout the call. The output is aligned
+    // for the two u64 fields and count bounds the write in units of i32.
+    let rc = unsafe {
+        thread_info(pthread_mach_thread_np(pthread_self()), 5, info.as_mut_ptr().cast(), &mut count)
+    };
+    (rc == 0 && count >= 4).then_some((info[0], info[1]))
+}
+
+/// Identify the replies consumed together before the next published take.
+#[cfg(feature = "testtime")]
+pub(crate) fn delivered(state: &State, kind: &str, id: Option<ItemId>, last: bool) {
+    let name = id.and_then(|id| state.doc.item(id)).map(|item| item.name.as_str());
+    solid_engine::testtime::delivery(combine::TAKES.get() + 1, kind, id, name, last);
+}
+
+#[cfg(feature = "testtime")]
+pub(crate) fn record_take(app: &App, cx: &Cx) {
+    if !std::thread::current().name().is_some_and(|s| s.starts_with("refresh::tests::")) { return; }
+    // Exclude this diagnostic read from the window's own mark-walk count.
+    let marks = combine::tree::MARKS.get();
+    let rows: Vec<_> = app.s.tree_rows().into_iter().map(|row| row.name).collect();
+    combine::tree::MARKS.set(marks);
+    solid_engine::testtime::observation("take", combine::TAKES.get(), &app.ui.label(cx, ids!(status)).text(), &rows);
+}
+
 pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);
     let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.file.is_some() {
         assert!(std::time::Instant::now() < limit, "the file operation did not finish: {}", app.ui.label(cx, ids!(status)).text());
         app.finish_file(cx);
-        std::thread::yield_now();
+        if app.s.file.is_some() {
+            crate::tests::worker_notice::wait(limit, format_args!("the pending file operation"));
+        }
     }
 }
 
@@ -31,6 +73,8 @@ pub(crate) fn run_test_in_child(name: &str, command: &mut std::process::Command)
 pub(crate) mod temp_place;
 
 pub(crate) fn widget_tree_without_a_window() -> (Cx, App) {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Window);
     let mut cx = Cx::new(Box::new(|_, _| {}));
     let app = cx.with_vm(|vm| {
         let value = App::script_mod(vm);

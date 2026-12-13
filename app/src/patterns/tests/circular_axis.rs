@@ -110,10 +110,14 @@ fn axis_pick(mesh: &Mesh, row: ItemId, reference: Reference) -> PickedPart {
 }
 
 fn drain(cx: &mut Cx, app: &mut App) {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.pending_pattern.is_some() {
         assert!(std::time::Instant::now() < until, "waiting for Circular Pattern's worker");
         app.take_built(cx);
+        #[cfg(feature = "testtime")]
+        solid_engine::testtime::yielded();
         std::thread::yield_now();
     }
 }

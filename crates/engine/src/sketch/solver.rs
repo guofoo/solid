@@ -928,6 +928,8 @@ enum Purpose {
 fn solve(
     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>,
 ) -> Result<Solved, SolveError> {
+    #[cfg(feature = "testtime")]
+    let _phase = crate::testtime::span(crate::testtime::Phase::Solve);
     let _timer = crate::sketch_trace::span(if matches!(purpose, Purpose::Inspect) { "inspect" } else { "solve" });
     let result = solve_using(sketch, drag, purpose, holds, !crate::sketch_trace::reference());
     if comparison::enabled() {
