@@ -9,7 +9,7 @@ impl App {
             if !part_follows { self.status(cx, &self.s.circular_prompt().unwrap()); }
             return;
         }
-        if id.is_none() && !part_follows && self.s.visit.is_some() { self.end_visit(cx); }
+        if id.is_none() && !part_follows && self.s.visit.is_some() && !self.s.picking_sketch_support() { self.end_visit(cx); }
         if self.s.edge_hole.is_some() { return; }
         if self.s.section_face_pending() {
             if id.is_some_and(|id| self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some())) {

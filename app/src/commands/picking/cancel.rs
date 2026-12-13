@@ -8,6 +8,7 @@ impl FeaturePicker {
 
     pub(crate) fn name(self) -> String {
         match self {
+            Self::Finish(Finish::SketchOnFace) => "Sketch on Face".into(),
             Self::Finish(tool) => format!("{tool:?}"),
             Self::Sections(tool) => format!("{tool:?}"),
             Self::Pattern(PatternTool::Linear) => "Linear Pattern".into(),

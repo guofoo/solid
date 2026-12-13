@@ -306,6 +306,13 @@ impl State {
         Some(FacePick { point: pick.point, normal: body.mesh.flat_face_normal(pick.mesh_hit().part)? })
     }
 
+    pub(crate) fn sketch_support(&self) -> Result<(), String> {
+        if let Some(id) = self.selected_plane() {
+            return self.plane_frame(id).map(|_| ()).ok_or_else(|| crate::planes::WAIT_FOR_PLANE.into());
+        }
+        self.picked_face(Finish::SketchOnFace).map(|_| ())
+    }
+
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
         let need = match tool {
             Finish::Shell => "Pick flat faces to leave open on one part of its own",

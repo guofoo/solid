@@ -475,3 +475,57 @@ are in `docs/DECISIONS.md` from N-266.
   (`savehand1-stage2-message.txt`). Its read → an Opus engineer.
 - **Running (five):** `facefirst1` follow-up 1, review AQ's third read, `savehand1`
   stage 2 (Codex); `smalls2` round 4, `refsay1` stage 2 (Opus).
+
+## State at 13:40 by the clock: `facefirst1`'s correction in (N-298); review AW started
+
+- **`facefirst1` follow-up 1:** `facefirst1-handback-codex-2.md` (head `f82651be`):
+  the tool stays in hand through the views, Fit, Perspective and the display modes; 855
+  cells; the app's whole crate 1,286 passed; 13 demos.
+- **Review AW** (a fresh Opus engineer, `.worktrees/v017` detached at `f82651be`,
+  started 13:40): `review-aw-facefirst1-brief.md`. Clean → I merge it for v0.34.5.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `smalls2`
+  round 4, `refsay1` stage 2, review AW (Opus).
+
+## State at 13:45 by the clock: `smalls2` round 4 in (N-299); review AS's third read started
+
+- **`smalls2` round 4:** `smalls2-handback-opus-7.md` (head `b976d2ff`): the hint gives
+  way to the receipt; three lines at most of everything; one line back on the tag's rows;
+  the failure said once after Return in Edges. App whole 1,300 passed; model+engine 1,334;
+  34 demos. Four frames: `smalls2-round4-frames/`.
+- **Review AS, third read** (Codex, resumed, `.worktrees/v015` at `b976d2ff`, started
+  13:45): `review-as-smalls2-third-read-prompt.txt`. Verdict on N-101's line.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
+  read (Codex); `refsay1` stage 2, review AW (Opus).
+
+## State at 14:12 by the clock: review AW clean (N-300); `facefirst1` follow-up 2 sent
+
+- **Review AW:** `review-aw-facefirst1.md`: clean by N-101 at `f82651be`. Ruled: the
+  cue becomes "Click a flat face or a plane to start a sketch on it."; a held click's
+  wrong words behind a rebuild → `meter1` (listed); Save with the tool in hand →
+  `savehand1`.
+- **`facefirst1` follow-up 2** (Codex, resumed, sent 14:12):
+  `facefirst1-codex-followup-2.txt`: merge `main`, the changelog's piece under v0.34.5,
+  the cue. Then review AW checks the diff and I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
+  read, `facefirst1` follow-up 2 (Codex); `refsay1` stage 2 (Opus).
+
+## State at 14:23 by the clock: review AS's third read clean (N-301); `smalls2` round 5 sent
+
+- **Review AS, third read:** `review-as-smalls2-third-read.md`: clean by N-101 at
+  `b976d2ff`. Ruled: `says_failure` keeps "Showing <row>" (repaired before the merge);
+  the stale fit and the hover's leave at 640 → a fresh engineer, `barfit1`, after the
+  merge; the rest listed.
+- **`smalls2` round 5** (the same Opus engineer, sent 14:23): `smalls2-round5-message.md`.
+  Then review AS reads the diff, then I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, `facefirst1`
+  follow-up 2 (Codex); `refsay1` stage 2, `smalls2` round 5 (Opus).
+
+## State at 14:24 by the clock: `facefirst1` follow-up 2 in (`35327038`); review AW checks it
+
+- `facefirst1-handback-codex-3.md`: `main` merged (`ceab27e8`), the cue is "Click a flat
+  face or a plane to start a sketch on it." (two lines), 27 picking tests with the 855
+  cells, 13 demos. I read the diff: the string and the table's constant.
+- **Review AW** (resumed 14:24, `.worktrees/v017` at `35327038`): the two lines, the
+  changelog's resolution, the table, one window. Clean → I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
+  stage 2, `smalls2` round 5, review AW (Opus).
