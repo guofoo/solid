@@ -1,0 +1,26 @@
+from pathlib import Path
+p=Path('crates/engine/src/sketch/solver.rs')
+s=p.read_text()
+def sub(a,b):
+ global s
+ assert s.count(a)==1,(a,s.count(a))
+ s=s.replace(a,b)
+def code(a,action):
+ sub(a,action+a)
+sub('if let Some(report) = round_sizes::try_size(&mut self.system, *r, options) { return Ok(report); }','if let Some(report) = round_sizes::try_size(&mut self.system, *r, options) { if std::env::var_os("TRACEAQ").is_some(){eprintln!("try_size");} return Ok(report); }')
+sub('if let Some(report) = cartesian::solve(&mut self.system, options) { return Ok(report); }','if let Some(report) = cartesian::solve(&mut self.system, options) { if std::env::var_os("TRACEAQ").is_some(){eprintln!("cartesian");} return Ok(report); }')
+code('let mut report = adapter.system.counted(&cad::Options { max_iterations: 0, ..options });','if std::env::var_os("TRACEAQ").is_some(){eprintln!("verified seed, general zero-step, fast={fast}");} ')
+code('let result = solve_using(sketch, drag, purpose, holds, !crate::sketch_trace::reference());','if std::env::var_os("TRACEAQ").is_some(){eprintln!("call read={} edit={}",matches!(purpose,Purpose::ReadStored),matches!(purpose,Purpose::Edit(_)));} ')
+p.write_text(s)
+p=p.with_suffix('')/'comparison.rs';s=p.read_text()
+code('let legacy = matches!(purpose, Purpose::ReadDirectedAngles);','let aq=std::env::var("AQ").unwrap_or_default(); ')
+code('if x != y {\n                return Some(format!("an open', '''let mut y=y;
+            if aq=="open" && !y.is_empty(){y[0]^=1;}
+            ''')
+sub('let near = if floor { 2.0 * settle::FLOOR * extent } else { bound };','let near = if floor { 2.0 * settle::FLOOR * extent * if aq=="eighth"{0.125}else{1.0} } else { bound };')
+code('match reopened {','''let reopened=reopened.map(|mut r|{if aq=="reopen" && !r.points.is_empty(){r.points[0].1[0]=f64::from_bits(r.points[0].1[0].to_bits()^1);}r});
+            ''')
+sub('let bound = allow_a + allow_b;', 'let bound = if aq=="raw"{0.0}else{allow_a+allow_b};')
+code('let (Some(allow_a), Some(allow_b))', '''let mut bad=a.clone();if aq=="miss" && !bad.radii.is_empty(){bad.radii[0].1+=0.1;}let a=&bad;
+    ''')
+p.write_text(s)

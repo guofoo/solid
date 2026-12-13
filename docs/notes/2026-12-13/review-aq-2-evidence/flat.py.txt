@@ -1,0 +1,16 @@
+exec((__import__('pathlib').Path(__file__).parent/'check-body.py').read_text().split('for op in sys.argv')[0])
+def make(platform,wide,thin,label):
+ with Window(platform,label,r.parent/'blank.solid') as v:
+  v.edit();v.press('Line');v.click(740,531);status(v,'start')
+  for k,s in enumerate([wide+' 0',thin+' 90']):v.field(0,s);status(v,'step'+str(k))
+  v.field(0,wide+' 180');status(v,'third');v.field(0,thin+' 270');t=status(v,'close');v.frame('closed')
+  if 'Outline added' not in t:return
+  v.press('Finish Sketch');status(v,'finish')
+  v.press('Save');status(v,'save')
+  print('SAVED',v.path);return v.path
+for plat,other in [('old','new'),('new','old')]:
+ for i,(width,height) in enumerate([('2500','0.0000002'),('200','0.000000015'),('1000','0.00000011')]):
+  label='flat'+str(i)
+  saved=make(plat,width,height,label)
+  if saved:
+   with Window(other,'read-'+label,saved) as v:status(v,'read');v.frame('read')

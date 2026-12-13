@@ -1,12 +1,12 @@
-Review AS, second read: `smalls2` at `HEAD_TO_FILL`, in your worktree /Users/edwardtan/git/solid-new/.worktrees/v015 (now detached at that head, tree clean). Your first read (at `b2dd2bd4`, not clean) went back to the engineer as thirteen rulings; two rounds and a merge of `main` have followed. Your report folder is the same (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/); put this read's files in a new folder `read2/` and write `report-2.md` beside `report.md` as you go.
+Review AS, second read: `smalls2` at `f631ccb7`, in your worktree /Users/edwardtan/git/solid-new/.worktrees/v015 (now detached at that head, tree clean). Your first read (at `b2dd2bd4`, not clean) went back to the engineer as thirteen rulings; two rounds and a merge of `main` have followed. Your report folder is the same (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/); put this read's files in a new folder `read2/` and write `report-2.md` beside `report.md` as you go.
 
 ## What to read first
 
 - The rulings your findings became: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/smalls2-round2-message.md (decision N-261), and the round's hand-back: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-handback-opus-4.md.
 - Round 3 (decision N-272: the view does not move when a sentence arrives): /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-round3-message.md and its hand-back /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-handback-opus-5.md, with the frame `smalls2-frame-three-lines.png` beside it.
-- The merge of `main` and what was run on it: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-merge-main-message.md and the engineer's last message, HANDBACK_TO_FILL.
+- The merge of `main` and what was run on it: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-merge-main-message.md The engineer's runs on this head (the app's whole crate with the three status modules, the engine's and the model's tests, all 34 demos) were still going when this read started. Their result will be at /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-handback-opus-6.md when they end, and their logs are in /private/tmp/claude-501/s/283008210176/scratchpad/smalls2/ (read only). If that file is there before you finish, check its counts against its logs; if it is not, say so and do not wait for it.
 - Decisions N-261, N-272 and N-277 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md.
-- `git diff b2dd2bd4 HEAD --stat`, and `git log --oneline b2dd2bd4..HEAD` (the merge brings `arc1`, `testtime1` and `seed1` from `main`: they were reviewed on their own and are not yours to read, except where they meet this branch).
+- The branch's own work since your first read is `git diff b2dd2bd4 d2ea8d1b` (rounds 2 and 3). The head `f631ccb7` is the merge of `main` on top of it (`git show f631ccb7` shows its two conflicts, the changelog and `app/src/sketch_tools/relations.rs`); what `main` brought (`arc1`, `testtime1`, `seed1`) was reviewed on its own and is yours only where it meets this branch (item 5).
 
 ## The question
 
@@ -34,7 +34,7 @@ Clean means: no loss of work, no wrong part or number, no false sentence in the 
 
 ## Runs (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; one heavy run at a time)
 
-The app's `refresh::tests::bar_fit`, `rename_exits`, `field_numbers`, the tree and panel cells, `sketch_tools::`; the engine's whole crate if the branch's engine code changed since your first read (`git diff b2dd2bd4 HEAD --stat -- crates/engine`), otherwise the tests that touch `finish_runs`; the demos of item 4; the volumes. Not the app's whole crate and not the status tables: the engineer has run both on this head, and you check its log supports its counts.
+The app's `refresh::tests::bar_fit`, `rename_exits`, `field_numbers`, the tree and panel cells, `sketch_tools::`; the engine's whole crate if the branch's engine code changed since your first read (`git diff b2dd2bd4 HEAD --stat -- crates/engine`), otherwise the tests that touch `finish_runs`; the demos of item 4; the volumes. Not the app's whole crate and not the status tables: the engineer is running both on this head.
 
 ## Hand back
 

@@ -211,3 +211,23 @@ are in `docs/DECISIONS.md` from N-266.
   `review-as-smalls2-second-read-prompt.draft.txt`; head `f631ccb7`).
 - **Running (five):** review AQ's second read of `port1`, `testtime1` stage 3, review AL's
   ninth read (Codex); `smalls2`'s runs, review AV's third read of `closework1` (Opus).
+
+## State at 05:25 by the clock: review AQ's second read of the port not clean; v0.34.4 does not wait for it (N-280)
+
+- **`port1`:** review AQ's second read **not clean** (`review-aq-port1-second-read.md`,
+  `review-aq-2-evidence/`): two files the tag's window saves are refused as damaged; the
+  comparison red in one test over the model's whole crate; the record. Round 3 is
+  **written, not sent**: `port1-round3-message.md` → the port's Opus engineer, in
+  `.worktrees/new/port1`, at the next free place. Then review AQ's third read (the same
+  Codex session, `.worktrees/new/reviewP`).
+- **v0.34.4 does not wait for the port.** It is put together on the old platform's copy
+  from what is clean when reviews AS, AV and AL have reported: one integration branch, the
+  whole suite, every demo and the volumes once on it, a by-hand session (N-231), a release
+  check alone, the tag. The port merges after it.
+- **`smalls2`:** review AS's second read started 05:27 (Codex, `.worktrees/v015` at
+  `f631ccb7`, `review-as-smalls2-second-read-prompt.txt`). The engineer's whole runs on
+  that head are still going; its report is to be saved as `smalls2-handback-opus-6.md`
+  (the reviewer looks for that name).
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
+  second read of `smalls2` (Codex); `smalls2`'s runs, review AV's third read of
+  `closework1` (Opus).

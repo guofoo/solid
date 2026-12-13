@@ -1,0 +1,35 @@
+tracked 950 Counter({'size': 438, 'drag': 351, 'arc': 161})
+tag head eq 942 diff 8 missing 0 dim/body diff 0 [] max (7.752863595555937e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid') changes [('items.sketch.points.at', 2112)]
+tag raw eq 838 diff 112 missing 0 dim/body diff 0 [] max (7.752863595555937e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid') changes [('items.sketch.points.at', 3343)]
+head rehead eq 950 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+head back eq 950 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+tag back eq 942 diff 8 missing 0 dim/body diff 0 [] max (7.752863595555937e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid') changes [('items.sketch.points.at', 2112)]
+edit reedit eq 950 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+edit backedit eq 950 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+designer 3 Counter({'size': 3})
+tag head eq 3 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+tag raw eq 3 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+head rehead eq 3 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+head back eq 3 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+tag back eq 3 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+edit reedit eq 3 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+edit backedit eq 3 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+made 20 Counter({'size': 20})
+tag head eq 20 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+tag raw eq 0 diff 0 missing 20 dim/body diff 0 [] max (0.0, '') changes []
+head rehead eq 20 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+head back eq 20 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+tag back eq 20 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+edit reedit eq 20 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+edit backedit eq 20 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+all 973 Counter({'size': 461, 'drag': 351, 'arc': 161})
+tag head eq 965 diff 8 missing 0 dim/body diff 0 [] max (7.752863595555937e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid') changes [('items.sketch.points.at', 2112)]
+tag raw eq 841 diff 112 missing 20 dim/body diff 0 [] max (7.752863595555937e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid') changes [('items.sketch.points.at', 3343)]
+head rehead eq 973 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+head back eq 973 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+tag back eq 965 diff 8 missing 0 dim/body diff 0 [] max (7.752863595555937e-08, 'docs/notes/2026-12-02/by-hand-5/channel.solid') changes [('items.sketch.points.at', 2112)]
+edit reedit eq 973 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+edit backedit eq 973 diff 0 missing 0 dim/body diff 0 [] max (0.0, '') changes []
+total opened {'tag': 1289, 'head': 1289, 'rehead': 973, 'edit': 973, 'reedit': 973, 'raw': 1269, 'back': 1289, 'backedit': 973}
+edits unique 973
+arc tangent absent 0

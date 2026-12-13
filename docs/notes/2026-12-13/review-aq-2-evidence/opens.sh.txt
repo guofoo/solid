@@ -1,0 +1,22 @@
+set -eu
+source "$(dirname "$0")/env"
+cd "$P"
+test -z "$(git status --short)"
+bash "$T/runner" fast-writes opens
+SOLID_SKETCH_REFERENCE=1 bash "$T/runner" ref-writes opens
+SOLID_SKETCH_COMPARE=1 bash "$T/runner" catch-all opens || true
+c=crates/engine/src/sketch/solver/comparison.rs
+trap 'git restore --worktree -- "$c";git status --short' EXIT
+python3 -I - "$c" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]);s=p.read_text()
+a='let (x, y) = (stored_numbers(sketch, a), stored_numbers(sketch, b));'
+assert s.count(a)==1
+s=s.replace(a,'''let ar=settled(sketch,legacy,&[],a.clone());
+            let br=settled(sketch,legacy,&[],b.clone());
+            let (x, y) = (stored_numbers(sketch, &ar), stored_numbers(sketch, &br));''')
+p.write_text(s)
+PY
+git diff -- "$c" > "$T/after-settle.diff"
+SOLID_SKETCH_COMPARE=1 rrun after-settle cargo test --release --offline -p solid-model --test opening_quietly -- --nocapture

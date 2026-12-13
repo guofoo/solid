@@ -1,0 +1,15 @@
+diff --git a/crates/engine/src/sketch/solver/comparison.rs b/crates/engine/src/sketch/solver/comparison.rs
+index 83a3b90c..39331a30 100644
+--- a/crates/engine/src/sketch/solver/comparison.rs
++++ b/crates/engine/src/sketch/solver/comparison.rs
+@@ -124,7 +124,9 @@ fn geometry(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpo
+         // Opening stores the answer as settled (`settled`): the same bits on both paths, which is
+         // what "a file opened and saved is the same file" rests on.
+         Purpose::ReadStored | Purpose::ReadDirectedAngles => {
+-            let (x, y) = (stored_numbers(sketch, a), stored_numbers(sketch, b));
++            let ar=settled(sketch,legacy,&[],a.clone());
++            let br=settled(sketch,legacy,&[],b.clone());
++            let (x, y) = (stored_numbers(sketch, &ar), stored_numbers(sketch, &br));
+             if x != y {
+                 return Some(format!("an open stores different numbers on the two paths: {:?}", differing(&x, &y)));
+             }
