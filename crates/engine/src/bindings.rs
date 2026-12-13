@@ -114,6 +114,21 @@ pub(crate) fn index_of_edge_ends(mesh: &Mesh, name: &PickName, label: &str, help
     Ok((i, unheld.into_inner()))
 }
 
+/// The pieces of `mesh` among which the one rule could not choose for an edge stored as
+/// `name` (the display edges of a pick that "has split"), read as [`index_of_edge_ends`] reads
+/// them; empty where the rule does not answer that it has split (N-238).
+pub(crate) fn split_pieces(mesh: &Mesh, name: &PickName, others: &[&PickName]) -> Vec<usize> {
+    if name.faces.len() != 2 || name.corner_first().is_some() { return Vec::new(); }
+    let part = |i: usize| mesh.part_edges.iter().find(|p| p.display_edge == Some(i));
+    let at_end = |i: usize, f: &crate::SurfaceName| part(i).is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
+    let whole = |i: usize| part(i).is_some_and(|p| mesh.whole_rim(p));
+    let end_faces = |i: usize, k: usize| part(i).map(|p| p.corner_faces[k].clone()).unwrap_or_default();
+    let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
+    let cx = crate::edge_match::Context { same: &same, makers: mesh.makers.as_deref(), at_end: &at_end, others,
+        near: None, whole: &whole, end_faces: &end_faces };
+    crate::edge_match::find_pieces(mesh.edge_candidates(), name, &cx).1
+}
+
 /// A face (`edge` None) or an edge by its stored name. An edge that its literal name and the
 /// older fallbacks do not find is asked of the one rule, N-135 (`edge_match`), with what the
 /// body's recipe still makes and the row's other stored edges.
@@ -298,7 +313,7 @@ impl Mesh {
         self.unique_edge_name(edge,self.edge_names.get(edge)?.as_ref()?)
     }
 
-    fn edge_candidates(&self) -> impl Iterator<Item=(usize,&PickName)> + Clone {
+    pub(crate) fn edge_candidates(&self) -> impl Iterator<Item=(usize,&PickName)> + Clone {
         self.edge_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?)))
 
     }

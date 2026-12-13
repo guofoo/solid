@@ -105,6 +105,11 @@ impl FinishEdges {
     }
 
     /// A lost edge taken out of the set by name.
+    /// A click on a piece of a pick that has split: the piece takes its place (N-238).
+    pub fn piece_taken(&self, what: &str, line: &str) -> String {
+        format!("Picked: {what}. It takes the place of the edge that had split in {}. {line}", self.name)
+    }
+
     pub fn lost_taken(&self, what: &str, count: usize, lost: &[String]) -> String {
         format!("Took away the lost edge, {what}. {}", self.status_lost(count, lost))
     }

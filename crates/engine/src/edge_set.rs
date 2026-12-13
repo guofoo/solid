@@ -34,25 +34,33 @@ impl NamedEdge {
 /// A stored edge of a finishing feature on the drawing shown, for Edges.
 /// Why a stored edge is not on the body, in the one rule's words (`edge_match`, N-135, N-151):
 /// the Edges panel says what the row says.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LostAs { Gone, Split, Changed }
+/// A pick that has split carries its pieces, the display edges of this drawing among which the
+/// rule could not choose (N-238): a click in Edges on one of them takes the pick's place.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LostAs { Gone, Split(Vec<u32>), Changed }
 
 impl LostAs {
     /// "is gone", "has split" or "has changed its ends".
-    pub fn words(self) -> &'static str {
-        match self { Self::Gone => "is gone", Self::Split => "has split", Self::Changed => "has changed its ends" }
+    pub fn words(&self) -> &'static str {
+        match self { Self::Gone => "is gone", Self::Split(_) => "has split", Self::Changed => "has changed its ends" }
+    }
+
+    /// The pieces of a pick that has split; none for any other.
+    pub fn pieces(&self) -> &[u32] {
+        match self { Self::Split(pieces) => pieces, _ => &[] }
     }
 
     /// Which, from the words a build gave for the edge named `description`: the rule's own
     /// sentences ("<edge> has split.", "<edge> has changed its ends."); anything else is gone.
+    /// A split's pieces are filled by the caller.
     pub(crate) fn of(description: &str, message: &str) -> Self {
-        if message.contains(&format!("{description} has split.")) { Self::Split }
+        if message.contains(&format!("{description} has split.")) { Self::Split(Vec::new()) }
         else if message.contains(&format!("{description} has changed its ends.")) { Self::Changed }
         else { Self::Gone }
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum StoredEdge {
     /// Found on this body as the build finds it: the display edge and a point on it.
     Found(u32, P3),
@@ -65,8 +73,8 @@ pub enum StoredEdge {
 
 impl StoredEdge {
     /// The display edge lit for it: only an edge found as the build finds it.
-    pub fn lit(self) -> Option<(u32, P3)> {
-        match self { Self::Found(e, p) => Some((e, p)), Self::Unchecked | Self::Lost(_) => None }
+    pub fn lit(&self) -> Option<(u32, P3)> {
+        match self { Self::Found(e, p) => Some((*e, *p)), Self::Unchecked | Self::Lost(_) => None }
     }
 }
 
@@ -196,7 +204,14 @@ impl Mesh {
             if !self.exact { return StoredEdge::Unchecked; }
             match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge", &others)) {
                 Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost(LostAs::Gone), |at| StoredEdge::Found(e as u32, at)),
-                Some(NamedEdge::Lost(why)) => StoredEdge::Lost(LostAs::of(&names[slot].as_ref().unwrap().description, &why.message)),
+                Some(NamedEdge::Lost(why)) => {
+                    let name = names[slot].as_ref().unwrap();
+                    match LostAs::of(&name.description, &why.message) {
+                        LostAs::Split(_) => StoredEdge::Lost(LostAs::Split(
+                            crate::bindings::split_pieces(self, name, &others).into_iter().map(|e| e as u32).collect())),
+                        lost => StoredEdge::Lost(lost),
+                    }
+                }
                 Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,
                 None => at_point(p).map_or(StoredEdge::Lost(LostAs::Gone), |(e, at)| StoredEdge::Found(e, at)),
             }

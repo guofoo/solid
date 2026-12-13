@@ -192,16 +192,28 @@ const NEAR_TIE: f64 = 1e-6;
 /// Find `name` among `edges` (index and name), by N-135. A corner of a sketch is not asked
 /// here: its one end is what it is.
 pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, name: &PickName, cx: &Context) -> EdgeMatch {
+    find_pieces(edges, name, cx).0
+}
+
+/// [`find`], with the pieces the rule could not choose between where the answer is
+/// [`EdgeMatch::Split`] (N-238: Edges takes a click on one of them as the pick's place).
+pub(crate) fn find_pieces<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, name: &PickName, cx: &Context) -> (EdgeMatch, Vec<usize>) {
+    let (m, pieces) = find_with(edges, name, cx);
+    if m == EdgeMatch::Split { (m, pieces) } else { (m, Vec::new()) }
+}
+
+fn find_with<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, name: &PickName, cx: &Context) -> (EdgeMatch, Vec<usize>) {
+    let none = Vec::new;
     let pair: Vec<_> = edges.clone().filter(|(_, p)| (cx.same)(&p.faces, &name.faces)).collect();
     if pair.is_empty() {
-        return EdgeMatch::Gone;
+        return (EdgeMatch::Gone, none());
     }
     let literal: Vec<_> = pair.iter().filter(|(_, p)| same_ends(cx, name, p)).copied().collect();
     if let [(i, _)] = literal.as_slice() {
-        return EdgeMatch::Found(*i);
+        return (EdgeMatch::Found(*i), none());
     }
     let Some(makers) = cx.makers else {
-        return if literal.is_empty() { EdgeMatch::Gone } else { EdgeMatch::Split };
+        return if literal.is_empty() { (EdgeMatch::Gone, none()) } else { (EdgeMatch::Split, literal.iter().map(|(i, _)| *i).collect()) };
     };
     let telling: Vec<&SurfaceName> = name.ends.iter().flatten()
         .filter(|f| !name.faces.contains(f) && makers.makes(f)).collect();
@@ -218,20 +230,24 @@ pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clon
     let kept: Vec<_> = pair.iter().filter(|(i, _)| (cx.whole)(*i) || own_whole(*i) || literal.iter().any(|(j, _)| j == i)
         || (ends_hold(*i) && telling.iter().all(|f| (cx.at_end)(*i, f)))).copied().collect();
     match kept.as_slice() {
-        [] => return EdgeMatch::Changed,
-        [(i, _)] => return EdgeMatch::Found(*i),
+        [] => return (EdgeMatch::Changed, none()),
+        [(i, _)] => return (EdgeMatch::Found(*i), none()),
         _ => {}
     }
     let pool = if literal.is_empty() { kept } else { literal };
-    // An edge another reference of this row finds by its own ends is that reference's.
-    let taken: HashSet<usize> = cx.others.iter().filter(|o| ***o != *name)
+    // An edge another reference of this row finds by its own ends is that reference's. Not for
+    // a name stored without ends (N-243): it was the whole of what its two faces had in common
+    // when it was picked (`Bindings::unique_edge_name` keeps no ends for such an edge), so
+    // another pick between the same two faces was made after the edge split, on a piece of
+    // this pick's own edge, and takes nothing from it.
+    let taken: HashSet<usize> = cx.others.iter().filter(|o| !name.ends.is_empty() && ***o != *name)
         .filter_map(|o| {
             let mut own = edges.clone().filter(|(_, p)| (cx.same)(&p.faces, &o.faces) && same_ends(cx, o, p));
             match (own.next(), own.next()) { (Some((i, _)), None) => Some(i), _ => None }
         }).collect();
     let free: Vec<_> = pool.iter().filter(|(i, _)| !taken.contains(i)).copied().collect();
     let pool = match free.as_slice() {
-        [(i, _)] => return EdgeMatch::Found(*i),
+        [(i, _)] => return (EdgeMatch::Found(*i), none()),
         [] => pool,
         _ => free,
     };
@@ -240,11 +256,11 @@ pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clon
         by.sort_by(|a, b| a.0.total_cmp(&b.0));
         if by.len() == pool.len() {
             if let [(d, i), (e, _), ..] = by.as_slice() {
-                if e - d > NEAR_TIE { return EdgeMatch::Found(*i); }
+                if e - d > NEAR_TIE { return (EdgeMatch::Found(*i), none()); }
             }
         }
     }
-    EdgeMatch::Split
+    (EdgeMatch::Split, pool.iter().map(|(i, _)| *i).collect())
 }
 
 /// The stored ends of an edge found that no longer stand at it (N-162, N-180), by their faces,
