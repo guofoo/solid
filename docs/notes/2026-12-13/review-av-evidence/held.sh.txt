@@ -1,0 +1,16 @@
+#!/bin/zsh
+V=/private/tmp/claude-501/s/283008210176/scratchpad/reviewAV
+TAG=/Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.3
+for spec in "head arcs63-row" "head comp32-row" "tag comp32-row"; do
+  b=${spec% *}; f=${spec#* }
+  B=$V/bin-head; [ $b = tag ] && B=$TAG
+  for a in 0-none a-tool b-row c-escape d-undo e-second f-save g-two; do
+    R=$V/w/held-$b-$f-$a
+    if [ $a = f-save ]; then export NOSAVE=1; else unset NOSAVE; fi
+    python3 -I -B $V/tools/av.py $B $R $V/act/h-$a.act $V/parts/$f.solid > $V/logs/held-$b-$f-$a.log 2>&1
+    echo "== $b $f $a exit $?"
+    grep -E '^keyn|^pressn|^clickn|^waited|^status|^after Save|gone' $V/logs/held-$b-$f-$a.log | cut -c1-400
+    grep -A1 '^Sketch 1 points' $V/logs/held-$b-$f-$a.log | tail -1 | grep -o 'length([0-9]*)=[0-9.]*\|vertical([0-9]*)\|horizontal([0-9]*)' | tail -6 | tr '\n' ' '; echo
+  done
+done
+pgrep -lf "$V/w/held-" || echo "no app of mine left"

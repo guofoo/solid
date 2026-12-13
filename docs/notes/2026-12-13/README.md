@@ -40,3 +40,17 @@ are in `docs/DECISIONS.md` from N-266.
 - **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
 - **Running (five):** review AQ's second read of `port1` (Codex); `refgone2` round 8,
   review AU of `testtime1`, `smalls2` round 2, review AV of `closework1` (Opus).
+
+## State at 01:00 by the clock: review AV of `closework1` not clean; round 3 started (N-268)
+
+- **`closework1`:** review AV (`review-av-closework1.md`, `review-av-evidence/`): the three
+  dear cases no longer hold the window and the receipt survives held input; not clean on
+  the route (the acts that end a chain on their way; everyday commits sent to the worker).
+  Round 3 (`closework1-codex-followup-2.txt`) started by resuming the Codex engineer, in
+  `.worktrees/fixhist`. Afterwards review AV reads again (Opus; `.worktrees/v017` to be
+  moved to the new head).
+- **For the port's merge:** the price of a unit of the measure (7 ns) is measured again on
+  the updated platform with the branch's instrument.
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 3 (Codex);
+  `refgone2` round 8, review AU of `testtime1`, `smalls2` round 2 (Opus).
