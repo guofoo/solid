@@ -596,3 +596,109 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   status moves nothing. Stops at 15:30.
 - **At work, five:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ,
   review AR (Codex).
+
+## State at 14:47 by the clock: review AR of `seed1` not clean; round 3 to its engineer (N-242)
+
+- **Review AR** (Codex; 13:38 to 14:45): `review-ar-seed1.md` (its message and whole
+  report), `review-ar-seed1-mixed.rs.txt`. Not clean: creation receipts that claim copies,
+  Duplicate and enabling silent, ruling 4 held weakly.
+- **`seed1`, round 3** (the same Opus engineer, resumed at 14:47): one rule for the
+  addition where a receipt is finished, a table from the list of commands, the mixed
+  cell. Stops at 15:30.
+- **At work, five:** `refgone2` round 5, `smalls2`, `seed1` (Opus); `testtime1` stage 2,
+  review AQ (Codex).
+
+## State at 15:05 by the clock: `seed1` round 3, first hand-back
+
+- **`seed1`, round 3** (Opus; 14:47 to 15:04): `seed1-handback-opus-3.md`,
+  `seed1-round3-notes.txt`. Head `3a153107`. The one rule is in
+  `App::say_newly_idle` (the idle repeats compared with the set kept at the last
+  refresh). Left for after the release check: the table generated from `Command`, a cell
+  for the oracle's "idle" from the model, creation cells for Mirror and Circular, the
+  whole runs. For its reviewer: the set kept between refreshes (what is said at open, at
+  New, at Recent, after recovery).
+- **At work, four:** `refgone2` round 5, `smalls2` (Opus); `testtime1` stage 2, review AQ
+  (Codex). No worker is started now: the release check follows their hand-backs.
+
+## State at 15:08 by the clock: `refgone2` round 5, Part A whole (N-243)
+
+- **`refgone2`, round 5, second hand-back** (Opus; 14:35 to about 15:08):
+  `refgone2-handback-opus-6.md`. Head `ee72fda7`. Part A waits for review AL's fifth read
+  (after the release check). Part B (the split edge) after the check, with N-243's rule
+  at the root: a name stored without ends is never resolved by what the row's other
+  picks leave over.
+- **At work, three:** `smalls2` (Opus); `testtime1` stage 2, review AQ (Codex).
+
+## State at 15:15 by the clock: `smalls2`, second hand-back
+
+- **`smalls2`** (Opus; 14:40 to 15:15): `smalls2-handback-opus-2.md`. Head `39c59f1b`.
+  B says "this edge" only of the edge picked (the run-on edge unnamed so far); D.11 not
+  built, rightly (a Separate body extrude is accepted, so the refusal is never certain at
+  Sketch on Face: my ruling's condition is not met); a one-line status moves nothing.
+  Left for after the release check: the run-on edge's name (a field of the engine's
+  build error), the panel's "1 edge", the bar's three-line cap and its table, whole runs.
+- **At work, two:** `testtime1` stage 2, review AQ (Codex), to stop at 15:30.
+
+## State at 15:29 by the clock: the release check of v0.34.3 is running alone (N-244)
+
+- **Release check:** started at 15:28:16 on `f5743f34` in `.worktrees/gate`; my task
+  `b1i3w6gf6`; `scratchpad/gate/v0.34.3/` (`check.out`, `build.log`, `tests.log`,
+  `demos.log`, `volumes.log`). **No worker is started until it has ended.**
+- **`testtime1`, stage 2** (Codex; 13:32 to 15:19): `testtime1-handback-codex-2.md`,
+  `testtime1-stage2-table.md`. Head `b3bed562`. CPU down 53 per cent on six tests; wall
+  time unchanged; the takes differ (and differ between two old runs).
+- **Review AQ of `port1`** (Codex; 10:55 to 15:27): `review-aq-port1.md`,
+  `review-aq-port1-lines.tsv.txt`, `review-aq-port1-runs.tsv.txt`. Not clean.
+- **At work: none.** Waiting for the check: `refgone2` Part B and review AL's fifth read of
+  Part A; `arc1` round 4 (`arc1-codex-followup-3.txt`, not sent); `seed1` round 3's rest;
+  `smalls2`'s rest; `testtime1`'s repetitions and whole runs; `port1`'s next round.
+
+## State at 15:31 by the clock: review AQ of the port ruled (N-245); the release check is running
+
+- **`port1`'s next round:** `port1-round-after-review-aq-brief.md` (written, **not yet
+  sent**: after the release check, to the same Opus engineer). A: three faults of the
+  fallback at open; B: the comparison's predicate; C: the changelog draft; D: two older
+  faults listed and made pieces after the port.
+- **Release check:** running alone since 15:28:16 (task `b1i3w6gf6`).
+
+## State at 18:17 by the clock: v0.34.3 is tagged (N-247); the grade is 84
+
+- **Release check:** green, 15:28 to 18:17 on `f5743f34` (`release-check-v0.34.3.md`, its
+  script beside it): 2,620 tests, 34 demos, 39 volumes, the solver comparison 861, v0.34's
+  demo four more times.
+- **Grade:** 84 of 100 (23, 22, 15 from the fourteenth by-hand session; 16 and 8 mine).
+- **Starting now:** review AL's fifth read of `refgone2` (Codex), `arc1` round 4 (Codex),
+  `refgone2` Part B (Opus), `smalls2`'s rest (Opus), the port's next round (Opus).
+  Waiting for a place: `testtime1` (Codex), `seed1` (Opus). Their messages:
+  `after-check-messages.md`, `review-al-refgone2-fifth-read-prompt.txt`,
+  `arc1-codex-followup-3.txt`, `port1-round-after-review-aq-brief.md`.
+
+## State at 18:26 by the clock: the port's third check ruled (N-248); `arc1` round 4 back, being checked
+
+- **`port1`:** A1 and A2 built; A3 ruled within a bound (a crossing judged at the sketch's
+  zero); the class goes to `zero1` after the port.
+- **`arc1`:** round 4 handed back (`arc1-handback-codex-4.md`, head `4fbdcba5`); review
+  AP's short fourth read is running in `.worktrees/v019`; then it merges.
+- **Running (five):** review AL's fifth read (Codex), `refgone2` Part B, `smalls2`,
+  `port1`, review AP's check (all Opus). `testtime1` (Codex) takes the next place.
+
+## State at 18:40 by the clock: `arc1` is merged (N-250); `testtime1` resumed
+
+- **`main`:** `a8d0d7cd` = the tag v0.34.3 + `arc1` (review AP's fourth read clean:
+  `review-ap-arc1-fourth-read.md`).
+- **`port1`:** the crossing at the zero is out of the port at the bound (N-249); its diff:
+  `port1-a3-crossing.diff.txt`; the engineer goes on with B, C, the class table, the merge
+  and the suite.
+- **Running (five):** review AL's fifth read and `testtime1` (Codex;
+  `testtime1-codex-followup-2.txt`); `refgone2` Part B, `smalls2`, `port1` (Opus).
+  Waiting: `seed1` (Opus), then `closework1` (brief not written).
+
+## State at 19:10 by the clock: `refgone2` Part B handed back (N-252); `seed1` resumed
+
+- **`refgone2`:** Part B at `8c67a43c` (`refgone2-handback-opus-7.md`); review AL reads it
+  as its sixth read when the fifth has ended (`review-al-refgone2-sixth-read-prompt.txt`;
+  move `.worktrees/audit` to `8c67a43c` first).
+- **`port1`:** part B of its round ruled (N-251); the engineer is waiting on its own runs.
+- **`closework1`:** brief written (`closework1-brief.md`), not started.
+- **Running (five):** review AL's fifth read, `testtime1` (Codex); `smalls2`, `port1`,
+  `seed1` (Opus).
