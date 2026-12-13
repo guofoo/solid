@@ -1,11 +1,12 @@
-//! Save with an unfinished edit (N-296). Compare bytes read from disk.
+//! Save with an unfinished edit (N-296, N-297). Compare bytes read from disk.
 //! Each line records the state, file equality, Save/Return+Save/Escape+Save
 //! files, then three flags (window represented / omission named / finish
 //! named before Saved), hands before -> after, and the full Save status.
 //! "built" is the starting document, "edit" fingerprints changed bytes
 //! for review only. No write cannot be equal to either control file.
-//! A dropped pick is absent from both the file and the resulting window.
-//! The hands therefore matter even when the first flag is Y.
+//! The recorded line must agree with both routes. In addition, law.rs
+//! checks the hands and words independently of the recorded file and
+//! compares a typed value with the file after a click away.
 //!
 //! Each branch gets its own window controller, its own path and the actual file worker.
 use super::*;
@@ -380,7 +381,6 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
             }),
         ),
     }
-    let at_press = hand(&cx, &app, focus);
     if _layout.is_some() {
         // The window loop transfers key focus after handling an event.
         // Deferred input checks this before it can replay a held Save.
@@ -391,6 +391,7 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
     crate::tests::wait_for_file(&mut cx, &mut app);
     // Take the file answer first. A feature submitted before Save may
     // still change the document and replace the bar after that answer.
+    let at_press = hand(&cx, &app, focus);
     let receipt = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
     settle(&mut cx, &mut app);
     let bar = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
@@ -537,6 +538,35 @@ fn save_with_work_in_hand() {
         assert_eq!(Some(line.as_str()), expected.next(), "{case:?}");
     }
     assert_eq!(expected.next(), None, "obsolete Save cells");
+}
+
+#[test]
+fn a_second_save_keeps_the_last_accepted_form_value() {
+    let place = TempPlace::new("save-form-again");
+    let path = place.join("part.solid");
+    let (mut cx, mut app, focus) = Case::Form(Tool::Linear, "value").start();
+    let id = focus.unwrap();
+    app.s.path = Some(path.clone());
+    let doc = app.s.doc.to_json();
+    let original = hand(&cx, &app, focus);
+    for (text, receipt) in [
+        ("65", "Spacing 65. "),
+        ("65", ""),
+        ("-", "Entry not applied. Kept 65. "),
+    ] {
+        type_text(&mut cx, &mut app, id, text);
+        toolbar(&mut cx, &mut app);
+        settle(&mut cx, &mut app);
+        assert_eq!(hand(&cx, &app, focus), original);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), doc);
+        assert_eq!(
+            status(&cx, &app),
+            format!(
+                "{receipt}Saved {}. Linear Pattern is still open and is not in the file.",
+                path.display()
+            )
+        );
+    }
 }
 
 #[test]

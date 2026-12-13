@@ -70,8 +70,7 @@ impl App {
         // deliver exactly one blur to the rendered owner here, on activation.
         if let Some(id) = self.s.props_item {
             for (key, field, shown) in self.s.shown_fields.clone() {
-                let input = self.ui.text_input(cx, &[key]);
-                let text = input.text();
+                let text = self.ui.text_input(cx, &[key]).text();
                 if text == shown {
                     continue;
                 }
@@ -85,15 +84,15 @@ impl App {
                     }
                     break;
                 }
-                let message = exit
-                    .finish_displayed(&mut self.s, id, field, &shown)
-                    .unwrap_or_default();
-                if self.s.doc.revision() != revision {
-                    entry.words.push(message);
-                } else {
-                    input.set_text(cx, &shown);
-                    entry.words.push(kept(&shown));
+                let draft = self.s.hole_draft;
+                let message = exit.finish_displayed(&mut self.s, id, field, &shown);
+                entry.words.extend(message);
+                // A different spelling of the same value can also leave the
+                // revision alone. Retain the field's own answer either way.
+                if self.s.doc.revision() == revision && self.s.hole_draft == draft {
+                    entry.words.push(retained(&shown));
                 }
+                // Re-publish the rendered value, just as for an ordinary blur.
                 self.document_changed(cx);
                 break;
             }
@@ -109,10 +108,11 @@ impl App {
     pub(crate) fn save_receipt(&self, cx: &Cx, entry: &Entry, note: Option<String>) -> Receipt {
         let mut before = entry.words.clone();
         if let Some((revision, shown)) = &entry.solving {
-            if self.s.doc.revision() == *revision {
-                before.push(kept(shown));
-            } else if let Some(edit) = &self.edit_status {
+            if let Some(edit) = &self.edit_status {
                 before.push(edit.answer.clone());
+            }
+            if self.s.doc.revision() == *revision {
+                before.push(retained(shown));
             }
         }
         let (path, after) = match note {
@@ -272,10 +272,11 @@ impl App {
 }
 
 pub(crate) fn kept(value: &str) -> String {
-    format!(
-        "Entry not applied. Kept {}",
-        if value.is_empty() { "the blank field" } else { value }
-    )
+    format!("Entry not applied. {}", retained(value))
+}
+
+fn retained(value: &str) -> String {
+    format!("Kept {}", if value.is_empty() { "the blank field" } else { value })
 }
 
 impl App {

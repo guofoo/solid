@@ -85,7 +85,7 @@ impl Case {
         if let Some((bad, kept)) = reset {
             expected = expected.replace(&format!("{bad:?}"), &format!("{kept:?}"));
             assert!(
-                s.bar.starts_with(&format!("Entry not applied. Kept {kept}")),
+                s.bar.contains(&format!("Kept {kept}. Saved <file>")),
                 "{self:?} {}",
                 s.bar
             );
@@ -137,6 +137,12 @@ impl Case {
             assert!(prefix.starts_with("Path added"), "{self:?} {prefix}");
         }
         let words = tail.split(" => ").next().unwrap();
+        if let Draw(tool, step) = self {
+            let gesture = !path
+                && !matches!(tool, SketchTool::Dimension | SketchTool::Pick)
+                && !matches!(step, "empty" | "size-first" | "arc");
+            assert_eq!(words.contains("not saved"), gesture, "{self:?} {words}");
+        }
         assert_eq!(
             words.matches("not in the file").count(),
             usize::from(self.omitted().is_some()),
