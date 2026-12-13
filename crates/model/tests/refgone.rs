@@ -12,9 +12,14 @@ mod said_once;
 use said_once::said_once;
 
 // ---- reading (N-259): begin
-// Every failure and notice this file reads is read by one of these, each under the guard that
-// no sentence stands twice (N-254); `the_failures_and_notices_this_file_reads_are_read_here`
-// checks the source that they are read nowhere else.
+// The failures, refusals and notices this file reads by the spellings in `READS` (a row's
+// reason, a build's message, a sketch's error, a sketch's refusal of a relation, the notice's
+// words, Edges' status, a lost edge's sentence) are read by these, each under the guard that no
+// sentence stands twice (N-254); `the_failures_and_notices_this_file_reads_are_read_here`
+// checks the source that those spellings stand nowhere else. It is a check of spellings, not
+// of every text: the refusals of a Delete or a Suppress that the table's rows record ("not
+// made: ..." in `RowEdit::apply` and the table's lines) are held by the table's exact
+// comparison with its recorded lines, not by this guard.
 
 /// A row's failure in a history build.
 fn reason_of<'a>(place: &str, row: &'a solid_model::HistoryRow) -> Option<&'a str> { row.reason().map(|why| said_once(place, why)) }
@@ -39,14 +44,20 @@ fn status_of(place: &str, edges: &solid_model::FinishEdges, count: usize, lost: 
     said_once(place, &edges.status_lost(count, &picks, lost.len().min(count.saturating_sub(1)))).to_owned()
 }
 
+/// A sketch's refusal of a relation the table makes again while it redraws (N-267: review AL's
+/// seventh read, finding 5).
+fn constrained(d: &mut Document, s: ItemId, c: Constraint) -> Result<(), String> {
+    d.sketch_constrain(s, c).map(|_| ()).map_err(|e| said_once("a sketch's refusal", &e).to_owned())
+}
+
 /// A lost edge's sentence in Edges' status, as the window makes it.
 fn lost_sentence(d: &Document, name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
     said_once("a lost edge", &d.lost_words(name, point, why)).to_owned()
 }
 
 /// The words this file reads failures and notices by, outside this block.
-const READS: [&str; 6] = [concat!(".rea", "son()"), concat!(".mess", "age"), concat!("unheld_", "words("), concat!("status_", "lost("),
-    concat!("lost_", "words("), concat!("sketch_", "error")];
+const READS: [&str; 7] = [concat!(".rea", "son()"), concat!(".mess", "age"), concat!("unheld_", "words("), concat!("status_", "lost("),
+    concat!("lost_", "words("), concat!("sketch_", "error"), concat!("sketch_", "constrain(")];
 
 #[test]
 fn the_failures_and_notices_this_file_reads_are_read_here() {
@@ -223,7 +234,7 @@ fn redraw(d: &mut Document, s: ItemId, curve: u32, by_trim: bool) -> Result<(), 
             other => return Err(format!("{other:?} is not made again here")),
         };
         // A relation the drawing already holds (a shared point) is said to be redundant.
-        if let Err(e) = d.sketch_constrain(s, again) {
+        if let Err(e) = constrained(d, s, again) {
             if !e.contains("redundant") && !e.contains("Missing point") { return Err(format!("{again:?}: {e}")); }
         }
     }
