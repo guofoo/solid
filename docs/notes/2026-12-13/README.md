@@ -29,3 +29,14 @@ are in `docs/DECISIONS.md` from N-266.
 - **`closework1`:** review AV (Opus, fresh) started at 00:28 in `.worktrees/v017`.
 - **Running (five):** review AL's seventh read of `refgone2`, review AQ's second read of
   `port1` (Codex); review AU of `testtime1`, `smalls2` round 2, review AV (Opus).
+
+## State at 00:55 by the clock: review AL's seventh read not clean; round 8 sent (N-267)
+
+- **`refgone2`:** the seventh read (`review-al-refgone2-seventh-read.md`,
+  `review-al-7-evidence/`): no lost work and no wrong body; a wrong hint length and two
+  false promises before a click. Round 8 (`refgone2-round8-message.md`) sent to the same
+  Opus engineer, in `.worktrees/refgone2`. Afterwards review AL reads an eighth time
+  (Codex, the same session; `.worktrees/audit` to be moved to the new head).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1` (Codex); `refgone2` round 8,
+  review AU of `testtime1`, `smalls2` round 2, review AV of `closework1` (Opus).

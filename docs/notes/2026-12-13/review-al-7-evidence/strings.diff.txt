@@ -1,0 +1,14 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -416,6 +416,11 @@
+             }
+         }
+         out.sentences = said.iter().map(|(sentence, _, edges)| sentence.say(*edges)).collect();
++        out.sentences.clear();
++        for record in ends {
++            let words = self.unheld_end_words(record,built).iter().map(|s|s.say(1)).collect::<Vec<_>>().join(". "); if words.is_empty(){continue;}
++            if !out.sentences.contains(&words) {out.sentences.push(words);}
++        }
+         out
+     }
+ }

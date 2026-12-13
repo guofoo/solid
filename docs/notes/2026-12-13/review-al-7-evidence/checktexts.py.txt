@@ -1,0 +1,15 @@
+from pathlib import Path
+import unicodedata
+s=Path(__file__).resolve().parent
+for tool in ('fillet','chamfer'):
+ for tag in ['invisible','hidden','dots','hangul','number','twomarks','letters','combining','aftermark','insidemark','realmark']:
+  d=s/'windows'/(tag+'-'+tool)/'first'
+  if not d.exists():continue
+  out=[]
+  for phase in ['open','select','edges','taken']:
+   f=d/(phase+'.txt')
+   u=f.read_text()
+   bar=next(l for l in u.splitlines() if 'static_text "' in l and ('11,869 ' in l or '11,868 ' in l))
+   out.append((bar.count('(owner removed)'),bar.count('no description')))
+  print(tag,tool,out)
+print('⅞',unicodedata.category('⅞'),'⅞'.isdigit(),'⅞'.isalpha(),'⅞'.isnumeric())

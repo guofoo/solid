@@ -1,0 +1,18 @@
+from pathlib import Path
+import re,os,json
+s=Path(__file__).parent
+def status(tag,label):
+ f=s/'windows'/tag/'first'/(label+'.txt')
+ if not f.exists():return 'absent'
+ return next((t for t,x,y in re.findall(r'static_text "(.*?)" (\d+),(\d+)',f.read_text()) if int(y)>=860 and not t.startswith('Drag:')), '')
+for t in ['groups','groups-c','groups-sk','partial','threealike','fouralike','four-elsewhere','pair-lopsided','twoandone','mixedpair','joint-sk','topjoint-sk']:
+ key='select' if 'joint-' not in t else 'fillet'
+ a=status(t,key)
+ b=status(t+'-again',key)
+ print(t,'same',a==b,'lengths',re.findall(r'([0-9.]+) mm',a),'counts',re.findall(r'(\d+) more edge',a),'repeat',len(a.split('. '))!=len(set(a.split('. '))))
+ print(a)
+ if key=='fillet':print(status(t,'sketch'))
+for t in ['blank','mark','spmark','joined','space','invisible','hidden','inside']:
+ for tool in ['fillet','chamfer']:
+  tag=t+'-'+tool
+  print(tag,*[status(tag,k).split(' The saved')[0].split('; it stays')[0][:150] for k in ['select','edges','taken']])

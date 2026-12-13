@@ -1,0 +1,22 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -381,19 +381,6 @@
+         let names: Vec<_> = back.iter().map(|&i| edit.stored[i].name.clone()).collect();
+         let put_back: Vec<usize> = mesh.stored_edges(&points, &names, edges.input_pose).into_iter().zip(&back)
+             .filter(|(f, _)| f.lit().is_some_and(|(e, _)| e == edge)).map(|(_, &i)| i).collect();
+-        // A click on a piece of a pick that has split answers that pick: the piece takes its
+-        // place, as Take Away Lost would have taken it out; the other pieces stay unlit (N-238).
+-        let split = (0..edit.found.len()).find(|&i| match &edit.found[i] {
+-            StoredEdge::Lost(why) => why.pieces().contains(&edge),
+-            _ => false,
+-        });
+-        if let (Some(i), true) = (split, put_back.is_empty()) {
+-            let Some(slot) = slot_of(edge, hit.point) else { return edges.not_an_edge() };
+-            edit.take_out(i);
+-            edit.added.push(EdgeSlot { words: what.clone(), ..slot });
+-            self.relight_edge_edit();
+-            return edges.piece_taken(&what, &self.edges_line());
+-        }
+         if put_back.is_empty() {
+             let Some(slot) = slot_of(edge, hit.point) else { return edges.not_an_edge() };
+             // A set never holds the same edge twice: a name it holds already is not added.

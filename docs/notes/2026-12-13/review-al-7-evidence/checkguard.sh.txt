@@ -1,0 +1,4 @@
+set -eu
+rg -n 'reason\s*\(|\.(message|failure)|HistoryRow::|sketch_error|unheld_words|status_lost|lost_words|\.err\(|\.unwrap_err\(|\.is_err\(|\.expect_err\(|\.to_string\(|\bErr\(|\.sentences|\.text\(' crates/model/tests/refgone.rs > "$S/reads.txt"
+rg -n 'LostAs::|\.lost_as\(|\.lost\b|has split|changed its ends|is gone' crates/engine/src crates/model/src app/src > "$S/kind.txt"
+rg -n '(contains|starts_with|ends_with|find|matches|split_once|strip_prefix|strip_suffix|match_indices)\([^)]*(gone|changed its ends|split|has changed|is gone)|(==|!=) [^;]*(gone|changed its ends|has split)' crates/engine/src crates/model/src app/src > "$S/comparisons.txt"

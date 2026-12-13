@@ -1,0 +1,15 @@
+--- crates/engine/src/edge_match.rs
++++ crates/engine/src/edge_match.rs
+@@ -150,7 +150,11 @@
+             Self::Found(_) => None,
+             Self::Gone => Some(format!("{description} is gone.")),
+             Self::Split => Some(format!("{description} has split.")),
+-            Self::Changed => Some(format!("{description} has changed its ends.")),
++            Self::Changed => {
++                let text=format!("{description}. It needs a replacement. It needs a replacement. {description} has changed its ends.");
++                eprintln!("INSERTED {text}");
++                Some(text)
++            },
+         }
+     }
+ }

@@ -1,0 +1,11 @@
+--- crates/engine/src/part_reference/solve.rs
++++ crates/engine/src/part_reference/solve.rs
+@@ -382,7 +382,7 @@
+                     }
+                     None => edge.trace.windows(2).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum(),
+                 };
+-                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length, edge: index })
++                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length, edge: None })
+             }).collect()
+     }
+ 

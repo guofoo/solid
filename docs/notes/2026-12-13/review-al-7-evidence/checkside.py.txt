@@ -1,0 +1,12 @@
+from partb import *
+def show(w):
+ w.snap('open')
+ w.row('Fillet 1');w.snap('notice');w.press('Front');w.press('Edges');w.snap('look',True)
+ w.key('Escape');w.volume('result')
+def pp(w):
+ w.snap('open');w.row('Extrude 3');w.snap('body',True)
+ w.row('Sketch 3');w.snap('sketch');w.save('after')
+for which in ['tag','head']:
+ binary(which)
+ for n in sys.argv[1:]:
+  if (p/(n+'.solid')).exists():exercise(which+'-'+n,p/(n+'.solid'),case,pp if n.startswith('pp-') else show)
