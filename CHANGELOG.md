@@ -52,16 +52,19 @@ One entry per version: what a user can now do, and what is known not to work yet
   `every_promise_edges_makes_before_a_click_is_carried_out_*` in
   `app/src/edge_edit/tests/promises.rs`: review AL's block (a 100 mm front edge cut into 18,
   27 and 35 mm; the whole name without ends, each piece by its ends, a rim whose hole is
-  deleted), stored sets of one, two and three of them in every order, with nothing, each one
-  and each two taken away (a lit pick by a click, a lost one by Take Away Lost where it is the
-  first lost), for a Fillet and a Chamfer, and `tag42`'s kind in both stored orders: 1,052
-  states, of which 918 a click makes (the other 134 are printed as what they are: a pick
-  taken away that is lost and not the first lost, or the last edge), and 7,860 promises
+  deleted; and a second edge that has split, the bottom front edge cut by the same circles,
+  its whole name and its left piece: N-270), stored sets of one, two and three of them in
+  every order, with nothing, each one and each two taken away (a lit pick by a click, a lost
+  one by Take Away Lost where it is the first lost) or the first split pick answered by a
+  click on a piece, for a Fillet and a Chamfer, and `tag42`'s kind in both stored orders:
+  3,862 states, of which 3,194 a click makes (the other 668 are printed as what they are: a
+  pick taken away that is lost and not the first lost, the last edge, or no split pick to
+  answer), and 23,474 promises
   carried out on copies of the states (each piece of each lost pick clicked, with the set
   after it, the receipt, the panel's count and total length and the hint; Take Away Lost
   pressed until it takes none; for a pick said to stay as saved, a click on every edge of the
   body). With the hand table back, 446 faults; with "takes its place" answered for a
-  put-back piece, 204; with one press too many promised, 148. The claim is as wide as this
+  put-back piece, 204; with one press too many promised, 148. With the arm for several lost picks, each answered by its own pieces, worded as the arm for one, 102, every one a state with both edges split. The claim is as wide as this
   table: these blocks, these kinds of pick, these two tools.
 - *The hint after a click in Edges* describes the edge clicked, by the click's hit, where the
   click leaves it lit; after a click that takes an edge away, the edge still lit that came
