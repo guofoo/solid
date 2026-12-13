@@ -152,3 +152,37 @@ fn a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost() {
     assert!(taken.starts_with("Took away the lost edge, ") && taken.contains("Fillet 1: 1 edge. "), "{taken}");
     assert_eq!(app.s.inputs().parts().len(), 1);
 }
+
+/// N-243: a name stored without ends takes nothing from another pick of its row between the
+/// same two faces, which can only have been made after its edge split, on a piece of it. A
+/// Fillet holding the 2-piece edge's saved pick (without ends) beside its left piece's own
+/// name: the row fails with "has split" (before, the left piece took itself and the saved pick
+/// was found as the right piece by elimination, N-135 point 5: both rounded), and Edges says
+/// "2 edges, 1 lost". By hand, the row failed passes its body on: 80000 - 500 pi - 250 pi.
+#[test]
+fn a_pick_without_ends_takes_nothing_from_a_piece_beside_it() {
+    for round in [true, false] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let (cut, s2, f) = kinds_block(&mut app, &[[0., 12.]], &[[0., -20., 20.]], round);
+        let saved = app.s.doc.item(f).unwrap().pick_names[0].clone().unwrap();
+        assert!(saved.ends.is_empty(), "{saved:?}");
+        app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [10., -20.], radius: 5. }).unwrap();
+        let mesh = exact_input(&mut app, cut);
+        let left = mesh.edge_name(mesh.edge_at([-22.5, -20., 20.]).unwrap() as usize).unwrap();
+        assert!(!left.ends.is_empty() && left.faces == saved.faces, "{left:?}");
+        app.s.doc.delete_rows(&[f], &std::collections::HashSet::new()).unwrap();
+        let g = if round { app.s.doc.fillet(cut, 1., vec![[0., -20., 20.], [-22.5, -20., 20.]]) } else { app.s.doc.chamfer(cut, 1., vec![[0., -20., 20.], [-22.5, -20., 20.]]) }.unwrap();
+        app.s.doc.set_pick_names(g, vec![Some(saved), Some(left)]);
+        let row = app.s.doc.item(g).unwrap().name.clone();
+        match MeshEngine::new().build(&app.s.doc.tagged_solid_of(g).unwrap()) {
+            Ok(part) => panic!("{row} builds, {} mm3: the saved pick was taken as the other piece", part.volume),
+            Err(e) => assert!(e.message.contains("has split"), "{}", e.message),
+        }
+        let v = volume_or_failed(&app.s.doc, g, cut);
+        assert!((v - (80000. - 750. * PI)).abs() < 1e-3, "{v}");
+        app.s.set_input_rows(vec![g]);
+        app.command(&mut cx, Command::EditEdges);
+        assert_eq!(count(&app, &cx), "2 edges, 1 lost");
+        assert!(status(&app, &cx).contains(" has split; it stays as saved until Take Away Lost takes it out"), "{}", status(&app, &cx));
+    }
+}
