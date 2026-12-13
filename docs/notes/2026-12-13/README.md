@@ -431,3 +431,14 @@ are in `docs/DECISIONS.md` from N-266.
   proposal; I rule the interface on it. `cue1`, `selfclose1`, `weld1` wait for the port.
 - **Running (five):** `facefirst1` follow-up 1, review AQ's third read (Codex); `smalls2`
   round 4, `refsay1` stage 1 (Opus); the version's comparison run.
+
+## State at 12:41 by the clock: `refsay1` stage 1 in and ruled (N-294); stage 2 sent
+
+- **`refsay1` stage 1:** `refsay1-stage1-handback-opus.md`, `refsay1-stage1-detail.txt`
+  (head `b4802438`): seven kinds, 49 cells: said 36, silent same number 6, silent with a
+  number moved 7. **Stage 2 sent 12:41** (`refsay1-stage2-message.md`): a free-plane sketch
+  says an unheld end; a sketch's whole edge that has split says so; Hole and patterns stay
+  silent; Mirror's copy wording. Its read → review AL (Codex). Stage 3 after: a piece cut
+  again reads as split, pieces that read alike. `loftnames1` queued.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read (Codex); `smalls2`
+  round 4, `refsay1` stage 2 (Opus); the version's comparison run.
