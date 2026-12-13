@@ -196,3 +196,18 @@ are in `docs/DECISIONS.md` from N-266.
   `f631ccb7`.
 - **Running (five):** review AQ's second read of `port1`, `testtime1` stage 3 (Codex);
   `smalls2`'s runs, `refgone2` round 9, review AV's third read (Opus).
+
+## State at 05:07 by the clock: `refgone2` round 9 in, review AL's ninth read started on a trial merge (N-279)
+
+- **`refgone2`:** round 9 in at `9d2dfe41` (`refgone2-handback-opus-13.md`,
+  `refgone2-r9-compare.txt`), by the fresh Opus engineer. Review AL's ninth read started
+  05:08 (Codex, the same session; `review-al-refgone2-ninth-read-prompt.txt`) in
+  `.worktrees/audit` at **`d4622248`, the architect's trial merge of `9d2dfe41` onto `main`
+  (`9568af46`)**. Clean: `main` merges `refgone2` with the same changelog resolution
+  (`git show d4622248:CHANGELOG.md`), and the tree outside `docs/` must equal the trial's.
+  Not clean: the version is put together without the branch (N-275), unless what is found
+  is a matter of the record.
+- **Next free place:** review AS's second read of `smalls2` (the draft
+  `review-as-smalls2-second-read-prompt.draft.txt`; head `f631ccb7`).
+- **Running (five):** review AQ's second read of `port1`, `testtime1` stage 3, review AL's
+  ninth read (Codex); `smalls2`'s runs, review AV's third read of `closework1` (Opus).
