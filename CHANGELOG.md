@@ -21,7 +21,11 @@ carry on where you left off. The status bar tells you what the file holds.
 
 The sides of an unfinished Line chain stay out of the file. A Path with a complete
 segment ends on Save. Keeping a chain open with its sides in the file waits for the
-sketch changes after the platform update.
+sketch changes after the platform update. A size typed before the first drawing click
+and a single Dimension pick still get no warning. A long receipt can end in an ellipsis
+on the third line.
+
+**Sketch on Face**
 
 Press **Sketch on Face** and click a flat face or a reference plane to start drawing.
 You can still pick the face or plane first. If a click misses, try again or press Escape
@@ -47,8 +51,7 @@ make the selection and press the command again.
 Found by its review and not repaired (review AW, decision N-300): a click made while a
 part is still being rebuilt after an edit is refused with "The displayed part changed while
 solving the sketch. Pick it again", though no sketch was being solved; v0.34.4 says the
-same. Save pressed with Sketch on Face in hand puts the tool down without a word, as it
-does with Fillet (`savehand1`, in work).
+same.
 
 ## v0.34.4: repairs (2026-12-13)
 
