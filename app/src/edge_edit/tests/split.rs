@@ -289,3 +289,77 @@ fn a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_pick
         }
     }
 }
+
+/// What a click in Edges can do (the outcomes of `edge_edit_click`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Outcome { Added, TakenOut, PutBack, TakesPlace, Refused }
+
+/// After any click in Edges, the length the hint gives is the length of the edge it names: the
+/// edge picked last (N-263). The hint read the last edge of the set in the set's own order,
+/// so a stored edge taken out and clicked again (put back) was named by the hint with the
+/// length of an edge after it in the set, on the v0.34.3 tag too (`tag42.solid`, the left
+/// edge added, the lower piece taken out and clicked again: "Picked: ... (Line 2 / end)"
+/// beside a hint of 30 mm, the left edge's, for the 15 mm piece). Generated from the outcomes
+/// of a click, for a Fillet and a Chamfer, on a row as the tag saved it (the whole top front
+/// edge saved without ends, split by a circle at x 10 into pieces of 55 and 35 mm, beside a
+/// pick of one piece, `A`; the whole found as the other, `B`), each piece in its turn as `A`,
+/// with the 20 mm left front edge: a click on the left edge (added), on `A` (taken out: the
+/// whole has split), on `A` again (put back), on `A` (taken out), on `B` (it takes the place
+/// of the whole), on the left edge (taken out), on `B` (refused: the last edge). After each,
+/// the hint's edge is the edge last picked that is in the set, and its length is that edge's
+/// on the mesh.
+#[test]
+fn after_any_click_in_edges_the_hint_gives_the_length_of_the_edge_it_names() {
+    use crate::fields::show_number;
+    let mut faults = vec![];
+    let mut cells = 0;
+    let mut seen = std::collections::HashSet::new();
+    for round in [true, false] {
+        for (a, b) in [([-22.5, -20., 20.], [32.5, -20., 20.]), ([32.5, -20., 20.], [-22.5, -20., 20.])] {
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let (cut, s2, f) = kinds_block(&mut app, &[[0., 12.]], &[[0., -20., 20.]], round);
+            let whole = app.s.doc.item(f).unwrap().pick_names[0].clone().unwrap();
+            app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [10., -20.], radius: 5. }).unwrap();
+            let mesh = exact_input(&mut app, cut);
+            let a_name = mesh.edge_name(mesh.edge_at(a).unwrap() as usize);
+            app.s.doc.delete_rows(&[f], &std::collections::HashSet::new()).unwrap();
+            let g = if round { app.s.doc.fillet(cut, 1., vec![[0., -20., 20.], a]) } else { app.s.doc.chamfer(cut, 1., vec![[0., -20., 20.], a]) }.unwrap();
+            app.s.doc.set_pick_names(g, vec![Some(whole), a_name]);
+            app.s.set_input_rows(vec![g]);
+            app.command(&mut cx, Command::EditEdges);
+            let left = [-50., -20., 10.];
+            let near = |p: [f64; 3]| [p[0] + 3., p[1], p[2]];
+            let length = |p: [f64; 3]| match mesh.picked_part(PickedPart { body: cut, part: Part::Edge(mesh.edge_at(p).unwrap()), point: p, normal: [0., 1., 0.] }.mesh_hit()).unwrap().geometry {
+                solid_engine::PartGeometry::Edge(e) => e.length,
+                _ => unreachable!(),
+            };
+            for (outcome, click_at, names, says) in [
+                (Outcome::Added, left, left, "Added to"),
+                (Outcome::TakenOut, a, left, "Took away"),
+                (Outcome::PutBack, near(a), a, "Added to"),
+                (Outcome::TakenOut, a, left, "Took away"),
+                (Outcome::TakesPlace, b, b, "It takes the place of the edge that had split"),
+                (Outcome::TakenOut, [-50., -20., 13.], b, "Took away"),
+                (Outcome::Refused, near(b), b, "keeps this one"),
+            ] {
+                let cell = format!("{}, A at x {}, {outcome:?}", if round { "Fillet" } else { "Chamfer" }, a[0]);
+                cells += 1;
+                seen.insert(format!("{outcome:?}"));
+                let said = click(&mut app, &mut cx, cut, click_at);
+                if !said.contains(says) { faults.push(format!("{cell}: the click says {said:?}")); continue; }
+                let named = app.s.inputs().last_part().map(|p| p.part);
+                if named != Some(edge(&app, cut, names).part) {
+                    faults.push(format!("{cell}: the last edge picked is {named:?}, not the edge at {names:?}"));
+                }
+                let hint = app.ui.label(&cx, ids!(hint)).text();
+                let len = format!(", {} mm.", show_number(length(names)));
+                if !hint.starts_with("Edge of Extrude 1") || !hint.contains(&len) || app.s.picked_hint().as_deref() != Some(hint.as_str()) {
+                    faults.push(format!("{cell}: the hint says {hint:?}; the edge at {names:?} is{len}"));
+                }
+                eprintln!("{cell}: {hint}");
+            }
+        }
+    }
+    assert_eq!((cells, seen.len()), (28, 5));
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}

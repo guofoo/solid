@@ -30,6 +30,15 @@ One entry per version: what a user can now do, and what is known not to work yet
   a lost edge that has not split and is the only edge, "it stays as saved until another edge
   is added and Take Away Lost takes it out". With the old sentence back, the 100-cell table,
   the split table's click elsewhere and the exception's cell fail (100 faults in the first).
+- *The hint after a click in Edges* gives the length of the edge picked last (N-263). It read
+  the last edge of the set in the set's own order, so a stored edge taken out and clicked
+  again was given another edge's length, in v0.34.3 too: on `tag42.solid`, with the left
+  edge added and the lower piece taken out and clicked again, "Picked: ... (Line 2 / end)"
+  beside "Edge of Extrude 1, 30 mm" for the 15 mm piece. Held by
+  `after_any_click_in_edges_the_hint_gives_the_length_of_the_edge_it_names` in
+  `app/src/edge_edit/tests/split.rs`, 28 cells over every outcome of a click (added, taken
+  out, put back, taking a split pick's place, refused), each asserting the hint's edge and
+  its length on the mesh; with the old reading, the 4 put-back cells fail.
 - *A whole pick beside a pick on one of its pieces builds as on the tag.* v0.34.2's and
   v0.34.3's window saved such rows (a click on a piece added it beside the whole pick), and
   a sketch's references come to the same when one line is converted from the whole edge and

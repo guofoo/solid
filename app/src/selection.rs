@@ -76,6 +76,15 @@ impl Selection {
 
     pub(crate) fn rows(&self) -> &[ItemId] { &self.selection }
     pub(crate) fn parts(&self) -> &[PickedPart] { &self.picks }
+    /// The part picked last: the last to arrive, by the order the selection keeps, not the
+    /// last of `parts()`, which a set of edges being changed holds in the set's own order
+    /// (N-263: after a piece was put back, the hint gave the length of another edge).
+    pub(crate) fn last_part(&self) -> Option<&PickedPart> {
+        self.order.iter().rev().find_map(|o| match *o {
+            Operand::Part(body, part) => self.picks.iter().find(|p| p.body == body && p.part == part),
+            Operand::Row(_) => None,
+        })
+    }
     pub(crate) fn heading_ids(&self) -> &HashSet<ItemId> { &self.headings }
     pub(crate) fn subpart_owners(&self) -> &HashSet<ItemId> { &self.part_owners }
 }

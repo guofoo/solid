@@ -87,7 +87,7 @@ impl State {
     }
 
     pub(super) fn picked_hint(&self) -> Option<String> {
-        self.describe_part(self.inputs().parts().last()?).ok()
+        self.describe_part(self.inputs().last_part()?).ok()
     }
 
     pub(super) fn pickable_body(&self, id: ItemId) -> Result<(&solid_model::Item, &Mesh), &'static str> {
