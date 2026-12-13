@@ -1,0 +1,43 @@
+Review AS, second read: `smalls2` at `HEAD_TO_FILL`, in your worktree /Users/edwardtan/git/solid-new/.worktrees/v015 (now detached at that head, tree clean). Your first read (at `b2dd2bd4`, not clean) went back to the engineer as thirteen rulings; two rounds and a merge of `main` have followed. Your report folder is the same (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/); put this read's files in a new folder `read2/` and write `report-2.md` beside `report.md` as you go.
+
+## What to read first
+
+- The rulings your findings became: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/smalls2-round2-message.md (decision N-261), and the round's hand-back: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-handback-opus-4.md.
+- Round 3 (decision N-272: the view does not move when a sentence arrives): /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-round3-message.md and its hand-back /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-handback-opus-5.md, with the frame `smalls2-frame-three-lines.png` beside it.
+- The merge of `main` and what was run on it: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-merge-main-message.md and the engineer's last message, HANDBACK_TO_FILL.
+- Decisions N-261, N-272 and N-277 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md.
+- `git diff b2dd2bd4 HEAD --stat`, and `git log --oneline b2dd2bd4..HEAD` (the merge brings `arc1`, `testtime1` and `seed1` from `main`: they were reviewed on their own and are not yours to read, except where they meet this branch).
+
+## The question
+
+Clean means: no loss of work, no wrong part or number, no false sentence in the bar, a panel or a receipt, no demo red, and each repair held by a cell that fails with it out. Say "Clean" or "Not clean" as the first words.
+
+## Items
+
+1. **Your own findings, replayed on the head, on the hidden window**, each with the steps of your first report: the tip that pointed to "a marked row" no row holds (hub, Circular Pattern, first hover); the cut inside a name at a full stop ("West wing. Inner holes ..."); the status of 637 characters at 900 by 700 and at 1320 (what is the promise now, and is it kept: the receipt whole, notices each whole or not at all, the closing words); Return in a Name field ("Renamed to Corner holes" alone, by Return, Tab and a click away, on a Hole, a Linear and a Circular Pattern); Delete of a shared plane (no "and what other parts build on it" of an independent part; still said of a dependent one); the refusal's number against the field's ("it stays 12.346" beside 12.34567); the tree's ellipsis and the panel's run line, each taken out (the cells now fail); the panel's line on a fillet that builds.
+2. **Each repair put back to its fault**, in a private copy with its own target folder: the cells the hand-back names fail, on content and not on a wait. One step to the side of each: another row kind, another exit, another width.
+3. **The view does not move (round 3).** On the hidden window at 1320 by 820 and at 900 by 700, under a status of one, two, three and (a long receipt) more lines:
+   - the view's rectangle, the camera and two picks are the same; the one-line status is where the tag's program has it (compare the nodes and a frame with /Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.3/solid: nothing else moved, nothing else is covered);
+   - **what is under the painted lines still answers**: a move, a click on an edge, a drag that starts there (orbit), the wheel, a right click; a row of the Objects tree whose place the lines cover; the hint at the right is not covered;
+   - **what must be over them is over them**: a menu, a tooltip, a field's choice list, a dialog opened while three lines show;
+   - the lines go away with the next status, and a hover tip that takes three lines does not leave lines behind when the pointer moves on;
+   - how many lines can go over the view at 900 wide with the longest receipt, and what of the view is then hidden: say it as a figure. That is accepted (N-277) and listed; a covered control that cannot be reached is not.
+   - The widget (`app/src/status_ground.rs`) forwards events to its inner view: show that it takes none (a click on the painted text itself reaches what is under it).
+   - The rule-out: round 2's layout back, the demo step's three cells fail as the hand-back says.
+4. **The demos.** The twelve that read the status (your list), v0.20, v0.24, v0.30 and v0.34, by `tools/gate/demos.sh`, on the head. The engineer has run all 34 on it; you run these.
+5. **Where the merge meets this branch.**
+   - `app/src/sketch_tools/relations.rs`: `arc1` counts its tangent relations in the arrays this branch widened for the typed diameter. A circle typed at 100 says its diameter; a tangent arc drawn in a Line chain says its tangent; both in one sketch.
+   - `seed1`'s sentence in the row's panel: a Hole, a Linear Pattern of it, a Mirror of that; suppress the Hole, select the Mirror. The notice is whole in the panel at both window sizes, and the bar's lines are painted over the view.
+   - The tests now wait for their workers' notices (`testtime1`): any test of this branch that fails or sits to the limit under the wait is a finding.
+6. **Parts and numbers.** Your six parts again: equal volumes and equal saved bytes on the tag's program and the head. `tools/gate/volumes.sh`: 39 as recorded.
+7. **The record.** The changelog's piece for this branch against what you saw: each sentence true, each known problem listed as it is (the items the engineer cut: 9, 11).
+
+## Runs (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; one heavy run at a time)
+
+The app's `refresh::tests::bar_fit`, `rename_exits`, `field_numbers`, the tree and panel cells, `sketch_tools::`; the engine's whole crate if the branch's engine code changed since your first read (`git diff b2dd2bd4 HEAD --stat -- crates/engine`), otherwise the tests that touch `finish_runs`; the demos of item 4; the volumes. Not the app's whole crate and not the status tables: the engineer has run both on this head, and you check its log supports its counts.
+
+## Hand back
+
+`report-2.md` in your folder, and a final message of at most 300 words: the verdict first; findings worst first, each with steps, what was seen and what was expected; items 1 to 7 in a line each; the runs with counts and seconds; every probe you did not run; the state you leave (the worktree clean and detached, nothing running, every hidden window quit and confirmed gone).
+
+The rules are as they were for your first read: read-only on the worktree except private copies in your folder; the app only hidden, with private data and lock folders and a file path, stopped with the remote client's `quit` and never with `kill`; `solid --help`, a bare `solid` or an unknown flag opens a real window and is never typed; no `patch` typed (use `git apply` or `/usr/bin/patch`); nothing pushed, nothing installed, no network; times from `date`.

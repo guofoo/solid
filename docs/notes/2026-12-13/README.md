@@ -181,3 +181,18 @@ are in `docs/DECISIONS.md` from N-266.
   `smalls2-handback-opus-4.md`, `smalls2-round3-message.md`, `smalls2-handback-opus-5.md`.
 - **Running (five):** review AQ's second read of `port1`, `closework1` round 4's addition,
   `testtime1` stage 3 (Codex); `smalls2` (merge and runs), `refgone2` round 9 (Opus).
+
+## State at 04:44 by the clock: `closework1` holds `main`, review AV's third read started (N-278)
+
+- **`closework1`:** the addition in (`c88afb02`) and `main` merged (`0d75aeff`):
+  `closework1-handback-codex-5.md`. Review AV's third read started 04:45 (Opus, the same
+  reviewer, `.worktrees/v017` at `0d75aeff`, `review-av-closework1-third-read-message.md`).
+  Clean: the architect merges (the branch holds `main` at `eb2d8464`; `main` has only
+  notes since).
+- **`smalls2`:** merged head `f631ccb7`; its engineer's whole runs are going. **Review AS's
+  second read takes the next free place**: the prompt is drafted in the session folder
+  (`scratchpad/codex/review-smalls2/followup1.draft.txt`; fill in the head and the
+  engineer's last message), Codex, the same session, `.worktrees/v015` to be moved to
+  `f631ccb7`.
+- **Running (five):** review AQ's second read of `port1`, `testtime1` stage 3 (Codex);
+  `smalls2`'s runs, `refgone2` round 9, review AV's third read (Opus).
