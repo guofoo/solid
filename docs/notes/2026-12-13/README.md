@@ -153,3 +153,18 @@ are in `docs/DECISIONS.md` from N-266.
   `closework1` (with `seed1`: `app/src/tests.rs`), `refgone2` and `port1` (the changelog).
 - **Running (five):** review AQ's second read of `port1`, `closework1` round 4, `testtime1`
   stage 3 (Codex); `smalls2` round 3 (waiting on a run of its own), `refgone2` round 9 (Opus).
+
+## State at 03:53 by the clock: `closework1` round 4 in, an addition sent before the read (N-276)
+
+- **`closework1`:** round 4 in at `9d0111d8` (`closework1-handback-codex-4.md`,
+  `closework1-windows-round4.txt`): 192 held cells, the receipt first through every held
+  input. The architect's reading of `deferred_input.rs` corrects two sentences of N-273
+  (what is dropped in silence; no answer cut into sentences) and asks for the merge of
+  `main`: `closework1-codex-followup-4.txt`, started 03:53 (Codex, `.worktrees/fixhist`,
+  outputs `last5.txt` / `codex5.log` in the session folder). **Review AV's third read is
+  not yet sent**: it follows this addition (Opus, the same reviewer; `.worktrees/v017`,
+  now detached at `9d0111d8`, is moved to the new head first; the message is to be written
+  from N-273, N-276 and the two hand-backs).
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 4's addition,
+  `testtime1` stage 3 (Codex); `smalls2` round 3 (waiting on a run of its own), `refgone2`
+  round 9 (Opus).
