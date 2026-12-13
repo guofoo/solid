@@ -51,6 +51,91 @@ One entry per version: what a user can now do, and what is known not to work yet
   with “the constraints cannot all hold”, even with Tangent added by hand
   to a three-point arc.
 
+**A Mirror or a Pattern whose seed is switched off says why it makes nothing** (decisions N-188 (2), N-203, branch `seed1`)
+
+The thirteenth by-hand session ticked Suppressed on Cut 1 of its link plate, Hole 1 of its
+shaft and Hole 1 of its flange: each time the repeat standing on it stayed an unmarked row
+whose panel said nothing ("Silently does nothing"). The part was right (21323.893 mm3 on
+the link, both holes gone) and stays as it was: a repeat that stands on a row that makes
+nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing said so.
+
+- The row says why, naming the nearest row of its chain below it that is switched off:
+  "Mirror 1 (Cut 1 is suppressed)". In a Mirror of a Pattern of a Hole with the Hole off,
+  both repeats name the Hole; with the Pattern off, the Pattern reads "(suppressed)" and the
+  Mirror names the Pattern. The mark is there at every take while it is true and is gone in
+  the take the row is enabled. A row that is itself suppressed, rolled back, failed, waiting
+  or being checked keeps the mark it had.
+- Its panel says: "The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until
+  Cut 1 is enabled".
+- The receipt of the suppression names the repeats it leaves with nothing to repeat: "Cut 1
+  suppressed. Mirror 1 repeats nothing while it is"; two or three are named ("Hole 1
+  suppressed. Mirror 1 and Mirror 2 repeat nothing while it is"), more are counted ("4 rows
+  repeat nothing while it is"). A suppression that leaves no repeat newly idle (the top row
+  of a chain, or a row below one already off) says what it said before. An enabling that
+  restores work says what it said before. Wherever an edit leaves a repeat idle that was not idle, or not there,
+  before it, the same words follow what the edit itself said, naming the row (one rule,
+  wherever the document is refreshed after an edit, N-242): Undo of an enabling and Redo of
+  a suppression ("Undo edit to Hole 1. Selected Hole 1. Mirror 1 and Mirror 2 repeat nothing
+  while Hole 1 is suppressed"), Undo of the deletion of an idle repeat ("Undo deletion of
+  Mirror 2. Selected Mirror 2. Mirror 2 repeats nothing while Hole 2 is suppressed"; Redo of
+  the deletion says nothing of the row that is gone), an enabling that leaves the row idle
+  ("Linear Pattern 1 enabled. Linear Pattern 1 repeats nothing while Hole 1 is suppressed"),
+  a Mirror or Pattern made on a row that is off ("Created Mirror 1. Mirror 1 repeats nothing
+  while Hole 1 is suppressed": no copies claimed, no advice on the plane or offset), Roll Forward past idle repeats
+  ("Rolled forward to the whole part. Mirror 1 and Mirror 2 repeat nothing while Hole 2 is
+  suppressed") and Whole body unticked on a repeat of a row that is off ("Repeating the
+  feature on its body. Mirror 2 repeats nothing while Hole 2 is suppressed").
+- It is not health (N-203): the designer switched the seed off, as "(suppressed)" is their
+  choice, so the bar does not say it at every take and it is not one of the bar's three
+  notices. Selecting the row says "Selected Mirror 1" alone.
+- Nothing else changes: no volume, no saved file, no count of a row that still repeats
+  something. A whole-body Mirror or Pattern repeats the body as it stands and is not this
+  case.
+- *Corrected* (from v0.34.2's entry): "a repeat or a combination that adds or removes
+  nothing ... is part of the health: it is said ... at every take" was too wide. A repeat
+  that makes nothing because a row of its chain is switched off has no notice and is not
+  said at every take: it is a state the designer chose, shown on its row and in its panel,
+  and said on the bar only in the receipt of the edit that made it.
+- Held by: the app's `seed_off` table (the reviewer's enclosure, and a block with a Hole, a
+  Cut and a boss as seed, by Mirrors and by Linear Patterns, the seed or the middle row
+  off): every row's caption at every take, the panel, the receipt, the bar at a rename and
+  its Undo, and enabled again the captions and the saved bytes as before; a receipt table
+  (one, two, three, four counted, a chain, none, Undo and Redo; Undo and Redo of a deletion;
+  Roll Forward; Whole body unticked); a part whose failed row is left out beside an idle
+  repeat, whose sentence is `main`'s; the session's three parts
+  through the panel's Suppressed box (link 20318.584 and 21323.893; shaft 28279.782 and
+  29374.939; flange 103329.314 and 113745.579, the session's hand figure without the six
+  counterbores); the model's `seed_off` cells, which name the row beside `repeats_nothing`;
+  and the status table's oracle, which treats the mark as it treats "(suppressed)", names
+  a repeat with nothing to repeat that is not marked so, and takes "idle" from the model, so
+  a live row whose caption reads "(X is suppressed)" by a fault is caught.
+- The receipt names repeats that became idle in the document. A check or failure
+  can temporarily cover the mark on a row. When the mark returns, the bar stays
+  silent about it. If only the cause changes, the mark names the new cause and
+  the bar stays silent. Roll back before a suppressed Hole 1, then add a Sphere.
+  The bar now says "Added Sphere 1. Linear Pattern 1 and
+  Mirror 1 repeat nothing while Hole 1 is suppressed". Selecting another part also
+  ends the rollback and names the repeats straight away. The next edit gets its own
+  receipt.
+- The receipt table uses the commands (`Command`), the panel controls in
+  `property_actions` and the typed fields (`Field`, left by Return, Blur and Escape).
+  It starts with each of the Hole, its Linear Pattern and the Pattern's Mirror off in
+  turn, with the whole part shown or rolled back before the Hole or before the Pattern.
+  It also tries each entry with the Pattern off while the Mirror reads "(checking)".
+  For each entry it drives, the table asks the model which repeats were idle before
+  and after the action and checks that the bar names exactly the new ones. It lists the entries
+  it cannot drive and why. The inventory checks command and field variants and the
+  widget names used directly as `ids!(name)` or `&[id!(name)]` in `property_actions`,
+  including calls split by spaces, comments or line breaks.
+- Other cells cover a Mirror (Right plane), a Linear Pattern and a Circular Pattern
+  (Y axis) made on a Hole that is off
+  ("Created Circular Pattern 1. Circular Pattern 1 repeats nothing while Hole 1 is
+  suppressed", the part 64000 mm3), a Mirror of an idle Pattern, and a Mirror of the link's
+  Cut 1 off, with no advice to change the plane; a file opened, a document from Recent and a
+  recovered document with idle repeats say nothing of them, nor does New; an edit that is
+  refused says nothing and the suppression after it is named whole; Undo of a suppression
+  and the same suppression again names it again.
+
 **The tests cost less** (testtime1, decisions N-206, N-260, N-273)
 
 - Nothing a designer sees changes: the program built for use is the same code, and differs

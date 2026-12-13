@@ -2,7 +2,7 @@ use super::*;
 
 impl App {
     pub(crate) fn refresh_rebound_selection(&mut self, cx: &mut Cx) {
-        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+        self.show_tree(cx);
         if self.s.properties_row().map(|r| r.0) != self.s.props_item { self.refresh_selection_panels(cx); }
     }
 

@@ -327,13 +327,20 @@ impl Document {
     /// seed, is switched off. It makes nothing and hands its stock on unchanged, so it has no
     /// count and no notice of its own (seedoff, rulings 1 and 2).
     pub fn repeats_nothing(&self, id: ItemId) -> bool {
-        let Some(mut item) = self.item(id) else { return false };
+        self.repeats_nothing_for(id).is_some()
+    }
+
+    /// Why a feature repeat repeats nothing ([`Document::repeats_nothing`]): the nearest row of
+    /// its chain, from its input down to its seed, that is itself switched off (seed1, N-203: the
+    /// row's mark names it). The row's own switch is not asked.
+    pub fn repeats_nothing_for(&self, id: ItemId) -> Option<ItemId> {
+        let mut item = self.item(id)?;
         while item.kind.whole_body() == Some(false) {
-            let Some(input) = item.stock_input().and_then(|id| self.item(id)) else { return false };
-            if input.suppressed { return true; }
+            let input = item.stock_input().and_then(|id| self.item(id))?;
+            if input.suppressed { return Some(input.id); }
             item = input;
         }
-        false
+        None
     }
 
     pub fn is_attached_repeat(&self, body: ItemId) -> bool {

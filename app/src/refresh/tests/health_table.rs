@@ -380,18 +380,19 @@ struct Row { name: String, shown: Shown, depth: usize }
 #[derive(Debug)]
 struct Part { name: String, rows: Vec<Row>, visible: bool }
 
-fn read_tree(rows: &[crate::object_list::ObjectRow]) -> Vec<Part> {
+fn read_tree(doc: &Document, rows: &[crate::object_list::ObjectRow]) -> Vec<Part> {
     let mut parts: Vec<Part> = Vec::new();
     for row in rows {
         if row.heading { parts.push(Part { name: row.name.clone(), rows: Vec::new(), visible: row.visible }); continue; }
-        let text = row.name.as_str();
-        let (name, shown) = if let Some((name, rest)) = text.split_once(" (waiting for ") {
-            (name, Shown::Waiting(rest.trim_end_matches(')').to_owned()))
-        } else if let Some((name, _)) = text.split_once(" (failed") { (name, Shown::Failed) }
-        else if let Some(name) = text.strip_suffix(" (suppressed)") { (name, Shown::Suppressed) }
-        else if let Some(name) = text.strip_suffix(" (rolled back)") { (name, Shown::RolledBack) }
-        else if let Some(name) = text.strip_suffix(" (checking)") { (name, Shown::Checking) }
-        else { (text.split(" (").next().unwrap(), Shown::Plain) };
+        let name = &doc.item(row.id).unwrap().name;
+        let shown = match row.mark {
+            Mark::Failed => Shown::Failed,
+            Mark::Waiting(id) => Shown::Waiting(doc.item(id).unwrap().name.clone()),
+            Mark::Checking => Shown::Checking,
+            Mark::Suppressed => Shown::Suppressed,
+            Mark::RolledBack => Shown::RolledBack,
+            Mark::Built | Mark::Building | Mark::Idle(_) => Shown::Plain,
+        };
         let visible = row.visible;
         let row = Row { name: name.to_owned(), shown, depth: row.depth };
         if row.depth == 0 { parts.push(Part { name: row.name.clone(), rows: vec![row], visible }); }
@@ -581,7 +582,7 @@ fn cell(doc: &Doc, edit_kind: Edit, after: Then) -> Option<Vec<String>> {
     let status = app.ui.label(&cx, ids!(status)).text();
     let rows = app.s.tree_rows();
     notices::check(&app, &status);
-    let mut faults = oracle(&words, &status, &read_tree(&rows));
+    let mut faults = oracle(&words, &status, &read_tree(&app.s.doc, &rows));
     // Every edit of the table has a receipt (review AI, finding 6).
     if words.is_empty() { faults.push(format!("the edit has no receipt: {status}")); }
     faults.extend(shown_body(&app, &status));
@@ -691,8 +692,8 @@ fn every_order(named: &Named) -> Vec<String> {
         // the old sentence; held by the status made after an edit).
         let left = app.ui.label(&cx, ids!(status)).text();
         for row in app.s.tree_rows().into_iter().filter(|r| !r.heading) {
-            let name = row.name.split(" (").next().unwrap_or_default().to_owned();
-            if left.contains(&format!("{name} failed")) && !row.name.contains("(failed") {
+            let name = &app.s.doc.item(row.id).unwrap().name;
+            if left.contains(&format!("{name} failed")) && row.mark != Mark::Failed {
                 faults.push(format!("{}, {order:?}: before any answer the status says {name} failed and the tree shows \"{}\": {left}", named.name, row.name));
             }
         }
@@ -701,7 +702,7 @@ fn every_order(named: &Named) -> Vec<String> {
         settled(&mut app, &mut cx);
         let status = app.ui.label(&cx, ids!(status)).text();
         let rows = app.s.tree_rows();
-        for fault in oracle(&words, &status, &read_tree(&rows)).into_iter().chain(shown_body(&app, &status)) {
+        for fault in oracle(&words, &status, &read_tree(&app.s.doc, &rows)).into_iter().chain(shown_body(&app, &status)) {
             faults.push(format!("{}, {order:?}: {fault}", named.name));
         }
         for has in named.has {
@@ -1047,8 +1048,9 @@ fn count_in(caption: &str) -> Option<(usize, usize)> {
 /// The counts the tree shows ("Mirror 1 (2 of 2 cut)"), by row, for rows not marked failed
 /// (a failed row's count is its failure's reason).
 fn tree_counts(app: &App) -> HashMap<String, (usize, usize)> {
-    app.s.tree_rows().into_iter().filter(|r| !r.heading && !r.name.contains("(failed")).filter_map(|r| {
-        Some((r.name.split_once(" (")?.0.to_owned(), count_in(&r.name)?))
+    app.s.tree_rows().into_iter().filter(|r| !r.heading && matches!(r.mark, Mark::Built | Mark::Building)).filter_map(|r| {
+        let name = &app.s.doc.item(r.id)?.name;
+        Some((name.clone(), count_in(r.name.strip_prefix(name)?)?))
     }).collect()
 }
 
@@ -1307,7 +1309,7 @@ fn quick_cell(quick: &Quick) {
         let held = app.s.editor.is_some() || app.s.delete_question.is_some() || app.s.confirm_discard.is_some();
         if held && status != words { faults.push(format!("{label}: settled, a sketch or a question holds the bar, and it reads: {status}")); }
         if !held {
-            faults.extend(oracle(&words, &status, &read_tree(&app.s.tree_rows())).into_iter().map(|f| format!("{label}, settled: {f}")));
+            faults.extend(oracle(&words, &status, &read_tree(&app.s.doc, &app.s.tree_rows())).into_iter().map(|f| format!("{label}, settled: {f}")));
         }
         faults.extend(notices_against_tree(&app, &status, &words, quick.own).into_iter().map(|f| format!("{label}, settled: {f}")));
         eprintln!("QUICK {label}: {status}");
@@ -1372,7 +1374,7 @@ fn new_s_question_keeps_the_bar_while_a_failure_arrives_in_every_order() {
             for (status, _) in &seen {
                 if status != question { faults.push(format!("{label}: while the question stands the bar reads: {status}")); }
             }
-            let failed = |app: &App| app.s.tree_rows().iter().any(|r| r.name.starts_with("Chamfer 1 (failed"));
+            let failed = |app: &App| app.s.tree_rows().iter().any(|r| r.id == CHAMFER && r.mark == Mark::Failed);
             if !failed(&app) { faults.push(format!("{label}: the tree does not mark Chamfer 1 failed")); }
             if answered {
                 if !app.command(&mut cx, new) { faults.push(format!("{label}: the failure disarmed the question")); }
@@ -1406,7 +1408,7 @@ fn twofail_steps_status_by_status() {
         let status = app.ui.label(cx, ids!(status)).text();
         let rows: Vec<String> = app.s.tree_rows().into_iter().filter(|r| r.name.contains(" (")).map(|r| r.name).collect();
         eprintln!("{step}: \"{status}\" {rows:?}");
-        faults.extend(oracle(words, &status, &read_tree(&app.s.tree_rows())).into_iter().map(|f| format!("{step}: {f}")));
+        faults.extend(oracle(words, &status, &read_tree(&app.s.doc, &app.s.tree_rows())).into_iter().map(|f| format!("{step}: {f}")));
     };
     look(&mut app, &mut cx, "", "opened");
     let w = size(&mut app, &mut cx, "Box 2", 1, "20"); look(&mut app, &mut cx, &w, "Box 2 height 20");
@@ -1480,7 +1482,7 @@ fn nothing_of_a_part_is_shown_when_no_row_of_it_built() {
     app.document_changed(&mut cx);
     settled(&mut app, &mut cx);
     let status = app.ui.label(&cx, ids!(status)).text();
-    let faults = oracle("Intersected", &status, &read_tree(&app.s.tree_rows()));
+    let faults = oracle("Intersected", &status, &read_tree(&app.s.doc, &app.s.tree_rows()));
     assert!(faults.is_empty(), "{faults:?}");
     assert!(status.contains("Intersect 1 failed") && status.ends_with("Nothing of Part 1 is shown"), "{status}");
 }
