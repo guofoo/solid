@@ -17,6 +17,25 @@ pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
     status
 }
 
+/// What closes a status cut to the bar's three lines: the rest is the marked rows' to say.
+pub(crate) const STATUS_MORE: &str = "There is more: select a marked row in the tree to read it";
+/// The most lines the bar's status takes (smalls2 A, rule 2).
+pub(crate) const STATUS_LINES: usize = 3;
+
+/// A status as the bar shows it: whole where it fits; else it ends after the last whole
+/// sentence that fits, with [`STATUS_MORE`]. Its first `keep` bytes (the edit's receipt) and
+/// the rest of the sentence they end in are always shown whole.
+pub(crate) fn fit_status(text: &str, keep: usize, mut fits: impl FnMut(&str) -> bool) -> String {
+    if fits(text) { return text.to_owned(); }
+    let ends: Vec<usize> = text.char_indices()
+        .filter(|&(i, c)| matches!(c, '.' | '?' | '!') && text[i + 1..].starts_with(' '))
+        .map(|(i, _)| i + 1).collect();
+    let whole = ends.iter().copied().find(|&end| end >= keep.min(text.len())).unwrap_or(text.len());
+    let closed = |end: usize| join_status(&[&text[..end], STATUS_MORE]);
+    ends.iter().copied().rev().filter(|&end| end > whole).map(closed).find(|cut| fits(cut.as_str()))
+        .unwrap_or_else(|| if whole >= text.len() { text.to_owned() } else { closed(whole) })
+}
+
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     let name = path.as_ref().and_then(|p| p.file_name())
@@ -115,7 +134,8 @@ impl App {
         #[cfg(test)]
         crate::tests::status::composed(&edit.health, std::iter::once(edit.receipt().as_str()).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        self.show_status(cx, &message);
+        let keep = edit.receipt().len();
+        self.show_status_keeping(cx, &message, keep);
     }
 
     /// The status made again from the state after a take or an edit: the health from the
@@ -127,7 +147,7 @@ impl App {
         // The command's own words stay at the start (Delete's hint, said only while nothing
         // follows them, may go when the health comes).
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() && !e.answer.is_empty()
-            && self.ui.label(cx, ids!(status)).text().starts_with(&e.answer)).map(|e| e.answer.clone());
+            && self.status_text().starts_with(&e.answer)).map(|e| e.answer.clone());
         let rows = self.s.marked_rows();
         let holds = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
         let notices = self.s.own_notice(&rows, holds);
@@ -150,30 +170,82 @@ impl App {
         if changed { self.show_edit_status(cx); }
         #[cfg(test)]
         if let Some(answer) = primary {
-            crate::tests::status::receipt(&answer, &self.ui.label(cx, ids!(status)).text());
+            crate::tests::status::receipt(&answer, &self.status_text());
         }
     }
 
     pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
+        self.show_status_keeping(cx, text, 0);
+    }
+
+    fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, keep: usize) {
         self.pending_sketch_hint = None;
         let closing;
-        let text = match (&self.s.file, self.closing) {
+        let (text, keep) = match (&self.s.file, self.closing) {
             (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
                 closing = self.held_close_notice(kind);
-                &closing
+                (closing.as_str(), 0)
             }
-            (Some(file), _) => file.operation.message(),
-            (None, _) => text,
+            (Some(file), _) => (file.operation.message(), 0),
+            (None, _) => (text, keep),
         };
-        self.write_status(cx, text);
+        let text = text.to_owned();
+        self.write_status_keeping(cx, &text, keep);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
     }
 
     pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
+        self.write_status_keeping(cx, text, 0);
+    }
+
+    fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, keep: usize) {
         #[cfg(test)]
         crate::tests::status::check(text);
-        self.ui.label(cx, ids!(status)).set_text(cx, text);
+        // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).
+        #[cfg(test)]
+        tests::bar_fit::check(self, cx, text, keep);
+        self.status_said = (text.to_owned(), keep);
+        self.status_fitted = -1.;
+        self.refit_status(cx);
+    }
+
+    /// The status as said, whole: what the bar shows, before any cut to its three lines.
+    pub(crate) fn status_text(&self) -> String {
+        self.status_said.0.clone()
+    }
+
+    /// The bar's status fitted to three lines of the width it was last drawn at; whole while
+    /// that width is not known (before the first frame, and with no window).
+    pub(crate) fn refit_status(&mut self, cx: &mut Cx) {
+        let label = self.ui.label(cx, ids!(status));
+        let width = label.area().rect(cx).size.x - 6.;
+        if width == self.status_fitted { return; }
+        self.status_fitted = width;
+        let (said, keep) = self.status_said.clone();
+        let shown = self.bar_shows(cx, &said, keep, width);
+        if label.text() != shown { label.set_text(cx, &shown); }
+    }
+
+    /// What the bar shows of a status at this width of its text: the status fitted to three
+    /// lines of the bar's own font, or whole where the width is not known.
+    pub(crate) fn bar_shows(&self, cx: &mut Cx, said: &str, keep: usize, width: f64) -> String {
+        let label = self.ui.label(cx, ids!(status));
+        let shown = match label.borrow() {
+            Some(inner) if width > 0. => fit_status(said, keep, |text| {
+                inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES
+            }),
+            _ => said.to_owned(),
+        };
+        shown
+    }
+
+    /// How many lines the bar takes for this text at this width of its text.
+    #[cfg(test)]
+    pub(crate) fn bar_lines(&self, cx: &mut Cx, text: &str, width: f64) -> usize {
+        let label = self.ui.label(cx, ids!(status));
+        let inner = label.borrow().unwrap();
+        inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len()
     }
 
     /// Refresh after an edit, a selection change or a change of tool.
@@ -183,7 +255,7 @@ impl App {
 
     pub(crate) fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
         if let Some(previous) = self.s.take_stale_measurement() {
-            if self.ui.label(cx, ids!(status)).text() == previous.status() {
+            if self.status_text() == previous.status() {
                 self.status(cx, &self.s.measurement.status());
             }
         }
@@ -506,6 +578,12 @@ impl App {
             let edges = (!heading && !sketching).then(|| self.s.doc.finish_edges(item.id)).flatten();
             let editing = self.s.edge_edit.as_ref().is_some_and(|e| e.id == item.id);
             self.ui.widget(cx, ids!(edges_row)).set_visible(cx, edges.is_some());
+            // Read on the body the finish is made on: the edge picked, and the run it covers.
+            let said = edges.as_ref().filter(|_| !editing)
+                .map(|e| e.stored_words(self.s.history.row(e.input).and_then(|r| r.mesh.as_deref())))
+                .filter(|said| edges.as_ref().is_some_and(|e| *said != e.stored_count()));
+            self.ui.widget(cx, ids!(edges_said)).set_visible(cx, said.is_some());
+            if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
             if let Some(edges) = &edges {
                 let count = self.s.edges_count_words().filter(|_| editing).unwrap_or_else(|| edges.stored_count());
                 self.ui.label(cx, ids!(edges_count)).set_text(cx, &count);

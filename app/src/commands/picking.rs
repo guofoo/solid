@@ -288,7 +288,7 @@ impl App {
                         self.s.feature_pick = pick;
                         self.document_changed(cx);
                     } else if self.s.revolve_waiting() || staged {
-                        self.status(cx, &format!("{}. {}", self.s.picked_status(), self.ui.label(cx, ids!(status)).text()));
+                        self.status(cx, &format!("{}. {}", self.s.picked_status(), self.status_text()));
                     }
                 }
             }

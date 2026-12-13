@@ -189,7 +189,7 @@ impl App {
             self.pick_hover.shown = None;
             return;
         }
-        let current = self.ui.label(cx, ids!(status)).text();
+        let current = self.status_text();
         let base = match (&self.pick_hover.shown, &self.pick_hover.base) {
             (Some(shown), Some(base)) if *shown == current => base.clone(),
             _ => current,

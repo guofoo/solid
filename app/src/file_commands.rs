@@ -279,7 +279,7 @@ impl App {
         // (a failure, a decision to make) keeps the window open to say so.
         if let Closing::AfterSave(kind) | Closing::AfterCopy(kind) = std::mem::take(&mut self.closing) {
             if !written {
-                let message = self.ui.label(cx, ids!(status)).text();
+                let message = self.status_text();
                 self.status(cx, &format!("{message}. Solid did not close"));
             } else if if kind == Discard::Close { self.request_window_close(cx) } else { self.allow_close(cx, kind) } {
                 cx.quit();

@@ -167,7 +167,7 @@ impl App {
         let handled = self.execute_command(cx, command);
         // A feature tool's words stand for this revision as an edit's receipt does.
         if picking::FeaturePicker::from_command(command).is_some() {
-            let shown = self.ui.label(cx, ids!(status)).text();
+            let shown = self.status_text();
             match self.edit_status.as_mut() {
                 Some(edit) if edit.edit => {}
                 // The tool's words are the receipt that stands (a whole status compared).

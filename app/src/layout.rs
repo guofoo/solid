@@ -382,6 +382,9 @@ script_mod! {
                                     finish_edges := Button{visible: false text: "Finish"}
                                     cancel_edges := Button{visible: false text: "Cancel Edges"}
                                 }
+                                // What was picked and, where the finish runs on round tangent edges,
+                                // over how many (smalls2 B); wrapped, under the count.
+                                edges_said := PropertyNote{visible: false}
                                 take_away_lost := Button{visible: false text: "Take Away Lost"}
                                 readouts := View{
                                     // Fixed, so a readout never moves the fields below it; four lines
