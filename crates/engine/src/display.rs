@@ -88,7 +88,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
         face_boundaries: Vec::new(),
         cylinder_frames: Vec::new(),
         extrusion_next_faces: Default::default(),
-        hole_row: None, hole_counts: Vec::new(), combination: None, left_out: Vec::new(), unheld_ends: Vec::new(),
+        hole_row: None, hole_counts: Vec::new(), finish_runs: Vec::new(), combination: None, left_out: Vec::new(), unheld_ends: Vec::new(),
         tessellated_volume: None,
         source_positions: Vec::new(),
         positions: Vec::new(),

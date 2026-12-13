@@ -112,7 +112,7 @@ pub struct App {
     #[rust] clean_close: bool,
     /// The bar's status as said, whole, its receipt's length, and the width it was last fitted
     /// to (smalls2 A, rule 2: three lines at most; `refresh::fit_status`).
-    #[rust] status_said: (String, usize),
+    #[rust] status_said: (String, Option<refresh::StatusPieces>),
     #[rust] status_fitted: f64,
     #[rust] closing: Closing,
     #[rust] close_prompt: Option<close_prompt::ClosePrompt>,

@@ -273,6 +273,7 @@ impl Exact {
         PhaseTrace::mark(&mut trace, "acceptance");
         mesh.exact_bounds = Some([lo, hi]);
         mesh.hole_row = row;
+        mesh.finish_runs = origins.finish_runs.clone();
         if let Some((mode, _)) = solid.combination() {
             let mut volumes = Vec::new();
             for &id in &origins.combination_steps[..origins.combination_steps.len()-1] {

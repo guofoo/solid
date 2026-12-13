@@ -53,7 +53,7 @@ fn history_said(radius: f64, at: [f64; 3]) -> (Option<String>, String) {
     let history = doc.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
     let edges = doc.finish_edges(id).unwrap();
     let input = history.rows.get(&edges.input).and_then(|r| r.mesh.as_deref());
-    (history.rows[&id].reason().map(str::to_owned), edges.stored_words(input))
+    (history.rows[&id].reason().map(str::to_owned), edges.stored_words(input, None))
 }
 
 /// The two straight top edges as the Edges panel names them on Mirror 1 (each is the one
@@ -66,8 +66,11 @@ const LOOP: &str = "4 edges in all";
 #[test]
 fn a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on() {
     // r4 builds: the session's hand figure.
-    let round = built(4., NEAR).unwrap();
+    let (doc, id) = fillet(4., NEAR);
+    let round = build(&doc, id).unwrap();
     assert!((round.volume - 19598.262).abs() < 0.001, "{}", round.volume);
+    // The build's answer for the row says how far it runs: the one edge picked, four rounded.
+    assert_eq!(round.finish_runs, [solid_engine::FinishRun { owner: id, picked: 1, edges: 4 }]);
     let mut wrong = Vec::new();
     for radius in [5.5, 11.] {
         let said = built(radius, NEAR).unwrap_err();

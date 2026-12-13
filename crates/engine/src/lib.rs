@@ -375,6 +375,9 @@ pub struct Mesh {
     pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<extrusion_end::NextSurface>]>>,
     pub hole_row: Option<BuiltHoleRow>,
     pub hole_counts: Vec<HoleCount>,
+    /// Each Fillet and Chamfer of this body that lists its edges: how many were picked and how
+    /// many edges it rounds or bevels, run on round the tangent chains (smalls2 B, item 8).
+    pub finish_runs: Vec<FinishRun>,
     pub combination: Option<CombinationReport>,
     /// The entries of Hole rows in this body's history that were left out because they have
     /// nothing to cut (`hole_copies`), with their words.
@@ -417,6 +420,16 @@ pub struct Mesh {
     pub(crate) facets: Option<digits::Facets>,
     /// An exact body: what its fitted edges can move, N-088 ([`digits::Fitted`]).
     pub(crate) fitted: digits::Fitted,
+}
+
+/// A Fillet's or a Chamfer's edges as its exact build took them: the edges picked, and every
+/// edge it finishes, the picked ones and those tangent to them (`Mesh::finish_runs`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FinishRun {
+    /// The feature's row.
+    pub owner: u64,
+    pub picked: usize,
+    pub edges: usize,
 }
 
 /// Why a solid could not be built, including the subject when the builder knows it.

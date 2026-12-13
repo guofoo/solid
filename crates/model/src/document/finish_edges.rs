@@ -53,32 +53,36 @@ impl FinishEdges {
         if self.every { "every edge".into() } else { edges(self.points.len()) }
     }
 
-    /// The panel's line for the feature as stored, read on the body it is made on (`input`,
-    /// built; without it, the one edge picked by its stored name): what was picked, and, where
-    /// the feature runs on round edges tangent to it, that it does and over how many edges in
-    /// all (smalls2 B). "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it
-    /// round the edges tangent to it: 4 edges in all".
-    pub fn stored_words(&self, input: Option<&solid_engine::Mesh>) -> String {
-        let stored = || match (self.every, &self.names[..]) {
-            (false, [Some(name)]) => format!("1 edge picked: {}", Self::edge_words(Some(name), self.points[0])),
-            _ => self.stored_count(),
-        };
-        let Some(mesh) = input.filter(|_| !self.every && !self.points.is_empty()) else { return stored() };
-        let found: Vec<usize> = mesh.stored_edges(&self.points, &self.names, self.input_pose).iter()
-            .filter_map(|f| f.lit()).map(|(e, _)| e as usize).collect();
-        if found.is_empty() { return stored(); }
-        // The one edge picked, in the words the Edges panel gives it on this body.
+    /// The panel's line for the feature as stored: what was picked, and, where the feature runs
+    /// on round edges tangent to it, that it does and over how many edges in all (smalls2 B).
+    /// "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the edges
+    /// tangent to it: 4 edges in all". How far it runs is the build's answer for the row
+    /// (`run`, from `Mesh::finish_runs`); where the row failed, it is read on the body the
+    /// feature is made on (`input`). The edge picked is named as that body names it, or by its
+    /// stored name.
+    pub fn stored_words(&self, input: Option<&solid_engine::Mesh>, run: Option<solid_engine::FinishRun>) -> String {
+        if self.every || self.points.is_empty() { return self.stored_count(); }
+        let found: Vec<usize> = input.map(|mesh| mesh.stored_edges(&self.points, &self.names, self.input_pose).iter()
+            .filter_map(|f| f.lit()).map(|(e, _)| e as usize).collect()).unwrap_or_default();
+        // The one edge picked, in the words the Edges panel gives it.
         let words = match (self.points.len(), &found[..]) {
-            (1, &[edge]) => mesh.edge_description(edge).map(str::to_owned)
-                .or_else(|| self.names[0].as_ref().map(|n| Self::edge_words(Some(n), self.points[0]))),
+            (1, &[edge]) => input.and_then(|mesh| mesh.edge_description(edge)).map(str::to_owned),
             _ => None,
-        };
+        }.or_else(|| match &self.names[..] {
+            [Some(name)] => Some(Self::edge_words(Some(name), self.points[0])),
+            _ => None,
+        });
         let picked = match words {
             Some(words) => format!("1 edge picked: {words}"),
             None => format!("{} picked", edges(self.points.len())),
         };
-        let all = mesh.tangent_run(&found).len();
-        if all <= found.len() { return picked; }
+        let all = match (run, input) {
+            (Some(run), _) => run.edges,
+            (None, Some(mesh)) if !found.is_empty() => mesh.tangent_run(&found).len(),
+            _ => 0,
+        };
+        let held = if found.is_empty() { self.points.len() } else { found.len() };
+        if all <= held { return picked; }
         let them = if self.points.len() == 1 { "it" } else { "them" };
         format!("{picked}. {} runs on from {them} round the edges tangent to {them}: {all} edges in all", self.name)
     }

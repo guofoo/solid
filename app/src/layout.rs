@@ -331,6 +331,9 @@ script_mod! {
                             // rule 1; a fixed 42 showed two lines and cut the rest).
                             note_row := View{
                                 width: Fill height: Fit
+                                // At least the two lines' height it had: a notice of one or two
+                                // lines coming or going moves no field under it (review AS, 2).
+                                note_floor := View{width: 0 height: 42}
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
                             }
                             feature_pick_panel := View{
@@ -461,6 +464,9 @@ script_mod! {
                         // Padded so a status of one line is where main's was: its node at the
                         // place the demo scripts read (11,789 in a window 1320 x 820), the bar's
                         // height and every other widget's place unchanged.
+                        // The bar is as tall as a line of the tag's, with or without the hint
+                        // beside the status (review AS, 2: v0.9's Measure hides the hint).
+                        status_floor := View{width: 0 height: 28}
                         status := Label{width: Fill padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
                         open_conflict := Row{visible: false width: Fit
                             open_conflict_text := Label{text: "" draw_text.color: #x4b5563}

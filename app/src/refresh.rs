@@ -17,23 +17,40 @@ pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
     status
 }
 
-/// What closes a status cut to the bar's three lines: the rest is the marked rows' to say.
+/// What closes a status from which a row's notice was left: the rows marked in the tree say it.
 pub(crate) const STATUS_MORE: &str = "There is more: select a marked row in the tree to read it";
-/// The most lines the bar's status takes (smalls2 A, rule 2).
+/// The most lines the bar takes for what follows the receipt (smalls2 A, rule 2).
 pub(crate) const STATUS_LINES: usize = 3;
 
-/// A status as the bar shows it: whole where it fits; else it ends after the last whole
-/// sentence that fits, with [`STATUS_MORE`]. Its first `keep` bytes (the edit's receipt) and
-/// the rest of the sentence they end in are always shown whole.
-pub(crate) fn fit_status(text: &str, keep: usize, mut fits: impl FnMut(&str) -> bool) -> String {
-    if fits(text) { return text.to_owned(); }
-    let ends: Vec<usize> = text.char_indices()
-        .filter(|&(i, c)| matches!(c, '.' | '?' | '!') && text[i + 1..].starts_with(' '))
-        .map(|(i, _)| i + 1).collect();
-    let whole = ends.iter().copied().find(|&end| end >= keep.min(text.len())).unwrap_or(text.len());
-    let closed = |end: usize| join_status(&[&text[..end], STATUS_MORE]);
-    ends.iter().copied().rev().filter(|&end| end > whole).map(closed).find(|cut| fits(cut.as_str()))
-        .unwrap_or_else(|| if whole >= text.len() { text.to_owned() } else { closed(whole) })
+/// A status as it was made, in its pieces (review AS, ruling 1): the receipt (a command's
+/// words, a prompt, a tip), then what rows of the tree say (a part's failure, a row's notice
+/// or count), then what a worker reported. Only the rows' pieces are ever left out of the bar.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct StatusPieces {
+    pub(crate) receipt: String,
+    pub(crate) rows: Vec<String>,
+    pub(crate) after: Vec<String>,
+}
+
+impl StatusPieces {
+    /// The status with these of its rows' pieces, closed by [`STATUS_MORE`] if any was left.
+    pub(crate) fn joined(&self, rows: usize) -> String {
+        let more = (rows < self.rows.len()).then_some(STATUS_MORE);
+        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(self.rows[..rows].iter().map(String::as_str))
+            .chain(self.after.iter().map(String::as_str)).chain(more).collect();
+        join_status(&pieces)
+    }
+}
+
+/// What the bar shows of a status: the receipt whole, whatever its length; then the rows'
+/// pieces in order, each whole or not at all, while the bar stays within three lines; then
+/// the closing words if a piece was left out. A status not made of pieces is shown whole.
+pub(crate) fn fit_status(said: &str, pieces: Option<&StatusPieces>, mut fits: impl FnMut(&str) -> bool) -> String {
+    let Some(pieces) = pieces else { return said.to_owned() };
+    if fits(said) { return said.to_owned(); }
+    let mut rows = 0;
+    while rows < pieces.rows.len() && fits(&pieces.joined(rows + 1)) { rows += 1; }
+    pieces.joined(rows)
 }
 
 /// The name a document shows in the title bar.
@@ -134,8 +151,11 @@ impl App {
         #[cfg(test)]
         crate::tests::status::composed(&edit.health, std::iter::once(edit.receipt().as_str()).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        let keep = edit.receipt().len();
-        self.show_status_keeping(cx, &message, keep);
+        let pieces = StatusPieces { receipt: edit.receipt(), rows: edit.health.iter().chain(&edit.notices).cloned().collect(),
+            after: edit.events.clone() };
+        #[cfg(test)]
+        assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
+        self.show_status_keeping(cx, &message, Some(pieces));
     }
 
     /// The status made again from the state after a take or an edit: the health from the
@@ -175,37 +195,37 @@ impl App {
     }
 
     pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
-        self.show_status_keeping(cx, text, 0);
+        self.show_status_keeping(cx, text, None);
     }
 
-    fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, keep: usize) {
+    fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         self.pending_sketch_hint = None;
         let closing;
-        let (text, keep) = match (&self.s.file, self.closing) {
+        let (text, pieces) = match (&self.s.file, self.closing) {
             (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
                 closing = self.held_close_notice(kind);
-                (closing.as_str(), 0)
+                (closing.as_str(), None)
             }
-            (Some(file), _) => (file.operation.message(), 0),
-            (None, _) => (text, keep),
+            (Some(file), _) => (file.operation.message(), None),
+            (None, _) => (text, pieces),
         };
         let text = text.to_owned();
-        self.write_status_keeping(cx, &text, keep);
+        self.write_status_keeping(cx, &text, pieces);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
     }
 
     pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
-        self.write_status_keeping(cx, text, 0);
+        self.write_status_keeping(cx, text, None);
     }
 
-    fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, keep: usize) {
+    fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         #[cfg(test)]
         crate::tests::status::check(text);
         // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).
         #[cfg(test)]
-        tests::bar_fit::check(self, cx, text, keep);
-        self.status_said = (text.to_owned(), keep);
+        tests::bar_fit::check(self, cx, text, pieces.as_ref());
+        self.status_said = (text.to_owned(), pieces);
         self.status_fitted = -1.;
         self.refit_status(cx);
     }
@@ -222,17 +242,17 @@ impl App {
         let width = label.area().rect(cx).size.x - 6.;
         if width == self.status_fitted { return; }
         self.status_fitted = width;
-        let (said, keep) = self.status_said.clone();
-        let shown = self.bar_shows(cx, &said, keep, width);
+        let (said, pieces) = self.status_said.clone();
+        let shown = self.bar_shows(cx, &said, pieces.as_ref(), width);
         if label.text() != shown { label.set_text(cx, &shown); }
     }
 
     /// What the bar shows of a status at this width of its text: the status fitted to three
     /// lines of the bar's own font, or whole where the width is not known.
-    pub(crate) fn bar_shows(&self, cx: &mut Cx, said: &str, keep: usize, width: f64) -> String {
+    pub(crate) fn bar_shows(&self, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, width: f64) -> String {
         let label = self.ui.label(cx, ids!(status));
         let shown = match label.borrow() {
-            Some(inner) if width > 0. => fit_status(said, keep, |text| {
+            Some(inner) if width > 0. => fit_status(said, pieces, |text| {
                 inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES
             }),
             _ => said.to_owned(),
@@ -580,7 +600,7 @@ impl App {
             self.ui.widget(cx, ids!(edges_row)).set_visible(cx, edges.is_some());
             // Read on the body the finish is made on: the edge picked, and the run it covers.
             let said = edges.as_ref().filter(|_| !editing)
-                .map(|e| e.stored_words(self.s.history.row(e.input).and_then(|r| r.mesh.as_deref())))
+                .map(|e| e.stored_words(self.s.history.row(e.input).and_then(|r| r.mesh.as_deref()), self.s.finish_run(item.id)))
                 .filter(|said| edges.as_ref().is_some_and(|e| *said != e.stored_count()));
             self.ui.widget(cx, ids!(edges_said)).set_visible(cx, said.is_some());
             if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
