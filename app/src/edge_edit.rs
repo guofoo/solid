@@ -547,7 +547,7 @@ impl State {
     fn lights_changed(&self, body: ItemId, mesh: &Mesh, clicked: u32, before: &std::collections::BTreeSet<u32>) -> String {
         let now = self.lit_edges(body);
         let words = |e: &u32| {
-            let info = &mesh.edge_info[*e as usize];
+            let Some(info) = mesh.edge(*e) else { return "an edge".to_string() };
             let hit = PickedPart { body, part: Part::Edge(*e), point: info.middle, normal: [0.; 3] };
             format!("{}, {} mm", self.part_words(&hit).unwrap_or_else(|_| "an edge".into()), crate::fields::show_number(info.length))
         };
