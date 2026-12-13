@@ -455,3 +455,23 @@ are in `docs/DECISIONS.md` from N-266.
 - **Binaries of the tag:** `.worktrees/keep/main-bin-v0.34.4/`.
 - **In work for v0.34.5:** `facefirst1` (correction), `smalls2` round 4, `refsay1` stage
   2, review AQ's third read of `port1`.
+
+## State at 12:55 by the clock: `savehand1` stage 1 started (N-296)
+
+- **`savehand1` stage 1** (a fresh Codex engineer, `.worktrees/v016`, branch
+  `savehand1` from `main`): an inventory of what Save does with a tool in hand, a
+  generated table, a page on two laws. No repair. Brief: `savehand1-stage1-brief.txt`.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read, `savehand1`
+  stage 1 (Codex); `smalls2` round 4, `refsay1` stage 2 (Opus).
+
+## State at 13:30 by the clock: `savehand1` stage 1 in and ruled (N-297); stage 2 sent
+
+- **`savehand1` stage 1:** `savehand1-stage1-handback-codex.md`,
+  `savehand1-stage1-detail.txt` (head `5219e373`): 262 states; Save writes what Return
+  would in 26, what Escape would in 55 (it closes a form or a panel with its picks), 171
+  all agree, 10 neither; the window and the file differ after Save in 85, said in 24.
+  Cmd-S with the caret in a field does nothing.
+- **The law of Save, N-297.** Stage 2 sent 13:30 to the same Codex engineer
+  (`savehand1-stage2-message.txt`). Its read → an Opus engineer.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read, `savehand1`
+  stage 2 (Codex); `smalls2` round 4, `refsay1` stage 2 (Opus).
