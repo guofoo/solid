@@ -1,0 +1,15 @@
+Sat Dec 12 22:25:37 PST 2026 first 25391 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/read6/windows/far-head/part.solid
+handled: #19a text_field ="20" focusable,focused,editable sel=2..2 1154,620 156x22 [focus,set_value,set_text_selection,replace_text]
+
+x20 rows [] bar ['Position X 20 mm'] panel ['Depth (mm), Draft (degrees)', '10 x 10 x 40 mm, volume 3141.593 mm3', 'Rotation (degrees)']
+editing rows [] bar ['Pick: click an outline to edit it'] panel ['Pick a support edge or face', 'Under-constrained: 2 degrees of freedom']
+right rows [] bar ['Picked Extrude 1 edge (Line 1 / end). Convert it, or Shift-click a sketch item for Dimension'] panel ['Pick a support edge or face', 'Under-constrained: 2 degrees of freedom']
+measure rows ['Length 2 = 15 mm (reference)'] bar ['Added Length 2 = 15 mm (reference)'] panel ['Pick a support edge or face', 'Under-constrained: 2 degrees of freedom']
+closed rows [] bar ['Sketch 3: 1 closed outline. Its feature uses this sketch', 'An under-constrained sketch can still be extruded. Sketch 3 has 2 degrees of freedom left. Point 1 can still move'] panel ['Under-constrained: 2 degrees of freedom', 'Rotation (degrees)']
+converted sha256 fb1a02bd58b8f7e452ccaf104a0cbf51f4c91ac7eca77bd6565d6613cb6f9b5e bits []
+handled: #19a text_field ="-40" focusable,focused,editable sel=3..3 1154,620 156x22 [focus,set_value,set_text_selection,replace_text]
+
+x-40 rows [] bar ['Position X -40 mm'] panel ['Depth (mm), Draft (degrees)', '10 x 10 x 40 mm, volume 3141.593 mm3', 'Rotation (degrees)']
+inspect rows [] bar ['Selected Extrude 3'] panel ['Depth (mm), Draft (degrees)', '75 x 12 x 3 mm, volume 2700 mm3', 'Rotation (degrees)']
+written sha256 94893cc0c2ca559b4db4e04500d67d3aa6903df128de8f2791a71dd91b1fa338 bits []
+quit 25391 exit 0 pgrep gone True

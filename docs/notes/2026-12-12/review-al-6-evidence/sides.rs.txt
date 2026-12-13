@@ -1,0 +1,61 @@
+fn sixth_save(doc:&solid_model::Document,name:&str) {
+    let p=std::path::PathBuf::from(std::env::var("S").unwrap()).join("parts").join(format!("{name}.solid"));
+    std::fs::write(&p,doc.to_json()).unwrap();
+}
+fn sixth_row(app:&mut App,cx:&mut Cx,cut:ItemId,f:ItemId,label:&str) {
+    let mesh=exact_input(app,cut);
+    let row=app.s.doc.finish_edges(f).unwrap();
+    let found=mesh.stored_edges(&row.points,&row.names,row.input_pose);
+    let built=MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap());
+    let r=built.as_ref().map(|m|m.volume).map_err(|e|e.message.clone());
+    eprintln!("CHECK {label} initial={r:?} input={:.6} names={:?} found={found:?}",mesh.volume,row.names.iter().map(|s|s.as_ref().map(|n|n.ends.len())).collect::<Vec<_>>());
+    app.s.accept_body(f,built);
+    app.s.set_input_rows(vec![f]);
+    app.command(cx, Command::EditEdges);
+    eprintln!("CHECK {label} entered={} {:?}",count(app,cx),status(app,cx));
+}
+#[test] fn read_sixth_side() {
+    let left=[-40.,-20.,20.];let right=[40.,-20.,20.];let back=[0.,20.,20.];
+    for tag in ["thrice","two-lost","second-bevel","three-next","with-ends","changed","gone"] {
+        let (mut cx,mut a)=widget_tree_without_a_window();
+        let cir=match tag{"with-ends"=>vec![[-12.,-20.],[16.,-20.]],"changed"=>vec![[0.,-20.]], _=>vec![[0.,8.]]};
+        let ps=match tag{"two-lost"|"second-bevel"=>vec![left,back],"with-ends"=>vec![left,right],"gone"=>vec![[5.,8.,20.]],_=>vec![left]};
+        let (cut,sk,f)=kinds_block(&mut a,&cir,&ps,tag!="second-bevel");
+        let add=match tag {
+            "with-ends"=>{let (id,_)=circle_of(&a.s.doc,sk,cir[0]);a.s.doc.sketch_remove_curve(sk,id).unwrap();vec![]},
+            "changed"=>vec![[-48.,-20.]],
+            "gone"=>{let (id,_)=circle_of(&a.s.doc,sk,cir[0]);a.s.doc.sketch_remove_curve(sk,id).unwrap();vec![[18.,8.]]},
+            "two-lost"|"second-bevel"=>vec![[5.,-20.],[-10.,20.]],
+            _=>vec![[-23.,-20.],[19.,-20.]]};
+        for center in add{a.s.doc.sketch_add(sk,solid_engine::Outline::Circle{center,radius:5.}).unwrap();}
+        let mesh=exact_input(&mut a,cut);
+        if tag=="three-next"{
+            let mut names=a.s.doc.item(f).unwrap().pick_names.clone();
+            for pt in [left,right]{names.push(mesh.edge_name(mesh.edge_at(pt).unwrap() as usize));}
+            a.s.doc.delete_rows(&[f],&std::collections::HashSet::new()).unwrap();
+            let g=a.s.doc.fillet(cut,1.,vec![left,left,right]).unwrap();
+            a.s.doc.set_pick_names(g,names);
+            sixth_save(&a.s.doc,tag);sixth_row(&mut a,&mut cx,cut,g,tag);
+            eprintln!("CHECK {tag} click {:?}",click(&mut a,&mut cx,cut,[0.,-20.,20.]));
+            finish_with_round(&mut a,&mut cx);answered(&mut a,&mut cx);
+            eprintln!("CHECK {tag} after={} {:?}",volume(&a.s.doc,g),status(&a,&cx));continue;
+        }
+        sixth_save(&a.s.doc,tag);sixth_row(&mut a,&mut cx,cut,f,tag);
+        if tag=="with-ends"{continue;}
+        let p=match tag{"two-lost"|"second-bevel"=>[28.,20.,20.],"thrice"=>[0.,-20.,20.],_=>right};
+        let msg=click(&mut a,&mut cx,cut,p);
+        eprintln!("CHECK {tag} clicked={msg:?} count={} lit={}",count(&a,&cx),a.s.inputs().parts().len());
+        if tag=="two-lost"||tag=="second-bevel"{
+            let set=a.s.edge_edit.as_ref().unwrap().set();
+            assert_eq!(set[0].name.as_ref().unwrap().faces,a.s.doc.item(f).unwrap().pick_names[0].as_ref().unwrap().faces);
+            assert!(set[0].name.as_ref().unwrap().ends.is_empty());assert_eq!(set[1].name.as_ref().unwrap().ends.len(),2);
+            assert_eq!(count(&a,&cx),"2 edges, 1 lost");
+            a.command(&mut cx,Command::TakeAwayLostEdge);
+            eprintln!("CHECK {tag} taken={:?}",status(&a,&cx));
+        }
+        if tag=="changed"||tag=="gone"{assert_eq!(count(&a,&cx),"2 edges, 1 lost");continue;}
+        finish_with_round(&mut a,&mut cx);answered(&mut a,&mut cx);
+        eprintln!("CHECK {tag} after={} {:?}",volume(&a.s.doc,f),status(&a,&cx));
+        sixth_save(&a.s.doc,&format!("{tag}-after"));
+    }
+}

@@ -1,0 +1,24 @@
+from rule6 import *
+q=c/'crates/model/tests/planevol.rs'
+assert not q.exists()
+q.write_text('''
+use solid_model::Document;
+#[test]fn volume_of_sibling(){
+ let base=std::path::PathBuf::from(std::env::var("S").unwrap());
+ for support in [true] {
+  for stage in 1..=2 {
+   let n=if stage==1 {"pp-far-before"}else{"pp-far"};
+   let d=Document::open(&base.join("parts").join(format!("{n}.solid"))).unwrap();
+   let sk=d.items().iter().find(|i|i.name=="Sketch 3").unwrap();
+   let root=d.items().iter().find(|i|i.name=="Extrude 3").unwrap().id;
+   let h=d.build_history(root,&mut solid_engine::MeshEngine::new(),&||false).unwrap();
+   let row=&h.rows[&root];
+   eprintln!("VOLUME {n} {:?} {:?} {:?}",sk.pick_names.iter().skip(1).map(|p|p.as_ref().unwrap().ends.len()).collect::<Vec<_>>(),row.mesh.as_ref().map(|m|(m.volume,m.unheld_ends.len())),row.reason());
+  }
+ }
+}
+''')
+try:
+ def watch(src):return src.replace('    let pool = if literal.is_empty() { kept } else { literal };','    let pool = if literal.is_empty() { kept } else { literal };\n    if cx.near.is_some(){eprintln!("CHOICE before={:?}",pool.iter().map(|(i,_)|(*i,cx.near.unwrap()(*i))).collect::<Vec<_>>());}').replace('    let pool = match free.as_slice() {','    if cx.near.is_some(){eprintln!("TAKEN {taken:?}");}\n    let pool = match free.as_slice() {')
+ for label,fn in [('far-today',watch),('far-before',lambda a:root(watch(a)))]:mutate(label,em,fn,'-p solid-model --test planevol --')
+finally:q.replace(s/'farvol.rs')

@@ -1,0 +1,37 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review6-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.69s
+     Running tests/inspect_pieceplane.rs (target/release/build/solid-model/0699f332a3975670/out/inspect_pieceplane-0699f332a3975670)
+
+running 1 test
+test read_pieceplane ... CONVERT false Some(Line { a: [50.0, -20.0], b: [-50.0, -20.0] }) [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }] []
+PIECE pp-false-0 Ok((3600.0000000000005, []))
+CASE pp-false-0 byte_equal=true Built { failing: [], volumes: [78429.20367322562, 3600.0000000000005], written: ["78429.204", "3600.000"], says: [] }
+PIECE pp-false-1 Ok((1980.0000000000005, []))
+CASE pp-false-1 byte_equal=true Built { failing: [], volumes: [79214.60183652077, 1980.0000000000005], written: ["79214.602", "1980.000"], says: [] }
+CONVERT false Some(Line { a: [50.0, -20.0], b: [15.0, -20.0] }) [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }] [[SurfaceName { item: 2, role: "side", curve: Some(2), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(1), parents: [] }]]
+PIECE pp-false-2 Ok((1980.0000000000005, []))
+CASE pp-false-2 byte_equal=true Built { failing: [], volumes: [79214.60183652077, 1980.0000000000005], written: ["79214.602", "1980.000"], says: [] }
+PIECE pp-false-3 Ok((1979.9999999999995, []))
+CASE pp-false-3 byte_equal=true Built { failing: [], volumes: [79214.60183647627, 1979.9999999999995], written: ["79214.602", "1980.000"], says: [] }
+PIECE pp-false-4 Err("Sketch 3: Extrude 1 edge (Line 1 / end) has split.")
+said once: refgone, Extrude 3's failure
+said once: refgone, Sketch 3's failure
+CASE pp-false-4 byte_equal=true Built { failing: [("Extrude 3", "Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has split."), ("Sketch 3", "Sketch 3: Extrude 1 edge (Line 1 / end) has split.")], volumes: [79214.60183648806, NaN], written: ["79214.602", "none"], says: [] }
+CONVERT true Some(Line { a: [50.0, -20.0], b: [-50.0, -20.0] }) [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }] []
+PIECE pp-true-0 Ok((3600.0000000000005, []))
+CASE pp-true-0 byte_equal=true Built { failing: [], volumes: [78429.20367322562, 3600.0000000000005], written: ["78429.204", "3600.000"], says: [] }
+PIECE pp-true-1 Ok((1980.0000000000005, []))
+CASE pp-true-1 byte_equal=true Built { failing: [], volumes: [79214.60183652077, 1980.0000000000005], written: ["79214.602", "1980.000"], says: [] }
+CONVERT true Some(Line { a: [50.0, -20.0], b: [15.0, -20.0] }) [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }] [[SurfaceName { item: 2, role: "side", curve: Some(2), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(1), parents: [] }]]
+PIECE pp-true-2 Ok((1980.0000000000005, []))
+CASE pp-true-2 byte_equal=true Built { failing: [], volumes: [79214.60183652077, 1980.0000000000005], written: ["79214.602", "1980.000"], says: [] }
+PIECE pp-true-3 Ok((1979.9999999999995, []))
+CASE pp-true-3 byte_equal=true Built { failing: [], volumes: [79214.60183647627, 1979.9999999999995], written: ["79214.602", "1980.000"], says: [] }
+PIECE pp-true-4 Err("Sketch 3: Extrude 1 edge (Line 1 / end) has split.")
+said once: refgone, Extrude 3's failure
+said once: refgone, Sketch 3's failure
+CASE pp-true-4 byte_equal=true Built { failing: [("Extrude 3", "Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has split."), ("Sketch 3", "Sketch 3: Extrude 1 edge (Line 1 / end) has split.")], volumes: [79214.60183648806, NaN], written: ["79214.602", "none"], says: [] }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 1.93s
+

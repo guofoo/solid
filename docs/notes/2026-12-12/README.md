@@ -753,3 +753,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **`port1`:** its whole suite still running on the merged head `811dbbf5`.
 - **Running (five):** `testtime1`, review AS of `smalls2`, review AL of `refgone2`
   (Codex); `port1`, review AT of `seed1` (Opus).
+
+## State at 22:31 by the clock: review AL's sixth read not clean (N-259); `refgone2` round 7
+
+- **`refgone2`:** the sixth read (`review-al-refgone2-sixth-read.md`,
+  `review-al-6-evidence/`) found a wrong part with nothing said (540 mm3 on the tag, 2700
+  on the head, one file), caused by N-243's root rule, which is withdrawn. Round 7 to the
+  same Opus engineer (`refgone2-round7-message.md`), sent at 22:31. Review AL reads a
+  seventh time afterwards.
+- **Running (five):** `testtime1`, review AS of `smalls2` (Codex); `port1`, review AT of
+  `seed1`, `refgone2` round 7 (Opus).

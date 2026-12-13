@@ -1,0 +1,19 @@
+from partb import *
+def convert(w):
+ w.row('Sketch 3');w.press('Edit Sketch')
+ wait(w.ui,lambda u:'button "Finish Sketch"' in u,'edit sketch')
+ w.snap('editing',True)
+ if len(sys.argv)>2:
+  w.click(int(sys.argv[2]),int(sys.argv[3]));w.snap('right',True);w.press('Dimension');w.snap('measured',True)
+  if len(sys.argv)>4 and sys.argv[4]!='-':w.click(int(sys.argv[4]),int(sys.argv[5]));w.snap('placed',True)
+  w.key('Escape');w.press('Finish Sketch');w.snap('closed');w.save('converted')
+  w.row('Extrude 2');w.snap('tool',True)
+  if len(sys.argv)>6:
+   fields=re.findall(r'#([0-9a-f]+) text_field ="0"',w.ui())
+   print(fields)
+   node=fields[int(sys.argv[6])]
+   print(w.rc('ui','type','node='+node,'t=-20','from=0','to=1'))
+   w.key('ReturnKey');w.snap('move');w.row('Extrude 3');w.snap('final',True);w.save('written')
+ else:w.key('Escape')
+binary('head' if sys.argv[1]=='head' else 'tag')
+exercise('real-'+sys.argv[1],p/'pp-true-1.solid',case,convert)
