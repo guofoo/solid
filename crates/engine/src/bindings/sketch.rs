@@ -34,7 +34,9 @@ impl Bindings {
         // build. Their edges are indices into this projection's list; a sketch is projected
         // again in one build only where its support's recipe appears twice in it (a body that
         // is both a later row's stock and a later sketch's support), the same subtree on the
-        // same plane, so the same list (N-238: 236 repeated projections counted, none differed).
+        // same plane, so the same list (N-238; counted again for N-254 over the model's `refgone`
+        // tests and the app's `edge_edit::` tests: 985 projections with references, 3 records
+        // from a projection repeated in one build, each the same as the record kept).
         if let Some(refs) = &on.references {
             for end in refs.unheld_ends(&edges, on.id) {
                 if !self.unheld_ends.iter().any(|u| u.owner == end.owner && u.name == end.name) { self.unheld_ends.push(end); }

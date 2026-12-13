@@ -61,24 +61,45 @@ One entry per version: what a user can now do, and what is known not to work yet
   `sk-three`'s two sentences were said twice each, on `main` too. The count stays by edge:
   "1 edge, 1 ending elsewhere". Two different edges whose words are the same word for word
   (`outer.solid`: two 45 mm pieces, each ending where a deleted circle was) stay two records
-  and two in the count ("2 edges, 2 whose end face is gone"); their sentence is said once,
-  followed by "The same is true of 1 more edge that reads the same" ("of 2 more edges that
-  read the same"). Before, it was said twice.
+  and two in the count ("2 edges, 2 whose end face is gone"). What is said once is the
+  sentence, not the group of edges (review AL's fifth read, N-254): each distinct sentence
+  once, and one true of more than one edge says how many inside itself, so no two sentences of
+  one notice are the same. Three examples, from the tests:
+  - two alike: "The edge Extrude 1 edge (Line 1 / end) and 1 more edge that reads the same
+    ended at the side of Extrude 2 along a curve no longer in its sketch where they were
+    picked, and that face is gone; each is rounded from end to end, 45 mm now";
+  - three alike: "The edge Box 1 edge (top / front) and 2 more edges that read the same no
+    longer end at the right of Box 1 where they were picked; each is rounded from end to end,
+    45 mm";
+  - a sketch's two groups (`groups-sk`): "The edge Extrude 1 edge (Line 1 / end) and 1 more
+    edge that reads the same ended at ... and that face is gone; each edge is 45 mm now. The
+    edge Extrude 1 edge (Line 3 / end) and 1 more edge that reads the same ended at ...".
+  Before, two groups on one row (`groups`, `groups-c`, `groups-sk`) said "The same is true of
+  1 more edge that reads the same" twice, and two edges sharing one sentence of two
+  (`partial`) said the shared sentence twice; round 5 had compared whole records.
 - *Stored words.* What starts a sentence about an edge comes from what the edge is when its
   words can be made now. A row named "the edge" is said as written. Words that cannot be made
   now (an owner gone and recorded nowhere, as in files written before removed owners were
   recorded) are quoted whole: `The edge saved as "the edge between the top of Box 1 and the
   wall of Hole 1 (owner removed)" is gone`. The mark "(owner removed)" always stays inside the
-  quotation, as the words held for the pick carry it. A pick stored with no words is "The
-  edge saved with no description (owner removed)", in Edges and in the failure on open
-  ("Chamfer 1: the edge saved with no description (owner removed) is gone"). Before, the
-  file's own path quoted only the mark (`The edge saved as " (owner removed)"`), and the
-  failure read "Chamfer 1:  (owner removed) is gone" (on `main` too: review AL's fourth read,
-  finding 2). Before, `old-after.solid` (format 13) said "The the edge between ..." in Edges
-  (finding 3). A face along a curve that its sketch no
-  longer has is said "along a curve no longer in its sketch". This is decided from the face's
-  curve and the sketch, no longer from the words: an end at a Loft's side, whose curve is still
-  in its section, is no longer said to be along a curve no longer in its sketch.
+  quotation, as the words held for the pick carry it. One function of the model,
+  `Document::saved_pick`, answers two facts for a saved pick: its visible text (trimmed, a
+  stored mark "(owner removed)" taken off its end, with or without a space before it), and
+  whether an owner is removed (from the document, not from the text). Every place builds its
+  words from those two. Text with no visible character, or only the mark, is "the edge saved
+  with no description (owner removed)", in the failure on open ("Chamfer 1: the edge saved
+  with no description (owner removed) is gone"), the panel, the selection's status, Edges and
+  Take Away Lost's receipt; the mark is said once. Before, the file's own path quoted only the
+  mark (`The edge saved as " (owner removed)"`), and the failure read "Chamfer 1:  (owner
+  removed) is gone" (on `main` too: review AL's fourth read, finding 2); spaces left no
+  subject ("Chamfer 1:      (owner removed) is gone") and the mark alone was said twice
+  ("(owner removed) (owner removed)": review AL's fifth read, on constructed files, on `main`
+  too). Before, `old-after.solid` (format 13) said "The the edge between ..." in Edges
+  (finding 3). A face along a curve that its sketch no longer has is said "along a curve no
+  longer in its sketch". This is decided from the face's curve and the sketch, no longer from
+  the words. No document the app can make tells that from the old test of the words' suffix
+  (review AL's fifth read, `loft5.txt`: a Loft's side faces carry no name, so no stored end is
+  at one); the cell that claimed a Loft's side did was of an invented record and is taken out.
 - Held by:
   - `a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on` in
     `crates/model/tests/delete_table.rs`. It is generated from five lists: what the divider is
@@ -112,22 +133,37 @@ One entry per version: what a user can now do, and what is known not to work yet
     `app/src/edge_edit/tests/unheld.rs`: lines on one edge (1, 2, 3) by what happened to their
     ends (ends elsewhere, its face gone, both), each in the row's notice, its panel and the
     status on selecting the sketch, whole, with the volume by hand; and `sk-same`. With the
-    sketch's records carrying no edge again, 21 faults: every cell of two or three lines, in
-    all three places.
+    sketch's records carrying no edge again, 24 faults: the eight cells of two or three lines
+    (`sk-same` and the later-sketch cell among them), in all three places, each now saying "1
+    more edge" of one edge.
   - `two_edges_that_read_alike_are_said_once_with_how_many_more` in the same file (two alike,
     and two of different lengths said each once, on a Fillet and a Chamfer, through Return and
-    the reopened file), and the model's `words_alike_of_different_edges_are_said_once_with_how_many_more`
-    (1, 2 and 3 alike) in `crates/model/tests/finish_edges.rs`. With the fold out, or with the
-    number left off, the app's test fails (14 faults with the fold out, two of them the
-    application's guard against a repeated sentence on selecting the row) and the model's fails.
-  - `a_pick_saved_with_no_description_is_said_so_on_open_on_selection_and_in_edges` in
-    `app/src/edge_edit/tests/unheld.rs`: the description emptied through the model, saved and
-    opened, then Take Away Lost's receipt. With the old order in `Document::finish_edges` it
-    fails on Edges' words; without the words for no description, on the failure's; without
-    them in the slot's words, on Take Away Lost's ("Took away the lost edge, .").
-  - `a_face_along_a_curve_still_in_its_sketch_is_never_said_gone_by_its_words` in
-    `crates/model/tests/finish_edges.rs`. With the old test of the words' suffix back, it fails
-    on the Loft's side.
+    the reopened file), `two_groups_and_a_shared_sentence_say_each_sentence_once` (the
+    reviewer's `groups` and `groups-c`, 78390.568 and 78339.170 mm3, `groups-sk`, 78177.876,
+    and `partial`, 157078.407 for the bevel), and the model's
+    `each_distinct_sentence_is_said_once_with_how_many_edges_it_is_true_of` (1, 2 and 3 alike,
+    two groups, a shared sentence either way round, different lengths) in
+    `crates/model/tests/finish_edges.rs`. With round 5's fold of whole records back, the first
+    has 14 faults, the second stops at the application's guard against a repeated sentence
+    ("The same is true of 1 more edge that reads the same"), and the model's has 8.
+    `partial` is made with two rows renamed alike through the model: no document with the
+    names the window gives holds it, since an edge found with an end elsewhere is found only
+    where it is the one edge between its two faces, and the window gives no two rows one name.
+  - The guard that no sentence stands twice, over every cell of every table this branch has:
+    the row's notice, its panel and the selection's status of Edges' cells, the sketch
+    records' cells and the split table's (with Edges' status and each click's), the stored
+    texts' places, and in the model every failure and notice the `refgone` tests read and
+    every question, failure and receipt of Delete's table.
+  - `a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place` in
+    `app/src/edge_edit/tests/unheld.rs`, 22 cells from two lists, for a Fillet and a Chamfer:
+    the stored texts (empty; spaces; a tab; the mark; a space and the mark; words; words and
+    the mark; words, the mark and a space; words beginning "the edge" and "The edge"; words with
+    a quotation mark inside), each written into `old-after.solid` by the test and opened; and
+    the places (the failure on open, the panel, the selection's status, Edges, the notice, Take
+    Away Lost's receipt). Each place whole: a visible subject, every visible character of the
+    stored words, the mark once. The notice is the model's function on the opened pick, with
+    an end elsewhere: a pick whose words cannot be made now is never found, so no file gives
+    it a notice. With the stored text taken as it is, 120 faults.
   - `stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges` in
     `crates/model/tests/refgone.rs`. It covers the reviewer's `old-before.solid` and
     `old-after.solid` (now fixtures in `crates/model/tests/refgone/`) and five stored texts made
@@ -144,6 +180,17 @@ One entry per version: what a user can now do, and what is known not to work yet
   - Both are overcalls: no answer leaves a row failed unnamed.
   - The rim's third divider (both notches at the piece's ends deleted, a third kept) is still
     missed, as in v0.34.3.
+- Older than this branch, the same on the v0.34.3 tag, listed here and not repaired (review AL's
+  fifth read):
+  - A Chamfer whose edge ends at a Loft follows it without a word: in `loft-start.solid`,
+    Loft 1 moved 12 mm, Chamfer 1's bevel goes from 42.5 mm to 100 mm, 78228.771 to 76450
+    mm3, and nothing is said. A Loft's side faces have no names, so the stored end has no face
+    to be found at.
+  - A sketch on a free plane that projects the part says nothing when a projected edge's end
+    changes (v0.34.3 lists the silence), and what is built from it follows: in `driven-0.solid`
+    Sketch 2's opening moved inward, Sketch 5's line goes from 65 mm to 100 mm, and Part 3, an
+    extrusion of it, from 11700 to 18000 mm3, with nothing said. The projection for a free
+    plane (`prepare_plane_projection`) never collects the unheld ends.
 
 ## v0.34.3: repairs (2026-12-12)
 
