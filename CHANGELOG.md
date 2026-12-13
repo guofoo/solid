@@ -4,6 +4,36 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4: repairs (in work, not tagged)
 
+**A click on a piece of an edge that has split** (decisions N-238, N-243, branch `refgone2`)
+
+- *What was wrong, in v0.34.3 too.* After a Cut splits an edge that a Fillet or a Chamfer was
+  picked on, the row fails with "has split", and Edges says the saved pick "stays as saved
+  until Take Away Lost takes it out". A click on one of the two pieces made the saved pick the
+  other piece at once ("2 edges"), and Return rounded both: on the session's `d-edit` part
+  36105.889 mm3 where the piece clicked gives 36132.843. An edge that was the only one between
+  its two faces is saved without its ends, and the rule for picks a row holds side by side
+  (an edge another pick of the row is found as by its own ends is that pick's, N-135) then
+  left the saved pick the other piece.
+- *Now.* A pick saved without ends takes nothing from the row's other picks: it was the whole
+  of what its two faces had in common, so a pick between the same faces was made after the
+  split, on a piece of it. A click in Edges on a piece of a pick that has split takes that
+  pick's place, in its own words: "Picked: ... It takes the place of the edge that had split
+  in Fillet 1. Fillet 1: 1 edge". The other piece stays unlit, one more click away. A click
+  elsewhere leaves the pick lost until Take Away Lost takes it out, which is now true; Escape
+  leaves the row as saved; Undo after Return brings the saved pick back. On `d-edit`, in the
+  window: the row failed, 36161.814 mm3; the lower piece alone, 36132.843; both, 36105.889.
+  No stored part builds differently: the `refgone` table, the tracked parts' round trip and
+  the table of volumes are as before, and no tracked part has a row holding a pick without
+  ends beside another pick between the same two faces (0 in 1268 files).
+- Held by `a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit` in
+  `app/src/edge_edit/tests/split.rs`, 100 cells from the lists: Fillet, Chamfer; 2 and 3
+  pieces; which piece is clicked; a second click on another piece or none; Return, Escape,
+  Undo, Redo, the file reopened. Each asserts the saved picks, the status's words and the
+  volume against a hand figure. Without the click's rule, 470 faults: the pick stays lost
+  beside the piece. Beside it `a_pick_without_ends_takes_nothing_from_a_piece_beside_it`:
+  without the rule for a name without ends, the row builds both pieces (77624.488 mm3) where
+  it has split. And `a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost`.
+
 **An edge found again: review AL's second, third and fourth reads** (decisions N-214, N-223, N-238, branch `refgone2`)
 
 - *Delete's bar.* The plan takes a rim of one feature split by other rows as whole after the
