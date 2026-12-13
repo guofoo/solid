@@ -459,16 +459,32 @@ script_mod! {
                     }
                     rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
-                        // The status takes the bar's width and wraps; the bar grows and the view
-                        // gives up the height (smalls2 A, rule 2: one line ran off the window).
-                        // Padded so a status of one line is where main's was: its node at
-                        // 11,789 in a window 1320 x 820, the bar's height and every other
-                        // widget's place unchanged (the demos read it by its name, `status`).
-                        // The bar is as tall as a line of the tag's, with or without the hint
-                        // beside the status (review AS, 2: v0.9's Measure hides the hint).
-                        // Its margin gives back the bar's spacing, so the status starts where it did.
-                        status_floor := View{width: 0 height: 28 margin: Inset{right: -4}}
-                        status := Label{width: Fill padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
+                        // Neither the bar nor the box clips: the further lines are drawn above them.
+                        clip_y: false
+                        // The bar keeps the height of one line whatever the status says, so the
+                        // view above it keeps its rectangle, its camera and its picks (review of
+                        // round 2, N-272: a hover tip of two lines made the view 17 points
+                        // shorter, the view was fitted again, and v0.20's click took a face for
+                        // the rim edge). A status of two or three lines grows upward out of this
+                        // box over the bottom of the view, on the bar's own ground, drawn on an
+                        // overlay of its own over the body (`StatusGround`): paint only, it
+                        // handles no pointer event, and the view under it answers as if it were
+                        // not there. One line sits where the tag has it: its node at 11,789 in a
+                        // window 1320 x 820, with or without the hint (review AS, 2). The box's
+                        // margin gives back the bar's spacing, so the status starts where it did.
+                        status_box := View{
+                            width: Fill height: 28 margin: Inset{right: -4}
+                            align: Align{y: 1.0} clip_y: false
+                            // One point up and one in from the right: the tag's one line.
+                            status_ground := mod.widgets.StatusGround{
+                                width: Fill height: Fit margin: Inset{right: 1 bottom: 1}
+                                SolidView{
+                                    width: Fill height: Fit
+                                    draw_bg.color: #xeef0f4
+                                    status := Label{width: Fill padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
+                                }
+                            }
+                        }
                         open_conflict := Row{visible: false width: Fit
                             open_conflict_text := Label{text: "" draw_text.color: #x4b5563}
                             open_anyway := Button{text: "Open Anyway"}

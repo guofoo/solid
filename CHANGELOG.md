@@ -65,11 +65,16 @@ One entry per version: what a user can now do, and what is known not to work yet
   (review E, S6): a long failure there is read by scrolling. A notice's last sentence in the
   panel ends with its stop ("... count or plane."). The demo scripts read the status by what
   it is (`status_text` in `demos/lib/gate.sh`, the label named `status`), not at a fixed point.
-- Known, not repaired: a status of two or three lines takes its height from the canvas, so the
-  view moves when the bar wraps, and it can wrap under the pointer (the first hover's tip). The
-  demos v0.20 (Circular Pattern's axis taken on the side face, not the rim edge) and v0.24 (the
-  triangle's closing click snapped to the part) fail on it since the bar first wrapped
-  (`e9de24af`; both pass on the commit before it and on `main`).
+- The view does not move when a sentence arrives (N-272). The bar keeps the height of one line
+  whatever the status says, and the view keeps its rectangle, its camera and its picks. A
+  status of two or three lines grows upward from the bar: its lines above the bar's own line
+  cover the bottom edge of the view, on the bar's opaque ground, until the next status. They
+  are paint only, and the view under them still answers: a pointer move there names what is
+  under it, and a click there picks it. Before this, a hover tip of two lines made the view 17
+  points shorter and fitted it again, so v0.20's click took the side face for the rim edge,
+  and v0.24's closing click snapped to the part. The step `v034-status-over-view` of v0.34's
+  demo holds it: one, two and three lines give the same view and the same two picks; three
+  moves under a tip give the same words; a click under it picks the edge.
 - Smallest window: none is set. The platform offers none on this machine (its macOS backend
   has no least size; the platform is not edited): the app takes 1 x 1, where the bar is off the
   window, and a receipt of 65 words at 640 wide leaves the canvas 137 points (review AS). Listed.

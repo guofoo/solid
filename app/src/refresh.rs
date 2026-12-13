@@ -245,6 +245,33 @@ impl App {
         let (said, pieces) = self.status_said.clone();
         let shown = self.bar_shows(cx, &said, pieces.as_ref(), width);
         if label.text() != shown { label.set_text(cx, &shown); }
+        self.lift_status(cx, &shown, width);
+    }
+
+    /// A status of more lines than one grows upward out of the bar's one-line box, over the
+    /// bottom of the view, its last line where the one line is (N-272): the ground is raised by
+    /// the height the further lines take. The box, the bar and the view keep their places.
+    fn lift_status(&mut self, cx: &mut Cx, shown: &str, width: f64) {
+        let lift = self.status_lift(cx, shown, width);
+        let ground = self.ui.widget(cx, ids!(status_ground));
+        if let Some(mut inner) = ground.borrow_mut::<crate::status_ground::StatusGround>() {
+            // Taller than its box, the ground is laid at the box's top (the bottom alignment
+            // that puts one line a point up does not reach past it): the point is given back.
+            let top = if lift > 0. { 1. - lift } else { 0. };
+            if inner.view.walk.margin.top != top {
+                inner.view.walk.margin.top = top;
+                inner.view.redraw(cx);
+            }
+        };
+    }
+
+    /// How much higher than one line the bar's text of this status is, at this width.
+    pub(crate) fn status_lift(&self, cx: &mut Cx, shown: &str, width: f64) -> f64 {
+        if width <= 0. { return 0.; }
+        let label = self.ui.label(cx, ids!(status));
+        let Some(inner) = label.borrow() else { return 0. };
+        let mut height = |text: &str| inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).size_in_lpxs.height as f64;
+        (height(shown) - height("Ready")).max(0.)
     }
 
     /// What the bar shows of a status at this width of its text: the status fitted to three

@@ -168,7 +168,7 @@ fn a_panel_sentence_of_more_than_two_lines_is_shown_whole() {
     assert!(matches!(row.walk.height, Size::Fit { .. }), "the note's row is {:?} high: {lines} lines do not show", row.walk.height);
     assert!(matches!(note.borrow().unwrap().walk.height, Size::Fit { .. }));
     // And it does not shrink below the two lines it had, nor the bar below one line of the tag.
-    for (floor, height) in [(app.ui.view(cx, ids!(note_floor)), 42.), (app.ui.view(cx, ids!(status_floor)), 28.)] {
+    for (floor, height) in [(app.ui.view(cx, ids!(note_floor)), 42.), (app.ui.view(cx, ids!(status_box)), 28.)] {
         let floor = floor.borrow().unwrap();
         assert_eq!(floor.walk.height, Size::Fixed(height));
     }
