@@ -549,6 +549,32 @@ fn save_with_work_in_hand() {
     assert_eq!(expected.next(), None, "obsolete Save cells");
 }
 
+// The v0.33 demo selects the newly drilled Hole and saves. Hole is
+// a repeating tool. Escape closes it, leaving the result selected.
+#[test]
+fn saving_the_result_of_hole_leaves_the_tool_for_escape() {
+    let place = TempPlace::new("save-hole-again");
+    let path = place.join("part.solid");
+    let (mut cx, mut app, _) = Case::Form(Tool::Hole, "placing").start();
+    app.s.path = Some(path.clone());
+    settle(&mut cx, &mut app);
+    let hole = app.s.properties_row().unwrap().0;
+    app.command(&mut cx, Command::Pick(Some(hole), false));
+    let before = hand(&cx, &app, None);
+    let built = app.s.doc.to_json();
+    toolbar(&mut cx, &mut app);
+    settle(&mut cx, &mut app);
+    assert_eq!(hand(&cx, &app, None), before);
+    assert_eq!(std::fs::read(&path).unwrap(), built.as_bytes());
+    assert_eq!(status(&cx, &app), format!("Saved {}", path.display()));
+    key(&mut cx, &mut app, KeyCode::Escape, false);
+    assert_eq!(status(&cx, &app), "Hole tool closed. Click a part or sketch to select it.");
+    assert_eq!(app.s.inputs().rows(), [hole]);
+    key(&mut cx, &mut app, KeyCode::Escape, false);
+    assert_eq!(status(&cx, &app), "Nothing selected");
+    assert!(app.s.inputs().rows().is_empty());
+}
+
 #[test]
 fn a_second_save_keeps_the_last_accepted_form_value() {
     let place = TempPlace::new("save-form-again");

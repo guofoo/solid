@@ -227,8 +227,9 @@ impl App {
         // wraps. Use the padding for the extra lines, keeping the font.
         if let Some(mut bar) = self.ui.view(cx, ids!(status_bar)).borrow_mut() {
             bar.walk.height = if saved { Size::Fixed(40.) } else { Size::fit() };
-            bar.layout.padding.top = if saved { -5. } else { 6. };
-            bar.layout.padding.bottom = if saved { -3. } else { 6. };
+            // Keep a single line at its usual baseline with the tighter line spacing.
+            bar.layout.padding.top = if saved { -6. } else { 6. };
+            bar.layout.padding.bottom = if saved { -2. } else { 6. };
         }
         if let Some(mut label) = self.ui.label(cx, ids!(status)).borrow_mut() {
             label.walk.width = if saved { Size::fill() } else { Size::fit() };

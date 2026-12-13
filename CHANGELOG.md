@@ -25,6 +25,9 @@ sketch changes after the platform update. A size typed before the first drawing 
 and a single Dimension pick still get no warning. A long receipt can end in an ellipsis
 on the third line.
 
+The v0.33 demo still expects Save to close Hole. After saving a hole you just
+drilled, press Escape once to close the tool and again to clear the selection.
+
 **Sketch on Face**
 
 Press **Sketch on Face** and click a flat face or a reference plane to start drawing.
