@@ -1,0 +1,18 @@
+from dgo import *
+def pick(w,choice,makeit):
+ if makeit:make(w)
+ else:w.volume('split')
+ w.press('Front');w.row('Fillet 1');w.press('Edges');u=see(w,'lost')
+ if 'skip' not in choice and 'Take Away Lost' in rows(u):w.press('Take Away Lost');see(w,'refused')
+ xy=(924,392) if 'upper' in choice else (924,580)
+ w.click(*xy);u=see(w,'clicked')
+ if 'Cancel Edges' not in rows(u):return
+ if 'away' in choice:w.click(924,392);u=see(w,'away')
+ if 'again' in choice and 'Take Away Lost' in rows(u):w.press('Take Away Lost');see(w,'take')
+ w.key('ReturnKey');see(w,'returned');w.volume('result');w.save('after')
+ for act in ['Undo','Redo']:w.press(act);see(w,act);w.volume(act);w.save(act)
+if __name__=='__main__':
+ for which in sys.argv[1:]:
+  binary(which)
+  for choice in ['lower','away','upper','skip-again']:
+   exercise('d-'+which+'-'+choice,r/'parts/d-edit.solid',case,lambda w:pick(w,choice,True))

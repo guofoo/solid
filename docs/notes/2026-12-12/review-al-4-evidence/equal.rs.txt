@@ -1,0 +1,17 @@
+#[test]
+fn read_equal(){
+ for (label,source) in [("equal","four"),("equal-c","four-c")]{
+    let path=PathBuf::from(std::env::var("S").unwrap()).join("parts").join(format!("{source}-start.solid"));
+    let mut d=Document::open(&path).unwrap();
+    let sketch=by_name(&d,"Sketch 2");let f=by_name(&d,if label=="equal"{"Fillet 1"}else{"Chamfer 1"});
+    for x in [-30.,30.]{d.sketch_remove_curve(sketch,circle_at(&d,sketch,x)).unwrap();}
+    export_case(&mut d,label);
+    let (b,h)=built_with(&d);
+    let es=&h[0].rows[&f].mesh.as_ref().unwrap().unheld_ends;
+    let words=d.unheld_words(es,true);
+    let pi=std::f64::consts::PI;
+    let expected=80000.-250.*pi-90.*if label=="equal"{1.-pi/4.}else{0.5};
+    eprintln!("EXPECT {label} {expected} {words:?} {:?}",es.iter().map(|e|e.edge).collect::<Vec<_>>());
+    eprintln!("RESULT {label} {:?}",b.volumes);
+ }
+}

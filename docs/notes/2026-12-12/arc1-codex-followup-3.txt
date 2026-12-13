@@ -1,0 +1,34 @@
+Round 4 of `arc1`, a short one. The reviewer's third read of your head `5ca7f45c` (on a trial merge with `main`) is **clean in what it ran**: every one of your six meeting cells fails with its fault back, the sweep table fails with the cut ten times looser (a Horizontal dropped at 0.00017783 mm) and ten times tighter (the agreement check), the window agrees with every sentence of your changelog piece, and your figure for the limit after a side at a typed angle is the right one (1.1 times on rows and freedom together; the reviewer's earlier 5 to 11 times compared the rows alone). Its report: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-ap-arc1-third-read.md and the figures file beside it.
+
+Four things are left before the branch merges. Decision N-239.
+
+## 1. `git merge main`
+
+`main` has gained two test files (`points1b`: `app/src/sketch_tools/joined_corner_tests.rs` and its module line; the reviewer ran them on the trial merge: they pass and still test a three-point arc, since Arc is pressed there before any side), documents, and changes to the changelog's v0.34.3 entry. Keep `main`'s v0.34.3 entry word for word; your piece stays under `## v0.34.4`.
+
+## 2. Two lines that no test holds
+
+The reviewer changed each and 242 tests of `sketch_tools::` and `sketch_ui::` still passed:
+- **"required"**: the line that forces a refusal when the insert of a chain holding a tangent arc fails (with it out: 0 failures);
+- **"peek"**: `take_arc_receipt` copying the receipt instead of taking it (0 failures).
+
+For each: a cell that fails on content with the line changed, shown by a run; or, if nothing can reach the line, take the line out and say why nothing can. "A repair is done when its test fails with the repair taken out." Not a test that cannot fail.
+
+## 3. The changelog piece, three additions
+
+- The cue's new words "(three-point arc)" are not mentioned: say where a designer now reads them.
+- **How cautious the limit is, from your own table.** By the reviewer's count of your table, 654 of the 3,120 families are refused at more than twice the build's own limit and 438 at more than twenty times (at most 298 times, mostly an arc after an arc). Check those counts against the table and give, from the table, the figure a designer can use: **the smallest radius that is ever refused, over every family, and the family it is in** (and the offset from the tangent line that it means at 20 mm along). One sentence in the changelog with that figure; if the smallest refused radius is under 5 m, say so first in your hand-back: that is then a limit a designer can meet, and the architect rules on it.
+- **A known problem, not this branch's fault but met through it:** after a side at a typed angle (37 degrees, 30 mm) and a tangent arc of radius 2 m or more (a 200 mm span, 10 mm off the line), an edit of that side's length is refused ("the constraints cannot all hold"); the same geometry drawn as a three-point arc with a Tangent added by hand is refused the same; on `main` a typed side got no Tangent, so the refusal did not arise by itself. List it under the piece's known problems with the reviewer's figures (its probe `ap3_flat_edit_more`).
+
+## 4. Runs
+
+Narrow, on the final head: `sketch_tools::`, `sketch_ui::`, `tests::seam`, `tests::sources`; the model's `opens_as_main` and `sketch_file_roundtrip`. If you take a line of code out under item 2, also the app's crate without the three status-table modules. The whole runs were made on `5ca7f45c` and are not asked again for tests and words.
+
+Four threads on every cargo command (`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`). The rules of your first brief stand, all of them (your worktree and your report folder only; commits on `arc1` only; the app only hidden with private folders and a file path, ended with the remote's `quit`; the binary has no `--help`; never `patch`, `log`, `ni`, `ns`, `nrb`, `nrd`; no network; nothing detached; a rule-out never in the tree a run builds from; times from `date`, figures from a command's output).
+
+## Hand back
+
+At most 200 words: the merge (what met); item 2, each line: the cell's name and what fails with the line changed, or the line removed and why; item 3's three sentences as written, the smallest refused radius and its family; the runs with counts and real/user/sys seconds; what you did not run; the head.
+
+
+Added at the tag: v0.34.3 is tagged, and `main` is its commit (`a088e022`). Its entry in the changelog is closed (a release-check paragraph at its head, known problems and the grade at its end): keep it word for word in the merge.

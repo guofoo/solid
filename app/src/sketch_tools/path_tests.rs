@@ -332,7 +332,7 @@ fn escape_in_line_keeps_completed_segments_as_one_undoable_open_path() {
     e.drawing.click([0.,0.],0.1);
     e.drawing.click([8.,0.],0.1);
     e.drawing.click([8.,4.],0.1);
-    e.drawing.arc();
+    e.drawing.three_point_arc();
     e.drawing.click([15.,4.],0.1);
     let effect = e.drawing.escape();
     let text = e.drawing.commit(&mut s.doc,id,effect);

@@ -1005,7 +1005,7 @@ fn the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_ch
     e.drawing.choose(SketchTool::Line);
     e.drawing.click([0., 0.], 1.);
     assert!(app.sketch_key(&mut cx, KeyCode::KeyA, false));
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Arc: click the end");
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Arc: click the end (three-point arc)");
 }
 
 #[test]
@@ -1107,7 +1107,7 @@ fn the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press() {
             app.command(&mut cx, crate::Command::Sketch(SketchCommand::Arc))
         };
         assert!(changed);
-        assert_eq!(app.s.editor.as_ref().unwrap().drawing.status(), "Arc: click the start");
+        assert_eq!(app.s.editor.as_ref().unwrap().drawing.status(), "Arc: click the start (three-point arc)");
     }
 }
 

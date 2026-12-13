@@ -41,6 +41,7 @@ enum ArcStage {
     Straight,
     End,
     Through(P2),
+    Tangent,
 }
 
 /// Only the command making this edit may carry its omissions into a replacement prompt.
@@ -74,6 +75,10 @@ pub struct Drawing {
     made: Vec<(usize, next::NextLine)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
+    /// Indices of one-click arcs. A three-point arc consumes another placement.
+    tangent_arcs: Vec<usize>,
+    previous_numbers: (u32, u32),
+    arc_receipt: Option<String>,
     pointer: Option<P2>,
     /// The Line tool's snap reach at the pointer, in the sketch's millimetres: the 8 pixels the
     /// view snaps to a point within (`SNAP_RADIUS`), reported with each hover.
@@ -111,13 +116,23 @@ impl Drawing {
     pub fn arc_armed(&self) -> bool {
         !matches!(self.arc_stage, ArcStage::Straight)
     }
-    pub fn arc(&mut self) {
+    pub(crate) fn arc(&mut self) {
+        if self.arc_armed() { return; }
+        if self.tool == SketchTool::Line && !self.segments.is_empty() {
+            self.arc_stage = ArcStage::Tangent;
+            // The last pointer is still at the preceding click until the next hover.
+            self.pointer = None;
+        } else {
+            self.three_point_arc();
+        }
+    }
+
+    /// Also used by the close and inference tables to construct specific non-tangent arcs.
+    fn three_point_arc(&mut self) {
         if !matches!(self.tool, SketchTool::Line | SketchTool::Path) {
             self.choose(SketchTool::Line);
         }
-        if !self.arc_armed() {
-            self.arc_stage = ArcStage::End;
-        }
+        self.arc_stage = ArcStage::End;
     }
     pub fn choose(&mut self, tool: SketchTool) {
         *self = Self {
@@ -197,6 +212,7 @@ impl Drawing {
                 return Effect::Say("That corner is already in this chain".into());
             }
             match self.arc_stage {
+                ArcStage::Tangent => return self.place_tangent(p),
                 ArcStage::End if p != from => {
                     self.arc_stage = ArcStage::Through(p);
                     return Effect::Preview;
@@ -292,6 +308,10 @@ impl Drawing {
         } else {
             self.corners.pop();
             self.arc_stage = match self.segments.pop() {
+                Some(Segment::Arc { .. }) if self.tangent_arcs.last() == Some(&self.segments.len()) => {
+                    self.tangent_arcs.pop();
+                    ArcStage::Tangent
+                }
                 Some(Segment::Arc { to, .. }) => ArcStage::Through(to),
                 None if matches!(self.arc_stage, ArcStage::End) && self.placements.is_empty() => ArcStage::End,
                 _ => ArcStage::Straight,
@@ -311,6 +331,9 @@ impl Drawing {
             let effect = self.finish_path(None);
             self.record_return(free);
             return effect;
+        }
+        if matches!(self.arc_stage, ArcStage::Tangent) {
+            return self.place_landed(self.corners[0], self.reach, Placement { point: None, free }, vec![], vec![]);
         }
         if matches!(self.arc_stage, ArcStage::End) {
             if self.corners.len() < 2 { return Effect::Say(self.status()); }
@@ -371,7 +394,10 @@ impl Drawing {
     pub fn status(&self) -> String {
         let n = super::show_number;
         match self.arc_stage {
-            ArcStage::End => return if self.in_progress() { "Arc: click the end" } else { "Arc: click the start" }.into(),
+            ArcStage::Tangent => return self.tangent_cue(),
+            ArcStage::End if !self.in_progress() => return "Arc: click the start (three-point arc)".into(),
+            ArcStage::End if self.tool == SketchTool::Path => return "Arc: click the end".into(),
+            ArcStage::End => return "Arc: click the end (three-point arc)".into(),
             ArcStage::Through(to) => {
                 let from = *self.corners.last().unwrap();
                 if let Some((center, _)) = self.pointer.and_then(|p| solid_engine::arc_center(from, p, to).ok()) {
@@ -432,7 +458,9 @@ impl Drawing {
     }
     pub fn preview(&self) -> Profile {
         let mut profile = Profile::default();
-        if let Some((&a, p)) = self.corners.first().zip(self.pointer) {
+        // Arming Arc clears the old hover. Keep the completed sides visible.
+        let pointer = self.pointer.or_else(|| self.corners.last().copied());
+        if let Some((&a, p)) = self.corners.first().zip(pointer) {
             if matches!(self.tool, SketchTool::Line | SketchTool::Path) {
                 // The segment the next act makes, drawn (N-144); none where Return makes none.
                 // A close that moves the last corner (N-157, ruling 1b) draws it where it goes.
@@ -792,6 +820,10 @@ mod tests {
 }
 
 #[cfg(test)]
+mod tangent_tests;
+mod tangent;
+
+#[cfg(test)]
 mod arc_tests {
     use super::*;
 
@@ -839,7 +871,7 @@ mod arc_tests {
         let mut d = Drawing::default();
         d.click([0., 0.], 1.);
         d.click([10., 0.], 1.);
-        d.arc();
+        d.three_point_arc();
         assert_eq!(d.click([0., 0.], 1.), Effect::Preview);
         assert_eq!(d.click([5., 5.], 1.), Effect::Add(Outline::Path { start: [0., 0.],
             segments: vec![Segment::Line { to: [10., 0.] }, Segment::Arc { through: [5., 5.], to: [0., 0.] }] }));
@@ -919,10 +951,10 @@ mod key_order_tests {
     fn pressing_arc_again_or_return_before_the_first_end_keeps_the_requested_arc() {
         let mut d = Drawing::default();
         d.arc();
-        assert_eq!(d.close(), Effect::Say("Arc: click the start".into()));
+        assert_eq!(d.close(), Effect::Say("Arc: click the start (three-point arc)".into()));
         d.click([0., 0.], 1.);
         d.arc();
-        assert_eq!(d.close(), Effect::Say("Arc: click the end".into()));
+        assert_eq!(d.close(), Effect::Say("Arc: click the end (three-point arc)".into()));
         d.click([10., 0.], 1.);
         d.arc();
         d.click([5., -5.], 1.);

@@ -47,6 +47,20 @@ fn assign(entities: impl Iterator<Item = (u32, &'static str)>, numbers: &mut BTr
     Ok(())
 }
 impl Sketch {
+    /// Last numbers in use, for naming sides of a chain before it is committed.
+    pub fn last_line_and_arc_numbers(&self) -> (u32, u32) {
+        let mut last = (0, 0);
+        for &(id, curve) in &self.curves {
+            let Some(&n) = self.curve_numbers.get(&id) else { continue };
+            match curve {
+                Curve::Line { .. } => last.0 = last.0.max(n),
+                Curve::Arc { .. } => last.1 = last.1.max(n),
+                Curve::Circle { .. } => {}
+            }
+        }
+        last
+    }
+
     pub(super) fn assign_names(&mut self) -> Result<(), String> {
         assign(self.inputs.curves.iter().map(|&(id, c)| (id, curve_kind(c))), &mut self.curve_numbers)?;
         assign(

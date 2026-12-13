@@ -1,0 +1,102 @@
+You are a reviewer on Solid, a 3D CAD application written in Rust (the project is at /Users/edwardtan/git/solid-new). You review a branch you wrote none of, and you start without its author's context: that is the point. The branch was written by an engineer of another kind than you. You change nothing in the repository: findings only.
+
+## What the branch is
+
+`seed1`, a repair for v0.34.4. A by-hand session found that a Mirror or a Pattern whose seed feature is switched off (Suppressed) becomes an unmarked row that makes nothing and says nothing ("Silently does nothing"). The geometry was right and stays; the branch makes the row say why:
+1. **the row's mark** in the tree names the nearest switched-off row of its chain: `Mirror 1 (Cut 1 is suppressed)`, at every take while true;
+2. **its panel** says it in one sentence;
+3. **the receipt** of the act that leaves a repeat idle names it ("Cut 1 suppressed. Mirror 1 repeats nothing while it is"), through Undo and Redo too, and (added in its second round) wherever an act leaves a repeat idle that was not idle or not there before: Undo of a deletion, Roll Forward, Whole body unticked;
+4. **it is not health**: the status bar does not repeat it at later takes and does not count it among its notices; the oracle of the status tables treats the mark as it treats "(suppressed)";
+5. **nothing else changes**: no volume, no saved file, no count of a row that still repeats something.
+
+Six commits (`git log --oneline main..seed1`): `9cbc475b` the model's query, `d75f43f2` the app with its tests, `eab47261` and `4ca50850` the changelog, `8e62f22c` and `47eac921` tests and the second round.
+
+## Read first, in this order
+
+1. /Users/edwardtan/git/solid-new/AGENTS.md : the rules, and what a reviewer does ("A reviewer replays the known faults, puts each back to see the tests fail, goes one step to the side, and lists every probe it did not run"; "A review is clean when it confirms no loss of work and no wrong part or number").
+2. The brief the engineer worked from: /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/seed1-brief.md (the five rulings in full, the cells, where the code is). Decisions N-188 (2), N-203, N-233 and N-234 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md . **Each ruling is the architect's and may be wrong: where a ruling lets a false sentence or a silence through, say so as a finding against the ruling.**
+3. The engineer's two hand-backs: `seed1-handback-opus-1.md` and `seed1-handback-opus-2.md` in that notes folder, and the picture `seed1-c-link-mark.png` beside them.
+4. The by-hand report that started it: /Users/edwardtan/git/solid-new/docs/notes/2026-12-11/by-hand-13-report.md , finding 3.
+
+## Where you work
+
+- **Your worktree: /Users/edwardtan/git/solid-new/.worktrees/reviewA , detached at `ea796de0`**: a trial merge on no branch of `main` and `seed1` at `4ca50850` (its code is the branch's; `main` has only documents the branch lacks). Its `target/` is warm and built against the right platform copy (reached through `../mp`, read-only): do **not** run `cargo clean`.
+- You may add probe tests and apply diffs there while you work; **before you end it is as you found it (`git status --short` empty), and you commit nothing.**
+- **Your report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-seed1/** (probes, private copies, logs, the app's data and lock folders, parts, pictures, your report).
+- A frozen build of `main` without the branch, for the window: /Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-2f9648c6/ (`solid`, `solid-remote`).
+- The three by-hand parts: /Users/edwardtan/git/solid-new/docs/notes/2026-12-11/by-hand-13-parts/ (`c-link`, `a-shaft`, `b-flange`, kept as `.solid.unchecked`: copy them into your folder under the name `.solid`). The branch also adds them as fixtures under `crates/model/tests/seed_off/`.
+
+## What to do, in this order
+
+1. **Each ruling, with its fault put back.** The engineer's rule-outs are in its hand-backs (the mark out; the panel's sentence out; the receipt's addition out; `Mark::Idle` out of the match in `health.rs`; the model naming the deepest switched-off row and not the nearest). Do each again in a private copy and see the named cells fail on content. **One of them is weak by the engineer's own account: with only the oracle's new line taken out, nothing fails** ("`main`'s oracle already expected no notice for such rows"). So what holds ruling 4? Make the bar say the idle sentence at a later take (a fault you write): which cell fails?
+2. **On the hidden window, the three parts** (the branch's build): select the seed, tick Suppressed; read the bar, the tree's row, the repeat's panel and the volume; an unrelated edit, the bar again; untick; Undo and Redo each; save, reopen, and compare the bytes of a save made without an edit (`cmp`). The link's volumes are 20318.584 and 21323.893 (the session's hand figures; check them by hand yourself: a plate of two half-discs and a rectangle with one hole and its mirror).
+3. **One step to the side, at least:**
+   - **Creating a repeat on a row that is already off** (the engineer did not check it): Mirror or Pattern pressed with a suppressed seed selected: what is made, what is said, is the new row marked at once?
+   - A chain: a Mirror of a Pattern of a Hole, each of the three switched off in turn, then two at once: which row does each mark name, and is it the nearest one that is off? A repeat whose seed is **rolled back** and not suppressed; whose seed **failed**; whose seed was **deleted** and came back by Undo.
+   - A repeat that is itself suppressed, on a suppressed seed: one mark, which?
+   - A whole-body Mirror or Pattern (ruling 5 says it is not this case): suppress a feature of the body it repeats: no mark, right volume?
+   - The receipt with two, three and four repeats left idle; a suppression that leaves none; a multi-selection suppressed at once.
+   - Rename the seed while it is off: does the mark follow the name at the next take?
+   - A file saved by `main` (the frozen build) with a suppressed seed, opened by the branch, and the reverse: the same bytes?
+4. **The status tables.** The oracle (`app/src/refresh/tests/health_table/notices.rs`) was widened in the first round and narrowed in the second. Read its diff against `main`: does it now expect anything different for a row that is **not** idle? The three table modules whole cost about seven core-hours and are **not** yours to run; run `refresh::tests::health_table::notices` and the four single tests the engineer named in its second hand-back if time allows, and say from reading which other cells of `health_table`, `orders` and `meanings` have a repeat on a suppressed seed.
+5. **The engineer's own finding:** at the tree's default width the row is cut off ("Mirror 1 (Cut 1 is suppres", the picture). Look at it on the window with a longer name (Circular Pattern 1 on Hole 12): what can the designer still read? Can the tree be widened by the designer? Say what you see; the architect rules.
+6. **The changelog's piece** under `## v0.34.4` (56 lines): every sentence against a run of yours; v0.34.3's entry untouched (`git diff main -- CHANGELOG.md` shows only lines added under v0.34.4). The three fixtures: `every_tracked_part_round_trips` passes with them.
+
+## Runs
+
+Narrow: the model's `seed_off` and its file tests (`cargo test --release --offline -p solid-model --test seed_off --test opens_as_main --test sketch_file_roundtrip`) and the round trip of tracked parts; the app's `refresh::tests::seed_off`, `patterns::`, `combine::`, `tests::seam`, `tests::sources`, `refresh::tests::health_table::notices`. **Not the whole crates, not the three table modules whole, not the demos or the volumes**: those run once after today's release check.
+
+## The hour
+
+A release check runs alone on this machine this afternoon and waits for every worker. **At 15:30 by `date` you stop**, with the report as it stands, the worktree clean and nothing of yours running, and say in your message what is done and what is not; you are resumed after the check for the rest. Order the work: 1, 2 and the first three lines of 3 before the rest.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree than yours, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit nothing, on any branch. Never push; never rewrite history; never a bare
+  `git stash`.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- The platform checkouts (`/Users/edwardtan/git/mp/makepad`, `/Users/edwardtan/git/mp/relax`), the copy of the old
+  platform and `../solid` are read-only: nothing is edited, built or cleaned inside them.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.
+
+## Hand back
+
+Write your report to /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-seed1/report.md as you go (a run that is cut short still leaves what it found), and give as your final message, at most 300 words: **Clean or Not clean** first (clean: no loss of work, no wrong part or number, no false sentence, and each ruling held by a cell that fails with its fault back); the findings with steps and figures, worst first, each marked as against the code or against a ruling; what holds ruling 4; the side steps in a line each; item 5 as you saw it; the runs with counts and times; every probe you did not run.
