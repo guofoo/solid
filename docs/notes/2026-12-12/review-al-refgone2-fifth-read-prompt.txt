@@ -25,3 +25,6 @@ The rules of your first prompt stand, all of them (findings only, you commit not
 ## Hand back
 
 Write /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/report-5.md as you go, and give as your final message, at most 300 words: **Clean or Not clean** first (clean: no loss of work, no wrong part or number, no false or repeated sentence, no step back from `main`, and each repair held by a cell that fails with it out); the findings with steps and figures, worst first; each of your four earlier findings as gone or not; the side steps in a line each; the runs with counts and times; every probe you did not run.
+
+
+Added at the tag: v0.34.3 is tagged (`a088e022`); nothing of `refgone2` after its second read is in it. `main` at the tag is what "main" means in every comparison you make.

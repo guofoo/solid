@@ -661,7 +661,7 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   faults listed and made pieces after the port.
 - **Release check:** running alone since 15:28:16 (task `b1i3w6gf6`).
 
-## State at 18:18 by the clock: v0.34.3 is tagged (N-247); the grade is 84
+## State at 18:17 by the clock: v0.34.3 is tagged (N-247); the grade is 84
 
 - **Release check:** green, 15:28 to 18:17 on `f5743f34` (`release-check-v0.34.3.md`, its
   script beside it): 2,620 tests, 34 demos, 39 volumes, the solver comparison 861, v0.34's
