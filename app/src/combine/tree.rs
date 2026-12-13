@@ -104,6 +104,8 @@ impl State {
                 let (id, name) = parts.next().expect("one heading per body");
                 let root = self.doc.item(*id).unwrap();
                 return ObjectRow {
+                    #[cfg(test)]
+                    mark: row.mark,
                     id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
                     build_note: None,
                     color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
@@ -112,6 +114,8 @@ impl State {
             }
             let depth = row.depth;
             ObjectRow {
+                #[cfg(test)]
+                mark: row.mark,
                 id: item.id,
                 heading: false,
                 bar: self.rollback == Some(item.id),

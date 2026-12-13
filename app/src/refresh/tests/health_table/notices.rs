@@ -52,7 +52,7 @@ fn unheld_warning(s: &State, id: ItemId, caption: &str) -> String {
     words
 }
 
-pub(super) fn check(app: &App, status: &str) { check_rows(app, app.s.tree_rows(), status) }
+pub(in crate::refresh::tests) fn check(app: &App, status: &str) { check_rows(app, app.s.tree_rows(), status) }
 
 /// The oracle on the rows given (the tree's own, or the tree's with one caption put wrong by a
 /// cell that shows a fault is caught).
@@ -65,28 +65,26 @@ fn check_rows(app: &App, rows: Vec<crate::object_list::ObjectRow>, status: &str)
     for row in rows.into_iter().filter(|r| !r.heading) {
         let item = s.doc.item(row.id).unwrap();
         let caption = row.name.strip_prefix(&item.name).unwrap();
-        // N-201: an edge the row stores found with an end it was picked at no longer at it, as
-        // the tree's caption shows it.
-        let unheld = caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
+        // A designer can call a seed "waiting room" or "failed attempt". Only
+        // the typed mark says which state has precedence. Check the cause and
+        // spelling independently, including a false idle caption on a live row.
+        let live = matches!(row.mark, Mark::Built | Mark::Building);
+        let off = s.doc.repeats_nothing_for(row.id).filter(|_| !item.suppressed);
+        match row.mark {
+            Mark::Idle(cause) => {
+                assert_eq!(Some(cause), off, "wrong idle cause on {}", row.name);
+                let name = &s.doc.item(cause).unwrap().name;
+                assert_eq!(caption, format!(" ({name} is suppressed)"), "wrong mark on {}: {status}", item.name);
+            }
+            Mark::Built | Mark::Building => {
+                assert!(off.is_none(), "{} repeats nothing and is not marked so: {status}", item.name);
+                assert!(!caption.ends_with(" is suppressed)"), "{} is not idle and reads {:?}: {status}", item.name, row.name);
+            }
+            Mark::Waiting(_) | Mark::Checking | Mark::Failed | Mark::RolledBack | Mark::Suppressed => {}
+        }
+        let unheld = live && caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
         if !unheld && !matches!(item.kind, Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. } | Kind::Hole { .. }) { continue; }
-        // seed1 (N-203): a feature repeat with nothing to repeat, because a row of its chain is
-        // switched off, reads "(X is suppressed)", X the nearest such row below it, unless it has
-        // a state of its own; without that mark it is a fault. The mark is a state the designer
-        // chose, as "(suppressed)" is: no notice.
-        let state = caption.starts_with(" (failed") || caption.starts_with(" (waiting")
-            || matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
-        if let Some(off) = s.doc.repeats_nothing_for(row.id).filter(|_| !state && !item.suppressed) {
-            let off = &s.doc.item(off).unwrap().name;
-            assert_eq!(caption, format!(" ({off} is suppressed)"), "{} repeats nothing and is not marked so: {status}", item.name);
-        }
-        // Idle by the model, not by the caption's words (N-242): a live row whose caption ended
-        // so by a fault is not excused, neither from its notice nor in its caption.
-        let idle = !state && !item.suppressed && s.doc.repeats_nothing_for(row.id).is_some();
-        if caption.ends_with(" is suppressed)") && caption != " (suppressed)" {
-            assert!(idle, "{} is not idle and reads \"{}\": {status}", item.name, row.name);
-        }
-        let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed") && !idle
-            && !caption.starts_with(" (waiting") && !matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
+        let eligible = live && !held && in_receipt != Some(row.id);
         let warning = eligible.then(|| if unheld { Some(unheld_warning(s, row.id, &row.name)) } else { panel_warning(s, row.id, &row.name) }).flatten();
         let prefix = format!("{}: ", item.name);
         let named = status.split(&prefix).skip(1).filter(|text| by_count(text)
@@ -104,7 +102,7 @@ fn check_rows(app: &App, rows: Vec<crate::object_list::ObjectRow>, status: &str)
                 continue;
             }
         }
-        if !caption.starts_with(" (failed") {
+        if row.mark != Mark::Failed {
             assert_eq!(named, 0, "unexpected notice for {} in {status}", row.name);
         }
     }

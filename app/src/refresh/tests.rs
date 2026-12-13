@@ -72,7 +72,7 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
 /// has answered, and so has every history asked for in this round.
 fn quiet(app: &mut App) -> bool {
     app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
-        && !app.s.tree_rows().iter().any(|r| r.name.ends_with("(checking)"))
+        && !app.s.marked_rows().iter().any(|r| r.mark == Mark::Checking)
         && app.s.doc.roots().iter().filter(|r| r.is_body() && app.s.failures.contains_key(&r.id))
             .all(|r| app.s.history.parts.contains_key(&r.id))
         && app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision

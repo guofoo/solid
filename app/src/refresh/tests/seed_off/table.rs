@@ -67,7 +67,7 @@ impl Cell {
 }
 
 fn idle(app: &App) -> Vec<(ItemId, ItemId)> {
-    app.s.marked_rows().into_iter().filter_map(|row| {
+    app.s.tree_rows().into_iter().filter_map(|row| {
         if let Mark::Idle(off) = row.mark { Some((row.id, off)) } else { None }
     }).collect()
 }
@@ -649,4 +649,39 @@ fn every_shown_field_has_a_receipt_cell() {
             }
         }
     }
+}
+
+/// N-255. Rename before suppression and while off. Exercise the oracle even
+/// when no worker answer was needed to change the caption.
+#[test]
+fn seed_names_are_not_marks() {
+    let mut cells = 0;
+    for name in ["waiting room", "failed attempt", "is suppressed)"] {
+        for start in starts() {
+            let (mut doc, rows) = chain();
+            let id = rows[start.off];
+            doc.rename_row(id, name).unwrap();
+            assert!(doc.set_suppressed(id, true));
+            let mut c = start.open(doc, rows);
+            for text in [name.to_owned(), format!("{name} again")] {
+                if c.app.s.doc.item(id).unwrap().name != text {
+                    c.app.s.doc.rename_row(id, &text).unwrap();
+                    c.app.document_changed(&mut c.cx);
+                    c.settle();
+                }
+                start.check(&c);
+                health_table::notices::check(&c.app, &c.app.ui.label(&c.cx, ids!(status)).text());
+                for &repeat in &rows[start.off + 1..] {
+                    let row = c.app.s.tree_rows().into_iter().find(|r| !r.heading && r.id == repeat).unwrap();
+                    if start.before.is_some() { assert_eq!(row.mark, Mark::RolledBack); }
+                    else {
+                        assert_eq!(row.mark, Mark::Idle(id));
+                        assert_eq!(row.name, format!("{} ({text} is suppressed)", c.app.s.doc.item(repeat).unwrap().name));
+                    }
+                }
+                cells += 1;
+            }
+        }
+    }
+    println!("{cells} seed-name checks");
 }

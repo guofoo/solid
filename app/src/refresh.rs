@@ -433,11 +433,9 @@ impl App {
         let rows = self.s.rows_for_marks(&marks);
         #[cfg(test)]
         {
-            assert_eq!(rows.len(), marks.len());
             let mut shown = Vec::new();
-            for (row, mark) in rows.iter().zip(&marks) {
-                assert_eq!((row.id, row.heading), (mark.id, mark.heading));
-                if let Mark::Idle(off) = mark.mark { shown.push((row.id, off)); }
+            for row in &rows {
+                if let Mark::Idle(off) = row.mark { shown.push((row.id, off)); }
             }
             assert_eq!(self.s.idle_seen.as_ref(), Some(&shown), "idle marks at the window");
         }
