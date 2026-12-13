@@ -1,0 +1,44 @@
+close_tests receipt 3283 already large 0 change 6 tests changing 2
+close_tests dispatch 25 already large 0 change 0 tests changing 0
+close_tests join 0 already large 0 change 0 tests changing 0
+square_tests receipt 2244 already large 0 change 0 tests changing 0
+square_tests dispatch 1438 already large 0 change 0 tests changing 0
+square_tests join 4 already large 0 change 0 tests changing 0
+trade_tests receipt 54 already large 0 change 10 tests changing 3
+trade_tests dispatch 0 already large 0 change 0 tests changing 0
+trade_tests join 0 already large 0 change 0 tests changing 0
+stay_tests receipt 324 already large 0 change 0 tests changing 0
+stay_tests dispatch 320 already large 0 change 0 tests changing 0
+stay_tests join 4 already large 0 change 0 tests changing 0
+typed_ends receipt 1151 already large 377 change 4 tests changing 1
+typed_ends dispatch 605 already large 207 change 2 tests changing 1
+typed_ends join 991 already large 282 change 4 tests changing 1
+all receipt 7056 already large 377 change 20 tests changing 6
+all dispatch 2388 already large 207 change 2 tests changing 1
+all join 999 already large 282 change 4 tests changing 1
+1 sketch_tools::relations::close_tests::a_return_from_the_middle_of_arc_32_keeps_the_tie_and_trades_the_third_length receipt 63 0 189 63 4 1 3 417283610
+1 sketch_tools::relations::close_tests::a_trading_close_costs_the_same_number_of_solves_beside_free_curves receipt 21 0 63 21 4 1 3 17762558
+1 sketch_tools::relations::close_tests::a_trading_close_costs_the_same_number_of_solves_beside_free_curves receipt 63 0 189 63 4 1 3 417283610
+1 sketch_tools::relations::close_tests::a_trading_close_costs_the_same_number_of_solves_beside_free_curves receipt 63 0 189 63 4 0 0 129421458
+1 sketch_tools::relations::close_tests::a_trading_close_costs_the_same_number_of_solves_beside_free_curves receipt 63 0 126 0 4 1 2 123225536
+1 sketch_tools::relations::close_tests::a_trading_close_costs_the_same_number_of_solves_beside_free_curves receipt 63 0 126 0 4 0 0 39564432
+1 sketch_tools::relations::close_tests::trade_tests::over_budget_keeps_the_typed_length_and_says_so receipt 29 0 32 1 4 1 29 61661952
+4 sketch_tools::relations::close_tests::trade_tests::the_line_tool_keeps_the_staircase_return_length receipt 0 0 0 0 36 0 0 66417664
+4 sketch_tools::relations::close_tests::trade_tests::the_line_tool_keeps_the_staircase_return_length receipt 3 0 6 0 36 0 0 66417664
+1 sketch_tools::relations::close_tests::trade_tests::two_drags_per_free_point_up_to_the_budget receipt 28 0 31 1 4 1 28 61253604
+2 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget join 0 32 32 0 1 2 32 80030064
+1 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget receipt 0 32 32 0 1 1 31 60867936
+1 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget dispatch 0 32 32 0 5 1 31 64624608
+1 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget receipt 0 32 32 0 5 1 31 64624608
+2 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget join 0 33 33 0 1 2 33 80537146
+1 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget receipt 0 33 33 0 1 1 32 61253604
+1 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget dispatch 0 33 33 0 5 1 32 65209860
+1 sketch_tools::stay_tests::typed_ends::joins::close::joined_budget receipt 0 33 33 0 5 1 32 65209860
+10 million Counter({'receipt': 28, 'join': 4, 'dispatch': 2})
+12 million Counter({'receipt': 28, 'join': 4, 'dispatch': 2})
+14 million Counter({'receipt': 20, 'join': 4, 'dispatch': 2})
+16 million Counter({'receipt': 20, 'join': 4, 'dispatch': 2})
+18 million Counter({'receipt': 19, 'join': 4, 'dispatch': 2})
+20 million Counter({'receipt': 19, 'join': 4, 'dispatch': 2})
+22 million Counter({'receipt': 19, 'join': 4, 'dispatch': 2})
+24 million Counter({'receipt': 19, 'join': 4, 'dispatch': 2})

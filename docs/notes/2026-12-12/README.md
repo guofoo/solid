@@ -787,3 +787,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Named:** `approx1` (the link at r5.5 shows two things by two paths; on the tag too).
 - **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
   round 7, review AU of `testtime1` (Opus).
+
+## State at 23:02 by the clock: `closework1` stage 1 in, stage 2 started (N-262)
+
+- **`closework1`:** the measurement (`closework1-handback-codex-1.md`, `closework1-grid.csv`,
+  `closework1-counts.txt`): up to 4.6 s of the window's thread for one closing Return; the
+  measure `W` and the bound of 14,000,000 units accepted. Stage 2 (the build) by resuming
+  the same Codex session at 23:02 (`closework1-codex-followup-1.txt`).
+- **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
+  round 7, review AU of `testtime1` (Opus). `smalls2`'s round waits for an Opus place.
