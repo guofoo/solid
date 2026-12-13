@@ -14,6 +14,15 @@ use std::{
     },
 };
 
+// Monotonic timestamps share an epoch across the test and its workers.
+pub fn stamp() -> u64 {
+    static EPOCH: OnceLock<std::time::Instant> = OnceLock::new();
+    EPOCH
+        .get_or_init(std::time::Instant::now)
+        .elapsed()
+        .as_nanos() as u64
+}
+
 static FILE: OnceLock<Mutex<File>> = OnceLock::new();
 static EVENT: AtomicU64 = AtomicU64::new(1);
 
@@ -182,6 +191,48 @@ pub fn delivery(index: usize, kind: &str, id: Option<u64>, name: Option<&str>, l
     record(format_args!("R\t{index}\t{kind}\t{id:?}\t{name:?}\t{last}"));
 }
 
+/// The sender is the coordinator that just published a reply. Its submission
+/// and thread identify the serial work leading to this wake, even if the
+/// harness was also waiting on other coordinators.
+pub struct Notice {
+    at: u64,
+    submitted: u64,
+    thread: std::thread::ThreadId,
+}
+
+pub fn notice() -> Notice {
+    let at = stamp();
+    let ctx = context();
+    let thread = std::thread::current().id();
+    record(format_args!(
+        "P\t{at}\t{}\t{}\t{}\t{thread:?}",
+        ctx.submitted, ctx.source, ctx.body
+    ));
+    Notice {
+        at,
+        submitted: ctx.submitted,
+        thread,
+    }
+}
+
+pub fn received(from: u64, notice: Notice) {
+    record(format_args!(
+        "W\t{from}\t{}\t{}\t{}\t{:?}",
+        stamp(),
+        notice.at,
+        notice.submitted,
+        notice.thread
+    ));
+}
+
+pub fn gate(held: [bool; 3], withheld: &std::collections::HashSet<u64>) {
+    record(format_args!("G\t{}\t{held:?}\t{withheld:?}", stamp()));
+}
+
+pub fn history_wait(from: u64) {
+    record(format_args!("H\t{from}\t{}", stamp()));
+}
+
 pub fn count(cells: usize) {
     record(format_args!("C\t{cells}"));
 }
@@ -219,6 +270,7 @@ pub struct Context {
     source: &'static str,
     start: u64,
     body: u64,
+    submitted: u64,
 }
 
 pub struct Restore(Context);
@@ -243,6 +295,7 @@ pub fn document(
         source,
         start: START.get(),
         body: 0,
+        submitted: stamp(),
     }
 }
 
@@ -262,10 +315,12 @@ pub(crate) fn context() -> Context {
 pub(crate) struct Attempt {
     begin: u64,
     spent: u64,
+    from: u64,
 }
 impl Attempt {
     pub(crate) fn begin(clock: &WorkTime) -> Self {
         Self {
+            from: stamp(),
             begin: EVENT.fetch_add(1, Relaxed),
             spent: clock.spent().as_nanos() as u64,
         }
@@ -280,6 +335,7 @@ impl Attempt {
         result: &str,
         error: Option<&crate::BuildError>,
     ) {
+        let to = stamp();
         let cpu = (clock.spent().as_nanos() as u64).saturating_sub(self.spent);
         let end = EVENT.fetch_add(1, Relaxed);
         if FILE.get().is_none() {
@@ -314,8 +370,8 @@ impl Attempt {
             _ => "-".into(),
         };
         record(format_args!(
-            "B\t{}\t{end}\t{cpu}\t{}\t{}\t{doc}\t{:?}\t{}\t{input}\t{result}\t{answer}",
-            self.begin, ctx.start, ctx.source, ctx.rollback, ctx.body
+            "B\t{}\t{end}\t{cpu}\t{}\t{}\t{doc}\t{:?}\t{}\t{input}\t{result}\t{answer}\t{}\t{to}\t{}\t{:?}",
+            self.begin, ctx.start, ctx.source, ctx.rollback, ctx.body, self.from, ctx.submitted, std::thread::current().id()
         ));
     }
 }

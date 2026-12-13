@@ -1163,6 +1163,8 @@ fn notice_said_in_the_take_the_tree_shows_it(named: &Named) {
             let counted = |item: &solid_model::Item| item.kind.repeatable() || matches!(item.kind, solid_model::Kind::Hole { .. });
             let withheld: HashSet<ItemId> = app.s.doc.items().iter().filter(|i| i.is_body() && !counted(i)).map(|i| i.id).collect();
             app.s.gate.as_mut().unwrap().withheld = withheld;
+            #[cfg(feature = "testtime")]
+            app.s.gate.as_ref().unwrap().record_holds();
             let words = (named.edit)(&mut app, &mut cx);
             take_with_long_build(&mut app, &mut cx, order, named.own, &words, &mut faults, &format!("{label}, the edit"));
             let status = app.ui.label(&cx, ids!(status)).text();
@@ -1174,6 +1176,8 @@ fn notice_said_in_the_take_the_tree_shows_it(named: &Named) {
             let renamed = typed(&mut app, &mut cx, &row, Field::Name, "Renamed row");
             take_with_long_build(&mut app, &mut cx, order, Some("Renamed row"), &renamed, &mut faults, &format!("{label}, a later rename"));
             app.s.gate.as_mut().unwrap().withheld.clear();
+            #[cfg(feature = "testtime")]
+            app.s.gate.as_ref().unwrap().record_holds();
             for answer in crate::answer_gate::ANSWERS { app.s.gate_release(answer); }
             settled(&mut app, &mut cx);
             let status = app.ui.label(&cx, ids!(status)).text();
@@ -1284,13 +1288,19 @@ fn quick_cell(quick: &Quick) {
             if quick.counts_first {
                 let withheld: HashSet<ItemId> = app.s.doc.items().iter().filter(|i| i.is_body() && !counted(i)).map(|i| i.id).collect();
                 app.s.gate.as_mut().unwrap().withheld = withheld;
+                #[cfg(feature = "testtime")]
+                app.s.gate.as_ref().unwrap().record_holds();
                 take_with_long_build(&mut app, &mut cx, order, own, &words, &mut faults, &format!("{label}, the first edit"));
             }
         }
         let Some(words) = (quick.then)(&mut app, &mut cx) else { faults.push(format!("{label}: the second command did not apply")); continue };
         take_with_long_build(&mut app, &mut cx, order, quick.own, &words, &mut faults, &format!("{label}, the second command"));
         app.s.gate.as_mut().unwrap().withheld.clear();
+        #[cfg(feature = "testtime")]
+        app.s.gate.as_ref().unwrap().record_holds();
         take_with_long_build(&mut app, &mut cx, order, quick.own, &words, &mut faults, &format!("{label}, the long builds"));
+        #[cfg(feature = "testtime")]
+        solid_engine::testtime::gate([false; 3], &HashSet::new());
         app.s.gate = None;
         settled(&mut app, &mut cx);
         let status = app.ui.label(&cx, ids!(status)).text();
