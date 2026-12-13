@@ -28,8 +28,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The link with two typed 60 mm sides and two 15 mm caps closes when the last arc
   ends on the first corner. It keeps both lengths and both Tangents. Extruded 10 mm,
   it measures 25068.583 mm³.
-- Without a preceding side, Arc still takes three points. The Path tool also keeps
-  three-point arcs. On v0.34.1 and v0.34.2 the Line chain used three points too.
+- Without a preceding side, Arc still takes three points. The start cue now says
+  “(three-point arc)” and in Line the end cue says it too.
+  The Path tool also keeps three-point arcs. On v0.34.1 and v0.34.2 the Line chain used three points too.
   The earlier link happened to meet the 5° rule for inferring tangency.
 
 **Still open**
@@ -43,6 +44,12 @@ One entry per version: what a user can now do, and what is known not to work yet
   side without asking the solver. After a 30 mm line typed at 37° from a free
   start, Solid refuses an end 20 mm ahead and 0.005 mm off the line even
   though the sketch can hold that arc of about 40 m radius.
+  The smallest radius refused in our tests was 7.99 m after a typed 0.3 mm
+  side, with the end 20 mm ahead and 0.02503 mm off the tangent line.
+- After a 30 mm line typed at 37° and a tangent arc of radius 2 m or more
+  (200 mm ahead, 10 mm off), changing the length to 30.5 or 40 mm fails
+  with “the constraints cannot all hold”, even with Tangent added by hand
+  to a three-point arc.
 
 ## v0.34.3: repairs (2026-12-12)
 
