@@ -75,7 +75,7 @@ pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str) -> 
     match read_value(text, Quantity::Length) {
         Ok(value) => {
             doc.set_plane_offset(id, value);
-            format!("Plane distance {} mm", show_number(value))
+            format!("Plane distance {} mm", crate::fields::field_number(value))
         }
         Err(err) => err.explain(text, || "Plane distance must be a finite number".into()),
     }

@@ -17,8 +17,8 @@ pub(crate) fn show_number(v: f64) -> String {
 /// A length or an angle in a panel's field: the stored number in the shortest text that reads
 /// back as the same stored number, to at most six decimals, with no trailing zeros (smalls1
 /// item 4: "20" for 20, "20.00002" for 20.00002, "19.9996" for 19.9996, where the field read
-/// "20" for all three). The one function for every such field; a status or a receipt keeps its
-/// own three decimals ([`show_number`]).
+/// "20" for all three). The one function for every such field, and for every sentence about a
+/// field's value, accepted or refused (review AS, 6: "it stays 12.346" beside 12.34567).
 pub(crate) fn field_number(v: f64) -> String {
     let shortest = format!("{v}");
     let decimals = shortest.split_once('.').map_or(0, |(_, d)| d.len());
@@ -279,7 +279,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
             let (caption, old) = primitive.params()[i];
             let Some(shape) = primitive.with_param(i, value) else {
-                return format!("{caption} cannot be \"{text}\"; it stays {}", show_number(old));
+                return format!("{caption} cannot be \"{text}\"; it stays {}", field_number(old));
             };
             doc.set_shape(id, shape);
             format!("{caption} {shown} mm")
@@ -407,7 +407,7 @@ impl FieldExit {
                     } else {
                         ["X", "Y"]
                     })[i - 2],
-                    show_number(value)
+                    field_number(value)
                 );
                 if edge_distances.is_some() {
                     return Some(match face.0.at_edge_distances(&doc.item(id)?.pick_names, uv) {

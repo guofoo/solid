@@ -470,7 +470,24 @@ impl Document {
                 // Other parts' rows that go: a plane or a sketch of no part is not another part
                 // (smalls2 D.4: Delete Plane 1 said "and what other parts build on it" of a
                 // plane under Part 1 alone).
-                let outside = rows.iter().any(|&id| { let top = self.top_of(id); top != *root && part_roots.contains(&top) });
+                // Said only where another part that goes builds on this one: one of its rows
+                // refers to a row of this part, directly or through a plane or a sketch of no part
+                // (review AS, 5: two parts on one plane, each its own, were called dependents).
+                let others_going: HashSet<ItemId> = rows.iter().map(|&id| self.top_of(id))
+                    .filter(|top| top != root && part_roots.contains(top)).collect();
+                let outside = others_going.into_iter().any(|other| {
+                    let mut seen = HashSet::new();
+                    let mut pending: Vec<ItemId> = rows.iter().copied().filter(|&id| self.top_of(id) == other).collect();
+                    while let Some(id) = pending.pop() {
+                        if !seen.insert(id) { continue; }
+                        for (_, target) in self.references_of(id) {
+                            let top = self.top_of(target);
+                            if top == *root { return true; }
+                            if !part_roots.contains(&top) { pending.push(target); }
+                        }
+                    }
+                    false
+                });
                 let others = rows.iter().any(|&id| self.top_of(id) != *root);
                 sentences.push(if outside {
                     format!("That is all of {part}, and what other parts build on it")

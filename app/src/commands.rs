@@ -72,8 +72,8 @@ impl App {
                 return true;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
-                // The receipt's own row (N-165, point 4).
-                self.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.s.receipt_holds.get() });
+                // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
+                self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..self.s.receipt_holds.get() });
                 message = Some(status);
             }
         }

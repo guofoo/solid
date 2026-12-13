@@ -45,7 +45,7 @@ impl ShapeKind {
         }
     }
 
-    pub(crate) const ALL: [ShapeKind; 5] = [ShapeKind::Box, ShapeKind::Cylinder, ShapeKind::Cone, ShapeKind::Sphere, ShapeKind::Torus];
+    pub const ALL: [ShapeKind; 5] = [ShapeKind::Box, ShapeKind::Cylinder, ShapeKind::Cone, ShapeKind::Sphere, ShapeKind::Torus];
 }
 
 impl Shape {

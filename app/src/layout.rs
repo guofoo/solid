@@ -461,12 +461,13 @@ script_mod! {
                     Bar{
                         // The status takes the bar's width and wraps; the bar grows and the view
                         // gives up the height (smalls2 A, rule 2: one line ran off the window).
-                        // Padded so a status of one line is where main's was: its node at the
-                        // place the demo scripts read (11,789 in a window 1320 x 820), the bar's
-                        // height and every other widget's place unchanged.
+                        // Padded so a status of one line is where main's was: its node at
+                        // 11,789 in a window 1320 x 820, the bar's height and every other
+                        // widget's place unchanged (the demos read it by its name, `status`).
                         // The bar is as tall as a line of the tag's, with or without the hint
                         // beside the status (review AS, 2: v0.9's Measure hides the hint).
-                        status_floor := View{width: 0 height: 28}
+                        // Its margin gives back the bar's spacing, so the status starts where it did.
+                        status_floor := View{width: 0 height: 28 margin: Inset{right: -4}}
                         status := Label{width: Fill padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
                         open_conflict := Row{visible: false width: Fit
                             open_conflict_text := Label{text: "" draw_text.color: #x4b5563}

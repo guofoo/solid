@@ -751,7 +751,7 @@ impl App {
                 density_source.set_text(cx, &format!("{}'s density. First body: {}", item.name, base.name));
             }
             if item.is_body() {
-                self.show_field(cx, ids!(density), Field::Density, show_number(item.density));
+                self.show_field(cx, ids!(density), Field::Density, crate::fields::field_number(item.density));
             }
             if !sketching && attached {
                 self.refresh_face_placement(cx,item.id);

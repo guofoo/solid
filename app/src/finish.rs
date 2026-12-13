@@ -213,7 +213,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
             doc.set_hole_to_next(id, false);
             doc.set_hole_on_face(id, *diameter, Some(blind), face);
             doc.end_group();
-            return format!("Depth Blind {} mm. Type a number to change it", show_number(blind));
+            return format!("Depth Blind {} mm. Type a number to change it", crate::fields::field_number(blind));
         }
     }
     let value = match read_value(text, Quantity::Length) {
@@ -251,7 +251,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
         }
         _ => return "Unknown feature field".into(),
     };
-    format!("{label} {} mm", show_number(value))
+    format!("{label} {} mm", crate::fields::field_number(value))
 }
 
 impl State {

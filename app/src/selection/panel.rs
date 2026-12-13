@@ -38,7 +38,13 @@ impl State {
         } else if s.visit.is_some() && !s.inputs().rows().is_empty() {
             s.picked_status()
         } else if let Some(id) = single.filter(|_| !part_panel) {
-            s.combination_notice(id).unwrap_or_default()
+            // The panel's sentences end with their stops, a notice's last as well (review AS,
+            // 10: "...check the pattern's spacing, count or plane" ended with none). The bar's
+            // status keeps its own form, with no stop at its end.
+            s.combination_notice(id).map(|notice| match notice.ends_with(['.', '?', '!']) {
+                true => notice,
+                false => format!("{notice}."),
+            }).unwrap_or_default()
         } else if part_panel {
             String::new()
         } else if rows.is_empty() {

@@ -494,7 +494,7 @@ fn a_combination_shows_which_density_its_mass_uses_in_both_orders() {
         app.refresh_panels(&mut cx);
         assert!(app.s.combination_notice(id).unwrap().contains(&expected));
         assert_eq!(app.ui.label(&cx,ids!(body_mass)).text(),format!("Mass {grams} g"));
-        assert_eq!(app.ui.text_input(&cx,ids!(density)).text(),show_number(grams/2.));
+        assert_eq!(app.ui.text_input(&cx,ids!(density)).text(),crate::fields::field_number(grams/2.));
         assert!(app.ui.label(&cx,ids!(density_source)).text().contains(&base_name));
         apply_field(&mut app.s.doc,id,Field::Density,"3");
         app.refresh_panels(&mut cx);

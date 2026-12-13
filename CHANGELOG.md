@@ -11,7 +11,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   the part Return rounds, not "Picked: Hole 1" (review AN of `smalls1`). Held by
   `fillet_and_chamfer_act_at_once_only_on_picked_edges`, whose part cells fail without it.
 - A rename's receipt is the rename alone: "Renamed to Corner holes", without the row's full
-  count (N-175 (2)). Held by a cell of the status table's notices (`rename_hole`).
+  count (N-175 (2)), by every exit of the Name field: Return (which still added "4 of 4 holes
+  cut"; review AS, 4), Tab and a click on another row, for a Hole, a Linear and a Circular
+  Pattern. Held by `rename_exits` and a cell of the status table's notices (`rename_hole`).
 - A repeat's receipt counts copies: "Linear Pattern 1: 2 copies of Hole 1. ... 3 of 3 holes cut"
   with Count 3, and "5 copies" for a Circular Pattern of 6, in place of "repeated 2 times" (and
   "1 copy of" in place of "repeated once"). The changed expectations: `patterns::tests` (eight
@@ -19,31 +21,53 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A typed circle's receipt says the diameter it made, in one form wherever it is drawn:
   "Outline added: 1 coincident with the origin, 1 diameter dimension" at the origin, "Outline
   added: 1 diameter dimension" on a face (was "Added closed outline"); a typed slot's width is
-  said the same way. A circle drawn by two clicks makes no dimension and still says "Added
-  closed outline". Changed expectations: `demo_tests` (the typed hole) and `square_tests` (the
-  typed slot).
-- Delete of a plane under one part says "That is all of Part 1", not "and what other parts
-  build on it", which is said only where another part's rows go.
+  said the same way. A circle drawn by two clicks makes no dimension: it says "Added closed
+  outline", or, where a click snapped, the relation it made ("Outline added: 1 coincident with
+  the origin"). Changed expectations: `demo_tests` (the typed hole), `square_tests` (the typed
+  slot), and `demos/v0.3.sh` and `demos/v0.5.sh` (a typed circle).
+- Delete of a plane says "That is all of Part 1, and what other parts build on it" only where
+  another part the deletion takes builds on Part 1 (a sketch on its face, a plane on its face);
+  two parts sketched on one plane, each on its own, are each "all of" with no such clause
+  (review AS, 5: by-hand 13's twins). Held by cells for each route, with and without the
+  dependence, and the twins.
 - The first hover's Select Other tip is its own sentence after a prompt with no full stop
   ("... or choose X, Y or Z. The right button offers ...").
 - A projected edge clicked in a sketch is named as the sketch names it ("Selected Line 5. Press
   Delete to remove it"), not "Selected centreline".
-- A field's receipt says a size as the field shows it, by the field's own function: "Depth
-  19.9996 mm", not "Depth 20 mm" (all of a field's receipts: depth, draft, angle, sizes,
-  position, rotation, density). Other receipts still round to three decimals by `show_number`
-  (planes, patterns, finishes, holes, dimensions, measurements): listed, not changed.
+- Every sentence about a field's value, accepted or refused, says the number as the field
+  shows it, by the field's own function: "Depth 19.9996 mm", not "Depth 20 mm", and "Radius
+  cannot be "-1"; it stays 12.34567", not "12.346" (review AS, 6). The same for planes,
+  patterns, finishes, a hole's place, the section offset and Revolve's and a Cut's notes; the
+  Density field shows its number so too. Held by a cell generated from the panel's own list of
+  number fields, for a row of every kind and a shape of every kind (`field_numbers`). Changed
+  expectation: `demos/v0.1.1-checks.sh` ("Radius 12.34567 mm"). Measurements, which no field
+  shows, keep three decimals.
 - A row's panel shows its sentences whole: the note under the selection grows with its lines
   (it showed two). A tree caption longer than its row ends with an ellipsis on its one line
   ("Linear Pattern 1 (3 of..."), where it was cut inside a word with no sign; the row's panel
-  carries the whole name and its notice. The status bar wraps onto a second and a third line,
-  the hint kept at its right; past three lines it ends after its last whole sentence that
-  fits, with "There is more: select a marked row in the tree to read it", the edit's receipt
-  always whole. The fit is computed from the bar's own font: every status a test writes is
-  read at the bar's width in a window 1320 x 900 and in one 640 wide (the app sets no least
-  window size: it takes 1 x 1, where the bar is off the window), so the status tables' cells
-  hold it. Cells in `bar_fit` (a status past three lines, a caption of forty letters, the
-  panel sentence `seed1` brings). The panel's readouts keep their fixed height and scroll
-  (review E, S6): a long failure there is read by scrolling.
+  carries the whole name and its notice. A name longer than the tree is wide hides its row's
+  mark ("(failed)", "(4 of 9 holes cut)"): listed; the panel says both. The status bar wraps,
+  the hint kept at its right, and says: the receipt whole, whatever its length; then rows'
+  notices, each whole or not at all, while the bar stays within three lines; then the closing
+  words, "There is more: select a marked row in the tree to read it", if a notice was left out
+  (a row's notice is one even when its row is the one selected). A prompt, a tip and a refusal
+  are never cut and never closed so. Only a receipt longer than three lines makes the bar
+  taller. The cut is made between the pieces before they are joined, never at a full stop of
+  the joined text ("West wing. Inner holes beyond mounting slots" is one name; review AS, 1).
+  The fit is computed from the bar's own font: every status a test writes is read at the
+  bar's width in a window 1320 x 900 and in one 640 wide, so the status tables' cells hold it.
+  Cells in `bar_fit` (the reviewer's 637 characters at 900 wide in three lines, a prompt and a
+  long receipt never cut, a caption of forty letters ending with the drawn ellipsis, the
+  panel sentence `seed1` brings). Nothing else moves: for a status of one line the bar is as
+  tall as the tag's, whether or not the hint shows (v0.9's Measure hides it), and the status
+  starts where it did; the panel's note keeps at least its two lines' height and grows for a
+  third (Count had moved up 17 points). The panel's readouts keep their fixed height and scroll
+  (review E, S6): a long failure there is read by scrolling. A notice's last sentence in the
+  panel ends with its stop ("... count or plane."). The demo scripts read the status by what
+  it is (`status_text` in `demos/lib/gate.sh`, the label named `status`), not at a fixed point.
+- Smallest window: none is set. The platform offers none on this machine (its macOS backend
+  has no least size; the platform is not edited): the app takes 1 x 1, where the bar is off the
+  window, and a receipt of 65 words at 640 wide leaves the canvas 137 points (review AS). Listed.
 - A fillet or chamfer that fails names the edge the narrow face is beside, as the Edges panel
   names it, from the body the finish is made on: "... is 5 mm wide beside this edge, Extrude 1
   edge (Line 2 / top)" where that edge was picked, and "... beside Extrude 1 edge (Line 2 /
@@ -52,12 +76,17 @@ One entry per version: what a user can now do, and what is known not to work yet
   6; the second failing part of `s7-threefail` the same). The engine's build error carries
   the edge's lasting name; nothing under `vendor/` changed. The panel's "1 edge" has a line
   under it: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the
-  edges tangent to it: 4 edges in all". The run is read on the body before the finish, which
-  the window holds only while its part fails: on a part that builds, the line names the edge
-  picked by its stored name and does not count the run. Held by `fillet_runs_on` (r4 builds,
-  19598.262 as by hand; r5.5 and r11 on each edge, word for word). Met while trying it, not
-  changed: on the link, r6 typed in the panel shows an approximate body and no failure, the
-  same on `main`'s build.
+  edges tangent to it: 4 edges in all". The count comes with the build's answer for the row,
+  as "4 of 6 holes cut" does (the exact build reports the edges picked and the edges the
+  finish takes, `Mesh::finish_runs`), so the line is the same whether the part builds (r4) or
+  fails (r11); Chamfer the same. Held by `fillet_runs_on` (r4 builds, 19598.262 as by hand,
+  and its run of 4; r5.5 and r11 on each edge, word for word, built from a saved part) and a
+  cell in `bar_fit` on the label the window shows. "This edge" is said also where the narrow
+  face is beside another piece of the picked edge's curve, and in a finish of every edge; in
+  both the edge named and the width are the strip's own edge's, so only that phrase can differ.
+- Known (fault `approx1`): the link at r5.5 shows two things by two paths. Typed in the panel
+  from r4, it shows an approximate body of about 19000 mm3 and no failure; saved and reopened,
+  a failed fillet over 20318.584 mm3. "r5.5 fails" above is of the saved part.
 - Left: a typed angle shown as its supplement. From the second side on, the Line tool stores the
   corner angle to the side before (89°) where 91 was typed from the horizontal (part
   `s3-typed-angle`; also 33.69 as 213.69°, -60 as 300°). Dimension numbers that do not follow
