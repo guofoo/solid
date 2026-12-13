@@ -805,3 +805,16 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   at 23:28. Review AL's seventh read follows.
 - **Running (five):** `closework1` stage 2 (Codex); `port1`, review AT of `seed1`, review
   AU of `testtime1`, `refgone2` (Opus). `smalls2`'s round waits for an Opus place.
+
+## State at 23:40 by the clock: review AT of `seed1` not clean (N-264); `smalls2`'s round sent
+
+- **`seed1`:** review AT (`review-at-seed1-round4.md`): the four repairs hold; a second act
+  made while a check hides an idle mark gets the idle sentence. The rule is corrected
+  (idle is a fact of the document under the rollback, never of a build). The fifth round's
+  message is written (`seed1-codex-followup-1.txt`) and **not yet sent**: the same Codex
+  engineer, when a place is free.
+- **`smalls2`:** the round after review AS was sent to its Opus engineer at 23:40.
+- **Running (five):** `closework1` stage 2 (Codex); `port1`, review AU of `testtime1`,
+  `refgone2` (the hint), `smalls2` (Opus).
+- **Waiting for places (both Codex):** review AL's seventh read of `refgone2` (prompt
+  drafted in the scratchpad), `seed1`'s fifth round.

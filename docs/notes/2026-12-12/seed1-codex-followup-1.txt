@@ -1,0 +1,32 @@
+`seed1`, a fifth round, on top of your `147ebad7` in the same worktree and branch (decision N-264). Review AT (an Opus reviewer who wrote none of it) read your round: read its report whole first, /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/review-at-seed1-round4.md , with its probe in `review-at-evidence/review_at.rs.txt` beside it. Your four repairs hold: each fails with its repair out, the 756 cells are counted from a run and no expectation comes from a class given by hand, the window's words are right, volumes and saved bytes equal the tag's program's, and the health table's module passed whole (42). **It is not clean on the receipt's class, and the fault is in the rule as I wrote it in N-255, not in what you built from it.**
+
+## What it found
+
+With Linear Pattern 1 off and Mirror 1 idle, narrow Box 1 to 7 with the answers held, let them through until Mirror 1 reads "(checking)", and make a second act (Fit, a selection, a rename, Undo): the second act's receipt gets "Mirror 1 repeats nothing while Linear Pattern 1 is suppressed". Mirror 1 was idle before all of it and is idle after. Your `2eb8043e` holds this within one receipt; a new receipt started while the check hides the mark starts from a set that has lost the row.
+
+## Ruled
+
+**1. Idle is a fact of the document under the rollback in force, never of a build's state.** I wrote "the set of idle marks the tree shows", and a mark shown is the outcome of a precedence in which a failure, a check and a wait outrank idle: so I tied the sentence to the builds without meaning to. The rule is:
+- the set a receipt compares is what the model says repeats nothing (`Document::repeats_nothing_for`) over the rows the rollback leaves in play, **by one function that is handed the document and the rollback and nothing else**: it cannot see a build, so no reply can change its answer;
+- it is still taken where the tree's rows are handed to the window, after everything a refresh does (your repair A stands: the rollback's end is seen there);
+- the tree's mark and the panel's sentence go on showing the row's state now, masks included ("(checking)" over an idle row is right); the receipt speaks of the document;
+- the check compiled in tests at the hand-over becomes: the set kept is that function's answer now; every row that shows an idle mark is in it; every row in it shows the idle mark or a mark that outranks it.
+Whether the receipt's own baseline of `2eb8043e` is still needed is yours to judge (a receipt is rebuilt at each take and must keep its sentence): keep what is needed and say what it holds; its regression test stays and passes.
+
+**2. The oracle asks the model, not the app.** The table's expectation for a cell is the rows for which the model's query answers after the act and did not before, among the rows in play, computed in the test from the document and the rollback: not read from the app's marks. (Marks are still asserted for what they are: a row's state at that take.)
+
+**3. Cells.** The reviewer's four second acts (Fit, a selection, a rename, Undo) with a check in flight, each asserting no sentence; its control; and, if the answer gate lets the state be made for every entry, one more starting state for the table, "Linear Pattern 1 off and a check in flight", so that every driven entry is a cell of it. If it cannot be made for every entry, say for which and why. Rule-out: with the set read from the marks shown again, which cells fail.
+
+**4. A cause that changes is shown by the mark and is not said** (the reviewer's second finding: with a Pattern of a Mirror of a Hole, switching the Mirror off changes the Pattern's mark from "(Hole 1 is suppressed)" to "(Mirror 1 is suppressed)" with no sentence). That stands as built: the receipt speaks of a row that stops repeating, and this row had stopped already. One clause in the changelog piece says so. Nothing to build.
+
+**5. The inventory's scan** also reads `&[id!(name)]` (the reviewer's third finding: `self.ui.check_box(cx, &[id!(review_probe_at)])` escapes it). A comment at the scan says what spellings it reads and that a box reached another way is not seen. This is the last ruling on that class.
+
+## Runs, on the final head (four threads)
+
+`refresh::tests::seed_off` whole; the notices table; `patterns::`, `combine::`, `recent`, `tests::sources`; then the app's crate without the three status-table modules, once. If you change `health_table.rs` or `health_table/notices.rs` again, say so in the first line of your hand-back: that module is then run whole before the review.
+
+The window, hidden: the second read's two replays again (the words must not have changed), and the reviewer's steps as far as the window lets you land an act inside a check; if it does not, say so.
+
+## Hand back
+
+At most 250 words: the function and what it is handed; what became of `2eb8043e`'s baseline; the oracle's source; the new cells and the new starting state (how many, which entries could not be driven in it); what fails with the set read from the marks again; item 5; the runs with counts and real/user/sys seconds; what you did not run; the head.
