@@ -190,14 +190,26 @@ impl App {
             Mark::Idle(off) => Some((row.id, off)),
             _ => None,
         }).collect();
-        let Some(before) = self.s.idle_seen.replace(now.clone()) else { return };
-        // The receipt of this revision is the edit's own; an older one is not added to.
-        let receipt = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision());
-        let subject = receipt.and_then(|e| e.holds.own);
-        let Some(words) = self.s.idle_receipt(&before, &now, subject) else { return };
-        match receipt.map(|e| e.answer.clone()).filter(|a| !a.is_empty()) {
-            Some(answer) => self.replace_receipt(cx, join_status(&[answer, words])),
-            None => self.publish_answer(cx, &words, true),
+        let Some(previous) = self.s.idle_seen.replace(now) else { return };
+        let now = self.s.idle_seen.as_deref().unwrap();
+        if previous == now { return; }
+        // Keep the pre-edit marks on the first change. Subsequent worker
+        // answers update the same addition, even across a temporary failure.
+        let receipt = self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision());
+        if let Some(edit) = receipt {
+            let before = edit.idle_before.get_or_insert(previous);
+            let words = self.s.idle_receipt(before, now, edit.holds.own);
+            if edit.idle_words != words {
+                edit.idle_words = words;
+                self.show_edit_status(cx);
+            }
+        } else if let Some(words) = self.s.idle_receipt(&previous, now, None) {
+            // An edit without its own words still gets a receipt.
+            let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), true, Default::default());
+            edit.idle_before = Some(previous);
+            edit.idle_words = Some(words);
+            self.edit_status = Some(edit);
+            self.show_edit_status(cx);
         }
     }
 

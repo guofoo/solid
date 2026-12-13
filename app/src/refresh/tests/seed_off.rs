@@ -618,3 +618,26 @@ fn opening_a_document_with_idle_repeats_says_nothing_of_them() {
     silent(&open_file(&mut app, &mut cx, &path), "opened after New");
     marks(&app);
 }
+
+/// When the stock shrinks past the Hole, the display answer temporarily
+/// hides an idle mark behind "(checking)". The history restores the mark.
+/// This edit did not make the repeat idle a second time.
+#[test]
+fn a_check_during_an_edit_does_not_make_an_old_idle_mark_new() {
+    use crate::answer_gate::{Answer, AnswerGate};
+    let (file, [_, pattern, _, _, mirror]) = four();
+    let mut doc = Document::from_json(&file).unwrap();
+    assert!(doc.set_suppressed(pattern, true));
+    let (mut cx, mut app) = opened(&doc.to_json());
+    let stock = app.s.doc.items()[0].id;
+    let mark = |app: &App| app.s.marked_rows().into_iter().find(|r| !r.heading && r.id == mirror).unwrap().mark;
+    assert_eq!(mark(&app), Mark::Idle(pattern));
+    app.s.gate = Some(AnswerGate::holding_all());
+    type_size(&mut app, &mut cx, stock, "7");
+    let order = orders::Order::Whole(&[&[Answer::Display], &[Answer::Nested], &[Answer::History]]);
+    let seen = orders::round_in_order(&mut app, &mut cx, order, 1);
+    assert!(seen.iter().any(|(_, rows)| rows.iter().any(|row| row == "Mirror 2 (checking)")), "{seen:?}");
+    assert_eq!(mark(&app), Mark::Idle(pattern));
+    assert!(seen.last().unwrap().0.contains("Hole 1 failed"), "{seen:?}");
+    for (status, _) in seen { assert!(!status.contains("nothing while"), "{status}"); }
+}
