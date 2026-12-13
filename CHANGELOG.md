@@ -109,16 +109,22 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   and the status table's oracle, which treats the mark as it treats "(suppressed)", names
   a repeat with nothing to repeat that is not marked so, and takes "idle" from the model, so
   a live row whose caption reads "(X is suppressed)" by a fault is caught.
-- The one rule is held by a table generated from three lists read from the sources: the
-  commands (`Command`, 40 variants), the panel's boxes and buttons that are not commands
-  (`property_actions`) and the typed fields (`Field`, left by Return, Blur and Escape). Each
-  entry that can leave a repeat idle (Undo, Redo, Suppress on and off, Linear Pattern,
-  Circular Pattern, Mirror, Roll Forward, Duplicate, Whole body) is driven on a Hole, a
-  Linear Pattern of it and a Mirror of that, each off in turn, and the bar names exactly the
-  rows the model says are newly idle; each that cannot is driven in its group's cell, with
-  the Hole off, and adds nothing; each not driven is listed with the reason. A command, box
-  or field added to its list without a place fails the table. Cells beside it: a Mirror
-  (Right plane), a Linear Pattern and a Circular Pattern (Y axis) made on a Hole that is off
+- The receipt follows the marks as soon as they appear. Roll back before a suppressed
+  Hole 1, then add a Sphere. The bar now says "Added Sphere 1. Linear Pattern 1 and
+  Mirror 1 repeat nothing while Hole 1 is suppressed". Selecting another part also
+  ends the rollback and names the repeats straight away. The next edit gets its own
+  receipt.
+- The receipt table uses the commands (`Command`), the panel controls in
+  `property_actions` and the typed fields (`Field`, left by Return, Blur and Escape).
+  It starts with each of the Hole, its Linear Pattern and the Pattern's Mirror off in
+  turn, with the whole part shown or rolled back before the Hole or before the Pattern.
+  For each entry it drives, the table compares the tree's idle marks before and after
+  the action and checks that the bar names exactly the new ones. It lists the entries
+  it cannot drive and why. The inventory checks command and field variants and the
+  widget names used directly in `ids!` calls in `property_actions`, including calls
+  split by spaces, comments or line breaks.
+- Other cells cover a Mirror (Right plane), a Linear Pattern and a Circular Pattern
+  (Y axis) made on a Hole that is off
   ("Created Circular Pattern 1. Circular Pattern 1 repeats nothing while Hole 1 is
   suppressed", the part 64000 mm3), a Mirror of an idle Pattern, and a Mirror of the link's
   Cut 1 off, with no advice to change the plane; a file opened, a document from Recent and a

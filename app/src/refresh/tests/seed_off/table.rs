@@ -304,11 +304,68 @@ fn variants(source: &str, opening: &str) -> Vec<String> {
         .map(|l| l.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap().to_owned()).collect()
 }
 
-/// The widget names `property_actions` reads.
+/// The same source reader as the app's other guards blanks strings and
+/// comments. Tokenize identifiers and punctuation so even a comment or a
+/// line break between any two tokens of ids ! ( name ) makes no difference.
 fn boxes_read(source: &str) -> Vec<String> {
-    let start = source.find("fn property_actions").unwrap();
-    let body = &source[start..start + source[start..].find("fn file_dialog_actions").unwrap()];
-    body.split("ids!(").skip(1).map(|s| s[..s.find(')').unwrap()].to_owned()).collect()
+    let code = crate::tests::code_alone(source);
+    let mut tokens = Vec::new();
+    let mut rest = code.trim_start();
+    while let Some(c) = rest.chars().next() {
+        // The reader keeps character literals. A quoted brace is not a delimiter.
+        if rest.starts_with("'{'") || rest.starts_with("'}'") {
+            rest = rest[3..].trim_start();
+            continue;
+        }
+        let word = |ch: char| ch == '_' || ch.is_alphanumeric();
+        let len = if word(c) { rest.find(|ch| !word(ch)).unwrap_or(rest.len()) }
+            else { c.len_utf8() };
+        tokens.push(&rest[..len]);
+        rest = rest[len..].trim_start();
+    }
+    let start = tokens.windows(2).position(|pair| pair == ["fn", "property_actions"]).unwrap();
+    let mut body = tokens[start..].iter().copied().skip_while(|t| *t != "{").peekable();
+    let mut depth = 0;
+    let mut names = Vec::new();
+    while let Some(token) = body.next() {
+        match token {
+            "{" => depth += 1,
+            "}" => {
+                depth -= 1;
+                if depth == 0 { return names; }
+            }
+            "ids" if body.peek() == Some(&"!") => {
+                body.next();
+                let close = match body.next() {
+                    Some("(") => ")", Some("[") => "]", Some("{") => "}",
+                    _ => panic!("unknown ids! delimiter"),
+                };
+                names.push(body.next().unwrap().to_owned());
+                assert_eq!(body.next(), Some(close), "inventory expects one widget name per ids!");
+            }
+            _ => {}
+        }
+    }
+    panic!("no end of property_actions")
+}
+
+#[test]
+fn box_inventory_uses_tokens() {
+    let source = r#"
+        fn property_actions() {
+            let _ = '}';
+            ids!(plain);
+            ids! (review_probe);
+            ids /* gap */ ! (
+                spaced
+            );
+            if enabled { ids! [square]; ids! {brace}; }
+            // ids!(comment)
+            let _ = "ids!(string)";
+        }
+        fn file_dialog_actions() { ids!(outside); }
+    "#;
+    assert_eq!(boxes_read(source), ["plain", "review_probe", "spaced", "square", "brace"]);
 }
 
 /// seed1, round 3, item 1: every entry of the three lists has a place, read from the sources;

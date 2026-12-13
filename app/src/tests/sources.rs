@@ -45,7 +45,7 @@ pub(super) fn without_comments(text: &str) -> String {
 
 /// `text` with its comments out and the contents of its strings blanked too (the quotes stay):
 /// for a guard that reads code alone.
-pub(super) fn code_alone(text: &str) -> String {
+pub(crate) fn code_alone(text: &str) -> String {
     read(text, false)
 }
 
