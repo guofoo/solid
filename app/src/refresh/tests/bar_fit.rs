@@ -117,7 +117,7 @@ fn the_637_characters_take_three_lines_at_900_wide() {
 }
 
 #[test]
-fn a_prompt_a_tip_and_a_long_receipt_are_cut_to_three_lines_from_their_beginning() {
+fn a_prompt_of_more_than_three_lines_keeps_its_beginning_and_ends_in_an_ellipsis() {
     let (mut cx, app) = crate::tests::widget_tree_without_a_window();
     let cx = &mut cx;
     // Circular Pattern's first hover is whole at every width.
@@ -132,6 +132,12 @@ fn a_prompt_a_tip_and_a_long_receipt_are_cut_to_three_lines_from_their_beginning
     assert!(narrow.starts_with("Under the pointer: Mounting") && narrow.ends_with(STATUS_CUT), "{narrow}");
     let hover = hover.as_str();
     judge(&app, cx, hover, None, &narrow, ALONE[0].1).unwrap();
+}
+
+#[test]
+fn a_receipt_of_more_than_three_lines_keeps_its_first_words_and_ends_in_an_ellipsis() {
+    let (mut cx, app) = crate::tests::widget_tree_without_a_window();
+    let cx = &mut cx;
     // A receipt longer than three lines keeps its first words, the rows' pieces wait for their
     // rows, and the closing words are counted in the three lines.
     let receipt = format!("Renamed to {}", "Mounting ".repeat(80).trim_end());
