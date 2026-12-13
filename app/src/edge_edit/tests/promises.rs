@@ -726,12 +726,64 @@ fn said(name: &str, run: &Run) {
 
 fn holds(name: &str, run: Run) { all_hold(vec![(name.to_string(), run)]); }
 
-/// Every table of a test run to its end, then their faults together.
+/// The counts each table prints, pinned (decision N-289, review AL's tenth read: with the two
+/// clicks on a piece taken out of `Table::enter`, 524 states were no longer made and every test
+/// passed): its states, those made, those made by two clicks on a piece, and the promises and
+/// clicks carried out. A state that stops being made, or a promise that stops being carried
+/// out, fails the table; a change of the generator is a change of these lines.
+const COUNTS: [(&str, usize, usize, usize, usize); 24] = [
+    ("one and two, Fillet", 273, 155, 4, 1830),
+    ("one and two, Chamfer", 273, 155, 4, 1830),
+    ("tag42's kind, Fillet", 12, 6, 0, 18),
+    ("tag42's kind, Fillet, right", 12, 6, 0, 18),
+    ("tag42's kind, Chamfer", 12, 6, 0, 18),
+    ("tag42's kind, Chamfer, right", 12, 6, 0, 18),
+    ("the whole beside both pieces, Fillet", 66, 36, 0, 114),
+    ("the whole beside all three, Fillet", 432, 336, 0, 2376),
+    ("the whole beside both pieces, Chamfer", 66, 36, 0, 114),
+    ("the whole beside all three, Chamfer", 432, 336, 0, 2376),
+    ("tag42's kind, Left, an edge added, Fillet", 34, 27, 0, 84),
+    ("tag42's kind, Right, an edge added, Fillet", 34, 27, 0, 84),
+    ("three pieces, an edge added, Fillet", 504, 457, 16, 4917),
+    ("tag42's kind, Left, an edge added, Chamfer", 34, 27, 0, 84),
+    ("tag42's kind, Right, an edge added, Chamfer", 34, 27, 0, 84),
+    ("three pieces, an edge added, Chamfer", 504, 457, 16, 4917),
+    ("a fourth piece, Fillet", 930, 820, 0, 7501),
+    ("a fourth piece, Chamfer", 930, 820, 0, 7501),
+    ("six losses, Fillet", 534, 104, 38, 12264),
+    ("six losses, Chamfer", 534, 104, 38, 12264),
+    ("three, Fillet, a", 990, 872, 84, 10665),
+    ("three, Fillet, b", 1320, 1234, 120, 16955),
+    ("three, Chamfer, a", 990, 872, 84, 10665),
+    ("three, Chamfer, b", 1320, 1234, 120, 16955),
+];
+
+/// The pinned counts over every table: review AL's tenth read's figures (10,282 states, 8,160
+/// made, 524 of them by two clicks, 113,652 promises and clicks).
+#[test]
+fn the_pinned_counts_are_the_tenth_reads_figures() {
+    let sum = |k: usize| COUNTS.iter().map(|c| [c.1, c.2, c.3, c.4][k]).sum::<usize>();
+    assert_eq!((sum(0), sum(1), sum(2), sum(3)), (10_282, 8_160, 524, 113_652));
+    let mut names: Vec<&str> = COUNTS.iter().map(|c| c.0).collect();
+    names.sort();
+    names.dedup();
+    assert_eq!(names.len(), COUNTS.len(), "a table pinned twice");
+}
+
+/// Every table of a test run to its end, then their faults together, and each table's counts
+/// against `COUNTS`.
 fn all_hold(runs: Vec<(String, Run)>) {
     let mut faults = vec![];
     for (name, run) in &runs {
         said(name, run);
         faults.extend(run.faults.iter().map(|f| format!("{name}: {f}")));
+        let made = (run.states, run.states - run.unmade.len(), run.twice, run.promises);
+        match COUNTS.iter().find(|c| c.0 == name) {
+            Some(&(_, states, made_, twice, promises)) if (states, made_, twice, promises) == made => {}
+            Some(&(_, states, made_, twice, promises)) => faults.push(format!(
+                "{name}: {} states, {} made, {} by two clicks, {} promises; pinned {states}, {made_}, {twice}, {promises}", made.0, made.1, made.2, made.3)),
+            None => faults.push(format!("{name}: no counts pinned")),
+        }
     }
     assert!(faults.is_empty(), "{} faults:\nFAULT {}", faults.len(), faults.join("\nFAULT "));
 }
