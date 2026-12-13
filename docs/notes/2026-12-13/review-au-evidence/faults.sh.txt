@@ -1,0 +1,8 @@
+#!/bin/sh
+R=/private/tmp/claude-501/s/283008210176/scratchpad/reviewAU; B=$R/bin/au/solid-85e275a5d373a0bb; export APPDIR=$R/au/app
+F=refresh::tests::health_table::the_reviewers_findings_in_every_order
+for sw in STATUS1_OUT_TRUE_CLAIM STATUS1_OUT_EVERY_PART; do
+  $R/scripts/run.sh "f-$sw-notice" $B $sw=1 -- --exact $F
+  $R/scripts/run.sh "f-$sw-poll" $B $sw=1 AU_POLL=1 -- --exact $F
+done
+echo FAULTS-DONE

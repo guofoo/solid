@@ -102,3 +102,21 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
   `refgone2` (Codex); review AU of `testtime1`, `smalls2` round 3, review AV's second read
   of `closework1` (Opus).
+
+## State at 02:46 by the clock: review AU clean; review AV's second read not clean; review AT sent (N-273)
+
+- **`testtime1`:** review AU **clean** (`review-au-testtime1.md`, `review-au-evidence/`).
+  Before the merge, the architect's run of the app's tests outside the three status
+  modules on the branch's head `c2ba64c4` (started 02:43 in `.worktrees/v018`; its log in
+  the session folder `scratchpad/testtime1-merge/app.txt`). Green: merge, with a changelog
+  line and a sentence in the architecture file about the instrument's unstable hook.
+- **`closework1`:** review AV's second read **not clean** (`review-av-closework1-second-read.md`):
+  a receipt lost behind a held press; two cells missing; the forecast's cliff (listed, no
+  fourth fit; `meter1` after the port, in the roadmap). Round 4
+  (`closework1-codex-followup-3.txt`) is written and **not yet started**: it waits for a
+  place (resume the Codex engineer in `.worktrees/fixhist`).
+- **`seed1`:** review AT's second read sent at 02:42 (`review-at-seed1-second-read-message.md`),
+  in `.worktrees/reviewA` at `cc3b7aab`.
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2` (Codex); `smalls2` round 3, review AT's second read (Opus); the architect's run
+  of `testtime1`.

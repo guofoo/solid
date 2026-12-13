@@ -25,6 +25,8 @@ env = dict(os.environ, MAKEPAD_HIDE_WINDOWS='1', SOLID_DATA_DIR=str(RUN / 'data'
 def wait(read, accept, what):
     deadline = time.monotonic() + HANG
     while True:
+        if 'p' in globals() and p.poll() is not None:
+            raise AssertionError(f'app exited while waiting for: {what}')
         v = read()
         if accept(v):
             return v
@@ -143,6 +145,25 @@ try:
             rc('mouse', 'k=move', f'x={x}', f'y={y}', 'wait=0')
             rc('mouse', 'k=click', f'x={x}', f'y={y}', 'wait=0')
             print(f'clickn {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'pxclick':
+            rc('mouse', 'k=move', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            rc('mouse', 'k=click', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            print(f'pxclick {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'dbl':
+            rc('mouse', 'k=move', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            rc('mouse', 'k=dblclick', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            print(f'dbl {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'trace':
+            seen = []
+            def look():
+                v = status()
+                if not seen or seen[-1] != v:
+                    seen.append(v); print(f'  trace: {v}', flush=True)
+                return v
+            wait(look, lambda v: 'Solving' not in v, 'an answer (trace)')
+        elif a == 'typen':
+            rc('key', f't={w[1]}', 'wait=1')
+            print(f'typen {w[1]!r}: {status()}', flush=True)
         elif a == 'status':
             print(f'status: {status()}', flush=True)
         elif a == 'props':
