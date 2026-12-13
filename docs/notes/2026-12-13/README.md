@@ -257,3 +257,17 @@ are in `docs/DECISIONS.md` from N-266.
   and still going (1,214 tests passed in its log at 06:25, none failed).
 - **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
   second read of `smalls2` (Codex); `smalls2`'s runs, review AV's fourth read (Opus).
+
+## State at 06:39 by the clock: review AS's second read of `smalls2` not clean; `smalls2` leaves v0.34.4; the port's round 3 sent (N-283)
+
+- **`smalls2`:** review AS's second read **not clean** (`review-as-smalls2-second-read.md`,
+  `review-as-2-evidence/` with the frames). Round 4 is **written, not sent**:
+  `smalls2-round4-message.md` → the same Opus engineer in `.worktrees/tester`, when its
+  whole runs on `f631ccb7` have ended and it has handed them back (its app run: 1,215
+  passed, 4 failed; engine, model and demos were still going at 06:40). **Not in v0.34.4.**
+- **`port1`:** round 3 **sent 06:37** to its Opus engineer (`.worktrees/new/port1`).
+- **v0.34.4** = `main` (`testtime1`, `seed1`) + `closework1` and `refgone2` if the reads now
+  running are clean. To do when it is put together: the roadmap's v0.34.4 line (take
+  `smalls2` out), the changelog's known problems (a long notice cut at the bar's edge).
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2` (Codex);
+  `smalls2`'s runs, review AV's fourth read of `closework1`, `port1` round 3 (Opus).

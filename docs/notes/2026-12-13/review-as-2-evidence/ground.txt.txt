@@ -1,0 +1,30 @@
+v900-pre0 v900-pre1 changed 0 of 162602
+v900-pre0 v900-pre2 changed 0 of 162602
+v900-pre0 v900-pre3 changed 0 of 162602
+v900-pre0 v900-clear changed 157000 of 162602
+v900-pre0 v900-wheel0 changed 0 of 162602
+v900-wheel0 v900-wheel1 changed 60667 of 202312
+v900-wheel1 v900-orbit changed 181837 of 202312
+s3-rect-return-head-900 ink 1 672-681
+s3-rect-return-tag-900 ink 1 675-684
+v900-300 ink 36 0-12,19-31,38-50,57-69,76-88,96-108,115-127,134-146,153-165,172-184,192-204,211-223,230-242,249-261,268-280,288-300,307-319,326-338,345-357,364-376,384-396,403-415,422-434,441-453,460-472,480-492,499-511,518-530,537-549,556-568,576-588,595-607,614-626,633-645,652-664,672-684
+v900-pre3 ink 9 518-530,537-549,556-568,576-588,595-607,614-626,633-645,652-664,672-684
+v900-tip ground top 629 view bottom 659 overlap 30
+v900-pre2 ground top 629 view bottom 659 overlap 30
+v900-pre3 ground top 513 view bottom 659 overlap 146
+v900-clear ground top 653 view bottom 659 overlap 6
+v1320-pre0 v1320-pre1 changed 0 of 491068
+v1320-pre0 v1320-pre2 changed 0 of 491068
+v1320-pre0 v1320-pre3 changed 0 of 491068
+v1320-pre0 v1320-clear changed 483308 of 491068
+v1320-pre0 v1320-wheel0 changed 0 of 491068
+v1320-wheel0 v1320-wheel1 changed 137810 of 506152
+v1320-wheel1 v1320-orbit changed 465207 of 506152
+s3-rect-return-head-1320 ink 1 792-801
+s3-rect-return-tag-1320 ink 1 795-804
+v1320-300 ink 21 408-420,427-439,446-458,465-477,484-496,504-516,523-535,542-554,561-573,580-592,600-612,619-631,638-650,657-669,676-688,696-708,715-727,734-746,753-765,772-784,792-804
+v1320-pre3 ink 5 715-727,734-746,753-765,772-784,792-804
+v1320-tip ground top 749 view bottom 779 overlap 30
+v1320-pre2 ground top 749 view bottom 779 overlap 30
+v1320-pre3 ground top 710 view bottom 779 overlap 69
+v1320-clear ground top 773 view bottom 779 overlap 6

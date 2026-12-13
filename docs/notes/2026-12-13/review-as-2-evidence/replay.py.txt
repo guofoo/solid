@@ -1,0 +1,34 @@
+from drive import *
+def hover(w):
+ row(w,'Hole 1');w.press('Circular Pattern');w.rc('move x=650 y=490 wait=1');both(w,'hover');size(w,640,700);w.snap('hover640')
+def longcase(w):
+ size(w,2550,1020);row(w,'Sketch 4');ready(w);w.snap('full');size(w);both(w,'long')
+def count(w):
+ row(w,'Linear Pattern 1')
+ for k in [5,9]:
+  w.field(3,k);w.wait(f'Copy {k} lands');ready(w);both(w,'count'+str(k))
+ w.field(0,'West wing. Inner holes beyond mounting slots');both(w,'name')
+ row(w,'Plane 1');both(w,'west');size(w,640,700);w.snap('west640')
+def rename(n):
+ def test(w):
+  row(w,n)
+  if n.startswith('Linear'):w.field(3,4);w.wait('4 of 4')
+  for i,exit in enumerate(['ReturnKey','Tab','click','row']):
+   size(w,*( (1320,820) if i%2==0 else (900,700)))
+   w.field(0,['Corner holes','Upper holes','Outer holes','Bottom holes'][i],False)
+   if exit=='row':row(w,'Sketch 1')
+   elif exit=='click':w.click(1100,185)
+   else:w.key(exit)
+   w.rc('settled');w.snap(n.split()[0]+exit)
+ return test
+def plane(w):row(w,'Plane 1');w.key('Delete');both(w,'del-'+w.name);w.key('Escape')
+def number(w):
+ for k in ['Cylinder','Box']:
+  w.press(k);w.field(1,'12.34567');w.snap(k+'-ok');w.field(1,'-1');both(w,k+'-no');w.key('Escape')
+def finish(w):
+ if w.name in ('near','cham'):w.wait('Showing Mirror 1')
+ row(w,'Chamfer 1' if 'cham' in w.name else 'Fillet 1')
+ if w.name=='s7-fillet':w.wait('19598.262')
+ ready(w);both(w,w.name)
+make('cham','cham4',lambda a:a[-1]['chamfer'].update(size=4.))
+series([('hub',hover),('reverse',longcase),('s4-twofail',count),('normal',rename('Hole 1')),('s4-twofail',rename('Linear Pattern 1')),('b-flange',rename('Circular Pattern 1'))]+[(n,plane) for n in ['twins','s4-twofail','plain']]+[('check-num',number)]+[(n,finish) for n in ['s7-fillet','near','cham','cham4']])

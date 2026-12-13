@@ -1,0 +1,65 @@
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.60s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 4 tests
+test refresh::tests::seed_off::the_link_with_its_cut_suppressed_names_cut_1_on_its_mirror ... FAILED
+test refresh::tests::seed_off::the_shaft_with_its_hole_suppressed_names_hole_1_on_its_pattern ... FAILED
+test refresh::tests::seed_off::the_flange_with_its_hole_suppressed_names_hole_1_on_its_pattern ... FAILED
+test refresh::tests::seed_off::a_repeat_with_nothing_to_repeat_names_the_row_off_and_claims_no_cut ... FAILED
+
+failures:
+
+---- refresh::tests::seed_off::the_link_with_its_cut_suppressed_names_cut_1_on_its_mirror stdout ----
+[bar-longest] 14 chars, 1 lines at 1320: Selected Cut 1
+[bar-longest] 16 chars, 1 lines at 1320: Cut 1 suppressed
+[bar-longest] 54 chars, 1 lines at 1320: Cut 1 suppressed. Mirror 1 repeats nothing while it is
+
+thread 'refresh::tests::seed_off::the_link_with_its_cut_suppressed_names_cut_1_on_its_mirror' (186166742) panicked at app/src/refresh/tests/seed_off.rs:308:5:
+assertion `left == right` failed
+  left: "The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until Cut 1 is enabled."
+ right: "The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until Cut 1 is enabled"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- refresh::tests::seed_off::the_shaft_with_its_hole_suppressed_names_hole_1_on_its_pattern stdout ----
+[bar-longest] 63 chars, 1 lines at 1320: Hole 1 suppressed. Linear Pattern 1 repeats nothing while it is
+
+thread 'refresh::tests::seed_off::the_shaft_with_its_hole_suppressed_names_hole_1_on_its_pattern' (186166743) panicked at app/src/refresh/tests/seed_off.rs:308:5:
+assertion `left == right` failed
+  left: "The repeated feature, Hole 1, is suppressed: Linear Pattern 1 makes nothing until Hole 1 is enabled."
+ right: "The repeated feature, Hole 1, is suppressed: Linear Pattern 1 makes nothing until Hole 1 is enabled"
+
+---- refresh::tests::seed_off::the_flange_with_its_hole_suppressed_names_hole_1_on_its_pattern stdout ----
+[bar-longest] 65 chars, 1 lines at 1320: Hole 1 suppressed. Circular Pattern 1 repeats nothing while it is
+
+thread 'refresh::tests::seed_off::the_flange_with_its_hole_suppressed_names_hole_1_on_its_pattern' (186166741) panicked at app/src/refresh/tests/seed_off.rs:308:5:
+assertion `left == right` failed
+  left: "The repeated feature, Hole 1, is suppressed: Circular Pattern 1 makes nothing until Hole 1 is enabled."
+ right: "The repeated feature, Hole 1, is suppressed: Circular Pattern 1 makes nothing until Hole 1 is enabled"
+
+---- refresh::tests::seed_off::a_repeat_with_nothing_to_repeat_names_the_row_off_and_claims_no_cut stdout ----
+[bar-longest] 67 chars, 1 lines at 1320: Hole 1 suppressed. Mirror 1 and Mirror 2 repeat nothing while it is
+
+thread 'refresh::tests::seed_off::a_repeat_with_nothing_to_repeat_names_the_row_off_and_claims_no_cut' (186166740) panicked at app/src/refresh/tests/seed_off.rs:157:9:
+assertion `left == right` failed: Hole 1 off: Mirror 1's panel
+  left: "The repeated feature, Hole 1, is suppressed: Mirror 1 makes nothing until Hole 1 is enabled."
+ right: "The repeated feature, Hole 1, is suppressed: Mirror 1 makes nothing until Hole 1 is enabled"
+
+
+failures:
+    refresh::tests::seed_off::a_repeat_with_nothing_to_repeat_names_the_row_off_and_claims_no_cut
+    refresh::tests::seed_off::the_flange_with_its_hole_suppressed_names_hole_1_on_its_pattern
+    refresh::tests::seed_off::the_link_with_its_cut_suppressed_names_cut_1_on_its_mirror
+    refresh::tests::seed_off::the_shaft_with_its_hole_suppressed_names_hole_1_on_its_pattern
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 1217 filtered out; finished in 38.01s
+
+error: test failed, to rerun pass `-p solid --bin solid`
