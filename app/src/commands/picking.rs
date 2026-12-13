@@ -69,7 +69,7 @@ impl FeaturePicker {
         match self {
             Self::Finish(Finish::Fillet) => "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.",
             Self::Finish(Finish::Chamfer) => "Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.",
-            Self::Finish(Finish::SketchOnFace) => "Click a flat face of a part of its own or a plane to start a sketch.",
+            Self::Finish(Finish::SketchOnFace) => "Click a flat face or a plane to start a sketch on it.",
             Self::Finish(Finish::Shell) => "Pick flat faces to leave open on one body. Press Return or Apply.",
             Self::Pattern(PatternTool::Mirror) => "Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.",
             Self::Pattern(PatternTool::Linear) => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",

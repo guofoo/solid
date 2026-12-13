@@ -4,7 +4,7 @@ use crate::tests::{temp_place::TempPlace, wait_for_file, widget_tree_without_a_w
 use solid_model::{PlaneSupport, ReferencePlane};
 
 const PRESS: Command = Command::Finish(Finish::SketchOnFace);
-const CUE: &str = "Click a flat face of a part of its own or a plane to start a sketch.";
+const CUE: &str = "Click a flat face or a plane to start a sketch on it.";
 const NEED: &str = "To sketch on a face, pick a flat face of a part of its own";
 const CANCEL: &str = "Sketch on Face cancelled";
 
