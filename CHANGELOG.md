@@ -109,7 +109,9 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   and the status table's oracle, which treats the mark as it treats "(suppressed)", names
   a repeat with nothing to repeat that is not marked so, and takes "idle" from the model, so
   a live row whose caption reads "(X is suppressed)" by a fault is caught.
-- The receipt follows the marks as soon as they appear. Roll back before a suppressed
+- The receipt names repeats that became idle in the document. A check or failure
+  can temporarily cover the mark on a row. When the mark returns, the bar stays
+  silent about it. Roll back before a suppressed
   Hole 1, then add a Sphere. The bar now says "Added Sphere 1. Linear Pattern 1 and
   Mirror 1 repeat nothing while Hole 1 is suppressed". Selecting another part also
   ends the rollback and names the repeats straight away. The next edit gets its own

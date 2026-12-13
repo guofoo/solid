@@ -1,7 +1,8 @@
 //! What the window shows: the status line, the scene, the tree, the panels and the title.
 
 use super::*;
-use crate::combine::tree::{Mark, MarkedRow};
+#[cfg(test)]
+use crate::combine::tree::Mark;
 
 /// Join complete status messages. Keep the punctuation a worker already supplied.
 pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
@@ -23,6 +24,17 @@ pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     let name = path.as_ref().and_then(|p| p.file_name())
         .map(|n| n.to_string_lossy()).unwrap_or("Untitled".into());
     format!("{name}{} - Solid", if modified { " *" } else { "" })
+}
+
+/// N-264. Only the document and the position of the rollback bar determine
+/// which feature repeats have nothing to repeat. A repeat switched off itself
+/// is out of play too (repeats_nothing_for only asks about its inputs).
+fn idle_repeats(doc: &Document, rollback: Option<ItemId>) -> Vec<(ItemId, ItemId)> {
+    let rolled = rollback.map(|id| doc.rolled_back_rows(id)).unwrap_or_default();
+    doc.tree_order().into_iter().filter_map(|id| {
+        if rolled.contains(&id) || doc.item(id)?.suppressed { return None; }
+        doc.repeats_nothing_for(id).map(|off| (id, off))
+    }).collect()
 }
 
 impl App {
@@ -185,32 +197,24 @@ impl App {
     /// The one rule of seed1 (N-242): at every refresh after an edit, each feature repeat that
     /// repeats nothing now and did not before (or was not there) is named after what the edit
     /// itself said, whatever the command. One idle before and still idle is not said again.
-    fn say_newly_idle(&mut self, cx: &mut Cx, marks: &[MarkedRow]) {
-        let now: Vec<_> = marks.iter().filter_map(|row| match row.mark {
-            Mark::Idle(off) => Some((row.id, off)),
-            _ => None,
-        }).collect();
+    fn say_newly_idle(&mut self, cx: &mut Cx) {
+        let now = idle_repeats(&self.s.doc, self.s.rollback);
         let Some(previous) = self.s.idle_seen.replace(now) else { return };
         let now = self.s.idle_seen.as_deref().unwrap();
+        // Worker replies leave this set unchanged. Keep the sentence on the
+        // receipt even when the worker replaces its count or health report.
         if previous == now { return; }
-        // Keep the pre-edit marks on the first change. Subsequent worker
-        // answers update the same addition, even across a temporary failure.
         let receipt = self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision());
+        let subject = receipt.as_ref().and_then(|edit| edit.holds.own);
+        let Some(words) = self.s.idle_receipt(&previous, now, subject) else { return };
         if let Some(edit) = receipt {
-            let before = edit.idle_before.get_or_insert(previous);
-            let words = self.s.idle_receipt(before, now, edit.holds.own);
-            if edit.idle_words != words {
-                edit.idle_words = words;
-                self.show_edit_status(cx);
-            }
-        } else if let Some(words) = self.s.idle_receipt(&previous, now, None) {
-            // An edit without its own words still gets a receipt.
+            edit.idle_words = Some(words);
+        } else {
             let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), true, Default::default());
-            edit.idle_before = Some(previous);
             edit.idle_words = Some(words);
             self.edit_status = Some(edit);
-            self.show_edit_status(cx);
         }
+        self.show_edit_status(cx);
     }
 
     pub(crate) fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
@@ -424,20 +428,25 @@ impl App {
         }
     }
 
-    /// Selection upkeep may end a rollback and preparing a build may retire a failure.
-    /// Read only the marks actually published, including when a worker replaces the rows
-    /// without refreshing the document (N-255).
+    /// Selection upkeep can end a rollback. Take the set here, after that
+    /// upkeep, on every path that hands rows to the window (N-255, N-264).
     pub(crate) fn show_tree(&mut self, cx: &mut Cx) {
-        let marks = self.s.marked_rows();
-        self.say_newly_idle(cx, &marks);
-        let rows = self.s.rows_for_marks(&marks);
+        self.say_newly_idle(cx);
+        let rows = self.s.tree_rows();
         #[cfg(test)]
         {
-            let mut shown = Vec::new();
-            for row in &rows {
-                if let Mark::Idle(off) = row.mark { shown.push((row.id, off)); }
+            let idle = idle_repeats(&self.s.doc, self.s.rollback);
+            assert_eq!(self.s.idle_seen.as_ref(), Some(&idle), "idle repeats at the window");
+            let mut unseen: std::collections::HashMap<_, _> = idle.into_iter().collect();
+            for row in rows.iter().filter(|row| !row.heading) {
+                let off = unseen.remove(&row.id);
+                match row.mark {
+                    Mark::Idle(cause) => assert_eq!(off, Some(cause), "{}", row.name),
+                    Mark::Checking | Mark::Waiting(_) | Mark::Failed => {}
+                    _ => assert_eq!(off, None, "missing idle mark on {}", row.name),
+                }
             }
-            assert_eq!(self.s.idle_seen.as_ref(), Some(&shown), "idle marks at the window");
+            assert!(unseen.is_empty(), "idle rows missing from tree: {unseen:?}");
         }
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, rows);
     }

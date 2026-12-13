@@ -742,3 +742,5 @@ fn seed_names_are_not_marks() {
     }
     println!("{cells} seed-name checks");
 }
+
+mod checking;

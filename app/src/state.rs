@@ -218,8 +218,8 @@ pub(crate) struct State {
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
     pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
-    /// The feature repeats that repeated nothing, with the row each named, when the tree was
-    /// last shown (N-242, N-255). None until the first tree of this document.
+    /// The idle repeats and their causes under the last rollback position shown,
+    /// even when a failure hides a mark (N-264). None until the first tree of this document.
     pub(crate) idle_seen: Option<Vec<(ItemId, ItemId)>>,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
     pub(crate) bodies: HashMap<ItemId, BuiltBody>,

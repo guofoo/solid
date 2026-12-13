@@ -460,9 +460,8 @@ pub(crate) struct EditStatus {
     /// The document's revision when the receipt was written.
     pub(crate) revision: u64,
     pub(crate) answer: String,
-    /// A worker can hide an idle mark while checking a failed input and
-    /// restore it on the next take. Compare with the start of this receipt.
-    pub(crate) idle_before: Option<Vec<(ItemId, ItemId)>>,
+    /// The edit's addition about newly idle repeats survives a worker
+    /// replacing the receipt's own words.
     pub(crate) idle_words: Option<String>,
     /// The receipt is an edit's (or Save's, Undo's, Redo's): it was written before the display
     /// had drawn its revision, or stands for that revision whatever the display has drawn.
@@ -480,7 +479,7 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, edit, holds, idle_before: None, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
+        Self { revision, answer, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }
