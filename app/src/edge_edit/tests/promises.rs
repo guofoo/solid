@@ -5,9 +5,15 @@ use crate::fields::{show_number, show_within};
 
 /// The kinds of stored pick the block gives: the whole top front edge (saved without ends, the
 /// one edge between its two faces when picked), each of its three pieces by its ends, and the
-/// rim of a hole since deleted (gone).
+/// rim of a hole since deleted (gone); and a second edge that has split (N-270), the whole
+/// bottom front edge, cut by the same circles, with its left piece by its ends.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-enum Kind { Whole, Left, Middle, Right, Rim }
+enum Kind { Whole, Left, Middle, Right, Rim, Bottom, BottomLeft }
+
+impl Kind {
+    /// A whole edge saved without ends, which the block splits.
+    fn whole(self) -> bool { matches!(self, Kind::Whole | Kind::Bottom) }
+}
 
 /// The block, its body before the feature drawn exactly, and each kind of pick it gives with
 /// the point it is stored at and the hand length of its edge (none for the whole, which has
@@ -46,16 +52,23 @@ fn block(app: &mut App, three: bool) -> Block {
     if three {
         let rim_at = [5., 8., 20.];
         picks.push((Kind::Rim, rim_at, name_at(app, rim_at)));
+        let bottom_at = [0., -20., 0.];
+        let bottom = name_at(app, bottom_at);
+        assert!(bottom.ends.is_empty(), "the whole bottom edge is saved without ends");
+        picks.push((Kind::Bottom, bottom_at, bottom));
         app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [-27., -20.], radius: 5. }).unwrap();
         let left_at = [-41., -20., 20.];
         picks.push((Kind::Left, left_at, name_at(app, left_at)));
+        let bottom_left_at = [-41., -20., 0.];
+        picks.push((Kind::BottomLeft, bottom_left_at, name_at(app, bottom_left_at)));
         app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [10., -20.], radius: 5. }).unwrap();
         let (middle_at, right_at) = ([-8.5, -20., 20.], [32.5, -20., 20.]);
         picks.push((Kind::Middle, middle_at, name_at(app, middle_at)));
         picks.push((Kind::Right, right_at, name_at(app, right_at)));
         let (hole, _) = circle_of(&app.s.doc, s2, [0., 8.]);
         app.s.doc.sketch_remove_curve(s2, hole).unwrap();
-        hand = vec![(left_at, 18.), (middle_at, 27.), (right_at, 35.)];
+        hand = vec![(left_at, 18.), (middle_at, 27.), (right_at, 35.),
+            (bottom_left_at, 18.), ([-8.5, -20., 0.], 27.), ([32.5, -20., 0.], 35.)];
     } else {
         app.s.doc.sketch_add(s2, solid_engine::Outline::Circle { center: [10., -20.], radius: 5. }).unwrap();
         let (left_at, right_at) = ([-22.5, -20., 20.], [32.5, -20., 20.]);
@@ -71,10 +84,11 @@ fn block(app: &mut App, three: bool) -> Block {
     Block { cut, mesh, saved: picks, hand }
 }
 
-/// One state of the table: the stored set, in its order, and the places in it (ascending) of
-/// the picks this edit has already taken away.
+/// One state of the table: the stored set, in its order, the places in it (ascending) of the
+/// picks this edit has already taken away, and whether the first split pick has already been
+/// answered by a click on its first piece (N-270).
 #[derive(Clone, Debug)]
-struct State { set: Vec<Kind>, away: Vec<usize> }
+struct State { set: Vec<Kind>, away: Vec<usize>, answered: bool }
 
 /// Every ordered set of one, two and three of `kinds`, each with nothing, each one and each two
 /// of its picks taken away.
@@ -96,7 +110,8 @@ fn states(kinds: &[Kind], sizes: &[usize]) -> Vec<State> {
             let mut aways = vec![vec![]];
             aways.extend((0..k).map(|i| vec![i]));
             for i in 0..k { for j in i + 1..k { aways.push(vec![i, j]); } }
-            all.extend(aways.into_iter().map(|away| State { set: set.clone(), away }));
+            all.extend(aways.into_iter().map(|away| State { set: set.clone(), away, answered: false }));
+            all.push(State { set: set.clone(), away: vec![], answered: true });
         }
     }
     all
@@ -124,6 +139,8 @@ struct Table<'a> {
     promises: usize,
     /// The picks this copy took away by a click, with the edge each was lit as.
     taken: Vec<(Kind, u32)>,
+    /// The piece whose click answered the first split pick in this state, if one did.
+    answered: Option<u32>,
 }
 
 impl Table<'_> {
@@ -155,6 +172,7 @@ impl Table<'_> {
         self.app.command(&mut self.cx, Command::EditEdges);
         if self.app.s.edge_edit.is_none() { return Err(format!("Edges did not start: {}", self.status())); }
         self.taken.clear();
+        self.answered = None;
         for &place in &state.away {
             let kind = state.set[place];
             let name = self.block.saved.iter().find(|p| p.0 == kind).unwrap().2.clone();
@@ -172,6 +190,16 @@ impl Table<'_> {
             let said = { let hit = self.hit(e); self.app.command(&mut self.cx, Command::Part(Some(hit), false)); self.status() };
             if !said.starts_with("Took away ") { return Err(format!("taking {kind:?} away is refused: {said:?}")); }
             self.taken.push((kind, e));
+        }
+        if state.answered {
+            let Some((_, pieces)) = self.edit().lost_places().into_iter().find(|(_, p)| !p.is_empty()) else {
+                return Err("no pick has split, so none is answered by a click".into());
+            };
+            let hit = self.hit(pieces[0]);
+            self.answered = Some(pieces[0]);
+            self.app.command(&mut self.cx, Command::Part(Some(hit), false));
+            let said = self.status();
+            if !said.contains("It takes the place of the edge that had split") { return Err(format!("the first split pick's first piece: {said:?}")); }
         }
         Ok(())
     }
@@ -205,8 +233,13 @@ impl Table<'_> {
     /// One state: what the status says, and every promise it makes carried out on copies.
     fn state(&mut self, state: &State) {
         let tool = if self.round { "Fillet" } else { "Chamfer" };
-        let cell = format!("{tool}, {:?}, {:?} taken away", state.set, state.away.iter().map(|&i| state.set[i]).collect::<Vec<_>>());
+        let cell = format!("{tool}, {:?}, {:?} taken away{}", state.set, state.away.iter().map(|&i| state.set[i]).collect::<Vec<_>>(),
+            if state.answered { ", the first split pick answered by a click" } else { "" });
         if let Err(what) = self.enter(state) { eprintln!("{cell}: cannot be made by a click: {what}"); return; }
+        if state.answered {
+            // The click that answered the first split pick left its piece lit: the hint names it.
+            if let Some(e) = self.answered { self.hint_names(&cell, e); }
+        }
         let said = self.status();
         eprintln!("{cell}: {said}");
         let edit = self.edit();
@@ -230,7 +263,7 @@ impl Table<'_> {
                 self.promises += 1;
                 // A piece this edit took away, picked by its own ends, is put back as it was
                 // stored (the behaviour, not the answer: N-238's exception).
-                if self.taken.iter().any(|&(k, e)| e == piece && k != Kind::Whole) && !receipt.contains(" Put back in ") {
+                if self.taken.iter().any(|&(k, e)| e == piece && !k.whole()) && !receipt.contains(" Put back in ") {
                     self.faults.push(format!("{cell}: the piece taken away by its own name is not put back: {receipt:?}"));
                 }
                 let expected: Vec<Option<PickName>> = match &answer {
@@ -355,7 +388,7 @@ fn table(round: bool, three: bool, kinds: &[Kind], sizes: &[usize], first: Optio
     let block = block(&mut app, three);
     let mut states = states(kinds, sizes);
     if let Some(first) = first { states.retain(|s| first.contains(&s.set[0])); }
-    let mut t = Table { cx, app, block: &block, row: ItemId::default(), round, faults: vec![], promises: 0, taken: vec![] };
+    let mut t = Table { cx, app, block: &block, row: ItemId::default(), round, faults: vec![], promises: 0, taken: vec![], answered: None };
     let mut made = 0;
     for state in &states {
         // The row as the state stores it, made anew.
@@ -381,11 +414,12 @@ fn holds(name: &str, (states, promises, faults): (usize, usize, Vec<String>)) {
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
 
-const THREE: [Kind; 5] = [Kind::Whole, Kind::Left, Kind::Middle, Kind::Right, Kind::Rim];
+const THREE: [Kind; 7] = [Kind::Whole, Kind::Left, Kind::Middle, Kind::Right, Kind::Rim, Kind::Bottom, Kind::BottomLeft];
 
 /// What Edges says before a click, asked of the click's own decision (N-267), held by every
 /// state of review AL's block (a 100 mm front edge cut into 18, 27 and 35 mm, the whole name
-/// without ends, each piece by its ends, a rim whose hole is deleted), stored sets of one, two
+/// without ends, each piece by its ends, a rim whose hole is deleted; and the bottom front
+/// edge, cut by the same circles, its whole name and its left piece: N-270), stored sets of one, two
 /// and three of them in every order, with nothing, each one and each two taken away, for a
 /// Fillet and a Chamfer; and `tag42`'s two pieces (a whole name beside a piece) in both stored
 /// orders. Each state: every clause of the closing sentence present exactly when its fact
@@ -407,20 +441,20 @@ fn every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks() {
 
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a() {
-    holds("three, Fillet, a", table(true, true, &THREE, &[3], Some(&[Kind::Whole, Kind::Left])));
+    holds("three, Fillet, a", table(true, true, &THREE, &[3], Some(&[Kind::Whole, Kind::Left, Kind::Bottom])));
 }
 
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b() {
-    holds("three, Fillet, b", table(true, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim])));
+    holds("three, Fillet, b", table(true, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim, Kind::BottomLeft])));
 }
 
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a() {
-    holds("three, Chamfer, a", table(false, true, &THREE, &[3], Some(&[Kind::Whole, Kind::Left])));
+    holds("three, Chamfer, a", table(false, true, &THREE, &[3], Some(&[Kind::Whole, Kind::Left, Kind::Bottom])));
 }
 
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b() {
-    holds("three, Chamfer, b", table(false, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim])));
+    holds("three, Chamfer, b", table(false, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim, Kind::BottomLeft])));
 }
