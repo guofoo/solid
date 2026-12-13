@@ -133,3 +133,23 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
   `refgone2`, `closework1` round 4 (Codex); `smalls2` round 3, review AT's second read of
   `seed1` (Opus).
+
+## State at 03:45 by the clock: `seed1` merged; review AL's eighth read not clean, a fresh engineer on `refgone2`; `testtime1` stage 3 started (N-275)
+
+- **`seed1`:** review AT's second read **clean** (`review-at-seed1-second-read.md`,
+  `review-at-2-evidence/`). Merged into `main` as `8cc26bf1` after the architect's run on
+  the trial merge (`seed1-merge-run-by-the-architect.txt`: 1,142 and 7 passed). N-242's
+  order (after `smalls2`) dropped. `main`'s code is now `a8d0d7cd` + `testtime1` + `seed1`.
+- **`refgone2`:** review AL's eighth read **not clean** (`review-al-refgone2-eighth-read.md`,
+  `review-al-8-evidence/`): "Took away" leaves the edge rounded, "Put back" leaves it dark
+  (both older than the branch), a sign lost from a stored description (round 8). Round 9 by
+  a **fresh Opus engineer** (`refgone2-round9-brief.md`), started 03:45 in
+  `.worktrees/refgone2`. Then review AL's ninth read (the same Codex session, `.worktrees/audit`
+  moved to the new head). The ninth read is the last before v0.34.4 is put together.
+- **`testtime1`:** stage 3 started 03:28 (Codex, `.worktrees/v018`,
+  `testtime1-codex-followup-3.txt`).
+- **Every branch still out merges `main` before its own merge** (it now holds `testtime1`'s
+  wait and `seed1`): `smalls2` (conflicts: the changelog, `sketch_tools/relations.rs`),
+  `closework1` (with `seed1`: `app/src/tests.rs`), `refgone2` and `port1` (the changelog).
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 4, `testtime1`
+  stage 3 (Codex); `smalls2` round 3 (waiting on a run of its own), `refgone2` round 9 (Opus).

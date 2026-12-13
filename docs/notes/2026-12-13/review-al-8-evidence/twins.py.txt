@@ -1,0 +1,17 @@
+from armui import *
+def toggle(w,k):
+ w.row('Cut '+str(k))
+ print(w.rc('ui','act','q=role=check_box name="Suppressed"','toggle','wait=1'))
+ w.snap('on'+str(k));w.save('on'+str(k))
+def tag(w):
+ w.snap('first');w.volume('working');w.save('before')
+ toggle(w,1);do(w,'x','ac')
+def operate(w,q):
+ w.snap('opened')
+ toggle(w,2)
+ do(w,'x',q)
+binary('head')
+for q in ['tt','tcc','tca','tae','ttac']:
+ exercise('switch-head-'+q,p/'tag-switch.solid',case,lambda w:operate(w,q))
+binary('tag')
+exercise('recheck-tag',p/'tag-switch-before.solid',case,tag)

@@ -1,0 +1,45 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.13s
+     Running tests/refgone.rs (target/release/build/solid-model/de03ad3915ef9a1d/out/refgone-de03ad3915ef9a1d)
+
+running 1 test
+said once: refgone, Chamfer 1's failure
+said once: a lost edge
+said once: old-after: Edges
+said once: a lost edge
+said once: "the edge between the top of Box 1 and the wall of Hole 1": the notice
+said once: a lost edge
+said once: "edge at Box 1 top / Hole 1 wall": the notice
+said once: a lost edge
+said once: "The edge": the notice
+said once: a lost edge
+said once: "Box 1": the notice
+said once: a lost edge
+said once: "": the notice
+old-after: [("Chamfer 1", "Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.")]; "Chamfer 1: 1 edge, 1 lost. The the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies"
+
+thread 'stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges' (182629531) panicked at crates/model/tests/refgone.rs:1740:5:
+11 faults:
+old-after: Edges says "Chamfer 1: 1 edge, 1 lost. The the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies", not "Chamfer 1: 1 edge, 1 lost. The edge saved as \"the edge between the top of Box 1 and the wall of Hole 1 (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies"
+"the edge between the top of Box 1 and the wall of Hole 1": lost, "The the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone", not "The edge saved as \"the edge between the top of Box 1 and the wall of Hole 1 (owner removed)\" is gone"
+"the edge between the top of Box 1 and the wall of Hole 1": the notice ["The the edge between the top of Box 1 and the wall of Hole 1 (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"], not ["The edge saved as \"the edge between the top of Box 1 and the wall of Hole 1 (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"]
+"edge at Box 1 top / Hole 1 wall": lost, "The edge at Box 1 top / Hole 1 wall (owner removed) is gone", not "The edge saved as \"edge at Box 1 top / Hole 1 wall (owner removed)\" is gone"
+"edge at Box 1 top / Hole 1 wall": the notice ["The edge at Box 1 top / Hole 1 wall (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"], not ["The edge saved as \"edge at Box 1 top / Hole 1 wall (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"]
+"The edge": lost, "The The edge (owner removed) is gone", not "The edge saved as \"The edge (owner removed)\" is gone"
+"The edge": the notice ["The The edge (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"], not ["The edge saved as \"The edge (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"]
+"Box 1": lost, "The Box 1 (owner removed) is gone", not "The edge saved as \"Box 1 (owner removed)\" is gone"
+"Box 1": the notice ["The Box 1 (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"], not ["The edge saved as \"Box 1 (owner removed)\" no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"]
+"": lost, "The the edge saved with no description (owner removed) is gone", not "The edge saved with no description (owner removed) is gone"
+"": the notice ["The the edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"], not ["The edge saved with no description (owner removed) no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges ... FAILED
+
+failures:
+
+failures:
+    stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `-p solid-model --test refgone`

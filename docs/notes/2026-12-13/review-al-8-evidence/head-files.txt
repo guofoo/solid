@@ -1,0 +1,32 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.00s
+     Running tests/sketch_file_roundtrip.rs (target/release/build/solid-model/6600bfc4d4c5dbec/out/sketch_file_roundtrip-6600bfc4d4c5dbec)
+
+running 1 test
+moving cell crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_plain_fixed_Ordinary.solid: largest move 1.7763568394002505e-13
+moving cell crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_plain_free_Ordinary.solid: largest move 5.398348434937361e-12
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_fixed_Ordinary.solid item 1 keeps its first pose (NotConverged)
+moving cell crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_fixed_Ordinary.solid: largest move 8.524736472281802e-12
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_free_Ordinary.solid item 1 keeps its first pose (NotConverged)
+moving cell crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_free_Ordinary.solid: largest move 8.524736472281802e-12
+moving cell crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_plain_free_Ordinary.solid: largest move 5.632827537738194e-12
+moving cell crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_tangent_fixed_Ordinary.solid: largest move 9.043059634450401e-10
+moving cell crates/model/tests/fixtures/opens-as-main/cells/CircleCircle_None_tangent_free_Ordinary.solid: largest move 3.419486915845482e-12
+moving cell crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_plain_fixed_Ordinary.solid: largest move 1.7763568394002505e-14
+moving cell crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_plain_free_Ordinary.solid: largest move 5.3290705182007514e-14
+moving cell crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_fixed_Ordinary.solid: largest move 1.1212364370294381e-11
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_free_Ordinary.solid item 1 keeps its first pose (MovedTooFar)
+moving cell crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_free_Ordinary.solid: largest move 1.1212364370294381e-11
+moving cell crates/model/tests/fixtures/opens-as-main/cells/LineCircle_None_tangent_free_Ordinary.solid: largest move 6.95266066941258e-12
+moving cell crates/model/tests/step_seams/lever-firstround.solid: largest move 7.496225862269057e-11
+docs/notes/2026-12-06/by-hand-12/parts/stair.solid item 3 keeps its first pose (NotConverged)
+docs/notes/2026-12-06/review-af-2-parts/channel-chain20-head.solid item 3 keeps its first pose (NotConverged)
+docs/notes/2026-12-06/review-af-2-parts/channel-head-stair-touching.solid item 3 keeps its first pose (NotConverged)
+docs/notes/2026-12-06/review-af-3-parts/channel-chain20-head.solid item 3 keeps its first pose (NotConverged)
+docs/notes/2026-12-06/review-af-6-parts/channel-staircase-head.solid item 3 keeps its first pose (NotConverged)
+docs/notes/2026-12-07/review-ak-3-parts/window-n181-alever30-ret.solid item 1 keeps its first pose (NotConverged)
+379 product files saved to their own bytes; 889 old files held to main's save, largest move 1.9839585796432857e-7 (docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid); 21 sketches keep their first pose; 0 files failed
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 20.59s
+

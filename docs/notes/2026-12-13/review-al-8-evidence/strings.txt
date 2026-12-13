@@ -1,0 +1,86 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.45s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 2 tests
+said once: held: the row's notice
+said once: held: the panel
+said once: held: the selection's status
+said once: held: Edges
+said once: Fillet, 1 pick, ending elsewhere: the row's notice
+said once: Fillet, 1 pick, ending elsewhere: the panel
+said once: Fillet, 1 pick, ending elsewhere: the selection's status
+said once: Fillet, 1 pick, ending elsewhere: Edges
+held: "Chamfer 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is bevelled from end to end, 100 mm; Return keeps it as it is now. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 2 edges, 1 ending elsewhere; 78329.204 mm3
+said once: opposite: the row's notice
+said once: opposite: the panel
+said once: opposite: the selection's status
+said once: opposite: Edges
+Fillet, 1 pick, ending elsewhere: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 ending elsewhere; 76836.947 mm3
+opposite: "Fillet 1: The edge Extrude 1 edge (Line 3 / end) no longer ends at the side of Extrude 2 along Circle 3 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now; Return keeps it as it is now. Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 2 edges, 1 ending elsewhere, 1 whose end face is gone; 78386.283 mm3
+
+thread 'edge_edit::tests::the_reviewers_held_opposite_and_tricap_say_each_end_once' (182634515) panicked at app/src/tests/status.rs:46:53:
+duplicate sentence "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm" in "Building Fillet 1 with 1 edge. Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now. Union 1: The bodies do not touch. Union 2: The bodies do not touch. 1 more row has a notice"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edge_edit::tests::the_reviewers_held_opposite_and_tricap_say_each_end_once ... FAILED
+said once: Fillet, 1 pick, end face gone: the row's notice
+said once: Fillet, 1 pick, end face gone: the panel
+said once: Fillet, 1 pick, end face gone: the selection's status
+said once: Fillet, 1 pick, end face gone: Edges
+Fillet, 1 pick, end face gone: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 whose end face is gone; 77629.855 mm3
+said once: Fillet, 1 pick, both: the row's notice
+said once: Fillet, 1 pick, both: the panel
+said once: Fillet, 1 pick, both: the selection's status
+said once: Fillet, 1 pick, both: Edges
+Fillet, 1 pick, both: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 ending elsewhere; 76836.947 mm3
+said once: Fillet, 2 picks, ending elsewhere: the row's notice
+said once: Fillet, 2 picks, ending elsewhere: the panel
+said once: Fillet, 2 picks, ending elsewhere: the selection's status
+said once: Fillet, 2 picks, ending elsewhere: Edges
+Fillet, 2 picks, ending elsewhere: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 ending elsewhere; 75266.151 mm3
+said once: Fillet, 2 picks, ending elsewhere, reversed: the row's notice
+said once: Fillet, 2 picks, ending elsewhere, reversed: the panel
+said once: Fillet, 2 picks, ending elsewhere, reversed: the selection's status
+said once: Fillet, 2 picks, ending elsewhere, reversed: Edges
+Fillet, 2 picks, ending elsewhere, reversed: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 100 mm; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 ending elsewhere; 75266.151 mm3
+said once: Fillet, 2 picks, end face gone: the row's notice
+said once: Fillet, 2 picks, end face gone: the panel
+said once: Fillet, 2 picks, end face gone: the selection's status
+said once: Fillet, 2 picks, end face gone: Edges
+Fillet, 2 picks, end face gone: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 whose end face is gone; 78407.743 mm3
+said once: Fillet, 2 picks, end face gone, reversed: the row's notice
+said once: Fillet, 2 picks, end face gone, reversed: the panel
+said once: Fillet, 2 picks, end face gone, reversed: the selection's status
+said once: Fillet, 2 picks, end face gone, reversed: Edges
+Fillet, 2 picks, end face gone, reversed: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 whose end face is gone; 78407.743 mm3
+said once: Fillet, 2 picks, both: the row's notice
+said once: Fillet, 2 picks, both: the panel
+said once: Fillet, 2 picks, both: the selection's status
+said once: Fillet, 2 picks, both: Edges
+Fillet, 2 picks, both: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 ending elsewhere; 76836.947 mm3
+said once: Fillet, 2 picks, both, reversed: the row's notice
+said once: Fillet, 2 picks, both, reversed: the panel
+said once: Fillet, 2 picks, both, reversed: the selection's status
+said once: Fillet, 2 picks, both, reversed: Edges
+Fillet, 2 picks, both, reversed: "Fillet 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now; Return keeps it as it is now. Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was"; 1 edge, 1 ending elsewhere; 76836.947 mm3
+said once: Fillet, 3 picks, the overlap: the row's notice
+said once: Fillet, 3 picks, the overlap: the panel
+
+thread 'edge_edit::tests::an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row' (182634514) panicked at app/src/tests/status.rs:46:53:
+duplicate sentence "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now" in "Selected Fillet 1. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now"
+said once: Fillet, 3 picks, the overlap: Edges
+
+thread 'edge_edit::tests::an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row' (182634514) panicked at app/src/tests/status.rs:46:53:
+duplicate sentence "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm" in "Building Fillet 1 with 1 edge. Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now"
+test edge_edit::tests::an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row ... FAILED
+
+failures:
+
+failures:
+    edge_edit::tests::an_edge_found_from_several_picks_says_each_end_once_by_every_count_kind_order_and_row
+    edge_edit::tests::the_reviewers_held_opposite_and_tricap_say_each_end_once
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1172 filtered out; finished in 15.21s
+
+error: test failed, to rerun pass `-p solid --bin solid`

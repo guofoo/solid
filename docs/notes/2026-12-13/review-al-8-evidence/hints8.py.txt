@@ -1,0 +1,48 @@
+from plan import *
+import collections,re,sys,json,subprocess
+def read(path):
+ text=path.read_text()
+ hint=re.search(r'static_text "Edge of [^,]*, ([0-9.]+) mm[^"]+" (\S+)',text)
+ total=re.search(r'static_text "Picked: (\d+) edges?, ([0-9.]+) mm in all',text)
+ count=re.search(r'static_text "(\d+ edges?(?:, \d+ lost)?)"',text)
+ bar=next((l for l in text.splitlines() if 'static_text "' in l and '" 11,86' in l),'')
+ return ((count[1] if count else ''),total.groups() if total else None),float(hint[1]) if hint else 0,bar, bool(hint and hint[2]=='offscreen')
+def hand(n):
+ if n in ['split','split-c','tag42','ordercase-order']:return dict(l=15,u=14,x=60,z=30)
+ if n in ['fresh-two','fresh-free','fresh-one','fresh-cham','fresh-mixed','fresh-reverse','ordercase-reverse','ordercase-corder']:return dict(a=18,b=27,c=35,h=40,d=100)
+ return {'thrice':dict(b=32),'three-next':dict(b=32),'two-lost':dict(j=55),'second-bevel':dict(j=55),'gone':dict(c=100),'changed':dict(c=45)}[n]
+def run(pairs):
+ stats=collections.Counter(); issues=[];paths=[]
+ for n,q in pairs:
+  aa,bb=[r/'windows'/('step-'+v+'-'+n+'-'+q)/'first' for v in ['old','head']]
+  if not all((a/'after.solid').exists() for a in (aa,bb)):continue
+  for i,c in enumerate(q):
+   idx='step'+str(i)+c
+   o,ho,so,offo=read(aa/(idx+'.txt'));h,hh,sh,off=read(bb/(idx+'.txt'))
+   stats['steps']+=1
+   paths.extend([str(a/(idx+'.png')) for a in (aa,bb)])
+   if o!=h:issues.append((n,q,idx,'count',o,h))
+   if not h[1] and hh:issues.append((n,q,idx,'hint without lit',hh))
+   if c=='t':
+    before=read(bb/('start.txt' if not i else 'step'+str(i-1)+q[i-1]+'.txt'))[0][0]
+    stats['press' if 'lost' in before else 'absent']+=1;continue
+   if c=='e':stats['esc']+=1;continue
+   if not any(x in sh for x in ['Picked:', 'needs an edge']):
+    stats['other' if 'Took away' not in sh else 'remove']+=1
+    if 'Took away' in sh and hh!=ho:issues.append((n,q,idx,'different after removal',ho,hh))
+    continue
+   desired=hand(n)[c];stats['leftlit']+=1
+   if off:stats['offscreen']+=1
+   if hh!=desired:issues.append((n,q,idx,'clicked',desired,hh,sh[:120]))
+   if ho!=hh:stats['hintfix']+=1
+ masks=[]
+ for i in range(0,len(paths),110):
+  masks.extend([row.split()[1:] for row in subprocess.check_output([str(r/'mask')]+paths[i:i+110],text=True).splitlines()])
+ for i in range(0,len(masks),2):
+  if masks[i]!=masks[i+1]:
+   stats['crop']+=1
+   if masks[i][:2]!=masks[i+1][:2]:issues.append((paths[i],masks[i],masks[i+1]))
+ print(stats,len(issues))
+ for i in issues:print(i)
+for title,ts in [('7',table),('combined',table+six),('extra',extra)]:
+ print(title);run(ts)

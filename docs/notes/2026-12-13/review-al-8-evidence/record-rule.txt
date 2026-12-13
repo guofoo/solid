@@ -1,0 +1,14 @@
+Sun Dec 13 02:45:41 PST 2026 suffix -p solid --bin solid -- a_picks_stored_text_is_said
+Sun Dec 13 02:46:02 PST 2026 suffix 101
+thread 'edge_edit::tests::unheld::a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place' (182589465) panicked at app/src/edge_edit/tests/unheld.rs:439:5:
+108 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 2.80s
+Sun Dec 13 02:46:02 PST 2026 verbatim -p solid --bin solid -- a_picks_stored_text_is_said
+Sun Dec 13 02:46:03 PST 2026 verbatim 101
+error[E0308]: mismatched types
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/read8/rule8.py", line 49, in <module>
+    mutate(tag,doc,fn,app+'a_picks_stored_text_is_said')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/read8/rules.py", line 21, in mutate
+    assert 'test result:' in out.read_text(),tag
+AssertionError: verbatim

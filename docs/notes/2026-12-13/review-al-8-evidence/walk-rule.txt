@@ -1,0 +1,10 @@
+Sun Dec 13 02:53:07 PST 2026 walk-old -p solid-model --test delete_table -- a_switched_off_row_on_a_rims a_rim_whose_other a_rim_split_by_cuts
+Sun Dec 13 02:56:04 PST 2026 walk-old 101
+90 cells, 12 of them overcalls; not made: [
+thread 'a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on' (182645117) panicked at crates/model/tests/delete_table.rs:1434:5:
+35 faults:
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 164.76s
+Sun Dec 13 02:56:04 PST 2026 walk-c -p solid-model --test delete_table -- a_switched_off_row_on_a_rims a_rim_whose_other a_rim_split_by_cuts
+Sun Dec 13 02:58:34 PST 2026 walk-c 0
+90 cells, 12 of them overcalls; not made: [
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 145.73s

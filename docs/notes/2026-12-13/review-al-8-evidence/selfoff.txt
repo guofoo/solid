@@ -1,0 +1,22 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.24s
+     Running tests/delete_table.rs (target/release/build/solid-model/9bdae5aab87574ee/out/delete_table-9bdae5aab87574ee)
+
+running 1 test
+said once: Delete's question
+
+thread 'a_rims_end_made_by_a_row_itself_switched_off_holds_nothing' (182766426) panicked at crates/model/tests/delete_table.rs:1123:5:
+assertion `left == right` failed
+  left: "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them"
+ right: "Delete Cut 1 together with Box 1?"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_rims_end_made_by_a_row_itself_switched_off_holds_nothing ... FAILED
+
+failures:
+
+failures:
+    a_rims_end_made_by_a_row_itself_switched_off_holds_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.59s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`

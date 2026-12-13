@@ -1,0 +1,13 @@
+import ui
+from windows5 import *
+def driven(w):
+ w.snap('open');w.row('Part 3')
+ u=wait(w.ui,lambda u:settled(u) and 'volume ' in u and 'Extrude 5' in u,'the third body')
+ w.snap('built',True)
+ w.row('Sketch 5');w.snap('select',True);w.save('after')
+def loft(w):
+ w.snap('open');w.volume('open');w.row('Chamfer 1');w.snap('select');w.press('Edges');w.snap('edges');w.key('Escape');w.save('after')
+for build in ['head','tag']:
+ ui.b=b if build=='head' else Path(os.environ["V"])
+ for stem in ['driven-0','driven-1','driven-2','loft-start','loft-moved','loft-stated']:
+  exercise(build+'-'+stem,p/(stem+'.solid'),case,loft if 'loft' in stem else driven)

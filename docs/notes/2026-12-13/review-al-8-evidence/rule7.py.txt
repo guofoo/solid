@@ -1,0 +1,28 @@
+from rules import *
+app='-p solid --bin solid -- '
+m='-p solid-model --test refgone -- '
+em='crates/engine/src/edge_match.rs'
+fe='crates/model/src/document/finish_edges.rs'
+ref='crates/model/tests/refgone.rs'
+def badroot(a):return a.replace('filter(|o| ***o != *name)','filter(|o| !name.ends.is_empty() && ***o != *name)')
+def badwords(a):
+ old=original(fe,'62905860')
+ return a[:a.index('        let stays = match')]+old[old.index('        let stays = if'):old.index('        format!("{}: {}. {gone}')]+a[a.index('        format!("{}: {}. {gone}'):]
+def outside(a):
+ part=next(x for x in a.splitlines() if x.startswith("fn reason_of<"))
+ return a.replace(part,'').replace('// ---- reading: end','// ---- reading: end\n'+part)
+def oldclick(a):
+ i=a.index('        // A click on a piece of a pick that has split')
+ return a[:i]+a[a.index('        if put_back.is_empty() {',i):]
+if 'beside' in sys.argv:
+ mutate('beside-model',em,badroot,m+'a_whole_reference_beside')
+ mutate('beside-app',em,badroot,app+'a_whole_pick_beside')
+ mutate('beside-engine',em,badroot,'-p solid-engine --lib -- edge_match::')
+if 'click' in sys.argv:
+ mutate('words',fe,badwords,app+'edge_edit::tests::split::')
+ mutate('click','app/src/edge_edit.rs',oldclick,app+'edge_edit::tests::split::')
+if 'hint' in sys.argv:mutate('hint','app/src/parts.rs',lambda a:a.replace('self.inputs().last_part()?','self.inputs().parts().last()?'),app+'after_any_click_in_edges')
+if 'rest' in sys.argv:
+ mutate('predicate','crates/model/src/document.rs',lambda a:a.replace('if !text.chars().any(char::is_alphanumeric) { text = ""; }',''),app+'a_picks_stored_text')
+ mutate('outside',ref,outside,m+'the_failures_and_notices_this_file_reads')
+ mutate('type','crates/engine/src/edge_set.rs',lambda a:a.replace('why.lost.unwrap_or(LostAs::Gone)','LostAs::Gone'),app+'edge_edit::')

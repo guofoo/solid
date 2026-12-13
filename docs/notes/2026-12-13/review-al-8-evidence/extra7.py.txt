@@ -1,0 +1,18 @@
+from steps import *
+from saves import makefile
+for n in ['tag42','fresh-reverse']:
+ d=json.loads((p/(n+'.solid')).read_text())
+ it=next(i for i in d['items'] if i.get('fillet'))
+ if n=='tag42':
+  it['pick_names'].reverse();it['fillet']['edges'].reverse(); key='order'
+ else:
+  it['chamfer']=it.pop('fillet');it['chamfer']['size']=it['chamfer'].pop('radius');it['name']='Chamfer 1';key='corder'
+ path=p/(key+'.solid');path.write_text(json.dumps(d));binary('tag');exercise('save-'+key,path,case,makefile)
+for key,acts,role in [('order','ll','Fillet 1'),('corder','aa','Chamfer 1'),('reverse','aa','Fillet 1')]:
+ for v in ['tag','head']:
+  binary(v)
+  exercise('step-'+v+'-ordercase-'+key,r/'windows'/('save-'+key)/'first/saved.solid',case,lambda w:go(w,'fresh-cham' if role.startswith('Cham') else '',acts))
+for v in ['tag','head']:
+ replay('tag42','uu',v)
+ replay('fresh-two','bb',v,'again')
+replay('fresh-mixed','c')

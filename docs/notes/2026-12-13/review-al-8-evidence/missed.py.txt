@@ -1,0 +1,8 @@
+from rules import *
+def twice(a):
+ return a.replace('Self::Changed => Some(format!("{description} has changed its ends.")),','''Self::Changed => {
+                let text=format!("{description}. It needs a replacement. It needs a replacement. {description} has changed its ends.");
+                eprintln!("INSERTED {text}");
+                Some(text)
+            },''')
+mutate('missed','crates/engine/src/edge_match.rs',twice,'-p solid-model --test refgone -- a_closed_rim_between_a_plane_and_a_torus_is_refused')

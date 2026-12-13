@@ -1,0 +1,6 @@
+set -eu
+date
+python3 "$S/checkside.py" pp-far pp-true-3 pp-false-3 pp-true-4 pp-false-4 tag42 > "$S/six.txt" 2>&1
+date
+sh "$S/run.sh" model app files volumes > "$S/runs.txt" 2>&1
+date

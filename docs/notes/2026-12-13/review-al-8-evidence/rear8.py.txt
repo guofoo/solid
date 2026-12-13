@@ -1,0 +1,6 @@
+from armui import *
+clicks.update(m=(707,610),y=(803,610))
+for n,qs in [('back','Km Ka Kc'),('mixedback','atKm KmtFa'),('three','apKm'),('twoedge','aKcFmt aKcFmtKmt'),('firstthird','ptb btp'),('coverboth','ct'),('same','abc'),('sametwo','ac'),('ord6','htttttb'),('twoout','atvv')]:
+ for q in qs.split():
+  key='arm-'+n+'-'+q
+  if not (r/'windows'/key).exists():exercise(key,p/(n+'.solid'),case,lambda w:do(w,n,q))

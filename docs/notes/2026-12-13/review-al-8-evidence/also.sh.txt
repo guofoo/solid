@@ -1,0 +1,14 @@
+set -eu
+date
+python3 "$S/rule8.py" pre > "$S/legacy-rule.txt" 2>&1
+date
+python3 "$S/words7.py" > "$S/words-ui.txt" 2>&1
+python3 "$S/wordmore.py" >> "$S/words-ui.txt" 2>&1
+date
+python3 "$S/rule8.py" record beside > "$S/record-rule.txt" 2>&1
+date
+python3 "$S/rule6.py" words > "$S/fold-rule.txt" 2>&1
+python3 "$S/more_rules.py" article caller strings > "$S/more-rule.txt" 2>&1
+python3 "$S/missed.py" > "$S/torus-rule.txt" 2>&1
+python3 "$S/rules.py" old c > "$S/walk-rule.txt" 2>&1
+date

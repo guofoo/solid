@@ -1,0 +1,14 @@
+arm-back-Km quit 16563 exit 0 pgrep gone True
+arm-back-Ka quit 16906 exit 0 pgrep gone True
+arm-mixedback-atKm quit 17169 exit 0 pgrep gone True
+arm-mixedback-KmtFa quit 17496 exit 0 pgrep gone True
+arm-three-apKm quit 17920 exit 0 pgrep gone True
+arm-twoedge-aKcFmt quit 18331 exit 0 pgrep gone True
+arm-twoedge-aKcFmtKmt quit 18579 exit 0 pgrep gone True
+arm-firstthird-ptb quit 18786 exit 0 pgrep gone True
+arm-firstthird-btp quit 19042 exit 0 pgrep gone True
+arm-coverboth-ct quit 19386 exit 0 pgrep gone True
+arm-same-abc quit 19657 exit 0 pgrep gone True
+arm-sametwo-ac quit 20060 exit 0 pgrep gone True
+arm-ord6-htttttb quit 20333 exit 0 pgrep gone True
+arm-twoout-atvv quit 20724 exit 0 pgrep gone True

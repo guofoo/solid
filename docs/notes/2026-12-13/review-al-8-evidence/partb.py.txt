@@ -1,0 +1,51 @@
+from dgo import *
+p=r/'parts'
+def bevel(n):
+ d=json.loads((p/(n+'.solid')).read_text())
+ i=next(i for i in d['items'] if i['id']==5)
+ i['chamfer']=i.pop('fillet');i['chamfer']['size']=i['chamfer'].pop('radius');i['name']='Bevel'
+ (p/(n+'-c.solid')).write_text(json.dumps(d))
+def ask(w,feature):
+ w.press('Front');w.row(feature);w.snap('selected');w.press('Edges');u=see(w,'lost')
+def build(w,feature,choice,scratch):
+ if scratch:make(w)
+ else:w.snap('opened');w.volume('split');w.save('split')
+ ask(w,feature)
+ if choice.startswith('!'):w.press('Take Away Lost');w.snap('refused')
+ for k,ch in enumerate(choice.strip('!')):
+  if ch=='t':
+   if 'Take Away Lost' in rows(w.ui()):w.press('Take Away Lost')
+   else:print('absent Take Away Lost')
+  elif ch=='e':w.key('Escape')
+  else:w.click(*{'u':(924,392),'l':(924,580),'x':(655,645)}[ch])
+  w.snap('step'+str(k),True)
+ if 'e' not in choice:w.key('ReturnKey')
+ w.snap('returned');w.volume('result');w.save('after')
+ if 'e' in choice or not choice:return
+ for act in (['Undo','Undo','Redo','Redo'] if scratch and choice=='!l' else ['Undo','Redo']):
+  label=act if not (w.run/(act+'.solid')).exists() else act+'2'
+  w.press(act);w.snap(label);w.volume(label);w.save(label)
+def check(w,feature):
+ w.volume('open');ask(w,feature);w.key('Escape');w.save('again')
+def one(tag,n,choice,feature='Fillet 1',scratch=False,again=True):
+ src=p/(n+'.solid')
+ exercise(tag,src,case,lambda w:build(w,feature,choice,scratch))
+ if again and (r/'windows'/tag/'first/after.solid').exists():exercise('re-'+tag,r/'windows'/tag/'first/after.solid',case,lambda w:check(w,feature))
+if __name__=='__main__':
+ print(date())
+ if 'start' in sys.argv:
+  for c in ['','-c']:
+   for n in ['split','d-edit']:
+    if c:bevel(n)
+    for choice in ['!l','lu']:
+     one(n+c+'-'+choice.strip('!'),n+c,choice,'Bevel' if c else 'Fillet 1',n=='d-edit')
+ if 'compare' in sys.argv:
+  for which in ['head','tag']:
+   binary(which)
+   for n in ['d-edit-twopieces','tag42']:
+    exercise(which+'-'+n,p/(n+'.solid'),case,lambda w:check(w,'Fillet 1'))
+   one(which+'-saved-one','d-edit-twopieces','u')
+   if which=='head':
+    for ch in ['u','t','ut','l']:one('older-'+ch,'tag42',ch)
+   else:one('tag-original','split','!l')
+ print(date())

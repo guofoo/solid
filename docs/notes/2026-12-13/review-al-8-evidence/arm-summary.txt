@@ -1,0 +1,94 @@
+allgone-httt h+4-3/40 tT3-2/40 tT2-1/40 tT1-0/40 77635.221
+allgone-ttt tT2-2/0 tT1-1/0 t!1-1/0 77643.806
+allrestore-abca a-4-0/120 b-3-1/75 c-2-1/40 aP3-1/58 77643.806
+allrestore-abcbb a-4-0/120 b-3-1/75 c-2-1/40 bP3-1/67 b-2-1/40 77643.806
+back-Ka K?1-1/0 aR1-0/35 77636.293
+back-Kb K?1-1/0 bX?/0 77643.806
+back-Kc K?1-1/0 cR1-0/18 77639.94
+back-Km K?1-1/0 mR1-0/27 77638.01
+back-a a+2-1/18 77643.806
+coverall-a a-3-0/80 77626.63
+coverall-b b-3-0/80 77626.63
+coverall-bb b-3-0/80 b-2-0/53 77632.43
+coverall-t tT3-0/80 77626.63
+coverboth-a a-2-0/90 78409.89
+coverboth-aa a-2-0/90 a-1-0/35 78421.69
+coverboth-c c-2-0/90 78409.89
+coverboth-cc c-2-0/90 c-1-0/55 78417.4
+coverboth-ct c-2-0/90 t-2-0/90 78409.89
+double-aa a-2-2/0 aP3-2/18 77643.806
+double-abp a-2-2/0 bR2-1/27 pR2-0/77 77627.28
+double-apb a-2-2/0 pR2-1/50 bR2-0/77 77627.28
+double-att a-2-2/0 tT1-1/0 t!1-1/0 77643.806
+firstthird-bpt bR3-2/27 pR3-1/77 tT2-0/77 77627.28
+firstthird-btp bR3-2/27 tT2-1/27 pR2-0/77 77627.28
+firstthird-pbt pR3-2/50 bR3-1/77 tT2-0/77 77627.28
+firstthird-ptb pR3-2/50 tT2-1/50 b+3-1/77 77643.806
+firstthird-ttt tT2-2/0 tT1-1/0 t!1-1/0 77643.806
+four-f fR1-0/16 77703.2
+four-fgij fR1-0/16 g+2-0/33 i+3-0/55 j+4-0/76 77690.31
+four-g gR1-0/17 77702.98
+four-i iR1-0/22 77701.91
+four-j jR1-0/21 77702.13
+keepgone-htte h+4-2/80 tT3-1/80 tT2-0/80 eX3-0/0 77643.806
+keepgone-tt tT2-1/40 tT1-0/40 77635.221
+keepone-t tT1-0/40 77635.221
+manyback-aab a-3-1/75 aP4-0/120 b-3-0/93 77623.94
+manyback-aca a-3-1/75 c-2-1/40 aP3-1/58 77643.806
+manyback-acb a-3-1/75 c-2-1/40 bR2-0/67 77629.42
+manyback-acc a-3-1/75 c-2-1/40 cP3-1/75 77643.806
+manyback-act a-3-1/75 c-2-1/40 tT1-0/40 77635.221
+mixedback-Kbta K?3-3/0 bX?/0 tX?/0 a??/35 77643.806
+mixedback-KmtFa K?3-3/0 mR3-2/27 tT2-1/27 F?2-1/27 a+3-1/45 77643.806
+mixedback-atKb aR3-2/18 tT2-1/18 K?2-1/18 bX?/0 77643.806
+mixedback-atKm aR3-2/18 tT2-1/18 K?2-1/18 mR2-0/45 77634.14
+mixedback-ttt tT2-2/0 tT1-1/0 t!1-1/0 77643.806
+onegone-ht h+2-1/40 tT1-0/40 77635.221
+onegone-t t!1-1/0 77643.806
+onlyback-aa a-4-0/120 a-3-0/102 77622.01
+ord1-btttttt bR6-5/27 tT5-4/27 tT4-3/27 tT3-2/27 tT2-1/27 tT1-0/27 tT1-0/27 77638.01
+ord1-tttttt tT5-5/0 tT4-4/0 tT3-3/0 tT2-2/0 tT1-1/0 t!1-1/0 77643.806
+ord2-btttttt bR6-5/27 tT5-4/27 tT4-3/27 tT3-2/27 tT2-1/27 tT1-0/27 tT1-0/27 77638.01
+ord3-btttttt bR6-5/27 tT5-4/27 tT4-3/27 tT3-2/27 tT2-1/27 tT1-0/27 tT1-0/27 77638.01
+ord4-btttttt bR6-5/27 tT5-4/27 tT4-3/27 tT3-2/27 tT2-1/27 tT1-0/27 tT1-0/27 77638.01
+ord5-btttttt bR6-5/27 tT5-4/27 tT4-3/27 tT3-2/27 tT2-1/27 tT1-0/27 tT1-0/27 77638.01
+ord6-btttttt bR6-5/27 tT5-4/27 tT4-3/27 tT3-2/27 tT2-1/27 tT1-0/27 tT1-0/27 77638.01
+ord6-htttttb h+7-6/40 tT6-5/40 tT5-4/40 tT4-3/40 tT3-2/40 tT2-1/40 bR2-0/67 77629.42
+ord6-tttttb tT5-5/0 tT4-4/0 tT3-3/0 tT2-2/0 tT1-1/0 bR1-0/27 77638.01
+ordlate-bpttttt bR7-6/27 pR7-5/77 tT6-4/77 tT5-3/77 tT4-2/77 tT3-1/77 tT2-0/77 77627.28
+ordlate-tttttpt tT6-6/0 tT5-5/0 tT4-4/0 tT3-3/0 tT2-2/0 pR2-1/50 tT1-0/50 77633.07
+same-a aR2-1/18 77643.806
+same-abc aR2-1/18 bR2-0/45 c+3-0/80 77626.63
+same-bta bR2-1/27 tT1-0/27 a+2-0/45 77634.14
+same-tt tT1-1/0 t!1-1/0 77643.806
+sametwo-a aR2-0/90 78409.89
+sametwo-ac aR2-0/90 c-1-0/55 78417.4
+sametwo-t tT1-1/0 78429.204
+secondfourth-bpttt bR5-4/27 pR5-3/77 tT4-2/77 tT3-1/77 tT2-0/77 77627.28
+secondfourth-ptttb pR5-4/50 tT4-3/50 tT3-2/50 tT2-1/50 b+3-1/77 77643.806
+secondfourth-ttttt tT4-4/0 tT3-3/0 tT2-2/0 tT1-1/0 t!1-1/0 77643.806
+single-a aR1-0/18 77639.94
+single-b bR1-0/27 77638.01
+single-c cR1-0/35 77636.29
+single-ht h+2-1/40 tT1-0/40 77635.221
+three-apKbe aR3-2/18 pR3-1/68 K?3-1/68 bX?/0 e??/0 77643.806
+three-apKm aR3-2/18 pR3-1/68 K?3-1/68 mR3-0/95 77623.41
+three-ttt tT2-2/0 tT1-1/0 t!1-1/0 77643.806
+together-aKcKm a-3-2/18 K?3-2/18 c-2-2/0 K?2-2/0 mR2-1/27 77643.806
+together-aKccFa a-3-2/18 K?3-2/18 c-2-2/0 cP3-2/18 F?3-2/18 aP4-2/36 77643.806
+together-aKcmFb a-3-2/18 K?3-2/18 c-2-2/0 mR2-1/27 F?2-1/27 bR2-0/54 77632.21
+together-aKctFa a-3-2/18 K?3-2/18 c-2-2/0 tT1-1/0 F?1-1/0 aP2-1/18 77643.806
+together-aKctt a-3-2/18 K?3-2/18 c-2-2/0 tT1-1/0 t!1-1/0 77643.806
+together-aa a-3-2/18 aP4-2/36 77643.806
+twoedge-aKcFaattt a-4-3/18 K?4-3/18 c-3-3/0 F?3-3/0 aP4-3/18 a-3-3/0 tT2-2/0 tT1-1/0 t!1-1/0 77643.806
+twoedge-aKcFbt a-4-3/18 K?4-3/18 c-3-3/0 F?3-3/0 bR3-2/27 tT2-1/27 77643.806
+twoedge-aKcFmt a-4-3/18 K?4-3/18 c-3-3/0 F?3-3/0 mX?/0 tX?/0 77643.806
+twoedge-aKcFmtKmt a-4-3/18 K?4-3/18 c-3-3/0 F?3-3/0 mX?/0 tX?/0 K??/0 m??/27 t??/27 77643.806
+twoedge-aKccFabt a-4-3/18 K?4-3/18 c-3-3/0 cP4-3/18 F?4-3/18 aP5-3/36 bR5-2/63 tT4-1/63 77643.806
+twoedge-aKcmFbt a-4-3/18 K?4-3/18 c-3-3/0 mR3-2/27 F?3-2/27 bR3-1/54 tT2-0/54 77632.21
+twoout-aav a-2-1/40 aP3-0/130 v-2-0/95 78408.81
+twoout-atv a-2-1/40 tT1-0/40 vP2-1/40 78429.204
+twoout-atvv a-2-1/40 tT1-0/40 vP2-1/40 vR2-0/75 78413.2
+twoout-awt a-2-1/40 wP3-0/130 tP3-0/130 78401.4
+twoout-awv a-2-1/40 wP3-0/130 v-2-0/95 78408.81
+twoout-c-atv a-2-1/40 tT1-0/40 vP2-1/40 78429.204

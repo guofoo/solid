@@ -1,0 +1,23 @@
+from partb import *
+def compare(w,n):
+ u=w.snap('open')
+ if n in ('double','joint'):
+  for name in (['Extrude 3','Sketch 3']+(['Extrude 4','Sketch 4'] if n=='double' else [])):
+   w.row(name);w.snap(name.replace(' ',''))
+  if n=='double':return
+ role='Chamfer 1' if n in ('arc','cham') else 'Fillet 1'
+ if n!='joint':w.volume('result')
+ w.row(role);w.snap('feature');w.press('Front');w.press('Edges');w.snap('edges',True);w.key('Escape')
+def makefile(w):w.snap('open');w.save('saved')
+def outputs(tag):
+ return [l for l in (r/'checks'/(tag+'.txt')).read_text().splitlines() if ' rows ' in l or ' V ' in l]
+if __name__=='__main__':
+ for n in sys.argv[1:]:
+  binary('tag')
+  exercise('save-'+n,p/('fresh-'+n+'.solid'),case,makefile)
+  src=r/'windows'/('save-'+n)/'first/saved.solid'
+  if src.exists():
+   for v in ['tag','head']:
+    binary(v);exercise(v+'-fresh-'+n,src,case,lambda w:compare(w,n))
+   a,b1=outputs('tag-fresh-'+n),outputs('head-fresh-'+n)
+   print(n,'match',a==b1,re.findall(r'(?:volume | V )([0-9.]+)','\n'.join(b1)))

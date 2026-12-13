@@ -1,0 +1,50 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.77s
+     Running tests/refgone.rs (target/release/build/solid-model/de03ad3915ef9a1d/out/refgone-de03ad3915ef9a1d)
+
+running 1 test
+on the face, Nearer: [79214.60183647627, 1979.9999999999995]
+on the face, Far: [79214.60183644191, 2699.9999999999995]
+said once: on the face, Tie
+said once: refgone, Extrude 3's failure
+said once: refgone, Sketch 3's failure
+on the face, Tie: [79214.60183648806, NaN]
+on the face, Farther: [79214.60183652077, 1980.0000000000005]
+on the face, ThreeOneHeld: [78429.20367287757, 2340.000000000001]
+on the face, ThreeTwoHeld: [78429.20367312062, 2340.000000000001]
+on a free plane, Nearer: [79214.60183647627, 1979.9999999999995]
+on a free plane, Far: [79214.60183644191, 2699.9999999999995]
+said once: on a free plane, Tie
+said once: refgone, Extrude 3's failure
+said once: refgone, Sketch 3's failure
+on a free plane, Tie: [79214.60183648806, NaN]
+on a free plane, Farther: [79214.60183652077, 1980.0000000000005]
+on a free plane, ThreeOneHeld: [78429.20367287757, 2340.000000000001]
+on a free plane, ThreeTwoHeld: [78429.20367312062, 2340.000000000001]
+
+thread 'a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag' (182615885) panicked at crates/model/tests/refgone.rs:1849:5:
+12 faults:
+on the face, Nearer: Extrude 3 is 1979.9999999999995 mm3, by hand 1260
+on the face, Far: Extrude 3 is 2699.9999999999995 mm3, by hand 540
+on the face, Tie: Extrude 3 fails: Sketch 3: Extrude 1 edge (Line 1 / end) has split.
+on the face, Tie: [("Extrude 3", "Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has split."), ("Sketch 3", "Sketch 3: Extrude 1 edge (Line 1 / end) has split.")]
+on the face, ThreeOneHeld: Extrude 3 is 2340.000000000001 mm3, by hand 180
+on the face, ThreeTwoHeld: Extrude 3 is 2340.000000000001 mm3, by hand 180
+on a free plane, Nearer: Extrude 3 is 1979.9999999999995 mm3, by hand 1260
+on a free plane, Far: Extrude 3 is 2699.9999999999995 mm3, by hand 540
+on a free plane, Tie: Extrude 3 fails: Sketch 3: Extrude 1 edge (Line 1 / end) has split.
+on a free plane, Tie: [("Extrude 3", "Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has split."), ("Sketch 3", "Sketch 3: Extrude 1 edge (Line 1 / end) has split.")]
+on a free plane, ThreeOneHeld: Extrude 3 is 2340.000000000001 mm3, by hand 180
+on a free plane, ThreeTwoHeld: Extrude 3 is 2340.000000000001 mm3, by hand 180
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag ... FAILED
+
+failures:
+
+failures:
+    a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 4.29s
+
+error: test failed, to rerun pass `-p solid-model --test refgone`
