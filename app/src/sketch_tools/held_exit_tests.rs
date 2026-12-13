@@ -115,6 +115,26 @@ fn answered(cx: &mut Cx, app: &mut App) {
 
 const OPEN: &str = "Kept as an open path. An outline must be closed to extrude";
 
+fn receipt_parts(first: Act, receipt: String) -> Vec<String> {
+    let mut words = Vec::new();
+    if first == Save {
+        let note = receipt.strip_prefix("Saved <file>. ").unwrap();
+        assert!(note.starts_with("Path added"), "{note}");
+        words.extend([note.to_owned(), "Saved <file>".into()]);
+    } else {
+        words.push(OPEN.into());
+        if receipt != OPEN {
+            words.push(
+                receipt
+                    .strip_prefix(&format!("{OPEN}. "))
+                    .unwrap_or(&receipt)
+                    .to_owned(),
+            );
+        }
+    }
+    words
+}
+
 fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
     let run = |here: bool| {
         let place = TempPlace::new("held-exit");
@@ -127,21 +147,7 @@ fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
         if here {
             answered(&mut cx, &mut app);
             let receipt = read(&cx, &app, &path).words;
-            if first == Save {
-                let note = receipt.strip_prefix("Saved <file>. ").unwrap();
-                assert!(note.starts_with("Path added"), "{note}");
-                words.extend([note.to_owned(), "Saved <file>".into()]);
-            } else {
-                words.push(OPEN.into());
-                if receipt != OPEN {
-                    words.push(
-                        receipt
-                            .strip_prefix(&format!("{OPEN}. "))
-                            .unwrap_or(&receipt)
-                            .to_owned(),
-                    );
-                }
-            }
+            words = receipt_parts(first, receipt);
         } else {
             assert!(app.input_is_held());
             assert_eq!(status(&cx, &app), "Solving sketch");
@@ -303,3 +309,6 @@ mod values;
 
 #[path = "held_key_tests.rs"]
 mod keys;
+
+#[path = "held_view_tests.rs"]
+mod views;

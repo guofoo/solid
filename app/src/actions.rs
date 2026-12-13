@@ -122,7 +122,19 @@ impl App {
                 self.command(cx, Command::Sketch(SketchCommand::Constrain(relation)));
             }
         }
-        for (id, command) in [
+        for &(id, command) in Self::TOOLBAR_COMMANDS {
+            if clicked(&self.ui, cx, id) {
+                self.command(cx, command);
+            }
+        }
+
+        if let Some(keys) = self.ui.button(cx, ids!(delete)).clicked_modifiers(actions) {
+            self.command(cx, if keys.shift { Command::DeletePart } else { Command::Delete });
+        }
+    }
+
+    pub(super) const TOOLBAR_COMMANDS: &'static [(&'static [LiveId], Command)] =
+        &[
             (ids!(convert), Command::Sketch(SketchCommand::Part(part_sketch::Action::Convert))),
             (ids!(replace_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Replace))),
             (ids!(release_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Release))),
@@ -212,16 +224,7 @@ impl App {
             (ids!(view_iso), Command::View(StandardView::Isometric)),
             (ids!(perspective), Command::Perspective),
             (ids!(section_toggle), Command::Section),
-        ] {
-            if clicked(&self.ui, cx, id) {
-                self.command(cx, command);
-            }
-        }
-
-        if let Some(keys) = self.ui.button(cx, ids!(delete)).clicked_modifiers(actions) {
-            self.command(cx, if keys.shift { Command::DeletePart } else { Command::Delete });
-        }
-    }
+        ];
 
     /// The 3D view's actions: picks, drags, sketch input and its menus.
     fn viewport_actions(&mut self, cx: &mut Cx, actions: &Actions) {
