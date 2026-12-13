@@ -2,6 +2,55 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.4 (in work, untagged)
+
+**Arc in a Line chain** (arc1, by-hand session 13, decision N-188)
+
+- After a line or an arc, press Arc and click the end once. The arc starts at the last
+  corner and shares that point with the preceding side. Solid adds a Tangent there.
+  The next click draws a line, or press Arc again for another tangent arc. Undo takes
+  the finished chain and its relations together.
+- Draw from (0, 0) to (30, 0) and press Arc. The cue reads “Arc tangent to Line 1: click
+  its end”. Click (30, 20) for “Arc radius 10 mm, joined and tangent to Line 1”.
+  An end directly ahead or behind on the tangent line makes no arc. The cue explains
+  why and you can choose another end.
+- A clicked line leaving the arc within 5° of its tangent gets a Tangent too, including
+  at the closing corner. Click the two 60 mm sides of the link and the two 15 mm
+  caps for four Tangents and two degrees of freedom. Add a length dimension to
+  Line 1 and a radius dimension to Arc 1, then set Length 1 to 70 mm and Radius 1
+  to 12 mm. All four joints stay smooth and a 10 mm Extrude measures
+  21323.893 mm³.
+- An end too close to the tangent line can cost the preceding side its direction.
+  Solid now refuses it before placement. The cue and the click both say “No tangent
+  arc here. Choose an end farther from the tangent line”. The limit depends on the
+  side and its dimensions. After a clicked 30 mm horizontal line, 20 mm farther
+  along, 0.000210 mm off the line is refused and 0.000211 mm keeps Horizontal.
+- The link with two typed 60 mm sides and two 15 mm caps closes when the last arc
+  ends on the first corner. It keeps both lengths and both Tangents. Extruded 10 mm,
+  it measures 25068.583 mm³.
+- Without a preceding side, Arc still takes three points. The start cue now says
+  “(three-point arc)” and in Line the end cue says it too.
+  The Path tool also keeps three-point arcs. On v0.34.1 and v0.34.2 the Line chain used three points too.
+  The earlier link happened to meet the 5° rule for inferring tangency.
+
+**Still open**
+
+- A tangent arc has no preview before you click its end.
+- The typed link gets only two Tangents, one at each arc’s start, so changing
+  Length 1 to 70 mm can leave two kinks. To smooth them, remove the Length 2
+  dimension and add Tangent between Arc 1 and Line 2 and between Arc 2 and
+  Line 1 at the close.
+- Near the tangent line, the cue and click use a prediction from the preceding
+  side without asking the solver. After a 30 mm line typed at 37° from a free
+  start, Solid refuses an end 20 mm ahead and 0.005 mm off the line even
+  though the sketch can hold that arc of about 40 m radius.
+  The smallest radius refused in our tests was 7.99 m after a typed 0.3 mm
+  side, with the end 20 mm ahead and 0.02503 mm off the tangent line.
+- After a 30 mm line typed at 37° and a tangent arc of radius 2 m or more
+  (200 mm ahead, 10 mm off), changing the length to 30.5 or 40 mm fails
+  with “the constraints cannot all hold”, even with Tangent added by hand
+  to a three-point arc.
+
 ## v0.34.3: repairs (2026-12-12)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a

@@ -23,6 +23,9 @@ pub enum DrawRelation {
     Horizontal(usize),
     Vertical(usize),
     Tangent(usize, usize),
+    /// An arc drawn tangent to its predecessor, at their shared corner. Unlike a
+    /// suggested Tangent this is part of the gesture and must survive inference.
+    TangentArc(usize),
     Coincident(usize, PointId),
     Origin(usize),
     PointOn(usize, CurveId),
@@ -126,6 +129,23 @@ impl Sketch {
                 }
                 DrawRelation::Horizontal(i) => Constraint::Horizontal(edge(i)?),
                 DrawRelation::Vertical(i) => Constraint::Vertical(edge(i)?),
+                DrawRelation::TangentArc(j) => {
+                    let a = edge(j.checked_sub(1).ok_or("A tangent arc needs a preceding side.")?)?;
+                    let b = edge(j)?;
+                    let &joint = corners.get(j).ok_or("Missing arc joint.")?;
+                    if !matches!(self.curve(b), Some(Curve::Arc { start, .. }) if start == joint)
+                        || !self.curve(a).and_then(|c| c.ends()).is_some_and(|(_, end)| end == joint)
+                    {
+                        return Err("A tangent arc must start at the end of the preceding side.".into());
+                    }
+                    // Two circles tangent by their centre distance have a singular
+                    // equation at a shared end. Constrain the two radii there instead.
+                    if matches!(self.curve(a), Some(Curve::Arc { .. })) {
+                        Constraint::TangentAt(a, b, joint)
+                    } else {
+                        Constraint::Tangent(a, b)
+                    }
+                }
                 DrawRelation::Tangent(i, j) => {
                     let (a, b) = (edge(i)?, edge(j)?);
                     if i == j || (i.abs_diff(j) != 1 && i.abs_diff(j) != edges.len() - 1) {
