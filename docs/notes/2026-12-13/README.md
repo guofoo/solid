@@ -333,3 +333,14 @@ are in `docs/DECISIONS.md` from N-266.
   Otherwise v0.34.5.
 - **Running (five + my run):** `testtime1` stage 3, review AL's tenth read (Codex);
   `smalls2`'s runs, `port1` round 3, review AV (Opus); my status-modules run on `main`.
+
+## State at 07:50 by the clock: `heldcue1` merged for v0.34.4 (N-288)
+
+- **`heldcue1`: MERGED into `main` as `d7832fc1`** on review AV's read, clean by N-101
+  (`review-av-heldcue1.md`). Its changelog piece is under v0.34.4; the "Still open" item
+  is out.
+- **v0.34.4** holds `testtime1`, `seed1`, `closework1`, `heldcue1`; `refgone2` if review
+  AL's tenth read is clean. Then the whole runs in `.worktrees/v019` moved to `main`.
+- **Running (four + my run):** `testtime1` stage 3, review AL's tenth read (Codex);
+  `smalls2`'s runs, `port1` round 3 (Opus); my status-modules run on `main`'s earlier
+  code (before `heldcue1`).
