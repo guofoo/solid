@@ -363,3 +363,18 @@ are in `docs/DECISIONS.md` from N-266.
   to v0.34.5), the changelog's known problems and the grade, README's status line; tag.
 - **Still owed:** `smalls2` round 4 (message written, not sent: its engineer's demo run has
   not handed back); AQ's third read after `port1` round 3; `testtime1` stage 3's review.
+
+## State at 09:13 by the clock: by-hand session 15 in (nothing stops the tag; 24, 23, 16); four probes asked of review AV
+
+- **By-hand session 15:** 08:34 to 09:09, all seven steps; about 35 volumes right; no work
+  lost, no crash, no hang (`by-hand-15-report.md`, `by-hand-15-notes.md`, parts, pics).
+  Findings: a Fillet's pick says "1 edge, 8 mm" and the tangent chain is rounded; a piece
+  cut in two called "changed its ends", one sentence twice; Sketch on Face takes two
+  presses; a fourth typed length not kept, unsaid; both pieces of a split edge named alike.
+- **Its notes hold two more that the report leaves out:** Save with Edges open drops the
+  pick in hand without a word; a size typed behind a held close may lose the close's
+  receipt (not proven by the session).
+- **Review AV** (Opus) probes four of these, head against tag, since 09:13
+  (`review-av-byhand15-probes-message.md`). Then decision N-290 rules each: stops the tag,
+  repaired now, or listed.
+- **The version's runs:** the status modules on `d236c6bb` since 08:31, still running.
