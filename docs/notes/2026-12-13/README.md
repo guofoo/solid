@@ -78,3 +78,14 @@ are in `docs/DECISIONS.md` from N-266.
 - **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
 - **Running (five):** review AQ's second read of `port1` (Codex); `refgone2`'s addition,
   review AU of `testtime1`, `smalls2` round 2, review AV's second read (Opus).
+
+## State at 02:21 by the clock: review AL's eighth read of `refgone2` started (N-271)
+
+- **`refgone2`:** the addition handed back (`refgone2-handback-opus-12.md`, head
+  `13c546de`: 3,862 states, 23,474 promises). Review AL's eighth read
+  (`review-al-refgone2-eighth-read-prompt.txt`) started, in `.worktrees/audit`. Clean: it
+  merges. Not clean on the words or the hint: a fresh engineer (N-103).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2` (Codex); review AU of `testtime1`, `smalls2` round 2, review AV's second read
+  of `closework1` (Opus).
