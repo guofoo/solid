@@ -2,7 +2,6 @@
 use super::*;
 
 fn component_close(n: usize, anchor: bool) -> (Document, ItemId, String, usize, usize) {
-    use super::super::{COUNTING, PROBES};
     let mut doc = Document::new();
     let id = doc.add_sketch(Plane::Xy);
     let start = [-70., -30.];
@@ -36,13 +35,8 @@ fn component_close(n: usize, anchor: bool) -> (Document, ItemId, String, usize, 
     }
     d.hover(*d.corners.last().unwrap());
     let effect = d.close();
-    COUNTING.set(true);
-    PROBES.set(0);
-    solid_engine::solver_work::take();
-    let receipt = d.commit(&mut doc, id, effect);
-    let calls = solid_engine::solver_work::take().calls;
-    COUNTING.set(false);
-    (doc, id, receipt, PROBES.get(), calls)
+    let (receipt, probes, calls) = routed(&mut d, &mut doc, id, effect, true);
+    (doc, id, receipt, probes, calls)
 }
 
 #[test]
@@ -292,4 +286,88 @@ fn the_line_tool_keeps_the_staircase_return_length() {
         }
     }
     assert!(wrong.is_empty(), "{} wrong returns of 48: {wrong:?}", wrong.len());
+}
+
+// At contact the first corner can slide horizontally only at second order.
+// The clicked run to the fixed point leaves its x free. Across the outline
+// that x sets the typed 18 mm return if its Length gives way to Vertical.
+fn neighbour_return(links: usize) {
+    use SketchPoint::{At, Existing};
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let start = [2., 42.];
+    let point = if links == 0 {
+        let centre = doc.sketch_add_point(id, [10., 42.], &[DrawRelation::Fix(0)]).unwrap();
+        let rim = doc.sketch_add_curve(id, LooseCurve::Circle { center: Existing(centre), radius: 8. }).unwrap();
+        let (guide, _) = fixed_line(&mut doc, id, [0., 50.], [30., 50.]);
+        let tip = doc.sketch_add_point(id, [10., 50.], &[]).unwrap();
+        constrain(&mut doc, id, Constraint::PointOn(tip, rim));
+        constrain(&mut doc, id, Constraint::PointOn(tip, guide));
+        let p = doc.sketch_add_point(id, start, &[]).unwrap();
+        constrain(&mut doc, id, Constraint::PointOn(p, rim));
+        p
+    } else {
+        let x = 2. - 8. * links as f64;
+        let (guide, _) = fixed_line(&mut doc, id, [x, 30.], [x, 60.]);
+        let (first, p, mut tip) = line(&mut doc, id, At(start), At([-6., 42.]));
+        constrain(&mut doc, id, Constraint::Length(first, 8.));
+        let mut last = first;
+        for i in 1..links {
+            let (next, _, q) = line(&mut doc, id, Existing(tip), At([-6. - 8. * i as f64, 42.]));
+            constrain(&mut doc, id, Constraint::Parallel(next, last));
+            constrain(&mut doc, id, Constraint::Equal(next, last));
+            tip = q;
+            last = next;
+        }
+        constrain(&mut doc, id, Constraint::PointOn(tip, guide));
+        p
+    };
+    let fixed = doc.sketch_add_point(id, [12., 42.], &[DrawRelation::Fix(0)]).unwrap();
+    let steps = [Step::Tied(start, SketchTie::Point(point)), Step::Tied([12., 42.], SketchTie::Point(fixed)),
+        Step::TypedAngle(8., 0.), Step::TypedAngle(42., 270.), Step::TypedAngle(18., 180.)];
+    let (receipt, _, _) = draw_steps(&mut doc, id, &steps, Close::Return);
+    let file = saved(&doc);
+    let sk = crate::features::sketch(&file, id).unwrap();
+    let sides = &sk.outlines.last().unwrap().1;
+    assert!(sk.constraints.iter().any(|&(_, c)| c == Constraint::Length(sides[3], 18.)), "{receipt}");
+    assert!(receipt.ends_with("was not squared"), "{receipt}");
+    assert!(!sk.constraints.iter().any(|&(_, c)| c == Constraint::Vertical(sides[4])));
+}
+
+#[test]
+fn neighbour_through_a_free_radius() { neighbour_return(0); }
+#[test]
+fn neighbour_through_a_construction_link() { neighbour_return(1); }
+#[test]
+fn neighbour_through_a_parallel_equal_arm() { neighbour_return(10); }
+
+#[test]
+// A mechanism check at the coordinate limit, not a designer's example.
+// Only the outward drag fails. The length really does follow here.
+fn a_refused_drag_at_the_coordinate_limit_alone_declines_the_trade() {
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let start = [-70., -30.];
+    let (_, p, tip) = line(&mut doc, id, SketchPoint::At(start), SketchPoint::At([100_000_000., -30.]));
+    let steps = [Step::Tied(start, SketchTie::Point(p)), Step::TypedAngle(30., 0.),
+        Step::TypedAngle(40., 90.), Step::TypedAngle(30., 180.)];
+    let (receipt, _, _) = draw_steps(&mut doc, id, &steps, Close::Return);
+    let file = saved(&doc);
+    let sk = crate::features::sketch(&file, id).unwrap();
+    assert!(receipt.ends_with("was not squared"), "{receipt}");
+    let sides = &sk.outlines.last().unwrap().1;
+    let mut trial = sk.geometry();
+    let length = trial.constraints.iter_mut().find(|(_, c)| *c == Constraint::Length(sides[2], 30.)).unwrap();
+    length.1 = Constraint::Vertical(sides[3]);
+    let step = 16. * (60. * solid_engine::SMALLEST_LENGTH).sqrt();
+    // Replay the trade. Only the outward probe of the neighbour fails.
+    let state = trial.inspect(None).unwrap();
+    let mut refused = vec![];
+    for &(id, [x, y]) in &trial.points {
+        if !state.free_points.contains(&id) { continue; }
+        for to in [[x + step, y], [x, y + step]] {
+            if trial.probe_points((id, to)).is_err() { refused.push((id, to)); }
+        }
+    }
+    assert_eq!(refused, [(tip, [100_000_000. + step, -30.])]);
 }

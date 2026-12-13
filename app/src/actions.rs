@@ -621,7 +621,7 @@ impl App {
             if !matches!((answer, &self.s.asked),
                 (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_) | Asked::Import(_))) |
                 (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(..)))) {
-                if self.replaying_input() { self.status(cx, "The file dialog no longer applies"); }
+                if self.replaying_input() && !self.replaying_drawing() { self.status(cx, "The file dialog no longer applies"); }
                 continue;
             }
             let field_waiting = matches!(answer, FileDialogAction::FileSelected { .. } | FileDialogAction::SaveFileSelected { .. })

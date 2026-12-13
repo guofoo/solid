@@ -312,16 +312,6 @@ fn refused_join_return() { no_outline(false); }
 #[test]
 fn refused_join_click() { no_outline(true); }
 
-fn settle(cx: &mut Cx, app: &mut App) {
-    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.input_is_held() {
-        assert!(std::time::Instant::now() < deadline, "waiting for the join worker");
-        app.handle_signal(cx);
-        app.replay_deferred_input(cx);
-        std::thread::yield_now();
-    }
-}
-
 /// A field can hold the Hole press before the command starts. Picking its
 /// dimension already chose Pick and ended Line. If Line is still drawing,
 /// Hole commits it and closes the editor before checking fields again.
@@ -360,13 +350,14 @@ fn hole_and_dimension_blur() {
             cx.widget_action(hole.widget_uid(), ButtonAction::Clicked(Default::default()));
         });
         app.handle_actions(&mut cx, &actions);
-        assert_eq!(app.input_is_held(), blur);
+        assert!(app.input_is_held());
+        assert_eq!(app.dimension_edit.as_ref().unwrap().submitted.is_some(), blur);
         if blur {
             assert!(app.s.editor.is_some());
             assert!(matches!(app.dimension_edit.as_ref().and_then(|edit| edit.submitted.as_ref()),
                 Some((owner, Field::Dimension(key), value)) if *owner == id && *key == dim && value == "2.5"));
-            settle(&mut cx, &mut app);
         }
+        settle(&mut cx, &mut app);
         assert!(app.s.editor.is_none());
         assert!(!app.s.shown_fields.iter().any(|(_, field, _)| matches!(field,
             Field::Dimension(_) | Field::RoundMeasure(_) | Field::Driving(..) | Field::ExtrusionEnd)));

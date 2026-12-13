@@ -4,6 +4,30 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4 (in work, untagged)
 
+**Closing a chain in a busy sketch**
+
+- Closing a Line chain can take time even in a sketch of middling size. Solid
+  now estimates the work before it starts. For a costly close the window stays
+  responsive and shows “Solving sketch”. Input waits for the answer. You see
+  what the close did, including any typed length that gave way, followed by
+  the result of the tool, row or key you pressed while waiting.
+- The same check applies when you end a chain with Finish Sketch, select
+  another row, start a feature or save a Path in progress. Solid keeps the
+  press and carries it out when the path has been solved. The bar keeps
+  the path's receipt ahead of the answers to later presses, in order.
+  A shortcut you press while waiting still runs. If Solid can no longer
+  use a value you typed, it tells you once, after the receipt. A press
+  on a button that has since disappeared does nothing.
+- For a costly typed join, the cue says “Will try to join …” until Solid
+  checks the joint. This always applies from 64 curves or 64 constraints.
+  Below that it depends on the drawing. For example, joining a free point
+  beside 25 separate arcs still gives a definite answer. At 26 arcs the
+  check waits for Return or a click.
+- The threshold was set on one machine. The tests count solver calls and
+  cannot detect a solver that takes longer per call. A solve still cannot be cancelled.
+  When the check would need more than 32 connected free points, Solid still
+  keeps the typed length and says the closing side was not squared.
+
 **Arc in a Line chain** (arc1, by-hand session 13, decision N-188)
 
 - After a line or an arc, press Arc and click the end once. The arc starts at the last
@@ -35,6 +59,14 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Still open**
 
+- Solid can briefly show “Solving sketch” and hold input even for a quick
+  close, for example with one arc among 40 lines or a rectangle started
+  on a vertex of a free 63-point polyline.
+- Press Save with a Path in progress in a large sketch, then F before the
+  answer comes: the path is added and the file is saved, but the bar goes
+  straight to the Path's cue and never shows “Saved …”, which v0.34.3 does
+  show. Found by the fourth review of this work (decision N-284); its
+  repair is the piece `heldcue1`.
 - A tangent arc has no preview before you click its end.
 - The typed link gets only two Tangents, one at each arc’s start, so changing
   Length 1 to 70 mm can leave two kinks. To smooth them, remove the Length 2

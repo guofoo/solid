@@ -45,7 +45,7 @@ enum ArcStage {
 }
 
 /// Only the command making this edit may carry its omissions into a replacement prompt.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(crate) struct DrawingReceipt {
     pub words: String,
     pub omissions: String,
@@ -58,6 +58,8 @@ impl DrawingReceipt {
 #[derive(Default, Clone)]
 pub struct Drawing {
     pub tool: SketchTool,
+    #[cfg(test)]
+    worker_probes: usize,
     corners: Vec<P2>,
     pub(super) part_snaps: Vec<(usize, crate::part_sketch::Snap)>,
     /// The curves each click landed on, by click (N-093).
@@ -65,6 +67,9 @@ pub struct Drawing {
     placements: Vec<(P2, Placement)>,
     // Retain the draft until the document accepts the edit.
     completed: Option<Box<Drawing>>,
+    // A chain solved for a following act. That act takes this once, even
+    // on refusal, where the draft itself remains available for correction.
+    path_answer: Option<Box<Result<DrawingReceipt, String>>>,
     completed_by_click: bool,
     free_return: bool,
     typed_size: bool,
@@ -986,3 +991,6 @@ mod key_order_tests {
 
 #[cfg(test)]
 mod path_tests;
+
+#[cfg(test)]
+pub(crate) use relations::closework;

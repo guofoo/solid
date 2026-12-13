@@ -5,6 +5,8 @@ use std::collections::VecDeque;
 pub(super) enum After {
     Command(Command),
     Execute(Command),
+    Chain(Box<dyn FnOnce(&mut App, &mut Cx)>),
+    PickedRow(ItemId, bool),
     Close(Discard),
     RemoteQuit,
     Save(PathBuf, WriteMode, SaveRequest),
@@ -113,6 +115,9 @@ pub(super) struct DeferredInput {
     before_backlog: usize,
     settling_focus: bool,
     waiting_for_edit: bool,
+    answers: Vec<String>,
+    receipts: Vec<usize>,
+    answer_written: bool,
 }
 
 #[cfg(test)]
@@ -131,7 +136,9 @@ impl App {
     }
 
     pub(super) fn input_is_held(&self) -> bool {
-        self.dimension_edit.is_some() || self.deferred_input.waiting_for_edit
+        self.dimension_edit.is_some()
+            || self.deferred_input.waiting_for_edit
+            || (self.s.file.is_some() && !self.deferred_input.answers.is_empty())
             || (!self.deferred_input.replaying
                 && (self.pending_other_end.is_some() || !self.deferred_input.queue.is_empty()))
     }
@@ -171,6 +178,121 @@ impl App {
         self.replay_deferred_input(cx);
     }
 
+    /// N-268. Keep the exact point of resumption. The original act owns
+    /// the receipt, including the different policies for a refused path
+    /// (drop on Finish, retain on Save, refuse a feature). Queue it ahead
+    /// of any later presses, just as for a dimension edit during replay.
+    pub(crate) fn defer_chain(&mut self, cx: &mut Cx, resume: impl FnOnce(&mut App, &mut Cx) + 'static) -> bool {
+        let Some(e) = &self.s.editor else { return false };
+        let id = e.id;
+        if !features::sketch(&self.s.doc, id).is_some_and(|sk| e.drawing.costly_path(sk)) {
+            return false;
+        }
+        let mut drawing = Box::new(e.drawing.clone());
+        self.spawn_sketch_edit(cx, id, None, move |doc| {
+            #[cfg(test)]
+            sketch_tools::closework::on_worker();
+            let words = drawing.prepare_path(doc, id);
+            (words, Some(drawing))
+        });
+        if self.dimension_edit.is_some() {
+            self.hold_input(After::Chain(Box::new(resume)));
+        }
+        true
+    }
+
+    pub(super) fn chain_waiting(&self) -> bool {
+        self.deferred_input.queue.iter().any(|a| matches!(a, After::Chain(_)))
+    }
+
+    // Check at dispatch too: the same button can come from a command,
+    // a widget batch or an accessibility event captured before redraw.
+    pub(super) fn missing_drawing_target(&self, command: Command) -> bool {
+        if !self.replaying_drawing() { return false; }
+        match command {
+            Command::Sketch(SketchCommand::Finish | SketchCommand::Tool(_) | SketchCommand::Arc
+                | SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)
+                | SketchCommand::Constrain(_) | SketchCommand::Part(_)) => self.s.editor.is_none(),
+            Command::Pick(Some(id), _) | Command::PickHeading(id, _) | Command::Rebuild(id)
+                | Command::Visibility(id, _) | Command::Colour(id, _) => self.s.doc.item(id).is_none(),
+            _ => false,
+        }
+    }
+
+    pub(super) fn replaying_drawing(&self) -> bool {
+        self.replaying_input() && !self.deferred_input.answers.is_empty()
+    }
+
+    // Without a later press the command owns its usual single receipt.
+    // Its own continuation, highlight and worker notifications are not presses.
+    pub(super) fn before_replay(&mut self, message: String) {
+        let replay = &mut self.deferred_input;
+        if !replay.answers.is_empty() || replay.queue.iter().any(|a|
+            !matches!(a, After::Chain(_) | After::PickedRow(..) | After::Replies | After::Interaction(_)))
+        {
+            // A join can itself be followed by another solve.
+            replay.receipts.push(replay.answers.len());
+            replay.answers.push(message);
+            replay.answer_written = false;
+        }
+    }
+
+    // Save holds its path note separately from the file name. Remove
+    // that whole note here, never a matching suffix of a name.
+    pub(super) fn carries_path_note(&self, note: &str) -> bool {
+        let replay = &self.deferred_input;
+        replay.receipts.iter().any(|&i| replay.answers[i] == note)
+    }
+
+    // A press that publishes the same words again is still a new
+    // answer. A focus change or an obsolete button publishes nothing.
+    pub(super) fn answer_written(&mut self) {
+        if !self.deferred_input.answers.is_empty() {
+            self.deferred_input.answer_written = true;
+        }
+    }
+
+    // A value can arrive as several keystrokes. A single warning answers
+    // them all and stays in order even if a batch also has a valid action.
+    pub(super) fn unapplied(&mut self, cx: &mut Cx, reason: &'static str) {
+        if !self.replaying_drawing() {
+            self.status(cx, reason);
+        } else if !self.deferred_input.answers.iter().any(|a| a == reason) {
+            self.deferred_input.answers.push(reason.into());
+        }
+    }
+
+    // Save and feature replies can arrive in another signal, even after
+    // the last queued press. Keep just the answers, leaving notices and
+    // the current health attached to the final command.
+    pub(super) fn collect_answer(&mut self, cx: &mut Cx) {
+        if self.deferred_input.answers.is_empty() || self.s.file.is_some()
+            || self.dimension_edit.is_some() || self.command_edit_pending() { return; }
+        // Selecting and opening a row are two steps of one double click.
+        if matches!(self.deferred_input.queue.front(), Some(After::PickedRow(_, true))) { return; }
+        let replay = &mut self.deferred_input;
+        if std::mem::take(&mut replay.answer_written) {
+            if let Some(edit) = &mut self.edit_status {
+                replay.answers.push(edit.answer.clone());
+                // Keep a newly idle repeat with the edit that caused it
+                // when another press is about to replace that edit.
+                if !replay.queue.is_empty() {
+                    if let Some(idle) = edit.idle_words.take() { replay.answers.push(idle); }
+                }
+                if let Some(visit) = edit.visit.take() { replay.answers.push(visit); }
+            }
+        }
+        if replay.queue.is_empty() {
+            let mut parts = ordered_answers(std::mem::take(&mut replay.answers),
+                &std::mem::take(&mut replay.receipts));
+            let last = parts.pop().unwrap_or_default();
+            if let Some(edit) = &mut self.edit_status {
+                edit.earlier = parts;
+            }
+            self.replace_receipt(cx, last);
+        }
+    }
+
     pub(super) fn replay_deferred_input(&mut self, cx: &mut Cx) -> usize {
         if self.deferred_input.settling_focus || self.deferred_input.waiting_for_edit {
             return 0;
@@ -188,12 +310,14 @@ impl App {
             }
             let next = self.deferred_input.queue.pop_front().unwrap();
             self.apply_deferred_input(cx, next);
+            self.collect_answer(cx);
             applied += 1;
             if !self.deferred_input.queue.is_empty() && self.command_edit_pending() {
                 self.deferred_input.waiting_for_edit = true;
                 break;
             }
         }
+        if applied == 0 { self.collect_answer(cx); }
         applied
     }
 
@@ -263,18 +387,32 @@ impl App {
         self.service_model_replies(cx);
         self.deferred_input.replaying = false;
         self.deferred_input.waiting_for_edit |= self.command_edit_pending();
+        self.collect_answer(cx);
         true
     }
 
     fn apply_deferred_input(&mut self, cx: &mut Cx, next: After) {
         self.deferred_input.replaying = true;
         self.deferred_input.before_backlog = 0;
+        let drawing = self.replaying_drawing();
         match next {
             After::Command(command) => {
                 self.command(cx, command);
             }
+            After::PickedRow(id, double) => self.after_tree_row(cx, id, double),
+            After::Chain(resume) => {
+                // A stale reply or a failed worker must not start the same
+                // solve again, or run the act without its prerequisite.
+                if let Some(editor) = self.s.editor.as_mut().filter(|e| e.drawing.path_ready()) {
+                    if drawing { editor.drawing.path_receipt_kept(); }
+                    resume(self, cx);
+                    if self.displayed_revision != self.s.doc.revision() {
+                        self.document_changed(cx);
+                    }
+                }
+            }
             After::Execute(command) => {
-                self.execute_command(cx, command);
+                if !self.missing_drawing_target(command) { self.execute_command(cx, command); }
             }
             After::Save(path, mode, request) => self.write_document(cx, path, mode, request),
             After::FileDialog(answer) => self.file_dialog_actions(cx, &[Box::new(answer)]),
@@ -303,6 +441,13 @@ impl App {
                     cx.quit();
                 }
             }
+            // Text may arrive alone or after KeyDown has already run a
+            // shortcut. Only a size starter was input to the drawing.
+            After::Event(Event::TextInput(text)) if drawing && text.input.starts_with(sketch_ui::starts_line_size)
+                && self.s.editor.is_none() && !cx.key_focus_takes_text() =>
+            {
+                self.unapplied(cx, "The sketch key no longer applies");
+            }
             After::Event(event) => {
                 if let Event::A11yAction(action) = &event {
                     let area = cx
@@ -312,10 +457,9 @@ impl App {
                     if area.is_none_or(|(_, _, states)| {
                         states.intersects(a11y_tree::States::DISABLED | a11y_tree::States::HIDDEN)
                     }) {
-                        self.status(
-                            cx,
-                            "The control changed while solving the sketch. Try the action again",
-                        );
+                        if !drawing || matches!(action.action, a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT) {
+                            self.unapplied(cx, "The control changed while solving the sketch. Try the action again");
+                        }
                         self.deferred_input.replaying = false;
                         return;
                     }
@@ -323,7 +467,7 @@ impl App {
                 let actions = cx.capture_actions(|cx| self.dispatch_window_event(cx, &event));
                 if !actions.is_empty() {
                     self.apply_actions(cx, &actions);
-                } else if matches!(&event, Event::A11yAction(action) if matches!(action.action,
+                } else if !drawing && matches!(&event, Event::A11yAction(action) if matches!(action.action,
                     a11y_tree::Actions::PRESS | a11y_tree::Actions::TOGGLE | a11y_tree::Actions::SELECT))
                 {
                     self.status(cx, "The control could not be used after solving the sketch. Try the action again");
@@ -341,10 +485,9 @@ impl App {
                             == a11y_tree::ActionResult::Handled
                     });
                 if !result {
-                    self.status(
-                        cx,
-                        "The edited field changed while solving the sketch. Enter the value again",
-                    );
+                    if !drawing || matches!(request.action, a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT) {
+                        self.unapplied(cx, "The edited field changed while solving the sketch. Enter the value again");
+                    }
                 } else if matches!(
                     request.action,
                     a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT
@@ -372,7 +515,7 @@ impl App {
                 };
                 if area.is_valid(cx) {
                     cx.set_key_focus(area);
-                } else if text_field {
+                } else if text_field && !drawing {
                     self.status(cx, "The focused control changed while solving the sketch");
                 }
             }
@@ -387,10 +530,13 @@ impl App {
                         a.downcast_ref::<WidgetAction>()
                             .is_none_or(|widget| widget.widget_uid != viewport.widget_uid())
                     });
-                    self.status(
-                        cx,
-                        "The displayed part changed while solving the sketch. Pick it again",
-                    );
+                    self.unapplied(cx, "The displayed part changed while solving the sketch. Pick it again");
+                }
+                if drawing {
+                    use actions::TreeInput::*;
+                    batch.tree.retain(|input| match *input {
+                        Context(id, ..) | Pick(id, ..) | Name(id, ..) | Visibility(id, _) => self.s.doc.item(id).is_some(),
+                    });
                 }
                 self.apply_action_batch(cx, &batch.actions, true, Some(batch.tree));
             }
@@ -398,8 +544,9 @@ impl App {
                 self.apply_deferred_field(cx, owner, key, field, exit)
             }
             After::SketchKey(key, alt) => {
-                if !self.sketch_key(cx, key, alt) {
-                    self.status(cx, "The sketch key no longer applies");
+                let typed = key.to_char(false).is_some_and(sketch_ui::starts_line_size);
+                if !self.sketch_key(cx, key, alt) && (!drawing || typed) {
+                    self.unapplied(cx, "The sketch key no longer applies");
                 }
             }
             After::Label(id, additive, hit) => self.pick_label(cx, id, additive, hit),
@@ -411,9 +558,18 @@ impl App {
                 }
             }
             After::FieldChoice(key) => self.open_field_choice(cx, key),
-            After::SectionPlanes => self.open_section_planes(cx),
-            After::CopyDirections => self.open_copy_directions(cx),
-            After::HolePoints => self.start_hole_points(cx),
+            After::SectionPlanes => {
+                if !drawing || self.s.view_section().is_some() { self.open_section_planes(cx); }
+            }
+            After::CopyDirections => {
+                if !drawing || self.s.menu_target_selected(tree_menu::Target::CopyDirection) { self.open_copy_directions(cx); }
+            }
+            After::HolePoints => {
+                if !drawing || self.s.properties_row().is_some_and(|(id, heading)| !heading &&
+                    self.s.doc.item(id).is_some_and(|item| matches!(item.kind, solid_model::Kind::Hole { .. }))) {
+                    self.start_hole_points(cx);
+                }
+            }
             After::Replies => self.service_model_replies(cx),
         }
         self.deferred_input.replaying = false;
@@ -621,7 +777,8 @@ impl App {
             .filter(|_| self.s.props_item == Some(owner))
             .map(|(_, _, shown)| shown.clone());
         let Some(shown) = shown else {
-            self.status(
+            if self.replaying_drawing() && matches!(exit, FieldExit::Escape) { return; }
+            self.unapplied(
                 cx,
                 "The edited field is no longer displayed. Select it and enter the value again",
             );
@@ -708,4 +865,26 @@ impl App {
             }));
         }
     }
+}
+
+// Finish can prefix its answer with a path receipt and a join can
+// precede a second receipt. Save handles its note before formatting.
+// Match the entire receipt, including numbers, punctuation and names.
+fn ordered_answers(mut answers: Vec<String>, receipts: &[usize]) -> Vec<String> {
+    for &index in receipts {
+        let (through, later) = answers.split_at_mut(index + 1);
+        let receipt = &through[index];
+        if receipt.is_empty() { continue; }
+        let separator = if receipt.ends_with(['.', '!', '?']) { " " } else { ". " };
+        let prefix = format!("{receipt}{separator}");
+        for answer in later {
+            if answer == receipt {
+                answer.clear();
+            } else if let Some(rest) = answer.strip_prefix(&prefix) {
+                *answer = rest.to_owned();
+            }
+        }
+    }
+    answers.retain(|a| !a.is_empty());
+    answers
 }
