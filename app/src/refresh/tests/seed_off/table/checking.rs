@@ -14,10 +14,18 @@ fn silent(c: &Cell) {
 
 /// Narrow the stock past the Hole. Hold the history that would restore
 /// the Mirror's idle mark until the next act has been made.
-pub(super) fn narrow(c: &mut Cell, stock: ItemId, pattern: ItemId, mirror: ItemId) {
+pub(super) fn narrow(c: &mut Cell, redo: bool) {
+    let [hole, pattern, mirror] = c.rows;
+    let stock = c.app.s.doc.inputs_of(hole)[0].id;
     assert_eq!(mark(c, mirror), Mark::Idle(pattern));
     c.app.s.gate = Some(AnswerGate::holding_all());
-    type_size(&mut c.app, &mut c.cx, stock, "7");
+    // Undo the restoration of the original width, leaving a real Redo
+    // available as a second act. AT's five cells use the direct width edit.
+    if redo {
+        c.run(Command::Undo);
+    } else {
+        type_size(&mut c.app, &mut c.cx, stock, "7");
+    }
     silent(c);
     c.app.s.gate_release(Answer::Display);
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
@@ -38,13 +46,12 @@ pub(super) fn release(c: &mut Cell) {
 
 fn across_check(second: impl FnOnce(&mut Cell)) {
     let (mut doc, rows @ [_, pattern, mirror]) = chain();
-    let stock = doc.items()[0].id;
     assert!(doc.set_suppressed(pattern, true));
     let (cx, app) = opened(&doc.to_json());
     let mut c = Cell { cx, app, rows };
     c.pick(mirror);
     c.settle();
-    narrow(&mut c, stock, pattern, mirror);
+    narrow(&mut c, false);
     second(&mut c);
     silent(&c);
     release(&mut c);

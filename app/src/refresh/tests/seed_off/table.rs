@@ -1,6 +1,7 @@
 //! N-242, N-255, N-264. Cross commands, property controls and typed fields
 //! with each suppression and rollback. Ask the model on either side of the
 //! action. An unavailable entry has a reason in the inventory.
+mod checking;
 use super::*;
 use crate::delete_question::DeleteAnswer;
 use crate::patterns::PatternTool;
@@ -103,7 +104,9 @@ fn addition(app: &App, before: &[(ItemId, ItemId)], after: &[(ItemId, ItemId)], 
 /// Compare each bar with the document at that take, including the first view
 /// before a worker can reply. A check can temporarily hide an idle mark.
 fn checked(cell: &mut Cell, what: &str, subject: Option<ItemId>, act: impl FnOnce(&mut Cell)) -> Option<String> {
-    cell.app.status(&mut cell.cx, "Before the act");
+    // A gated cell already has a silent width edit. Leave that receipt
+    // untouched until the second act.
+    if cell.app.s.gate.is_none() { cell.app.status(&mut cell.cx, "Before the act"); }
     let before = idle(&cell.app.s.doc, cell.app.s.rollback);
     act(cell);
     let read = |c: &Cell| {
@@ -407,12 +410,25 @@ fn the_table_holds_every_entry() {
 struct Start {
     off: usize,
     before: Option<usize>,
+    checking: bool,
 }
+
+const CHECKING: Start = Start { off: 1, before: None, checking: true };
 
 impl Start {
     fn check(self, c: &Cell) {
         assert_eq!(c.app.s.rollback, self.before.map(|i| c.rows[i]), "{self:?}");
         assert!(c.app.s.doc.item(c.rows[self.off]).unwrap().suppressed, "{self:?}");
+    }
+
+    /// Do the setup picks first. Once Checking is on the tree, release the
+    /// answers for the next take. Nothing takes one before the action.
+    fn begin(self, c: &mut Cell, redo: bool) {
+        self.check(c);
+        if self.checking {
+            checking::narrow(c, redo);
+            checking::release(c);
+        }
     }
 
     fn open(self, doc: Document, rows: [ItemId; 3]) -> Cell {
@@ -433,7 +449,7 @@ impl Start {
 }
 
 fn starts() -> impl Iterator<Item = Start> {
-    (0..3).flat_map(|off| [None, Some(0), Some(1)].map(|before| Start { off, before }))
+    (0..3).flat_map(|off| [None, Some(0), Some(1)].map(|before| Start { off, before, checking: false }))
 }
 
 fn command_part() -> (Document, [ItemId; 3], ItemId) {
@@ -470,8 +486,13 @@ fn drive_command(start: Start, command: Command) {
     let another = if off == hole { pattern } else { hole };
     assert!(doc.set_suppressed(off, true));
     if matches!(command, Command::Redo) {
-        assert!(doc.set_suppressed(another, true));
-        assert!(doc.undo());
+        if start.checking {
+            let stock = doc.inputs_of(hole)[0].id;
+            for width in [7., 80.] { doc.set_shape(stock, Shape::Box { width, height: 20., depth: 40. }); }
+        } else {
+            assert!(doc.set_suppressed(another, true));
+            assert!(doc.undo());
+        }
     }
     let mut c = start.open(doc, rows);
     let what = format!("{start:?} {command:?}");
@@ -485,6 +506,8 @@ fn drive_command(start: Start, command: Command) {
             c.pick(c.app.s.rollback_body().unwrap_or(mirror));
             c.run(Command::Pick(Some(other), true));
         }
+        // The Mirror whose input is being checked cannot supply a body.
+        Command::Pattern(_) if start.checking => c.pick(other),
         Command::Pattern(_) => c.pick(c.app.s.rollback_body().unwrap_or(mirror)),
         Command::Finish(_) => c.run(Command::Pick(None, false)),
         Command::RemoveFeature | Command::Duplicate | Command::Delete | Command::DeletePart => c.pick(mirror),
@@ -492,12 +515,11 @@ fn drive_command(start: Start, command: Command) {
         Command::UsePick | Command::AnswerDelete(_) => c.pick(hole),
         _ => {}
     }
-    if matches!(command, Command::AnswerDelete(_)) {
-        c.run(Command::Delete);
-        assert!(c.app.s.delete_question.is_some(), "{what}: Delete asked nothing");
-    }
+    if matches!(command, Command::AnswerDelete(_)) { c.run(Command::Delete); }
     c.settle();
-    start.check(&c);
+    start.begin(&mut c, matches!(command, Command::Redo));
+    if matches!(command, Command::Redo) { assert!(c.app.s.doc.can_redo(), "{what}"); }
+    if matches!(command, Command::AnswerDelete(_)) { assert!(c.app.s.delete_question.is_some(), "{what}: Delete asked nothing"); }
     let count = c.app.s.doc.items().len();
     checked(&mut c, &what, subject, |c| {
         if matches!(command, Command::UsePick) {
@@ -544,25 +566,30 @@ fn drive_command(start: Start, command: Command) {
     }
 }
 
-fn command_receipts(off: usize) {
+fn command_receipts(starts: impl Iterator<Item = Start>) {
     let (_, rows, other) = command_part();
     let entries: Vec<_> = commands(rows[2], other).into_iter().filter(|c| entry(*c).1 == Reach::Drive).collect();
     let mut cells = 0;
-    for start in starts().filter(|s| s.off == off) {
+    let mut count = 0;
+    for start in starts {
+        count += 1;
         for &command in &entries {
             drive_command(start, command);
             cells += 1;
         }
     }
-    println!("{} commands x {} starts = {cells}", entries.len(), starts().filter(|s| s.off == off).count());
+    println!("{} commands x {count} starts = {cells}", entries.len());
 }
 
 #[test]
-fn commands_with_hole_off() { command_receipts(0); }
+fn commands_with_hole_off() { command_receipts(starts().filter(|s| s.off == 0)); }
 #[test]
-fn commands_with_pattern_off() { command_receipts(1); }
+fn commands_with_pattern_off() { command_receipts(starts().filter(|s| s.off == 1)); }
 #[test]
-fn commands_with_mirror_off() { command_receipts(2); }
+fn commands_with_mirror_off() { command_receipts(starts().filter(|s| s.off == 2)); }
+
+#[test]
+fn commands_while_checking() { command_receipts(std::iter::once(CHECKING)); }
 
 /// Include the original positive controls. The matrix starts with one row
 /// already off, so it cannot on its own cover the first suppression or an
@@ -589,9 +616,17 @@ fn first_suppression_history_and_enabling_over_an_off_seed() {
 /// Rolled rows have locked panels. Put another chain in the same stock, below
 /// the rollback, so the controls are really available without ending rollback.
 fn panel_part(start: Start, whole: bool) -> (Cell, [ItemId; 3], ItemId) {
-    let (mut doc, panel, other) = command_part();
+    let (mut doc, mut panel, other) = command_part();
     let rows = if start.before.is_some() {
         add_chain(&mut doc, panel[2], -10.)
+    } else if start.checking {
+        // Use the other part's editable controls. Whole body on the
+        // checked Mirror itself would remove the required idle start.
+        let checked = panel;
+        doc.set_shape(other, Shape::Box { width: 80., height: 20., depth: 40. });
+        doc.set_position(other, [0.; 3]);
+        panel = add_chain(&mut doc, other, 10.);
+        checked
     } else { panel };
     if whole { assert!(doc.set_whole_body(panel[2], true)); }
     assert!(doc.set_suppressed(rows[start.off], true));
@@ -613,10 +648,17 @@ impl Cell {
 }
 
 #[test]
-fn property_receipts_follow_the_document() {
+fn property_receipts_follow_the_document() { property_receipts(starts()); }
+
+#[test]
+fn controls_while_checking() { property_receipts(std::iter::once(CHECKING)); }
+
+fn property_receipts(starts: impl Iterator<Item = Start>) {
     let controls: Vec<_> = BOXES.iter().filter(|(_, r)| *r == Reach::Drive).map(|(name, _)| *name).collect();
     let mut cells = 0;
-    for start in starts() {
+    let mut count = 0;
+    for start in starts {
+        count += 1;
         for &name in &controls {
             let what = format!("{start:?} {name}");
             let (mut c, [hole, pattern, mirror], _) = panel_part(start, name == "whole_body");
@@ -627,7 +669,7 @@ fn property_receipts_follow_the_document() {
                 _ => panic!("no driver for {name}"),
             };
             c.panel(row);
-            start.check(&c);
+            start.begin(&mut c, false);
             assert!(c.app.ui.widget(&c.cx, &[LiveId::from_str(name)]).visible(), "{what}");
             checked(&mut c, &what, None, |c| {
                 if row == hole { c.press(name); c.built(&what); }
@@ -636,7 +678,7 @@ fn property_receipts_follow_the_document() {
             cells += 1;
         }
     }
-    println!("{} controls x {} starts = {cells}", controls.len(), starts().count());
+    println!("{} controls x {count} starts = {cells}", controls.len());
 }
 
 fn type_value(c: &mut Cell, key: LiveId, exit: FieldExit) {
@@ -657,13 +699,47 @@ fn type_value(c: &mut Cell, key: LiveId, exit: FieldExit) {
     c.app.handle_actions(&mut c.cx, &actions);
 }
 
+fn field_kinds() -> Vec<&'static str> {
+    FIELDS.iter().filter(|(_, r)| *r == Reach::Drive).map(|(name, _)| *name).collect()
+}
+
+fn exits() -> [(&'static str, FieldExit); 3] {
+    [("Return", FieldExit::Return("7".into())), ("Blur", FieldExit::Blur("8".into())), ("Escape", FieldExit::Escape)]
+}
+
+fn check_field(c: &mut Cell, name: &str, what: &str, exit: FieldExit) {
+    let key = c.app.s.shown_fields.iter().find(|(_, f, _)| field_name(*f) == name)
+        .unwrap_or_else(|| panic!("missing {what}")).0;
+    checked(c, what, None, |c| type_value(c, key, exit));
+}
+
+#[test]
+fn fields_while_checking() {
+    let mut cells = 0;
+    for name in field_kinds() {
+        for (label, exit) in exits() {
+            // Each exit needs its own check, including Escape. Use Box 2
+            // so returning 7 changes the width even after narrowing Box 1.
+            let (mut doc, rows, other) = command_part();
+            assert!(doc.set_suppressed(rows[1], true));
+            let mut c = CHECKING.open(doc, rows);
+            if name == "PartName" { c.run(Command::PickHeading(other, false)); }
+            else { c.panel(other); }
+            CHECKING.begin(&mut c, false);
+            check_field(&mut c, name, &format!("checking {name} {label}"), exit);
+            cells += 1;
+        }
+    }
+    println!("{} field kinds x {} exits while checking = {cells}", field_kinds().len(), exits().len());
+}
+
 #[test]
 fn field_receipts_follow_the_document() {
-    let mut fields: Vec<_> = FIELDS.iter().filter(|(_, r)| *r == Reach::Drive).map(|(name, _)| *name).collect();
+    let mut fields = field_kinds();
     fields.sort_by_key(|name| *name == "PartName");
     let mut cells = 0;
     for start in starts() {
-        for (label, exit) in [("Return", FieldExit::Return("7".into())), ("Blur", FieldExit::Blur("8".into())), ("Escape", FieldExit::Escape)] {
+        for (label, exit) in exits() {
             let (mut doc, rows, other) = command_part();
             let stock = doc.inputs_of(rows[0])[0].id;
             assert!(doc.set_suppressed(rows[start.off], true));
@@ -679,9 +755,7 @@ fn field_receipts_follow_the_document() {
                     let heading = if start.before.is_some() { other } else { rows[2] };
                     checked(&mut c, &format!("{what} heading"), None, |c| c.run(Command::PickHeading(heading, false)));
                 }
-                let key = c.app.s.shown_fields.iter().find(|(_, f, _)| field_name(*f) == name)
-                    .unwrap_or_else(|| panic!("missing {what}")).0;
-                checked(&mut c, &what, None, |c| type_value(c, key, exit.clone()));
+                check_field(&mut c, name, &what, exit.clone());
                 cells += 1;
             }
         }
@@ -749,5 +823,3 @@ fn seed_names_are_not_marks() {
     }
     println!("{cells} seed-name checks");
 }
-
-mod checking;

@@ -120,6 +120,7 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   `property_actions` and the typed fields (`Field`, left by Return, Blur and Escape).
   It starts with each of the Hole, its Linear Pattern and the Pattern's Mirror off in
   turn, with the whole part shown or rolled back before the Hole or before the Pattern.
+  It also tries each entry with the Pattern off while the Mirror reads "(checking)".
   For each entry it drives, the table asks the model which repeats were idle before
   and after the action and checks that the bar names exactly the new ones. It lists the entries
   it cannot drive and why. The inventory checks command and field variants and the
