@@ -410,3 +410,112 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** `facefirst1` (Codex); `smalls2` round 4, `port1` round 3 (Opus);
   the version's two runs in `.worktrees/v019` (status modules; the rest, demos, volumes,
   comparison).
+
+## State at 12:06 by the clock: the version's runs green so far; `facefirst1` and `port1` round 3 in (N-292)
+
+- **v0.34.4's runs on `d236c6bb`:** status modules 72 passed; the rest 2,680 passed, 0
+  failed, 8 ignored; demos 34 of 34; volumes 39 as recorded. The solver comparison (the
+  model's crate with `SOLID_SKETCH_COMPARE=1`) is running; then the entry's head, the
+  grade, README, roadmap, tag.
+- **`facefirst1`:** in at `7222ff6b` (`facefirst1-handback-codex.md`); my law's point (e)
+  corrected (a view command leaves the tool in hand): follow-up 1 sent 12:04
+  (`facefirst1-codex-followup-1.txt`). Its review by a fresh Opus engineer after that.
+- **`port1` round 3:** in at `e579e635` (`port1-handback-opus-3.md`). Review AQ's third
+  read started 12:06 (`review-aq-port1-third-read-prompt.txt`).
+- **`smalls2` round 4:** running.
+
+## State at 12:09 by the clock: `refsay1` stage 1 started (N-293)
+
+- **`refsay1` stage 1** (fresh Opus engineer) since 12:09: `refsay1-stage1-brief.md`;
+  `.worktrees/audit` [refsay1]; folder `scratchpad/refsay1/`. An inventory and a
+  proposal; I rule the interface on it. `cue1`, `selfclose1`, `weld1` wait for the port.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read (Codex); `smalls2`
+  round 4, `refsay1` stage 1 (Opus); the version's comparison run.
+
+## State at 12:41 by the clock: `refsay1` stage 1 in and ruled (N-294); stage 2 sent
+
+- **`refsay1` stage 1:** `refsay1-stage1-handback-opus.md`, `refsay1-stage1-detail.txt`
+  (head `b4802438`): seven kinds, 49 cells: said 36, silent same number 6, silent with a
+  number moved 7. **Stage 2 sent 12:41** (`refsay1-stage2-message.md`): a free-plane sketch
+  says an unheld end; a sketch's whole edge that has split says so; Hole and patterns stay
+  silent; Mirror's copy wording. Its read → review AL (Codex). Stage 3 after: a piece cut
+  again reads as split, pieces that read alike. `loftnames1` queued.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read (Codex); `smalls2`
+  round 4, `refsay1` stage 2 (Opus); the version's comparison run.
+
+## State at 12:52 by the clock: **v0.34.4 tagged** (N-295); the grade is 88
+
+- **The checks on `d236c6bb`** (08:32 to 12:52, four threads, beside the other work):
+  2,752 tests passed, 0 failed, 8 ignored; 34 demos; 39 volumes as recorded; the solver
+  comparison 870 passed, 4 ignored. Logs: `scratchpad/v0344/` (`status-modules-2.txt`,
+  `rest.txt`, `demos.txt`, `volumes.txt`, `compare.txt`), copied beside this file as
+  `v0.34.4-check/` (the result lines only).
+- **The record:** the changelog's entry (head, known problems of the release as a whole,
+  the grade's table), README's status line, the roadmap's status paragraph and row.
+- **Binaries of the tag:** `.worktrees/keep/main-bin-v0.34.4/`.
+- **In work for v0.34.5:** `facefirst1` (correction), `smalls2` round 4, `refsay1` stage
+  2, review AQ's third read of `port1`.
+
+## State at 12:55 by the clock: `savehand1` stage 1 started (N-296)
+
+- **`savehand1` stage 1** (a fresh Codex engineer, `.worktrees/v016`, branch
+  `savehand1` from `main`): an inventory of what Save does with a tool in hand, a
+  generated table, a page on two laws. No repair. Brief: `savehand1-stage1-brief.txt`.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read, `savehand1`
+  stage 1 (Codex); `smalls2` round 4, `refsay1` stage 2 (Opus).
+
+## State at 13:30 by the clock: `savehand1` stage 1 in and ruled (N-297); stage 2 sent
+
+- **`savehand1` stage 1:** `savehand1-stage1-handback-codex.md`,
+  `savehand1-stage1-detail.txt` (head `5219e373`): 262 states; Save writes what Return
+  would in 26, what Escape would in 55 (it closes a form or a panel with its picks), 171
+  all agree, 10 neither; the window and the file differ after Save in 85, said in 24.
+  Cmd-S with the caret in a field does nothing.
+- **The law of Save, N-297.** Stage 2 sent 13:30 to the same Codex engineer
+  (`savehand1-stage2-message.txt`). Its read → an Opus engineer.
+- **Running (five):** `facefirst1` follow-up 1, review AQ's third read, `savehand1`
+  stage 2 (Codex); `smalls2` round 4, `refsay1` stage 2 (Opus).
+
+## State at 13:40 by the clock: `facefirst1`'s correction in (N-298); review AW started
+
+- **`facefirst1` follow-up 1:** `facefirst1-handback-codex-2.md` (head `f82651be`):
+  the tool stays in hand through the views, Fit, Perspective and the display modes; 855
+  cells; the app's whole crate 1,286 passed; 13 demos.
+- **Review AW** (a fresh Opus engineer, `.worktrees/v017` detached at `f82651be`,
+  started 13:40): `review-aw-facefirst1-brief.md`. Clean → I merge it for v0.34.5.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `smalls2`
+  round 4, `refsay1` stage 2, review AW (Opus).
+
+## State at 13:45 by the clock: `smalls2` round 4 in (N-299); review AS's third read started
+
+- **`smalls2` round 4:** `smalls2-handback-opus-7.md` (head `b976d2ff`): the hint gives
+  way to the receipt; three lines at most of everything; one line back on the tag's rows;
+  the failure said once after Return in Edges. App whole 1,300 passed; model+engine 1,334;
+  34 demos. Four frames: `smalls2-round4-frames/`.
+- **Review AS, third read** (Codex, resumed, `.worktrees/v015` at `b976d2ff`, started
+  13:45): `review-as-smalls2-third-read-prompt.txt`. Verdict on N-101's line.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
+  read (Codex); `refsay1` stage 2, review AW (Opus).
+
+## State at 14:12 by the clock: review AW clean (N-300); `facefirst1` follow-up 2 sent
+
+- **Review AW:** `review-aw-facefirst1.md`: clean by N-101 at `f82651be`. Ruled: the
+  cue becomes "Click a flat face or a plane to start a sketch on it."; a held click's
+  wrong words behind a rebuild → `meter1` (listed); Save with the tool in hand →
+  `savehand1`.
+- **`facefirst1` follow-up 2** (Codex, resumed, sent 14:12):
+  `facefirst1-codex-followup-2.txt`: merge `main`, the changelog's piece under v0.34.5,
+  the cue. Then review AW checks the diff and I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
+  read, `facefirst1` follow-up 2 (Codex); `refsay1` stage 2 (Opus).
+
+## State at 14:23 by the clock: review AS's third read clean (N-301); `smalls2` round 5 sent
+
+- **Review AS, third read:** `review-as-smalls2-third-read.md`: clean by N-101 at
+  `b976d2ff`. Ruled: `says_failure` keeps "Showing <row>" (repaired before the merge);
+  the stale fit and the hover's leave at 640 → a fresh engineer, `barfit1`, after the
+  merge; the rest listed.
+- **`smalls2` round 5** (the same Opus engineer, sent 14:23): `smalls2-round5-message.md`.
+  Then review AS reads the diff, then I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, `facefirst1`
+  follow-up 2 (Codex); `refsay1` stage 2, `smalls2` round 5 (Opus).

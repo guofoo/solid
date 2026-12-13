@@ -126,7 +126,29 @@ One entry per version: what a user can now do, and what is known not to work yet
   makes an Extrude that is accepted (a separate extrusion takes no stock). Extrude Cut from that
   sketch is still refused only when it is pressed, and the sketch stays to be deleted by hand.
 
-## v0.34.4 (in work, untagged)
+## v0.34.4: repairs (2026-12-13)
+
+What the thirteenth and the fourteenth by-hand sessions found, and the close of a sketch
+chain taken off the window's thread. No new command. Each piece below was read and run on
+its branch by an engineer who did not write it before it merged (decision N-101). From the
+close's piece on, a read was judged for the merge on the owner's own line, no loss of work,
+no wrong part or number and no red test, and what else it found was ruled one by one as
+repaired or listed (decision N-284). The build was used by hand before its tag (the
+fifteenth by-hand session, decision N-290): what that found is the last list of the pieces
+below, and nothing in it is a step back from v0.34.3.
+
+The checks on `d236c6bb`, on 2026-12-13 from 08:32 to 12:52, at four threads beside the
+other work and not alone on the machine (decision N-290: a green run under load is a green
+run, and a red one is run again alone before it is believed): 2,752 tests passed and none
+failed (8 ignored; the three status modules, 72 tests, in 1 h 40 min and the rest in 1 h
+51 min; 7.5 hours of CPU where v0.34.3's suite took 13.6); 34 demo scripts, each judged by
+its exit status and its last line; the table of volumes (39 bodies as recorded); the
+solver comparison (870 passed, 4 ignored). The tag is on a later commit that differs from the
+checked one in documents only (this entry, the README, the roadmap, the decisions and the
+notes). **The release is built on Makepad `15cf31c3a`, the platform as it was before the
+owner's update of 2026-12-10: the tree does not build against the platform as it is
+today** (decision N-187). The port has had three rounds and its third review is running
+(decision N-292).
 
 **Closing a chain in a busy sketch**
 
@@ -700,6 +722,76 @@ two were the same byte for byte)
   a size”). No test holds this case.
 - Not repaired from the fourteenth session: a feature cannot be put between a Hole and the
   Pattern that repeats it, and a second Pattern of one Hole is refused (v0.34.3's list).
+
+**Known problems of the release as a whole** (beside those each piece above lists; v0.34.3's
+stand unless a piece above says it repaired one: the step back it listed first, a piece of
+a split edge clicked and both rounded, is repaired here)
+
+- **The release does not build against the platform as it was updated on 2026-12-10.** It
+  needs Makepad `15cf31c3a`. The port (`port1`) has had three rounds: the two files that
+  its second review found refused as damaged now open, and on the updated platform its
+  engineer's runs pass the 34 demos, the 39 volumes and the whole suite but for one
+  count of its own fixtures, repaired since. Its third review is running (decision
+  N-292). It still refuses to build three sketches that v0.34.3 extrudes: two slivers
+  0.0000002 mm and 0.000000015 mm wide, and one body of 500 mm³ whose outline passes
+  through a spike of 5e-10 mm, which only a hand-made file is known to hold. Not merged.
+- **Built or in work, and not in this release** (each is v0.34.5's):
+  - *A row's notice is cut* at the end of the status bar and after two lines in its
+    panel, and a caption too long for the tree is cut without a mark; a fillet that fails
+    on a tangent chain speaks of the edge that was picked; a row's failure is said twice
+    after Return in Edges (`smalls2`: built, its second review not clean, its fourth
+    round in work; decisions N-283, N-290).
+  - *Sketch on Face wants its button pressed again* after the face is clicked
+    (`facefirst1`: built, not yet reviewed; decisions N-290, N-292).
+  - *A reference to an edge that says nothing when the edge moves.* Seven kinds of
+    reference were built on one block and edited seven everyday ways, 49 cells, each
+    figure against one worked by hand (decision N-294): 36 say what happened, 6 are
+    silent and nothing they read moves (a Hole's edge distances, a pattern's direction or
+    axis), and **in 7 a number moves in silence**: a sketch on a free plane whose
+    projected edge got longer (1620 to 3600 mm³ in the table; 11700 to 18000 in a
+    reviewer's part), either kind of sketch whose edge, picked whole, split (3600 to
+    1980, the line following the nearer piece), and a Fillet, a Chamfer and both sketches
+    whose edge ends at a Loft's side face, which has no name to stand on (9.657 to
+    21.460; 22.5 to 50; 1620 to 3600). All are older than this release. The first two are
+    `refsay1`'s second stage, in work; the Loft's waits for names (`loftnames1`).
+  - *The third stage of the cheaper tests* was measured and not built: a memory of whole
+    builds could save 19 per cent of the status tables' CPU where a third was asked
+    (decision N-291).
+  - *A curve deleted and drawn again is a new curve* to everything that named the old one
+    (`redraw1`, decision N-155): not started.
+- **Waiting for the port, since they change what a sketch's close does on the solver the
+  port replaces** (decision N-293): the commit of a close makes what its cue announces
+  (`cue1`), a last side typed back onto the first corner closes the outline and names
+  every length it does not keep (`selfclose1`), two ends made Coincident close their
+  outline (`weld1`).
+- **Found on v0.34.2 by the review of the port, in code this release does not change**
+  (v0.34.3's list: a loose line shorter than the sketch's zero, a Coincident between a
+  line's own two ends, a refusal that names a relation whose removal does not help): they
+  stand.
+- **The thirteenth by-hand session's findings that no piece repairs** stand as v0.34.2's
+  and v0.34.3's entries list them ("Hole 1 repeated 2 times" beside a count of 3, an
+  angle typed 91 shown as 89, a dimension's number that does not follow its line's, a
+  circle's receipt without its diameter, Delete's words on Plane 1, Mirror wanting its
+  plane selected first). Its two that this release repairs: a seed switched off, and Arc
+  in a Line chain.
+
+**Architect's grade, given on 2026-12-13 at 12:52 on this release: 88 of 100** (90
+passes; decision N-046). The grades before it: 84 on v0.34.3, 81 on v0.34.2, 75 on v0.34.1,
+76 on v0.34, 83 on v0.33.5, 85 on v0.33.1, 78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 24 of 25 (the tester's mark, on `main` before the tag) | Two new parts were built in 35 minutes, and every claim of this entry that the session tried held: a close in a busy sketch says "Solving sketch" and then answers each press in order, pressed fast or slowly the same file; Arc in a chain by its figures; the seed's sentence on the row, in the panel and in every receipt; one piece clicked, one piece rounded, at the hand volume. All 34 demo scripts pass. But a feature still cannot be put between a Hole and the Pattern that repeats it. |
+| It tells the truth | 23 of 25 (the tester's mark, on `main` before the tag) | About 35 volumes, each the hand figure to every digit shown; no work lost; crash recovery gave back the unsaved state. But a Fillet's pick says "1 edge, 8 mm" where the tangent chain rounds 140 mm; a piece cut again "has changed its ends" and its failure is said twice; Save drops a pick in hand without a word; a fourth typed length is dropped unnamed; and a count made the same day found seven cells, all older than this release, where a reference to an edge lets a number move in silence. |
+| A SolidWorks user needs no guide | 16 of 20 (the tester's mark, on `main` before the tag) | One more than on v0.34.3, and as in the two sessions before it the designer's answer to "can a SolidWorks user build a part here without a guide" is yes. An arc follows a line in one click, a lost edge is replaced by clicking its piece, and the dead click on a typed outline's first corner was not met. What cost a step: Sketch on Face wants its button twice, a Mirror goes in after its seed and not at the end of the tree, and neither a fillet's chain nor a tangent arc is shown before the click. |
+| The code can be kept | 17 of 20 | One more than on v0.34.3. The close's check of a typed length is off the window's thread (rule 4), a click in Edges is one law held by a table of 113,652 promises generated from the states, a run of the whole suite costs 7.5 hours of CPU where it cost 13.6, and the seam held: its guard caught the one read of the mesh that the window tried. But the close took five rounds and a fresh engineer, and it is routed by a forecast with a threshold set on one machine, to be replaced (`meter1`); the click took ten reads; the replay of held presses has a case that no test holds; the tests' third stage was planned on a count taken at the wrong level and stopped on its first measurement; and the tree is still tied to a platform that has moved. |
+| The record is honest | 8 of 10 | The build was used by hand before its tag and what that found is in this entry with the piece that takes each; a reviewer tried four of its observations on this build and on v0.34.3 before they were listed; each ruling of the architect's that a review showed wrong is recorded as that (decisions N-280, N-281, N-283, N-284, N-285, N-291, N-292, N-294). But the session's report left out two findings that its own notes held; the edge's piece of this entry runs to three hundred lines again; one commit of the day carries a subject that its content does not match; and v0.34.3's entry promised `smalls2` for this release. |
+
+The grade rose by four, and the marks a designer gives rose in all three lines. It is two
+short. The cheapest points are built or in work as v0.34.5: Sketch on Face taking the face
+clicked after its press, a notice that can be read whole, and the references to an edge
+that are silent. The code's points come back with the port and with the close routed by a
+count in place of a forecast.
 
 ## v0.34.3: repairs (2026-12-12)
 
