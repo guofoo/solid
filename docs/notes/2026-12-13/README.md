@@ -287,3 +287,14 @@ are in `docs/DECISIONS.md` from N-266.
   follows).
 - **`smalls2`:** round 4 written, not sent (waits for its engineer's runs to end).
 - **`port1`:** round 3 running since 06:37.
+
+## State at 06:46 by the clock: `refgone2` round 10 sent; `heldcue1` started
+
+- **`refgone2`:** round 10 sent 06:45 to round 9's Opus engineer (`.worktrees/refgone2`).
+  When it hands back: review AL's tenth, narrow read (the same Codex session,
+  `.worktrees/audit` moved to the branch's head, which then holds `main`).
+- **`heldcue1`:** a fresh Codex engineer started 06:46 on the branch `heldcue1` (cut from
+  `main` at `02539e3f`) in `.worktrees/fixhist`; brief `heldcue1-brief.txt`. For v0.34.5.
+  Its review goes to the Opus reviewer who found the fault (review AV).
+- **Running (five):** `testtime1` stage 3, `heldcue1` (Codex); `smalls2`'s runs, `port1`
+  round 3, `refgone2` round 10 (Opus).

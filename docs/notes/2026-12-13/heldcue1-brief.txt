@@ -1,0 +1,156 @@
+You are a fresh engineer on Solid, a 3D CAD application in Rust on Makepad. You take one
+small repair, the piece `heldcue1`, on a branch of that name that already exists for you:
+
+    worktree: /Users/edwardtan/git/solid-new/.worktrees/fixhist   (branch `heldcue1`, cut from `main`)
+    report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/heldcue1/
+
+You did not write the code you are about to change and you start without its author's
+context, on purpose: the rule here is that after three rounds on one class of fault the next
+goes to a fresh engineer, briefed from the reviewer's report (decision N-103).
+
+## Read first
+
+- `AGENTS.md` in the worktree (the project's rules), and in `docs/DECISIONS.md` the rows
+  N-262, N-273, N-276, N-281 and N-284 (what this code is for and the rules its answers
+  follow).
+- The reviewer's report that found the fault:
+  `docs/notes/2026-12-13/review-av-closework1-fourth-read.md` (in the worktree).
+- The code: `app/src/deferred_input.rs` (inputs held while the worker solves a sketch, then
+  replayed: `answers`, `collect_answer`, `unapplied`, `replaying_drawing`),
+  `app/src/actions.rs` (`sketch_hover_action`, `sketch_hover_at`), and the tables
+  `app/src/sketch_tools/held_exit_tests.rs`, `held_key_tests.rs`, `chain_exit_tests.rs`.
+- `CHANGELOG.md`, "Closing a chain in a busy sketch" and the first lines of "Still open"
+  under v0.34.4.
+
+## What the code does, in four sentences
+
+When a closing commit of a sketch chain is dear (a forecast in
+`app/src/sketch_tools/closework.rs` decides; it is frozen, see below), the commit is solved
+on the worker and the window shows "Solving sketch". Presses made meanwhile are held and
+replayed when the answer comes. The rule of what the bar then says (N-276, N-281): the
+receipt of the held act once and first, then the answer of every held press, whole and in
+order; one press, one answer. A cue that the pointer makes by moving afterwards replaces
+the bar as it always has.
+
+## The fault
+
+Steps, on a hidden window, with the part
+/private/tmp/claude-501/s/283008210176/scratchpad/reviewAV/parts/arcs63-row-pt.solid (work
+on a COPY in your report folder; `comp32-row-pt.solid` beside it shows the same): select
+Sketch 1, Edit Sketch, Path, click four corners (650,450 900,450 900,260 700,300 in a
+1320 x 820 window), press Save, and press F before the answer comes.
+
+- This build: the bar goes "Solving sketch", "Saving ...", then straight to the Path's cue
+  ("Path: click the corners. Return finishes the path. The point goes on Point 179, ...").
+  "Path added: 1 horizontal, 1 vertical, 1 coincident" and "Saved <file>" are never shown,
+  and neither is "Fit to view". The file is saved and is the tag's, byte for byte.
+- v0.34.3 (/Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.3/solid, with
+  `solid-remote` beside it): "Saved <file>. Path added: 1 horizontal, 1 vertical, 1
+  coincident".
+- With W, E, Q or J in place of F the receipt is there. So is it behind a held Finish, a
+  row press or Hole with F.
+
+The reviewer's two logs, one per build:
+/private/tmp/claude-501/s/283008210176/scratchpad/reviewAV/logs/h3-head-arcs63-row-pt-saveF.log
+and `h3-tag-arcs63-row-pt-saveF.log`; its driver: `.../reviewAV/tools/av.py` and `h3.sh`
+(read only; copy what you use).
+
+## The task
+
+1. **The cause first.** Nobody has traced why the cue takes the bar. Find which call
+   publishes it and in what order with the Save's reply and `collect_answer` (the comment
+   on `collect_answer` says a Save's reply can arrive in another signal, after the last
+   queued press). Write the cause in your report before you change anything. Do not repair
+   by guessing: if after an hour you cannot say why, say what you tried and stop.
+2. **The repair, at that root.** Expected on the bar: the receipt ("Path added: ...", "Saved
+   <file>", as the same Save followed by Finish says them today), then what F says when
+   pressed alone after the answer has come, on this build, with the pointer where it was.
+   Establish that last part by a run and say it. A cue made by the replayed press itself,
+   with the pointer still, does not take the place of a receipt that has not been shown; a
+   cue the pointer makes by moving afterwards replaces the bar as before, and that is not
+   changed.
+3. **The class, held by a table made from lists, not by this one sequence.** One list: the
+   held acts after whose answer the sketch is still being edited (Save with a Path in
+   progress is one; say which others of the acts `held_exit_tests.rs` is generated from
+   leave the editor open). The other: the presses that change the view and so what is under
+   a still pointer (F and whatever else the window's list of commands and keys holds that
+   moves the camera: say which). Each cell, on a real document: the bar shows the receipt
+   and then that press's own answer; the saved file equals the one saved when the presses
+   come one after another. **The table fails with your repair taken out**: show the run.
+4. On the window, head against the tag binary: Save then F on both parts, and one other
+   cell of the table of your choice.
+
+Not to change: the forecast in `closework.rs` and which commits go to the worker (frozen,
+N-273); any sentence outside this path; anything under `crates/` or `vendor/`. If the cause
+turns out to lie outside `app/src`, stop and report.
+
+## Runs (four threads; one heavy run at a time)
+
+- narrow while you work: `cargo test --release --offline -p solid -- held_exits:: deferred_input sketch_tools::held`
+- on the final head: `sketch_tools::`, `sketch_ui::`, `deferred_input`, `dimension_edit`,
+  `held_exits::`, `tests::sources`, `tests::seam`; then the app's crate outside the three
+  status modules: `cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`
+  (about half an hour); `tools/gate/demos.sh demos/v0.34.sh demos/v0.33.sh`.
+- Not the status tables, the other demos or the volumes.
+
+## The changelog
+
+Under `## v0.34.4`, "Still open", the item that begins "Press Save with a Path in progress"
+is this fault. Leave it where it is (v0.34.4 is tagged without your repair) and add your
+piece under a new heading `## v0.34.5 (in work, untagged)` above it: two or three plain
+sentences on what a person now sees.
+
+## Hand back
+
+Commit on `heldcue1`. Your final message is the report, at most 300 words: the cause in two
+sentences; the repair in two; the two lists and the table's cells; what fails with the
+repair out; the window runs against the tag; the runs with counts and real/user/sys
+seconds; everything you did not run; the head; the tree clean and nothing of yours running.
+Write the same text to your report folder as `report.md`.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.
