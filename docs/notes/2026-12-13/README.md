@@ -323,3 +323,13 @@ are in `docs/DECISIONS.md` from N-266.
   running at 07:41).
 - **Running (five + my run):** `testtime1` stage 3, `heldcue1`, review AL (Codex);
   `smalls2`'s runs, `port1` round 3 (Opus); my status-modules run on `main`.
+
+## State at 07:44 by the clock: `heldcue1` in; review AV reads it (N-287)
+
+- **`heldcue1`:** handed back at `74adcff5` (`heldcue1-handback-codex.md`,
+  `heldcue1-cause.md`). Review AV's read started 07:44 (`review-av-heldcue1-message.md`,
+  `.worktrees/v017`). Clean before review AL's tenth read reports → merged into v0.34.4
+  (move its changelog piece from the v0.34.5 heading; take the line out of "Still open").
+  Otherwise v0.34.5.
+- **Running (five + my run):** `testtime1` stage 3, review AL's tenth read (Codex);
+  `smalls2`'s runs, `port1` round 3, review AV (Opus); my status-modules run on `main`.
