@@ -672,3 +672,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   Waiting for a place: `testtime1` (Codex), `seed1` (Opus). Their messages:
   `after-check-messages.md`, `review-al-refgone2-fifth-read-prompt.txt`,
   `arc1-codex-followup-3.txt`, `port1-round-after-review-aq-brief.md`.
+
+## State at 18:26 by the clock: the port's third check ruled (N-248); `arc1` round 4 back, being checked
+
+- **`port1`:** A1 and A2 built; A3 ruled within a bound (a crossing judged at the sketch's
+  zero); the class goes to `zero1` after the port.
+- **`arc1`:** round 4 handed back (`arc1-handback-codex-4.md`, head `4fbdcba5`); review
+  AP's short fourth read is running in `.worktrees/v019`; then it merges.
+- **Running (five):** review AL's fifth read (Codex), `refgone2` Part B, `smalls2`,
+  `port1`, review AP's check (all Opus). `testtime1` (Codex) takes the next place.
