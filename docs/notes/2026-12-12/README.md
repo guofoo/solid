@@ -736,3 +736,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   on the merged head on the updated platform.
 - **Running (five):** `testtime1`, `seed1` round 4, review AS (Codex); `port1`,
   `refgone2` round 6 (Opus).
+
+## State at 20:53 by the clock: `refgone2` round 6 handed back (N-257); review AL's sixth read started
+
+- **`refgone2`:** head `62905860` (`refgone2-handback-opus-8.md`); review AL reads Part B
+  and round 6 together (`review-al-refgone2-sixth-read-prompt.txt`), in `.worktrees/audit`.
+- **Running (five):** `testtime1`, `seed1` round 4, review AS of `smalls2`, review AL
+  (Codex); `port1` (Opus, its whole suite running).
+- **Next places go to Opus:** the reviewer of `seed1` round 4, whatever reviews AS and AL
+  find, `closework1`.

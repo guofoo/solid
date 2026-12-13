@@ -6,6 +6,8 @@ The sixth read of `refgone2`: Part B, the split edge (your fourth read's item 8,
 
 **The engineer's account** (read after the code): /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/refgone2-handback-opus-7.md
 
+**Since this prompt was first written, a sixth round has been added on top of Part B**, answering your fifth read (decision N-254 says what was ruled of each of your findings; the engineer's account is /Users/edwardtan/git/solid-new/docs/notes/2026-12-12/refgone2-handback-opus-8.md). So the head you read is **`62905860`**, not `8c67a43c`: `git log --oneline ee72fda7..62905860`. Read Part B (items 1 to 6 below) and round 6 (item 7) in one read. Where this prompt says `8c67a43c`, read `62905860`.
+
 ## In this order
 
 1. **The finding, replayed on the window** on your own saved state of `d-edit` and from scratch: the row failed 36161.814, the lower piece alone 36132.843, both 36105.889, each by click, Return, save, reopen; the same with a Chamfer; the sentences at each step, each true.
@@ -19,6 +21,13 @@ The sixth read of `refgone2`: Part B, the split edge (your fourth read's item 8,
    - Redo after Undo; Undo twice; the panel's counts and the row's notice at each step.
 5. **No stored part builds differently:** the tracked files with no new notice and no changed volume; the engineer's count (1,638 picks without ends in rows of two or more picks, none beside another pick between the same two faces) recounted your own way.
 6. **The seam:** what crosses from the engine to the app for the pieces (`LostAs::Split` and what it carries): no kernel type, and nothing the app works out for itself that the engine should say.
+
+7. **Round 6, on your fifth read's findings:**
+   - *A sentence said twice.* Ruled: what is said once is the sentence, not the group of edges; the number of edges goes inside the sentence it counts ("The edge X and 1 more edge that reads the same ended at ...; each is rounded from end to end, 45 mm now"). Replay `groups`, `groups-c`, `groups-sk` and `partial` on the window; then the grammar and the truth of the folded sentence one step to the side: two and three more; two edges that read the same and now have different lengths (are they folded under one length?); a sentence shared by a Fillet's edge and a sketch's line on one notice; the fold after save and reopen. The app's guard (no sentence twice) is said to run over 166 app cells and the model's texts: put round 5's whole-record fold back and see what fails; and look for a text the guard does not read.
+   - *Stored text.* Ruled: one function of the model (`Document::saved_pick`) answers the visible text and whether the owner is removed, and every caller builds from those two; a table of 11 stored texts by Fillet and Chamfer by six places. Replay your three constructed files; add two stored texts of your own that are not in the table's list; check that no caller outside the function tests emptiness or a suffix (`PickName::saved_words` is said to be gone from the engine).
+   - *The Loft cell* is out, with one line in its place: is the line true (no document the app can make tells the curve test from the suffix test)?
+   - *The two older silences* (a Chamfer at a Loft; a sketch on a free plane) are listed, not repaired: is each said in the changelog piece with your figures, and is anything said of them that is not true?
+   - *The record:* 24 faults with the sketch record's edge out; the comment in `bindings/sketch.rs` on repeated projections.
 
 ## Runs
 
