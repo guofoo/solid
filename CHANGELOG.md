@@ -111,8 +111,9 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   a live row whose caption reads "(X is suppressed)" by a fault is caught.
 - The receipt names repeats that became idle in the document. A check or failure
   can temporarily cover the mark on a row. When the mark returns, the bar stays
-  silent about it. Roll back before a suppressed
-  Hole 1, then add a Sphere. The bar now says "Added Sphere 1. Linear Pattern 1 and
+  silent about it. If only the cause changes, the mark names the new cause and
+  the bar stays silent. Roll back before a suppressed Hole 1, then add a Sphere.
+  The bar now says "Added Sphere 1. Linear Pattern 1 and
   Mirror 1 repeat nothing while Hole 1 is suppressed". Selecting another part also
   ends the rollback and names the repeats straight away. The next edit gets its own
   receipt.
