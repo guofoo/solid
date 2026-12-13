@@ -245,3 +245,15 @@ are in `docs/DECISIONS.md` from N-266.
   `merged.sh`); review AS's second read is running beside them.
 - **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
   second read of `smalls2`, `closework1` round 5 (Codex); `smalls2`'s runs (Opus).
+
+## State at 06:26 by the clock: `closework1` round 5 in; review AV's fourth read started (N-282)
+
+- **`closework1`:** round 5 handed back at `8e157522` (`closework1-handback-codex-6.md`,
+  `closework1-round5-*.txt`). Review AV's fourth read started (the same Opus reviewer,
+  `.worktrees/v017` at `8e157522`, `review-av-closework1-fourth-read-message.md`). Clean →
+  the branch merges `main` if it has moved in code, and I merge it.
+- **`port1`:** round 3 still **written, not sent** (`port1-round3-message.md`).
+- **`smalls2`:** the engineer's run of the app's whole crate on `f631ccb7` is past two hours
+  and still going (1,214 tests passed in its log at 06:25, none failed).
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
+  second read of `smalls2` (Codex); `smalls2`'s runs, review AV's fourth read (Opus).

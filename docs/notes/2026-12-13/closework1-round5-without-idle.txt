@@ -1,0 +1,31 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/fixhist/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.66s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 2 tests
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::mirror_follows_its_suppression' (185197075) panicked at app/src/sketch_tools/held_key_tests.rs:231:5:
+assertion `left == right` failed
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Hole 1. Hole 1 suppressed. Selected Box 1"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Hole 1. Hole 1 suppressed. Mirror 1 repeats nothing while it is. Selected Box 1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'sketch_tools::relations::close_tests::worker::exits::held_exits::keys::linear_repeat_follows_its_suppression' (185197074) panicked at app/src/sketch_tools/held_key_tests.rs:231:5:
+assertion `left == right` failed
+  left: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Hole 1. Hole 1 suppressed. Selected Box 1"
+ right: "Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Hole 1. Hole 1 suppressed. Linear Pattern 1 repeats nothing while it is. Selected Box 1"
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::linear_repeat_follows_its_suppression ... FAILED
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::mirror_follows_its_suppression ... FAILED
+
+failures:
+
+failures:
+    sketch_tools::relations::close_tests::worker::exits::held_exits::keys::linear_repeat_follows_its_suppression
+    sketch_tools::relations::close_tests::worker::exits::held_exits::keys::mirror_follows_its_suppression
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 0.90s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+real 7.40
+user 9.59
+sys 1.05
