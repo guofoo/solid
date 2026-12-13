@@ -1,0 +1,217 @@
+diff --git a/crates/engine/src/sketch.rs b/crates/engine/src/sketch.rs
+index 78e0e714..61c2b5d1 100644
+--- a/crates/engine/src/sketch.rs
++++ b/crates/engine/src/sketch.rs
+@@ -232,19 +232,26 @@ impl Outline {
+ 
+     fn contour(&self, allow_retrace: bool, stop: &dyn Fn() -> bool) -> Result<(cad::Shape, cad::Loop), BuildError> {
+         let shape = self.shape()?;
+-        let points = shape_loop(&shape, &tolerance()).map_err(|reason| {
+-            if reason.ends_with("the arc's points are in a line") {
+-                BuildError::new("Three points in a straight line cannot form an arc.")
+-            } else {
+-                BuildError::new(reason)
++        let points = match shape_loop(&shape, &tolerance()) {
++            Ok(points) => points,
++            // The platform finds a crossing to the last bit (N-248). Where the engine finds none
++            // beyond the sketch's zero ([`sides_meet`]) and the outline's sides overlap (A1), the
++            // outline is an overlapping one, and that is its verdict: the platform's, on numbers
++            // exact only to the solver's last bits, is not taken. No coordinate is moved for it.
++            Err(reason) if reason == PLATFORM_CROSSING && !self.crosses_beyond_zero() && self.retraces(stop)? => {
++                return Err(BuildError::new(OVERLAPPING_SIDES));
+             }
+-        })?;
++            Err(reason) if reason.ends_with("the arc's points are in a line") => {
++                return Err(BuildError::new("Three points in a straight line cannot form an arc."));
++            }
++            Err(reason) => return Err(BuildError::new(reason)),
++        };
+         let area = cad::region::area(&points);
+         if !area.is_finite() || area <= 1e-12 {
+             return Err(BuildError::new("The outline encloses no usable area"));
+         }
+         if !allow_retrace && self.retraces(stop)? {
+-            return Err(BuildError::new("Two sides of the outline overlap."));
++            return Err(BuildError::new(OVERLAPPING_SIDES));
+         }
+         Ok((shape, points))
+     }
+@@ -273,11 +280,33 @@ impl Outline {
+     }
+ 
+     fn validate_contours(&self, allow_retrace: bool) -> Result<(), BuildError> {
+-        if let Some(lobes) = self.lobes(&|| false)? {
+-            for lobe in lobes { lobe.contour(allow_retrace, &|| false)?; }
+-            return Ok(());
+-        }
+-        self.contour(allow_retrace, &|| false).map(|_| ())
++        let verdict = if let Some(lobes) = self.lobes(&|| false)? {
++            lobes.iter().try_for_each(|lobe| lobe.contour(allow_retrace, &|| false).map(|_| ()))
++        } else {
++            self.contour(allow_retrace, &|| false).map(|_| ())
++        };
++        match verdict {
++            // With retraces allowed, `contour` says the sides overlap only of an outline the
++            // platform refused as crossing where the engine finds no crossing beyond the zero
++            // (N-248): an overlapping outline, which is opened for repair and builds nothing, so
++            // it needs no loop from the platform.
++            Err(e) if allow_retrace && e.message == OVERLAPPING_SIDES => Ok(()),
++            verdict => verdict,
++        }
++    }
++
++    /// Whether two straight sides of this outline cross by more than the sketch's zero
++    /// ([`sides_meet`]). A path with an arc is taken to: a crossing is judged at the zero for
++    /// straight sides only (N-248), and the platform's literal verdict stands for the rest.
++    fn crosses_beyond_zero(&self) -> bool {
++        let Self::Path { segments, .. } = self else { return true };
++        if segments.iter().any(|s| matches!(s, Segment::Arc { .. })) { return true; }
++        let zero = self.zero();
++        let edges = boundary(self);
++        edges.iter().enumerate().any(|(i, a)| edges[..i].iter().any(|b| match (a, b) {
++            (&Boundary::Line(p, q), &Boundary::Line(r, t)) => sides_meet(p, q, r, t, zero) == Meeting::Crossing,
++            _ => true,
++        }))
+     }
+ 
+     /// Only newly entered coordinates are range-limited. A legacy outline may
+@@ -445,6 +474,11 @@ impl crate::SweepPath {
+ }
+ 
+ /// The extent of these points, at least 1, as the solver's scale reads a sketch.
++const OVERLAPPING_SIDES: &str = "Two sides of the outline overlap.";
++
++/// The platform's word for a loop that crosses itself (makepad csg_cad sketch.rs, `shape_loop`).
++const PLATFORM_CROSSING: &str = "the outline crosses itself";
++
+ fn extent_of(points: impl Iterator<Item = P2>) -> f64 {
+     let (mut low, mut high) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+     for p in points {
+@@ -460,6 +494,38 @@ pub(crate) fn zero_at(extent: f64) -> f64 {
+     cad::constrain::Options::default().tolerance.min(crate::SMALLEST_LENGTH * 0.25 / extent) * extent
+ }
+ 
++/// How two straight sides of one outline meet, judged at the sketch's zero (N-189, N-245, N-248).
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(crate) enum Meeting {
++    /// They share more than zero of length, every end of one within zero of the other's line.
++    Overlap,
++    /// They cross by more than zero: each straddles the other's line with both its ends farther
++    /// from it than zero.
++    Crossing,
++    /// Anything else: apart, or in contact within zero (a touch, or a crossing by no more than
++    /// zero, which is a touch whose numbers are exact only to the solver's last bits).
++    Other,
++}
++
++/// The one test of how two straight sides meet at the sketch's zero: A1's overlap and N-248's
++/// crossing both read it. A side not longer than zero meets nothing.
++pub(crate) fn sides_meet(a: P2, b: P2, c: P2, d: P2, zero: f64) -> Meeting {
++    let length = |p: P2, q: P2| (q[0] - p[0]).hypot(q[1] - p[1]);
++    let (ab, cd) = (length(a, b), length(c, d));
++    if !(ab > zero) || !(cd > zero) { return Meeting::Other; }
++    // Signed distances of `p` from the line through `from` and `to`, of length `l`.
++    let off = |from: P2, to: P2, l: f64, p: P2| ((to[0] - from[0]) * (p[1] - from[1]) - (to[1] - from[1]) * (p[0] - from[0])) / l;
++    let (oc, od) = (off(a, b, ab, c), off(a, b, ab, d));
++    if oc.abs() <= zero && od.abs() <= zero {
++        let along = |p: P2| ((b[0] - a[0]) * (p[0] - a[0]) + (b[1] - a[1]) * (p[1] - a[1])) / ab;
++        let (c0, c1) = (along(c), along(d));
++        return if ab.min(c0.max(c1)) - c0.min(c1).max(0.) > zero { Meeting::Overlap } else { Meeting::Other };
++    }
++    let (oa, ob) = (off(c, d, cd, a), off(c, d, cd, b));
++    let straddles = |p: f64, q: f64| p.abs() > zero && q.abs() > zero && (p < 0.) != (q < 0.);
++    if straddles(oc, od) && straddles(oa, ob) { Meeting::Crossing } else { Meeting::Other }
++}
++
+ impl Boundary {
+     /// Whether two sides of one outline overlap, judged at the outline's zero (N-189, N-245):
+     /// a side lies on another when both its ends are within zero of the other's line (for arcs,
+@@ -467,16 +533,7 @@ impl Boundary {
+     /// A side shorter than zero overlaps nothing.
+     fn retraces_at(&self, other: &Self, zero: f64) -> bool {
+         match (self, other) {
+-            (Self::Line(a, b), Self::Line(c, d)) => {
+-                let (x, y) = (b[0] - a[0], b[1] - a[1]);
+-                let length = x.hypot(y);
+-                if !(length > zero) || !((d[0] - c[0]).hypot(d[1] - c[1]) > zero) { return false; }
+-                let (ux, uy) = (x / length, y / length);
+-                let off = |p: &P2| (ux * (p[1] - a[1]) - uy * (p[0] - a[0])).abs();
+-                let along = |p: &P2| ux * (p[0] - a[0]) + uy * (p[1] - a[1]);
+-                let (c0, c1) = (along(c), along(d));
+-                off(c) <= zero && off(d) <= zero && length.min(c0.max(c1)) - c0.min(c1).max(0.) > zero
+-            }
++            (&Self::Line(a, b), &Self::Line(c, d)) => sides_meet(a, b, c, d, zero) == Meeting::Overlap,
+             (Self::Round(a), Self::Round(b)) if (a.center[0] - b.center[0]).hypot(a.center[1] - b.center[1]) <= zero
+                 && (a.radius - b.radius).abs() <= zero =>
+             {
+diff --git a/crates/engine/src/sketch/contact.rs b/crates/engine/src/sketch/contact.rs
+index c88262f8..17ff5bac 100644
+--- a/crates/engine/src/sketch/contact.rs
++++ b/crates/engine/src/sketch/contact.rs
+@@ -520,6 +520,14 @@ impl Outline {
+                     return Ok(None);
+                 }
+                 if crosses {
++                    // A crossing by no more than the sketch's zero is a contact (N-248, the one
++                    // test `sides_meet`). In an outline whose sides overlap (A1) the lobe split
++                    // does not cut there, at a point the document does not store: the outline goes
++                    // on whole to the overlap test and the outline's verdict. Elsewhere the
++                    // literal verdict stands (a touch that splits into lobes is `zero1`'s).
++                    if let (&Boundary::Line(p, q), &Boundary::Line(r, t)) = (a, b) {
++                        if super::sides_meet(p, q, r, t, zero) != super::Meeting::Crossing && self.retraces(stop)? { return Ok(None); }
++                    }
+                     return Err(BuildError::new("The outline crosses itself"));
+                 }
+             }
+diff --git a/crates/model/tests/fallback_at_open.rs b/crates/model/tests/fallback_at_open.rs
+index 8669632a..223a0d94 100644
+--- a/crates/model/tests/fallback_at_open.rs
++++ b/crates/model/tests/fallback_at_open.rs
+@@ -73,3 +73,47 @@ fn arc_case(offset: f64, x: f64, alone: bool) -> String {
+     format!(r#"{{"format": "solid-document", "version": 17, "units": "mm", "next_id": 2, "items": [{{"id": 1, "name": "Sketch 1", "sketch": {{"plane": "xy", "next_ids": [8, 7, 5], "points": [{}], "curves": [{}], "constraints": [{}], "outlines": {outlines}}}, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "color": [138, 160, 186], "visible": true}}]}}"#,
+         points.join(", "), curves.join(", "), constraints.join(", "))
+ }
++
++/// Review AQ's side finding (N-245 A3, N-248): f1c with only point 3's x changed, so that in the
++/// stored pose point 3 lies 3.3e-10 mm across side 4 to 1. The tag opens it: its solver returns
++/// equal numbers and the crossing becomes an exact retrace. Here the solve's x of point 4 is 2e-14
++/// from the others, the platform's loop finds a crossing to the last bit, and the engine finds
++/// none beyond the sketch's zero: the outline is the overlapping one the tag sees. It opens at the
++/// solve's numbers (none moved for the check), says so, refuses Extrude in the same words, and
++/// saves the same bytes twice.
++#[test]
++fn a_crossing_within_the_sketchs_zero_is_a_contact_and_the_file_opens_as_the_tag_opens_it() {
++    let text = F1C.replace("-69.33333333244444", "-69.33333333444446");
++    let mut d = Document::from_json(&text).unwrap();
++    assert_eq!(d.sketch_geometry(1).unwrap().points,
++        [(1, [-69.33333333400002, -30.0]), (2, [-40.0, -30.0]), (3, [-69.33333333400002, -20.0]), (4, [-69.333333334, 10.0])]);
++    assert_eq!(d.profile_of(1).unwrap().overlap_reason(), Some("Two sides of the outline overlap"));
++    let saved = d.to_json();
++    assert_eq!(Document::from_json(&saved).unwrap().to_json(), saved, "the second save");
++    let extrude = d.extrude(1, 10.).expect("the feature is added, as on the tag");
++    let built = MeshEngine::new().build(&d.solid_of(extrude).unwrap());
++    assert_eq!(built.map(|m| m.volume).map_err(|e| e.message), Err("Two sides of the outline overlap.".to_owned()));
++}
++
++/// N-248's table: f1c's point 3 placed across side 4 to 1 (negative) or back toward point 2
++/// (positive) by k of the sketch's zeros (4e-9 mm: the tolerance 1e-10 times the extent 40), at
++/// open. Every row opens as the overlapping outline, with point 3 where v0.34.2 puts it (the tag's
++/// numbers, printed by the same files on its program): within the zero as the rule says, and at 3
++/// zeros and beyond because the solve brings the sides onto one line on both platforms.
++#[test]
++fn point_three_across_side_four_to_one_by_some_zeros_opens_as_the_tag_opens_it() {
++    let zero = 4e-9;
++    let (p1, p4) = (F1C_POINTS[0].1, F1C_POINTS[3].1);
++    let on = p1[0] + (p4[0] - p1[0]) * (-20. - p1[1]) / (p4[1] - p1[1]);
++    let across = { let (x, y) = (p1[0] - p4[0], p1[1] - p4[1]); (y / x.hypot(y)).abs() };
++    let rows = [
++        (-100., -69.33333346722223), (-3., -69.3333333378889), (-1. / 3., -69.33333333433335), (-0.01, -69.33333333390223),
++        (0., -69.3333333338889), (0.01, -69.33333333387557), (1. / 3., -69.33333333344446), (3., -69.3333333298889),
++        (100., -69.33333320055557)];
++    for (k, tag) in rows {
++        let x = on + k * zero / across;
++        let d = Document::from_json(&F1C.replace("-69.33333333244444", &format!("{x:?}"))).unwrap_or_else(|e| panic!("{k} zeros: {e}"));
++        assert_eq!(d.profile_of(1).unwrap().overlap_reason(), Some("Two sides of the outline overlap"), "{k} zeros");
++        assert_eq!(d.sketch_geometry(1).unwrap().points[2].1, [tag, -20.], "{k} zeros: point 3 where the tag puts it");
++    }
++}
