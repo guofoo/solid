@@ -52,13 +52,17 @@ fn unheld_warning(s: &State, id: ItemId, caption: &str) -> String {
     words
 }
 
-pub(super) fn check(app: &App, status: &str) {
+pub(super) fn check(app: &App, status: &str) { check_rows(app, app.s.tree_rows(), status) }
+
+/// The oracle on the rows given (the tree's own, or the tree's with one caption put wrong by a
+/// cell that shows a fault is caught).
+fn check_rows(app: &App, rows: Vec<crate::object_list::ObjectRow>, status: &str) {
     let s = &app.s;
     let held = s.editor.is_some() || s.delete_question.is_some() || s.confirm_discard.is_some();
     let in_receipt = app.edit_status.as_ref().and_then(|edit| edit.holds.notice);
     let mut total = 0usize;
     let mut end = 0;
-    for row in s.tree_rows().into_iter().filter(|r| !r.heading) {
+    for row in rows.into_iter().filter(|r| !r.heading) {
         let item = s.doc.item(row.id).unwrap();
         let caption = row.name.strip_prefix(&item.name).unwrap();
         // N-201: an edge the row stores found with an end it was picked at no longer at it, as
@@ -76,8 +80,11 @@ pub(super) fn check(app: &App, status: &str) {
             assert_eq!(caption, format!(" ({off} is suppressed)"), "{} repeats nothing and is not marked so: {status}", item.name);
         }
         // Idle by the model, not by the caption's words (N-242): a live row whose caption ended
-        // so by a fault is not excused.
+        // so by a fault is not excused, neither from its notice nor in its caption.
         let idle = !state && !item.suppressed && s.doc.repeats_nothing_for(row.id).is_some();
+        if caption.ends_with(" is suppressed)") && caption != " (suppressed)" {
+            assert!(idle, "{} is not idle and reads \"{}\": {status}", item.name, row.name);
+        }
         let eligible = !held && in_receipt != Some(row.id) && !caption.starts_with(" (failed") && !idle
             && !caption.starts_with(" (waiting") && !matches!(caption, " (checking)" | " (rolled back)" | " (suppressed)");
         let warning = eligible.then(|| if unheld { Some(unheld_warning(s, row.id, &row.name)) } else { panel_warning(s, row.id, &row.name) }).flatten();
@@ -244,5 +251,34 @@ fn an_idle_repeat_takes_no_place_among_the_three_notices() {
         let wrong = format!("{status}. Mirror 1: The repeated feature, Cut 1, is suppressed: Mirror 1 makes nothing until Cut 1 is enabled");
         let app = std::panic::AssertUnwindSafe(&app);
         assert!(std::panic::catch_unwind(|| check(&app, &wrong)).is_err(), "{n}: the oracle let the idle row's sentence through");
+    }
+}
+
+/// Round 3, item 3 (N-242): the oracle's "idle" is the model's. A live Union with a notice whose
+/// caption a fault ended in " is suppressed)" is caught: with its notice said, by its caption;
+/// with its notice left out (as if the fault excused it), by the notice as well.
+#[test]
+fn a_live_row_marked_idle_by_a_fault_is_not_excused() {
+    let (mut cx, mut app) = empty();
+    app.s.doc.add(ShapeKind::Box);
+    let a = app.s.doc.add(ShapeKind::Box);
+    let b = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.set_position(a, [0.; 3]);
+    app.s.doc.set_position(b, [60., 0., 0.]);
+    let union = app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    let said = typed(&mut app, &mut cx, "Box 1", Field::Name, "Plate");
+    let seen = round(&mut app, &mut cx);
+    let status = seen.last().unwrap().0.clone();
+    assert_eq!(status, format!("{said}. Union 1: The bodies do not touch"));
+    check(&app, &status);
+    let faulty = |rows: Vec<crate::object_list::ObjectRow>| rows.into_iter().map(|mut row| {
+        if row.id == union && !row.heading { row.name = "Union 1 (Box 2 is suppressed)".into(); }
+        row
+    }).collect::<Vec<_>>();
+    let app = std::panic::AssertUnwindSafe(&app);
+    for status in [status.clone(), said.clone()] {
+        let rows = faulty(app.s.tree_rows());
+        assert!(std::panic::catch_unwind(|| check_rows(&app, rows, &status)).is_err(),
+            "the oracle excused a live row marked idle by a fault, the bar saying {status:?}");
     }
 }

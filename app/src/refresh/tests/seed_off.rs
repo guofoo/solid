@@ -14,6 +14,7 @@
 //! take of `round` runs, treats the mark as it treats "(suppressed)"). The thirteenth by-hand
 //! session met the silence on its three parts ("Silently does nothing"): they are here too,
 //! through the window's own Suppressed box.
+mod table;
 use super::*;
 use solid_engine::FacePick;
 use solid_model::{Axis, CombineMode, PatternKind, Plane3, Shape, ShapeKind};
@@ -456,4 +457,164 @@ fn creating_or_duplicating_on_a_row_that_is_off_claims_no_copies_and_names_the_i
     app.pick(&mut cx, Some(pattern), false);
     let duplicated = history(&mut app, &mut cx, Command::Duplicate);
     assert_eq!(duplicated, "Duplicated. Linear Pattern 1 copy repeats nothing while Hole 2 is suppressed");
+}
+
+/// A repeat made by `tool` of the selected row, its axis or plane chosen as the reviewer chose
+/// them (Y, Right); the round settled. The bar at its end and the rows.
+fn made(app: &mut App, cx: &mut Cx, tool: crate::patterns::PatternTool) -> (String, Vec<String>) {
+    use crate::patterns::PatternTool;
+    app.command(cx, Command::Pattern(tool));
+    let press = |app: &mut App, cx: &mut Cx, name: &[LiveId]| {
+        let uid = app.ui.button(cx, name).widget_uid();
+        let actions = cx.capture_actions(|cx| cx.widget_action(uid, makepad_widgets::ButtonAction::Clicked(Default::default())));
+        app.handle_actions(cx, &actions);
+    };
+    match tool {
+        PatternTool::Linear => {}
+        PatternTool::Circular => { assert!(app.s.circular_waiting()); press(app, cx, ids!(axis_y)); }
+        PatternTool::Mirror => { assert!(app.s.mirror_waiting()); press(app, cx, ids!(mirror_right)); }
+    }
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.pending_pattern.is_some() {
+        assert!(std::time::Instant::now() < end, "the {tool:?} was not made");
+        app.take_built(cx);
+        std::thread::yield_now();
+    }
+    round(app, cx).pop().unwrap()
+}
+
+/// Round 3, item 2 (review AR, finding 1): on an 80 x 20 x 40 block with Hole 1 off and
+/// selected, Mirror (Right plane), Linear Pattern and Circular Pattern (Y axis) each claim no
+/// copy and give no advice; the bar names the new row idle, and the part is the block, 64000.
+/// A Mirror of a Linear Pattern that is idle names the Mirror the same way.
+#[test]
+fn a_repeat_made_on_a_row_that_is_off_claims_no_copy_whatever_its_kind() {
+    use crate::patterns::PatternTool;
+    let mut doc = Document::default();
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
+    doc.set_position(block, [0.; 3]);
+    let hole = doc.hole(block, 4., Some(6.), FacePick { point: [20., 10., 10.], normal: [0., 1., 0.] }).unwrap();
+    let file = doc.to_json();
+    for (tool, name) in [(PatternTool::Mirror, "Mirror 1"), (PatternTool::Linear, "Linear Pattern 1"), (PatternTool::Circular, "Circular Pattern 1")] {
+        let (mut cx, mut app) = opened(&file);
+        suppressed(&mut app, &mut cx, hole);
+        app.pick(&mut cx, Some(hole), false);
+        let (status, rows) = made(&mut app, &mut cx, tool);
+        assert_eq!(status, format!("Created {name}. {name} repeats nothing while Hole 1 is suppressed"), "{tool:?}");
+        assert_eq!(row(&rows, name), format!("{name} (Hole 1 is suppressed)"));
+        let root = app.s.doc.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+        let body = &app.s.bodies[&root];
+        assert!(body.current && body.mesh.exact && (body.mesh.volume - 64000.).abs() < 1e-6, "{tool:?}: {}", body.mesh.volume);
+    }
+    // A Mirror of an idle Linear Pattern.
+    let pattern = doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 8., count: 2 }).unwrap();
+    let (mut cx, mut app) = opened(&doc.to_json());
+    suppressed(&mut app, &mut cx, hole);
+    app.pick(&mut cx, Some(pattern), false);
+    let (status, rows) = made(&mut app, &mut cx, PatternTool::Mirror);
+    assert_eq!(status, "Created Mirror 1. Mirror 1 repeats nothing while Hole 1 is suppressed");
+    assert_eq!(row(&rows, "Mirror 1"), "Mirror 1 (Hole 1 is suppressed)");
+}
+
+/// Round 3, item 2 (review AR, the Cut case): the link with Cut 1 off and its Mirror deleted;
+/// Cut 1 selected, Mirror, Right plane. No advice to change the plane is given of a Cut that is
+/// off (no plane can bring it back), and no copy is claimed.
+#[test]
+fn a_mirror_of_a_cut_that_is_off_gives_no_advice_to_change_the_plane() {
+    let (mut cx, mut app) = opened(C_LINK);
+    let id = |app: &App, name: &str| app.s.doc.items().iter().find(|i| i.name == name).unwrap().id;
+    let cut = id(&app, "Cut 1");
+    suppressed(&mut app, &mut cx, cut);
+    let mirror = id(&app, "Mirror 1");
+    app.pick(&mut cx, Some(mirror), false);
+    let deleted = history(&mut app, &mut cx, Command::Delete);
+    assert!(deleted.starts_with("Removed Mirror 1"), "{deleted}");
+    app.pick(&mut cx, Some(cut), false);
+    let (status, _) = made(&mut app, &mut cx, crate::patterns::PatternTool::Mirror);
+    for claim in ["Change the mirror plane", "no additional material", "repeated once", "Tick Whole body"] {
+        assert!(!status.contains(claim), "the bar says \"{claim}\": {status}");
+    }
+    assert_eq!(status, "Created Mirror 1. Mirror 1 repeats nothing while Cut 1 is suppressed");
+}
+
+/// Nothing the window says, in any take of the round, is the one rule's sentence.
+fn silent(seen: &[(String, Vec<String>)], what: &str) {
+    for (status, _) in seen {
+        assert!(!status.contains("nothing while"), "{what}: nothing became idle and the bar says: {status}\n{seen:#?}");
+    }
+}
+
+/// The file chosen in Open's panel, as its answer comes to the window (the panel itself is not
+/// opened); a document with changes asks first, and is answered.
+fn open_file(app: &mut App, cx: &mut Cx, path: &std::path::Path) -> Vec<(String, Vec<String>)> {
+    app.s.asked = Some(Asked::Open(app.s.doc.revision()));
+    app.handle_actions(cx, &[Box::new(FileDialogAction::FileSelected { id: id!(dialog), paths: vec![path.to_owned()] })]);
+    if app.s.confirm_discard == Some(Discard::Open) { app.command(cx, Command::Discard(Discard::Open)); }
+    crate::tests::wait_for_file(cx, app);
+    round(app, cx)
+}
+
+/// Round 3, item 4 (N-242): the set kept between refreshes (`State::idle_seen`) is state, and
+/// state can be stale. A file opened with idle repeats says nothing of them, from a document
+/// with none idle and after New; the set is live after an open (enabling says nothing, the
+/// suppression says it again); an edit that is refused says nothing and does not advance the
+/// set past what the receipt said (the suppression after it still says it); Undo of the edit
+/// that made the repeats idle, then the same edit again, says it again.
+#[test]
+fn opening_a_document_with_idle_repeats_says_nothing_of_them() {
+    let folder = crate::tests::temp_place::TempPlace::new("seed-off-open");
+    let (file, [hole, first, second]) = block("Hole", Route::Mirror);
+    let mut off = Document::from_json(&file).unwrap();
+    assert!(off.set_suppressed(hole, true));
+    let path = folder.join("idle.solid");
+    off.save(&path).unwrap();
+    let marks = |app: &App| {
+        let rows: Vec<String> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
+        for id in [first, second] {
+            let name = &app.s.doc.item(id).unwrap().name;
+            assert_eq!(row(&rows, name), format!("{name} (Hole 2 is suppressed)"));
+        }
+    };
+    // From a document with nothing idle (the set holds none).
+    let (mut cx, mut app) = opened(&file);
+    assert_eq!(app.s.idle_seen, Some(Vec::new()));
+    let seen = open_file(&mut app, &mut cx, &path);
+    silent(&seen, "opened");
+    assert!(seen.last().unwrap().0.starts_with("Opened idle.solid"), "{seen:#?}");
+    marks(&app);
+    let name = app.s.doc.item(hole).unwrap().name.clone();
+    assert_eq!(name, "Hole 2");
+    // The set is live: enabling says nothing; switching off again names both.
+    app.pick(&mut cx, Some(hole), false);
+    app.command(&mut cx, Command::Suppress(false));
+    silent(&round(&mut app, &mut cx), "enabled after the open");
+    let said = format!("{name} suppressed. Mirror 1 and Mirror 2 repeat nothing while it is");
+    assert_eq!(suppressed(&mut app, &mut cx, hole), said);
+    // Refused edits, with Hole 2 on: Suppress with nothing selected, a size that is not a
+    // number. Neither says the sentence; the suppression after them says it whole.
+    history(&mut app, &mut cx, Command::Undo);
+    app.pick(&mut cx, None, false);
+    app.command(&mut cx, Command::Suppress(true));
+    let refused = round(&mut app, &mut cx);
+    silent(&refused, "Suppress with nothing selected");
+    assert!(!app.s.doc.item(hole).unwrap().suppressed);
+    let message = crate::fields::apply_field(&mut app.s.doc, hole, Field::Size(0), "abc");
+    app.status(&mut cx, &message);
+    app.document_changed(&mut cx);
+    let refused = round(&mut app, &mut cx);
+    silent(&refused, "a size that is not a number");
+    assert_eq!(suppressed(&mut app, &mut cx, hole), said);
+    // Undo of it, then the same edit again: said again.
+    let undo = history(&mut app, &mut cx, Command::Undo);
+    assert!(!undo.contains("nothing while"), "{undo}");
+    assert_eq!(suppressed(&mut app, &mut cx, hole), said);
+    // New, then the file again: nothing said of what was idle or of what is.
+    app.command(&mut cx, Command::Discard(Discard::New));
+    if app.s.confirm_discard == Some(Discard::New) { app.command(&mut cx, Command::Discard(Discard::New)); }
+    let new = round(&mut app, &mut cx);
+    silent(&new, "New");
+    assert!(app.s.doc.items().is_empty() && new.last().unwrap().0.starts_with("New document"), "{new:#?}");
+    silent(&open_file(&mut app, &mut cx, &path), "opened after New");
+    marks(&app);
 }
