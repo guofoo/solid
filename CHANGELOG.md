@@ -2,6 +2,13 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.5 (in work, untagged)
+
+- Press Save with a Path in progress, then F while Solid is solving the
+  sketch. The bar now tells you what the Path added and which file was
+  saved before it describes the point under the pointer in the fitted
+  view. Move the pointer and the new cue replaces the message as usual.
+
 ## v0.34.4 (in work, untagged)
 
 **Closing a chain in a busy sketch**
