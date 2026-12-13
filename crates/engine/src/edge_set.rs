@@ -249,7 +249,7 @@ mod tests {
         assert!(refused.message.contains("could not verify Box 1 edge (front / right) on its exact input"), "{}", refused.message);
         // Nothing of a drawing that is not exact is taken for a stored edge, named or not.
         let at = mesh.edge_info[0].middle;
-        assert_eq!(mesh.stored_edges(&[at, at], &[Some(name), None], ([0.; 3], [0.; 3])), [StoredEdge::Unchecked; 2]);
+        assert_eq!(mesh.stored_edges(&[at, at], &[Some(name), None], ([0.; 3], [0.; 3])), [StoredEdge::Unchecked, StoredEdge::Unchecked]);
     }
 }
 
