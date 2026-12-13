@@ -13,7 +13,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A rename's receipt is the rename alone: "Renamed to Corner holes", without the row's full
   count (N-175 (2)), by every exit of the Name field: Return (which still added "4 of 4 holes
   cut"; review AS, 4), Tab and a click on another row, for a Hole, a Linear and a Circular
-  Pattern. Held by `rename_exits` and a cell of the status table's notices (`rename_hole`).
+  Pattern. Ended by a click on another row, the rename is made and its receipt written, and the
+  click's own "Selected ..." follows at once: the bar shows only that (listed below). Held by
+  `rename_exits` and a cell of the status table's notices (`rename_hole`).
 - A repeat's receipt counts copies: "Linear Pattern 1: 2 copies of Hole 1. ... 3 of 3 holes cut"
   with Count 3, and "5 copies" for a Circular Pattern of 6, in place of "repeated 2 times" (and
   "1 copy of" in place of "repeated once"). The changed expectations: `patterns::tests` (eight
@@ -55,8 +57,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   notice like the others when its row is the one selected: "Selected Sketch 4" is the receipt,
   and Sketch 4's notice comes after it, whole or not at all. Where even the receipt (or a
   prompt, a tip, a refusal) takes more than three lines, its beginning is kept and it is cut at
-  the end of the last word that fits, ending in "…": a long rename's receipt does, and so can a
-  prompt in a narrow window (Fillet's tip over an edge of a body with a hundred-letter name, at
+  the end of the last word that fits, ending in "…": a rename of 300 words shows the first three
+  lines of "Renamed to ..." ending in "…" on the bar, and the name's field holds all of it; so
+  can a prompt in a narrow window (Fillet's tip over an edge of a body with a hundred-letter name, at
   640 wide). The cut between notices is made between the pieces before they are joined, never at
   a full stop of the joined text ("West wing. Inner holes beyond mounting slots" is one name;
   review AS, 1). The fit is computed from the bar's own font: every status a test writes is
@@ -97,7 +100,32 @@ One entry per version: what a user can now do, and what is known not to work yet
   ends. The saved pick needs a replacement. Undo takes the edit back". It said it twice, the
   row's own failure added after the receipt that had said it (by-hand 15, N-290; part
   `s9-lostplus4`: Edges on Fillet 1, the piece taken away, Return, added back, Return). Held by
-  `a_failed_edges_receipt_says_the_rows_failure_once`, on the whole bar.
+  `a_failed_edges_receipt_says_the_rows_failure_once`, on the whole bar. Only what the receipt
+  said is left out (N-301): the rest of the part's sentence stays, once, as on the tag: "...
+  Undo takes the edit back. Showing Mirror 1" at both Returns; with a row added after the
+  Fillet, "Every other feature of Part 1 is built" (a Mirror of its whole body) or "Fillet 1 and
+  Chamfer 1 failed. Showing Mirror 1" (a Chamfer that fails on its own), in
+  `a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence`. No row added to that part
+  waits behind the failure, so the count of what waits ("1 feature waits for Fillet 1", the
+  row named where the receipt said its failure) has no cell.
+- Known, not repaired (review AS's third read, N-301):
+  - The bar's fit goes stale: at 640 x 700, Save shows "Saved…" beside a whole hint until the
+    window is widened and narrowed again; at 900 x 700 on `s4-twofail`, Count 7 on Linear
+    Pattern 1, Plane 1 selected, the pattern selected again: its "There is more" becomes its
+    three missed copies after a resize to 1320 and back (`refit_status` fits in the width the
+    last hint left, and `fit_hint` then measures the shortened text).
+  - At 640, before Return in Edges on `s9-lostplus4`, a hover over the part and away to the
+    tree puts a notice back cut in its middle ("Fillet 1: Extrude 1 ..." in place of "There is
+    more: ..."; `part_hover` puts the text back without the notice's pieces); at 900 it comes
+    back right.
+  - At 640, Box 1 renamed to 300 words: the bar's three lines are painted over Roll Back and
+    part of the Y field, and a click there goes through the words to the field (accepted,
+    N-277).
+  - A part reopened (`near.solid`) and its failed Fillet 1 selected at once: the bar keeps
+    "beside an edge" after the panel names Line 2, until the row is selected again.
+  - A rename ended by a click on another row is made, and the bar says only "Selected Box 2"
+    (Box 1 renamed, Box 2 clicked in the tree); v0.34.4's build says the same, word for word.
+  - No smallest size is set for the window (below).
 - A fillet or chamfer that fails names the edge the narrow face is beside, as the Edges panel
   names it, from the body the finish is made on: "... is 5 mm wide beside this edge, Extrude 1
   edge (Line 2 / top)" where that edge was picked, and "... beside Extrude 1 edge (Line 2 /

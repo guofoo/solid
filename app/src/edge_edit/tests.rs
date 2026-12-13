@@ -1752,30 +1752,42 @@ mod unheld;
 mod split;
 mod promises;
 
+const S9_LOSTPLUS4: &str = include_str!("../../../docs/notes/2026-12-13/by-hand-15-parts/s9-lostplus4.solid.unchecked");
+
+/// On `s9-lostplus4` as `app` has it, Edges on Fillet 1 ("2 edges, 1 lost"), the piece taken away, Return: the bar.
+/// The piece is given back too.
+fn s9_taken_away(cx: &mut Cx, app: &mut App) -> (String, [f64; 3]) {
+    let (input, f) = (8, 4);
+    exact_input(app, input);
+    app.s.set_input_rows(vec![f]);
+    app.command(cx, Command::EditEdges);
+    assert_eq!(count(app, cx), "2 edges, 1 lost", "{}", status(app, cx));
+    let [piece] = app.s.inputs().parts()[..] else { panic!("one piece lit: {:?}", app.s.inputs().parts()) };
+    app.command(cx, Command::Part(Some(piece), false));
+    assert!(status(app, cx).starts_with("Took away "), "{}", status(app, cx));
+    finish_with_round(app, cx);
+    answered(app, cx);
+    assert!(failed_in_round(app, cx, f), "Fillet 1 fails with its lost edge");
+    (status(app, cx), piece.point)
+}
+
 /// The fifteenth by-hand session (N-290): on `s9-lostplus4`, Edges on Fillet 1 ("2 edges, 1
 /// lost"), the piece taken away, Return, added back, Return. The receipt carries the row's
-/// failure, so the health does not say it again: the whole bar is asserted, not its start (the
-/// session's bar said the failure twice, "... Undo takes the edit back. Fillet 1 failed.
-/// Fillet 1: ... needs a replacement").
+/// failure, so the health does not say it again (the session's bar said it twice, "... Undo
+/// takes the edit back. Fillet 1 failed. Fillet 1: ... needs a replacement"); the rest of the
+/// part's sentence, which body the view shows, is said once (N-301: round 4 left it out too).
+/// The whole bar is asserted at each Return.
 #[test]
 fn a_failed_edges_receipt_says_the_rows_failure_once() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    app.s.doc = solid_model::Document::from_json(include_str!("../../../docs/notes/2026-12-13/by-hand-15-parts/s9-lostplus4.solid.unchecked")).unwrap();
+    app.s.doc = solid_model::Document::from_json(S9_LOSTPLUS4).unwrap();
     let (input, f) = (8, 4);
+    let (first, at) = s9_taken_away(&mut cx, &mut app);
+    assert_eq!(first, "Fillet 1 now has 1 edge, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. \
+        The saved pick needs a replacement. Undo takes the edit back. Showing Mirror 1");
     exact_input(&mut app, input);
     app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
-    assert_eq!(count(&app, &cx), "2 edges, 1 lost", "{}", status(&app, &cx));
-    let [piece] = app.s.inputs().parts()[..] else { panic!("one piece lit: {:?}", app.s.inputs().parts()) };
-    app.command(&mut cx, Command::Part(Some(piece), false));
-    assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
-    finish_with_round(&mut app, &mut cx);
-    answered(&mut app, &mut cx);
-    failed_in_round(&mut app, &mut cx, f);
-    exact_input(&mut app, input);
-    app.s.set_input_rows(vec![f]);
-    app.command(&mut cx, Command::EditEdges);
-    let at = piece.point;
     let back = click(&mut app, &mut cx, input, at);
     assert!(back.starts_with("Picked: "), "{back}");
     finish_with_round(&mut app, &mut cx);
@@ -1786,7 +1798,50 @@ fn a_failed_edges_receipt_says_the_rows_failure_once() {
     // The row's failure's first sentence, which the receipt and the row's piece both began with.
     let head = failure.split(". ").next().unwrap();
     assert_eq!(head, "Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends");
-    assert_eq!(said.matches(head).count(), 1, "the row's failure once: {said}");
+    for bar in [&first, &said] {
+        assert_eq!(bar.matches(head).count(), 1, "the row's failure once: {bar}");
+        assert_eq!(bar.matches("Showing Mirror 1").count(), 1, "the body shown, once: {bar}");
+    }
     assert_eq!(said, "Fillet 1 now has 2 edges, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. \
-        The saved pick needs a replacement. Undo takes the edit back");
+        The saved pick needs a replacement. Undo takes the edit back. Showing Mirror 1");
+}
+
+/// The same with a row added after the failed Fillet in the saved part (N-301: what follows the
+/// failure stays). No row this build makes from the part waits for Fillet 1: a Mirror 2 of its
+/// whole body builds on the body Fillet 1 passes on, and a Chamfer 1 on it whose pick is on no
+/// edge fails on its own. The receipt said Fillet 1's failure; the rest of the part's sentence
+/// is said: "Every other feature of Part 1 is built" with the Mirror, both failures and the body
+/// shown with the Chamfer.
+#[test]
+fn a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence() {
+    let receipt = "Fillet 1 now has 1 edge, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. \
+        The saved pick needs a replacement. Undo takes the edit back";
+    for (row, rest) in [
+        (r#""name": "Mirror 2",
+      "mirror": {"source": 4, "whole_body": true, "plane": "xz", "offset": 0.0, "keep": true},"#, "Every other feature of Part 1 is built"),
+        (r#""name": "Chamfer 1",
+      "chamfer": {"source": 4, "size": 1.0, "edges": [[100.0, 100.0, 100.0]]},"#, "Fillet 1 and Chamfer 1 failed. Showing Mirror 1"),
+    ] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let added = format!(r#"    }},
+    {{
+      "id": 9,
+      {row}
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }}
+  ]
+}}
+"#);
+        let end = S9_LOSTPLUS4.rfind("    }\n  ]\n}").expect("the part's last row");
+        let text = format!("{}{added}", &S9_LOSTPLUS4[..end]).replacen(r#""next_id": 9"#, r#""next_id": 10"#, 1);
+        app.s.doc = solid_model::Document::from_json(&text).unwrap();
+        assert_eq!(app.s.doc.items().len(), 9);
+        let (bar, _) = s9_taken_away(&mut cx, &mut app);
+        assert!(app.s.marked_rows().iter().all(|r| !matches!(r.mark, crate::combine::tree::Mark::Waiting(_))), "a row waits");
+        assert_eq!(bar, format!("{receipt}. {rest}"));
+    }
 }
