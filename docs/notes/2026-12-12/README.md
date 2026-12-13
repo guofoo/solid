@@ -796,3 +796,12 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   the same Codex session at 23:02 (`closework1-codex-followup-1.txt`).
 - **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
   round 7, review AU of `testtime1` (Opus). `smalls2`'s round waits for an Opus place.
+
+## State at 23:28 by the clock: `refgone2` round 7 handed back (N-263); one item back before the read
+
+- **`refgone2`:** head `43281e5b` (`refgone2-handback-opus-9.md`): the tag's line back in
+  the matcher, the tables with the hand figures (1260, 540, 1620, 1980). One false length
+  in Edges' hint (14 mm for a 15 mm piece), which the engineer reported, went back to it
+  at 23:28. Review AL's seventh read follows.
+- **Running (five):** `closework1` stage 2 (Codex); `port1`, review AT of `seed1`, review
+  AU of `testtime1`, `refgone2` (Opus). `smalls2`'s round waits for an Opus place.
