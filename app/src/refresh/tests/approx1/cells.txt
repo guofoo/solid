@@ -1,0 +1,50 @@
+link at 5.5 | Open | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | TypedNear | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 5.5 | TypedFar | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | UndoBack | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 5.5 | Redo | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 5.5 | RollBackForward | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | SuppressRestore | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | Rebuild | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | EarlierEdited | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | HideShow | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 6 | Open | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | TypedNear | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 6 | TypedFar | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | UndoBack | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 6 | Redo | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 6 | RollBackForward | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | SuppressRestore | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | Rebuild | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | EarlierEdited | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | HideShow | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+bracket fillet at 50 | Open | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | TypedNear | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | TypedFar | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | UndoBack | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | Redo | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | RollBackForward | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | SuppressRestore | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | Rebuild | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | EarlierEdited | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | HideShow | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+enclosure shell at 20 | Open | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | TypedNear | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | TypedFar | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | UndoBack | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | Redo | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | RollBackForward | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | SuppressRestore | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | Rebuild | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | EarlierEdited | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | HideShow | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+shaft pattern at 5 | Open | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | TypedNear | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | TypedFar | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | UndoBack | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | Redo | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | RollBackForward | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | SuppressRestore | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | Rebuild | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | EarlierEdited | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | HideShow | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
