@@ -178,6 +178,10 @@ pub fn observation(kind: &str, index: usize, status: &str, rows: &[String]) {
     record(format_args!("O\t{kind}\t{index}\t{status:?}\t{rows:?}"));
 }
 
+pub fn delivery(index: usize, kind: &str, id: Option<u64>, name: Option<&str>, last: bool) {
+    record(format_args!("R\t{index}\t{kind}\t{id:?}\t{name:?}\t{last}"));
+}
+
 pub fn count(cells: usize) {
     record(format_args!("C\t{cells}"));
 }

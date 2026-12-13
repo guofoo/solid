@@ -23,6 +23,13 @@ pub(crate) fn thread_times() -> Option<(u64, u64)> {
     (rc == 0 && count >= 4).then_some((info[0], info[1]))
 }
 
+/// Identify the replies consumed together before the next published take.
+#[cfg(feature = "testtime")]
+pub(crate) fn delivered(state: &State, kind: &str, id: Option<ItemId>, last: bool) {
+    let name = id.and_then(|id| state.doc.item(id)).map(|item| item.name.as_str());
+    solid_engine::testtime::delivery(combine::TAKES.get() + 1, kind, id, name, last);
+}
+
 #[cfg(feature = "testtime")]
 pub(crate) fn record_take(app: &App, cx: &Cx) {
     if !std::thread::current().name().is_some_and(|s| s.starts_with("refresh::tests::")) { return; }
