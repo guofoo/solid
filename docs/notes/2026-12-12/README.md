@@ -681,3 +681,14 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   AP's short fourth read is running in `.worktrees/v019`; then it merges.
 - **Running (five):** review AL's fifth read (Codex), `refgone2` Part B, `smalls2`,
   `port1`, review AP's check (all Opus). `testtime1` (Codex) takes the next place.
+
+## State at 18:40 by the clock: `arc1` is merged (N-250); `testtime1` resumed
+
+- **`main`:** `a8d0d7cd` = the tag v0.34.3 + `arc1` (review AP's fourth read clean:
+  `review-ap-arc1-fourth-read.md`).
+- **`port1`:** the crossing at the zero is out of the port at the bound (N-249); its diff:
+  `port1-a3-crossing.diff.txt`; the engineer goes on with B, C, the class table, the merge
+  and the suite.
+- **Running (five):** review AL's fifth read and `testtime1` (Codex;
+  `testtime1-codex-followup-2.txt`); `refgone2` Part B, `smalls2`, `port1` (Opus).
+  Waiting: `seed1` (Opus), then `closework1` (brief not written).
