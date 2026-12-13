@@ -55,6 +55,7 @@ impl App {
         edit.health = self.s.health(&rows, holds);
         edit.notices = self.s.own_notice(&rows, holds);
         self.edit_status = Some(edit);
+        self.answer_written();
         self.show_edit_status(cx);
     }
 
@@ -64,6 +65,7 @@ impl App {
         match self.edit_status.as_mut() {
             Some(edit) => {
                 edit.answer = text;
+                self.answer_written();
                 self.show_edit_status(cx);
             }
             None => self.publish_answer(cx, &text, false),
@@ -113,7 +115,7 @@ impl App {
         // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
         if edit.holds.hint && !edit.follows() { self.s.delete_hint_shown = true; }
         #[cfg(test)]
-        crate::tests::status::composed(&edit.health, std::iter::once(edit.receipt().as_str()).chain(edit.notices.iter().map(String::as_str))
+        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
         self.show_status(cx, &message);
     }
@@ -126,8 +128,9 @@ impl App {
         #[cfg(test)]
         // The command's own words stay at the start (Delete's hint, said only while nothing
         // follows them, may go when the health comes).
-        let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() && !e.answer.is_empty()
-            && self.ui.label(cx, ids!(status)).text().starts_with(&e.answer)).map(|e| e.answer.clone());
+        let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision())
+            .map(|e| join_status(&e.earlier.iter().chain([&e.answer]).collect::<Vec<_>>()))
+            .filter(|answer| !answer.is_empty() && self.ui.label(cx, ids!(status)).text().starts_with(answer));
         let rows = self.s.marked_rows();
         let holds = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
         let notices = self.s.own_notice(&rows, holds);

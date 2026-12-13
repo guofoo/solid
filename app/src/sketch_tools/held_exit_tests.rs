@@ -151,31 +151,15 @@ fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
                 eprintln!("no remaining target for {press:?}");
                 continue;
             }
-            let before = status(&cx, &app);
+            // A double click on the sketch already being edited is
+            // accepted but pick_item returns without publishing an answer.
+            let same_editor = matches!(press, Repeat(EditRow))
+                && app.s.editor.as_ref().is_some_and(|e| e.id == other);
             press.send(&mut cx, &mut app, other);
             if here {
                 answered(&mut cx, &mut app);
-                let said = read(&cx, &app, &path).words;
-                if before != status(&cx, &app) && !words.contains(&said) {
-                    // A repeated pick, Undo and the Coincident prompt can
-                    // restate a sentence of the preceding command.
-                    let mut extra = said.as_str();
-                    for prior in &words {
-                        if prior.ends_with(extra) {
-                            extra = "";
-                            break;
-                        }
-                        if let Some(prefix) = extra
-                            .trim_end_matches('.')
-                            .strip_suffix(prior.trim_end_matches('.'))
-                            .and_then(|text| text.strip_suffix(". "))
-                        {
-                            extra = prefix;
-                        }
-                    }
-                    if !extra.is_empty() {
-                        words.push(extra.into());
-                    }
+                if !same_editor {
+                    words.push(read(&cx, &app, &path).words);
                 }
             } else {
                 assert_eq!(status(&cx, &app), "Solving sketch");
@@ -313,3 +297,6 @@ fn changed_document_keeps_the_open_chain_and_cancels_finish() {
     assert_eq!(d.segments, chain);
     assert!(before == app.s.doc.to_json());
 }
+
+#[path = "held_value_tests.rs"]
+mod values;

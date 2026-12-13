@@ -59,6 +59,14 @@ impl Drawing {
         self.path_answer.is_some()
     }
 
+    // The replay already owns the complete receipt. A command that
+    // normally replaces it need not copy its omissions into its prompt.
+    pub(crate) fn path_receipt_kept(&mut self) {
+        if let Some(Ok(receipt)) = self.path_answer.as_deref_mut() {
+            receipt.omissions.clear();
+        }
+    }
+
     pub(crate) fn take_path_answer(&mut self) -> Option<Result<DrawingReceipt, String>> {
         self.path_answer.take().map(|answer| *answer)
     }

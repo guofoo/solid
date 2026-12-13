@@ -295,7 +295,10 @@ impl App {
                 self.close_save_choices(cx);
                 self.acknowledge_file_save(&path, revision, version, lease);
                 let mut message = format!("Saved {}", path.display());
-                if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
+                if let Some(note) = note.filter(|text| !self.carries_path_note(text)) {
+                    message.push_str(". ");
+                    message.push_str(&note);
+                }
                 self.note_missing_lease(&mut message);
                 self.receipt(cx, &message);
                 self.refresh_panels(cx);

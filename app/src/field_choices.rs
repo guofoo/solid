@@ -136,11 +136,10 @@ impl App {
     }
 
     pub(super) fn open_field_choice(&mut self, cx: &mut Cx, key: LiveId) {
-        if self.replaying_drawing() && self.field_choice(key).is_none() { return; }
         self.commit_fields(cx, None);
         if self.hold_input(deferred_input::After::FieldChoice(key)) { return; }
         let Some((id, choices, _, shown)) = self.field_choice(key) else {
-            if self.replaying_input() { self.status(cx, "The field is no longer available"); }
+            if self.replaying_input() { self.unapplied(cx, "The field is no longer available"); }
             return;
         };
         let labels = choices.labels(&self.s.doc, shown);
@@ -161,10 +160,11 @@ impl App {
         key: LiveId,
         value: String,
     ) {
-        let Some((id, choices, field, shown)) = self.field_choice(key) else {
+        let Some((id, choices, field, shown)) = self.field_choice(key).filter(|c| c.0 == owner) else {
+            if self.replaying_drawing() { self.unapplied(cx, "The field is no longer available"); }
             return;
         };
-        if id != owner || value == shown && !(field == Field::ExtrusionEnd && value == "Up to Face") {
+        if value == shown && !(field == Field::ExtrusionEnd && value == "Up to Face") {
             return;
         }
         if matches!(choices, Choices::CircularAxis) && value == "Use Pick" {

@@ -116,6 +116,8 @@ pub(super) struct DeferredInput {
     settling_focus: bool,
     waiting_for_edit: bool,
     answers: Vec<String>,
+    receipts: Vec<usize>,
+    answer_written: bool,
 }
 
 #[cfg(test)]
@@ -228,7 +230,35 @@ impl App {
         if !replay.answers.is_empty() || replay.queue.iter().any(|a|
             !matches!(a, After::Chain(_) | After::PickedRow(..) | After::Replies | After::Interaction(_)))
         {
+            // A join can itself be followed by another solve.
+            replay.receipts.push(replay.answers.len());
             replay.answers.push(message);
+            replay.answer_written = false;
+        }
+    }
+
+    // Save holds its path note separately from the file name. Remove
+    // that whole note here, never a matching suffix of a name.
+    pub(super) fn carries_path_note(&self, note: &str) -> bool {
+        let replay = &self.deferred_input;
+        replay.receipts.iter().any(|&i| replay.answers[i] == note)
+    }
+
+    // A press that publishes the same words again is still a new
+    // answer. A focus change or an obsolete button publishes nothing.
+    pub(super) fn answer_written(&mut self) {
+        if !self.deferred_input.answers.is_empty() {
+            self.deferred_input.answer_written = true;
+        }
+    }
+
+    // A value can arrive as several keystrokes. A single warning answers
+    // them all and stays in order even if a batch also has a valid action.
+    pub(super) fn unapplied(&mut self, cx: &mut Cx, reason: &'static str) {
+        if !self.replaying_drawing() {
+            self.status(cx, reason);
+        } else if !self.deferred_input.answers.iter().any(|a| a == reason) {
+            self.deferred_input.answers.push(reason.into());
         }
     }
 
@@ -240,14 +270,21 @@ impl App {
             || self.dimension_edit.is_some() || self.command_edit_pending() { return; }
         // Selecting and opening a row are two steps of one double click.
         if matches!(self.deferred_input.queue.front(), Some(After::PickedRow(_, true))) { return; }
-        let answers = &mut self.deferred_input.answers;
-        if let Some(edit) = &mut self.edit_status {
-            if answers.last() != Some(&edit.answer) { answers.push(edit.answer.clone()); }
-            if let Some(visit) = edit.visit.take() { answers.push(visit); }
+        let replay = &mut self.deferred_input;
+        if std::mem::take(&mut replay.answer_written) {
+            if let Some(edit) = &mut self.edit_status {
+                replay.answers.push(edit.answer.clone());
+                if let Some(visit) = edit.visit.take() { replay.answers.push(visit); }
+            }
         }
-        if self.deferred_input.queue.is_empty() {
-            let answers = std::mem::take(&mut self.deferred_input.answers);
-            self.replace_receipt(cx, ordered_answers(&answers));
+        if replay.queue.is_empty() {
+            let mut parts = ordered_answers(std::mem::take(&mut replay.answers),
+                &std::mem::take(&mut replay.receipts));
+            let last = parts.pop().unwrap_or_default();
+            if let Some(edit) = &mut self.edit_status {
+                edit.earlier = parts;
+            }
+            self.replace_receipt(cx, last);
         }
     }
 
@@ -361,7 +398,8 @@ impl App {
             After::Chain(resume) => {
                 // A stale reply or a failed worker must not start the same
                 // solve again, or run the act without its prerequisite.
-                if self.s.editor.as_ref().is_some_and(|e| e.drawing.path_ready()) {
+                if let Some(editor) = self.s.editor.as_mut().filter(|e| e.drawing.path_ready()) {
+                    if drawing { editor.drawing.path_receipt_kept(); }
                     resume(self, cx);
                     if self.displayed_revision != self.s.doc.revision() {
                         self.document_changed(cx);
@@ -398,6 +436,13 @@ impl App {
                     cx.quit();
                 }
             }
+            // A typed size can reach us directly as text from the
+            // viewport, with no corresponding SketchKey.
+            After::Event(Event::TextInput(text)) if drawing && !text.input.is_empty()
+                && self.s.editor.is_none() && !cx.key_focus_takes_text() =>
+            {
+                self.unapplied(cx, "The sketch key no longer applies");
+            }
             After::Event(event) => {
                 if let Event::A11yAction(action) = &event {
                     let area = cx
@@ -407,8 +452,8 @@ impl App {
                     if area.is_none_or(|(_, _, states)| {
                         states.intersects(a11y_tree::States::DISABLED | a11y_tree::States::HIDDEN)
                     }) {
-                        if !drawing {
-                            self.status(cx, "The control changed while solving the sketch. Try the action again");
+                        if !drawing || matches!(action.action, a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT) {
+                            self.unapplied(cx, "The control changed while solving the sketch. Try the action again");
                         }
                         self.deferred_input.replaying = false;
                         return;
@@ -435,8 +480,8 @@ impl App {
                             == a11y_tree::ActionResult::Handled
                     });
                 if !result {
-                    if !drawing {
-                        self.status(cx, "The edited field changed while solving the sketch. Enter the value again");
+                    if !drawing || matches!(request.action, a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT) {
+                        self.unapplied(cx, "The edited field changed while solving the sketch. Enter the value again");
                     }
                 } else if matches!(
                     request.action,
@@ -480,9 +525,7 @@ impl App {
                         a.downcast_ref::<WidgetAction>()
                             .is_none_or(|widget| widget.widget_uid != viewport.widget_uid())
                     });
-                    if !drawing {
-                        self.status(cx, "The displayed part changed while solving the sketch. Pick it again");
-                    }
+                    self.unapplied(cx, "The displayed part changed while solving the sketch. Pick it again");
                 }
                 if drawing {
                     use actions::TreeInput::*;
@@ -496,8 +539,9 @@ impl App {
                 self.apply_deferred_field(cx, owner, key, field, exit)
             }
             After::SketchKey(key, alt) => {
-                if !self.sketch_key(cx, key, alt) && !drawing {
-                    self.status(cx, "The sketch key no longer applies");
+                let typed = key.to_char(false).is_some();
+                if !self.sketch_key(cx, key, alt) && (!drawing || typed) {
+                    self.unapplied(cx, "The sketch key no longer applies");
                 }
             }
             After::Label(id, additive, hit) => self.pick_label(cx, id, additive, hit),
@@ -728,8 +772,8 @@ impl App {
             .filter(|_| self.s.props_item == Some(owner))
             .map(|(_, _, shown)| shown.clone());
         let Some(shown) = shown else {
-            if self.replaying_drawing() { return; }
-            self.status(
+            if self.replaying_drawing() && matches!(exit, FieldExit::Escape) { return; }
+            self.unapplied(
                 cx,
                 "The edited field is no longer displayed. Select it and enter the value again",
             );
@@ -818,27 +862,24 @@ impl App {
     }
 }
 
-// Finish includes the path, Save appends it, a joined side can prefix it,
-// and Undo repeats the selection. Keep each sentence at its first press.
-// A decimal point is not a separator. Retain punctuation as supplied.
-fn ordered_answers(answers: &[String]) -> String {
-    let mut seen = std::collections::HashSet::new();
-    let mut kept = Vec::new();
-    for answer in answers {
-        let mut start = 0;
-        for (end, stop) in answer.match_indices(['.', '!', '?'])
-            .chain(std::iter::once((answer.len(), "")))
-        {
-            let after = end + stop.len();
-            if after < answer.len() && !answer[after..].starts_with(' ') { continue; }
-            let words = answer[start..end].trim_start();
-            if !words.is_empty() && seen.insert(words) {
-                // join_status supplies the stop between two messages.
-                let cut = if stop == "." && after < answer.len() { end } else { after };
-                kept.push(answer[start..cut].trim_start());
+// Finish can prefix its answer with a path receipt and a join can
+// precede a second receipt. Save handles its note before formatting.
+// Match the entire receipt, including numbers, punctuation and names.
+fn ordered_answers(mut answers: Vec<String>, receipts: &[usize]) -> Vec<String> {
+    for &index in receipts {
+        let (through, later) = answers.split_at_mut(index + 1);
+        let receipt = &through[index];
+        if receipt.is_empty() { continue; }
+        let separator = if receipt.ends_with(['.', '!', '?']) { " " } else { ". " };
+        let prefix = format!("{receipt}{separator}");
+        for answer in later {
+            if answer == receipt {
+                answer.clear();
+            } else if let Some(rest) = answer.strip_prefix(&prefix) {
+                *answer = rest.to_owned();
             }
-            start = after;
         }
     }
-    refresh::join_status(&kept)
+    answers.retain(|a| !a.is_empty());
+    answers
 }
