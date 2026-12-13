@@ -625,7 +625,9 @@ fn table(round: bool, three: bool, kinds: &[Kind], sizes: &[usize], first: Optio
     run(round, if three { Shape::Three } else { Shape::Two }, &all)
 }
 
-fn holds(name: &str, run: Run) {
+/// One table's line: its states, how many no click can make and why, its promises and clicks,
+/// its faults.
+fn said(name: &str, run: &Run) {
     let mut why: std::collections::BTreeMap<&str, usize> = Default::default();
     for w in &run.unmade {
         // The reason, by its kind.
@@ -639,7 +641,18 @@ fn holds(name: &str, run: Run) {
     }
     eprintln!("{name}: {} states, {} made and {} not makeable ({why:?}), {} promises and clicks carried out, {} faults",
         run.states, run.states - run.unmade.len(), run.unmade.len(), run.promises, run.faults.len());
-    assert!(run.faults.is_empty(), "{} faults:\nFAULT {}", run.faults.len(), run.faults.join("\nFAULT "));
+}
+
+fn holds(name: &str, run: Run) { all_hold(vec![(name.to_string(), run)]); }
+
+/// Every table of a test run to its end, then their faults together.
+fn all_hold(runs: Vec<(String, Run)>) {
+    let mut faults = vec![];
+    for (name, run) in &runs {
+        said(name, run);
+        faults.extend(run.faults.iter().map(|f| format!("{name}: {f}")));
+    }
+    assert!(faults.is_empty(), "{} faults:\nFAULT {}", faults.len(), faults.join("\nFAULT "));
 }
 
 const THREE: [Kind; 7] = [Kind::Whole, Kind::Left, Kind::Middle, Kind::Right, Kind::Rim, Kind::Bottom, Kind::BottomLeft];
@@ -662,12 +675,14 @@ const THREE: [Kind; 7] = [Kind::Whole, Kind::Left, Kind::Middle, Kind::Right, Ki
 /// what it is, with why, and counted.
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks() {
-    holds("one and two, Fillet", table(true, true, &THREE, &[1, 2], None));
-    holds("one and two, Chamfer", table(false, true, &THREE, &[1, 2], None));
-    holds("tag42's kind, Fillet", table(true, false, &[Kind::Whole, Kind::Left], &[2], None));
-    holds("tag42's kind, Fillet, right", table(true, false, &[Kind::Whole, Kind::Right], &[2], None));
-    holds("tag42's kind, Chamfer", table(false, false, &[Kind::Whole, Kind::Left], &[2], None));
-    holds("tag42's kind, Chamfer, right", table(false, false, &[Kind::Whole, Kind::Right], &[2], None));
+    all_hold(vec![
+        ("one and two, Fillet".into(), table(true, true, &THREE, &[1, 2], None)),
+        ("one and two, Chamfer".into(), table(false, true, &THREE, &[1, 2], None)),
+        ("tag42's kind, Fillet".into(), table(true, false, &[Kind::Whole, Kind::Left], &[2], None)),
+        ("tag42's kind, Fillet, right".into(), table(true, false, &[Kind::Whole, Kind::Right], &[2], None)),
+        ("tag42's kind, Chamfer".into(), table(false, false, &[Kind::Whole, Kind::Left], &[2], None)),
+        ("tag42's kind, Chamfer, right".into(), table(false, false, &[Kind::Whole, Kind::Right], &[2], None)),
+    ]);
 }
 
 /// The kinds of state review AL's eighth read lists as absent (N-275), by the same generator:
@@ -675,11 +690,13 @@ fn every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks() {
 /// (`coverall`), in every order, with nothing, each one and each two taken away.
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_the_whole_beside_every_piece() {
+    let mut runs = vec![];
     for round in [true, false] {
         let tool = if round { "Fillet" } else { "Chamfer" };
-        holds(&format!("the whole beside both pieces, {tool}"), run(round, Shape::Two, &states(&[Kind::Whole, Kind::Left, Kind::Right], &[3], &[])));
-        holds(&format!("the whole beside all three, {tool}"), run(round, Shape::Three, &states(&[Kind::Whole, Kind::Left, Kind::Middle, Kind::Right], &[4], &[])));
+        runs.push((format!("the whole beside both pieces, {tool}"), run(round, Shape::Two, &states(&[Kind::Whole, Kind::Left, Kind::Right], &[3], &[]))));
+        runs.push((format!("the whole beside all three, {tool}"), run(round, Shape::Three, &states(&[Kind::Whole, Kind::Left, Kind::Middle, Kind::Right], &[4], &[]))));
     }
+    all_hold(runs);
 }
 
 /// An edge added that has nothing to do with the loss (the block's top left edge), then picks
@@ -689,13 +706,15 @@ fn every_promise_edges_makes_before_a_click_is_carried_out_the_whole_beside_ever
 /// pieces' block with sets of one and two.
 #[test]
 fn every_promise_edges_makes_before_a_click_is_carried_out_an_edge_added_then_taken_away() {
+    let mut runs = vec![];
     for round in [true, false] {
         let tool = if round { "Fillet" } else { "Chamfer" };
         for piece in [Kind::Left, Kind::Right] {
-            holds(&format!("tag42's kind, {piece:?}, an edge added, {tool}"), run(round, Shape::Two, &states(&[Kind::Whole, piece], &[1, 2], &[Kind::Other])));
+            runs.push((format!("tag42's kind, {piece:?}, an edge added, {tool}"), run(round, Shape::Two, &states(&[Kind::Whole, piece], &[1, 2], &[Kind::Other]))));
         }
-        holds(&format!("three pieces, an edge added, {tool}"), run(round, Shape::Three, &states(&THREE, &[1, 2], &[Kind::Other])));
+        runs.push((format!("three pieces, an edge added, {tool}"), run(round, Shape::Three, &states(&THREE, &[1, 2], &[Kind::Other]))));
     }
+    all_hold(runs);
 }
 
 /// A fourth piece (circles at x -27, 10 and 30: 18, 27, 10 and 15 mm): sets of one to three of
@@ -710,9 +729,7 @@ fn every_promise_edges_makes_before_a_click_is_carried_out_a_fourth_piece() {
         set.insert(at, Kind::Whole);
         all.extend(aways(set, &[]));
     }
-    for round in [true, false] {
-        holds(&format!("a fourth piece, {}", if round { "Fillet" } else { "Chamfer" }), run(round, Shape::Four, &all));
-    }
+    all_hold([true, false].into_iter().map(|round| (format!("a fourth piece, {}", if round { "Fillet" } else { "Chamfer" }), run(round, Shape::Four, &all))).collect());
 }
 
 /// Six losses: five rims whose holes are deleted and the whole name that has split, at each
@@ -727,9 +744,7 @@ fn every_promise_edges_makes_before_a_click_is_carried_out_six_losses() {
         all.extend(aways(set.clone(), &[]));
         all.extend(aways(set, &[Kind::Other]));
     }
-    for round in [true, false] {
-        holds(&format!("six losses, {}", if round { "Fillet" } else { "Chamfer" }), run(round, Shape::Six, &all));
-    }
+    all_hold([true, false].into_iter().map(|round| (format!("six losses, {}", if round { "Fillet" } else { "Chamfer" }), run(round, Shape::Six, &all))).collect());
 }
 
 #[test]
