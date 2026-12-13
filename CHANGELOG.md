@@ -32,20 +32,32 @@ One entry per version: what a user can now do, and what is known not to work yet
   19.9996 mm", not "Depth 20 mm" (all of a field's receipts: depth, draft, angle, sizes,
   position, rotation, density). Other receipts still round to three decimals by `show_number`
   (planes, patterns, finishes, holes, dimensions, measurements): listed, not changed.
-- In work, not finished: a row's panel shows its notice whole (the note grows with its
-  sentences, as seen on a frame at 1320 x 900; no cell yet, the smallest window not tried); a
-  tree caption longer than its row ends with an ellipsis at a word ("Linear Pattern 1 (3 of..."),
-  the row's panel carrying its name and notice (seen on a frame; no cell or demo step yet); the
-  status bar wraps onto as many lines as its sentence needs, the hint kept at its right (seen
-  on a frame: two lines at 1320 x 900 for the three-part failure). Not built yet: the cap of
-  three lines with closing words, and the table that holds the fit.
-- A fillet or chamfer that fails says "beside this edge" only of the edge that was picked (or a
-  piece of its curve). Where the narrow face is beside an edge it reached by running on round
-  the tangent chain, it says "beside an edge this fillet runs on to from the edge picked" (the
-  link picked on its near edge, r5.5 and r11; finding 6). Not yet: that edge named as Edges
-  names it (the engine's lasting name, by the architect's ruling), and the panel's "1 edge"
-  saying that the fillet runs on and over how many edges. Held by `fillet_runs_on` (r4 builds,
-  19598.262 as by hand).
+- A row's panel shows its sentences whole: the note under the selection grows with its lines
+  (it showed two). A tree caption longer than its row ends with an ellipsis on its one line
+  ("Linear Pattern 1 (3 of..."), where it was cut inside a word with no sign; the row's panel
+  carries the whole name and its notice. The status bar wraps onto a second and a third line,
+  the hint kept at its right; past three lines it ends after its last whole sentence that
+  fits, with "There is more: select a marked row in the tree to read it", the edit's receipt
+  always whole. The fit is computed from the bar's own font: every status a test writes is
+  read at the bar's width in a window 1320 x 900 and in one 640 wide (the app sets no least
+  window size: it takes 1 x 1, where the bar is off the window), so the status tables' cells
+  hold it. Cells in `bar_fit` (a status past three lines, a caption of forty letters, the
+  panel sentence `seed1` brings). The panel's readouts keep their fixed height and scroll
+  (review E, S6): a long failure there is read by scrolling.
+- A fillet or chamfer that fails names the edge the narrow face is beside, as the Edges panel
+  names it, from the body the finish is made on: "... is 5 mm wide beside this edge, Extrude 1
+  edge (Line 2 / top)" where that edge was picked, and "... beside Extrude 1 edge (Line 2 /
+  top), which this fillet runs on to from the edge picked" where the fillet reached it by
+  running on round the tangent loop (the link picked on its near edge, r5.5 and r11; finding
+  6; the second failing part of `s7-threefail` the same). The engine's build error carries
+  the edge's lasting name; nothing under `vendor/` changed. The panel's "1 edge" has a line
+  under it: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the
+  edges tangent to it: 4 edges in all". The run is read on the body before the finish, which
+  the window holds only while its part fails: on a part that builds, the line names the edge
+  picked by its stored name and does not count the run. Held by `fillet_runs_on` (r4 builds,
+  19598.262 as by hand; r5.5 and r11 on each edge, word for word). Met while trying it, not
+  changed: on the link, r6 typed in the panel shows an approximate body and no failure, the
+  same on `main`'s build.
 - Left: a typed angle shown as its supplement. From the second side on, the Line tool stores the
   corner angle to the side before (89°) where 91 was typed from the horizontal (part
   `s3-typed-angle`; also 33.69 as 213.69°, -60 as 300°). Dimension numbers that do not follow
