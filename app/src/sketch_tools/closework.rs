@@ -145,3 +145,35 @@ impl Drop for Count {
         );
     }
 }
+
+/// Direct document tests have no UI dispatcher. Run their counters and
+/// comparison modes on the same thread as the real edit.
+#[cfg(test)]
+pub(crate) fn routed<T: Send + 'static>(
+    d: &mut Drawing,
+    doc: &mut Document,
+    id: ItemId,
+    effect: Effect,
+    run: impl FnOnce(&mut Drawing, &mut Document, Effect) -> T + Send + 'static,
+) -> T {
+    let worker = d.needs_worker(crate::features::sketch(doc, id).unwrap(), &effect);
+    let run = move |d: &mut Drawing, doc: &mut Document| run(d, doc, effect);
+    if !worker {
+        return run(d, doc);
+    }
+    let mut draft = std::mem::take(d);
+    let mut file = std::mem::replace(doc, Document::new());
+    let (send, receive) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        on_worker();
+        let answer = run(&mut draft, &mut file);
+        send.send((draft, file, answer)).unwrap();
+    });
+    let (draft, file, answer) = receive
+        .recv_timeout(crate::worker_failures::GATE_WAIT)
+        .expect("waiting for the drawing receipt and its saved edit");
+    worker.join().unwrap();
+    *d = draft;
+    *doc = file;
+    answer
+}

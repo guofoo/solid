@@ -18,6 +18,10 @@ fn close(cx: &mut Cx, app: &mut App, by_return: bool) -> String {
     } else {
         press(cx, app, [0., 0.], false);
     }
+    if app.dimension_edit.is_some() {
+        settle(cx, app);
+        PROBES.set(drawing(app).worker_probes);
+    }
     status(cx, app)
 }
 

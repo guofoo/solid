@@ -1,9 +1,9 @@
 //! N-262. Return through the window's dispatcher, including the worker's
 //! snapshot and the edit it actually publishes.
 use super::*;
-use crate::sketch_tools::stay_tests::{open, status};
+use crate::sketch_tools::stay_tests::{open, settle, status};
 use crate::{features::SketchCommand, App, Command};
-use makepad_widgets::{Cx, KeyCode, MatchEvent};
+use makepad_widgets::{Cx, KeyCode};
 
 #[derive(Clone, Copy)]
 enum Case {
@@ -95,18 +95,6 @@ fn rectangle(case: Case) -> (Cx, App, ItemId, Effect) {
     (cx, app, other, effect)
 }
 
-fn answer(cx: &mut Cx, app: &mut App) {
-    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.input_is_held() {
-        assert!(
-            std::time::Instant::now() < deadline,
-            "waiting for the closing edit and its held input"
-        );
-        app.handle_signal(cx);
-        std::thread::yield_now();
-    }
-}
-
 fn same_edit(case: Case) {
     let run = |here| {
         let (mut cx, mut app, _, effect) = rectangle(case);
@@ -119,7 +107,7 @@ fn same_edit(case: Case) {
             assert_eq!(calls, 0, "unexpected window solves");
             assert_eq!(status(&cx, &app), "Solving sketch");
         }
-        answer(&mut cx, &mut app);
+        settle(&mut cx, &mut app);
         let receipt = status(&cx, &app);
         assert!(
             receipt.ends_with("follows from the close and was not added"),
@@ -172,7 +160,7 @@ fn held_input_follows_the_receipt() {
                 _ => assert!(app.sketch_key(&mut cx, KeyCode::Escape, false)),
             }
             assert_eq!(status(&cx, &app), "Solving sketch");
-            answer(&mut cx, &mut app);
+            settle(&mut cx, &mut app);
             let words = status(&cx, &app);
             assert!(
                 words.starts_with("Outline added")

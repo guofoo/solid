@@ -1068,30 +1068,14 @@ enum Step { P(P2), Tied(P2, SketchTie), Free(P2), Arc(P2, P2), Typed(P2, f64), T
 // Direct document tests have no window to drain. Run expensive commits on
 // a worker and return the counters from the thread that did the work.
 fn routed(d: &mut Drawing, doc: &mut Document, id: ItemId, effect: Effect, counting: bool) -> (String, usize, usize) {
-    let worker = d.needs_worker(crate::features::sketch(doc, id).unwrap(), &effect);
-    let run = move |d: &mut Drawing, doc: &mut Document| {
+    closework::routed(d, doc, id, effect, move |d, doc, effect| {
         let prior = COUNTING.replace(counting);
         let probes = PROBES.get();
         let calls = solid_engine::solver_work::calls();
         let receipt = d.commit(doc, id, effect);
         COUNTING.set(prior);
         (receipt, PROBES.get() - probes, solid_engine::solver_work::calls() - calls)
-    };
-    if !worker { return run(d, doc); }
-    let mut draft = std::mem::take(d);
-    let mut file = std::mem::replace(doc, Document::new());
-    let (send, receive) = std::sync::mpsc::channel();
-    let worker = std::thread::spawn(move || {
-        closework::on_worker();
-        let answer = run(&mut draft, &mut file);
-        send.send((draft, file, answer)).unwrap();
-    });
-    let (draft, file, answer) = receive.recv_timeout(crate::worker_failures::GATE_WAIT)
-        .expect("waiting for the drawing receipt and its saved edit");
-    worker.join().unwrap();
-    *d = draft;
-    *doc = file;
-    answer
+    })
 }
 
 /// Take one step with `d`.

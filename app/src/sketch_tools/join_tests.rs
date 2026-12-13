@@ -312,16 +312,6 @@ fn refused_join_return() { no_outline(false); }
 #[test]
 fn refused_join_click() { no_outline(true); }
 
-fn settle(cx: &mut Cx, app: &mut App) {
-    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.input_is_held() {
-        assert!(std::time::Instant::now() < deadline, "waiting for the join worker");
-        app.handle_signal(cx);
-        app.replay_deferred_input(cx);
-        std::thread::yield_now();
-    }
-}
-
 /// A field can hold the Hole press before the command starts. Picking its
 /// dimension already chose Pick and ended Line. If Line is still drawing,
 /// Hole commits it and closes the editor before checking fields again.

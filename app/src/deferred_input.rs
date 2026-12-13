@@ -207,7 +207,10 @@ impl App {
             if let (Some(drawing), Some(edit)) = (self.deferred_input.drawing_receipt.take(), &self.edit_status) {
                 // Join just the answers. The most recent command still owns
                 // its notices and the document's current health follows once.
-                if edit.answer != drawing {
+                // Finish already carries the preceding join in its answer.
+                let carried = edit.answer.strip_prefix(&drawing)
+                    .is_some_and(|rest| rest.is_empty() || rest.starts_with(". "));
+                if !carried {
                     self.replace_receipt(cx, refresh::join_status(&[drawing.as_str(), &edit.answer]));
                 }
             }

@@ -74,9 +74,12 @@ fn draw(setup: fn() -> (Document, ItemId, [u32; 2]), steps: &[Step], close: Clos
             Close::Return => d.close(),
         };
     }
-    INSPECTIONS.with(|c| c.set(0));
-    let receipt = d.commit(&mut doc, id, effect);
-    let inspections = INSPECTIONS.with(|c| c.get());
+    let every = TRY_EVERY_DIRECTION.get();
+    let (receipt, inspections) = closework::routed(&mut d, &mut doc, id, effect, move |d, doc, effect| {
+        TRY_EVERY_DIRECTION.set(every);
+        INSPECTIONS.set(0);
+        (d.commit(doc, id, effect), INSPECTIONS.get())
+    });
     let g = doc.sketch_geometry(id).unwrap();
     let relations = g.constraints.iter().map(|(_, c)| *c).filter(|c| matches!(c, Constraint::Horizontal(_) | Constraint::Vertical(_))).collect();
     let built = Built {
@@ -268,18 +271,21 @@ fn commit_both_ways(make: impl Fn() -> (Document, ItemId, Drawing, Effect)) -> (
     use super::relations::{COUNTING, EDITS, HELD, SOLVE_AGAIN, TAKEN};
     let run = |again: bool| {
         let (mut doc, id, mut d, effect) = make();
-        SOLVE_AGAIN.with(|c| c.set(again));
-        COUNTING.with(|c| c.set(true));
-        for c in [&EDITS, &TAKEN, &INSPECTIONS, &HELD] { c.with(|c| c.set(0)); }
-        solid_engine::solver_work::take();
-        let receipt = d.commit(&mut doc, id, effect);
-        let settles = solid_engine::solver_work::take().settles;
-        SOLVE_AGAIN.with(|c| c.set(false));
-        COUNTING.with(|c| c.set(false));
-        let cost = CloseCost {
-            edits: EDITS.with(|c| c.get()), taken: TAKEN.with(|c| c.get()), inspections: INSPECTIONS.with(|c| c.get()), settles,
-            held: HELD.with(|c| c.get()),
-        };
+        let (cost, receipt) = closework::routed(&mut d, &mut doc, id, effect, move |d, doc, effect| {
+            SOLVE_AGAIN.with(|c| c.set(again));
+            COUNTING.with(|c| c.set(true));
+            for c in [&EDITS, &TAKEN, &INSPECTIONS, &HELD] { c.with(|c| c.set(0)); }
+            solid_engine::solver_work::take();
+            let receipt = d.commit(doc, id, effect);
+            let settles = solid_engine::solver_work::take().settles;
+            SOLVE_AGAIN.with(|c| c.set(false));
+            COUNTING.with(|c| c.set(false));
+            let cost = CloseCost {
+                edits: EDITS.with(|c| c.get()), taken: TAKEN.with(|c| c.get()), inspections: INSPECTIONS.with(|c| c.get()), settles,
+                held: HELD.with(|c| c.get()),
+            };
+            (cost, receipt)
+        });
         (cost, receipt, doc.save_snapshot().into_document().to_json())
     };
     let (before, receipt_before, bytes_before) = run(true);
@@ -382,7 +388,7 @@ fn a_chain_that_snaps_at_every_corner_solves_one_edit_for_each_segment_and_one()
         let ([before, now], receipt, _) = commit_both_ways(|| snapping_staircase(n));
         assert_eq!(receipt, "Kept as an open path. An outline must be closed to extrude", "{n}");
         let (mut doc, id, mut d, effect) = snapping_staircase(n);
-        d.commit(&mut doc, id, effect);
+        closework::routed(&mut d, &mut doc, id, effect, move |d, doc, effect| d.commit(doc, id, effect));
         let g = doc.sketch_geometry(id).unwrap();
         let count = |f: fn(&Constraint) -> bool| g.constraints.iter().filter(|(_, c)| f(c)).count();
         assert_eq!(count(|c| matches!(c, Constraint::Horizontal(_))), n / 2, "{n}: {:?}", g.constraints);
