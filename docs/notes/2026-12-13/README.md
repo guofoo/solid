@@ -540,3 +540,20 @@ are in `docs/DECISIONS.md` from N-266.
   failed after reopening. Cause, table of routes, proposal. No repair.
 - **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
   stage 2, `smalls2` round 5, `approx1` stage 1 (Opus).
+
+## State at 15:40 by the clock: `approx1` stage 1 in and ruled (N-303); stage 2 sent
+
+- **`approx1` stage 1** (`3498c6b4`, tests only): `approx1-stage1-handback-opus.md`,
+  `approx1-stage1-detail.txt`, `approx1-stage1-probe-run.txt`. The engine agrees with
+  itself; the window takes a preview after the final failure of the same recipe
+  (`replies.rs:378`), and the next plan never asks again. 10 routes by 5 documents, 50
+  cells: the link at 5.5 and at 6 disagree by three routes of ten.
+- **Ruled (N-303):** the truth is the failure; the one-line repair now (the replacement
+  path already holds the same rule); the table asserts "every route equals Open"; widened
+  by routes (Recovered, Reload, Delete then Undo, Rebuild from the menu, a value typed
+  while answers are held) and documents (just over the named width; fillet not last; the
+  link nested). The roadmap's second update stays after the port, with this as evidence.
+- **Stage 2** (the same Opus engineer, sent 15:40): `approx1-stage2-message.md`. Its
+  review goes to a Codex engineer.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
+  stage 2, `smalls2` round 5, `approx1` stage 2 (Opus).
