@@ -692,3 +692,13 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Running (five):** review AL's fifth read and `testtime1` (Codex;
   `testtime1-codex-followup-2.txt`); `refgone2` Part B, `smalls2`, `port1` (Opus).
   Waiting: `seed1` (Opus), then `closework1` (brief not written).
+
+## State at 19:10 by the clock: `refgone2` Part B handed back (N-252); `seed1` resumed
+
+- **`refgone2`:** Part B at `8c67a43c` (`refgone2-handback-opus-7.md`); review AL reads it
+  as its sixth read when the fifth has ended (`review-al-refgone2-sixth-read-prompt.txt`;
+  move `.worktrees/audit` to `8c67a43c` first).
+- **`port1`:** part B of its round ruled (N-251); the engineer is waiting on its own runs.
+- **`closework1`:** brief written (`closework1-brief.md`), not started.
+- **Running (five):** review AL's fifth read, `testtime1` (Codex); `smalls2`, `port1`,
+  `seed1` (Opus).
