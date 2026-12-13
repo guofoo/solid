@@ -1,31 +1,26 @@
-//! seed1, round 3 (N-242, N-244): the one rule held by a table generated from the three lists
-//! of what a person can do to a document: the commands (`Command`, `state.rs`), the panel's
-//! boxes and buttons that are not commands (`property_actions`, `actions.rs`) and the typed
-//! fields (`Field`, `fields.rs`, left by Return, Blur or Escape). Every entry is in one of four
-//! places: it can leave a feature repeat idle that was not, and is driven on a Hole, a Linear
-//! Pattern of it and a Mirror of that with each of the three off in turn; it cannot, and its
-//! group's cell drives it and asserts nothing is added; it sends a command and is that
-//! command's entry; or it is not driven here, with the reason. The same oracle reads every
-//! cell: the rows the model says repeat nothing before and after the act (switched-off rows and
-//! the rows the tree shows rolled back aside), and the bar must name exactly the new ones, after
-//! what the act itself said, or say nothing of idle rows. The lists are read from the sources,
-//! so an entry added to any of them that is in no place here fails `the_table_holds_every_entry`;
-//! a new command also fails to compile in `entry`.
+//! N-242, N-255. Cross the commands, property controls and typed fields with each
+//! suppression and rollback. Only the tree on either side of an action determines
+//! what the receipt must say. An unavailable entry has a reason in the inventory.
 use super::*;
 use crate::delete_question::DeleteAnswer;
 use crate::patterns::PatternTool;
-use solid_viewport::{Display, StandardView};
+use solid_viewport::{Display, Part, StandardView};
 
 /// Box 1 80 x 20 x 40, Hole 1 on its top, Linear Pattern 1 of the Hole, Mirror 1 of that.
-fn chain() -> (String, [ItemId; 3]) {
+fn chain() -> (Document, [ItemId; 3]) {
     let mut doc = Document::default();
     let block = doc.add(ShapeKind::Box);
     doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
     doc.set_position(block, [0.; 3]);
-    let hole = doc.hole(block, 4., Some(6.), FacePick { point: [20., 10., 10.], normal: [0., 1., 0.] }).unwrap();
+    let rows = add_chain(&mut doc, block, 10.);
+    (doc, rows)
+}
+
+fn add_chain(doc: &mut Document, block: ItemId, z: f64) -> [ItemId; 3] {
+    let hole = doc.hole(block, 4., Some(6.), FacePick { point: [20., 10., z], normal: [0., 1., 0.] }).unwrap();
     let pattern = doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 8., count: 2 }).unwrap();
     let mirror = doc.mirror_with_mode(pattern, Plane3::Yz, 0., true, false).unwrap();
-    (doc.to_json(), [hole, pattern, mirror])
+    [hole, pattern, mirror]
 }
 
 struct Cell { cx: Cx, app: App, rows: [ItemId; 3] }
@@ -33,10 +28,9 @@ struct Cell { cx: Cx, app: App, rows: [ItemId; 3] }
 impl Cell {
     fn new() -> Self {
         let (file, rows) = chain();
-        let (cx, app) = opened(&file);
+        let (cx, app) = opened(&file.to_json());
         Self { cx, app, rows }
     }
-    fn root(&self) -> ItemId { self.app.s.doc.roots().into_iter().find(|r| r.is_body()).unwrap().id }
     fn run(&mut self, command: Command) { self.app.command(&mut self.cx, command); }
     fn pick(&mut self, id: ItemId) { self.app.pick(&mut self.cx, Some(id), false); }
     fn settle(&mut self) { round(&mut self.app, &mut self.cx); }
@@ -46,11 +40,12 @@ impl Cell {
         self.run(Command::Suppress(true));
         self.settle();
     }
-    /// A new repeat's build taken.
+    /// Take the tool's reply before observing the edit it commits.
     fn built(&mut self, what: &str) {
         let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-        while self.app.s.pending_pattern.is_some() {
-            assert!(std::time::Instant::now() < end, "{what}: the repeat was not made");
+        while self.app.s.pending_pattern.is_some() || self.app.s.pending_modifier.is_some()
+            || self.app.pending_hole_points.is_some() || self.app.pending_face_sketch.is_some() {
+            assert!(std::time::Instant::now() < end, "{what}: waiting for the feature reply");
             self.app.take_built(&mut self.cx);
             std::thread::yield_now();
         }
@@ -62,7 +57,7 @@ impl Cell {
     }
     /// A box of `row`'s panel set to `value`, as a click on it sets it.
     fn tick(&mut self, row: ItemId, name: &str, value: bool) {
-        self.app.pick_tree_row(&mut self.cx, row, false, false, false);
+        assert_eq!(self.app.s.properties_row(), Some((row, false)));
         let path = [LiveId::from_str(name)];
         assert!(self.app.ui.widget(&self.cx, &path).visible(), "no {name} box on {row}'s panel");
         let uid = self.app.ui.check_box(&self.cx, &path).widget_uid();
@@ -71,12 +66,10 @@ impl Cell {
     }
 }
 
-/// The rows the model says repeat nothing, each with the row it waits on, in the document's
-/// order: neither switched off nor shown rolled back on the tree.
 fn idle(app: &App) -> Vec<(ItemId, ItemId)> {
-    let rolled: Vec<ItemId> = app.s.tree_rows().into_iter().filter(|r| !r.heading && r.rolled_back).map(|r| r.id).collect();
-    app.s.doc.items().iter().filter(|i| !i.suppressed && !rolled.contains(&i.id))
-        .filter_map(|i| Some((i.id, app.s.doc.repeats_nothing_for(i.id)?))).collect()
+    app.s.marked_rows().into_iter().filter_map(|row| {
+        if let Mark::Idle(off) = row.mark { Some((row.id, off)) } else { None }
+    }).collect()
 }
 
 /// What the bar adds for the rows idle `after` and not `before`: grouped by the row they wait
@@ -100,26 +93,37 @@ fn addition(app: &App, before: &[(ItemId, ItemId)], after: &[(ItemId, ItemId)], 
     (!said.is_empty()).then(|| said.join(". "))
 }
 
-/// The oracle: `act` on the cell, the round taken, and every take of the bar names exactly
-/// the rows newly idle, once, or says nothing of idle rows. The words it named, if any.
+/// Compare each bar with the marks at that take, including the first view
+/// before a worker can reply. A check can temporarily hide an idle mark.
 fn checked(cell: &mut Cell, what: &str, subject: Option<ItemId>, act: impl FnOnce(&mut Cell)) -> Option<String> {
-    // What the bar said before is not the act's: an act that says nothing leaves this.
     cell.app.status(&mut cell.cx, "Before the act");
     let before = idle(&cell.app);
     act(cell);
-    let seen = round(&mut cell.app, &mut cell.cx);
-    let words = addition(&cell.app, &before, &idle(&cell.app), subject);
-    for (status, _) in &seen {
+    let read = |c: &Cell| {
+        let status = c.app.ui.label(&c.cx, ids!(status)).text();
+        let after = idle(&c.app);
+        let words = addition(&c.app, &before, &after, subject);
         match &words {
             Some(words) => {
-                assert!(status == words || status.contains(&format!(". {words}")), "{what}: the bar does not say \"{words}\": {status}\n{seen:#?}");
+                assert!(format!(". {status}. ").contains(&format!(". {words}. ")),
+                    "{what}: expected {words:?} in {status:?}, {before:?} -> {after:?}");
                 assert_eq!(status.matches("nothing while").count(), words.matches("nothing while").count(), "{what}: {status}");
             }
             None => assert!(!status.contains("nothing while") && !status.contains("repeat nothing") && !status.contains("repeats nothing"),
-                "{what}: nothing became idle and the bar says: {status}\n{seen:#?}"),
+                "{what}: nothing became idle and the bar says: {status}, {before:?} -> {after:?}"),
         }
+        words
+    };
+    read(cell);
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    loop {
+        let takes = combine::TAKES.get();
+        health_table::notices::take(&mut cell.app, &mut cell.cx);
+        if quiet(&mut cell.app) { return read(cell); }
+        if combine::TAKES.get() != takes { read(cell); }
+        assert!(std::time::Instant::now() < end, "{what}: waiting for the tree to settle");
+        std::thread::yield_now();
     }
-    words
 }
 
 /// Review AR's first two cells. The next selection must not inherit the sentence.
@@ -150,10 +154,7 @@ fn selecting_another_part_ends_rollback() { implicit_roll_forward(false); }
 /// The places an entry can be in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Reach {
-    /// Can leave a repeat idle that was not: a cell with each row of the chain off in turn.
-    Idles,
-    /// Cannot: driven in its group's cell, which asserts nothing is added.
-    Never(Group),
+    Drive,
     /// A box or button that sends this command: driven as the command's entry.
     Sends(&'static str),
     /// Driven by a cell of its own elsewhere, named.
@@ -162,14 +163,10 @@ enum Reach {
     Not(&'static str),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Group { Adds, Removes, Builds, RollsBack, Selects, Looks, Replaces, Boxes, Typed }
-
-const FORBIDDEN: &str = "a file panel or a write to disk, which the rules forbid here; it changes no row";
-const PICKS: &str = "waits for an edge, face or point picked in the view, or a modifier's build; it adds or changes a finish, never a row's switch or a repeat's input";
+const FILE: &str = "needs a destination or a file dialog outside this document";
 
 /// The command list, each variant once and each variant of a list it carries.
-fn commands(root: ItemId) -> Vec<Command> {
+fn commands(root: ItemId, other: ItemId) -> Vec<Command> {
     let mut all = vec![Command::Save, Command::SaveAs, Command::ExportStl, Command::ExportStep, Command::Undo, Command::Redo];
     all.extend([Discard::New, Discard::Open, Discard::Import, Discard::Reload, Discard::Close, Discard::Quit,
         Discard::Recent(0), Discard::Recover, Discard::Backup].map(Command::Discard));
@@ -180,11 +177,11 @@ fn commands(root: ItemId) -> Vec<Command> {
     all.extend([Command::Suppress(true), Command::Suppress(false), Command::RemoveFeature, Command::Rebuild(root),
         Command::RebuildSelected, Command::RollBack, Command::RollForward, Command::UsePick]);
     all.extend([Tool::Select, Tool::Move, Tool::Rotate, Tool::Measure].map(Command::Tool));
-    all.extend([Command::Sketch(SketchCommand::Edit), Command::Duplicate, Command::Delete, Command::DeletePart]);
+    all.extend([Command::Sketch(SketchCommand::New(solid_engine::Plane::Xy)), Command::Duplicate, Command::Delete, Command::DeletePart]);
     all.extend([DeleteAnswer::All, DeleteAnswer::Alone, DeleteAnswer::No].map(Command::AnswerDelete));
     all.extend([Command::EditEdges, Command::FinishEdges, Command::CancelEdges, Command::TakeAwayLostEdge, Command::SelectAll,
         Command::Visibility(root, false), Command::Visibility(root, true), Command::Colour(root, [200, 40, 40]),
-        Command::Pick(Some(root), false), Command::Pick(None, false), Command::PickHeading(root, false),
+        Command::Pick(Some(other), false), Command::Pick(None, false), Command::PickHeading(other, false),
         Command::Part(None, false), Command::Section, Command::Plane]);
     all.extend([Display::ShadedEdges, Display::Shaded, Display::Wireframe].map(Command::Display));
     all.push(Command::Fit);
@@ -200,7 +197,7 @@ fn entry(command: Command) -> (&'static str, Reach) {
     use Reach::*;
     match command {
         Command::Discard(kind) => ("Discard", match kind {
-            Discard::New => Never(Group::Replaces),
+            Discard::New => Drive,
             Discard::Open => Elsewhere("seed_off::opening_a_document_with_idle_repeats_says_nothing_of_them (the path the panel's answer takes)"),
             Discard::Recent(_) => Elsewhere("working_files::tests::a_recent_or_recovered_document_with_idle_repeats_says_nothing_of_them"),
             Discard::Recover => Elsewhere("working_files::tests::a_recent_or_recovered_document_with_idle_repeats_says_nothing_of_them"),
@@ -209,45 +206,45 @@ fn entry(command: Command) -> (&'static str, Reach) {
             Discard::Close | Discard::Quit => Not("ends the window"),
             Discard::Backup => Not("deletes the recovery copy on disk; the document is not touched"),
         }),
-        Command::Save => ("Save", Not(FORBIDDEN)),
-        Command::SaveAs => ("SaveAs", Not(FORBIDDEN)),
-        Command::ExportStl => ("ExportStl", Not(FORBIDDEN)),
-        Command::ExportStep => ("ExportStep", Not(FORBIDDEN)),
-        Command::Undo => ("Undo", Idles),
-        Command::Redo => ("Redo", Idles),
-        Command::Add(_) => ("Add", Never(Group::Adds)),
-        Command::Combine(_) => ("Combine", Never(Group::Adds)),
-        Command::Finish(_) => ("Finish", Not(PICKS)),
-        Command::Pattern(_) => ("Pattern", Idles),
-        Command::Suppress(_) => ("Suppress", Idles),
-        Command::RemoveFeature => ("RemoveFeature", Never(Group::Removes)),
-        Command::Rebuild(_) => ("Rebuild", Never(Group::Builds)),
-        Command::RebuildSelected => ("RebuildSelected", Never(Group::Builds)),
-        Command::RollBack => ("RollBack", Never(Group::RollsBack)),
-        Command::RollForward => ("RollForward", Idles),
-        Command::UsePick => ("UsePick", Not("places a Hole or a pattern's direction on a face picked in the view; no row's switch or repeat's input")),
-        Command::Tool(_) => ("Tool", Never(Group::Looks)),
-        Command::Sketch(_) => ("Sketch", Not("acts inside an open sketch (its tools, constraints, copies, features from it); none of its sub-commands switches a row off or changes a repeat's input")),
-        Command::Duplicate => ("Duplicate", Idles),
-        Command::Delete => ("Delete", Never(Group::Removes)),
-        Command::DeletePart => ("DeletePart", Never(Group::Removes)),
-        Command::AnswerDelete(_) => ("AnswerDelete", Never(Group::Removes)),
-        Command::EditEdges => ("EditEdges", Not(PICKS)),
-        Command::FinishEdges => ("FinishEdges", Not(PICKS)),
-        Command::CancelEdges => ("CancelEdges", Not(PICKS)),
-        Command::TakeAwayLostEdge => ("TakeAwayLostEdge", Not(PICKS)),
-        Command::SelectAll => ("SelectAll", Never(Group::Selects)),
-        Command::Visibility(..) => ("Visibility", Never(Group::Looks)),
-        Command::Colour(..) => ("Colour", Never(Group::Looks)),
-        Command::Pick(..) => ("Pick", Never(Group::Selects)),
-        Command::PickHeading(..) => ("PickHeading", Never(Group::Selects)),
-        Command::Part(..) => ("Part", Never(Group::Selects)),
-        Command::Section => ("Section", Never(Group::Looks)),
-        Command::Plane => ("Plane", Never(Group::Looks)),
-        Command::Display(_) => ("Display", Never(Group::Looks)),
-        Command::Fit => ("Fit", Never(Group::Looks)),
-        Command::View(_) => ("View", Never(Group::Looks)),
-        Command::Perspective => ("Perspective", Never(Group::Looks)),
+        Command::Save => ("Save", Not(FILE)),
+        Command::SaveAs => ("SaveAs", Not(FILE)),
+        Command::ExportStl => ("ExportStl", Not(FILE)),
+        Command::ExportStep => ("ExportStep", Not(FILE)),
+        Command::Undo => ("Undo", Drive),
+        Command::Redo => ("Redo", Drive),
+        Command::Add(_) => ("Add", Drive),
+        Command::Combine(_) => ("Combine", Drive),
+        Command::Finish(_) => ("Finish", Drive),
+        Command::Pattern(_) => ("Pattern", Drive),
+        Command::Suppress(_) => ("Suppress", Drive),
+        Command::RemoveFeature => ("RemoveFeature", Drive),
+        Command::Rebuild(_) => ("Rebuild", Drive),
+        Command::RebuildSelected => ("RebuildSelected", Drive),
+        Command::RollBack => ("RollBack", Drive),
+        Command::RollForward => ("RollForward", Drive),
+        Command::UsePick => ("UsePick", Drive),
+        Command::Tool(_) => ("Tool", Drive),
+        Command::Sketch(_) => ("Sketch", Drive),
+        Command::Duplicate => ("Duplicate", Drive),
+        Command::Delete => ("Delete", Drive),
+        Command::DeletePart => ("DeletePart", Drive),
+        Command::AnswerDelete(_) => ("AnswerDelete", Drive),
+        Command::EditEdges => ("EditEdges", Not("needs a Fillet or Chamfer with an edge set")),
+        Command::FinishEdges => ("FinishEdges", Not("needs a Fillet or Chamfer with an edge set")),
+        Command::CancelEdges => ("CancelEdges", Not("needs a Fillet or Chamfer with an edge set")),
+        Command::TakeAwayLostEdge => ("TakeAwayLostEdge", Not("needs a Fillet or Chamfer with an edge set")),
+        Command::SelectAll => ("SelectAll", Drive),
+        Command::Visibility(..) => ("Visibility", Drive),
+        Command::Colour(..) => ("Colour", Drive),
+        Command::Pick(..) => ("Pick", Drive),
+        Command::PickHeading(..) => ("PickHeading", Drive),
+        Command::Part(..) => ("Part", Drive),
+        Command::Section => ("Section", Drive),
+        Command::Plane => ("Plane", Drive),
+        Command::Display(_) => ("Display", Drive),
+        Command::Fit => ("Fit", Drive),
+        Command::View(_) => ("View", Drive),
+        Command::Perspective => ("Perspective", Drive),
     }
 }
 
@@ -258,9 +255,9 @@ const BOXES: &[(&str, Reach)] = &[
     ("color0", Reach::Sends("Colour")), ("color1", Reach::Sends("Colour")), ("color2", Reach::Sends("Colour")),
     ("color3", Reach::Sends("Colour")), ("color4", Reach::Sends("Colour")), ("color5", Reach::Sends("Colour")),
     ("color6", Reach::Sends("Colour")), ("color7", Reach::Sends("Colour")),
-    ("whole_body", Reach::Idles),
-    ("keep_original", Reach::Never(Group::Boxes)),
-    ("pattern_second", Reach::Never(Group::Boxes)),
+    ("whole_body", Reach::Drive),
+    ("keep_original", Reach::Drive),
+    ("pattern_second", Reach::Drive),
     ("reverse_direction", Reach::Not("shown only on an Extrude or a Hole drilled at a sketch's points; it turns the cut over")),
     ("viewport", Reach::Not("not a box: the view, given the key focus when the Hole's point pick opens")),
     ("sketch_marks", Reach::Not("shows a sketch's marks in an open sketch; a way of looking, no row changes")),
@@ -268,20 +265,20 @@ const BOXES: &[(&str, Reach)] = &[
     ("both_sides", Reach::Not("shown only on an Extrude; no row's switch or repeat's input")),
     ("rib_flip", Reach::Not("shown only on a Rib; no row's switch or repeat's input")),
     ("cylinder_other_end", Reach::Not("a button shown only on a Hole in a round face; it moves the Hole")),
-    ("from_edges", Reach::Not("a button that opens the Hole's edge pick, which waits for edges picked in the view")),
-    ("hole_points", Reach::Not("a button that opens the Hole's point pick, which waits for points picked in the view")),
-    ("centre_hole", Reach::Not("a button that needs the Hole's face shown by Use Pick; it moves the Hole")),
+    ("from_edges", Reach::Drive),
+    ("hole_points", Reach::Drive),
+    ("centre_hole", Reach::Drive),
 ];
 
 /// The typed fields, by the `Field` variant's name.
 const FIELDS: &[(&str, Reach)] = &[
-    ("Name", Reach::Never(Group::Typed)),
-    ("Size", Reach::Never(Group::Typed)),
-    ("Position", Reach::Never(Group::Typed)),
-    ("PartName", Reach::Never(Group::Typed)),
-    ("Density", Reach::Never(Group::Typed)),
+    ("Name", Reach::Drive),
+    ("Size", Reach::Drive),
+    ("Position", Reach::Drive),
+    ("PartName", Reach::Drive),
+    ("Density", Reach::Drive),
     ("Driving", Reach::Not("a sketch dimension that drives a feature, shown on a feature made from a sketch; it changes a size")),
-    ("Rotation", Reach::Never(Group::Typed)),
+    ("Rotation", Reach::Drive),
     ("Outline", Reach::Not("a sketch outline's value, in an open sketch")),
     ("Point", Reach::Not("a sketch point's coordinate, in an open sketch")),
     ("Dimension", Reach::Not("a sketch dimension, in an open sketch")),
@@ -318,7 +315,7 @@ fn boxes_read(source: &str) -> Vec<String> {
 /// every place it names is real.
 #[test]
 fn the_table_holds_every_entry() {
-    let mut named: Vec<&str> = commands(1).into_iter().map(|c| entry(c).0).collect();
+    let mut named: Vec<&str> = commands(1, 2).into_iter().map(|c| entry(c).0).collect();
     named.sort();
     named.dedup();
     let declared = variants(include_str!("../../../state.rs"), "pub(crate) enum Command {");
@@ -340,220 +337,316 @@ fn the_table_holds_every_entry() {
     listed.sort();
     declared.sort();
     assert_eq!(listed, declared, "a typed field has no entry");
-    for exit in [FieldExit::Return(String::new()), FieldExit::Blur(String::new()), FieldExit::Escape] {
-        // The exits a typed field is left by; each is driven in the typed cell.
-        match exit { FieldExit::Return(_) | FieldExit::Blur(_) | FieldExit::Escape => {} }
-    }
-}
-
-/// An act that can leave a repeat idle, with the chain's row `off` switched off first: the
-/// setting up (not checked), then the act (checked). The row "it" names, if any.
-fn drive_idles(cell: &mut Cell, what: &str, off: usize, act: Idle) -> Option<String> {
-    let [_, _, mirror] = cell.rows;
-    let row = cell.rows[off];
-    match act {
-        Idle::Command(Command::Suppress(true)) => checked(cell, what, Some(row), |c| { c.pick(row); c.run(Command::Suppress(true)); }),
-        Idle::Command(Command::Suppress(false)) => {
-            cell.off(row);
-            if off < 2 { cell.off(mirror); }
-            checked(cell, what, Some(mirror), |c| { c.pick(mirror); c.run(Command::Suppress(false)); })
-        }
-        Idle::Command(Command::Undo) => {
-            cell.off(row);
-            cell.pick(row);
-            cell.run(Command::Suppress(false));
-            cell.settle();
-            checked(cell, what, None, |c| c.run(Command::Undo))
-        }
-        Idle::Command(Command::Redo) => {
-            cell.off(row);
-            cell.run(Command::Undo);
-            cell.settle();
-            checked(cell, what, None, |c| c.run(Command::Redo))
-        }
-        Idle::Command(Command::RollForward) => {
-            cell.off(row);
-            cell.pick(cell.rows[(off + 1).min(2)]);
-            cell.run(Command::RollBack);
-            cell.settle();
-            checked(cell, what, None, |c| c.run(Command::RollForward))
-        }
-        Idle::Command(Command::Duplicate) => {
-            cell.off(row);
-            checked(cell, what, None, |c| { c.pick(mirror); c.run(Command::Duplicate); })
-        }
-        Idle::Command(Command::Pattern(tool)) => {
-            // On the top of the chain: a row already repeated takes no repeat between it and its
-            // repeat ("Insert before its seed or after Linear Pattern 1").
-            cell.off(row);
-            checked(cell, what, None, |c| {
-                c.pick(mirror);
-                c.run(Command::Pattern(tool));
-                match tool {
-                    PatternTool::Linear => {}
-                    PatternTool::Circular => { assert!(c.app.s.circular_waiting(), "{what}"); c.press("axis_y"); }
-                    PatternTool::Mirror => { assert!(c.app.s.mirror_waiting(), "{what}"); c.press("mirror_right"); }
-                }
-                c.built(what);
-            })
-        }
-        Idle::Box("whole_body") => {
-            cell.off(row);
-            assert!(cell.app.s.doc.set_whole_body(mirror, true));
-            cell.app.document_changed(&mut cell.cx);
-            cell.settle();
-            checked(cell, what, None, |c| c.tick(mirror, "whole_body", false))
-        }
-        other => panic!("{what}: {other:?} has no driver; give it one"),
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
-enum Idle { Command(Command), Box(&'static str) }
+struct Start {
+    off: usize,
+    before: Option<usize>,
+}
 
-/// seed1, round 3, item 1: each entry that can leave a repeat idle, with each row of the chain
-/// off in turn. The bar names exactly the rows newly idle; each entry names some in at least
-/// one of its cells (a cell that names none for every row off would hold nothing).
-#[test]
-fn every_act_that_can_leave_a_repeat_idle_names_exactly_the_rows_it_leaves() {
-    let mut acts: Vec<(String, Idle)> = commands(1).into_iter().filter(|c| entry(*c).1 == Reach::Idles)
-        .map(|c| (format!("{c:?}"), Idle::Command(c))).collect();
-    acts.extend(BOXES.iter().filter(|(_, r)| *r == Reach::Idles).map(|(name, _)| (format!("the {name} box"), Idle::Box(name))));
-    for (label, act) in acts {
-        let mut named = Vec::new();
-        for off in 0..3 {
-            let mut cell = Cell::new();
-            let what = format!("{label}, {} off", cell.app.s.doc.item(cell.rows[off]).unwrap().name);
-            if let Some(words) = drive_idles(&mut cell, &what, off, act) { named.push(format!("{what}: {words}")); }
+impl Start {
+    fn check(self, c: &Cell) {
+        assert_eq!(c.app.s.rollback, self.before.map(|i| c.rows[i]), "{self:?}");
+        assert!(c.app.s.doc.item(c.rows[self.off]).unwrap().suppressed, "{self:?}");
+    }
+
+    fn open(self, doc: Document, rows: [ItemId; 3]) -> Cell {
+        let (cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.worker = Some(display_worker());
+        app.s.doc = doc;
+        let mut c = Cell { cx, app, rows };
+        c.app.document_changed(&mut c.cx);
+        c.settle();
+        if let Some(i) = self.before {
+            c.pick(rows[i]);
+            c.run(Command::RollBack);
+            c.settle();
         }
-        assert!(!named.is_empty(), "{label} left no repeat idle with any row of the chain off: its cells hold nothing");
-        println!("{label}: {named:?}");
+        self.check(&c);
+        c
     }
 }
 
-/// A command that cannot leave a repeat idle, with Hole 1 off (so Linear Pattern 1 and Mirror 1
-/// are idle) and what it needs set up.
-fn drive_never(cell: &mut Cell, command: Command) {
-    let [hole, pattern, mirror] = cell.rows;
-    let what = format!("{command:?}");
-    cell.off(hole);
+fn starts() -> impl Iterator<Item = Start> {
+    (0..3).flat_map(|off| [None, Some(0), Some(1)].map(|before| Start { off, before }))
+}
+
+fn command_part() -> (Document, [ItemId; 3], ItemId) {
+    let (mut doc, rows) = chain();
+    let other = doc.add(ShapeKind::Box);
+    doc.set_position(other, [40., 0., 0.]);
+    (doc, rows, other)
+}
+
+impl Cell {
+    fn face(&self, body: ItemId, point: [f64; 3]) -> Command {
+        let normal = [0., 1., 0.];
+        let mesh = &self.app.s.bodies[&body].mesh;
+        let part = Part::Face(mesh.face_at(point, normal).unwrap());
+        Command::Part(Some(PickedPart { body, point, normal, part }), false)
+    }
+
+    fn use_pick(&mut self, what: &str) {
+        self.run(Command::UsePick);
+        self.settle();
+        let hole = self.rows[0];
+        if self.app.s.rollback.is_none() && self.app.s.doc.item(hole).unwrap().suppressed {
+            assert_eq!(self.app.s.sketch_pick_target, Some(hole));
+            self.run(self.face(hole, [15., 10., 8.]));
+            self.built(what);
+            assert!(!self.app.s.doc.item(hole).unwrap().suppressed, "{what}: Use Pick did not repair the Hole");
+        }
+    }
+}
+
+fn drive_command(start: Start, command: Command) {
+    let (mut doc, rows @ [hole, pattern, mirror], other) = command_part();
+    let off = rows[start.off];
+    let another = if off == hole { pattern } else { hole };
+    assert!(doc.set_suppressed(off, true));
+    if matches!(command, Command::Redo) {
+        assert!(doc.set_suppressed(another, true));
+        assert!(doc.undo());
+    }
+    let mut c = start.open(doc, rows);
+    let what = format!("{start:?} {command:?}");
+    let subject = match command {
+        Command::Suppress(value) => Some(if value { another } else { off }),
+        _ => None,
+    };
     match command {
+        Command::Suppress(_) => c.pick(subject.unwrap()),
         Command::Combine(_) => {
-            let other = cell.app.s.doc.add(ShapeKind::Box);
-            cell.app.s.doc.set_position(other, [0., 0., 200.]);
-            cell.app.document_changed(&mut cell.cx);
-            cell.settle();
-            let root = cell.root();
-            cell.pick(root);
-            cell.app.pick(&mut cell.cx, Some(other), true);
+            c.pick(c.app.s.rollback_body().unwrap_or(mirror));
+            c.run(Command::Pick(Some(other), true));
         }
-        Command::RemoveFeature | Command::RollBack => cell.pick(pattern),
-        Command::Delete | Command::DeletePart => cell.pick(mirror),
-        Command::AnswerDelete(_) => {
-            cell.pick(hole);
-            cell.run(Command::Delete);
-            assert!(cell.app.s.delete_question.is_some(), "{what}: Delete of Hole 1 asked nothing");
-            cell.settle();
-        }
-        Command::Discard(Discard::New) => {
-            checked(cell, &what, None, |c| {
-                c.run(command);
-                if c.app.s.confirm_discard.is_some() { c.run(command); }
-            });
-            assert!(cell.app.s.doc.items().is_empty(), "{what}: no new document");
-            return;
-        }
+        Command::Pattern(_) => c.pick(c.app.s.rollback_body().unwrap_or(mirror)),
+        Command::Finish(_) => c.run(Command::Pick(None, false)),
+        Command::RemoveFeature | Command::Duplicate | Command::Delete | Command::DeletePart => c.pick(mirror),
+        Command::RollBack => c.pick(if start.before == Some(0) { pattern } else { hole }),
+        Command::UsePick | Command::AnswerDelete(_) => c.pick(hole),
         _ => {}
     }
-    checked(cell, &what, None, |c| c.run(command));
-}
-
-fn never_group(group: Group) {
-    let root = Cell::new().root();
-    let members: Vec<Command> = commands(root).into_iter().filter(|c| entry(*c).1 == Reach::Never(group)).collect();
-    assert!(!members.is_empty(), "{group:?} has no command");
-    for command in members {
-        let mut cell = Cell::new();
-        assert_eq!(cell.root(), root);
-        drive_never(&mut cell, command);
+    if matches!(command, Command::AnswerDelete(_)) {
+        c.run(Command::Delete);
+        assert!(c.app.s.delete_question.is_some(), "{what}: Delete asked nothing");
     }
-}
-
-/// seed1, round 3, item 1: the groups of commands that cannot leave a repeat idle, each command
-/// driven with Hole 1 off; nothing is added.
-#[test]
-fn commands_that_add_remove_or_build_add_nothing() {
-    for group in [Group::Adds, Group::Removes, Group::Builds, Group::RollsBack, Group::Replaces] { never_group(group); }
-}
-
-#[test]
-fn commands_that_select_or_look_add_nothing() {
-    for group in [Group::Selects, Group::Looks] { never_group(group); }
-}
-
-/// The panel's boxes that cannot leave a repeat idle, each ticked or unticked on the row that
-/// shows it, with Hole 1 off; nothing is added.
-#[test]
-fn boxes_that_cannot_leave_a_repeat_idle_add_nothing() {
-    for (name, reach) in BOXES {
-        if *reach != Reach::Never(Group::Boxes) { continue; }
-        let mut cell = Cell::new();
-        let [hole, pattern, mirror] = cell.rows;
-        cell.off(hole);
-        let (row, value) = match *name {
-            "keep_original" => (mirror, false),
-            "pattern_second" => (pattern, true),
-            other => panic!("the {other} box has no row here; give it one"),
+    c.settle();
+    start.check(&c);
+    let count = c.app.s.doc.items().len();
+    checked(&mut c, &what, subject, |c| {
+        if matches!(command, Command::UsePick) {
+            c.use_pick(&what);
+            return;
+        }
+        c.run(command);
+        match command {
+            Command::Discard(Discard::New) => {
+                if c.app.s.confirm_discard.is_some() { c.run(command); }
+                assert!(c.app.s.doc.items().is_empty(), "{what}");
+            }
+            Command::Pattern(_) => {
+                if c.app.s.circular_waiting() { c.press("axis_y"); }
+                if c.app.s.mirror_waiting() { c.press("mirror_right"); }
+                c.built(&what);
+                if start.before.is_none() { assert_eq!(c.app.s.doc.items().len(), count + 1, "{what}"); }
+            }
+            Command::Add(_) => assert_eq!(c.app.s.doc.items().len(), count + 1, "{what}"),
+            Command::Combine(_) if start.before.is_none() => assert_eq!(c.app.s.doc.items().len(), count + 1, "{what}"),
+            _ => {}
+        }
+    });
+    if matches!(command, Command::UsePick) && start.off == 0 && start.before.is_none() {
+        assert!(idle(&c.app).is_empty());
+        checked(&mut c, "Undo Hole Use Pick", None, |c| c.run(Command::Undo)).unwrap();
+    }
+    // A command-first operand is a separate receipt. It can itself end rollback.
+    if let Command::Finish(tool) = command {
+        let pick = match tool {
+            Finish::Fillet | Finish::Chamfer | Finish::Shell => Command::Pick(Some(other), false),
+            Finish::Hole | Finish::SketchOnFace => c.face(other, [0., 10., 0.]),
         };
-        checked(&mut cell, &format!("the {name} box"), None, |c| c.tick(row, name, value));
-    }
-}
-
-/// The typed fields of Hole 1 (off), Linear Pattern 1 and Mirror 1 (idle) and of the part's
-/// heading: every field each panel shows, typed a new value and left by Return; Mirror 1's name
-/// left by Blur and by Escape as well. Nothing is added; every field marked typed here is met.
-#[test]
-fn typed_fields_add_nothing() {
-    let mut met: Vec<&str> = Vec::new();
-    let mut cell = Cell::new();
-    let [hole, pattern, mirror] = cell.rows;
-    cell.off(hole);
-    let root = cell.root();
-    for (id, heading) in [(hole, false), (pattern, false), (mirror, false), (root, true)] {
-        cell.app.pick_tree_row(&mut cell.cx, id, heading, false, false);
-        for (key, field, shown) in cell.app.s.shown_fields.clone() {
-            let text = match field {
-                Field::Name | Field::PartName => format!("{shown} b"),
-                _ => match shown.split_whitespace().next().and_then(|n| n.parse::<f64>().ok()) {
-                    Some(value) => format!("{}", value + 1.),
-                    None => continue,
-                },
-            };
-            met.push(field_name(field));
-            let what = format!("{} typed {text:?} on {id}", field_name(field));
-            checked(&mut cell, &what, None, |c| {
-                c.app.pick_tree_row(&mut c.cx, id, heading, false, false);
-                let input = c.app.ui.text_input(&c.cx, &[key]);
-                let actions = c.cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
-                    makepad_widgets::TextInputAction::Returned(text.clone(), Default::default())));
-                c.app.handle_actions(&mut c.cx, &actions);
+        checked(&mut c, &format!("{what} operand"), None, |c| {
+            c.run(pick);
+            c.built(&what);
+        });
+        if matches!(tool, Finish::Fillet | Finish::Chamfer | Finish::Shell) {
+            checked(&mut c, &format!("{what} Apply"), None, |c| {
+                c.press("feature_pick_apply");
+                c.built(&what);
             });
         }
     }
-    for (exit, label) in [(makepad_widgets::TextInputAction::KeyFocusLost, "Blur"), (makepad_widgets::TextInputAction::Escaped, "Escape")] {
-        checked(&mut cell, &format!("Mirror 1's name left by {label}"), None, |c| {
-            c.app.pick_tree_row(&mut c.cx, mirror, false, false, false);
-            let (key, ..) = c.app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Name).cloned().unwrap();
-            let input = c.app.ui.text_input(&c.cx, &[key]);
-            input.set_text(&mut c.cx, &format!("Mirror {label}"));
-            let actions = c.cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), exit));
-            c.app.handle_actions(&mut c.cx, &actions);
-        });
-    }
-    met.sort();
-    met.dedup();
-    let marked: Vec<&str> = FIELDS.iter().filter(|(_, r)| *r == Reach::Never(Group::Typed)).map(|(n, _)| *n).collect();
-    for name in &marked { assert!(met.contains(name), "{name} is marked typed here and no panel of the chain showed it: {met:?}"); }
-    for name in &met { assert!(marked.contains(name), "{name} was typed and is not marked so"); }
 }
 
+fn command_receipts(off: usize) {
+    let (_, rows, other) = command_part();
+    let entries: Vec<_> = commands(rows[2], other).into_iter().filter(|c| entry(*c).1 == Reach::Drive).collect();
+    let mut cells = 0;
+    for start in starts().filter(|s| s.off == off) {
+        for &command in &entries {
+            drive_command(start, command);
+            cells += 1;
+        }
+    }
+    println!("{} commands x {} starts = {cells}", entries.len(), starts().filter(|s| s.off == off).count());
+}
+
+#[test]
+fn commands_with_hole_off() { command_receipts(0); }
+#[test]
+fn commands_with_pattern_off() { command_receipts(1); }
+#[test]
+fn commands_with_mirror_off() { command_receipts(2); }
+
+/// Include the original positive controls. The matrix starts with one row
+/// already off, so it cannot on its own cover the first suppression or an
+/// enable that leaves the enabled repeat idle.
+#[test]
+fn first_suppression_history_and_enabling_over_an_off_seed() {
+    for i in 0..3 {
+        let mut c = Cell::new();
+        let row = c.rows[i];
+        let mirror = c.rows[2];
+        c.pick(row);
+        checked(&mut c, "suppress", Some(row), |c| c.run(Command::Suppress(true)));
+        checked(&mut c, "undo suppression", None, |c| c.run(Command::Undo));
+        checked(&mut c, "redo suppression", None, |c| c.run(Command::Redo));
+        c.pick(row);
+        checked(&mut c, "enable", Some(row), |c| c.run(Command::Suppress(false)));
+        checked(&mut c, "undo enable", None, |c| c.run(Command::Undo));
+        if row != mirror { c.off(mirror); }
+        c.pick(mirror);
+        checked(&mut c, "enable mirror", Some(mirror), |c| c.run(Command::Suppress(false)));
+    }
+}
+
+/// Rolled rows have locked panels. Put another chain in the same stock, below
+/// the rollback, so the controls are really available without ending rollback.
+fn panel_part(start: Start, whole: bool) -> (Cell, [ItemId; 3], ItemId) {
+    let (mut doc, panel, other) = command_part();
+    let rows = if start.before.is_some() {
+        add_chain(&mut doc, panel[2], -10.)
+    } else { panel };
+    if whole { assert!(doc.set_whole_body(panel[2], true)); }
+    assert!(doc.set_suppressed(rows[start.off], true));
+    (start.open(doc, rows), panel, other)
+}
+
+impl Cell {
+    fn panel(&mut self, id: ItemId) {
+        self.app.pick_tree_row(&mut self.cx, id, false, false, false);
+        self.settle();
+        let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while self.app.hole_coordinate_pending(id, Field::Size(2)) {
+            assert!(std::time::Instant::now() < end, "waiting for the face of Hole {id}");
+            self.app.take_built(&mut self.cx);
+            std::thread::yield_now();
+        }
+        assert!(self.app.ui.widget(&self.cx, ids!(props)).visible(), "locked panel {id}");
+    }
+}
+
+#[test]
+fn property_receipts_follow_the_marks() {
+    let controls: Vec<_> = BOXES.iter().filter(|(_, r)| *r == Reach::Drive).map(|(name, _)| *name).collect();
+    let mut cells = 0;
+    for start in starts() {
+        for &name in &controls {
+            let what = format!("{start:?} {name}");
+            let (mut c, [hole, pattern, mirror], _) = panel_part(start, name == "whole_body");
+            let row = match name {
+                "whole_body" | "keep_original" => mirror,
+                "pattern_second" => pattern,
+                "centre_hole" | "from_edges" | "hole_points" => hole,
+                _ => panic!("no driver for {name}"),
+            };
+            c.panel(row);
+            start.check(&c);
+            assert!(c.app.ui.widget(&c.cx, &[LiveId::from_str(name)]).visible(), "{what}");
+            checked(&mut c, &what, None, |c| {
+                if row == hole { c.press(name); c.built(&what); }
+                else { c.tick(row, name, name == "pattern_second"); }
+            });
+            cells += 1;
+        }
+    }
+    println!("{} controls x {} starts = {cells}", controls.len(), starts().count());
+}
+
+fn type_value(c: &mut Cell, key: LiveId, exit: FieldExit) {
+    use makepad_widgets::TextInputAction;
+    let input = c.app.ui.text_input(&c.cx, &[key]);
+    let action = match exit {
+        FieldExit::Return(text) => TextInputAction::Returned(text, Default::default()),
+        FieldExit::Blur(text) => {
+            input.set_text(&mut c.cx, &text);
+            TextInputAction::KeyFocusLost
+        }
+        FieldExit::Escape => {
+            input.set_text(&mut c.cx, "discard me");
+            TextInputAction::Escaped
+        }
+    };
+    let actions = c.cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), action));
+    c.app.handle_actions(&mut c.cx, &actions);
+}
+
+#[test]
+fn field_receipts_follow_the_marks() {
+    let mut fields: Vec<_> = FIELDS.iter().filter(|(_, r)| *r == Reach::Drive).map(|(name, _)| *name).collect();
+    fields.sort_by_key(|name| *name == "PartName");
+    let mut cells = 0;
+    for start in starts() {
+        for (label, exit) in [("Return", FieldExit::Return("7".into())), ("Blur", FieldExit::Blur("8".into())), ("Escape", FieldExit::Escape)] {
+            let (mut doc, rows, other) = command_part();
+            let stock = doc.inputs_of(rows[0])[0].id;
+            assert!(doc.set_suppressed(rows[start.off], true));
+            let mut c = start.open(doc, rows);
+            // Box 1 is editable on either side of the bar. The rolled part's
+            // heading is locked. Pick the second heading last and check its
+            // own receipt before typing, since this pick ends rollback.
+            c.panel(stock);
+            for &name in &fields {
+                let what = format!("{start:?} {name} {label}");
+                start.check(&c);
+                if name == "PartName" {
+                    let heading = if start.before.is_some() { other } else { rows[2] };
+                    checked(&mut c, &format!("{what} heading"), None, |c| c.run(Command::PickHeading(heading, false)));
+                }
+                let key = c.app.s.shown_fields.iter().find(|(_, f, _)| field_name(*f) == name)
+                    .unwrap_or_else(|| panic!("missing {what}")).0;
+                checked(&mut c, &what, None, |c| type_value(c, key, exit.clone()));
+                cells += 1;
+            }
+        }
+    }
+    println!("{} field kinds x 3 exits x {} starts = {cells}", fields.len(), starts().count());
+}
+
+/// Exercise every slot on the four original panels as well, including choice
+/// fields (the type of Hole, axis and mirror plane).
+#[test]
+fn every_shown_field_has_a_receipt_cell() {
+    for start in starts() {
+        let (mut c, rows, _) = panel_part(start, false);
+        for (id, heading) in rows.into_iter().map(|id| (id, false)).chain([(rows[2], true)]) {
+            if heading {
+                if start.before.is_some() { continue; } // second heading exercised above
+                c.run(Command::PickHeading(id, false));
+            } else { c.panel(id); }
+            for (key, field, shown) in c.app.s.shown_fields.clone() {
+                start.check(&c);
+                let kind = &c.app.s.doc.item(id).unwrap().kind;
+                let choices = field_choices::Choices::for_field(kind, field);
+                let text = if let Some(choices) = choices {
+                    choices.labels(&c.app.s.doc, &shown).into_iter().find(|s| *s != shown).unwrap()
+                } else if matches!(field, Field::Name | Field::PartName) { format!("{shown} b") }
+                else { shown.parse::<f64>().map_or("1".into(), |value| format!("{}", value + 1.)) };
+                let what = format!("{start:?} {id} {} {shown} to {text}", field_name(field));
+                checked(&mut c, &what, None, |c| type_value(c, key, FieldExit::Return(text)));
+            }
+        }
+    }
+}
