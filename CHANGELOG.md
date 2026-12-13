@@ -44,6 +44,12 @@ make the selection and press the command again.
 | Use Pick | Select a feature to repair |
 | Edges | Select one Fillet or Chamfer, then press Edges |
 
+Found by its review and not repaired (review AW, decision N-300): a click made while a
+part is still being rebuilt after an edit is refused with "The displayed part changed while
+solving the sketch. Pick it again", though no sketch was being solved; v0.34.4 says the
+same. Save pressed with Sketch on Face in hand puts the tool down without a word, as it
+does with Fillet (`savehand1`, in work).
+
 ## v0.34.4: repairs (2026-12-13)
 
 What the thirteenth and the fourteenth by-hand sessions found, and the close of a sketch

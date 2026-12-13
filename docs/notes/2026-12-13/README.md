@@ -529,3 +529,14 @@ are in `docs/DECISIONS.md` from N-266.
   changelog's resolution, the table, one window. Clean → I merge.
 - **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
   stage 2, `smalls2` round 5, review AW (Opus).
+
+## State at 14:29 by the clock: **`facefirst1` merged** (`cd9afcea`, N-302); `approx1` stage 1 started
+
+- **Merged:** `facefirst1` on review AW's second look (`review-aw-facefirst1-second-look.md`).
+  The first code on `main` since v0.34.4's tag. The changelog's v0.34.5 entry lists the
+  two items its review found and did not repair.
+- **`approx1` stage 1** (a fresh Opus engineer, `.worktrees/reviewA`, branch `approx1`,
+  started 14:29): `approx1-stage1-brief.md`. The link at r5.5: approximate after the edit,
+  failed after reopening. Cause, table of routes, proposal. No repair.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
+  stage 2, `smalls2` round 5, `approx1` stage 1 (Opus).
