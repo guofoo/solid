@@ -66,3 +66,15 @@ are in `docs/DECISIONS.md` from N-266.
 - **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
 - **Running (five):** review AQ's second read of `port1` (Codex); `refgone2` round 8,
   review AU of `testtime1`, `smalls2` round 2, review AV's second read (Opus).
+
+## State at 02:12 by the clock: `refgone2` round 8 in; one addition before the eighth read (N-270)
+
+- **`refgone2`:** round 8 handed back (`refgone2-handback-opus-11.md`, head `8ec6f8e5`):
+  one decision for a click, the clause rendered from it, 1,052 states and 7,860 promises
+  carried out. One addition sent back first (`refgone2-round8-addition.md`): states with two
+  split picks. Review AL's eighth read is drafted in the session folder
+  (`scratchpad/codex/review-refgone2/followup7.draft.txt`, `HEAD8` to be filled in); it
+  starts when the addition is handed back (Codex, the same session; `.worktrees/audit`).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1` (Codex); `refgone2`'s addition,
+  review AU of `testtime1`, `smalls2` round 2, review AV's second read (Opus).
