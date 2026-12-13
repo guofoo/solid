@@ -73,7 +73,7 @@ impl Press {
 struct ResultOfPress {
     editor: Option<(ItemId, SketchTool, bool)>,
     picking: Option<crate::commands::picking::FeaturePicker>,
-    selection: Vec<ItemId>,
+    selected_rows: Vec<ItemId>,
     revision: u64,
     steps: u64,
     words: String,
@@ -90,7 +90,7 @@ fn read(cx: &Cx, app: &App, path: &Path) -> ResultOfPress {
             .as_ref()
             .map(|e| (e.id, e.drawing.tool, e.drawing.in_progress())),
         picking: app.s.feature_pick.map(|p| p.tool),
-        selection: app.s.inputs().rows().to_vec(),
+        selected_rows: app.s.inputs().rows().to_vec(),
         revision: app.s.doc.revision(),
         steps: app.s.doc.history_mark(),
         words: status(cx, app).replace(&*path.to_string_lossy(), "<file>"),
@@ -197,7 +197,7 @@ fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
     assert_eq!(actual.words, expected.words, "{first:?} {kind}");
     assert_eq!(actual.editor, expected.editor);
     assert!(actual.picking == expected.picking);
-    assert_eq!(actual.selection, expected.selection);
+    assert_eq!(actual.selected_rows, expected.selected_rows);
     assert_eq!(actual.steps, expected.steps);
     assert!(actual.file == expected.file, "saved bytes {first:?} {kind}");
     assert!(
