@@ -496,3 +496,15 @@ are in `docs/DECISIONS.md` from N-266.
   13:45): `review-as-smalls2-third-read-prompt.txt`. Verdict on N-101's line.
 - **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
   read (Codex); `refsay1` stage 2, review AW (Opus).
+
+## State at 14:12 by the clock: review AW clean (N-300); `facefirst1` follow-up 2 sent
+
+- **Review AW:** `review-aw-facefirst1.md`: clean by N-101 at `f82651be`. Ruled: the
+  cue becomes "Click a flat face or a plane to start a sketch on it."; a held click's
+  wrong words behind a rebuild → `meter1` (listed); Save with the tool in hand →
+  `savehand1`.
+- **`facefirst1` follow-up 2** (Codex, resumed, sent 14:12):
+  `facefirst1-codex-followup-2.txt`: merge `main`, the changelog's piece under v0.34.5,
+  the cue. Then review AW checks the diff and I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
+  read, `facefirst1` follow-up 2 (Codex); `refsay1` stage 2 (Opus).
