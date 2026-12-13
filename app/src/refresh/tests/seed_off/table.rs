@@ -314,9 +314,9 @@ fn variants(source: &str, opening: &str) -> Vec<String> {
         .map(|l| l.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap().to_owned()).collect()
 }
 
-/// The same source reader as the app's other guards blanks strings and
-/// comments. Tokenize identifiers and punctuation so even a comment or a
-/// line break between any two tokens of ids ! ( name ) makes no difference.
+/// Read direct ids!(name) and &[id!(name)] in property_actions, with any
+/// macro delimiter and whitespace or comments between tokens. Boxes reached
+/// another way (for instance through a helper or variable) are not seen.
 fn boxes_read(source: &str) -> Vec<String> {
     let code = crate::tests::code_alone(source);
     let mut tokens = Vec::new();
@@ -334,27 +334,27 @@ fn boxes_read(source: &str) -> Vec<String> {
         rest = rest[len..].trim_start();
     }
     let start = tokens.windows(2).position(|pair| pair == ["fn", "property_actions"]).unwrap();
-    let mut body = tokens[start..].iter().copied().skip_while(|t| *t != "{").peekable();
+    let mut body = &tokens[start..];
     let mut depth = 0;
     let mut names = Vec::new();
-    while let Some(token) = body.next() {
-        match token {
-            "{" => depth += 1,
-            "}" => {
+    while !body.is_empty() {
+        match body {
+            ["{", ..] => depth += 1,
+            ["}", ..] => {
                 depth -= 1;
                 if depth == 0 { return names; }
             }
-            "ids" if body.peek() == Some(&"!") => {
-                body.next();
-                let close = match body.next() {
-                    Some("(") => ")", Some("[") => "]", Some("{") => "}",
-                    _ => panic!("unknown ids! delimiter"),
-                };
-                names.push(body.next().unwrap().to_owned());
-                assert_eq!(body.next(), Some(close), "inventory expects one widget name per ids!");
+            ["ids", "!", args @ ..] | ["&", "[", "id", "!", args @ ..] => {
+                let [open, name, close, rest @ ..] = args else { panic!("missing widget name") };
+                assert!(matches!((*open, *close), ("(", ")") | ("[", "]") | ("{", "}")),
+                    "inventory expects one widget name per macro");
+                names.push((*name).to_owned());
+                body = rest;
+                continue;
             }
             _ => {}
         }
+        body = &body[1..];
     }
     panic!("no end of property_actions")
 }
@@ -370,12 +370,15 @@ fn box_inventory_uses_tokens() {
                 spaced
             );
             if enabled { ids! [square]; ids! {brace}; }
-            // ids!(comment)
+            self.ui.check_box(cx, &[id!(review_probe_at)]);
+            & [ /* gap */ id ! [ spaced_slice ], ];
+            id!(not_a_slice);
+            // ids!(comment) &[id!(comment)]
             let _ = "ids!(string)";
         }
         fn file_dialog_actions() { ids!(outside); }
     "#;
-    assert_eq!(boxes_read(source), ["plain", "review_probe", "spaced", "square", "brace"]);
+    assert_eq!(boxes_read(source), ["plain", "review_probe", "spaced", "square", "brace", "review_probe_at", "spaced_slice"]);
 }
 
 /// seed1, round 3, item 1: every entry of the three lists has a place, read from the sources;

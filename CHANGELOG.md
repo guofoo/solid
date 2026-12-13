@@ -125,8 +125,8 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   For each entry it drives, the table asks the model which repeats were idle before
   and after the action and checks that the bar names exactly the new ones. It lists the entries
   it cannot drive and why. The inventory checks command and field variants and the
-  widget names used directly in `ids!` calls in `property_actions`, including calls
-  split by spaces, comments or line breaks.
+  widget names used directly as `ids!(name)` or `&[id!(name)]` in `property_actions`,
+  including calls split by spaces, comments or line breaks.
 - Other cells cover a Mirror (Right plane), a Linear Pattern and a Circular Pattern
   (Y axis) made on a Hole that is off
   ("Created Circular Pattern 1. Circular Pattern 1 repeats nothing while Hole 1 is
