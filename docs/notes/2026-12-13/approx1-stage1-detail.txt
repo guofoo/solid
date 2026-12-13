@@ -1,0 +1,323 @@
+approx1, stage 1: the full inventory and the proposal
+Engineer: a fresh Opus engineer. Worktree .worktrees/reviewA, branch approx1, cut from main at 55c8e688.
+Times from `date`. Every figure below is copied from a command's output, file named.
+
+=====================================================================
+1. THE TWO ROUTES, REPRODUCED
+=====================================================================
+
+The document: crates/model/tests/seed_off/by-hand-13-c-link.solid with review AS's Fillet 1
+(item 8, its stored pick as written by the window in review AS's s7-fillet.solid) on Mirror 1.
+s7-fillet.solid's items 1..7 are the fixture's byte for byte (checked: python, `True`).
+
+1a. On one hidden window (release build at 55c8e688, 14:32:09 to 14:32:17; script
+    scratch approx1/routes.py, logs approx1/win/routeA.app.txt, routeB.app.txt, *.ui.txt)
+  Route A: opened link (r4), Fillet 1 row pressed, "19598.262" seen; radius field typed 5.5, Return.
+    Panel: "about 93.989 x 10 x 24 mm, about 19000 mm3", "about 6200 mm2, centre (40, 0, -10)
+    (approximate)", status "Radius 5.5 mm"; no failure, row "Fillet 1". Save: same panel.
+    The file then holds radius 5.5 (1 occurrence).
+  Route B: the same file opened in a fresh hidden window, Fillet 1 row pressed.
+    Row "Fillet 1 (failed)"; panel "94 x 10 x 24 mm, volume 20318.584 mm3", "area 6720.354 mm2,
+    centre (35.247, 5, -11.852)"; status "Selected Fillet 1. The face of Extrude 1 is 5 mm wide
+    beside this edge. A 5.5 mm fillet needs 5.5 mm. Type a smaller radius".
+  Both apps quit by solid-remote quit; pgrep confirmed each gone.
+
+1b. Below the window, in the window's own state (app/src/refresh/tests/approx1.rs,
+    `the_link_typed_to_5_5_and_the_same_file_opened_show_two_different_parts`: the window's Open
+    (open_from), its typed field (apply_field + document_changed, as commit_fields does), its
+    Save (save_to), the display worker and every other worker as the window runs them):
+  A: "current approximate 19126.400; failure None; pending []; panel "about 93.989 x 10 x 24 mm,
+     about 19000 mm3""
+  B: "current exact 20318.584; failure Some("The face of Extrude 1 is 5 mm wide beside this
+     edge. A 5.5 mm fillet needs 5.5 mm."); pending []; panel "94 x 10 x 24 mm, volume
+     20318.584 mm3""
+  The same panel lines as the window: the test's road is the window's.
+
+1c. At the engine's seam alone (crates/model/tests/approx1.rs,
+    `every_road_to_the_link_at_5_5_ends_in_the_same_final_failure_at_the_display_worker`): the
+    display worker driven as refresh_document drives it (submit_with_previous). Its FINAL answer
+    at 5.5 is the same failure on all four roads (after the exact body at 4 in the same worker,
+    with or without the body at 4 handed in as `previous`; a fresh worker, with or without).
+    Only the preview differs: "approximate 19126.400" is sent on the three roads that have the
+    names of the body at 4; on the fresh worker with nothing handed in, no preview is sent.
+    => The engine does not disagree with itself. The routes part in the window.
+
+=====================================================================
+2. THE CAUSE, SHOWN
+=====================================================================
+
+How shown: the window's own state, one answer at a time. A probe test (kept as
+scratch approx1/probe-app.rs, output approx1/probe-app-run1.txt) held every answer in the test
+gate (app/src/answer_gate.rs, test-only) and let them through one by one, logging after each:
+the root's body (current or kept, exact or not, volume), its failure, root_builds.pending and
+.finalized, the job submitted, and the display answers waiting in the gate. (The probe added a
+read-only `gate_peek_display` to the test-only gate for this; it was removed before the commit.
+The committed test `the_typed_route_takes_a_preview_after_its_final_failure_and_never_asks_again`
+asserts the same sequence from the window's state alone.)
+
+Route A, after "Radius 5.5 mm" (from approx1/probe-app-run1.txt):
+  rev 2 submitted [8]            gate: "rev 2 preview: 8 approx 19126.400 None"
+    -> body current approximate 19126.400, failure None, pending {8}
+  gate: "rev 2 final: 8 Err \"The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.\""
+    -> body kept, failure Some(that), pending {7, 8}, finalized {8}
+       (the failure makes Fillet 1, which is selected, a repair view: its input Mirror 1 (7)
+       is asked for beside the part: `State::repair_input`, state.rs:274-291)
+  rev 3 submitted [7, 8]         gate: "rev 3 preview: 7 approx 20314.273 None, 8 approx 19126.400 None"
+    -> body CURRENT approximate 19126.400, failure NONE, pending {}, finalized {8}
+  rev 4 submitted [8], sent with no body   gate: "rev 4 final: " (empty)
+    -> nothing changes. Quiet. Save writes 5.5; the window shows the preview with no failure.
+Route B, the same document opened:
+  rev 1 [8]   gate: "rev 1 preview: " (no body: the preview of 8 failed)
+  gate: "rev 1 final: 8 Err \"...5 mm wide...\"" -> failure; History -> Mirror 1 exact 20318.584
+  (on pressing Fillet 1: rev 2 [7, 8], preview of 7 only, final 7 exact 20318.584; the failure
+  stands.)
+
+Where they part, and the state that differs:
+  (1) The state: the display worker's resolved names for body 8 (`State::hints`,
+      crates/engine/src/display_worker.rs:186 keeps them per body across submissions, :427 sets
+      them from an exact answer). Route A has the names the exact body at radius 4 resolved;
+      route B has none. With them `MeshEngine::named_preview` (mesh_engine.rs:433) resolves
+      Fillet 1's stored edge and the triangle evaluator builds a fillet at 5.5 (19126.400 mm3,
+      no approximation reason); without them its resolver refuses ("Checking the named face or
+      edge.", mesh_engine.rs:440) and no preview of 8 is sent. The exact pass refuses 5.5 on
+      both routes (crates/model/tests/approx1.rs, four roads).
+  (2) The function: `App::take_display_bodies` (app/src/replies.rs:359-405). A NON-final answer
+      for a body that is not current goes to `State::accept_body(id, Ok(mesh))`
+      (combine.rs:575), which calls `record_body_status` (history.rs:47-53): with no history row
+      yet it removes the failure the FINAL answer of the same recipe had recorded, and installs
+      the preview as the current body. Line 378 skips a preview only for a body that is current;
+      a failed body is not current, so its preview is taken.
+  (3) And then nothing corrects it: the re-plan after the preview (repair view gone with the
+      failure) calls `BuildList::prepare` (combine.rs:935-959), which keeps 8 in `finalized`
+      because its recipe did not change (it is removed only at :943 when the recipe changes),
+      and `refresh_document` (refresh.rs:289-291) drops from the job every body that is current
+      and finalized. Rev 4 goes out with no body; rev 3's final answer for 8 (the failure again)
+      is superseded and never taken.
+  Why only some routes: the first request after an edit carries only [8]; the failure itself
+  adds the repair input and so makes a second request with the same recipe of 8, whose preview
+  is taken. That needs (a) a preview of 8 that builds (the names at hand: an earlier exact body
+  of the part in the same worker) and, as the table suggests, (b) no failure standing before
+  the edit (else the repair view is already up and the first request already carries the
+  repair input). Typed from 4, Undo back to it and Redo show the preview; Open has no names;
+  typed via 11 (which fails first) ends failed. (a) is traced answer by answer; (b) and why Roll
+  back, Suppress, Rebuild, an earlier row edited and Hide/Show end failed are read from the
+  table's cells, not traced answer by answer.
+  Not under vendor/: the exact refusal is the engine's width check
+  (crates/engine/src/exact/finish_width.rs, on the kernel's queries); nothing in this fault is
+  in vendor/csg_brep or vendor/csg_brep_model.
+
+=====================================================================
+3. WHICH ANSWER IS THE TRUTH OF THE DOCUMENT AT 5.5
+=====================================================================
+
+The failure, over Mirror 1 at 20318.584 mm3 (route B). The exact build of that fillet fails on
+every road at the display worker, final answer: "The face of Extrude 1 is 5 mm wide beside this
+edge. A 5.5 mm fillet needs 5.5 mm." (at 6: "... A 6 mm fillet needs 6 mm."). Fillet 1 runs on
+from Line 1/top round the edges tangent to it (4 edges, review AS) onto Line 2/top, where the
+face of Extrude 1 is 5 mm wide: a round of 5.5 cannot sit on a face 5 mm wide. At 4 the same
+recipe is exact, 19598.262 mm3.
+The approximate body (19126.400 mm3, "about 19000") is the display worker's PREVIEW of the
+failing recipe: the triangle evaluator's rounding of the same stored edge at 5.5, which it can
+resolve only with the names of the earlier exact body. It is never a final answer of the engine
+(the four roads in crates/model/tests/approx1.rs), it carries no approximation reason (the panel
+says "(approximate)" and no why), and it is the body of no document: the engine's final word on
+that recipe is the refusal. It is shown because the window took a preview as the part's body
+after the final answer had failed it.
+
+=====================================================================
+4. THE CLASS: THE TABLE OF ROUTES BY DOCUMENTS
+=====================================================================
+
+Where: app/src/refresh/tests/approx1/table.rs (the lists, the routes driven through the window
+state), app/src/refresh/tests/approx1.rs (one test per document; the record test),
+app/src/refresh/tests/approx1/cells.txt (the record, 50 cells).
+
+The routes (ROUTES, 10). Made from the code: the ways a new document or a new view reaches
+`App::refresh_document` (app/src/refresh.rs:238), found from the callers of document_changed and
+from `state::Command` (state.rs:69-114) and `FileResult` (state.rs:116-126):
+  Open             FileResult::Opened: the target's bytes opened in a fresh window (open_from)
+  TypedNear        commit_fields -> apply_field: from the base, the target typed
+  TypedFar         from the base, a far value typed, then the target
+  UndoBack         target, base, Command::Undo
+  Redo             target, Command::Undo, Command::Redo
+  RollBackForward  target, Command::RollBack (row selected), Command::RollForward
+  SuppressRestore  target, Command::Suppress(true), Command::Suppress(false)
+  Rebuild          target, Command::RebuildSelected (row selected; Ctrl+B)
+  EarlierEdited    target, an earlier row's field changed and changed back
+  HideShow         target, Command::Visibility(root, false), then true
+  Every route opens the base document through the window's Open, types as a person does (the row
+  selected first, its panel's field, receipt, document_changed), waits for each round to end
+  (`refresh::tests::round`), and ends with the row selected. Every cell asserts that it ends at
+  the target document (items equal to the target's) and not rolled back.
+  In the code and not in the table: FileResult::Recovered (a recovery snapshot opened),
+  Discard::Reload (the file read again), Delete then Undo, Edit Edges / Finish Edges on the
+  fillet, Duplicate, Command::Rebuild(id) from the row's menu (RebuildSelected is in), a
+  pattern or mirror re-pick, a sketch edit upstream. Not run.
+
+The documents (5):
+  link at 5.5           the link + Fillet 1; base 4, target 5.5, far 11, earlier Plane 1 offset 32 and back to 30
+  link at 6             the same, target 6
+  bracket fillet at 50  docs/notes/2026-12-03/by-hand-7/bracket.solid, Fillet 1 3 -> 50, far 60,
+                        earlier Chamfer 1 2 and back to 1  (a fillet wider than its face)
+  enclosure shell at 20 docs/notes/2026-12-06/by-hand-11/parts/enc.solid, Shell 1 3 -> 20, far 30,
+                        earlier Fillet 1 8 and back to 6   (a shell thicker than its wall)
+  shaft pattern at 5    crates/model/tests/seed_off/by-hand-13-a-shaft.solid, Linear Pattern 1
+                        spacing 10 -> 5, far 2, earlier Chamfer 1 2 and back to 1 (copies meet)
+  How the three were found (crates/model/tests/approx1.rs, a probe since removed; output
+  scratch approx1/candidates-run.txt): 28 edits of six window-made parts, each built at the
+  display worker after the exact base in the same worker and in a fresh worker. In all 28 the
+  two final answers agree, and in none did the edited road send a preview. Only the link sent a
+  preview of a recipe its exact pass refused. Plain boxes made by the model (no stored names):
+  fillet r21/r25 and chamfer c21/c25 on the 20 mm face and shell t16 fail with no preview;
+  smaller values exact (a first probe run at 14:53; its output was not kept in a file). In the
+  28 edits one (shaft spacing 5) is approximate with a reason on both roads; twofail's Fillet 1
+  already fails at its base.
+
+The cells (kind | the panel's line | the failure's words), today, at 55c8e688 + tests:
+link at 5.5 | Open | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | TypedNear | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 5.5 | TypedFar | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | UndoBack | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 5.5 | Redo | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 5.5 | RollBackForward | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | SuppressRestore | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | Rebuild | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | EarlierEdited | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 5.5 | HideShow | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+link at 6 | Open | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | TypedNear | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 6 | TypedFar | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | UndoBack | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 6 | Redo | approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | 
+link at 6 | RollBackForward | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | SuppressRestore | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | Rebuild | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | EarlierEdited | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+link at 6 | HideShow | failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm.
+bracket fillet at 50 | Open | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | TypedNear | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | TypedFar | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | UndoBack | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | Redo | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | RollBackForward | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | SuppressRestore | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | Rebuild | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | EarlierEdited | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+bracket fillet at 50 | HideShow | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge. A 50 mm fillet needs 50 mm.
+enclosure shell at 20 | Open | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | TypedNear | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | TypedFar | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | UndoBack | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | Redo | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | RollBackForward | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | SuppressRestore | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | Rebuild | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | EarlierEdited | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+enclosure shell at 20 | HideShow | failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets the inner face of Shell 1 again before the whole profile clears the side of Extrude 1 along Line 1. Choose Blind or Up to Face.
+shaft pattern at 5 | Open | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | TypedNear | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | TypedFar | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | UndoBack | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | Redo | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | RollBackForward | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | SuppressRestore | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | Rebuild | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | EarlierEdited | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+shaft pattern at 5 | HideShow | approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) | 
+
+Counts: 50 cells; 5 rows; 2 rows in which routes disagree, both the link:
+  link at 5.5: TypedNear, UndoBack, Redo -> approximate, "about 93.989 x 10 x 24 mm, about
+    19000 mm3", no failure; Open, TypedFar, RollBackForward, SuppressRestore, Rebuild,
+    EarlierEdited, HideShow -> failed, "94 x 10 x 24 mm, volume 20318.584 mm3", "The face of
+    Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."
+  link at 6: the same split; words "... A 6 mm fillet needs 6 mm."
+  bracket at 50, enclosure at 20: failed by all 10 routes, one figure each (95984.584;
+  324342.392, the failure being a later row's: "Up to Next meets the inner face of Shell 1
+  again ...").
+  shaft at 5: approximate by all 10 routes, "about 28300 mm3 (approximate: the exact kernel could
+  not verify this shape)" (a final answer that is approximate, with its reason: routes agree).
+Pinned: `the_record_holds_every_cell_and_names_the_rows_that_disagree` (50 cells, the routes in
+order, DISAGREE = ["link at 5.5", "link at 6"]); each table_* test compares its 10 cells with
+the record line by line.
+
+=====================================================================
+5. THE PROPOSAL (one page)
+=====================================================================
+
+The smallest repair. In `App::take_display_bodies` (app/src/replies.rs:378) a display answer
+that is not final is not taken for a body whose final answer for its present recipe has already
+come (`self.s.root_builds.finalized.contains(&id)`), as it is already not taken for a body that
+is current:
+    if !final_answer && (self.s.bodies.get(&id).is_some_and(|b| b.current)
+        || self.s.root_builds.finalized.contains(&id)) { continue; }
+`finalized` is cleared for a body whenever its recipe changes (BuildList::prepare,
+combine.rs:943), so a preview of a NEW recipe is still shown at once; only a preview of a recipe
+the engine has already answered finally is refused. It makes every route agree on the engine's
+final answer, which is the truth of the document: Fillet 1 failed, Mirror 1 shown exact at
+20318.584 mm3, "The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs
+5.5 mm." (at 6: "A 6 mm fillet needs 6 mm.").
+
+Tried, not repaired: the line was put in the worktree with nothing else running, the approx1
+tests run (from 15:25:41, 517.99 s, scratch approx1/run-exp.log, cells in approx1/table-exp/), and the
+file restored (`git checkout app/src/replies.rs`; `git status --short` empty; head 3498c6b4).
+With it: all 20 link cells read "failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of
+Extrude 1 is 5 mm wide ..."; the 30 other cells as recorded (bracket, enclosure, shaft tests
+passed); the two reproduction tests failed, as they must (route A now shows route B's line).
+4 passed, 4 failed (table_link_at_5_5, table_link_at_6, the two reproduction tests).
+
+Files it touches: app/src/replies.rs (one line). Tables it re-records: app/src/refresh/tests/
+approx1/cells.txt, its 6 link cells (TypedNear, UndoBack, Redo, at 5.5 and at 6) become failed;
+DISAGREE becomes empty; the two reproduction tests' expectations turn (route A's line equals
+route B's; in the stepped test the answer after the failure leaves "failure Some(...)").
+Not run with the line in: every other test of the app (in particular health_table, orders,
+edge_edit, visit::body_timing and finish, which read previews and final answers), the model and
+engine crates, the demos, the volumes, a hidden window. A test elsewhere may lean on a preview
+taken after a final answer; stage 2's whole runs would show it.
+A companion, not tried: refresh_document (refresh.rs:289-291) could also leave out of a new job a
+body whose recipe has a FAILED final answer (today only a current one), so that the failure's
+own repair-view request does not ask for the failed recipe again. It narrows the window in which
+a preview can arrive; the line above is what holds the rule.
+
+What the roadmap's point 2 ("a body says what it is") would do for this class that the small
+repair does not. Today "what the window holds" is read from four flags in three places that
+must agree: `Mesh::exact` (and its `approximation` reason), `BuiltBody::current`,
+`BuildList::finalized`/`pending`, and `State::failures`. The fault is one reader (line 378)
+reading two of them and not a third. The small repair adds the third to that one reader. Point
+2 makes the kind part of the answer itself: the worker hands Preview, Exact, Final-approximate
+or Failed with the document revision and recipe it answers, and the window's store of bodies
+cannot put a Preview over a Final of the same recipe because the types do not allow it. That
+holds for every reader at once, including those not examined here: the nested worker's answers
+(replies.rs:184-197, which takes non-final answers through accept_measure), the panel (which
+today shows "(approximate)" with no reason for this preview, a preview read as a final
+approximate body), Save's and export's "what is shown", Measure and Edges. It is not needed to
+make the 50 cells agree (the one line does), but the small repair guards one door of a class
+whose other doors were not inventoried here.
+
+=====================================================================
+6. RUNS (all with CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4, --release --offline)
+=====================================================================
+14:29:35-14:30:05  build -p solid -p solid-remote-client: Finished, 29.71s
+14:32:09-14:32:17  hidden window, routes A and B (routes.py): as section 1a; both apps quit, gone
+14:33:56-14:34:12  model --test approx1 (probe): 1 passed
+14:36:18-14:36:25  app approx1 probe, first form: failed in route B on a missing row (probe bug:
+                   the first window was still open); 14:37:07-14:52:31 second form: route A
+                   logged whole; route B logged, then the probe's own loop waited for a
+                   replacement it never took (probe bug, fixed in the committed loop) and timed
+                   out after 900 s: FAILED, 0 passed 1 failed (probe, not kept)
+14:52:54-14:53:11  model --test approx1: 2 passed (the four roads; box candidates)
+14:54:11-15:08:29  model --test approx1 candidates: 1 passed, 855.20 s (28 edits)
+15:09:40-15:09:48  app approx1::the_ : 2 passed, 1 failed (the record test, record still empty)
+15:10:05-15:16:50  app approx1::table_ with APPROX1_TABLE: 0 passed 5 failed (record empty), 401.01 s; cells written
+15:17:09-15:24:02  app refresh::tests::approx1 against the record: 8 passed, 0 failed, 402.21 s
+15:24:08-15:24:22  app tests::clocks tests::temp_places tests::seam tests::sources: 21 passed;
+                   model --test approx1: 1 passed (10.04 s)
+15:24:39-15:25:18  app refresh::tests (its own module, submodules skipped) and
+                   tests::deep_history_opens_through_the_window_controller_and_worker: 13 passed
+15:25:41, 517.99 s,  the repair tried (section 5): 4 passed, 4 failed, 517.99 s; tree restored
+
+Not run: the app's whole crate, the model's and engine's whole crates, the vendor suites, the
+demos, the volumes (the brief keeps whole runs for stage 2); the other refresh::tests submodules
+(health_table, orders, meanings, drafts, seed_off); a hidden window with the repair in; the
+routes Recovered, Reload, Delete+Undo, Edit Edges, Duplicate, Rebuild(id), re-picks; documents
+of other kinds (a Hole, a sketch on a face, a Rib) where a named preview might build while the
+exact refuses; whether the nested worker's path (replies.rs:184-197) shows the same fault.
