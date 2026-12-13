@@ -16,7 +16,7 @@ mod delete_plan;
 mod curve_repairs;
 pub use curve_repairs::CurveRepair;
 mod finish_edges;
-pub use finish_edges::{FinishEdges, SavedPick, UnheldWords};
+pub use finish_edges::{FinishEdges, LostPick, SavedPick, UnheldWords};
 pub use delete_plan::{DeletePlan, MeasuredEnds, Reference};
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
@@ -707,20 +707,23 @@ impl Document {
     }
 
     /// What a saved pick holds that words made now cannot give, as two facts (review AL's
-    /// fifth read, N-254): the visible text stored with it, trimmed, with a stored mark
-    /// "(owner removed)" taken off its end, with or without a space before it (a pick
-    /// described while its owner was gone carries it); and whether an owner of the pick is
-    /// removed, from the document, not from the text. A text with no letter or digit names
-    /// nothing and is no description. Every caller says a saved pick from these two, never from
+    /// fifth read, N-254): the visible text stored with it, trimmed, with every stored mark
+    /// "(owner removed)" taken out wherever it stands (a pick described while its owner was
+    /// gone carries it); and whether an owner of the pick is removed, from the document, not
+    /// from the text. A text with no letter or number names nothing and is no description. Every caller says a saved pick from these two, never from
     /// the stored text itself.
     pub fn saved_pick(&self, pick: &solid_engine::PickName) -> SavedPick {
-        let mut text = pick.description.trim();
-        while let Some(rest) = text.strip_suffix(SavedPick::MARK) { text = rest.trim_end(); }
-        // A stored text names something only if it has a letter or a digit (N-259): a
+        // The mark is taken out wherever it stands, every time it stands (N-267: a zero-width
+        // space after it left it at no end); what is either side of it is kept, one space
+        // apart, where it has a letter or a number.
+        let parts: Vec<&str> = pick.description.split(SavedPick::MARK).map(str::trim)
+            .filter(|t| t.chars().any(char::is_alphanumeric)).collect();
+        let mut text = parts.join(" ");
+        // A stored text names something only if it has a letter or a number (N-259): a
         // zero-width space, punctuation or a no-break space alone is said as no description.
-        if !text.chars().any(char::is_alphanumeric) { text = ""; }
+        if !text.chars().any(char::is_alphanumeric) { text.clear(); }
         let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten()).any(|f| self.item(f.item).is_none());
-        SavedPick { text: text.to_owned(), owner_removed, edge: pick.faces.len() != 1 }
+        SavedPick { text, owner_removed, edge: pick.faces.len() != 1 }
     }
 
     /// The words of a stored pick made now from the document, or none where they cannot be

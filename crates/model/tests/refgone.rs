@@ -32,9 +32,11 @@ fn notice_of(place: &str, d: &Document, records: &[solid_engine::UnheldEnd]) -> 
     words
 }
 
-/// Edges' status with lost edges, none split.
+/// Edges' status with lost edges no click answers (none has split into pieces), as the
+/// window asks it: Take Away Lost takes them out while another edge is left.
 fn status_of(place: &str, edges: &solid_model::FinishEdges, count: usize, lost: &[String]) -> String {
-    said_once(place, &edges.status_lost(count, lost, false)).to_owned()
+    let picks: Vec<_> = lost.iter().map(|sentence| solid_model::LostPick { sentence: sentence.clone(), ..Default::default() }).collect();
+    said_once(place, &edges.status_lost(count, &picks, lost.len().min(count.saturating_sub(1)))).to_owned()
 }
 
 /// A lost edge's sentence in Edges' status, as the window makes it.

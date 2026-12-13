@@ -24,6 +24,20 @@ pub struct FinishEdges {
     pub every: bool,
 }
 
+/// A lost edge of the set being changed, as Edges says it (N-267): its sentence, and what a
+/// click on each of its pieces answers, as the click's own decision answers it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LostPick {
+    /// "The edge Extrude 1 edge (Line 1 / end) has split" ([`Document::lost_words`]).
+    pub sentence: String,
+    /// A click on one of its pieces takes its place.
+    pub takes_place: bool,
+    /// A click on one of its pieces puts back a stored edge taken away in this edit.
+    pub put_back: bool,
+    /// How many of its pieces answer so.
+    pub put_back_pieces: usize,
+}
+
 fn edges(count: usize) -> String {
     if count == 1 { "1 edge".into() } else { format!("{count} edges") }
 }
@@ -56,26 +70,87 @@ impl FinishEdges {
     }
 
     /// The status with edges that are lost: the first is named with why, in the words its row
-    /// gives ("... has split", "... has changed its ends", "... is gone"), and what the next
-    /// press does with it. `lost` holds each lost edge's sentence ([`Document::lost_words`]);
-    /// `split`, that the first has split into pieces this drawing shows. What it says is true of
-    /// what a click will do, and names no button that will refuse (N-259): a click on a piece
-    /// of a pick that has split takes its place, and Take Away Lost keeps the last edge of the
-    /// set (`count`), so it is named for one lost edge only beside another edge.
-    pub fn status_lost(&self, count: usize, lost: &[String], split: bool) -> String {
+    /// gives ("... has split", "... has changed its ends", "... is gone"), and then what a
+    /// click and Take Away Lost will do with them. `lost` holds, for each lost edge of the set
+    /// in its order, its sentence ([`Document::lost_words`]) and what a click on each of its
+    /// pieces answers, as the click's own decision answers it (N-267); `presses`, how many
+    /// presses of Take Away Lost will each take one out. Each clause states only what is so: a
+    /// click that takes a lost edge's place, of the edges some piece answers so for; a piece
+    /// taken away in this edit that a click puts back, where there is one; "stays as saved",
+    /// of the edges no click answers; Take Away Lost, for the presses that will be taken.
+    pub fn status_lost(&self, count: usize, lost: &[LostPick], presses: usize) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
-        let first = first.clone();
-        let gone = match more.len() { 0 => first, 1 => format!("{first}, and 1 more is lost"), n => format!("{first}, and {n} more are lost") };
-        let stays = match (split, more.is_empty(), count > 1) {
-            (true, true, true) => "a click on one of its pieces takes its place, or Take Away Lost takes it out",
-            (true, true, false) => "a click on one of its pieces takes its place",
-            (true, false, _) => "a click on a piece of the first takes its place; Take Away Lost takes the lost ones out, one a press",
-            (false, true, true) => "it stays as saved until Take Away Lost takes it out",
-            (false, true, false) => "it stays as saved until another edge is added and Take Away Lost takes it out",
-            (false, false, _) => "they stay as saved until Take Away Lost takes them out, one a press",
+        let gone = match more.len() {
+            0 => first.sentence.clone(),
+            1 => format!("{}, and 1 more is lost", first.sentence),
+            n => format!("{}, and {n} more are lost", first.sentence),
         };
-        format!("{}: {}. {gone}; {stays}. Click an edge to add it, a lit edge to take it away; Return applies",
-            self.name, Self::edit_count(count, lost.len()))
+        format!("{}: {}. {gone}; {}. Click an edge to add it, a lit edge to take it away; Return applies",
+            self.name, Self::edit_count(count, lost.len()), Self::what_next(lost, presses))
+    }
+
+    /// What a click and Take Away Lost will do with the lost edges: see [`Self::status_lost`].
+    fn what_next(lost: &[LostPick], presses: usize) -> String {
+        let one = lost.len() == 1;
+        let pick = |k: usize| -> String {
+            const ORD: [&str; 5] = ["first", "second", "third", "fourth", "fifth"];
+            ORD.get(k).map_or_else(|| format!("lost edge {}", k + 1), |w| w.to_string())
+        };
+        let which = |ks: &[usize]| -> String {
+            let names: Vec<_> = ks.iter().map(|&k| pick(k)).collect();
+            match &names[..] {
+                [a] => format!("the {a}"),
+                [rest @ .., last] => format!("the {} and {last}", rest.join(", ")),
+                [] => String::new(),
+            }
+        };
+        let replaced: Vec<usize> = (0..lost.len()).filter(|&k| lost[k].takes_place).collect();
+        let stays: Vec<usize> = (0..lost.len()).filter(|&k| !lost[k].takes_place && !lost[k].put_back).collect();
+        let put_back = lost.iter().any(|l| l.put_back);
+        let mut clauses = vec![];
+        if put_back {
+            clauses.push(if lost.iter().map(|l| l.put_back_pieces).sum::<usize>() == 1 {
+                "a click on the piece taken away puts it back".to_string()
+            } else {
+                "a click on a piece taken away puts it back".to_string()
+            });
+        }
+        if !replaced.is_empty() {
+            let other = if put_back { "another" } else { "one" };
+            clauses.push(match (one, replaced.len() == lost.len()) {
+                (true, _) => format!("a click on {other} of its pieces takes its place"),
+                (false, true) => format!("a click on {other} of the pieces of a lost edge takes that edge's place"),
+                (false, false) => format!("a click on {other} of the pieces of {} takes its place", which(&replaced)),
+            });
+        }
+        let take = match (presses, one) {
+            (0, _) => None,
+            (_, true) => Some("Take Away Lost takes it out".to_string()),
+            (p, false) if p >= lost.len() => Some("Take Away Lost takes them out, one a press".to_string()),
+            (p, false) if p + 1 == lost.len() => Some("Take Away Lost takes out all but the last, one a press".to_string()),
+            (p, false) => Some(format!("Take Away Lost takes out the first {p}, one a press")),
+        };
+        if !stays.is_empty() {
+            let subject = match (one, stays.len() == lost.len()) {
+                (true, _) => "it stays".to_string(),
+                (false, true) => "they stay".to_string(),
+                (false, false) => format!("{} {}", which(&stays), if stays.len() == 1 { "stays" } else { "stay" }),
+            };
+            clauses.push(match (&take, one) {
+                (Some(_), true) => format!("{subject} as saved until Take Away Lost takes it out"),
+                (None, true) => format!("{subject} as saved until another edge is added and Take Away Lost takes it out"),
+                (_, false) => format!("{subject} as saved"),
+            });
+            if !one { clauses.extend(take); }
+            return clauses.join("; ");
+        }
+        // Every lost edge answers a click: Take Away Lost is the other way, said last.
+        let words = clauses.join("; ");
+        match take {
+            Some(take) if one => format!("{words}, or {take}"),
+            Some(take) => format!("{words}; {take}"),
+            None => words,
+        }
     }
 
     /// The status while some named edges of the set are not checked: the drawing shown is
@@ -111,8 +186,15 @@ impl FinishEdges {
         format!("Picked: {what}. It takes the place of the edge that had split in {}. {line}", self.name)
     }
 
-    pub fn lost_taken(&self, what: &str, count: usize, lost: &[String], split: bool) -> String {
-        format!("Took away the lost edge, {what}. {}", self.status_lost(count, lost, split))
+    pub fn lost_taken(&self, what: &str, count: usize, lost: &[LostPick], presses: usize) -> String {
+        format!("Took away the lost edge, {what}. {}", self.status_lost(count, lost, presses))
+    }
+
+    /// A click on a piece taken away in this edit, found again by its stored name alone: it is
+    /// put back as it was stored (N-267: not "Added"). The count that follows says it where
+    /// the click lights more than the edge clicked.
+    pub fn put_back(&self, what: &str, line: &str) -> String {
+        format!("Picked: {what}. Put back in {} as it was stored. {line}", self.name)
     }
 
     /// Take Away Lost with no lost edge.
