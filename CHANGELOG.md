@@ -4,35 +4,61 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.4: repairs (in work, not tagged)
 
-**A click on a piece of an edge that has split** (decisions N-238, N-243, branch `refgone2`)
+**A click on a piece of an edge that has split** (decisions N-238, N-243, N-259, branch `refgone2`)
 
 - *What was wrong, in v0.34.3 too.* After a Cut splits an edge that a Fillet or a Chamfer was
-  picked on, the row fails with "has split", and Edges says the saved pick "stays as saved
-  until Take Away Lost takes it out". A click on one of the two pieces made the saved pick the
-  other piece at once ("2 edges"), and Return rounded both: on the session's `d-edit` part
-  36105.889 mm3 where the piece clicked gives 36132.843. An edge that was the only one between
-  its two faces is saved without its ends, and the rule for picks a row holds side by side
-  (an edge another pick of the row is found as by its own ends is that pick's, N-135) then
-  left the saved pick the other piece.
-- *Now.* A pick saved without ends takes nothing from the row's other picks: it was the whole
-  of what its two faces had in common, so a pick between the same faces was made after the
-  split, on a piece of it. A click in Edges on a piece of a pick that has split takes that
-  pick's place, in its own words: "Picked: ... It takes the place of the edge that had split
-  in Fillet 1. Fillet 1: 1 edge". The other piece stays unlit, one more click away. A click
-  elsewhere leaves the pick lost until Take Away Lost takes it out, which is now true; Escape
-  leaves the row as saved; Undo after Return brings the saved pick back. On `d-edit`, in the
-  window: the row failed, 36161.814 mm3; the lower piece alone, 36132.843; both, 36105.889.
-  No stored part builds differently: the `refgone` table, the tracked parts' round trip and
-  the table of volumes are as before, and no tracked part has a row holding a pick without
-  ends beside another pick between the same two faces (0 in 1268 files).
-- Held by `a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit` in
-  `app/src/edge_edit/tests/split.rs`, 100 cells from the lists: Fillet, Chamfer; 2 and 3
+  picked on, the row fails with "has split", and Edges said the saved pick "stays as saved
+  until Take Away Lost takes it out", where Take Away Lost refuses the last edge. A click on
+  one of the two pieces added it beside the saved pick ("2 edges"), and Return rounded both:
+  on the session's `d-edit` part 36105.889 mm3 where the piece clicked gives 36132.843. An
+  edge that was the only one between its two faces is saved without its ends, and the rule for
+  picks a row holds side by side (an edge another pick of the row is found as by its own ends
+  is that pick's, N-135) then found the saved pick as the other piece.
+- *Now.* A click in Edges on a piece of a pick that has split takes that pick's place, in its
+  own words: "Picked: ... It takes the place of the edge that had split in Fillet 1. Fillet 1:
+  1 edge". The other piece stays unlit, one more click away. The one exception: a piece taken
+  away in this edit and clicked again is put back as it was stored, where the click's rule
+  would have it replace the pick that has split (held by
+  `a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_picks_place`:
+  Fillet and Chamfer, the piece again or the other piece; with the old promise back, it
+  fails). A click elsewhere leaves the pick lost; Escape leaves the row as saved; Undo after
+  Return brings the saved pick back. On `d-edit`, in the window: the row failed, 36161.814
+  mm3; the lower piece alone, 36132.843; both, 36105.889.
+- *What Edges says before a click* is true of what the click will do and names no button that
+  will refuse: with the pick that has split the only edge, "has split; a click on one of its
+  pieces takes its place"; with another edge beside it, "..., or Take Away Lost takes it out";
+  a lost edge that has not split and is the only edge, "it stays as saved until another edge
+  is added and Take Away Lost takes it out". With the old sentence back, the 100-cell table,
+  the split table's click elsewhere and the exception's cell fail (100 faults in the first).
+- *A whole pick beside a pick on one of its pieces builds as on the tag.* v0.34.2's and
+  v0.34.3's window saved such rows (a click on a piece added it beside the whole pick), and
+  a sketch's references come to the same when one line is converted from the whole edge and
+  another from a piece of it later. A rule tried in this round, that a pick saved without ends
+  takes nothing from the row's other picks (N-243), is withdrawn (N-259): the matcher is shared
+  with the sketch's references, which break a tie by the nearest middle, so it moved a
+  sketch's line onto the piece another line held. No stored part builds differently, as the
+  two tables show over the matcher's callers that pass the row's other picks:
+  - `a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag` in
+    `crates/model/tests/refgone.rs`, 12 cells: a sketch on the part's face and on a free plane,
+    by the states (the held piece the nearer to the whole line's stored middle, the far case,
+    the exact tie, the farther, three pieces with one held, three with two held), each built
+    by the model as review AL built it, no name edited. Extrude 3, by hand: 35 x 12 x 3 = 1260
+    mm3, 15 x 12 x 3 = 540, the tie 45 x 12 x 3 = 1620, the control 55 x 12 x 3 = 1980, and
+    5 x 12 x 3 = 180 for the three-piece cells. With the withdrawn rule, 12 faults: 1980,
+    2700, "has split" for the tie, 2340 and 2340.
+  - `a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag` in
+    `app/src/edge_edit/tests/split.rs`, 10 cells: Fillet and Chamfer, by the states (the
+    whole pick's stored point on the held piece, on the other, in the gap between them, three
+    pieces with one held, three with two held), each a file written by the test and opened.
+    Each asserts nothing lost, nothing failing and the hand-figure volume of every piece
+    finished; three pieces with one held has split, as on the tag. With the withdrawn rule,
+    8 faults: every row but the split ones fails "has split".
+  The click's rule is held by `a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit`
+  in `app/src/edge_edit/tests/split.rs`, 100 cells from the lists: Fillet, Chamfer; 2 and 3
   pieces; which piece is clicked; a second click on another piece or none; Return, Escape,
   Undo, Redo, the file reopened. Each asserts the saved picks, the status's words and the
   volume against a hand figure. Without the click's rule, 470 faults: the pick stays lost
-  beside the piece. Beside it `a_pick_without_ends_takes_nothing_from_a_piece_beside_it`:
-  without the rule for a name without ends, the row builds both pieces (77624.488 mm3) where
-  it has split. And `a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost`.
+  beside the piece. And by `a_click_elsewhere_leaves_a_split_pick_lost_until_take_away_lost`.
 
 **An edge found again: review AL's second, third and fourth reads** (decisions N-214, N-223, N-238, branch `refgone2`)
 
@@ -86,7 +112,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   `Document::saved_pick`, answers two facts for a saved pick: its visible text (trimmed, a
   stored mark "(owner removed)" taken off its end, with or without a space before it), and
   whether an owner is removed (from the document, not from the text). Every place builds its
-  words from those two. Text with no visible character, or only the mark, is "the edge saved
+  words from those two. Text with no letter or digit (spaces, a zero-width space, a no-break
+  space, punctuation alone), or only the mark, is "the edge saved
   with no description (owner removed)", in the failure on open ("Chamfer 1: the edge saved
   with no description (owner removed) is gone"), the panel, the selection's status, Edges and
   Take Away Lost's receipt; the mark is said once. Before, the file's own path quoted only the
@@ -152,13 +179,17 @@ One entry per version: what a user can now do, and what is known not to work yet
   - The guard that no sentence stands twice, over every cell of every table this branch has:
     the row's notice, its panel and the selection's status of Edges' cells, the sketch
     records' cells and the split table's (with Edges' status and each click's), the stored
-    texts' places, and in the model every failure and notice the `refgone` tests read and
-    every question, failure and receipt of Delete's table.
+    texts' places, and in the model every failure and notice the `refgone` tests read (each
+    read by one block of reading functions under the guard; a source check,
+    `the_failures_and_notices_this_file_reads_are_read_here`, finds them read nowhere else;
+    with review AL's doubled sentence put into the engine, the torus's cell stops at the
+    guard) and every question, failure and receipt of Delete's table.
   - `a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place` in
-    `app/src/edge_edit/tests/unheld.rs`, 22 cells from two lists, for a Fillet and a Chamfer:
+    `app/src/edge_edit/tests/unheld.rs`, 30 cells from two lists, for a Fillet and a Chamfer:
     the stored texts (empty; spaces; a tab; the mark; a space and the mark; words; words and
     the mark; words, the mark and a space; words beginning "the edge" and "The edge"; words with
-    a quotation mark inside), each written into `old-after.solid` by the test and opened; and
+    a quotation mark inside; a zero-width space alone and before the mark; punctuation alone;
+    a no-break space), each written into `old-after.solid` by the test and opened; and
     the places (the failure on open, the panel, the selection's status, Edges, the notice, Take
     Away Lost's receipt). Each place whole: a visible subject, every visible character of the
     stored words, the mark once. The notice is the model's function on the opened pick, with
