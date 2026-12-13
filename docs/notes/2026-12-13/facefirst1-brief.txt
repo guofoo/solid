@@ -1,0 +1,158 @@
+You are a fresh engineer on Solid, a 3D CAD application in Rust on Makepad. You take one
+small piece, `facefirst1`, on a branch of that name that already exists for you:
+
+    worktree: /Users/edwardtan/git/solid-new/.worktrees/fixhist   (branch `facefirst1`, cut from `main`)
+    report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/facefirst1/
+
+## Read first
+
+- `AGENTS.md` in the worktree (the project's rules), and in `docs/DECISIONS.md` the row
+  N-290 (why this piece exists).
+- The designer's report that found it: `docs/notes/2026-12-13/by-hand-15-report.md` (in the
+  worktree): its first sentence and finding 3.
+- The code: `app/src/commands.rs` (`feature_command`, the arm for `Finish::SketchOnFace`),
+  `app/src/commands/picking.rs` (`FeaturePicker`: how Fillet, Chamfer, Shell, Hole and the
+  patterns collect what they need after their button is pressed), `app/src/finish.rs`
+  (`picked_face`, where the sentence below comes from), `app/src/finish/face_sketch.rs`
+  (`start_face_sketch`), and `start_plane_sketch`.
+- `README.md`, the lines that tell a person how to sketch on a face.
+
+## The fault, as a designer met it
+
+A person who knows SolidWorks presses Sketch and then clicks the face or the plane: the
+sketch starts. Here, on a hidden window with any part that has a flat face (a copy of
+`samples/plate.solid` in your report folder):
+
+- With nothing selected, press **Sketch on Face**. The bar: "To sketch on a face, pick a
+  flat face of a part of its own".
+- Click the top face. The bar: "Selected the top of Extrude 1" (or that face's words). No
+  sketch has started.
+- Press Sketch on Face a second time: now the sketch starts.
+
+It was the first thing that tripped the designer of the fifteenth by-hand session, and
+every sketch on a face costs the extra press. The same build already lets Fillet, Chamfer,
+Shell and Hole take their pick after the button is pressed.
+
+## The task
+
+1. **How the others do it, first.** Write in your report, before you change anything, how a
+   tool that is pressed with nothing picked stays in hand and takes the next click
+   (`FeaturePicker` and whatever stands behind it: the cue, the highlight, Escape, what
+   another command does to it, what a press held during "Solving sketch" does), and whether
+   Sketch on Face fits that mechanism as it is. If it cannot be fitted without changing
+   what another tool does, stop and report: do not build a second mechanism.
+2. **The law of this piece.**
+   (a) Pressed with a flat face of a part of its own, or a plane, already selected: the
+       sketch starts at once, exactly as today. Nothing about this path changes.
+   (b) Pressed with nothing it can use: the tool is in hand. The bar says what to click, in
+       one sentence, in the manner of the other tools' cues (a flat face of a part, or a
+       plane); the button shows as a tool in hand shows.
+   (c) The next click on a flat face it can use, or on a plane (in the view or on its row
+       in the tree), starts the sketch there: the same sketch, the same receipt and **the
+       same saved file, byte for byte,** as selecting that face or plane and then pressing.
+   (d) A click on what it cannot use (a round face, an edge, a face of a part that is not
+       "of its own", a body's row, empty space) starts nothing, says why in the words that
+       case has today, and leaves the tool in hand.
+   (e) Escape, or any other command, puts the tool down with nothing made: the document,
+       the selection and the Undo history are as they were before the press, and the other
+       command then does what it does alone.
+3. **Held by a table made from lists, on real documents.** One list: what can be under the
+   click with the tool in hand (each case of (c) and (d)). The other: how the tool leaves
+   the hand (the taken click; Escape; each command of the window's own list of commands,
+   `TOOLBAR_COMMANDS` in `app/src/actions.rs`; a press on a row). Each cell asserts on what
+   was built: for a taken click, a saved file equal to the one that select-then-press
+   saves; for a refused click, nothing made, the tool still in hand and the sentence; for
+   an exit, the document as before and the other command's own result. **The table fails
+   with your change taken out**: show the run.
+4. **The other tools, recorded and not repaired.** For every command that answers a press
+   with nothing picked by asking for a pick (generate the list from the code: `picked_face`'s
+   sentences, `edge_modifier`, the patterns, Mirror, the section tools), one row of a table
+   that says whether a click made afterwards is taken, as you find it on this build. This
+   piece changes Sketch on Face only. Any other tool you find that does not take the click
+   is named in the changelog's piece as a known problem, with its sentence, and is left as
+   it is.
+5. **On the window**, head against the tag's binary
+   (/Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.3/solid , `solid-remote`
+   beside it): the README's steps that sketch on a face, in both orders on the head and in
+   the old order on the tag: the three saved files are the same. One frame of the bar with
+   the tool in hand, looked at.
+6. **The record.** `README.md`: the how-to says that either order works. `CHANGELOG.md`: a
+   new heading `## v0.34.5 (in work, untagged)` above `## v0.34.4`, with two or three plain
+   sentences on what a person can now do, and the known problems of item 4.
+
+Not to change: what any other tool does; any sentence outside this path; anything under
+`crates/` or `vendor/` (if the piece needs it, stop and report). Thin first: no preview of
+the sketch plane, no new highlight beyond what a tool in hand already shows.
+
+## Runs (four threads; one heavy run at a time)
+
+- narrow while you work: the modules you touch (`finish::`, `commands::`, your table).
+- on the final head:
+  - `tools/gate/demos.sh` with the twelve demos that press Sketch on Face
+    (`grep -l "Sketch on Face" demos/*.sh`) and `demos/v0.34.sh`;
+  - **the app's whole crate, the three status modules included**
+    (`cargo test --release --offline -p solid`): those modules press every command on many
+    states, and a press that now puts a tool in hand may change a cell. They take two hours
+    or more at four threads on this busy machine: start the whole run when everything else
+    is green, wait for it in the foreground, and report its counts and its real, user and
+    sys seconds from the command's own output. A cell that changes is reported with its
+    old and new words: say for each whether the new words are right, and change no
+    expectation you cannot justify in one sentence.
+- Not the volumes, not the other demos.
+
+## Hand back
+
+Commit on `facefirst1`. Your final message is the report, at most 350 words: item 1 in
+three sentences; the law's five points, each "built" with the cell that holds it; the
+table's two lists and its count of cells; what fails with the change out; item 4's table
+in a line per tool; the window runs and the three files; the runs with counts and
+real/user/sys seconds; every status cell that changed; everything you did not run; the
+head; the tree clean and nothing of yours running. Write the same text to your report
+folder as `report.md`.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.

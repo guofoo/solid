@@ -390,3 +390,14 @@ are in `docs/DECISIONS.md` from N-266.
 - **Left for the tag:** the version's runs (status modules running; then the rest, demos,
   volumes, the comparison); the entry's head (release check, grade), README's status line,
   the roadmap's status paragraph; `git tag v0.34.4`.
+
+## State at 09:32 by the clock: `testtime1` stage 3 closed unmerged; `facefirst1` started (N-291)
+
+- **`testtime1` stage 3:** stopped under N-285 (19.4 per cent of the status tables' CPU at
+  most, a third asked): `testtime1-handback-codex-5.md`. Not merged; branch `testtime1` at
+  `7f320e3e` in `.worktrees/v018` stays as the record. No review needed.
+- **`facefirst1`** (fresh Codex engineer) since 09:32: brief `facefirst1-brief.txt`;
+  `.worktrees/fixhist` [facefirst1]; folder `scratchpad/codex/facefirst1/`. Then a
+  review by a fresh Opus engineer.
+- **Running (four):** `facefirst1` (Codex); `smalls2`'s runs, `port1` round 3 (Opus); the
+  version's status-modules run.
