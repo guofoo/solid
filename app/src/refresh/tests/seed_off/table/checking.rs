@@ -28,6 +28,8 @@ pub(super) fn narrow(c: &mut Cell, stock: ItemId, pattern: ItemId, mirror: ItemI
         std::thread::yield_now();
     }
     c.app.s.gate_hold_all();
+    assert!(idle(&c.app.s.doc, c.app.s.rollback).contains(&(mirror, pattern)),
+        "checking must not remove the Mirror from the model expectation");
 }
 
 pub(super) fn release(c: &mut Cell) {

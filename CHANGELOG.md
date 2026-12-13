@@ -120,8 +120,8 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   `property_actions` and the typed fields (`Field`, left by Return, Blur and Escape).
   It starts with each of the Hole, its Linear Pattern and the Pattern's Mirror off in
   turn, with the whole part shown or rolled back before the Hole or before the Pattern.
-  For each entry it drives, the table compares the tree's idle marks before and after
-  the action and checks that the bar names exactly the new ones. It lists the entries
+  For each entry it drives, the table asks the model which repeats were idle before
+  and after the action and checks that the bar names exactly the new ones. It lists the entries
   it cannot drive and why. The inventory checks command and field variants and the
   widget names used directly in `ids!` calls in `property_actions`, including calls
   split by spaces, comments or line breaks.

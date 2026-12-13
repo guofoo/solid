@@ -1,6 +1,6 @@
-//! N-242, N-255. Cross the commands, property controls and typed fields with each
-//! suppression and rollback. Only the tree on either side of an action determines
-//! what the receipt must say. An unavailable entry has a reason in the inventory.
+//! N-242, N-255, N-264. Cross commands, property controls and typed fields
+//! with each suppression and rollback. Ask the model on either side of the
+//! action. An unavailable entry has a reason in the inventory.
 use super::*;
 use crate::delete_question::DeleteAnswer;
 use crate::patterns::PatternTool;
@@ -66,10 +66,17 @@ impl Cell {
     }
 }
 
-fn idle(app: &App) -> Vec<(ItemId, ItemId)> {
-    app.s.tree_rows().into_iter().filter_map(|row| {
-        if let Mark::Idle(off) = row.mark { Some((row.id, off)) } else { None }
-    }).collect()
+/// Compute the expectation from the model alone. In particular, checking a
+/// failed input can cover an idle mark without changing this answer.
+fn idle(doc: &Document, rollback: Option<ItemId>) -> Vec<(ItemId, ItemId)> {
+    let excluded = rollback.map(|anchor| doc.rolled_back_rows(anchor)).unwrap_or_default();
+    let mut repeats = Vec::new();
+    for id in doc.tree_order() {
+        if !doc.item(id).unwrap().suppressed && !excluded.contains(&id) {
+            if let Some(seed) = doc.repeats_nothing_for(id) { repeats.push((id, seed)); }
+        }
+    }
+    repeats
 }
 
 /// What the bar adds for the rows idle `after` and not `before`: grouped by the row they wait
@@ -93,15 +100,15 @@ fn addition(app: &App, before: &[(ItemId, ItemId)], after: &[(ItemId, ItemId)], 
     (!said.is_empty()).then(|| said.join(". "))
 }
 
-/// Compare each bar with the marks at that take, including the first view
+/// Compare each bar with the document at that take, including the first view
 /// before a worker can reply. A check can temporarily hide an idle mark.
 fn checked(cell: &mut Cell, what: &str, subject: Option<ItemId>, act: impl FnOnce(&mut Cell)) -> Option<String> {
     cell.app.status(&mut cell.cx, "Before the act");
-    let before = idle(&cell.app);
+    let before = idle(&cell.app.s.doc, cell.app.s.rollback);
     act(cell);
     let read = |c: &Cell| {
         let status = c.app.ui.label(&c.cx, ids!(status)).text();
-        let after = idle(&c.app);
+        let after = idle(&c.app.s.doc, c.app.s.rollback);
         let words = addition(&c.app, &before, &after, subject);
         match &words {
             Some(words) => {
@@ -136,7 +143,7 @@ fn implicit_roll_forward(add: bool) {
     c.pick(c.rows[0]);
     c.run(Command::RollBack);
     c.settle();
-    assert!(idle(&c.app).is_empty());
+    assert!(idle(&c.app.s.doc, c.app.s.rollback).is_empty());
     let command = match other {
         Some(id) => Command::Pick(Some(id), false),
         None => Command::Add(ShapeKind::Sphere),
@@ -515,7 +522,7 @@ fn drive_command(start: Start, command: Command) {
         }
     });
     if matches!(command, Command::UsePick) && start.off == 0 && start.before.is_none() {
-        assert!(idle(&c.app).is_empty());
+        assert!(idle(&c.app.s.doc, c.app.s.rollback).is_empty());
         checked(&mut c, "Undo Hole Use Pick", None, |c| c.run(Command::Undo)).unwrap();
     }
     // A command-first operand is a separate receipt. It can itself end rollback.
@@ -606,7 +613,7 @@ impl Cell {
 }
 
 #[test]
-fn property_receipts_follow_the_marks() {
+fn property_receipts_follow_the_document() {
     let controls: Vec<_> = BOXES.iter().filter(|(_, r)| *r == Reach::Drive).map(|(name, _)| *name).collect();
     let mut cells = 0;
     for start in starts() {
@@ -651,7 +658,7 @@ fn type_value(c: &mut Cell, key: LiveId, exit: FieldExit) {
 }
 
 #[test]
-fn field_receipts_follow_the_marks() {
+fn field_receipts_follow_the_document() {
     let mut fields: Vec<_> = FIELDS.iter().filter(|(_, r)| *r == Reach::Drive).map(|(name, _)| *name).collect();
     fields.sort_by_key(|name| *name == "PartName");
     let mut cells = 0;
