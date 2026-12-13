@@ -119,6 +119,11 @@ pub(super) fn cases() -> Vec<Case> {
             return;
         }
         if let Some(p) = FeaturePicker::from_command(cmd) {
+            // A single valid click submits Sketch on Face immediately.
+            if p == FeaturePicker::Finish(Finish::SketchOnFace) {
+                out.extend([Stage::Nothing, Stage::Refused, Stage::Building].map(Case::Face));
+                return;
+            }
             visits.push(of(p));
             return;
         }

@@ -10,6 +10,7 @@ impl Case {
         matches!(
             self,
             Visit(UsePick, FirstPick)
+                | Face(Building)
                 | Form(Hole, "placing")
                 | Form(Circular, "axis" | "axis-count")
                 | Submitted("fillet" | "cut" | "sweep" | "revolve" | "face" | "plane")
@@ -32,7 +33,9 @@ impl Case {
             Submitted("revolve") => "Revolve 1",
             Submitted("sweep") => "Sweep 1",
             Submitted("plane") => "Plane 2",
-            Submitted("face") => "Sketch 3",
+            Submitted("face") | Face(Building) => "Sketch 3",
+            Face(Nothing | Refused) => return None,
+            Face(_) => unreachable!(),
             Submitted(_) => unreachable!(),
             Form(Hole, "placing") => "Hole 1",
             Form(Circular, "axis" | "axis-count") => "Circular Pattern 1",

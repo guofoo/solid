@@ -9,6 +9,22 @@ pub(super) fn visit(tool: Tool, stage: Stage) -> Start {
     (cx, app, None)
 }
 
+pub(super) fn face(stage: Stage) -> Start {
+    let (mut cx, mut app, f) = fixture();
+    app.command(&mut cx, Command::Finish(Finish::SketchOnFace));
+    match stage {
+        Stage::Nothing => {}
+        Stage::Building | Stage::Refused => {
+            let hit = if stage == Stage::Building { top_face(&f) } else { edge(&f) };
+            app.command(&mut cx, Command::Part(Some(hit), false));
+        }
+        _ => unreachable!(),
+    }
+    assert_eq!(app.s.picking_sketch_support(), stage != Stage::Building);
+    assert_eq!(app.pending_face_sketch.is_some(), stage == Stage::Building);
+    (cx, app, None)
+}
+
 fn circle(doc: &mut Document, plane: Plane) -> ItemId {
     let id = doc.add_sketch(plane);
     doc.try_sketch_add(

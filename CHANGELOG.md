@@ -4,6 +4,25 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Saving with a tool in hand**
+
+You can save partway through a Linear Pattern or a change to a Fillet's edges and
+carry on where you left off. The status bar tells you what the file holds.
+
+1. Save keeps the tool, its picks, the form, open panels, the selection and the sketch.
+2. Save enters a typed value and reports it first. For invalid text it restores and names the previous value.
+3. Cmd-S and the Save button work alike, even with the caret in a field.
+4. Save writes to the current file. If you are dragging a handle, release it and press Save again.
+5. Save names work still being made. When it finishes, the document shows a change and needs saving again.
+6. After “Saved”, the bar names any unfinished work left out of the file.
+7. A Line chain stays open. Save keeps a finished stretch of Path and reports “Path added” before “Saved”.
+
+**Still open**
+
+The sides of an unfinished Line chain stay out of the file. A Path with a complete
+segment ends on Save. Keeping a chain open with its sides in the file waits for the
+sketch changes after the platform update.
+
 Press **Sketch on Face** and click a flat face or a reference plane to start drawing.
 You can still pick the face or plane first. If a click misses, try again or press Escape
 to keep your original selection.

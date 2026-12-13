@@ -25,6 +25,7 @@ mod sketch;
 #[derive(Clone, Copy, Debug)]
 enum Case {
     Visit(Tool, Stage),
+    Face(Stage),
     Form(Tool, &'static str),
     Panel(&'static str),
     Field(&'static str),
@@ -93,6 +94,7 @@ impl Case {
     fn start(self) -> Start {
         match self {
             Self::Visit(tool, stage) => part::visit(tool, stage),
+            Self::Face(stage) => part::face(stage),
             Self::Form(tool, step) => part::form(tool, step),
             Self::Panel(step) => part::panel(step),
             Self::Field(step) => part::field(step),
@@ -136,7 +138,14 @@ fn hand(cx: &Cx, app: &App, focus: Option<LiveId>) -> String {
         parts.push(format!("{}:{:?}", p.body, p.part));
     }
     if let Some(p) = s.feature_pick {
-        parts.push(format!("{:?}", of(p.tool)));
+        if p.tool == FeaturePicker::Finish(Finish::SketchOnFace) {
+            parts.push(format!(
+                "SketchOnFace(open={})",
+                app.ui.button(cx, ids!(sketch_on_face)).open()
+            ));
+        } else {
+            parts.push(format!("{:?}", of(p.tool)));
+        }
     }
     if app.ui.widget(cx, ids!(feature_pick_panel)).visible() {
         parts.push(format!(
@@ -573,7 +582,7 @@ fn a_second_save_keeps_the_last_accepted_form_value() {
 fn size_of_the_inventory() {
     use Case::*;
     let cases = inventory::cases();
-    let mut counts = [0; 9];
+    let mut counts = [0; 10];
     let mut unique = std::collections::BTreeSet::new();
     for case in &cases {
         assert!(unique.insert(format!("{case:?}")), "duplicate {case:?}");
@@ -587,11 +596,12 @@ fn size_of_the_inventory() {
             Drag(_) | PointDrag => 6,
             Submitted(_) => 7,
             Toolbar(_) => 8,
+            Face(_) => 9,
         };
         counts[i] += 1;
     }
-    assert_eq!(counts, [49, 51, 21, 21, 50, 56, 3, 7, 4]);
-    assert_eq!(cases.len(), 262);
+    assert_eq!(counts, [49, 51, 21, 21, 50, 56, 3, 7, 4, 3]);
+    assert_eq!(cases.len(), 265);
 }
 
 fn toolbar(cx: &mut Cx, app: &mut App) {
