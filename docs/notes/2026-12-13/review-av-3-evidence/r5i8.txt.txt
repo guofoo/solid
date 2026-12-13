@@ -1,0 +1,113 @@
+== arcs63-row-pt finish head exit 0 cpu 0.147 0.164 
+press Finish Sketch: Solving sketch
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+== arcs63-row-pt finish tag exit 0 cpu 0.128 0.358 
+press Finish Sketch: Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline
+   saved files distinct shas: 1
+== arcs63-row-pt row head exit 0 cpu 0.129 0.145 
+press Sketch 2: Solving sketch
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Sketch 2
+== arcs63-row-pt row tag exit 0 cpu 0.138 0.358 
+press Sketch 2: Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Sketch 2
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Sketch 2
+   saved files distinct shas: 1
+== arcs63-row-pt hole head exit 0 cpu 0.138 0.155 
+press Hole: Solving sketch
+status: Select the sketch and the part to drill (Shift-click the part), then press Hole
+== arcs63-row-pt hole tag exit 0 cpu 0.132 0.368 
+press Hole: Select the sketch and the part to drill (Shift-click the part), then press Hole
+status: Select the sketch and the part to drill (Shift-click the part), then press Hole
+   saved files distinct shas: 1
+== arcs63-row-pt rib head exit 0 cpu 0.131 0.148 
+press Rib: Solving sketch
+status: Sketch 1 needs one connected open path for Rib. Draw or repair the path.
+== arcs63-row-pt rib tag exit 0 cpu 0.129 0.370 
+press Rib: Sketch 1 needs one connected open path for Rib. Draw or repair the path.
+status: Sketch 1 needs one connected open path for Rib. Draw or repair the path.
+   saved files distinct shas: 1
+== arcs63-row-pt sweep head exit 0 cpu 0.140 0.158 
+press Sweep: Solving sketch
+status: Sketch 1 has no closed outline. Close the outline before making the feature.
+== arcs63-row-pt sweep tag exit 0 cpu 0.134 0.360 
+press Sweep: Sketch 1 has no closed outline. Close the outline before making the feature.
+status: Sketch 1 has no closed outline. Close the outline before making the feature.
+   saved files distinct shas: 1
+== arcs63-row-pt save head exit 0 cpu 0.124 0.135 
+press Save: Solving sketch
+status: Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAV/w/r5i8-head-arcs63-row-pt-save/doc.solid. Path added: 1 horizontal, 1 vertical, 1 coincident
+== arcs63-row-pt save tag exit 0 cpu 0.124 0.308 
+press Save: Saving ...
+status: Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAV/w/r5i8-tag-arcs63-row-pt-save/doc.solid. Path added: 1 horizontal, 1 vertical, 1 coincident
+   saved files distinct shas: 1
+== arcs63-row-pt dbl head exit 0 cpu 0.130 0.144 
+dbl 139,217: Solving sketch
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1: 64 paths, no closed outline. Selected Sketch 2. Pick: click an outline to edit it
+== arcs63-row-pt dbl tag exit 0 cpu 0.133 0.344 
+dbl 139,217: Pick: click an outline to edit it
+status: Pick: click an outline to edit it
+   saved files distinct shas: 1
+== arcs63-row-pt coin head exit 0 cpu 0.131 0.150 
+press Coincident: Solving sketch
+status: Click a point or a curve for the Coincident relation.
+== arcs63-row-pt coin tag exit 0 cpu 0.130 0.374 
+press Coincident: Click a point or a curve for the Coincident relation.
+status: Click a point or a curve for the Coincident relation.
+   saved files distinct shas: 1
+== comp32-row-pt finish head exit 0 cpu 0.138 0.155 
+press Finish Sketch: Solving sketch
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+== comp32-row-pt finish tag exit 0 cpu 0.138 0.274 
+press Finish Sketch: Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude
+   saved files distinct shas: 1
+== comp32-row-pt row head exit 0 cpu 0.137 0.150 
+press Sketch 2: Solving sketch
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Selected Sketch 2
+== comp32-row-pt row tag exit 0 cpu 0.148 0.269 
+press Sketch 2: Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Selected Sketch 2
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Selected Sketch 2
+   saved files distinct shas: 1
+== comp32-row-pt hole head exit 0 cpu 0.133 0.146 
+press Hole: Solving sketch
+status: Select the sketch and the part to drill (Shift-click the part), then press Hole
+== comp32-row-pt hole tag exit 0 cpu 0.138 0.285 
+press Hole: Select the sketch and the part to drill (Shift-click the part), then press Hole
+status: Select the sketch and the part to drill (Shift-click the part), then press Hole
+   saved files distinct shas: 1
+== comp32-row-pt rib head exit 0 cpu 0.136 0.151 
+press Rib: Solving sketch
+status: Sketch 1 needs one connected open path for Rib. Draw or repair the path.
+== comp32-row-pt rib tag exit 0 cpu 0.138 0.278 
+press Rib: Sketch 1 needs one connected open path for Rib. Draw or repair the path.
+status: Sketch 1 needs one connected open path for Rib. Draw or repair the path.
+   saved files distinct shas: 1
+== comp32-row-pt sweep head exit 0 cpu 0.145 0.159 
+press Sweep: Solving sketch
+status: Sketch 1 has no closed outline. Close the outline before making the feature.
+== comp32-row-pt sweep tag exit 0 cpu 0.145 0.270 
+press Sweep: Sketch 1 has no closed outline. Close the outline before making the feature.
+status: Sketch 1 has no closed outline. Close the outline before making the feature.
+   saved files distinct shas: 1
+== comp32-row-pt save head exit 0 cpu 0.136 0.146 
+press Save: Solving sketch
+status: Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAV/w/r5i8-head-comp32-row-pt-save/doc.solid. Path added: 1 horizontal, 1 vertical, 1 coincident
+== comp32-row-pt save tag exit 0 cpu 0.139 0.189 
+press Save: Saving ...
+status: Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAV/w/r5i8-tag-comp32-row-pt-save/doc.solid. Path added: 1 horizontal, 1 vertical, 1 coincident
+   saved files distinct shas: 1
+== comp32-row-pt dbl head exit 0 cpu 0.137 0.150 
+dbl 139,217: Solving sketch
+status: Kept as an open path. An outline must be closed to extrude. Sketch 1 has no closed outline to extrude. Selected Sketch 2. Pick: click an outline to edit it
+== comp32-row-pt dbl tag exit 0 cpu 0.137 0.257 
+dbl 139,217: Pick: click an outline to edit it
+status: Pick: click an outline to edit it
+   saved files distinct shas: 1
+== comp32-row-pt coin head exit 0 cpu 0.137 0.152 
+press Coincident: Solving sketch
+status: Click a point or a curve for the Coincident relation.
+== comp32-row-pt coin tag exit 0 cpu 0.138 0.151 
+press Coincident: Solving sketch
+status: Kept as an open path. An outline must be closed to extrude
+   saved files distinct shas: 1
+no app of mine left

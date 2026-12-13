@@ -1,0 +1,104 @@
+Round 5 of `closework1`, on top of `0d75aeff`, same branch, same worktree
+(/Users/edwardtan/git/solid-new/.worktrees/fixhist), same rules (four threads:
+`CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; hidden windows only, closed with `quit`; never
+Open, Save As, Import or Export on a window; `patch` is never typed bare).
+
+Review AV's third read is **not clean**, on two small things. Read it whole first:
+/Users/edwardtan/git/solid-new/docs/notes/2026-12-13/review-av-closework1-third-read.md
+(its probe is beside it: `review-av-3-evidence/av_probe5.rs.txt`; its logs are in
+/private/tmp/claude-501/s/283008210176/scratchpad/reviewAV/logs/ , read only). Decision
+N-281 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md is the ruling this message carries.
+
+What the read confirms, so that you do not spend time on it: the receipt comes first and
+whole and every held press's answer whole and in order, in 14 sequences on two parts against
+the tag, all 28 saved files the tag's; names with ". " come through; each of your rule-outs
+fails where you said; the window's thread spends 0.01 to 0.02 s where the tag spends 0.05 to
+0.24.
+
+## 1. A key that was carried out is told it did not apply (false sentence, from the addition)
+
+In a sketch with a chain being drawn: Finish Sketch, then F before the answer. The head
+says "... Sketch 1: 64 paths, no closed outline. Fit to view. The sketch key no longer
+applies". The tag says "Fit to view". The same with W ("Move: ..."). Cause, as the reviewer
+traced it: one press is held as two raw events. The `KeyDown` is replayed through the
+window's routing, `sketch_key` returns false, the shortcut runs. The `TextInput` of the same
+press then meets the branch your addition put in `deferred_input.rs`
+(`After::Event(Event::TextInput(text)) if drawing && ... => self.unapplied(..)`).
+
+**Ruled (N-281): one press, one answer.** The sentence "The sketch key no longer applies"
+is for a press that carried something of the designer's into the drawing and found no place
+for it: a character the drawing's typed entry takes. It is never said of a press that was
+carried out, and never of the text half of a press whose key half was carried out. What
+counts as a character the entry takes is decided by the entry's own test, the one the
+drawing uses when it is live, not by a second list written beside it. Repair it at the root
+you find (one press held as one input, or the text judged by the entry's test); do not pair
+the two events at replay by their being next to each other, since text also arrives with no
+key (the comment on that branch says so) and a key arrives with no text (Delete, Escape).
+
+A character that the entry would not have taken and that no shortcut carries out says
+nothing, as on the tag: say in the hand-back what the tag does with such a key in a live
+drawing.
+
+**Held by a table from the list that defines the class.** The list is `shortcut()` in
+`app/src/commands.rs`: every row of it whose key also produces text (F, Q, W, E without a
+modifier; say which of the modified rows produce text on this platform and which do not).
+For each, behind a held Finish in a drawing, on a real document: the answers are the receipt
+and then exactly what that key says when pressed alone after the answer has come, with no
+"no longer applies"; the saved file equals the one saved when the presses come one after
+another. Beside them, the other side of the rule: each character the entry takes, behind the
+same held Finish, says the sentence once and changes nothing (your cells in
+`held_value_tests.rs` are that side; generate them from the entry's test if they are not).
+Rule-out: with the repair out, the shortcut rows fail on the false sentence. On the window:
+F, W, E and Q behind Finish on the reviewer's part, head against the tag binary
+(/Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.3/solid).
+
+## 2. The idle sentence collected with its edit has no cell
+
+`idle_words.take()` in `collect_answer` (your repair in the merge of `main`) is right and is
+held by nothing: with the line out, `held_exits::`, `deferred_input`, `dimension_edit` and
+four `seed_off` cells pass. The reviewer's probe is the cell: a part with Hole 1 and Linear
+Pattern 1, a sketch with an open chain being drawn, Finish, then held: the Hole 1 row,
+Suppress, the Box 1 row. The answers read "... Selected Hole 1. Hole 1 suppressed. Linear
+Pattern 1 repeats nothing while it is. Selected Box 1": the idle sentence once, after its
+own press's answer. It fails with the line out. Add the Mirror side from `seed1`'s own list
+of repeats if the same code serves it (one cell each, not a second table).
+
+## 3. Three smaller things
+
+- **The source guard looks one level up and no further** (the reviewer's
+  `self.s.start_sections(Sections::Rib)` stray passes it). Not chased: a second level is a
+  call graph, and `meter1` bounds the commit itself. The guard's own comment says how far it
+  looks and names this stray as what it does not see.
+- **Two presses the reviewer did not judge.** (a) A label pick behind Finish is silent since
+  `c88afb02`'s change in `sketch_ui.rs`: say what it did before and why silence is right
+  under N-276 (a click on a label carries nothing of the designer's), and hold it by a
+  cell. (b) `TreeInput::Name` for a row that is gone is dropped in silence, and it carries a
+  typed name. Say whether a real sequence of presses reaches it (a name typed in a row's
+  field while a held act removes that row's item). If one does, the name is not lost in
+  silence: the answer says once "<the typed name>: the item to rename is gone", with a cell.
+  If none does, say why in one line and leave the code.
+- **The record.** The changelog's bullet says a button that has since disappeared does
+  nothing; it also says that a typed value that can no longer be applied is told so, once,
+  after the receipt, and that a shortcut pressed meanwhile is carried out.
+
+## Runs
+
+`sketch_tools::`, `sketch_ui::`, `deferred_input`, `dimension_edit`, `held_exits::`,
+`seed_off`, `tests::sources`; the new cells' rule-outs; `tools/gate/demos.sh demos/v0.34.sh
+demos/v0.33.sh`. The whole of the app's crate outside the three status modules once, on the
+final head, since `deferred_input.rs` is on every test's path (about half an hour at four
+threads; one heavy run at a time). Not the status tables, not the other demos, not the
+volumes: those are run once on the tree that holds every branch of the version.
+
+This is the third round on what the bar says after held inputs are replayed (round 4, the
+addition, this). If the next read finds a fault of that class, a fresh engineer takes the
+branch (N-103).
+
+## Hand back
+
+Your final message is the report, at most 300 words: item 1, the root and the repair in a
+sentence each, the table's rows and what fails with the repair out, the four keys on the
+window against the tag, what the tag does with a key that is neither; item 2, the cell and
+its rule-out; item 3 in a line each; the runs with counts and real/user/sys seconds;
+everything you did not run; the head; the tree clean and nothing of yours running. Write the
+same text to /private/tmp/claude-501/s/283008210176/scratchpad/codex/closework1/r5/report.md .

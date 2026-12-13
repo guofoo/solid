@@ -231,3 +231,17 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
   second read of `smalls2` (Codex); `smalls2`'s runs, review AV's third read of
   `closework1` (Opus).
+
+## State at 05:28 by the clock: review AV's third read of `closework1` not clean; round 5 started (N-281)
+
+- **`closework1`:** review AV's third read **not clean** (`review-av-closework1-third-read.md`,
+  `review-av-3-evidence/`): "The sketch key no longer applies" after a shortcut that was
+  carried out; the idle sentence's repair without a cell. Round 5 to the same Codex engineer
+  (`closework1-codex-followup-5.txt`), in `.worktrees/fixhist`. Then review AV's fourth read
+  (the same Opus reviewer, `.worktrees/v017`).
+- **`port1`:** round 3 still **written, not sent** (`port1-round3-message.md`): the next
+  free place.
+- **`smalls2`:** the engineer's whole runs on `f631ccb7` are still going (its script
+  `merged.sh`); review AS's second read is running beside them.
+- **Running (five):** `testtime1` stage 3, review AL's ninth read of `refgone2`, review AS's
+  second read of `smalls2`, `closework1` round 5 (Codex); `smalls2`'s runs (Opus).
