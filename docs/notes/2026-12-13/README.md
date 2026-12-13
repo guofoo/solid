@@ -89,3 +89,16 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
   `refgone2` (Codex); review AU of `testtime1`, `smalls2` round 2, review AV's second read
   of `closework1` (Opus).
+
+## State at 02:34 by the clock: `smalls2` round 2 in with two demos red; round 3 sent (N-272)
+
+- **`smalls2`:** round 2 handed back (`smalls2-handback-opus-4.md`, head `005e67e9`): the
+  eight rulings built; demos 31 of 34, then v0.30 corrected; v0.20 and v0.24 red since the
+  bar first wrapped. Ruled: the view does not move when a sentence arrives (the further
+  lines are painted over the canvas and take no input). Round 3
+  (`smalls2-round3-message.md`) sent to the same Opus engineer, in `.worktrees/tester`.
+  Afterwards review AS reads again (Codex; `.worktrees/v015` to be moved to the new head).
+- **`seed1`:** review AT's second read still **not sent**: it waits for an Opus place.
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2` (Codex); review AU of `testtime1`, `smalls2` round 3, review AV's second read
+  of `closework1` (Opus).
