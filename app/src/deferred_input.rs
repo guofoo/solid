@@ -118,6 +118,8 @@ pub(super) struct DeferredInput {
     answers: Vec<String>,
     receipts: Vec<usize>,
     answer_written: bool,
+    // The last camera press before the view draws, in answers.
+    view_answer: Option<(usize, [f64; 2])>,
 }
 
 #[cfg(test)]
@@ -262,6 +264,17 @@ impl App {
         }
     }
 
+    // A view's final answer can come at draw, after the queue drains.
+    // Remember the unsnapped position in the new view so even a move
+    // within the same snap target is a fresh cue.
+    pub(super) fn replayed_view(&mut self, cx: &Cx) {
+        if self.replaying_drawing() {
+            let view = self.ui.solid_viewport(cx, ids!(viewport));
+            self.deferred_input.view_answer = view.unsnapped_sketch_pointer()
+                .map(|raw| (self.deferred_input.answers.len(), raw));
+        }
+    }
+
     // Save and feature replies can arrive in another signal, even after
     // the last queued press. Keep just the answers, leaving notices and
     // the current health attached to the final command.
@@ -285,8 +298,14 @@ impl App {
         if replay.queue.is_empty() {
             let mut parts = ordered_answers(std::mem::take(&mut replay.answers),
                 &std::mem::take(&mut replay.receipts));
+            // Count only the answers left after removing repeated receipts.
+            let view = replay.view_answer.take().map(|(index, raw)| {
+                (parts[..index].iter().filter(|a| !a.is_empty()).count(), raw)
+            });
+            parts.retain(|a| !a.is_empty());
             let last = parts.pop().unwrap_or_default();
             if let Some(edit) = &mut self.edit_status {
+                edit.view_answer = view;
                 edit.earlier = parts;
             }
             self.replace_receipt(cx, last);
@@ -885,6 +904,5 @@ fn ordered_answers(mut answers: Vec<String>, receipts: &[usize]) -> Vec<String> 
             }
         }
     }
-    answers.retain(|a| !a.is_empty());
     answers
 }

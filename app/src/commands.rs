@@ -513,10 +513,12 @@ impl App {
                 }
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
                 self.view_status(cx, "Fit to view");
+                self.replayed_view(cx);
             }
             Command::View(view) => {
                 self.ui.solid_viewport(cx, ids!(viewport)).standard_view(cx, view);
                 self.view_status(cx, &format!("{view:?} view"));
+                self.replayed_view(cx);
             }
             _ => unreachable!("not a view_command"),
         }

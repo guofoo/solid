@@ -72,6 +72,21 @@ impl App {
         self.show_edit_status(cx);
     }
 
+    /// A redraw can finish a replayed camera press. Replace just that
+    /// answer, even if another held press has already answered after it.
+    pub(super) fn cue_status(&mut self, cx: &mut Cx, text: String, view: Option<usize>) {
+        if let (Some(index), Some(edit)) = (view, &mut self.edit_status) {
+            if let Some(answer) = edit.earlier.get_mut(index) {
+                *answer = text;
+            } else {
+                edit.answer = text;
+            }
+            self.show_edit_status(cx);
+        } else {
+            self.status(cx, &text);
+        }
+    }
+
     /// The receipt's words made again (a count that arrived after them, a hole's coordinates),
     /// what follows them kept.
     pub(crate) fn replace_receipt(&mut self, cx: &mut Cx, text: String) {
