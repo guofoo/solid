@@ -52,7 +52,7 @@ tests wait for the worker). The branch's own change: `git diff $(git merge-base 
 
 ## Where you work
 
-- **Your worktree: WORKTREE , detached at `41d4de34`.** No `cargo clean`. You may add
+- **Your worktree: /Users/edwardtan/git/solid-new/.worktrees/v017 , detached at `41d4de34`.** Its `target/` is warm from another branch: no `cargo clean`. You may add
   probes and take repairs out there, one at a time and never while a run of yours builds
   from it; **before you end it is as you found it (`git status --short` empty, HEAD
   `41d4de34`), and you commit nothing.**
