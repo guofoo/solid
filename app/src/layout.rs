@@ -458,9 +458,10 @@ script_mod! {
                     Bar{
                         // The status takes the bar's width and wraps; the bar grows and the view
                         // gives up the height (smalls2 A, rule 2: one line ran off the window).
-                        // Padded so a status of one line sits where main's did: every other
-                        // widget's place is unchanged and the text's rows are the same.
-                        status := Label{width: Fill padding: Inset{left: 3 right: 3 top: 6 bottom: 3} text: "Ready" draw_text.color: #x4b5563}
+                        // Padded so a status of one line is where main's was: its node at the
+                        // place the demo scripts read (11,789 in a window 1320 x 820), the bar's
+                        // height and every other widget's place unchanged.
+                        status := Label{width: Fill padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
                         open_conflict := Row{visible: false width: Fit
                             open_conflict_text := Label{text: "" draw_text.color: #x4b5563}
                             open_anyway := Button{text: "Open Anyway"}
