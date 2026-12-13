@@ -485,3 +485,14 @@ are in `docs/DECISIONS.md` from N-266.
   started 13:40): `review-aw-facefirst1-brief.md`. Clean → I merge it for v0.34.5.
 - **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `smalls2`
   round 4, `refsay1` stage 2, review AW (Opus).
+
+## State at 13:45 by the clock: `smalls2` round 4 in (N-299); review AS's third read started
+
+- **`smalls2` round 4:** `smalls2-handback-opus-7.md` (head `b976d2ff`): the hint gives
+  way to the receipt; three lines at most of everything; one line back on the tag's rows;
+  the failure said once after Return in Edges. App whole 1,300 passed; model+engine 1,334;
+  34 demos. Four frames: `smalls2-round4-frames/`.
+- **Review AS, third read** (Codex, resumed, `.worktrees/v015` at `b976d2ff`, started
+  13:45): `review-as-smalls2-third-read-prompt.txt`. Verdict on N-101's line.
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's third
+  read (Codex); `refsay1` stage 2, review AW (Opus).
