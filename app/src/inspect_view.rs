@@ -489,7 +489,7 @@ mod tests {
         assert_eq!(section.plane, Plane3::Xy);
         assert_eq!(
             section.edit(SectionField::Offset, " -2,34567 "),
-            Ok("Section Offset -2.346 mm".into())
+            Ok("Section Offset -2.34567 mm".into())
         );
         for input in ["", "NaN", "inf"] {
             assert_eq!(

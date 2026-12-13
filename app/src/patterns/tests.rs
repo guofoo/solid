@@ -1320,15 +1320,16 @@ fn converted_angles_and_fractional_lengths_use_the_field_precision_in_status() {
     let mut doc = Document::new();
     let box_id = doc.add(ShapeKind::Box);
     let row = doc.pattern(box_id,PatternKind::Circular { axis:Axis::Y,center:[0.;3],angle:180.,count:3 }).unwrap();
-    assert_eq!(apply_field(&mut doc,row,Field::Size(4),"1rad"),"Angle 57.296 degrees");
-    // The field shows the stored number to six decimals; the status keeps three (smalls1 item 4).
+    assert_eq!(apply_field(&mut doc,row,Field::Size(4),"1rad"),"Angle 57.29578 degrees");
+    // The field shows the stored number to six decimals, and the status says it as the field
+    // shows it (review AS, 6; smalls1 item 4 had the status keep three).
     assert_eq!(params(doc.item(row).unwrap())[4].1,"57.29578");
     assert!(matches!(doc.item(row).unwrap().kind, Kind::Pattern {pattern: PatternKind::Circular {angle,..},..}
         if (angle-1f64.to_degrees()).abs()<1e-12));
-    assert_eq!(apply_field(&mut doc,box_id,Field::Rotation(1),"-1rad"),"Rotation Y -57.296 degrees");
-    assert_eq!(apply_field(&mut doc,box_id,Field::Position(0),"-1in/3"),"Position X -8.467 mm");
-    assert_eq!(apply_field(&mut doc,box_id,Field::Size(0),"1in/3"),"Width 8.467 mm");
-    assert_eq!(apply_field(&mut doc,row,Field::Size(2),"1in/3"),"Centre Y 8.467 mm");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Rotation(1),"-1rad"),"Rotation Y -57.29578 degrees");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Position(0),"-1in/3"),"Position X -8.466667 mm");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Size(0),"1in/3"),"Width 8.466667 mm");
+    assert_eq!(apply_field(&mut doc,row,Field::Size(2),"1in/3"),"Centre Y 8.466667 mm");
 }
 
 #[test]
