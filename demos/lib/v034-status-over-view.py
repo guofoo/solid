@@ -197,10 +197,11 @@ with opened('bar-over-view', [item(1, 'Box 1', shape=dict(type='box', width=100.
     w.rc('mouse', 'k=scroll', f'x={x + width // 2}', f'y={y + height // 2}', 'dy=-600', 'wait=1')
     settle(w)
     middle = (x + width // 2, y + height // 2)
-    # An edge of the box runs down off the bottom of the view; it is found on a line eight points
-    # above the view's bottom, inside the strip a second line of the status covers, and well
-    # inside the status's width (the status ends 925 points from the window's left).
-    strip_y = y + height - 8
+    # An edge of the box runs down off the bottom of the view; it is found on a line four points
+    # above the view's bottom, inside the strip a second line of the status covers (its top is 6
+    # points above the view's bottom, with one line's ink on the tag's rows), and well
+    # inside the status's width (a status of two lines ends 1307 points from the window's left).
+    strip_y = y + height - 4
     w.press('Fillet')
     w.expect('Fillet: click the edges')
     edge = None
@@ -217,9 +218,11 @@ with opened('bar-over-view', [item(1, 'Box 1', shape=dict(type='box', width=100.
     w.expect('Fillet cancelled')
     print(f'ok  the view {view}, the {edge_name} under {edge}', flush=True)
 
-    # (a) One, two and three lines: the same rectangle, the same two picks.
+    # (a) One, two and three lines: the same rectangle, the same two picks. A status of one line
+    # has the bar's line before the hint (N-283, 2), so a receipt of two lines is longer than
+    # the whole line, about 193 letters at 1320 wide, and one of three longer than two.
     name = 'Box 1'
-    for count, words in ((1, 'Bracket'), (2, ' '.join(['Mounting'] * 18)), (3, ' '.join(['Mounting'] * 32))):
+    for count, words in ((1, 'Bracket'), (2, ' '.join(['Mounting'] * 24)), (3, ' '.join(['Mounting'] * 44))):
         for target, at in (('middle', middle), ('strip', edge)):
             name = rename(w, name, f'{words} {target}')
             said = f'Selected the front of {name}' if target == 'middle' else f'Selected {name} {edge_name}'
