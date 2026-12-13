@@ -1,6 +1,24 @@
 //! One vocabulary for a pick on a built body and for its document reference.
 use crate::{PartDetails, PickName, SurfaceName};
 
+/// A repeat as its copies are named (N-294): a Mirror makes one copy, and it is "the copy of
+/// Mirror 1", with no number; a pattern numbers its copies, the original counting as copy 1:
+/// "copy 3 of Linear Pattern 1".
+#[derive(Clone, Debug, PartialEq)]
+pub struct RepeatName {
+    pub label: String,
+    /// The repeat makes one copy (a Mirror).
+    pub one_copy: bool,
+}
+
+impl From<String> for RepeatName {
+    fn from(label: String) -> Self { Self { label, one_copy: false } }
+}
+
+impl From<&str> for RepeatName {
+    fn from(label: &str) -> Self { label.to_owned().into() }
+}
+
 pub struct FaceWords {
     owner: String,
     role: String,
@@ -9,12 +27,12 @@ pub struct FaceWords {
 
 impl FaceWords {
     /// `up` is the outward normal's component along the document's vertical axis.
-    pub fn new(
+    pub fn new<S: Into<RepeatName>>(
         face: &SurfaceName,
         owner: &str,
         curve: Option<String>,
         up: Option<f64>,
-        repeat_label: impl FnMut(u64) -> Option<String>,
+        repeat_label: impl FnMut(u64) -> Option<S>,
     ) -> Self {
         let role = match (face.role.as_str(), up) {
             ("top" | "bottom", Some(y)) if y > 1. - 1e-7 => "top",
@@ -93,7 +111,7 @@ impl PickName {
     }
 }
 
-pub(crate) fn copy_label<S: AsRef<str>>(
+pub(crate) fn copy_label<S: Into<RepeatName>>(
     owner: &str,
     copies: impl IntoIterator<Item = (u64, u32)>,
     mut name: impl FnMut(u64) -> Option<S>,
@@ -101,18 +119,22 @@ pub(crate) fn copy_label<S: AsRef<str>>(
     let mut text = owner.to_owned();
     for (repeat, copy) in copies {
         if let Some(repeat) = name(repeat) {
-            text.push_str(&format!(", copy {copy} of {}", repeat.as_ref()));
+            let RepeatName { label, one_copy } = repeat.into();
+            if one_copy { text.push_str(&format!(", the copy of {label}")); }
+            else { text.push_str(&format!(", copy {copy} of {label}")); }
         }
     }
     text
 }
 
 impl PartDetails<'_> {
-    pub fn origin_words<'a>(&self, mut name: impl FnMut(u64) -> Option<&'a str>) -> Option<String> {
+    /// `one_copy` tells a repeat that makes one copy (a Mirror; N-294).
+    pub fn origin_words<'a>(&self, mut name: impl FnMut(u64) -> Option<&'a str>, mut one_copy: impl FnMut(u64) -> bool) -> Option<String> {
         let [a, b] = self.makers?;
         let [Some(first), Some(second)] = [name(a), name(b)] else { return None };
         Some(if a == b {
-            format!("of {}", copy_label(first, self.copies.iter().copied(), name))
+            let repeat = |id| name(id).map(|label| RepeatName { label: label.to_owned(), one_copy: one_copy(id) });
+            format!("of {}", copy_label(first, self.copies.iter().copied(), repeat))
         } else {
             format!("between {first} and {second}")
         })

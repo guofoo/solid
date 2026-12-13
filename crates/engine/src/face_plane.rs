@@ -84,6 +84,8 @@ pub struct OnPlane {
     pub stocks: Vec<ProjectionStock>,
     pub usage: SketchPlaneUse,
     pub sketch: String,
+    /// The sketch's row: the owner of the notices of its lines (N-294).
+    pub id: u64,
     pub references: Option<Arc<crate::ReferenceSketch>>,
 }
 

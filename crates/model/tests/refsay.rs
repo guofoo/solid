@@ -37,6 +37,14 @@
 //! row's reason, and each row's notice of an end no longer at its edge with the caption the
 //! window puts on the row, `State::unheld_notice`); then the mark: "said", "silent and the same
 //! number", or "silent and a number moved".
+//!
+//! Stage 2 (N-294): a sketch on a free plane says an end no longer held as a sketch on a face
+//! does, and a sketch's line on an edge picked whole that has split says so, with the length
+//! of the nearer piece it follows. **A Hole's edge distances and a pattern's direction or axis
+//! are silent on purpose:** they read the edge's line, not its ends, so no number they drive
+//! moves when the edge gets longer, and their cells assert that figure (where their bores or
+//! their copy stand): the day one moves, the cell fails. The end face without a name (a Loft's
+//! side) stays silent until a Loft's side faces have names (`loftnames1`).
 #[path = "support/said_once.rs"]
 mod said_once;
 use said_once::said_once;
@@ -53,8 +61,8 @@ const KINDS: [(Kind, &str); 7] = [
     (Kind::HoleEdges, "Bindings::finish -> Mesh::hole_between_edges -> boundary_line -> edge_match::find; not collected"),
     (Kind::PatternEdge, "DeferredRepeat (AlongEdge, GridAlongEdge) -> build_edge_index -> index_of_edge; not collected"),
     (Kind::PatternAxis, "DeferredRepeat (AboutPick) -> build_edge_index -> index_of_edge; not collected"),
-    (Kind::FaceSketch, "Bindings::project_sketch -> ReferenceSketch::unheld_ends / find_edge_ends -> edge_match::find; collected"),
-    (Kind::PlaneSketch, "Bindings::prepare_plane_projection -> use_projected_edges -> find_edge_ends -> edge_match::find; not collected"),
+    (Kind::FaceSketch, "Bindings::project_sketch -> ReferenceSketch::unheld_ends / find_edge_ends -> edge_match::find_nearest; collected"),
+    (Kind::PlaneSketch, "Bindings::prepare_plane_projection -> ReferenceSketch::unheld_ends / find_edge_ends -> edge_match::find_nearest; collected (stage 2, N-294)"),
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -342,7 +350,7 @@ fn built_of(kind: Kind, d: &Document, cut: ItemId, root: ItemId) -> Built {
         let name = &d.item(owner).unwrap().name;
         let words = d.unheld_words(&mine, true);
         said_once(&format!("refsay, {name}'s notice"), &words.text());
-        let caption = if words.elsewhere > 0 { "ends elsewhere" } else { "end face gone" };
+        let caption = if words.elsewhere > 0 { "ends elsewhere" } else if words.gone > 0 { "end face gone" } else { "edge split" };
         says.extend(words.sentences.into_iter().map(|w| format!("{name} [{caption}]: {w}")));
     }
     Built { part, value, bores, centre, failing, says }

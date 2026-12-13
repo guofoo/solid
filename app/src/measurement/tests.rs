@@ -753,9 +753,9 @@ fn a_mirrored_hole_is_named_as_the_mirrors_copy() {
         ((mesh.round_face(i)?.center[0] - x).abs() < 1e-8).then_some(i)
     }).unwrap_or_else(|| panic!("no wall at {x}: {:?}", (0..mesh.face_info.len()).filter_map(|i| mesh.round_face(i)).collect::<Vec<_>>()));
     assert_eq!(mesh.face_description(wall(-10.)).unwrap(), "the wall of Hole 1");
-    assert_eq!(mesh.face_description(wall(10.)).unwrap(), "the wall of Hole 1, copy 2 of Mirror 1");
+    assert_eq!(mesh.face_description(wall(10.)).unwrap(), "the wall of Hole 1, the copy of Mirror 1");
     s.accept_body(mirror, Ok(mesh.clone()));
     let hit = Hit { body: mirror, part: Some(Part::Face(wall(10.) as u32)), point: [11.5, 5., 0.] };
-    assert!(Measurement::default().pick(s.measurement_point(hit).unwrap()).starts_with("Axis of Hole 1, copy 2 of Mirror 1:"));
+    assert!(Measurement::default().pick(s.measurement_point(hit).unwrap()).starts_with("Axis of Hole 1, the copy of Mirror 1:"));
 }
 

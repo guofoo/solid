@@ -715,7 +715,8 @@ impl State {
     }
 
     /// [`State::unheld_end_words`], with the row's caption (N-180): "ends elsewhere" where an
-    /// end of any of its edges has a face still made, else "end face gone". The engine reports
+    /// end of any of its edges has a face still made, else "end face gone", else "edge split"
+    /// (a sketch's line following the nearer piece, N-294). The engine reports
     /// the kind.
     fn unheld_notice(&self, id: ItemId) -> Option<(&'static str, String)> {
         let item = self.doc.item(id)?;
@@ -735,12 +736,16 @@ impl State {
         let mine: Vec<_> = ends.iter().filter(|u| u.owner == id).cloned().collect();
         let words = self.doc.unheld_words(&mine, true);
         if words.sentences.is_empty() { return None; }
-        let kind = if words.elsewhere > 0 { "ends elsewhere" } else { "end face gone" };
+        // "edge split" (N-294): a sketch's line on an edge picked whole that has split, following
+        // the nearer piece, with no end of either other kind.
+        let kind = if words.elsewhere > 0 { "ends elsewhere" } else if words.gone > 0 { "end face gone" } else { "edge split" };
         // The door (N-171, 2; N-176, 2): a Fillet's or a Chamfer's is Return in Edges; a
         // sketch's, Replace Reference on its line with the same edge. Each keeps the edge as it
-        // is now, and the row is plain after it.
+        // is now, and the row is plain after it. A split edge's: the piece to follow, clicked
+        // (the nearer, to keep it as it is now).
         let door = match item.kind {
             Kind::Fillet { .. } | Kind::Chamfer { .. } => ". Open Edges and press Return to keep it as it is now",
+            Kind::Sketch(_) if words.elsewhere + words.gone == 0 => ". Edit Sketch, click its line, press Replace Reference and click the piece it should follow",
             Kind::Sketch(_) => ". Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
             _ => "",
         };

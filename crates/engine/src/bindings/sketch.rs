@@ -172,6 +172,14 @@ impl Bindings {
             edges.extend(mesh.project_part_edges(stock.owner, frame.in_frame(local))?);
         }
         crate::mesh_engine::check_cancelled(stop)?;
+        // Its lines found with an end they were picked at no longer at them, or as the nearer
+        // piece of an edge that has split (N-162, N-294), as a sketch on a face says them: the
+        // edges of every chosen body side by side in one list, so each has its own index.
+        if let Some(refs) = &on.references {
+            for end in refs.unheld_ends(&edges, on.id) {
+                if !self.unheld_ends.iter().any(|u| u.owner == end.owner && u.name == end.name) { self.unheld_ends.push(end); }
+            }
+        }
         let mut usage = std::mem::take(&mut on.usage);
         if let SketchPlaneUse::Section { feature, .. } = &mut usage {
             self.prepare(feature, hints, stop, build)?;

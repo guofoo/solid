@@ -1151,8 +1151,8 @@ fn open_07(file: &str) -> Document { open_at(&format!("../2026-12-07/review-ag-2
 /// The round of a 2 mm Fillet on a square edge, per mm of its length, by hand.
 const ROUND_2: f64 = 4. - std::f64::consts::PI;
 
-const BRACKET_FILLET: &str = "Fillet 1: The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm";
-const BRACKET_SKETCH: &str = "Sketch 4: The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now";
+const BRACKET_FILLET: &str = "Fillet 1: The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 where it was picked; it is rounded from end to end, 100 mm";
+const BRACKET_SKETCH: &str = "Sketch 4: The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 where it was picked; the edge is 100 mm now";
 
 /// N-162, by cell: a stored edge found with an end it was picked at no longer at it says so
 /// on its row (the end named, the length now), for as long as it is so and until it is picked
@@ -1731,7 +1731,7 @@ fn stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges() {
         let lost = lost_sentence(&d, Some(&name), [0.; 3], "is gone");
         let expected = format!("{} is gone", saved_as(text));
         if lost != expected { faults.push(format!("{text:?}: lost, {lost:?}, not {expected:?}")); }
-        let end = solid_engine::UnheldEnd { owner: f, name, missing: vec![face(1, "top")], gone: vec![], length: 10., edge: Some(0) };
+        let end = solid_engine::UnheldEnd { owner: f, name, missing: vec![face(1, "top")], gone: vec![], length: 10., edge: Some(0), split: false };
         let said = notice_of(&format!("{text:?}: the notice"), &d, &[end]).sentences;
         let expected = vec![format!("{} no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", saved_as(text))];
         if said != expected { faults.push(format!("{text:?}: the notice {said:?}, not {expected:?}")); }

@@ -75,6 +75,7 @@ impl Document {
             stocks,
             usage,
             sketch: item.name.clone(),
+            id: item.id,
             references: self.part_recipe(item, is_rib),
         })))
     }

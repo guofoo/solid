@@ -419,7 +419,7 @@ fn a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place()
             app.command(&mut cx, Command::EditEdges);
             said.push(("Edges", status(&app, &cx), format!("{row}: 1 edge, 1 lost. {subject} is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge")));
             let face = |item: u64, role: &str| solid_engine::SurfaceName { item, role: role.into(), curve: None, parents: vec![] };
-            let end = solid_engine::UnheldEnd { owner: f, name: saved.clone(), missing: vec![face(edges.input, "top")], gone: vec![], length: 10., edge: Some(0) };
+            let end = solid_engine::UnheldEnd { owner: f, name: saved.clone(), missing: vec![face(edges.input, "top")], gone: vec![], length: 10., edge: Some(0), split: false };
             said.push(("the notice", app.s.doc.unheld_words(&[end], true).text(),
                 format!("{subject} no longer ends at the top of Box 1 where it was picked; it is {done} from end to end, 10 mm")));
             // Take Away Lost, once another edge is in the set (the last edge stays).

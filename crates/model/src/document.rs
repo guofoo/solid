@@ -771,9 +771,13 @@ impl Document {
             let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
             Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
         });
-        Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| {
-            self.item(repeat).map(|i| i.name.clone())
-        }))
+        Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| self.repeat_name(repeat)))
+    }
+
+    /// A repeat's name as its copies are worded: a Mirror's one copy is "the copy of Mirror 1",
+    /// with no number (N-294); a pattern's copies are numbered.
+    pub(crate) fn repeat_name(&self, id: ItemId) -> Option<solid_engine::RepeatName> {
+        self.item(id).map(|i| solid_engine::RepeatName { label: i.name.clone(), one_copy: matches!(i.kind, Kind::Mirror { .. }) })
     }
 
     fn describe_pick(&self, pick: &mut solid_engine::PickName) {
@@ -859,6 +863,7 @@ impl Document {
             let tag_for = || {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.set_display_up(frames[&item.id]);
+                tag.one_copy = matches!(item.kind, Kind::Mirror { .. });
                 tag
             };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));

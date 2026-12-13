@@ -2,6 +2,51 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.5 (in work, untagged)
+
+**A sketch says when the edge its line stands on has changed** (`refsay1`, stage 2, decision
+N-294)
+
+- A sketch on a free plane that projects the part now says when a projected edge no longer
+  ends where it was picked, in the words a sketch on a face uses, on its row (“ends
+  elsewhere”), in its panel and in the bar. In review AL's `driven-0.solid`, Sketch 2's
+  opening moved from (20, −20) to (20, 0): Sketch 5's row says “The edge Extrude 1 edge
+  (start / Line 1) no longer ends at the side of Extrude 2 along Circle 1 where it was
+  picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and
+  click the same edge to keep it as it is now”, where Extrude 5 goes from 11700 to 18000
+  mm³. Before, nothing was said.
+- A sketch's line on an edge picked whole that has split now says so, on a face or on a free
+  plane. The line still follows the piece nearer where it was, as before; the row's caption
+  is “edge split” and its words are “The edge … has split; the line follows the piece nearer
+  where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the
+  piece it should follow”. On a 100 mm edge split by a circle moved onto it at x 10, the
+  line follows the 55 mm piece and the 3 mm extrusion on it goes from 3600 to 1980 mm³.
+  Before, nothing was said.
+- A Hole whose edge is gone says “… is gone. Pick two edges again.”, as every other row says
+  it, no longer “is missing from the part”.
+- The copy a Mirror makes is “the copy of Mirror 1”, with no number, in a face's words, a
+  notice and a measurement: a Mirror makes one copy. A pattern's copies keep their numbers.
+- Nothing that is built changed: every volume and length of the reference table
+  (`crates/model/tests/refsay/cells.txt`), of `refgone/cells.txt` and of the volume table
+  is the same to the digit.
+
+**Still silent**
+
+- An edge that ends at a Loft's side face: a Loft's side faces have no names, so the stored
+  end has nothing to be found at, and four kinds follow the edge without a word (a block
+  100 × 40 × 20 with a 10 × 10 Loft notch moved 12 mm inward, the edge from 45 to 100 mm): a
+  Fillet's round, 9.657 to 21.460 mm³; a Chamfer's bevel, 22.5 to 50 mm³; a sketch's line on
+  a face and on a free plane, their 3 mm extrusion 1620 to 3600 mm³. In review AL's
+  `loft-start.solid`, Chamfer 1 goes from 78228.771 to 76450 mm³. It waits for names for a
+  Loft's side faces (`loftnames1`).
+- A Hole placed by two edge distances, and a pattern's direction or axis taken from an edge,
+  say nothing when the edge gets longer, on purpose: they read the edge's line, not its
+  ends, and no number they drive moves (the bores and the copy stand where they stood). The
+  table asserts where they stand, so the day one moves it fails.
+- Still to come (stage 3): a piece cut in two again says “has changed its ends”, not that it
+  has split; a click on a piece of it adds where it should take the lost pick's place; and
+  two pieces of one edge read alike in a receipt.
+
 ## v0.34.4 (in work, untagged)
 
 **Closing a chain in a busy sketch**
@@ -513,7 +558,7 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
     lost, 78409.89 after Return. Older than round 9; the status asks which pick a click
     replaces and misses the other that becomes found by elimination.
 - Older than this branch, the same on the v0.34.3 tag, listed here and not repaired (review AL's
-  fifth read):
+  fifth read; the second, a sketch on a free plane, is repaired in v0.34.5):
   - A Chamfer whose edge ends at a Loft follows it without a word: in `loft-start.solid`,
     Loft 1 moved 12 mm, Chamfer 1's bevel goes from 42.5 mm to 100 mm, 78228.771 to 76450
     mm3, and nothing is said. A Loft's side faces have no names, so the stored end has no face
@@ -552,7 +597,7 @@ two were the same byte for byte)
 - Both pieces of a split edge carry the same words in a receipt (“Extrude 1 edge
   (Line 2 / end)”): the receipt cannot say which piece was taken, the panel's length and
   the picture can. An end face's notice speaks of “copy 2 of Mirror 1” for a Mirror that
-  makes one copy (`refsay1`).
+  makes one copy (`refsay1`; v0.34.5 says “the copy of Mirror 1”).
 - **Save with a tool in hand does three things and says none.** With Edges open and an
   edge just added, the pick is dropped and the file is as it was (“Saved …”); with a
   Fillet's radius typed and not entered, the typed radius is saved; with a Hole being
@@ -854,7 +899,7 @@ ran on a copy of it: the tree does not build against the platform as it is today
   same hole 16 mm to the left). The sketch's row says that its line no longer ends where it
   was picked, not that the point or the hole moved. A sketch that no feature uses says
   nothing, since its words come from a body built on it; a sketch on a free plane that
-  projects the part says nothing either. A Hole placed by two edge distances, and a
+  projects the part says nothing either (v0.34.5 repairs this). A Hole placed by two edge distances, and a
   pattern's direction or axis taken from an edge, find their edges by the same rule and say
   nothing when one ends elsewhere. A boss's rim cut by a pattern's or a Mirror's copy of the same boss
   is stored with no ends, since a copy's faces carry its source's item; when the copy moves
