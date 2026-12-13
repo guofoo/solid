@@ -298,3 +298,16 @@ are in `docs/DECISIONS.md` from N-266.
   Its review goes to the Opus reviewer who found the fault (review AV).
 - **Running (five):** `testtime1` stage 3, `heldcue1` (Codex); `smalls2`'s runs, `port1`
   round 3, `refgone2` round 10 (Opus).
+
+## State at 07:09 by the clock: `testtime1` stage 3 held and resumed (N-285)
+
+- **`testtime1` stage 3:** the engineer stopped on the first difference of its comparing
+  mode (`testtime1-handback-codex-4.md`): one request, two equal meshes, one `still_building`
+  notice. Ruled (N-285): only answers built within the first allowance are remembered and
+  nothing is replayed on the way; a count first; a bound on the process (12 GB) with
+  forgetting; stop if under a third of the CPU is saved. Resumed 07:09
+  (`testtime1-codex-followup-4.txt`), `.worktrees/v018`, head `7f320e3e`, not merged.
+- **My early run** of the three status modules on `main`'s merged code (`.worktrees/v019`,
+  started 06:50, four threads): output in the session folder `scratchpad/v0344/status-modules.txt`.
+- **Running (five + my run):** `testtime1`, `heldcue1` (Codex); `smalls2`'s runs, `port1`
+  round 3, `refgone2` round 10 (Opus).
