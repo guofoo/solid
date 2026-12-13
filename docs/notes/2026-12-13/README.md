@@ -442,3 +442,16 @@ are in `docs/DECISIONS.md` from N-266.
   again reads as split, pieces that read alike. `loftnames1` queued.
 - **Running (five):** `facefirst1` follow-up 1, review AQ's third read (Codex); `smalls2`
   round 4, `refsay1` stage 2 (Opus); the version's comparison run.
+
+## State at 12:52 by the clock: **v0.34.4 tagged** (N-295); the grade is 88
+
+- **The checks on `d236c6bb`** (08:32 to 12:52, four threads, beside the other work):
+  2,752 tests passed, 0 failed, 8 ignored; 34 demos; 39 volumes as recorded; the solver
+  comparison 870 passed, 4 ignored. Logs: `scratchpad/v0344/` (`status-modules-2.txt`,
+  `rest.txt`, `demos.txt`, `volumes.txt`, `compare.txt`), copied beside this file as
+  `v0.34.4-check/` (the result lines only).
+- **The record:** the changelog's entry (head, known problems of the release as a whole,
+  the grade's table), README's status line, the roadmap's status paragraph and row.
+- **Binaries of the tag:** `.worktrees/keep/main-bin-v0.34.4/`.
+- **In work for v0.34.5:** `facefirst1` (correction), `smalls2` round 4, `refsay1` stage
+  2, review AQ's third read of `port1`.
