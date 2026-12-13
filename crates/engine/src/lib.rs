@@ -427,6 +427,9 @@ pub struct BuildError {
     pub hole_failure: Option<Box<(HoleCount, Vec<LeftOutCopy>)>>,
     feature: Option<ErrorFeature>,
     kind: BuildErrorKind,
+    /// Where a stored edge's name is refused, how it was lost, decided where the match is
+    /// (N-259): gone, changed its ends, or split with its pieces; none for any other failure.
+    pub(crate) lost: Option<LostAs>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -456,7 +459,7 @@ enum BuildErrorKind {
 
 impl BuildError {
     pub fn new(message: impl Into<String>) -> Self {
-        Self { message: message.into(), feature: None, hole_failure: None, kind: BuildErrorKind::General }
+        Self { message: message.into(), feature: None, hole_failure: None, kind: BuildErrorKind::General, lost: None }
     }
 
     pub fn about_feature(feature: &str, reason: impl std::fmt::Display) -> Self {
@@ -585,6 +588,12 @@ impl BuildError {
 
     pub(crate) fn split_pick(message: impl Into<String>) -> Self {
         Self { kind: BuildErrorKind::SplitPick, ..Self::new(message) }
+    }
+
+    /// This refusal of a stored edge's name, lost as `lost`.
+    pub(crate) fn lost_as(mut self, lost: LostAs) -> Self {
+        self.lost = Some(lost);
+        self
     }
 
     pub(crate) fn stale_pick(message: impl Into<String>) -> Self {

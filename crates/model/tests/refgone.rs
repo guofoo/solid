@@ -7,6 +7,71 @@
 //! picks that find one edge, a save and reopen in the middle of an edit.
 #[path = "support/temp_place.rs"]
 mod temp_place;
+#[path = "support/said_once.rs"]
+mod said_once;
+use said_once::said_once;
+
+// ---- reading (N-259): begin
+// The failures, refusals and notices this file reads by the spellings in `READS` (a row's
+// reason, a build's message, a sketch's error, a sketch's refusal of a relation, the notice's
+// words, Edges' status, a lost edge's sentence) are read by these, each under the guard that no
+// sentence stands twice (N-254); `the_failures_and_notices_this_file_reads_are_read_here`
+// checks the source that those spellings stand nowhere else. It is a check of spellings, not
+// of every text: the refusals of a Delete or a Suppress that the table's rows record ("not
+// made: ..." in `RowEdit::apply` and the table's lines) are held by the table's exact
+// comparison with its recorded lines, not by this guard.
+
+/// A row's failure in a history build.
+fn reason_of<'a>(place: &str, row: &'a solid_model::HistoryRow) -> Option<&'a str> { row.reason().map(|why| said_once(place, why)) }
+
+/// A build's refusal.
+fn message_of(place: &str, e: &solid_engine::BuildError) -> String { said_once(place, &e.message).to_owned() }
+
+/// A sketch's failure in its own build.
+fn sketch_failure(m: &solid_engine::Mesh) -> Option<String> { m.sketch_error.as_ref().map(|e| said_once("a sketch's failure", &e.message).to_owned()) }
+
+/// A row's notice of its stored edges found with an end elsewhere, as built.
+fn notice_of(place: &str, d: &Document, records: &[solid_engine::UnheldEnd]) -> solid_model::UnheldWords {
+    let words = d.unheld_words(records, true);
+    said_once(place, &words.text());
+    words
+}
+
+/// Edges' status with lost edges no click answers (none has split into pieces), as the
+/// window asks it: Take Away Lost takes them out while another edge is left.
+fn status_of(place: &str, edges: &solid_model::FinishEdges, count: usize, lost: &[String]) -> String {
+    let picks: Vec<_> = lost.iter().map(|sentence| solid_model::LostPick { sentence: sentence.clone(), ..Default::default() }).collect();
+    said_once(place, &edges.status_lost(count, &picks, lost.len().min(count.saturating_sub(1)))).to_owned()
+}
+
+/// A sketch's refusal of a relation the table makes again while it redraws (N-267: review AL's
+/// seventh read, finding 5).
+fn constrained(d: &mut Document, s: ItemId, c: Constraint) -> Result<(), String> {
+    d.sketch_constrain(s, c).map(|_| ()).map_err(|e| said_once("a sketch's refusal", &e).to_owned())
+}
+
+/// A lost edge's sentence in Edges' status, as the window makes it.
+fn lost_sentence(d: &Document, name: Option<&solid_engine::PickName>, point: solid_engine::P3, why: &str) -> String {
+    said_once("a lost edge", &d.lost_words(name, point, why)).to_owned()
+}
+
+/// The words this file reads failures and notices by, outside this block.
+const READS: [&str; 7] = [concat!(".rea", "son()"), concat!(".mess", "age"), concat!("unheld_", "words("), concat!("status_", "lost("),
+    concat!("lost_", "words("), concat!("sketch_", "error"), concat!("sketch_", "constrain(")];
+
+#[test]
+fn the_failures_and_notices_this_file_reads_are_read_here() {
+    let (begin, end) = (concat!("// ---- reading (N-259): ", "begin"), concat!("// ---- reading: ", "end"));
+    let mut inside = false;
+    let mut outside = vec![];
+    for (n, line) in include_str!("refgone.rs").lines().enumerate() {
+        if line.contains(begin) { inside = true; }
+        if line.contains(end) { inside = false; }
+        if !inside && READS.iter().any(|w| line.contains(w)) { outside.push(format!("{}: {}", n + 1, line.trim())); }
+    }
+    assert!(outside.is_empty(), "read outside the reading block:\n{}", outside.join("\n"));
+}
+// ---- reading: end
 
 use solid_engine::{Constraint, Curve, MeshEngine, NamedEdge, Outline, PickName, Plane, Segment};
 use solid_model::{CombineMode, DrawRelation, Document, HistoryBuild, ItemId, Kind, Shape, ShapeKind};
@@ -46,8 +111,9 @@ fn built_with(d: &Document) -> (Built, Vec<HistoryBuild>) {
             format!("{:.*}", places, v.shown())
         }));
         for id in d.tree_order() {
-            if let Some(why) = history.rows.get(&id).and_then(|r| r.reason()) {
-                failing.push((d.item(id).unwrap().name.clone(), why.to_owned()));
+            let name = d.item(id).unwrap().name.clone();
+            if let Some(why) = history.rows.get(&id).and_then(|r| reason_of(&format!("refgone, {name}'s failure"), r)) {
+                failing.push((name, why.to_owned()));
             }
         }
         histories.push(history);
@@ -168,7 +234,7 @@ fn redraw(d: &mut Document, s: ItemId, curve: u32, by_trim: bool) -> Result<(), 
             other => return Err(format!("{other:?} is not made again here")),
         };
         // A relation the drawing already holds (a shared point) is said to be redundant.
-        if let Err(e) = d.sketch_constrain(s, again) {
+        if let Err(e) = constrained(d, s, again) {
             if !e.contains("redundant") && !e.contains("Missing point") { return Err(format!("{again:?}: {e}")); }
         }
     }
@@ -471,7 +537,7 @@ fn fillet_row(b: &Block) -> (Option<String>, Option<std::sync::Arc<solid_engine:
     let root = b.d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
     let h = b.d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
     let row = &h.rows[&b.fillet];
-    (row.reason().map(str::to_owned), row.mesh.clone())
+    (reason_of("refgone, the Fillet's failure", row).map(str::to_owned), row.mesh.clone())
 }
 
 fn blends(m: &solid_engine::Mesh) -> usize {
@@ -644,7 +710,11 @@ fn case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words() {
     }).collect();
     assert!(lost.contains(&CHANGED.trim_end_matches('.').to_owned()), "{lost:?}");
     assert!(lost.iter().all(|l| !l.ends_with("is gone")), "{lost:?}");
-    let status = edges.status_lost(edges.points.len(), &lost);
+    let sentences: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
+        _ => None,
+    }).collect();
+    let status = status_of("case 1: Edges", &edges, edges.points.len(), &sentences);
     assert!(status.contains("Extrude 1 edge (Arc 1 / top) has changed its ends") && !status.contains("is gone"), "{status}");
     // The part without the window (Cut 1) and without Fillet 1, from the same document.
     let cut = by_name(&d, "Cut 1");
@@ -697,7 +767,7 @@ fn solved(d: &Document, h: &HistoryBuild, s: ItemId) -> std::sync::Arc<solid_eng
     use solid_engine::Engine;
     let q = d.drawing_plane_in_history(s, &h.omitted).expect("Sketch 4 has its query");
     let m = MeshEngine::new().build(&q).expect("Sketch 4 builds");
-    assert!(m.sketch_error.is_none(), "{:?}", m.sketch_error);
+    if let Some(why) = sketch_failure(&m) { panic!("Sketch 4 fails: {why}"); }
     m.sketch_geometry.clone().expect("a solved sketch")
 }
 
@@ -907,7 +977,7 @@ fn a_closed_rim_between_a_plane_and_a_torus_is_refused() {
     assert!(!stock.is_whole_rim(whole), "a plane and a torus");
     let row = &h.rows[&chamfer];
     // The words name the edge as the build describes it today.
-    let why = row.reason().unwrap_or("");
+    let why = reason_of("the torus: Chamfer 1's failure", row).unwrap_or("");
     assert!(why.starts_with("Chamfer 1: edge at Fillet 1 blend / ") && why.ends_with(" has changed its ends. The saved pick needs a replacement."), "{why}");
     let passed = row.mesh.as_ref().unwrap();
     assert!((passed.volume - stock.volume).abs() < 1e-9 * stock.volume);
@@ -1051,16 +1121,26 @@ fn bracket_a_point_on_the_end_of_the_projected_corner_goes_with_the_end() {
 // ---------------------------------------------------------------- the row says it (N-162)
 
 /// What the rows of one part's history say of their stored edges found with an end they were
-/// picked at no longer at them (N-162), from every row's body the build made: each sentence
-/// once, sorted.
+/// picked at no longer at them (N-162), from every row's body the build made: a later row's
+/// body carries the records of the rows before it, so each record once (as the build gathers
+/// them, by its row and its stored name); then each row's said by the model's one function
+/// (N-223), each edge's words after the row's name, as the status says them; sorted.
 fn unheld_in(d: &Document, h: &HistoryBuild) -> Vec<String> {
-    let mut words: Vec<String> = vec![];
+    let mut records: Vec<solid_engine::UnheldEnd> = vec![];
     for row in h.rows.values() {
         for end in row.mesh.iter().flat_map(|m| &m.unheld_ends) {
-            // Each after its row's name, as the status says it.
-            let Some(w) = d.unheld_end_words(end, true).map(|w| format!("{}: {w}", d.item(end.owner).unwrap().name)) else { continue };
-            if !words.contains(&w) { words.push(w); }
+            if !records.iter().any(|r| r.owner == end.owner && r.name == end.name) { records.push(end.clone()); }
         }
+    }
+    let mut owners: Vec<u64> = records.iter().map(|r| r.owner).collect();
+    owners.sort();
+    owners.dedup();
+    let mut words: Vec<String> = vec![];
+    for owner in owners {
+        let mine: Vec<_> = records.iter().filter(|r| r.owner == owner).cloned().collect();
+        let name = &d.item(owner).unwrap().name;
+        let said = notice_of(&format!("refgone, {name}'s notice"), d, &mine);
+        words.extend(said.sentences.into_iter().map(|w| format!("{name}: {w}")));
     }
     words.sort();
     words
@@ -1419,12 +1499,59 @@ fn a_rows_name_starts_no_sentence_and_is_said_as_written() {
         _ => None,
     }).collect();
     assert_eq!(lost, ["stock edge (Line 1 / end) has changed its ends"]);
-    let status = edges.status_lost(1, &lost);
-    if status != "Fillet 1: 1 edge, 1 lost. The edge stock edge (Line 1 / end) has changed its ends; it stays as saved until Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies" {
+    let sentences: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
+        _ => None,
+    }).collect();
+    let status = status_of("the stock: Edges", &edges, 1, &sentences);
+    if status != "Fillet 1: 1 edge, 1 lost. The edge stock edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies" {
         faults.push(format!("the lost edge in Edges: {status:?}"));
     }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
+
+/// Review AL's second read, finding 3, and the architect's ruling (N-214): no form of a
+/// sentence is decided by reading the text of a description, which holds names a designer
+/// chose. F1's left piece, circle A deleted, with the block's row and the circles' row named
+/// "the edge" and "The edge", the other way round, "the edge beam" and "The edge beam", and
+/// "edge at home" and "Edge at home": the notice names the block's row as written, and the
+/// circles' row; Edges' status for a lost edge (the middle piece, refused under N-151) names
+/// the block's row the same way. Before, a description that began "the edge " or "edge at "
+/// was read as a point's or two rows' words, and the block "the edge" was said as the circles'
+/// "The edge". Each asserts the whole sentence.
+#[test]
+fn a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges() {
+    let mut faults = vec![];
+    for (block, circles) in [("the edge", "The edge"), ("The edge", "the edge"), ("the edge beam", "The edge beam"), ("edge at home", "Edge at home")] {
+        // The notice: the left piece.
+        let (mut d, s2, _) = two_circles(&[[-20., -20.], [20., -20.]], [-40., -20., 20.]);
+        d.rename_row(by_name(&d, "Extrude 1"), block).unwrap();
+        d.rename_row(by_name(&d, "Extrude 2"), circles).unwrap();
+        d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+        let b = built(&d);
+        let said = format!("Fillet 1: The edge {block} edge (Line 1 / end) ended at the side of {circles} along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now");
+        if b.says != [said.clone()] { faults.push(format!("{block:?}: the notice says {:?}, not {said:?}", b.says)); }
+        if !b.failing.is_empty() || (b.volumes[0] - 79200.651).abs() > 1e-3 { faults.push(format!("{block:?}: {b:?}")); }
+        // Edges' status for a lost edge: the middle piece.
+        let (mut d, s2, f) = two_circles(&[[-20., -20.], [20., -20.]], [0., -20., 20.]);
+        d.rename_row(by_name(&d, "Extrude 1"), block).unwrap();
+        d.rename_row(by_name(&d, "Extrude 2"), circles).unwrap();
+        d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+        let edges = d.finish_edges(f).unwrap();
+        let input = history(&d).rows[&edges.input].mesh.clone().unwrap();
+        let found = input.stored_edges(&edges.points, &edges.names, edges.input_pose);
+        let lost: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+            solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
+            _ => None,
+        }).collect();
+        let status = status_of("Edges", &edges, 1, &lost);
+        let expected = format!("Fillet 1: 1 edge, 1 lost. The edge {block} edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies");
+        if status != expected { faults.push(format!("{block:?}: Edges says {status:?}, not {expected:?}")); }
+        eprintln!("{block:?} and {circles:?}: {:?}; {status:?}", b.says);
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
 
 /// Review AL's seventh point: an end that two faces made, one of them no longer made and the
 /// other still made. A block 100 x 40 x 20; a square tool turned to a diamond (its sides from
@@ -1470,5 +1597,254 @@ fn an_end_two_faces_made_with_one_still_made_is_of_the_first_kind() {
     d.set_position(tool, [0., 16., -4.]);
     cell("the tool moved", &d, &["Chamfer 1: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along a curve no longer in its sketch and the side of Extrude 2 along Line 4 where it was picked; it is bevelled from end to end, 100 mm"],
         80000. - 50. * 20. * s2 - 50.);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// Review AL's third read, finding 2, and the ruling (N-223), the model's one function: the
+/// records of a row's stored picks found as one edge are one record, the faces the edge no
+/// longer ends at and the gone faces each once, said once, and counted as one edge. The block
+/// of F1 with circles at x -20 and 20 on the front line; the top front edge's pieces picked
+/// (the reviewer's overlap: left, middle and right; or the two outer ones), in either order;
+/// the right circle moved to (20, 0), inside the block, and the left deleted. Each pick has its
+/// record, all on the one whole edge; together they say the edge no longer ends at the moved
+/// circle's wall, then that the deleted circle's wall is gone, once each. `opposite`: a third
+/// circle at (0, 20) on the back line, the outer pieces of the top front and back edges, both
+/// front circles deleted and the back one moved to (0, 0): two edges, one of each kind. The
+/// volume by hand: 80000 - 500 pi, less the 1 mm round, 1 - pi / 4 a mm, along each 100 mm.
+#[test]
+fn the_records_of_picks_found_as_one_edge_are_one_record_said_once() {
+    use std::f64::consts::PI;
+    let (l, m, r) = ([-40., -20., 20.], [0., -20., 20.], [40., -20., 20.]);
+    let (bl, br) = ([-40., 20., 20.], [40., 20., 20.]);
+    let front = "The edge Extrude 1 edge (Line 1 / end)";
+    let elsewhere = |subject: &str, circle: u32| format!("{subject} no longer ends at the side of Extrude 2 along Circle {circle} where it was picked; it is rounded from end to end, 100 mm");
+    let gone = format!("{front} ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now");
+    let mut faults = vec![];
+    for (cell, picks, opposite) in [
+        ("the overlap", vec![l, m, r], false), ("the overlap, reversed", vec![r, m, l], false),
+        ("the outer two", vec![l, r], false), ("the outer two, reversed", vec![r, l], false),
+        ("opposite", vec![br, bl, r, l], true),
+    ] {
+        let circles: &[[f64; 2]] = if opposite { &[[-20., -20.], [20., -20.], [0., 20.]] } else { &[[-20., -20.], [20., -20.]] };
+        let (mut d, s2, _) = two_circles(circles, l);
+        let cut = by_name(&d, "Cut 1");
+        d.delete_rows(&[by_name(&d, "Fillet 1")], &HashSet::new()).unwrap();
+        let names = picks.iter().map(|&p| Some(name_at(&d, cut, p))).collect();
+        let f = d.fillet(cut, 1., picks.clone()).unwrap();
+        d.set_pick_names(f, names);
+        let centre = |d: &Document, at: [f64; 2]| {
+            let g = geometry(d, s2);
+            g.curves.iter().find_map(|r| match r.1 { Curve::Circle { center, .. } if pt(&g, center) == at => Some(center), _ => None }).unwrap()
+        };
+        if opposite {
+            let back = centre(&d, [0., 20.]);
+            for x in [-20., 20.] { d.sketch_remove_curve(s2, circle_at(&d, s2, x)).unwrap(); }
+            d.sketch_move_point(s2, back, [0., 0.]).unwrap();
+        } else {
+            let right = centre(&d, [20., -20.]);
+            d.sketch_move_point(s2, right, [20., 0.]).unwrap();
+            d.sketch_remove_curve(s2, circle_at(&d, s2, -20.)).unwrap();
+        }
+        let h = history(&d);
+        let mesh = h.rows[&f].mesh.clone().unwrap();
+        let by_hand = 80000. - 500. * PI - if opposite { 200. } else { 100. } * (1. - PI / 4.);
+        if (mesh.volume - by_hand).abs() > 1e-3 { faults.push(format!("{cell}: {}, by hand {by_hand}", mesh.volume)); }
+        let records: Vec<_> = mesh.unheld_ends.iter().filter(|u| u.owner == f).cloned().collect();
+        let edges: HashSet<_> = records.iter().map(|u| u.edge).collect();
+        if records.len() != picks.len() || edges.len() != if opposite { 2 } else { 1 } || edges.contains(&None) {
+            faults.push(format!("{cell}: {} records on edges {edges:?}", records.len()));
+        }
+        let words = notice_of(&format!("{cell}: the notice"), &d, &records);
+        let (expected, counts) = if opposite {
+            (vec![elsewhere("The edge Extrude 1 edge (Line 3 / end)", 3), gone.clone()], (1, 1))
+        } else {
+            (vec![elsewhere(front, 2), gone.clone()], (1, 0))
+        };
+        if words.sentences != expected || (words.elsewhere, words.gone) != counts {
+            faults.push(format!("{cell}: {:?}, {} ending elsewhere, {} gone; not {expected:?}", words.sentences, words.elsewhere, words.gone));
+        }
+        eprintln!("{cell}: {:?}", words.text());
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// A fixture of this test's folder.
+fn fixture(file: &str) -> Document {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/refgone").join(file);
+    Document::open(&path).unwrap_or_else(|e| panic!("{file}: {e}"))
+}
+
+/// The subject a stored edge whose words cannot be made now is said by (N-223): its stored
+/// words, quoted whole, with the mark of a removed owner inside the quotation, where the words
+/// it is held by carry it.
+fn saved_as(text: &str) -> String {
+    if text.is_empty() { "The edge saved with no description (owner removed)".into() } else { format!("The edge saved as \"{text} (owner removed)\"") }
+}
+
+/// Review AL's third read, finding 3, and the ruling (N-223): stored text of unknown form is
+/// quoted, never dressed. Words made now get their start from what the edge is; words that
+/// cannot be made now (an owner gone, recorded nowhere) are the stored text, said whole inside
+/// a frame true of any text: `The edge saved as "..."`, the mark "(owner removed)" inside the
+/// quotation, as the words held for the pick carry it.
+///
+/// The reviewer's real old files, written at 0a38d5c1 (format 13, before removed owners were
+/// recorded): an 80 x 20 x 80 block with a through Hole of 40 mm and a 1 mm Chamfer on the
+/// Hole's rim at the top; `old-before.solid` as saved (the block less the bore, 128000 - 8000
+/// pi, less the bevel, 0.5 x 2 pi (20 + 1/3)); `old-after.solid` saved after the Hole was
+/// released, so the Chamfer's edge is gone (128000, the Chamfer failing and passing the block
+/// on): the notice and Edges' status, each whole. Then names made by hand on the old file, the
+/// Hole's id with no owner recorded, whose stored text begins "the edge between", "edge at",
+/// "The edge", is a row's name, or is nothing: Edges' status for each lost, and the row's
+/// notice for each found with an end elsewhere. Before, a two-row name was said "The {text}":
+/// "The the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone".
+#[test]
+fn stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges() {
+    use std::f64::consts::PI;
+    let mut faults = vec![];
+    // The old files.
+    let before = fixture("old-before.solid");
+    let b = built(&before);
+    let bevel = 0.5 * 2. * PI * (20. + 1. / 3.);
+    if !b.failing.is_empty() || (b.volumes[0] - (128000. - 8000. * PI - bevel)).abs() > 1e-3 || (b.volumes[0] - 102803.380).abs() > 1e-3 {
+        faults.push(format!("old-before: {b:?}"));
+    }
+    let d = fixture("old-after.solid");
+    let b = built(&d);
+    let text = "the edge between the top of Box 1 and the wall of Hole 1";
+    let notice = vec![("Chamfer 1".to_owned(), format!("Chamfer 1: {text} (owner removed) is gone. The saved pick needs a replacement."))];
+    if b.failing != notice || (b.volumes[0] - 128000.).abs() > 1e-3 { faults.push(format!("old-after: {b:?}, not {notice:?}")); }
+    let f = by_name(&d, "Chamfer 1");
+    let edges = d.finish_edges(f).unwrap();
+    let input = history(&d).rows[&edges.input].mesh.clone().unwrap();
+    let found = input.stored_edges(&edges.points, &edges.names, edges.input_pose);
+    let lost: Vec<String> = found.iter().zip(edges.names.iter().zip(&edges.points)).filter_map(|(f, (n, p))| match f {
+        solid_engine::StoredEdge::Lost(why) => Some(lost_sentence(&d, n.as_ref(), *p, &why.words())),
+        _ => None,
+    }).collect();
+    let status = status_of("old-after: Edges", &edges, 1, &lost);
+    let expected = format!("Chamfer 1: 1 edge, 1 lost. {} is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies", saved_as(text));
+    if status != expected { faults.push(format!("old-after: Edges says {status:?}, not {expected:?}")); }
+    // Names made by hand.
+    let face = |item: u64, role: &str| solid_engine::SurfaceName { item, role: role.into(), curve: None, parents: vec![] };
+    for text in ["the edge between the top of Box 1 and the wall of Hole 1", "edge at Box 1 top / Hole 1 wall", "The edge", "Box 1", ""] {
+        let name = PickName::new(vec![face(1, "top"), face(2, "wall")], text.into());
+        let lost = lost_sentence(&d, Some(&name), [0.; 3], "is gone");
+        let expected = format!("{} is gone", saved_as(text));
+        if lost != expected { faults.push(format!("{text:?}: lost, {lost:?}, not {expected:?}")); }
+        let end = solid_engine::UnheldEnd { owner: f, name, missing: vec![face(1, "top")], gone: vec![], length: 10., edge: Some(0) };
+        let said = notice_of(&format!("{text:?}: the notice"), &d, &[end]).sentences;
+        let expected = vec![format!("{} no longer ends at the top of Box 1 where it was picked; it is bevelled from end to end, 10 mm", saved_as(text))];
+        if said != expected { faults.push(format!("{text:?}: the notice {said:?}, not {expected:?}")); }
+    }
+    eprintln!("old-after: {:?}; {status:?}", b.failing);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+// ------------------------------------------------- a whole name beside a piece (N-259)
+
+/// Where the first line of a sketch's reference (the whole top front edge, saved without
+/// ends) beside a second reference of the same sketch on one piece of it ends up.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Beside { Nearer, Far, Tie, Farther, ThreeOneHeld, ThreeTwoHeld }
+
+/// The root rule of N-243 withdrawn (review AL's sixth read, N-259): a reference saved without
+/// ends beside another reference of the same row on one of its pieces is, as on the v0.34.3
+/// tag, not taken for the piece the other holds: the matcher is shared, and a sketch's caller
+/// breaks a tie by the nearest middle, so without that rule the whole name lands on the piece
+/// the other reference holds (`pp-far`: 540 on the tag, 2700 without). Generated from the
+/// matcher's callers that pass the row's other references, here the sketch's two (a sketch on
+/// the part's face, through `project_sketch`; a sketch on a free plane, through
+/// `prepare_plane_projection`; both by `find_edge_ends`) by the states. Built by the model as
+/// review AL built them (`pieceplane.rs`; no name is edited): a 100 x 40 x 20 block cut by a
+/// circle of radius 5 at (10, 0); the whole top front edge converted as Line 5 of Sketch 3 (on
+/// the top face, or on a plane at z 40), a 12 mm wide rectangle whose width is Equal to it,
+/// extruded 3 mm (Extrude 3); the circle moved to (10, -20), splitting the edge, and the right
+/// piece (15 to 50) converted too, held by its own ends. Then the states:
+/// - the held piece the nearer to the first line's stored middle (x 0): the circle moved to
+///   x -10, the first line the left piece, 35 x 12 x 3 = 1260 mm3; to x -30, 15 x 12 x 3 = 540;
+/// - the exact tie: x 0, the left piece, 45 x 12 x 3 = 1620;
+/// - the held piece the farther (the control): x 10, the left piece, 55 x 12 x 3 = 1980;
+/// - three pieces, one held: the circle at x -20 and a second at x -35; of the two not held
+///   (-50 to -40, -30 to -25) the nearer, 5 x 12 x 3 = 180;
+/// - three pieces, two held: a second circle at x -30 and the left piece (-50 to -35) converted
+///   as a third line, then the first circle moved to x 35 and the second to x 20; the one not
+///   held, 25 to 30, 5 x 12 x 3 = 180 (the nearest to x 0 is the held piece -50 to 15).
+#[test]
+fn a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag() {
+    use solid_engine::{Engine, ProjectedCurve};
+    let mut faults = vec![];
+    let mut cells = 0;
+    for on_face in [true, false] {
+        for (state, by_hand) in [(Beside::Nearer, 1260.), (Beside::Far, 540.), (Beside::Tie, 1620.), (Beside::Farther, 1980.),
+            (Beside::ThreeOneHeld, 180.), (Beside::ThreeTwoHeld, 180.)] {
+            let cell = format!("{}, {state:?}", if on_face { "on the face" } else { "on a free plane" });
+            let mut d = Document::new();
+            let mut engine = MeshEngine::new();
+            let s = d.add_sketch(Plane::Xy);
+            d.sketch_add(s, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+            let b = d.extrude(s, 20.).unwrap();
+            let c = d.add_sketch(Plane::Xy);
+            d.sketch_add(c, Outline::Circle { center: [10., 0.], radius: 5. }).unwrap();
+            let tool = d.extrude(c, 40.).unwrap();
+            let cut = d.combine(CombineMode::Cut, &[b, tool]).unwrap();
+            let top = engine.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+            let face = top.face_at([0., 10., 20.], [0., 0., 1.]).unwrap() as usize;
+            let (name, grid, plane) = top.sketch_support(face).unwrap();
+            let frame = top.resolve_sketch_plane(&name, &grid, plane).unwrap();
+            let sk = if on_face {
+                let id = d.add_sketch(plane);
+                d.attach_sketch(id, cut, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
+                id
+            } else { d.add_sketch_placed(Plane::Xy, [0., 0., 40.], [0.; 3]).unwrap() };
+            d.sketch_add(sk, Outline::Rect { center: [0., 0.], size: [100., 12.] }).unwrap();
+            // The piece of the top front edge from `from` to `to` (in x), as the sketch projects it.
+            let convert = |d: &mut Document, from: f64, to: f64| {
+                let edges = if on_face {
+                    MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap().project_edges(&name, frame).unwrap()
+                } else {
+                    MeshEngine::new().build(&d.sketch_projection_query(sk, &[cut], &Default::default(), &Default::default()).unwrap()).unwrap().sketch_edges.to_vec()
+                };
+                let e = edges.iter().find(|e| e.unique && e.name.faces.len() == 2 && e.name.faces.iter().any(|f| f.role == "top")
+                    && matches!(e.curve, Some(ProjectedCurve::Line { a, b }) if (a[1] + 20.).abs() < 1e-5 && (b[1] + 20.).abs() < 1e-5
+                        && (a[0].min(b[0]) - from).abs() < 1e-5 && (a[0].max(b[0]) - to).abs() < 1e-5))
+                    .unwrap_or_else(|| panic!("no piece of the top front edge from {from} to {to}")).clone();
+                d.edit_on_part(sk, None, |d| d.convert_edges(sk, &[e], true)).unwrap()[0]
+            };
+            let first = convert(&mut d, -50., 50.);
+            d.edit_on_part(sk, None, |d| d.sketch_constrain_many(sk, &[Constraint::Equal(1, first), Constraint::Length(2, 12.)])).unwrap();
+            let Curve::Circle { center, .. } = crv(&geometry(&d, c), circle_at(&d, c, 10.)) else { panic!() };
+            let fe = d.extrude(sk, 3.).unwrap();
+            d.sketch_move_point(c, center, [10., -20.]).unwrap();
+            let second = convert(&mut d, 15., 50.);
+            if first == second { faults.push(format!("{cell}: one line")); }
+            match state {
+                Beside::Nearer => d.sketch_move_point(c, center, [-10., -20.]).unwrap(),
+                Beside::Far => d.sketch_move_point(c, center, [-30., -20.]).unwrap(),
+                Beside::Tie => d.sketch_move_point(c, center, [0., -20.]).unwrap(),
+                Beside::Farther => {}
+                Beside::ThreeOneHeld => {
+                    d.sketch_move_point(c, center, [-20., -20.]).unwrap();
+                    d.sketch_add(c, Outline::Circle { center: [-35., -20.], radius: 5. }).unwrap();
+                }
+                Beside::ThreeTwoHeld => {
+                    d.sketch_add(c, Outline::Circle { center: [-30., -20.], radius: 5. }).unwrap();
+                    convert(&mut d, -50., -35.);
+                    let Curve::Circle { center: other, .. } = crv(&geometry(&d, c), circle_at(&d, c, -30.)) else { panic!() };
+                    d.sketch_move_point(c, center, [35., -20.]).unwrap();
+                    d.sketch_move_point(c, other, [20., -20.]).unwrap();
+                }
+            }
+            match MeshEngine::new().build(&d.tagged_solid_of(fe).unwrap()) {
+                Ok(m) if (m.volume - by_hand).abs() > 1e-6 => faults.push(format!("{cell}: Extrude 3 is {} mm3, by hand {by_hand}", m.volume)),
+                Ok(_) => {}
+                Err(e) => faults.push(format!("{cell}: Extrude 3 fails: {}", message_of(&cell, &e))),
+            }
+            let b = built(&d);
+            if !b.failing.is_empty() { faults.push(format!("{cell}: {:?}", b.failing)); }
+            eprintln!("{cell}: {:?}", b.volumes);
+            cells += 1;
+        }
+    }
+    assert_eq!(cells, 12);
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }

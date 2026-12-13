@@ -195,3 +195,48 @@ fn the_bushings_fillet_goes_alone_and_its_receipt_stays_when_the_part_is_built_a
     crate::tests::status::receipt("Removed Fillet 1", &settled);
     assert_eq!(settled, "Removed Fillet 1. Cut 1: The cut removes no material");
 }
+
+/// The ruling on review AL's third read (N-223): a rolled-back row is live. A cylinder of
+/// radius 20 and height 20 with two notches at its top rim (Box 1 cut on +X by Cut 1, Box 2 on
+/// +Z by Cut 2) and a 1 mm Chamfer on the piece of the rim between them, named from the build;
+/// the bar rolled back to Cut 2 (Cut 2 and Chamfer 1 rolled back). Delete on Cut 1 names the
+/// Chamfer: Cut 2 still splits the rim when the bar rolls forward, so "only" would leave it
+/// failed. "Delete 3" takes Cut 1, Box 1 and Chamfer 1; rolled forward, the part is the
+/// cylinder less one notch, 8000 pi - 3 (3 sqrt 391 + 400 asin 0.15 - 102) = 25080.096.
+#[test]
+fn a_rolled_back_divider_is_live_and_delete_names_the_chamfer_it_splits() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let d = &mut app.s.doc;
+    let stock = d.add(ShapeKind::Cylinder);
+    d.set_shape(stock, solid_model::Shape::Cylinder { radius: 20., height: 20. });
+    d.set_position(stock, [0.; 3]);
+    let mut body = stock;
+    let mut cuts = vec![];
+    for at in [[20., 10., 0.], [0., 10., 20.]] {
+        let tool = d.add(ShapeKind::Box);
+        d.set_shape(tool, solid_model::Shape::Box { width: 6., height: 6., depth: 6. });
+        d.set_position(tool, at);
+        body = d.combine(CombineMode::Cut, &[body, tool]).unwrap();
+        cuts.push(body);
+    }
+    let at = [200f64.sqrt(), 10., 200f64.sqrt()];
+    let mesh = solid_engine::MeshEngine::new().build(&d.tagged_solid_of(body).unwrap()).unwrap();
+    let name = mesh.edge_name(mesh.edge_at(at).unwrap() as usize).unwrap();
+    let chamfer = d.chamfer(body, 1., vec![at]).unwrap();
+    d.set_pick_names(chamfer, vec![Some(name)]);
+    app.s.set_input_rows(vec![cuts[1]]);
+    app.command(&mut cx, Command::RollBack);
+    assert_eq!(app.s.rollback, Some(cuts[1]));
+    app.s.set_input_rows(vec![cuts[0]]);
+    app.command(&mut cx, Command::Delete);
+    assert_eq!(app.ui.label(&cx, ids!(delete_question)).text(), "Delete Cut 1 and what is built on it: Chamfer 1? Box 1 goes with them");
+    assert_eq!(app.ui.button(&cx, ids!(delete_confirm)).text(), "Delete 3");
+    choose(&mut app, &mut cx, ids!(delete_confirm));
+    assert!(app.s.doc.item(chamfer).is_none() && app.s.doc.item(cuts[0]).is_none() && app.s.doc.item(cuts[1]).is_some());
+    app.command(&mut cx, Command::RollForward);
+    let root = app.s.doc.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+    let volume = solid_engine::MeshEngine::new().build(&app.s.doc.tagged_solid_of(root).unwrap()).unwrap().volume;
+    let by_hand = std::f64::consts::PI * 8000. - 3. * (3. * 391f64.sqrt() + 400. * 0.15f64.asin() - 102.);
+    assert!((volume - by_hand).abs() < 1e-3 && (volume - 25080.096).abs() < 1e-3, "{volume}, by hand {by_hand}");
+}

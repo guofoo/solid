@@ -30,7 +30,13 @@ impl Bindings {
             };
         };
         let mut edges = mesh.project_edges(&on.name, local)?;
-        // Its lines found with an end they were picked at no longer at them (N-162), once a build.
+        // Its lines found with an end they were picked at no longer at them (N-162), once a
+        // build. Their edges are indices into this projection's list; a sketch is projected
+        // again in one build only where its support's recipe appears twice in it (a body that
+        // is both a later row's stock and a later sketch's support), the same subtree on the
+        // same plane, so the same list (N-238, N-259: over the model's `refgone` tests and the
+        // app's `edge_edit::` tests, three records added again by a repeated projection, all
+        // equal to the records kept).
         if let Some(refs) = &on.references {
             for end in refs.unheld_ends(&edges, on.id) {
                 if !self.unheld_ends.iter().any(|u| u.owner == end.owner && u.name == end.name) { self.unheld_ends.push(end); }
