@@ -1,7 +1,8 @@
 # `smalls2`, round 4: the message to the engineer (Opus), 2026-12-13
 
 Written at 06:39 after review AS's second read of `f631ccb7` (not clean). Decision N-283.
-Sent when the engineer's whole runs on that head have ended and it has handed them back.
+Sent at 09:40, when the engineer's whole runs on that head had ended and it had handed them
+back (`smalls2-handback-opus-6.md`), with section 6 added and item 1 marked as done.
 
 ---
 
@@ -25,6 +26,11 @@ what is clean now. This round is for the next one, so it is done properly and no
 whole crate is run at its end.
 
 ## 1. Four tests are red on the merged head
+
+**Done by you in `40aa2f87`, before this message reached you (your hand-back of 09:38): both
+halves, as ruled below.** What is left of this item: the search in its first paragraph's
+last sentence, and one line in your hand-back that the table's volumes are the same to the
+digit before and after your four cells. The text below is kept as it was written.
 
 Your own whole run says it (`merged/app.txt`: 1,215 passed, 4 failed): four cells of
 `refresh::tests::seed_off` expect "... until Hole 1 is enabled" and the panel now ends the
@@ -119,8 +125,9 @@ rows in the hand-back (the reviewer's `ground.swift` measures them).
   `sketch_ui.rs`, `deferred_input.rs`, `commands.rs`, `tests/status.rs` and three files of
   the engine and the model merge by themselves, which says nothing about what they mean
   together: `heldcue1` adds `cue_status(cx, text, view)` to `refresh.rs`, beside your
-  `fit_status`. The model's `refgone` table, which your run found red in 4 of 96 cells, is
-  changed by `refgone2`: run it on the merged head before you touch it.
+  `fit_status`. The model's `refgone` table, of which you re-recorded four cells in
+  `40aa2f87`, is changed by `refgone2` as well: after the merge the record is `main`'s with
+  your four cells in it, and the table is run on the merged head before anything else.
 - **A row's failure is said twice after Return in Edges** (the fifteenth by-hand session,
   confirmed by review AV on this build and on the tag; decision N-290). The part:
   /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/by-hand-15-parts/s9-lostplus4.solid.unchecked

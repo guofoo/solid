@@ -1,0 +1,119 @@
+refsay1, stage 1: the inventory, the causes and the proposal in full (branch refsay1)
+The table itself: crates/model/tests/refsay.rs and crates/model/tests/refsay/cells.txt
+
+1. HOW THE LIST OF KINDS WAS MADE
+From the model: every stored edge reference is an entry of Item::pick_names with two faces
+(crates/model/src/document.rs:112); which entries are edges depends on the row's Kind
+(document.rs:64-86): Fillet/Chamfer (one name per point of `edges`), Hole (entries 1 and 2:
+the two edge distances, finish.rs:326), Pattern LinearEdge / LinearGrid{axis: None} /
+CircularPick (entry 0, patterns.rs:485-530), Sketch (entries 1.. by part_curves,
+sketch/references.rs; a free-plane source in projected_sources). Reference planes take faces
+only (planes.rs:80), Mirror and LinearCylinder faces, Shell and Up to Face faces; sketch ties
+(sketch/ties.rs) are not stored. From the engine: every caller of edge_match::find /
+find_pieces (grep): bindings.rs:188 (index), part_reference.rs:585 (boundary_line),
+part_reference/solve.rs:409 (find_edge_ends); and every caller of index (index_of_edge*,
+build_edge_index, named_edge_index): bindings.rs:1016 (finish), :820 and :865
+(DeferredRepeat), edge_set.rs (Edges), repeat.rs:525 and legacy_picks.rs:33 (reads only).
+The two lists meet in seven kinds.
+
+kind              stored            found again by                       one rule  unheld collected
+Fillet pick       pick_names[i]     finish -> require_finish_edge         yes       yes (bindings.rs:1018)
+Chamfer pick      the same          the same                              yes       yes
+Hole edge dist.   pick_names[1..2]  finish -> hole_between_edges ->       yes       no
+                                    boundary_line (part_reference.rs:580)
+Linear direction  pick_names[0]     DeferredRepeat AlongEdge/GridAlong-   yes       no
+                                    Edge -> build_edge_index
+Circular axis     pick_names[0]     DeferredRepeat AboutPick ->           yes       no
+                                    build_edge_index
+Sketch on face    pick_names[k]     project_sketch -> unheld_ends,        yes       yes (bindings/sketch.rs:41)
+                                    find_edge_ends
+Sketch, free pl.  pick_names[k] +   prepare_plane_projection ->           yes       no
+                  projected_sources use_projected_edges -> find_edge_ends
+Not an edge kind: a sketch's corner (corner_first) and a face seen edge-on are read by their
+own stored ends (solve.rs:433), not by the rule.
+
+Where a record travels to reach the row's notice: Bindings.unheld_ends -> Mesh.unheld_ends
+(mesh_engine.rs:392) -> app State::unheld_notice (app/src/patterns.rs:720: the row's body,
+or for a sketch any body built on it) -> Document::unheld_words -> unheld_end_words
+(finish_edges.rs:363), which says nothing for a row that is not a Fillet, a Chamfer or a
+sketch (:369) -> the row's caption ("ends elsewhere" / "end face gone"), the panel and the
+status (words + the door, patterns.rs:742).
+
+2. THE TABLE (49 cells; see cells.txt for every word)
+said 36, silent and a number moved 7, silent and the same number 6. Plus review AL's
+driven-0 (Extrude 5 11700 -> 18000, hand 18000) and loft-start (Chamfer 1 78228.771 ->
+76450, hand 76450): both silent and a number moved.
+Silent and a number moved:
+- Fillet, end face without a name: round 9.657 -> 21.460 mm3 (hand 100 (1 - pi/4) = 21.460)
+- Chamfer, the same: bevel 22.500 -> 50.000 (hand 100/2)
+- Sketch on the face, split picked whole: extrusion 3600 -> 1980 (hand 55 x 36: the nearer
+  piece, N-135 step 5)
+- Sketch on the face, end face without a name: 1620 -> 3600 (hand 100 x 36)
+- Sketch on a free plane, longer: 1620 -> 3600 (hand 100 x 36)
+- Sketch on a free plane, split picked whole: 3600 -> 1980 (hand 55 x 36)
+- Sketch on a free plane, end face without a name: 1620 -> 3600
+Silent and the same number: Hole, Linear and Circular Pattern, each for longer and for the
+end face without a name (the bores at (-30, -8), the pattern's bores 8 mm apart along x, the
+copy's box (-50,-20,0)..(50,20,60) unchanged).
+Said: every kind refuses shorter (an end clipped), split of a piece, merged again and gone;
+Fillet, Chamfer, Hole and the patterns refuse a split of a whole edge ("has split"); the
+Fillet, the Chamfer and the face sketch say "longer" in a notice. A Hole's gone edge reads
+"is missing from the part" where every other kind says "is gone" (part_reference.rs:593).
+
+3. THE FOUR WORDINGS (the fifth, the sentence said twice after Return, is smalls2's)
+(a) edge_match.rs:230-233: a candidate is kept only if every telling end (a face still made,
+    not the edge's own) stands at it; both pieces of a piece cut again lack one, so none is
+    kept and the answer is Changed before the split step (:259) is reached. "Has split" is
+    answered only when several candidates survive: a name with no ends (an edge picked whole)
+    or with silent ends. The table: "split, a piece cut again" is "has changed its ends" for
+    all seven kinds, "split, picked whole" is "has split".
+(b) app/src/edge_edit.rs:607-611: a click takes a lost pick's place only where the edge is
+    one of its pieces, and pieces exist only for LostAs::Split (edge_match.rs:202 returns
+    them only for Split; bindings.rs:196 gives Changed none); so the click falls to Added
+    (:616) and the lost pick stays until Take Away Lost.
+(c) crates/engine/src/pick_words.rs:81-82: an edge between two faces of one row is worded by
+    those two faces only; the ends that tell its pieces apart are never in the words
+    (piece_beside serves only a one-face name, :75-78). The receipt "Took away {what}"
+    (finish_edges.rs:239) takes those words (edge_edit.rs:606).
+(d) crates/engine/src/names.rs:55-56: a copy's number is its instance slot + 1 for every
+    repeat (the seed counted as copy 1, as a pattern counts bodies in all); a Mirror's one
+    copy is slot 1, so "copy 2 of Mirror 1" (printed at pick_words.rs:104).
+
+4. THE PROPOSAL (smallest first)
+Step 1, free-plane sketch (driven-0, 3 cells): OnPlane gains the sketch's id (face_plane.rs:81,
+set where the model builds it, crates/model/src/document/projection.rs);
+prepare_plane_projection calls refs.unheld_ends(&edges, on.id) on the combined list before
+use_projected_edges, as project_sketch does (bindings/sketch.rs:40-44). The records reach the
+notice by the sketch path that exists. Sentences: the face sketch's, unchanged ("The edge ...
+no longer ends at ... where it was picked; the edge is 100 mm now", caption "ends
+elsewhere", door "Edit Sketch, click its line, press Replace Reference ..."). Files:
+crates/engine/src/face_plane.rs, bindings/sketch.rs, crates/model/src/document/projection.rs
+(or where OnPlane is made), and the table.
+Step 2, a sketch's whole edge that has split, followed by the nearer piece (2 cells): find_with
+says when it chose by `near` (edge_match.rs:250-256), e.g. a flag in its answer, and
+ReferenceSketch::unheld_ends makes a record of a third kind; a new sentence is needed: "The
+edge ... has split; the line follows the piece nearer where it was, 55 mm now." Files:
+edge_match.rs, part_reference/solve.rs, edge_set.rs (UnheldEnd), model finish_edges.rs
+(EndSentence), app patterns.rs (caption, e.g. "split").
+Step 3, Hole edge distances and the patterns (6 cells, the number does not move): boundary_line
+returns edge_match::unheld (or uses index_of_edge_ends) and hole_between_edges hands it to
+Bindings::finish, which already carries `unheld` per row; DeferredRepeat uses
+index_of_edge_ends and pushes with `owner`. unheld_end_words (finish_edges.rs:365-369) gains
+Hole and Pattern with the length tail ("the edge is 100 mm now"; the existing sentence
+unchanged), and patterns.rs:742 a door for each ("Pick two edges again to keep it as it is
+now" / "pick the edge again"). Since nothing moves, the architect may prefer to leave these
+silent; that is a ruling, not a fault.
+Cannot be said (stays listed): the end face without a name (7 cells; and loft-start). A
+Loft's side faces carry no name (exact/names.rs takes only a Loft's caps), so the stored end
+holds no face and edge_match::unheld has nothing to stand on (it skips an end with no told
+face, edge_match.rs:289). Saying it needs names for a Loft's sides (naming, not this piece).
+The wordings: (a) and (b) are one repair: when every candidate is spoken against but two or
+more lie between the stored ends' places (or the edge is spoken against only by a face that
+now stands between pieces), answer Split with those pieces, so the click law of N-275 applies
+unchanged; (c) words a piece by the face at one of its ends (as piece_beside does for faces:
+"Extrude 1 edge (Line 2 / end), the piece beside Cut 1"); (d) numbers a Mirror's copy as
+"the mirror copy of Mirror 1" or numbers copies from 1 without the seed (a vocabulary
+ruling). Files for these: edge_match.rs, pick_words.rs, names.rs; app untouched but its
+tables re-recorded.
+Through the interface: every step is in crates/engine and crates/model; app reads strings
+only. Nothing under vendor/.
