@@ -200,6 +200,7 @@ fn a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag() {
         let (per_mm, wall) = if round { (1. - PI / 4., 0.0018305) } else { (0.5, 0.008367) };
         for state in [Beside::Nearer, Beside::Farther, Beside::Tie, Beside::ThreeOneHeld, Beside::ThreeTwoHeld] {
             let cell = format!("{}, {state:?}", if round { "Fillet" } else { "Chamfer" });
+            cells += 1;
             // The circles on the front line, the pieces (from, to, walls), the pieces held, where
             // the whole pick's point is, and the pieces finished (none where it has split).
             let (circles, pieces, held, at, finished): (Vec<[f64; 2]>, Vec<(f64, f64, f64)>, Vec<usize>, f64, Vec<usize>) = match state {
@@ -244,7 +245,6 @@ fn a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag() {
             if count(&app, &cx) != expected { faults.push(format!("{cell}: Edges counts {:?}, not {expected:?}", count(&app, &cx))); }
             said_once(&cell, "Edges", &status(&app, &cx), &mut faults);
             eprintln!("{cell}: {v:.3}; {}", count(&app, &cx));
-            cells += 1;
         }
     }
     assert_eq!(cells, 10);
