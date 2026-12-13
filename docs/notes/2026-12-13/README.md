@@ -120,3 +120,16 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
   `refgone2` (Codex); `smalls2` round 3, review AT's second read (Opus); the architect's run
   of `testtime1`.
+
+## State at 02:59 by the clock: `testtime1` merged into `main` (N-274)
+
+- **`testtime1`:** the architect's run on `c2ba64c4` (the app's tests outside the three
+  status modules: 1,109 passed, none failed, 4 ignored; 891.54 / 4,311.54 / 196.45 s; the
+  log is kept as `testtime1-app-run-by-the-architect.txt`). Merged into `main` as
+  `8407e065`, with a changelog piece and a sentence in the architecture file. Its third
+  stage (N-260's seven conditions, with review AU's additions in N-274) is **not yet
+  briefed**: it waits for a place (the Codex engineer's session, `.worktrees/v018`).
+- **`closework1`:** round 4 started at 02:58 (Codex, `.worktrees/fixhist`).
+- **Running (five):** review AQ's second read of `port1`, review AL's eighth read of
+  `refgone2`, `closework1` round 4 (Codex); `smalls2` round 3, review AT's second read of
+  `seed1` (Opus).

@@ -51,6 +51,24 @@ One entry per version: what a user can now do, and what is known not to work yet
   with “the constraints cannot all hold”, even with Tangent added by hand
   to a three-point arc.
 
+**The tests cost less** (testtime1, decisions N-206, N-260, N-273)
+
+- Nothing a designer sees changes: the program built for use is the same code, and differs
+  from the one before only in the line numbers of its panic messages.
+- The app's tests have no event loop, and each one polled for its workers' answers on a
+  spinning thread. A test now waits for a worker's notice, up to the number of seconds in
+  `tools/gate/hang-seconds`, and names what it waited for if that runs out. The three
+  tables of the status bar take about 13,300 seconds of CPU where they took 32,987, with
+  the same 70 tests; the faults of the record put back fail the same cells with the same
+  counts both ways.
+- Known: the instrument that measured this (`--features testtime`) is built by nothing and
+  needs an unstable hook of the standard library; three of the status tables' rule-out
+  switches and the notices oracle's two have not been run since the change; no cell of
+  the table of orders holds the answer taken out of turn that v0.34.2 repaired; one
+  record of the long-build cells depends on the machine's load (Hole 29 runs out of CPU
+  time on a busy machine and gives its real reason on a quiet one; the test passes both
+  ways).
+
 ## v0.34.3: repairs (2026-12-12)
 
 The repairs that missed v0.34.2's cut: first the tenth by-hand session's worst finding, a
