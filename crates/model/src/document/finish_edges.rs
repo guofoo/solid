@@ -32,15 +32,6 @@ impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
 
-    /// Which edge this is, in words: its lasting name's, or the point it passes through. A name
-    /// [`Document::finish_edges`] leaves with no text was saved with none and cannot be said now.
-    pub fn edge_words(name: Option<&PickName>, point: P3) -> String {
-        name.map_or_else(|| format!("the edge through {}, {}, {}", point[0], point[1], point[2]), |n| match n.description.as_str() {
-            "" => "the edge saved with no description (owner removed)".into(),
-            words => words.to_owned(),
-        })
-    }
-
     /// The panel's line for the feature as stored: "2 edges", or "every edge".
     pub fn stored_count(&self) -> String {
         if self.every { "every edge".into() } else { edges(self.points.len()) }
@@ -165,18 +156,28 @@ impl Document {
     /// words the engine makes "edge at Extrude 1 top / Extrude 3 Circle 1", is "The edge at
     /// ..."; a corner, "The edge the corner where ... meet". Words that cannot be made now (an
     /// owner gone and recorded nowhere, as files written before removed owners were recorded)
-    /// leave only the text stored with the pick, of no known form: it is said whole, quoted,
-    /// "The edge saved as "...""; the mark "(owner removed)" that the words held for such a pick
-    /// carry stays inside the quotation, always (`PickName::saved_words` adds it once), and a
-    /// pick stored with no words says so. An edge stored without a name, by the point it passes
-    /// through.
+    /// leave only the text stored with the pick, of no known form: its visible text is said
+    /// whole, quoted, "The edge saved as "...""; the mark "(owner removed)" stays inside the
+    /// quotation, once, where an owner is removed; a pick stored with no visible text says so
+    /// ([`SavedPick::subject`]). An edge stored without a name, by the point it passes through.
     pub(crate) fn edge_subject(&self, name: Option<&PickName>, point: P3) -> String {
         let Some(n) = name else { return format!("The edge through {}, {}, {}", point[0], point[1], point[2]) };
         match self.pick_words_now(n) {
             Some(words) if n.corner_first().is_none() && matches!(n.faces.as_slice(), [a, b] if a.item != b.item) => format!("The {words}"),
             Some(words) => format!("The edge {words}"),
-            None if n.description.is_empty() => "The edge saved with no description (owner removed)".into(),
-            None => format!("The edge saved as \"{}\"", self.pick_description(n)),
+            None => self.saved_pick(n).subject(),
+        }
+    }
+
+    /// Which edge this is, in words, for Edges' slots and its receipts: its lasting name's,
+    /// made now or as the engine made it on the body; a saved pick whose words cannot be made
+    /// now, from what was saved with it ([`Document::saved_pick`]); an edge without a name, by
+    /// the point it passes through.
+    pub fn edge_words(&self, name: Option<&PickName>, point: P3) -> String {
+        match name {
+            None => format!("the edge through {}, {}, {}", point[0], point[1], point[2]),
+            Some(n) if self.pick_words_now(n).is_some() => n.description.clone(),
+            Some(n) => self.saved_pick(n).words(),
         }
     }
 
@@ -198,12 +199,10 @@ impl Document {
         let input = self.inputs_of(id).first().copied()?;
         let mut names = item.pick_names.clone();
         names.resize(points.len(), None);
-        // What was saved is tested for emptiness before anything is added to it: a pick saved
-        // with no text whose words cannot be made now keeps it, and is said "The edge saved
-        // with no description (owner removed)" ([`Document::edge_subject`]; N-238).
+        // Each name says its words made now; one whose words cannot be made now keeps the text
+        // saved with it, as saved, and is said from it ([`Document::saved_pick`]; N-254).
         for name in names.iter_mut().flatten() {
-            if name.description.is_empty() && self.pick_words_now(name).is_none() { continue; }
-            self.describe_pick(name);
+            if let Some(words) = self.pick_words_now(name) { name.description = words; }
         }
         Some(FinishEdges {
             name: item.name.clone(), kind, every: points.is_empty(), points, names, input_name: input.name.clone(),
@@ -236,15 +235,15 @@ impl Document {
     /// sentence begins with a capital letter. None for a row that is not a Fillet, a Chamfer or
     /// a sketch.
     ///
-    /// Said of one merged record of an edge ([`Document::unheld_words`] makes them).
-    pub(crate) fn unheld_end_words(&self, end: &solid_engine::UnheldEnd, built: bool) -> Option<String> {
-        let item = self.item(end.owner)?;
-        let length = millimetres(end.length);
-        let (done, now) = match &item.kind {
-            Kind::Fillet { .. } if built => (format!("it is rounded from end to end, {length} mm"), " now"),
-            Kind::Chamfer { .. } if built => (format!("it is bevelled from end to end, {length} mm"), " now"),
-            Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Sketch(_) => (format!("the edge is {length} mm now"), ""),
-            _ => return None,
+    /// Said of one merged record of an edge ([`Document::unheld_words`] makes them): its
+    /// sentences, each kept in parts so that one true of several edges can say how many.
+    pub(crate) fn unheld_end_words(&self, end: &solid_engine::UnheldEnd, built: bool) -> Vec<EndSentence> {
+        let Some(item) = self.item(end.owner) else { return vec![] };
+        let done = match &item.kind {
+            Kind::Fillet { .. } if built => Done::Rounded,
+            Kind::Chamfer { .. } if built => Done::Bevelled,
+            Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Sketch(_) => Done::Length,
+            _ => return vec![],
         };
         let faces = |missing: &[solid_engine::SurfaceName]| {
             let mut at: Vec<String> = missing.iter().map(|face| {
@@ -257,32 +256,117 @@ impl Document {
                 // A curve its sketch no longer has (deleted, or drawn again as a new curve) has
                 // no name to give: the face is said along a curve no longer in its sketch, as
                 // the face's curve and the sketch say (N-223).
-                one.saved_words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch")))
+                one.words(|f, saved| self.face_words(&one, f, saved, None, Some("a curve no longer in its sketch")))
+                    .unwrap_or_else(|| "a face that is no longer made".to_owned())
             }).collect();
             at.dedup();
             at
         };
         let subject = self.edge_subject(Some(&end.name), [0.; 3]);
+        let length = millimetres(end.length);
         let mut said = Vec::new();
         if !end.missing.is_empty() {
-            said.push(format!("{subject} no longer ends at {} where it was picked; {done}", faces(&end.missing).join(" and ")));
+            said.push(EndSentence { subject: subject.clone(), faces: faces(&end.missing), gone: false, done, length: length.clone() });
         }
         if !end.gone.is_empty() {
-            let at = faces(&end.gone);
-            let which = if at.len() == 1 { "that face is" } else { "those faces are" };
-            said.push(format!("{subject} ended at {} where it was picked, and {which} gone; {done}{now}", at.join(" and ")));
+            said.push(EndSentence { subject, faces: faces(&end.gone), gone: true, done, length });
         }
-        if said.is_empty() { return None; }
-        Some(said.join(". "))
+        said
+    }
+}
+
+/// What a saved pick holds that words made now cannot give ([`Document::saved_pick`]): its
+/// visible text, without a stored mark, and whether an owner of it is removed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SavedPick {
+    /// The text saved with the pick, trimmed, any "(owner removed)" at its end taken off.
+    pub text: String,
+    /// An owner of the pick is not in the document.
+    pub owner_removed: bool,
+    /// The pick is of an edge (or a corner), not of one face.
+    pub(crate) edge: bool,
+}
+
+impl SavedPick {
+    pub(crate) const MARK: &'static str = "(owner removed)";
+
+    fn mark(&self) -> &'static str { if self.owner_removed { " (owner removed)" } else { "" } }
+
+    fn none(&self) -> &'static str { if self.edge { "the edge saved with no description" } else { "the face saved with no description" } }
+
+    /// The pick in a sentence's middle: its visible text, or "the edge saved with no
+    /// description", then the mark once where an owner is removed.
+    pub fn words(&self) -> String {
+        if self.text.is_empty() { format!("{}{}", self.none(), self.mark()) } else { format!("{}{}", self.text, self.mark()) }
+    }
+
+    /// The pick at a sentence's start (N-223): its visible text quoted whole, with the mark
+    /// inside the quotation, `The edge saved as "Box 1 (owner removed)"`, or "The edge saved
+    /// with no description (owner removed)".
+    pub fn subject(&self) -> String {
+        if self.text.is_empty() {
+            let none = self.none();
+            format!("{}{}{}", none[..1].to_uppercase(), &none[1..], self.mark())
+        } else {
+            format!("The edge saved as \"{}{}\"", self.text, self.mark())
+        }
+    }
+}
+
+/// What is said to have been done along an edge found with an end it was picked at no longer
+/// at it: a built Fillet's round, a built Chamfer's bevel, or (a sketch's line, a row that has
+/// not built) only its length now.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Done { Rounded, Bevelled, Length }
+
+/// One sentence of [`Document::unheld_end_words`], in parts: the edge, the faces of its end,
+/// whether they are gone or the edge no longer ends at them, and what is done along it. Said of
+/// one edge, or of several whose sentence is the same, with the number inside it (N-254).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct EndSentence {
+    subject: String,
+    faces: Vec<String>,
+    gone: bool,
+    done: Done,
+    length: String,
+}
+
+impl EndSentence {
+    /// The sentence, true of `edges` edges (one or more): "{subject} no longer ends at F where
+    /// it was picked; it is rounded from end to end, 100 mm"; of three, "{subject} and 2 more
+    /// edges that read the same no longer end at F where they were picked; each is rounded from
+    /// end to end, 100 mm".
+    pub(crate) fn say(&self, edges: usize) -> String {
+        let (who, they, each) = match edges {
+            0 | 1 => (self.subject.clone(), "it was", "it is"),
+            2 => (format!("{} and 1 more edge that reads the same", self.subject), "they were", "each is"),
+            n => (format!("{} and {} more edges that read the same", self.subject, n - 1), "they were", "each is"),
+        };
+        let one = edges <= 1;
+        let length = &self.length;
+        let done = match self.done {
+            Done::Rounded => format!("{each} rounded from end to end, {length} mm{}", if self.gone { " now" } else { "" }),
+            Done::Bevelled => format!("{each} bevelled from end to end, {length} mm{}", if self.gone { " now" } else { "" }),
+            Done::Length if one => format!("the edge is {length} mm now"),
+            Done::Length => format!("each edge is {length} mm now"),
+        };
+        let at = self.faces.join(" and ");
+        if self.gone {
+            let which = if self.faces.len() == 1 { "that face is" } else { "those faces are" };
+            format!("{who} ended at {at} where {they} picked, and {which} gone; {done}")
+        } else {
+            let ends = if one { "ends" } else { "end" };
+            format!("{who} no longer {ends} at {at} where {they} picked; {done}")
+        }
     }
 }
 
 /// What a row says of its stored edges found with an end they were picked at no longer at
-/// them: each edge's sentences, and how many edges are of each kind.
+/// them: each distinct sentence once, and how many edges are of each kind.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct UnheldWords {
-    /// For each edge, in the order of its first stored pick, its sentences, joined; edges whose
-    /// words are the same are said once, with how many more they are true of.
+    /// Each distinct sentence, once, in the order of the first stored pick it is said of; one
+    /// true of more than one edge says how many inside itself (N-254).
     pub sentences: Vec<String>,
     /// Edges with an end whose face is still made (the row's caption "ends elsewhere").
     pub elsewhere: usize,
@@ -300,29 +384,28 @@ impl Document {
     /// the ruling N-223): the row's notice, its panel and Edges' status all say them from here.
     /// `ends` are the records of one row's stored picks; those found as one edge are merged into
     /// one record of the edge ([`solid_engine::UnheldEnd::merged`]), the faces it no longer ends
-    /// at and the gone faces each once, and that record is said ([`Document::unheld_end_words`]).
-    /// The counts are by edge. Two different edges whose words are the same, word for word
-    /// (two 45 mm pieces of one stored line, both cut off by a deleted curve), are said once,
-    /// followed by how many more edges they are true of: "... The same is true of 1 more edge
-    /// that reads the same" (N-238). The counts still count each of them.
+    /// at and the gone faces each once, and that record's sentences are made
+    /// ([`Document::unheld_end_words`]). What is said once is the sentence, not the edge
+    /// (review AL's fifth read, N-254): each distinct sentence is said once, with the edges it
+    /// is true of counted inside it ("... and 1 more edge that reads the same ..."), so no two
+    /// sentences of one notice are the same, whether two groups of alike edges stand on one
+    /// row or two edges share one sentence of two. The counts are by edge.
     pub fn unheld_words(&self, ends: &[solid_engine::UnheldEnd], built: bool) -> UnheldWords {
         let mut out = UnheldWords::default();
-        let mut alike: Vec<usize> = Vec::new();
+        let mut said: Vec<(EndSentence, String, usize)> = Vec::new();
         for record in solid_engine::UnheldEnd::merged(ends) {
-            let Some(words) = self.unheld_end_words(&record, built) else { continue };
+            let sentences = self.unheld_end_words(&record, built);
+            if sentences.is_empty() { continue; }
             if record.ends_elsewhere() { out.elsewhere += 1; } else { out.gone += 1; }
-            match out.sentences.iter().position(|s| *s == words) {
-                Some(i) => alike[i] += 1,
-                None => { out.sentences.push(words); alike.push(0); }
+            for sentence in sentences {
+                let one = sentence.say(1);
+                match said.iter_mut().find(|(_, s, _)| *s == one) {
+                    Some((_, _, edges)) => *edges += 1,
+                    None => said.push((sentence, one, 1)),
+                }
             }
         }
-        for (words, more) in out.sentences.iter_mut().zip(alike) {
-            match more {
-                0 => (),
-                1 => words.push_str(". The same is true of 1 more edge that reads the same"),
-                n => words.push_str(&format!(". The same is true of {n} more edges that read the same")),
-            }
-        }
+        out.sentences = said.iter().map(|(sentence, _, edges)| sentence.say(*edges)).collect();
         out
     }
 }

@@ -66,7 +66,17 @@ fn split_cell(cell: &str, round: bool, circles: &[[f64; 2]], pieces: &[(f64, f64
     match MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()) {
         Ok(part) => { faults.push(format!("{cell}: {row} builds before the click, {}", part.volume)); return; }
         Err(e) if !e.message.contains("has split") => { faults.push(format!("{cell}: {row} fails with {:?}", e.message)); return; }
-        Err(_) => {}
+        Err(e) => { app.s.accept_body(f, Err(e)); }
+    }
+    // The row's failure, and the status on selecting it, each under the guard (N-254).
+    said_once(cell, "the row's failure", &app.s.failure_text(f).unwrap_or_default(), faults);
+    let picked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        app.command(&mut cx, Command::Pick(Some(f), false));
+        status(&app, &cx)
+    }));
+    match picked {
+        Ok(selected) => said_once(cell, "the selection's status", &selected, faults),
+        Err(_) => faults.push(format!("{cell}: selected, the status repeats a sentence")),
     }
     let before = app.s.doc.to_json();
     let piece_at = |k: usize| { let (a, b, _) = pieces[k]; [(a + b) / 2., -20., 20.] };
@@ -74,15 +84,18 @@ fn split_cell(cell: &str, round: bool, circles: &[[f64; 2]], pieces: &[(f64, f64
     app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     let entered = status(&app, &cx);
+    said_once(cell, "Edges", &entered, faults);
     if !entered.contains(&format!("{row}: 1 edge, 1 lost. ")) || !entered.contains(" has split; it stays as saved until Take Away Lost takes it out") {
         faults.push(format!("{cell}: Edges says {entered:?}"));
     }
     let said = click(&mut app, &mut cx, cut, piece_at(clicked[0]));
+    said_once(cell, "the click's status", &said, faults);
     let expected = format!(". It takes the place of the edge that had split in {row}. {row}: 1 edge. Click an edge");
     if !said.starts_with("Picked: ") || !said.contains(&expected) { faults.push(format!("{cell}: the click says {said:?}, not {expected:?}")); }
     if count(&app, &cx) != "1 edge" { faults.push(format!("{cell}: counts {:?}", count(&app, &cx))); }
     if let Some(&k) = clicked.get(1) {
         let said = click(&mut app, &mut cx, cut, piece_at(k));
+        said_once(cell, "the second click's status", &said, faults);
         if !said.contains(&format!("Added to {row}. {row}: 2 edges. ")) { faults.push(format!("{cell}: the second click says {said:?}")); }
     }
     let lit = app.s.inputs().parts().len();

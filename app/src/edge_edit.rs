@@ -167,7 +167,7 @@ impl State {
         if self.doc.item(id).is_some_and(|item| item.suppressed) { return edges.suppressed(); }
         let stored: Vec<_> = edges.points.iter().zip(&edges.names).map(|(&point, name)| EdgeSlot {
             point, name: name.clone(),
-            words: solid_model::FinishEdges::edge_words(name.as_ref(), point),
+            words: self.doc.edge_words(name.as_ref(), point),
         }).collect();
         self.edge_edit = Some(EdgeEdit {
             id, submitted: false, every: edges.every, out: vec![false; stored.len()], stored,
@@ -220,7 +220,7 @@ impl State {
                     let end = name.as_ref().and_then(|n| mesh.unheld_end(n, &others))?;
                     unheld.push(solid_engine::UnheldEnd { owner: edit.id, edge: Some(e as usize), ..end });
                     let (point, name) = mesh.finish_edge(e, near, edges.input_pose)?;
-                    Some(EdgeSlot { words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name })
+                    Some(EdgeSlot { words: self.doc.edge_words(name.as_ref(), point), point, name })
                 });
                 renew.push(now);
             }
@@ -339,7 +339,7 @@ impl State {
         let picked = self.inputs().parts().iter().any(|p| p.body == hit.body && p.part == hit.part);
         let edit = self.edge_edit.as_mut().unwrap();
         let slot_of = |e: u32, near: P3| mesh.finish_edge(e, near, edges.input_pose).map(|(point, name)| EdgeSlot {
-            words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name,
+            words: self.doc.edge_words(name.as_ref(), point), point, name,
         });
         if picked {
             if count <= 1 { return edges.last_edge(); }

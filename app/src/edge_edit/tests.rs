@@ -1501,6 +1501,15 @@ fn circle_of(doc: &solid_model::Document, s2: ItemId, at: [f64; 2]) -> (u32, u32
     }).unwrap()
 }
 
+/// The guard that no sentence of one place stands twice (review AL's fifth read, N-254), the
+/// application's own test (`tests::status`) over any text a table reads: a row's notice, its
+/// panel, a status. What it finds is the cell's fault. Each place it reads is printed, "said
+/// once: {cell}: {place}", so a run counts the cells it ran over.
+pub(super) fn said_once(cell: &str, place: &str, text: &str, faults: &mut Vec<String>) {
+    eprintln!("said once: {cell}: {place}");
+    if let Some(twice) = crate::tests::status::said_twice(text) { faults.push(format!("{cell}: {place} says {twice:?} twice: {text:?}")); }
+}
+
 /// One cell of the table of edges found from several picks: the part made, its changes, then
 /// the row's notice, its panel and Edges' status each said against `sentences`, each sentence
 /// exactly once; the counts; the volume by hand; then Return, the receipt, the file written,
@@ -1508,10 +1517,17 @@ fn circle_of(doc: &solid_model::Document, s2: ItemId, at: [f64; 2]) -> (u32, u32
 #[allow(clippy::too_many_arguments)]
 fn edges_cell(cell: &str, circles: &[[f64; 2]], points: &[[f64; 3]], round: bool, deleted: &[[f64; 2]], moved: &[([f64; 2], [f64; 2])],
     sentences: &[String], counted: &str, edges: usize, by_hand: f64, tolerance: f64, faults: &mut Vec<String>) {
-    let (mut cx, mut app) = widget_tree_without_a_window();
+    let (cx, mut app) = widget_tree_without_a_window();
     let (cut, s2, f) = kinds_block(&mut app, circles, points, round);
     for &(from, to) in moved { let (_, centre) = circle_of(&app.s.doc, s2, from); app.s.doc.sketch_move_point(s2, centre, to).unwrap(); }
     for &at in deleted { let (id, _) = circle_of(&app.s.doc, s2, at); app.s.doc.sketch_remove_curve(s2, id).unwrap(); }
+    edges_cell_on(cell, cx, app, cut, f, sentences, counted, edges, by_hand, tolerance, faults);
+}
+
+/// [`edges_cell`] on a document made already: `f` the Fillet or Chamfer on the body `cut`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn edges_cell_on(cell: &str, mut cx: Cx, mut app: App, cut: ItemId, f: ItemId, sentences: &[String], counted: &str, edges: usize,
+    by_hand: f64, tolerance: f64, faults: &mut Vec<String>) {
     exact_input(&mut app, cut);
     let part = match MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()) {
         Ok(part) => part,
@@ -1530,9 +1546,11 @@ fn edges_cell(cell: &str, circles: &[[f64; 2]], points: &[[f64; 3]], round: bool
     let notes = app.s.row_notes(f).map(|(_, words)| words).unwrap_or_default();
     if notes != format!("{said}{door}") { faults.push(format!("{cell}: the row says {notes:?}, not {:?}", format!("{said}{door}"))); }
     once(&notes, "the row", faults);
+    said_once(cell, "the row's notice", &notes, faults);
     let panel = app.s.combination_notice(f).unwrap_or_default();
     if panel != format!("{said}{door}") { faults.push(format!("{cell}: the panel says {panel:?}")); }
     once(&panel, "the panel", faults);
+    said_once(cell, "the panel", &panel, faults);
     // The row selected: the status says each sentence once, under the application's own guard
     // against a repeated sentence (`tests::status`), whose panic is this cell's fault.
     let picked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -1540,7 +1558,7 @@ fn edges_cell(cell: &str, circles: &[[f64; 2]], points: &[[f64; 3]], round: bool
         status(&app, &cx)
     }));
     match picked {
-        Ok(selected) => once(&selected, "the selection's status", faults),
+        Ok(selected) => { once(&selected, "the selection's status", faults); said_once(cell, "the selection's status", &selected, faults); }
         Err(e) => faults.push(format!("{cell}: selected, the status repeats a sentence: {:?}",
             e.downcast_ref::<String>().map(String::as_str).unwrap_or("(no message)").chars().take(160).collect::<String>())),
     }
@@ -1552,6 +1570,7 @@ fn edges_cell(cell: &str, circles: &[[f64; 2]], points: &[[f64; 3]], round: bool
     let expected = format!("{row}: {said}; Return keeps it as it is now. {row}: {}. Click an edge", if edges == 1 { "1 edge".into() } else { format!("{edges} edges") });
     if !entered.starts_with(&expected) { faults.push(format!("{cell}: Edges says {entered:?}, not {expected:?}")); }
     once(&entered, "Edges", faults);
+    said_once(cell, "Edges", &entered, faults);
     // Return: one name for each edge, the edge's own as it is now, in the file and on reopening.
     finish_with_round(&mut app, &mut cx);
     answered(&mut app, &mut cx);

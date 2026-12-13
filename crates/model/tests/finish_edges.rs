@@ -69,70 +69,59 @@ fn the_words_say_what_a_click_does_and_why_the_last_edge_stays() {
     assert!(d.finish_edges(b).is_none());
 }
 
-/// refgone2 round 5, A2 (N-238): the model's one function says words that are the same, word
-/// for word, of different edges once, followed by how many more edges they are true of; the
-/// counts stay counts of edges. From the lists: edges alike (1, 2, 3), and beside them two
-/// edges of different lengths (two sentences, each once). The records are a Fillet's on the
-/// box, each found as another edge of the body, the top front edge's name, an end no longer at
-/// the right face.
+/// refgone2 round 6 (review AL's fifth read, N-254): what is said once is the sentence, not
+/// the edge. The model's one function says each distinct sentence once, and one true of more
+/// than one edge says how many inside itself; the counts stay counts of edges. From the lists:
+/// edges alike (1, 2, 3); two groups of two alike on one row (the reviewer's `groups`); two
+/// edges sharing one sentence of two (the reviewer's `partial`); two edges of different
+/// lengths. The records are a Fillet's on the box, each found as another edge of the body, the
+/// top front edge's name: an end no longer at the right (or the left) face, or at a face no
+/// longer made. The real documents of these forms are the app's cells (`edge_edit::tests`).
 #[test]
-fn words_alike_of_different_edges_are_said_once_with_how_many_more() {
+fn each_distinct_sentence_is_said_once_with_how_many_edges_it_is_true_of() {
     use solid_engine::{PickName, SurfaceName, UnheldEnd};
     let mut d = Document::new();
     let b = d.add(ShapeKind::Box);
     let f = d.fillet(b, 1., vec![TOP_FRONT]).unwrap();
-    let face = |role: &str| SurfaceName { item: b, role: role.into(), curve: None, parents: vec![] };
-    let record = |edge: usize, length: f64| UnheldEnd {
-        owner: f, name: PickName::new(vec![face("top"), face("front")], String::new()),
-        missing: vec![face("right")], gone: vec![], length, edge: Some(edge),
+    let face = |item: u64, role: &str| SurfaceName { item, role: role.into(), curve: None, parents: vec![] };
+    let record = |edge: usize, length: f64, missing: &[&str], gone: bool| UnheldEnd {
+        owner: f, name: PickName::new(vec![face(b, "top"), face(b, "front")], String::new()),
+        missing: missing.iter().map(|r| face(b, r)).collect(), gone: if gone { vec![face(99, "side")] } else { vec![] }, length, edge: Some(edge),
     };
-    let one = |length: f64| d.unheld_words(&[record(0, length)], true).sentences;
-    assert_eq!(one(45.).len(), 1);
-    assert!(one(45.)[0].ends_with("it is rounded from end to end, 45 mm"), "{:?}", one(45.));
-    for (alike, more) in [(1, ""), (2, ". The same is true of 1 more edge that reads the same"), (3, ". The same is true of 2 more edges that read the same")] {
-        let records: Vec<_> = (0..alike).map(|e| record(e, 45.)).collect();
+    let subject = "The edge Box 1 edge (top / front)";
+    let right = |more: &str, length: u32| match more {
+        "" => format!("{subject} no longer ends at the right of Box 1 where it was picked; it is rounded from end to end, {length} mm"),
+        more => format!("{subject} and {more} no longer end at the right of Box 1 where they were picked; each is rounded from end to end, {length} mm"),
+    };
+    let left = format!("{subject} and 1 more edge that reads the same no longer end at the left of Box 1 where they were picked; each is rounded from end to end, 45 mm");
+    let gone = |more: &str| match more {
+        "" => format!("{subject} ended at a face that is no longer made where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"),
+        more => format!("{subject} and {more} ended at a face that is no longer made where they were picked, and that face is gone; each is rounded from end to end, 100 mm now"),
+    };
+    let cells: Vec<(&str, Vec<UnheldEnd>, Vec<String>, (usize, usize))> = vec![
+        ("one", vec![record(0, 45., &["right"], false)], vec![right("", 45)], (1, 0)),
+        ("two alike", (0..2).map(|e| record(e, 45., &["right"], false)).collect(), vec![right("1 more edge that reads the same", 45)], (2, 0)),
+        ("three alike", (0..3).map(|e| record(e, 45., &["right"], false)).collect(), vec![right("2 more edges that read the same", 45)], (3, 0)),
+        ("two groups", vec![record(0, 45., &["right"], false), record(1, 45., &["left"], false), record(2, 45., &["right"], false), record(3, 45., &["left"], false)],
+            vec![right("1 more edge that reads the same", 45), left.clone()], (4, 0)),
+        ("partial", vec![record(0, 100., &[], true), record(1, 100., &["right"], true)], vec![gone("1 more edge that reads the same"), right("", 100)], (1, 1)),
+        ("partial, reversed", vec![record(0, 100., &["right"], true), record(1, 100., &[], true)], vec![right("", 100), gone("1 more edge that reads the same")], (1, 1)),
+        ("different lengths", vec![record(0, 50., &["right"], false), record(1, 40., &["right"], false)], vec![right("", 50), right("", 40)], (2, 0)),
+    ];
+    let mut faults = vec![];
+    for (cell, records, expected, counts) in cells {
         let words = d.unheld_words(&records, true);
-        assert_eq!(words.sentences, vec![format!("{}{more}", one(45.)[0])], "{alike} alike");
-        assert_eq!((words.elsewhere, words.gone), (alike, 0), "{alike} alike: counted by edge");
+        if words.sentences != expected || (words.elsewhere, words.gone) != counts {
+            faults.push(format!("{cell}: {:?}, {} ending elsewhere, {} gone; not {expected:?}, {counts:?}", words.sentences, words.elsewhere, words.gone));
+        }
+        let mut seen = std::collections::HashSet::new();
+        if let Some(twice) = words.text().split(". ").find(|s| !seen.insert(s.to_string())) { faults.push(format!("{cell}: said twice, {twice:?}")); }
     }
-    let words = d.unheld_words(&[record(0, 50.), record(1, 40.)], true);
-    assert_eq!(words.sentences, vec![one(50.)[0].clone(), one(40.)[0].clone()]);
-    assert_eq!(words.elsewhere, 2);
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
 
-/// refgone2 round 5, A4 (ii) (N-223): a face along a curve its sketch no longer has is said so
-/// from the face's curve and the sketch, never from the words. The saved input on which that
-/// differs from the old test of the words' suffix (" along Curve N"): an end at a side of a
-/// Loft, whose curve is still in its first section. Its words are made with the curve's stand-in
-/// ("Curve N": a Loft's sketch is not read for the name), and the old test then said "along a
-/// curve no longer in its sketch" of a curve that is in it. Beside it the Extrude's side along a
-/// curve deleted from its sketch, which both say is no longer in it.
-#[test]
-fn a_face_along_a_curve_still_in_its_sketch_is_never_said_gone_by_its_words() {
-    use solid_engine::{Outline, PickName, Plane, SurfaceName, UnheldEnd};
-    let mut d = Document::new();
-    let a = d.add_sketch_placed(Plane::Xy, [0.; 3], [0.; 3]).unwrap();
-    d.try_sketch_add(a, Outline::Rect { center: [0.; 2], size: [20., 20.] }).unwrap();
-    let b = d.add_sketch_placed(Plane::Xy, [0., 0., 20.], [0.; 3]).unwrap();
-    d.try_sketch_add(b, Outline::Rect { center: [0.; 2], size: [10., 10.] }).unwrap();
-    let curve = d.sketch_geometry(a).unwrap().curves[0].0;
-    let loft = d.loft(&[a, b]).unwrap();
-    let s = d.add_sketch(Plane::Xy);
-    d.sketch_add(s, Outline::Circle { center: [0., 0.], radius: 5. }).unwrap();
-    let gone = d.sketch_geometry(s).unwrap().curves[0].0;
-    let e = d.extrude(s, 10.).unwrap();
-    d.sketch_add(s, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
-    d.sketch_remove_curve(s, gone).unwrap();
-    let block = d.add(ShapeKind::Box);
-    let f = d.fillet(block, 1., vec![TOP_FRONT]).unwrap();
-    let face = |item: u64, role: &str, curve: Option<u32>| SurfaceName { item, role: role.into(), curve, parents: vec![] };
-    let said = |at: SurfaceName| {
-        let end = UnheldEnd { owner: f, name: PickName::new(vec![face(block, "top", None), face(block, "front", None)], String::new()),
-            missing: vec![at], gone: vec![], length: 40., edge: Some(0) };
-        d.unheld_words(&[end], true).text()
-    };
-    let loft_side = said(face(loft, "side", Some(curve)));
-    assert!(loft_side.contains(&format!("the side of Loft 1 along Curve {curve} where it was picked")), "{loft_side}");
-    let extrude_side = said(face(e, "side", Some(gone)));
-    assert!(extrude_side.contains("the side of Extrude 1 along a curve no longer in its sketch where it was picked"), "{extrude_side}");
-}
+// refgone2 round 5, A4 (ii), had a cell here of an end at a side of a Loft, on which the test
+// of the face's curve and the old test of the words' suffix differ. Review AL's fifth read
+// (N-254, its `loft5.txt`) found that no document the app can make holds such a record: a
+// Loft's side faces carry no name, so a stored edge's end at a Loft has no face. The cell was
+// of an invented record, and is taken out.

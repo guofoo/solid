@@ -14,6 +14,9 @@ use solid_engine::{Engine, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickNam
 use solid_model::{CombineMode, Document, ItemId, PlaneFace, PlaneSupport, ReferencePlane, Shape, ShapeKind};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+#[path = "support/said_once.rs"]
+mod said_once;
+use said_once::said_once;
 
 /// Where the row that is deleted sits relative to the body its dependents stand on.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -483,7 +486,7 @@ fn failed(d: &Document) -> Vec<String> {
         omitted.extend(history.omitted.iter().copied());
         for (id, row) in &history.rows {
             seen.insert(*id);
-            if row.failure.is_some() { out.push(format!("{}: {}", d.item(*id).unwrap().name, row.reason().unwrap_or(""))); }
+            if row.failure.is_some() { out.push(said_once("Delete's table, a failure", &format!("{}: {}", d.item(*id).unwrap().name, row.reason().unwrap_or(""))).to_owned()); }
         }
     }
     // A sketch or a plane in a part's history has its state there. One on no part's history is
@@ -653,6 +656,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let names: HashMap<ItemId, String> = c.d.items().iter().map(|i| (i.id, i.name.clone())).collect();
     let bytes = c.d.to_json();
     let plan = c.d.delete_plan(&[delete], &HashSet::new())?;
+    said_once("Delete's question", plan.question());
     if a == Answer::All { bar_against_build(&bytes, delete, &plan.built_on, &names, &label.replace(", All", "")); }
     let mut gone: HashSet<&'static str> = gone_tags.into_iter().collect();
     let receipt = match a {
@@ -701,6 +705,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     // The words: the receipt or the bar names every row that went.
     for id in names.keys().filter(|id| c.d.item(**id).is_none()) {
         let words = if plan.asks() && a == Answer::All { plan.question().to_string() + " " + &receipt } else { receipt.clone() };
+        said_once("Delete's receipt", &words);
         if !words.contains(names[id].as_str()) { faults.push(format!("{} went unnamed (\"{receipt}\")", names[id])); }
     }
     // What was built: each part's volume and place in the world against the oracle, the same
@@ -877,6 +882,7 @@ fn owners() -> Vec<Result<(), String>> {
         let names: Vec<_> = d.items().iter().filter(|i| d.parent_of(i.id) == Some(row) || select.contains(&i.id)).map(|i| i.name.clone()).collect();
         let bytes = d.to_json();
         let plan = d.delete_plan(&select, &Default::default()).unwrap();
+        said_once("Delete's question", plan.question());
         let receipt = if plan.asks() { d.delete_planned(&plan).map(|r| r.1) } else { d.delete_unasked(&select, &Default::default()).map(|r| r.1) };
         let mut faults = vec![];
         if owner.starts_with("Two") && plan.asks() { faults.push("asks, where two loose sketches go without a question".into()); }
@@ -1048,6 +1054,7 @@ fn a_rim_split_by_cuts_names_its_chamfer_unless_the_answer_leaves_it_whole() {
         let ids: Vec<_> = cell.delete.iter().map(|&k| cuts[k]).collect();
         let mut all = Document::from_json(&d.to_json()).unwrap();
         let plan = all.plan_deletion(&ids, &HashSet::new(), false).unwrap();
+        said_once("Delete's question", plan.question());
         if plan.question() != cell.question { faults.push(format!("{}: asks {:?}, not {:?}", cell.name, plan.question(), cell.question)); }
         let named = plan.built_on.contains(&chamfer);
         // "Delete N": what the question names goes; nothing is left failed.
@@ -1112,6 +1119,7 @@ fn a_rims_end_made_by_a_row_itself_switched_off_holds_nothing() {
     assert!(failed(&d).is_empty(), "before: {:?}", failed(&d));
     assert!(d.set_suppressed(hole, true));
     let plan = d.plan_deletion(&[cut], &HashSet::new(), false).unwrap();
+    said_once("Delete's question", plan.question());
     assert_eq!(plan.question(), "Delete Cut 1 together with Box 1?");
     assert!(!plan.built_on.contains(&chamfer));
     d.delete_planned(&plan).unwrap();
@@ -1160,6 +1168,7 @@ fn a_rim_whose_other_divider_no_longer_makes_a_face_is_whole_after_the_answer() 
         let before = failed(&d);
         let mut all = Document::from_json(&d.to_json()).unwrap();
         let plan = all.plan_deletion(&cuts[1..2], &HashSet::new(), false).unwrap();
+        said_once("Delete's question", plan.question());
         let question = "Delete Cut 2 together with Box 2?";
         if plan.question() != question || plan.built_on.contains(&chamfer) {
             faults.push(format!("Cut 1 {first}: asks {:?} ({}), not {question:?}", plan.question(), plan.confirm_label()));
@@ -1366,6 +1375,7 @@ fn a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on() {
         } else { format!("Delete {cut} together with {}?", and_list(&with)) };
         let mut all = Document::from_json(&d.to_json()).unwrap();
         let plan = all.plan_deletion(&[cuts[deleted]], &HashSet::new(), false).unwrap();
+        said_once("Delete's question", plan.question());
         let named = plan.built_on.contains(&chamfer);
         let says: HashSet<String> = plan.rows.iter().map(|&id| name(&d, id)).collect();
         if plan.question() != question { faults.push(format!("{label} (enters at its {place}): asks {:?}, not {question:?}", plan.question())); }
@@ -1403,6 +1413,7 @@ fn a_switched_off_row_on_a_rims_divider_is_named_by_what_it_passes_on() {
         d.set_position(paths[0][0], [50., 10., 0.]);
         let mut all = Document::from_json(&d.to_json()).unwrap();
         let plan = all.plan_deletion(&[cuts[1]], &HashSet::new(), false).unwrap();
+        said_once("Delete's question", plan.question());
         let question = "Delete Cut 2 and what is built on it: Chamfer 1? Box 2 goes with them";
         if plan.question() != question { faults.push(format!("clear-miss: asks {:?}, not {question:?}", plan.question())); }
         all.delete_planned(&plan).unwrap();

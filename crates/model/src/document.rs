@@ -16,7 +16,7 @@ mod delete_plan;
 mod curve_repairs;
 pub use curve_repairs::CurveRepair;
 mod finish_edges;
-pub use finish_edges::{FinishEdges, UnheldWords};
+pub use finish_edges::{FinishEdges, SavedPick, UnheldWords};
 pub use delete_plan::{DeletePlan, MeasuredEnds, Reference};
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
@@ -698,17 +698,25 @@ impl Document {
         self.pick_words(pick, Some(normal[1]))
     }
 
-    /// A pick's words: made now from the document, or else the text stored with it, marked
-    /// "(owner removed)" once. An edge stored with no text, whose words cannot be made now, is
-    /// "the edge saved with no description (owner removed)" (N-223, N-238): the failure on open
-    /// and Edges say that subject, never the mark alone.
+    /// A pick's words: made now from the document, or else said from what was saved with it
+    /// ([`Document::saved_pick`]): its visible text, or that it was saved with none, and the
+    /// mark "(owner removed)" once where an owner is gone (N-223, N-238, N-254).
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
         let face = |face: &solid_engine::SurfaceName, saved_curve: Option<&str>| self.face_words(pick, face, saved_curve, face_up, None);
-        match pick.words(face) {
-            Some(words) => words,
-            None if pick.description.is_empty() && pick.faces.len() == 2 => "the edge saved with no description (owner removed)".into(),
-            None => pick.saved_words(face),
-        }
+        pick.words(face).unwrap_or_else(|| self.saved_pick(pick).words())
+    }
+
+    /// What a saved pick holds that words made now cannot give, as two facts (review AL's
+    /// fifth read, N-254): the visible text stored with it, trimmed, with a stored mark
+    /// "(owner removed)" taken off its end, with or without a space before it (a pick
+    /// described while its owner was gone carries it); and whether an owner of the pick is
+    /// removed, from the document, not from the text. Every caller says a saved pick from these
+    /// two, never from the stored text itself.
+    pub fn saved_pick(&self, pick: &solid_engine::PickName) -> SavedPick {
+        let mut text = pick.description.trim();
+        while let Some(rest) = text.strip_suffix(SavedPick::MARK) { text = rest.trim_end(); }
+        let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten()).any(|f| self.item(f.item).is_none());
+        SavedPick { text: text.to_owned(), owner_removed, edge: pick.faces.len() != 1 }
     }
 
     /// The words of a stored pick made now from the document, or none where they cannot be

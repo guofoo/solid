@@ -7,6 +7,9 @@
 //! picks that find one edge, a save and reopen in the middle of an edit.
 #[path = "support/temp_place.rs"]
 mod temp_place;
+#[path = "support/said_once.rs"]
+mod said_once;
+use said_once::said_once;
 
 use solid_engine::{Constraint, Curve, MeshEngine, NamedEdge, Outline, PickName, Plane, Segment};
 use solid_model::{CombineMode, DrawRelation, Document, HistoryBuild, ItemId, Kind, Shape, ShapeKind};
@@ -47,7 +50,9 @@ fn built_with(d: &Document) -> (Built, Vec<HistoryBuild>) {
         }));
         for id in d.tree_order() {
             if let Some(why) = history.rows.get(&id).and_then(|r| r.reason()) {
-                failing.push((d.item(id).unwrap().name.clone(), why.to_owned()));
+                let name = d.item(id).unwrap().name.clone();
+                said_once(&format!("refgone, {name}'s failure"), why);
+                failing.push((name, why.to_owned()));
             }
         }
         histories.push(history);
@@ -1073,7 +1078,9 @@ fn unheld_in(d: &Document, h: &HistoryBuild) -> Vec<String> {
     for owner in owners {
         let mine: Vec<_> = records.iter().filter(|r| r.owner == owner).cloned().collect();
         let name = &d.item(owner).unwrap().name;
-        words.extend(d.unheld_words(&mine, true).sentences.into_iter().map(|w| format!("{name}: {w}")));
+        let said = d.unheld_words(&mine, true);
+        said_once(&format!("refgone, {name}'s notice"), &said.text());
+        words.extend(said.sentences.into_iter().map(|w| format!("{name}: {w}")));
     }
     words.sort();
     words
@@ -1592,10 +1599,11 @@ fn the_records_of_picks_found_as_one_edge_are_one_record_said_once() {
             faults.push(format!("{cell}: {} records on edges {edges:?}", records.len()));
         }
         let words = d.unheld_words(&records, true);
+        said_once(&format!("{cell}: the notice"), &words.text());
         let (expected, counts) = if opposite {
             (vec![elsewhere("The edge Extrude 1 edge (Line 3 / end)", 3), gone.clone()], (1, 1))
         } else {
-            (vec![format!("{}. {gone}", elsewhere(front, 2))], (1, 0))
+            (vec![elsewhere(front, 2), gone.clone()], (1, 0))
         };
         if words.sentences != expected || (words.elsewhere, words.gone) != counts {
             faults.push(format!("{cell}: {:?}, {} ending elsewhere, {} gone; not {expected:?}", words.sentences, words.elsewhere, words.gone));
