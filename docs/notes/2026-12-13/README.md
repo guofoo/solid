@@ -168,3 +168,16 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** review AQ's second read of `port1`, `closework1` round 4's addition,
   `testtime1` stage 3 (Codex); `smalls2` round 3 (waiting on a run of its own), `refgone2`
   round 9 (Opus).
+
+## State at 04:07 by the clock: `smalls2` round 3 in, merging `main` before the read (N-277)
+
+- **`smalls2`:** round 3 in at `d2ea8d1b` (`smalls2-handback-opus-5.md`,
+  `smalls2-frame-three-lines.png`): the view does not move; 34 demos pass. The engineer
+  now merges `main` and runs the app's whole crate with the status tables, the engine's and
+  the model's tests and every demo (`smalls2-merge-main-message.md`, sent 04:06). It sends
+  the merged head by message as soon as it builds. **Review AS's second read is not yet
+  written or sent**: Codex, the same session, `.worktrees/v015` moved to the merged head;
+  from `../2026-12-12/review-as-smalls2.md`, `../2026-12-12/smalls2-round2-message.md`,
+  `smalls2-handback-opus-4.md`, `smalls2-round3-message.md`, `smalls2-handback-opus-5.md`.
+- **Running (five):** review AQ's second read of `port1`, `closework1` round 4's addition,
+  `testtime1` stage 3 (Codex); `smalls2` (merge and runs), `refgone2` round 9 (Opus).
