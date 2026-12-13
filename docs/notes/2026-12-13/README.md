@@ -344,3 +344,22 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (four + my run):** `testtime1` stage 3, review AL's tenth read (Codex);
   `smalls2`'s runs, `port1` round 3 (Opus); my status-modules run on `main`'s earlier
   code (before `heldcue1`).
+
+## State at 08:34 by the clock: `refgone2` merged; v0.34.4's content closed; by-hand session 15 running (N-289)
+
+- **`refgone2`: MERGED into `main` as `d236c6bb`** on review AL's tenth read, clean by
+  N-101 (`review-al-refgone2-tenth-read.md`). `main` is now `89eaa705` (two changelog
+  lines corrected after the merge; code = `d236c6bb`).
+- **v0.34.4 = `testtime1` (stages 1, 2), `seed1`, `arc1`, `closework1`, `heldcue1`,
+  `refgone2`.** Built in `.worktrees/v019`; every test compiles. Fixed binaries for the
+  by-hand session: `scratchpad/main-bin-d236c6bb/`.
+- **By-hand session 15** (Opus) started 08:34: `by-hand-15-brief.md`; its folder is
+  `scratchpad/tester15/`; it reads the changelog in `.worktrees/reviewA` (at `89eaa705`).
+- **The version's runs, in `.worktrees/v019`:** the three status modules on `d236c6bb`
+  since 08:31 (`scratchpad/v0344/status-modules-2.txt`); then the rest of the suite, every
+  demo, the volumes. The earlier run (code before the two merges) was stopped at 42 of 70
+  passed, none failed.
+- **Then:** rule the by-hand report; ROADMAP (v0.34.4's line cut to what is in it; the rest
+  to v0.34.5), the changelog's known problems and the grade, README's status line; tag.
+- **Still owed:** `smalls2` round 4 (message written, not sent: its engineer's demo run has
+  not handed back); AQ's third read after `port1` round 3; `testtime1` stage 3's review.
