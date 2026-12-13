@@ -317,6 +317,13 @@ data directory on ordinary launches. A remote launch without an override disable
   measurement, placement or section change. The last cut stays visible between replies.
 - Worker startup failures and disconnected geometry jobs reach the status bar. Build
   state and qualified failures travel as data to the panel and STEP export.
+- The app's tests have no event loop. A test waits for a worker's notice (one mailbox for
+  each test thread, `app/src/tests/worker_notice.rs`), up to `tools/gate/hang-seconds`,
+  and checks its own condition again after every notice; the program built for use wakes
+  the window as before. The instrument that measures a test's CPU by worker
+  (`--features testtime`, declared in each crate and enabled by nothing) needs
+  `RUSTC_BOOTSTRAP` set for the app's crate, for the standard library's unstable spawn hook: it is built by hand
+  only, and nothing a test needs to pass may stand on it (decision N-273).
 
 ## Viewport
 

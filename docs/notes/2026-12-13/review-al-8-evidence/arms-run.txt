@@ -1,0 +1,6 @@
+Sun Dec 13 02:38:02 PST 2026
+CASE bank-many byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.")], volumes: [77643.8055098422]
+CASE bank-four byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.")], volumes: [77706.63736285527
+CASE bank-two byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: edge at Extrude 1 end / Extrude 2 Circle 1 is gone. The saved pick needs a replacement.")], volumes: [78429.20367339278]
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 10.84s
+Sun Dec 13 02:38:19 PST 2026

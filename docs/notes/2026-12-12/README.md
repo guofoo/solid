@@ -774,3 +774,59 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
 - **Running (five):** review AS of `smalls2` (Codex); `port1`, review AT of `seed1`,
   `refgone2` round 7, review AU of `testtime1` (Opus).
 - **Next places go to Codex:** `closework1`, review AL's seventh read, `testtime1` stage 3.
+
+## State at 22:48 by the clock: review AS of `smalls2` not clean (N-261); `closework1` started
+
+- **`smalls2`:** review AS (`review-as-smalls2.md`, `review-as-evidence/`): five demos
+  red, three false sentences, two repairs with no cell. The round's message is written
+  (`smalls2-round2-message.md`) and **not yet sent**: it goes to the same Opus engineer
+  when an Opus place is free.
+- **`closework1`:** stage 1 (measurement only), a fresh Codex engineer in
+  `.worktrees/fixhist`, branch `closework1` from `main`, started at 22:46
+  (`closework1-codex-prompt.txt`).
+- **Named:** `approx1` (the link at r5.5 shows two things by two paths; on the tag too).
+- **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
+  round 7, review AU of `testtime1` (Opus).
+
+## State at 23:02 by the clock: `closework1` stage 1 in, stage 2 started (N-262)
+
+- **`closework1`:** the measurement (`closework1-handback-codex-1.md`, `closework1-grid.csv`,
+  `closework1-counts.txt`): up to 4.6 s of the window's thread for one closing Return; the
+  measure `W` and the bound of 14,000,000 units accepted. Stage 2 (the build) by resuming
+  the same Codex session at 23:02 (`closework1-codex-followup-1.txt`).
+- **Running (five):** `closework1` (Codex); `port1`, review AT of `seed1`, `refgone2`
+  round 7, review AU of `testtime1` (Opus). `smalls2`'s round waits for an Opus place.
+
+## State at 23:28 by the clock: `refgone2` round 7 handed back (N-263); one item back before the read
+
+- **`refgone2`:** head `43281e5b` (`refgone2-handback-opus-9.md`): the tag's line back in
+  the matcher, the tables with the hand figures (1260, 540, 1620, 1980). One false length
+  in Edges' hint (14 mm for a 15 mm piece), which the engineer reported, went back to it
+  at 23:28. Review AL's seventh read follows.
+- **Running (five):** `closework1` stage 2 (Codex); `port1`, review AT of `seed1`, review
+  AU of `testtime1`, `refgone2` (Opus). `smalls2`'s round waits for an Opus place.
+
+## State at 23:40 by the clock: review AT of `seed1` not clean (N-264); `smalls2`'s round sent
+
+- **`seed1`:** review AT (`review-at-seed1-round4.md`): the four repairs hold; a second act
+  made while a check hides an idle mark gets the idle sentence. The rule is corrected
+  (idle is a fact of the document under the rollback, never of a build). The fifth round's
+  message is written (`seed1-codex-followup-1.txt`) and **not yet sent**: the same Codex
+  engineer, when a place is free.
+- **`smalls2`:** the round after review AS was sent to its Opus engineer at 23:40.
+- **Running (five):** `closework1` stage 2 (Codex); `port1`, review AU of `testtime1`,
+  `refgone2` (the hint), `smalls2` (Opus).
+- **Waiting for places (both Codex):** review AL's seventh read of `refgone2` (prompt
+  drafted in the scratchpad), `seed1`'s fifth round.
+
+## State at 23:42 by the clock: three hand-backs (N-265)
+
+- **`refgone2`:** the hint repaired (`refgone2-handback-opus-10.md`, head `bf17cb52`; the
+  tag has the same wrong number). Review AL's seventh read started at 23:41
+  (`review-al-refgone2-seventh-read-prompt.txt`), in `.worktrees/audit`.
+- **`seed1`:** round 5 (N-264) started at 23:41 by resuming the Codex engineer.
+- **`closework1`:** stage 2 handed back (`closework1-handback-codex-2.md`, head
+  `41d4de34`). Its review, AV (Opus, fresh; `review-av-closework1-brief.md`, with WORKTREE
+  to be filled in), **waits for an Opus place**.
+- **Running (five):** review AL, `seed1` round 5 (Codex); `port1`, review AU of
+  `testtime1`, `smalls2` round 2 (Opus).

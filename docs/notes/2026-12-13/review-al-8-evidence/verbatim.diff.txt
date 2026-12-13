@@ -1,0 +1,19 @@
+--- crates/model/src/document.rs
++++ crates/model/src/document.rs
+@@ -713,15 +713,7 @@
+     /// from the text. A text with no letter or number names nothing and is no description. Every caller says a saved pick from these two, never from
+     /// the stored text itself.
+     pub fn saved_pick(&self, pick: &solid_engine::PickName) -> SavedPick {
+-        // The mark is taken out wherever it stands, every time it stands (N-267: a zero-width
+-        // space after it left it at no end); what is either side of it is kept, one space
+-        // apart, where it has a letter or a number.
+-        let parts: Vec<&str> = pick.description.split(SavedPick::MARK).map(str::trim)
+-            .filter(|t| t.chars().any(char::is_alphanumeric)).collect();
+-        let mut text = parts.join(" ");
+-        // A stored text names something only if it has a letter or a number (N-259): a
+-        // zero-width space, punctuation or a no-break space alone is said as no description.
+-        if !text.chars().any(char::is_alphanumeric) { text.clear(); }
++        let text = pick.description.clone();
+         let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten()).any(|f| self.item(f.item).is_none());
+         SavedPick { text, owner_removed, edge: pick.faces.len() != 1 }
+     }

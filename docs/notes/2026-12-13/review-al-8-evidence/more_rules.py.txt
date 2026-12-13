@@ -1,0 +1,32 @@
+from rules import *
+fe='crates/model/src/document/finish_edges.rs'
+ee='app/src/edge_edit.rs'
+def oldstrings(x):
+ a='        out\n    }\n}'
+ assert x.count(a)==1
+ return x.replace(a,'''        out.sentences.clear();
+        for record in ends {
+            let words = self.unheld_end_words(record,built).iter().map(|s|s.say(1)).collect::<Vec<_>>().join(". "); if words.is_empty(){continue;}
+            if !out.sentences.contains(&words) {out.sentences.push(words);}
+        }
+        out
+    }
+}''')
+def oldsubject(x):
+ a=x.index('        match self.pick_words_now(n)');b=x.index('\n    }',a)
+ return x[:a]+'''        if n.corner_first().is_none() && matches!(n.faces.as_slice(), [a,b] if a.item != b.item) { format!("The {}", self.pick_description(n)) }
+        else { format!("The edge {}", self.pick_description(n)) }'''+x[b:]
+def oldcurve(x):
+ old=original(fe,'983ba2d7')
+ a='                let words = self.pick_description(&one);';b='            }).collect();'
+ i=x.index('                // A curve its sketch no longer has');j=x.index(b,i)
+ return x[:i]+old[old.index(a):old.index(b,old.index(a))]+x[j:]
+def oldcaller(x):return x.replace('Some(doc.lost_words(s.name.as_ref(), s.point, &why.words()))','Some(format!("{} {}", s.words, why.words()))')
+def deadcurve(x):return x.replace('None, Some("a curve no longer in its sketch")','None, None')
+jobs={
+ 'strings':(fe,oldstrings,'-p solid --bin solid -- an_edge_found_from_several_picks the_reviewers_held_opposite'),
+ 'article':(fe,oldsubject,'-p solid-model --test refgone -- stored_words_of_unknown_form'),
+ 'curve':(fe,oldcurve,'-p solid-model --test refgone -- stored_words_of_unknown_form the_records_of_picks a_row_named_the_edge a_rows_name_starts ag5_two_circles'),
+ 'absent':(fe,deadcurve,'-p solid-model --test refgone -- stored_words_of_unknown_form the_records_of_picks a_row_named_the_edge a_rows_name_starts ag5_two_circles'),
+ 'caller':(ee,oldcaller,'-p solid --bin solid -- edges_says_a_lost_edge_on_a_row_named_the_edge')}
+for key in sys.argv[1:]:mutate(key,*jobs[key])

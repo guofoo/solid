@@ -1,0 +1,11 @@
+--- crates/engine/src/edge_match.rs
++++ crates/engine/src/edge_match.rs
+@@ -236,7 +236,7 @@
+     }
+     let pool = if literal.is_empty() { kept } else { literal };
+     // An edge another reference of this row finds by its own ends is that reference's.
+-    let taken: HashSet<usize> = cx.others.iter().filter(|o| ***o != *name)
++    let taken: HashSet<usize> = cx.others.iter().filter(|o| !name.ends.is_empty() && ***o != *name)
+         .filter_map(|o| {
+             let mut own = edges.clone().filter(|(_, p)| (cx.same)(&p.faces, &o.faces) && same_ends(cx, o, p));
+             match (own.next(), own.next()) { (Some((i, _)), None) => Some(i), _ => None }

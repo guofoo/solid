@@ -1,0 +1,27 @@
+#include <CoreGraphics/CoreGraphics.h>
+#include <ImageIO/ImageIO.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+int main(int argc,char**argv){
+ for(int i=1;i<argc;i++){
+  CFURLRef url=CFURLCreateFromFileSystemRepresentation(0,(const UInt8*)argv[i],strlen(argv[i]),false);
+  CGImageSourceRef f=CGImageSourceCreateWithURL(url,0);
+  if(!f)return 1;
+  CGImageRef im=CGImageSourceCreateImageAtIndex(f,0,0);
+  unsigned long w=CGImageGetWidth(im),h=CGImageGetHeight(im);
+  unsigned char *buf=calloc(w*h,4);
+  CGColorSpaceRef cs=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+  CGContextRef ctx=CGBitmapContextCreate(buf,w,h,8,w*4,cs,kCGImageAlphaPremultipliedLast|kCGBitmapByteOrder32Big);
+  CGContextDrawImage(ctx,CGRectMake(0,0,w,h),im);
+  unsigned long lit=0,hash=0,frame=0;
+  for(unsigned long y=128;y<850;y++)for(unsigned long x=238;x<1064;x++){
+   unsigned long pos=y*w+x;
+   unsigned char *p=buf+pos*4;
+   if(p[0]>220 && p[1]<156 && p[2]<85){lit++;hash=hash*131+pos;}
+   frame=frame*131+*(unsigned int *)p;
+  }
+  printf("%s %lu %lx %lx\n",argv[i],lit,hash,frame);
+  CGContextRelease(ctx);CGColorSpaceRelease(cs);free(buf);CGImageRelease(im);CFRelease(f);CFRelease(url);
+ }
+}

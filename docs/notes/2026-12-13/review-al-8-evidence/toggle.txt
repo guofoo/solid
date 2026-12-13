@@ -1,0 +1,13 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.63s
+     Running tests/inspect_toggle.rs (target/release/build/solid-model/9f6616cdc771a870/out/inspect_toggle-9f6616cdc771a870)
+
+running 2 tests
+test read_both ... CASE switch-start byte_equal=true Built { failing: [], volumes: [79957.07963258316], written: ["79957.080"], says: [] }
+said once: refgone, Fillet 1's failure
+CASE switch-one byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: Extrude 1 edge (Line 3 / end) has split. The saved pick needs a replacement.")], volumes: [77643.8055098422], written: ["77643.806"], says: [] }
+ok
+test the_failures_and_notices_this_file_reads_are_read_here ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.28s
+

@@ -1,0 +1,21 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.79s
+     Running unittests src/main.rs (target/release/build/solid/9ad12d23f6a278e9/out/solid-9ad12d23f6a278e9)
+
+running 1 test
+
+thread 'edge_edit::tests::split::a_piece_out_and_back_is_saved_by_the_name_that_finds_it' (182999982) panicked at app/src/edge_edit/tests/split.rs:330:13:
+assertion `left == right` failed: Fillet 1, the whole's piece out and back
+  left: [Some(PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(2), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(2), parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None }), Some(PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(4), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(2), parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None })]
+ right: [Some(PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(4), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(2), parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None }), Some(PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(2), parents: [] }], [SurfaceName { item: 4, role: "side", curve: Some(2), parents: [] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None })]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edge_edit::tests::split::a_piece_out_and_back_is_saved_by_the_name_that_finds_it ... FAILED
+
+failures:
+
+failures:
+    edge_edit::tests::split::a_piece_out_and_back_is_saved_by_the_name_that_finds_it
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 1.59s
+
+error: test failed, to rerun pass `-p solid --bin solid`

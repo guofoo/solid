@@ -1,0 +1,208 @@
+"""av.py (review AV, from review AM's amwin.py, no sleep in the wait) BIN RUN ACT [DOC]: review AM's own window driver (third read).
+Starts BIN/solid hidden with --remote on RUN/doc.solid (a copy of DOC if given), private data and
+lock folders under RUN, runs the acts in ACT, saves (unless NOSAVE is set), quits with the remote
+client's quit and confirms the process is gone. Every wait is on something observed, up to the
+worktree's tools/gate/hang-seconds. Sketch coordinates in mm map to window points by the Front
+sketch's default view: x = 650 + 3.288 mm, y = 450 - 3.288 mm.
+
+Acts: press NAME | click X Y | move X Y | size "TEXT" | key NAME | field OLD NEW | waitnot TEXT |
+waitfor TEXT | status | props | uicpu | ui"""
+import json, os, re, shlex, shutil, subprocess, sys, time
+from pathlib import Path
+
+B, RUN, ACT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+DOC = Path(sys.argv[4]) if len(sys.argv) > 4 else None
+HANG = int(Path('/Users/edwardtan/git/solid-new/.worktrees/v017/tools/gate/hang-seconds').read_text().strip())
+if RUN.exists():
+    shutil.rmtree(RUN)
+(RUN / 'data').mkdir(parents=True)
+(RUN / 'lock').mkdir()
+doc = RUN / 'doc.solid'
+if DOC:
+    shutil.copy(DOC, doc)
+env = dict(os.environ, MAKEPAD_HIDE_WINDOWS='1', SOLID_DATA_DIR=str(RUN / 'data'), SOLID_LOCK_DIR=str(RUN / 'lock'))
+
+def wait(read, accept, what):
+    deadline = time.monotonic() + HANG
+    while True:
+        if 'p' in globals() and p.poll() is not None:
+            raise AssertionError(f'app exited while waiting for: {what}')
+        v = read()
+        if accept(v):
+            return v
+        if time.monotonic() >= deadline:
+            raise AssertionError(f'waited {HANG} s for: {what}')
+
+log = open(RUN / 'app.log', 'w')
+p = subprocess.Popen([str(B / 'solid'), '--remote', str(doc)], env=env, stdout=log, stderr=log)
+
+def rc(*a):
+    r = subprocess.run([str(B / 'solid-remote'), str(p.pid), *a], text=True, capture_output=True, timeout=HANG + 60)
+    return r.stdout
+
+def ui():
+    return rc('ui')
+
+def status():
+    for line in rc('ui', 'find', 'role=static_text').splitlines():
+        m = re.search(r'static_text "(.*)" (\d+),(\d+) (\d+)x(\d+)', line)
+        if m and int(m.group(2)) < 30 and 770 <= int(m.group(3)) <= 810:
+            return m.group(1)
+    return ''
+
+def px(x, y):
+    return round(650 + 3.288 * float(x)), round(450 - 3.288 * float(y))
+
+def counts():
+    out = rc('uicounts')
+    m = re.search(r'\{.*\}', out)
+    return json.loads(m.group(0)) if m else {}
+
+print('pid', p.pid, 'run', RUN, flush=True)
+try:
+    wait(lambda: p.poll() is None and ui(), lambda t: bool(t) and '3D view' in t, 'the window')
+    for raw in ACT.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#'):
+            continue
+        w = shlex.split(line)
+        a = w[0]
+        if a == 'press':
+            name = ' '.join(w[1:])
+            wait(ui, lambda t: f'button "{name}"' in t, f'the button {name}')
+            out = rc('ui', 'act', f'q=role=button name="{name}"', 'press', 'wait=1')
+            print(f'press {name}: {status()}', flush=True)
+        elif a in ('click', 'move'):
+            x, y = px(w[1], w[2])
+            rc('mouse', 'k=move', f'x={x}', f'y={y}', 'wait=1')
+            if a == 'click':
+                rc('mouse', 'k=click', f'x={x}', f'y={y}', 'wait=1')
+            print(f'{a} {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'size':
+            rc('key', f't={w[1]}', 'wait=1')
+            typed = status()
+            rc('key', 'c=ReturnKey', 'wait=1')
+            print(f'  typed {w[1]!r}: {typed} -> {status()}', flush=True)
+        elif a in ('px', 'pxalt'):
+            extra = ['alt=1'] if a == 'pxalt' else []
+            rc('mouse', 'k=move', f'x={w[1]}', f'y={w[2]}', *extra, 'wait=1')
+            print(f'{a} {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'sizealt':
+            rc('key', f't={w[1]}', 'wait=1')
+            typed = status()
+            rc('key', 'c=ReturnKey', 'alt=1', 'wait=1')
+            print(f'  typed with Alt {w[1]!r}: {typed} -> {status()}', flush=True)
+        elif a == 'key':
+            rc('key', f'c={w[1]}', 'wait=1')
+            print(f'key {w[1]}: {status()}', flush=True)
+        elif a == 'field':
+            old, new = w[1], w[2]
+            node = wait(lambda: rc('ui', 'find', 'role=text_field'), lambda t: f'="{old}"' in t, f'a field holding {old}')
+            m = re.search(r'(\d+),(\d+) (\d+)x(\d+)', [l for l in node.splitlines() if f'="{old}"' in l][0])
+            x, y = int(m.group(1)) + int(m.group(3)) // 2, int(m.group(2)) + int(m.group(4)) // 2
+            rc('mouse', 'k=click', f'x={x}', f'y={y}', 'wait=1')
+            rc('key', 'c=KeyA', 'logo=1', 'wait=1')
+            for _ in range(len(old) + 2):
+                rc('key', 'c=Backspace', 'wait=1')
+            rc('key', 'c=Delete', 'wait=1')
+            rc('key', f't={new}', 'wait=1')
+            rc('key', 'c=ReturnKey', 'wait=1')
+            print(f'field {old} -> {new}: {status()}', flush=True)
+        elif a == 'waitnot':
+            text = ' '.join(w[1:])
+            wait(status, lambda s: text not in s, f'the status without {text}')
+            print(f'waited ({text} gone): {status()}', flush=True)
+        elif a == 'waitfor':
+            text = ' '.join(w[1:])
+            wait(status, lambda s: text in s, f'the status with {text}')
+            print(f'waited for {text}: {status()}', flush=True)
+        elif a == 'menu':
+            name = ' '.join(w[1:])
+            wait(ui, lambda t: f'"{name}"' in t, f'the item {name}')
+            out = rc('ui', 'act', f'q=name="{name}"', 'press', 'wait=1')
+            print(f'menu {name}: {status()} [{out.strip()[:80]}]', flush=True)
+        elif a == 'waitre':
+            pat = re.compile(' '.join(w[1:]))
+            wait(ui, lambda t: bool(pat.search(t)), f'the window showing /{pat.pattern}/')
+            for l in rc('ui', 'find', 'role=static_text').splitlines():
+                if pat.search(l):
+                    print('waited for', l.strip(), flush=True)
+        elif a == 'keyn':
+            mods = w[2:] if len(w) > 2 else []
+            rc('key', f'c={w[1]}', *mods, 'wait=0')
+            print(f'keyn {w[1]} {mods}: {status()}', flush=True)
+        elif a == 'pressn':
+            name = ' '.join(w[1:])
+            out = rc('ui', 'act', f'q=role=button name="{name}"', 'press', 'wait=0')
+            print(f'pressn {name}: {status()} [{out.strip()[:60]}]', flush=True)
+        elif a == 'sizen':
+            rc('key', f't={w[1]}', 'wait=1')
+            typed = status()
+            rc('key', 'c=ReturnKey', 'wait=0')
+            print(f'  typed {w[1]!r} (no wait): {typed} -> {status()}', flush=True)
+        elif a == 'clickn':
+            x, y = px(w[1], w[2])
+            rc('mouse', 'k=move', f'x={x}', f'y={y}', 'wait=0')
+            rc('mouse', 'k=click', f'x={x}', f'y={y}', 'wait=0')
+            print(f'clickn {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'pxclick':
+            rc('mouse', 'k=move', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            rc('mouse', 'k=click', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            print(f'pxclick {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'dbl':
+            rc('mouse', 'k=move', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            rc('mouse', 'k=dblclick', f'x={w[1]}', f'y={w[2]}', 'wait=1')
+            print(f'dbl {w[1]},{w[2]}: {status()}', flush=True)
+        elif a == 'trace':
+            seen = []
+            def look():
+                v = status()
+                if not seen or seen[-1] != v:
+                    seen.append(v); print(f'  trace: {v}', flush=True)
+                return v
+            wait(look, lambda v: 'Solving' not in v, 'an answer (trace)')
+        elif a == 'typen':
+            rc('key', f't={w[1]}', 'wait=1')
+            print(f'typen {w[1]!r}: {status()}', flush=True)
+        elif a == 'status':
+            print(f'status: {status()}', flush=True)
+        elif a == 'props':
+            for l in rc('ui', 'find', 'role=static_text').splitlines():
+                if 'freedom' in l or 'constrained' in l:
+                    print('   ', l.strip(), flush=True)
+        elif a == 'uicpu':
+            c = counts()
+            print(f'uicpu: UI thread {c.get("cpu_ns", 0) / 1e9:.3f} s, process {c.get("process_cpu_ns", 0) / 1e9:.3f} s ({time.strftime("%H:%M:%S")})', flush=True)
+        elif a == 'loop':
+            print('loop:', rc('loop').strip(), flush=True)
+        elif a == 'grab':
+            rc('grab', f'out={RUN / (w[1] + ".png")}')
+            print('grabbed', w[1], flush=True)
+        elif a == 'ui':
+            print(ui(), flush=True)
+        else:
+            raise AssertionError(f'unknown act {line}')
+    if not os.environ.get('NOSAVE'):
+        before = doc.stat().st_mtime if doc.exists() else 0
+        rc('ui', 'act', 'q=role=button name="Save"', 'press', 'wait=1')
+        wait(lambda: doc.exists() and doc.stat().st_mtime != before and doc.stat().st_size > 0, lambda v: v, 'the saved file')
+        print(f'after Save: {status()}', flush=True)
+finally:
+    if p.poll() is None:
+        rc('quit')
+        try:
+            p.wait(timeout=HANG)
+        except subprocess.TimeoutExpired:
+            print('APP DID NOT QUIT', p.pid, flush=True)
+    print('app', p.pid, 'gone' if p.poll() is not None else 'STILL RUNNING', flush=True)
+
+if doc.exists() and doc.stat().st_size > 0:
+    d = json.loads(doc.read_text())
+    for item in d.get('items', []):
+        sk = item.get('sketch')
+        if not sk:
+            continue
+        allp = [q for q in sk.get('points', []) if q['id'] not in sk.get('datums', [])]
+        pts = ' '.join(f"{q['id']}:({q['at'][0]:.6f},{q['at'][1]:.6f})" for q in allp[-12:]) + f' ({len(allp)} points, the last 12 shown)'
+        cons = ' '.join(f"{c['type']}({c.get('curve', c.get('a', ''))})" + (f"={c['value']}" if 'value' in c else '') for c in sk.get('constraints', []))
+        print(f"{item.get('name')} points {pts}\n  constraints {cons}")

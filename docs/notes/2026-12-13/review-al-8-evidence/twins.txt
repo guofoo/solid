@@ -1,0 +1,6 @@
+switch-head-tt quit 80050 exit 0 pgrep gone True
+switch-head-tcc quit 80500 exit 0 pgrep gone True
+switch-head-tca quit 81007 exit 0 pgrep gone True
+switch-head-tae quit 81463 exit 0 pgrep gone True
+switch-head-ttac quit 81810 exit 0 pgrep gone True
+recheck-tag quit 82330 exit 0 pgrep gone True

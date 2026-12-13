@@ -1,0 +1,4 @@
+Sun Dec 13 02:52:50 PST 2026 missed -p solid-model --test refgone -- a_closed_rim_between_a_plane_and_a_torus_is_refused
+Sun Dec 13 02:53:06 PST 2026 missed 101
+thread 'a_closed_rim_between_a_plane_and_a_torus_is_refused' (182638468) panicked at crates/model/tests/support/said_once.rs:23:45:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 7.96s

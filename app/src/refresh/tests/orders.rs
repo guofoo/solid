@@ -84,6 +84,10 @@ fn sample(app: &mut App, cx: &mut Cx, seen: &mut Seen) {
         eprintln!("    {}\n        {marked:?}", app.ui.label(cx, ids!(status)).text());
     }
     seen.push((app.ui.label(cx, ids!(status)).text(), rows));
+    #[cfg(feature = "testtime")]
+    if let Some((status, rows)) = seen.last() {
+        solid_engine::testtime::observation("ordered", combine::TAKES.get(), status, rows);
+    }
 }
 
 /// Let these through, take once, hold again, and look.
@@ -106,10 +110,12 @@ fn take(app: &mut App, cx: &mut Cx, seen: &mut Seen, release: &[(Answer, Option<
 }
 
 fn wait_for_all(app: &mut App, answer: Answer, order: Order, seen: &Seen) {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.gate_has_all(answer) == Some(false) {
         assert!(std::time::Instant::now() < end, "waiting for every {answer:?} answer of the round in {order:?}: {seen:#?}");
-        std::thread::yield_now();
+        crate::tests::worker_notice::wait(end, format_args!("every {answer:?} answer in {order:?}, seen {seen:#?}"));
     }
 }
 
@@ -122,11 +128,13 @@ fn display_then_histories(app: &mut App, cx: &mut Cx, seen: &mut Seen, order: Or
         take(app, cx, seen, &[(Display, None)]);
         if app.s.root_builds.pending.is_empty() { break; }
     }
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Wait);
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.history.request.as_ref().is_none_or(|(revision, document, _)| *revision != app.s.root_builds.revision || *document != app.s.doc.revision())
         || app.s.gate_has_all(History) == Some(false) {
         assert!(std::time::Instant::now() < end, "{order:?}: waiting for the histories of the present round: {seen:#?}");
-        std::thread::yield_now();
+        crate::tests::worker_notice::wait(end, format_args!("histories of the present round in {order:?}, seen {seen:#?}"));
     }
 }
 
@@ -147,6 +155,8 @@ pub(super) fn round_in_order(app: &mut App, cx: &mut Cx, order: Order, histories
 }
 
 fn take_in_order(app: &mut App, cx: &mut Cx, order: Order, histories: usize) -> Seen {
+    #[cfg(feature = "testtime")]
+    let _phase = solid_engine::testtime::span(solid_engine::testtime::Phase::Gate);
     hold(app);
     let mut seen = Seen::new();
     match order {
@@ -157,16 +167,25 @@ fn take_in_order(app: &mut App, cx: &mut Cx, order: Order, histories: usize) -> 
         },
         Order::InTurn(kinds) => {
             let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+            #[cfg(feature = "testtime")]
+            let mut wait_span = None;
             let mut next = 0;
             loop {
                 let waiting = app.s.gate_waiting();
                 let Some(at) = (0..3).map(|i| (next + i) % 3).find(|&i| waiting.contains(&kinds[i])) else {
+                    #[cfg(feature = "testtime")]
+                    wait_span.get_or_insert_with(|| solid_engine::testtime::span(solid_engine::testtime::Phase::Wait));
                     if quiet(app) { break; }
+                    let before = combine::TAKES.get();
                     health_table::notices::take(app, cx);
                     assert!(std::time::Instant::now() < end, "{order:?}: nothing came and the round is not over: {seen:#?}");
-                    std::thread::yield_now();
+                    if combine::TAKES.get() == before {
+                        crate::tests::worker_notice::wait(end, format_args!("{order:?} next gated answer, seen {seen:#?}"));
+                    }
                     continue;
                 };
+                #[cfg(feature = "testtime")]
+                drop(wait_span.take());
                 next = at + 1;
                 take(app, cx, &mut seen, &[(kinds[at], Some(1))]);
             }
@@ -314,7 +333,11 @@ fn every_order(round: &Round) -> usize {
     let mut settled: Vec<(Order, (String, Vec<String>))> = Vec::new();
     let orders = orders(round.histories);
     for &order in &orders {
+        #[cfg(feature = "testtime")]
+        let fixture = solid_engine::testtime::fixture(round.name);
         let (mut cx, mut app) = (round.start)();
+        #[cfg(feature = "testtime")]
+        drop(fixture);
         (round.edit)(&mut app, &mut cx);
         let trace = std::env::var("SOLID_ORDERS_TRACE").is_ok_and(|name| name == round.name);
         if trace { eprintln!("{}, {order:?}:", round.name); }

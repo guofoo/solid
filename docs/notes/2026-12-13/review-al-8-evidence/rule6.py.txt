@@ -1,0 +1,19 @@
+from rules import *
+app='-p solid --bin solid -- '
+em='crates/engine/src/edge_match.rs'
+ed='app/src/edge_edit.rs'
+fe='crates/model/src/document/finish_edges.rs'
+def root(a):return a.replace('!name.ends.is_empty() && ***o != *name','***o != *name')
+def click(a):return a[:a.index('        // A click on a piece of a pick')]+a[a.index('        if put_back.is_empty() {'):]
+def whole(a):
+ prev=original(fe,'ee72fda7')
+ return a[:a.index('        let mut said: Vec<(EndSentence,')]+prev[prev.index('        let mut alike:'):prev.index('        out\n',prev.index('        let mut alike:'))].replace('let Some(words) = self.unheld_end_words(&record, built) else { continue };','let words = self.unheld_end_words(&record, built).iter().map(|s|s.say(1)).collect::<Vec<_>>().join(". "); if words.is_empty(){continue;}')+a[a.index('        out\n',a.index('        let mut said: Vec<(EndSentence,')):]
+if 'split' in sys.argv:
+ mutate('root-engine',em,root,'-p solid-engine --lib -- edge_match::')
+ mutate('root',em,root,app+'edge_edit::tests::split::')
+ mutate('click',ed,click,app+'edge_edit::tests::split::')
+if 'words' in sys.argv:
+ mutate('whole',fe,whole,app+'two_edges_that_read_alike two_groups_and_a_shared_sentence a_sketchs_lines_found_as_one_edge')
+ mutate('whole-model',fe,whole,'-p solid-model --test finish_edges -- each_distinct_sentence')
+ # Verbatim in rule8.py
+ mutate('noedge','crates/engine/src/part_reference/solve.rs',lambda a:a.replace('length, edge: index','length, edge: None'),app+'a_sketchs_lines_found_as_one_edge')

@@ -1,0 +1,8 @@
+date
+python3 "$S/pairedarms.py" > "$S/pairedarms.txt" 2>&1
+python3 "$S/armread.py" > "$S/arm-summary.txt"
+date
+python3 "$S/deeper.py" > "$S/deeper-rule.txt" 2>&1
+date
+sh "$S/six.sh" > "$S/six-time.txt" 2>&1
+date

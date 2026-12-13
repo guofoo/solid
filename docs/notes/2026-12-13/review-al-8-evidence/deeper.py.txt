@@ -1,0 +1,36 @@
+from recover import *
+def use_live(a):
+ return a.replace('TakeAway::presses(count, lost.len())','TakeAway::presses(count, lost.len())+1',1)
+def onlywords(a):
+ return a.replace('for i in back { edit.out[i] = false; }','for i in back { edit.out[i] = false; edit.stored[i].name.as_mut().unwrap().description.push_str(" not as stored"); }')
+def stay(a):
+ return a.replace('d.sketch_constrain(s, c)','d.sketch_constrain (s, c)')
+def change(a):
+ return a.replace('a click on a piece taken away puts it back','a click on the ONLY piece taken away puts it back')
+def combined(a):
+ return a+'''
+#[test]
+fn own_coverboth() {
+    holds("both named beside whole",table(true,false,&[Kind::Whole,Kind::Left,Kind::Right], &[3],None));
+}
+'''
+def complete(a):
+ return a.replace('assert!(faults.is_empty(), "{} faults:', 'eprintln!("{} faults:')
+mutate('covercheck',pr,combined,app+'own_coverboth')
+mutate('names',ed,onlywords,app+'a_piece_out_and_back_is_saved')
+mutate('space',mr,lambda a:stay(move(a)),'-p solid-model --test refgone -- the_failures_and_notices_this_file_reads')
+mutate('plural',fe,change,app+'every_promise_edges_makes_before a_piece_taken_away_and_clicked')
+for v,alter in [('pre-status',pre),('all',complete)]:
+ path=c/pr
+ base=original(pr)
+ assert base==path.read_text()
+ try:
+  mod=alter(base)
+  (s/(v+'-table.diff')).write_text(''.join(difflib.unified_diff(base.splitlines(True),mod.splitlines(True),pr,pr)))
+  path.write_text(mod)
+  if v=='pre-status':mutate(v,ed,use_live,args)
+  else:
+   for tag,f,fn in [('hand',fe,hand),('put',ed,put),('press',ed,press),('many',fe,many),('hint',pa,hint)]:
+    mutate('all-'+tag,f,fn,args)
+ finally:path.write_text(base)
+mutate('selfoff',dp,clause('c'),'-p solid-model --test delete_table -- a_rims_end_made_by_a_row_itself_switched_off_holds_nothing')

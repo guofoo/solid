@@ -1,0 +1,17 @@
+Sun Dec 13 03:24:24 PST 2026 live -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 03:24:42 PST 2026 live 101
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks' (182997736) panicked at app/src/edge_edit/tests/promises.rs:417:
+33 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a' (182997737) panicked at app/src/edge_edit/tests/promises.rs:
+116 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a' (182997739) panicked at app/src/edge_edit/tests/promises.rs:4
+116 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b' (182997738) panicked at app/src/edge_edit/tests/promises.rs:
+118 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b' (182998063) panicked at app/src/edge_edit/tests/promises.rs:4
+118 faults:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 8.78s
+Sun Dec 13 03:24:42 PST 2026 reverse-draft -p solid --bin solid -- a_piece_out_and_back_is_saved
+Sun Dec 13 03:24:51 PST 2026 reverse-draft 101
+thread 'edge_edit::tests::split::a_piece_out_and_back_is_saved_by_the_name_that_finds_it' (182999982) panicked at app/src/edge_edit/tests/split.rs:330:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 1.59s

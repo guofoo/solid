@@ -1,0 +1,51 @@
+head-fresh-cham-aa a:35*/35 a:18/80 76818.374
+head-fresh-cham-bb b:35/53 b:27/80 76818.374
+head-fresh-cham-cc c:18*/18 c:35/80 76818.374
+head-fresh-free-aat a:18*/18 a:18/18 t:18/18 76854.54
+head-fresh-free-abcbabc a:18*/18 b:27*/45 c:35*/80 b:35*/53 a:35*/35 b:27*/62 c:27*/27 76852.61
+head-fresh-free-baahh b:27*/27 a:18*/45 a:27*/27 h:40*/67 h:40/67 76844.03
+head-fresh-mixed-b b:27*/27 78429.204
+head-fresh-mixed-bt b:27*/27 t:27*/27 78423.41
+head-fresh-mixed-c c:35*/35 78429.204
+head-fresh-mixed-tt t:–/– t:–/– 78429.204
+head-fresh-one-aat a:–/– a:18*/18 t:18*/18 76854.54
+head-fresh-one-bc b:27*/45 c:35*/80 76841.23
+head-fresh-reverse-aa a:35*/35 a:27/80 76841.23
+head-fresh-reverse-cc c:18*/18 c:35/80 76841.23
+head-fresh-two-aa a:35*/35 a:18/80 76841.23
+head-fresh-two-bb b:35/53 b:27/80 76841.23
+head-fresh-two-cc c:18*/18 c:35/80 76841.23
+head-ordercase-corder a:35*/35 a:27/80 76818.374
+head-ordercase-order l:–/– l:14/29 36105.889
+head-ordercase-reverse a:35*/35 a:27/80 76841.23
+head-split-ll l:15*/15 l:15/15 36132.843
+head-split-lt l:15*/15 t:15*/15 36132.843
+head-split-lu l:15*/15 u:14*/29 36105.889
+head-split-lxe l:15*/15 x:60*/75 e:–/– 36161.814
+head-split-tl t:–/– l:15*/15 36132.843
+head-split-u u:14*/14 36134.86
+head-split-ue u:14*/14 e:–/– 36161.814
+head-split-x x:60*/60 36161.814
+head-split-xu x:60*/60 u:14*/74 35983.645
+head-tag42-l l:–/– 36161.814
+head-tag42-ll l:–/– l:15/29 36105.889
+head-tag42-llt l:–/– l:15/29 t:15/29 36105.889
+head-tag42-lt l:–/– t:–/– 36161.814
+head-tag42-lu l:–/– u:14/14 36134.86
+head-tag42-lul l:–/– u:14/14 l:15/29 36105.889
+head-tag42-lulue l:–/– u:14/14 l:15/29 u:15/15 e:–/– 36105.889
+head-tag42-t t:15/29 36105.889
+head-tag42-tu t:15/29 u:15/15 36132.843
+head-tag42-u u:15/15 36132.843
+head-tag42-ul u:15/15 l:15/15 36132.843
+head-tag42-ut u:15/15 t:15/15 36132.843
+head-tag42-uu u:15/15 u:14/29 36105.889
+head-tag42-zll z:30/59 l:30*/30 l:15/59 36107.949
+head-two-lost-tt t:–/– t:–/– 76858.407
+tag-ordercase-corder a:35*/35 a:35/80 76818.374
+tag-ordercase-order l:–/– l:14/29 36105.889
+tag-ordercase-reverse a:35*/35 a:35/80 76841.23
+tag-split-tl t:–/– l:15*/29 36105.889
+tag-tag42-lul l:–/– u:14/29 l:14/14 36134.86
+tag-tag42-uu u:15/15 u:14/29 36105.889
+tag-tag42-zll z:30/59 l:30*/30 l:30/59 36107.949

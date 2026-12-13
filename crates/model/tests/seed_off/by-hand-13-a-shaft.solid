@@ -1,0 +1,59 @@
+{
+  "format": "solid-document",
+  "version": 38,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [7, 7, null], "next_ids": [10, 8, 15], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [60.0, -1.2601511073421327e-25]}, {"id": 3, "at": [60.0, 10.0]}, {"id": 4, "at": [35.0, 10.0]}, {"id": 5, "at": [35.0, 14.0]}, {"id": 6, "at": [1.84020217279267e-16, 14.0]}, {"id": 7, "at": [0.0, 0.0]}, {"id": 8, "at": [-1.0, 0.0]}, {"id": 9, "at": [1.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 6, "type": "line", "a": 6, "b": 1}, {"id": 7, "number": 7, "type": "line", "a": 8, "b": 9, "construction": true, "guide": true}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "type": "horizontal", "curve": 5}, {"id": 6, "type": "vertical", "curve": 6}, {"id": 7, "type": "fix", "point": 7}, {"id": 8, "type": "coincident", "a": 1, "b": 7}, {"id": 9, "number": 1, "type": "length", "curve": 1, "value": 60.0}, {"id": 10, "number": 2, "type": "length", "curve": 2, "value": 10.0}, {"id": 11, "number": 3, "type": "length", "curve": 3, "value": 25.0}, {"id": 12, "number": 4, "type": "length", "curve": 4, "value": 4.0}, {"id": 13, "type": "fix", "point": 8}, {"id": 14, "type": "fix", "point": 9}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5, 6]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Revolve 1",
+      "revolve": {"sketch": 1, "angle": 360.0, "axis": 7},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":2},{"item":2,"role":"side","curve":3}],"description":"Revolve 1 edge (Line 2 / Line 3)","curve_labels":["Line 2","Line 3"]}],
+      "chamfer": {"source": 2, "size": 1.0, "edges": [[50.0, -10.000000000000004, 7.470345474798855e-15]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Hole 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":5}],"description":"the side of Revolve 1 along Line 5","curve_labels":["Line 5"]}],
+      "hole": {"source": 3, "diameter": 5.0, "depth": null, "cylinder": {"from_end": 15.0, "angle": 90.0, "upper": false}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Linear Pattern 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":5}],"description":"the side of Revolve 1 along Line 5","curve_labels":["Line 5"]}],
+      "pattern": {"source": 4, "whole_body": false, "type": "linear_cylinder", "spacing": 10.0, "count": 2},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

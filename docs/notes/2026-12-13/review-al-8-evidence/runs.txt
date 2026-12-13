@@ -1,0 +1,25 @@
+Sun Dec 13 03:01:29 PST 2026
+model -p solid-model --lib --test delete_table --test refgone --test finish_edges -- --nocapture
+model returned 0
+passed 148 failed 0 ignored 0
+Sun Dec 13 03:17:26 PST 2026
+Sun Dec 13 03:17:26 PST 2026
+app -p solid --bin solid -- edge_edit:: selection:: parts:: tests::seam tests::sources --nocapture
+app returned 0
+thread 'tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused' (182943298) panicked at app/src/te
+thread 'tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer' (182943299) panicked at
+thread 'tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection' (182943300) panicked at app
+thread 'tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring' (182943301) panicked at app/src/tests/sel
+thread 'tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused' (182943302) panicked at app/src/tests/se
+thread 'tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused' (182943303) panicked at app/src/tests/sel
+passed 82 failed 0 ignored 1
+Sun Dec 13 03:21:00 PST 2026
+Sun Dec 13 03:21:00 PST 2026
+files -p solid-model --test sketch_file_roundtrip -- every_tracked_part_round_trips --nocapture
+files returned 0
+passed 1 failed 0 ignored 0
+Sun Dec 13 03:21:22 PST 2026
+Sun Dec 13 03:21:22 PST 2026
+volumes returned 0
+volumes: 39 bodies compared, 0 not compared, all as recorded
+Sun Dec 13 03:23:35 PST 2026

@@ -1,0 +1,39 @@
+from partb import *
+def go(w,n,seq):
+ feature='Chamfer 1' if n=='fresh-cham' else 'Fillet 1'
+ w.volume('open')
+ w.press('Front');w.row(feature);w.snap('row');w.press('Edges');w.snap('start',True)
+ for k,c in enumerate(seq):
+  if c=='t':
+   if 'Take Away Lost' in rows(w.ui()):w.press('Take Away Lost')
+   else:print('absent Take Away Lost')
+  elif c=='e':w.key('Escape')
+  else:
+   x,y={'u':(924,392),'l':(924,580),'x':(655,645),'z':(375,475),'a':(396,610),'b':(590,610),'c':(840,610),'d':(650,370),'h':(350,485)}[c]
+   if k and seq[k-1]==c:
+    if c in 'ulz':y-=25
+    else:x+=26
+   w.click(x,y)
+  w.snap('step'+str(k)+c,True)
+ if 'e' not in seq:w.key('ReturnKey')
+ w.snap('returned');w.volume('result');w.save('after')
+def replay(n,choices,which='head',prefix='step'):
+ binary(which)
+ for choice in choices.split():
+  src=p/(n+'.solid')
+  exercise(prefix+'-'+which+'-'+n+'-'+choice,src,case,lambda w:go(w,n,choice))
+if __name__=='__main__':
+ print(date())
+ if 'main' in sys.argv:
+  replay('tag42','lu ll lt u t ut l lul llt lulue ul tu zll')
+  replay('split','tl lu ll lt lxe x xu ue u')
+  replay('tag42','lul zll','tag');replay('split','tl','tag')
+ if 'more' in sys.argv:
+  replay('fresh-free','abcbabc aat baahh')
+  replay('fresh-one','bc aat')
+  replay('fresh-two','aa bb cc')
+  replay('fresh-reverse','aa cc')
+  replay('fresh-cham','aa bb cc')
+  replay('fresh-mixed','tt b bt')
+  replay('two-lost','tt')
+ print(date())

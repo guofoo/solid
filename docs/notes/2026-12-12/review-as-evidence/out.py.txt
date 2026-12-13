@@ -1,0 +1,26 @@
+from pathlib import Path
+import os,subprocess as sp,sys
+p=Path(os.environ['R'])/'archive'
+def sub(file,before,after):
+ f=p/file
+ s=f.read_text()
+ assert s.count(before)==1,(file,before)
+ f.write_text(s.replace(before,after))
+def old(file):
+ (p/file).write_bytes(sp.check_output(['git','show','v0.34.3:'+file]))
+mode=sys.argv[1]
+if mode=='app':
+ sub('app/src/refresh.rs','Some(inner) if width > 0. => fit_status','Some(inner) if false && width > 0. => fit_status')
+ sub('app/src/layout.rs','note_row := View{\n                                width: Fill height: Fit','note_row := View{\n                                width: Fill height: 42')
+ old('app/src/object_list.rs')
+ sub('app/src/commands/picking.rs','.filter(|r| r.is_body()).map(|r| r.id) {\n                    self.s.set_tool_rows(vec![root]);','.filter(|r| r.id != row && r.is_body()).map(|r| r.id) {\n                    self.s.set_tool_rows(vec![root]);')
+ old('app/src/sketch_tools/relations.rs')
+ old('app/src/dimensions.rs')
+ old('app/src/fields.rs')
+ sub('app/src/parts.rs','text = crate::refresh::join_status(&[text.trim_end(), SELECT_OTHER_TIP]);','text = format!("{} {SELECT_OTHER_TIP}", text.trim_end());')
+ old('app/src/patterns.rs')
+ sub('app/src/refresh.rs','if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }','if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, ""); }')
+elif mode=='model':
+ old('crates/model/src/document/delete_plan.rs')
+ sub('crates/engine/src/finish_refusal.rs','let beside = w.edge.map','let beside = w.edge.filter(|_| false).map')
+ sub('crates/model/src/document/finish_edges.rs','if all <= found.len() { return picked; }','if true || all <= found.len() { return picked; }')

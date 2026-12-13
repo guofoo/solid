@@ -274,6 +274,11 @@ impl App {
         if std::mem::take(&mut replay.answer_written) {
             if let Some(edit) = &mut self.edit_status {
                 replay.answers.push(edit.answer.clone());
+                // Keep a newly idle repeat with the edit that caused it
+                // when another press is about to replace that edit.
+                if !replay.queue.is_empty() {
+                    if let Some(idle) = edit.idle_words.take() { replay.answers.push(idle); }
+                }
                 if let Some(visit) = edit.visit.take() { replay.answers.push(visit); }
             }
         }

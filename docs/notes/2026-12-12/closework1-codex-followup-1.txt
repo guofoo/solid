@@ -1,0 +1,27 @@
+Stage 2 of `closework1` (decision N-262): your table is read and the measure is accepted. Build now, on the same branch and worktree, on top of `bd2fb791`. The brief's "Stage 2: build" section stands as written; what follows rules on your proposal and adds four things.
+
+## Ruled
+
+1. **The measure and the bound are yours as proposed.** `W = (10 + 34T + 2F) x (D^3 + 16F^3)` with `D`, `S`, `T`, `F` as your report defines them, saturating, computed before any solve; a commit whose `W` is above 14,000,000 goes to the sketch worker. One function of the sketch and the drawing, used at both places that decide today (`sketch_ui.rs` and `sketch_tools/path.rs`); `dimension_edit::large` stays as the floor it is, and a dimension edit is not changed. In a comment at the function: what each constant prices and from which rows of the grid, and that the bound was set on this machine for about a tenth of a second of the window's thread (66.5 ms the worst commit kept, 7 ns a unit the worst rate). No clock is read anywhere in the route.
+
+2. **Held as a class, in counts, by every test that makes a commit.** A measure fitted to a grid goes stale the day someone changes what a commit does, and three route cells would not notice. So, compiled in tests only, at the commit: a commit that ran on the window's thread has its work counted (the solver calls it made, weighted by the sketch's size as your grid supports: say which count you use and why it tracks the CPU), and the test fails if that is over a ceiling. Take the ceiling from the grid's dearest commit that the bound keeps, with a margin you state. Then all of the 7,056 commits the existing tests make are cells of it. Rule-out: the route function answering "window" always makes AM's three cases fail on that count.
+
+3. **No test loses an assertion.** The 20 commits that change route (your `counts.txt`): where the route is now the worker the test waits for the worker's answer (something it can observe, up to `tools/gate/hang-seconds`, never a sleep) and asserts the same receipt and the same saved file; `joined_budget` keeps what it observes, with `PROBES` read where the work now runs. List each of the six tests and what changed in it.
+
+4. **A receipt is not lost to input held during its solve.** You saw it: with the commit on the worker, a row pressed meanwhile is done afterwards and the chain's own receipt is not shown, and that receipt is the one that says a typed length gave way to the close. v0.34.2 lists this for large sketches; this piece makes it reachable in middling ones, so it is repaired here and not listed again: **when the worker's answer arrives its receipt is said, and what the held input says is joined after it** ("Outline added ... The length of Line 3, 52 mm, follows from the close and was not added. Selected Sketch 2"). For every kind of held input you can drive (a tool, a row, a key), on the large route as well as the new one. Keep the change where held input is replayed; two other branches in work change `app/src/refresh.rs` and the status bar's fitting, so touch neither unless there is no other way, and say so if you must. **If this is not a contained change, stop and tell me what it takes before you build it;** the rest of stage 2 does not wait for it.
+
+5. **What stage 1 did not measure, measured:** a trade that fails; a chain started on a part's edge (a part-supported snap); two and three ties to the old sketch; the typed join's preview on the window's thread (what does a pointer move cost there, and does the same function route it?). A few rows each. If the measure under-estimates any of them at 7 ns a unit, make it charge more there and say what you changed.
+
+6. The three truth cells for the walk and the cell for a refused drag are in the brief's stage 2: they stay asked.
+
+## The changelog
+
+Under `## v0.34.4` in your worktree's `CHANGELOG.md`, the piece in the designer's words: closing a chain no longer holds the window in a sketch of middling size; what the designer sees instead ("Solving sketch", input held, then the receipt and what was pressed); what is not changed (the cap of 32 free points; cancelling a solve); and that the bound was set on one machine. The known problem under v0.34.3 ("the check runs on the window's own thread") is history and stays as written.
+
+## Runs, on the final head (four threads)
+
+`sketch_tools::`, `sketch_ui::`; the app's crate without the three status-table modules (`--skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings`); v0.34's demo by `tools/gate/demos.sh demos/v0.34.sh`; on the hidden window, AM's three cases and your `tied-plain`, `next-input` and `next-row`, with the bar's words.
+
+## Hand back
+
+At most 300 words: the function and where it is called; item 2's count, ceiling and margin, and what fails with the route forced to the window; the six tests; item 4, built or what it would take, with the window's words; item 5's rows; the truth cells and what fails with each repair out; the runs with counts and real/user/sys seconds; what you did not run; the head.

@@ -1,0 +1,13 @@
+from pathlib import Path
+import re
+s=Path(__file__).resolve().parent
+for f in sorted((s/'checks').glob('step-*.txt')):
+ d=s/'windows'/f.stem/'first'
+ l=[]
+ for a in sorted(d.glob('step*.txt')):
+  t=a.read_text()
+  e=re.search(r'static_text "Edge of [^,]*, ([0-9.]+) mm[^"]+" (\S+)',t)
+  total=re.search(r'static_text "Picked: [0-9]+ edges?, ([0-9.]+) mm in all',t)
+  l.append(a.stem[-1]+':'+((e[1]+('*' if e[2]=='offscreen' else '')) if e else '–')+'/'+(total[1] if total else '–'))
+ v=re.search('result V (.*)',f.read_text())
+ print(f.stem[5:],' '.join(l),v[1] if v else '?')

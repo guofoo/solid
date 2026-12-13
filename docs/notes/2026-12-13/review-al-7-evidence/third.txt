@@ -1,0 +1,16 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review7-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.66s
+     Running tests/inspect_third.rs (target/release/build/solid-model/1158cf85e4dec130/out/inspect_third-1158cf85e4dec130)
+
+running 2 tests
+test read_newsplit ... said once: refgone, Fillet 1's failure
+CASE third-whole byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement.")], volumes: [76575.6640073228], written: ["76575.664"], says: [] }
+said once: refgone, Fillet 1's failure
+CASE third-renew byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.")], volumes: [76575.6640073228], written: ["76575.664"], says: [] }
+said once: refgone, Fillet 1's failure
+CASE third-tagrenew byte_equal=true Built { failing: [("Fillet 1", "Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.")], volumes: [76575.6640073228], written: ["76575.664"], says: [] }
+ok
+test the_failures_and_notices_this_file_reads_are_read_here ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.72s
+

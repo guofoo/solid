@@ -1,0 +1,7 @@
+switch-save quit 77586 exit 0 pgrep gone True
+switch-head-t quit 77812 exit 0 pgrep gone True
+switch-head-ta quit 78042 exit 0 pgrep gone True
+switch-head-tc quit 78239 exit 0 pgrep gone True
+switch-head-taa quit 78530 exit 0 pgrep gone True
+switch-tag-ta quit 78920 exit 0 pgrep gone True
+switch-old-ta quit 79295 exit 0 pgrep gone True

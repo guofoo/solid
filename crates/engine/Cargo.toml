@@ -5,6 +5,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+testtime = []
+
 [dependencies]
 solid-worker = { workspace = true }
 makepad-core-util = { path = "../../../mp/makepad/libs/core_util" }

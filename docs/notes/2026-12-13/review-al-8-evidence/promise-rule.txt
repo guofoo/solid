@@ -1,0 +1,65 @@
+Sun Dec 13 02:40:38 PST 2026 hand -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 02:41:43 PST 2026 hand 101
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks' (182511468) panicked at app/src/edge_edit/tests/promises.rs:417:
+28 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a' (182511471) panicked at app/src/edge_edit/tests/promises.rs:4
+376 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a' (182511469) panicked at app/src/edge_edit/tests/promises.rs:
+376 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b' (182511470) panicked at app/src/edge_edit/tests/promises.rs:
+342 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b' (182511544) panicked at app/src/edge_edit/tests/promises.rs:4
+342 faults:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 5.45s
+Sun Dec 13 02:41:43 PST 2026 put -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 02:41:58 PST 2026 put 101
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks' (182512834) panicked at app/src/edge_edit/tests/promises.rs:417:
+8 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a' (182512837) panicked at app/src/edge_edit/tests/promises.rs:4
+110 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a' (182512835) panicked at app/src/edge_edit/tests/promises.rs:
+110 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b' (182512836) panicked at app/src/edge_edit/tests/promises.rs:
+106 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b' (182512925) panicked at app/src/edge_edit/tests/promises.rs:4
+106 faults:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 5.27s
+Sun Dec 13 02:41:58 PST 2026 press -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 02:42:08 PST 2026 press 101
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks' (182513496) panicked at app/src/edge_edit/tests/promises.rs:417:
+39 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a' (182513499) panicked at app/src/edge_edit/tests/promises.rs:4
+130 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a' (182513497) panicked at app/src/edge_edit/tests/promises.rs:
+130 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b' (182513498) panicked at app/src/edge_edit/tests/promises.rs:
+140 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b' (182513575) panicked at app/src/edge_edit/tests/promises.rs:4
+140 faults:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 5.21s
+Sun Dec 13 02:42:08 PST 2026 many -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 02:42:18 PST 2026 many 101
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks' (182514342) panicked at app/src/edge_edit/tests/promises.rs:417:
+2 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a' (182514345) panicked at app/src/edge_edit/tests/promises.rs:4
+36 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a' (182514343) panicked at app/src/edge_edit/tests/promises.rs:
+36 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b' (182514344) panicked at app/src/edge_edit/tests/promises.rs:
+14 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b' (182514419) panicked at app/src/edge_edit/tests/promises.rs:4
+14 faults:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 5.24s
+Sun Dec 13 02:42:19 PST 2026 hint -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 02:42:31 PST 2026 hint 101
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks' (182515260) panicked at app/src/edge_edit/tests/promises.rs:417:
+2 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a' (182515263) panicked at app/src/edge_edit/tests/promises.rs:4
+12 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a' (182515261) panicked at app/src/edge_edit/tests/promises.rs:
+12 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b' (182515262) panicked at app/src/edge_edit/tests/promises.rs:
+24 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b' (182515564) panicked at app/src/edge_edit/tests/promises.rs:4
+24 faults:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 6.44s

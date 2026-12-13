@@ -1,0 +1,96 @@
+Sun Dec 13 02:59:15 PST 2026 covercheck -p solid --bin solid -- own_coverboth
+Sun Dec 13 02:59:24 PST 2026 covercheck 101
+thread 'edge_edit::tests::promises::own_coverboth' (182740241) panicked at app/src/edge_edit/tests/promises.rs:417:5:
+24 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1174 filtered out; finished in 0.41s
+Sun Dec 13 02:59:24 PST 2026 names -p solid --bin solid -- a_piece_out_and_back_is_saved
+Sun Dec 13 02:59:31 PST 2026 names 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 2.24s
+Sun Dec 13 02:59:31 PST 2026 space -p solid-model --test refgone -- the_failures_and_notices_this_file_reads
+Sun Dec 13 02:59:33 PST 2026 space 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+Sun Dec 13 02:59:33 PST 2026 plural -p solid --bin solid -- every_promise_edges_makes_before a_piece_taken_away_and_clicked
+Sun Dec 13 02:59:47 PST 2026 plural 0
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1168 filtered out; finished in 7.69s
+Sun Dec 13 02:59:47 PST 2026 pre-status -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 03:00:01 PST 2026 pre-status 101
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_one_and_two_picks' (182747317) panicked at app/src/edge_edit/tests/promises.rs:381:
+16 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_a' (182747318) panicked at app/src/edge_edit/tests/promises.rs:
+28 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_a' (182747320) panicked at app/src/edge_edit/tests/promises.rs:3
+28 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b' (182747319) panicked at app/src/edge_edit/tests/promises.rs:
+38 faults:
+thread 'edge_edit::tests::promises::every_promise_edges_makes_before_a_click_is_carried_out_three_picks_fillet_b' (182747467) panicked at app/src/edge_edit/tests/promises.rs:3
+38 faults:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 2.48s
+Sun Dec 13 03:00:01 PST 2026 all-hand -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 03:00:22 PST 2026 all-hand 0
+28 faults:
+28 faults:
+2 faults:
+2 faults:
+2 faults:
+2 faults:
+376 faults:
+376 faults:
+342 faults:
+342 faults:
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 7.65s
+Sun Dec 13 03:00:22 PST 2026 all-put -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 03:00:38 PST 2026 all-put 0
+8 faults:
+8 faults:
+2 faults:
+2 faults:
+2 faults:
+2 faults:
+110 faults:
+110 faults:
+106 faults:
+106 faults:
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 7.63s
+Sun Dec 13 03:00:38 PST 2026 all-press -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 03:00:50 PST 2026 all-press 0
+39 faults:
+39 faults:
+2 faults:
+2 faults:
+2 faults:
+2 faults:
+130 faults:
+130 faults:
+140 faults:
+140 faults:
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 7.67s
+Sun Dec 13 03:00:50 PST 2026 all-many -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 03:01:02 PST 2026 all-many 0
+2 faults:
+2 faults:
+0 faults:
+0 faults:
+0 faults:
+0 faults:
+36 faults:
+36 faults:
+14 faults:
+14 faults:
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 7.45s
+Sun Dec 13 03:01:02 PST 2026 all-hint -p solid --bin solid -- every_promise_edges_makes_before
+Sun Dec 13 03:01:16 PST 2026 all-hint 0
+0 faults:
+0 faults:
+2 faults:
+2 faults:
+2 faults:
+2 faults:
+12 faults:
+12 faults:
+24 faults:
+24 faults:
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1169 filtered out; finished in 7.90s
+Sun Dec 13 03:01:16 PST 2026 selfoff -p solid-model --test delete_table -- a_rims_end_made_by_a_row_itself_switched_off_holds_nothing
+Sun Dec 13 03:01:20 PST 2026 selfoff 101
+thread 'a_rims_end_made_by_a_row_itself_switched_off_holds_nothing' (182766426) panicked at crates/model/tests/delete_table.rs:1123:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.59s

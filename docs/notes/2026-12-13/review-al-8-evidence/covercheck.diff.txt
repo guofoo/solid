@@ -1,0 +1,11 @@
+--- app/src/edge_edit/tests/promises.rs
++++ app/src/edge_edit/tests/promises.rs
+@@ -461,3 +461,8 @@
+ fn every_promise_edges_makes_before_a_click_is_carried_out_three_picks_chamfer_b() {
+     holds("three, Chamfer, b", table(false, true, &THREE, &[3], Some(&[Kind::Middle, Kind::Right, Kind::Rim, Kind::BottomLeft])));
+ }
++
++#[test]
++fn own_coverboth() {
++    holds("both named beside whole",table(true,false,&[Kind::Whole,Kind::Left,Kind::Right], &[3],None));
++}

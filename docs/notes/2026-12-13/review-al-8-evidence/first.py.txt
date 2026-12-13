@@ -1,0 +1,41 @@
+from moreui import *
+orig=r.parent/'parts'
+def clicks(w,n,shift=False):
+    u=w.ui();m=re.search(r'button "'+re.escape(n)+r'" focusable (\d+),(\d+) (\d+)x(\d+)',u);assert m,n
+    x,y,a,b1=map(int,m.groups())
+    for action in ['move','click']:w.rc('mouse','k='+action,'x='+str(x+a//2),'y='+str(y+b1//2),'shift='+str(int(shift)),'wait=1')
+def rim2(w):
+    w.volume('open')
+    clicks(w,'Cut 1')
+    if 'both' in tag:clicks(w,'Cut 2',True)
+    w.snap('chosen'); w.press('Delete')
+    u=w.snap('question',True)
+    print('question?',re.findall('static_text "(Delete [^"]*)"',u),[t for t in rows(u) if t.startswith('Delete')])
+    if 'only' in tag:w.press("Delete Cut 1 only")
+    else:w.press(next(t for t in rows(u) if re.fullmatch(r'Delete \d+',t)))
+    w.snap('answer',True);w.volume('answer');w.save('after')
+    w.press('Undo');w.snap('Undo');w.volume('Undo');w.save('Undo')
+    w.press('Redo');w.snap('Redo');w.volume('Redo');w.save('Redo')
+def guard(w):
+    w.volume('init');w.row('Fillet 1');w.press('Edges');w.snap('edges',True)
+    w.click(465,577);w.snap('guard',True);w.key('Escape');w.save('escaped')
+    print("preserved",digest(w.run/'escaped.solid')==digest(orig/'two-become-one.solid'))
+    sup(w)
+    w.row('Fillet 1');w.press('Edges');w.snap('restored',True);w.key('Escape')
+def exercise(tag,path,fn,*args):
+    try:
+        with (r/'checks'/(tag+'.txt')).open('w') as stream:
+            before=sys.stdout;sys.stdout=stream
+            try:fn(tag,path,*args)
+            except Exception:traceback.print_exc(file=stream);raise
+            finally:sys.stdout=before
+    except Exception as e:print('ERROR',tag,repr(e))
+    for l in (r/'checks'/(tag+'.txt')).read_text().splitlines():
+        if l.startswith(('open V','on V','restored rows','question?','answer V','finish V','guard rows','quit','preserved','edges rows','finish rows')):print(tag,l[:167],flush=True)
+if __name__=='__main__':
+    exercise('kept',orig/'two-become-one.solid',review,'reopen','Fillet 1')
+    exercise('guard',orig/'two-become-one.solid',case,guard)
+    for tag in ('case-collision','case-accent'):
+        exercise(tag,orig/(tag+'.solid'),review,'escape','Fillet 1')
+    for tag in ['rim-only','rim-all','rim-both']:
+        exercise(tag,orig/'rim-three.solid',case,rim2)

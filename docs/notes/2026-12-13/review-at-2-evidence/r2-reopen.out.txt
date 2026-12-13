@@ -1,0 +1,56 @@
+== a-shaft made by head opened by head Sun Dec 13 03:12:24 PST 2026
+START reopen-a-shaft-head-head 62925 Sun Dec 13 03:12:24 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)']
+  reopen a-shaft-head head: '60 x 28 x 28 mm, volume 29374.939 mm3'; rows ['Part 1', 'Revolve 1', 'Sketch 1', 'Chamfer 1', 'Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)']
+  saved a-shaft-head-head-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-a-shaft-head-head/copy.solid'
+QUIT 62925 exit 0 pgrep: '' Sun Dec 13 03:12:25 PST 2026
+== a-shaft made by head opened by tag Sun Dec 13 03:12:25 PST 2026
+START reopen-a-shaft-head-tag 63006 Sun Dec 13 03:12:25 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)']
+  reopen a-shaft-head tag: '60 x 28 x 28 mm, volume 29374.939 mm3'; rows ['Part 1', 'Revolve 1', 'Sketch 1', 'Chamfer 1', 'Hole 1 (suppressed)', 'Linear Pattern 1']
+  saved a-shaft-head-tag-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-a-shaft-head-tag/copy.solid'
+QUIT 63006 exit 0 pgrep: '' Sun Dec 13 03:12:26 PST 2026
+== a-shaft made by tag opened by head Sun Dec 13 03:12:26 PST 2026
+START reopen-a-shaft-tag-head 63106 Sun Dec 13 03:12:26 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)']
+  reopen a-shaft-tag head: '60 x 28 x 28 mm, volume 29374.939 mm3'; rows ['Part 1', 'Revolve 1', 'Sketch 1', 'Chamfer 1', 'Hole 1 (suppressed)', 'Linear Pattern 1 (Hole 1 is suppressed)']
+  saved a-shaft-tag-head-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-a-shaft-tag-head/copy.solid'
+QUIT 63106 exit 0 pgrep: '' Sun Dec 13 03:12:27 PST 2026
+== a-shaft made by tag opened by tag Sun Dec 13 03:12:27 PST 2026
+START reopen-a-shaft-tag-tag 63190 Sun Dec 13 03:12:27 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Hole 1 (suppressed)']
+  reopen a-shaft-tag tag: '60 x 28 x 28 mm, volume 29374.939 mm3'; rows ['Part 1', 'Revolve 1', 'Sketch 1', 'Chamfer 1', 'Hole 1 (suppressed)', 'Linear Pattern 1']
+  saved a-shaft-tag-tag-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-a-shaft-tag-tag/copy.solid'
+QUIT 63190 exit 0 pgrep: '' Sun Dec 13 03:12:27 PST 2026
+== c-link made by head opened by head Sun Dec 13 03:12:27 PST 2026
+START reopen-c-link-head-head 63277 Sun Dec 13 03:12:27 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Cut 1 (suppressed)', 'Mirror 1 (Cut 1 is suppressed)']
+  reopen c-link-head head: '94 x 10 x 24 mm, volume 21323.893 mm3'; rows ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1 (suppressed)', 'Extrude 2', 'Sketch 2', 'Mirror 1 (Cut 1 is suppressed)']
+  saved c-link-head-head-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-c-link-head-head/copy.solid'
+QUIT 63277 exit 0 pgrep: '' Sun Dec 13 03:12:28 PST 2026
+== c-link made by head opened by tag Sun Dec 13 03:12:28 PST 2026
+START reopen-c-link-head-tag 63331 Sun Dec 13 03:12:28 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Cut 1 (suppressed)']
+  reopen c-link-head tag: '94 x 10 x 24 mm, volume 21323.893 mm3'; rows ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1 (suppressed)', 'Extrude 2', 'Sketch 2', 'Mirror 1']
+  saved c-link-head-tag-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-c-link-head-tag/copy.solid'
+QUIT 63331 exit 0 pgrep: '' Sun Dec 13 03:12:28 PST 2026
+== c-link made by tag opened by head Sun Dec 13 03:12:28 PST 2026
+START reopen-c-link-tag-head 63383 Sun Dec 13 03:12:28 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Cut 1 (suppressed)', 'Mirror 1 (Cut 1 is suppressed)']
+  reopen c-link-tag head: '94 x 10 x 24 mm, volume 21323.893 mm3'; rows ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1 (suppressed)', 'Extrude 2', 'Sketch 2', 'Mirror 1 (Cut 1 is suppressed)']
+  saved c-link-tag-head-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-c-link-tag-head/copy.solid'
+QUIT 63383 exit 0 pgrep: '' Sun Dec 13 03:12:29 PST 2026
+== c-link made by tag opened by tag Sun Dec 13 03:12:29 PST 2026
+START reopen-c-link-tag-tag 63437 Sun Dec 13 03:12:29 PST 2026
+  [opened] bar: 'Opened copy.solid'
+  [opened] marked rows: ['Cut 1 (suppressed)']
+  reopen c-link-tag tag: '94 x 10 x 24 mm, volume 21323.893 mm3'; rows ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1 (suppressed)', 'Extrude 2', 'Sketch 2', 'Mirror 1']
+  saved c-link-tag-tag-resaved.solid: 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAT/win/reopen-c-link-tag-tag/copy.solid'
+QUIT 63437 exit 0 pgrep: '' Sun Dec 13 03:12:29 PST 2026

@@ -1,0 +1,147 @@
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/tests.rs	2026-12-12 22:42:36
++++ app/src/tests.rs	2026-12-12 22:53:51
+@@ -47,7 +47,7 @@
+     while app.s.file.is_some() {
+         assert!(std::time::Instant::now() < limit, "the file operation did not finish: {}", app.ui.label(cx, ids!(status)).text());
+         app.finish_file(cx);
+-        if app.s.file.is_some() {
++        if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else if app.s.file.is_some() {
+             crate::tests::worker_notice::wait(limit, format_args!("the pending file operation"));
+         }
+     }
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/refresh/tests.rs	2026-12-12 22:42:36
++++ app/src/refresh/tests.rs	2026-12-12 22:53:51
+@@ -71,7 +71,7 @@
+         if quiet(app) { break; }
+         assert!(std::time::Instant::now() < end, "the round did not end: {seen:#?}");
+         // Drain again immediately after a change, including a new history request.
+-        if combine::TAKES.get() == before {
++        if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else if combine::TAKES.get() == before {
+             #[cfg(feature = "testtime")]
+             solid_engine::testtime::unchanged(poll);
+             crate::tests::worker_notice::wait(end, format_args!("display, nested build or history answer in round {seen:#?}"));
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/refresh/tests/meanings.rs	2026-12-12 22:42:36
++++ app/src/refresh/tests/meanings.rs	2026-12-12 22:53:51
+@@ -47,7 +47,7 @@
+         assert!(std::time::Instant::now() < limit, "waiting for the failed root to request history");
+         let before = combine::TAKES.get();
+         app.take_built(cx);
+-        if app.s.history.receive.is_none() && combine::TAKES.get() == before {
++        if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else if app.s.history.receive.is_none() && combine::TAKES.get() == before {
+             crate::tests::worker_notice::wait(limit, format_args!("the failed root to request history"));
+         }
+     }
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/refresh/tests/health_table.rs	2026-12-12 22:42:36
++++ app/src/refresh/tests/health_table.rs	2026-12-12 22:53:51
+@@ -1119,7 +1119,7 @@
+             let before = combine::TAKES.get();
+             notices::take(app, cx);
+             assert!(std::time::Instant::now() < end, "{label}: nothing came and the round is not over");
+-            if combine::TAKES.get() == before {
++            if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else if combine::TAKES.get() == before {
+                 crate::tests::worker_notice::wait(end, format_args!("{label} pending display, nested or history answer"));
+             }
+             continue;
+@@ -1457,7 +1457,7 @@
+         let before = combine::TAKES.get();
+         counted(&mut app, &mut cx, &mut |app, cx| app.take_built(cx));
+         assert!(std::time::Instant::now() < end, "the round did not end");
+-        if TAKES.get() == before && !super::quiet(&mut app) {
++        if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else if TAKES.get() == before && !super::quiet(&mut app) {
+             crate::tests::worker_notice::wait(end, format_args!("the thirty-row part to finish building"));
+         }
+     }
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/refresh/tests/orders.rs	2026-12-12 22:42:36
++++ app/src/refresh/tests/orders.rs	2026-12-12 22:53:51
+@@ -115,7 +115,7 @@
+     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+     while app.s.gate_has_all(answer) == Some(false) {
+         assert!(std::time::Instant::now() < end, "waiting for every {answer:?} answer of the round in {order:?}: {seen:#?}");
+-        crate::tests::worker_notice::wait(end, format_args!("every {answer:?} answer in {order:?}, seen {seen:#?}"));
++        if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else { crate::tests::worker_notice::wait(end, format_args!("every {answer:?} answer in {order:?}, seen {seen:#?}")); }
+     }
+ }
+ 
+@@ -134,7 +134,7 @@
+     while app.s.history.request.as_ref().is_none_or(|(revision, document, _)| *revision != app.s.root_builds.revision || *document != app.s.doc.revision())
+         || app.s.gate_has_all(History) == Some(false) {
+         assert!(std::time::Instant::now() < end, "{order:?}: waiting for the histories of the present round: {seen:#?}");
+-        crate::tests::worker_notice::wait(end, format_args!("histories of the present round in {order:?}, seen {seen:#?}"));
++        if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else { crate::tests::worker_notice::wait(end, format_args!("histories of the present round in {order:?}, seen {seen:#?}")); }
+     }
+ }
+ 
+@@ -179,7 +179,7 @@
+                     let before = combine::TAKES.get();
+                     health_table::notices::take(app, cx);
+                     assert!(std::time::Instant::now() < end, "{order:?}: nothing came and the round is not over: {seen:#?}");
+-                    if combine::TAKES.get() == before {
++                    if crate::tests::worker_notice::poll() { std::thread::yield_now(); } else if combine::TAKES.get() == before {
+                         crate::tests::worker_notice::wait(end, format_args!("{order:?} next gated answer, seen {seen:#?}"));
+                     }
+                     continue;
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/tests/worker_notice.rs	2026-12-12 22:42:36
++++ app/src/tests/worker_notice.rs	2026-12-12 22:53:51
+@@ -15,15 +15,24 @@
+ /// recv_timeout stays queued. A stale notice just causes another poll.
+ pub(crate) fn notifier() -> impl Fn() + Send + Sync + 'static {
+     let send = MAILBOX.with(|(send, _)| send.clone());
++    let times = if std::env::var_os("AU_TWICE").is_some() { 2 } else { 1 };
+     move || {
+-        #[cfg(feature = "testtime")]
+-        let notice = solid_engine::testtime::notice();
+-        #[cfg(not(feature = "testtime"))]
+-        let notice = ();
+-        let _ = send.send(notice);
++        for _ in 0..times {
++            #[cfg(feature = "testtime")]
++            let notice = solid_engine::testtime::notice();
++            #[cfg(not(feature = "testtime"))]
++            let notice = ();
++            let _ = send.send(notice);
++        }
+     }
+ }
+ 
++/// Review AU: the old harness's spin in place of the wait, chosen at run time.
++pub(crate) fn poll() -> bool {
++    static POLL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *POLL.get_or_init(|| std::env::var_os("AU_POLL").is_some())
++}
++
+ pub(crate) fn wake_ui() -> impl Fn() + Send + Sync + 'static {
+     let notify = notifier();
+     move || {
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/combine.rs	2026-12-12 22:42:36
++++ app/src/combine.rs	2026-12-12 22:53:51
+@@ -717,7 +717,7 @@
+                     let view = history.rows[&id].mesh.as_ref().map(|mesh| Arc::new(view_mesh(mesh)));
+                     let _ = send.send(super::history::EvaluatedPart { revision, document, root: id, history, view });
+                     #[cfg(test)]
+-                    part_ready();
++                    if std::env::var_os("AU_DROP_PART").is_none() { part_ready(); }
+                 }
+             }
+             solid_engine::Built { revision, bodies }
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/crates/engine/src/display_worker.rs	2026-12-12 22:42:36
++++ crates/engine/src/display_worker.rs	2026-12-12 22:53:51
+@@ -441,7 +441,7 @@
+                 true,
+             ));
+             drop(s);
+-            (shared.wake)();
++            if std::env::var_os("AU_DROP_EXACT").is_none() { (shared.wake)(); }
+         }
+     }
+ }
+--- /Users/edwardtan/git/solid-new/.worktrees/v019/app/src/replies.rs	2026-12-12 22:42:36
++++ app/src/replies.rs	2026-12-12 22:53:51
+@@ -188,7 +188,7 @@
+                     crate::tests::delivered(&self.s, "nested", Some(id), final_answer);
+                     if final_answer { self.s.nested_builds.finish(id); }
+                     // The part's history came first and is final for this row (refreshflake).
+-                    if result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() { continue; }
++                    if std::env::var_os("AU_FAULT_TURN").is_none() && (result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some()) { continue; }
+                     let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && (m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id) || m.exact))
+                         || result.is_err() && self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some());
+                     checked.push(id);

@@ -1226,3 +1226,59 @@ fn a_recovery_copy_keeps_the_committed_name_while_its_field_keeps_the_draft() {
     assert_eq!(Document::open(&copies(&root)[0]).unwrap().item(id).unwrap().name, "Mount");
     orphan(&mut app);
 }
+
+/// seed1, round 3, item 4 (N-242): a document swapped in by Recent or by recovery, its Mirror
+/// idle (the link with Cut 1 off), says nothing of it, from a window whose document had nothing
+/// idle; its row is marked.
+#[test]
+fn a_recent_or_recovered_document_with_idle_repeats_says_nothing_of_them() {
+    let link = || {
+        let mut doc = Document::from_json(include_str!("../../../crates/model/tests/seed_off/by-hand-13-c-link.solid")).unwrap();
+        assert!(doc.set_suppressed(5, true));
+        doc
+    };
+    let check = |cx: &Cx, app: &App, what: &str| {
+        let status = app.ui.label(cx, ids!(status)).text();
+        assert!(!status.contains("nothing while"), "{what}: {status}");
+        let rows: Vec<String> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
+        assert!(rows.iter().any(|r| r == "Mirror 1 (Cut 1 is suppressed)"), "{what}: {rows:?}");
+    };
+    // Recent: the link, then a document with nothing idle, then the link from Recent.
+    let root = Temp::new();
+    let idle = root.join("link.solid");
+    link().save(&idle).unwrap();
+    let plain = root.join("plain.solid");
+    Document::new().save(&plain).unwrap();
+    let (mut cx, mut app) = start(&root);
+    app.open_from(&mut cx, idle.clone());
+    wait_for_file(&mut cx, &mut app);
+    check(&cx, &app, "opened");
+    app.open_from(&mut cx, plain.clone());
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(app.s.idle_seen, Some(Vec::new()));
+    until(&mut cx, &mut app, |a| a.files.as_ref().unwrap().recent.iter().any(|e| e.path == idle));
+    let index = app.files.as_ref().unwrap().recent.iter().position(|e| e.path == idle).unwrap();
+    app.command(&mut cx, Command::Discard(Discard::Recent(index)));
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(app.s.path.as_ref(), Some(&idle));
+    check(&cx, &app, "from Recent");
+    orphan(&mut app);
+    // Recovery: the link left with a change, recovered into a window that refreshed an empty
+    // document first.
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc = link();
+    app.s.doc.add(ShapeKind::Cone);
+    tick(&mut cx, &mut app);
+    orphan(&mut app);
+    let (mut cx, mut app) = start(&root);
+    app.document_changed(&mut cx);
+    assert_eq!(app.s.idle_seen, Some(Vec::new()));
+    app.scan_first_files();
+    until(&mut cx, &mut app, |a| !a.files.as_ref().unwrap().offers.is_empty());
+    assert!(app.command(&mut cx, Command::Discard(Discard::Recover)));
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.s.doc.items().iter().any(|i| i.name == "Cone 1"), "not the recovered document");
+    check(&cx, &app, "recovered");
+    orphan(&mut app);
+}

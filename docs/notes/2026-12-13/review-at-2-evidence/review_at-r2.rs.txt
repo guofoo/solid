@@ -1,0 +1,389 @@
+//! Review AT's probes (not to be committed). Each prints what the window said at every take.
+use super::*;
+use crate::answer_gate::{Answer, AnswerGate, ANSWERS};
+
+fn bar(c: &Cell) -> String { c.app.ui.label(&c.cx, ids!(status)).text() }
+
+fn marks(c: &Cell) -> Vec<String> {
+    c.app.s.tree_rows().into_iter().filter(|r| r.name.contains(" (")).map(|r| format!("{} {:?}", r.name, r.mark)).collect()
+}
+
+fn look(c: &Cell, what: &str) {
+    eprintln!("AT {what}: bar {:?} | marks {:?} | panel {:?}", bar(c), marks(c), c.app.ui.label(&c.cx, ids!(selection_note)).text());
+}
+
+/// Take with the gate as it is, until `done`; print every change.
+fn take_until(c: &mut Cell, what: &str, done: impl Fn(&mut Cell) -> bool) -> Vec<String> {
+    let mut seen: Vec<String> = Vec::new();
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    loop {
+        health_table::notices::take(&mut c.app, &mut c.cx);
+        let b = bar(c);
+        if seen.last() != Some(&b) { look(c, what); seen.push(b); }
+        if done(c) { return seen; }
+        assert!(std::time::Instant::now() < end, "{what}: waiting");
+        std::thread::yield_now();
+    }
+}
+
+fn open_gate(c: &mut Cell) { for a in ANSWERS { c.app.s.gate_release(a); } }
+
+fn settle_all(c: &mut Cell, what: &str) -> Vec<String> {
+    open_gate(c);
+    let mut seen = take_until(c, what, |c| quiet(&mut c.app));
+    let r = round(&mut c.app, &mut c.cx);
+    for (s, _) in r { if seen.last() != Some(&s) { seen.push(s); } }
+    look(c, &format!("{what} settled"));
+    seen
+}
+
+
+/// The four-repeat part with Linear Pattern 1 off (Mirror 1 and Mirror 2 idle, as in the
+/// engineer's `a_check_during_an_edit_does_not_make_an_old_idle_mark_new`, here three repeats).
+/// Box 1 narrowed to 7 with answers held, the display answers let through until Mirror 1 reads
+/// "(checking)"; then `second` is done; then everything is let through.
+fn across_a_check(label: &str, second: impl FnOnce(&mut Cell)) -> Vec<String> {
+    let (doc, rows @ [_, pattern, mirror]) = chain();
+    let mut doc = doc;
+    assert!(doc.set_suppressed(pattern, true));
+    let (cx, app) = opened(&doc.to_json());
+    let mut c = Cell { cx, app, rows };
+    look(&c, &format!("{label} start"));
+    assert_eq!(idle(&c.app.s.doc, c.app.s.rollback), vec![(mirror, pattern)]);
+    let stock = c.app.s.doc.items()[0].id;
+    c.pick(mirror);
+    c.settle();
+    look(&c, &format!("{label} mirror selected"));
+    c.app.s.gate = Some(AnswerGate::holding_all());
+    type_size(&mut c.app, &mut c.cx, stock, "7");
+    look(&c, &format!("{label} narrowed"));
+    let mark = |c: &Cell| c.app.s.marked_rows().into_iter().find(|r| !r.heading && r.id == mirror).unwrap().mark;
+    let mut seen = Vec::new();
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while mark(&c) != Mark::Checking {
+        c.app.s.gate_release(Answer::Display);
+        health_table::notices::take(&mut c.app, &mut c.cx);
+        c.app.s.gate_hold_all();
+        let b = bar(&c);
+        if seen.last() != Some(&b) { look(&c, &format!("{label} display")); seen.push(b); }
+        assert!(std::time::Instant::now() < end, "{label}: Mirror 1 never read checking: {:?}", marks(&c));
+        std::thread::yield_now();
+    }
+    look(&c, &format!("{label} checking"));
+    second(&mut c);
+    look(&c, &format!("{label} second act"));
+    seen.extend(settle_all(&mut c, label));
+    eprintln!("AT {label} ALL {seen:#?}");
+    seen
+}
+
+fn no_sentence(seen: &[String], what: &str) {
+    let said: Vec<_> = seen.iter().filter(|s| s.contains("nothing while")).collect();
+    assert!(said.is_empty(), "{what}: Mirror 1 was idle before the narrowing and after; the bar said: {said:#?}");
+}
+
+#[test]
+fn at_one_edit_across_a_check() {
+    let seen = across_a_check("alone", |_| {});
+    no_sentence(&seen, "alone");
+}
+
+#[test]
+fn at_rename_across_a_check() {
+    let seen = across_a_check("rename", |c| {
+        let id = c.rows[0];
+        let message = crate::fields::apply_field(&mut c.app.s.doc, id, Field::Name, "Bore");
+        c.app.status(&mut c.cx, &message);
+        c.app.document_changed(&mut c.cx);
+    });
+    no_sentence(&seen, "rename");
+}
+
+#[test]
+fn at_fit_across_a_check() {
+    let seen = across_a_check("fit", |c| c.run(Command::Fit));
+    no_sentence(&seen, "fit");
+}
+
+#[test]
+fn at_select_across_a_check() {
+    let seen = across_a_check("select", |c| c.pick(c.rows[0]));
+    no_sentence(&seen, "select");
+}
+
+#[test]
+fn at_undo_across_a_check() {
+    let seen = across_a_check("undo", |c| c.run(Command::Undo));
+    no_sentence(&seen, "undo");
+}
+
+#[test]
+fn at_open_across_a_check() {
+    let folder = crate::tests::temp_place::TempPlace::new("review-at-open");
+    let (doc, [hole, _, _]) = chain();
+    let mut doc = doc;
+    assert!(doc.set_suppressed(hole, true));
+    let path = folder.join("idle.solid");
+    doc.save(&path).unwrap();
+    let seen = across_a_check("open", |c| {
+        c.app.s.asked = Some(Asked::Open(c.app.s.doc.revision()));
+        c.app.handle_actions(&mut c.cx, &[Box::new(FileDialogAction::FileSelected { id: id!(dialog), paths: vec![path.clone()] })]);
+        if c.app.s.confirm_discard == Some(Discard::Open) { c.run(Command::Discard(Discard::Open)); }
+        open_gate(c);
+        crate::tests::wait_for_file(&mut c.cx, &mut c.app);
+    });
+    no_sentence(&seen, "open");
+}
+
+/// A Pattern of a Mirror of a Hole: the Hole off, then the Mirror off too; then each enabled.
+#[test]
+fn at_chain_names() {
+    let mut doc = Document::default();
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
+    doc.set_position(block, [0.; 3]);
+    let hole = doc.hole(block, 4., Some(6.), FacePick { point: [20., 10., 10.], normal: [0., 1., 0.] }).unwrap();
+    let mirror = doc.mirror_with_mode(hole, Plane3::Yz, 0., true, false).unwrap();
+    let pattern = doc.pattern(mirror, PatternKind::Linear { axis: Axis::Z, spacing: 8., count: 2 }).unwrap();
+    let (cx, app) = opened(&doc.to_json());
+    let mut c = Cell { cx, app, rows: [hole, mirror, pattern] };
+    look(&c, "chain start");
+    for (what, row, value) in [("hole off", hole, true), ("mirror off", mirror, true), ("hole on", hole, false), ("hole off again", hole, true), ("mirror on", mirror, false)] {
+        c.pick(row);
+        let subject = Some(row);
+        let words = checked(&mut c, what, subject, |c| c.run(Command::Suppress(value)));
+        look(&c, what);
+        eprintln!("AT chain {what}: expected addition {words:?}");
+    }
+}
+
+/// Two parts, each a Box with a Hole off under a Pattern and a Mirror; Select All, Delete,
+/// answer, Undo, Redo, Undo: each sentence once.
+#[test]
+fn at_two_parts_one_edit() {
+    let (mut doc, [hole, _, _]) = chain();
+    assert!(doc.set_suppressed(hole, true));
+    let other = doc.add(ShapeKind::Box);
+    doc.set_shape(other, Shape::Box { width: 80., height: 20., depth: 40. });
+    doc.set_position(other, [0., 0., 100.]);
+    let second = add_chain(&mut doc, other, 110.);
+    assert!(doc.set_suppressed(second[0], true));
+    let (cx, app) = opened(&doc.to_json());
+    let mut c = Cell { cx, app, rows: second };
+    look(&c, "two start");
+    checked(&mut c, "select all", None, |c| c.run(Command::SelectAll));
+    look(&c, "select all");
+    checked(&mut c, "delete", None, |c| {
+        c.run(Command::Delete);
+        if c.app.s.delete_question.is_some() { c.run(Command::AnswerDelete(DeleteAnswer::All)); }
+    });
+    look(&c, "deleted");
+    let words = checked(&mut c, "undo", None, |c| c.run(Command::Undo));
+    look(&c, "undo");
+    eprintln!("AT two undo addition {words:?}");
+    checked(&mut c, "redo", None, |c| c.run(Command::Redo));
+    look(&c, "redo");
+    let words = checked(&mut c, "undo again", None, |c| c.run(Command::Undo));
+    look(&c, "undo again");
+    let status = bar(&c);
+    for name in ["Linear Pattern 1", "Mirror 1", "Linear Pattern 2", "Mirror 2"] {
+        assert!(status.matches(name).count() <= 1, "{name} twice: {status}");
+    }
+    eprintln!("AT two undo again addition {words:?}");
+}
+
+/// Rollback's other ends, each through `checked` (the receipt names what the marks show).
+#[test]
+fn at_rollback_ends() {
+    // (a) Roll Back before the Pattern (Hole off), then an edit to the stock below.
+    {
+        let mut c = Cell::new();
+        c.off(c.rows[0]);
+        c.pick(c.rows[1]);
+        c.run(Command::RollBack);
+        c.settle();
+        look(&c, "back before pattern");
+        let stock = c.app.s.doc.items()[0].id;
+        c.panel(stock);
+        look(&c, "stock panel");
+        let key = c.app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Size(0)).unwrap().0;
+        checked(&mut c, "stock width 70 in rollback", None, |c| type_value(c, key, FieldExit::Return("70".into())));
+        look(&c, "stock width 70");
+        checked(&mut c, "roll forward by the banner", None, |c| c.press("roll_forward"));
+        look(&c, "rolled forward by banner");
+    }
+    // (b) Roll Forward by selecting a row after the anchor.
+    {
+        let mut c = Cell::new();
+        c.off(c.rows[0]);
+        c.pick(c.rows[0]);
+        c.run(Command::RollBack);
+        c.settle();
+        let picked = checked(&mut c, "select the Mirror (after the anchor)", None, |c| c.pick_tree_row_(c.rows[2]));
+        look(&c, "selected after anchor");
+        eprintln!("AT rollback select-after addition {picked:?}, rollback {:?}", c.app.s.rollback);
+    }
+    // (c) the anchor deleted (Hole off; rolled back before the Pattern; the Pattern deleted).
+    {
+        let mut c = Cell::new();
+        c.off(c.rows[0]);
+        c.pick(c.rows[1]);
+        c.run(Command::RollBack);
+        c.settle();
+        let anchor = c.rows[1];
+        c.pick_tree_row_(anchor);
+        c.settle();
+        look(&c, "anchor picked");
+        checked(&mut c, "anchor deleted", None, |c| {
+            c.run(Command::Delete);
+            look(c, "delete asked");
+            if c.app.s.delete_question.is_some() { c.run(Command::AnswerDelete(DeleteAnswer::All)); }
+        });
+        look(&c, "anchor deleted");
+        eprintln!("AT rollback after anchor deleted {:?}", c.app.s.rollback);
+    }
+    // (d) the anchor suppressed (rolled back before the live Pattern; Hole on; the Pattern off).
+    {
+        let mut c = Cell::new();
+        c.pick(c.rows[1]);
+        c.run(Command::RollBack);
+        c.settle();
+        let anchor = c.rows[1];
+        c.pick_tree_row_(anchor);
+        c.settle();
+        look(&c, "anchor picked (live)");
+        checked(&mut c, "anchor suppressed", Some(anchor), |c| c.run(Command::Suppress(true)));
+        look(&c, "anchor suppressed");
+        checked(&mut c, "roll forward after anchor suppressed", None, |c| c.run(Command::RollForward));
+        look(&c, "rolled forward");
+    }
+}
+
+impl Cell {
+    fn pick_tree_row_(&mut self, id: ItemId) { self.app.pick_tree_row(&mut self.cx, id, false, false, false); }
+}
+
+/// A repeat made idle by the edit while the stock below its seed fails: the Box narrowed so
+/// that Hole 1 fails, then Linear Pattern 1 switched off. Every take printed and checked.
+#[test]
+fn at_newly_idle_beside_a_failure() {
+    let (mut doc, rows @ [_, pattern, _]) = chain();
+    let stock = doc.items()[0].id;
+    let _ = crate::fields::apply_field(&mut doc, stock, Field::Size(0), "7");
+    let (cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.worker = Some(display_worker());
+    app.s.doc = doc;
+    let mut c = Cell { cx, app, rows };
+    c.app.document_changed(&mut c.cx);
+    c.settle();
+    look(&c, "narrow start");
+    c.pick(pattern);
+    c.settle();
+    let words = checked(&mut c, "pattern off beside a failure", Some(pattern), |c| {
+        c.run(Command::Suppress(true));
+        look(c, "pattern off, first take");
+    });
+    look(&c, "pattern off settled");
+    eprintln!("AT appear expected {words:?}");
+    c.panel(stock);
+    let key = c.app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Size(0)).unwrap().0;
+    let words = checked(&mut c, "width back to 80", None, |c| {
+        type_value(c, key, FieldExit::Return("80".into()));
+        look(c, "width 80, first take");
+    });
+    look(&c, "width 80 settled");
+    eprintln!("AT width-80 expected {words:?}");
+}
+
+
+#[test]
+fn at_two_acts_across_a_check() {
+    let seen = across_a_check("two acts", |c| {
+        c.run(Command::Fit);
+        look(c, "two acts: after Fit");
+        let id = c.rows[0];
+        let message = crate::fields::apply_field(&mut c.app.s.doc, id, Field::Name, "Bore");
+        c.app.status(&mut c.cx, &message);
+        c.app.document_changed(&mut c.cx);
+    });
+    no_sentence(&seen, "two acts");
+}
+
+/// Mirror 1 off (nothing idle): the Box narrowed so Hole 1 fails; a second act while
+/// Linear Pattern 1 is not yet settled. Nothing is idle, so no sentence may come.
+#[test]
+fn at_mirror_off_across_a_check() {
+    for (label, act) in [("fit", 0), ("rename", 1), ("undo", 2)] {
+        let (mut doc, rows @ [_, pattern, mirror]) = chain();
+        assert!(doc.set_suppressed(mirror, true));
+        let (cx, app) = opened(&doc.to_json());
+        let mut c = Cell { cx, app, rows };
+        let stock = c.app.s.doc.items()[0].id;
+        c.app.s.gate = Some(AnswerGate::holding_all());
+        type_size(&mut c.app, &mut c.cx, stock, "7");
+        let pmark = |c: &Cell| c.app.s.marked_rows().into_iter().find(|r| !r.heading && r.id == pattern).unwrap().mark;
+        c.app.s.gate_release(Answer::Display);
+        health_table::notices::take(&mut c.app, &mut c.cx);
+        c.app.s.gate_hold_all();
+        eprintln!("AT mirror off pattern mark {:?}", pmark(&c));
+        look(&c, &format!("mirror off {label}: masked"));
+        match act {
+            0 => c.run(Command::Fit),
+            1 => { let m = crate::fields::apply_field(&mut c.app.s.doc, c.rows[0], Field::Name, "Bore"); c.app.status(&mut c.cx, &m); c.app.document_changed(&mut c.cx); }
+            _ => c.run(Command::Undo),
+        }
+        let seen = settle_all(&mut c, &format!("mirror off {label}"));
+        assert!(seen.iter().all(|s| !s.contains("nothing while")), "mirror off {label}: {seen:#?}");
+    }
+}
+
+/// Hole 1 off, a Fillet under it made to fail: Linear Pattern 1 and Mirror 1, idle, are
+/// masked while the failure is checked; a second act in that while.
+#[test]
+fn at_hole_off_across_a_check() {
+    for (label, act) in [("control", 9), ("fit", 0), ("select", 3), ("rename", 1), ("undo", 2)] {
+        let mut doc = Document::default();
+        let block = doc.add(ShapeKind::Box);
+        doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
+        doc.set_position(block, [0.; 3]);
+        let fillet = doc.fillet(block, 1., vec![]).unwrap();
+        let rows = add_chain(&mut doc, fillet, 10.);
+        let [hole, pattern, mirror] = rows;
+        assert!(doc.set_suppressed(hole, true));
+        let (cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.worker = Some(display_worker());
+        app.s.doc = doc;
+        let mut c = Cell { cx, app, rows };
+        c.app.document_changed(&mut c.cx);
+        c.settle();
+        look(&c, &format!("hole off {label}: start"));
+        assert_eq!(idle(&c.app.s.doc, c.app.s.rollback), vec![(pattern, hole), (mirror, hole)]);
+        c.app.s.gate = Some(AnswerGate::holding_all());
+        let m = crate::fields::apply_field(&mut c.app.s.doc, fillet, Field::Size(0), "50");
+        c.app.status(&mut c.cx, &m);
+        c.app.document_changed(&mut c.cx);
+        let mmark = |c: &Cell| c.app.s.marked_rows().into_iter().find(|r| !r.heading && r.id == mirror).unwrap().mark;
+        let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        let mut masked = false;
+        while !masked {
+            c.app.s.gate_release(Answer::Display);
+            health_table::notices::take(&mut c.app, &mut c.cx);
+            c.app.s.gate_hold_all();
+            masked = matches!(mmark(&c), Mark::Checking | Mark::Waiting(_) | Mark::Failed);
+            if !masked && quiet(&mut c.app) { break; }
+            assert!(std::time::Instant::now() < end, "hole off: waiting");
+            std::thread::yield_now();
+        }
+        look(&c, &format!("hole off {label}: masked={masked}"));
+        match act {
+            0 => c.run(Command::Fit),
+            1 => { let m = crate::fields::apply_field(&mut c.app.s.doc, block, Field::Name, "Plate"); c.app.status(&mut c.cx, &m); c.app.document_changed(&mut c.cx); }
+            2 => c.run(Command::Undo),
+            3 => c.pick(block),
+            _ => {}
+        }
+        look(&c, &format!("hole off {label}: second act"));
+        let seen = settle_all(&mut c, &format!("hole off {label}"));
+        assert!(seen.iter().all(|s| !s.contains("nothing while")), "hole off {label}: {seen:#?}");
+    }
+}

@@ -1,0 +1,9 @@
+from pathlib import Path
+from collections import Counter
+import re
+s=Path(__file__).resolve().parent
+for f in [s.parent/'read6/click.txt',s/'click.txt',s/'type.txt']:
+ for body in re.split(r'(?m)^([0-9]+) faults:\n',f.read_text())[2::2]:
+  vals=[l.split(': ',1)[1] for l in body.splitlines() if re.match(r'^(?:Chamfer|Fillet), [23] pieces, piece ',l) and ': ' in l]
+  c=Counter('lit' if re.match('^[0-9] edge',x) else 'volume' if re.match('^[0-9]{4}',x) else 'quote' if x[0]=='"' else ' '.join(x.split()[:2])[:16] for x in vals)
+  if vals:print(f.parent.name,f.name,len(vals),c)

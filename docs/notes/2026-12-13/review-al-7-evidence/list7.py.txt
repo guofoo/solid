@@ -1,0 +1,12 @@
+import re,ast
+from pathlib import Path
+r=Path(__file__).resolve().parent
+for f in sorted((r/'checks').glob('step-*.txt')):
+ print(f.stem[5:],end=' ')
+ for l in f.read_text().splitlines():
+  if l.startswith('step'):
+   b=l.split(' bar ')[1].split(' panel ')[0]
+   e=re.search(r'Edge of [^,]*, ([0-9.]+) mm',b);t=re.search(r'([0-9.]+) mm in all',l);cnt=re.search(r'(\d+) edges?(?:, (\d+) lost)?',l.split(' panel ')[1].replace('Picked: ',''))
+   print(l.split()[0][-1]+':'+(e.group(1) if e else '-')+'/'+(t.group(1) if t else '-')+('!' if 'needs an edge' in l else '')+('R' if 'takes the place' in b else ''),end=' ')
+  if l.startswith('result V'):print(l.split()[-1],end=' ')
+ print()

@@ -1,0 +1,19 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -477,7 +477,7 @@
+         let names: Vec<_> = back.iter().map(|&i| edit.stored[i].name.clone()).collect();
+         let put_back: Vec<usize> = mesh.stored_edges(&points, &names, edges.input_pose).into_iter().zip(&back)
+             .filter(|(f, _)| f.lit().is_some_and(|(e, _)| e == edge)).map(|(_, &i)| i).collect();
+-        if !put_back.is_empty() { return ClickAnswer::PutBack(put_back); }
++
+         let Some((point, name)) = mesh.finish_edge(edge, near, edges.input_pose) else { return ClickAnswer::NotAnEdge };
+         let slot = EdgeSlot { words: self.doc.edge_words(name.as_ref(), point), point, name };
+         let split = (0..edit.found.len()).find(|&i| match &edit.found[i] {
+@@ -485,6 +485,7 @@
+             _ => false,
+         });
+         if let Some(i) = split { return ClickAnswer::TakesPlace(i, slot); }
++        if !put_back.is_empty() { return ClickAnswer::PutBack(put_back); }
+         // A set never holds the same edge twice: a name it holds already is not added.
+         if edit.set().iter().any(|held| solid_engine::same_edge_name(held.name.as_ref(), slot.name.as_ref())) {
+             return ClickAnswer::AlreadyIn;

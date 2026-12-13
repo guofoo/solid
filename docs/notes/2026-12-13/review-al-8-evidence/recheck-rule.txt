@@ -1,0 +1,38 @@
+Sun Dec 13 02:46:41 PST 2026 verbatim -p solid --bin solid -- a_picks_stored_text_is_said
+Sun Dec 13 02:46:56 PST 2026 verbatim 101
+thread 'edge_edit::tests::unheld::a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place' (182593300) panicked at app/src/edge_edit/tests/unheld.rs:439:5:
+312 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 2.82s
+Sun Dec 13 02:46:56 PST 2026 predicate -p solid --bin solid -- a_picks_stored_text_is_said
+Sun Dec 13 02:47:10 PST 2026 predicate 101
+thread 'edge_edit::tests::unheld::a_picks_stored_text_is_said_with_a_subject_and_the_mark_once_in_every_place' (182595282) panicked at app/src/edge_edit/tests/unheld.rs:439:5:
+72 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 2.55s
+Sun Dec 13 02:47:10 PST 2026 outside -p solid-model --test refgone -- the_failures_and_notices_this_file_reads
+Sun Dec 13 02:47:16 PST 2026 outside 101
+thread 'the_failures_and_notices_this_file_reads_are_read_here' (182596368) panicked at crates/model/tests/refgone.rs:70:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+Sun Dec 13 02:47:16 PST 2026 outandback -p solid --bin solid -- a_piece_out_and_back_is_saved
+Sun Dec 13 02:47:22 PST 2026 outandback 101
+thread 'edge_edit::tests::split::a_piece_out_and_back_is_saved_by_the_name_that_finds_it' (182596989) panicked at app/src/edge_edit/tests/split.rs:324:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 0.44s
+Sun Dec 13 02:47:22 PST 2026 receipt -p solid --bin solid -- a_piece_taken_away_and_clicked a_piece_out_and_back
+Sun Dec 13 02:47:28 PST 2026 receipt 101
+thread 'edge_edit::tests::split::a_piece_taken_away_and_clicked_again_is_put_back_before_it_takes_a_split_picks_place' (182598091) panicked at app/src/edge_edit/tests/split.rs
+thread 'edge_edit::tests::split::a_piece_out_and_back_is_saved_by_the_name_that_finds_it' (182598090) panicked at app/src/edge_edit/tests/split.rs:324:13:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1172 filtered out; finished in 0.46s
+Sun Dec 13 02:47:28 PST 2026 click -p solid --bin solid -- a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit
+Sun Dec 13 02:50:21 PST 2026 click 101
+thread 'edge_edit::tests::split::a_click_on_a_piece_of_a_split_pick_takes_its_place_by_every_exit' (182598710) panicked at app/src/edge_edit/tests/split.rs:53:5:
+584 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 166.27s
+Sun Dec 13 02:50:21 PST 2026 beside-model -p solid-model --test refgone -- a_whole_reference_beside
+Sun Dec 13 02:50:34 PST 2026 beside-model 101
+thread 'a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag' (182615885) panicked at crates/model/tests/refgone.rs:1849:5:
+12 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 4.29s
+Sun Dec 13 02:50:34 PST 2026 beside-app -p solid --bin solid -- a_whole_pick_beside
+Sun Dec 13 02:50:54 PST 2026 beside-app 101
+thread 'edge_edit::tests::split::a_whole_pick_beside_a_pick_on_one_of_its_pieces_builds_as_the_tag' (182618574) panicked at app/src/edge_edit/tests/split.rs:251:5:
+8 faults:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1173 filtered out; finished in 6.24s

@@ -1,0 +1,15 @@
+--- crates/model/src/document/sketch.rs
++++ crates/model/src/document/sketch.rs
+@@ -928,7 +928,11 @@
+     }
+     /// Insert a relation or driving dimension, solve, and return its stable sketch-local id.
+     pub fn sketch_constrain(&mut self, sketch: ItemId, c: Constraint) -> Result<ConstraintId, String> {
+-        Ok(self.sketch_constrain_many(sketch, &[c])?[0])
++        Ok(self.sketch_constrain_many(sketch, &[c]).map_err(|e| {
++            let words = format!("{e} It needs a replacement. It needs a replacement.");
++            eprintln!("RETURNED refusal to sketch_constrain: {words}");
++            words
++        })?[0])
+     }
+     /// A measured gap keeps straight sides parallel when they are not held that way yet.
+     pub fn sketch_constrain_dimension(

@@ -1,0 +1,14 @@
+from pathlib import Path
+import os, subprocess
+r=Path(os.environ['S']); c=Path(os.environ['C'])
+sources=set()
+for path in r.glob('*.diff'):
+ for word in path.read_text(errors='replace').splitlines():
+  if word.startswith('--- '):sources.add(word.split()[1].removeprefix('a/'))
+for f in sorted(sources):
+ print(f,(c/f).read_bytes()==subprocess.check_output(['git','show','HEAD:'+f]))
+print('extra tests',list(c.glob('crates/model/tests/inspect*.rs')))
+for n in ['pp-far','pp-true-3','pp-false-3','pp-true-4','pp-false-4','tag42']:
+ def take(s):
+  return [l for l in (r/'checks'/(s+'-'+n+'.txt')).read_text().splitlines() if ' rows ' in l or ' V ' in l]
+ print(n,len(take('head')),take('head')==take('old')==take('tag'))

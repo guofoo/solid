@@ -1,0 +1,11 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -112,7 +112,7 @@
+             clauses.push(if lost.iter().map(|l| l.put_back_pieces).sum::<usize>() == 1 {
+                 "a click on the piece taken away puts it back".to_string()
+             } else {
+-                "a click on a piece taken away puts it back".to_string()
++                "a click on the ONLY piece taken away puts it back".to_string()
+             });
+         }
+         if !replaced.is_empty() {

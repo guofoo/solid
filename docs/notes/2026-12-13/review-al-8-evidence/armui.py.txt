@@ -1,0 +1,34 @@
+from steps import *
+clicks={'a':(396,610),'b':(591,610),'c':(842,610),'h':(350,490),'r':(950,490),'f':(401,610),'g':(532,610),'i':(708,610),'j':(905,610),'o':(486,370),'p':(781,370),'q':(675,370),'v':(865,610),'w':(511,610)}
+plans={
+ 'ord1':'btttttt tttttt','ord2':'btttttt','ord3':'btttttt','ord4':'btttttt','ord5':'btttttt','ord6':'btttttt tttttb',
+ 'allgone':'ttt httt','keepgone':'tt htte','keepone':'t','onegone':'ht t',
+ 'single':'a b c ht','firstthird':'bpt pbt ttt','three':'apKbe ttt','back':'a Kb Kc',
+ 'mixedback':'atKb Kbta ttt','four':'f g i j fgij','manyback':'aca acc acb act aab',
+ 'twoout':'awt aav atv awv','twoout-c':'atv','coverall':'a b t','coverboth':'a c',
+ 'same':'a bta tt','sametwo':'a t','onlyback':'aa','secondfourth':'bpttt ptttb ttttt','twoedge':'aKcFbt'
+}
+def do(w,n,q):
+ w.press('Front');w.row('Chamfer 1' if n.endswith('-c') else 'Fillet 1')
+ w.press('Edges');w.snap('start',True)
+ for i,c in enumerate(q):
+  if c in 'KF':w.press('Back' if c=='K' else 'Front')
+  elif c=='t':
+   if 'Take Away Lost' in rows(w.ui()):w.press('Take Away Lost')
+   else:print('Take Away Lost absent')
+  elif c=='e':w.key('Escape')
+  else:
+   x,y=clicks[c]
+   if i>0 and q[i-1]==c:x+=27
+   w.click(x,y)
+  w.snap('step'+str(i)+c,True)
+ if 'e' not in q:w.key('ReturnKey')
+ w.snap('returned');w.volume('result');w.save('after')
+if __name__=='__main__':
+ print(date())
+ for n,seqs in plans.items():
+  if len(sys.argv)>1 and n not in sys.argv:continue
+  for q in seqs.split():
+   key='arm-'+n+'-'+q
+   if not (r/'windows'/key).exists():exercise(key,p/(n+'.solid'),case,lambda w:do(w,n,q))
+ print(date())

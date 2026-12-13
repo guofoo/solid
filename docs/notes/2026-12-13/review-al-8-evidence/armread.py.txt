@@ -1,0 +1,19 @@
+from pathlib import Path
+import re
+s=Path(__file__).resolve().parent
+for path in sorted((s/'checks').glob('arm-*.txt')):
+ lines=path.read_text().splitlines()
+ words=[];steps=[]
+ for l in lines:
+  if l.startswith('start '):words.append(l.split(' bar ')[1].split('. Click an edge')[0])
+  if l.startswith('step'):
+   name=l.split()[0][-1]
+   h=re.search('Edge of [^,]*, ([0-9.]+) mm',l)
+   bar=l.split(' bar ')[1].split(' panel ')[0]
+   panel=l.split(' panel ')[1]
+   n=re.search(r"'(\d+) edges?(?:, (\d+) lost)?'",panel)
+   total=re.search(r'([0-9.]+) mm in all',panel)
+   kind=next((y for x,y in [('Put back','P'),('Took away the lost','T'),('takes the place','R'),('Took away','-'),('Added to','+'),('needs an edge','!'),('cancelled','X')] if x in bar),'?')
+   steps.append(name+kind+(n[1]+'-'+(n[2] or '0') if n else '?')+'/'+(total[1] if total else '0'))
+  if l.startswith('result V'):vol=l.split()[-1]
+ print(path.stem[4:],' '.join(steps),vol if 'vol' in locals() else '-')

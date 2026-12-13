@@ -1,0 +1,19 @@
+from pathlib import Path
+import re
+s=Path(__file__).resolve().parent
+for tag in ['groups','groups-c','groups-sk','partial','outer','sk-same','sk-gone','sk-three','trikind','head-driven-0','head-driven-1','head-driven-2','head-loft-start','head-loft-moved','head-loft-stated','tag-driven-0','tag-driven-1','tag-driven-2','tag-loft-start','tag-loft-moved','tag-loft-stated']:
+ pts=[]
+ for t in (tag,tag+'-again'):
+  a=s/'windows'/t/'first'
+  if not a.exists():continue
+  for f in ['select','edges','built','open-volume']:
+   if not (a/(f+'.txt')).exists(): continue
+   text=(a/(f+'.txt')).read_text()
+   bar=next((x.split('static_text "')[-1].split('" 11,86')[0] for x in text.splitlines() if 'static_text' in x and '" 11,86' in x),'')
+   words=[v for v in bar.split('. ') if v.startswith('The edge ')]
+   lengths=re.findall(r'(?:each (?:is |edge is )?[^.;]*?|end to end, )([0-9.]+) mm',bar)
+   n=re.findall('and (\\d+) more edge',bar)
+   sizes=re.findall(r'([0-9.]+ x [0-9.]+ x [0-9.]+ mm, volume [0-9.]+)',text)
+   if words or n or f in ['built','open-volume'] or 'loft' in t and f=='edges':
+    pts.append((f,n,len(words),len(set(words)),lengths,sizes[:1]))
+ print(tag,pts)

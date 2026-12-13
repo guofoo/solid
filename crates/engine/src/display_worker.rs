@@ -21,6 +21,8 @@ struct Outstanding {
 }
 
 struct State {
+    #[cfg(feature = "testtime")]
+    context: crate::testtime::Context,
     generation: u64,
     quiet_at: Instant,
     dragging: bool,
@@ -126,6 +128,8 @@ impl DisplayWorker {
     ) -> Self {
         let shared = Arc::new(Shared {
             state: Mutex::new(State {
+                #[cfg(feature = "testtime")]
+                context: Default::default(),
                 generation: 0,
                 quiet_at: Instant::now(),
                 dragging: false,
@@ -195,6 +199,8 @@ impl DisplayWorker {
             revision: job.revision,
             bodies: job.bodies.iter().map(|(id, _)| (*id, None)).collect(),
         });
+        #[cfg(feature = "testtime")]
+        { s.context = crate::testtime::context(); }
         s.preview = Some(job);
         self.shared.changed.notify_all();
     }
@@ -271,6 +277,8 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
     let mut refiner = None;
     let mut engine = MeshEngine::mesh_only();
     loop {
+        #[cfg(feature = "testtime")]
+        let origin;
         let (job, gen) = {
             let s = shared.state();
             let mut s = shared
@@ -280,6 +288,8 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
             if s.stop {
                 break;
             }
+            #[cfg(feature = "testtime")]
+            { origin = s.context; }
             (s.preview.take().unwrap(), s.generation)
         };
         engine.begin_batch();
@@ -294,6 +304,8 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
             }
             #[cfg(test)]
             shared.fail_test_job(1);
+            #[cfg(feature = "testtime")]
+            let _body = origin.enter(*id);
             let preview = if exact && solid.needs_pick_resolution() {
                 let hints = shared.state().hints.get(id).cloned().unwrap_or_default();
                 engine.named_preview(solid,&hints,&stop)
@@ -372,6 +384,8 @@ fn exact_loop(shared: Arc<Shared>) {
     makepad_cpu_budget::set_thread_class(makepad_cpu_budget::BACKGROUND);
     let mut engine = MeshEngine::new();
     loop {
+        #[cfg(feature = "testtime")]
+        let origin;
         let (work, gen) = {
             let mut s = shared.state();
             while !s.stop && s.exact.is_none() {
@@ -380,6 +394,8 @@ fn exact_loop(shared: Arc<Shared>) {
             if s.stop {
                 return;
             }
+            #[cfg(feature = "testtime")]
+            { origin = s.context; }
             (s.exact.take().unwrap(), s.generation)
         };
         engine.begin_batch();
@@ -389,6 +405,8 @@ fn exact_loop(shared: Arc<Shared>) {
             }
             #[cfg(test)]
             shared.fail_test_job(2);
+            #[cfg(feature = "testtime")]
+            let _body = origin.enter(*id);
             let result = refine_body(&mut engine, solid, preview, &|| shared.cancelled(gen), {
                 let shared = shared.clone();
                 let (revision, id) = (work.job.revision, *id);

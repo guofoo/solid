@@ -1,0 +1,35 @@
+--- crates/model/src/document/finish_edges.rs
++++ crates/model/src/document/finish_edges.rs
+@@ -402,20 +402,22 @@
+     /// row or two edges share one sentence of two. The counts are by edge.
+     pub fn unheld_words(&self, ends: &[solid_engine::UnheldEnd], built: bool) -> UnheldWords {
+         let mut out = UnheldWords::default();
+-        let mut said: Vec<(EndSentence, String, usize)> = Vec::new();
++        let mut alike: Vec<usize> = Vec::new();
+         for record in solid_engine::UnheldEnd::merged(ends) {
+-            let sentences = self.unheld_end_words(&record, built);
+-            if sentences.is_empty() { continue; }
++            let words = self.unheld_end_words(&record, built).iter().map(|s|s.say(1)).collect::<Vec<_>>().join(". "); if words.is_empty(){continue;}
+             if record.ends_elsewhere() { out.elsewhere += 1; } else { out.gone += 1; }
+-            for sentence in sentences {
+-                let one = sentence.say(1);
+-                match said.iter_mut().find(|(_, s, _)| *s == one) {
+-                    Some((_, _, edges)) => *edges += 1,
+-                    None => said.push((sentence, one, 1)),
+-                }
++            match out.sentences.iter().position(|s| *s == words) {
++                Some(i) => alike[i] += 1,
++                None => { out.sentences.push(words); alike.push(0); }
+             }
+         }
+-        out.sentences = said.iter().map(|(sentence, _, edges)| sentence.say(*edges)).collect();
++        for (words, more) in out.sentences.iter_mut().zip(alike) {
++            match more {
++                0 => (),
++                1 => words.push_str(". The same is true of 1 more edge that reads the same"),
++                n => words.push_str(&format!(". The same is true of {n} more edges that read the same")),
++            }
++        }
+         out
+     }
+ }

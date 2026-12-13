@@ -1,0 +1,10 @@
+from math import pi,sqrt
+for w in (35,15,45,55,5,5):print(w,w*12*3)
+for label,per in [('round',1-pi/4),('bevel',.5)]:
+ def solid(n):
+  dx=1/n
+  return sum((5-sqrt(25-(i*dx+dx/2)**2))*(1-sqrt(1-(1-i*dx-dx/2)**2) if label=='round' else 1-i*dx-dx/2)*dx for i in range(n))
+ wall=solid(50000)
+ print(label,'wall',wall)
+ for halves,x,w in [(1,90,2),(2,0,0),(2,80,4),(2,18,1),(2,27,2),(2,35,1),(2,62,3),(2,45,3),(2,53,2)]:
+  print(label,halves,x,round(80000-(500+250*halves)*pi-x*per-w*wall,3))

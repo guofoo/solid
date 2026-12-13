@@ -1,0 +1,20 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/review8-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.44s
+     Running tests/refgone.rs (target/release/build/solid-model/de03ad3915ef9a1d/out/refgone-de03ad3915ef9a1d)
+
+running 1 test
+
+thread 'the_failures_and_notices_this_file_reads_are_read_here' (182596368) panicked at crates/model/tests/refgone.rs:70:5:
+read outside the reading block:
+74: d.sketch_constrain(s, c).map(|_| ()).map_err(|e| said_once("a sketch's refusal", &e).to_owned())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test the_failures_and_notices_this_file_reads_are_read_here ... FAILED
+
+failures:
+
+failures:
+    the_failures_and_notices_this_file_reads_are_read_here
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test refgone`

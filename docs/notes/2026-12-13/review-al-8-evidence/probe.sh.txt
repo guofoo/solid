@@ -1,0 +1,13 @@
+set -eu
+cd "$R/review8-src"
+export R="$S"
+name="$1"
+path="crates/model/tests/inspect_$name.rs"
+cat crates/model/tests/refgone.rs > "$path"
+sed '/^#\[test\]/,$d' "$S/../side.rs" >> "$path"
+cat "$S/$name.rs" >> "$path"
+trap 'mv "$path" "$S/inspect_$name.rs"' EXIT
+date
+cargo test --offline --locked --release -p solid-model --test "inspect_$name" -- read_ --test-threads=1 --nocapture > "$S/$name.txt" 2>&1 || tail -20 "$S/$name.txt" | cut -c1-229
+grep -e 'CASE ' -e 'test result' "$S/$name.txt" | cut -c1-192
+date

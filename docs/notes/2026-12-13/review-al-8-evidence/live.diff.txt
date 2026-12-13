@@ -1,0 +1,11 @@
+--- app/src/edge_edit.rs
++++ app/src/edge_edit.rs
+@@ -333,7 +333,7 @@
+         let count = edit.edge_count();
+         let lost = edit.lost(&self.doc);
+         if lost.is_empty() && edit.unchecked() > 0 { return edges.status_checking(count, edit.unchecked()); }
+-        let line = edges.status_lost(count, &self.lost_picks(&lost), TakeAway::presses(count, lost.len()));
++        let line = edges.status_lost(count, &self.lost_picks(&lost), TakeAway::presses(count, lost.len())+1);
+         // An edge found with an end it was picked at no longer at it says so, each in its own
+         // sentence as its row says it, and how Return keeps it as it is now (N-162, N-171,
+         // N-180). A row that has not built has rounded nothing: its words say only the length.

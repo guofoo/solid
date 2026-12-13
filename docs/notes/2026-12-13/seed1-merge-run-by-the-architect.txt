@@ -1,0 +1,17 @@
+test result: ok. 1135 passed; 0 failed; 2 ignored; 0 measured; 72 filtered out; finished in 1558.65s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.53s
+real 1620.22
+user 6184.27
+sys 406.09
+--- refresh::tests::health_table::notices
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 73.81s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+real 75.20
+user 88.21
+sys 1.15
+
+the trial merge c581b6e9 (main at b9446b96 + seed1 at cc3b7aab; its tree outside docs/notes is the tree of the merge 8cc26bf1), four threads, 2026-12-13 03:15:50 to 03:44:07, in .worktrees/v019; cargo test --release --offline -p solid -- --skip refresh::tests::health_table --skip refresh::tests::orders --skip refresh::tests::meanings ; then -- refresh::tests::health_table::notices. Two other workers' runs of the app's crate overlapped it (load 54 at 03:31).

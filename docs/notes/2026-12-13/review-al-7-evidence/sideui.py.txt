@@ -1,0 +1,31 @@
+import first
+from first import *
+def delete_rows(w,names,only):
+    w.volume('open')
+    for i,name in enumerate(names):clicks(w,name,i>0)
+    w.snap('chosen'); w.press('Delete')
+    u=w.snap('question',True)
+    print('question?',re.findall('static_text "(Delete [^"]*)"',u),[t for t in rows(u) if t.startswith('Delete')])
+    w.press(next(t for t in rows(u) if (t.startswith('Delete ') and t.endswith(' only') if only else re.fullmatch(r'Delete \d+',t))))
+    w.snap('answer',True);w.volume('answer');w.save('after')
+    for op in ['Undo','Redo']:
+        w.press(op);w.snap(op);w.volume(op);w.save(op)
+def split(w):
+    sup(w)
+    w.row('Chamfer 1' if any(n.startswith("Chamfer 1") for n in rows(w.ui())) else 'Fillet 1')
+    w.press("Edges");w.snap('edges',True);w.key('Escape')
+if __name__=='__main__':
+    data=r/'parts'
+    for stem in ['prefix','upper','long','tail','at']:
+        for suffix in ['lost','said']:
+            name=stem+'-'+suffix
+            exercise(name,data/(name+'.solid'),review,'escape','Fillet 1')
+    for stem in ['pair','pair-separate','pair-suppress','bore','bore3']:
+        names=['Cut 1','Cut 2'] if stem=='pair' else (['Cut 2','Cut 3'] if stem.startswith('bore') else ['Cut 2'])
+        for only in ([False] if stem=='pair' else [False,True]):
+            exercise(stem+('-only' if only else '-all'),data/(stem+'.solid'),case,lambda w:delete_rows(w,names,only))
+    for name in ['triple','triple-c','side']:
+        exercise(name,data/(name+'.solid'),review,'reopen','Fillet 1' if name=='triple' else 'Chamfer 1')
+        exercise(name+'-split',r/'windows'/name/'first'/'after.solid',case,split)
+        exercise(name+'-undo',r/'windows'/name/'first'/'Undo.solid',case,sup)
+    exercise('two-split',r/'windows'/'kept'/'first'/'after.solid',case,split)

@@ -1,0 +1,13 @@
+from windows5 import *
+import ui
+for n,text in [('sign','− (owner removed) 12 mm'),('unit','45 (owner removed) °'),('trail','Ø10 (owner removed) ±'),('mid','edge (owner removed) top'),('twice','Old wall (owner removed)(owner removed)'),('end','Old wall (owner removed)'),('adjacent','Left(owner removed)Right')]:
+ for tool in ['fillet','chamfer']:
+  key=n+'-'+tool
+  d=json.loads((p/('invisible-'+tool+'.solid')).read_text())
+  for item in d['items']:
+   for a in item.get('pick_names',[]):
+    if a and a['description']=='\u200b':a['description']=text
+  (p/(key+'.solid')).write_text(json.dumps(d,ensure_ascii=False))
+  for mode in ['head','old'] if n in ['sign','unit','trail'] else ['head']:
+   ui.b=b if mode=='head' else r/'old'
+   exercise(mode+'-'+key,p/(key+'.solid'),case,empty)
