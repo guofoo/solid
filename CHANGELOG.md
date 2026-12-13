@@ -267,22 +267,33 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   and a Chamfer. In each state every lit edge, every piece and that other edge is clicked on a
   copy and checked on the drawing (the edge clicked dark if it was lit and lit if it was not,
   unless the click is refused and says so; every other edge whose light changed named in the
-  receipt; the panel's count, and its total the lit lengths by hand; the hint), and Edges'
-  status is asserted whole against a sentence the table builds from what the clicks did (one
-  lost edge or several, "the piece" or "a piece", "it" or "them"). 10,282 states, of which
-  7,636 a click or a press makes; the other 2,646 are printed with why (1,668 a lost pick that
-  is not the first lost, 356 no split pick to answer, 344 the last edge kept, 208 a pick gone
-  with an earlier click, 70 the first piece lit, not a place to take); 96,780 promises and
-  clicks carried out. Rule-outs on this table, each counted over every table of a test: with
-  the takings stopped after the picks found as the edge, 1,176 faults (review AL's
+  receipt by that edge's own words and its length by hand, and each lost pick that went with a
+  lit edge by its stored words; the panel's count, and its total the lit lengths by hand; the
+  hint), and Edges' status is asserted whole against a sentence the table builds from what the
+  clicks did (one lost edge or several, "the piece" or "a piece", "it" or "them"). A lost pick
+  that is not the first lost is taken away, where it has split and is the first that has, by
+  two clicks on its first piece (it takes the place, then goes; review AL's ninth read made
+  `[Rim, Whole]` and `[Rim, Bottom]` so). 10,282 states, of which 8,160 one act or two from
+  entry make (524 of them by those two clicks); the other 2,122 are not made by one act or two
+  from entry and are printed with why (1,136 a lost pick that is not the first lost and that
+  no two clicks on a piece take away, 356 no split pick to answer, 352 the last edge kept, 208
+  a pick gone with an earlier click, 70 the first piece lit, not a place to take); 113,652
+  promises and clicks carried out, no fault. With every name after "and with it" written
+  "unrelated pick", 208 faults; with every other edge newly lit or gone dark written "a
+  different edge", its length kept, 200 (review AL's `unnamed.diff` and `wronglit.diff`, which
+  round 9's table passed). Rule-outs on round 9's table (7,636 states made, names not
+  compared), each counted over every table of a test: with the takings stopped after the picks found as the edge, 1,176 faults (review AL's
   `covercheck.diff`: 24 on round 8's head, none now); with a put-back not checked on the set
   it makes, 16 (`zulu`, `zltu` in both stored orders); with the other edges' changes unsaid,
   200; with the lit piece's clause left out, 70; review AL's `plural.diff` ("the ONLY piece"),
   216; with round 7's hand table back, 1,418; with "takes its place" answered for a put-back
   piece, 1,168; with one press too many promised in the status, 1,378; with the arm for
   several lost picks worded as the arm for one, 112. The claim is as wide as this table: these
-  blocks, these kinds of pick, these two tools. The difference from v0.34.3 is these clicks:
-  a lit edge whose lost pick would find it, and a stored pick that would come back lost.
+  blocks, these kinds of pick, these two tools. What round 9 changed from round 8's head
+  (`13c546de`) is these clicks: a lit edge whose lost pick would find it, and a stored pick
+  that would come back lost; of review AL's 118 step prefixes, 9 differ from that head.
+  Against the v0.34.3 tag 49 of the 118 differ, 40 of them from this branch's earlier repairs
+  (a piece clicked takes the split pick's place among them; review AL's ninth read).
 - *The hint after a click in Edges* describes the edge clicked, by the click's hit, where the
   click leaves it lit; after a click that takes an edge away, the edge still lit that came
   last (N-263, N-267). It read the last edge of the set in the set's own order, so a stored
@@ -296,7 +307,7 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   `app/src/edge_edit/tests/split.rs`, 28 cells over every outcome of a click, and by the
   promises table above in every carried-out click that leaves its edge lit (the hint's length
   the piece's by hand: 18, 27, 35; 55, 35), both stored orders. With the order of arrival as
-  the source again, 104 faults in this round's promises table (74 in round 8's), every one a
+  the source again, 104 faults in round 9's promises table (74 in round 8's), every one a
   click that lights two edges. A click that takes its edge away no longer leaves the hint on it.
 - *A whole pick beside a pick on one of its pieces builds as on the tag.* v0.34.2's and
   v0.34.3's window saved such rows (a click on a piece added it beside the whole pick), and
@@ -493,6 +504,12 @@ nothing makes nothing (`seedoff`, N-127, N-129). What was wrong is that nothing 
   - Both are overcalls: no answer leaves a row failed unnamed.
   - The rim's third divider (both notches at the piece's ends deleted, a third kept) is still
     missed, as in v0.34.3.
+  - On a part that stores the same whole edge twice (review AL's `sametwo`, made by the
+    model, not by ordinary clicks), Edges says "a click on one of the pieces of the first
+    takes its place; the second stays as saved", and a click on a piece of the first finds
+    both: the 55 mm piece clicked, the 35 is lit as well (the receipt says so), 90 mm, none
+    lost, 78409.89 after Return. Older than round 9; the status asks which pick a click
+    replaces and misses the other that becomes found by elimination.
 - Older than this branch, the same on the v0.34.3 tag, listed here and not repaired (review AL's
   fifth read):
   - A Chamfer whose edge ends at a Loft follows it without a word: in `loft-start.solid`,
