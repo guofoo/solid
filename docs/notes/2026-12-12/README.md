@@ -763,3 +763,14 @@ merged, N-193; the port's rows ruled, N-194). The cut of v0.34.3 is today at 16:
   seventh time afterwards.
 - **Running (five):** `testtime1`, review AS of `smalls2` (Codex); `port1`, review AT of
   `seed1`, `refgone2` round 7 (Opus).
+
+## State at 22:43 by the clock: `testtime1` stage 2 whole (N-260); review AU started
+
+- **`testtime1`:** head `c2ba64c4` (`testtime1-handback-codex-3.md`, tables
+  `testtime1-stage2-table3.md`, `testtime1-stage2-states3.md`): the three status modules at
+  13,200 CPU seconds from 32,987, the same 6,968 settled observations. Review AU (Opus,
+  fresh) in `.worktrees/v019` (`review-au-testtime1-brief.md`), started at 22:43. Stage 3
+  (exact builds remembered in tests, seven conditions) after it.
+- **Running (five):** review AS of `smalls2` (Codex); `port1`, review AT of `seed1`,
+  `refgone2` round 7, review AU of `testtime1` (Opus).
+- **Next places go to Codex:** `closework1`, review AL's seventh read, `testtime1` stage 3.
