@@ -311,3 +311,15 @@ are in `docs/DECISIONS.md` from N-266.
   started 06:50, four threads): output in the session folder `scratchpad/v0344/status-modules.txt`.
 - **Running (five + my run):** `testtime1`, `heldcue1` (Codex); `smalls2`'s runs, `port1`
   round 3, `refgone2` round 10 (Opus).
+
+## State at 07:42 by the clock: `refgone2` round 10 in; review AL's tenth read started (N-286)
+
+- **`refgone2`:** round 10 at `264cec92` (`refgone2-handback-opus-14.md`); review AL's
+  tenth, narrow read started 07:41 (`review-al-refgone2-tenth-read-prompt.txt`,
+  `.worktrees/audit`). Clean → merge (`git merge refgone2` on `main`: no conflict
+  expected, the branch holds `main`) → v0.34.4's whole runs. Not → out of v0.34.4.
+- **`smalls2`:** its engineer's model run on `f631ccb7` has one red table (4 of 96 cells of
+  `refgone`'s table); added to `smalls2-round4-message.md`, still not sent (its demos were
+  running at 07:41).
+- **Running (five + my run):** `testtime1` stage 3, `heldcue1`, review AL (Codex);
+  `smalls2`'s runs, `port1` round 3 (Opus); my status-modules run on `main`.
