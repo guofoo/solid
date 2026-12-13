@@ -316,6 +316,9 @@ impl Table<'_> {
             return;
         }
         if (has("takes its place") || has("takes that edge's place")) != !tp.is_empty() { self.faults.push(format!("{cell}: pieces take a place for {tp:?}; Edges says {said:?}")); }
+        // One lost pick: its pieces; several, each answered: a lost edge's pieces, that edge's place.
+        if n == 1 && !tp.is_empty() && !has("of its pieces takes its place") { self.faults.push(format!("{cell}: the one lost pick's pieces take its place; Edges says {said:?}")); }
+        if n > 1 && tp.len() == n && !has("of the pieces of a lost edge takes that edge's place") { self.faults.push(format!("{cell}: each of the {n} lost picks is answered by its own pieces; Edges says {said:?}")); }
         if n > 1 && !tp.is_empty() && tp.len() < n && !has(&format!("pieces of {} takes its place", which(&tp))) { self.faults.push(format!("{cell}: pieces take the place of {}; Edges says {said:?}", which(&tp))); }
         if has("puts it back") != puts.contains(&true) { self.faults.push(format!("{cell}: a piece is put back: {}; Edges says {said:?}", puts.contains(&true))); }
         if has(" as saved") != !stays.is_empty() { self.faults.push(format!("{cell}: no click answers {stays:?}; Edges says {said:?}")); }
