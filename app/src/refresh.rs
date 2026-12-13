@@ -21,8 +21,18 @@ pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
 
 /// What closes a status from which a row's notice was left: the rows marked in the tree say it.
 pub(crate) const STATUS_MORE: &str = "There is more: select a marked row in the tree to read it";
-/// The most lines the bar takes for what follows the receipt (smalls2 A, rule 2).
+/// The most lines the bar ever takes, of everything together (N-283, ruling 3).
 pub(crate) const STATUS_LINES: usize = 3;
+/// What ends a status the bar cuts in its last step (N-283, ruling 3).
+pub(crate) const STATUS_CUT: &str = "…";
+/// The bar's spacing between its widgets (`Bar` in `layout.rs`).
+const BAR_SPACING: f64 = 4.;
+/// The status's sides beyond its text: its padding (3 and 3) and its ground's margin (1).
+const STATUS_SIDES: f64 = 7.;
+/// The hint's sides beyond its text: its padding (3 and 3, `layout.rs`).
+const HINT_SIDES: f64 = 6.;
+/// The least room the hint is shown in, about a word's; with less it takes none.
+const HINT_LEAST: f64 = 48.;
 
 /// A status as it was made, in its pieces (review AS, ruling 1): the receipt (a command's
 /// words, a prompt, a tip), then what rows of the tree say (a part's failure, a row's notice
@@ -44,15 +54,41 @@ impl StatusPieces {
     }
 }
 
-/// What the bar shows of a status: the receipt whole, whatever its length; then the rows'
-/// pieces in order, each whole or not at all, while the bar stays within three lines; then
-/// the closing words if a piece was left out. A status not made of pieces is shown whole.
+/// The rows' pieces of what the bar shows: the receipt, then the rows' pieces in order, each
+/// whole or not at all, while the bar stays within three lines; then the closing words if a
+/// piece was left out, counted in the three lines. A status not made of pieces is as said.
+/// What still takes more than three lines is cut by [`cap_status`].
 pub(crate) fn fit_status(said: &str, pieces: Option<&StatusPieces>, mut fits: impl FnMut(&str) -> bool) -> String {
     let Some(pieces) = pieces else { return said.to_owned() };
     if fits(said) { return said.to_owned(); }
     let mut rows = 0;
     while rows < pieces.rows.len() && fits(&pieces.joined(rows + 1)) { rows += 1; }
     pieces.joined(rows)
+}
+
+/// The bar's last step (N-283, ruling 3), on what is about to be shown, whatever made it: a
+/// text that takes more than three lines is cut at the end of the last word with which it fits,
+/// and ends in "…". Its beginning is kept: a receipt's first words say what was done.
+pub(crate) fn cap_status(text: &str, mut fits: impl FnMut(&str) -> bool) -> String {
+    if fits(text) { return text.to_owned(); }
+    let cut = |end: usize| format!("{}{STATUS_CUT}", text[..end].trim_end_matches([',', ';', ':', '.', ' ']));
+    // The ends of words, in order; the longest cut that fits is found by halving.
+    let ends: Vec<usize> = text.char_indices().filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).collect();
+    let (mut fit, mut over) = (None, ends.len());
+    let mut low = 0;
+    while low < over {
+        let middle = (low + over) / 2;
+        if fits(&cut(ends[middle])) { fit = Some(middle); low = middle + 1; } else { over = middle; }
+    }
+    match fit {
+        Some(k) => cut(ends[k]),
+        // Not one word fits: as many letters as do.
+        None => {
+            let letters: Vec<usize> = text.char_indices().map(|(i, _)| i).skip(1).collect();
+            let k = letters.partition_point(|&end| fits(&cut(end)));
+            if k == 0 { STATUS_CUT.to_owned() } else { cut(letters[k - 1]) }
+        }
+    }
 }
 
 /// The name a document shows in the title bar.
@@ -98,7 +134,9 @@ impl App {
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
         let holds = self.s.receipt_holds.take();
-        let mut edit = EditStatus::new(revision, text.to_owned(), keep, holds);
+        let (answer, row) = self.s.split_row(text);
+        let mut edit = EditStatus::new(revision, answer, keep, holds);
+        edit.row = row;
         edit.visit = visit;
         let rows = self.s.marked_rows();
         edit.health = self.s.health(&rows, holds);
@@ -116,6 +154,7 @@ impl App {
                 *answer = text;
             } else {
                 edit.answer = text;
+                edit.row = None;
             }
             self.show_edit_status(cx);
         } else {
@@ -126,9 +165,11 @@ impl App {
     /// The receipt's words made again (a count that arrived after them, a hole's coordinates),
     /// what follows them kept.
     pub(crate) fn replace_receipt(&mut self, cx: &mut Cx, text: String) {
+        let (text, row) = self.s.split_row(&text);
         match self.edit_status.as_mut() {
             Some(edit) => {
                 edit.answer = text;
+                edit.row = row;
                 self.answer_written();
                 self.show_edit_status(cx);
             }
@@ -179,9 +220,9 @@ impl App {
         // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
         if edit.holds.hint && !edit.follows() { self.s.delete_hint_shown = true; }
         #[cfg(test)]
-        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.notices.iter().map(String::as_str))
+        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.as_deref()).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        let pieces = StatusPieces { receipt: edit.receipt(), rows: edit.health.iter().chain(&edit.notices).cloned().collect(),
+        let pieces = StatusPieces { receipt: edit.receipt(), rows: edit.row.iter().chain(&edit.health).chain(&edit.notices).cloned().collect(),
             after: edit.events.clone() };
         #[cfg(test)]
         assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
@@ -280,6 +321,42 @@ impl App {
         self.lift_status(cx, &shown, width);
     }
 
+    /// The hint takes what the status leaves of the bar's line (N-283, ruling 2): the status's
+    /// box and the hint share the line; the status, laid out on one line, has its width first,
+    /// and the hint the rest, cut with "…", or none where less than a word's room is left. A
+    /// status of more lines than one leaves the hint nothing. Called once the bar is drawn.
+    pub(crate) fn fit_hint(&mut self, cx: &mut Cx) {
+        let hint = self.ui.label(cx, ids!(hint));
+        if !hint.visible() { return; }
+        let status_box = self.ui.view(cx, ids!(status_box)).area().rect(cx).size.x;
+        let hint_drawn = hint.area().rect(cx).size.x;
+        let shown = self.ui.label(cx, ids!(status)).text();
+        let Some(room) = self.hint_room(cx, &shown, &hint.text(), status_box + hint_drawn + BAR_SPACING) else { return };
+        if let Some(mut inner) = hint.borrow_mut() {
+            // A hint given no room gives back the bar's spacing too.
+            let (width, margin) = if room > 0. { (Size::Fixed(room), 0.) } else { (Size::Fixed(0.), -BAR_SPACING) };
+            if inner.walk.width != width || inner.walk.margin.left != margin {
+                inner.walk.width = width;
+                inner.walk.margin.left = margin;
+                inner.redraw(cx);
+            }
+        };
+    }
+
+    /// The hint's width on a bar line of `share` points that the status's box and the hint
+    /// divide (with the bar's spacing between them), the status saying `shown`: what the status
+    /// leaves, at most the hint's own width, or 0 where that is under [`HINT_LEAST`]. None
+    /// where the line's width is not known (no window).
+    pub(crate) fn hint_room(&self, cx: &mut Cx, shown: &str, hint: &str, share: f64) -> Option<f64> {
+        if share <= BAR_SPACING { return None; }
+        let one_line = |label: LabelRef, text: &str, cx: &mut Cx| label.borrow().map(|inner|
+            inner.draw_text.layout(cx, 0., 0., None, false, Align::default(), text).size_in_lpxs.width as f64);
+        let status = one_line(self.ui.label(cx, ids!(status)), shown, cx)? + STATUS_SIDES;
+        let hint = one_line(self.ui.label(cx, ids!(hint)), hint, cx)?;
+        let left = share - BAR_SPACING - status;
+        Some(if left < HINT_LEAST { 0. } else { left.min(hint.ceil() + 1. + HINT_SIDES) })
+    }
+
     /// A status of more lines than one grows upward out of the bar's one-line box, over the
     /// bottom of the view, its last line where the one line is (N-272): the ground is raised by
     /// the height the further lines take. The box, the bar and the view keep their places.
@@ -306,14 +383,17 @@ impl App {
         (height(shown) - height("Ready")).max(0.)
     }
 
-    /// What the bar shows of a status at this width of its text: the status fitted to three
-    /// lines of the bar's own font, or whole where the width is not known.
+    /// What the bar shows of a status at this width of its text, the one place the bar's text
+    /// is made: the rows' pieces fitted to three lines of the bar's own font ([`fit_status`]),
+    /// then the last step ([`cap_status`]); whole where the width is not known.
     pub(crate) fn bar_shows(&self, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, width: f64) -> String {
         let label = self.ui.label(cx, ids!(status));
         let shown = match label.borrow() {
-            Some(inner) if width > 0. => fit_status(said, pieces, |text| {
-                inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES
-            }),
+            Some(inner) if width > 0. => {
+                let mut fits = |text: &str| inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES;
+                let fitted = fit_status(said, pieces, &mut fits);
+                cap_status(&fitted, &mut fits)
+            }
             _ => said.to_owned(),
         };
         shown

@@ -481,7 +481,11 @@ script_mod! {
                                 SolidView{
                                     width: Fill height: Fit
                                     draw_bg.color: #xeef0f4
-                                    status := Label{width: Fill padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
+                                    // The ink of one line where the tag has it (rows 795 to 804 at
+                                    // 1320 x 820, review AS's second read, 4): the label stands 1.5
+                                    // lower in its ground, and the ground, set on the bar's bottom,
+                                    // 1.5 lower again; its last line's ink keeps the 4 below it.
+                                    status := Label{width: Fill margin: Inset{top: 1.5 bottom: -1.5} padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
                                 }
                             }
                         }
@@ -491,7 +495,10 @@ script_mod! {
                             cancel_open := Button{text: "Cancel"}
                         }
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
-                        hint := Label{text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
+                        // The status has the first claim on the bar's line (N-283, 2): the hint
+                        // takes what the status leaves of it, on one line cut with "…", or none
+                        // (`App::fit_hint` sets its width).
+                        hint := Label{padding: Inset{left: 3 right: 3 top: 3 bottom: 3} max_lines: 1 text_overflow: TextOverflow.Ellipsis text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
                     }
                     tree_menu := TreeMenu{}
                 }

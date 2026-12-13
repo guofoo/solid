@@ -1751,3 +1751,42 @@ fn edges_says_a_lost_edge_on_a_row_named_the_edge_with_its_own_start() {
 mod unheld;
 mod split;
 mod promises;
+
+/// The fifteenth by-hand session (N-290): on `s9-lostplus4`, Edges on Fillet 1 ("2 edges, 1
+/// lost"), the piece taken away, Return, added back, Return. The receipt carries the row's
+/// failure, so the health does not say it again: the whole bar is asserted, not its start (the
+/// session's bar said the failure twice, "... Undo takes the edit back. Fillet 1 failed.
+/// Fillet 1: ... needs a replacement").
+#[test]
+fn a_failed_edges_receipt_says_the_rows_failure_once() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = solid_model::Document::from_json(include_str!("../../../docs/notes/2026-12-13/by-hand-15-parts/s9-lostplus4.solid.unchecked")).unwrap();
+    let (input, f) = (8, 4);
+    exact_input(&mut app, input);
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    assert_eq!(count(&app, &cx), "2 edges, 1 lost", "{}", status(&app, &cx));
+    let [piece] = app.s.inputs().parts()[..] else { panic!("one piece lit: {:?}", app.s.inputs().parts()) };
+    app.command(&mut cx, Command::Part(Some(piece), false));
+    assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
+    finish_with_round(&mut app, &mut cx);
+    answered(&mut app, &mut cx);
+    failed_in_round(&mut app, &mut cx, f);
+    exact_input(&mut app, input);
+    app.s.set_input_rows(vec![f]);
+    app.command(&mut cx, Command::EditEdges);
+    let at = piece.point;
+    let back = click(&mut app, &mut cx, input, at);
+    assert!(back.starts_with("Picked: "), "{back}");
+    finish_with_round(&mut app, &mut cx);
+    answered(&mut app, &mut cx);
+    assert!(failed_in_round(&mut app, &mut cx, f), "Fillet 1 fails with its lost edge");
+    let said = status(&app, &cx);
+    let failure = app.s.failure_text(f).unwrap();
+    // The row's failure's first sentence, which the receipt and the row's piece both began with.
+    let head = failure.split(". ").next().unwrap();
+    assert_eq!(head, "Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends");
+    assert_eq!(said.matches(head).count(), 1, "the row's failure once: {said}");
+    assert_eq!(said, "Fillet 1 now has 2 edges, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. \
+        The saved pick needs a replacement. Undo takes the edit back");
+}

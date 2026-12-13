@@ -45,22 +45,36 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A row's panel shows its sentences whole: the note under the selection grows with its lines
   (it showed two). A tree caption longer than its row ends with an ellipsis on its one line
   ("Linear Pattern 1 (3 of..."), where it was cut inside a word with no sign; the row's panel
-  carries the whole name and its notice. A name longer than the tree is wide hides its row's
-  mark ("(failed)", "(4 of 9 holes cut)"): listed; the panel says both. The status bar wraps,
-  the hint kept at its right, and says: the receipt whole, whatever its length; then rows'
-  notices, each whole or not at all, while the bar stays within three lines; then the closing
-  words, "There is more: select a marked row in the tree to read it", if a notice was left out
-  (a row's notice is one even when its row is the one selected). A prompt, a tip and a refusal
-  are never cut and never closed so. Only a receipt longer than three lines makes the bar
-  taller. The cut is made between the pieces before they are joined, never at a full stop of
-  the joined text ("West wing. Inner holes beyond mounting slots" is one name; review AS, 1).
-  The fit is computed from the bar's own font: every status a test writes is read at the
-  bar's width in a window 1320 x 900 and in one 640 wide, so the status tables' cells hold it.
-  Cells in `bar_fit` (the reviewer's 637 characters at 900 wide in three lines, a prompt and a
-  long receipt never cut, a caption of forty letters ending with the drawn ellipsis, the
-  panel sentence `seed1` brings). Nothing else moves: for a status of one line the bar is as
-  tall as the tag's, whether or not the hint shows (v0.9's Measure hides it), and the status
-  starts where it did; the panel's note keeps at least its two lines' height and grows for a
+  carries the whole name and its notice. Known, listed and not repaired: a name longer than the
+  tree is wide hides its row's mark ("(failed)", "(4 of 9 holes cut)") behind its own "…", so
+  the bar's closing words can point at a mark that cannot be seen; the panel says both.
+  The status bar takes three lines at most, of everything it says (N-283). It says the receipt
+  first; then rows' notices, each whole or not at all, as many as fit in the three lines; then
+  the closing words, "There is more: select a marked row in the tree to read it", if a notice
+  was left out. The closing words are counted within the three lines. A row's notice is a
+  notice like the others when its row is the one selected: "Selected Sketch 4" is the receipt,
+  and Sketch 4's notice comes after it, whole or not at all. Where even the receipt (or a
+  prompt, a tip, a refusal) takes more than three lines, its beginning is kept and it is cut at
+  the end of the last word that fits, ending in "…": a long rename's receipt does, and so can a
+  prompt in a narrow window (Fillet's tip over an edge of a body with a hundred-letter name, at
+  640 wide). The cut between notices is made between the pieces before they are joined, never at
+  a full stop of the joined text ("West wing. Inner holes beyond mounting slots" is one name;
+  review AS, 1). The fit is computed from the bar's own font: every status a test writes is
+  read at the bar's width in a window 1320 x 900 and in one 640 wide, so the status tables'
+  cells hold it; and a table (`every_kind_of_status_takes_at_most_three_lines_at_every_width`)
+  gives a receipt, a prompt, a hover's tip, a selected row with its notice, a receipt with
+  rows' notices and a worker's report, each longer than three lines, at 640, 900 and 1320.
+  The hint at the bar's right takes what the status leaves of the bar's line and is cut there
+  with "…", or is not shown where less than a word's room is left; it never takes width from
+  the status, at one line or at three (at 900 x 700 a receipt naming a long body went off the
+  window behind a long hint; review AS's second read, 2). Cells in `bar_fit` (the reviewer's
+  637 characters at 900 wide; Sketch 4 of the reversed bracket and the Linear Pattern after
+  Count 9, at 900 wide by the selection's own path; the hint at three widths; a caption of
+  forty letters ending with the drawn ellipsis; the panel sentence `seed1` brings). Nothing
+  else moves: for a status of one line the bar is as tall as the tag's, whether or not the hint
+  shows (v0.9's Measure hides it), its ink is on the tag's rows (795 to 804 at 1320 x 820, 675
+  to 684 at 900 x 700; it had moved 3 points up), and the status starts where it did; the
+  panel's note keeps at least its two lines' height and grows for a
   third (Count had moved up 17 points). The panel's readouts keep their fixed height and scroll
   (review E, S6): a long failure there is read by scrolling. A notice's last sentence in the
   panel ends with its stop ("... count or plane."). The demo scripts read the status by what
@@ -75,9 +89,15 @@ One entry per version: what a user can now do, and what is known not to work yet
   and v0.24's closing click snapped to the part. The step `v034-status-over-view` of v0.34's
   demo holds it: one, two and three lines give the same view and the same two picks; three
   moves under a tip give the same words; a click under it picks the edge.
-- Smallest window: none is set. The platform offers none on this machine (its macOS backend
-  has no least size; the platform is not edited): the app takes 1 x 1, where the bar is off the
-  window, and a receipt of 65 words at 640 wide leaves the canvas 137 points (review AS). Listed.
+- Known, listed and not repaired: no least size of window is set. The platform offers none on
+  this machine (its macOS backend has no least size; the platform is not edited): the app
+  takes 1 x 1, where the bar is off the window.
+- After Return in Edges, a fillet that fails with a pick lost says its failure once: "Fillet 1
+  now has 2 edges, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its
+  ends. The saved pick needs a replacement. Undo takes the edit back". It said it twice, the
+  row's own failure added after the receipt that had said it (by-hand 15, N-290; part
+  `s9-lostplus4`: Edges on Fillet 1, the piece taken away, Return, added back, Return). Held by
+  `a_failed_edges_receipt_says_the_rows_failure_once`, on the whole bar.
 - A fillet or chamfer that fails names the edge the narrow face is beside, as the Edges panel
   names it, from the body the finish is made on: "... is 5 mm wide beside this edge, Extrude 1
   edge (Line 2 / top)" where that edge was picked, and "... beside Extrude 1 edge (Line 2 /

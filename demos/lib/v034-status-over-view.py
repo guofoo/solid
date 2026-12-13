@@ -148,13 +148,18 @@ def rect(node):
 def canvas(w):
     return rect(w.rc('ui', 'find', 'role=canvas'))
 
+WINDOW = re.compile(r'window "[^"]*"(?: [a-z,]+)? (\d+),(\d+) (\d+)x(\d+)')
+
 def status(w):
     # The text and the place of the status: its lines are read from its height, about 19.5
-    # points a line (one line is 20 points high, two 39, three 58).
+    # points a line (one line is 20 points high, two 39, three 58). What is read is shown: the
+    # label lies inside the window (review AS's second read: a label off the window is read too).
     node = w.rc('ui', 'find', 'path=status', 'state=visible')
     found = STATUS.search(node)
     assert found, node
     text, x, y, width, height = found[1], *map(int, found.groups()[1:])
+    wx, wy, ww, wh = map(int, WINDOW.search(w.rc('ui', 'find', 'role=window')).groups())
+    assert wx <= x and wy <= y and x + width <= wx + ww and y + height <= wy + wh, ('the status is off the window', node)
     return text, (x, y, width, height), round(height / 19.5)
 
 def settle(w):
@@ -259,3 +264,14 @@ with opened('bar-over-view', [item(1, 'Box 1', shape=dict(type='box', width=100.
     assert canvas(w) == view, (canvas(w), view)
     w.key('Escape')
     print(f'ok  (c) a click at {edge} under the tip picked the edge', flush=True)
+
+    # (d) The receipt has the first claim on the bar's line (N-283, 2): the front picked under
+    # the long name gives a long hint ("Flat face of ..."), and the receipt is shown, on the
+    # window, from its first words.
+    w.expect('Fillet cancelled')
+    w.click(middle)
+    w.expect(f'static_text "Selected the front of {name}')
+    text, place, lines = status(w)
+    assert text.startswith(f'Selected the front of {name[:40]}'), text
+    hint = w.rc('ui', 'find', 'path=hint')
+    print(f'ok  (d) the receipt in {lines} lines at {place}; the hint: {hint.splitlines()[0][:120]}', flush=True)

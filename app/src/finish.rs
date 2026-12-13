@@ -539,7 +539,8 @@ impl State {
             if !applied { return Some("The feature could not use those edges".into()); }
             return Some(match failure {
                 None => edges.applied(count),
-                Some(reason) => edges.applied_failed(count, &reason),
+                // The receipt says the row's failure: the health does not say it again (N-290).
+                Some(reason) => self.says_failure(body, edges.applied_failed(count, &reason)),
             });
         }
         let checked = match result {

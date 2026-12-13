@@ -218,6 +218,8 @@ pub(crate) struct State {
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
     pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
+    /// The selected row's words the last selection's receipt ended with (`State::with_row`).
+    pub(crate) receipt_row: std::cell::RefCell<Option<String>>,
     /// The idle repeats and their causes under the last rollback position shown,
     /// even when a failure hides a mark (N-264). None until the first tree of this document.
     pub(crate) idle_seen: Option<Vec<(ItemId, ItemId)>>,
@@ -594,6 +596,7 @@ impl Default for State {
             edge_hole: None,
             sketch_readout: Default::default(),
             receipt_holds: Default::default(),
+            receipt_row: Default::default(),
             idle_seen: None,
             failures: HashMap::new(),
             bodies: HashMap::new(),

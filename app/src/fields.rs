@@ -479,13 +479,16 @@ pub(crate) struct EditStatus {
     pub(crate) health: Vec<String>,
     /// The receipt's own row's full count, as the tree shows it (N-165, point 4).
     pub(crate) notices: Vec<String>,
+    /// The selected row's own notice or failure, said after the receipt as a row's piece that
+    /// the bar may leave out (N-283, ruling 3; `State::gesture_status`).
+    pub(crate) row: Option<String>,
     /// What a worker reported after the receipt: a worker that stopped, a moved centreline.
     pub(crate) events: Vec<String>,
 }
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
+        Self { revision, answer, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }
@@ -504,7 +507,7 @@ impl EditStatus {
 
     pub(crate) fn message(&self) -> String {
         let receipt = self.receipt();
-        let pieces: Vec<&str> = std::iter::once(receipt.as_str()).chain(self.health.iter().map(String::as_str))
+        let pieces: Vec<&str> = std::iter::once(receipt.as_str()).chain(self.row.as_deref()).chain(self.health.iter().map(String::as_str))
             .chain(self.notices.iter().map(String::as_str)).chain(self.events.iter().map(String::as_str)).collect();
         refresh::join_status(&pieces)
     }

@@ -29,23 +29,32 @@ pub(in crate::refresh) fn check(app: &App, cx: &mut Cx, said: &str, pieces: Opti
     }
 }
 
-/// Whether what the bar shows is what ruling 1 promises: a status not made of pieces (a prompt,
-/// a tip, a refusal) whole; else the receipt whole, then the rows' pieces in order, each whole
-/// or not at all, as many as keep the bar within three lines, then the closing words if one
-/// was left out. More than three lines only where no row's piece is shown.
+/// Whether what the bar shows is what N-283 (ruling 3) promises: never more than three lines;
+/// the status whole where it fits; else the receipt and the rows' pieces in order, each whole or
+/// not at all, as many as fit, then the closing words; and where even that takes more than
+/// three lines, its beginning cut at the end of a word and ending in "…".
 fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, shown: &str, width: f64) -> Result<(), String> {
-    let Some(pieces) = pieces else {
-        return if shown == said { Ok(()) } else { Err("a status of no rows' pieces is cut".into()) };
-    };
-    if pieces.joined(pieces.rows.len()) != said { return Err("the pieces are not the status".into()); }
-    let Some(kept) = (0..=pieces.rows.len()).find(|&k| pieces.joined(k) == shown) else {
-        return Err("not the receipt and whole pieces of rows".into());
-    };
     let lines = app.bar_lines(cx, shown, width);
-    if lines > STATUS_LINES && kept > 0 { return Err(format!("{lines} lines with a row's piece in them")); }
-    if kept < pieces.rows.len() && app.bar_lines(cx, &pieces.joined(kept + 1), width) <= STATUS_LINES {
-        return Err(format!("the piece {:?} fits and is left out", pieces.rows[kept]));
+    if lines > STATUS_LINES { return Err(format!("{lines} lines")); }
+    if shown == said { return Ok(()); }
+    let fits: Vec<String> = match pieces {
+        Some(pieces) => {
+            if pieces.joined(pieces.rows.len()) != said { return Err("the pieces are not the status".into()); }
+            (0..=pieces.rows.len()).map(|k| pieces.joined(k)).collect()
+        }
+        None => vec![said.to_owned()],
+    };
+    if let Some(kept) = fits.iter().position(|f| f == shown) {
+        let Some(pieces) = pieces else { return Err("a status of no rows' pieces is cut".into()) };
+        if kept < pieces.rows.len() && app.bar_lines(cx, &pieces.joined(kept + 1), width) <= STATUS_LINES {
+            return Err(format!("the piece {:?} fits and is left out", pieces.rows[kept]));
+        }
+        return Ok(());
     }
+    let Some(begun) = shown.strip_suffix(STATUS_CUT) else { return Err("cut, and not ended in \"…\"".into()) };
+    if !fits.iter().any(|f| f.starts_with(begun)) { return Err("not the beginning of the status".into()); }
+    // Cut only where the least the fit can show takes more than three lines.
+    if app.bar_lines(cx, &fits[0], width) <= STATUS_LINES { return Err("cut where the receipt fits".into()); }
     Ok(())
 }
 
@@ -108,18 +117,155 @@ fn the_637_characters_take_three_lines_at_900_wide() {
 }
 
 #[test]
-fn a_prompt_a_tip_and_a_long_receipt_are_never_cut() {
+fn a_prompt_a_tip_and_a_long_receipt_are_cut_to_three_lines_from_their_beginning() {
     let (mut cx, app) = crate::tests::widget_tree_without_a_window();
     let cx = &mut cx;
-    // Circular Pattern's first hover, at 900 wide: no row holds its tip, and it is shown whole.
+    // Circular Pattern's first hover is whole at every width.
     let hover = "Under the pointer: the top of Extrude 1. Circular Pattern of Hole 1: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z. The right button offers Select Other, for a face or an edge behind it.";
-    for width in [900. - 412., WIDTHS[1].1] { assert_eq!(app.bar_shows(cx, hover, None, width), hover); }
-    // A receipt longer than three lines is whole, and the rows' pieces wait for their rows.
-    let receipt = format!("Renamed to {}", "Mounting ".repeat(40).trim_end());
+    for (_, width) in ALONE { assert_eq!(app.bar_shows(cx, hover, None, width), hover); }
+    // Fillet's tip over an edge of a body named with a hundred letters (the frames: three lines
+    // at 900 x 700): whole at 1320; at 640 it takes more than three lines and ends in "…"
+    // (N-283, ruling 3: a prompt can end in "…" in a narrow window).
+    let hover = format!("Under the pointer: {} middle edge (bottom / front). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. The right button offers Select Other, for a face or an edge behind it.", "Mounting ".repeat(10).trim_end());
+    assert_eq!(app.bar_shows(cx, &hover, None, ALONE[2].1), hover);
+    let narrow = app.bar_shows(cx, &hover, None, ALONE[0].1);
+    assert!(narrow.starts_with("Under the pointer: Mounting") && narrow.ends_with(STATUS_CUT), "{narrow}");
+    let hover = hover.as_str();
+    judge(&app, cx, hover, None, &narrow, ALONE[0].1).unwrap();
+    // A receipt longer than three lines keeps its first words, the rows' pieces wait for their
+    // rows, and the closing words are counted in the three lines.
+    let receipt = format!("Renamed to {}", "Mounting ".repeat(80).trim_end());
     let status = pieces(&receipt, &ROWS[..1]);
-    let shown = app.bar_shows(cx, &status.joined(1), Some(&status), WIDTHS[1].1);
-    assert_eq!(shown, status.joined(0));
-    assert!(app.bar_lines(cx, &shown, WIDTHS[1].1) > STATUS_LINES);
+    for (_, width) in ALONE {
+        let shown = app.bar_shows(cx, &status.joined(1), Some(&status), width);
+        assert!(shown.starts_with("Renamed to Mounting") && shown.ends_with(STATUS_CUT), "{shown}");
+        judge(&app, cx, &status.joined(1), Some(&status), &shown, width).unwrap();
+    }
+}
+
+/// The width of the bar's text where the status takes the whole line and the hint none (a
+/// status of more than one line, N-283 ruling 2): the window less the bar's padding and the
+/// status's sides (22 + 6; the frames: the status 878 wide at 900 x 700).
+pub(in crate::refresh) const ALONE: [(u32, f64); 3] = [(640, 612.), (900, 872.), (1320, 1292.)];
+
+/// Every kind of thing the bar is given (N-283, ruling 3), each longer than three lines, by
+/// three widths, on the bar's own label: never more than three lines; the first words are the
+/// receipt's; "…" or the closing words end it where something was left.
+#[test]
+fn every_kind_of_status_takes_at_most_three_lines_at_every_width() {
+    let (mut cx, app) = crate::tests::widget_tree_without_a_window();
+    let cx = &mut cx;
+    let long = |head: &str| format!("{head} {}", "Mounting flange with four counterbores, ".repeat(24).trim_end());
+    let receipt = long("Renamed Box 1 to");
+    let report = "The display worker stopped and was started again: the part is built anew".to_owned();
+    let kinds: Vec<(&str, String, Option<StatusPieces>)> = vec![
+        ("a receipt", receipt.clone(), Some(pieces(&receipt, &[]))),
+        ("a prompt", long("Fillet: click the edges."), None),
+        ("a hover's tip", long("Under the pointer: Extrude 1 edge (Line 1 / top)."), None),
+        ("a selected row with its notice", String::new(), Some(pieces("Selected Linear Pattern 1", &[&long("Linear Pattern 1: 7 of 9 copies are off the body:")]))),
+        ("a receipt with rows' pieces", String::new(), Some(pieces(&long("Height 2 mm."), &ROWS))),
+        ("a worker's report", String::new(), Some(StatusPieces { receipt: "Height 2 mm".into(), rows: ROWS.iter().map(|r| (*r).to_owned()).collect(), after: vec![long(&report)] })),
+    ];
+    for (kind, said, status) in &kinds {
+        let said = status.as_ref().map_or_else(|| said.clone(), |p| p.joined(p.rows.len()));
+        let first: String = said.split(' ').take(3).collect::<Vec<_>>().join(" ");
+        for (window, width) in ALONE {
+            assert!(app.bar_lines(cx, &said, width) > STATUS_LINES, "{kind} at {window}: the cell's text fits");
+            let shown = app.bar_shows(cx, &said, status.as_ref(), width);
+            assert!(shown.starts_with(&first), "{kind} at {window}: {shown}");
+            assert!(shown.ends_with(STATUS_CUT) || shown.ends_with(STATUS_MORE), "{kind} at {window}: {shown}");
+            if let Err(why) = judge(&app, cx, &said, status.as_ref(), &shown, width) { panic!("{kind} at {window}: {why}: {shown}"); }
+        }
+    }
+}
+
+/// The selected row's own notice is a row's piece (N-283, ruling 3; review AS's second read):
+/// by the real path, the receipt said and its pieces read as the bar holds them, at 900 wide.
+fn selected_at_900(app: &mut App, cx: &mut Cx, name: &str) -> (String, StatusPieces, String) {
+    let id = app.s.doc.items().iter().find(|i| i.name == name).unwrap().id;
+    app.pick(cx, Some(id), false);
+    round(app, cx);
+    let (said, pieces) = app.status_said.clone();
+    let pieces = pieces.unwrap_or_else(|| panic!("{name}: the status has no pieces: {said}"));
+    let note = app.s.change_notice(id).or_else(|| app.s.failure_text(id)).unwrap_or_else(|| panic!("{name} has no notice"));
+    // The receipt is the selection's words alone; the row's notice is in a row's piece.
+    assert_eq!(pieces.receipt, format!("Selected {name}"), "{name}: the receipt of {said:?}");
+    assert!(pieces.rows.iter().any(|r| r.contains(note.trim_end_matches('.'))), "{name}: its notice is no row's piece of {said:?}");
+    let shown = app.bar_shows(cx, &said, Some(&pieces), ALONE[1].1);
+    judge(app, cx, &said, Some(&pieces), &shown, ALONE[1].1).unwrap_or_else(|why| panic!("{name}: {why}: {shown}"));
+    assert!(shown.starts_with(&format!("Selected {name}")), "{shown}");
+    assert!(!shown.ends_with(STATUS_CUT), "{name}: the bar cut its pieces: {shown}");
+    (said, pieces, shown)
+}
+
+const BRACKET7: &str = include_str!("../../../../docs/notes/2026-12-03/by-hand-7/bracket.solid");
+
+#[test]
+fn the_reversed_brackets_sketch_4_gives_its_notice_as_a_rows_piece_at_900() {
+    // The by-hand 7 bracket with Extrude 1 reversed (the reviewer's reverse.solid).
+    let text = BRACKET7.replacen(r#""extrude": {"sketch": 1, "height": 100.0,"#, r#""extrude": {"sketch": 1, "height": -100.0,"#, 1);
+    assert_ne!(text, BRACKET7);
+    let (mut cx, mut app) = super::orders::opened_as_saved(&text);
+    round(&mut app, &mut cx);
+    let (said, pieces, shown) = selected_at_900(&mut app, &mut cx, "Sketch 4");
+    assert!(app.bar_lines(&mut cx, &said, ALONE[1].1) > STATUS_LINES, "the whole status fits: {said}");
+    // As the window shows it at 900 x 700: the receipt, Sketch 4's notice, Union 1's, the
+    // closing words.
+    assert!(pieces.rows[0].starts_with("The edge Extrude 1 edge (Line 4 / Line 5) no longer ends"), "{said}");
+    assert_eq!(shown, pieces.joined(2));
+}
+
+const S4_TWOFAIL: &str = include_str!("../../../../docs/notes/2026-12-11/by-hand-13-parts/s4-twofail.solid.unchecked");
+
+#[test]
+fn the_linear_pattern_after_count_9_gives_its_notice_as_a_rows_piece_at_900() {
+    let (mut cx, mut app) = super::orders::opened_as_saved(S4_TWOFAIL);
+    round(&mut app, &mut cx);
+    let pattern = app.s.doc.items().iter().find(|i| i.name == "Linear Pattern 1").unwrap().id;
+    let receipt = crate::fields::apply_field(&mut app.s.doc, pattern, Field::Size(2), "9");
+    assert!(receipt.starts_with("Count 9"), "{receipt}");
+    app.status(&mut cx, &receipt);
+    app.document_changed(&mut cx);
+    round(&mut app, &mut cx);
+    let plane = app.s.doc.items().iter().find(|i| i.name == "Plane 1").unwrap().id;
+    app.pick(&mut cx, Some(plane), false);
+    round(&mut app, &mut cx);
+    // Its notice of five copies off the part takes more than three lines: the receipt and the
+    // closing words, as the window shows them at 900 x 700.
+    let (_, pieces, shown) = selected_at_900(&mut app, &mut cx, "Linear Pattern 1");
+    assert!(pieces.rows[0].contains("Copy 9 lands off the part"), "{:?}", pieces.rows);
+    assert_eq!(shown, pieces.joined(0));
+}
+
+/// The hint takes what the status leaves of the bar's line (N-283, ruling 2): the reviewer's
+/// receipt and hint at 900 x 700, and by the three widths: the status has its one line's width
+/// first; the hint the rest, or none; a status of more than one line leaves it nothing.
+#[test]
+fn the_hint_takes_what_the_status_leaves_of_the_bars_line() {
+    let (mut cx, app) = crate::tests::widget_tree_without_a_window();
+    let cx = &mut cx;
+    let name = format!("{} middle", "Mounting ".repeat(10).trim_end());
+    let receipt = format!("Selected the front of {name}");
+    let hint = format!("Flat face of {name}, 6000 mm2. Shell, Hole or Sketch on Face");
+    let one_line = |text: &str, cx: &mut Cx| app.ui.label(cx, ids!(status)).borrow().unwrap()
+        .draw_text.layout(cx, 0., 0., None, false, Align::default(), text).size_in_lpxs.width as f64;
+    // The line the status's box and the hint share: the window less the bar's padding (22).
+    for (window, share) in [(640, 618.), (900, 878.), (1320, 1298.)] {
+        for status in [receipt.as_str(), "Selected Box 1", &format!("Renamed to {}", "Mounting ".repeat(30).trim_end())] {
+            let room = app.hint_room(cx, status, &hint, share).unwrap();
+            let left = share - 4. - room - 7.;
+            let width = one_line(status, cx);
+            if width <= share - 4. - 7. - 48. {
+                assert!(left >= width, "at {window}: the status {status:?} needs {width} and has {left}");
+                assert!(room > 0., "at {window}: the hint gets nothing beside {status:?}");
+            } else {
+                assert_eq!(room, 0., "at {window}: the hint takes {room} from {status:?}");
+            }
+        }
+    }
+    // The reviewer's case: at 900 the receipt is whole on its line and the hint is cut after it.
+    let room = app.hint_room(cx, &receipt, &hint, 878.).unwrap();
+    assert!(room > 0. && room < one_line(&hint, cx), "{room}");
 }
 
 /// A row renamed to forty letters (decision N-237).
