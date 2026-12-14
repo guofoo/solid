@@ -679,8 +679,12 @@ impl Document {
         self.recipe_of(id, true)
     }
 
+    /// The tag of a feature about to be made (a preview's): `label` is its kind's word ("Mirror",
+    /// "Linear Pattern"); a Mirror's tag says it makes one copy, as the row's will (N-294).
     pub fn new_feature_tag(&self, label: &str) -> solid_engine::NodeTag {
-        solid_engine::NodeTag::new(self.next_id, format!("{label} {}", self.next_number(label)))
+        let mut tag = solid_engine::NodeTag::new(self.next_id, format!("{label} {}", self.next_number(label)));
+        tag.one_copy = label == "Mirror";
+        tag
     }
 
     pub fn set_pick_names(&mut self, id: ItemId, names: Vec<Option<solid_engine::PickName>>) {

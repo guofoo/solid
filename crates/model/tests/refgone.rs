@@ -1176,6 +1176,10 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
     // N-180 (2): a face no longer made is said in the second kind's words, which claim only that.
     let gone = "Fillet 1: The edge Extrude 1 edge (Line 1 / end) ended at Cylinder 1 (removed) where it was picked, and that face is gone; it is rounded from end to end, 100 mm now";
     let h1 = "Sketch 4: The edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.931 mm now";
+    // N-294: the link's Sketch 2 and Sketch 3 stand on free planes, and since `refsay1`'s stage
+    // 2 they say what Sketch 4, on a face, says of the same curve drawn again.
+    let (h1_s2, h1_s3) = ("Sketch 2: The edge Extrude 1 edge (Arc 1 / top) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 83.189 mm now",
+        "Sketch 3: The edge Extrude 1 edge (Arc 2 / top) ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 35.467 mm now");
     // (cell, document, what its rows say, its volume, by hand)
     let cells: Vec<(&str, Document, Vec<&str>, f64)> = vec![
         ("the bracket as made (Length 1 50)", bracket_at(50.), vec![], 96115.921),
@@ -1190,7 +1194,7 @@ fn an_edge_found_past_where_it_was_picked_says_so_on_its_row() {
         // holds) deleted and drawn again on its own ends: the part as saved, to the last digit.
         // The curve drawn again is a new curve to the part until `redraw1`, so the end's face
         // is no longer made, and that is all the row says; the length as before.
-        ("H1: the link, Sketch 1's curve 5 drawn again", link_curve_5_redrawn(), vec![h1], 58163.4913),
+        ("H1: the link, Sketch 1's curve 5 drawn again", link_curve_5_redrawn(), vec![h1_s2, h1_s3, h1], 58163.4913),
         ("an edge picked whole", block(&[[0., -20., 0.]]).d, vec![], 80000. - 500. - std::f64::consts::PI * 25. * 20. / 2. - 100. * ROUND_2),
     ];
     let mut differ = vec![];
@@ -1422,14 +1426,18 @@ fn ag5_two_circles_one_deleted() {
 /// Sketch 4 says its end face is gone. Replace Reference on its line with the same edge, as the
 /// window does it (the sketch's own projected edges, the line's reference replaced inside the
 /// sketch's edit): the reference is stored by the edge's own name as it is now, the rows say
-/// nothing, and the part is the part as saved.
+/// nothing of it (Sketch 2 and Sketch 3, on free planes, still say theirs: N-294), and the part is the part as saved.
 #[test]
 fn h1_the_sketchs_door_keeps_the_rim_as_it_is_now() {
     let mut d = link_curve_5_redrawn();
     let before = built(&d);
     assert!(before.failing.is_empty(), "{before:?}");
-    assert_eq!(before.says.len(), 1, "{before:?}");
-    assert!(before.says[0].starts_with("Sketch 4: ") && before.says[0].contains("and that face is gone; the edge is 39.931 mm now"), "{before:?}");
+    // N-294: Sketch 2 and Sketch 3, on free planes, say the same of their own edges; Sketch 4's
+    // door leaves theirs as they are.
+    assert_eq!(before.says.len(), 3, "{before:?}");
+    let others: Vec<String> = before.says.iter().filter(|w| !w.starts_with("Sketch 4: ")).cloned().collect();
+    assert!(others.iter().all(|w| w.starts_with("Sketch 2: ") || w.starts_with("Sketch 3: ")), "{before:?}");
+    assert!(before.says[2].starts_with("Sketch 4: ") && before.says[2].contains("and that face is gone; the edge is 39.931 mm now"), "{before:?}");
     let s4 = by_name(&d, "Sketch 4");
     let e3 = by_name(&d, "Extrude 3");
     // The sketch's projection as the window asks for it on Edit Sketch.
@@ -1456,7 +1464,7 @@ fn h1_the_sketchs_door_keeps_the_rim_as_it_is_now() {
     assert_ne!(kept.ends, rim.ends, "stored as it is now");
     let after = built(&d);
     assert!(after.failing.is_empty(), "{after:?}");
-    assert_eq!(after.says, Vec::<String>::new());
+    assert_eq!(after.says, others);
     assert!((after.volumes[0] - 58163.4913).abs() < 1e-4, "{}", after.volumes[0]);
 }
 
