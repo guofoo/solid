@@ -289,3 +289,17 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   built; the part a row of the table.
 - **Running (five):** `port2` third run, `whole2`, review BH of `editwait1`, review
   BE's second read of `loftnames1` (Codex); `chainsay1` stage 2 (Opus).
+
+## State at 10:25 by the clock: review BE's second read of `loftnames1` not clean (N-341); round 3 started
+
+- `review-be-loftnames1-second-read-report.md` with `review-be-evidence/second/`: both
+  first findings repaired for a Loft referred to directly; a patterned or mirrored
+  Loft's side name is dropped at reading, so a Fillet or a Chamfer on a copy reopens on
+  the opposite edge.
+- `loftnames1-round3-message.md`: the same Opus engineer; an old name is known by what
+  the old forms share; every name the build gives is read back; the reopen table crossed
+  with the ways a Loft's face arrives in a body.
+- **The cut line (N-341):** if the third read is not clean when `editwait1` is merged
+  and the by-hand session can begin, v0.34.5 goes without `loftnames1`.
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1` (Codex);
+  `loftnames1` round 3, `chainsay1` stage 2 (Opus).
