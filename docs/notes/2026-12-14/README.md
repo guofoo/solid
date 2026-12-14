@@ -25,3 +25,19 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   port's round 5 stage B, `loftnames1` stage 2 (Opus).
 - **In `main` and not yet run whole together:** `smalls2`, `approx1`, `savehand1`,
   `barfit1`, `refsay1` (the run above is that).
+
+## State at 02:12 by the clock: `areawait1` in, waiting for its review; `relzero1` started (N-323)
+
+- `areawait1-handback-codex.md`, `areawait1-handback-evidence/` (scripts, six parts under
+  `.solid.unchecked`, the texts and frames of seventeen windows): the readout says
+  "updating..." until the sketch's own answer is in; five lines; 64 cells, 24 fail with the
+  repair out. Head `085407b0` in `.worktrees/v016`. Its review (Opus) waits for a place.
+- Its inventory of the 36 readers of the same fallback found, on `main`: an edit in Edit
+  Sketch taken on a pose not yet checked against the part (`editwait1`, queued, with its
+  rule in N-323); and a Release Reference that moves the line it releases, with a body's
+  row saying volume 0 (`relzero1`).
+- `relzero1-brief.md`: a fresh Codex engineer, `.worktrees/v017`, branch `relzero1` from
+  `main` `5dde5c6c`, session `01a27409-5784-7331-8180-2a4afe0f1018`.
+- **Running (five):** `chamferend1` stage 2, the whole-suite run, `relzero1` (Codex); the
+  port's round 5 stage B, `loftnames1` stage 2 (Opus).
+- **Waiting for a place:** the review of `areawait1` (Opus).
