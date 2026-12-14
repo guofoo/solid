@@ -20,3 +20,4 @@ makepad-csg-brep = { path = "../../vendor/csg_brep" }
 makepad-csg-brep-model = { path = "../../vendor/csg_brep_model" }
 makepad-csg-primitives = { path = "../../../mp/makepad/libs/csg/csg_primitives" }
 makepad-csg-math = { path = "../../../mp/makepad/libs/csg/csg_math" }
+solid-sketch-solver = { path = "../../vendor/csg_constrain" }

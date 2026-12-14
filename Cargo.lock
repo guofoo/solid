@@ -909,6 +909,7 @@ dependencies = [
  "makepad-csg-math",
  "makepad-csg-mesh",
  "makepad-csg-primitives",
+ "solid-sketch-solver",
  "solid-worker",
 ]
 
@@ -925,6 +926,13 @@ name = "solid-remote-client"
 version = "0.1.0"
 dependencies = [
  "makepad-remote",
+]
+
+[[package]]
+name = "solid-sketch-solver"
+version = "0.1.0"
+dependencies = [
+ "makepad-csg-cad",
 ]
 
 [[package]]
