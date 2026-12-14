@@ -45,12 +45,17 @@ fn unheld_warning(s: &State, id: ItemId, caption: &str) -> String {
     let words = s.combination_notice(id).unwrap_or_else(|| panic!("no panel words for {caption}"));
     let door = match item.kind {
         Kind::Fillet { .. } | Kind::Chamfer { .. } => "Open Edges and press Return to keep it as it is now",
-        // N-294: a sketch's line on an edge picked whole that has split, following the nearer piece.
-        Kind::Sketch(_) if caption.ends_with("(edge split)") => "Edit Sketch, click its line, press Replace Reference and click the piece it should follow",
+        // N-294: a sketch's line on an edge picked whole that has split, following the nearer
+        // piece; with an end of another kind as well, the split's sentence and its door come
+        // last (N-316: each sentence is followed by its own door, each door said once).
+        Kind::Sketch(_) if caption.ends_with("(edge split)") || words.contains(" split; ") => "Edit Sketch, click its line, press Replace Reference and click the piece it should follow",
         Kind::Sketch(_) => "Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
         _ => panic!("{caption}: a row of this kind stores no edge"),
     };
     assert!(words.starts_with("The edge ") && words.ends_with(door), "{caption}: {words}");
+    for door in ["press Replace Reference and click the same edge", "press Replace Reference and click the piece"] {
+        assert!(words.matches(door).count() <= 1, "{caption}: a door said twice: {words}");
+    }
     words
 }
 

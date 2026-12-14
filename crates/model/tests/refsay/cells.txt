@@ -49,4 +49,7 @@ a sketch's line on a free plane | gone | part 79214.602 -> 79214.602 | row 1620.
 a sketch's line on a free plane | end face without a name | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | nothing said | silent and a number moved
 review AL's driven-0 | Sketch 2's opening moved inward | Extrude 5 11700.000 -> 18000.000 (by hand 18000) | Sketch 5 [ends elsewhere]: The edge Extrude 1 edge (start / Line 1) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now | said
 review AL's loft-start | Loft 1 moved 12 inward | Chamfer 1 78228.771 -> 76450.000 (by hand 76450) | nothing said | silent and a number moved
+review AL's pp-true-1 (eleventh read) | a sketch's line on the face | split, the cut's X to 20, the other 15 mm piece dimensioned, X to -40 | Extrude 3 2700.000 -> 540.000 (by hand 540) | nothing said | silent and a number moved
+review AL's pp-true-3 (eleventh read) | a sketch's line on the face | split, the other 35 mm piece dimensioned, the circle to x -10 | Extrude 3 1980.000 -> 1260.000 (by hand 1260) | nothing said | silent and a number moved
+review AL's pp-false-3 (eleventh read) | a sketch's line on a free plane | split, the other 35 mm piece dimensioned, the circle to x -10 | Extrude 3 1980.000 -> 1260.000 (by hand 1260) | nothing said | silent and a number moved
 --- the 49 cells of the kinds by the changes: said: 39, silent and a number moved: 4, silent and the same number: 6

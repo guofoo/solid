@@ -554,6 +554,9 @@ pub struct UnheldWords {
     /// Edges picked whole that have split, each line following the nearer piece, with no end
     /// of either kind ("edge split"; N-294).
     pub split: usize,
+    /// For each sentence, whether it says an edge has split (its door is a piece to follow, not
+    /// the same edge kept; N-316).
+    pub splits: Vec<bool>,
 }
 
 impl UnheldWords {
@@ -588,6 +591,7 @@ impl Document {
             }
         }
         out.sentences = said.iter().map(|(sentence, _, edges)| sentence.say(*edges)).collect();
+        out.splits = said.iter().map(|(sentence, _, _)| sentence.split).collect();
         out
     }
 }

@@ -742,14 +742,22 @@ impl State {
         // The door (N-171, 2; N-176, 2): a Fillet's or a Chamfer's is Return in Edges; a
         // sketch's, Replace Reference on its line with the same edge. Each keeps the edge as it
         // is now, and the row is plain after it. A split edge's: the piece to follow, clicked
-        // (the nearer, to keep it as it is now).
-        let door = match item.kind {
-            Kind::Fillet { .. } | Kind::Chamfer { .. } => ". Open Edges and press Return to keep it as it is now",
-            Kind::Sketch(_) if words.elsewhere + words.gone == 0 => ". Edit Sketch, click its line, press Replace Reference and click the piece it should follow",
-            Kind::Sketch(_) => ". Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
-            _ => "",
+        // (the nearer, to keep it as it is now). A sketch with both (N-316, review AL's
+        // eleventh read, finding 4): each sentence is followed by its own door, the sentences
+        // of one door together (each in its order) so that each door is said once.
+        const SAME: &str = "Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now";
+        const PIECE: &str = "Edit Sketch, click its line, press Replace Reference and click the piece it should follow";
+        let text = match item.kind {
+            Kind::Fillet { .. } | Kind::Chamfer { .. } => format!("{}. Open Edges and press Return to keep it as it is now", words.text()),
+            Kind::Sketch(_) => {
+                let of = |split: bool| words.sentences.iter().zip(&words.splits).filter(|(_, s)| **s == split)
+                    .map(|(w, _)| w.as_str()).collect::<Vec<_>>();
+                [(of(false), SAME), (of(true), PIECE)].into_iter().filter(|(said, _)| !said.is_empty())
+                    .map(|(said, door)| format!("{}. {door}", said.join(". "))).collect::<Vec<_>>().join(". ")
+            }
+            _ => words.text(),
         };
-        Some((kind, words.text() + door))
+        Some((kind, text))
     }
 
     /// The row's suffix and the words for its panel and the status ([`State::counted`]).
