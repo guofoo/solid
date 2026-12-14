@@ -622,3 +622,46 @@ fn the_table_holds_every_input() {
     }
     eprintln!("edit gate rows: {}", rows().len());
 }
+
+/// Law 2's other half: what is not an edit stays available while the gate is closed (a pick, a
+/// change of tool, Undo and Redo, Finish Sketch), and Undo and Redo in the sketch wait for its
+/// check again, as its support edges do (`prepare_nested`'s `keep_edges`).
+#[test]
+fn picks_tools_undo_redo_and_finish_stay_available_while_the_edges_are_checked() {
+    let length = |app: &App| dimensions::value(lookup(&features::sketch(&app.s.doc, SKETCH).unwrap().constraints, LENGTH_1).unwrap()).unwrap();
+    let (mut cx, mut app, _) = reach(Opened);
+    let words = app.s.select_sketch(Some(Pick::Curve(BOTTOM)), false);
+    app.complete_sketch_pick(&mut cx, words, true);
+    assert_eq!(app.s.editor.as_ref().unwrap().picked, vec![Pick::Curve(BOTTOM)], "a pick while checking");
+    assert_eq!(app.status_text(), "Selected Line 1. Press Delete to remove it");
+    sketch_command(&mut app, &mut cx, SketchCommand::Tool(SketchTool::Rectangle));
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Rectangle, "a change of tool while checking");
+    assert_ne!(app.status_text(), CHECKING);
+    release_all(&mut app, &mut cx);
+    assert!(app.s.unchecked_editor().is_none());
+    // An edit of the sketch alone: taken, the gate stays open.
+    sketch_command(&mut app, &mut cx, SketchCommand::Tool(SketchTool::Pick));
+    set_picks(&mut app, vec![Pick::Label(LENGTH_1)]);
+    hold_nested(&mut app);
+    let said = FieldExit::Return("10".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1), "12");
+    assert!(said.as_deref().is_some_and(|s| s.starts_with("Length 1 = 10 mm")), "{said:?}");
+    app.document_changed(&mut cx);
+    assert!(app.s.unchecked_editor().is_none(), "an edit of the sketch alone does not close the gate");
+    release_all(&mut app, &mut cx);
+    // Undo and Redo are taken while closed, and close it until the check.
+    hold_nested(&mut app);
+    assert!(app.command(&mut cx, Command::Undo));
+    assert_eq!(length(&app), 12.);
+    assert!(app.s.unchecked_editor().is_some(), "Undo waits for the check");
+    assert!(app.command(&mut cx, Command::Redo));
+    assert_eq!(length(&app), 10.);
+    assert!(app.s.unchecked_editor().is_some(), "Redo waits for the check");
+    // Finish Sketch while checking.
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Finish)));
+    assert!(app.s.editor.is_none(), "Finish Sketch while checking");
+    release_all(&mut app, &mut cx);
+    let body = &app.s.bodies[&EXTRUDE];
+    let disc = std::f64::consts::PI * 4. * 4. * 3.;
+    assert!((body.mesh.volume - (100. * 10. * 3. + disc)).abs() < 1e-4, "volume {}", body.mesh.volume);
+    app.s.gate = None;
+}

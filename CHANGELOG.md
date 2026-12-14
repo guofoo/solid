@@ -19,8 +19,38 @@ after the release, 3600 mm³ after the replacement): the zero came from rounding
 
 - A body smaller than 0.0005 mm³ (a cube of 0.05 mm) reads “volume unavailable”,
   although its volume is known. Before, it read “volume 0 mm3”.
-- Releasing or replacing before the support check has finished is unchanged: see
-  “Still open in Edit Sketch while the part's edges are being checked” below.
+- Releasing or replacing before the support check has finished is now refused until the
+  check is done: see “Edit Sketch waits for the part's edges” below.
+
+**Edit Sketch waits for the part's edges** (`editwait1`, N-323)
+
+When a sketch follows edges of the part and you open Edit Sketch right after opening the
+file or changing the part, the sketch is checked against the part first; Properties and the
+bar say “Checking support edges”, as before. Until that check is done the editor changes
+nothing: a click with a drawing tool, a drag, a relation, Dimension, Fillet, a copy, Convert,
+Release or Replace Reference, Delete, a typed size or a field answers “Checking support
+edges: the sketch can be changed when they are checked”, and the sketch, its undo list, what
+you picked and the tool in hand stay as they were. You can still pick, hover, turn the view,
+change tools, Undo, Redo and Finish Sketch. While it waits, no number of the old
+pose is shown as a number: a reference dimension's label reads “(updating...)”, its row in
+Properties “Length 2 = updating... (reference)”, a picked line “Line 1, updating...”, a
+picked point “Point 2 at updating...”, and a point's or a rectangle's fields are not shown.
+The drawing stays as it was until the check is done. Then everything is redrawn from the
+checked sketch without picking again: on the reviewers' part the reference reads 100 mm, the
+rectangle's Width 100, Point 2 (22.5, −6); a distance from Point 2 to the vertical axis is
+22.5 mm, a diameter across the centreline at x −15 is 75 mm, and Release Reference keeps
+the 100 mm line (3600 mm³). If the check finds the edge gone, the editor opens just the
+same, and Release Reference, Replace Reference and Delete repair the sketch as before.
+Editing the sketch alone does not make it wait: you can draw at your own speed. Undo and
+Redo in the sketch do make it wait for its check again, as the support edges already did.
+
+**Still open**
+
+- With a drawing tool in hand, the pointer's cue while the part's edges are being checked can
+  still name a place on the drawing as it stands (“The point goes on Line 1, at (−24, −6)”);
+  the click there is refused.
+- A sketch's dimension changed outside Edit Sketch (from the part's own labels) while the
+  part's edges are being checked is not held back; this was not looked at.
 
 **Chamfer reaches the curved wall** (decision N-319)
 
@@ -318,16 +348,6 @@ N-294)
 - When a sketch follows an edge of the part, Properties says “updating...” until the sketch
   has been checked. It then gives the area Extrude uses (1200 mm² for 100 × 12, 660 mm² for
   55 × 12) or the failure. A fixed sketch still shows its area at once (`areawait1`, N-322).
-
-**Still open in Edit Sketch while the part's edges are being checked** (`areawait1`)
-
-- A reference dimension can read 45 mm on the drawing until the 100 mm edge arrives.
-- Its row in Properties and the selected label in the bar can keep saying 45 mm after the drawing changes.
-- A selected line can still say 45 mm until picked again, and the rectangle's Width can stay at 45 even then.
-- A selected point and its fields can still show (−5, −6) until picked again at (22.5, −6).
-- Adding a distance from that point to the vertical axis can set it to 5 mm instead of 22.5 mm.
-- A diameter placed across a centreline can likewise be set to 20 mm instead of 75 mm.
-- Releasing the reference early can keep 45 mm of line and give 1620 mm³ where waiting gives 3600 mm³.
 
 **Still silent**
 
