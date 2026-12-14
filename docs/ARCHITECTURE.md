@@ -175,6 +175,11 @@ with holes of a known shape, not a proof: a review still reads for what it canno
   the reader is the platform's `makepad-strict-json`. No external crates. A save writes a
   temporary file beside the target and renames it. Every older version still opens; each
   version's demo script and a text of each version in the tests keep that true.
+- **Save is not an exit and not a finish** (decisions N-297, N-307, N-320). It writes the
+  document as entered and leaves the tool, its picks, its form, the open panel and the
+  sketch as they were; its receipt names what is open and not in the file
+  (`app/src/save_hand.rs`, `FileResult::Saved`). The table `app/src/visit/tests/savehand/`
+  holds it for every tool by every state it can be in.
 
 ## Faces and edges (v0.4)
 
@@ -311,6 +316,13 @@ data directory on ordinary launches. A remote launch without an override disable
 - Solving sketches and planning the document's recipes after an edit still run on the
   UI thread. Large nonlinear sketches can still occupy the window during an edit. Ordinary
   selection leaves those recipes alone.
+- What the window shows at rest is the engine's final answer. A display answer becomes a
+  body by two doors (`take_display_bodies` in `app/src/replies.rs`, `publish_replacement`
+  in `replacement.rs`), and both ask `BuildList::takes_preview`: once the engine has
+  answered a body's present recipe finally, no preview of that recipe is taken, and a
+  changed recipe opens the door again. A late approximate preview can therefore never
+  replace a failure or an exact body. The table `app/src/refresh/tests/approx1/` holds it
+  by route, and its guard reads the routes from `state.rs` (decisions N-303, N-318).
 - A newer edit or an invalidated command cancels the superseded build at its next
   checkpoint. The section worker keeps one waiting offset and the newest waiting
   replacement per body. Replacement can reuse packed mesh buffers when picks,
