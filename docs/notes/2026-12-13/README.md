@@ -719,3 +719,18 @@ are in `docs/DECISIONS.md` from N-266.
   previous engineer (runs), the port's round 5, `approx1`'s closing round (Opus).
 - **Waiting for a place:** `loftnames1` stage 2. **Waiting for a merge:** `barfit1`.
   **Queued by a finding:** `chamferend1` (a Chamfer ending at a conical wall builds short).
+
+## State at 21:25 by the clock: review AL clean (N-316); `refsay1`'s closing round sent
+
+- `review-al-refsay1.md`: clean by N-101 at `8a24ac29`; nothing built has moved (39
+  volumes, 401 figures, 96 rows, 38,254 answers of the one rule over 1,271 parts).
+- `refsay1-closing-round-message.md`: sent. The engineer merges `main` (the table
+  `refgone/cells.txt` was changed by both sides), records a split that still says nothing
+  (stage 3's), gives a mixed sketch both doors.
+- `loftnames1-stage2-message.md` now begins with a merge of `main`; it is sent when
+  `refsay1` is merged.
+- **Running (five):** `savehand1`'s last round (Codex); the port's previous engineer
+  (runs), the port's round 5, `approx1`'s closing round, `refsay1`'s closing round (Opus).
+- **Next looks (Codex):** AY at `approx1`'s new head, AL at `refsay1`'s, AX at
+  `savehand1`'s, AQ's fifth read of the port. **Waiting for a merge:** `loftnames1` stage
+  2 (for `refsay1`), `barfit1` (for `savehand1`).
