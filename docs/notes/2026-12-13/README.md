@@ -631,3 +631,15 @@ are in `docs/DECISIONS.md` from N-266.
   when `smalls2` is in `main` (its first step is that merge).
 - **Running (four, all Opus):** `refsay1` stage 2, `approx1` stage 2, `port1` round 4,
   `smalls2` round 6. The fifth place is free: what is behind these touches the same files.
+
+## State at 20:18 by the clock: `approx1` stage 2 in (`fb9e4389`, N-308); review AY started
+
+- `approx1-stage2-handback-opus.md`, `approx1-stage2-detail.txt`: one named test
+  (`BuildList::takes_preview`) at both doors; the table asserts every route equals Open:
+  16 routes, 15 documents, 92 cells, 303 s; with the line out 10 cells fail; a hidden window
+  says the same by the typed and the opened route. App 1,237 and 7; status modules 72; model
+  871; demos 34.
+- **Review AY** (a fresh Codex engineer, `.worktrees/gate` at `fb9e4389`):
+  `review-ay-approx1-prompt.txt`.
+- **Running (four):** review AY (Codex); `refsay1` stage 2, `port1` round 4, `smalls2`
+  round 6 (Opus).
