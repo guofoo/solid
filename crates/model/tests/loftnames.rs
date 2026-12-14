@@ -15,7 +15,7 @@
 //! built it, how many faces, how many carry a name (`Mesh::face_names`), the names, and each face
 //! without one by where it lies (a plane's outward normal, or "curved", and its middle point).
 use solid_engine::{Curve, Engine, FacePick, HolePlacement, Mesh, MeshEngine, Outline, Plane, Segment};
-use solid_model::{Document, ItemId, Shape, ShapeKind};
+use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 use std::sync::Arc;
 
 fn build(d: &Document, id: ItemId) -> Arc<Mesh> { MeshEngine::new().build(&d.tagged_solid_of(id).unwrap()).unwrap() }
@@ -287,4 +287,47 @@ fn a_lofts_named_sides_carry_a_sketch_a_hole_a_pattern_and_a_named_pick_by_the_h
             if chamfer { "Chamfer" } else { "Fillet" }, mm(took), mm(hand)));
     }
     eprintln!("{}", lines.join("\n"));
+}
+
+/// N-315 (2): a Loft's `section cap` is a cap where the one rule asks which faces a side stops
+/// at (N-151, N-158). A Loft of two equal squares 10 x 10 (z 0 to 20); a cut's slot (a box
+/// x -1..1, y -8..-2, z 15..25) cuts its top front edge in two, so each piece is stored with its
+/// ends. A Fillet of 1 on the left piece (x -5..-1), between a side and the section cap:
+/// 2000 - 30 - 4 (1 - pi/4). The cut moved 5 back (y -3..3) no longer touches the edge, which
+/// runs whole from side to side, the whole of what the side and the section cap have in common:
+/// the Fillet rounds it whole and says the end it was picked at is elsewhere, 2000 - 60 -
+/// 10 (1 - pi/4). Were the section cap not a cap, the edge would be "changed" and the Fillet
+/// would fail.
+#[test]
+fn a_fillet_on_a_lofts_edge_between_a_side_and_its_section_cap_follows_the_whole_edge_and_says_so() {
+    let mut d = Document::new();
+    let l = loft(&mut d, &[rect([0.; 2], 10., 10.), rect([0.; 2], 10., 10.)]);
+    let s = section(&mut d, Plane::Xy, [0., 0., 15.], rect([0., -5.], 2., 6.));
+    let tool = d.extrude(s, 10.).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[l, tool]).unwrap();
+    let part = build(&d, cut);
+    let at = [-3., -5., 20.];
+    let name = part.edge_name(part.edge_at(at).unwrap() as usize).expect("the left piece of the Loft's top front edge has a name");
+    let mut roles: Vec<&str> = name.faces.iter().map(|f| f.role.as_str()).collect();
+    roles.sort();
+    assert_eq!(roles, ["section cap", "side"], "{name:?}");
+    assert_eq!(name.ends.len(), 2, "a piece is stored with its ends: {name:?}");
+    let f = d.fillet(cut, 1., vec![at]).unwrap();
+    d.set_pick_names(f, vec![Some(name)]);
+    let row = |d: &Document| {
+        let h = d.build_history(f, &mut MeshEngine::new(), &|| false).unwrap();
+        let r = &h.rows[&f];
+        (r.reason().map(str::to_owned), r.mesh.as_ref().map(|m| m.volume), r.mesh.as_ref().map_or(0, |m| m.unheld_ends.iter().filter(|u| u.owner == f).count()))
+    };
+    let fill = 1. - std::f64::consts::PI / 4.;
+    let (why, v0, unheld) = row(&d);
+    assert_eq!((why, unheld), (None, 0));
+    assert!((v0.unwrap() - (2000. - 30. - 4. * fill)).abs() < 1e-3, "as picked: {v0:?}");
+    d.set_position(tool, [0., 5., 0.]);
+    let (why, v, unheld) = row(&d);
+    assert_eq!(why, None, "the Fillet after the cut moved");
+    assert!((v.unwrap() - (2000. - 60. - 10. * fill)).abs() < 1e-3, "after: {v:?}, by hand {}", 2000. - 60. - 10. * fill);
+    assert_eq!(unheld, 1, "the end it was picked at is said to be elsewhere");
+    eprintln!("a Fillet on a piece of a Loft's top front edge: {} as picked (by hand {}), {} after the cut moved off the edge (by hand {}), one end said elsewhere",
+        mm(v0.unwrap()), mm(2000. - 30. - 4. * fill), mm(v.unwrap()), mm(2000. - 60. - 10. * fill));
 }
