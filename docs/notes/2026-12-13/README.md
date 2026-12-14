@@ -573,3 +573,20 @@ are in `docs/DECISIONS.md` from N-266.
   to a fresh Codex engineer (its brief is drafted in the session folder).
 - **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's fourth look
   (Codex); `refsay1` stage 2, `approx1` stage 2 (Opus).
+
+## State at 17:58 by the clock: review AQ's third read of the port is **not clean** (N-304); round 4 sent
+
+- `review-aq-port1-third-read.md`, `review-aq-3-evidence/`: everything asked is green
+  (comparison 867, model 867, engine 466, 965 of 973 files identical, 2,064 bodies in the
+  same state, volumes 39), and **a whole part the tag builds has no body on the head**: a
+  plate with a shelf 5e-10 thick, made on the tag's window by eight typed sizes: "about 500
+  mm3" on the tag, "Two sides of the outline overlap. Nothing of Part 1 is shown" on the
+  head. Also 15,000 and 6,000. And an older fault on both: a neck of 8,000 mm3 lost at
+  reopen.
+- **Ruled (N-304), mine:** N-280 let the zero judge "a build". What is in a document builds
+  by the tag's tests to the letter; the zero stands at the door (a gesture, a new feature's
+  acceptance). The round ends at a measurement (the reviewer's body table on the changed
+  head), and I rule on it before the whole runs.
+- **`port1` round 4** (the same Opus engineer, sent 17:58): `port1-round4-message.md`.
+- **Running (five):** `savehand1` stage 2, review AS's fourth look (Codex); `refsay1`
+  stage 2, `approx1` stage 2, `port1` round 4 (Opus).
