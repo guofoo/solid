@@ -427,16 +427,14 @@ pub(super) fn lower(
                 a.frame.axes().2,
             )?;
             if a.profile != b.profile {
+                // Each section as the kernel takes it, and which curve of the section's own
+                // outline each of its curves stands for (a circle is its one curve).
                 let section_sketch = |profile: &crate::Profile| {
                     match profile.outlines.as_slice() {
-                        [crate::Outline::Circle { .. }] => profile.sketch_cancellable(stop),
+                        [crate::Outline::Circle { .. }] => Ok((profile.sketch_cancellable(stop)?, vec![Some(0)])),
                         [outline] => {
-                            let [lo, hi] = rectangle_bounds(outline).ok_or_else(|| explain("these loft sections need triangles"))?;
-                            let rect = crate::Outline::Rect {
-                                center: std::array::from_fn(|i| (lo[i]+hi[i])/2.),
-                                size: std::array::from_fn(|i| hi[i]-lo[i]),
-                            };
-                            Ok(g::Sketch::new(vec![rect.shape()?]))
+                            let (rect, sides) = loft_rectangle(outline).ok_or_else(|| explain("these loft sections need triangles"))?;
+                            Ok((g::Sketch::new(vec![rect.shape()?]), sides))
                         }
                         _ => Err(unsupported()),
                     }
@@ -447,13 +445,17 @@ pub(super) fn lower(
                 }
                 if !valid(height.abs()) { return Err(unsupported()); }
                 let plane = a.frame.plane;
+                let (first, sides) = section_sketch(&a.profile)?;
+                // The facade names a side by its curve of the first section as handed to it
+                // here; the names translate that index by this list (N-334).
+                if let Some(item) = owner { origins.loft_sides.insert(item, sides); }
                 let sections = vec![
                     g::LoftSection {
-                        sketch: section_sketch(&a.profile)?,
+                        sketch: first,
                         at: 0.,
                     },
                     g::LoftSection {
-                        sketch: section_sketch(&b.profile)?,
+                        sketch: section_sketch(&b.profile)?.0,
                         at: height,
                     },
                 ];
@@ -1027,6 +1029,46 @@ fn align_y(n: P3) -> P3 {
         0.,
         (-n[0]).atan2(n[1]).to_degrees(),
     ]
+}
+
+/// The rectangle a Loft's section is rebuilt as where its two sections differ (the kernel's
+/// skin takes rectangles), and, for each side of that rectangle in the order its curves are
+/// handed to the kernel, which curve of the section's own outline lies on it (N-334): the index,
+/// in the outline's order (a path's segments, then its closing line), of the one straight curve
+/// whose two ends lie on that side; none where no single curve does. The facade names a Loft's
+/// side by its index in the rectangle; this is the one place that says which curve of the
+/// document that index stands for, and the names read it ([`super::names::Origins::translate`]).
+pub(crate) fn loft_rectangle(outline: &crate::Outline) -> Option<(crate::Outline, Vec<Option<usize>>)> {
+    let [lo, hi] = rectangle_bounds(outline)?;
+    let rect = crate::Outline::Rect {
+        center: std::array::from_fn(|i| (lo[i] + hi[i]) / 2.),
+        size: std::array::from_fn(|i| hi[i] - lo[i]),
+    };
+    // The kernel's rectangle: bottom, right, top, left, from its low corner (each side as the
+    // coordinate it holds and its value).
+    let sides = [(1, lo[1]), (0, hi[0]), (1, hi[1]), (0, lo[0])];
+    let curves: Vec<[crate::P2; 2]> = match outline {
+        crate::Outline::Rect { .. } => {
+            let corners = [lo, [hi[0], lo[1]], hi, [lo[0], hi[1]]];
+            (0..4).map(|k| [corners[k], corners[(k + 1) % 4]]).collect()
+        }
+        crate::Outline::Path { start, segments } => {
+            let mut points = vec![*start];
+            for segment in segments {
+                let crate::Segment::Line { to } = segment else { return None };
+                points.push(*to);
+            }
+            let mut curves: Vec<_> = points.windows(2).map(|w| [w[0], w[1]]).collect();
+            if points.last() != Some(start) { curves.push([*points.last()?, *start]); }
+            curves
+        }
+        _ => return None,
+    };
+    let on = sides.map(|(axis, value)| {
+        let mut lying = (0..curves.len()).filter(|&k| curves[k][0] != curves[k][1] && curves[k].iter().all(|p| p[axis] == value));
+        match (lying.next(), lying.next()) { (Some(k), None) => Some(k), _ => None }
+    });
+    Some((rect, on.to_vec()))
 }
 
 fn rectangle_bounds(outline: &crate::Outline) -> Option<[crate::P2; 2]> {

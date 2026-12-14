@@ -27,6 +27,10 @@ pub(super) struct Origins {
     pub source_names: HashMap<g::Key, Vec<Vec<g::edges::FaceName>>>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
+    /// For a Loft whose sections the recipe rebuilt as rectangles, which curve of its first
+    /// section's own outline each curve handed to the facade stands for (`recipe::loft_rectangle`,
+    /// N-334). A Loft not here was handed its first section's own outline.
+    pub loft_sides: HashMap<u64, Vec<Option<usize>>>,
     pub whole_profiles: HashSet<usize>,
     pub contours: HashMap<usize, usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
@@ -161,11 +165,18 @@ impl Origins {
             }
             // A Loft's side, which the facade gives a curve of the first section only where an
             // edge of the side lies on it (loftnames1, N-315): "side" along that curve, as an
-            // Extrude's. The Loft's tag holds the first section's curves.
+            // Extrude's. The facade's index is into the curves the recipe handed it, translated
+            // into the first section's own outline by the recipe's own answer (N-334); the
+            // Loft's tag holds that outline's curves, and the side names its section.
             Role::Side(i) if self.lofts.contains(&tag.item) => {
-                let (id, label) = tag.curves.get(*i as usize)?;
+                let k = match self.loft_sides.get(&tag.item) {
+                    Some(sides) => (*sides.get(*i as usize)?)?,
+                    None => *i as usize,
+                };
+                let (id, label) = tag.curves.get(k)?;
                 curve = Some(*id);
                 side = Some(label);
+                parents.push(SurfaceName { item: *tag.loft_sections.first()?, role: "section".into(), curve: None, parents: vec![] });
                 "side"
             }
             role if self.lofts.contains(&tag.item) => {
