@@ -118,3 +118,15 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   on `barfit2`; stage 1 is a measurement and stops for a ruling.
 - **Running (five):** `relzero1`, `port2`, `barfit2` (Codex); `loftnames1`'s closing
   round, `finishtie1` (Opus).
+
+## State at 05:12 by the clock: `relzero1` in and in review BC; `barfit2` measured and ruled (N-330)
+
+- `relzero1-handback-codex.md` and `relzero1-handback-evidence/`: both faults repaired
+  on the branch (head `5404774c`); the zero was a rounding under a wrong error bound,
+  not a body. `review-bc-relzero1-brief.md`: an Opus reviewer on the trial merge
+  `248e122f` (`.worktrees/audit`, branch `trial/relzero1`).
+- `barfit2-stage1-handback-codex.md` and `barfit2-stage1-evidence/`: 132 cells; the
+  bar can end at "has 1" where the sketch has 14 degrees of freedom (on `main` and the
+  tag). `barfit2-stage2-message.md`: the placement ruled, law 4 restated; sent.
+- **Running (five):** `port2`, `barfit2` stage 2 (Codex); `loftnames1`'s closing
+  round, `finishtie1`, review BC of `relzero1` (Opus).
