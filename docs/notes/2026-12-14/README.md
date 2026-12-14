@@ -330,3 +330,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - Places, as they come free: the read of `mainred1` (Opus) and its merge; the release
   check on the merged `main`; the by-hand session (Opus). The reads of the three pieces
   of v0.34.6 wait behind them.
+
+## State at 12:31 by the clock: `mainred1` merged (N-345); the release check of v0.34.5 running
+
+- `mainred1-handback-codex.md`, `review-bi-mainred1-brief.md`, `review-bi-mainred1.md`:
+  clean by N-101; merged as `95ce6469`.
+- **The release check** of v0.34.5 on `7bdec225`, shared (four threads), since 12:31:
+  `.worktrees/keep/release-check-v0.34.5.sh`, logs in the scratchpad's `gate/v0.34.5/`.
+- **By-hand session 16** takes the next place that comes free.
+- **Running (five):** the release check; `port2` third run (Codex); `loftnames1` round
+  3, `chainsay1` stage 2, `editwait1` round 2 (Opus).
