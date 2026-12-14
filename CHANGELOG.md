@@ -66,6 +66,16 @@ two flat end faces are its section caps, as before.
 - A side is named only where one of its edges lies on that line of the first section. A
   long thin rectangle lofted to a small square, either way round, has each side on its own
   line.
+- A side keeps its line however the section's rectangle was drawn (from any corner, either
+  way round) and when another line of it is deleted and drawn again: a Fillet and a Sketch
+  on Face on the side along Line 2 of a Loft from 20 × 14 to 10 × 8 stay on that side, the
+  Fillet at 3399.051 mm³ and the sketch's extrusion at 48. Deleting Line 2 itself, or drawing
+  the whole rectangle again, says the side is gone; it never lands on another side. Two equal
+  sections made unequal keep each reference on its side.
+- A reference to a Loft's side (a Fillet, a Chamfer, a Shell's open face, a Hole on the face
+  or from its edges, a pattern's direction or axis, a Sketch on Face, a sketch line taken from
+  its edge) is saved with the side's name and opens on the same side, even after the Loft
+  has moved; before, a Fillet or Chamfer opened on the opposite edge at its old point.
 
 **Still open** (Loft and Sweep names)
 
@@ -78,7 +88,11 @@ two flat end faces are its section caps, as before.
   once its edge is picked again, the same move says "no longer ends at the side of Loft 1
   along Line 4".
 - A Loft whose sections are picked in another order names its sides from the other first
-  section: an edge that ended at one of its sides is then said to be gone.
+  section: a reference to one of its sides is then said to be gone.
+- A pick on a Loft's side saved by v0.34.4 or before was kept as a point, and it stays a
+  point until picked again: when the Loft moves, a Fillet held by its point can land on
+  another edge (in a 10 × 10 × 20 Loft moved 10 mm, the round's centre goes from y 9.961 to
+  10.039).
 
 **The status bar uses the room it has**
 
