@@ -80,6 +80,9 @@ pub(super) struct Case {
     pub(super) far: &'static str,
     pub(super) earlier: (&'static str, usize, &'static str, &'static str),
     pub(super) routes: &'static [Route],
+    /// The row sits in a part inside another (a Union of it): the cell also reads the inner
+    /// part's row in the tree and its panel line, not only the outer part's.
+    pub(super) inner: bool,
 }
 
 fn by_name(app: &App, name: &str) -> ItemId {
@@ -309,7 +312,12 @@ pub(super) fn read(app: &App, case: &Case) -> String {
         (None, Some(b)) if b.mesh.exact => "exact",
         (None, Some(_)) => "approximate",
     };
-    format!("{kind} | {} | {}", app.s.measure(item), failure.unwrap_or_default())
+    // No words leave the cell ending at its last bar, with no space after it.
+    let cell = format!("{kind} | {} | {}", app.s.measure(item), failure.unwrap_or_default()).trim_end().to_string();
+    if !case.inner { return cell; }
+    assert_ne!(row, root, "{}: the row is inside another part", case.name);
+    let shown = app.s.tree_rows().into_iter().find(|r| r.id == row).map_or_else(|| "not in the tree".to_string(), |r| r.name);
+    format!("{cell} | inner row {shown} | inner panel {}", app.s.measure(app.s.doc.item(row).unwrap()))
 }
 
 /// The cells of one case, by its routes, each checked to end at the target document.

@@ -3,7 +3,8 @@
 //! The document: the designer's link of by-hand session 13 (`by-hand-13-c-link.solid`) with the
 //! Fillet 1 review AS added in the window (its stored pick, as saved in `s7-fillet.solid`), on
 //! Mirror 1. At radius 4 it is exact, 19598.262 mm3. At 5.5 the exact build refuses it: "The
-//! face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."
+//! face of Extrude 1 is 5 mm wide beside Extrude 1 edge (Line 2 / top), which this fillet runs on
+//! to from the edge picked. A 5.5 mm fillet needs 5.5 mm."
 //!
 //! Route A: open at 4, select Fillet 1, type 5.5, Save. Route B: that saved file opened fresh.
 //! Before the repair route A showed a triangle body of the refused recipe (about 19000 mm3, no
@@ -20,7 +21,11 @@ const LINK4: &str = include_str!("../../../../crates/model/tests/seed_off/by-han
 /// Fillet 1 as review AS's window wrote it (`s7-fillet.solid`, item 8), at radius 4.
 const FILLET: &str = r#"{"id": 8, "name": "Fillet 1", "pick_names": [{"faces": [{"item": 2, "role": "side", "curve": 1}, {"item": 2, "role": "top", "parents": [{"item": 2, "role": "outline 1", "arity": 0}]}], "description": "Extrude 1 edge (Line 1 / top)", "curve_labels": ["Line 1", null]}], "fillet": {"source": 7, "radius": 4.0, "edges": [[35.0, 10.0, -8.332589209825245e-16]]}, "suppressed": false, "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "color": [204, 176, 136], "visible": true}"#;
 const ROOT: ItemId = 8;
-const REFUSED: &str = "The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.";
+/// The window's words for the refusal (since `smalls2` the edge the narrow face is beside is
+/// named; N-261).
+const REFUSED: &str = "The face of Extrude 1 is 5 mm wide beside Extrude 1 edge (Line 2 / top), which this fillet runs on to from the edge picked. A 5.5 mm fillet needs 5.5 mm.";
+/// The display worker's own words for it, held until the part's history names the edge.
+const REFUSED_UNNAMED: &str = "The face of Extrude 1 is 5 mm wide beside an edge this fillet runs on to from the edge picked. A 5.5 mm fillet needs 5.5 mm.";
 
 /// The link with Fillet 1 at radius 4, as review AS's file holds it.
 fn link_text() -> String {
@@ -120,13 +125,13 @@ fn the_typed_route_takes_no_preview_after_its_final_failure() {
     app.status(&mut cx, &message);
     app.document_changed(&mut cx);
     let typed = taken_one_by_one(&mut app, &mut cx, "typed 5.5");
-    let failed = typed.iter().position(|s| s.contains(&format!("failure Some({REFUSED:?}); pending [7, 8]")))
+    let failed = typed.iter().position(|s| s.contains(&format!("failure Some({REFUSED_UNNAMED:?}); pending [7, 8]")))
         .unwrap_or_else(|| panic!("the final failure, with the repair input asked for: {typed:#?}"));
     assert!(typed.len() > failed + 1, "the repair view's request is answered: {typed:#?}");
     // Before the repair the next display answer read "current approximate 19126.400; failure
     // None": the preview taken. Now nothing after the final answer is taken as the part's body:
     // the body from before it stays kept (not current) and the failure stands.
-    assert!(typed[failed..].iter().all(|s| s.starts_with("kept ") && s.contains(&format!("failure Some({REFUSED:?})"))),
+    assert!(typed[failed..].iter().all(|s| s.starts_with("kept ") && s.contains(&format!("failure Some({REFUSED_UNNAMED:?})"))),
         "the failure stands through every display answer after it: {typed:#?}");
     // The rest (the history and its repair preview) let through: the line of the opened file.
     app.s.gate = None;
@@ -178,7 +183,7 @@ fn check(name: &str, part: usize, parts: usize) {
 
 /// The link with Fillet 1 at radius 4, as review AS's file holds it.
 fn link_case(name: &'static str, text: fn() -> String, target: &'static str) -> table::Case {
-    table::Case { name, text, row: "Fillet 1", field: 0, base: "4", target, far: "11", earlier: ("Plane 1", 1, "32", "30"), routes: &table::ROUTES }
+    table::Case { name, text, row: "Fillet 1", field: 0, base: "4", target, far: "11", earlier: ("Plane 1", 1, "32", "30"), routes: &table::ROUTES, inner: false }
 }
 /// The link with a row after Fillet 1: a 1 mm chamfer on the edge below the filleted one, with
 /// the pick the window names for it.
@@ -222,7 +227,7 @@ const AGREED: [table::Route; 4] = [table::Route::Open, table::Route::TypedNear, 
 /// A fillet or chamfer of a window-made part typed to just over the width its own failure
 /// names (0.5 mm over, as the link is over its 5 mm face); probed by two routes.
 fn width_case(name: &'static str, text: fn() -> String, row: &'static str, base: &'static str, target: &'static str) -> table::Case {
-    table::Case { name, text, row, field: 0, base, target, far: base, earlier: (row, 0, base, base), routes: &table::PROBED }
+    table::Case { name, text, row, field: 0, base, target, far: base, earlier: (row, 0, base, base), routes: &table::PROBED, inner: false }
 }
 
 /// The documents. The class (a preview of a refused recipe is sent): every route. Documents that
@@ -233,10 +238,10 @@ fn cases() -> Vec<table::Case> {
         link_case("link at 5.5", link_text, "5.5"),
         link_case("link at 6", link_text, "6"),
         link_case("link chamfered at 5.5", link_chamfered_text, "5.5"),
-        link_case("link in a union at 5.5", link_in_union_text, "5.5"),
-        table::Case { name: "bracket fillet at 50", text: bracket_text, row: "Fillet 1", field: 0, base: "3", target: "50", far: "60", earlier: ("Chamfer 1", 0, "2", "1"), routes: &AGREED },
-        table::Case { name: "enclosure shell at 20", text: enclosure_text, row: "Shell 1", field: 0, base: "3", target: "20", far: "30", earlier: ("Fillet 1", 0, "8", "6"), routes: &AGREED },
-        table::Case { name: "shaft pattern at 5", text: shaft_text, row: "Linear Pattern 1", field: 1, base: "10", target: "5", far: "2", earlier: ("Chamfer 1", 0, "2", "1"), routes: &AGREED },
+        table::Case { inner: true, ..link_case("link in a union at 5.5", link_in_union_text, "5.5") },
+        table::Case { name: "bracket fillet at 50", text: bracket_text, row: "Fillet 1", field: 0, base: "3", target: "50", far: "60", earlier: ("Chamfer 1", 0, "2", "1"), routes: &AGREED, inner: false },
+        table::Case { name: "enclosure shell at 20", text: enclosure_text, row: "Shell 1", field: 0, base: "3", target: "20", far: "30", earlier: ("Fillet 1", 0, "8", "6"), routes: &AGREED, inner: false },
+        table::Case { name: "shaft pattern at 5", text: shaft_text, row: "Linear Pattern 1", field: 1, base: "10", target: "5", far: "2", earlier: ("Chamfer 1", 0, "2", "1"), routes: &AGREED, inner: false },
         width_case("twofail fillet 1 at 2.5", twofail_text, "Fillet 1", "3", "2.5"),
         width_case("twofail fillet 2 at 2.5", twofail_text, "Fillet 2", "3", "2.5"),
         width_case("enclosure fillet at 35.5", enclosure_text, "Fillet 1", "6", "35.5"),
@@ -295,4 +300,121 @@ fn the_record_holds_every_cell_of_every_document_and_each_equals_its_open_cell()
     for case in cases.iter().filter(|c| c.name.starts_with("link")) {
         assert_eq!(case.routes, &table::ROUTES[..], "{}: the class is read by every route", case.name);
     }
+}
+
+/// Where every variant of the window's commands (`Command`, and `Discard`, the file commands
+/// inside it) and of its file answers (`FileResult`) stands against the table (review AY,
+/// finding 2; N-313): a route of the table (which), not a route (it does not change what the
+/// engine is asked to build: why), or not held yet. `routes_come_from_the_code_s_list` reads
+/// `state.rs` and fails when a variant is in none of the three lists or in two.
+const ROUTED: &[(&str, &[table::Route])] = {
+    use table::Route::*;
+    &[
+        ("Command::Discard", &[Open, Reload, Recovered]),
+        ("Discard::Open", &[Open]),
+        ("Discard::Reload", &[Reload]),
+        ("Discard::Recover", &[Recovered]),
+        ("FileResult::Opened", &[Open]),
+        ("FileResult::Recovered", &[Recovered]),
+        ("FileResult::SaveConflict", &[Reload]),
+        ("Command::Undo", &[UndoBack, Redo, DeleteUndo]),
+        ("Command::Redo", &[Redo]),
+        ("Command::RollBack", &[RollBackForward]),
+        ("Command::RollForward", &[RollBackForward]),
+        ("Command::Suppress", &[SuppressRestore]),
+        ("Command::RebuildSelected", &[Rebuild]),
+        ("Command::Rebuild", &[RebuildRow]),
+        ("Command::Delete", &[DeleteUndo]),
+        ("Command::AnswerDelete", &[DeleteUndo]),
+        ("Command::Visibility", &[HideShow]),
+        // Every route ends with the row picked, and a pick changes what a failed row's repair
+        // view asks for.
+        ("Command::Pick", &[TypedNear]),
+    ]
+};
+
+/// Not a route, by group: why the engine is asked for nothing new.
+const NOT_ROUTES: &[(&str, &[&str])] = &[
+    ("it writes a file; the document and what is built stay", &["Command::Save", "Command::SaveAs", "Command::ExportStl",
+        "Command::ExportStep", "FileResult::Saved", "FileResult::Exported", "FileResult::ExportDestination", "FileResult::NewPath"]),
+    ("it ends the window", &["Discard::Close", "Discard::Quit"]),
+    ("it deletes a recovery copy; the document stays", &["Discard::Backup"]),
+    ("the file is open in another window; nothing is read", &["FileResult::Elsewhere"]),
+    ("a way of looking: nothing is built again", &["Command::Section", "Command::Display", "Command::Fit", "Command::View",
+        "Command::Perspective", "Command::Colour"]),
+    ("a tool taken up or put down; nothing changes until it is used", &["Command::Tool", "Command::CancelEdges"]),
+];
+
+/// Not held yet: they change what is built, or what is asked, and are in no cell. The
+/// changelog's "not checked" says the same in a designer's words, with what is not a command
+/// at all (a drag in the view, a sketch's or a hole's edit).
+const NOT_HELD: &[&str] = &["Discard::New", "Discard::Recent", "Discard::Import", "FileResult::Imported",
+    "Command::Add", "Command::Combine", "Command::Finish", "Command::Pattern", "Command::Sketch", "Command::Plane",
+    "Command::Duplicate", "Command::DeletePart", "Command::RemoveFeature", "Command::EditEdges", "Command::FinishEdges",
+    "Command::TakeAwayLostEdge", "Command::UsePick", "Command::SelectAll", "Command::PickHeading", "Command::Part"];
+
+/// The names of an enum's variants as `state.rs` declares them, comments and strings left out.
+fn variants(code: &str, name: &str) -> Vec<String> {
+    let start = code.find(&format!("enum {name} {{")).unwrap_or_else(|| panic!("enum {name} in state.rs")) + name.len() + 7;
+    let (mut depth, mut piece, mut found) = (0i32, String::new(), Vec::new());
+    for c in code[start..].chars() {
+        match c {
+            '(' | '{' | '[' | '<' => depth += 1,
+            ')' | ']' | '>' => depth -= 1,
+            '}' if depth == 0 => break,
+            '}' => depth -= 1,
+            _ => {}
+        }
+        if c == ',' && depth == 0 {
+            found.push(std::mem::take(&mut piece));
+        } else {
+            piece.push(c);
+        }
+    }
+    found.push(piece);
+    found.iter().filter_map(|p| {
+        let p = p.trim_start();
+        let p = p.strip_prefix("#[default]").unwrap_or(p).trim_start();
+        let ident: String = p.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+        (!ident.is_empty()).then(|| format!("{name}::{ident}"))
+    }).collect()
+}
+
+/// The places every variant is given, in the three lists.
+fn placed() -> Vec<(&'static str, &'static str)> {
+    let mut placed: Vec<(&str, &str)> = ROUTED.iter().map(|(v, _)| (*v, "a route")).collect();
+    placed.extend(NOT_ROUTES.iter().flat_map(|(_, vs)| vs.iter().map(|v| (*v, "not a route"))));
+    placed.extend(NOT_HELD.iter().map(|v| (*v, "not held yet")));
+    placed
+}
+
+fn unplaced(declared: &[String], placed: &[(&str, &str)]) -> Vec<String> {
+    let mut wrong = Vec::new();
+    for v in declared {
+        let places: Vec<&str> = placed.iter().filter(|(p, _)| p == v).map(|(_, l)| *l).collect();
+        if places.len() != 1 { wrong.push(format!("{v} is in {} lists {places:?}", places.len())); }
+    }
+    for (p, list) in placed {
+        if !declared.iter().any(|v| v == p) { wrong.push(format!("{p} ({list}) is not a variant in state.rs")); }
+    }
+    wrong
+}
+
+/// Every variant of `Command`, `Discard` and `FileResult` is in exactly one of the three lists,
+/// and each route named is one the table reads the link by.
+#[test]
+fn routes_come_from_the_code_s_list() {
+    let code = crate::tests::sources::code_alone(include_str!("../../state.rs"));
+    let declared: Vec<String> = ["Command", "Discard", "FileResult"].iter().flat_map(|e| variants(&code, e)).collect();
+    assert!(declared.len() > 50 && declared.iter().any(|v| v == "Command::Perspective") && declared.iter().any(|v| v == "FileResult::NewPath"),
+        "the variants read from state.rs: {declared:?}");
+    let wrong = unplaced(&declared, &placed());
+    assert!(wrong.is_empty(), "every variant in exactly one list:\n{}", wrong.join("\n"));
+    for (v, routes) in ROUTED {
+        assert!(routes.iter().all(|r| table::ROUTES.contains(r)), "{v}: a route the table does not read");
+    }
+    // The guard itself: a variant left out of every list is named.
+    let mut short = placed();
+    short.retain(|(v, _)| *v != "Command::Rebuild");
+    assert_eq!(unplaced(&declared, &short), ["Command::Rebuild is in 0 lists []"]);
 }

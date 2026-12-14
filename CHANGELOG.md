@@ -21,15 +21,21 @@ answer for a feature, a rough preview of that same feature is never shown in its
 What you see when building has stopped is the final answer for the document you have,
 however you got to it.
 
-What the check does not cover yet: the routes and kinds of part listed here. It checks 16
-ways of reaching a document (Open, typing, Undo, Redo, Roll Back, Suppress, Rebuild, Hide
-and Show, editing an earlier row, Recover, Reload, Delete then Undo, and typing while the
-last edit is still being built) on four versions of one part, and four of those ways on
-three more parts. Eight other fillets and chamfers were checked by Open and by typing only:
-none of them shows a rough preview of a refused feature. Not checked: Import STEP, Recent
-files, Edges, dragging a value in the view, sketches and holes, patterns and mirrors as the
-refused feature, and parts whose failure does not say how wide the face is. While an exact
-build is still running, the preview still reads "(approximate)" without saying why.
+What the check does not cover yet. It checks 16 ways of reaching a document (Open, typing,
+Undo, Redo, Roll Back, Suppress, Rebuild and Rebuild from the row's menu, Hide and Show,
+editing an earlier row, Recover, Reload after the file changed on disk, Delete then Undo, and
+typing while the last edit is still being built) on four versions of one part, one of them
+inside a Union, where the inner part's row and size are checked too. Four of those ways are
+checked on three more parts: a fillet far wider than its face, a shell thicker than its
+wall and a pattern whose copies meet. Eight more fillets and chamfers, each typed just
+over the width its failure names, were checked by Open and by typing only: none shows a
+rough preview of a refused feature. Three fillets and chamfers whose failure does not say
+how wide the face is (on the shaft and the cap) are not checked. Not checked at all: New,
+Recent files, Import STEP, adding a shape, a combine, a feature, a pattern, a sketch or a
+plane, Duplicate, Delete Part, Remove Feature, Edges and Take Away Lost, Use Pick, Select
+All and picking a part or a heading, dragging a value in the view, and editing a sketch or
+a hole. While an exact build is still running, the preview still reads "(approximate)"
+without saying why.
 
 **Known problems**
 

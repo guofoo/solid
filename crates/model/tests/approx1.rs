@@ -59,7 +59,9 @@ impl W {
 /// own last exact answer, or from the previous body handed in); without them it is not sent.
 #[test]
 fn every_road_to_the_link_at_5_5_ends_in_the_same_final_failure_at_the_display_worker() {
-    const REFUSED: &str = "failed: The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.";
+    // The engine's words since `smalls2` (N-261): the edge is reached by running on; the model
+    // names it in the window's words.
+    const REFUSED: &str = "failed: The face of Extrude 1 is 5 mm wide beside an edge this fillet runs on to from the edge picked. A 5.5 mm fillet needs 5.5 mm.";
     let mut w = W::new();
     let (r4, previews) = w.answer(&link(4.), None);
     assert_eq!((say(&r4), previews.len()), ("exact 19598.262".to_string(), 0));
