@@ -163,3 +163,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   (`.worktrees/tester`, branch `trial/barfit2`).
 - **Running (five):** `port2`, review BD of `finishtie1`, review BE of `loftnames1`
   (Codex); `editwait1`, review BF of `barfit2` (Opus).
+
+## State at 06:33 by the clock: review BD of `finishtie1` not clean (N-332); its second round started
+
+- `review-bd-finishtie1.md` and `review-bd-evidence/`: across a notch a pick takes
+  another pick's place (Lines 5, 7, 1 with 6, 5, 5 mm: the branch names Line 1, the base
+  and the rule Line 7); the reviewer's test passes on the base and fails on the head.
+- `finishtie1-round2-message.md`: sent to the same engineer on the same branch; the rule
+  sharpened; a wall before a face within the measure accepted and to be held.
+- **Running (five):** `port2`, review BE of `loftnames1` (Codex); `editwait1`,
+  review BF of `barfit2`, `finishtie1` round 2 (Opus).
