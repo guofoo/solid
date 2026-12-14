@@ -1,0 +1,31 @@
+--- a/app/src/edit_gate.rs
++++ b/app/src/edit_gate.rs
+@@ -107,7 +107,7 @@
+     pub(crate) fn shown_constraint_label(&self, id: ItemId, key: u32, c: solid_engine::Constraint) -> Option<String> {
+         let label = self.doc.sketch_constraint_label(id, key, c)?;
+         let reference = features::sketch(&self.doc, id).is_some_and(|sk| sk.is_reference_dimension(c));
+-        Some(if reference && self.support_unchecked(id) { updating_label(&label) } else { label })
++        Some(if false && reference && self.support_unchecked(id) { updating_label(&label) } else { label })
+     }
+ 
+     /// An outline of the editor's sketch as drawn: of the solved pose where there is one, of the
+@@ -129,7 +129,7 @@
+     /// While the gate is closed, a reference dimension's label on the drawing says "updating..."
+     /// in place of its figure (law 3). The drawing itself stands as a picture.
+     pub(crate) fn mask_unchecked_labels(&self, id: ItemId, labels: &mut [solid_viewport::SceneLabel]) {
+-        if let Some(sk) = features::sketch(&self.doc, id).filter(|_| self.support_unchecked(id)) {
++        if let Some(sk) = features::sketch(&self.doc, id).filter(|_| false && self.support_unchecked(id)) {
+             for label in labels.iter_mut() {
+                 let reference = u32::try_from(label.id).ok()
+                     .and_then(|key| dimensions::lookup(&sk.constraints, key))
+--- a/app/src/dimensions.rs
++++ b/app/src/dimensions.rs
+@@ -638,7 +638,7 @@
+         };
+         let g = self.display_geometry(id).unwrap();
+         // N-323, law 3: while the part's edges are being checked, no figure of the pose held.
+-        let unchecked = self.support_unchecked(id);
++        let unchecked = false;
+         let mut names = std::collections::HashSet::new();
+         panel.rows = g
+             .constraints
