@@ -1,0 +1,23 @@
+== by-hand lug input (row 4)
+  body 0 last=true: exact=true volume=17463.451 display edges=13 nearest edge #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00) (off 0.0000); tangent_run (worker dropped): 7 edges, 141.115 mm
+== plate r8
+  body 0 last=false: exact=false volume=25158.507 display edges=2 nearest edge #1 (no name) | 226.250 mm | middle (32.00, 8.00, -20.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 226.25 mm
+  body 1 last=true: exact=true volume=25160.495 display edges=16 nearest edge #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00) (off 0.0000); tangent_run (worker dropped): 8 edges, 226.265 mm
+== link13 Mirror 1
+  body 0 last=false: exact=false volume=20314.273 display edges=6 nearest edge #1 (no name) | 215.375 mm | middle (70.00, 10.00, -24.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 215.375 mm
+  body 1 last=true: exact=true volume=20318.584 display edges=12 nearest edge #5 Extrude 1 edge (Line 1 / top) | 70.000 mm | middle (35.00, 10.00, -0.00) (off 0.0000); tangent_run (worker dropped): 4 edges, 215.398 mm
+== ring
+  body 0 last=false: exact=false volume=12550.427 display edges=4 nearest edge #1 (no name) | 94.218 mm | middle (10.00, -15.00, -0.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 94.218 mm
+  body 1 last=true: exact=true volume=12566.371 display edges=4 nearest edge #3 Revolve 1 edge (Line 3 / Line 4) | 94.248 mm | middle (10.00, -15.00, 0.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 94.248 mm
+== touch
+  body 0 last=false: exact=false volume=4183.476 display edges=2 nearest edge #0 (no name) | 94.218 mm | middle (20.00, -15.00, -0.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 94.218 mm
+  body 1 last=true: exact=true volume=4188.790 display edges=2 nearest edge #1 Revolve 1 edge (Line 2 / Line 3) | 94.248 mm | middle (20.00, -15.00, 0.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 94.248 mm
+== torus
+  body 0 last=false: exact=false volume=7383.432 no display edge
+  body 1 last=true: exact=false volume=7383.432 no display edge
+== torus+box
+  body 0 last=false: exact=false volume=30243.630 display edges=13 nearest edge #11 (no name) | 60.000 mm | middle (0.00, 23.00, 20.00) (off 0.0000); tangent_run (worker dropped): 1 edges, 60 mm
+  body 1 last=true: exact=false volume=30243.630 display edges=13 nearest edge #11 (no name) | 60.000 mm | middle (0.00, 23.00, 20.00) (off 0.0000); tangent_run (worker dropped): 1 edges, 60 mm
+== plate+torus
+  body 0 last=false: exact=false volume=31662.197 display edges=3 nearest edge #1 (no name) | 226.250 mm | middle (32.00, 8.00, -20.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 226.25 mm
+  body 1 last=true: exact=false volume=31662.197 display edges=3 nearest edge #1 (no name) | 226.250 mm | middle (32.00, 8.00, -20.00) | closed (off 0.0000); tangent_run (worker dropped): 1 edges, 226.25 mm

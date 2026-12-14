@@ -1,0 +1,48 @@
+== torus (circle revolved 360) joined to a box: Fillet r1 box front/top edge
+  input: row 4 exact=false volume=30243.630 display edges=13
+  pick (0.00, 23.00, 20.00) -> #11 (no name) | 60.000 mm | middle (0.00, 23.00, 20.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 60 mm in all"
+  (iii) tangent_run: 1 edges, 60 mm
+       #11 (no name) | 60.000 mm | middle (0.00, 23.00, 20.00)
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=false volume=30230.700 (removed 12.930)
+  (iv) finish_runs: None
+  (ii) after: "1 edge picked"
+  taken by geometry: 1 edges, 60 mm
+  (v) agree: NO
+== torus+box: Chamfer 1 box front/top edge
+  input: row 4 exact=false volume=30243.630 display edges=13
+  pick (0.00, 23.00, 20.00) -> #11 (no name) | 60.000 mm | middle (0.00, 23.00, 20.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 60 mm in all"
+  (iii) tangent_run: 1 edges, 60 mm
+       #11 (no name) | 60.000 mm | middle (0.00, 23.00, 20.00)
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=false volume=30213.630 (removed 30.000)
+  (iv) finish_runs: None
+  (ii) after: "1 edge picked"
+  taken by geometry: 1 edges, 60 mm
+  (v) agree: NO
+== torus+box: Fillet r1 every edge
+  input: row 4 exact=false volume=30243.630 display edges=13
+  (i) before: panel "Picked: (no edge picked: Return takes every edge)"
+  (iii) tangent_run: 0 edges, -0 mm
+  build: exact=false volume=30183.779 (removed 59.851)
+  (iv) finish_runs: None
+  (ii) after: "every edge"
+  taken by geometry: 13 edges, 510.809 mm
+  (v) agree: n/a (every edge) (13 edges taken of 13)
+== plate r8 joined to a torus (triangles): Fillet r2 one top straight edge
+  input: row 5 exact=false volume=31662.197 display edges=3
+  pick (0.00, 8.00, 20.00) -> #1 (no name) | 226.250 mm | middle (32.00, 8.00, -20.00) | closed (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 226.25 mm in all"
+  (iii) tangent_run: 1 edges, 226.25 mm
+       #1 (no name) | 226.250 mm | middle (32.00, 8.00, -20.00) | closed
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=false volume=31493.452 (removed 168.745)
+  (iv) finish_runs: None
+  (ii) after: "1 edge picked"
+  taken by geometry: 1 edges, 226.25 mm
+  (v) agree: NO

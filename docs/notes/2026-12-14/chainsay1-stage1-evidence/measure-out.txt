@@ -1,0 +1,370 @@
+== by-hand: a-step1 lug, Fillet r2 on the front-right vertical edge (s11-f2's Fillet 2)
+  input: row 4 exact=true volume=17463.451 display edges=13
+  pick (20.00, 4.00, 0.00) -> #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 8 mm in all"
+  (iii) tangent_run: 7 edges, 141.115 mm
+       #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 62.832 mm | middle (0.00, 10.00, -50.00)
+       #3 Extrude 1 edge (Line 1 / Line 3) | 8.000 mm | middle (-20.00, 4.00, 0.00)
+       #7 Extrude 1 edge (Line 3 / top) | 28.000 mm | middle (-20.00, 10.00, -16.00)
+       #10 Extrude 1 edge (Line 2 / top) | 28.000 mm | middle (20.00, 10.00, -16.00)
+       #11 edge at Extrude 1 Line 2 / Fillet 1 blend | 3.142 mm | middle (20.00, 9.41, -0.59)
+       #12 edge at Extrude 1 Line 3 / Fillet 1 blend | 3.142 mm | middle (-20.00, 9.41, -0.59)
+       joints (angle between tangents, 0 = tangent): #0-#11 0.01 deg, #10-#11 0.00 deg, #10-#2 0.02 deg, #11-#0 0.01 deg, #11-#10 0.00 deg, #12-#3 0.01 deg, #12-#7 0.00 deg, #2-#10 0.02 deg, #2-#7 0.02 deg, #3-#12 0.01 deg, #7-#12 0.00 deg, #7-#2 0.02 deg
+       reached tangent from the picks: 7 of 7; not reached: []
+  build: exact=true volume=17344.726 (removed 118.725)
+  (iv) finish_runs: Some(FinishRun { owner: 5, picked: 1, edges: 7 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / Line 2). Fillet 2 runs on from it round the edges tangent to it: 7 edges in all"
+  taken by geometry: 7 edges, 141.115 mm
+  (v) agree: yes
+== by-hand lug, Chamfer 1 on the same edge
+  input: row 4 exact=true volume=17463.451 display edges=13
+  pick (20.00, 4.00, 0.00) -> #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 8 mm in all"
+  (iii) tangent_run: 7 edges, 141.115 mm
+       #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 62.832 mm | middle (0.00, 10.00, -50.00)
+       #3 Extrude 1 edge (Line 1 / Line 3) | 8.000 mm | middle (-20.00, 4.00, 0.00)
+       #7 Extrude 1 edge (Line 3 / top) | 28.000 mm | middle (-20.00, 10.00, -16.00)
+       #10 Extrude 1 edge (Line 2 / top) | 28.000 mm | middle (20.00, 10.00, -16.00)
+       #11 edge at Extrude 1 Line 2 / Fillet 1 blend | 3.142 mm | middle (20.00, 9.41, -0.59)
+       #12 edge at Extrude 1 Line 3 / Fillet 1 blend | 3.142 mm | middle (-20.00, 9.41, -0.59)
+       joints (angle between tangents, 0 = tangent): #0-#11 0.01 deg, #10-#11 0.00 deg, #10-#2 0.02 deg, #11-#0 0.01 deg, #11-#10 0.00 deg, #12-#3 0.01 deg, #12-#7 0.00 deg, #2-#10 0.02 deg, #2-#7 0.02 deg, #3-#12 0.01 deg, #7-#12 0.00 deg, #7-#2 0.02 deg
+       reached tangent from the picks: 7 of 7; not reached: []
+  build: exact=true volume=17393.941 (removed 69.510)
+  (iv) finish_runs: Some(FinishRun { owner: 5, picked: 1, edges: 7 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / Line 2). Chamfer 1 runs on from it round the edges tangent to it: 7 edges in all"
+  taken by geometry: 7 edges, 141.115 mm
+  (v) agree: yes
+== by-hand lug, Fillet r2 on both front vertical edges (one run)
+  input: row 4 exact=true volume=17463.451 display edges=13
+  pick (20.00, 4.00, 0.00) -> #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00) (off by 0.0000)
+  pick (-20.00, 4.00, 0.00) -> #3 Extrude 1 edge (Line 1 / Line 3) | 8.000 mm | middle (-20.00, 4.00, 0.00) (off by 0.0000)
+  (i) before: panel "Picked: 2 edges, 16 mm in all"
+  (iii) tangent_run: 7 edges, 141.115 mm
+       #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 62.832 mm | middle (0.00, 10.00, -50.00)
+       #3 Extrude 1 edge (Line 1 / Line 3) | 8.000 mm | middle (-20.00, 4.00, 0.00)
+       #7 Extrude 1 edge (Line 3 / top) | 28.000 mm | middle (-20.00, 10.00, -16.00)
+       #10 Extrude 1 edge (Line 2 / top) | 28.000 mm | middle (20.00, 10.00, -16.00)
+       #11 edge at Extrude 1 Line 2 / Fillet 1 blend | 3.142 mm | middle (20.00, 9.41, -0.59)
+       #12 edge at Extrude 1 Line 3 / Fillet 1 blend | 3.142 mm | middle (-20.00, 9.41, -0.59)
+       joints (angle between tangents, 0 = tangent): #0-#11 0.01 deg, #10-#11 0.00 deg, #10-#2 0.02 deg, #11-#0 0.01 deg, #11-#10 0.00 deg, #12-#3 0.01 deg, #12-#7 0.00 deg, #2-#10 0.02 deg, #2-#7 0.02 deg, #3-#12 0.01 deg, #7-#12 0.00 deg, #7-#2 0.02 deg
+       reached tangent from the picks: 7 of 7; not reached: []
+  build: exact=true volume=17344.726 (removed 118.725)
+  (iv) finish_runs: Some(FinishRun { owner: 5, picked: 2, edges: 7 })
+  (ii) after: "2 edges picked. Fillet 2 runs on from them round the edges tangent to them: 7 edges in all"
+  taken by geometry: 7 edges, 141.115 mm
+  (v) agree: yes
+== by-hand lug, Fillet r2 on the right vertical edge and the bottom front edge (two runs)
+  input: row 4 exact=true volume=17463.451 display edges=13
+  pick (20.00, 4.00, 0.00) -> #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00) (off by 0.0000)
+  pick (0.00, 0.00, 0.00) -> #4 Extrude 1 edge (bottom / Line 1) | 40.000 mm | middle (0.00, 0.00, 0.00) (off by 0.0000)
+  (i) before: panel "Picked: 2 edges, 48 mm in all"
+  (iii) tangent_run: 8 edges, 181.115 mm
+       #0 Extrude 1 edge (Line 1 / Line 2) | 8.000 mm | middle (20.00, 4.00, 0.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 62.832 mm | middle (0.00, 10.00, -50.00)
+       #3 Extrude 1 edge (Line 1 / Line 3) | 8.000 mm | middle (-20.00, 4.00, 0.00)
+       #4 Extrude 1 edge (bottom / Line 1) | 40.000 mm | middle (0.00, 0.00, 0.00)
+       #7 Extrude 1 edge (Line 3 / top) | 28.000 mm | middle (-20.00, 10.00, -16.00)
+       #10 Extrude 1 edge (Line 2 / top) | 28.000 mm | middle (20.00, 10.00, -16.00)
+       #11 edge at Extrude 1 Line 2 / Fillet 1 blend | 3.142 mm | middle (20.00, 9.41, -0.59)
+       #12 edge at Extrude 1 Line 3 / Fillet 1 blend | 3.142 mm | middle (-20.00, 9.41, -0.59)
+       joints (angle between tangents, 0 = tangent): #0-#11 0.01 deg, #0-#4 90.00 deg, #10-#11 0.00 deg, #10-#2 0.02 deg, #11-#0 0.01 deg, #11-#10 0.00 deg, #12-#3 0.01 deg, #12-#7 0.00 deg, #2-#10 0.02 deg, #2-#7 0.02 deg, #3-#12 0.01 deg, #3-#4 90.00 deg, #4-#0 90.00 deg, #4-#3 90.00 deg, #7-#12 0.00 deg, #7-#2 0.02 deg
+       reached tangent from the picks: 8 of 8; not reached: []
+  build: exact=true volume=17425.076 (removed 38.375)
+  (iv) finish_runs: Some(FinishRun { owner: 5, picked: 2, edges: 8 })
+  (ii) after: "2 edges picked. Fillet 2 runs on from them round the edges tangent to them: 8 edges in all"
+  taken by geometry: 8 edges, 181.115 mm
+  (v) agree: yes
+== lug before Fillet 1 (Hole 1), Fillet r2 on Line 1 / top
+  input: row 3 exact=true volume=17497.787 display edges=12
+  pick (0.00, 10.00, 0.00) -> #1 Extrude 1 edge (Line 1 / top) | 40.000 mm | middle (0.00, 10.00, 0.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 40 mm in all"
+  (iii) tangent_run: 1 edges, 40 mm
+       #1 Extrude 1 edge (Line 1 / top) | 40.000 mm | middle (0.00, 10.00, 0.00)
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=true volume=17463.451 (removed 34.336)
+  (iv) finish_runs: Some(FinishRun { owner: 5, picked: 1, edges: 1 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / top)"
+  taken by geometry: 1 edges, 40 mm
+  (v) agree: yes
+== lug before Fillet 1 (Hole 1), Fillet r2 on Line 2 / top (top outline run)
+  input: row 3 exact=true volume=17497.787 display edges=12
+  pick (20.00, 10.00, -15.00) -> #8 Extrude 1 edge (Line 2 / top) | 30.000 mm | middle (20.00, 10.00, -15.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 30 mm in all"
+  (iii) tangent_run: 3 edges, 122.832 mm
+       #3 Extrude 1 edge (Arc 1 / top) | 62.832 mm | middle (0.00, 10.00, -50.00)
+       #8 Extrude 1 edge (Line 2 / top) | 30.000 mm | middle (20.00, 10.00, -15.00)
+       #9 Extrude 1 edge (Line 3 / top) | 30.000 mm | middle (-20.00, 10.00, -15.00)
+       joints (angle between tangents, 0 = tangent): #3-#8 0.02 deg, #3-#9 0.02 deg, #8-#3 0.02 deg, #9-#3 0.02 deg
+       reached tangent from the picks: 3 of 3; not reached: []
+  build: exact=true volume=17393.552 (removed 104.235)
+  (iv) finish_runs: Some(FinishRun { owner: 5, picked: 1, edges: 3 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 2 / top). Fillet 1 runs on from it round the edges tangent to it: 3 edges in all"
+  taken by geometry: 3 edges, 122.832 mm
+  (v) agree: yes
+== fillet_runs_on link (s7-fillet), Fillet r4 near edge
+  input: row 7 exact=true volume=20318.584 display edges=12
+  pick (35.00, 10.00, 0.00) -> #5 Extrude 1 edge (Line 1 / top) | 70.000 mm | middle (35.00, 10.00, -0.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 70 mm in all"
+  (iii) tangent_run: 4 edges, 215.398 mm
+       #1 Extrude 1 edge (Arc 1 / top) | 37.699 mm | middle (82.00, 10.00, -12.00)
+       #5 Extrude 1 edge (Line 1 / top) | 70.000 mm | middle (35.00, 10.00, -0.00)
+       #6 Extrude 1 edge (Line 2 / top) | 70.000 mm | middle (35.00, 10.00, -24.00)
+       #7 Extrude 1 edge (Arc 2 / top) | 37.699 mm | middle (-12.00, 10.00, -12.00)
+       joints (angle between tangents, 0 = tangent): #1-#5 0.02 deg, #1-#6 0.02 deg, #5-#1 0.02 deg, #5-#7 0.02 deg, #6-#1 0.02 deg, #6-#7 0.02 deg, #7-#5 0.02 deg, #7-#6 0.02 deg
+       reached tangent from the picks: 4 of 4; not reached: []
+  build: exact=true volume=19598.262 (removed 720.322)
+  (iv) finish_runs: Some(FinishRun { owner: 9, picked: 1, edges: 4 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the edges tangent to it: 4 edges in all"
+  taken by geometry: 4 edges, 215.398 mm
+  (v) agree: yes
+== fillet_runs_on link, Fillet r4 near and far edges (one run)
+  input: row 7 exact=true volume=20318.584 display edges=12
+  pick (35.00, 10.00, 0.00) -> #5 Extrude 1 edge (Line 1 / top) | 70.000 mm | middle (35.00, 10.00, -0.00) (off by 0.0000)
+  pick (35.00, 10.00, -24.00) -> #6 Extrude 1 edge (Line 2 / top) | 70.000 mm | middle (35.00, 10.00, -24.00) (off by 0.0000)
+  (i) before: panel "Picked: 2 edges, 140 mm in all"
+  (iii) tangent_run: 4 edges, 215.398 mm
+       #1 Extrude 1 edge (Arc 1 / top) | 37.699 mm | middle (82.00, 10.00, -12.00)
+       #5 Extrude 1 edge (Line 1 / top) | 70.000 mm | middle (35.00, 10.00, -0.00)
+       #6 Extrude 1 edge (Line 2 / top) | 70.000 mm | middle (35.00, 10.00, -24.00)
+       #7 Extrude 1 edge (Arc 2 / top) | 37.699 mm | middle (-12.00, 10.00, -12.00)
+       joints (angle between tangents, 0 = tangent): #1-#5 0.02 deg, #1-#6 0.02 deg, #5-#1 0.02 deg, #5-#7 0.02 deg, #6-#1 0.02 deg, #6-#7 0.02 deg, #7-#5 0.02 deg, #7-#6 0.02 deg
+       reached tangent from the picks: 4 of 4; not reached: []
+  build: exact=true volume=19598.262 (removed 720.322)
+  (iv) finish_runs: Some(FinishRun { owner: 9, picked: 2, edges: 4 })
+  (ii) after: "2 edges picked. Fillet 1 runs on from them round the edges tangent to them: 4 edges in all"
+  taken by geometry: 4 edges, 215.398 mm
+  (v) agree: yes
+== fillet_runs_on link, Chamfer 1 near edge
+  input: row 7 exact=true volume=20318.584 display edges=12
+  pick (35.00, 10.00, 0.00) -> #5 Extrude 1 edge (Line 1 / top) | 70.000 mm | middle (35.00, 10.00, -0.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 70 mm in all"
+  (iii) tangent_run: 4 edges, 215.398 mm
+       #1 Extrude 1 edge (Arc 1 / top) | 37.699 mm | middle (82.00, 10.00, -12.00)
+       #5 Extrude 1 edge (Line 1 / top) | 70.000 mm | middle (35.00, 10.00, -0.00)
+       #6 Extrude 1 edge (Line 2 / top) | 70.000 mm | middle (35.00, 10.00, -24.00)
+       #7 Extrude 1 edge (Arc 2 / top) | 37.699 mm | middle (-12.00, 10.00, -12.00)
+       joints (angle between tangents, 0 = tangent): #1-#5 0.02 deg, #1-#6 0.02 deg, #5-#1 0.02 deg, #5-#7 0.02 deg, #6-#1 0.02 deg, #6-#7 0.02 deg, #7-#5 0.02 deg, #7-#6 0.02 deg
+       reached tangent from the picks: 4 of 4; not reached: []
+  build: exact=true volume=20211.932 (removed 106.652)
+  (iv) finish_runs: Some(FinishRun { owner: 9, picked: 1, edges: 4 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / top). Chamfer 1 runs on from it round the edges tangent to it: 4 edges in all"
+  taken by geometry: 4 edges, 215.398 mm
+  (v) agree: yes
+== fillet_runs_on link, Fillet r1 every edge
+  input: row 7 exact=true volume=20318.584 display edges=12
+  (i) before: panel "Picked: (no edge picked: Return takes every edge)"
+  (iii) tangent_run: 0 edges, -0 mm
+  build: exact=true volume=20203.958 (removed 114.626)
+  (iv) finish_runs: None
+  (ii) after: "every edge"
+  taken by geometry: 12 edges, 531.327 mm
+  (v) agree: n/a (every edge) (12 edges taken of 12)
+== box 60x10x40, Fillet r2 one top edge
+  input: row 1 exact=true volume=24000.000 display edges=12
+  pick (0.00, 5.00, 20.00) -> #1 Box 1 edge (front / top) | 60.000 mm | middle (0.00, 5.00, 20.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 60 mm in all"
+  (iii) tangent_run: 1 edges, 60 mm
+       #1 Box 1 edge (front / top) | 60.000 mm | middle (0.00, 5.00, 20.00)
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=true volume=23948.496 (removed 51.504)
+  (iv) finish_runs: Some(FinishRun { owner: 2, picked: 1, edges: 1 })
+  (ii) after: "1 edge picked: Box 1 edge (front / top)"
+  taken by geometry: 1 edges, 60 mm
+  (v) agree: yes
+== box, Chamfer 1 two edges (two runs)
+  input: row 1 exact=true volume=24000.000 display edges=12
+  pick (0.00, 5.00, 20.00) -> #1 Box 1 edge (front / top) | 60.000 mm | middle (0.00, 5.00, 20.00) (off by 0.0000)
+  pick (30.00, 0.00, 0.00) -> #5 Box 1 edge (right / top) | 40.000 mm | middle (30.00, 5.00, 0.00) (off by 5.0000)
+  (i) before: panel "Picked: 2 edges, 100 mm in all"
+  (iii) tangent_run: 2 edges, 100 mm
+       #1 Box 1 edge (front / top) | 60.000 mm | middle (0.00, 5.00, 20.00)
+       #5 Box 1 edge (right / top) | 40.000 mm | middle (30.00, 5.00, 0.00)
+       joints (angle between tangents, 0 = tangent): #1-#5 90.00 deg, #5-#1 90.00 deg
+       reached tangent from the picks: 2 of 2; not reached: []
+  build: FAILED: The edge is no longer at the stored point. Pick it again.
+  (ii) after (failed row, read on the input): "2 edges picked"
+== box, Fillet r1 every edge
+  input: row 1 exact=true volume=24000.000 display edges=12
+  (i) before: panel "Picked: (no edge picked: Return takes every edge)"
+  (iii) tangent_run: 0 edges, -0 mm
+  build: exact=true volume=23906.914 (removed 93.086)
+  (iv) finish_runs: None
+  (ii) after: "every edge"
+  taken by geometry: 12 edges, 440 mm
+  (v) agree: n/a (every edge) (12 edges taken of 12)
+== plate 80x40 r8 corners, Fillet r2 one top straight edge
+  input: row 2 exact=true volume=25160.495 display edges=16
+  pick (0.00, 8.00, 20.00) -> #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 64 mm in all"
+  (iii) tangent_run: 8 edges, 226.265 mm
+       #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 12.566 mm | middle (37.66, 8.00, 17.66)
+       #4 Extrude 1 edge (Arc 2 / top) | 12.566 mm | middle (37.66, 8.00, -17.66)
+       #7 Extrude 1 edge (Arc 3 / top) | 12.566 mm | middle (-37.66, 8.00, -17.66)
+       #12 Extrude 1 edge (Line 2 / top) | 24.000 mm | middle (40.00, 8.00, 0.00)
+       #13 Extrude 1 edge (Line 3 / top) | 64.000 mm | middle (0.00, 8.00, -20.00)
+       #14 Extrude 1 edge (Line 4 / top) | 24.000 mm | middle (-40.00, 8.00, 0.00)
+       #15 Extrude 1 edge (Arc 4 / top) | 12.566 mm | middle (-37.66, 8.00, 17.66)
+       joints (angle between tangents, 0 = tangent): #0-#15 0.00 deg, #0-#2 0.00 deg, #12-#2 0.00 deg, #12-#4 0.00 deg, #13-#4 0.00 deg, #13-#7 0.00 deg, #14-#15 0.00 deg, #14-#7 0.00 deg, #15-#0 0.00 deg, #15-#14 0.00 deg, #2-#0 0.00 deg, #2-#12 0.00 deg, #4-#12 0.00 deg, #4-#13 0.00 deg, #7-#13 0.00 deg, #7-#14 0.00 deg
+       reached tangent from the picks: 8 of 8; not reached: []
+  build: exact=true volume=24968.677 (removed 191.818)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 1, edges: 8 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the edges tangent to it: 8 edges in all"
+  taken by geometry: 8 edges, 226.265 mm
+  (v) agree: yes
+== plate r8, Fillet r2 two top straight edges (one run)
+  input: row 2 exact=true volume=25160.495 display edges=16
+  pick (0.00, 8.00, 20.00) -> #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00) (off by 0.0000)
+  pick (0.00, 8.00, -20.00) -> #13 Extrude 1 edge (Line 3 / top) | 64.000 mm | middle (0.00, 8.00, -20.00) (off by 0.0000)
+  (i) before: panel "Picked: 2 edges, 128 mm in all"
+  (iii) tangent_run: 8 edges, 226.265 mm
+       #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 12.566 mm | middle (37.66, 8.00, 17.66)
+       #4 Extrude 1 edge (Arc 2 / top) | 12.566 mm | middle (37.66, 8.00, -17.66)
+       #7 Extrude 1 edge (Arc 3 / top) | 12.566 mm | middle (-37.66, 8.00, -17.66)
+       #12 Extrude 1 edge (Line 2 / top) | 24.000 mm | middle (40.00, 8.00, 0.00)
+       #13 Extrude 1 edge (Line 3 / top) | 64.000 mm | middle (0.00, 8.00, -20.00)
+       #14 Extrude 1 edge (Line 4 / top) | 24.000 mm | middle (-40.00, 8.00, 0.00)
+       #15 Extrude 1 edge (Arc 4 / top) | 12.566 mm | middle (-37.66, 8.00, 17.66)
+       joints (angle between tangents, 0 = tangent): #0-#15 0.00 deg, #0-#2 0.00 deg, #12-#2 0.00 deg, #12-#4 0.00 deg, #13-#4 0.00 deg, #13-#7 0.00 deg, #14-#15 0.00 deg, #14-#7 0.00 deg, #15-#0 0.00 deg, #15-#14 0.00 deg, #2-#0 0.00 deg, #2-#12 0.00 deg, #4-#12 0.00 deg, #4-#13 0.00 deg, #7-#13 0.00 deg, #7-#14 0.00 deg
+       reached tangent from the picks: 8 of 8; not reached: []
+  build: exact=true volume=24968.677 (removed 191.818)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 2, edges: 8 })
+  (ii) after: "2 edges picked. Fillet 1 runs on from them round the edges tangent to them: 8 edges in all"
+  taken by geometry: 8 edges, 226.265 mm
+  (v) agree: yes
+== plate r8, Fillet r2 top and bottom straight edges (two runs)
+  input: row 2 exact=true volume=25160.495 display edges=16
+  pick (0.00, 8.00, 20.00) -> #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00) (off by 0.0000)
+  pick (0.00, 0.00, 20.00) -> #8 Extrude 1 edge (bottom / Line 1) | 64.000 mm | middle (0.00, 0.00, 20.00) (off by 0.0000)
+  (i) before: panel "Picked: 2 edges, 128 mm in all"
+  (iii) tangent_run: 16 edges, 452.531 mm
+       #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00)
+       #1 Extrude 1 edge (bottom / Arc 1) | 12.566 mm | middle (37.66, 0.00, 17.66)
+       #2 Extrude 1 edge (Arc 1 / top) | 12.566 mm | middle (37.66, 8.00, 17.66)
+       #3 Extrude 1 edge (bottom / Arc 2) | 12.566 mm | middle (37.66, 0.00, -17.66)
+       #4 Extrude 1 edge (Arc 2 / top) | 12.566 mm | middle (37.66, 8.00, -17.66)
+       #5 Extrude 1 edge (bottom / Line 3) | 64.000 mm | middle (0.00, 0.00, -20.00)
+       #6 Extrude 1 edge (bottom / Arc 3) | 12.566 mm | middle (-37.66, 0.00, -17.66)
+       #7 Extrude 1 edge (Arc 3 / top) | 12.566 mm | middle (-37.66, 8.00, -17.66)
+       #8 Extrude 1 edge (bottom / Line 1) | 64.000 mm | middle (0.00, 0.00, 20.00)
+       #9 Extrude 1 edge (bottom / Line 2) | 24.000 mm | middle (40.00, 0.00, 0.00)
+       #10 Extrude 1 edge (bottom / Line 4) | 24.000 mm | middle (-40.00, 0.00, 0.00)
+       #11 Extrude 1 edge (bottom / Arc 4) | 12.566 mm | middle (-37.66, 0.00, 17.66)
+       #12 Extrude 1 edge (Line 2 / top) | 24.000 mm | middle (40.00, 8.00, 0.00)
+       #13 Extrude 1 edge (Line 3 / top) | 64.000 mm | middle (0.00, 8.00, -20.00)
+       #14 Extrude 1 edge (Line 4 / top) | 24.000 mm | middle (-40.00, 8.00, 0.00)
+       #15 Extrude 1 edge (Arc 4 / top) | 12.566 mm | middle (-37.66, 8.00, 17.66)
+       joints (angle between tangents, 0 = tangent): #0-#15 0.00 deg, #0-#2 0.00 deg, #1-#8 0.00 deg, #1-#9 0.00 deg, #10-#11 0.00 deg, #10-#6 0.00 deg, #11-#10 0.00 deg, #11-#8 0.00 deg, #12-#2 0.00 deg, #12-#4 0.00 deg, #13-#4 0.00 deg, #13-#7 0.00 deg, #14-#15 0.00 deg, #14-#7 0.00 deg, #15-#0 0.00 deg, #15-#14 0.00 deg, #2-#0 0.00 deg, #2-#12 0.00 deg, #3-#5 0.00 deg, #3-#9 0.00 deg, #4-#12 0.00 deg, #4-#13 0.00 deg, #5-#3 0.00 deg, #5-#6 0.00 deg, #6-#10 0.00 deg, #6-#5 0.00 deg, #7-#13 0.00 deg, #7-#14 0.00 deg, #8-#1 0.00 deg, #8-#11 0.00 deg, #9-#1 0.00 deg, #9-#3 0.00 deg
+       reached tangent from the picks: 16 of 16; not reached: []
+  build: exact=true volume=24776.859 (removed 383.637)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 2, edges: 16 })
+  (ii) after: "2 edges picked. Fillet 1 runs on from them round the edges tangent to them: 16 edges in all"
+  taken by geometry: 16 edges, 452.531 mm
+  (v) agree: yes
+== plate r8, Chamfer 1 one top straight edge
+  input: row 2 exact=true volume=25160.495 display edges=16
+  pick (0.00, 8.00, 20.00) -> #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 64 mm in all"
+  (iii) tangent_run: 8 edges, 226.265 mm
+       #0 Extrude 1 edge (Line 1 / top) | 64.000 mm | middle (0.00, 8.00, 20.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 12.566 mm | middle (37.66, 8.00, 17.66)
+       #4 Extrude 1 edge (Arc 2 / top) | 12.566 mm | middle (37.66, 8.00, -17.66)
+       #7 Extrude 1 edge (Arc 3 / top) | 12.566 mm | middle (-37.66, 8.00, -17.66)
+       #12 Extrude 1 edge (Line 2 / top) | 24.000 mm | middle (40.00, 8.00, 0.00)
+       #13 Extrude 1 edge (Line 3 / top) | 64.000 mm | middle (0.00, 8.00, -20.00)
+       #14 Extrude 1 edge (Line 4 / top) | 24.000 mm | middle (-40.00, 8.00, 0.00)
+       #15 Extrude 1 edge (Arc 4 / top) | 12.566 mm | middle (-37.66, 8.00, 17.66)
+       joints (angle between tangents, 0 = tangent): #0-#15 0.00 deg, #0-#2 0.00 deg, #12-#2 0.00 deg, #12-#4 0.00 deg, #13-#4 0.00 deg, #13-#7 0.00 deg, #14-#15 0.00 deg, #14-#7 0.00 deg, #15-#0 0.00 deg, #15-#14 0.00 deg, #2-#0 0.00 deg, #2-#12 0.00 deg, #4-#12 0.00 deg, #4-#13 0.00 deg, #7-#13 0.00 deg, #7-#14 0.00 deg
+       reached tangent from the picks: 8 of 8; not reached: []
+  build: exact=true volume=25048.410 (removed 112.086)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 1, edges: 8 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / top). Chamfer 1 runs on from it round the edges tangent to it: 8 edges in all"
+  taken by geometry: 8 edges, 226.265 mm
+  (v) agree: yes
+== plate r8, Fillet r1 every edge
+  input: row 2 exact=true volume=25160.495 display edges=16
+  (i) before: panel "Picked: (no edge picked: Return takes every edge)"
+  (iii) tangent_run: 0 edges, -0 mm
+  build: exact=true volume=25063.984 (removed 96.512)
+  (iv) finish_runs: None
+  (ii) after: "every edge"
+  taken by geometry: 16 edges, 452.531 mm
+  (v) agree: n/a (every edge) (16 edges taken of 16)
+== slot 56x16, Fillet r2 one top straight edge
+  input: row 2 exact=true volume=8410.619 display edges=8
+  pick (0.00, 10.00, 8.00) -> #0 Extrude 1 edge (Line 1 / top) | 40.000 mm | middle (0.00, 10.00, 8.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 40 mm in all"
+  (iii) tangent_run: 4 edges, 130.265 mm
+       #0 Extrude 1 edge (Line 1 / top) | 40.000 mm | middle (0.00, 10.00, 8.00)
+       #2 Extrude 1 edge (Arc 1 / top) | 25.133 mm | middle (28.00, 10.00, 0.00)
+       #4 Extrude 1 edge (Arc 2 / top) | 25.133 mm | middle (-28.00, 10.00, -0.00)
+       #7 Extrude 1 edge (Line 2 / top) | 40.000 mm | middle (0.00, 10.00, -8.00)
+       joints (angle between tangents, 0 = tangent): #0-#2 0.02 deg, #0-#4 0.02 deg, #2-#0 0.02 deg, #2-#7 0.02 deg, #4-#0 0.02 deg, #4-#7 0.02 deg, #7-#2 0.02 deg, #7-#4 0.02 deg
+       reached tangent from the picks: 4 of 4; not reached: []
+  build: exact=true volume=8301.208 (removed 109.411)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 1, edges: 4 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the edges tangent to it: 4 edges in all"
+  taken by geometry: 4 edges, 130.265 mm
+  (v) agree: yes
+== a-link (notch through Line 1 / top), Fillet r2 on the 22 mm piece
+  input: row 7 exact=true volume=16997.787 display edges=24
+  pick (9.29, 10.00, 0.00) -> #1 Extrude 1 edge (Line 1 / top) | 22.000 mm | middle (9.00, 10.00, 0.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 22 mm in all"
+  (iii) tangent_run: 1 edges, 22 mm
+       #1 Extrude 1 edge (Line 1 / top) | 22.000 mm | middle (9.00, 10.00, 0.00)
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=true volume=16978.902 (removed 18.885)
+  (iv) finish_runs: Some(FinishRun { owner: 8, picked: 1, edges: 1 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 1 / top)"
+  taken by geometry: 1 edges, 22 mm
+  (v) agree: yes
+== a-link, Fillet r2 on Line 2 / top (the run the notch does not cut)
+  input: row 7 exact=true volume=16997.787 display edges=24
+  pick (20.00, 10.00, -15.00) -> #8 Extrude 1 edge (Line 2 / top) | 30.000 mm | middle (20.00, 10.00, -15.00) (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 30 mm in all"
+  (iii) tangent_run: 3 edges, 122.832 mm
+       #3 Extrude 1 edge (Arc 1 / top) | 62.832 mm | middle (0.00, 10.00, -50.00)
+       #8 Extrude 1 edge (Line 2 / top) | 30.000 mm | middle (20.00, 10.00, -15.00)
+       #9 Extrude 1 edge (Line 3 / top) | 30.000 mm | middle (-20.00, 10.00, -15.00)
+       joints (angle between tangents, 0 = tangent): #3-#8 0.02 deg, #3-#9 0.02 deg, #8-#3 0.02 deg, #9-#3 0.02 deg
+       reached tangent from the picks: 3 of 3; not reached: []
+  build: exact=true volume=16893.552 (removed 104.235)
+  (iv) finish_runs: Some(FinishRun { owner: 8, picked: 1, edges: 3 })
+  (ii) after: "1 edge picked: Extrude 1 edge (Line 2 / top). Fillet 1 runs on from it round the edges tangent to it: 3 edges in all"
+  taken by geometry: 3 edges, 122.832 mm
+  (v) agree: yes
+== a-link, Fillet r2 22 mm piece and 8 mm piece (two runs)
+  input: row 7 exact=true volume=16997.787 display edges=24
+  pick (9.29, 10.00, 0.00) -> #1 Extrude 1 edge (Line 1 / top) | 22.000 mm | middle (9.00, 10.00, 0.00) (off by 0.0000)
+  pick (-16.00, 10.00, 0.00) -> #13 Extrude 1 edge (Line 1 / top) | 8.000 mm | middle (-16.00, 10.00, 0.00) (off by 0.0000)
+  (i) before: panel "Picked: 2 edges, 30 mm in all"
+  (iii) tangent_run: 2 edges, 30 mm
+       #1 Extrude 1 edge (Line 1 / top) | 22.000 mm | middle (9.00, 10.00, 0.00)
+       #13 Extrude 1 edge (Line 1 / top) | 8.000 mm | middle (-16.00, 10.00, 0.00)
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 2 of 2; not reached: []
+  build: exact=true volume=16972.035 (removed 25.752)
+  (iv) finish_runs: Some(FinishRun { owner: 8, picked: 2, edges: 2 })
+  (ii) after: "2 edges picked"
+  taken by geometry: 2 edges, 30 mm
+  (v) agree: yes
+== ring (Revolve 360 of a rectangle), Fillet r1 one rim
+  input: row 2 exact=true volume=12566.371 display edges=4
+  pick (10.00, 15.00, 0.00) -> #3 Revolve 1 edge (Line 3 / Line 4) | 94.248 mm | middle (10.00, -15.00, 0.00) | closed (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 94.248 mm in all"
+  (iii) tangent_run: 1 edges, 94.248 mm
+       #3 Revolve 1 edge (Line 3 / Line 4) | 94.248 mm | middle (10.00, -15.00, 0.00) | closed
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=true volume=12546.446 (removed 19.925)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 1, edges: 1 })
+  (ii) after: "1 edge picked: Revolve 1 edge (Line 3 / Line 4)"
+  taken by geometry: 1 edges, 94.248 mm
+  (v) agree: yes
