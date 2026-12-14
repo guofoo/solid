@@ -604,3 +604,18 @@ are in `docs/DECISIONS.md` from N-266.
   crate; then a look at the merged difference.
 - **Running (five):** review AS's fourth look (Codex); `refsay1` stage 2, `approx1`
   stage 2, `port1` round 4, review AX (Opus).
+
+## State at 18:49 by the clock: review AS's fourth look clean (N-306); `smalls2` round 6 (small) sent
+
+- `review-as-smalls2-fourth-look.md`: clean by N-101 at `f7f8bcae`. One finding: the
+  fifth round's changed expectation ("Nothing of Part 1 is shown") is the test's state and
+  not the window's, which says "1 feature waits for Intersect 1"; the changelog repeats it.
+- A trial merge of mine (`9f7e1826`, detached in `.worktrees/v019`, not on `main`) shows
+  two conflicts with `main` since `facefirst1`: the changelog's heading and one condition
+  in `commands.rs`.
+- **`smalls2` round 6** (the same Opus engineer, sent 18:49): `smalls2-round6-message.md`:
+  the test's state made the window's; `main` merged with the other side described; narrow
+  runs and demos. Then review AS reads the difference (Codex), then I merge.
+- **Running (five, all Opus):** `refsay1` stage 2, `approx1` stage 2, `port1` round 4,
+  review AX, `smalls2` round 6. The Codex places come back with review AS's look,
+  `barfit1` and the reads of `refsay1` and `approx1`.
