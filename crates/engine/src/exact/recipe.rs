@@ -451,10 +451,12 @@ pub(super) fn lower(
                     g::LoftSection {
                         sketch: section_sketch(&a.profile)?,
                         at: 0.,
+                        frame: None,
                     },
                     g::LoftSection {
                         sketch: section_sketch(&b.profile)?,
                         at: height,
+                        frame: None,
                     },
                 ];
                 let loft = node(
@@ -589,6 +591,8 @@ pub(super) fn lower(
                 Op::Fillet {
                     radius: size,
                     edges,
+                    mode: g::FilletMode::Round,
+                    tension: None,
                 }
             } else {
                 Op::Chamfer { size, edges }

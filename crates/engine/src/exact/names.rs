@@ -230,6 +230,9 @@ impl Origins {
                 }
                 "corner"
             }
+            // The platform's tag of a boolean's operand (2026-12-10): the facade makes none,
+            // so a face that carries one has no name here.
+            Role::Operand(_) => return None,
         };
         parents.sort();
         let mut face = SurfaceName {
