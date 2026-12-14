@@ -51,6 +51,10 @@ Redo in the sketch do make it wait for its check again, as the support edges alr
   the click there is refused.
 - A sketch's dimension changed outside Edit Sketch (from the part's own labels) while the
   part's edges are being checked is not held back; this was not looked at.
+- Edit Sketch also waits after a change that comes later in the tree than the sketch (a Hole
+  added after it, a depth changed on the Extrude made from it): every sketch that follows the
+  part's edges is checked again after any change but an edit of itself, as its support edges
+  already were. The wait ends with that check; nothing is lost or refused for good.
 
 **Chamfer reaches the curved wall** (decision N-319)
 

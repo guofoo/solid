@@ -665,3 +665,16 @@ fn picks_tools_undo_redo_and_finish_stay_available_while_the_edges_are_checked()
     assert!((body.mesh.volume - (100. * 10. * 3. + disc)).abs() < 1e-4, "volume {}", body.mesh.volume);
     app.s.gate = None;
 }
+
+/// Law 1's "not closed by an edit of the sketch alone", across Finish Sketch: a sketch edited
+/// alone, finished and opened again while its own answer is outstanding is not waited for.
+#[test]
+fn a_sketch_edited_alone_finished_and_opened_again_does_not_wait() {
+    let (mut cx, mut app, _) = reach(SketchAlone);
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Finish)));
+    app.pick(&mut cx, Some(SKETCH), false);
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    assert!(app.s.nested_builds.pending.contains(&SKETCH), "its own answer is still outstanding");
+    assert!(app.s.unchecked_editor().is_none(), "opened again after an edit of itself alone");
+    app.s.gate = None;
+}
