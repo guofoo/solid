@@ -259,7 +259,8 @@ with opened(picks,'picks') as w:
     w.press('Circle')
     point(w,28,16)
     w.enter(0,'10')
-    w.expect('Added closed outline')
+    # A typed circle is held by the diameter typed (smalls2 D.3).
+    w.expect('Outline added: 1 diameter dimension')
     w.press('Dimension')
     point(w,33,16)
     w.expect('The driving dimension is redundant')

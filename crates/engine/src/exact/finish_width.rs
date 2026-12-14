@@ -83,6 +83,10 @@ fn setback(
 
 struct Strip {
     face: usize,
+    /// The edge the strip is beside: its index among the body's edges.
+    edge: usize,
+    /// Whether the edge the strip is beside was picked (or is a piece of a picked curve).
+    beside_picked: bool,
     opposite: usize,
     width: f64,
     need: f64,
@@ -95,6 +99,7 @@ fn strips(
     k: &Kernel,
     b: &mut Body,
     picked: &[usize],
+    here: Option<&[usize]>,
     size: f64,
     round: bool,
 ) -> Result<Vec<Strip>, BrepError> {
@@ -198,8 +203,14 @@ fn strips(
                     };
                     let height =
                         matches!(root, Trim::Ring(r) if (dot(r.axis,run).abs()-width).abs() < TOL);
+                    // Beside the picked edge, or a piece of its curve; else beside an edge
+                    // the finish reached by running on (smalls2 B).
+                    let beside_picked = here.is_none_or(|here| here.iter().any(|&p| p == i
+                        || trims.get(p).and_then(Option::as_ref).is_some_and(|t| t.same_curve(root))));
                     result.push(Strip {
                         face,
+                        edge: i,
+                        beside_picked,
                         opposite: j,
                         width,
                         need,
@@ -220,6 +231,7 @@ pub(super) fn shortage(
     steps: Vec<BrepStep>,
     stop: &dyn Fn() -> bool,
     picked: &[u32],
+    picked_here: Option<&[u32]>,
     origins: &Origins,
     size: f64,
     round: bool,
@@ -231,8 +243,10 @@ pub(super) fn shortage(
         .filter(|(_, e)| !e.smooth && (picked.is_empty() || picked.contains(&e.id)))
         .map(|(i, _)| i)
         .collect();
+    let here: Option<Vec<usize>> = picked_here.map(|ids| edges.iter().enumerate()
+        .filter(|(_, e)| ids.contains(&e.id)).map(|(i, _)| i).collect());
     let strips = worker.read_body_cancellable(steps, Some(stop), move |k, b| {
-        strips(k, b, &selected, size, round)
+        strips(k, b, &selected, here.as_deref(), size, round)
     })?;
     let Some(s) = strips.into_iter().min_by(|a, b| {
         (a.width / a.need)
@@ -265,8 +279,25 @@ pub(super) fn shortage(
         .and_then(|id| origins.tags.iter().find(|t| t.item == id))
         .map(|t| format!(" of {}", t.label))
         .unwrap_or_default();
+    // "This edge" is said only of an edge that was picked; one the finish reaches by running on
+    // round the tangent chain is said as such (smalls2 B: a fillet picked on the link's near
+    // edge failed "beside this edge" of the far one). Either is named by its lasting name, for
+    // the model to word from the body the finish is made on, as the Edges panel words a pick.
+    let lasting = origins.lasting_faces(&faces, &names);
+    let beside = &edges[s.edge];
+    let edge = match beside.faces.as_slice() {
+        &[a, b] if a != b && beside.points.len() >= 2 => {
+            let (first, last) = (beside.points[0], beside.points[beside.points.len() - 1]);
+            let closed = dot(sub(first, last), sub(first, last)) < 1e-18;
+            super::names::EdgeOrigins::new(&edges, &lasting, &names)
+                .edge([a, b], &beside.points, closed).map(|(name, _, _)| name)
+        }
+        _ => None,
+    };
     Ok(Some(Width {
         face: format!("The {kind}{label}"),
+        edge,
+        picked: s.beside_picked,
         both: s.both,
         width: s.width,
         need: s.need,
@@ -386,7 +417,7 @@ mod tests {
                             let ids: Vec<_> = picked.iter().map(|&i| listed[i].id).collect();
                             let facade = query::face_width_beside(&k, &b, &ids)?;
                             // A chamfer twice the width: every narrower strip is short.
-                            let engine = strips(&k, &mut b, &picked, 2. * width, false)?
+                            let engine = strips(&k, &mut b, &picked, None, 2. * width, false)?
                                 .into_iter()
                                 .min_by(|a, c| (a.width / a.need).total_cmp(&(c.width / c.need)))
                                 .map(|s| s.width);

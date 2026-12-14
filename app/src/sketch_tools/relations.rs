@@ -774,22 +774,23 @@ impl Relations {
         use solid_engine::Constraint as C;
         let mut counts = self.counts();
         let new = after.iter().filter(|(id, _)| !before.iter().any(|(old, _)| old == id));
-        let mut made = [0; 9];
+        let mut made = [0; 10];
         for (_, c) in new {
             match c {
                 C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) | C::TangentAt(..) => made[3] += 1,
-                C::PointOn(..) => made[2] += 1, C::Length(..) => made[6] += 1, C::Angle(..) => made[7] += 1, _ => {}
+                C::PointOn(..) => made[2] += 1, C::Length(..) => made[6] += 1, C::Angle(..) => made[7] += 1,
+                C::Diameter(..) => made[9] += 1, _ => {}
             }
         }
         // A size the document left out as implied by the others is not counted (sketch9).
-        for k in [0, 1, 3, 6, 7] { counts[k] = counts[k].min(made[k]); }
+        for k in [0, 1, 3, 6, 7, 9] { counts[k] = counts[k].min(made[k]); }
         let ties = self.inferred.iter().filter(|r| r.is_on_curve()).count();
         counts[2] -= ties.saturating_sub(made[2]).min(counts[2]);
         Self::words(counts)
     }
 
-    fn counts(&self) -> [usize; 9] {
-        let mut counts = [0; 9];
+    fn counts(&self) -> [usize; 10] {
+        let mut counts = [0; 10];
         if self.rectangle {
             counts[0] = 2;
             counts[1] = 2;
@@ -809,16 +810,18 @@ impl Relations {
                 DrawRelation::Length(..) => 6,
                 DrawRelation::Heading(..) | DrawRelation::CornerAngle(..) => 7,
                 DrawRelation::Origin(_) => 8,
-                DrawRelation::Diameter(..) => continue,
+                // A typed size is a dimension the tool made, and the receipt says it (smalls2
+                // D.3: a circle typed at 100 said "1 coincident with the origin" alone).
+                DrawRelation::Diameter(..) => 9,
             }] += 1;
         }
         counts
     }
 
-    fn words(counts: [usize; 9]) -> String {
+    fn words(counts: [usize; 10]) -> String {
         counts
             .into_iter()
-            .zip(["horizontal", "vertical", "coincident", "tangent", "parallel", "fixed", "length dimension", "angle dimension", "coincident with the origin"])
+            .zip(["horizontal", "vertical", "coincident", "tangent", "parallel", "fixed", "length dimension", "angle dimension", "coincident with the origin", "diameter dimension"])
             .filter(|(n, _)| *n > 0)
             .map(|(n, name)| format!("{n} {name}"))
             .collect::<Vec<_>>()

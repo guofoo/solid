@@ -190,7 +190,7 @@ impl App {
             self.pick_hover.shown = None;
             return;
         }
-        let current = self.ui.label(cx, ids!(status)).text();
+        let current = self.status_text();
         let base = match (&self.pick_hover.shown, &self.pick_hover.base) {
             (Some(shown), Some(base)) if *shown == current => base.clone(),
             _ => current,
@@ -211,7 +211,9 @@ impl App {
                 } else { words };
                 let mut text = format!("Under the pointer: {words}. {base}");
                 if !std::mem::replace(&mut self.pick_hover.told_select_other, true) {
-                    text = format!("{} {SELECT_OTHER_TIP}", text.trim_end());
+                    // Joined as sentences: a prompt with no full stop of its own gets one (smalls2
+                    // D.5: "... or choose X, Y or Z The right button offers ...").
+                    text = crate::refresh::join_status(&[text.trim_end(), SELECT_OTHER_TIP]);
                 }
                 text
             }

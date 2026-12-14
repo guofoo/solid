@@ -27,13 +27,17 @@ script_mod! {
             draw_bg.color: #x888888
             draw_bg.border_radius: 3.0
         }
-        ScrollXView{
+        // A caption longer than the row ends with an ellipsis; the row's panel carries the whole
+        // name and its notice (smalls2 A, rule 4: the row was cut inside a word with no sign).
+        View{
             width: Fill height: 26
             name := ButtonFlatter{
-                width: Fit{min: "100%"} height: 26
+                width: Fill height: 26
                 text: ""
                 align: Align{x: 0.0 y: 0.5}
-                draw_text +: {color: #x1f2937 color_hover: #x111827 color_down: #x111827}
+                label_walk: Walk{width: Fill height: Fit}
+                draw_text +: {color: #x1f2937 color_hover: #x111827 color_down: #x111827
+                    max_lines: 1 text_overflow: TextOverflow.Ellipsis}
             }
         }
         }

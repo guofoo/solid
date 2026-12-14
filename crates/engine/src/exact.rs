@@ -273,6 +273,7 @@ impl Exact {
         PhaseTrace::mark(&mut trace, "acceptance");
         mesh.exact_bounds = Some([lo, hi]);
         mesh.hole_row = row;
+        mesh.finish_runs = origins.finish_runs.clone();
         if let Some((mode, _)) = solid.combination() {
             let mut volumes = Vec::new();
             for &id in &origins.combination_steps[..origins.combination_steps.len()-1] {
@@ -486,6 +487,7 @@ impl Exact {
         }
         // Display, Measure, patterns and sketch references share the individual
         // topological edge. The finish selector alone expands it to a tangent chain.
+        let mut shown_members = Vec::new();
         for (member, edge) in properties.edges.iter().enumerate() {
             let straight = crate::repeat::straight_edge(edge);
             for (side, id) in edge.faces.iter().enumerate() {
@@ -537,7 +539,9 @@ impl Exact {
             mesh.round_edges.push(crate::repeat::circular_edge(&edge.points, std::iter::once(edge)));
             mesh.edge_names.push(name);
             mesh.edge_info.push(crate::EdgeInfo { length:edge.size, middle:edge.at, closed });
+            shown_members.push(member);
         }
+        mesh.tangent_runs = chains::runs(&properties.edges, &shown_members);
         // An original, unqualified face still reports a split. A new pick on a
         // piece can distinguish it by the generating surfaces along its boundary.
         let borders = names::piece_borders(&properties.edges, &named_faces, &face_origins);
