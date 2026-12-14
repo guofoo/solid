@@ -213,3 +213,15 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - `loftnames1-round2-message.md`: sent to the same Opus engineer, `.worktrees/reviewB`.
 - **Running (five):** `port2`, review BD's second read of `finishtie1` (Codex);
   `editwait1`, review BF's second read of `barfit3`, `loftnames1` round 2 (Opus).
+
+## State at 07:11 by the clock: `barfit3` merged (N-335); `whole2` started
+
+- `review-bf-barfit3.md`: clean by N-101 on its second read; merged as `3cdcc787`.
+- `whole2-message.md`: the tester of `whole1` (Codex) runs the whole suite, the
+  facade's crate, the volumes and every demo on `main` at `b37324f5`: five merges
+  since its first run (`areawait1`, `chamferend1`, `relzero1`, `barfit2`, `barfit3`).
+- **Running (five):** `port2`, review BD's second read of `finishtie1`, `whole2`
+  (Codex); `editwait1`, `loftnames1` round 2 (Opus).
+- **The queue stays where it is** (`refsay1` stage 3 with `chainsay1`, `approx2`,
+  `savehand2`): the places that come free go to closing v0.34.5 (the reviews of what
+  is in flight, a by-hand session on the merged tree, the release check).
