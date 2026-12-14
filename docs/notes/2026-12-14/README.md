@@ -319,3 +319,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   16, the release check alone, the tag.
 - **Running (five):** `port2` third run, `mainred1` (Codex); `loftnames1` round 3,
   `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 12:10 by the clock: by-hand session 16 prepared
+
+- `by-hand-16-brief.md`: eight pieces of v0.34.5, about 115 minutes; the frozen build is
+  `main` at `97d76b93`, kept in `.worktrees/keep/main-bin-97d76b93/` (`mainred1` changes
+  tests only, so the app is the one the tag will have); the tester's folder is
+  `tester16` in the scratchpad (the fifteenth visit's parts and report, `marked.solid`,
+  `driven-0.solid`, this build's README, changelog and demo scripts).
+- Places, as they come free: the read of `mainred1` (Opus) and its merge; the release
+  check on the merged `main`; the by-hand session (Opus). The reads of the three pieces
+  of v0.34.6 wait behind them.
