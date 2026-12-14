@@ -240,3 +240,20 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - `finishtie1-clause-tests-message.md`: a test-only round to the engineer before the merge.
 - **Running (five):** `port2` third run, `whole2` (Codex); `editwait1`,
   `loftnames1` round 2, `finishtie1` clause tests (Opus).
+
+## State at 08:55 by the clock: `finishtie1` merged (N-337); `editwait1` in and with review BH (N-338); `chainsay1` stage 1 started
+
+- `finishtie1-clause-tests-handback-opus.md`: four tests, one for each clause of the
+  rule; merged as `aa32f8a7`.
+- `editwait1-handback-opus.md`: head `24f4b5cc`; the gate, its nine doors, 205 cells.
+- `review-bh-editwait1-brief.md`: a fresh Codex reviewer in `.worktrees/tester` on the
+  trial merge `849fdbf1`.
+- `chainsay1-stage1-brief.md`: a fresh Opus engineer in `.worktrees/fixhist`; a
+  measurement, no repair.
+- **Merged since last night:** `areawait1`, `chamferend1`, `relzero1`, `barfit2`,
+  `barfit3`, `finishtie1`.
+- **Running (five):** `port2` third run, `whole2`, review BH (Codex); `loftnames1`
+  round 2, `chainsay1` stage 1 (Opus).
+- **What v0.34.5 still waits for:** review BH of `editwait1`; `loftnames1`'s second
+  round and its second read; then a by-hand session on the frozen build and the release
+  check alone. A piece not clean by then is cut to v0.34.6 and listed (rule 1).
