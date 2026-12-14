@@ -619,3 +619,15 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five, all Opus):** `refsay1` stage 2, `approx1` stage 2, `port1` round 4,
   review AX, `smalls2` round 6. The Codex places come back with review AS's look,
   `barfit1` and the reads of `refsay1` and `approx1`.
+
+## State at 19:36 by the clock: review AX of `savehand1` clean by N-101 (N-307); its last round waits for `smalls2`
+
+- `review-ax-savehand1.md`: clean. Findings ruled: a step back (Save says nothing with a
+  chain in hand and the pointer over the view) repaired before the merge; the branch's own
+  three-line bar comes out for `smalls2`'s (mine: N-297's rule 6 on a branch without
+  `smalls2`); a picker's cue back after Save; `demos/v0.33.sh`'s second Escape; "Release
+  the mouse button to save"; the first Save of a new document listed as `savehand2`.
+- `savehand1-last-round-message.txt`: written, **not sent**: it goes to the Codex engineer
+  when `smalls2` is in `main` (its first step is that merge).
+- **Running (four, all Opus):** `refsay1` stage 2, `approx1` stage 2, `port1` round 4,
+  `smalls2` round 6. The fifth place is free: what is behind these touches the same files.
