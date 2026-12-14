@@ -602,6 +602,9 @@ pub fn describe(n: &FaceName) -> String {
         Role::Inner(Some(of)) => format!("inner({})", describe(of)),
         Role::Blend(a, b) => format!("face(m.edge({}, {}))", describe(a), describe(b)),
         Role::Corner(round) => format!("corner({})", round.iter().map(describe).collect::<Vec<_>>().join(", ")),
+        // The platform's tag of a boolean's operand: the facade makes none, so a name that
+        // carries one names no face here and is found nowhere; it is still said as it is.
+        Role::Operand(j) => format!("operand({j})"),
     }
 }
 

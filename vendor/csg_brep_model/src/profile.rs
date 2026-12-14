@@ -247,6 +247,15 @@ fn corner(pieces: &mut Vec<Piece>, next_to: P2, size: f64, round: bool) -> Resul
     Ok(p1)
 }
 
+/// A cubic Bezier segment has no exact curve here: it is refused in words, never flattened or
+/// drawn as another curve in its place (decision N-187).
+fn cubic_refused(i: usize, to: P2) -> BrepError {
+    input(format!(
+        "segment {i}: a cubic Bezier segment (to ({:.3}, {:.3})) is not made on an exact part: its profile takes lines, arcs and splines through points",
+        to[0], to[1]
+    ))
+}
+
 fn path_pieces(start: P2, segs: &[Seg]) -> Result<Vec<Piece>, BrepError> {
     let mut pieces: Vec<Piece> = Vec::new();
     let mut at = start;
@@ -266,6 +275,7 @@ fn path_pieces(start: P2, segs: &[Seg]) -> Result<Vec<Piece>, BrepError> {
         if let Some((size, round)) = pending.take() {
             let to = match (target, seg) {
                 (Some(t), _) => t,
+                (None, Seg::Cubic { to, .. }) => return Err(cubic_refused(i, *to)),
                 _ => return Err(input(format!("segment {i}: a Fillet or Chamfer in a path needs a line after it"))),
             };
             at = corner(&mut pieces, to, size, round)?;
@@ -296,6 +306,7 @@ fn path_pieces(start: P2, segs: &[Seg]) -> Result<Vec<Piece>, BrepError> {
                 pieces.push(spline(at, points));
                 at = points[points.len() - 1];
             }
+            Seg::Cubic { to, .. } => return Err(cubic_refused(i, *to)),
             Seg::Fillet(r) => pending = Some((*r, true)),
             Seg::Chamfer(d) => pending = Some((*d, false)),
         }
