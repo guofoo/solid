@@ -14,6 +14,17 @@ use std::f64::consts::PI;
 /// so its triangles alone miss by little. Each still holds the truth and is written true.
 pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x10"];
 
+/// Kept faults (port1, decision N-199): cells the rule writes more than two places coarser than
+/// they bear since the platform of makepad 57c69fb07, whose csg_sdf meshes a shelled curved body
+/// worse (f748b1293, libs/csg/csg_sdf/src/surface_mesh.rs: `solve_cell_qef` in place of
+/// `qef_vertex`): at the same triangle counts the triangles alone miss by 3.76 where they missed by
+/// 1.16 (cone shelled 1) and by 17.84 where they missed by 3.90 (cone shelled 2), and the bound
+/// reads it (9.38 -> 33.02, 36.15 -> 159.89) while the value comes nearer (0.753 -> 0.045, 3.774 ->
+/// 0.293). Each with the step it is written to now; each still holds the truth and is written true.
+/// The day the platform's mesh is good again a cell is written finer and the tests fail, asking for
+/// its line to come off.
+pub const KEPT_FAULTS: [(&str, f64); 2] = [("a cone shelled 1, x1", 100.), ("a cone shelled 2, x1", 1000.)];
+
 fn cylinder(r: f64, h: f64, at: [f64; 3]) -> Solid {
     Solid::Placed { solid: Box::new(Solid::Cylinder { radius: r, top_radius: r, height: h }), position: at, rotation: [0.; 3] }
 }

@@ -729,7 +729,8 @@ mod facet_cases;
 /// Every digit written is true to the step it is written to, the line says "about", and none is
 /// written more than two places coarser than the body bears (its value's miss, or its
 /// triangles' alone where that is less), but for the cells the tables name as known to be
-/// coarser (`KNOWN_COARSE`).
+/// coarser (`KNOWN_COARSE`) and the kept faults of the platform's mesh (`KEPT_FAULTS`, each held to
+/// the step it is written to now).
 #[cfg(test)]
 #[test]
 fn the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit() {
@@ -747,7 +748,11 @@ fn the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digi
         let bears = (volume.value - truth).abs().min((mesh.volume - truth).abs()).max(1e-9);
         eprintln!("{what}: writes {written} for {truth:.4} ({line})");
         if !((written - truth).abs() <= step) { failed.push(format!("{what}: writes {written} for {truth}")); }
-        if step > 100. * shown_step(bears) && !facet_cases::KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: writes to {step} where it bears {bears:.1e}")); }
+        if let Some(&(_, kept)) = facet_cases::KEPT_FAULTS.iter().find(|(name, _)| *name == what) {
+            // Held as it is: written to the step it is written to now, and still coarser than the
+            // rule allows. A finer step, or a cell the rule passes, fails: the mesh is good again.
+            if step != kept || step <= 100. * shown_step(bears) { failed.push(format!("{what}: a kept fault writes to {step} where it bears {bears:.1e}, not to {kept} beyond the rule; take it off KEPT_FAULTS")); }
+        } else if step > 100. * shown_step(bears) && !facet_cases::KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: writes to {step} where it bears {bears:.1e}")); }
     }
     assert!(cells > 150 && failed.is_empty(), "{cells} cells:\n{}", failed.join("\n"));
 }
