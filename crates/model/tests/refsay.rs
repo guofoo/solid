@@ -57,7 +57,10 @@
 //! are silent on purpose:** they read the edge's line, not its ends, so no number they drive
 //! moves when the edge gets longer, and their cells assert that figure (where their bores or
 //! their copy stand): the day one moves, the cell fails. The end face without a name (a Loft's
-//! side) stays silent until a Loft's side faces have names (`loftnames1`). A whole edge that
+//! side) said nothing until a Loft's side faces had names: `loftnames1`, stage 2 (N-315), names a
+//! Loft's side by the curve of its first section an edge of it lies on, and the twelve cells on
+//! an exact Loft say the move; the four on bodies of triangles (a bent Sweep, a Loft of three
+//! sections) have no names and stay silent, listed. A whole edge that
 //! split, whose other piece another reference of the sketch holds by its ends, is found as
 //! the only piece left and says nothing (review AL's eleventh read, N-316): three lines after
 //! the reviewer's two, recorded as they are for stage 3.
@@ -607,9 +610,14 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
     // 100 x 60 x 3; `loft-start`, Loft 1 moved 12 in y, Chamfer 1 from 42.5 to 100 mm, by the
     // reviewer's hand figures (`hand5.py`: the notch 1750 and the bevel 42.5 / 2 less 0.125 / 6
     // for the taper; moved, 3500 and 50).
-    for (file, kind, cut, root, before_hand, after_hand) in [
-        ("driven-0", Kind::PlaneSketch, "Cut 1", "Extrude 5", 11700., 18000.),
-        ("loft-start", Kind::Chamfer, "Cut 1", "Chamfer 1", 78228.771, 76450.),
+    // `loftnames1` (N-315): `loft-start` was saved before a Loft's sides had names, so its
+    // Chamfer's stored end at the Loft's side names no face and it stays silent; picked again
+    // (the stored name made anew from the part, as a pick in the window makes it), it says the
+    // move.
+    for (file, kind, cut, root, before_hand, after_hand, again) in [
+        ("driven-0", Kind::PlaneSketch, "Cut 1", "Extrude 5", 11700., 18000., false),
+        ("loft-start", Kind::Chamfer, "Cut 1", "Chamfer 1", 78228.771, 76450., false),
+        ("loft-start", Kind::Chamfer, "Cut 1", "Chamfer 1", 78228.771, 76450., true),
     ] {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../docs/notes/2026-12-12/review-al-5-evidence/parts/{file}.solid.unchecked"));
@@ -617,6 +625,12 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
         let id = |d: &Document, name: &str| d.items().iter().find(|i| i.name == name).unwrap_or_else(|| panic!("no {name}")).id;
         let (cut, root) = (id(&d, cut), id(&d, root));
         let total = |d: &Document, b: &Built| if kind.sketch() { b.value } else { histories(d).iter().find_map(|h| h.rows.get(&root).and_then(|r| r.mesh.as_ref().map(|m| m.volume))) };
+        if again {
+            let Some(solid_model::Kind::Chamfer { edges, .. }) = d.item(root).map(|i| i.kind.clone()) else { panic!("{file}: no Chamfer") };
+            let part = build(&d, cut);
+            let names = edges.iter().map(|at| part.edge_name(part.edge_at(*at).unwrap_or_else(|| panic!("{file}: no edge at {at:?}")) as usize)).collect();
+            d.set_pick_names(root, names);
+        }
         let before = built_of(kind, &d, cut, root);
         let v0 = total(&d, &before);
         if file == "driven-0" {
@@ -635,7 +649,8 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
         let said: Vec<String> = after.failing.iter().chain(&after.says).cloned().collect();
         let mark = if !said.is_empty() { "said" } else if v0 == v1 { "silent and the same number" } else { "silent and a number moved" };
         let row = d.item(root).unwrap().name.clone();
-        lines.push(format!("review AL's {file} | {} | {row} {} -> {} (by hand {after_hand}) | {} | {mark}",
+        lines.push(format!("review AL's {file}{} | {} | {row} {} -> {} (by hand {after_hand}) | {} | {mark}",
+            if again { ", its edge picked again" } else { "" },
             if file == "driven-0" { "Sketch 2's opening moved inward" } else { "Loft 1 moved 12 inward" },
             shown(v0), shown(v1), if said.is_empty() { "nothing said".into() } else { said.join(" ; ") }));
     }
@@ -680,6 +695,13 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
         };
         lines.push(format!("review AL's {file} (eleventh read) | {} | {route} | Extrude 3 {} -> {} (by hand {}) | {} | {mark}",
             kind.label(), shown(before.value), shown(after.value), hand.1, if said.is_empty() { "nothing said".into() } else { said.join(" ; ") }));
+    }
+    // `loftnames1` (N-315): of the cells of the kinds by the changes, only those on a body of
+    // triangles (no names) may move a number in silence.
+    for l in lines.iter().filter(|l| !l.starts_with("review AL") && l.contains("| silent and a number moved")) {
+        if !(l.contains("| end at a bent Sweep's side, moved |") || l.contains("| end at a three-section Loft's side, moved |")) {
+            faults.push(format!("a number moved in silence on a body with names: {l}"));
+        }
     }
     for k in DIFFERS { if !seen.contains(&(k.0, k.1)) { faults.push(format!("{}: the {} meets its hand figure now; take it from DIFFERS", k.0, k.1)); } }
     let counts = marks.iter().map(|(m, n)| format!("{m}: {n}")).collect::<Vec<_>>().join(", ");

@@ -4,6 +4,50 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**A Loft's sides have names** (`loftnames1`, decisions N-315, N-319)
+
+A side of a Loft is now called by the line of the first section it rises from: "the side of
+Loft 1 along Line 2", as an Extrude's side is. You meet it where a face's words are shown: a
+side selected, a side in Measure, and a notice about an edge that ends at a side. A Loft's
+two flat end faces are its section caps, as before.
+
+- A Fillet, a Chamfer, or a sketch's line on an edge that ends at a Loft's side now says so
+  when the Loft moves and the edge gets longer: "The edge Extrude 1 edge (Line 1 / end) no
+  longer ends at the side of Loft 1 along Line 2 where it was picked; it is rounded from end
+  to end, 100 mm", with the door to put it right. Before, it followed in silence (a block
+  100 × 40 × 20 with a 10 × 10 Loft notch moved 12 mm inward: the Fillet's round 9.657 to
+  21.460 mm³, the Chamfer's bevel 22.5 to 50, a sketch line's 3 mm extrusion 1620 to 3600).
+  The same on a tapered Loft (10 × 12 to 10 × 8) and on a conical one (along Circle 1).
+- A flat side of a Loft carries a sketch: Sketch on Face on the sloping side of a Loft from
+  a 20 × 20 square to a 10 × 10 one, 20 high, takes it, and a 4 × 4 square there extruded 3
+  is 48 mm³.
+- An edge between a Loft's sides or at its end is a named edge: a Hole placed 3 and 2 from
+  two edges of the Loft's top lands at (−3, −2); a Linear Pattern takes its direction from
+  one; a Fillet or Chamfer of 1 on the edge between two sides of a Loft of equal 10 × 10
+  squares takes 4.292 and 10 mm³, and the pick is saved with its names.
+- A side is named only where one of its edges lies on that line of the first section. A
+  long thin rectangle lofted to a small square, either way round, has each side on its own
+  line.
+
+**Still open** (Loft and Sweep names)
+
+- A body the program builds as triangles has no face names: a Sweep along a bent path, a
+  Loft of three sections, a Loft between different outlines (a square to a circle or a
+  triangle), a drafted rectangle. A Fillet or Chamfer whose edge ends at one follows a move
+  in silence: the Fillet's round 9.697 to 21.550 mm³, the Chamfer's bevel 22.5 to 50.
+- A file saved before this version stays silent until the edge is picked again: in review
+  AL's `loft-start.solid`, Chamfer 1 goes from 78228.771 to 76450 mm³ without a word;
+  pick the edge again (Edit Feature, the same edge) and the same move says "no longer ends
+  at the side of Loft 1 along Line 4".
+- A Loft whose sections are picked in another order names its sides from the other first
+  section: an edge that ended at one of its sides is then said to be gone.
+- A Chamfer at a conical Loft's wall is shown as an approximate body (it reads 21.519 mm³
+  against 22.625 by hand). The kernel builds the bevel right; the program's triangulation
+  of that solid refused it and fell back. `chamferend1` repairs it; until it is merged the
+  cell stays listed in `refsay`'s table as differing from its hand figure.
+- A conical Loft's volume reads a hair over its hand figure: in the table's block with the
+  cone moved, 78262.9622 mm³ against 78262.9611.
+
 **The status bar uses the room it has**
 
 A long file path after Save or a long name after a rename can use all three lines
@@ -286,13 +330,12 @@ N-294)
 
 **Still silent**
 
-- An edge that ends at a Loft's side face: a Loft's side faces have no names, so the stored
-  end has nothing to be found at, and four kinds follow the edge without a word (a block
+- An edge that ends at a Loft's side face: a Loft's side faces had no names, so the stored
+  end had nothing to be found at, and four kinds followed the edge without a word (a block
   100 × 40 × 20 with a 10 × 10 Loft notch moved 12 mm inward, the edge from 45 to 100 mm): a
   Fillet's round, 9.657 to 21.460 mm³; a Chamfer's bevel, 22.5 to 50 mm³; a sketch's line on
-  a face and on a free plane, their 3 mm extrusion 1620 to 3600 mm³. In review AL's
-  `loft-start.solid`, Chamfer 1 goes from 78228.771 to 76450 mm³. It waits for names for a
-  Loft's side faces (`loftnames1`).
+  a face and on a free plane, their 3 mm extrusion 1620 to 3600 mm³. Said now ("A Loft's
+  sides have names", above); a file saved before stays silent until the edge is picked again.
 - A Hole placed by two edge distances, and a pattern's direction or axis taken from an edge,
   say nothing when the edge gets longer, on purpose: they read the edge's line, not its
   ends, and no number they drive moves (the bores and the copy stand where they stood). The
