@@ -659,3 +659,18 @@ are in `docs/DECISIONS.md` from N-266.
   whole crate and the demos once, after the four other branches are in `main`.
 - **Running (four):** reviews AY and AL (Codex); `smalls2` round 6 and `port1` (Opus).
   `savehand1`'s last round waits for `smalls2` in `main`.
+
+## State at 20:34 by the clock: five at work (N-311)
+
+- `port1-m1-m2-message.md`: both cells as expected (the tag saves a solved pose and the
+  head fails that file in the tag's words; only f1c and the four ZeroLine cells stand
+  refused at the door). The engineer goes on and sends its head before the long runs;
+  review AQ's fourth read starts on that head.
+- `smalls2-handback-opus-9.md` (head `cd84fccb`), `smalls2-round6-frames/`,
+  `review-as-smalls2-fifth-look-prompt.txt`: review AS's fifth look running.
+- `loftnames1-stage1-brief.md`: a fresh Opus engineer, `.worktrees/reviewB`, branch
+  `loftnames1` cut from `refsay1`'s head; tests and probes only.
+- **Running (five):** reviews AY (`approx1`), AL (`refsay1`), AS (`smalls2`), all Codex;
+  `port1` round 4 part 2 and `loftnames1` stage 1, Opus.
+- **Waiting:** `savehand1`'s last round (message written) and `barfit1` (brief drafted in
+  the session's scratch folder), both for `smalls2` in `main`.
