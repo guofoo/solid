@@ -25,6 +25,10 @@ two flat end faces are its section caps, as before.
   two edges of the Loft's top lands at (−3, −2); a Linear Pattern takes its direction from
   one; a Fillet or Chamfer of 1 on the edge between two sides of a Loft of equal 10 × 10
   squares takes 4.292 and 10 mm³, and the pick is saved with its names.
+- A Fillet on a piece of a Loft's edge between a side and an end face follows the whole edge
+  when the cut that split it moves off, and says so (a 10 × 10 Loft, a slot cut across its
+  top front edge, the left piece filleted 1: 1969.142 mm³; the slot moved back: 1937.854, the
+  whole edge rounded), as it does on an Extrude.
 - A side is named only where one of its edges lies on that line of the first section. A
   long thin rectangle lofted to a small square, either way round, has each side on its own
   line.
@@ -37,8 +41,8 @@ two flat end faces are its section caps, as before.
   in silence: the Fillet's round 9.697 to 21.550 mm³, the Chamfer's bevel 22.5 to 50.
 - A file saved before this version stays silent until the edge is picked again: in review
   AL's `loft-start.solid`, Chamfer 1 goes from 78228.771 to 76450 mm³ without a word;
-  pick the edge again (Edit Feature, the same edge) and the same move says "no longer ends
-  at the side of Loft 1 along Line 4".
+  once its edge is picked again, the same move says "no longer ends at the side of Loft 1
+  along Line 4".
 - A Loft whose sections are picked in another order names its sides from the other first
   section: an edge that ended at one of its sides is then said to be gone.
 - A Chamfer at a conical Loft's wall is shown as an approximate body (it reads 21.519 mm³
