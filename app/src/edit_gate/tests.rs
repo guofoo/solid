@@ -80,6 +80,11 @@ impl When {
     fn refusal(self) -> &'static str { if self == Rolled { ROLL_FORWARD } else { CHECKING } }
 }
 
+thread_local! {
+    /// What a rolled-back sketch said as it opened (the cell checks it).
+    static OPENING: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
 /// The reviewers' guide part as the cell needs it: large, areawait1's `large` (the guide's
 /// centreline and 57 more, 64 curves: its fields go to the sketch worker,
 /// `dimension_edit::large`); rolled back, Sketch 3 and Extrude 3 placed as in review BH's
@@ -179,7 +184,7 @@ fn reach_with(when: When, large: bool) -> (Cx, App, Free) {
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     assert_eq!(app.s.editor.as_ref().map(|e| e.id), Some(SKETCH), "{when:?}");
-    if when == Rolled { assert_eq!(app.status_text(), ROLL_FORWARD, "said as it opens"); }
+    if when == Rolled { OPENING.with(|o| *o.borrow_mut() = app.status_text()); }
     if !when.closed() { release_all(&mut app, &mut cx); }
     if when == Upstream {
         // The pose held is the one solved against the part as it was: the class of N-331.
@@ -550,6 +555,9 @@ fn the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is(
             });
             let said = app.status_text();
             let after = app.s.doc.to_json();
+            if when == Rolled && OPENING.with(|o| o.borrow().clone()) != ROLL_FORWARD {
+                faults.push(format!("{when:?} {row:?}: opened saying {:?}", OPENING.with(|o| o.borrow().clone())));
+            }
             if when.closed() {
                 if said != when.refusal() || after != before || app.s.doc.can_undo() != undo || !kept {
                     let took = (after != before).then(|| figure(&mut app, &mut cx, &snapshot, row)).flatten();
@@ -965,17 +973,21 @@ fn a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward() {
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     release_all(&mut app, &mut cx);
-    assert_eq!(app.status_text(), ROLL_FORWARD, "as it opens");
-    app.refresh_edited_sketch(&mut cx);
-    assert_eq!(edit_gate::tests_drawn_label(u64::from(REFERENCE)).as_deref(), Some("(updating...)"));
+    let opening = app.status_text();
     let before = app.s.doc.to_json();
     let dimension = |app: &mut App, cx: &mut Cx| {
         set_picks(app, vec![Pick::Point(CORNER), Pick::Datum(SketchDatum::VerticalAxis)]);
         sketch_command(app, cx, SketchCommand::Constrain(dimensions::Command::Dimension));
     };
+    let old = features::sketch(&app.s.doc, SKETCH).unwrap().constraints.clone();
     dimension(&mut app, &mut cx);
+    let written = features::sketch(&app.s.doc, SKETCH).unwrap().constraints.iter()
+        .filter(|(k, _)| !old.iter().any(|o| o.0 == *k)).find_map(|(_, c)| dimensions::value(*c));
+    assert!(app.s.doc.to_json() == before, "nothing written while rolled back; it wrote {written:?}");
     assert_eq!(app.status_text(), ROLL_FORWARD, "at the Dimension");
-    assert_eq!(app.s.doc.to_json(), before, "nothing written");
+    assert_eq!(opening, ROLL_FORWARD, "as it opens");
+    app.refresh_edited_sketch(&mut cx);
+    assert_eq!(edit_gate::tests_drawn_label(u64::from(REFERENCE)).as_deref(), Some("(updating...)"));
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Finish)));
     assert!(app.command(&mut cx, Command::RollForward));
     release_all(&mut app, &mut cx);
