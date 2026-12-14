@@ -18,11 +18,12 @@ enum Wall {
     Revolve,
     Sphere,
     Torus,
+    TorusArc,
     Tilt,
 }
 use Wall::*;
 
-const WALLS: &[Wall] = &[Upright, Taper, Circle, Loft, Cone, Revolve, Sphere, Torus, Tilt];
+const WALLS: &[Wall] = &[Upright, Taper, Circle, Loft, Cone, Revolve, Sphere, Torus, TorusArc, Tilt];
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 enum Finish {
@@ -58,7 +59,7 @@ impl Case {
             Circle => chord(5.),
             Loft | Cone | Revolve => chord(self.radius(w)),
             Sphere => chord((36. - (self.lean - w).powi(2)).sqrt()),
-            Torus => chord(12. + (25. - (self.lean - w).powi(2)).sqrt()),
+            Torus | TorusArc => chord(12. + (25. - (self.lean - w).powi(2)).sqrt()),
             // Tilt in xz by atan(1/20). The horizontal section stretches
             // in x by sec(tilt), its centre moves by w tan(tilt).
             Tilt => chord(5.) * (1. + (self.lean / 20.).powi(2)).sqrt() + self.lean * w / 20.,
@@ -114,7 +115,7 @@ impl Case {
                 turn = (-side * self.lean / 20.).atan().to_degrees();
                 add(d, Shape::Cylinder { radius: 5., height: 60. })
             }
-            Revolve | Sphere | Torus => {
+            Revolve | Sphere | Torus | TorusArc => {
                 let outline = match self.wall {
                     Revolve => Outline::Path {
                         start: [0., -15.],
@@ -125,6 +126,16 @@ impl Case {
                         Outline::Path {
                             start: [0., -6.],
                             segments: vec![Segment::Arc { through: [6., 0.], to: [0., 6.] }],
+                        }
+                    }
+                    // Same outer wall as the full torus. Revolving a closed
+                    // half-disk takes the arc to the exact kernel. Its inner
+                    // cylinder is far from the edge being finished.
+                    TorusArc => {
+                        z = 20. - self.lean;
+                        Outline::Path {
+                            start: [12., -5.],
+                            segments: vec![Segment::Arc { through: [17., 0.], to: [12., 5.] }],
                         }
                     }
                     _ => {
@@ -228,7 +239,8 @@ impl Case {
             Cone => "Shapes Cone",
             Revolve => "revolved cone",
             Sphere => "sphere",
-            Torus => "torus",
+            Torus => "torus (circle)",
+            TorusArc => "torus (arc)",
             Tilt => "tilted cylinder",
         };
         if matches!(self.wall, Upright | Circle) {
@@ -354,35 +366,37 @@ fn bevel(before: &Mesh, m: &Mesh, c: Case, s: f64) {
 }
 
 // Compare in both directions. New misses and improvements must both
-// change this list. The torus begins as triangles, the Loft starts exact.
+// change this list. The full torus starts as triangles. The arc and Loft start exact.
 const DIFFERS: &[&str] = &[
     "conical Loft, widens below, one end | Chamfer 1",
     "conical Loft, narrows below, one end | Chamfer 1",
     "conical Loft, widens below, both ends | Chamfer 1",
     "conical Loft, narrows below, both ends | Chamfer 1",
-    "torus, widens below, one end | Chamfer 1",
-    "torus, widens below, one end | Chamfer 2",
-    "torus, widens below, one end | Fillet 0.5",
-    "torus, widens below, one end | Fillet 1",
-    "torus, widens below, one end | Fillet 2",
-    "torus, narrows below, one end | Chamfer 0.5",
-    "torus, narrows below, one end | Chamfer 1",
-    "torus, narrows below, one end | Chamfer 2",
-    "torus, narrows below, one end | Fillet 0.5",
-    "torus, narrows below, one end | Fillet 1",
-    "torus, narrows below, one end | Fillet 2",
-    "torus, widens below, both ends | Chamfer 0.5",
-    "torus, widens below, both ends | Chamfer 1",
-    "torus, widens below, both ends | Chamfer 2",
-    "torus, widens below, both ends | Fillet 0.5",
-    "torus, widens below, both ends | Fillet 1",
-    "torus, widens below, both ends | Fillet 2",
-    "torus, narrows below, both ends | Chamfer 0.5",
-    "torus, narrows below, both ends | Chamfer 1",
-    "torus, narrows below, both ends | Chamfer 2",
-    "torus, narrows below, both ends | Fillet 0.5",
-    "torus, narrows below, both ends | Fillet 1",
-    "torus, narrows below, both ends | Fillet 2",
+    "torus (circle), widens below, one end | Chamfer 1",
+    "torus (circle), widens below, one end | Chamfer 2",
+    "torus (circle), widens below, one end | Fillet 0.5",
+    "torus (circle), widens below, one end | Fillet 1",
+    "torus (circle), widens below, one end | Fillet 2",
+    "torus (circle), narrows below, one end | Chamfer 0.5",
+    "torus (circle), narrows below, one end | Chamfer 1",
+    "torus (circle), narrows below, one end | Chamfer 2",
+    "torus (circle), narrows below, one end | Fillet 0.5",
+    "torus (circle), narrows below, one end | Fillet 1",
+    "torus (circle), narrows below, one end | Fillet 2",
+    "torus (circle), widens below, both ends | Chamfer 0.5",
+    "torus (circle), widens below, both ends | Chamfer 1",
+    "torus (circle), widens below, both ends | Chamfer 2",
+    "torus (circle), widens below, both ends | Fillet 0.5",
+    "torus (circle), widens below, both ends | Fillet 1",
+    "torus (circle), widens below, both ends | Fillet 2",
+    "torus (circle), narrows below, both ends | Chamfer 0.5",
+    "torus (circle), narrows below, both ends | Chamfer 1",
+    "torus (circle), narrows below, both ends | Chamfer 2",
+    "torus (circle), narrows below, both ends | Fillet 0.5",
+    "torus (circle), narrows below, both ends | Fillet 1",
+    "torus (circle), narrows below, both ends | Fillet 2",
+    "torus (arc), widens below, one end | Chamfer 2",
+    "torus (arc), widens below, both ends | Chamfer 2",
 ];
 
 #[test]
@@ -391,7 +405,7 @@ fn finishes_up_to_a_wall() {
         String::from("wall | finish mm | removed mm3 | by hand | built minus hand | result | row\n");
     let mut differs = vec![];
     for &wall in WALLS {
-        let variants: &[(f64, bool)] = if matches!(wall, Loft | Torus) {
+        let variants: &[(f64, bool)] = if matches!(wall, Loft | Torus | TorusArc) {
             &[(1., false), (-1., false), (1., true), (-1., true)]
         } else {
             &[(1., false)]
