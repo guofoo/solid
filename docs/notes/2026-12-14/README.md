@@ -141,3 +141,15 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   detached at the head.
 - **Running (five):** `port2`, `barfit2` stage 2, review BD (Codex); `loftnames1`'s
   closing round, review BC of `relzero1` (Opus).
+
+## State at 05:52 by the clock: `relzero1` merged (N-331); `editwait1` started; `loftnames1` in review BE
+
+- `review-bc-relzero1.md`: clean by N-101; merged as `ed40ec97`. The review found that
+  the branch also repairs Replace Reference's zero on the tag; the changelog says so.
+- `editwait1-brief.md`: five laws (N-331); a fresh Opus engineer, `.worktrees/v016`.
+- `loftnames1-closing-handback-opus.md`: head `9b17d01a`, every run passed.
+  `review-be-loftnames1-brief.md`: a fresh Codex reviewer on the trial merge
+  `22d6405d` (`.worktrees/audit`, branch `trial/loftnames1`).
+- **Running (five):** `port2`, `barfit2` stage 2, review BD of `finishtie1`, review BE
+  of `loftnames1` (Codex); `editwait1` (Opus). The reviews go to the other kind than
+  the writer, which is why four of the five are Codex at this hour.
