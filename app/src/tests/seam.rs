@@ -74,11 +74,17 @@ fn forbidden(path: &str, field: &str, next: &str, line: &str) -> bool {
     }
 }
 
+/// The second dot of a range or struct update cannot start a field access.
+fn field_dot(code: &str, offset: usize) -> bool {
+    !code[..offset].ends_with('.')
+}
+
 fn violations(path: &str, source: &str) -> Vec<String> {
     // Comments out first: `m. // why` then `face_names` on the next line is the field to Rust.
     let code = production_lines(&super::sources::without_comments(source));
     let mut violations = Vec::new();
     for (offset, _) in code.match_indices('.') {
+        if !field_dot(&code, offset) { continue; }
         let (field, next) = identifier(&code[offset + 1..]);
         let line = code[..offset].rsplit('\n').next().unwrap();
         let after = code[offset..].split('\n').next().unwrap();
@@ -192,6 +198,7 @@ fn local_searched(name: &str, lines: &[&str]) -> bool {
 /// is; the `Debug` text of anything searched; a mesh or name taken apart by a pattern.
 fn reads_name_text(line: &str, following: &[&str]) -> Option<&'static str> {
     for (at, _) in line.match_indices(".description") {
+        if !field_dot(line, at) { continue; }
         let rest = &line[at + ".description".len()..];
         if rest.starts_with(|c: char| c.is_alphanumeric() || c == '_' || c == '(') { continue; }
         if searched(rest) { return Some("a name's text searched or compared"); }
@@ -298,6 +305,11 @@ fn the_guard_catches_a_name_read_in_each_way_code_would_write_it() {
         "let label = name.description.clone();\n    let x = 1;\n    if label == \"Top\" { }",
         "let d: &str = &name.description;\n    match d { \"Top\" => {} _ => {} }",
         "mesh.face_description(i).map(|text| text.contains(\"Hole\"))",
+        "name.ends[0]",
+        "&list[..name.ends.len()]",
+        "0..name.ends.len()",
+        "&name.faces[..2]",
+        "&list[..name.description.find('x').unwrap()]",
         "let PickName { faces, .. } = name;",
         "if format!(\"{:?}\", name).starts_with(\"PickName\") { }",
     ] {
@@ -320,6 +332,19 @@ fn the_guard_catches_a_name_read_in_each_way_code_would_write_it() {
     ] {
         assert!(violations(path, code).is_empty(), "a false alarm: {code}: {:?}", violations(path, code));
     }
+}
+
+#[test]
+fn the_guard_allows_locals_after_a_range_or_struct_update() {
+    let alarms = [
+        "let first = &text[..ends.first().copied().unwrap_or(text.len())];",
+        "for i in 0..ends.len() { }",
+        "&list[.. ends.len()]",
+        "let n = faces.len(); &all[..faces.len()]",
+        "&list[..description.find('x').unwrap()]",
+        "Record { id: 1, ..ends }",
+    ].into_iter().filter(|code| !violations("app/src/picks.rs", code).is_empty()).collect::<Vec<_>>();
+    assert!(alarms.is_empty(), "false alarms: {alarms:#?}");
 }
 
 #[test]

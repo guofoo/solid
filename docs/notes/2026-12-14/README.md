@@ -303,3 +303,51 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   and the by-hand session can begin, v0.34.5 goes without `loftnames1`.
 - **Running (five):** `port2` third run, `whole2`, review BH of `editwait1` (Codex);
   `loftnames1` round 3, `chainsay1` stage 2 (Opus).
+
+## State at 12:07 by the clock: `whole2` and review BH in; `main` has two red tests; v0.34.5 cut (N-342 to N-344)
+
+- `whole2-report-codex.md`: 2,874 passed, 1 failed (a source guard, since `barfit3`),
+  39 volumes, 34 demos.
+- `review-bh-editwait1.md` with `review-bh-evidence/`: not clean. A refused Return or
+  Escape after Undo or Redo eats a half-drawn Line or Path (new on the branch); a
+  rolled-back sketch takes the file's pose (the tag's fault, through the branch's door);
+  one door without a cell. It also found the second red test of `main` (a recorded
+  line, since `finishtie1`).
+- `mainred1-brief.md`: both red tests, a fresh Codex engineer.
+- `editwait1-round2-message.md`: the same Opus engineer.
+- **v0.34.5 is cut to what is on `main` (N-344).** `mainred1`, then by-hand session
+  16, the release check alone, the tag.
+- **Running (five):** `port2` third run, `mainred1` (Codex); `loftnames1` round 3,
+  `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 12:10 by the clock: by-hand session 16 prepared
+
+- `by-hand-16-brief.md`: eight pieces of v0.34.5, about 115 minutes; the frozen build is
+  `main` at `97d76b93`, kept in `.worktrees/keep/main-bin-97d76b93/` (`mainred1` changes
+  tests only, so the app is the one the tag will have); the tester's folder is
+  `tester16` in the scratchpad (the fifteenth visit's parts and report, `marked.solid`,
+  `driven-0.solid`, this build's README, changelog and demo scripts).
+- Places, as they come free: the read of `mainred1` (Opus) and its merge; the release
+  check on the merged `main`; the by-hand session (Opus). The reads of the three pieces
+  of v0.34.6 wait behind them.
+
+## State at 12:31 by the clock: `mainred1` merged (N-345); the release check of v0.34.5 running
+
+- `mainred1-handback-codex.md`, `review-bi-mainred1-brief.md`, `review-bi-mainred1.md`:
+  clean by N-101; merged as `95ce6469`.
+- **The release check** of v0.34.5 on `7bdec225`, shared (four threads), since 12:31:
+  `.worktrees/keep/release-check-v0.34.5.sh`, logs in the scratchpad's `gate/v0.34.5/`.
+- **By-hand session 16** takes the next place that comes free.
+- **Running (five):** the release check; `port2` third run (Codex); `loftnames1` round
+  3, `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 12:47 by the clock: `loftnames1` round 3 in; by-hand session 16 started
+
+- `loftnames1-round3-handback-opus.md`: head `a1ba5a51`; an old Loft name is one with
+  no parent that is a section; 315 names read back, 88 cells (33 failed before); the
+  model's crate 900 passed, the engine's 463, 39 volumes, 17 demos.
+- `review-be-loftnames1-third-read.md`: the message for the third read, with the app's
+  whole crate on the trial `2350ad46` (N-342). **It waits for a place.**
+- **By-hand session 16** started 12:47 (a fresh Opus tester), on the frozen build.
+- **Running (five):** the release check; `port2` third run (Codex); `chainsay1` stage
+  2, `editwait1` round 2, by-hand 16 (Opus). **Waiting:** review BE's third read.
