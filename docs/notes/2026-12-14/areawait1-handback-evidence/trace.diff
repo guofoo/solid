@@ -1,0 +1,28 @@
+diff --git a/app/src/combine.rs b/app/src/combine.rs
+index e52ed14e..c6e4bdc9 100644
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -505,6 +505,7 @@ impl State {
+             let revision = self.doc.revision();
+             if let Some((_, _, text)) = self.sketch_readout.borrow().as_ref()
+                 .filter(|(rev, id, _)| *rev == revision && *id == item.id) {
++                eprintln!("AREA {:?} rev={revision} {} Ready cache solved={} {text}",std::time::Instant::now(),item.name,self.display_pose(item.id).is_some());
+                 return MeasureReadout { numbers: Some(text.clone()), state: Ready };
+             }
+             let profile = self.display_profile(item.id).unwrap();
+@@ -512,6 +513,7 @@ impl State {
+             SKETCH_AREA_BUILDS.with(|n| n.set(n.get() + 1));
+             let mesh = solid_engine::sketch_mesh(&profile, s.plane);
+             let text = sketch_area_note(&profile, mesh.ok().map(|m| m.area));
++            eprintln!("AREA {:?} rev={revision} {} Ready profile={} {text}",std::time::Instant::now(),item.name,if self.display_pose(item.id).is_some() {"solved"} else {"file"});
+             self.sketch_readout.replace(Some((revision, item.id, text.clone())));
+             return MeasureReadout { numbers: Some(text), state: Ready };
+         }
+@@ -878,6 +880,7 @@ impl State {
+                         mesh.sketch_geometry.as_ref(),
+                         mesh.sketch_error.is_some(),
+                     ) {
++                        eprintln!("AREA {:?} rev={} {} accepted exact solved={} error={} clear cache",std::time::Instant::now(),self.doc.revision(),item.name,mesh.sketch_geometry.is_some(),mesh.sketch_error.is_some());
+                         self.sketch_readout.replace(None);
+                     }
+                 }

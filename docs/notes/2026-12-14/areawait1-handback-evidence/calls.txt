@@ -1,0 +1,36 @@
+app/src/combine.rs:515:            let profile = self.display_profile(item.id).unwrap();
+app/src/dimension_edit.rs:126:        let pose = use_pose.then(|| self.s.display_pose(id)).flatten();
+app/src/dimensions.rs:477:        let pose = self.display_pose(id);
+app/src/dimensions.rs:511:                let g = self.display_geometry(id).unwrap();
+app/src/dimensions.rs:630:        let g = self.display_geometry(id).unwrap();
+app/src/dimensions.rs:751:        let g = self.display_geometry(e.id).unwrap();
+app/src/dimensions.rs:768:        let mut geometry = self.display_geometry(id)?;
+app/src/dimensions.rs:798:        let g = self.display_geometry(id)?;
+app/src/dimensions.rs:803:        Some(if self.display_pose(id).is_some() {
+app/src/dimensions.rs:821:        let pose = self.editor.as_ref().and_then(|e| self.display_pose(e.id));
+app/src/dimensions/tool.rs:112:        let g = self.display_geometry(id).unwrap();
+app/src/dimensions/tool.rs:117:        let pose = self.display_pose(id);
+app/src/dimensions/tool.rs:197:            let line = matches!(e.picked.as_slice(), [Pick::Curve(id)] if self.display_geometry(e.id)
+app/src/dimensions/tool.rs:239:                    .display_geometry(e.id)
+app/src/dimensions/tool.rs:92:        let g = self.display_geometry(e.id)?;
+app/src/fields.rs:331:            if let Some(pose) = state.display_pose(id) {
+app/src/part_sketch.rs:157:        self.display_pose(id)
+app/src/part_sketch.rs:164:        let mut geometry = self.display_geometry(id)?;
+app/src/part_sketch.rs:177:        if let Some(g) = self.display_pose(id) {
+app/src/part_sketch.rs:243:        let pose = self.display_pose(id);
+app/src/part_sketch.rs:331:        let g = self.display_geometry(id).unwrap();
+app/src/sketch_copies.rs:81:        let pose = self.editor.as_ref().and_then(|e| self.display_pose(e.id));
+app/src/sketch_copies/panel.rs:177:            let pose = self.s.display_pose(sketch);
+app/src/sketch_presentation.rs:61:        let pose = state.display_pose(id);
+app/src/sketch_tools/on_curve.rs:33:        let result = match self.display_pose(id) {
+app/src/sketch_tools/on_curve.rs:62:        let pose = self.display_pose(e.id);
+app/src/sketch_tools/on_curve.rs:78:        let pose = self.display_pose(e.id);
+app/src/sketch_tools/path.rs:203:            let holds = match self.display_pose(id) {
+app/src/sketch_trim.rs:24:        let pose = self.display_pose(e.id);
+app/src/sketch_ui.rs:239:                let geometry = self.s.display_geometry(id).unwrap();
+app/src/sketch_ui.rs:241:                let committed = share_fill.then(|| self.s.display_profile(id)).flatten();
+app/src/sketch_ui.rs:301:            } else if let Some(profile) = s.display_profile(item.id) {
+app/src/sketch_ui.rs:303:                pieces.extend(loose_geometry(item.id, sketch, matrix, || s.display_geometry(item.id).unwrap()));
+app/src/sketch_ui.rs:357:        let g = self.s.display_geometry(id)?;
+app/src/sketch_ui.rs:401:            if let Some(pose)=self.s.display_pose(e.id) {
+app/src/sketch_ui.rs:656:        let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
