@@ -1,6 +1,6 @@
 //! A straight top edge of an Extrude ends on a cut. How far does a finish run?
-//! Compare the settled volume change (which can cross from exact to triangles)
-//! with the corner integrated up to the actual wall. N-315, stage 1.
+//! Compare the settled volume change with the corner integrated up to the wall.
+//! N-319 keeps an exact bevel where its plane ends at a conical or toroidal cut.
 //! "Silent" means no row failure or changed-end notice. The approximation
 //! reason, when present, is recorded separately. No window is involved.
 use solid_engine::{DisplayWorker, Job, Mesh, Outline, Plane, Segment};
@@ -322,21 +322,15 @@ fn one_millimetre_at_the_conical_loft() {
             m.approximation_reason()
         );
         assert!(m.unheld_ends.is_empty());
-        match finish {
-            Chamfer => {
-                assert!(
-                    !m.exact && (removed - hand).abs() > 1e-3,
-                    "check whether the bevel now reaches the cone"
-                );
-                bevel(before, m, c, s);
-            }
-            Fillet => assert!(m.exact && (removed - hand).abs() <= 1e-3),
+        assert!(m.exact && (removed - hand).abs() <= 1e-3);
+        if finish == Chamfer {
+            bevel(before, m, c, s);
         }
     });
 }
 
-// Hold the extra end face and the straight truncation independently of the
-// volume. A bevel meeting the wall would have its top rail at sqrt(4.75²-1).
+// Hold the end independently of the volume. The top rail reaches sqrt(4.75²-1)
+// at the cone. The other end still meets the right face of the block.
 fn bevel(before: &Mesh, m: &Mesh, c: Case, s: f64) {
     let area = 2f64.sqrt() * integral(s, |u| c.length(u, s - u));
     let bounds = |face: usize| {
@@ -350,28 +344,21 @@ fn bevel(before: &Mesh, m: &Mesh, c: Case, s: f64) {
     let (face, bevel) = bevels.next().expect("the 45 degree bevel");
     assert!(bevels.next().is_none());
     let (lo, hi) = bounds(face);
-    let cap = m.face_info.iter().enumerate().find(|(i, f)| {
-        let (a, b) = bounds(*i);
-        f.normal.is_some_and(|n| n[0] > 0.999999) && (a - 4.75).abs() < 1e-6 && (b - a).abs() < 1e-6
-    });
-    println!(
-        "bevel x={lo:.9}..{hi:.9}, expected {:.9}..50, area {:.9} vs {area:.9}, cap {cap:?}",
-        c.offset(s, 0.),
-        bevel.area
-    );
-    assert_eq!((before.face_info.len(), m.face_info.len()), (8, 10));
-    assert!((lo - 4.75).abs() < 1e-6 && (hi - 50.).abs() < 1e-6);
-    assert!((bevel.area - 63.974732).abs() < 1e-6 && bevel.area < area);
-    assert!((cap.expect("flat end at the cone").1.area - 0.239388).abs() < 1e-6);
+    let start = c.offset(s, 0.);
+    println!("bevel x={lo:.9}..{hi:.9}, expected {start:.9}..50, area {:.9} vs {area:.9}", bevel.area);
+    assert_eq!((before.face_info.len(), m.face_info.len()), (8, 9));
+    assert!((lo - start).abs() < 1e-6 && (hi - 50.).abs() < 1e-6);
+    assert!((bevel.area - area).abs() < 1e-6);
+    // The only plane facing +X is the block's right end. A truncated
+    // bevel would also have a flat cap at the original end of the edge.
+    let right: Vec<_> = m.face_info.iter().filter(|f| f.normal.is_some_and(|n| n[0] > 0.999999)).collect();
+    assert_eq!(right.len(), 1);
+    assert!((right[0].area - (40. * 20. - s * s / 2.)).abs() < 1e-6);
 }
 
-// Compare in both directions. New misses and improvements must both
-// change this list. The full torus starts as triangles. The arc and Loft start exact.
+// A revolved circle starts as triangles. Both its wall and its finish are
+// faceted (N-088). Compare in both directions so improvements show up too.
 const DIFFERS: &[&str] = &[
-    "conical Loft, widens below, one end | Chamfer 1",
-    "conical Loft, narrows below, one end | Chamfer 1",
-    "conical Loft, widens below, both ends | Chamfer 1",
-    "conical Loft, narrows below, both ends | Chamfer 1",
     "torus (circle), widens below, one end | Chamfer 1",
     "torus (circle), widens below, one end | Chamfer 2",
     "torus (circle), widens below, one end | Fillet 0.5",
@@ -395,8 +382,6 @@ const DIFFERS: &[&str] = &[
     "torus (circle), narrows below, both ends | Fillet 0.5",
     "torus (circle), narrows below, both ends | Fillet 1",
     "torus (circle), narrows below, both ends | Fillet 2",
-    "torus (arc), widens below, one end | Chamfer 2",
-    "torus (arc), widens below, both ends | Chamfer 2",
 ];
 
 #[test]

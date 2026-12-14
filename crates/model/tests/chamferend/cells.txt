@@ -18,25 +18,25 @@ upright cylinder | Fillet 0.5 | 2.414383 | 2.414385 | -0.000002 | exact | silent
 upright cylinder | Fillet 1 | 9.658882 | 9.658913 | -0.000031 | exact | silent
 upright cylinder | Fillet 2 | 38.657797 | 38.657865 | -0.000068 | exact | silent
 conical Loft, widens below, one end | Chamfer 0.5 | 5.655766 | 5.655757 | +0.000009 | exact | silent
-conical Loft, widens below, one end | Chamfer 1 | 21.519206 | 22.625459 | -1.106254 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, widens below, one end | Chamfer 1 | 22.625482 | 22.625459 | +0.000023 | exact | silent
 conical Loft, widens below, one end | Chamfer 2 | 90.575731 | 90.575689 | +0.000042 | exact | silent
 conical Loft, widens below, one end | Fillet 0.5 | 2.427510 | 2.427504 | +0.000006 | exact | silent
 conical Loft, widens below, one end | Fillet 1 | 9.710249 | 9.710262 | -0.000013 | exact | silent
 conical Loft, widens below, one end | Fillet 2 | 38.854800 | 38.854829 | -0.000030 | exact | silent
 conical Loft, narrows below, one end | Chamfer 0.5 | 5.657850 | 5.657841 | +0.000009 | exact | silent
-conical Loft, narrows below, one end | Chamfer 1 | 21.902167 | 22.642163 | -0.739996 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, narrows below, one end | Chamfer 1 | 22.642185 | 22.642163 | +0.000021 | exact | silent
 conical Loft, narrows below, one end | Chamfer 2 | 90.710304 | 90.710252 | +0.000052 | exact | silent
 conical Loft, narrows below, one end | Fillet 0.5 | 2.428112 | 2.428103 | +0.000009 | exact | silent
 conical Loft, narrows below, one end | Fillet 1 | 9.715050 | 9.715059 | -0.000009 | exact | silent
 conical Loft, narrows below, one end | Fillet 2 | 38.893266 | 38.893292 | -0.000026 | exact | silent
 conical Loft, widens below, both ends | Chamfer 0.5 | 5.061533 | 5.061513 | +0.000019 | exact | silent
-conical Loft, widens below, both ends | Chamfer 1 | 18.038411 | 20.250919 | -2.212507 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, widens below, both ends | Chamfer 1 | 20.250965 | 20.250919 | +0.000047 | exact | silent
 conical Loft, widens below, both ends | Chamfer 2 | 81.151473 | 81.151378 | +0.000096 | exact | silent
 conical Loft, widens below, both ends | Fillet 0.5 | 2.172499 | 2.172485 | +0.000014 | exact | silent
 conical Loft, widens below, both ends | Fillet 1 | 8.690412 | 8.690432 | -0.000019 | exact | silent
 conical Loft, widens below, both ends | Fillet 2 | 34.789238 | 34.789291 | -0.000053 | exact | silent
 conical Loft, narrows below, both ends | Chamfer 0.5 | 5.065702 | 5.065682 | +0.000019 | exact | silent
-conical Loft, narrows below, both ends | Chamfer 1 | 18.804335 | 20.284327 | -1.479991 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, narrows below, both ends | Chamfer 1 | 20.284370 | 20.284327 | +0.000043 | exact | silent
 conical Loft, narrows below, both ends | Chamfer 2 | 81.420602 | 81.420504 | +0.000098 | exact | silent
 conical Loft, narrows below, both ends | Fillet 0.5 | 2.173702 | 2.173683 | +0.000018 | exact | silent
 conical Loft, narrows below, both ends | Fillet 1 | 8.700020 | 8.700026 | -0.000006 | exact | silent
@@ -85,7 +85,7 @@ torus (circle), narrows below, both ends | Fillet 1 | 3.493268 | 3.501613 | -0.0
 torus (circle), narrows below, both ends | Fillet 2 | 13.973070 | 14.147491 | -0.174421 | approximate (revolving a circle uses triangles) | silent
 torus (arc), widens below, one end | Chamfer 0.5 | 4.134067 | 4.134076 | -0.000009 | exact | silent
 torus (arc), widens below, one end | Chamfer 1 | 16.527546 | 16.527631 | -0.000085 | exact | silent
-torus (arc), widens below, one end | Chamfer 2 | 63.378654 | 66.106452 | -2.727798 | approximate (the exact surface failed its triangle check) | silent
+torus (arc), widens below, one end | Chamfer 2 | 66.106295 | 66.106452 | -0.000157 | exact | silent
 torus (arc), widens below, one end | Fillet 0.5 | 1.774817 | 1.774816 | +0.000001 | exact | silent
 torus (arc), widens below, one end | Fillet 1 | 7.096200 | 7.096202 | -0.000003 | exact | silent
 torus (arc), widens below, one end | Fillet 2 | 28.374696 | 28.374688 | +0.000008 | exact | silent
@@ -97,7 +97,7 @@ torus (arc), narrows below, one end | Fillet 1 | 7.115865 | 7.115852 | +0.000013
 torus (arc), narrows below, one end | Fillet 2 | 28.533955 | 28.533929 | +0.000026 | exact | silent
 torus (arc), widens below, both ends | Chamfer 0.5 | 2.018137 | 2.018153 | -0.000015 | exact | silent
 torus (arc), widens below, both ends | Chamfer 1 | 8.055086 | 8.055262 | -0.000175 | exact | silent
-torus (arc), widens below, both ends | Chamfer 2 | 26.757307 | 32.212904 | -5.455597 | approximate (the exact surface failed its triangle check) | silent
+torus (arc), widens below, both ends | Chamfer 2 | 32.212558 | 32.212904 | -0.000347 | exact | silent
 torus (arc), widens below, both ends | Fillet 0.5 | 0.867110 | 0.867109 | +0.000002 | exact | silent
 torus (arc), widens below, both ends | Fillet 1 | 3.462303 | 3.462312 | -0.000010 | exact | silent
 torus (arc), widens below, both ends | Fillet 2 | 13.829024 | 13.829008 | +0.000016 | exact | silent
