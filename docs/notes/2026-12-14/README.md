@@ -153,3 +153,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **Running (five):** `port2`, `barfit2` stage 2, review BD of `finishtie1`, review BE
   of `loftnames1` (Codex); `editwait1` (Opus). The reviews go to the other kind than
   the writer, which is why four of the five are Codex at this hour.
+
+## State at 06:07 by the clock: `barfit2` repaired and in review BF
+
+- `barfit2-stage2-handback-codex.md` and `barfit2-stage2-evidence/`: head `9f52daeb`;
+  177 cells failed on the old code and pass; the three "14" windows end at "holes…";
+  1,277 app tests less the three long status modules, all 34 demos.
+- `review-bf-barfit2-brief.md`: an Opus reviewer on the trial merge `ca9c95de`
+  (`.worktrees/tester`, branch `trial/barfit2`).
+- **Running (five):** `port2`, review BD of `finishtie1`, review BE of `loftnames1`
+  (Codex); `editwait1`, review BF of `barfit2` (Opus).
