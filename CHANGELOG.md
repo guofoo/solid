@@ -309,13 +309,21 @@ N-294)
   has split; a click on a piece of it adds where it should take the lost pick's place; and
   two pieces of one edge read alike in a receipt.
 
-**Still open** (each as review AL's eleventh read found it, and the same on v0.34.4)
+**Still open** (each as review AL's eleventh and twelfth reads found it, and the same on v0.34.4)
 
 - A Hole whose edge is gone says both “Pick two edges again” and “Press Use Pick, then click
   the new flat face”; Use Pick there, and a click on the same top face, replaces both
   distances with a fixed centre (X and Y): the centre and the volume are right (78963.274
   mm³), but the edges' ties are gone, the 20 mm one that still held as well. Undo brings both
-  back. Use X and Y, From two edges, keeps them.
+  back. To keep two edge distances, choose From two edges and pick both edges again: the
+  controls alone keep no tie.
+- A sketch's area in Properties can be the area of the pose in the file for a moment after
+  its row is selected, where the part has since moved an edge the sketch follows: 540 mm²
+  where the 100 by 12 outline is 1200, and 1200 where a 55 by 12 one is 660. It corrects
+  itself with no click, and the body built is right. In repair (`areawait1`, decision N-322).
+- A sketch whose two notices do not fit the bar's three lines, selected as the only marked
+  row, has "There is more: select a marked row in the tree to read it" on the bar while that
+  row is the one selected. Properties has both notices whole.
 - Twenty panels say a repair's instruction twice: a failed Fillet, Chamfer, Hole or Circular
   Pattern in each of shorter, split whole, a piece cut again, merged again and gone says
   “Press Use Pick …” under its name and again in the failure (the Fillet's and the
