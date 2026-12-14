@@ -298,13 +298,15 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
     }).collect();
     let lofts: std::collections::HashSet<_> = items.iter().filter(|i| matches!(i.kind,Kind::Loft {..})).map(|i|i.id).collect();
     // What builds before 2026-12-01 wrote for a Loft's faces: caps as "top", "end" and the
-    // like, and the sides of a Loft of equal sections as "side" along a curve with no section;
-    // none of them says which section it belongs to. The tag (v0.34.4) wrote a section cap with
-    // its section and nothing for a side. A side this build writes names its section (N-334):
-    // "side" along a curve, with the one parent "section".
+    // like, and the sides of a Loft of equal sections as "side" along a curve; a copy's face
+    // either as its source's or (from 2026-12-02) with the copy's instance added. None of them
+    // has a parent that is a "section". The tag (v0.34.4) wrote a section cap with its section
+    // and nothing for a side; a side this build writes names its section too (N-334). So a name
+    // on a Loft is old where no parent of it is a "section", whatever else it carries (the
+    // instances of copies, a copy of a copy): what the old forms share, not the new forms'
+    // shape (N-341).
     fn old_loft(f: &SurfaceName, lofts:&std::collections::HashSet<u64>) -> bool {
-        let section = matches!(f.parents.as_slice(),[p] if p.role=="section" && p.parents.is_empty());
-        (lofts.contains(&f.item) && !(section && (f.role=="section cap" || (f.role=="side" && f.curve.is_some()))))
+        (lofts.contains(&f.item) && !f.parents.iter().any(|p| p.role == "section"))
             || f.parents.iter().any(|p|old_loft(p,lofts))
     }
     fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {
