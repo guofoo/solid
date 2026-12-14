@@ -61,7 +61,7 @@ fn history_said(radius: f64, at: [f64; 3]) -> (Option<String>, String) {
 const NEAR_EDGE: &str = "Extrude 1 edge (Line 1 / top)";
 const FAR_EDGE: &str = "Extrude 1 edge (Line 2 / top)";
 /// The tangent loop the fillet runs round: the two straight top edges and the two arcs.
-const LOOP: &str = "4 edges in all";
+const LOOP: &str = "4 edges, 215.398 mm in all";
 
 #[test]
 fn a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on() {
@@ -70,7 +70,7 @@ fn a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on(
     let round = build(&doc, id).unwrap();
     assert!((round.volume - 19598.262).abs() < 0.001, "{}", round.volume);
     // The build's answer for the row says how far it runs: the one edge picked, four rounded.
-    assert_eq!(round.finish_runs, [solid_engine::FinishRun { owner: id, picked: 1, edges: 4 }]);
+    assert!(matches!(round.finish_runs[..], [solid_engine::FinishRun { owner, picked: 1, edges: 4, length }] if owner == id && (length - 215.398).abs() < 5e-4), "{:?}", round.finish_runs);
     let mut wrong = Vec::new();
     for radius in [5.5, 11.] {
         let said = built(radius, NEAR).unwrap_err();

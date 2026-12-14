@@ -45,6 +45,56 @@ fn edges(count: usize) -> String {
     if count == 1 { "1 edge".into() } else { format!("{count} edges") }
 }
 
+/// How far a Fillet or a Chamfer picked on edges of a body runs on that body (N-339): the
+/// picks, and every edge the finish takes, the picks and the edges tangent to them, in edges
+/// and in length. The one reading for the line said of the picks before the build, the
+/// receipt of a finish made at once, and the row's line after the build; read on the body
+/// the finish is made on with [`solid_engine::Mesh::tangent_run`], a lookup in what the
+/// body already holds (no kernel is asked).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FinishReach {
+    /// The display edges picked, each once.
+    pub picked: usize,
+    /// The display edges the finish takes.
+    pub edges: usize,
+    /// Their length in all, mm.
+    pub length: f64,
+}
+
+impl FinishReach {
+    /// Read on `mesh`, the body the finish is made on, `picks` its display edges. None where
+    /// the body cannot say how far a finish runs: one built from triangles has no runs (a
+    /// finish on it takes the picks alone), and an approximate drawing of an exact part is not
+    /// the body the finish is made on. None with no edge picked.
+    pub fn on(mesh: &solid_engine::Mesh, picks: &[usize]) -> Option<Self> {
+        if !mesh.exact { return None; }
+        let mut picked: Vec<usize> = picks.iter().copied().filter(|&e| e < mesh.edge_info.len()).collect();
+        picked.sort_unstable();
+        picked.dedup();
+        if picked.is_empty() { return None; }
+        let run = mesh.tangent_run(&picked);
+        let length = run.iter().filter_map(|&e| mesh.edge_info.get(e)).map(|e| e.length).sum();
+        Some(Self { picked: picked.len(), edges: run.len(), length })
+    }
+
+    /// The build's own answer (`Mesh::finish_runs`): what the row says where the window holds
+    /// no drawing of the body the finish is made on (a part that built: its rows before the
+    /// last are not drawn). The tables hold it to [`FinishReach::on`]'s reading.
+    pub fn of_build(run: solid_engine::FinishRun) -> Self {
+        Self { picked: run.picked, edges: run.edges, length: run.length }
+    }
+
+    /// The finish takes more than the picks.
+    pub fn runs_on(&self) -> bool { self.edges > self.picked }
+
+    /// "Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all":
+    /// `name` the feature's, `picks` how many edges it names.
+    pub fn words(&self, name: &str, picks: usize) -> String {
+        let them = if picks == 1 { "it" } else { "them" };
+        format!("{name} runs on from {them} round the edges tangent to {them}: {}, {} mm in all", edges(self.edges), millimetres(self.length))
+    }
+}
+
 impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
@@ -55,12 +105,14 @@ impl FinishEdges {
     }
 
     /// The panel's line for the feature as stored: what was picked, and, where the feature runs
-    /// on round edges tangent to it, that it does and over how many edges in all (smalls2 B).
-    /// "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the edges
-    /// tangent to it: 4 edges in all". How far it runs is the build's answer for the row
-    /// (`run`, from `Mesh::finish_runs`); where the row failed, it is read on the body the
-    /// feature is made on (`input`). The edge picked is named as that body names it, or by its
-    /// stored name.
+    /// on round edges tangent to it, that it does and how far, in edges and length (smalls2 B,
+    /// N-339). "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round
+    /// the edges tangent to it: 4 edges, 215.398 mm in all". How far it runs is read on the
+    /// body the feature is made on (`input`), by [`FinishReach::on`], the reading the line
+    /// before the build makes; where the window holds no drawing of that body, the build's own
+    /// answer for the row (`run`, from `Mesh::finish_runs`); with neither, or on a body built
+    /// from triangles, no run is said. The edge picked is named as that body names it, or by
+    /// its stored name.
     pub fn stored_words(&self, input: Option<&solid_engine::Mesh>, run: Option<solid_engine::FinishRun>) -> String {
         if self.every || self.points.is_empty() { return self.stored_count(); }
         let found: Vec<usize> = input.map(|mesh| mesh.stored_edges(&self.points, &self.names, self.input_pose).iter()
@@ -78,15 +130,14 @@ impl FinishEdges {
             Some(words) => format!("1 edge picked: {words}"),
             None => format!("{} picked", edges(self.points.len())),
         };
-        let all = match (run, input) {
-            (Some(run), _) => run.edges,
-            (None, Some(mesh)) if !found.is_empty() => mesh.tangent_run(&found).len(),
-            _ => 0,
+        let reach = match input {
+            Some(mesh) => FinishReach::on(mesh, &found),
+            None => run.map(FinishReach::of_build),
         };
-        let held = if found.is_empty() { self.points.len() } else { found.len() };
-        if all <= held { return picked; }
-        let them = if self.points.len() == 1 { "it" } else { "them" };
-        format!("{picked}. {} runs on from {them} round the edges tangent to {them}: {all} edges in all", self.name)
+        match reach.filter(FinishReach::runs_on) {
+            Some(reach) => format!("{picked}. {}", reach.words(&self.name, self.points.len())),
+            None => picked,
+        }
     }
 
     /// A finish's failure beside a face too narrow for it, with the edge the face is beside

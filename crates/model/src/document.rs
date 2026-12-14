@@ -16,7 +16,7 @@ mod delete_plan;
 mod curve_repairs;
 pub use curve_repairs::CurveRepair;
 mod finish_edges;
-pub use finish_edges::{FinishEdges, LostPick, SavedPick, UnheldWords};
+pub use finish_edges::{FinishEdges, FinishReach, LostPick, SavedPick, UnheldWords};
 pub use delete_plan::{DeletePlan, MeasuredEnds, Reference};
 mod history;
 pub use history::{HistoryBuild, HistoryRow};

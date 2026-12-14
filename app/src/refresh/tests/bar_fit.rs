@@ -346,7 +346,7 @@ fn the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails() {
     let cx = &mut cx;
     round(&mut app, cx);
     let built = edges_line(&mut app, cx);
-    let run = ". Fillet 1 runs on from it round the edges tangent to it: 4 edges in all";
+    let run = ". Fillet 1 runs on from it round the edges tangent to it: 4 edges, 215.398 mm in all";
     assert!(built.as_deref().is_some_and(|l| l.starts_with("1 edge picked: ") && l.ends_with(run)), "r4: {built:?}");
     // At r11 the fillet fails beside the far edge, and the line says the same.
     let fillet = app.s.doc.items().iter().find(|i| i.name == "Fillet 1").unwrap().id;
