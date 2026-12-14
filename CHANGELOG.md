@@ -10,10 +10,11 @@ Solid now builds on the platform updated on 2026-12-10. The sketch solver used b
 earlier versions is included in the source tree, so sketches open, follow their
 parts and save as before.
 
-The temporary mesh for a shelled cone can give a coarser volume while the exact
-body builds. On the 2 mm shell in our tests the preview changed from about 1,500
-to about 1,000 mm³. The 1 mm shell still shows about 900 mm³. The final volumes
-remain 1,446.274 and 861.017 mm³ respectively.
+The updated platform can show one fewer digit in the “about” volume of a
+shelled cone or, at large sizes, a shelled ball or torus. For one small shelled
+cone of 0.29 mm³, Properties now says “volume unavailable” where it said
+“about 0.3 mm3”. Every figure shown is true to its last digit. Exact bodies
+keep the same volumes to the last digit.
 
 **Release Reference keeps the size you see**
 
