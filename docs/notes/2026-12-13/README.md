@@ -751,3 +751,15 @@ are in `docs/DECISIONS.md` from N-266.
   (Opus).
 - **Waiting:** `chamferend1` (a place); `loftnames1` stage 2 (`refsay1`'s merge);
   `barfit1` (`savehand1`'s merge).
+
+## State at 22:13 by the clock: `approx1` merged (N-318); `chamferend1`'s measurement started
+
+- `review-ay-approx1-second-look.md`: clean by N-101 at `2c39d25f`. Merged as `46e4a361`.
+  Listed: `approx2` (the routes the table does not hold, three of them wrongly called
+  "not a route", the guard's reading of attributed variants).
+- `chamferend1-stage1-brief.md`: started, a fresh Codex engineer in `.worktrees/tester`
+  (branch `chamferend1` from `main`), tests and private probes only.
+- **Running (five):** `savehand1`'s last round, `chamferend1` stage 1 (Codex); the port's
+  previous engineer (runs), the port's round 5 stage B, `refsay1`'s closing round (Opus).
+- **Waiting:** `loftnames1` stage 2 (`refsay1`'s merge); `barfit1` (`savehand1`'s merge).
+- **Not run on `main` since two merges:** the app's whole crate (once, alone, at the end).
