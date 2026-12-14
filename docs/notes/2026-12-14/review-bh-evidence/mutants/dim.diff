@@ -1,0 +1,11 @@
+--- a/app/src/actions.rs
++++ b/app/src/actions.rs
+@@ -708,7 +708,7 @@
+     /// the click used. The window passes the viewport's; a test passes its own (sketch9).
+     pub(crate) fn sketch_pick(&mut self, cx: &mut Cx, at: [f64; 2], label: Option<u64>, additive: bool, double: bool, projection: &impl dimensions::Projects) {
+         if !(double && label.is_some()) && self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
+-            if self.refuse_unchecked_edit(cx, edit_gate::Input::Click(SketchTool::Dimension)) { return; }
++            
+             self.dimension_at(cx, projection, at);
+             return;
+         }

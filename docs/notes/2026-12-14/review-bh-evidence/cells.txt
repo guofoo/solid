@@ -1,0 +1,39 @@
+gate 82 files changed 62 closed Counter({'Opened': 41, 'Upstream': 41})
+same rows ['Relation(Horizontal)', 'Relation(Vertical)', 'Relation(Parallel)', 'Relation(Perpendicular)', 'Relation(Tangent)', 'Relation(Equal)', 'Relation(Coincident)', 'Relation(Fix)', 'Relation(Dimension)', 'Relation(Midpoint)', 'Fillet', 'Copy(Mirror)', 'Copy(Row)', 'Copy(Ring)', 'Copy(Offset)', 'ApplyPattern(Mirror)', 'ApplyPattern(Row)', 'ApplyPattern(Ring)', 'ApplyPattern(Offset)', 'Part(Convert)', 'Part(Replace)', 'Part(Release)', 'Click(Line)', 'Click(Rectangle)', 'Click(Circle)', 'Click(Centreline)', 'Click(Slot)', 'Click(Path)', 'Click(Dimension)', 'Click(CentreRectangle)', 'Click(Trim)', 'Click(Point)', 'Drag', 'TypedSize', 'Picks', 'Delete', 'Field(Point)', 'Field(Dimension)', 'Field(Outline)', 'Field(AxisMeasure)', 'Field(RoundMeasure)']
+CHANGED ['Opened Relation(Horizontal)', 'Opened Relation(Vertical)', 'Opened Relation(Parallel)', 'Opened Relation(Perpendicular)', 'Opened Relation(Tangent)', 'Opened Relation(Equal)', 'Opened Relation(Coincident)', 'Opened Relation(Fix)', 'Opened Relation(Dimension)', 'Opened Relation(Midpoint)', 'Opened Fillet', 'Opened Copy(Mirror)', 'Opened Copy(Offset)', 'Opened ApplyPattern(Row)', 'Opened Part(Release)', 'Opened Click(Rectangle)', 'Opened Click(Circle)', 'Opened Click(Centreline)', 'Opened Click(Slot)', 'Opened Click(Path)', 'Opened Click(Dimension)', 'Opened Click(CentreRectangle)', 'Opened Click(Trim)', 'Opened Click(Point)', 'Opened Drag', 'Opened Picks', 'Opened Delete', 'Opened Field(Point)', 'Opened Field(Dimension)', 'Opened Field(Outline)', 'Opened Field(AxisMeasure)', 'Upstream Relation(Horizontal)', 'Upstream Relation(Vertical)', 'Upstream Relation(Parallel)', 'Upstream Relation(Perpendicular)', 'Upstream Relation(Tangent)', 'Upstream Relation(Equal)', 'Upstream Relation(Coincident)', 'Upstream Relation(Fix)', 'Upstream Relation(Dimension)', 'Upstream Relation(Midpoint)', 'Upstream Fillet', 'Upstream Copy(Mirror)', 'Upstream Copy(Offset)', 'Upstream ApplyPattern(Row)', 'Upstream Part(Release)', 'Upstream Click(Rectangle)', 'Upstream Click(Circle)', 'Upstream Click(Centreline)', 'Upstream Click(Slot)', 'Upstream Click(Path)', 'Upstream Click(Dimension)', 'Upstream Click(CentreRectangle)', 'Upstream Click(Trim)', 'Upstream Click(Point)', 'Upstream Drag', 'Upstream Picks', 'Upstream Delete', 'Upstream Field(Point)', 'Upstream Field(Dimension)', 'Upstream Field(Outline)', 'Upstream Field(AxisMeasure)']
+law3 8 files changed 0 closed Counter({'Opened': 4, 'Upstream': 4})
+same rows ['Line while checking', 'Point while checking', 'Reference while checking', 'Reference after']
+CHANGED []
+law4 6 files changed 0 closed Counter({'Opened': 3, 'Upstream': 3})
+same rows ['Line after', 'Point after', 'Reference after']
+CHANGED []
+words 4 files changed 0 closed Counter({'Opened': 2, 'Upstream': 2})
+same rows ['Line after', 'Reference after']
+CHANGED []
+begin 42 files changed 30 closed Counter({'Opened': 21, 'Upstream': 21})
+same rows ['Relation(Horizontal)', 'Relation(Vertical)', 'Relation(Parallel)', 'Relation(Perpendicular)', 'Relation(Tangent)', 'Relation(Equal)', 'Relation(Coincident)', 'Relation(Fix)', 'Relation(Dimension)', 'Relation(Midpoint)', 'Fillet', 'Copy(Mirror)', 'Copy(Row)', 'Copy(Ring)', 'Copy(Offset)', 'ApplyPattern(Mirror)', 'ApplyPattern(Row)', 'ApplyPattern(Offset)', 'Part(Convert)', 'Part(Replace)', 'Part(Release)']
+CHANGED ['Opened Relation(Horizontal)', 'Opened Relation(Vertical)', 'Opened Relation(Parallel)', 'Opened Relation(Perpendicular)', 'Opened Relation(Tangent)', 'Opened Relation(Equal)', 'Opened Relation(Coincident)', 'Opened Relation(Fix)', 'Opened Relation(Dimension)', 'Opened Relation(Midpoint)', 'Opened Fillet', 'Opened Copy(Mirror)', 'Opened Copy(Offset)', 'Opened ApplyPattern(Row)', 'Opened Part(Release)', 'Upstream Relation(Horizontal)', 'Upstream Relation(Vertical)', 'Upstream Relation(Parallel)', 'Upstream Relation(Perpendicular)', 'Upstream Relation(Tangent)', 'Upstream Relation(Equal)', 'Upstream Relation(Coincident)', 'Upstream Relation(Fix)', 'Upstream Relation(Dimension)', 'Upstream Relation(Midpoint)', 'Upstream Fillet', 'Upstream Copy(Mirror)', 'Upstream Copy(Offset)', 'Upstream ApplyPattern(Row)', 'Upstream Part(Release)']
+apply 2 files changed 2 closed Counter({'Opened': 1, 'Upstream': 1})
+same rows ['Picks']
+CHANGED ['Opened Picks', 'Upstream Picks']
+view 2 files changed 0 closed Counter({'Opened': 1, 'Upstream': 1})
+same rows ['Click(Line)']
+CHANGED []
+drag 2 files changed 2 closed Counter({'Opened': 1, 'Upstream': 1})
+same rows ['Drag']
+CHANGED ['Opened Drag', 'Upstream Drag']
+dim 2 files changed 2 closed Counter({'Opened': 1, 'Upstream': 1})
+same rows ['Click(Dimension)']
+CHANGED ['Opened Click(Dimension)', 'Upstream Click(Dimension)']
+size 2 files changed 0 closed Counter({'Opened': 1, 'Upstream': 1})
+same rows ['TypedSize']
+CHANGED []
+effect 2 files changed 2 closed Counter({'Opened': 1, 'Upstream': 1})
+same rows ['Delete']
+CHANGED ['Opened Delete', 'Upstream Delete']
+field 10 files changed 8 closed Counter({'Opened': 5, 'Upstream': 5})
+same rows ['Field(Point)', 'Field(Dimension)', 'Field(Outline)', 'Field(AxisMeasure)', 'Field(RoundMeasure)']
+CHANGED ['Opened Field(Point)', 'Opened Field(Dimension)', 'Opened Field(Outline)', 'Opened Field(AxisMeasure)', 'Upstream Field(Point)', 'Upstream Field(Dimension)', 'Upstream Field(Outline)', 'Upstream Field(AxisMeasure)']
+worker 0 files changed 0 closed Counter()
+same rows []
+CHANGED []

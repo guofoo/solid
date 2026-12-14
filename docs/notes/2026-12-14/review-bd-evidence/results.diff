@@ -1,0 +1,18 @@
+--- /dev/fd/11	2026-12-14 05:54:28
++++ /dev/fd/13	2026-12-14 05:54:28
+@@ -3,2 +3,2 @@
+-RESULT annulus-2.000000000000 | every edge | The face of Extrude 1 is 2 mm wide beside this edge, Extrude 1 edge (start / Circle 1). Two 1.5 mm chamfers need 3 mm.
+-RESULT annulus-2.000000000500 | every edge | The face of Extrude 1 is 2 mm wide beside this edge, Extrude 1 edge (start / Circle 1). Two 1.5 mm chamfers need 3 mm.
++RESULT annulus-2.000000000000 | every edge | The wall of Extrude 1 is 2 mm high beside this edge, Extrude 1 edge (start / Circle 1). Two 1.5 mm chamfers need 3 mm.
++RESULT annulus-2.000000000500 | every edge | The wall of Extrude 1 is 2 mm high beside this edge, Extrude 1 edge (start / Circle 1). Two 1.5 mm chamfers need 3 mm.
+@@ -8,2 +8,2 @@
+-RESULT separate-0e0 | 3 edges picked | The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 7 / end). A 7 mm chamfer needs 7 mm.
+-RESULT separate-5e-10 | 3 edges picked | The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 7 / end). A 7 mm chamfer needs 7 mm.
++RESULT separate-0e0 | 3 edges picked | The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 1 / end). A 7 mm chamfer needs 7 mm.
++RESULT separate-5e-10 | 3 edges picked | The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 1 / end). A 7 mm chamfer needs 7 mm.
+@@ -15 +15 @@
+-RESULT steps-arc | 1 edge picked: Extrude 1 edge (Arc 1 / end). Fillet 1 runs on from it round the edges tangent to it: 8 edges in all | The face of Extrude 1 is 5 mm wide beside Extrude 1 edge (Line 2 / end), which this fillet runs on to from the edge picked. A 6 mm fillet needs 6 mm.
++RESULT steps-arc | 1 edge picked: Extrude 1 edge (Arc 1 / end). Fillet 1 runs on from it round the edges tangent to it: 8 edges in all | The face of Extrude 1 is 5 mm wide beside Extrude 1 edge (Line 4 / end), which this fillet runs on to from the edge picked. A 6 mm fillet needs 6 mm.
+@@ -18 +18 @@
+-RESULT half-ns | 2 edges picked. Fillet 1 runs on from them round the edges tangent to them: 8 edges in all | The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 3 / end). A 6 mm fillet needs 6 mm.
++RESULT half-ns | 2 edges picked. Fillet 1 runs on from them round the edges tangent to them: 8 edges in all | The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 1 / end). A 6 mm fillet needs 6 mm.

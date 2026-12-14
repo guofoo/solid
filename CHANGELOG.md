@@ -70,6 +70,12 @@ that the exact surface had failed its triangle check.
 - In the block cut by a conical Loft, the volume before the Chamfer reads
   0.0006 mm³ above the value calculated by hand.
 
+**Which edge a failed Fillet or Chamfer names** (decision N-324)
+
+When the face is too narrow beside two of the picked edges by the same amount, the
+failure now names the one picked first. Before, which of the two it named could change
+from one build of the same part to another.
+
 **The status bar uses the room it has**
 
 A long file path after Save or a long name after a rename can use all three lines
@@ -78,12 +84,25 @@ which pattern copies missed the part. The tool hint takes the space left on a
 single line. In Edges, moving the pointer off the part brings back the same row
 notices, with “There is more” if a notice had to be left out.
 
-A receipt longer than three lines (a Measure result, a very long name) still ends in an
-ellipsis on the third line. In a sketch, where the bar's readout stands in the hint's
-place, the bar is not yet right in a narrow window: at 640 wide, after Finish Sketch, the
-readout takes the whole line and is itself cut, and the status ("Sketch 1: 1 closed
-outline. Extrude makes a body from it") is not shown; at 900 the status is squeezed into
-two lines. It was so before this repair too; it is listed, not repaired (review AZ).
+After Finish Sketch, the bar shows what you drew first. The readout about
+constraints sits beside the last line if it fits, or below it if a line is free.
+If the message fills all three lines, the readout uses the space left on the
+third. A shortened readout ends after a whole word or number with “…” and stays
+out of the way if even the first word and “…” won't fit. On v0.34.4 the bar
+could hide the whole message and show just the first digit of a number, ending
+in “has 1” when the sketch had 14 degrees of freedom.
+
+A receipt longer than three lines (a Measure result, a very long name) still
+ends in an ellipsis on the third line.
+
+**Still open**
+
+- In a narrow window, draw a rectangle from the origin, dimension the bottom
+  edge and drag the opposite corner up and sideways. As the point reaches the
+  limit of its constraints, the bar can switch between one and two lines.
+  The view stays in place under the pointer.
+- When a file with a long name is already open elsewhere, the message and
+  buttons can run past the edge of a narrow window.
 
 **Saving with a tool in hand**
 

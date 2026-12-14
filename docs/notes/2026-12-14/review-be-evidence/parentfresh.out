@@ -1,0 +1,27 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/copy/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/copy/crates/model)
+warning: unused imports: `ShapeKind` and `Shape`
+ --> crates/model/tests/be_probe.rs:2:50
+  |
+2 | use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
+  |                                                  ^^^^^  ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "be_probe") generated 1 warning (run `cargo fix --test "be_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.14s
+     Running tests/be_probe.rs (target/release/build/solid-model/4cea67158bfd14f4/out/be_probe-4cea67158bfd14f4)
+
+running 1 test
+CONTROL edit named=None
+CONTROL edit before v=3399.051252 exact=true box=[-10.0, -7.0, 0.0]..[10.0, 7.0, 20.0] curved=[[4.3524495484298, -3.3524439874004983, 19.981697727894282]] issues=[] unheld=0
+CONTROL edit after v=3399.051252 exact=true box=[-10.0, -7.0, 0.0]..[10.0, 7.0, 20.0] curved=[[4.3524495484298, -3.3524439874004983, 19.981697727894282]] issues=[] unheld=0
+CONTROL edit reopened v=3399.051252 exact=true box=[-10.0, -7.0, 0.0]..[10.0, 7.0, 20.0] curved=[[4.3524495484298, -3.3524439874004983, 19.981697727894282]] issues=[] unheld=0 notes=[]
+CONTROL shift named=None
+CONTROL shift before v=1995.707963 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[[4.953192200708287, 4.245396473041249, 4.999999999999997]] issues=[] unheld=0
+CONTROL shift after v=1995.707963 exact=true box=[-5.0, 5.0, 0.0]..[5.0, 15.0, 20.0] curved=[[4.245396473041249, 5.046807799291713, 4.999999999999997]] issues=[] unheld=0
+CONTROL shift reopened v=1995.707963 exact=true box=[-5.0, 5.0, 0.0]..[5.0, 15.0, 20.0] curved=[[4.245396473041249, 5.046807799291713, 4.999999999999997]] issues=[] unheld=0 notes=[]
+test review_control ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.41s
+

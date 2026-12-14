@@ -1,0 +1,41 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/reviewA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.59s
+     Running tests/bd_chain.rs (target/release/build/solid-model/16987981d95971ef/out/bd_chain-16987981d95971ef)
+
+running 3 tests
+test bd_chain ... BD CHAIN split=false reverse=false picks=[[0.0, -25.0, 15.0], [0.0, 25.0, 15.0]] ids=[12, 14]
+BD name 0 Extrude 1 edge (Line 1 / end) run [1, 3, 5, 7, 12, 13, 14, 15]
+BD name 1 Extrude 1 edge (Line 3 / end) run [1, 3, 5, 7, 12, 13, 14, 15]
+BD said The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 1 / end). A 7 mm chamfer needs 7 mm.
+BD CHAIN split=false reverse=true picks=[[0.0, 25.0, 15.0], [0.0, -25.0, 15.0]] ids=[14, 12]
+BD name 0 Extrude 1 edge (Line 3 / end) run [1, 3, 5, 7, 12, 13, 14, 15]
+BD name 1 Extrude 1 edge (Line 1 / end) run [1, 3, 5, 7, 12, 13, 14, 15]
+BD said The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 3 / end). A 7 mm chamfer needs 7 mm.
+ok
+test bd_same_chain_separated_by_another_pick ... BD different runs picks=[[0.0, -25.0, 15.0], [0.0, 25.0, 0.0], [0.0, 25.0, 15.0]] ids=[12, 10, 14] first run=[1, 3, 5, 7, 12, 13, 14, 15] expected=Extrude 1 edge (start / Line 3)
+BD said The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 3 / end). A 7 mm chamfer needs 7 mm.
+
+thread 'bd_same_chain_separated_by_another_pick' (201251003) panicked at crates/model/tests/bd_chain.rs:81:9:
+The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 3 / end). A 7 mm chamfer needs 7 mm. (expected Extrude 1 edge (start / Line 3))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test bd_through_slot ... BD CHAIN split=true reverse=false picks=[[-20.0, -25.0, 15.0], [20.0, -25.0, 0.0]] ids=[12, 20]
+BD name 0 Extrude 1 edge (Line 1 / end) run [1, 3, 5, 7, 12, 13, 14, 15, 21]
+BD name 1 Extrude 1 edge (start / Line 1) run [0, 2, 4, 6, 8, 9, 10, 11, 20]
+BD split left=12 right=21 expected=Extrude 1 edge (Line 1 / end)
+BD said The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 1 / end). A 7 mm chamfer needs 7 mm.
+BD CHAIN split=true reverse=true picks=[[20.0, -25.0, 0.0], [-20.0, -25.0, 15.0]] ids=[20, 12]
+BD name 0 Extrude 1 edge (start / Line 1) run [0, 2, 4, 6, 8, 9, 10, 11, 20]
+BD name 1 Extrude 1 edge (Line 1 / end) run [1, 3, 5, 7, 12, 13, 14, 15, 21]
+BD split left=12 right=21 expected=Extrude 1 edge (start / Line 1)
+BD said The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (start / Line 1). A 7 mm chamfer needs 7 mm.
+ok
+
+failures:
+
+failures:
+    bd_same_chain_separated_by_another_pick
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+error: test failed, to rerun pass `-p solid-model --test bd_chain`

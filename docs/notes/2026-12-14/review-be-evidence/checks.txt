@@ -1,0 +1,30 @@
+PID checks 32 distinct 32
+mine remaining set()
+fillet same bytes False volumes 1995.707963 1995.707963 1995.707963 1995.707963 1995.707963 2000.000000 1995.707963 2000.000000
+chamfer same bytes False volumes 1990.000000 1990.000000 1990.000000 1990.000000 1990.000000 2000.000000 1990.000000 2000.000000
+cap same bytes True volumes 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147
+sketch same bytes True volumes 48.000000 48.000000 48.000000 48.000000 48.000000 48.000000 48.000000 48.000000
+hole same bytes True volumes 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147 1937.168147
+linear same bytes True volumes 1952.876110 1952.876110 1952.876110 1952.876110 1952.876110 1952.876110 1952.876110 1952.876110
+circular same bytes True volumes 3968.584073 3968.584073 3968.584073 3968.584073 3968.584073 3968.584073 3968.584073 3968.584073
+faceLine same bytes True volumes 90.000000 90.000000 90.000000 90.000000 90.000000 90.000000 90.000000 90.000000
+freeLine same bytes True volumes 90.000000 90.000000 90.000000 90.000000 90.000000 90.000000 90.000000 90.000000
+sideHole same bytes False volumes 1968.584073 1968.584073 1968.584073 1968.584073 1968.584073 1968.584073 1968.584073 1968.584073
+shell same bytes False volumes 704.000000 704.000000 704.000000 704.000000 704.000000 2000.000000 704.000000 2000.000000
+sidePlane same bytes True volumes 8.000000 8.000000 8.000000 8.000000 8.000000 8.000000 8.000000 8.000000
+wide Bottom the side of Loft 1 along Line 1 to the side of Loft 1 along Line 3: 2 mm 1021.274
+wide Right the side of Loft 1 along Line 2 to the side of Loft 1 along Line 4: 2 mm 158.773
+wide Top the side of Loft 1 along Line 3 to the side of Loft 1 along Line 1: 2 mm 1021.274
+wide Left the side of Loft 1 along Line 4 to the side of Loft 1 along Line 2: 2 mm 158.773
+narrow Bottom the side of Loft 1 along Line 1 to the side of Loft 1 along Line 3: 2 mm 1021.274
+narrow Right the side of Loft 1 along Line 2 to the side of Loft 1 along Line 4: 2 mm 158.773
+narrow Top the side of Loft 1 along Line 3 to the side of Loft 1 along Line 1: 2 mm 1021.274
+narrow Left the side of Loft 1 along Line 4 to the side of Loft 1 along Line 2: 2 mm 158.773
+three Bottom Face on Loft 1 to Face on Loft 1: about 10 mm about 590
+three Right Face on Loft 1 to Face on Loft 1: about 10 mm about 590
+three Top Face on Loft 1 to Face on Loft 1: about 10 mm about 590
+three Left Face on Loft 1 to Face on Loft 1: about 10 mm about 590
+startRight Bottom the side of Loft 1 along Line 1 to the side of Loft 1 along Line 3: 10 mm 301.496
+startRight Right the side of Loft 1 along Line 2 to the side of Loft 1 along Line 4: 10 mm 247.386
+startRight Top the side of Loft 1 along Line 3 to the side of Loft 1 along Line 1: 10 mm 301.496
+startRight Left the side of Loft 1 along Line 4 to the side of Loft 1 along Line 2: 10 mm 247.386

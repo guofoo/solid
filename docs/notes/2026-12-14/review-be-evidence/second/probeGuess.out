@@ -1,0 +1,24 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.80s
+     Running unittests src/lib.rs (target/release/build/solid-engine/3595cf6b9d1b65b6/out/solid_engine-3595cf6b9d1b65b6)
+
+running 1 test
+test exact::names::be_unknown_side_is_never_guessed ... FAILED
+
+failures:
+
+---- exact::names::be_unknown_side_is_never_guessed stdout ----
+
+thread 'exact::names::be_unknown_side_is_never_guessed' (202269464) panicked at crates/engine/src/exact/names.rs:612:5:
+assertion `left == right` failed: unproved side guessed
+  left: Some((SurfaceName { item: 3, role: "side", curve: Some(7), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }, Some("Line 7")))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exact::names::be_unknown_side_is_never_guessed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

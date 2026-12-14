@@ -66,6 +66,11 @@ pub(crate) fn fit_status(said: &str, pieces: Option<&StatusPieces>, mut fits: im
     pieces.joined(rows)
 }
 
+// A no-break space can group digits in a name, as in “Load 1 400 N”.
+fn bar_word_break(c: char) -> bool {
+    c.is_whitespace() && !matches!(c, '\u{a0}' | '\u{2007}' | '\u{202f}')
+}
+
 /// The bar's last step (N-283, ruling 3), on what is about to be shown, whatever made it: a
 /// text that takes more than three lines is cut at the end of the last word with which it fits,
 /// and ends in "…". Its beginning is kept: a receipt's first words say what was done.
@@ -73,7 +78,7 @@ pub(crate) fn cap_status(text: &str, mut fits: impl FnMut(&str) -> bool) -> Stri
     if fits(text) { return text.to_owned(); }
     let cut = |end: usize| format!("{}{STATUS_CUT}", text[..end].trim_end_matches([',', ';', ':', '.', ' ']));
     // The ends of words, in order; the longest cut that fits is found by halving.
-    let ends: Vec<usize> = text.char_indices().filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).collect();
+    let ends: Vec<usize> = text.match_indices(bar_word_break).map(|(i, _)| i).collect();
     let (mut fit, mut over) = (None, ends.len());
     let mut low = 0;
     while low < over {
@@ -82,13 +87,24 @@ pub(crate) fn cap_status(text: &str, mut fits: impl FnMut(&str) -> bool) -> Stri
     }
     match fit {
         Some(k) => cut(ends[k]),
-        // Not one word fits: as many letters as do.
+        // Keep the letter fallback for oversized names, but never split
+        // the first token if its parts were deliberately joined.
         None => {
-            let letters: Vec<usize> = text.char_indices().map(|(i, _)| i).skip(1).collect();
+            let first = &text[..ends.first().copied().unwrap_or(text.len())];
+            if first.contains(char::is_whitespace) { return STATUS_CUT.to_owned(); }
+            let letters: Vec<usize> = first.char_indices().map(|(i, _)| i).skip(1).collect();
             let k = letters.partition_point(|&end| fits(&cut(end)));
             if k == 0 { STATUS_CUT.to_owned() } else { cut(letters[k - 1]) }
         }
     }
+}
+
+struct BarFit {
+    status: String,
+    lift: f64,
+    hint: Option<f64>,
+    readout: String,
+    below: f64,
 }
 
 /// The name a document shows in the title bar.
@@ -283,7 +299,7 @@ impl App {
             (None, _) => (text, pieces),
         };
         let text = text.to_owned();
-        self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
+        self.sketch_readout = None;
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
         self.write_status_keeping(cx, &text, pieces);
     }
@@ -309,30 +325,39 @@ impl App {
         self.status_said.0.clone()
     }
 
-    /// Fit from the whole message, the current hint and the bar's own width. The last
-    /// draw's two label widths depend on the previous answer, so neither is an input.
+    /// A status write invalidates the fit. Installing the sketch readout
+    /// hides the hint, changing the key. Never read a label's last width.
     pub(crate) fn refit_bar(&mut self, cx: &mut Cx) {
         let hint = self.ui.label(cx, ids!(hint));
         let words = hint.visible().then(|| hint.text());
         let bar = self.ui.view(cx, ids!(status_bar));
         let mut share = bar.area().rect(cx).size.x - bar.borrow().map_or(0., |b| b.layout.padding.width());
-        if words.is_some() {
-            // Even at zero width the hint keeps its padding. The box's negative
-            // right margin gives back the spacing (layout.rs).
+        if words.is_some() || self.sketch_readout.is_some() {
+            // Use the same full line as a zero-room hint (including its padding).
             share += BAR_SPACING - HINT_SIDES;
-        } else if self.ui.widget(cx, ids!(sketch_status)).visible() {
-            // The sketch readout has its own place beside the box instead of a hint.
-            share = self.ui.view(cx, ids!(status_box)).area().rect(cx).size.x;
         }
         let key = (share, words);
         if self.status_fitted.as_ref() == Some(&key) { return; }
-        let (said, pieces) = &self.status_said;
-        let (shown, lift, room) = self.fit_bar(cx, said, pieces.as_ref(), key.1.as_deref(), share);
+        let fit = self.fit_bar(cx, key.1.as_deref(), share);
         self.status_fitted = Some(key);
         let label = self.ui.label(cx, ids!(status));
-        if label.text() != shown { label.set_text(cx, &shown); }
-        self.lift_status(cx, lift);
-        let Some(room) = room else { return };
+        if label.text() != fit.status { label.set_text(cx, &fit.status); }
+        let line = self.ui.view(cx, ids!(status_line));
+        if let Some(mut inner) = line.borrow_mut() {
+            // A Fill label starts three points into its line. Keep its
+            // right edge inside the shared ground when a readout is up.
+            let right = if self.sketch_readout.is_some() { 3. } else { 0. };
+            if inner.layout.padding.bottom != fit.below || inner.layout.padding.right != right {
+                inner.layout.padding.bottom = fit.below;
+                inner.layout.padding.right = right;
+                inner.redraw(cx);
+            }
+        }
+        let readout = self.ui.label(cx, ids!(sketch_status));
+        if readout.text() != fit.readout { readout.set_text(cx, &fit.readout); }
+        readout.set_visible(cx, !fit.readout.is_empty());
+        self.lift_status(cx, fit.lift + fit.below);
+        let Some(room) = fit.hint else { return };
         if let Some(mut inner) = hint.borrow_mut() {
             // A hint given no room gives back the bar's spacing too.
             let (width, margin) = if room > 0. { (Size::Fixed(room), 0.) } else { (Size::Fixed(0.), -BAR_SPACING) };
@@ -346,14 +371,46 @@ impl App {
 
     /// The label's layout width is the box less the ground's one-point margin.
     /// Only after fitting the status can we offer the hint what remains (N-283).
-    fn fit_bar(&self, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, hint: Option<&str>, share: f64)
-        -> (String, f64, Option<f64>)
-    {
+    fn fit_bar(&self, cx: &mut Cx, hint: Option<&str>, share: f64) -> BarFit {
         let width = share - 1.;
-        let shown = self.bar_shows(cx, said, pieces, width);
-        let lift = self.status_lift(cx, &shown, width);
-        let room = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &shown, hint, share) });
-        (shown, lift, room)
+        let (said, pieces) = &self.status_said;
+        let status = self.bar_shows(cx, said, pieces.as_ref(), width);
+        let lift = self.status_lift(cx, &status, width);
+        let hint = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &status, hint, share) });
+        let mut fit = BarFit { status, lift, hint, readout: String::new(), below: 0. };
+        let Some(note) = &self.sketch_readout else { return fit };
+        if width <= 0. {
+            // A windowless tree still exposes the whole message. If the bar
+            // actually has a width but no text room, show no readout.
+            if self.ui.view(cx, ids!(status_bar)).area().rect(cx).size.x == 0. {
+                fit.readout = note.clone();
+            }
+            return fit;
+        }
+        let status = self.ui.label(cx, ids!(status));
+        let status = status.borrow().unwrap();
+        let lines = status.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), &fit.status);
+        let Some(last) = lines.rows.last() else { return fit };
+        let beside = width - last.width_without_hanging_in_lpxs() as f64 - BAR_SPACING;
+        let readout = self.ui.label(cx, ids!(sketch_status));
+        let readout = readout.borrow().unwrap();
+        let mut measure = |s: &str| readout.draw_text.layout(cx, 0., 0., None, false, Align::default(), s).size_in_lpxs.width as f64;
+        let whole = measure(note);
+        let below = whole > beside && lines.rows.len() < STATUS_LINES;
+        let room = if below { width } else { beside };
+        if whole <= room {
+            fit.readout = note.clone();
+        } else {
+            // No letter fallback here: half a number is a different number.
+            let ends: Vec<_> = note.match_indices(bar_word_break).map(|(i, _)| i).collect();
+            let cut = |end: usize| format!("{}{STATUS_CUT}", note[..end].trim_end_matches(bar_word_break));
+            let n = ends.partition_point(|&end| measure(&cut(end)) <= room);
+            if n > 0 { fit.readout = cut(ends[n - 1]); }
+        }
+        if below && !fit.readout.is_empty() {
+            fit.below = self.status_lift(cx, "A\nB", width);
+        }
+        fit
     }
 
     /// The hint's width on a bar line of `share` points that the status's box and the hint
@@ -379,8 +436,12 @@ impl App {
             // Taller than its box, the ground is laid at the box's top (the bottom alignment
             // that puts one line a point up does not reach past it): the point is given back.
             let top = if lift > 0. { 1. - lift } else { 0. };
-            if inner.view.walk.margin.top != top {
+            // A readout can reach the right edge of the bar's content.
+            // The status line itself keeps the inset inside that ground.
+            let right = if self.sketch_readout.is_some() { 0. } else { 1. };
+            if inner.view.walk.margin.top != top || inner.view.walk.margin.right != right {
                 inner.view.walk.margin.top = top;
+                inner.view.walk.margin.right = right;
                 inner.view.redraw(cx);
             }
         };

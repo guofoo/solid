@@ -1,0 +1,6 @@
+MATCH BD VOLUME [58836.80828575457417173]
+MATCH BD LINE link.solid | Sketch 1 | dimension 4 to 26 | 58836.808 (58836.8083) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 bottom / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm. | says: Sketch 4: The edge at Extrude 1 top / Extrude 3 Circle 1 no longer ends at the side of Extrude 1 along Line 2 and the side of Extrude 1 along Line 3 where it was picked; the edge is 75.398 mm now
+MATCH BD VOLUME [57199.89608285581198288]
+MATCH BD LINE link.solid | Sketch 3 | dimension 2 to 22 | 57199.896 (57199.8961) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 bottom / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm. | says: Sketch 4: The edge at Extrude 1 top / Extrude 3 Circle 1 no longer ends at the side of Extrude 1 along Line 2 and the side of Extrude 1 along Line 3 where it was picked; the edge is 69.115 mm now
+MATCH BD VOLUME [55622.81657025205640821]
+MATCH BD LINE link.solid | Sketch 2 | dimension 4 to 48 | 55622.817 (55622.8166) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, Extrude 1 edge (bottom / Arc 1). A 3 mm fillet needs 3 mm.

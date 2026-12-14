@@ -1,0 +1,100 @@
+cell0 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 3400 mm3" 1083,256 217x38 #18f static_text "area 1420.254 mm2, centre (0, 0, 8.039)" 1083,324 217x38
+CELL cell0 Bottom selected midpoint [0.0, -7.0] expected 4 seen 4 OK
+CELL cell0 Bottom second midpoint [0.0, -7.0] expected 4 seen 4 OK
+CELL cell0 Right selected midpoint [10.0, 0.0] expected 1 seen 1 OK
+CELL cell0 Right second midpoint [10.0, 0.0] expected 1 seen 1 OK
+CELL cell0 Top selected midpoint [0.0, 7.0] expected 2 seen 2 OK
+CELL cell0 Top second midpoint [0.0, 7.0] expected 2 seen 2 OK
+CELL cell0 Left selected midpoint [-10.0, 0.0] expected 3 seen 3 OK
+CELL cell0 Left second midpoint [-10.0, 0.0] expected 3 seen 3 OK
+cell0 9940 quit 0 pgrep absent
+cell1 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 3400 mm3" 1083,256 217x38 #18f static_text "area 1420.254 mm2, centre (0, 0, 8.039)" 1083,324 217x38
+CELL cell1 Bottom selected midpoint [0.0, -7.0] expected 4 seen 4 OK
+CELL cell1 Bottom second midpoint [0.0, -7.0] expected 4 seen 4 OK
+CELL cell1 Right selected midpoint [10.0, 0.0] expected 3 seen 3 OK
+CELL cell1 Right second midpoint [10.0, 0.0] expected 3 seen 3 OK
+CELL cell1 Top selected midpoint [0.0, 7.0] expected 2 seen 2 OK
+CELL cell1 Top second midpoint [0.0, 7.0] expected 2 seen 2 OK
+CELL cell1 Left selected midpoint [-10.0, 0.0] expected 1 seen 1 OK
+CELL cell1 Left second midpoint [-10.0, 0.0] expected 1 seen 1 OK
+cell1 10061 quit 0 pgrep absent
+cell2 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 5600 mm3" 1083,256 217x38 #18f static_text "area 1920 mm2, centre (0, 0, 10)" 1083,324 217x19
+CELL cell2 Bottom selected midpoint [0.0, -7.0] expected 2 seen 2 OK
+CELL cell2 Bottom second midpoint [0.0, -7.0] expected 2 seen 2 OK
+CELL cell2 Right selected midpoint [10.0, 0.0] expected 1 seen 1 OK
+CELL cell2 Right second midpoint [10.0, 0.0] expected 1 seen 1 OK
+CELL cell2 Top selected midpoint [0.0, 7.0] expected 4 seen 4 OK
+CELL cell2 Top second midpoint [0.0, 7.0] expected 4 seen 4 OK
+CELL cell2 Left selected midpoint [-10.0, 0.0] expected 3 seen 3 OK
+CELL cell2 Left second midpoint [-10.0, 0.0] expected 3 seen 3 OK
+cell2 10175 quit 0 pgrep absent
+cell3 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 5600 mm3" 1083,256 217x38 #18f static_text "area 1920 mm2, centre (0, 0, 10)" 1083,324 217x19
+CELL cell3 Bottom selected midpoint [0.0, -7.0] expected 5 seen 5 OK
+CELL cell3 Bottom second midpoint [0.0, -7.0] expected 5 seen 5 OK
+CELL cell3 Right selected midpoint [10.0, 0.0] expected 3 seen 3 OK
+CELL cell3 Right second midpoint [10.0, 0.0] expected 3 seen 3 OK
+CELL cell3 Top selected midpoint [0.0, 7.0] expected 4 seen 4 OK
+CELL cell3 Top second midpoint [0.0, 7.0] expected 4 seen 4 OK
+CELL cell3 Left selected midpoint [-10.0, 0.0] expected 1 seen 1 OK
+CELL cell3 Left second midpoint [-10.0, 0.0] expected 1 seen 1 OK
+cell3 10278 quit 0 pgrep absent
+cell4 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 3400 mm3" 1083,256 217x38 #18f static_text "area 1420.254 mm2, centre (0, 0, 8.039)" 1083,324 217x38
+CELL cell4 Bottom selected midpoint [0.0, -7.0] expected 5 seen 5 OK
+CELL cell4 Bottom second midpoint [0.0, -7.0] expected 5 seen 5 OK
+CELL cell4 Right selected midpoint [10.0, 0.0] expected 2 seen 2 OK
+CELL cell4 Right second midpoint [10.0, 0.0] expected 2 seen 2 OK
+CELL cell4 Top selected midpoint [0.0, 7.0] expected 3 seen 3 OK
+CELL cell4 Top second midpoint [0.0, 7.0] expected 3 seen 3 OK
+CELL cell4 Left selected midpoint [-10.0, 0.0] expected 4 seen 4 OK
+CELL cell4 Left second midpoint [-10.0, 0.0] expected 4 seen 4 OK
+cell4 10389 quit 0 pgrep absent
+cell5 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 5600 mm3" 1083,256 217x38 #18f static_text "area 1920 mm2, centre (0, 0, 10)" 1083,324 217x19
+CELL cell5 Bottom selected midpoint [0.0, -7.0] expected 4 seen 4 OK
+CELL cell5 Bottom second midpoint [0.0, -7.0] expected 4 seen 4 OK
+CELL cell5 Right selected midpoint [10.0, 0.0] expected 3 seen 3 OK
+CELL cell5 Right second midpoint [10.0, 0.0] expected 3 seen 3 OK
+CELL cell5 Top selected midpoint [0.0, 7.0] expected 2 seen 2 OK
+CELL cell5 Top second midpoint [0.0, 7.0] expected 2 seen 2 OK
+CELL cell5 Left selected midpoint [-10.0, 0.0] expected 1 seen 1 OK
+CELL cell5 Left second midpoint [-10.0, 0.0] expected 1 seen 1 OK
+cell5 10516 quit 0 pgrep absent
+cell6 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 3400 mm3" 1083,256 217x38 #18f static_text "area 1420.254 mm2, centre (0, 0, 8.039)" 1083,324 217x38
+CELL cell6 Bottom selected midpoint [0.0, -7.0] expected 1 seen 1 OK
+CELL cell6 Bottom second midpoint [0.0, -7.0] expected 1 seen 1 OK
+CELL cell6 Right selected midpoint [10.0, 0.0] expected 4 seen 4 OK
+CELL cell6 Right second midpoint [10.0, 0.0] expected 4 seen 4 OK
+CELL cell6 Top selected midpoint [0.0, 7.0] expected 5 seen 5 OK
+CELL cell6 Top second midpoint [0.0, 7.0] expected 5 seen 5 OK
+CELL cell6 Left selected midpoint [-10.0, 0.0] expected 2 seen 2 OK
+CELL cell6 Left second midpoint [-10.0, 0.0] expected 2 seen 2 OK
+cell6 10641 quit 0 pgrep absent
+cell7 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 3400 mm3" 1083,256 217x38 #18f static_text "area 1420.254 mm2, centre (0, 0, 8.039)" 1083,324 217x38
+CELL cell7 Bottom selected midpoint [0.0, -7.0] expected 3 seen 3 OK
+CELL cell7 Bottom second midpoint [0.0, -7.0] expected 3 seen 3 OK
+CELL cell7 Right selected midpoint [10.0, 0.0] expected 5 seen 5 OK
+CELL cell7 Right second midpoint [10.0, 0.0] expected 5 seen 5 OK
+CELL cell7 Top selected midpoint [0.0, 7.0] expected 1 seen 1 OK
+CELL cell7 Top second midpoint [0.0, 7.0] expected 1 seen 1 OK
+CELL cell7 Left selected midpoint [-10.0, 0.0] expected 4 seen 4 OK
+CELL cell7 Left second midpoint [-10.0, 0.0] expected 4 seen 4 OK
+cell7 10763 quit 0 pgrep absent
+cell8 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 3400 mm3" 1083,256 217x38 #18f static_text "area 1420.254 mm2, centre (0, 0, 8.039)" 1083,324 217x38
+CELL cell8 Bottom selected midpoint [0.0, -7.0] expected 3 seen 3 OK
+CELL cell8 Bottom second midpoint [0.0, -7.0] expected 3 seen 3 OK
+CELL cell8 Right selected midpoint [10.0, 0.0] expected 4 seen 4 OK
+CELL cell8 Right second midpoint [10.0, 0.0] expected 4 seen 4 OK
+CELL cell8 Top selected midpoint [0.0, 7.0] expected 1 seen 1 OK
+CELL cell8 Top second midpoint [0.0, 7.0] expected 1 seen 1 OK
+CELL cell8 Left selected midpoint [-10.0, 0.0] expected 2 seen 2 OK
+CELL cell8 Left second midpoint [-10.0, 0.0] expected 2 seen 2 OK
+cell8 10882 quit 0 pgrep absent
+cell9 Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "20 x 14 x 20 mm, volume 5600 mm3" 1083,256 217x38 #18f static_text "area 1920 mm2, centre (0, 0, 10)" 1083,324 217x19
+CELL cell9 Bottom selected midpoint [0.0, -7.0] expected 5 seen 5 OK
+CELL cell9 Bottom second midpoint [0.0, -7.0] expected 5 seen 5 OK
+CELL cell9 Right selected midpoint [10.0, 0.0] expected 2 seen 2 OK
+CELL cell9 Right second midpoint [10.0, 0.0] expected 2 seen 2 OK
+CELL cell9 Top selected midpoint [0.0, 7.0] expected 3 seen 3 OK
+CELL cell9 Top second midpoint [0.0, 7.0] expected 3 seen 3 OK
+CELL cell9 Left selected midpoint [-10.0, 0.0] expected 4 seen 4 OK
+CELL cell9 Left second midpoint [-10.0, 0.0] expected 4 seen 4 OK
+cell9 10999 quit 0 pgrep absent

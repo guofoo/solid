@@ -1,0 +1,19 @@
+
+running 1 test
+test seam::the_window_asks_the_engine_for_pick_meaning ... FAILED
+
+failures:
+
+---- seam::the_window_asks_the_engine_for_pick_meaning stdout ----
+
+thread 'seam::the_window_asks_the_engine_for_pick_meaning' (202794372) panicked at /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/seam-main/app/src/tests/seam.rs:339:5:
+use an engine or document pick query:
+app/src/refresh.rs:93: .ends
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    seam::the_window_asks_the_engine_for_pick_meaning
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 1.37s
+

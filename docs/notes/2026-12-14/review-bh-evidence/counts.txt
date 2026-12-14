@@ -1,0 +1,4 @@
+trial-single 10 10 receipt passed, 10 total passed, 48 s [6, 5, 5, 4, 5, 5, 4, 5, 4, 5]
+trial-module 10 10 receipt passed, 530 total passed, 2918 s [225, 270, 276, 298, 281, 310, 311, 334, 300, 313]
+base-single 10 10 receipt passed, 10 total passed, 43 s [5, 4, 4, 4, 4, 4, 5, 4, 4, 5]
+base-module 10 10 receipt passed, 530 total passed, 2702 s [326, 368, 313, 252, 222, 224, 236, 232, 248, 281]

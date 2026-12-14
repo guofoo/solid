@@ -1,0 +1,8 @@
+saved 0 Extrude 1 edge (Arc 1 / top) [14.723717882471826, 4.0, -13.535587601481485]
+saved 1 edge at Extrude 1 top / Extrude 3 Circle 1 [97.99999999999976, 4.0, -1.8333098369349616e-15]
+saved 2 Extrude 1 edge (bottom / Arc 1) [14.723717882471826, -4.0, -13.535587601481485]
+saved 3 edge at Extrude 1 bottom / Extrude 3 Circle 1 [97.99999999999976, -4.0, -3.848608980593278e-15]
+reversed 0 Extrude 1 edge (bottom / Arc 1) [14.723717882471826, -4.0, -13.535587601481485]
+reversed 1 edge at Extrude 1 bottom / Extrude 3 Circle 1 [97.99999999999976, -4.0, -3.848608980593278e-15]
+reversed 2 Extrude 1 edge (Arc 1 / top) [14.723717882471826, 4.0, -13.535587601481485]
+reversed 3 edge at Extrude 1 top / Extrude 3 Circle 1 [97.99999999999976, 4.0, -1.8333098369349616e-15]

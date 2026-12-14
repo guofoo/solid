@@ -1,0 +1,15 @@
+--- a/crates/engine/src/exact/finish_width.rs
++++ b/crates/engine/src/exact/finish_width.rs
+@@ -279,10 +279,9 @@
+                     // piece. A pick never gives its place to an edge another pick picked.
+                     let order = picks
+                         .and_then(|picks| {
+-                            picks.iter().position(|p| p.edge == i).map(|n| (n, 0))
+-                                .or_else(|| picks.iter().enumerate().find_map(|(n, p)| {
++                            picks.iter().enumerate().find_map(|(n, p)| {
+                                     p.run.iter().find(|r| r.0 == i).map(|r| (n, r.1))
+-                                }))
++                                })
+                                 .or_else(|| picks.iter().position(piece_of).map(|n| (n, 0)))
+                         })
+                         .unwrap_or((usize::MAX, usize::MAX));

@@ -1,0 +1,20 @@
+--- a/app/src/dimensions.rs
++++ b/app/src/dimensions.rs
+@@ -251,7 +251,7 @@
+             [Pick::Curve(c)] => format!("Selected {}. Press Delete to remove it", self.doc.sketch_curve_name(e.id, *c).unwrap()),
+             [Pick::Point(p)] => format!("Selected {}", sk.point_name(*p)),
+             [Pick::Datum(datum)] => format!("Selected {}", datum.name()),
+-            [Pick::Label(k)] => self.display_geometry(e.id).and_then(|g| lookup(&g.constraints, *k))
++            [Pick::Label(k)] => self.doc.sketch_geometry(e.id).and_then(|g| lookup(&g.constraints, *k))
+                 .and_then(|c| self.shown_constraint_label(e.id, *k, c))
+                 .unwrap_or_else(|| self.doc.sketch_constraint_name(e.id, *k).unwrap()),
+             picks => format!("{} sketch items selected", picks.len()),
+@@ -705,7 +705,7 @@
+             _ => {
+                 let o = e
+                     .picked_outline(&self.doc)
+-                    .and_then(|key| self.shown_outline(id, key));
++                    .and_then(|key| self.doc.sketch_outline(id, key));
+                 sketch_ui::params(self.doc.item(id).unwrap(), o.as_ref())
+             }
+         };
