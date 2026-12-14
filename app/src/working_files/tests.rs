@@ -62,6 +62,28 @@ fn orphan(app: &mut App) {
     app.files.take().unwrap().finish(false, true);
     settle_recent();
 }
+/// approx1 (N-303): a window with working files kept under `root`, for the route by which a
+/// document comes back from its recovery copy.
+pub(crate) fn window_with_working_files(root: &Path) -> (Cx, App) {
+    start(root)
+}
+/// The window lost with its last change in a recovery copy and never saved.
+pub(crate) fn lost_unsaved(cx: &mut Cx, app: &mut App) {
+    tick(cx, app);
+    orphan(app);
+}
+/// A fresh window offered the copy, and the copy taken (Recover).
+pub(crate) fn recover_offered(cx: &mut Cx, app: &mut App) {
+    app.scan_first_files();
+    until(cx, app, |a| !a.files.as_ref().unwrap().offers.is_empty());
+    assert!(app.command(cx, Command::Discard(Discard::Recover)));
+    wait_for_file(cx, app);
+}
+/// The working files let go at the end of a test.
+pub(crate) fn let_go(app: &mut App) {
+    orphan(app);
+}
+
 fn copies(root: &Path) -> Vec<PathBuf> {
     fs::read_dir(root.join("recovery"))
         .into_iter()

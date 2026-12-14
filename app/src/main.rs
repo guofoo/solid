@@ -52,6 +52,7 @@ mod mass_properties;
 mod measurement;
 use measurement::Tool;
 mod object_list;
+mod status_ground;
 mod tree_menu;
 mod feature_dimensions;
 mod parts;
@@ -84,6 +85,7 @@ mod picks;
 use state::selection;
 mod visit;
 mod file_commands;
+mod save_hand;
 mod commands;
 mod actions;
 #[cfg(test)]
@@ -128,6 +130,9 @@ pub struct App {
     #[rust]
     files: Option<working_files::Files>,
     #[rust] clean_close: bool,
+    /// The whole message and its pieces. Writing it invalidates the last width and hint.
+    #[rust] status_said: (String, Option<refresh::StatusPieces>),
+    #[rust] status_fitted: Option<(f64, Option<String>)>,
     #[rust] closing: Closing,
     #[rust] close_prompt: Option<close_prompt::ClosePrompt>,
     #[rust]
@@ -231,6 +236,7 @@ impl AppMain for App {
         crate::makepad_widgets::widgets_mod(vm);
         solid_viewport::script_mod(vm);
         object_list::script_mod(vm);
+        status_ground::script_mod(vm);
         tree_menu::script_mod(vm);
         layout::script_mod(vm)
     }
@@ -258,8 +264,11 @@ impl App {
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.cancel_question(cx, event) { return; }
         if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
+        // A Save click belongs to the active editor, including the inspector.
+        let save_press = (self.inspector.is_some() || self.s.confirm_discard.is_some() || self.s.section_face_pending())
+            && self.is_save_event(cx, event);
         if let Event::MouseDown(m)=event {
-            if self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
+            if !save_press && self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
                 && !self.ui.widget(cx,ids!(driving_row)).area().rect(cx).contains(m.abs) {
                 self.dismiss_dimension_inspector(cx);
             }
@@ -270,12 +279,12 @@ impl App {
             self.refresh_panels(cx);
             return;
         }
-        if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
+        if !save_press && (self.s.confirm_discard.is_some() || self.s.section_face_pending()) {
             if let Some(input) = self.input_interaction(cx, event) {
                 if !self.hold_input(deferred_input::After::Interaction(input)) && self.s.begin_interaction(input) {
                     self.sync_section(cx);
                     if input == Interaction::Escape && !cx.key_focus_takes_text() {
-                        self.status(cx, "Section face pick cancelled");
+                        self.view_answer(cx, "Section face pick cancelled");
                         return;
                     }
                 }
@@ -395,6 +404,8 @@ impl App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
+        // The bar's width is known once it is drawn, and changes with the window's.
+        if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
             self.focus_dimension_value(cx);
             self.replay_deferred_input(cx);

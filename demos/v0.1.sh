@@ -130,9 +130,6 @@ list_names() {
 
 . "$ROOT/demos/lib/measure.sh"
 
-status_text() {
-    rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9].*$/, ""); print; exit }'
-}
 
 # Presses a toolbar button (or a list row) by its name.
 press() {

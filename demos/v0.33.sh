@@ -139,6 +139,27 @@ def item(i, name, position=(0, 0, 0), **geometry):
 def sketch_from(saved):
     return next(i['sketch'] for i in saved['items'] if 'sketch' in i)
 
+# N-307. The pointer stays at the second corner. A layout change after
+# Save used to reissue the hover cue, erasing the receipt on the next draw.
+for tool, count in [('Line', 0), ('Path', 1)]:
+    with opened('save-' + tool) as w:
+        w.press('Sketch Front')
+        w.press(tool)
+        w.point(-22, 10)
+        w.point(22, 10)
+        w.expect('2 corners')
+        w.rc('key', 'c=KeyS', 'logo=1', 'wait=1')
+        saved = wait(lambda: json.loads(w.path.read_text()), lambda d: d['items'], 'the saved sketch')
+        assert len(sketch_from(saved)['curves']) == count, (tool, saved)
+        wait(w.ui, lambda tree: 'Saving ...' not in tree, 'the file worker reply')
+        w.frame('after-save-' + tool)
+        bar = [line for line in w.ui().splitlines() if 'static_text' in line and ' 11,' in line]
+        receipt = 'Saved ' + str(w.path)
+        expected = (receipt + '. The unfinished outline was not saved' if tool == 'Line'
+                    else 'Path added: 1 horizontal. ' + receipt)
+        assert any(expected in line for line in bar), (tool, expected, bar)
+        print('ok  Save with the pointer on the last corner of', tool, flush=True)
+
 # One press, four R8 corners. Then trim the inside piece of the circle and of the wall.
 with opened('fillet-trim-parallel') as w:
     w.press('Sketch Front')
@@ -256,6 +277,8 @@ with opened('boss-hole-mirror') as w:
     hole = next(i['hole'] for i in w.save()['items'] if 'hole' in i)
     assert abs(hole['at']['point'][0]) > 1 and abs(hole['at']['point'][2]) > 1
     w.frame('hole-at-the-click')
+    w.key('Escape')
+    w.expect('Hole tool closed. Click a part or sketch to select it.')
     w.key('Escape')
     w.expect('Nothing selected')
     w.press('Mirror')

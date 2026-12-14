@@ -165,7 +165,30 @@ impl State {
         ends
     }
 
+    /// A selection's words with the selected row's own notice or failure after them; the row's
+    /// words are kept apart ([`State::split_row`]) so that the bar can leave them out as a row's
+    /// piece (N-283, ruling 3: folded into the receipt, the fit had nothing to leave out).
+    fn with_row(&self, words: String, note: String) -> String {
+        let said = format!("{words}. {note}");
+        *self.receipt_row.borrow_mut() = Some(note);
+        said
+    }
+
+    /// A receipt made of a selection's words and its row's words ([`State::with_row`]), split
+    /// again: the receipt, and the row's piece. Any other text is a receipt alone. What
+    /// `with_row` kept is taken, so it splits one receipt only.
+    pub(crate) fn split_row(&self, text: &str) -> (String, Option<String>) {
+        match self.receipt_row.borrow_mut().take() {
+            Some(note) => match text.strip_suffix(note.as_str()).and_then(|t| t.strip_suffix(". ")) {
+                Some(receipt) if !receipt.is_empty() => (receipt.to_owned(), Some(note)),
+                _ => (text.to_owned(), None),
+            },
+            None => (text.to_owned(), None),
+        }
+    }
+
     pub(crate) fn gesture_status(&self) -> String {
+        *self.receipt_row.borrow_mut() = None;
         let value = self.inputs();
         let words = self.picked_status();
         let id = value.picks.last().map(|p| p.body).or_else(|| match value.rows() { [id] => Some(*id), _ => None });
@@ -182,7 +205,7 @@ impl State {
             if self.visit.is_none() && surface.is_none() && self.doc.is_hole_repeater(id) {
                 return note;
             }
-            return format!("{words}. {note}");
+            return self.with_row(words, note);
         }
         // A face or edge has its own name. Add a Hole row's count to a
         // surface gesture only when the build left a drill out.
@@ -193,7 +216,7 @@ impl State {
         match self.change_notice(id) {
             Some(note) => {
                 self.receipt_holds.set(crate::health::Holds { notice: Some(id), ..self.receipt_holds.get() });
-                format!("{words}. {note}")
+                self.with_row(words, note)
             }
             None => words,
         }

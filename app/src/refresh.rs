@@ -19,6 +19,78 @@ pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
     status
 }
 
+/// What closes a status from which a row's notice was left: the rows marked in the tree say it.
+pub(crate) const STATUS_MORE: &str = "There is more: select a marked row in the tree to read it";
+/// The most lines the bar ever takes, of everything together (N-283, ruling 3).
+pub(crate) const STATUS_LINES: usize = 3;
+/// What ends a status the bar cuts in its last step (N-283, ruling 3).
+pub(crate) const STATUS_CUT: &str = "…";
+/// The bar's spacing between its widgets (`Bar` in `layout.rs`).
+const BAR_SPACING: f64 = 4.;
+/// The status's sides beyond its text: its padding (3 and 3) and its ground's margin (1).
+const STATUS_SIDES: f64 = 7.;
+/// The hint's sides beyond its text: its padding (3 and 3, `layout.rs`).
+const HINT_SIDES: f64 = 6.;
+/// The least room the hint is shown in, about a word's; with less it takes none.
+const HINT_LEAST: f64 = 48.;
+
+/// A status as it was made, in its pieces (review AS, ruling 1): the receipt (a command's
+/// words, a prompt, a tip), then what rows of the tree say (a part's failure, a row's notice
+/// or count), then what a worker reported. Only the rows' pieces are ever left out of the bar.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct StatusPieces {
+    pub(crate) receipt: String,
+    pub(crate) rows: Vec<String>,
+    pub(crate) after: Vec<String>,
+}
+
+impl StatusPieces {
+    /// The status with these of its rows' pieces, closed by [`STATUS_MORE`] if any was left.
+    pub(crate) fn joined(&self, rows: usize) -> String {
+        let more = (rows < self.rows.len()).then_some(STATUS_MORE);
+        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(self.rows[..rows].iter().map(String::as_str))
+            .chain(self.after.iter().map(String::as_str)).chain(more).collect();
+        join_status(&pieces)
+    }
+}
+
+/// The rows' pieces of what the bar shows: the receipt, then the rows' pieces in order, each
+/// whole or not at all, while the bar stays within three lines; then the closing words if a
+/// piece was left out, counted in the three lines. A status not made of pieces is as said.
+/// What still takes more than three lines is cut by [`cap_status`].
+pub(crate) fn fit_status(said: &str, pieces: Option<&StatusPieces>, mut fits: impl FnMut(&str) -> bool) -> String {
+    let Some(pieces) = pieces else { return said.to_owned() };
+    if fits(said) { return said.to_owned(); }
+    let mut rows = 0;
+    while rows < pieces.rows.len() && fits(&pieces.joined(rows + 1)) { rows += 1; }
+    pieces.joined(rows)
+}
+
+/// The bar's last step (N-283, ruling 3), on what is about to be shown, whatever made it: a
+/// text that takes more than three lines is cut at the end of the last word with which it fits,
+/// and ends in "…". Its beginning is kept: a receipt's first words say what was done.
+pub(crate) fn cap_status(text: &str, mut fits: impl FnMut(&str) -> bool) -> String {
+    if fits(text) { return text.to_owned(); }
+    let cut = |end: usize| format!("{}{STATUS_CUT}", text[..end].trim_end_matches([',', ';', ':', '.', ' ']));
+    // The ends of words, in order; the longest cut that fits is found by halving.
+    let ends: Vec<usize> = text.char_indices().filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).collect();
+    let (mut fit, mut over) = (None, ends.len());
+    let mut low = 0;
+    while low < over {
+        let middle = (low + over) / 2;
+        if fits(&cut(ends[middle])) { fit = Some(middle); low = middle + 1; } else { over = middle; }
+    }
+    match fit {
+        Some(k) => cut(ends[k]),
+        // Not one word fits: as many letters as do.
+        None => {
+            let letters: Vec<usize> = text.char_indices().map(|(i, _)| i).skip(1).collect();
+            let k = letters.partition_point(|&end| fits(&cut(end)));
+            if k == 0 { STATUS_CUT.to_owned() } else { cut(letters[k - 1]) }
+        }
+    }
+}
+
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     let name = path.as_ref().and_then(|p| p.file_name())
@@ -62,7 +134,9 @@ impl App {
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
         let holds = self.s.receipt_holds.take();
-        let mut edit = EditStatus::new(revision, text.to_owned(), keep, holds);
+        let (answer, row) = self.s.split_row(text);
+        let mut edit = EditStatus::new(revision, answer, keep, holds);
+        edit.row = row;
         edit.visit = visit;
         let rows = self.s.marked_rows();
         edit.health = self.s.health(&rows, holds);
@@ -80,6 +154,7 @@ impl App {
                 *answer = text;
             } else {
                 edit.answer = text;
+                edit.row = None;
             }
             self.show_edit_status(cx);
         } else {
@@ -90,9 +165,11 @@ impl App {
     /// The receipt's words made again (a count that arrived after them, a hole's coordinates),
     /// what follows them kept.
     pub(crate) fn replace_receipt(&mut self, cx: &mut Cx, text: String) {
+        let (text, row) = self.s.split_row(&text);
         match self.edit_status.as_mut() {
             Some(edit) => {
                 edit.answer = text;
+                edit.row = row;
                 self.answer_written();
                 self.show_edit_status(cx);
             }
@@ -137,15 +214,19 @@ impl App {
     }
 
     /// The status written from its pieces, joined once.
-    fn show_edit_status(&mut self, cx: &mut Cx) {
+    pub(super) fn show_edit_status(&mut self, cx: &mut Cx) {
         let Some(edit) = self.edit_status.as_ref() else { return };
         let message = edit.message();
         // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
         if edit.holds.hint && !edit.follows() { self.s.delete_hint_shown = true; }
         #[cfg(test)]
-        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.notices.iter().map(String::as_str))
+        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.as_deref()).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        self.show_status(cx, &message);
+        let pieces = StatusPieces { receipt: edit.receipt(), rows: edit.row.iter().chain(&edit.health).chain(&edit.notices).cloned().collect(),
+            after: edit.events.clone() };
+        #[cfg(test)]
+        assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
+        self.show_status_keeping(cx, &message, Some(pieces));
     }
 
     /// The status made again from the state after a take or an edit: the health from the
@@ -156,9 +237,10 @@ impl App {
         #[cfg(test)]
         // The command's own words stay at the start (Delete's hint, said only while nothing
         // follows them, may go when the health comes).
+        // The status as said, whole (the bar may show it cut), starts with them (smalls2).
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision())
             .map(|e| join_status(&e.earlier.iter().chain([&e.answer]).collect::<Vec<_>>()))
-            .filter(|answer| !answer.is_empty() && self.ui.label(cx, ids!(status)).text().starts_with(answer));
+            .filter(|answer| !answer.is_empty() && self.status_text().starts_with(answer));
         let rows = self.s.marked_rows();
         let holds = self.edit_status.as_ref().map(|e| e.holds).unwrap_or_default();
         let notices = self.s.own_notice(&rows, holds);
@@ -181,30 +263,160 @@ impl App {
         if changed { self.show_edit_status(cx); }
         #[cfg(test)]
         if let Some(answer) = primary {
-            crate::tests::status::receipt(&answer, &self.ui.label(cx, ids!(status)).text());
+            crate::tests::status::receipt(&answer, &self.status_text());
         }
     }
 
     pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
+        self.show_status_keeping(cx, text, None);
+    }
+
+    pub(super) fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         self.pending_sketch_hint = None;
         let closing;
-        let text = match (&self.s.file, self.closing) {
+        let (text, pieces) = match (&self.s.file, self.closing) {
             (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
                 closing = self.held_close_notice(kind);
-                &closing
+                (closing.as_str(), None)
             }
-            (Some(file), _) => file.operation.message(),
-            (None, _) => text,
+            (Some(file), _) => (file.operation.message(), None),
+            (None, _) => (text, pieces),
         };
-        self.write_status(cx, text);
+        let text = text.to_owned();
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+        self.write_status_keeping(cx, &text, pieces);
     }
 
     pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
+        self.write_status_keeping(cx, text, None);
+    }
+
+    fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         #[cfg(test)]
         crate::tests::status::check(text);
-        self.ui.label(cx, ids!(status)).set_text(cx, text);
+        // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).
+        #[cfg(test)]
+        tests::bar_fit::check(self, cx, text, pieces.as_ref());
+        self.pick_hover.base = None;
+        self.status_said = (text.to_owned(), pieces);
+        self.status_fitted = None;
+        self.refit_bar(cx);
+    }
+
+    /// The status as said, whole: what the bar shows, before any cut to its three lines.
+    pub(crate) fn status_text(&self) -> String {
+        self.status_said.0.clone()
+    }
+
+    /// Fit from the whole message, the current hint and the bar's own width. The last
+    /// draw's two label widths depend on the previous answer, so neither is an input.
+    pub(crate) fn refit_bar(&mut self, cx: &mut Cx) {
+        let hint = self.ui.label(cx, ids!(hint));
+        let words = hint.visible().then(|| hint.text());
+        let bar = self.ui.view(cx, ids!(status_bar));
+        let mut share = bar.area().rect(cx).size.x - bar.borrow().map_or(0., |b| b.layout.padding.width());
+        if words.is_some() {
+            // Even at zero width the hint keeps its padding. The box's negative
+            // right margin gives back the spacing (layout.rs).
+            share += BAR_SPACING - HINT_SIDES;
+        } else if self.ui.widget(cx, ids!(sketch_status)).visible() {
+            // The sketch readout has its own place beside the box instead of a hint.
+            share = self.ui.view(cx, ids!(status_box)).area().rect(cx).size.x;
+        }
+        let key = (share, words);
+        if self.status_fitted.as_ref() == Some(&key) { return; }
+        let (said, pieces) = &self.status_said;
+        let (shown, lift, room) = self.fit_bar(cx, said, pieces.as_ref(), key.1.as_deref(), share);
+        self.status_fitted = Some(key);
+        let label = self.ui.label(cx, ids!(status));
+        if label.text() != shown { label.set_text(cx, &shown); }
+        self.lift_status(cx, lift);
+        let Some(room) = room else { return };
+        if let Some(mut inner) = hint.borrow_mut() {
+            // A hint given no room gives back the bar's spacing too.
+            let (width, margin) = if room > 0. { (Size::Fixed(room), 0.) } else { (Size::Fixed(0.), -BAR_SPACING) };
+            if inner.walk.width != width || inner.walk.margin.left != margin {
+                inner.walk.width = width;
+                inner.walk.margin.left = margin;
+                inner.redraw(cx);
+            }
+        };
+    }
+
+    /// The label's layout width is the box less the ground's one-point margin.
+    /// Only after fitting the status can we offer the hint what remains (N-283).
+    fn fit_bar(&self, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, hint: Option<&str>, share: f64)
+        -> (String, f64, Option<f64>)
+    {
+        let width = share - 1.;
+        let shown = self.bar_shows(cx, said, pieces, width);
+        let lift = self.status_lift(cx, &shown, width);
+        let room = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &shown, hint, share) });
+        (shown, lift, room)
+    }
+
+    /// The hint's width on a bar line of `share` points that the status's box and the hint
+    /// divide (with the bar's spacing between them), the status saying `shown`: what the status
+    /// leaves, at most the hint's own width, or 0 where that is under [`HINT_LEAST`]. None
+    /// where the line's width is not known (no window).
+    pub(crate) fn hint_room(&self, cx: &mut Cx, shown: &str, hint: &str, share: f64) -> Option<f64> {
+        if share <= BAR_SPACING { return None; }
+        let one_line = |label: LabelRef, text: &str, cx: &mut Cx| label.borrow().map(|inner|
+            inner.draw_text.layout(cx, 0., 0., None, false, Align::default(), text).size_in_lpxs.width as f64);
+        let status = one_line(self.ui.label(cx, ids!(status)), shown, cx)? + STATUS_SIDES;
+        let hint = one_line(self.ui.label(cx, ids!(hint)), hint, cx)?;
+        let left = share - BAR_SPACING - status;
+        Some(if left < HINT_LEAST { 0. } else { left.min(hint.ceil() + 1. + HINT_SIDES) })
+    }
+
+    /// A status of more lines than one grows upward out of the bar's one-line box, over the
+    /// bottom of the view, its last line where the one line is (N-272): the ground is raised by
+    /// the height the further lines take. The box, the bar and the view keep their places.
+    fn lift_status(&mut self, cx: &mut Cx, lift: f64) {
+        let ground = self.ui.widget(cx, ids!(status_ground));
+        if let Some(mut inner) = ground.borrow_mut::<crate::status_ground::StatusGround>() {
+            // Taller than its box, the ground is laid at the box's top (the bottom alignment
+            // that puts one line a point up does not reach past it): the point is given back.
+            let top = if lift > 0. { 1. - lift } else { 0. };
+            if inner.view.walk.margin.top != top {
+                inner.view.walk.margin.top = top;
+                inner.view.redraw(cx);
+            }
+        };
+    }
+
+    /// How much higher than one line the bar's text of this status is, at this width.
+    pub(crate) fn status_lift(&self, cx: &mut Cx, shown: &str, width: f64) -> f64 {
+        if width <= 0. { return 0.; }
+        let label = self.ui.label(cx, ids!(status));
+        let Some(inner) = label.borrow() else { return 0. };
+        let mut height = |text: &str| inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).size_in_lpxs.height as f64;
+        (height(shown) - height("Ready")).max(0.)
+    }
+
+    /// What the bar shows of a status at this width of its text, the one place the bar's text
+    /// is made: the rows' pieces fitted to three lines of the bar's own font ([`fit_status`]),
+    /// then the last step ([`cap_status`]); whole where the width is not known.
+    pub(crate) fn bar_shows(&self, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, width: f64) -> String {
+        let label = self.ui.label(cx, ids!(status));
+        let shown = match label.borrow() {
+            Some(inner) if width > 0. => {
+                let mut fits = |text: &str| inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES;
+                let fitted = fit_status(said, pieces, &mut fits);
+                cap_status(&fitted, &mut fits)
+            }
+            _ => said.to_owned(),
+        };
+        shown
+    }
+
+    /// How many lines the bar takes for this text at this width of its text.
+    #[cfg(test)]
+    pub(crate) fn bar_lines(&self, cx: &mut Cx, text: &str, width: f64) -> usize {
+        let label = self.ui.label(cx, ids!(status));
+        let inner = label.borrow().unwrap();
+        inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len()
     }
 
     /// Refresh after an edit, a selection change or a change of tool.
@@ -237,7 +449,7 @@ impl App {
 
     pub(crate) fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
         if let Some(previous) = self.s.take_stale_measurement() {
-            if self.ui.label(cx, ids!(status)).text() == previous.status() {
+            if self.status_text() == previous.status() {
                 self.status(cx, &self.s.measurement.status());
             }
         }
@@ -587,6 +799,12 @@ impl App {
             let edges = (!heading && !sketching).then(|| self.s.doc.finish_edges(item.id)).flatten();
             let editing = self.s.edge_edit.as_ref().is_some_and(|e| e.id == item.id);
             self.ui.widget(cx, ids!(edges_row)).set_visible(cx, edges.is_some());
+            // Read on the body the finish is made on: the edge picked, and the run it covers.
+            let said = edges.as_ref().filter(|_| !editing)
+                .map(|e| e.stored_words(self.s.history.row(e.input).and_then(|r| r.mesh.as_deref()), self.s.finish_run(item.id)))
+                .filter(|said| edges.as_ref().is_some_and(|e| *said != e.stored_count()));
+            self.ui.widget(cx, ids!(edges_said)).set_visible(cx, said.is_some());
+            if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
             if let Some(edges) = &edges {
                 let count = self.s.edges_count_words().filter(|_| editing).unwrap_or_else(|| edges.stored_count());
                 self.ui.label(cx, ids!(edges_count)).set_text(cx, &count);
@@ -734,7 +952,7 @@ impl App {
                 density_source.set_text(cx, &format!("{}'s density. First body: {}", item.name, base.name));
             }
             if item.is_body() {
-                self.show_field(cx, ids!(density), Field::Density, show_number(item.density));
+                self.show_field(cx, ids!(density), Field::Density, crate::fields::field_number(item.density));
             }
             if !sketching && attached {
                 self.refresh_face_placement(cx,item.id);
@@ -827,4 +1045,4 @@ impl App {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

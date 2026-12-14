@@ -150,10 +150,6 @@ list_names() {
         END { print names }'
 }
 
-# The status bar: the text at the bottom left.
-status_text() {
-    rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
-}
 
 press() {
     answer=$(rc ui act q="role=button name=\"$1\"" press wait=1 2>&1)
@@ -404,7 +400,8 @@ expect_status "Circle: click the centre"
 view_click -236.4 117.5
 type_field "$SIZE_FIELD" 8
 key ReturnKey
-expect_status "Added closed outline"
+# A typed circle is held by the diameter typed (smalls2 D.3).
+expect_status "Outline added: 1 diameter dimension"
 expect "the sketch" "1 closed outline, area 50.265 mm2" outlines
 press Pick
 view_click -189.1 117.5
@@ -524,10 +521,8 @@ expect_status "2 corners. A click here places nothing: move the pointer farther 
 set -- $(vxy 100 0)
 QX=$(($1 + 30)); QY=$2
 rc mouse k=move x="$QX" y="$QY" wait=1 >/dev/null || fail "pointer move"
-# The status line sits at the foot of the window, whatever its height.
-any_status() {
-    rc ui find role=static_text | awk '/ 11,7[0-9][0-9] / { sub(/^[^"]*"/, ""); sub(/" 11,[0-9]+ .*$/, ""); print; exit }'
-}
+# The status line, wherever the window's height puts it.
+any_status() { status_text; }
 # Waits for a cue "Segment ..., 2 corners" (with what its end goes on, if anything) other than $1.
 segment_cue() {
     deadline=$(demo_deadline)

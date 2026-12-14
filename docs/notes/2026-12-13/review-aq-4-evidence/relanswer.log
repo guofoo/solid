@@ -1,0 +1,63 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/private/crates/model)
+warning: unused imports: `AtomicUsize` and `Ordering`
+ --> crates/model/tests/relanswer.rs:3:44
+  |
+3 | use std::{path::PathBuf,fs,sync::{atomic::{AtomicUsize,Ordering},mpsc},time::Duration};
+  |                                            ^^^^^^^^^^^ ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "relanswer") generated 1 warning (run `cargo fix --test "relanswer" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.69s
+     Running tests/relanswer.rs (target/release/build/solid-model/084df4378a633903/out/relanswer-084df4378a633903)
+
+running 1 test
+INPUT 0 old-rel-edge/rel-edge.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+points [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.9999999995]), (8, [-15.0, -7.9999999995]), (9, [-15.0, -4.9999999995]), (10, [-25.0, -4.9999999995])]
+VOLUME_OF None
+BOUNDS 0 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	0	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 1 new-rel-edge/rel-edge.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 1 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-20.0) Some(-5.0)
+RESULT	1	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 2 old-refmove/refmove.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 2 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	2	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 3 new-refmove/refmove.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 3 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	3	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+test inspect ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+

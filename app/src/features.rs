@@ -414,7 +414,7 @@ impl State {
         let Some(Kind::Revolve { sketch, angle, .. }) = self.doc.item(tool).map(|i| &i.kind) else { return format!("Created {result_name}") };
         let axis = self.doc.revolve_axis(tool).map(|axis| self.doc.revolve_axis_name(*sketch, axis)).unwrap_or_default();
         let made = if self.doc.item(result).is_some_and(|i| matches!(i.kind, Kind::Combine { mode: CombineMode::Cut, .. })) { "cuts" } else { "adds" };
-        format!("{result_name} {made} {} degrees about {axis}. Change Angle or Axis on the right", show_number(*angle))
+        format!("{result_name} {made} {} degrees about {axis}. Change Angle or Axis on the right", crate::fields::field_number(*angle))
     }
 
     fn extrusion_height_note(&self, result: ItemId, tool: ItemId) -> String {
@@ -422,7 +422,7 @@ impl State {
         let settings = self.doc.extrusion_settings(result).unwrap();
         if settings.mode == CombineMode::Cut {
             return format!("{result_name} is Blind at {} mm. Change End or Depth on the right",
-                show_number(settings.height.abs()));
+                crate::fields::field_number(settings.height.abs()));
         }
         let name = &self.doc.item(tool).unwrap().name;
         format!("{result_name} made from {name}. Change Depth on the right")

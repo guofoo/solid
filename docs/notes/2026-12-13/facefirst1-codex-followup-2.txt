@@ -1,0 +1,32 @@
+Review AW (a fresh Opus engineer) read `f82651be` and it is **clean by N-101**: the finding
+replayed on a hidden window with equal files and the hand volume, both commits put back
+out (117 cells, then all 855), a dozen side steps, the tools beside it equal to the tag.
+Its report: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/review-aw-facefirst1.md .
+Decision N-300 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md rules its three other
+findings. Two are yours, small, on the same branch, before I merge:
+
+1. **`git merge main`.** `main` holds v0.34.4 as tagged today. In `CHANGELOG.md` your piece
+   goes under a heading `## v0.34.5 (in work, untagged)` placed above
+   `## v0.34.4: repairs (2026-12-13)`, and **v0.34.4's entry is left exactly as `main` has
+   it**, its line on Sketch on Face among what was found by hand included: it is the record
+   of a tagged release. In `README.md` take `main`'s status line whole and keep only your
+   change to the tour, if it still applies.
+
+2. **The cue.** "Click a flat face of a part of its own or a plane to start a sketch." can
+   be read two ways, and "of a part of its own" is the refusal's reason, not what a
+   designer needs to hear first. Ruled: the cue is
+
+       Click a flat face or a plane to start a sketch on it.
+
+   The refusal keeps its words ("To sketch on a face, pick a flat face of a part of its
+   own"); nothing is appended to it. Change the string, the table's `CUE`, and any other
+   place that records the words (the changelog's piece, the README, a demo's expected
+   words, the status probe's): list each.
+
+Nothing else changes. Runs, four threads: the table and `commands::picking::`; the demos
+that press Sketch on Face (your thirteen), since the merge brings nothing but documents
+and the cue is one string; not the whole crate again.
+
+Hand back, at most 150 words: the merge and how the changelog and README were resolved;
+every place the cue's words changed; the runs with counts; the head; the tree clean and
+nothing of yours running. Commit on `facefirst1`. The same rules as before.

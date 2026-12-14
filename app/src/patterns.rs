@@ -742,14 +742,22 @@ impl State {
         // The door (N-171, 2; N-176, 2): a Fillet's or a Chamfer's is Return in Edges; a
         // sketch's, Replace Reference on its line with the same edge. Each keeps the edge as it
         // is now, and the row is plain after it. A split edge's: the piece to follow, clicked
-        // (the nearer, to keep it as it is now).
-        let door = match item.kind {
-            Kind::Fillet { .. } | Kind::Chamfer { .. } => ". Open Edges and press Return to keep it as it is now",
-            Kind::Sketch(_) if words.elsewhere + words.gone == 0 => ". Edit Sketch, click its line, press Replace Reference and click the piece it should follow",
-            Kind::Sketch(_) => ". Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
-            _ => "",
+        // (the nearer, to keep it as it is now). A sketch with both (N-316, review AL's
+        // eleventh read, finding 4): each sentence is followed by its own door, the sentences
+        // of one door together (each in its order) so that each door is said once.
+        const SAME: &str = "Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now";
+        const PIECE: &str = "Edit Sketch, click its line, press Replace Reference and click the piece it should follow";
+        let text = match item.kind {
+            Kind::Fillet { .. } | Kind::Chamfer { .. } => format!("{}. Open Edges and press Return to keep it as it is now", words.text()),
+            Kind::Sketch(_) => {
+                let of = |split: bool| words.sentences.iter().zip(&words.splits).filter(|(_, s)| **s == split)
+                    .map(|(w, _)| w.as_str()).collect::<Vec<_>>();
+                [(of(false), SAME), (of(true), PIECE)].into_iter().filter(|(said, _)| !said.is_empty())
+                    .map(|(said, door)| format!("{}. {door}", said.join(". "))).collect::<Vec<_>>().join(". ")
+            }
+            _ => words.text(),
         };
-        Some((kind, words.text() + door))
+        Some((kind, text))
     }
 
     /// The row's suffix and the words for its panel and the status ([`State::counted`]).
@@ -1063,11 +1071,14 @@ impl State {
                         // In the terms the person set: the copies of the row the count they typed
                         // makes (one fewer than the count, which counts the original), whatever
                         // the row drills at each copy; a mirror makes one (review I2, finding 10).
-                        let repeats = match &feature.kind {
-                            Kind::Pattern { pattern, .. } if pattern.count() > 2 => format!("{} times", pattern.count() - 1),
-                            _ => "once".into(),
+                        // Said as copies, so the number is not read as the panel's Count beside
+                        // the holes' count ("repeated 2 times ... 3 of 3 holes cut", smalls2 D.2).
+                        let copies = match &feature.kind {
+                            Kind::Pattern { pattern, .. } => pattern.count().saturating_sub(1).max(1),
+                            _ => 1,
                         };
-                        message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);
+                        let copies = if copies == 1 { "1 copy".to_owned() } else { format!("{copies} copies") };
+                        message = format!("{}: {copies} of {source}. Tick Whole body to copy the part", feature.name);
                     }
                 }
                 if self.doc.is_hole_repeater(id) {
@@ -1195,7 +1206,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
                         Err(error) => return error.explain(text, || "Offset must be a finite number".into()),
                     };
                     offset = value;
-                    format!("Offset {} mm", show_number(offset))
+                    format!("Offset {} mm", crate::fields::field_number(offset))
                 }
                 _ => return "Unknown feature field".into(),
             };
@@ -1240,21 +1251,21 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
             let value = read_value(text, Quantity::Length).map_err(|error| error.explain(text, || message.into()))?;
             if value == 0. { return Err(message.into()); }
             *spacing = value;
-            format!("Spacing {} mm", show_number(*spacing))
+            format!("Spacing {} mm", crate::fields::field_number(*spacing))
         }
         (Circular { center, .. }, 1..=3) => {
             let coordinate = &mut center[index - 1];
             let label = CENTRE[index - 1];
             *coordinate = read_value(text, Quantity::Length)
                 .map_err(|error| error.explain(text, || format!("{label} must be a finite number")))?;
-            format!("{label} {} mm", show_number(*coordinate))
+            format!("{label} {} mm", crate::fields::field_number(*coordinate))
         }
         (Circular { angle, .. }, 4) | (CircularPick { angle, .. }, 1) => {
             let message = "Angle must be greater than zero and at most 360 degrees";
             let value = read_value(text, Quantity::Angle).map_err(|error| error.explain(text, || message.into()))?;
             if !(0. < value && value <= SWEEP) { return Err(message.into()); }
             *angle = value;
-            format!("Angle {} degrees", show_number(*angle))
+            format!("Angle {} degrees", crate::fields::field_number(*angle))
         }
         (Linear { count, .. } | LinearEdge { count, .. } | LinearCylinder { count, .. } | LinearGrid { count, .. } | CircularPick { count, .. }, 2)
         | (Circular { count, .. }, 5)

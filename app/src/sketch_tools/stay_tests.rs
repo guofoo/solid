@@ -27,8 +27,8 @@ pub(super) fn viewport(cx: &mut Cx, app: &mut App, action: ViewportAction) {
     app.handle_actions(cx, &actions);
 }
 
-pub(super) fn status(cx: &Cx, app: &App) -> String {
-    app.ui.label(cx, ids!(status)).text()
+pub(super) fn status(_cx: &Cx, app: &App) -> String {
+    app.status_text()
 }
 
 pub(super) fn hover_as(cx: &mut Cx, app: &mut App, at: P2, snap: Snap) -> String {

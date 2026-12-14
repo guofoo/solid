@@ -4,6 +4,251 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**The status bar uses the room it has**
+
+A long file path after Save or a long name after a rename can use all three lines
+straight away. You no longer have to widen the window and narrow it again to see
+which pattern copies missed the part. The tool hint takes the space left on a
+single line. In Edges, moving the pointer off the part brings back the same row
+notices, with “There is more” if a notice had to be left out.
+
+A receipt longer than three lines (a Measure result, a very long name) still ends in an
+ellipsis on the third line. In a sketch, where the bar's readout stands in the hint's
+place, the bar is not yet right in a narrow window: at 640 wide, after Finish Sketch, the
+readout takes the whole line and is itself cut, and the status ("Sketch 1: 1 closed
+outline. Extrude makes a body from it") is not shown; at 900 the status is squeezed into
+two lines. It was so before this repair too; it is listed, not repaired (review AZ).
+
+**Saving with a tool in hand**
+
+You can save partway through a Linear Pattern or a change to a Fillet's edges and
+carry on where you left off. The status bar tells you what the file holds.
+
+1. When the document already has a path, Save keeps the tool, its picks, the form, open panels, the selection and the sketch.
+2. Save enters a typed value and reports it first. For invalid text it restores and names the previous value.
+3. Cmd-S and the Save button work alike, even with the caret in a field.
+4. Save writes to the current file. If you are dragging, release the mouse button and press Save again.
+5. Save names work still being made. When it finishes, the document shows a change and needs saving again.
+6. After “Saved”, the bar names any unfinished work left out of the file.
+7. A Line chain stays open. Save keeps a finished stretch of Path and reports “Path added” before “Saved”.
+
+**Still open**
+
+The sides of an unfinished Line chain stay out of the file. A Path with a complete
+segment ends on Save. Keeping a chain open with its sides in the file waits for the
+sketch changes after the platform update. A size typed before the first drawing click
+and a single Dimension pick still get no warning.
+
+The first Save of a new document and Save As put down the tool in hand before
+asking for a filename. Keeping the tool through that choice is still open.
+
+After drilling a hole and selecting its row, the Hole button does not show that
+the tool is still active. Escape closes the tool and says “Click a part or sketch
+to select it” even though the hole is already selected. A second Escape clears
+the selection.
+
+**Sketch on Face takes the face or plane clicked after its press** (decisions N-290, N-292,
+N-300, branch `facefirst1`)
+
+Press **Sketch on Face** and click a flat face or a reference plane to start drawing.
+You can still pick the face or plane first. If a click misses, try again or press Escape
+to keep your original selection.
+
+A fillet or chamfer typed too large for its face now shows the same answer whether you type
+it or open the saved file (`approx1`, decision N-303). Before, typing a radius just over the
+face's width (for example 5.5 mm on a 5 mm face) could show a rough body with "about" in
+its size and no error, while opening the saved file showed the fillet failed with its
+reason. Now both show the feature failed and left out, the rest of the part at its exact
+size (a feature after it still builds), and the sentence that says how wide the face is. The rule: once the exact build has given its final
+answer for a feature, a rough preview of that same feature is never shown in its place.
+What you see when building has stopped is the final answer for the document you have,
+however you got to it.
+
+What the check does not cover yet. It checks 16 ways of reaching a document (Open, typing,
+Undo, Redo, Roll Back, Suppress, Rebuild and Rebuild from the row's menu, Hide and Show,
+editing an earlier row, Recover, Reload after the file changed on disk, Delete then Undo, and
+typing while the last edit is still being built) on four versions of one part, one of them
+inside a Union, where the inner part's row and size are checked too. Four of those ways are
+checked on three more parts: a fillet far wider than its face, a shell thicker than its
+wall and a pattern whose copies meet. Eight more fillets and chamfers, each typed just
+over the width its failure names, were checked by Open and by typing only: none shows a
+rough preview of a refused feature. Three fillets and chamfers whose failure does not say
+how wide the face is (on the shaft and the cap) are not checked. Not checked at all: New,
+Recent files, Import STEP, adding a shape, a combine, a feature, a pattern, a sketch or a
+plane, Duplicate, Delete Part, Remove Feature, Edges and Take Away Lost, Use Pick, Select
+All and picking a part or a heading, dragging a value in the view, and editing a sketch or
+a hole. While an exact build is still running, the preview still reads "(approximate)"
+without saying why.
+
+**Known problems**
+
+These commands still need the selection first. If you see one of these messages,
+make the selection and press the command again.
+
+| Command | Message |
+| --- | --- |
+| Extrude | Select an unused sketch with a closed outline |
+| Edit Sketch | Select a sketch in the tree to edit it |
+| Union, Cut, Intersect | Select two or more bodies: the first one selected is the base |
+| Duplicate | Select something to duplicate |
+| Delete, Shift+Delete | Select something to delete |
+| Roll Back | Select one feature in the tree to roll back |
+| Remove Feature | Select one finishing feature |
+| Use Pick | Select a feature to repair |
+| Edges | Select one Fillet or Chamfer, then press Edges |
+
+Found by its review and not repaired (review AW, decision N-300): a click made while a
+part is still being rebuilt after an edit is refused with "The displayed part changed while
+solving the sketch. Pick it again", though no sketch was being solved; v0.34.4 says the
+same.
+
+**Sentences on the window that are cut off, and sentences that say the wrong thing**
+(decisions N-188, N-192, N-193, N-204, N-239, branch `smalls2`)
+
+- With a part's last row selected (Hole 1), Fillet's and Chamfer's panel says "Picked: Part 1",
+  the part Return rounds, not "Picked: Hole 1" (review AN of `smalls1`). Held by
+  `fillet_and_chamfer_act_at_once_only_on_picked_edges`, whose part cells fail without it.
+- A rename's receipt is the rename alone: "Renamed to Corner holes", without the row's full
+  count (N-175 (2)), by every exit of the Name field: Return (which still added "4 of 4 holes
+  cut"; review AS, 4), Tab and a click on another row, for a Hole, a Linear and a Circular
+  Pattern. Ended by a click on another row, the rename is made and its receipt written, and the
+  click's own "Selected ..." follows at once: the bar shows only that (listed below). Held by
+  `rename_exits` and a cell of the status table's notices (`rename_hole`).
+- A repeat's receipt counts copies: "Linear Pattern 1: 2 copies of Hole 1. ... 3 of 3 holes cut"
+  with Count 3, and "5 copies" for a Circular Pattern of 6, in place of "repeated 2 times" (and
+  "1 copy of" in place of "repeated once"). The changed expectations: `patterns::tests` (eight
+  lines), `source_timing`, and `demos/v0.11.sh` (two lines).
+- A typed circle's receipt says the diameter it made, in one form wherever it is drawn:
+  "Outline added: 1 coincident with the origin, 1 diameter dimension" at the origin, "Outline
+  added: 1 diameter dimension" on a face (was "Added closed outline"); a typed slot's width is
+  said the same way. A circle drawn by two clicks makes no dimension: it says "Added closed
+  outline", or, where a click snapped, the relation it made ("Outline added: 1 coincident with
+  the origin"). Changed expectations: `demo_tests` (the typed hole), `square_tests` (the typed
+  slot), and `demos/v0.3.sh` and `demos/v0.5.sh` (a typed circle).
+- Delete of a plane says "That is all of Part 1, and what other parts build on it" only where
+  another part the deletion takes builds on Part 1 (a sketch on its face, a plane on its face);
+  two parts sketched on one plane, each on its own, are each "all of" with no such clause
+  (review AS, 5: by-hand 13's twins). Held by cells for each route, with and without the
+  dependence, and the twins.
+- The first hover's Select Other tip is its own sentence after a prompt with no full stop
+  ("... or choose X, Y or Z. The right button offers ...").
+- A projected edge clicked in a sketch is named as the sketch names it ("Selected Line 5. Press
+  Delete to remove it"), not "Selected centreline".
+- Every sentence about a field's value, accepted or refused, says the number as the field
+  shows it, by the field's own function: "Depth 19.9996 mm", not "Depth 20 mm", and "Radius
+  cannot be "-1"; it stays 12.34567", not "12.346" (review AS, 6). The same for planes,
+  patterns, finishes, a hole's place, the section offset and Revolve's and a Cut's notes; the
+  Density field shows its number so too. Held by a cell generated from the panel's own list of
+  number fields, for a row of every kind and a shape of every kind (`field_numbers`). Changed
+  expectation: `demos/v0.1.1-checks.sh` ("Radius 12.34567 mm"). Measurements, which no field
+  shows, keep three decimals.
+- A row's panel shows its sentences whole: the note under the selection grows with its lines
+  (it showed two). A tree caption longer than its row ends with an ellipsis on its one line
+  ("Linear Pattern 1 (3 of..."), where it was cut inside a word with no sign; the row's panel
+  carries the whole name and its notice. Known, listed and not repaired: a name longer than the
+  tree is wide hides its row's mark ("(failed)", "(4 of 9 holes cut)") behind its own "…", so
+  the bar's closing words can point at a mark that cannot be seen; the panel says both.
+  The status bar takes three lines at most, of everything it says (N-283). It says the receipt
+  first; then rows' notices, each whole or not at all, as many as fit in the three lines; then
+  the closing words, "There is more: select a marked row in the tree to read it", if a notice
+  was left out. The closing words are counted within the three lines. A row's notice is a
+  notice like the others when its row is the one selected: "Selected Sketch 4" is the receipt,
+  and Sketch 4's notice comes after it, whole or not at all. Where even the receipt (or a
+  prompt, a tip, a refusal) takes more than three lines, its beginning is kept and it is cut at
+  the end of the last word that fits, ending in "…": a rename of 300 words shows the first three
+  lines of "Renamed to ..." ending in "…" on the bar, and the name's field holds all of it; so
+  can a prompt in a narrow window (Fillet's tip over an edge of a body with a hundred-letter name, at
+  640 wide). The cut between notices is made between the pieces before they are joined, never at
+  a full stop of the joined text ("West wing. Inner holes beyond mounting slots" is one name;
+  review AS, 1). The fit is computed from the bar's own font: every status a test writes is
+  read at the bar's width in a window 1320 x 900 and in one 640 wide, so the status tables'
+  cells hold it; and a table (`every_kind_of_status_takes_at_most_three_lines_at_every_width`)
+  gives a receipt, a prompt, a hover's tip, a selected row with its notice, a receipt with
+  rows' notices and a worker's report, each longer than three lines, at 640, 900 and 1320.
+  The hint at the bar's right takes what the status leaves of the bar's line and is cut there
+  with "…", or is not shown where less than a word's room is left; it never takes width from
+  the status, at one line or at three (at 900 x 700 a receipt naming a long body went off the
+  window behind a long hint; review AS's second read, 2). Cells in `bar_fit` (the reviewer's
+  637 characters at 900 wide; Sketch 4 of the reversed bracket and the Linear Pattern after
+  Count 9, at 900 wide by the selection's own path; the hint at three widths; a caption of
+  forty letters ending with the drawn ellipsis; the panel sentence `seed1` brings). Nothing
+  else moves: for a status of one line the bar is as tall as the tag's, whether or not the hint
+  shows (v0.9's Measure hides it), its ink is on the tag's rows (795 to 804 at 1320 x 820, 675
+  to 684 at 900 x 700; it had moved 3 points up), and the status starts where it did; the
+  panel's note keeps at least its two lines' height and grows for a
+  third (Count had moved up 17 points). The panel's readouts keep their fixed height and scroll
+  (review E, S6): a long failure there is read by scrolling. A notice's last sentence in the
+  panel ends with its stop ("... count or plane."). The demo scripts read the status by what
+  it is (`status_text` in `demos/lib/gate.sh`, the label named `status`), not at a fixed point.
+- The view does not move when a sentence arrives (N-272). The bar keeps the height of one line
+  whatever the status says, and the view keeps its rectangle, its camera and its picks. A
+  status of two or three lines grows upward from the bar: its lines above the bar's own line
+  cover the bottom edge of the view, on the bar's opaque ground, until the next status. They
+  are paint only, and the view under them still answers: a pointer move there names what is
+  under it, and a click there picks it. Before this, a hover tip of two lines made the view 17
+  points shorter and fitted it again, so v0.20's click took the side face for the rim edge,
+  and v0.24's closing click snapped to the part. The step `v034-status-over-view` of v0.34's
+  demo holds it: one, two and three lines give the same view and the same two picks; three
+  moves under a tip give the same words; a click under it picks the edge.
+- Known, listed and not repaired: no least size of window is set. The platform offers none on
+  this machine (its macOS backend has no least size; the platform is not edited): the app
+  takes 1 x 1, where the bar is off the window.
+- After Return in Edges, a fillet that fails with a pick lost says its failure once: "Fillet 1
+  now has 2 edges, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its
+  ends. The saved pick needs a replacement. Undo takes the edit back". It said it twice, the
+  row's own failure added after the receipt that had said it (by-hand 15, N-290; part
+  `s9-lostplus4`: Edges on Fillet 1, the piece taken away, Return, added back, Return). Held by
+  `a_failed_edges_receipt_says_the_rows_failure_once`, on the whole bar. Only what the receipt
+  said is left out (N-301): the rest of the part's sentence stays, once, as on the tag: "...
+  Undo takes the edit back. Showing Mirror 1" at both Returns; with a row added after the
+  Fillet, "Every other feature of Part 1 is built" (a Mirror of its whole body) or "Fillet 1 and
+  Chamfer 1 failed. Showing Mirror 1" (a Chamfer that fails on its own), in
+  `a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence`. No row added to that part
+  waits behind the failure, so the count of what waits ("1 feature waits for Fillet 1", the
+  row named where the receipt said its failure) has no cell, except one: Edges refused on a
+  Fillet whose input did not build (Box 1 intersected with a Cylinder 1000 mm away) ends with
+  what waits: "Intersect 1 did not build, so Fillet 1 has no body to stand on ... Escape keeps
+  Fillet 1 as it was. 1 feature waits for Intersect 1", as the window says it (changed
+  expectation in `edges_stands_on_the_body_the_build_gives_the_feature`, whose part is now
+  built by the window's round of builds; review AS's fourth look, 3).
+- Known, not repaired (review AS's third read, N-301):
+  - At 640, Box 1 renamed to 300 words: the bar's three lines are painted over Roll Back and
+    part of the Y field, and a click there goes through the words to the field (accepted,
+    N-277).
+  - A part reopened (`near.solid`) and its failed Fillet 1 selected at once: the bar keeps
+    "beside an edge" after the panel names Line 2, until the row is selected again.
+  - A rename ended by a click on another row is made, and the bar says only "Selected Box 2"
+    (Box 1 renamed, Box 2 clicked in the tree); v0.34.4's build says the same, word for word.
+  - No smallest size is set for the window (below).
+- A fillet or chamfer that fails names the edge the narrow face is beside, as the Edges panel
+  names it, from the body the finish is made on: "... is 5 mm wide beside this edge, Extrude 1
+  edge (Line 2 / top)" where that edge was picked, and "... beside Extrude 1 edge (Line 2 /
+  top), which this fillet runs on to from the edge picked" where the fillet reached it by
+  running on round the tangent loop (the link picked on its near edge, r5.5 and r11; finding
+  6; the second failing part of `s7-threefail` the same). The engine's build error carries
+  the edge's lasting name; nothing under `vendor/` changed. The panel's "1 edge" has a line
+  under it: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the
+  edges tangent to it: 4 edges in all". The count comes with the build's answer for the row,
+  as "4 of 6 holes cut" does (the exact build reports the edges picked and the edges the
+  finish takes, `Mesh::finish_runs`), so the line is the same whether the part builds (r4) or
+  fails (r11); Chamfer the same. Held by `fillet_runs_on` (r4 builds, 19598.262 as by hand,
+  and its run of 4; r5.5 and r11 on each edge, word for word, built from a saved part) and a
+  cell in `bar_fit` on the label the window shows. "This edge" is said also where the narrow
+  face is beside another piece of the picked edge's curve, and in a finish of every edge; in
+  both the edge named and the width are the strip's own edge's, so only that phrase can differ.
+- Repaired in this version by `approx1` (above): the link at r5.5 showed two things by two
+  paths (typed in the panel from r4, an approximate body of about 19000 mm3 and no failure;
+  saved and reopened, a failed fillet over 20318.584 mm3). Both paths now show the failed
+  fillet over 20318.584 mm3.
+- Left: a typed angle shown as its supplement. From the second side on, the Line tool stores the
+  corner angle to the side before (89°) where 91 was typed from the horizontal (part
+  `s3-typed-angle`; also 33.69 as 213.69°, -60 as 300°). Dimension numbers that do not follow
+  line numbers: listed, not asked.
+- Left: rolled back between a Hole and its pattern, Sketch on Face on the Hole's body is not
+  refused early, because a later refusal is not certain there: the face sketch's Separate body
+  makes an Extrude that is accepted (a separate extrusion takes no stock). Extrude Cut from that
+  sketch is still refused only when it is pressed, and the sketch stays to be deleted by hand.
+
 **A sketch says when the edge its line stands on has changed** (`refsay1`, stage 2, decision
 N-294)
 
@@ -16,12 +261,21 @@ N-294)
   click the same edge to keep it as it is now”, where Extrude 5 goes from 11700 to 18000
   mm³. Before, nothing was said.
 - A sketch's line on an edge picked whole that has split now says so, on a face or on a free
-  plane. The line still follows the piece nearer where it was, as before; the row's caption
-  is “edge split” and its words are “The edge … has split; the line follows the piece nearer
-  where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the
-  piece it should follow”. On a 100 mm edge split by a circle moved onto it at x 10, the
-  line follows the 55 mm piece and the 3 mm extrusion on it goes from 3600 to 1980 mm³.
-  Before, nothing was said.
+  plane, where the line follows the piece nearer where it was (as before) because nothing
+  else tells the pieces apart. The row's caption is “edge split” and its words are “The edge …
+  has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click
+  its line, press Replace Reference and click the piece it should follow”. On a 100 mm edge
+  split by a circle moved onto it at x 10, the line follows the 55 mm piece and the 3 mm
+  extrusion on it goes from 3600 to 1980 mm³. Before, nothing was said. Where another
+  reference of the sketch holds the other piece by its ends, the line takes the piece left
+  and nothing is said (below).
+- A sketch with one line whose edge got longer and another whose edge split says both, each
+  sentence followed by its own door: “… the edge is 100 mm now. Edit Sketch, click its line,
+  press Replace Reference and click the same edge to keep it as it is now. The edge … has
+  split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its
+  line, press Replace Reference and click the piece it should follow” (review AL's eleventh
+  read: before, only “click the same edge” was said, though the split edge no longer exists
+  whole).
 - A Hole whose edge is gone says “… is gone. Pick two edges again.”, as every other row says
   it, no longer “is missing from the part”.
 - The copy a Mirror makes is “the copy of Mirror 1”, with no number, in a face's words, a
@@ -43,11 +297,65 @@ N-294)
   say nothing when the edge gets longer, on purpose: they read the edge's line, not its
   ends, and no number they drive moves (the bores and the copy stand where they stood). The
   table asserts where they stand, so the day one moves it fails.
+- A whole edge that split, whose other piece another reference of the same sketch holds by
+  its ends, says nothing when the pieces move (review AL's eleventh read, `pp-true-1`): the
+  whole edge picked and split at x 30 says “has split …, 75 mm now”; a dimension on the other
+  15 mm piece clears the notice; the cut moved to x −30, the line takes the only piece left,
+  and Extrude 3 goes from 2700 to 540 mm³ (75 to 15 mm of line) without a word. The same on
+  a face and on a free plane with the 35 mm piece dimensioned and the circle moved to x −10,
+  1980 to 1260 mm³. The geometry is as before; what it should say changes the one rule's
+  answer, which is stage 3. Three lines of `refsay/cells.txt` hold it.
 - Still to come (stage 3): a piece cut in two again says “has changed its ends”, not that it
   has split; a click on a piece of it adds where it should take the lost pick's place; and
   two pieces of one edge read alike in a receipt.
 
-## v0.34.4 (in work, untagged)
+**Still open** (each as review AL's eleventh and twelfth reads found it, and the same on v0.34.4)
+
+- A Hole whose edge is gone says both “Pick two edges again” and “Press Use Pick, then click
+  the new flat face”; Use Pick there, and a click on the same top face, replaces both
+  distances with a fixed centre (X and Y): the centre and the volume are right (78963.274
+  mm³), but the edges' ties are gone, the 20 mm one that still held as well. Undo brings both
+  back. To keep two edge distances, choose From two edges and pick both edges again: the
+  controls alone keep no tie.
+- A sketch's area in Properties can be the area of the pose in the file for a moment after
+  its row is selected, where the part has since moved an edge the sketch follows: 540 mm²
+  where the 100 by 12 outline is 1200, and 1200 where a 55 by 12 one is 660. It corrects
+  itself with no click, and the body built is right. In repair (`areawait1`, decision N-322).
+- A sketch whose two notices do not fit the bar's three lines, selected as the only marked
+  row, has "There is more: select a marked row in the tree to read it" on the bar while that
+  row is the one selected. Properties has both notices whole.
+- Twenty panels say a repair's instruction twice: a failed Fillet, Chamfer, Hole or Circular
+  Pattern in each of shorter, split whole, a piece cut again, merged again and gone says
+  “Press Use Pick …” under its name and again in the failure (the Fillet's and the
+  Chamfer's “Shift-click …” too). The failure's reason is said once.
+- “Click the same edge” where two edges project onto one line takes the one on top: in
+  `driven-0.solid` the line stored on the bottom front edge (“start / Line 1”) is stored on
+  the top one after the door (“Line 1 / end”), as the receipt says. The line, and Extrude 5
+  at 18000 mm³, stay as they are.
+
+## v0.34.4: repairs (2026-12-13)
+
+What the thirteenth and the fourteenth by-hand sessions found, and the close of a sketch
+chain taken off the window's thread. No new command. Each piece below was read and run on
+its branch by an engineer who did not write it before it merged (decision N-101). From the
+close's piece on, a read was judged for the merge on the owner's own line, no loss of work,
+no wrong part or number and no red test, and what else it found was ruled one by one as
+repaired or listed (decision N-284). The build was used by hand before its tag (the
+fifteenth by-hand session, decision N-290): what that found is the last list of the pieces
+below, and nothing in it is a step back from v0.34.3.
+
+The checks on `d236c6bb`, on 2026-12-13 from 08:32 to 12:52, at four threads beside the
+other work and not alone on the machine (decision N-290: a green run under load is a green
+run, and a red one is run again alone before it is believed): 2,752 tests passed and none
+failed (8 ignored; the three status modules, 72 tests, in 1 h 40 min and the rest in 1 h
+51 min; 7.5 hours of CPU where v0.34.3's suite took 13.6); 34 demo scripts, each judged by
+its exit status and its last line; the table of volumes (39 bodies as recorded); the
+solver comparison (870 passed, 4 ignored). The tag is on a later commit that differs from the
+checked one in documents only (this entry, the README, the roadmap, the decisions and the
+notes). **The release is built on Makepad `15cf31c3a`, the platform as it was before the
+owner's update of 2026-12-10: the tree does not build against the platform as it is
+today** (decision N-187). The port has had three rounds and its third review is running
+(decision N-292).
 
 **Closing a chain in a busy sketch**
 
@@ -621,6 +929,76 @@ two were the same byte for byte)
   a size”). No test holds this case.
 - Not repaired from the fourteenth session: a feature cannot be put between a Hole and the
   Pattern that repeats it, and a second Pattern of one Hole is refused (v0.34.3's list).
+
+**Known problems of the release as a whole** (beside those each piece above lists; v0.34.3's
+stand unless a piece above says it repaired one: the step back it listed first, a piece of
+a split edge clicked and both rounded, is repaired here)
+
+- **The release does not build against the platform as it was updated on 2026-12-10.** It
+  needs Makepad `15cf31c3a`. The port (`port1`) has had three rounds: the two files that
+  its second review found refused as damaged now open, and on the updated platform its
+  engineer's runs pass the 34 demos, the 39 volumes and the whole suite but for one
+  count of its own fixtures, repaired since. Its third review is running (decision
+  N-292). It still refuses to build three sketches that v0.34.3 extrudes: two slivers
+  0.0000002 mm and 0.000000015 mm wide, and one body of 500 mm³ whose outline passes
+  through a spike of 5e-10 mm, which only a hand-made file is known to hold. Not merged.
+- **Built or in work, and not in this release** (each is v0.34.5's):
+  - *A row's notice is cut* at the end of the status bar and after two lines in its
+    panel, and a caption too long for the tree is cut without a mark; a fillet that fails
+    on a tangent chain speaks of the edge that was picked; a row's failure is said twice
+    after Return in Edges (`smalls2`: built, its second review not clean, its fourth
+    round in work; decisions N-283, N-290).
+  - *Sketch on Face wants its button pressed again* after the face is clicked
+    (`facefirst1`: built, not yet reviewed; decisions N-290, N-292).
+  - *A reference to an edge that says nothing when the edge moves.* Seven kinds of
+    reference were built on one block and edited seven everyday ways, 49 cells, each
+    figure against one worked by hand (decision N-294): 36 say what happened, 6 are
+    silent and nothing they read moves (a Hole's edge distances, a pattern's direction or
+    axis), and **in 7 a number moves in silence**: a sketch on a free plane whose
+    projected edge got longer (1620 to 3600 mm³ in the table; 11700 to 18000 in a
+    reviewer's part), either kind of sketch whose edge, picked whole, split (3600 to
+    1980, the line following the nearer piece), and a Fillet, a Chamfer and both sketches
+    whose edge ends at a Loft's side face, which has no name to stand on (9.657 to
+    21.460; 22.5 to 50; 1620 to 3600). All are older than this release. The first two are
+    `refsay1`'s second stage, in work; the Loft's waits for names (`loftnames1`).
+  - *The third stage of the cheaper tests* was measured and not built: a memory of whole
+    builds could save 19 per cent of the status tables' CPU where a third was asked
+    (decision N-291).
+  - *A curve deleted and drawn again is a new curve* to everything that named the old one
+    (`redraw1`, decision N-155): not started.
+- **Waiting for the port, since they change what a sketch's close does on the solver the
+  port replaces** (decision N-293): the commit of a close makes what its cue announces
+  (`cue1`), a last side typed back onto the first corner closes the outline and names
+  every length it does not keep (`selfclose1`), two ends made Coincident close their
+  outline (`weld1`).
+- **Found on v0.34.2 by the review of the port, in code this release does not change**
+  (v0.34.3's list: a loose line shorter than the sketch's zero, a Coincident between a
+  line's own two ends, a refusal that names a relation whose removal does not help): they
+  stand.
+- **The thirteenth by-hand session's findings that no piece repairs** stand as v0.34.2's
+  and v0.34.3's entries list them ("Hole 1 repeated 2 times" beside a count of 3, an
+  angle typed 91 shown as 89, a dimension's number that does not follow its line's, a
+  circle's receipt without its diameter, Delete's words on Plane 1, Mirror wanting its
+  plane selected first). Its two that this release repairs: a seed switched off, and Arc
+  in a Line chain.
+
+**Architect's grade, given on 2026-12-13 at 12:52 on this release: 88 of 100** (90
+passes; decision N-046). The grades before it: 84 on v0.34.3, 81 on v0.34.2, 75 on v0.34.1,
+76 on v0.34, 83 on v0.33.5, 85 on v0.33.1, 78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 24 of 25 (the tester's mark, on `main` before the tag) | Two new parts were built in 35 minutes, and every claim of this entry that the session tried held: a close in a busy sketch says "Solving sketch" and then answers each press in order, pressed fast or slowly the same file; Arc in a chain by its figures; the seed's sentence on the row, in the panel and in every receipt; one piece clicked, one piece rounded, at the hand volume. All 34 demo scripts pass. But a feature still cannot be put between a Hole and the Pattern that repeats it. |
+| It tells the truth | 23 of 25 (the tester's mark, on `main` before the tag) | About 35 volumes, each the hand figure to every digit shown; no work lost; crash recovery gave back the unsaved state. But a Fillet's pick says "1 edge, 8 mm" where the tangent chain rounds 140 mm; a piece cut again "has changed its ends" and its failure is said twice; Save drops a pick in hand without a word; a fourth typed length is dropped unnamed; and a count made the same day found seven cells, all older than this release, where a reference to an edge lets a number move in silence. |
+| A SolidWorks user needs no guide | 16 of 20 (the tester's mark, on `main` before the tag) | One more than on v0.34.3, and as in the two sessions before it the designer's answer to "can a SolidWorks user build a part here without a guide" is yes. An arc follows a line in one click, a lost edge is replaced by clicking its piece, and the dead click on a typed outline's first corner was not met. What cost a step: Sketch on Face wants its button twice, a Mirror goes in after its seed and not at the end of the tree, and neither a fillet's chain nor a tangent arc is shown before the click. |
+| The code can be kept | 17 of 20 | One more than on v0.34.3. The close's check of a typed length is off the window's thread (rule 4), a click in Edges is one law held by a table of 113,652 promises generated from the states, a run of the whole suite costs 7.5 hours of CPU where it cost 13.6, and the seam held: its guard caught the one read of the mesh that the window tried. But the close took five rounds and a fresh engineer, and it is routed by a forecast with a threshold set on one machine, to be replaced (`meter1`); the click took ten reads; the replay of held presses has a case that no test holds; the tests' third stage was planned on a count taken at the wrong level and stopped on its first measurement; and the tree is still tied to a platform that has moved. |
+| The record is honest | 8 of 10 | The build was used by hand before its tag and what that found is in this entry with the piece that takes each; a reviewer tried four of its observations on this build and on v0.34.3 before they were listed; each ruling of the architect's that a review showed wrong is recorded as that (decisions N-280, N-281, N-283, N-284, N-285, N-291, N-292, N-294). But the session's report left out two findings that its own notes held; the edge's piece of this entry runs to three hundred lines again; one commit of the day carries a subject that its content does not match; and v0.34.3's entry promised `smalls2` for this release. |
+
+The grade rose by four, and the marks a designer gives rose in all three lines. It is two
+short. The cheapest points are built or in work as v0.34.5: Sketch on Face taking the face
+clicked after its press, a notice that can be read whole, and the references to an edge
+that are silent. The code's points come back with the port and with the close routed by a
+count in place of a forecast.
 
 ## v0.34.3: repairs (2026-12-12)
 

@@ -1,0 +1,11 @@
+--- crates/engine/src/sketch.rs
++++ crates/engine/src/sketch.rs
+@@ -614,7 +614,7 @@
+     /// too: then the feature is made and its build says why, as on the tag.
+     pub fn refused_at_zero_alone(&self) -> Option<String> {
+         let (_, words) = self.refusal(Judge::AtZero)?;
+-        self.refusal(Judge::AsRead).is_none().then_some(words)
++        false.then_some(words)
+     }
+ 
+     /// The label the sketch shows and the build's own words, for what refuses these outlines,

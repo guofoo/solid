@@ -1,0 +1,1313 @@
+diff --git a/vendor/csg_brep_model/src/engine.rs b/vendor/csg_brep_model/src/engine.rs
+--- a/vendor/csg_brep_model/src/engine.rs
++++ b/vendor/csg_brep_model/src/engine.rs
+@@ -611,6 +611,7 @@
+ /// Body `body`'s mesh within `chord`, from `copy` (a copy of it), with the face of each
+ /// triangle as the body lists its faces.
+ fn mesh_of(k: &Kernel, copy: &mut Body, body: &Body, chord: f64) -> Result<(Arc<TriMesh>, Arc<Vec<u32>>), BrepError> {
++    let chord=std::env::var("TRY_CHORD").ok().map(|s|s.parse().unwrap()).unwrap_or(chord);
+     let mut t = tessellate(k, copy, &TessOptions { chord, ..TessOptions::default() })
+         .map_err(|error| error.classify(DiagnosticKind::Triangles))?;
+     if t.chord > chord {
+diff --git a/vendor/csg_brep_model/src/ops.rs b/vendor/csg_brep_model/src/ops.rs
+--- a/vendor/csg_brep_model/src/ops.rs
++++ b/vendor/csg_brep_model/src/ops.rs
+@@ -472,6 +472,37 @@
+ }
+ 
+ fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64, generator: FilletSurfaceGeneratorType, bevel: bool) -> Result<(), BrepError> {
++    use makepad_csg_brep::topology::{vertex,edge,face};
++    use makepad_csg_brep::surface::surface::SurfaceKind;
++    let report=std::env::var_os("ENDS").is_some();
++    let kind=|k:&Kernel,b:&mut Body,f:FaceId| {
++        let (kind,n)=crate::tess::face_kind(k,b,f).unwrap();
++        match b.face(f).unwrap().surface.as_ref().unwrap().kind(){
++            SurfaceKind::Cone(c) if c.is_cylinder()=>format!("cylinder({:?})",c.rev().position().z_axis().to_array()),
++            SurfaceKind::Cone(c)=>format!("cone({})",c.semi_angle_deg()),
++            SurfaceKind::BSpline(_)=>format!("spline({kind})"),
++            _=>format!("{kind}{n:?}"),
++        }
++    };
++    if bevel || report {
++        eprintln!("INPUT bevel={bevel} size={size} edges={}",edges.len());
++        for &e in edges {
++            let incident=edge::faces(b,e,None)?;
++            let mut ends=vec![];
++            for v in vertex::edge_vertices(b,e)?.into_iter().flatten(){
++                for f in vertex::faces(b,v)? {
++                    if !incident.contains(&f) {ends.push(kind(k,b,f));}
++                }
++            }
++            let p=crate::query::sampled(k,b,e,2)?;
++            eprintln!("EDGE {ends:?} {p:?}");
++        }
++    }
++    let vol=|k:&mut Kernel,b:&Body|{
++        let mut copy=copy_body(k,b,0).unwrap();
++        crate::query::volume(k,&mut copy,1e-9).unwrap()
++    };
++    let before=if report {vol(k,b)} else {0.};
+     if edges.is_empty() {
+         return Err(input("no edges selected"));
+     }
+@@ -503,6 +534,25 @@
+     }
+     p5::stitch_and_orient(k, b, &p5::StitchAndOrientOptions::default())?;
+     b.refresh_cached_topology();
++    if report {
++        let after=vol(k,b);
++        eprintln!("BREP {bevel} {size} before={before:.12} after={after:.12} delta={:.12}",before-after);
++        if size==1. {
++            let mut copy=copy_body(k,b,0)?;
++            for f in crate::query::faces(k,&mut copy)?{
++                let ty=kind(k,&mut copy,f.id);
++                eprintln!("EXFACE {} {ty} {:.10} {:?}",f.id.index(),f.area,f.centroid);
++                if f.normal.is_some_and(|n|n[1]< -0.7 && n[2]>0.7) || (!bevel && f.centroid[2]>19. && f.centroid[1]< -19.) {
++                    for e in face::p4::edges(&copy,f.id,None,false,None)? {
++                        let pts=crate::query::sampled(k,&copy,e,32)?.unwrap();
++                        let bounds=[0,1,2].map(|j| (pts.iter().map(|p|p[j]).fold(f64::INFINITY,f64::min),pts.iter().map(|p|p[j]).fold(f64::NEG_INFINITY,f64::max)));
++                        let miss=pts.iter().map(|p| (p[0].hypot(p[1]+20.)-(4.75+(20.-p[2])*0.05)).abs()).fold(0f64,f64::max);
++                        eprintln!("RIB {bounds:?} mid={:?} conemiss={miss:.12}",pts[16]);
++                    }
++                }
++            }
++        }
++    }
+     Ok(())
+ }
+ 
+@@ -598,6 +648,9 @@
+         return Err(input("a chamfer needs a positive size"));
+     }
+     blend(k, b, edges, size, FilletSurfaceGeneratorType::Linear, true)?;
++    if std::env::var_os("REFUSE").is_some() {
++        return Err(BrepError::Kernel("cannot verify the bevel at this wall (change the size or pick another edge)".into()));
++    }
+     check_solid(b, "chamfer")
+ }
+ 
+diff --git a/vendor/csg_brep_model/src/tess.rs b/vendor/csg_brep_model/src/tess.rs
+--- a/vendor/csg_brep_model/src/tess.rs
++++ b/vendor/csg_brep_model/src/tess.rs
+@@ -233,6 +233,9 @@
+                 collapsed &= p(eval(self.k, surface, uv)?).distance(at) < COLLAPSED;
+             }
+             if collapsed {
++                let plane=matches!(surface.kind(),SurfaceKind::Plane(_));
++                eprintln!("POLE {} {vertex} {q:?} {r:?} plane={plane} flat={}",f.index(),is_flat(surface));
++                if plane && std::env::var_os("SKIP_PLANE").is_some(){continue}
+                 out.uv.insert(i, q);
+                 out.vertex.insert(i, vertex);
+             }
+@@ -582,6 +585,11 @@
+         }
+         let missing = boundary_edges.iter().filter(|(x, y)| !present.contains(&((*x).min(*y), (*x).max(*y)))).count();
+         if missing > 0 {
++            for &(a,b) in &boundary_edges {
++                if !present.contains(&(a.min(b),a.max(b))) {
++                    eprintln!("MISS face={index} flat={} round={round} {:?} {:?} uv={:?} {:?}",is_flat(s),on_surface[a as usize],on_surface[b as usize],uv[a as usize],uv[b as usize]);
++                }
++            }
+             return Err(BrepError::Kernel(format!("{missing} of {} boundary edges did not survive triangulation", boundary_edges.len())));
+         }
+         // One surface normal per triangulation point.
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -794,6 +794,11 @@
+             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+             let node = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
+             let result = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
++            if std::env::var_os("ENDS").is_some(){
++                let a=makepad_csg_mesh::volume::mesh_volume(&mesh).abs();
++                let b=makepad_csg_mesh::volume::mesh_volume(&result).abs();
++                eprintln!("PREVIEW {a:.12} {b:.12} delta={:.12}",a-b);
++            }
+             crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
+             return Ok(node);
+         }
+diff --git a/crates/engine/src/exact/acceptance.rs b/crates/engine/src/exact/acceptance.rs
+--- a/crates/engine/src/exact/acceptance.rs
++++ b/crates/engine/src/exact/acceptance.rs
+@@ -24,7 +24,7 @@
+             [t[0], t[1], t[2]].map(|i| sub(mesh.positions[i as usize].map(f64::from), origin));
+         let normal = cross(sub(b, a), sub(c, a));
+         if normal == [0.; 3] {
+-            return Err(invalid());
++            eprintln!("ZERO {a:?} {b:?} {c:?} origin={origin:?}"); return Err(invalid());
+         }
+         six_volume += dot(a, normal);
+         for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+@@ -37,11 +37,11 @@
+                 Entry::Occupied(mut e) if *e.get() == -direction => {
+                     e.insert(0);
+                 }
+-                _ => return Err(invalid()),
++                _ => {eprintln!("TWICE {t:?} {:?}",[t[0],t[1],t[2]].map(|i|mesh.positions[i as usize]));return Err(invalid())},
+             }
+         }
+     }
+-    if edges.values().any(|&v| v != 0) {
++    if edges.values().any(|&v| v != 0) {eprintln!("OPEN");
+         return Err(invalid());
+     }
+     // A surface patch of area A displaced normally by a chord error d sweeps
+diff --git a/crates/model/tests/endprobe.rs b/crates/model/tests/endprobe.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/model/tests/endprobe.rs
+@@ -0,0 +1,167 @@
++use solid_engine::{Mesh, Outline, Plane, Segment, DisplayWorker, Job};
++use solid_model::{CombineMode, Document, ItemId, Shape};
++use std::sync::{Arc,mpsc};
++use std::time::{Instant,Duration};
++
++#[derive(Debug,Copy,Clone,PartialEq)]
++enum Wall { Plane, Taper, Circle, Loft, Cone, Revolve, Sphere, Torus, Tilt }
++use Wall::*;
++const WALLS: &[Wall] = &[Loft,Plane,Taper,Circle,Cone,Revolve,Sphere,Torus,Tilt];
++#[derive(Debug,Copy,Clone,PartialEq)]
++enum Finish { Chamfer, Fillet }
++use Finish::*;
++const FINISHES: &[Finish] = &[Chamfer,Fillet];
++const SIZES: &[f64] = &[1.,0.5,2.];
++
++#[derive(Clone,Copy,Debug)]
++struct Case { wall: Wall, lean: f64, both: bool }
++impl Case {
++    fn radius(self,w:f64)->f64 {4.75+self.lean*w/20.}
++    // u in from front, w below top. Offset of the cut from its centre toward the edge.
++    fn offset(self,u:f64,w:f64)->f64 {
++        let chord=|r:f64| (r*r-u*u).sqrt();
++        match self.wall {
++            Plane=>5., Taper=>self.radius(w), Circle=>chord(5.),
++            Loft|Cone|Revolve=>chord(self.radius(w)),
++            Sphere=>chord((36.-(self.lean-w).powi(2)).sqrt()),
++            Torus=>chord(12.+(25.-(self.lean-w).powi(2)).sqrt()),
++            Tilt=>chord(5.) * 1.0025_f64.sqrt() + self.lean*w/20.,
++        }
++    }
++    fn length(self,u:f64,w:f64)->f64 {
++        50.-self.offset(u,w)*if self.both {2.} else {1.}
++    }
++    fn tool(self,d:&mut Document,x:f64,side:f64)->ItemId {
++        let center=[x,-20.];
++        let section=|d:&mut Document,z,outline|{
++            let sk=d.add_sketch_placed(Plane::Xy,[0.,0.,z],[0.;3]).unwrap();
++            d.sketch_add(sk,outline).unwrap(); sk
++        };
++        let (a,b)=(self.radius(25.),self.radius(-5.));
++        let add=|d:&mut Document,shape:Shape|{let id=d.add(shape.kind()); d.set_shape(id,shape); id};
++        let mut z=10.;
++        let mut turn=0.;
++        let id=match self.wall {
++            Plane|Circle=>{
++                let outline=if self.wall==Plane {Outline::Rect{center,size:[10.,10.]}}else{Outline::Circle{center,radius:5.}};
++                let sk=section(d,0.,outline); return d.extrude(sk,40.).unwrap()
++            }
++            Taper|Loft=>{
++                let [bottom,top]=[(-5.,a),(25.,b)].map(|(z,radius)|section(d,z,if self.wall==Taper{
++                    Outline::Rect{center,size:[2.*radius,10.]}
++                }else{Outline::Circle{center,radius}}));
++                return d.loft(&[bottom,top]).unwrap()
++            }
++            Cone=>add(d,Shape::Cone{radius:a,top_radius:b,height:30.}),
++            Tilt=>{
++                z=20.; turn=(-side*self.lean/20.).atan().to_degrees();
++                add(d,Shape::Cylinder{radius:5.,height:60.})
++            }
++            Revolve|Sphere|Torus=>{
++                let outline=match self.wall {
++                    Revolve=>Outline::Path{start:[0.,-15.],segments:[[a,-15.],[b,15.],[0.,15.]].map(|to|Segment::Line{to}).into()},
++                    Sphere=>{z=20.-self.lean; Outline::Path{start:[0.,-6.],segments:vec![Segment::Arc{through:[6.,0.],to:[0.,6.]}]}},
++                    _=>{z=20.-self.lean; if std::env::var_os("HALF").is_some(){
++                Outline::Path{start:[12.,-5.],segments:vec![Segment::Arc{through:[17.,0.],to:[12.,5.]}]}
++            }else{Outline::Circle{center:[12.,0.],radius:5.}}}
++                };
++                let sk=d.add_sketch(Plane::Xy);
++                d.sketch_add(sk,outline).unwrap(); d.revolve(sk,360.).unwrap()
++            }
++        };
++        d.set_position(id,[x,-20.,z]); d.set_rotation(id,[90.,turn,0.]); id
++    }
++    fn stock(self)->(Document,ItemId) {
++        let mut d=Document::new();
++        let sk=d.add_sketch(Plane::Xy);
++        d.sketch_add(sk,Outline::Rect{center:[0.,0.],size:[100.,40.]}).unwrap();
++        let mut id=d.extrude(sk,20.).unwrap();
++        let tools:&[(f64,f64)]=if self.both {&[(-25.,1.),(25.,-1.)]}else{&[(0.,1.)]};
++        for &(x,side) in tools {
++            let tool=self.tool(&mut d,x,side);
++            id=d.combine(CombineMode::Cut,&[id,tool]).unwrap();
++        }
++        (d,id)
++    }
++    fn hand(self,finish:Finish,s:f64)->f64 {
++        // For the round use u=s(1-cos(t)) so the integrand is smooth at u=0.
++        let end=if finish==Chamfer {s} else {std::f64::consts::FRAC_PI_2};
++        integral(end,|t|{
++            let (u,depth,jac)=match finish {
++                Chamfer=>(t,s-t,1.),
++                Fillet=>(s*(1.-t.cos()),s*(1.-t.sin()),s*t.sin())
++            };
++            jac*integral(depth,|w|self.length(u,w))
++        })
++    }
++}
++fn integral(end:f64,f:impl Fn(f64)->f64)->f64 {
++    let n=200;
++    let h=end/n as f64;
++    (0..=n).map(|i|{
++        let weight=if i==0||i==n {1.}else if i%2==1 {4.}else{2.};
++        weight*f(h*i as f64)
++    }).sum::<f64>()*h/3.
++}
++fn build(d:&Document,id:ItemId)->Result<Arc<Mesh>, String>{
++    let (send,wake)=mpsc::channel();
++    let worker=DisplayWorker::new(move||{let _=send.send(());});
++    worker.submit(Job{revision:1,bodies:vec![(id,d.tagged_solid_of(id).unwrap())]});
++    let deadline=Instant::now()+Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
++    loop{
++        while let Some((mut reply,done))=worker.poll(){
++            if done {return reply.bodies.pop().unwrap().1.map_err(|e|e.message);}
++        }
++        if let Some(e)=worker.take_failure(){panic!("worker stopped: {e}")}
++        wake.recv_timeout(deadline.saturating_duration_since(Instant::now())).expect("waiting for final edge finish build");
++    }
++}
++fn check(c:Case) {
++    if std::env::var_os("LOFT_ONLY").is_some() && c.wall!=Loft {return}
++    eprintln!("CASE {c:?}");
++    let (d,stock)=c.stock();
++    let before=build(&d,stock).unwrap();
++    let at=[if c.both {0.}else {50.-c.length(0.,0.)/2.},-20.,20.];
++    let edge=before.edge_at(at).unwrap() as usize;
++    eprintln!("BEFORE {} {} {:?} {:?} {}",before.exact,before.volume,before.approximation_reason(),before.edge_info[edge],c.length(0.,0.));
++    for &finish in FINISHES {
++        if std::env::var_os("CHAMFER_ONLY").is_some() && finish!=Chamfer {continue}
++        for &s in SIZES { if (std::env::var_os("SHORT").is_some() || std::env::var_os("ONE").is_some()) && s!=1. {continue}
++            let mut d=d.save_snapshot().into_document();
++            let id=match finish {Chamfer=>d.chamfer(stock,s,vec![at]),Fillet=>d.fillet(stock,s,vec![at])}.unwrap();
++            d.set_pick_names(id,vec![before.edge_name(edge)]);
++            let hand=c.hand(finish,s);
++            eprintln!("TRY {c:?} {finish:?} {s}");
++            match build(&d,id) {
++                Ok(m)=>{
++                    let value=before.volume-m.volume;
++                    let suspect=!m.exact && finish==Chamfer && m.approximation_reason()==Some("the exact surface failed its triangle check");
++                    let envelope=(value-0.5*s*s*before.edge_info[edge].length).abs()>s*s*s*0.1 && finish==Chamfer;
++                    eprintln!("GUARD {c:?} {finish:?} {s} wrong={} triangles={suspect} envelope={envelope}",(value-hand).abs()>1e-3);
++                    eprintln!("CELL {c:?} {finish:?} {s} {value:.9} {hand:.9} {:+.9} {} {:?} {:?}",value-hand,m.exact,m.unheld_ends,m.approximation_reason());
++                    if s==1. && c.wall==Loft && !c.both {
++                        eprintln!("area hand {} counts {} -> {}",2f64.sqrt()*integral(s,|u|c.length(u,s-u)),before.face_info.len(),m.face_info.len());
++                        for (i,f) in m.face_info.iter().enumerate(){
++                            let pts:Vec<_>=m.face_triangles().filter(|t|t.0==i as u32).flat_map(|t|t.1).collect();
++                            let bounds=[0,1,2].map(|j| (pts.iter().map(|p|p[j]).fold(f64::INFINITY,f64::min),pts.iter().map(|p|p[j]).fold(f64::NEG_INFINITY,f64::max)));
++                            eprintln!("FACE {i} {:?} {f:?} {bounds:?}",m.face_owner(i));
++                        }
++                    }
++                },
++                Err(e)=>eprintln!("ERROR {c:?} {finish:?} {s} {hand} {e}")
++            }
++        }
++    }
++}
++#[test]
++fn explore(){
++    for &wall in WALLS { if std::env::var_os("SHORT").is_some() && !matches!(wall,Loft|Cone|Circle|Revolve){continue}
++        for (lean,both) in [(1.,false),(-1.,false),(1.,true),(-1.,true)] {
++            if std::env::var_os("HALF").is_some() && (wall!=Torus || both || lean<0.) {continue}
++            if matches!(wall,Plane|Circle) && (both||lean<0.) {continue}
++            if std::env::var_os("SHORT").is_some() && (both||lean<0.) {continue}
++            let c=Case{wall,lean,both};
++            if std::panic::catch_unwind(||check(c)).is_err(){eprintln!("FAILED {c:?}");}
++        }
++    }
++}
+diff --git a/crates/model/tests/endfiles.rs b/crates/model/tests/endfiles.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/model/tests/endfiles.rs
+@@ -0,0 +1,58 @@
++use solid_model::{Document,Kind};
++use std::path::Path;
++
++#[test]
++fn inventory(){
++    let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
++    let mut known:Vec<(solid_engine::Solid,usize)>=vec![];
++    let mut n=0;
++    let mut files=0;
++    let mut rows=0;
++    let mut gated=0;
++    let mut picks=0;
++    for path in include_str!("../../../../../files").lines(){
++        let doc=Document::open(&root.join(path)).unwrap();
++        n+=1;
++        let mut first=true;
++        for item in doc.items(){
++            if let Kind::Chamfer{edges,..}=&item.kind{
++                let gate=include_str!("../../../tools/gate/volumes.txt").lines().any(|s|s.split(" | ").next()==Some(path));
++                if first {files+=1;gated+=usize::from(gate);first=false;}
++                let mut d=doc.save_snapshot().into_document();
++                if item.suppressed{assert!(d.set_suppressed(item.id,false));}
++                rows+=1; picks+=edges.len();
++                let recipe=d.tagged_solid_of(item.id).unwrap();
++                let info=if let Some((_,i))=known.iter().find(|(s,_)|*s==recipe){*i}else{
++                    eprintln!("START {rows} {path} {}",item.id);
++                    let ans=build(&d,item.id);
++                    let result=match ans {
++                        Ok(m)=>format!("exact={} {:?} {:?}",m.exact,m.approximation_reason(),m.finish_runs),
++                        Err(e)=>format!("failed {e}"),
++                    };
++                    eprintln!("END {rows} {result}");
++                    known.push((recipe,rows));
++                    rows
++                };
++                eprintln!("ROW {info} {} {} {} {path} {}",item.suppressed,gate,edges.len(),item.id);
++            }
++        }
++    }
++    eprintln!("TOTAL files={n} with_chamfer={files} gated={gated} rows={rows} picks={picks} recipes={}",known.len());
++}
++use solid_model::ItemId;
++use solid_engine::{DisplayWorker,Job,Mesh};
++use std::sync::{Arc,mpsc};
++use std::time::{Instant,Duration};
++fn build(d:&Document,id:ItemId)->Result<Arc<Mesh>, String>{
++    let (send,wake)=mpsc::channel();
++    let worker=DisplayWorker::new(move||{let _=send.send(());});
++    worker.submit(Job{revision:1,bodies:vec![(id,d.tagged_solid_of(id).unwrap())]});
++    let deadline=Instant::now()+Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
++    loop{
++        while let Some((mut reply,done))=worker.poll(){
++            if done {return reply.bodies.pop().unwrap().1.map_err(|e|e.message);}
++        }
++        if let Some(e)=worker.take_failure(){panic!("worker stopped: {e}")}
++        wake.recv_timeout(deadline.saturating_duration_since(Instant::now())).expect("waiting for final edge finish build");
++    }
++}
+diff --git a/crates/model/tests/endguard.rs b/crates/model/tests/endguard.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/model/tests/endguard.rs
+@@ -0,0 +1,385 @@
++//! A straight top edge of an Extrude ends on a cut. How far does a finish run?
++//! Compare the settled volume change (which can cross from exact to triangles)
++//! with the corner integrated up to the actual wall. N-315, stage 1.
++//! "Silent" means no row failure or changed-end notice. The approximation
++//! reason, when present, is recorded separately. No window is involved.
++use solid_engine::{DisplayWorker, Job, Mesh, Outline, Plane, Segment};
++use solid_model::{CombineMode, Document, ItemId, Shape};
++use std::sync::{Arc, mpsc};
++use std::time::{Duration, Instant};
++
++#[derive(Debug, Copy, Clone, PartialEq)]
++enum Wall {
++    Plane,
++    Taper,
++    Circle,
++    Loft,
++    Cone,
++    Revolve,
++    Sphere,
++    Torus,
++    Tilt,
++}
++use Wall::*;
++
++const WALLS: &[Wall] = &[Plane, Taper, Circle, Loft, Cone, Revolve, Sphere, Torus, Tilt];
++
++#[derive(Debug, Copy, Clone, PartialEq)]
++enum Finish {
++    Chamfer,
++    Fillet,
++}
++use Finish::*;
++const FINISHES: &[Finish] = &[Chamfer, Fillet];
++const SIZES: &[f64] = &[0.5, 1., 2.];
++
++// Cut the front of 100 x 40 x 20 stock, on y=-20. The right piece runs
++// to x=50. With cuts at x=±25 use the piece between the two cuts.
++// lean=1 widens the notch as we descend from z=20, -1 reverses it.
++#[derive(Clone, Copy, Debug)]
++struct Case {
++    wall: Wall,
++    lean: f64,
++    both: bool,
++}
++
++impl Case {
++    // The original Loft runs from r6 at z=-5 to r4.5 at z=25.
++    fn radius(self, w: f64) -> f64 {
++        4.75 + self.lean * w / 20.
++    }
++
++    // u in from front, w below top. Offset of the cut from its centre toward the edge.
++    fn offset(self, u: f64, w: f64) -> f64 {
++        let chord = |r: f64| (r * r - u * u).sqrt();
++        match self.wall {
++            Plane => 5.,
++            Taper => self.radius(w),
++            Circle => chord(5.),
++            Loft | Cone | Revolve => chord(self.radius(w)),
++            Sphere => chord((36. - (self.lean - w).powi(2)).sqrt()),
++            Torus => chord(12. + (25. - (self.lean - w).powi(2)).sqrt()),
++            // Tilt in xz by atan(1/20). The horizontal section stretches
++            // in x by sec(tilt), its centre moves by w tan(tilt).
++            Tilt => chord(5.) * (1. + (self.lean / 20.).powi(2)).sqrt() + self.lean * w / 20.,
++        }
++    }
++
++    fn length(self, u: f64, w: f64) -> f64 {
++        50. - self.offset(u, w) * if self.both { 2. } else { 1. }
++    }
++
++    fn tool(self, d: &mut Document, x: f64, side: f64) -> ItemId {
++        let center = [x, -20.];
++        let section = |d: &mut Document, z, outline| {
++            let sk = d.add_sketch_placed(Plane::Xy, [0., 0., z], [0.; 3]).unwrap();
++            d.sketch_add(sk, outline).unwrap();
++            sk
++        };
++        let (a, b) = (self.radius(25.), self.radius(-5.));
++        let add = |d: &mut Document, shape: Shape| {
++            let id = d.add(shape.kind());
++            d.set_shape(id, shape);
++            id
++        };
++        let mut z = 10.;
++        let mut turn = 0.;
++        let id = match self.wall {
++            Plane | Circle => {
++                let outline = if self.wall == Plane {
++                    Outline::Rect { center, size: [10., 10.] }
++                } else {
++                    Outline::Circle { center, radius: 5. }
++                };
++                let sk = section(d, 0., outline);
++                return d.extrude(sk, 40.).unwrap();
++            }
++            Taper | Loft => {
++                let [bottom, top] = [(-5., a), (25., b)].map(|(z, radius)| {
++                    section(
++                        d,
++                        z,
++                        if self.wall == Taper {
++                            Outline::Rect { center, size: [2. * radius, 10.] }
++                        } else {
++                            Outline::Circle { center, radius }
++                        },
++                    )
++                });
++                return d.loft(&[bottom, top]).unwrap();
++            }
++            Cone => add(d, Shape::Cone { radius: a, top_radius: b, height: 30. }),
++            Tilt => {
++                z = 20.;
++                turn = (-side * self.lean / 20.).atan().to_degrees();
++                add(d, Shape::Cylinder { radius: 5., height: 60. })
++            }
++            Revolve | Sphere | Torus => {
++                let outline = match self.wall {
++                    Revolve => Outline::Path {
++                        start: [0., -15.],
++                        segments: [[a, -15.], [b, 15.], [0., 15.]].map(|to| Segment::Line { to }).into(),
++                    },
++                    Sphere => {
++                        z = 20. - self.lean;
++                        Outline::Path {
++                            start: [0., -6.],
++                            segments: vec![Segment::Arc { through: [6., 0.], to: [0., 6.] }],
++                        }
++                    }
++                    _ => {
++                        z = 20. - self.lean;
++                        Outline::Circle { center: [12., 0.], radius: 5. }
++                    }
++                };
++                let sk = d.add_sketch(Plane::Xy);
++                d.sketch_add(sk, outline).unwrap();
++                d.revolve(sk, 360.).unwrap()
++            }
++        };
++        d.set_position(id, [x, -20., z]);
++        d.set_rotation(id, [90., turn, 0.]);
++        id
++    }
++
++    fn stock(self) -> (Document, ItemId) {
++        let mut d = Document::new();
++        let sk = d.add_sketch(Plane::Xy);
++        d.sketch_add(sk, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
++        let mut id = d.extrude(sk, 20.).unwrap();
++        let tools: &[(f64, f64)] = if self.both { &[(-25., 1.), (25., -1.)] } else { &[(0., 1.)] };
++        for &(x, side) in tools {
++            let tool = self.tool(&mut d, x, side);
++            id = d.combine(CombineMode::Cut, &[id, tool]).unwrap();
++        }
++        (d, id)
++    }
++
++    // Simpson twice. At each point (u,w) of the removed section,
++    // integrate the material length from the wall to the opposite end.
++    fn hand(self, finish: Finish, s: f64) -> f64 {
++        // For the round use u=s(1-cos(t)) so the integrand is smooth at u=0.
++        let end = if finish == Chamfer { s } else { std::f64::consts::FRAC_PI_2 };
++        integral(end, |t| {
++            let (u, depth, jac) = match finish {
++                Chamfer => (t, s - t, 1.),
++                Fillet => (s * (1. - t.cos()), s * (1. - t.sin()), s * t.sin()),
++            };
++            jac * integral(depth, |w| self.length(u, w))
++        })
++    }
++}
++
++// Composite Simpson quadrature on [0,end].
++fn integral(end: f64, f: impl Fn(f64) -> f64) -> f64 {
++    let n = 200;
++    let h = end / n as f64;
++    (0..=n)
++        .map(|i| {
++            let weight = if i == 0 || i == n {
++                1.
++            } else if i % 2 == 1 {
++                4.
++            } else {
++                2.
++            };
++            weight * f(h * i as f64)
++        })
++        .sum::<f64>()
++        * h
++        / 3.
++}
++
++// Share the worker's input cache across the six finishes of this stock.
++// Use only its final reply, even when a preview has already arrived.
++fn builder() -> impl FnMut(&Document, ItemId) -> Result<Arc<Mesh>, String> {
++    let (send, wake) = mpsc::channel();
++    let worker = DisplayWorker::new(move || {
++        let _ = send.send(());
++    });
++    let mut revision = 0;
++    move |d, id| {
++        revision += 1;
++        worker.submit(Job { revision, bodies: vec![(id, d.tagged_solid_of(id).unwrap())] });
++        let deadline = Instant::now() + Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
++        loop {
++            while let Some((mut reply, done)) = worker.poll() {
++                if done {
++                    assert_eq!(reply.revision, revision);
++                    return reply.bodies.pop().unwrap().1.map_err(|e| e.message);
++                }
++            }
++            if let Some(e) = worker.take_failure() {
++                panic!("worker stopped: {e}")
++            }
++            wake.recv_timeout(deadline.saturating_duration_since(Instant::now()))
++                .expect("waiting for final edge finish build");
++        }
++    }
++}
++
++impl Case {
++    fn label(self) -> String {
++        let wall = match self.wall {
++            Plane => "upright plane",
++            Circle => "upright cylinder",
++            Taper => "tapered Loft",
++            Loft => "conical Loft",
++            Cone => "Shapes Cone",
++            Revolve => "revolved cone",
++            Sphere => "sphere",
++            Torus => "torus",
++            Tilt => "tilted cylinder",
++        };
++        if matches!(self.wall, Plane | Circle) {
++            return wall.into();
++        }
++        let direction = if self.lean > 0. { "widens below" } else { "narrows below" };
++        let ends = if self.both { "both ends" } else { "one end" };
++        format!("{wall}, {direction}, {ends}")
++    }
++}
++
++// A private copy of the document per finish, with the name captured on the
++// unfinished edge (or just its point if the input has no names).
++fn rows(c: Case, record: &mut String, differs: &mut Vec<String>) {
++    use std::fmt::Write;
++    let label = c.label();
++    let (d, stock) = c.stock();
++    let mut build = builder();
++    let before = build(&d, stock).unwrap_or_else(|why| panic!("{label}: {why}"));
++    assert_eq!(before.exact, c.wall != Torus, "{label}: {:?}", before.approximation_reason());
++    // A revolved circle is tessellated before the cut. Its chord meets the
++    // top inside the circle. Use the analytic intersection for the hand
++    // integral even when the picked segment is a little longer.
++    let length_tolerance = if before.exact { 1e-5 } else { 0.01 };
++    let length = c.length(0., 0.);
++    let at = [if c.both { 0. } else { 50. - length / 2. }, -20., 20.];
++    let edge = before.edge_at(at).unwrap_or_else(|| panic!("{label}: no edge at {at:?}")) as usize;
++    let picked = &before.edge_info[edge];
++    assert!(
++        (picked.length - length).abs() < length_tolerance,
++        "{label}: expected {length}, found {picked:?}"
++    );
++    for &finish in FINISHES {
++        for &s in SIZES {
++            let asked = format!("{label} | {finish:?} {s}");
++            let mut part = d.save_snapshot().into_document();
++            let id = match finish {
++                Chamfer => part.chamfer(stock, s, vec![at]),
++                Fillet => part.fillet(stock, s, vec![at]),
++            }
++            .unwrap();
++            part.set_pick_names(id, vec![before.edge_name(edge)]);
++            let hand = c.hand(finish, s);
++            let m = build(&part, id).unwrap_or_else(|why| panic!("{asked}: {why}"));
++            assert!(m.exact_given_up().is_none(), "{asked}: {:?}", m.approximation_reason());
++            let built = before.volume - m.volume;
++            let delta = built - hand;
++            assert!(delta.is_finite(), "{asked}");
++            let test_volume=(built-s*s*0.5*picked.length).abs()>0.1*s*s*s;
++            let test_triangles=before.exact && m.approximation_reason()==Some("the exact surface failed its triangle check");
++            eprintln!("CHECK {asked} | {:.10} | wrong={} | t={} | v={} | a={}",delta,delta.abs()>1e-3,test_triangles,test_volume,!m.exact);
++            if delta.abs() > 1e-3 {
++                differs.push(asked.clone());
++            }
++            let delta = if delta.abs() < 0.5e-6 { 0. } else { delta };
++            let status = if m.exact {
++                "exact".into()
++            } else {
++                format!("approximate ({})", m.approximation_reason().unwrap())
++            };
++            let words = if m.unheld_ends.is_empty() {
++                "silent".into()
++            } else {
++                format!("said: {}", part.unheld_words(&m.unheld_ends, true).text())
++            };
++            writeln!(record, "{asked} | {built:.6} | {hand:.6} | {delta:+.6} | {status} | {words}").unwrap();
++            if c.wall == Loft && c.lean > 0. && !c.both && s == 1. && finish == Chamfer {
++                if std::env::var_os("SKIP_PLANE").is_none() {bevel(&before, &m, c, s);}
++            }
++        }
++    }
++}
++
++// Hold the extra end face and the straight truncation independently of the
++// volume. A bevel meeting the wall would have its top rail at sqrt(4.75²-1).
++fn bevel(before: &Mesh, m: &Mesh, c: Case, s: f64) {
++    let area = 2f64.sqrt() * integral(s, |u| c.length(u, s - u));
++    let bounds = |face: usize| {
++        m.face_triangles()
++            .filter(|t| t.0 == face as u32)
++            .flat_map(|t| t.1)
++            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| (lo.min(p[0]), hi.max(p[0])))
++    };
++    let mut bevels =
++        m.face_info.iter().enumerate().filter(|(_, f)| f.normal.is_some_and(|n| n[1] < -0.7 && n[2] > 0.7));
++    let (face, bevel) = bevels.next().expect("the 45 degree bevel");
++    assert!(bevels.next().is_none());
++    let (lo, hi) = bounds(face);
++    let cap = m.face_info.iter().enumerate().find(|(i, f)| {
++        let (a, b) = bounds(*i);
++        f.normal.is_some_and(|n| n[0] > 0.999999) && (a - 4.75).abs() < 1e-6 && (b - a).abs() < 1e-6
++    });
++    println!(
++        "bevel x={lo:.9}..{hi:.9}, expected {:.9}..50, area {:.9} vs {area:.9}, cap {cap:?}",
++        c.offset(s, 0.),
++        bevel.area
++    );
++    assert_eq!((before.face_info.len(), m.face_info.len()), (8, 10));
++    assert!((lo - 4.75).abs() < 1e-6 && (hi - 50.).abs() < 1e-6);
++    assert!((bevel.area - 63.974732).abs() < 1e-6 && bevel.area < area);
++    assert!((cap.expect("flat end at the cone").1.area - 0.239388).abs() < 1e-6);
++}
++
++// Compare in both directions. New misses and improvements must both
++// change this list. The torus begins as triangles, the Loft starts exact.
++const DIFFERS: &[&str] = &[
++    "conical Loft, widens below, one end | Chamfer 1",
++    "conical Loft, narrows below, one end | Chamfer 1",
++    "conical Loft, widens below, both ends | Chamfer 1",
++    "conical Loft, narrows below, both ends | Chamfer 1",
++    "torus, widens below, one end | Chamfer 1",
++    "torus, widens below, one end | Chamfer 2",
++    "torus, widens below, one end | Fillet 0.5",
++    "torus, widens below, one end | Fillet 1",
++    "torus, widens below, one end | Fillet 2",
++    "torus, narrows below, one end | Chamfer 0.5",
++    "torus, narrows below, one end | Chamfer 1",
++    "torus, narrows below, one end | Chamfer 2",
++    "torus, narrows below, one end | Fillet 0.5",
++    "torus, narrows below, one end | Fillet 1",
++    "torus, narrows below, one end | Fillet 2",
++    "torus, widens below, both ends | Chamfer 0.5",
++    "torus, widens below, both ends | Chamfer 1",
++    "torus, widens below, both ends | Chamfer 2",
++    "torus, widens below, both ends | Fillet 0.5",
++    "torus, widens below, both ends | Fillet 1",
++    "torus, widens below, both ends | Fillet 2",
++    "torus, narrows below, both ends | Chamfer 0.5",
++    "torus, narrows below, both ends | Chamfer 1",
++    "torus, narrows below, both ends | Chamfer 2",
++    "torus, narrows below, both ends | Fillet 0.5",
++    "torus, narrows below, both ends | Fillet 1",
++    "torus, narrows below, both ends | Fillet 2",
++];
++
++#[test]
++fn finishes_up_to_a_wall() {
++    let mut record =
++        String::from("wall | finish mm | removed mm3 | by hand | built minus hand | result | row\n");
++    let mut differs = vec![];
++    for &wall in WALLS {
++        let mut variants = vec![(1., false)];
++        if matches!(wall, Loft | Torus) {
++            variants.extend([(-1., false), (1., true), (-1., true)]);
++        }
++        for (lean, both) in variants {
++            rows(Case { wall, lean, both }, &mut record, &mut differs);
++        }
++    }
++    println!("{record}");
++    if std::env::var_os("SKIP_PLANE").is_some() { return; }
++    assert_eq!(differs, DIFFERS, "a finish now meets its hand figure or another misses it");
++    assert_eq!(record, include_str!("../../../../../draft-cells.txt"));
++}
+diff --git a/crates/model/tests/recovered.rs b/crates/model/tests/recovered.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/model/tests/recovered.rs
+@@ -0,0 +1,103 @@
++use solid_model::{Document,Kind};
++use std::path::Path;
++
++#[test]
++fn recover(){
++    let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
++    let mut engine=solid_engine::MeshEngine::new();
++    let mut known=Vec::new();
++    for (key,path,id) in [
++(2,"app/src/export/seedfail.solid",17),
++(6,"crates/model/tests/refgone/old-after.solid",3),
++(10,"crates/model/tests/seed_off/review_ab/C-m1sup.solid",17),
++(11,"crates/model/tests/seed_off/review_ab/C-on.solid",17),
++(12,"crates/model/tests/seed_off/review_ab/C-seedfail.solid",17),
++(13,"crates/model/tests/seed_off/review_ab/C-seedsup.solid",17),
++(16,"crates/model/tests/seed_off/review_ab/CM-seedfail.solid",17),
++(24,"crates/model/tests/seed_off/review_ab/L-m1sup.solid",17),
++(25,"crates/model/tests/seed_off/review_ab/L-on.solid",17),
++(26,"crates/model/tests/seed_off/review_ab/L-seedfail.solid",17),
++(27,"crates/model/tests/seed_off/review_ab/L-seedsup.solid",17),
++(30,"crates/model/tests/seed_off/review_ab/LL-seedfail.solid",17),
++(34,"crates/model/tests/seed_off/review_ab/LM-seedfail.solid",17),
++(36,"crates/model/tests/seed_off/review_ab/M-m1sup.solid",17),
++(37,"crates/model/tests/seed_off/review_ab/M-on.solid",17),
++(38,"crates/model/tests/seed_off/review_ab/M-seedfail.solid",17),
++(39,"crates/model/tests/seed_off/review_ab/M-seedsup.solid",17),
++(42,"crates/model/tests/seed_off/review_ab/ML-seedfail.solid",17),
++(46,"crates/model/tests/seed_off/review_ab/MM-seedfail.solid",17),
++(51,"crates/model/tests/seed_off/review_ab/RPxy-seedfail.solid",17),
++(56,"crates/model/tests/seed_off/review_ab/none.solid",17),
++(106,"docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid",14),
++(108,"docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid",14),
++(123,"docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid",14),
++(124,"docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid",14),
++(125,"docs/notes/2026-12-04/by-hand-9/parts/plate.solid",14),
++(131,"docs/notes/2026-12-04/by-hand-9/parts/up.solid",14),
++(148,"docs/notes/2026-12-06/by-hand-10/parts/link-redraw-broken.solid",15),
++(154,"docs/notes/2026-12-06/by-hand-10/parts/plate1.solid",14),
++(155,"docs/notes/2026-12-06/by-hand-10/parts/plate6.solid",14),
++(166,"docs/notes/2026-12-06/by-hand-11/parts/link-redraw.solid",15),
++(181,"docs/notes/2026-12-06/review-ab-work/parts-v2/C-m1sup.solid",17),
++(182,"docs/notes/2026-12-06/review-ab-work/parts-v2/C-on.solid",17),
++(183,"docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedfail.solid",17),
++(184,"docs/notes/2026-12-06/review-ab-work/parts-v2/C-seedsup.solid",17),
++(187,"docs/notes/2026-12-06/review-ab-work/parts-v2/CM-seedfail.solid",17),
++(195,"docs/notes/2026-12-06/review-ab-work/parts-v2/L-m1sup.solid",17),
++(196,"docs/notes/2026-12-06/review-ab-work/parts-v2/L-on.solid",17),
++(197,"docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedfail.solid",17),
++(198,"docs/notes/2026-12-06/review-ab-work/parts-v2/L-seedsup.solid",17),
++(201,"docs/notes/2026-12-06/review-ab-work/parts-v2/LL-seedfail.solid",17),
++(205,"docs/notes/2026-12-06/review-ab-work/parts-v2/LM-seedfail.solid",17),
++(207,"docs/notes/2026-12-06/review-ab-work/parts-v2/M-m1sup.solid",17),
++(208,"docs/notes/2026-12-06/review-ab-work/parts-v2/M-on.solid",17),
++(209,"docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedfail.solid",17),
++(210,"docs/notes/2026-12-06/review-ab-work/parts-v2/M-seedsup.solid",17),
++(213,"docs/notes/2026-12-06/review-ab-work/parts-v2/ML-seedfail.solid",17),
++(217,"docs/notes/2026-12-06/review-ab-work/parts-v2/MM-seedfail.solid",17),
++(222,"docs/notes/2026-12-06/review-ab-work/parts-v2/RPxy-seedfail.solid",17),
++(227,"docs/notes/2026-12-06/review-ab-work/parts-v2/none.solid",17),
++(228,"docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid",14),
++(229,"docs/notes/2026-12-06/review-ad-work/files-two-brackets.solid",21),
++(230,"docs/notes/2026-12-06/review-ad-work/files-two-parts.solid",14),
++(231,"docs/notes/2026-12-06/review-ag-parts/t1-two-holes-first-deleted.solid",9),
++(233,"docs/notes/2026-12-06/review-ai-parts/bracket-draft80.solid",14),
++] {
++        let mut doc=Document::open(&root.join(path)).unwrap();
++        if doc.item(id).unwrap().suppressed {assert!(doc.set_suppressed(id,false));}
++        let Kind::Chamfer{source,ref edges,..}=doc.item(id).unwrap().kind else {panic!()};
++        eprintln!("RETRY {key} {path} {id}");
++        let hist=doc.build_history(id,&mut engine,&||false).unwrap();
++        eprintln!("OUT {key} row={:?} omitted={:?}",hist.rows[&id].reason(),hist.omitted);
++        if let Some(m)=hist.rows.get(&source).and_then(|r|r.mesh.as_ref()){
++            for &p in edges{
++                if let Some(edge)=m.edge_at(p){
++                    eprintln!("PICK {p:?} {:?} {:?}",m.edge_info[edge as usize],m.edge_name(edge as usize));
++                }
++            }
++        }
++        if !hist.omitted.contains(&id){
++            let recipe=doc.history_recipe(id,true,&hist.omitted).unwrap();
++            if let Some((i,_))=known.iter().find(|(_,v)|*v==recipe){eprintln!("SAME {key} as {i}");continue}
++            known.push((key,recipe.clone()));
++            eprintln!("RECOVERED {key} {:?}",build(recipe).map(|m|(m.exact,m.approximation_reason().map(str::to_owned))));
++        }
++    }
++}
++
++use solid_engine::{DisplayWorker,Job,Mesh};
++use std::sync::{Arc,mpsc};
++use std::time::{Instant,Duration};
++fn build(solid:solid_engine::Solid)->Result<Arc<Mesh>, String>{
++    let (send,wake)=mpsc::channel();
++    let worker=DisplayWorker::new(move||{let _=send.send(());});
++    worker.submit(Job{revision:1,bodies:vec![(1,solid)]});
++    let deadline=Instant::now()+Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
++    loop{
++        while let Some((mut reply,done))=worker.poll(){
++            if done {return reply.bodies.pop().unwrap().1.map_err(|e|e.message);}
++        }
++        if let Some(e)=worker.take_failure(){panic!("worker stopped: {e}")}
++        wake.recv_timeout(deadline.saturating_duration_since(Instant::now())).expect("waiting for final edge finish build");
++    }
++}
+diff --git a/crates/model/tests/arcprobe.rs b/crates/model/tests/arcprobe.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/model/tests/arcprobe.rs
+@@ -0,0 +1,421 @@
++//! A straight top edge of an Extrude ends on a cut. How far does a finish run?
++//! Compare the settled volume change (which can cross from exact to triangles)
++//! with the corner integrated up to the actual wall. N-315, stage 1.
++//! "Silent" means no row failure or changed-end notice. The approximation
++//! reason, when present, is recorded separately. No window is involved.
++use solid_engine::{DisplayWorker, Job, Mesh, Outline, Plane, Segment};
++use solid_model::{CombineMode, Document, ItemId, Shape};
++use std::sync::{Arc, mpsc};
++use std::time::{Duration, Instant};
++
++#[derive(Debug, Copy, Clone, PartialEq)]
++enum Wall {
++    Upright,
++    Taper,
++    Circle,
++    Loft,
++    Cone,
++    Revolve,
++    Sphere,
++    Torus,
++    TorusArc,
++    Tilt,
++}
++use Wall::*;
++
++const WALLS: &[Wall] = &[Upright, Taper, Circle, Loft, Cone, Revolve, Sphere, Torus, TorusArc, Tilt];
++
++#[derive(Debug, Copy, Clone, PartialEq)]
++enum Finish {
++    Chamfer,
++    Fillet,
++}
++use Finish::*;
++const FINISHES: &[Finish] = &[Chamfer, Fillet];
++const SIZES: &[f64] = &[0.5, 1., 2.];
++
++// Cut the front of 100 x 40 x 20 stock, on y=-20. The right piece runs
++// to x=50. With cuts at x=±25 use the piece between the two cuts.
++// lean=1 widens the notch as we descend from z=20, -1 reverses it.
++#[derive(Clone, Copy, Debug)]
++struct Case {
++    wall: Wall,
++    lean: f64,
++    both: bool,
++}
++
++impl Case {
++    // The original Loft runs from r6 at z=-5 to r4.5 at z=25.
++    fn radius(self, w: f64) -> f64 {
++        4.75 + self.lean * w / 20.
++    }
++
++    // u in from front, w below top. Offset of the cut from its centre toward the edge.
++    fn offset(self, u: f64, w: f64) -> f64 {
++        let chord = |r: f64| (r * r - u * u).sqrt();
++        match self.wall {
++            Upright => 5.,
++            Taper => self.radius(w),
++            Circle => chord(5.),
++            Loft | Cone | Revolve => chord(self.radius(w)),
++            Sphere => chord((36. - (self.lean - w).powi(2)).sqrt()),
++            Torus | TorusArc => chord(12. + (25. - (self.lean - w).powi(2)).sqrt()),
++            // Tilt in xz by atan(1/20). The horizontal section stretches
++            // in x by sec(tilt), its centre moves by w tan(tilt).
++            Tilt => chord(5.) * (1. + (self.lean / 20.).powi(2)).sqrt() + self.lean * w / 20.,
++        }
++    }
++
++    fn length(self, u: f64, w: f64) -> f64 {
++        50. - self.offset(u, w) * if self.both { 2. } else { 1. }
++    }
++
++    fn tool(self, d: &mut Document, x: f64, side: f64) -> ItemId {
++        let center = [x, -20.];
++        let section = |d: &mut Document, z, outline| {
++            let sk = d.add_sketch_placed(Plane::Xy, [0., 0., z], [0.; 3]).unwrap();
++            d.sketch_add(sk, outline).unwrap();
++            sk
++        };
++        let (a, b) = (self.radius(25.), self.radius(-5.));
++        let add = |d: &mut Document, shape: Shape| {
++            let id = d.add(shape.kind());
++            d.set_shape(id, shape);
++            id
++        };
++        let mut z = 10.;
++        let mut turn = 0.;
++        let id = match self.wall {
++            Upright | Circle => {
++                let outline = if self.wall == Upright {
++                    Outline::Rect { center, size: [10., 10.] }
++                } else {
++                    Outline::Circle { center, radius: 5. }
++                };
++                let sk = section(d, 0., outline);
++                return d.extrude(sk, 40.).unwrap();
++            }
++            Taper | Loft => {
++                let [bottom, top] = [(-5., a), (25., b)].map(|(z, radius)| {
++                    section(
++                        d,
++                        z,
++                        if self.wall == Taper {
++                            Outline::Rect { center, size: [2. * radius, 10.] }
++                        } else {
++                            Outline::Circle { center, radius }
++                        },
++                    )
++                });
++                return d.loft(&[bottom, top]).unwrap();
++            }
++            Cone => add(d, Shape::Cone { radius: a, top_radius: b, height: 30. }),
++            Tilt => {
++                z = 20.;
++                turn = (-side * self.lean / 20.).atan().to_degrees();
++                add(d, Shape::Cylinder { radius: 5., height: 60. })
++            }
++            Revolve | Sphere | Torus | TorusArc => {
++                let outline = match self.wall {
++                    Revolve => Outline::Path {
++                        start: [0., -15.],
++                        segments: [[a, -15.], [b, 15.], [0., 15.]].map(|to| Segment::Line { to }).into(),
++                    },
++                    Sphere => {
++                        z = 20. - self.lean;
++                        Outline::Path {
++                            start: [0., -6.],
++                            segments: vec![Segment::Arc { through: [6., 0.], to: [0., 6.] }],
++                        }
++                    }
++                    // Same outer wall as the full torus. Revolving a closed
++                    // half-disk takes the arc to the exact kernel. Its inner
++                    // cylinder is far from the edge being finished.
++                    TorusArc => {
++                        z=20.-self.lean;
++                        Outline::Path {
++                            start:[12.,-5.],
++                            segments:vec![Segment::Arc {through:[17.,0.],to:[12.,5.]}],
++                        }
++                    }
++                    _ => {
++                        z = 20. - self.lean;
++                        Outline::Circle { center: [12., 0.], radius: 5. }
++                    }
++                };
++                let sk = d.add_sketch(Plane::Xy);
++                d.sketch_add(sk, outline).unwrap();
++                d.revolve(sk, 360.).unwrap()
++            }
++        };
++        d.set_position(id, [x, -20., z]);
++        d.set_rotation(id, [90., turn, 0.]);
++        id
++    }
++
++    fn stock(self) -> (Document, ItemId) {
++        let mut d = Document::new();
++        let sk = d.add_sketch(Plane::Xy);
++        d.sketch_add(sk, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
++        let mut id = d.extrude(sk, 20.).unwrap();
++        let tools: &[(f64, f64)] = if self.both { &[(-25., 1.), (25., -1.)] } else { &[(0., 1.)] };
++        for &(x, side) in tools {
++            let tool = self.tool(&mut d, x, side);
++            id = d.combine(CombineMode::Cut, &[id, tool]).unwrap();
++        }
++        (d, id)
++    }
++
++    // Simpson twice. At each point (u,w) of the removed section,
++    // integrate the material length from the wall to the opposite end.
++    fn hand(self, finish: Finish, s: f64) -> f64 {
++        // For the round use u=s(1-cos(t)) so the integrand is smooth at u=0.
++        let end = if finish == Chamfer { s } else { std::f64::consts::FRAC_PI_2 };
++        integral(end, |t| {
++            let (u, depth, jac) = match finish {
++                Chamfer => (t, s - t, 1.),
++                Fillet => (s * (1. - t.cos()), s * (1. - t.sin()), s * t.sin()),
++            };
++            jac * integral(depth, |w| self.length(u, w))
++        })
++    }
++}
++
++// Composite Simpson quadrature on [0,end].
++fn integral(end: f64, f: impl Fn(f64) -> f64) -> f64 {
++    let n = 200;
++    let h = end / n as f64;
++    (0..=n)
++        .map(|i| {
++            let weight = if i == 0 || i == n {
++                1.
++            } else if i % 2 == 1 {
++                4.
++            } else {
++                2.
++            };
++            weight * f(h * i as f64)
++        })
++        .sum::<f64>()
++        * h
++        / 3.
++}
++
++// Share the worker's input cache across the six finishes of this stock.
++// Use only its final reply, even when a preview has already arrived.
++fn builder() -> impl FnMut(&Document, ItemId) -> Result<Arc<Mesh>, String> {
++    let (send, wake) = mpsc::channel();
++    let worker = DisplayWorker::new(move || {
++        let _ = send.send(());
++    });
++    let mut revision = 0;
++    move |d, id| {
++        revision += 1;
++        worker.submit(Job { revision, bodies: vec![(id, d.tagged_solid_of(id).unwrap())] });
++        let deadline = Instant::now() + Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
++        loop {
++            while let Some((mut reply, done)) = worker.poll() {
++                if done {
++                    assert_eq!(reply.revision, revision);
++                    return reply.bodies.pop().unwrap().1.map_err(|e| e.message);
++                }
++            }
++            if let Some(e) = worker.take_failure() {
++                panic!("worker stopped: {e}")
++            }
++            wake.recv_timeout(deadline.saturating_duration_since(Instant::now()))
++                .expect("waiting for final edge finish build");
++        }
++    }
++}
++
++impl Case {
++    fn label(self) -> String {
++        let wall = match self.wall {
++            Upright => "upright plane",
++            Circle => "upright cylinder",
++            Taper => "tapered Loft",
++            Loft => "conical Loft",
++            Cone => "Shapes Cone",
++            Revolve => "revolved cone",
++            Sphere => "sphere",
++            Torus => "torus (circle)",
++            TorusArc => "torus (arc)",
++            Tilt => "tilted cylinder",
++        };
++        if matches!(self.wall, Upright | Circle) {
++            return wall.into();
++        }
++        let direction = if self.lean > 0. { "widens below" } else { "narrows below" };
++        let ends = if self.both { "both ends" } else { "one end" };
++        format!("{wall}, {direction}, {ends}")
++    }
++}
++
++// A private copy of the document per finish, with the name captured on the
++// unfinished edge (or just its point if the input has no names).
++fn finishes(c: Case, sizes: &[f64], mut check: impl FnMut(&Mesh, &Mesh, Finish, f64, f64)) {
++    let label = c.label();
++    let (d, stock) = c.stock();
++    let mut build = builder();
++    let before = build(&d, stock).unwrap_or_else(|why| panic!("{label}: {why}"));
++    eprintln!("STOCK {label} {} {} {:?}",before.exact,before.volume,before.approximation_reason());
++    // A revolved circle is tessellated before the cut. Its chord meets the
++    // top inside the circle. Use the analytic intersection for the hand
++    // integral even when the picked segment is a little longer.
++    let length_tolerance = if before.exact { 1e-5 } else { 0.1 };
++    let length = c.length(0., 0.);
++    let at = [if c.both { 0. } else { 50. - length / 2. }, -20., 20.];
++    let edge = before.edge_at(at).unwrap_or_else(|| panic!("{label}: no edge at {at:?}")) as usize;
++    let picked = &before.edge_info[edge];
++    assert!(
++        (picked.length - length).abs() < length_tolerance,
++        "{label}: expected {length}, found {picked:?}"
++    );
++    for &finish in FINISHES {
++        for &s in sizes {
++            let asked = format!("{label} | {finish:?} {s}");
++            let mut part = d.save_snapshot().into_document();
++            let id = match finish {
++                Chamfer => part.chamfer(stock, s, vec![at]),
++                Fillet => part.fillet(stock, s, vec![at]),
++            }
++            .unwrap();
++            part.set_pick_names(id, vec![before.edge_name(edge)]);
++            let hand = c.hand(finish, s);
++            let m = match build(&part,id){Ok(m)=>m,Err(why)=>{eprintln!("FAIL {asked} {why}");continue}};
++            assert!(m.exact_given_up().is_none(), "{asked}: {:?}", m.approximation_reason());
++            check(&before, &m, finish, s, hand);
++        }
++    }
++}
++
++fn rows(c: Case, record: &mut String, differs: &mut Vec<String>) {
++    use std::fmt::Write;
++    finishes(c, SIZES, |before, m, finish, s, hand| {
++        let asked = format!("{} | {finish:?} {s}", c.label());
++        let built = before.volume - m.volume;
++        let delta = built - hand;
++        let length=before.edge_info[before.edge_at([if c.both{0.}else{50.-c.length(0.,0.)/2.},-20.,20.]).unwrap() as usize].length;
++        let v=(built-s*s*0.5*length).abs()>0.1*s*s*s;
++        let t=before.exact && m.approximation_reason()==Some("the exact surface failed its triangle check");
++        eprintln!("CHECK {asked} | {:.10} | wrong={} | t={} | v={} | a={}",delta,delta.abs()>1e-3,t,v,!m.exact);
++        assert!(delta.is_finite(), "{asked}");
++        if delta.abs() > 1e-3 {
++            differs.push(asked.clone());
++        }
++        let delta = if delta.abs() < 0.5e-6 { 0. } else { delta };
++        let status = if m.exact {
++            "exact".into()
++        } else {
++            format!("approximate ({})", m.approximation_reason().unwrap())
++        };
++        let words = if m.unheld_ends.is_empty() { "silent" } else { "said" };
++        writeln!(record, "{asked} | {built:.6} | {hand:.6} | {delta:+.6} | {status} | {words}").unwrap();
++    });
++}
++
++#[test]
++fn one_millimetre_at_the_conical_loft() {
++    let c = Case { wall: Loft, lean: 1., both: false };
++    finishes(c, &[1.], |before, m, finish, s, hand| {
++        let removed = before.volume - m.volume;
++        println!(
++            "{finish:?} removed {removed:.9}, by hand {hand:.9}, exact={}, {:?}",
++            m.exact,
++            m.approximation_reason()
++        );
++        assert!(m.unheld_ends.is_empty());
++        match finish {
++            Chamfer => {
++                assert!(
++                    !m.exact && (removed - hand).abs() > 1e-3,
++                    "check whether the bevel now reaches the cone"
++                );
++                bevel(before, m, c, s);
++            }
++            Fillet => assert!(m.exact && (removed - hand).abs() <= 1e-3),
++        }
++    });
++}
++
++// Hold the extra end face and the straight truncation independently of the
++// volume. A bevel meeting the wall would have its top rail at sqrt(4.75²-1).
++fn bevel(before: &Mesh, m: &Mesh, c: Case, s: f64) {
++    let area = 2f64.sqrt() * integral(s, |u| c.length(u, s - u));
++    let bounds = |face: usize| {
++        m.face_triangles()
++            .filter(|t| t.0 == face as u32)
++            .flat_map(|t| t.1)
++            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| (lo.min(p[0]), hi.max(p[0])))
++    };
++    let mut bevels =
++        m.face_info.iter().enumerate().filter(|(_, f)| f.normal.is_some_and(|n| n[1] < -0.7 && n[2] > 0.7));
++    let (face, bevel) = bevels.next().expect("the 45 degree bevel");
++    assert!(bevels.next().is_none());
++    let (lo, hi) = bounds(face);
++    let cap = m.face_info.iter().enumerate().find(|(i, f)| {
++        let (a, b) = bounds(*i);
++        f.normal.is_some_and(|n| n[0] > 0.999999) && (a - 4.75).abs() < 1e-6 && (b - a).abs() < 1e-6
++    });
++    println!(
++        "bevel x={lo:.9}..{hi:.9}, expected {:.9}..50, area {:.9} vs {area:.9}, cap {cap:?}",
++        c.offset(s, 0.),
++        bevel.area
++    );
++    assert_eq!((before.face_info.len(), m.face_info.len()), (8, 10));
++    assert!((lo - 4.75).abs() < 1e-6 && (hi - 50.).abs() < 1e-6);
++    assert!((bevel.area - 63.974732).abs() < 1e-6 && bevel.area < area);
++    assert!((cap.expect("flat end at the cone").1.area - 0.239388).abs() < 1e-6);
++}
++
++// Compare in both directions. New misses and improvements must both
++// change this list. The full torus starts as triangles. The arc and Loft start exact.
++const DIFFERS: &[&str] = &[
++    "conical Loft, widens below, one end | Chamfer 1",
++    "conical Loft, narrows below, one end | Chamfer 1",
++    "conical Loft, widens below, both ends | Chamfer 1",
++    "conical Loft, narrows below, both ends | Chamfer 1",
++    "torus (circle), widens below, one end | Chamfer 1",
++    "torus (circle), widens below, one end | Chamfer 2",
++    "torus (circle), widens below, one end | Fillet 0.5",
++    "torus (circle), widens below, one end | Fillet 1",
++    "torus (circle), widens below, one end | Fillet 2",
++    "torus (circle), narrows below, one end | Chamfer 0.5",
++    "torus (circle), narrows below, one end | Chamfer 1",
++    "torus (circle), narrows below, one end | Chamfer 2",
++    "torus (circle), narrows below, one end | Fillet 0.5",
++    "torus (circle), narrows below, one end | Fillet 1",
++    "torus (circle), narrows below, one end | Fillet 2",
++    "torus (circle), widens below, both ends | Chamfer 0.5",
++    "torus (circle), widens below, both ends | Chamfer 1",
++    "torus (circle), widens below, both ends | Chamfer 2",
++    "torus (circle), widens below, both ends | Fillet 0.5",
++    "torus (circle), widens below, both ends | Fillet 1",
++    "torus (circle), widens below, both ends | Fillet 2",
++    "torus (circle), narrows below, both ends | Chamfer 0.5",
++    "torus (circle), narrows below, both ends | Chamfer 1",
++    "torus (circle), narrows below, both ends | Chamfer 2",
++    "torus (circle), narrows below, both ends | Fillet 0.5",
++    "torus (circle), narrows below, both ends | Fillet 1",
++    "torus (circle), narrows below, both ends | Fillet 2",
++];
++
++#[test]
++fn finishes_up_to_a_wall() {
++    let mut record =
++        String::from("wall | finish mm | removed mm3 | by hand | built minus hand | result | row\n");
++    let mut differs = vec![];
++    for &wall in WALLS { if wall!=TorusArc {continue}
++        let variants: &[(f64, bool)] = if matches!(wall, Loft | Torus | TorusArc) {
++            &[(1., false), (-1., false), (1., true), (-1., true)]
++        } else {
++            &[(1., false)]
++        };
++        for &(lean, both) in variants {
++            rows(Case { wall, lean, both }, &mut record, &mut differs);
++        }
++    }
++    println!("{record}");
++    eprintln!("MISSES {differs:?}");
++}

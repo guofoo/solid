@@ -164,10 +164,6 @@ list_names() {
         END { print names }'
 }
 
-# The status bar: the text at the bottom left.
-status_text() {
-    rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
-}
 
 press() {
     answer=$(rc ui act q="role=button name=\"$1\"" press wait=1 2>&1)
@@ -364,7 +360,7 @@ SIZE_FIELD=0
 
 # The hint at the bottom right: the picked part's description, or the mouse help.
 hint() {
-    rc ui find role=static_text | awk '/,789 / && !/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
+    demo_label hint
 }
 
 # The properties panel's note about the picked parts ("Selected: 1 edge, 10 mm in all").

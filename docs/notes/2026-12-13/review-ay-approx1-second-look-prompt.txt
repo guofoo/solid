@@ -1,0 +1,29 @@
+Review AY, a second look: `approx1` after its closing round. Your first read was clean by N-101; this look is at what changed since, before the architect merges the branch.
+
+The worktree you read in, /Users/edwardtan/git/solid-new/.worktrees/gate, is now detached at the new head `2c39d25f` (you read `fb9e4389`). The same rules as your first prompt bind you, every one (your worktree and report folder only; four threads: `export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4` before every cargo command; offline; one heavy run at a time; the app only hidden with `--remote`, a file path and private `SOLID_DATA_DIR` and `SOLID_LOCK_DIR`, stopped with `quit` and confirmed gone; `solid --help`, a bare `solid` or an unknown flag opens a real window on the owner's screen: never; never `kill` or `pkill`; never type `patch`; a rule-out only in a private copy with a target folder of its own; you change no tracked file and commit nothing).
+
+What happened since your read (read these first):
+- your report as kept, and the ruling on it: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/review-ay-approx1.md , decision N-313 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md
+- the round's message: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/approx1-closing-round-message.md
+- the engineer's hand-back: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/approx1-closing-handback-opus.md
+- two commits: `fe5792df` (the merge of `main`, which now holds another branch, `smalls2`: a row's notice whole in its panel, at most three lines of the status bar, a fillet's failure naming the edge its round runs on to, small words) and `2c39d25f` (the round).
+
+What I want to know, in this order:
+
+1. **The merge.** `git diff main 2c39d25f -- . ':!docs'` should be this branch's own work and nothing else (I count ten files, 988 lines added, 2 removed; the code that ships: `app/src/combine.rs`, one line each in `app/src/replacement.rs` and `app/src/replies.rs`). Is anything of `main` lost or changed by the merge (compare `fe5792df` with both its parents, file by file, as you would any merge)? One conflict was reported, the list of test modules in `app/src/refresh/tests.rs`.
+
+2. **The words that moved.** The engineer re-recorded all 88 failed cells of `app/src/refresh/tests/approx1/cells.txt` because `main` now names the edge in a fillet's failure. Show by script, not by eye, that between `fb9e4389` and `2c39d25f` no size, no volume, no row state and no cell's equality with its Open cell changed: only the failure's words, and the two fields added to the Union document's cells. Then take four cells of different documents and routes and read them off a hidden window built from the head: the words on the row, in the panel and on the bar are the record's. The hand-back also says a "stepped test" carries "interim engine words until the history names the edge": find it, say what it asserts, and whether a designer can meet those interim words in the window (if so: where, and is it a wrong word or only an older one).
+
+3. **The guard** (`routes_come_from_the_code_s_list`). Does it read the real lists (every variant of `Command`, `Discard` and `FileResult` in `state.rs`)? In a private copy: add a variant to each of the three enums in turn, and move one variant into two lists: it must fail each time and name the variant. Read the twenty marked "not a route" with their reasons: is one of them a road by which a designer can come to a document with a failed or approximate body on screen? If so it belongs in "not held yet". Read the twenty "not held yet": this is the list your first read asked for; say if one is missing that you named.
+
+4. **The inner part.** The Union document's cells now record the inner part's row and panel line. On a hidden window: the document with the link inside a Union, by two routes of your choice (one of them not Open): the inner row and the inner panel say what the cells say.
+
+5. **The repair still holds.** The line taken out (`takes_preview` in `app/src/replies.rs`) in a private copy: which tests fail. The engineer reports the guard, both reproductions and ten cells.
+
+6. **One step to the side, on the merged head.** The two branches met in the status bar and in a failed fillet's words. With a failed link on screen (width 5.5 or 6, by typing): select the failed row at 640 and at 1320 wide: is the notice whole in the panel, does the bar hold to three lines, does the bar say the same thing the row does? And once by Undo back to a width that builds: the failure's words are gone from the row, the panel and the bar.
+
+7. **The record.** The changelog's piece for this branch under `## v0.34.5 (in work, untagged)`: every sentence against what you measured; the "not checked" sentence against the guard's third list.
+
+Runs (yours to choose beyond these; say what you ran with counts and seconds): the app's test binary built whole (`--no-run`); `refresh::tests::approx1` whole; the app's source guards; `-p solid-model --test approx1`; `tools/gate/volumes.sh`; demos v0.4, v0.11, v0.21 by `tools/gate/demos.sh`. Not the app's whole crate: the architect runs it on the merged tree.
+
+Your answer: the first line is "Clean by N-101" or "Not clean" and which (a loss of work, a wrong part, a wrong number, a red test). Then findings in order of weight, each with steps a person can follow; then what you checked and what it showed; then every probe above that you did not run, by number. At most 500 words in the final message; the whole report as `report-2.md` in your report folder (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-approx1/), with the evidence beside it in a folder `look2/`. The worktree detached and clean at `2c39d25f`, every hidden window confirmed gone, nothing of yours running.

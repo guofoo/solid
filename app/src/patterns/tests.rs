@@ -720,7 +720,7 @@ fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
     }).unwrap();
     s.set_input_rows(vec![hole]);
     let (_, message) = create(&mut s, PatternTool::Linear);
-    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 3 of 3 holes cut");
+    assert_eq!(message, "Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 3 of 3 holes cut");
 }
 
 #[test]
@@ -738,7 +738,7 @@ fn a_partial_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     let Some(Progress::Build(job)) = s.advance_pattern(seed.into()) else { panic!() };
     let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
     let id = s.inputs().rows()[0];
-    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 1 of 3 holes cut. Copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane");
+    assert_eq!(message, "Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 1 of 3 holes cut. Copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane");
     assert_eq!(s.doc.parent_of(hole), Some(id));
     assert!(s.bodies[&id].current);
     assert!((s.bodies[&id].mesh.volume - mesh.volume).abs() < 0.001);
@@ -873,10 +873,10 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
             let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
-            assert_eq!(message, format!("Circular Pattern 1: Hole 1 repeated 5 times. Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
+            assert_eq!(message, format!("Circular Pattern 1: 5 copies of Hole 1. Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
         } else {
             let (_, message) = create(&mut s, PatternTool::Circular);
-            assert!(message.contains("repeated 5 times"), "{message}");
+            assert!(message.contains("5 copies of"), "{message}");
         }
     }
 }
@@ -984,7 +984,7 @@ fn a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body
     s.set_input_rows(vec![row]);
     let (mirror, msg) = create(&mut s, PatternTool::Mirror);
     assert_eq!(s.doc.roots()[0].id, mirror);
-    assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part. 4 of 4 holes cut");
+    assert_eq!(msg, "Mirror 1: 1 copy of Linear Pattern 1. Tick Whole body to copy the part. 4 of 4 holes cut");
 }
 
 #[test]
@@ -1047,7 +1047,7 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         // One bore: every copy drills the seed's hole again, and the pattern has made nothing
         // (review K of hole3, finding 2); the part keeps the Hole's body.
         assert_eq!(message.contains("lands where Hole 1 has already cut, and can remove less than 0.0005 mm3, by the bound on its cutter"), bores == 1., "{message}");
-        assert!(message.contains("repeated 5 times"), "{message}");
+        assert!(message.contains("5 copies of"), "{message}");
         assert!(message.contains(&format!("{bores} of 6 holes cut")), "{message}");
     }
 }
@@ -1093,7 +1093,7 @@ fn a_hole_near_either_end_starts_a_row_inward_even_on_a_side_face() {
             }
             std::thread::yield_now();
         };
-        assert!(message.contains("repeated 2 times"),"{message}");
+        assert!(message.contains("2 copies of"),"{message}");
         let Kind::Pattern {pattern:PatternKind::Linear{axis,spacing,..},..}=s.doc.item(s.inputs().rows()[0]).unwrap().kind else { panic!() };
         assert_eq!(axis,expected_axis);
         assert_eq!(spacing.signum(),sign);
@@ -1112,7 +1112,7 @@ fn a_linear_row_of_a_reopened_named_hole_can_start_before_panel_coordinates_arri
     loop {
         assert!(std::time::Instant::now()<until);
         if let Some(reply)=s.modifier_worker.as_ref().unwrap().poll() {
-            if let Some(msg)=s.modifier_reply(reply) { assert!(msg.contains("repeated 2 times"),"{msg}"); break; }
+            if let Some(msg)=s.modifier_reply(reply) { assert!(msg.contains("2 copies of"),"{msg}"); break; }
         }
         std::thread::yield_now();
     }
@@ -1320,15 +1320,16 @@ fn converted_angles_and_fractional_lengths_use_the_field_precision_in_status() {
     let mut doc = Document::new();
     let box_id = doc.add(ShapeKind::Box);
     let row = doc.pattern(box_id,PatternKind::Circular { axis:Axis::Y,center:[0.;3],angle:180.,count:3 }).unwrap();
-    assert_eq!(apply_field(&mut doc,row,Field::Size(4),"1rad"),"Angle 57.296 degrees");
-    // The field shows the stored number to six decimals; the status keeps three (smalls1 item 4).
+    assert_eq!(apply_field(&mut doc,row,Field::Size(4),"1rad"),"Angle 57.29578 degrees");
+    // The field shows the stored number to six decimals, and the status says it as the field
+    // shows it (review AS, 6; smalls1 item 4 had the status keep three).
     assert_eq!(params(doc.item(row).unwrap())[4].1,"57.29578");
     assert!(matches!(doc.item(row).unwrap().kind, Kind::Pattern {pattern: PatternKind::Circular {angle,..},..}
         if (angle-1f64.to_degrees()).abs()<1e-12));
-    assert_eq!(apply_field(&mut doc,box_id,Field::Rotation(1),"-1rad"),"Rotation Y -57.296 degrees");
-    assert_eq!(apply_field(&mut doc,box_id,Field::Position(0),"-1in/3"),"Position X -8.467 mm");
-    assert_eq!(apply_field(&mut doc,box_id,Field::Size(0),"1in/3"),"Width 8.467 mm");
-    assert_eq!(apply_field(&mut doc,row,Field::Size(2),"1in/3"),"Centre Y 8.467 mm");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Rotation(1),"-1rad"),"Rotation Y -57.29578 degrees");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Position(0),"-1in/3"),"Position X -8.466667 mm");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Size(0),"1in/3"),"Width 8.466667 mm");
+    assert_eq!(apply_field(&mut doc,row,Field::Size(2),"1in/3"),"Centre Y 8.466667 mm");
 }
 
 #[test]
@@ -1858,17 +1859,18 @@ fn every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference
 
 /// Review I2, finding 10: the status counts copies of the row in the terms the person set, not
 /// the holes drilled. A Hole at two sketch points with a Fillet after it, repeated with count 2,
-/// makes one copy (four holes in all) and says "repeated once"; count 3 says "2 times"; a mirror
+/// makes one copy (four holes in all) and says "1 copy of Hole 1"; count 3 says "2 copies" (smalls2
+/// D.2: copies, so the number is not read as the Count); a mirror
 /// and a repeat of a repeat say the same of their own rows.
 #[test]
 fn the_status_counts_copies_of_the_row_not_holes() {
     use std::f64::consts::PI;
     let bore = PI * 4. * 10.;
     for (tool, count, words, copies) in [
-        (PatternTool::Linear, 2, "repeated once", 1.),
-        (PatternTool::Linear, 3, "repeated 2 times", 2.),
-        (PatternTool::Circular, 2, "repeated once", 1.),
-        (PatternTool::Mirror, 2, "repeated once", 1.),
+        (PatternTool::Linear, 2, ": 1 copy of Hole 1.", 1.),
+        (PatternTool::Linear, 3, ": 2 copies of Hole 1.", 2.),
+        (PatternTool::Circular, 2, ": 1 copy of Hole 1.", 1.),
+        (PatternTool::Mirror, 2, ": 1 copy of Hole 1.", 1.),
     ] {
         let mut s = State::default();
         let plate = s.doc.add(ShapeKind::Box);

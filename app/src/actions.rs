@@ -49,6 +49,12 @@ impl App {
             return;
         }
         if self.handle_save_choices(cx, actions) { return; }
+        // A platform can deliver focus loss alongside the click. Save owns
+        // that blur and its receipt. Let it see the original visit and text.
+        if self.s.path.is_some() && self.ui.button(cx, ids!(save_doc)).clicked(actions) {
+            self.command(cx, Command::Save);
+            return;
+        }
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {

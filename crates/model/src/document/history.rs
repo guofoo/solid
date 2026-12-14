@@ -223,6 +223,11 @@ impl Document {
                     if stop() {
                         return None;
                     }
+                    if matches!(item.kind, Kind::Fillet { .. } | Kind::Chamfer { .. }) {
+                        if let Some(input) = stock.and_then(|i| result.rows[&i.id].mesh.as_deref()) {
+                            super::FinishEdges::name_beside(&mut reason, input);
+                        }
+                    }
                     let can_pass = matches!(
                         item.kind,
                         Kind::Fillet { .. }

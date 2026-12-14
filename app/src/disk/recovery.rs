@@ -22,6 +22,7 @@ impl Observed {
 #[derive(Clone)]
 pub(crate) enum SaveRequest {
     Ordinary,
+    InHand(crate::save_hand::Entry),
     SaveAs,
     Approved(Observed),
     Overwrite(Observed),
@@ -43,7 +44,7 @@ impl App {
             self.hold_input(deferred_input::After::Save(path, mode, request));
             return;
         }
-        if self.commit_reply_field(cx) == Some(false) {
+        if !matches!(request, SaveRequest::InHand(_)) && self.commit_reply_field(cx) == Some(false) {
             self.hold_input(deferred_input::After::Save(path, mode, request));
             return;
         }
@@ -57,6 +58,10 @@ impl App {
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
         if self.s.doc.revision() != before { self.document_changed(cx); }
+        let note = match &request {
+            SaveRequest::InHand(entry) => Some(self.save_receipt(cx, entry, note)),
+            _ => note.map(crate::save_hand::Receipt::ordinary),
+        };
         let snapshot = self.s.doc.save_snapshot();
         let revision = self.s.doc.revision();
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
@@ -67,7 +72,7 @@ impl App {
             let snapshot = prepare_document(snapshot, path)?;
             let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
             let target = mode.destination(path).map_err(|error| format!("Could not save \"{name}\". {error}"))?;
-            let recover = matches!(request, SaveRequest::Ordinary | SaveRequest::Overwrite(_));
+            let recover = matches!(request, SaveRequest::Ordinary | SaveRequest::InHand(_) | SaveRequest::Overwrite(_));
             let probe = matches!(request, SaveRequest::SaveAs) && mode == WriteMode::Replace;
             let changed_destination = || format!("{name} changed on disk during Save As. Choose the destination again");
             let conflict = |reason| {
@@ -75,7 +80,7 @@ impl App {
                 Ok(FileResult::SaveConflict(reason, observed))
             };
             let previous = match request {
-                SaveRequest::Ordinary => {
+                SaveRequest::Ordinary | SaveRequest::InHand(_) => {
                     if initial_link_target.is_some_and(|original| original != target) {
                         return conflict(super::changed(&name));
                     }

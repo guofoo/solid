@@ -13,6 +13,10 @@ use std::collections::HashMap;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Holds {
     pub(crate) failure: Option<ItemId>,
+    /// The row whose failure, with its reason, a command's words said ([`State::says_failure`]):
+    /// only that is left out of its part's sentence; what the view shows of the part and what
+    /// waits for the row stay (N-301: "Showing Mirror 1" after Return in Edges).
+    pub(crate) said: Option<ItemId>,
     pub(crate) notice: Option<ItemId>,
     /// The row the command acted on (its own row, N-139 (a) as N-165 keeps it): the receipt is
     /// completed with that row's full count in the take the tree shows it.
@@ -20,6 +24,15 @@ pub(crate) struct Holds {
     /// Delete's first hint ("Shift+Delete removes the whole part"): said after the receipt only
     /// while nothing follows it.
     pub(crate) hint: bool,
+}
+
+impl Holds {
+    /// The row a field's receipt is about, whose full count completes it (N-165, point 4): the
+    /// field's row, except for a rename, whose receipt is the rename alone (N-175 (2): "Renamed
+    /// to Corner holes. 4 of 4 holes cut" was true and one sentence too many).
+    pub(crate) fn field_own(field: crate::fields::Field, owner: ItemId) -> Option<ItemId> {
+        (!matches!(field, crate::fields::Field::Name | crate::fields::Field::PartName)).then_some(owner)
+    }
 }
 
 /// Delete's hint, the first time a feature row is deleted.
@@ -50,9 +63,10 @@ pub(crate) struct Notice {
 
 impl State {
     /// A command's words that say `row`'s failure themselves: recorded as a value, so the
-    /// health does not say it again (N-137, point 5).
+    /// health does not say it again (N-137, point 5), and says the rest of its part's sentence
+    /// (N-301).
     pub(crate) fn says_failure(&self, row: ItemId, words: String) -> String {
-        self.receipt_holds.set(Holds { failure: Some(row), ..self.receipt_holds.get() });
+        self.receipt_holds.set(Holds { said: Some(row), ..self.receipt_holds.get() });
         words
     }
 
@@ -107,7 +121,7 @@ impl State {
                     _ => None,
                 })
             } else {
-                self.part_sentence(*part, list, &causes, &waiting, held)
+                self.part_sentence(*part, list, &causes, &waiting, held, holds.said)
             };
             let said = match sentence {
                 Some(sentence) if parts_said(&sentences) < PARTS_SAID => { sentences.push(Said::Part(sentence)); true }
@@ -145,12 +159,15 @@ impl State {
 
     /// One failing part's sentence, from its rows' marks and its history.
     fn part_sentence(&self, part: ItemId, rows: &[&MarkedRow], causes: &[ItemId],
-        waiting: &HashMap<ItemId, usize>, held: Option<ItemId>) -> Option<String> {
+        waiting: &HashMap<ItemId, usize>, held: Option<ItemId>, said: Option<ItemId>) -> Option<String> {
         #[cfg(test)]
         SENTENCES.with(|n| n.set(n.get() + 1));
         let name = |id: ItemId| self.doc.item(id).map_or(String::new(), |i| i.name.clone());
         // The receipt says this part's one failure itself (a failed row selected): nothing to add.
         if causes.len() == 1 && held == Some(causes[0]) { return None; }
+        // The receipt said this part's one failure and its reason (a command's words): the rest
+        // of the sentence is said, the waiting counted by the row's name (N-301).
+        let words_said = causes.len() == 1 && said == Some(causes[0]);
         let failed = match causes {
             [one] if self.doc.item(*one).is_some_and(|i| matches!(i.kind, solid_model::Kind::Hole { .. }))
                 && self.failures.get(one).is_some_and(solid_engine::BuildError::is_missing_pick) =>
@@ -161,7 +178,7 @@ impl State {
             [] => return None,
         };
         let count: usize = causes.iter().map(|c| waiting.get(c).copied().unwrap_or(0)).sum();
-        let object = if causes.len() == 1 { "it" } else { "them" };
+        let object = if words_said { name(causes[0]) } else if causes.len() == 1 { "it".into() } else { "them".into() };
         let waits = match count {
             0 => None,
             1 => Some(format!("1 feature waits for {object}")),
@@ -175,23 +192,27 @@ impl State {
         let others: Vec<&&MarkedRow> = rows.iter().filter(|r| !causes.contains(&r.id)).collect();
         let checking = others.iter().any(|r| matches!(r.mark, Mark::Checking | Mark::Building));
         // The cause's own words, said only where one row failed and the receipt does not say it.
-        let reason = (causes.len() == 1 && held != Some(causes[0])).then(|| self.own_reason(causes[0])).flatten();
-        let join = |pieces: &[Option<String>]| super::refresh::join_status(&pieces.iter().flatten().collect::<Vec<_>>());
+        let reason = (causes.len() == 1 && held != Some(causes[0]) && !words_said).then(|| self.own_reason(causes[0])).flatten();
+        let failed = (!words_said).then_some(failed);
+        let join = |pieces: &[Option<String>]| {
+            let said = super::refresh::join_status(&pieces.iter().flatten().collect::<Vec<_>>());
+            (!said.is_empty()).then_some(said)
+        };
         let Some((root, history)) = self.part_history(part) else {
             // The part's history has not answered: what is known so far.
             let then = checking.then(|| format!("The features after {object} are being checked"));
-            return Some(join(&[Some(failed), reason, waits, then]));
+            return join(&[failed, reason, waits, then]);
         };
-        let Some(top) = history.rows.get(&root) else { return Some(join(&[Some(failed), reason, waits])) };
+        let Some(top) = history.rows.get(&root) else { return join(&[failed, reason, waits]) };
         if top.mesh.is_none() {
             // Nothing of the part could be built: what waits for it; that nothing is shown,
             // unless the window keeps the part's last good body on the screen.
             let kept = self.bodies.contains_key(&root);
-            return Some(match waits {
-                Some(waits) => join(&[Some(failed), Some(waits)]),
-                None if kept && !hidden => join(&[Some(failed), reason]),
-                None => join(&[Some(failed), reason, Some(nothing())]),
-            });
+            return match waits {
+                Some(waits) => join(&[failed, Some(waits)]),
+                None if kept && !hidden => join(&[failed, reason]),
+                None => join(&[failed, reason, Some(nothing())]),
+            };
         }
         if top.failure.is_some() {
             // The part's last row failed or waits, and passes on the body of the last row that
@@ -201,30 +222,31 @@ impl State {
                 Some(row) => format!("Showing {}", row.name),
                 None => nothing(),
             };
-            return Some(join(&[Some(failed), reason, Some(showing), waits]));
+            return join(&[failed, reason, Some(showing), waits]);
         }
         // The part built, the failed rows left out: say what else the tree shows of it.
-        let left_out = format!("{failed} and {} left out", if causes.len() == 1 { "is" } else { "are" });
-        if waits.is_some() || checking { return Some(join(&[Some(left_out), waits])); }
+        // A receipt that said the failure leaves "X failed" out, and with it "and is left out".
+        let left_out = failed.map(|failed| format!("{failed} and {} left out", if causes.len() == 1 { "is" } else { "are" }));
+        if waits.is_some() || checking { return join(&[left_out, waits]); }
         #[cfg(test)]
         if out("STATUS1_OUT_TRUE_CLAIM") {
             let heading = match self.rollback.filter(|_| others.iter().any(|r| r.mark == Mark::RolledBack)).and_then(|anchor| self.doc.item(anchor)) {
                 Some(anchor) => format!("before {}", anchor.name),
                 None => format!("of {part_name}"),
             };
-            return Some(format!("{left_out}. Every other feature {heading} is built"));
+            return join(&[left_out, Some(format!("Every other feature {heading} is built"))]);
         }
         // A repeat idle because a row of its chain is switched off reads as it did before its
         // mark (seed1, N-203): the row below it that is off makes " that is not suppressed".
         if others.iter().any(|r| !matches!(r.mark, Mark::Built | Mark::Suppressed | Mark::RolledBack | Mark::Idle(_))) {
-            return Some(left_out);
+            return join(&[left_out]);
         }
         let heading = match self.rollback.filter(|_| others.iter().any(|r| r.mark == Mark::RolledBack)).and_then(|anchor| self.doc.item(anchor)) {
             Some(anchor) => format!("before {}", anchor.name),
             None => format!("of {part_name}"),
         };
         let suppressed = if others.iter().any(|r| r.mark == Mark::Suppressed) { " that is not suppressed" } else { "" };
-        Some(format!("{left_out}. Every other feature {heading}{suppressed} is built"))
+        join(&[left_out, Some(format!("Every other feature {heading}{suppressed} is built"))])
     }
 
     /// A failed row's own words: its build's reason, or how many of its holes were cut.

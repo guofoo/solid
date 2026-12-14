@@ -223,7 +223,7 @@ impl App {
         if changed {
             if let Some(prior) = prior_measure.filter(|_| scene_changed) {
                 self.refresh_measure_overlay(cx);
-                if self.ui.label(cx, ids!(status)).text() == prior && !matches!(self.s.measurement, measurement::Measurement::Empty) {
+                if self.status_text() == prior && !matches!(self.s.measurement, measurement::Measurement::Empty) {
                     self.status(cx, &self.s.measurement.status());
                 }
             }
@@ -235,7 +235,7 @@ impl App {
             }
             self.refresh_pick_labels(cx);
             self.refresh_part_ready(cx);
-            if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
+            if self.status_text() == parts::UPDATING_PICK
                 && self.s.inputs().parts().iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
                 self.status(cx, &self.s.picked_status());
             }
@@ -288,7 +288,7 @@ impl App {
         while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
             let id = ready.item_id();
             let showing_pick = self.s.inputs().parts().last().is_some_and(|p| p.body == id)
-                && self.ui.label(cx, ids!(status)).text() == self.s.picked_status();
+                && self.status_text() == self.s.picked_status();
             if self.publish_replacement(cx, ready, failures) {
                 #[cfg(all(test, feature = "testtime"))]
                 crate::tests::delivered(&self.s, "replacement", Some(id), true);
@@ -375,7 +375,7 @@ impl App {
                 #[cfg(all(test, feature = "testtime"))]
                 crate::tests::delivered(&self.s, "display", Some(id), final_answer);
                 // Validation may already have supplied a current mesh for this recipe.
-                if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
+                if !final_answer && (self.s.bodies.get(&id).is_some_and(|b| b.current) || !self.s.root_builds.takes_preview(id)) { continue; }
                 if let Ok(mesh) = &result {
                     if final_answer && !mesh.referenced_revolves().is_empty() {
                         let rolled = self.s.rolled_rows();
@@ -456,7 +456,7 @@ impl App {
         let Some((id, false)) = self.s.properties_row() else { return };
         let Some(item) = self.s.doc.item(id) else { return };
         let selection = format!("Selected {}", item.name);
-        let shown = self.ui.label(cx, ids!(status)).text();
+        let shown = self.status_text();
         if self.s.doc.is_hole_repeater(id) && self.edit_status.as_ref().is_none_or(|e| !e.edit)
             && (shown == selection || shown.starts_with(&format!("{selection}. ")))
             && self.s.copies_cut(id).is_some() {

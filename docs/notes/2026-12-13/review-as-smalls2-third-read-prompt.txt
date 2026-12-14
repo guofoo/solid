@@ -1,0 +1,34 @@
+Review AS, third read: `smalls2` at `b976d2ff`, in your worktree /Users/edwardtan/git/solid-new/.worktrees/v015 (now detached at that head, tree clean). Your second read (at `f631ccb7`, not clean) became decision N-283 and a fourth round. Same rules as your first brief (four threads; hidden windows only, closed with `quit`; the binary has no `--help`; never Open, Save As, Import or Export on a window; `patch` never typed bare; nothing changed on the branch, in the shared checkout or under `docs/notes/`; rule-outs in a private copy with its own target folder).
+
+## Read first
+
+- What your findings became: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-round4-message.md (decision N-283: the receipt has the first claim on the bar's line; three lines at most, of everything, at every width; one line of status sits where the tag has it; and section 6, added from by-hand session 15: a row's failure said twice after Return in Edges).
+- The round's hand-back: /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-handback-opus-7.md . Its frames: /private/tmp/claude-501/s/283008210176/scratchpad/smalls2/r4/frames/ (read only).
+- Decisions N-283, N-284 and N-290 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md.
+- The round is `git diff 40aa2f87 b976d2ff` with the merge of `main` inside it (`708b6bff`: `heldcue1` and `refgone2`); `main` has changed only in documents since.
+
+## The verdict (N-284: how a read is judged from now on)
+
+Your first line is the verdict on the owner's own line: **"Clean by N-101"** if you confirm no loss of work, no wrong part or number, and no red test; otherwise **"Not clean"** and which of the three. Every other finding is listed after it, most serious first, each with what you did and what you saw: I rule on each, one by one, as repaired now or listed. A fault of the class "what the bar shows does not fit, or covers what it should not" is said as such: this is the class's fourth round, and a fifth goes to a fresh engineer briefed from your report, so name the cause as far as you can trace it.
+
+## Items
+
+1. **Your second read's findings, replayed at the head on the hidden window**, each with the steps of your report:
+   - the receipt behind a long hint at 900 by 700 (Box 1 renamed to ten words, its front picked; Fillet's "Picked: ..."): the receipt is on the window and first, the hint cut or absent, never the other way round; and at 640 and 1320.
+   - three lines at most: the rename of 300 words; a prompt alone at 900 and at 640; a selected row's own notice. Count the lines at 640, 900 and 1320 and say what is cut and with what mark. **Is what is cut still to be had whole somewhere** (the row's panel, by N-261)? Say where for each kind, or that it is not.
+   - one line of status against the tag's program: the ink's rows at 1320 by 820 and 900 by 700 (the tag's build is /Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.4/solid and `solid-remote` there; the engineer says 795 to 804 and 675 to 684 on both).
+   - what round 3 gave and this round must not have lost: the view's rectangle, the camera and two picks the same under one, two and three lines; what is under the painted lines still answers a click.
+2. **Section 6: the failure said twice.** The part and the steps of by-hand session 15's finding 5 (/Users/edwardtan/git/solid-new/docs/notes/2026-12-13/review-av-byhand15-probes.md, probe 4, and the part `s9-lostplus4` under `by-hand-15-parts/` there: work on a copy). After Return in Edges the failure is on the bar once. **The engineer notes that with its repair "Showing Mirror 1" (the "Showing <row>" piece) is no longer on the bar in that state: find out what that piece told a designer, whether it is gone only where the failure already names the row or in other states too, and say whether anything true and needed is no longer said.**
+3. **Each repair put back to its fault**, in a private copy: `hint_room` (the hint's cell at three widths), the cap (`cap_status`: 3 of 18), the notice folded back into the receipt (2 of 18), the pieces ignored by the fit (11 of 18), `says_failure` (the cell counts the failure twice). On content, not on a wait. The ink's move has no cell: say whether it can have one that does not depend on a font's pixels, and what would hold it otherwise.
+4. **One step to the side**, yours to choose; at least: a width between the three (700, 1000); a name of 200 letters with no space; a receipt of exactly three lines with a hint; a hover tip arriving while a three-line receipt shows, and leaving; a row's notice of the longest kind this build can make (a seed switched off under a Mirror of a Pattern) at 640; the window resized while three lines show; a status that arrives during "Solving sketch" (held presses, N-276).
+5. **Where the merge meets this branch.** `refgone`'s four cells that took the new sentence: the table's volumes to the digit against `main`'s. The Edges panel's receipts under the law of a click (N-275) with this branch's fit: three clicks of your choice from the promises table's kinds, read on the bar.
+6. **Parts and numbers.** Your six parts again: equal volumes and equal saved bytes on the tag's program (v0.34.4, above) and on the head. `tools/gate/volumes.sh`: 39 as recorded (the engineer did not run it).
+7. **The record.** The changelog's piece for this branch against what you saw: each sentence true, each known problem listed as it is.
+
+## Runs (four threads: `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`; one heavy run at a time)
+
+The app's `refresh::tests::bar_fit`, `notices`, `rename_exits`, `field_numbers`, `seed_off`, and `edge_edit::` whole (the repair of section 6 is in the Edges finish; the promises table is inside it and takes its time); the model's `refgone`; the twelve demos that read the status and v0.34's, by `tools/gate/demos.sh`; the volumes. **Not the app's whole crate**: the engineer ran it at this head (1,300 passed) and the architect runs it on the merged tree.
+
+## Hand back
+
+At most 450 words, written to /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-smalls2/report-3.md and given as your final message: the verdict line; item 1 in a line per finding (holds, or what you saw); item 2 with the answer on "Showing"; the rule-outs with counts; each side step in a line; each new finding with the steps to see it again and, for one of the bar's-fit class, its cause; items 5 to 7; the runs with counts; **every probe you did not run**; your worktree clean and nothing of yours running. Evidence (frames, scripts) under `read3/` in that folder.

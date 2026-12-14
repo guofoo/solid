@@ -166,10 +166,6 @@ list_names() {
         END { print names }'
 }
 
-# The status bar: the text at the bottom left.
-status_text() {
-    rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
-}
 
 press() {
     answer=$(rc ui act q="role=button name=\"$1\"" press wait=1 2>&1)
@@ -320,7 +316,8 @@ check "4 field"
 start_app "$OUT/field.solid"
 press Cylinder
 enter_field 1 12.34567
-expect_status "Radius 12.346 mm"
+# The receipt says the radius as the field shows it (smalls2 D.10).
+expect_status "Radius 12.34567 mm"
 expect_field 1 radius 12.34567
 press Save
 expect "the title" "field.solid - Solid" title

@@ -1,0 +1,97 @@
+The last round of `savehand1`, on top of `1cd889f2`, same branch, same worktree
+(/Users/edwardtan/git/solid-new/.worktrees/v016), same rules (the block at the end of your
+first brief binds this round too). Review AX read your branch: **clean by N-101** (no lost
+work, no wrong part or number), every rule's cells failing with its repair out, the four
+window cases as you reported them. Read it whole first:
+/Users/edwardtan/git/solid-new/docs/notes/2026-12-13/review-ax-savehand1.md . Decision N-307
+in /Users/edwardtan/git/solid-new/docs/DECISIONS.md is the ruling this message carries.
+
+`git merge main` first. It now holds `smalls2`, which is the other half of this round.
+
+## 1. The bar: one mechanism, and it is `smalls2`'s (mine to have foreseen)
+
+My rule 6 asked for "at most three lines of the bar" of a branch that did not hold the
+branch that builds it. You built it yourself: `write_bar(saved)` in `refresh.rs` (a bar of 40
+points, negative padding, `max_lines`, the hint hidden), `EditStatus::save_in_hand`,
+`show_message`, the names `status_bar` and `status_space` in `layout.rs`. `main` now has the
+bar's mechanism, and the merge will conflict with yours. **Yours comes out whole.** What
+`smalls2` brought, so that you can put Save's words into it:
+
+- `StatusPieces { receipt, rows, after }` (`refresh.rs`): a status as it was made. The
+  receipt is never cut while a later piece is shown; a row's piece is shown whole or left
+  out with "There is more: ..."; `fit_status` chooses, `cap_status` cuts what still takes
+  more than three lines at a word and ends it in "…".
+- `status_text()` is what was said, whole; the label holds the fitted text. Every read of
+  the label's text in the window's code was replaced by `status_text()`: use it wherever you
+  compare or carry the status (your tests' helpers too, where they read the label).
+- A status of more lines than one grows upward over the view (`lift_status`,
+  `status_ground`); the bar, its box and the hint keep their places. The hint takes what a
+  one-line status leaves (`fit_hint`, `hint_room`).
+
+Save's words are a status like any other: the receipt is what Save entered and "Saved
+<file>"; the sentence that names what is open and not in the file follows it. No layout of
+its own, no flag in the layout for a save. If a sentence of yours is then cut at 900 wide,
+say which; do not cut it yourself.
+
+## 2. The regression (review AX, finding 1): repaired before the merge
+
+With a Line or a Path chain in hand and the pointer over the view, Save writes the file and
+the bar never shows "Saved", "not saved" or "Path added": the drawing cue stands in its
+place (7 of 7 trials on your head; `main` shows the receipt 7 of 7). The reviewer traced it to
+`write_bar(saved=true)`: with that forced off the receipt shows. It may go with point 1; it
+is done when a cell holds it (Save with a chain in hand and the pointer over the view: the
+words on the bar) and that cell fails with the cause put back, and when you have seen it on
+a hidden window: Sketch Front, Line, two clicks, the pointer left over the view, Cmd-S. Then
+lines 6 and 7 of your changelog piece are true again; check them against the window.
+
+## 3. The tool's cue after Save
+
+Rule 6 said the bar goes back to the tool's cue as after any receipt. The reviewer found
+that Sketch on Face stays in hand after Save and its cue does not come back. A view command
+with a picker in hand says its words and then the cue again (`view_answer` in
+`inspect_view.rs`, through `feature_pick_message`). Save does the same, by the same function,
+for every picker whose cue was on the bar before Save; the cells assert it.
+
+## 4. `demos/v0.33.sh`: the demo follows the law
+
+It makes a Hole, selects its row, saves, presses Escape once and expects "Nothing selected".
+It relied on Save putting the Hole tool down. Give it the second Escape, with what each says.
+And answer two questions the reviewer raises there, by a window on your head and on the
+frozen build (/Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.4/): in that state
+(Hole made, its row selected, no Save) is the Hole button shown as in hand, and what does
+Escape say? If the tag is the same (a tool in hand that its button does not show; "Click a
+part or sketch to select it" said while Hole 1 is selected), list both under "Still open";
+if your branch made either, repair it.
+
+## 5. Small
+
+- "Release the handle to save" is said when a body is dragged, which has no handle:
+  **"Release the mouse button to save"**, in all three drags.
+- A form's receipt has no unit ("Spacing 65") where a feature's field has ("Radius 3 mm").
+  If `main` says the same when that field is left by a click, it is not this piece's: list
+  it. If the receipt is new with your branch, give it the unit.
+
+## 6. A document without a path (finding 2): listed, not built
+
+The first Save of a new document goes by Save As's road, which ends the visit as before
+the law. Rule 1 is of a document that has a path, and your changelog's rule 1 says so; under
+"Still open": the first Save of a new document and Save As put down what is in hand, as
+before (a piece of its own, `savehand2`). If the table can hold today's behaviour of a
+pathless Save up to the point where the system's panel would be asked for, without asking
+for it, add those cells as recorded; if it cannot, say so.
+
+## Runs, on the final head (four threads; one heavy run at a time)
+
+The `savehand` table and the bar's tests (`bar_fit`) by filter while you work. Then the
+app's whole crate with its three status modules, and all 34 demos (`tools/gate/demos.sh`):
+34 of 34 this time. Not the model's or the engine's crates and not the volumes.
+
+## Hand back
+
+Commit on `savehand1`. Your final message is the report, at most 400 words, and the same
+text as `report3.md` in your report folder: the merge (each conflict, what each side wanted,
+what you kept); what of your bar came out; point 2 with its cell, its rule-out and the
+window; point 3 with the count of cells that changed; point 4's two answers; points 5 and
+6; the count of cells that changed in `cells.txt` by class; the runs with counts and
+real/user/sys seconds; what you did not run; the head; the tree clean and nothing of yours
+running.

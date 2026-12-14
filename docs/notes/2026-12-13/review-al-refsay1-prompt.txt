@@ -1,0 +1,100 @@
+An eleventh read, of a new branch on the ground you know best. Same rules as your earlier
+reads (the block at the end of your first brief binds this one too; `patch` is never typed;
+every cargo command has CARGO_BUILD_JOBS=4 and RUST_TEST_THREADS=4; a window is started only
+hidden, with --remote, a file path and private SOLID_DATA_DIR and SOLID_LOCK_DIR, and stopped
+with the remote client's quit). You change nothing on the branch and commit nothing.
+
+    your worktree: /Users/edwardtan/git/solid-new/.worktrees/refgone2   (detached at `8a24ac29`, the head of branch `refsay1`; NOT the worktree of your earlier reads, which the engineer now has)
+    report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-refgone2/   (report-11.md)
+
+## What `refsay1` is
+
+Your `driven-0` (a sketch on a free plane whose projected edge got longer: Extrude 5 from
+11700 to 18000 mm3, and not a word) was one cell of a class. Before anything was repaired
+an engineer listed the class: seven kinds of stored reference to an edge (a Fillet's pick,
+a Chamfer's, a Hole's two edge distances, a Linear Pattern's direction, a Circular Pattern's
+axis, a sketch's line on a face, a sketch's line on a free plane) by seven everyday changes
+of the edge, 49 cells, each figure against one worked by hand: said 36, silent with the same
+number 6, **silent with a number moved 7**. I ruled on the table (decision N-294 in
+/Users/edwardtan/git/solid-new/docs/DECISIONS.md; read it), and stage 2 built the ruling.
+In /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/ : `refsay1-stage1-handback-opus.md`,
+`refsay1-stage1-detail.txt`, `refsay1-stage2-message.md`, `refsay1-stage2-handback-opus.md`.
+An Opus engineer wrote it. `git diff main...8a24ac29` is the branch (the branch holds `main`
+as of 12:41; a later merge of `main` is not your subject).
+
+The ruling, as built:
+1. A sketch on a free plane collects its unheld ends and says them in the face sketch's
+   sentences.
+2. A sketch's edge picked whole that has split says that the line follows the nearer piece
+   and how long that is. What it follows is N-135's fifth step and **is not changed**. The
+   engineer proposes the row's caption "edge split" and the door "Edit Sketch, click its
+   line, press Replace Reference and click the piece it should follow".
+3. A Hole's edge distances and a pattern's direction or axis stay silent when the edge
+   gets longer (they read the edge's line, not its ends; no number moves); the six cells
+   assert their figures. A Hole's lost edge says "is gone".
+4. The cells that end at a Loft's side face stay listed (they need names: `loftnames1`).
+5. A Mirror's one copy is "the copy of Mirror 1". A pattern's numbering is unchanged.
+
+The stage is meant to add sentences and change nothing that is built.
+
+## What I ask
+
+First line: **"Clean by N-101"** if you confirm no loss of work, no wrong part or number
+and no red test; otherwise **"Not clean"** and which. Then every other finding, one by one,
+each with what you did and what you saw.
+
+1. **Nothing built has moved.** This is the claim I most want tested, since the stage
+   touches `edge_match.rs`, `edge_set.rs`, `part_reference/solve.rs` and `finish_edges.rs`.
+   `tools/gate/volumes.sh`; every figure in `crates/model/tests/refsay/cells.txt` and in
+   `refgone/cells.txt` against `main`'s where the line exists there (by script: which lines
+   differ, and is each difference only an added sentence?); your own corpus probe of N-135
+   from the earlier reads, on `main` and on the head, if it still builds: any edge that a
+   rule now answers differently?
+2. **Replay your `driven-0`** on a hidden window of the head and of the build of the tag
+   (/Users/edwardtan/git/solid-new/.worktrees/keep/main-bin-v0.34.4/): silent on the tag;
+   on the head the row, the panel and the bar say it; 18000 on both. Follow the door to
+   its end. Then the other six cells that were silent with a number moved: which now say
+   it, and do the Loft's still say nothing (listed)?
+3. **Each of the five taken out**, in a private copy or in your worktree with nothing of
+   yours running, restored after: which cells fail.
+4. **The whole edge that split**, on a window: make one (a sketch's line on a face projected
+   from an edge that a later-edited feature cuts in two): the row's caption, the sentence
+   with its length, the bar. Walk the proposed door to its end: does the line follow the
+   piece clicked, is the row plain after, and is the number then what a hand figure says?
+   Then the other piece. Is "edge split" a caption a designer reads rightly beside the
+   others a row can carry ("ends elsewhere", "failed", ...)? Say what you would call it
+   only if it misleads.
+5. **No sentence twice, none contradicting another** (the engineer did not run this over
+   the 49 cells' panels and bars): for each cell of the table that says something, the
+   row's notice, the panel and the bar on the window's own road (the app's health table or
+   a window): is any sentence said twice in one place, or said in one place and missing
+   from another that says the row's other sentences?
+6. **One step to the side:** a free-plane sketch with two projected edges of which one got
+   longer and one split; a free-plane sketch whose edge is gone (does it say "is gone" as
+   a face sketch's does?); a sketch on a free plane read by a pattern and by a Mirror (the
+   copy's words); Undo and Redo across each; save, quit, open: the same sentences.
+7. **The recorded lines changed elsewhere:** six "copy 2 of Mirror 1" expectations and five
+   link lines of `refgone/cells.txt`: each justified by the ruling and by nothing else?
+   Are the promises table's pinned counts (N-289) unchanged?
+8. **The record:** the changelog's new section against the build, sentence by sentence;
+   the entries of the tags unchanged except where they now name v0.34.5 as the repair
+   (is each such sentence true?).
+
+## Runs (four threads)
+
+Build first (`cargo build --release --offline -p solid -p solid-remote-client`, and the
+tests you run with `--no-run`). `-p solid-model --test refsay --test refgone --test
+finish_edges --test lasting_faces`; `-p solid-engine` whole (it is short); the app's
+`health_table` cells the branch added and `edge_edit::tests::promises` by filter;
+`tools/gate/volumes.sh`. **Not** the model's or the app's whole crates and not all the
+demos: the engineer ran them at this head (1,330; 1,284; 34 of 34) and the architect runs
+them on the merged tree.
+
+## Report
+
+`report-11.md` in your report folder and its substance in your last message, at most 450
+words: the verdict line; point 1's three comparisons with counts; the replay; the
+rule-outs with their cells; point 4 with the door's end; point 5's count; each side step
+in a line; each finding, most serious first, with how to see it again; the runs with
+counts and seconds; **every probe you did not run**; that the worktree is clean and
+nothing of yours is running. Times from `date`.

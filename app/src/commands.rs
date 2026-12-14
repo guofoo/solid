@@ -6,14 +6,14 @@ mod repair;
 pub(crate) use repair::plane_repair_order;
 
 pub(crate) fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> Option<Command> {
-    if field_focused { return None; }
     let modifier = modifiers.logo || modifiers.control;
+    if key_code == KeyCode::KeyS && modifier && !modifiers.shift { return Some(Command::Save); }
+    if field_focused { return None; }
     let command = match key_code {
         KeyCode::KeyZ if modifier && modifiers.shift => Command::Redo,
         KeyCode::KeyZ if modifier => Command::Undo,
         KeyCode::KeyY if modifier => Command::Redo,
         KeyCode::KeyS if modifier && modifiers.shift => Command::SaveAs,
-        KeyCode::KeyS if modifier => Command::Save,
         KeyCode::KeyO if modifier => Command::Discard(Discard::Open),
         KeyCode::KeyN if modifier => Command::Discard(Discard::New),
         KeyCode::KeyD if modifier => Command::Duplicate,
@@ -72,8 +72,8 @@ impl App {
                 return true;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
-                // The receipt's own row (N-165, point 4).
-                self.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.s.receipt_holds.get() });
+                // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
+                self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..self.s.receipt_holds.get() });
                 message = Some(status);
             }
         }
@@ -130,6 +130,22 @@ impl App {
         {
             return true;
         }
+        // Save observes the visit. In particular it must not run the feature
+        // picker’s "another command" cancellation, or drop in-flight picks.
+        if matches!(command, Command::Save) && self.s.path.is_some() {
+            if let Some(reason) = self.s.file_refusal(command) {
+                self.status(cx, reason);
+                return false;
+            }
+            if !self.s.accepts_commands() {
+                self.status(cx, "Release the mouse button to save");
+                return false;
+            }
+            self.s.begin_interaction(Interaction::Key);
+            self.cancel_delete_question(cx);
+            self.save_in_hand(cx);
+            return true;
+        }
         if let Some(id) = self.pending_command_body(command) {
             let name = &self.s.doc.item(id).unwrap().name;
             self.field_answer(cx, &format!("Waiting for the body of {name} before running the command"));
@@ -167,8 +183,9 @@ impl App {
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         let handled = self.execute_command(cx, command);
         // A feature tool's words stand for this revision as an edit's receipt does.
-        if picking::FeaturePicker::from_command(command).is_some() {
-            let shown = self.ui.label(cx, ids!(status)).text();
+        if picking::FeaturePicker::from_command(command).is_some()
+            && (!matches!(command, Command::Finish(Finish::SketchOnFace)) || self.s.picking_sketch_support()) {
+            let shown = self.status_text();
             match self.edit_status.as_mut() {
                 Some(edit) if edit.edit => {}
                 // The tool's words are the receipt that stands (a whole status compared).
@@ -445,7 +462,7 @@ impl App {
 
     /// Selection: select all, visibility and colour, picking rows, bodies and parts.
     fn selection_command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        if self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
+        if self.accept_sketch_support(cx, command) || self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
         let Some(command) = self.feature_pick_selection(cx, command) else { return true; };
         match command {
             Command::SelectAll => {

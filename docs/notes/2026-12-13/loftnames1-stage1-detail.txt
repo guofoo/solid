@@ -1,0 +1,233 @@
+loftnames1, stage 1: the whole detail
+=====================================
+
+Engineer: Claude subagent (Opus 5.5). Worktree /Users/edwardtan/git/solid-new/.worktrees/reviewB,
+branch loftnames1, cut from 8a24ac29. Started 20:34:33 PST 2026-12-13 (date). Every figure below
+is copied from a command's own output; the files named are in this folder.
+
+Committed: 6ccd2894 (tests only: crates/model/tests/loftnames.rs, loftnames/faces.txt,
+refsay.rs, refsay/cells.txt). Nothing under src/ of any crate, nothing under vendor/.
+
+Runs on the branch (all release, offline, CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4):
+- 20:39:40 refsay on 8a24ac29 as cut: 1 passed, 27.98 s.
+- 20:48:06 to 20:48:51, after the change: loftnames 1 passed (0.95 s), refsay 1 passed (41.50 s).
+  The 51 lines refsay recorded before are in the new record verbatim (grep -vxFf: only the count
+  line differs, "the 49 cells ..." -> "the 84 cells ...").
+Nothing whole was run, as the brief says.
+
+
+1. Which faces have no name, by generator (crates/model/tests/loftnames.rs)
+--------------------------------------------------------------------------
+Each body built alone with its tags (Document::tagged_solid_of, MeshEngine), Mesh::face_names.
+The record (loftnames/faces.txt), as printed:
+
+  Box, Cylinder, Cone, Sphere, Torus (Shapes): exact, every face named (6/6, 3/3, 3/3, 1/1, 1/1)
+  Extrude, a rectangle: exact, 6/6 (bottom, top, side x4 by curve)
+  Extrude, a circle: exact, 3/3
+  Extrude with a 5 degree draft, a rectangle: TRIANGLES, 0/6
+  Revolve 360, a rectangle off the axis: exact, 4/4 (side by curve)
+  Revolve 270: exact, 6/6 (start, end, side x4)
+  Sweep, a circle, straight path: exact, 3/3 (bottom, top, side (curve 1)) - lowered as an Extrude
+  Sweep, a rectangle (four curves), straight path: exact, 6/6 (bottom, top, side x4)
+  Sweep, a circle, bent path: TRIANGLES, 0/3
+  Sweep, a rectangle, bent path: TRIANGLES, 0/8
+  Loft of two equal squares: exact, 2/6: section cap x2; the 4 upright sides unnamed
+  Loft of two squares 20 and 10: exact, 2/6: section cap x2; 4 sloping planar sides unnamed
+  Loft of two circles r 8 and r 4: exact, 2/3: section cap x2; the conical side unnamed
+  Loft of three squares 20, 14, 10: TRIANGLES, 0/6
+  Loft of a square (4 curves) and a circle (1): TRIANGLES, 0/3
+  Loft of a square (4 curves) and a triangle (3): TRIANGLES, 0/5
+
+Why, from the code:
+- facade vendor/csg_brep_model/src/names.rs `classify` (76-155): Box by normal, Cylinder
+  top/bottom/wall, Sphere/Torus wall, Extrude caps + Side(i) by the nearest sketch curve
+  (106-118), Revolve Side(i)/Start/End (119-128), Sweep Start/End for planar faces and Side(0)
+  only for a one-shape sketch (129-139; note that a planar side of a many-curve sweep would be
+  named Start or End by nearest path end, 130-133 - never reached from the app, see below),
+  Loft: only a planar face normal to the axis at the first or last section's height, Start/End
+  (140-149); every other Loft face no role.
+- engine crates/engine/src/exact/recipe.rs: a Sweep is exact only along a one-line path, and is
+  then an Extrude tagged as the Sweep (386-413); a Loft is exact only with two aligned sections of
+  one outline (414-423): equal profiles -> an Extrude tagged as the Loft (478-486); else two
+  circles, or two outlines whose bounds are taken as rectangles (`rectangle_bounds`, the profile
+  replaced by a canonical Rect), -> BrepOp::Loft (429-476); round with straight -> triangles; three
+  or more sections -> "an exact loft needs two sections" -> triangles. So the facade's Sweep arm is
+  never reached from the document, and its Loft arm only for rect-rect and circle-circle.
+- engine crates/engine/src/exact/names.rs `translate` (160-171): for an item in `lofts` only a
+  Start/Bottom or End/Top role becomes a name ("section cap", with the section as parent); any
+  other role returns None. So for the equal-sections Loft the facade DOES give Side(i) (it is an
+  Extrude) and the engine drops it.
+- A body of triangles has no names at all (Mesh::face_names all None): every face of a drafted
+  rectangle Extrude, a bent Sweep, a Loft of three sections or of different curves.
+
+
+2. Which stored references can end at an unnamed face (refsay's table, 5 new changes)
+------------------------------------------------------------------------------------
+Added to crates/model/tests/refsay.rs as changes 8-12 (7 kinds each, 35 cells), each tool moved
+12 inward (y) so the top front edge runs from end to end, 100 mm. Hand figures: the 10 x 10
+prism notch 1000 -> 2000 mm3 (taper chosen in depth only, 10 x 12 at z -5 to 10 x 8 at z 25, so
+its x walls are upright and the notch is again 1000 -> 2000); the cone r(z) = 6 - (z+5)/20, half
+frustum 868.519 -> whole 1737.039, edge 45.25 -> 100; the round's and the bevel's end at the cone
+by a 2-D Simpson integral (end_at_cone: +0.000459 bevel, -0.000473 round; python check the same).
+
+Results (refsay/cells.txt lines):
+  straight Sweep: Fillet 9.657 -> 21.460, Chamfer 22.5 -> 50, both sketches 1620 -> 3600: SAID
+    ("no longer ends at the side of Sweep 1 along Line 2 ... 100 mm"); Hole, patterns silent and
+    the same number, as ruled in N-294.
+  bent Sweep (part of triangles): Fillet 9.697 -> 21.550 SILENT, a number moved (hand 9.657 ->
+    21.460: the round is facets); Chamfer 22.500 -> 50.000 SILENT, a number moved; both sketches
+    NOT MADE ("the top face offers no sketch support"; "no named piece of the top front edge from
+    5 to 50 to convert"); Hole "Pick a named straight edge of the part."; Linear Pattern "Pick a
+    part with a unique name on an exact body."; Circular Pattern: the edge has no name.
+  three-section Loft (triangles): the same as the bent Sweep, figure for figure.
+  tapered Loft (kernel loft, sides unnamed): Fillet 9.657 -> 21.460, Chamfer 22.5 -> 50, both
+    sketches 1620 -> 3600: SILENT, a number moved. Circular Pattern marked "silent and a number
+    moved" only because its box's z went from 0.000 to -0.000: a formatting artefact; the test now
+    writes a coordinate within half a thousandth of zero as 0.000 (no recorded line moved by it),
+    and the cell reads "silent and the same number".
+  conical Loft (kernel loft, side unnamed): Fillet 9.710 -> 21.460 (hand 9.710 as made), Chamfer
+    21.519 -> 50.000, both sketches 1629 -> 3600: SILENT, a number moved.
+  Count line: 84 cells: not made 10, said 43, silent and a number moved 16, silent and the same
+  number 15.
+
+Two findings (recorded in DIFFERS, on their lines, not repaired):
+  F1. The Chamfer whose edge ends at the conical Loft's wall takes 21.519 mm3 where the hand
+      figure is 22.625 (45.25 / 2 + 0.0005): 1.1 mm3 short. The Fillet on the same edge matches
+      (9.710). Not looked into (a wrong number: off the brief, for the architect to rule).
+  F2. The kernel's volume of the part with the whole cone cut is 78262.9622, the hand figure
+      78262.9611 (1.1e-3 mm3, 7e-7 of the cone); the half cone matches within 1e-3.
+  And on triangles parts the round is facets: 9.697 for 9.657, 21.550 for 21.460 (N-088).
+
+So: for the Sweep, the silent move is reachable only on a bent path, where the part is triangles
+and nothing has a name (and a sketch cannot be made on it at all). Along a straight path the
+Sweep's sides are named and every kind says the move. For the Loft, beyond the four known cells:
+every kernel loft (tapered rectangles, circles) is silent for the four kinds, and every loft of
+triangles is silent for Fillet and Chamfer, refused for the rest.
+
+
+3. What the kernel knows of a Loft's side
+-----------------------------------------
+- facade vendor/csg_brep_model/src/ops.rs `loft` 386-401: each section's sketch curves flattened,
+  counts compared, "a loft's sections need the same number of curves" refused at 397-399, then
+  `create_skin_primitive(k, &counts, &refs(&all), degree, true)?.brep` (400): the SkinPrimitive's
+  start_faces, side_faces and end_faces lists are DROPPED (only .brep is kept). Degree is
+  3.min(n-1).max(1) (engine.rs 1220): 1 for two sections.
+- kernel vendor/csg_brep/src/sweep/api_surfaces.rs `create_skin_primitive` 162-213 returns
+  SkinPrimitive { brep, start_faces, side_faces, end_faces } (struct 69-78).
+- vendor/csg_brep/src/primitive/primitive_creation/p2/skin.rs `skin_with_scratch` 135-371: each
+  closed planar profile becomes one planar face (more than one face per profile is an error,
+  226-228); `create_skin_from_faces` (276) lofts them; caps are rebuilt from the side faces'
+  iso-curves at the skin's U ends (313-366).
+- vendor/csg_brep/src/primitive/primitive_creation/p3/construct.rs `create_skin_from_faces`
+  205-269: per section face, its loops as composite curves (`face_composites`); every section
+  must have the same number of LOOPS (232); for each loop index ("layer") ONE B-spline surface is
+  skinned through that loop's composite in every section (246-262, create_skinned_surface), then
+  split into faces at its knots of G1 continuity or less (`surface_faces`, access.rs 104-128 ->
+  topology/brep/p8.rs `create_faces_from_surface` 287-330: U first, then each piece in V).
+- So the kernel pairs sections LOOP by loop, and within a loop by the composite's parameter, not
+  curve by curve: a section's curves are joined into one composite; a face is a rectangle of the
+  skin's (u, v) domain between kinks. U runs along the loft (a kink only where the skin is not
+  G1 across a section, e.g. degree 1 with three sections; degree >= 2 is smooth there), V along
+  the profile (a kink at a corner of the profile; tangent curves, a line into a tangent arc, give
+  one face). Different counts of curves in one loop would be skinned (the kernel makes the
+  composites compatible) - the facade refuses them before; the engine never sends them (it sends
+  a canonical Rect or a circle).
+- What a name could stand on that the kernel has: the order of side_faces (layer by layer, then
+  by the split, U then V), and inside the split the knot interval of each face. What it would
+  have to keep that it now drops: (i) the side_faces list itself (ops.rs 400); (ii) per face, its
+  (u, v) interval on the skin and, per section, the composite's parameters at its curve joints, so
+  that a face could be told "rises from curve j of section 0, between sections s and s+1".
+  create_faces_from_surface returns faces only: (ii) is a kernel change.
+
+
+4. Three ways, weighed, with probes
+-----------------------------------
+(filled in below)
+
+Probes: one private copy, `git archive HEAD | tar -x` of 6ccd2894 into probe/tree, with probe/mp
+linked to the worktrees' platform snapshot, a target folder of its own (probe/target, removed at
+the end). Both probes are in the copy behind an environment switch, so one build served three
+runs (the diff of the copy: probes.diff in this folder, 2 files, +30 -4). Nothing of it is
+committed.
+  (c) LOFTNAMES_PROBE_C: exact/names.rs `EndFaces::other_surfaces`: an end that tells no face
+      gets one pseudo-face {item 0, role "place x y z"} (the end's point to 1e-3 mm), both in
+      the stored name's ends and in the found edge's corner faces (so a still end is held).
+  (a/b) LOFTNAMES_PROBE_AB: facade names.rs Loft arm: a face that is not a cap is Side(i), i the
+      nearest curve of the first section to the face's inside point taken along the axis onto
+      that section's plane (as a Revolve's sides are found); engine exact/names.rs `translate`:
+      Side(i) of a Loft -> "side" with curve tag.curves[i] (the first section's curves; for the
+      equal-sections Loft the facade already gave Side(i), the engine dropped it).
+  The kernel's own (a) is not possible without a kernel change (see 3), so (b) is the probe of
+  "a role made in the facade"; for the equal-sections Loft the facade's role is the Extrude's.
+
+Runs in the copy (release, 4 threads; `none` = switches off):
+  20:51:41-20:54:55 build. 20:55:09 none: loftnames 1 passed, refgone 32 passed (483.69 s),
+  refsay 1 passed (53.77 s); its refsay table = the branch's record (cmp).
+  C: loftnames passed (1.20 s); refgone 31 passed, 1 FAILED (397.54 s):
+     a_cross_hole_rim_is_not_a_whole_rim, refgone.rs:1006, `m.edge_name(i).is_none()`: the
+     upper rim's two pieces at the seam, which "cannot store a name" (the two rims alike), become
+     nameable by their places. REFGONE_TABLE (104 lines) identical to none (cmp).
+     21:11:08 refsay: 1 FAILED (31.94 s): 12 lines differ, the count line "said: 55, silent and
+     a number moved: 4". The 12: Fillet, Chamfer, sketch on face, sketch on a free plane, for
+     the equal-sections Loft (the known four), the tapered and the conical Loft: SAID, in FALSE
+     words: "[end face gone]: ... ended at a face that is no longer made where it was picked,
+     and that face is gone; it is rounded from end to end, 100 mm now" (the face is made; it
+     moved). The 4 still silent: Fillet and Chamfer on the bent Sweep and the three-section
+     Loft (triangles: no exact names to hang a place on). Review AL's loft-start (a saved file):
+     unchanged, silent.
+  AB: loftnames FAILED as expected: 3 lines differ, the three exact Lofts fully named
+     ("section cap x2, side (curve 1..4)"; the cone "section cap x2, side (curve 1)").
+     21:11:48-21:18:27 refgone 32 passed (366.70 s), table identical to none (cmp); refsay 1
+     FAILED (31.57 s): the same 12 lines turn SAID, in true words: "[ends elsewhere]: ... no
+     longer ends at the side of Loft 1 along Curve 2 where it was picked; it is rounded from
+     end to end, 100 mm" (the cone: "along Curve 1"). The 4 triangles cells still silent;
+     loft-start unchanged, silent. Wording wrinkle: "Curve 2" where the Sweep's says "Line 2"
+     (the same curve id, the right-hand side x = 5); the face's curve is not named from the
+     section's sketch (not traced).
+  Not run: the promises table (app/src/edge_edit/tests/promises.rs): it needs the app crate
+  built in the copy's target and its run is long; its blocks hold no Loft, and both arms of
+  (a/b) are gated on a Loft, so (a/b) cannot move it; (c) touches every edge whose end tells no
+  face (refgone's seam rim moved), so (c) could, and that is unmeasured. Not run: the engine's
+  own tests, the demos, the app.
+
+Weighed (survival of the seven edits by reading, not probed one by one except "Loft moved"):
+
+| way | files | survives | old files | other words |
+| (a) kernel role | kernel skin.rs/construct.rs/p8.rs keep (u,v) spans per face; facade ops.rs keeps side_faces; facade names.rs; engine names.rs | as (b), and the span would survive a section's curve added only if the kernel kept curve joints | a stored end [] stays []: silent | as (b) |
+| (b) facade geometry | facade names.rs Loft arm (~15 lines), engine exact/names.rs (~7) | section moved, reshaped, Loft moved (probed), feature before, feature after cutting the side (names carried); NOT: a curve added (the Loft goes to triangles: "is gone"/"changed", said), sections reordered so another sketch is first (curve ids change: "gone", said but untrue) | stays silent (loft-start probed) until picked again; literal ends no longer match, but loft-start still found | a Loft's faces get names: Selected, Measure, sketch on a Loft's planar side newly allowed (sketch_support needs a face name), edges between a Loft's side and cap become named picks, so a Fillet on a Loft edge is refused/said where today it follows its point |
+| (c) place | engine exact/names.rs (+ edge_match/words for honest wording) | says every move of the end, whatever moved it; "survives" none by design | stays silent (loft-start probed) | names carry coordinates (decision text in EndFaces: "neither their coordinates ... escape"); seam pieces become nameable (refgone test fails); words need a new sentence (probe's are false) |
+Cells turned by the probes: (c) 12 of 16 (false words); (b) 12 of 16 (true words). Neither turns
+the 4 triangles cells.
+
+
+5. Proposal
+-----------
+(b) as probed: a Loft's side named in the facade by the nearest curve of its first section, and
+translated in the engine as a "side" by that curve (the equal-sections Loft needs only the engine
+arm). No kernel change: the exact Loft is never more than two sections of one loop with equal
+curve counts (a canonical Rect or a circle), where the geometric rule is unambiguous. With it:
+the label from the section's sketch ("Line 2", not "Curve 2"); `Makers::stops`'s caps
+(edge_match.rs 92) should include "section cap" so N-151 2a / N-158 treat a Loft's cap and side
+as neighbours, as an Extrude's; the loftnames table's 3 lines and refsay's 12 cells re-recorded;
+the facade change reviewed by the architect (N-085) with the volumes table.
+Cost: about 25 lines of code, the tests above, a read of the new words (Selected, Measure, the
+sketch on a Loft side that becomes possible).
+Left unsaid: every body of triangles (bent Sweep, three or more sections, sections of different
+curves, a drafted rectangle Extrude): a Fillet's or a Chamfer's pick there is a point with no
+name, and its silent move stays (4 cells, 9.697 -> 21.550, 22.5 -> 50); a file saved before stays
+silent until the edge is picked again; a reorder of sections renames the sides ("gone").
+(c) is not proposed: its words are false as probed, it names edges the design leaves unnamed, it
+stores coordinates, and it does not reach triangles either.
+
+Findings off the brief: F1 (Chamfer at the conical Loft's wall 21.519 for 22.625 by hand), F2
+(the cone's volume 1.1e-3 over), the facade's Sweep arm would name planar sides of a many-curve
+sweep Start/End (names.rs 130-133; unreachable from the document today), and drafted rectangle
+Extrudes build as triangles.
+
+Not looked at: the promises table under either probe; the kernel's knot compatibility in
+skinning (create_skinned_surface) in depth; how a Loft face's curve label is made ("Curve 2");
+the app's words for named Loft faces; every edit of the seven one by one under the probes (only
+"the Loft moved" was run); the mesh (triangles) engine's own naming code.
+
+Ended 21:19 PST (date 21:19:11); nothing of mine running (the monitor stopped, pgrep empty); the
+worktree clean at 6ccd2894.

@@ -1,0 +1,37 @@
+watch0-trial-bothlong quit 93460 exit 0 pgrep gone True
+watch0-trial-bothlong ["2026 first 0 ['540']", "2026 first 1 ['1200']", "2026 first 31 ['1200']"]
+watch0-tag-bothlong quit 93643 exit 0 pgrep gone True
+watch0-tag-bothlong ["2026 first 0 ['1200']", "2026 first 31 ['1200']"]
+watch0-trial-bothsplit quit 93819 exit 0 pgrep gone True
+watch0-trial-bothsplit ["2026 first 0 ['1200']", "2026 first 3 ['660']", "2026 first 31 ['660']"]
+watch0-tag-bothsplit quit 93946 exit 0 pgrep gone True
+watch0-tag-bothsplit ["2026 first 0 ['1200']", "2026 first 1 ['660']", "2026 first 31 ['660']"]
+watch0-trial-mixed quit 94132 exit 0 pgrep gone True
+watch0-trial-mixed ["2026 first 0 ['540']", "2026 first 4 ['1200']", "2026 first 31 ['1200']"]
+watch0-tag-mixed quit 94316 exit 0 pgrep gone True
+watch0-tag-mixed ["2026 first 0 ['1200']", "2026 first 31 ['1200']"]
+watch1-trial-bothlong quit 94466 exit 0 pgrep gone True
+watch1-trial-bothlong ["2026 first 0 ['540']", "2026 first 1 ['1200']", "2026 first 31 ['1200']"]
+watch1-tag-bothlong quit 94642 exit 0 pgrep gone True
+watch1-tag-bothlong ["2026 first 0 ['540']", "2026 first 7 ['1200']", "2026 first 31 ['1200']"]
+watch1-trial-bothsplit quit 94844 exit 0 pgrep gone True
+watch1-trial-bothsplit ["2026 first 0 ['660']", "2026 first 31 ['660']"]
+watch1-tag-bothsplit quit 94952 exit 0 pgrep gone True
+watch1-tag-bothsplit ["2026 first 0 ['1200']", "2026 first 1 ['660']", "2026 first 31 ['660']"]
+watch1-trial-mixed quit 95129 exit 0 pgrep gone True
+watch1-trial-mixed ["2026 first 0 ['540']", "2026 first 1 ['1200']", "2026 first 31 ['1200']"]
+watch1-tag-mixed quit 95309 exit 0 pgrep gone True
+watch1-tag-mixed ["2026 first 0 ['540']", "2026 first 1 ['1200']", "2026 first 31 ['1200']"]
+watch2-trial-bothlong quit 95482 exit 0 pgrep gone True
+watch2-trial-bothlong ["2026 first 0 ['540']", "2026 first 1 ['1200']", "2026 first 31 ['1200']"]
+watch2-tag-bothlong quit 95670 exit 0 pgrep gone True
+watch2-tag-bothlong ["2026 first 0 ['540']", "2026 first 1 ['1200']", "2026 first 31 ['1200']"]
+watch2-trial-bothsplit quit 95854 exit 0 pgrep gone True
+watch2-trial-bothsplit ["2026 first 0 ['1200']", "2026 first 1 ['660']", "2026 first 31 ['660']"]
+watch2-tag-bothsplit quit 96009 exit 0 pgrep gone True
+watch2-tag-bothsplit ["2026 first 0 ['660']", "2026 first 31 ['660']"]
+watch2-trial-mixed quit 96146 exit 0 pgrep gone True
+watch2-trial-mixed ["2026 first 0 ['1200']", "2026 first 31 ['1200']"]
+watch2-tag-mixed quit 96313 exit 0 pgrep gone True
+watch2-tag-mixed ["2026 first 0 ['1200']", "2026 first 31 ['1200']"]
+Sun Dec 13 23:26:27 PST 2026

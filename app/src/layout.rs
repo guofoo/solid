@@ -105,7 +105,7 @@ script_mod! {
                         open_doc := FileButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
                         recent_doc := FileButton{text: "Recent" draw_icon.svg: crate_resource("self:resources/icons/file.recent.svg")}
                         import_step := FileButton{text: "Import STEP" draw_icon.svg: crate_resource("self:resources/icons/file.import_step.svg")}
-                        save_doc := FileButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
+                        save_doc := FileButton{grab_key_focus: false hide_keyboard_on_tap: false text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
                         save_as := FileButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
                         export_stl := FileButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
                         export_step := FileButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
@@ -151,7 +151,7 @@ script_mod! {
                         sketch_front := ToolbarButton{text: "Sketch Front" draw_icon.svg: crate_resource("self:resources/icons/sketch.front.svg")}
                         sketch_top := ToolbarButton{text: "Sketch Top" draw_icon.svg: crate_resource("self:resources/icons/sketch.top.svg")}
                         sketch_right := ToolbarButton{text: "Sketch Right" draw_icon.svg: crate_resource("self:resources/icons/sketch.right.svg")}
-                        sketch_on_face := ToolbarButton{text: "Sketch on Face" draw_icon.svg: crate_resource("self:resources/icons/sketch.on_face.svg")}
+                        sketch_on_face := ModeButton{text: "Sketch on Face" draw_icon.svg: crate_resource("self:resources/icons/sketch.on_face.svg")}
                         edit_sketch := ToolbarButton{text: "Edit Sketch" draw_icon.svg: crate_resource("self:resources/icons/sketch.new.svg")}
                         rib := ToolbarButton{text: "Rib" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
                     }
@@ -327,8 +327,13 @@ script_mod! {
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
                             legacy_row_note := PropertyNote{visible: false text: "This older row has no saved Count or Spacing. Its copies still follow the original."}
+                            // As tall as its sentences: a row's notice wraps whole (smalls2 A,
+                            // rule 1; a fixed 42 showed two lines and cut the rest).
                             note_row := View{
-                                width: Fill height: 42
+                                width: Fill height: Fit
+                                // At least the two lines' height it had: a notice of one or two
+                                // lines coming or going moves no field under it (review AS, 2).
+                                note_floor := View{width: 0 height: 42}
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
                             }
                             feature_pick_panel := View{
@@ -380,6 +385,9 @@ script_mod! {
                                     finish_edges := Button{visible: false text: "Finish"}
                                     cancel_edges := Button{visible: false text: "Cancel Edges"}
                                 }
+                                // What was picked and, where the finish runs on round tangent edges,
+                                // over how many (smalls2 B); wrapped, under the count.
+                                edges_said := PropertyNote{visible: false}
                                 take_away_lost := Button{visible: false text: "Take Away Lost"}
                                 readouts := View{
                                     // Fixed, so a readout never moves the fields below it; four lines
@@ -450,16 +458,47 @@ script_mod! {
                         close_cancel := Button{text: "Cancel"}
                     }
                     rollback_status := Label{visible: false draw_text.color: #x754715}
-                    Bar{
-                        status := Label{text: "Ready" draw_text.color: #x4b5563}
+                    status_bar := Bar{
+                        // Neither the bar nor the box clips: the further lines are drawn above them.
+                        clip_y: false
+                        // The bar keeps the height of one line whatever the status says, so the
+                        // view above it keeps its rectangle, its camera and its picks (review of
+                        // round 2, N-272: a hover tip of two lines made the view 17 points
+                        // shorter, the view was fitted again, and v0.20's click took a face for
+                        // the rim edge). A status of two or three lines grows upward out of this
+                        // box over the bottom of the view, on the bar's own ground, drawn on an
+                        // overlay of its own over the body (`StatusGround`): paint only, it
+                        // handles no pointer event, and the view under it answers as if it were
+                        // not there. One line sits where the tag has it: its node at 11,789 in a
+                        // window 1320 x 820, with or without the hint (review AS, 2). The box's
+                        // margin gives back the bar's spacing, so the status starts where it did.
+                        status_box := View{
+                            width: Fill height: 28 margin: Inset{right: -4}
+                            align: Align{y: 1.0} clip_y: false
+                            // One point up and one in from the right: the tag's one line.
+                            status_ground := mod.widgets.StatusGround{
+                                width: Fill height: Fit margin: Inset{right: 1 bottom: 1}
+                                SolidView{
+                                    width: Fill height: Fit
+                                    draw_bg.color: #xeef0f4
+                                    // The ink of one line where the tag has it (rows 795 to 804 at
+                                    // 1320 x 820, review AS's second read, 4): the label stands 1.5
+                                    // lower in its ground, and the ground, set on the bar's bottom,
+                                    // 1.5 lower again; its last line's ink keeps the 4 below it.
+                                    status := Label{width: Fill margin: Inset{top: 1.5 bottom: -1.5} padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
+                                }
+                            }
+                        }
                         open_conflict := Row{visible: false width: Fit
                             open_conflict_text := Label{text: "" draw_text.color: #x4b5563}
                             open_anyway := Button{text: "Open Anyway"}
                             cancel_open := Button{text: "Cancel"}
                         }
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
-                        Filler{}
-                        hint := Label{text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
+                        // The status has the first claim on the bar's line (N-283, 2): the hint
+                        // takes what the status leaves of it, on one line cut with "…", or none
+                        // (`App::refit_bar` sets its width).
+                        hint := Label{padding: Inset{left: 3 right: 3 top: 3 bottom: 3} max_lines: 1 text_overflow: TextOverflow.Ellipsis text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
                     }
                     tree_menu := TreeMenu{}
                 }

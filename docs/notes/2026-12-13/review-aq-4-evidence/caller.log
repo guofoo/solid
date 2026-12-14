@@ -1,0 +1,61 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/private/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:117:1
+    |
+117 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:117:1
+    |
+117 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid" test) generated 3 warnings (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.65s
+     Running unittests src/main.rs (target/release/build/solid/e914a6152cea463a/out/solid-e914a6152cea463a)
+
+running 3 tests
+test sketch_tools::relations::close_tests::n304_the_tab_of_eight_typed_sizes_is_refused_at_the_close ... ok
+test features::door_tests::a_new_feature_on_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words ... FAILED
+test features::door_tests::a_sweep_or_loft_from_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words ... FAILED
+
+failures:
+
+---- features::door_tests::a_new_feature_on_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words stdout ----
+
+thread 'features::door_tests::a_new_feature_on_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words' (194220446) panicked at app/src/features/door_tests.rs:34:5:
+f1c, Extrude after Finish Sketch: said "Created Extrude 1", want "Two sides of the outline overlap."
+f1c, Extrude after Finish Sketch: the document changed
+f1c, Revolve after Finish Sketch: said "Revolve needs an axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve. The profile crosses the Horizontal axis, so Vertical axis is first", want "Two sides of the outline overlap."
+flat 2500, Extrude after Finish Sketch: said "Created Extrude 1", want "A path needs at least three different corners"
+flat 2500, Extrude after Finish Sketch: the document changed
+flat 2500, Revolve after Finish Sketch: said "Revolve needs an axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve", want "A path needs at least three different corners"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- features::door_tests::a_sweep_or_loft_from_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words stdout ----
+
+thread 'features::door_tests::a_sweep_or_loft_from_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words' (194220447) panicked at app/src/features/door_tests.rs:62:5:
+Sweep: said "Building Sweep", want "A path needs at least three different corners"
+Loft: said "Building Loft", want "A path needs at least three different corners"
+
+
+failures:
+    features::door_tests::a_new_feature_on_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words
+    features::door_tests::a_sweep_or_loft_from_a_sketch_the_zero_alone_refuses_is_refused_at_the_door_in_the_sketchs_words
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 1281 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid --bin solid`

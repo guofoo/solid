@@ -168,10 +168,6 @@ list_names() {
         END { print names }'
 }
 
-# The status bar: the text at the bottom left.
-status_text() {
-    rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
-}
 
 press() {
     answer=$(rc ui act q="role=button name=\"$1\"" press wait=1 2>&1)
@@ -397,7 +393,7 @@ rows() {
 
 # The note Finish Sketch puts beside the status ("Sketch 1 is fully constrained").
 sketch_note() {
-    rc ui find role=static_text | awk '/,789 / && !/ 11,789 / && !/Drag: orbit/ { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
+    demo_label sketch_status
 }
 
 shift_view_click() {
@@ -489,7 +485,8 @@ expect_status "Circle: click the centre"
 view_click 75 -75
 type_field "$SIZE_FIELD" 10
 key ReturnKey
-expect_status "Added closed outline"
+# A typed circle is held by the diameter typed (smalls2 D.3).
+expect_status "Outline added: 1 diameter dimension"
 expect_state "Under-constrained: 2 degrees of freedom"
 press Pick
 view_click 100 -75

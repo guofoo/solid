@@ -38,7 +38,7 @@ impl HoleFace {
             };
             let mut offset = self.coordinates(*at);
             offset[axis] = value;
-            (offset, format!("{} {} mm", ["X", "Y"][axis], show_number(value)))
+            (offset, format!("{} {} mm", ["X", "Y"][axis], crate::fields::field_number(value)))
         };
         self.commit_offset(doc, id, offset, message).unwrap_or_else(|reason| reason)
     }

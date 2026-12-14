@@ -57,7 +57,10 @@
 //! are silent on purpose:** they read the edge's line, not its ends, so no number they drive
 //! moves when the edge gets longer, and their cells assert that figure (where their bores or
 //! their copy stand): the day one moves, the cell fails. The end face without a name (a Loft's
-//! side) stays silent until a Loft's side faces have names (`loftnames1`).
+//! side) stays silent until a Loft's side faces have names (`loftnames1`). A whole edge that
+//! split, whose other piece another reference of the sketch holds by its ends, is found as
+//! the only piece left and says nothing (review AL's eleventh read, N-316): three lines after
+//! the reviewer's two, recorded as they are for stage 3.
 #[path = "support/said_once.rs"]
 mod said_once;
 use said_once::said_once;
@@ -368,6 +371,33 @@ fn change(c: &mut Cell, change: Change) {
     }
 }
 
+/// The last edit of review AL's silent split (N-316): the cut's X, or Sketch 2's circle's x.
+enum Far { X(f64), Circle(f64) }
+
+/// In the sketch of `c`, the piece of the top front edge from `piece.0` to `piece.1` in x
+/// projected, as construction, and given its length, as a dimension on a projected edge
+/// does it in the window (`Pick::Datum` materialized, then a Length): a reference of the
+/// sketch stored with the piece's ends.
+fn dimension_piece(kind: Kind, c: &mut Cell, piece: (f64, f64)) {
+    let (sk, d) = (c.row, &mut c.d);
+    let part = build(d, c.cut);
+    let edges = if kind == Kind::FaceSketch {
+        let face = part.face_at([0., 10., 20.], [0., 0., 1.]).unwrap() as usize;
+        let (name, grid, plane) = part.sketch_support(face).unwrap();
+        let frame = part.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        part.project_edges(&name, frame).unwrap()
+    } else {
+        MeshEngine::new().build(&d.sketch_projection_query(sk, &[c.cut], &Default::default(), &Default::default()).unwrap()).unwrap().sketch_edges.to_vec()
+    };
+    let (from, to) = piece;
+    let e = edges.iter().find(|e| e.unique && e.name.faces.len() == 2 && e.name.faces.iter().any(|f| f.role == "top")
+        && matches!(e.curve, Some(ProjectedCurve::Line { a, b }) if (a[1] + 20.).abs() < 1e-5 && (b[1] + 20.).abs() < 1e-5
+            && (a[0].min(b[0]) - from).abs() < 1e-5 && (a[0].max(b[0]) - to).abs() < 1e-5))
+        .unwrap_or_else(|| panic!("no piece of the top front edge from {from} to {to}")).clone();
+    let line = d.edit_on_part(sk, None, |d| d.convert_edges(sk, &[e], true)).unwrap()[0];
+    d.edit_on_part(sk, None, |d| d.sketch_constrain_many(sk, &[Constraint::Length(line, to - from)])).unwrap();
+}
+
 // ---- reading: begin
 /// What a document builds and says: the part's volume; what the referencing row built (the
 /// volume it takes away from the part, or the volume of the sketch's extrusion), where its
@@ -608,6 +638,48 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
         lines.push(format!("review AL's {file} | {} | {row} {} -> {} (by hand {after_hand}) | {} | {mark}",
             if file == "driven-0" { "Sketch 2's opening moved inward" } else { "Loft 1 moved 12 inward" },
             shown(v0), shown(v1), if said.is_empty() { "nothing said".into() } else { said.join(" ; ") }));
+    }
+    // Review AL's eleventh read, finding 1 (N-316): a split that says nothing. The whole edge
+    // picked and split (the cell "split, picked whole"); the other piece then dimensioned in the
+    // sketch, which stores it by its ends and clears the notice; then the cut moved, so that
+    // piece is found again by its own ends and the whole reference takes the only piece left:
+    // the one rule answers Found with no pieces to choose among, and nothing is said. The
+    // geometry is the tag's. Recorded as it is, for stage 3 (what it should say is a change
+    // to the one rule's answer). Its routes: `pp-true-1` (the cut's X to 20, the 15 mm piece
+    // dimensioned, X to -40: 75 to 15 mm of line, 2700 to 540 mm3), and `pp-true-3` and
+    // `pp-false-3` (the 35 mm piece dimensioned, the circle moved to x -10: 55 to 35 mm, 1980
+    // to 1260 mm3), on a face and on a free plane, made here by the table's own builders.
+    for (file, kind, first, piece, last, hand) in [
+        ("pp-true-1", Kind::FaceSketch, Some(20.), (35., 50.), Far::X(-40.), (2700., 540.)),
+        ("pp-true-3", Kind::FaceSketch, None, (15., 50.), Far::Circle(-10.), (1980., 1260.)),
+        ("pp-false-3", Kind::PlaneSketch, None, (15., 50.), Far::Circle(-10.), (1980., 1260.)),
+    ] {
+        let mut c = made(kind, Change::SplitWhole).unwrap();
+        change(&mut c, Change::SplitWhole);
+        if let Some(x) = first { c.d.set_position(c.tool, [x, 0., 0.]); }
+        let split = built(kind, &c);
+        if split.says.len() != 1 || !split.says[0].contains("has split; the line follows the piece nearer where it was") {
+            faults.push(format!("{file}: before the piece is dimensioned it says {:?}", split.says));
+        }
+        dimension_piece(kind, &mut c, piece);
+        let before = built(kind, &c);
+        match &last {
+            Far::X(x) => c.d.set_position(c.tool, [*x, 0., 0.]),
+            Far::Circle(x) => { let p = centre(&c.d, c.s2, [10., -20.]); c.d.sketch_move_point(c.s2, p, [*x, -20.]).unwrap(); }
+        }
+        let after = built(kind, &c);
+        for (when, v, h) in [("dimensioned", before.value, hand.0), ("moved", after.value, hand.1)] {
+            if v.is_none_or(|v| (v - h).abs() > 1e-3) { faults.push(format!("{file}: Extrude 3 {when} is {}, by hand {h}", shown(v))); }
+        }
+        let said: Vec<String> = before.failing.iter().chain(&before.says).chain(&after.failing).chain(&after.says).cloned().collect();
+        let same = before.value.zip(after.value).is_some_and(|(a, b)| (a - b).abs() < 1e-6);
+        let mark = if !said.is_empty() { "said" } else if same { "silent and the same number" } else { "silent and a number moved" };
+        let route = match last {
+            Far::X(x) => format!("split, the cut's X to {}, the other {} mm piece dimensioned, X to {x}", first.unwrap(), piece.1 - piece.0),
+            Far::Circle(x) => format!("split, the other {} mm piece dimensioned, the circle to x {x}", piece.1 - piece.0),
+        };
+        lines.push(format!("review AL's {file} (eleventh read) | {} | {route} | Extrude 3 {} -> {} (by hand {}) | {} | {mark}",
+            kind.label(), shown(before.value), shown(after.value), hand.1, if said.is_empty() { "nothing said".into() } else { said.join(" ; ") }));
     }
     for k in DIFFERS { if !seen.contains(&(k.0, k.1)) { faults.push(format!("{}: the {} meets its hand figure now; take it from DIFFERS", k.0, k.1)); } }
     let counts = marks.iter().map(|(m, n)| format!("{m}: {n}")).collect::<Vec<_>>().join(", ");

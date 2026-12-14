@@ -35,8 +35,9 @@ fn find(app: &App, name: &str) -> Option<ItemId> {
 fn typed(app: &mut App, cx: &mut Cx, name: &str, field: Field, text: &str) -> String {
     let id = by_name(app, name);
     let message = crate::fields::apply_field(&mut app.s.doc, id, field, text);
-    // The field's row is the receipt's own, as `FieldExit::finish_displayed`'s callers say (N-165).
-    app.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..app.s.receipt_holds.get() });
+    // The field's row is the receipt's own, as `FieldExit::finish_displayed`'s callers say (N-165),
+    // by the same rule (a rename has none, N-175 (2)).
+    app.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..app.s.receipt_holds.get() });
     app.status(cx, &message);
     app.document_changed(cx);
     message
@@ -843,6 +844,8 @@ fn plate_with_a_point_off() -> (Cx, App) {
 
 fn rename_plate(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Box 1", Field::Name, "Plate") }
 
+fn rename_hole(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Hole 1", Field::Name, "Corner holes") }
+
 fn sketch_opened(app: &mut App, cx: &mut Cx) -> String {
     app.command(cx, Command::Sketch(crate::features::SketchCommand::New(solid_engine::Plane::Xy)));
     app.ui.label(cx, ids!(status)).text()
@@ -869,7 +872,7 @@ const FINDINGS: [Named; 4] = [
 
 /// N-139's three cases as N-165 rules them: a full count is the tree's, and the bar's only in
 /// the receipt of the command whose own row it is.
-const NOTICES: [Named; 8] = [
+const NOTICES: [Named; 9] = [
     Named { name: "N-139 1: Hole 1 switched on under Mirror 1 and Mirror 2", start: enclosure_hole_off, edit: hole_on,
         has: &[], not: &["Mirror 1:", "Mirror 2:"], own: Some("Hole 1"), panel: &[] },
     Named { name: "N-139 2: a Chamfer typed beside a Hole of four", start: bracket, edit: chamfer_beside_four_holes,
@@ -884,6 +887,9 @@ const NOTICES: [Named; 8] = [
         has: &["Point added. Hole 1: 4 of 5 holes cut"], not: &[], own: None, panel: &[] },
     Named { name: "short: a rename beside a short count", start: plate_with_a_point_off, edit: rename_plate,
         has: &["Renamed to Plate. Hole 1: 4 of 5 holes cut"], not: &[], own: Some("Plate"), panel: &[] },
+    // N-175 (2), smalls2 D.1: a rename's receipt is the rename alone, not its row's full count.
+    Named { name: "own: a rename of a Hole of four, all cut", start: plate_with_four_holes, edit: rename_hole,
+        has: &["Renamed to Corner holes"], not: &["4 of 4"], own: None, panel: &[] },
     Named { name: "short: a sketch opened beside a short count", start: plate_with_a_point_off, edit: sketch_opened,
         has: &[], not: &["4 of 5"], own: None, panel: &[] },
 ];
@@ -1128,12 +1134,65 @@ fn a_sketch_on_a_whole_edge_that_splits(on_face: bool) -> (Cx, App) {
     (cx, app)
 }
 
+/// Review AL's eleventh read, finding 4 (N-316, its `mixed.solid`): a sketch on a free plane at z
+/// 40 holding two lines, the front edge's piece 5..50 (by its ends, between an r5 circle at
+/// (0, -20) and the block's end) and the whole rear edge (y 20), with a 12 mm wide rectangle
+/// Equal to the front line, extruded 3: 45 mm, 1620 mm3. The first circle moved inside, (0, 0),
+/// and the second, (10, 9), onto the rear line, (10, 20): the front line follows the whole
+/// edge, 100 mm (3600 mm3, by hand), and ends elsewhere; the rear edge splits into -50..5 and
+/// 15..50 and its line follows the nearer piece, 55 mm. Each sentence is followed by its own
+/// door, each said once: the same edge kept for the first, a piece to follow for the second.
+fn a_sketch_with_one_edge_longer_and_another_split() -> (Cx, App) {
+    use solid_engine::{Constraint, Engine, Outline, Plane};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let d = &mut app.s.doc;
+    let s1 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s1, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let s2 = d.add_sketch(Plane::Xy);
+    for c in [[0., -20.], [10., 9.]] { d.sketch_add(s2, Outline::Circle { center: c, radius: 5. }).unwrap(); }
+    let e2 = d.extrude(s2, 40.).unwrap();
+    let cut = d.combine(solid_model::CombineMode::Cut, &[e1, e2]).unwrap();
+    let sk = d.add_sketch_placed(Plane::Xy, [0., 0., 40.], [0.; 3]).unwrap();
+    d.sketch_add(sk, Outline::Rect { center: [-27.5, 0.], size: [45., 12.] }).unwrap();
+    let edges = MeshEngine::new().build(&d.sketch_projection_query(sk, &[cut], &Default::default(), &Default::default()).unwrap()).unwrap().sketch_edges.to_vec();
+    let line_at = |y: f64, from: f64, to: f64| edges.iter().find(|e| e.unique && e.name.faces.len() == 2 && e.name.faces.iter().any(|f| f.role == "top")
+        && matches!(e.curve, Some(solid_engine::ProjectedCurve::Line { a, b }) if (a[1] - y).abs() < 1e-5 && (b[1] - y).abs() < 1e-5
+            && (a[0].min(b[0]) - from).abs() < 1e-5 && (a[0].max(b[0]) - to).abs() < 1e-5))
+        .unwrap_or_else(|| panic!("no edge at y {y} from {from} to {to}")).clone();
+    let (front, rear) = (line_at(-20., 5., 50.), line_at(20., -50., 50.));
+    let lines = d.edit_on_part(sk, None, |d| d.convert_edges(sk, &[front, rear], true)).unwrap();
+    d.edit_on_part(sk, None, |d| d.sketch_constrain_many(sk, &[Constraint::Equal(1, lines[0]), Constraint::Length(2, 12.)])).unwrap();
+    let x = d.extrude(sk, 3.).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    assert!((app.s.bodies[&x].mesh.volume - 1620.).abs() < 1e-3, "{}", app.s.bodies[&x].mesh.volume);
+    let g = app.s.doc.sketch_geometry(s2).unwrap();
+    for (from, to) in [([0., -20.], [0., 0.]), ([10., 9.], [10., 20.])] {
+        let centre = g.points.iter().find(|p| p.1 == from).unwrap().0;
+        app.s.doc.sketch_move_point(s2, centre, to).unwrap();
+    }
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    let body = &app.s.bodies[&x];
+    assert!(body.current && (body.mesh.volume - 3600.).abs() < 1e-3, "{}", body.mesh.volume);
+    (cx, app)
+}
+
+macro_rules! mixed_sketch { () => { "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow" } }
+
 fn face_sketch_split() -> (Cx, App) { a_sketch_on_a_whole_edge_that_splits(true) }
 fn plane_sketch_split() -> (Cx, App) { a_sketch_on_a_whole_edge_that_splits(false) }
 fn select_sketch_3(app: &mut App, cx: &mut Cx) -> String { selected(app, cx, "Sketch 3") }
 fn select_sketch_5(app: &mut App, cx: &mut Cx) -> String { selected(app, cx, "Sketch 5") }
 
-const SAID_IN_STAGE_2: [Named; 6] = [
+const SAID_IN_STAGE_2: [Named; 8] = [
+    Named { name: "both: a sketch with one edge longer and another split, another row renamed", start: a_sketch_with_one_edge_longer_and_another_split, edit: rename_cut,
+        has: &["Renamed to Notches", concat!("Sketch 3: ", mixed_sketch!())], not: &[], own: Some("Notches"),
+        panel: &[("Sketch 3", mixed_sketch!())] },
+    Named { name: "both: a sketch with one edge longer and another split, selected", start: a_sketch_with_one_edge_longer_and_another_split, edit: select_sketch_3,
+        has: &[mixed_sketch!()], not: &["Sketch 3: The edge"], own: None, panel: &[("Sketch 3", mixed_sketch!())] },
     Named { name: "unheld: a sketch on a free plane that ends elsewhere, another row renamed", start: driven_0_opening_moved, edit: rename_cut,
         has: &["Renamed to Notches", concat!("Sketch 5: ", driven_sketch!())], not: &[], own: Some("Notches"),
         panel: &[("Sketch 5", driven_sketch!())] },

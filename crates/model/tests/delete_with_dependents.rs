@@ -196,3 +196,94 @@ fn undo_after_other_edits_on_top_still_brings_the_rows_back() {
     assert!(doc.undo());
     assert_eq!(doc.items(), before.as_slice());
 }
+
+/// smalls2 D.4 (the thirteenth by-hand session, finding 7): Delete Plane 1, under which Part 1
+/// alone is built, says that is all of Part 1 and not "and what other parts build on it"; the
+/// plane is not Part 1's, so it is not "as Shift+Delete" either.
+#[test]
+fn a_plane_under_one_part_says_all_of_it_and_no_other_part() {
+    let mut doc = Document::new();
+    let plane = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 5. }, vec![]).unwrap();
+    let sketch = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
+    doc.extrude(sketch, 4.).unwrap();
+    let question = plan(&doc, &[plane]).question().to_owned();
+    assert!(question.ends_with("That is all of Part 1") || question.contains("That is all of Part 1. "), "{question}");
+    assert!(!question.contains("other parts"), "{question}");
+}
+
+/// Review AS, ruling 5: "and what other parts build on it" is said of a part only where another
+/// part the deletion takes builds on it. Two parts on Plane 1, the second made on its own (the
+/// reviewer's `twins`) or on the first by each route a part builds on another (a sketch
+/// attached to its face; a plane on its face, under a sketch of the second part).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum OnFirst { Alone, Attachment, PlaneSupport }
+
+fn two_parts(on: OnFirst) -> (Document, u64) {
+    use solid_engine::{Engine, MeshEngine, Outline};
+    let mut doc = Document::new();
+    let plane = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 5. }, vec![]).unwrap();
+    let first = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add(first, Outline::Rect { center: [0.; 2], size: [20.; 2] }).unwrap();
+    let base = doc.extrude(first, 4.).unwrap();
+    let sketch = match on {
+        OnFirst::Alone => doc.add_sketch_on_plane(plane).unwrap(),
+        OnFirst::Attachment | OnFirst::PlaneSupport => {
+            let mesh = MeshEngine::new().build(&doc.tagged_solid_of(base).unwrap()).unwrap();
+            let face = (0..mesh.face_info.len()).find(|&f| mesh.face_info[f].normal.is_some() && mesh.sketch_support(f).is_some()).unwrap();
+            let (name, grid, face_plane) = mesh.sketch_support(face).unwrap();
+            if on == OnFirst::Attachment {
+                let s = doc.add_sketch(Plane::Xy);
+                let frame = mesh.resolve_sketch_plane(&name, &grid, face_plane).unwrap();
+                doc.attach_sketch(s, base, name, grid, face_plane, (frame.position, frame.rotation)).unwrap();
+                s
+            } else {
+                let on_face = doc.add_reference_plane(ReferencePlane {
+                    support: PlaneSupport::Face(solid_model::PlaneFace { target: base, grid, plane: face_plane }), offset: 1. }, vec![name]).unwrap();
+                doc.add_sketch_on_plane(on_face).unwrap()
+            }
+        }
+    };
+    doc.sketch_add(sketch, Outline::Rect { center: [40., 0.], size: [6.; 2] }).unwrap();
+    doc.extrude(sketch, 3.).unwrap();
+    assert_eq!(doc.part_headings().len(), 2, "{on:?}: two parts");
+    (doc, plane)
+}
+
+#[test]
+fn deleting_a_shared_plane_calls_a_part_built_on_only_where_another_part_builds_on_it() {
+    let mut wrong = Vec::new();
+    for on in [OnFirst::Alone, OnFirst::Attachment, OnFirst::PlaneSupport] {
+        let (doc, plane) = two_parts(on);
+        let [first, second] = [0, 1].map(|i| doc.part_headings()[i].1.clone());
+        let question = plan(&doc, &[plane]).question().to_owned();
+        let built_on = |part: &str| question.contains(&format!("That is all of {part}, and what other parts build on it"));
+        let all = |part: &str| question.contains(&format!("That is all of {part}"));
+        let expect_first = on != OnFirst::Alone;
+        if !all(&first) || !all(&second) || built_on(&first) != expect_first || built_on(&second) {
+            wrong.push(format!("{on:?}: {question}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The reviewer's own parts: by-hand 13's `s4-twofail` (three parts on Plane 1; Part 3's Pin is
+/// sketched on the side of Part 1's Extrude 1, Part 2 stands on nothing of another part), and
+/// its rows 1 to 5 alone (`twins`: two independent sketches on Plane 1 with their extrusions).
+#[test]
+fn the_reviewers_twins_are_not_called_dependents() {
+    const TWOFAIL: &str = include_str!("../../../docs/notes/2026-12-11/by-hand-13-parts/s4-twofail.solid.unchecked");
+    let full = Document::from_json(TWOFAIL).unwrap();
+    let mut twins = Document::from_json(TWOFAIL).unwrap();
+    let later: Vec<u64> = twins.items().iter().filter(|i| i.id > 5).map(|i| i.id).collect();
+    twins.delete_unasked(&later, &Default::default()).unwrap();
+    for (name, doc, built_on) in [("s4-twofail", &full, &["Part 1"][..]), ("twins", &twins, &[][..])] {
+        let plane = doc.items().iter().find(|i| i.name == "Plane 1").unwrap().id;
+        let question = plan(doc, &[plane]).question().to_owned();
+        for (_, part) in doc.part_headings() {
+            let said = question.contains(&format!("That is all of {part}, and what other parts build on it"));
+            assert!(question.contains(&format!("That is all of {part}")), "{name}: {question}");
+            assert_eq!(said, built_on.contains(&part.as_str()), "{name}, {part}: {question}");
+        }
+    }
+}

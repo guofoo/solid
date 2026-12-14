@@ -59,7 +59,7 @@ fn the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_afte
     assert_eq!(s.doc.volume_of(base), Some(16000.));
     s.new_sketch(Plane::Xz);
     let hole = s.inputs().rows()[0];
-    assert_eq!(draw(&mut s, SketchTool::Circle, &[[10., 10.]], Some("8")), "Added closed outline");
+    assert_eq!(draw(&mut s, SketchTool::Circle, &[[10., 10.]], Some("8")), "Outline added: 1 diameter dimension");
     assert_eq!(s.measure(s.doc.item(hole).unwrap()), "1 closed outline, area 50.265 mm2");
     s.finish_sketch();
     s.set_input_rows(vec![base, hole]);

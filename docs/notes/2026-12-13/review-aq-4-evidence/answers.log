@@ -1,0 +1,147 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/private/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/private/crates/model)
+warning: unused imports: `AtomicUsize` and `Ordering`
+ --> crates/model/tests/answers.rs:3:44
+  |
+3 | use std::{path::PathBuf,fs,sync::{atomic::{AtomicUsize,Ordering},mpsc},time::Duration};
+  |                                            ^^^^^^^^^^^ ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "answers") generated 1 warning (run `cargo fix --test "answers" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.00s
+     Running tests/answers.rs (target/release/build/solid-model/e665402cd78a2520/out/answers-e665402cd78a2520)
+
+running 1 test
+test inspect ... INPUT 0 new-refmove/refmove.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+points [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (3, [-20.0, -10.0]), (4, [-10.0, -10.0]), (5, [-10.0, -8.0]), (6, [-5.0, -8.0]), (7, [-5.0, -7.9999999995]), (8, [-10.0, -7.9999999995]), (9, [-10.0, -4.9999999995]), (10, [-20.0, -4.9999999995])]
+VOLUME_OF None
+BOUNDS 0 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	0	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 1 old-make-arc7/make-arc7.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF Some(2445.8767069227492)
+BOUNDS 1 [[1.1764700412750244, 0.0, 0.0], [18.823516845703125, 17.64704704284668, 10.0]]
+RESULT	1	false	2442.7703076204125	1042.7765134566014	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 2 old-make-arc8/make-arc8.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF Some(3141.5926537468727)
+BOUNDS 2 [[-10.0, 0.0, 0.0], [10.0, 20.0, 10.0]]
+RESULT	2	false	3137.6067390725734	1255.6405258910554	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 3 old-make-gap2/make-gap2.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF Some(2858.407346724366)
+BOUNDS 3 [[-15.0, -10.0, 0.0], [15.0, 10.0, 10.0]]
+RESULT	3	false	2862.393261398089	2200.597830309053	Some("the exact surface failed its triangle check")
+INPUT 4 old-make-turn2/make-turn2.solid
+S 1 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 4 [[-15.0, -4.00003906074361e-18, -15.0], [15.0, 5.0, 15.0]]
+RESULT	4	false	1568.8033697062438	1725.9826215424764	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 5 old-make-sweep/make-sweep.solid
+S 1 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+S 2 door=Ok(()) volume_hint=None
+VOLUME_OF None
+BOUNDS 5 [[0.0, -4.00003906074361e-18, -15.0], [25.0, 5.0, 0.0]]
+RESULT	5	false	1250.00000015625	1100.000000025	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 6 old-make-path2/make-path2.solid
+S 1 door=Ok(()) volume_hint=None
+S 2 door=Ok(()) volume_hint=None
+VOLUME_OF None
+BOUNDS 6 [[0.0, -2.0, -2.0], [25.0, 2.0, 2.0]]
+RESULT	6	false	313.760673910396	339.1604429605866	Some("this sweep needs a straight path for an exact build")
+INPUT 7 old-make-loft/make-loft.solid
+S 1 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+S 2 door=Ok(()) volume_hint=None
+VOLUME_OF None
+BOUNDS 7 [[-2.0, -2.0, 0.0], [15.0, 5.0, 20.0]]
+RESULT	7	false	551.3183564762004	562.0104024404968	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 8 old-make-face/make-face.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 8 [[-20.0, 0.0, -15.0], [20.0, 20.0, 25.0]]
+RESULT	8	false	24500.000000045828	5600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 9 old-make-ref/make-ref.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 9 [[-20.0, 0.0, -15.0], [20.0, 20.0, 25.0]]
+RESULT	9	false	24500.000000045835	5600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 10 old-make-ref2/make-ref2.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 10 [[-20.0, 0.0, -15.0], [20.0, 20.0, 25.0]]
+RESULT	10	false	24500.0000000625	5600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 11 old-make-cut/make-cut.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 11 [[-20.0, 0.0, -15.0], [20.0, 20.0, 15.0]]
+RESULT	11	false	23499.999999941665	5700.00000001875	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 12 old-make-pattern/make-pattern.solid
+S 1 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 12 [[0.0, -4.00003906074361e-18, 0.0], [65.0, 5.0, 10.0]]
+RESULT	12	false	1500.0000001875003	1500.0000000525	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 13 old-make-mirror2/make-mirror2.solid
+S 1 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 13 [[-15.0, -4.00003906074361e-18, 0.0], [15.0, 5.0, 10.0]]
+RESULT	13	false	1000.000000125	900.0000000249998	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 14 old-make-mcut/make-mcut.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 14 [[-20.0, 0.0, -15.0], [20.0, 20.0, 15.0]]
+RESULT	14	false	22999.999999883334	6100.0000000274995	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 15 old-make-pcut/make-pcut.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 15 [[-20.0, 0.0, -15.0], [20.0, 20.0, 15.0]]
+RESULT	15	false	22999.999999900105	5800.00000001992	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 16 new-make-holes/make-holes.solid
+S 2 door=Err("Two sides of the outline overlap.") volume_hint=Some("Two sides of the outline overlap")
+VOLUME_OF None
+BOUNDS 16 [[-20.0, -10.0, -15.0], [20.0, 10.0, 15.0]]
+RESULT	16	true	23410.951377446414	5631.968989868948	None
+INPUT 17 new-make-loose/make-loose.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF Some(2000.00000005)
+BOUNDS 17 [[0.0, 0.0, 0.0], [20.0, 10.0, 10.0]]
+RESULT	17	false	2000.0000000500002	1000.000000015	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 18 new-make-sloft/make-sloft.solid
+S 1 door=Ok(()) volume_hint=None
+S 2 door=Ok(()) volume_hint=None
+VOLUME_OF None
+BOUNDS 18 [[-2.0, -2.0, 0.0], [20.0, 10.0, 20.0]]
+RESULT	18	false	1764.6375750893767	994.4975655525799	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 19 new-fit-erase/part1-saved.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF None
+RESULT	19	failed	-	-	"Sketch 1 has no closed outline"
+INPUT 20 new-fit-erase/part3-saved.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF None
+RESULT	20	failed	-	-	"Sketch 1 has no closed outline"
+INPUT 21 new-fit-erase/part5-saved.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF None
+RESULT	21	failed	-	-	"Sketch 1 has no closed outline"
+INPUT 22 new-fit-erase/part8-saved.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF Some(600.0)
+BOUNDS 22 [[-1.504180868850377e-26, -1.0561161481413279e-16, 0.0], [10.0, 6.0, 10.0]]
+RESULT	22	true	599.9999999999998	440.0	None
+INPUT 23 new-fit-erase/fit-erase.solid
+S 1 door=Ok(()) volume_hint=None
+VOLUME_OF Some(720.0)
+BOUNDS 23 [[-4.640511691435557e-17, -2.880345636520521e-26, 0.0], [12.0, 6.0, 10.0]]
+RESULT	23	true	719.9999999999999	504.0	None
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.25s
+

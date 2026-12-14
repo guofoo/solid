@@ -1,0 +1,297 @@
+chamferend1, stage 1
+Measurements and proposal for the architect
+
+The exact bevel reaches the cone. The displayed result has a flat end at the cone because a correct solid fails triangulation and the engine keeps its triangle preview. Most of the apparent loss comes from switching the whole starting cut to facets. Only the model integration test and its record are committed. No shipping change.
+
+Final table
+
+Wall                                  Built    Outside 0.001 mm³
+Upright plane                             6         0
+Leaning plane, rectangular Loft           6         0
+Upright cylinder                          6         0
+Conical Loft                             24         4
+Shapes Cone                               6         0
+Revolve of a leaning line                 6         0
+Sphere                                    6         0
+Torus, revolved circle                   24        23
+Toroidal wall, revolved half-disk        24         2
+Tilted cylinder                           6         0
+
+All requested walls built. The two toroidal profiles have the same exterior at the tested edge. The first is a full torus and starts faceted. The second closes a semicircle with a line at radius 12. Its inner cylinder does not touch the finish. It starts exact, which tests whether the failure transfers to a different wall. The arc probe identifies the end as a toroidal surface.
+
+Of 114 cells, 29 missed. 17 of 57 Chamfers, 12 of 57 Fillets. At 0.5, 1 and 2 mm the counts were 7, 12 and 10 out of 38 each. Every row was silent by the definition below. All 84 exact finishes passed. Of the 30 approximate results, 6 reported triangle checks and 24 reported a revolved circle using triangles. Among the latter, only the widening single-ended 0.5 mm Chamfer passed. The largest absolute error was a widening arc at both ends, Chamfer 2, 26.757307 vs 32.212904, difference -5.455597. Largest exact error by magnitude was -0.000175 on the same stock with Chamfer 1. This is a test of volume changes relative to the analytic design. Errors on already faceted stock include the input approximation. They do not establish the same defect in 29 end intersections.
+
+The isolated part
+
+An exact cut of 79131.481101494 mm³ becomes an approximate Chamfer of 79109.961895870. Subtraction gives 21.519205624 removed, hand 22.625459365, built minus hand -1.106253740. The exact Fillet gives 79121.770852709, removed 9.710248785, hand 9.710261762, difference -0.000012977. No failed row and no changed-end notice for either. The Chamfer explicitly gives “the exact surface failed its triangle check”.
+
+The displayed bevel is a plane with normal (0,-1,1)/sqrt(2), x=4.75..50, y=-20..-19, z=19..20. Area 63.974732045 vs 64.007633321 mm². The top rail ought to reach x=4.643543905, the front rail x=4.8. There are 8 faces before, 10 after, 9 flat plus the faceted curved wall grouped as one. Two new planes, the bevel and a flat end at x=4.75, normal +x, area 0.239388340 mm². The far end still removes 0.5 mm² on the block's x=50 face, area 799.5. The straight run has both 1 mm offsets. The termination error is at the cone.
+
+Separating what was subtracted matters. Against its own triangle stock the Chamfer removes 79132.582470304 - 79109.961895870 = 22.620574434. Only 0.004884930 is missing from the finish on like stock. Another 1.101368810 is the difference in starting volumes, distributed over the entire half-cone. The inscribed 72-sided polygon leaves 1.101939328 more stock than the analytic half-frustum (79131.480530976). The exact Loft cut already reads 0.000570518 above that hand figure, consistent with F2. The preview builds the Loft through crates/engine/src/sections.rs:223ff and sketch.rs:120-122 with 72 minimum segments. There is no missing two-millimetre length of bevel.
+
+Private instrumentation, detailprobe.txt, fresh process and final replies
+
+The B-rep was right. Before triangulation the facade copy measured 79108.855619066, removed 22.625482428 (+0.000023063). Nine faces, only the plane of the bevel was added. Its area was 64.007633119. Its front rail ran from 4.8 to 50 and the top from 4.643543736 to 50. Of 33 samples of the rib from the end of one rail to the end of the other, the largest radial departure from the hand cone was 0.000000574656 mm (the accurate Fillet's 0.000009039794). These are samples, not certified bounds. The top rail and rib curves differ at their common endpoint. No large gap to the wall, area defect or bad volume was available to check_solid.
+
+The two-circle Loft is skinned (ops.rs:386-400), but the end surface actually queried in this body was SurfaceKind::Cone with semi-angle -2.8624052261 degrees. That is the same class and angle as the Shapes and line-Revolve controls. The upright circular cut has a cylinder. For Shapes the same rail and rib give x=4.643543905251676 at both ends of the join. For the Loft, the rib gives x=4.643543816676344 while the rail gives 4.643543736005576. This difference matters in the bevel plane's parameters. The Fillet has a cylindrical face with different parameters and triangles. I did not trace the first rounding of each fitted curve to its solver.
+
+The decisive test and a private switch
+
+vendor/csg_brep_model/src/tess.rs Tess::loop_points:215-238. Adjacent trim uses already share one 3D vertex. At a true pole they can have two distinct UVs, and the code inserts the missing one if they differ by at least 1e-8 in UV but map to the same point within COLLAPSED (1e-7 mm) at five samples. On this plane the same vertex 6 gets [104.64354381667637,1] and [104.64354373600561,1]. The difference fits both tests. triangulate_face:459-481 distinguishes the two parameters by bits and makes a constraint between them. At 576-585 two of six boundary segments are missing, this tiny segment and the adjoining top rail, face 8, round 0. The rejection is necessary for a closed mesh. engine.rs:613-615 classifies it Triangles. In crates/engine/src/exact/recipe.rs:597-608 the mesh request fails before the finish-volume check at 614-618. That check would allow any positive change up to s²L plus slack (exact/acceptance.rs:79-88).
+
+In a private copy only, the SKIP_PLANE switch ignores the extra pole insertion only on SurfaceKind::Plane. The existing is_flat function checks just that kind. No alteration to tolerances, curve fits, volume, blends, CDT, triangle validation or fallback logic. All four formerly wrong Loft Chamfers became exact. Widening then narrowing, one end then both, their removals were 22.625482428, 22.642184613, 20.250965473, 20.284369847. Worst error 0.000046743. The extra face disappeared and the bevel area is now the B-rep's. The preceding unswitched test gave the four misses. This is evidence for a proposal, not a shipping change.
+
+Method and limits
+
+Worktree tester on chamferend1. Base fb62313dbc4bd65bccfbea58851bfcd77dc2f76e, equal to main at start. Reviewed N-109, N-315, N-318, the supplied record at 6ccd2894 and F1/F2. No checkout of that branch. Offline release, CARGO_BUILD_JOBS=4 and RUST_TEST_THREADS=4. All stock and finish answers are final DisplayWorker replies. Each pick uses the drawn edge's name where available and its midpoint. No window. "Silent" means a successful build with no unheld end. It does not mean the program calls the number exact. The final mesh carries approximation_reason. app/src/mass_properties.rs:30-52 reads that reason and the measures. The subtraction in this investigation is the test's, as in refsay. I have no evidence that the UI itself writes that subtraction as an exact feature volume.
+
+All dimensions in mm. The original is an XY rectangle 100 wide and 40 deep extruded from z=0 to 20. A section at z=-5 has r6, at z=25 r4.5, centre (0,-20). Front y=-20. The right piece runs from x=4.75 to 50, picked at (27.375,-20,20). The reverse taper keeps the very same top radius. For both ends the cuts are centred on x=-25 and +25. The gap is 40.5 on the front top line. The plane controls use a rectangular notch 10 across and a rectangular Loft changing its x width, so its end really leans. The cylinder cut is an r5 circle extrusion. Cone uses two nonzero radii, Revolve a line on a closed profile. Sphere and torus use a revolved half-circle and a revolved circle. Shapes' sphere and torus as tools in this cut take the mesh path (crates/engine/src/exact/recipe.rs:870-872). The other cylinder is r5 tilted in the xz plane by atan(1/20) from vertical, with its axis through the top front. Its horizontal half-width is sqrt(25-u²) sec(tilt). For the curved walls “widens below” concerns the local slope at the top.
+
+Write u=y+20 and w=20-z. For the Loft the cut ends at x=sqrt((4.75+w/20)²-u²). The bevel integrates 50-x over u>=0, w>=0, u+w<=s. For the round let u=s(1-cos t), w from zero to s(1-sin t), du=s sin t dt. Both ends use 50-2x. Other walls replace only the offset x, see Case::offset. Composite Simpson with 200 panels each way. Area of the bevel is sqrt(2) times the integral of the remaining length at w=s-u. No built dimension or measured baseline supplies the hand figure. The test compares unrounded deltas against 0.001 and separately checks the six-decimal record. A different numerical result in a listed cell also fails the record.
+
+Exact blend route
+
+crates/engine/src/exact/recipe.rs:528-597 selects the chain and emits the operation. vendor/csg_brep_model/src/engine.rs:1240-1250 selects the kernel edges. In vendor/csg_brep_model/src/ops.rs:474-505,587-601 the linear section sets the bevel flag on corners before do_filleting. The circular section uses do_fillet. Both are stitched and reoriented. check_solid at 464-472 asks only for faces and a closed manifold.
+
+Under vendor/csg_brep/src/blend, fillet_corner/topology.rs:397-445,558-641 make_nx1_corner_topology considers one selected edge, compares convexities, and sets up rail intersections. A side of matching convexity in a mixed corner can require an extended edge. An unmixed high-valence corner goes to global merge. fillet_corner/topology/nx1_end.rs:175-275 finish_nx1_end marks the rib FilletXSideFace and takes the common face of the side edges, extending it if necessary. Mixed corners get additional closing topology at 277-357. The default extended_surface_patch is true (fillet_corner/p3.rs:961). The test of a proposed extension against another neighbour can clear it (fillet_executive/session.rs:3998-4039). fillet_geom/p3.rs:524 dispatches to fillet_geom/p5.rs, calc_fillet_int_side_face_with_context_and_error_info. Where there is no existing B-spline, 1043-1088 uses the extended or original surface, 1089-1112 uses a plane through the old corner and two new points if the flag was cleared, and 1114-1165 intersects the surfaces and stores the curve or reports failure. There is no special instruction to shorten a one-edge bevel on a Loft.
+
+Triangle route
+
+crates/engine/src/mesh_engine.rs:557-575 attempt_exact distinguishes a feature refusal from a recoverable failure. build_named at 351-380 or refine_for at 413-430 can retain a successful preview and mark its reason. The entire recipe is then a triangle model. In mesh_engine.rs:787-799 it calls finish.rs:299-390 blend. A straight edge takes straight_tool at 396-446. At 408 it uses the two offsets, at 409-421 it samples the arc for a Fillet. At 428-440 the convex tool has a possible 0.02 overrun. A vertex anywhere in the stock beyond the corresponding plane sets that end's overrun to zero, to avoid cutting an underlying support. There is stock beyond the notch, but none past x=50. Hence a planar end at x=4.75 on the triangle body. No kernel end-face test shortens this tool.
+
+Additional checks
+
+The arc probe reproduced the same two lost boundary constraints on a plane at 2 mm, widening below, one end and both. For one end, the two x coordinates were 16.780211709781476 and 16.780211639407163. At both ends the missing segment was near -8.219788. A close pair by itself is insufficient evidence for refusal. The narrowing variant also produced pairs and passed.
+
+With SKIP_PLANE, 63.378654 became 66.106295 against 66.106452 by hand. With two ends 26.757307 became 32.212558 against 32.212904. The six changed results including the Loft then all met the bound, worst error -0.0003465269. No other difference in the 114 volume errors printed to 10 decimal places or their classifications. Twelve missing constraints before, zero afterwards. The private switch still logs would-be pole insertions, including repeats on successful builds. The 23 full-torus misses remain. No result shows that excluding planes solves a general mesh finish problem.
+
+A separate numerical check (independent.py) integrates the horizontal circle segment in closed form at fixed depth and applies Simpson with 1,000 panels to the other coordinate. Across 180 exploratory cells the largest disagreement with the printed nine-decimal hand figures was 4.165151779034204e-09 mm³. The two torus routes use the same integral.
+
+Could it know?
+
+Private tests endguard and arcprobe measure the candidates on the built meshes, using the selected edge length and the two final volumes. On the 57 Chamfers, 40 within tolerance and 17 beyond it, these are the outcomes.
+
+* Reject a failed triangulation of a Chamfer on exact stock. The facade already has this event (mesh_of returning Triangles). All four wrong Loft cells and the two wrong toroidal arc cells are caught, with no correct cells flagged. The Loft misses are the two directions by one or both ends, at 1 mm only. The arc misses are at 2 mm, widening below, one or both ends. All eleven wrong full torus Chamfers are missed. Their stock is already triangles and the facade never gets a B-rep. There is no new assertion here that other triangle failures prove a bad end.
+* A diagnostic envelope for right-angled straight edges, abs(removed - length × s²/2) > 0.1 s³, gives the same six flags and one false one (arc, narrowing below, both ends, 2 mm, 33.332634 vs 33.332744) on the final volume difference. This scale is heuristic. The end correction scales with slope and the cube of the size on a tilted plane. Even for straight right-angle cuts the coefficient is unbounded without restricting slope and clearance. The test on the actual facade bevel would miss the original, as would requiring its edge samples to be within 1e-5 mm of the wall. The rejected B-rep removed 22.625482 versus the plain prism's 22.625. A raw threshold of 0.001 against that prism on the final results flags 11 wrong and 28 right Chamfers. It ignores legitimate end geometry. Neither estimate should be applied to Fillets, non-square stock, curved chains, concavities or multiple meeting edges.
+* Refusing every approximate Chamfer would flag 17 wrong and one right, the 0.5 mm Chamfer at the widening torus, one end, +0.000960706. It would also discard the existing triangle workflow. For Fillets alone 12 of 57 miss, all on triangle-only torus stock. There is no evidence here of a bad exact bevel, and the full torus's Fillets have the additional polygonal approximation to their sections.
+* Refusing in ops::chamfer alone cannot make this a failed row. I forced a kernel error in the private copy (refusal.txt). The final display kept 21.519205624 and the reason changed. vendor/csg_brep_model/src/engine.rs:1167-1171 assigns Finish. crates/engine/src/exact/recipe.rs:597-607 calls finish_refusal::refusal. Without a certified width shortage, finish_refusal.rs:58-69 supplies recoverable FinishDetail. A hard feature refusal must survive attempt_exact. Any such proposal needs a row test with the preview already available.
+
+Options and recommendation (engineering line estimates, not measured diffs)
+
+A. Keep the kernel's correct intersection and fix its display in vendor/csg_brep_model/src/tess.rs, Tess::loop_points. About 1-5 production lines using the existing is_flat, plus roughly 40-90 lines of regression tests in the facade, update the model record and assertions. A plane has no parametric pole. Exclude only analytic planes from extra pole insertion. Keep the genuine cone and sphere pole cases, the checks for missing boundaries and the normal triangle checks. Exercise both directions and the two-ended case plus tiny edges, a true offset cone pole and the sphere. No change to vendor/csg_brep/src/blend is justified by this evidence. A solver change forcing edge-end agreement would affect other fits and is not estimated. This proposal changes geometry shown, measured and available for export from the approximate preview to the existing exact solid. It leaves triangle-only tori unchanged. It belongs in an isolated facade commit for architect review under N-085 and N-109.
+
+B. Hard refusal if the exact stock was available but the Chamfer's faces cannot be triangulated. About 25-60 production lines in crates/engine/src/exact/recipe.rs and feature_refusal.rs, possibly the diagnostic mapping in exact.rs and vendor/csg_brep_model/src/engine.rs for a narrower cause, plus roughly 40-80 test lines. For a proven end failure use “The bevel could not be verified at the end of this edge. Change the Chamfer size or pick another edge.” A generic triangle failure may be elsewhere. If using just the Triangles classification, omit “at the end of this edge”. The stock should survive, the Chamfer should fail, and subsequent rows should rebuild through history. No such hard refusal was implemented. It discards a bevel which can be displayed exactly, and does not handle a torus that starts as triangles.
+
+C. About 3-6 lines in CHANGELOG.md. Keep the current behaviour. Tell designers that a bevel at a Loft or a revolved arc can leave a flat end on an approximate result. Check the approximation reason and try another size, a Shapes cone or a line Revolve. State separately that an approximate torus is faceted. No effect on builds, all measured differences remain.
+
+I would take A. Only the mesher mistakes two close parameters for a collapsed pole on a plane. The kernel has already done the hard work. A facade tessellation repair is local to the cause. The private switch is not a reviewed repair. It says nothing about imported slivers, other parametrizations or the safety of merging arbitrary nearby points. The faceted torus and F2 are separate.
+
+Corpus and impact
+
+The independent test endfiles ran on the archive. It read all 1,271 paths from git ls-files '*.solid' on the base, including the notes, opened each Document, matched Kind::Chamfer and evaluated each distinct tagged recipe through the row, enabling one suppressed Chamfer in memory. It did not infer wall kinds from the presence of features somewhere in a tree. In the private facade just before blending, for each selected EdgeId (including chain members), it took vertex::faces minus edge::faces at the edge's vertices, and printed surface kinds and edge samples. An empty list includes closed rims. No direction assumption was made about a cylinder. An analytic cone with nonzero semi-angle is distinct from a cylinder. We also looked for spline and revolution surfaces, including potential unrecognized cones and tori.
+
+234 files contain 248 Chamfer rows with 402 saved points, 246 distinct recipes. 193 rows built directly. The other 55 recipes failed direct evaluation. Test recovered used Document::build_history to collect omitted rows and submitted surviving recipes to the display worker again. 41 more built exactly. That is 234 built rows in 221 files including the one suppressed row, 220 files with active builds. For the other 14 rows, 9 lost their pick, 1 changed ends, 3 had a 15 mm bevel beside 10 mm of material and 1 waited for a failed draft. These 14 have no successful finish to measure. They are not counted as successes. No claim is made about what an unavailable pick would touch after repair.
+
+The 821 initial and 427 history edge observations include repeats and nested builds. Every observed end face was a plane or cylinder. Zero tracked files have a resolved Chamfer ending at a conical Loft or torus, even counting toroidal faces from Fillet as candidates. No plane pole insertions were logged in these probes. Neither a targeted plane exclusion nor a refusal confined to an exact Chamfer's failed triangulation is expected to move any of those built Chamfers. This is an exposure count, not a rerun of every downstream feature under each option.
+
+The recorded 39 bodies come from 37 distinct files. samples/handle-and-funnel.solid accounts for three. 12 files have 13 Chamfers, all directly exact. The private run of the volumes integration test with SKIP_PLANE compared all 39 bodies, 0 omitted, unchanged line for line. Thus A has a measured result. B is predicted unchanged because no such failed Chamfer was found. C leaves the existing code and numbers untouched.
+
+Verification and reproduction
+
+Local commits on chamferend1
+b92a7d0a5539f57268b63357430f517f8b9d1b11   Model test and record
+f0a4e69e19756b4233d7e4d62872ed0b3093b2a5   Added exact toroidal arc route, final head
+
+The only two changed paths from the base are crates/model/tests/chamferend.rs and crates/model/tests/chamferend/cells.txt. The public test asserts today's failure signatures, including DIFFERS, exactness, shape and area of the bevel and cap, and all printed values. The private results with SKIP_PLANE would fail those assertions. No production repair was made or reversed.
+
+I searched crates/model/src and crates/model/tests for source includes, directory walks, ls-files and reads of Rust files. refgone reads its own source. trim_meetings/fates_table reads the engine solver and support/opening_table reads specific model sources. worker_snapshots, opens_as_main, sketch_file_roundtrip, named_files, step_parts and volumes walk document or fixture sets. No existing model test reads the new source or record. No extra source test applied.
+
+All commands used CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4. Worktree command on both commits
+cargo test --release --offline -p solid-model --test chamferend
+
+Private folder probe/tree was a git archive of the base with probe/mp linked to the same platform. The private target was removed with cargo clean --offline --target-dir pointed there. probes.diff contains the diagnostic changes, including the five private integration tests. git apply --check passed. Use only in an archive. The relative input files files (git ls-files '*.solid') and draft-cells.txt (the first 90-cell Rust record) are in the report folder. The instrumented implementation and switches are private. TRY_CHORD was unused. The timings below refer to output files with the same name plus .txt.
+
+Private test commands used cargo test --release --offline -p solid-model --test NAME -- --nocapture --test-threads=1, with single-test filters where specified.
+initial2       endprobe, broader set of wall orientations
+detailprobe    endprobe, SHORT=1 ENDS=1 SOLID_ENGINE_TRACE=1
+plane          endprobe, LOFT_ONLY=1 ONE=1 CHAMFER_ONLY=1 SKIP_PLANE=1 ENDS=1
+refusal        endprobe, LOFT_ONLY=1 SHORT=1 CHAMFER_ONLY=1 REFUSE=1
+inventory      endfiles
+recovered      recovered
+volumes-run    volumes, SKIP_PLANE=1, --exact every_part_builds_to_the_recorded_table_of_volumes
+guard-final    endguard
+half           endprobe, HALF=1
+switch-table   endguard, SKIP_PLANE=1
+arc            arcprobe, --exact finishes_up_to_a_wall
+arc-switch     arcprobe, --exact finishes_up_to_a_wall, SKIP_PLANE=1
+
+For the private comparison, audit.py compares the printed CHECK data with and without the plane switch. The switched run deliberately bypasses the old-record assertion. The 24 arc rows were recorded and checked in the final worktree test. guard.py tabulates the final record, including the extra raw prism diagnostic. All pass counts in this section count test invocations, including repeated probes. final is the first commit, extended-final the final head.
+
+Two unsuccessful private attempts are included below. initial did not compile because Document has no clone method. The test now uses save_snapshot().into_document(). guardrun failed the draft record assertion on sphere Chamfer 2 because converting the nine-decimal text to six places rounded twice. The draft had 88.168925, the direct Rust formatting gives 88.168924. guard-final passed with the direct formatting. Neither problem was in production.
+
+Not run per scope were the whole model crate, the app and its tests, demos, engine and kernel suites, the release check and the gate shell wrapper. No GPU, window, UI or export check. No changes to the shared checkout, platform or tracked parts. No benchmark, proof of the fit tolerances or evaluation of all possible surfaces, sizes or end conditions.
+
+Run times on Sun Dec 13 2026 PST from date and /usr/bin/time -p
+Name             Start       End           Real/user/sys seconds       Result passed failed
+private-build    22:14:01 to 22:16:32     150.42/486.02/10.32     see build output
+initial          22:16:40 to 22:16:41     1.35/0.08/0.09     see build output
+initial2         22:16:49 to 22:26:39     589.90/300.53/2.71     ok 1 0
+detailprobe      22:26:39 to 22:27:06     26.81/19.94/1.46     ok 1 0
+plane            22:27:19 to 22:27:43     24.05/11.23/1.24     ok 1 0
+refusal          22:27:43 to 22:27:47     3.31/1.13/0.08     ok 1 0
+inventory        22:27:47 to 22:55:21     1654.46/1229.07/8.25     ok 1 0
+guardrun         22:55:21 to 22:56:42     80.29/26.00/0.55     FAILED 0 1
+recovered        22:56:42 to 23:02:12     330.08/215.74/2.25     ok 1 0
+volumes-run      23:02:12 to 23:04:25     133.51/303.73/3.15     ok 1 0
+guard-final      23:04:25 to 23:05:12     47.03/19.52/0.53     ok 1 0
+half             23:05:12 to 23:06:00     47.20/26.66/0.30     ok 1 0
+switch-table     23:06:00 to 23:07:16     76.02/24.28/0.34     ok 1 0
+final            23:07:16 to 23:08:11     54.97/21.79/0.67     ok 2 0
+arc              23:08:11 to 23:08:52     41.12/34.15/0.47     ok 1 0
+arc-switch       23:08:52 to 23:09:28     36.05/28.79/0.18     ok 1 0
+extended-final   23:09:31 to 23:10:37     65.59/33.77/0.50     ok 2 0
+Private passing tests 12 summed timings 3009.54/2214.77/20.96
+
+The 114 committed rows match the private outputs, 90 from guard-final and 24 from arc. The only changes with the switch are below. Each pair gives the unswitched then switched signed volume error and the flags for triangle failure on exact input (t), the scaled prism check (v) and an approximate answer (a).
+
+changed
+CHECK conical Loft, widens below, one end | Chamfer 1 | -1.1062537402 | wrong=true | t=true | v=true | a=true 
+   CHECK conical Loft, widens below, one end | Chamfer 1 | 0.0000230632 | wrong=false | t=false | v=false | a=false
+CHECK conical Loft, narrows below, one end | Chamfer 1 | -0.7399960198 | wrong=true | t=true | v=true | a=true 
+   CHECK conical Loft, narrows below, one end | Chamfer 1 | 0.0000212909 | wrong=false | t=false | v=false | a=false
+CHECK conical Loft, widens below, both ends | Chamfer 1 | -2.2125074235 | wrong=true | t=true | v=true | a=true 
+   CHECK conical Loft, widens below, both ends | Chamfer 1 | 0.0000467433 | wrong=false | t=false | v=false | a=false
+CHECK conical Loft, narrows below, both ends | Chamfer 1 | -1.4799912994 | wrong=true | t=true | v=true | a=true 
+   CHECK conical Loft, narrows below, both ends | Chamfer 1 | 0.0000432021 | wrong=false | t=false | v=false | a=false
+CHECK torus (arc), widens below, one end | Chamfer 2 | -2.7277984687 | wrong=true | t=true | v=true | a=true 
+   CHECK torus (arc), widens below, one end | Chamfer 2 | -0.0001570085 | wrong=false | t=false | v=false | a=false
+CHECK torus (arc), widens below, both ends | Chamfer 2 | -5.4555967374 | wrong=true | t=true | v=true | a=true 
+   CHECK torus (arc), widens below, both ends | Chamfer 2 | -0.0003465269 | wrong=false | t=false | v=false | a=false
+changed count 6
+
+Committed record
+
+wall | finish mm | removed mm3 | by hand | built minus hand | result | row
+upright plane | Chamfer 0.5 | 5.625000 | 5.625000 | +0.000000 | exact | silent
+upright plane | Chamfer 1 | 22.500000 | 22.500000 | +0.000000 | exact | silent
+upright plane | Chamfer 2 | 90.000000 | 90.000000 | +0.000000 | exact | silent
+upright plane | Fillet 0.5 | 2.414271 | 2.414271 | +0.000000 | exact | silent
+upright plane | Fillet 1 | 9.657083 | 9.657083 | +0.000000 | exact | silent
+upright plane | Fillet 2 | 38.628331 | 38.628331 | +0.000000 | exact | silent
+tapered Loft, widens below, one end | Chamfer 0.5 | 5.655208 | 5.655208 | +0.000000 | exact | silent
+tapered Loft, widens below, one end | Chamfer 1 | 22.616667 | 22.616667 | +0.000000 | exact | silent
+tapered Loft, widens below, one end | Chamfer 2 | 90.433333 | 90.433333 | +0.000000 | exact | silent
+tapered Loft, widens below, one end | Fillet 0.5 | 2.427384 | 2.427384 | +0.000000 | exact | silent
+tapered Loft, widens below, one end | Fillet 1 | 9.708338 | 9.708336 | +0.000001 | exact | silent
+tapered Loft, widens below, one end | Fillet 2 | 38.823764 | 38.823758 | +0.000006 | exact | silent
+upright cylinder | Chamfer 0.5 | 5.625521 | 5.625521 | +0.000000 | exact | silent
+upright cylinder | Chamfer 1 | 22.508367 | 22.508367 | +0.000000 | exact | silent
+upright cylinder | Chamfer 2 | 90.135595 | 90.135564 | +0.000031 | exact | silent
+upright cylinder | Fillet 0.5 | 2.414383 | 2.414385 | -0.000002 | exact | silent
+upright cylinder | Fillet 1 | 9.658882 | 9.658913 | -0.000031 | exact | silent
+upright cylinder | Fillet 2 | 38.657797 | 38.657865 | -0.000068 | exact | silent
+conical Loft, widens below, one end | Chamfer 0.5 | 5.655766 | 5.655757 | +0.000009 | exact | silent
+conical Loft, widens below, one end | Chamfer 1 | 21.519206 | 22.625459 | -1.106254 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, widens below, one end | Chamfer 2 | 90.575731 | 90.575689 | +0.000042 | exact | silent
+conical Loft, widens below, one end | Fillet 0.5 | 2.427510 | 2.427504 | +0.000006 | exact | silent
+conical Loft, widens below, one end | Fillet 1 | 9.710249 | 9.710262 | -0.000013 | exact | silent
+conical Loft, widens below, one end | Fillet 2 | 38.854800 | 38.854829 | -0.000030 | exact | silent
+conical Loft, narrows below, one end | Chamfer 0.5 | 5.657850 | 5.657841 | +0.000009 | exact | silent
+conical Loft, narrows below, one end | Chamfer 1 | 21.902167 | 22.642163 | -0.739996 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, narrows below, one end | Chamfer 2 | 90.710304 | 90.710252 | +0.000052 | exact | silent
+conical Loft, narrows below, one end | Fillet 0.5 | 2.428112 | 2.428103 | +0.000009 | exact | silent
+conical Loft, narrows below, one end | Fillet 1 | 9.715050 | 9.715059 | -0.000009 | exact | silent
+conical Loft, narrows below, one end | Fillet 2 | 38.893266 | 38.893292 | -0.000026 | exact | silent
+conical Loft, widens below, both ends | Chamfer 0.5 | 5.061533 | 5.061513 | +0.000019 | exact | silent
+conical Loft, widens below, both ends | Chamfer 1 | 18.038411 | 20.250919 | -2.212507 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, widens below, both ends | Chamfer 2 | 81.151473 | 81.151378 | +0.000096 | exact | silent
+conical Loft, widens below, both ends | Fillet 0.5 | 2.172499 | 2.172485 | +0.000014 | exact | silent
+conical Loft, widens below, both ends | Fillet 1 | 8.690412 | 8.690432 | -0.000019 | exact | silent
+conical Loft, widens below, both ends | Fillet 2 | 34.789238 | 34.789291 | -0.000053 | exact | silent
+conical Loft, narrows below, both ends | Chamfer 0.5 | 5.065702 | 5.065682 | +0.000019 | exact | silent
+conical Loft, narrows below, both ends | Chamfer 1 | 18.804335 | 20.284327 | -1.479991 | approximate (the exact surface failed its triangle check) | silent
+conical Loft, narrows below, both ends | Chamfer 2 | 81.420602 | 81.420504 | +0.000098 | exact | silent
+conical Loft, narrows below, both ends | Fillet 0.5 | 2.173702 | 2.173683 | +0.000018 | exact | silent
+conical Loft, narrows below, both ends | Fillet 1 | 8.700020 | 8.700026 | -0.000006 | exact | silent
+conical Loft, narrows below, both ends | Fillet 2 | 34.866172 | 34.866217 | -0.000045 | exact | silent
+Shapes Cone, widens below, one end | Chamfer 0.5 | 5.655757 | 5.655757 | +0.000000 | exact | silent
+Shapes Cone, widens below, one end | Chamfer 1 | 22.625462 | 22.625459 | +0.000003 | exact | silent
+Shapes Cone, widens below, one end | Chamfer 2 | 90.575694 | 90.575689 | +0.000005 | exact | silent
+Shapes Cone, widens below, one end | Fillet 0.5 | 2.427499 | 2.427504 | -0.000005 | exact | silent
+Shapes Cone, widens below, one end | Fillet 1 | 9.710227 | 9.710262 | -0.000034 | exact | silent
+Shapes Cone, widens below, one end | Fillet 2 | 38.854757 | 38.854829 | -0.000072 | exact | silent
+revolved cone, widens below, one end | Chamfer 0.5 | 5.655757 | 5.655757 | +0.000000 | exact | silent
+revolved cone, widens below, one end | Chamfer 1 | 22.625462 | 22.625459 | +0.000003 | exact | silent
+revolved cone, widens below, one end | Chamfer 2 | 90.575694 | 90.575689 | +0.000005 | exact | silent
+revolved cone, widens below, one end | Fillet 0.5 | 2.427499 | 2.427504 | -0.000005 | exact | silent
+revolved cone, widens below, one end | Fillet 1 | 9.710227 | 9.710262 | -0.000034 | exact | silent
+revolved cone, widens below, one end | Fillet 2 | 38.854757 | 38.854829 | -0.000072 | exact | silent
+sphere, widens below, one end | Chamfer 0.5 | 5.507839 | 5.507857 | -0.000018 | exact | silent
+sphere, widens below, one end | Chamfer 1 | 22.027922 | 22.027961 | -0.000038 | exact | silent
+sphere, widens below, one end | Chamfer 2 | 88.168924 | 88.168936 | -0.000011 | exact | silent
+sphere, widens below, one end | Fillet 0.5 | 2.364296 | 2.364305 | -0.000009 | exact | silent
+sphere, widens below, one end | Fillet 1 | 9.455478 | 9.455498 | -0.000020 | exact | silent
+sphere, widens below, one end | Fillet 2 | 37.826805 | 37.826810 | -0.000006 | exact | silent
+torus (circle), widens below, one end | Chamfer 0.5 | 4.135037 | 4.134076 | +0.000961 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, one end | Chamfer 1 | 16.532747 | 16.527631 | +0.005117 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, one end | Chamfer 2 | 66.120821 | 66.106452 | +0.014369 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, one end | Fillet 0.5 | 1.782511 | 1.774816 | +0.007695 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, one end | Fillet 1 | 7.127361 | 7.096202 | +0.031159 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, one end | Fillet 2 | 28.498930 | 28.374688 | +0.124242 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, one end | Chamfer 0.5 | 4.138146 | 4.142596 | -0.004449 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, one end | Chamfer 1 | 16.552586 | 16.596135 | -0.043549 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, one end | Chamfer 2 | 66.210343 | 66.666372 | -0.456029 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, one end | Fillet 0.5 | 1.783510 | 1.777264 | +0.006245 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, one end | Fillet 1 | 7.134039 | 7.115852 | +0.018187 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, one end | Fillet 2 | 28.536157 | 28.533929 | +0.002228 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, both ends | Chamfer 0.5 | 2.020074 | 2.018153 | +0.001921 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, both ends | Chamfer 1 | 8.065495 | 8.055262 | +0.010233 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, both ends | Chamfer 2 | 32.241642 | 32.212904 | +0.028738 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, both ends | Fillet 0.5 | 0.871319 | 0.867109 | +0.004211 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, both ends | Fillet 1 | 3.479911 | 3.462312 | +0.017599 | approximate (revolving a circle uses triangles) | silent
+torus (circle), widens below, both ends | Fillet 2 | 13.898616 | 13.829008 | +0.069607 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, both ends | Chamfer 0.5 | 2.026293 | 2.035192 | -0.008899 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, both ends | Chamfer 1 | 8.105172 | 8.192269 | -0.087098 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, both ends | Chamfer 2 | 32.420686 | 33.332744 | -0.912058 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, both ends | Fillet 0.5 | 0.873317 | 0.872006 | +0.001311 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, both ends | Fillet 1 | 3.493268 | 3.501613 | -0.008345 | approximate (revolving a circle uses triangles) | silent
+torus (circle), narrows below, both ends | Fillet 2 | 13.973070 | 14.147491 | -0.174421 | approximate (revolving a circle uses triangles) | silent
+torus (arc), widens below, one end | Chamfer 0.5 | 4.134067 | 4.134076 | -0.000009 | exact | silent
+torus (arc), widens below, one end | Chamfer 1 | 16.527546 | 16.527631 | -0.000085 | exact | silent
+torus (arc), widens below, one end | Chamfer 2 | 63.378654 | 66.106452 | -2.727798 | approximate (the exact surface failed its triangle check) | silent
+torus (arc), widens below, one end | Fillet 0.5 | 1.774817 | 1.774816 | +0.000001 | exact | silent
+torus (arc), widens below, one end | Fillet 1 | 7.096200 | 7.096202 | -0.000003 | exact | silent
+torus (arc), widens below, one end | Fillet 2 | 28.374696 | 28.374688 | +0.000008 | exact | silent
+torus (arc), narrows below, one end | Chamfer 0.5 | 4.142588 | 4.142596 | -0.000008 | exact | silent
+torus (arc), narrows below, one end | Chamfer 1 | 16.596057 | 16.596135 | -0.000078 | exact | silent
+torus (arc), narrows below, one end | Chamfer 2 | 66.666282 | 66.666372 | -0.000090 | exact | silent
+torus (arc), narrows below, one end | Fillet 0.5 | 1.777269 | 1.777264 | +0.000004 | exact | silent
+torus (arc), narrows below, one end | Fillet 1 | 7.115865 | 7.115852 | +0.000013 | exact | silent
+torus (arc), narrows below, one end | Fillet 2 | 28.533955 | 28.533929 | +0.000026 | exact | silent
+torus (arc), widens below, both ends | Chamfer 0.5 | 2.018137 | 2.018153 | -0.000015 | exact | silent
+torus (arc), widens below, both ends | Chamfer 1 | 8.055086 | 8.055262 | -0.000175 | exact | silent
+torus (arc), widens below, both ends | Chamfer 2 | 26.757307 | 32.212904 | -5.455597 | approximate (the exact surface failed its triangle check) | silent
+torus (arc), widens below, both ends | Fillet 0.5 | 0.867110 | 0.867109 | +0.000002 | exact | silent
+torus (arc), widens below, both ends | Fillet 1 | 3.462303 | 3.462312 | -0.000010 | exact | silent
+torus (arc), widens below, both ends | Fillet 2 | 13.829024 | 13.829008 | +0.000016 | exact | silent
+torus (arc), narrows below, both ends | Chamfer 0.5 | 2.035175 | 2.035192 | -0.000017 | exact | silent
+torus (arc), narrows below, both ends | Chamfer 1 | 8.192115 | 8.192269 | -0.000154 | exact | silent
+torus (arc), narrows below, both ends | Chamfer 2 | 33.332634 | 33.332744 | -0.000110 | exact | silent
+torus (arc), narrows below, both ends | Fillet 0.5 | 0.872020 | 0.872006 | +0.000014 | exact | silent
+torus (arc), narrows below, both ends | Fillet 1 | 3.501643 | 3.501613 | +0.000030 | exact | silent
+torus (arc), narrows below, both ends | Fillet 2 | 14.147544 | 14.147491 | +0.000053 | exact | silent
+tilted cylinder, widens below, one end | Chamfer 0.5 | 5.623699 | 5.623700 | -0.000001 | exact | silent
+tilted cylinder, widens below, one end | Chamfer 1 | 22.496920 | 22.496921 | -0.000001 | exact | silent
+tilted cylinder, widens below, one end | Chamfer 2 | 90.056606 | 90.056575 | +0.000031 | exact | silent
+tilted cylinder, widens below, one end | Fillet 0.5 | 2.413745 | 2.413750 | -0.000005 | exact | silent
+tilted cylinder, widens below, one end | Fillet 1 | 9.655144 | 9.655178 | -0.000034 | exact | silent
+tilted cylinder, widens below, one end | Fillet 2 | 38.633296 | 38.633366 | -0.000070 | exact | silent
+
+Final checks
+Sun Dec 13 23:12:14 PST 2026
+f0a4e69e19756b4233d7e4d62872ed0b3093b2a5
+## chamferend1
+Diff whitespace check passed
+Probe diff applies cleanly
+Private target removed
+No matching tests running. All sessions collected.
