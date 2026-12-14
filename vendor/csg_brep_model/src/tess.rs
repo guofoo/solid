@@ -222,6 +222,9 @@ impl Tess<'_> {
         let Some(&first) = uses.first() else { return Ok(out) };
         let f = eu::face(b, first)?.ok_or_else(|| BrepError::Kernel("missing face".into()))?;
         let surface = b.face(f)?.surface.as_ref().ok_or_else(|| BrepError::Kernel("missing surface".into()))?;
+        // A plane has no pole. Its parameters are distances, so two trim ends this
+        // close to the same vertex describe one corner, even if their last digits differ.
+        if is_flat(surface) { return Ok(out); }
         for (i, q, vertex) in ends.into_iter().rev() {
             let next = i % out.uv.len();
             let r = out.uv[next];

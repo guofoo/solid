@@ -1,0 +1,36 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+warning: unused imports: `ShapeKind` and `Shape`
+ --> crates/model/tests/be_probe.rs:2:50
+  |
+2 | use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
+  |                                                  ^^^^^  ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0308]: mismatched types
+   --> crates/model/tests/be_probe.rs:113:2
+    |
+112 |  match d.build_history(root,&mut MeshEngine::new(),&||false){
+    |        ----------------------------------------------------- this expression has type `Option<HistoryBuild>`
+113 |  Err(e)=>format!("failed {e:?}"),
+    |  ^^^^^^ expected `Option<HistoryBuild>`, found `Result<_, _>`
+    |
+    = note: expected enum `Option<HistoryBuild>`
+               found enum `Result<_, _>`
+
+error[E0308]: mismatched types
+   --> crates/model/tests/be_probe.rs:114:2
+    |
+112 |  match d.build_history(root,&mut MeshEngine::new(),&||false){
+    |        ----------------------------------------------------- this expression has type `Option<HistoryBuild>`
+113 |  Err(e)=>format!("failed {e:?}"),
+114 |  Ok(h)=>{
+    |  ^^^^^ expected `Option<HistoryBuild>`, found `Result<_, _>`
+    |
+    = note: expected enum `Option<HistoryBuild>`
+               found enum `Result<_, _>`
+
+For more information about this error, try `rustc --explain E0308`.
+warning: `solid-model` (test "be_probe") generated 1 warning
+error: could not compile `solid-model` (test "be_probe") due to 2 previous errors; 1 warning emitted

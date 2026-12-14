@@ -40,9 +40,20 @@ impl BodyMeasures {
         }
     }
 
+    // If the error bound leaves no significant digit, neither a zero
+    // volume nor a mass or centre derived from it describes the solid.
+    fn has_volume(&self) -> bool {
+        let shown = self.volume.shown();
+        self.volume.error.is_finite() && shown.is_finite() && shown >= solid_engine::shown_step(0.) / 2.
+    }
+
     pub(super) fn size_and_volume(&self) -> String {
         let [x, y, z] = self.size.map(show_number);
-        let volume = show_within(self.volume.value, Some(self.volume.error));
+        if !self.has_volume() {
+            let prefix = if self.exact { "" } else { "about " };
+            return format!("{prefix}{x} x {y} x {z} mm, volume unavailable");
+        }
+        let volume = show_number(self.volume.shown());
         if self.exact {
             format!("{x} x {y} x {z} mm, volume {volume} mm3")
         } else {
@@ -94,7 +105,7 @@ impl State {
 
     pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
         if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
-        let measures = self.shown_measures(item)?;
+        let measures = self.shown_measures(item).filter(BodyMeasures::has_volume)?;
         let (volume, exact) = (measures.volume.value, measures.exact);
         // The mass carries no more digits than the volume it is made from.
         let grams = (volume / 1000.) * item.density;
@@ -108,7 +119,7 @@ impl State {
         if self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) {
             return None;
         }
-        let measures = self.shown_measures(item)?;
+        let measures = self.shown_measures(item).filter(BodyMeasures::has_volume)?;
         Some(measures.area_and_centre(&self.doc.world_matrix(item.id)))
     }
 }
@@ -755,4 +766,25 @@ fn the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digi
         } else if step > 100. * shown_step(bears) && !facet_cases::KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: writes to {step} where it bears {bears:.1e}")); }
     }
     assert!(cells > 150 && failed.is_empty(), "{cells} cells:\n{}", failed.join("\n"));
+}
+
+#[cfg(test)]
+#[test]
+fn no_volume_or_mass_when_the_precision_leaves_no_significant_digit() {
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(id, solid_model::Shape::Box { width: 45., height: 12., depth: 3. });
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+    // N-323: a 1 mm uncertainty on 1422 mm2 of faces made 1620 read as 0.
+    let m = BodyMeasures::from_mesh(&mesh, 1.);
+    assert_eq!(m.size_and_volume(), "45 x 12 x 3 mm, volume unavailable");
+    let second = s.doc.add(ShapeKind::Box);
+    s.doc.combine(solid_model::CombineMode::Union, &[id, second]).unwrap();
+    s.nested_measures.insert(id, m);
+    let item = s.doc.item(id).unwrap();
+    assert_eq!(s.measure(item), "45 x 12 x 3 mm, volume unavailable");
+    assert_eq!(s.body_mass(item), None);
+    assert_eq!(s.mass_note(item), None);
 }

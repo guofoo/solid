@@ -147,9 +147,11 @@ impl App {
                 } else {
                     state
                 };
-                self.ui.label(cx, ids!(sketch_status)).set_text(cx, &note);
-                self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, true);
+                self.sketch_readout = Some(note);
                 self.ui.widget(cx, ids!(hint)).set_visible(cx, false);
+                // Hiding the hint changes the fit key. Fit the readout
+                // before the first draw, while the bar already has a width.
+                self.refit_bar(cx);
             }
         }
     }

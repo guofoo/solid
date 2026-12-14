@@ -1,0 +1,41 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v017/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v017/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.74s
+     Running tests/release_reference.rs (target/release/build/solid-model/6485542121258d55/out/release_reference-6485542121258d55)
+
+running 4 tests
+test an_unreadable_face_uses_the_file_pose_when_its_links_are_cleared ... ok
+test the_released_45_by_12_by_3_body_reads_1620_not_zero ... ok
+test the_lost_rim_uses_its_last_good_pose_until_repicked ... ok
+
+thread 'dimensions_by_repair_and_movement' (197224210) panicked at crates/model/tests/release_reference.rs:180:5:
+got 10, expected 16
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'dimensions_by_repair_and_movement' (197224210) panicked at crates/model/tests/release_reference.rs:180:5:
+got 10, expected 16
+
+thread 'dimensions_by_repair_and_movement' (197224210) panicked at crates/model/tests/release_reference.rs:180:5:
+got 10, expected 16
+
+thread 'dimensions_by_repair_and_movement' (197224210) panicked at crates/model/tests/release_reference.rs:180:5:
+got 10, expected 16
+release table: 128 cells, 93 checked through undo/redo, 4 failed
+
+thread 'dimensions_by_repair_and_movement' (197224210) panicked at crates/model/tests/release_reference.rs:343:5:
+[
+    "Diameter(9, 10.0) Repair(Release) moved=true",
+    "Diameter(9, 10.0) Repair(Replace) moved=true",
+    "Diameter(9, 10.0) Repair(Delete) moved=true",
+    "Diameter(9, 10.0) Relation moved=true",
+]
+test dimensions_by_repair_and_movement ... FAILED
+
+failures:
+
+failures:
+    dimensions_by_repair_and_movement
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+error: test failed, to rerun pass `-p solid-model --test release_reference`

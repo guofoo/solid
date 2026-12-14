@@ -1,0 +1,20 @@
+#!/bin/bash
+set -eu
+export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4
+for name in "$@"; do
+  test -z "$(git status --short)"
+  file="$R/drop-$name.diff"
+  git apply -R "$file"
+  case $name in
+    delete|guard) args=(-p solid --bin solid -- deleting_a_converted_line no_volume_or_mass --nocapture);;
+    *) args=(-p solid-model --test release_reference -- --nocapture);;
+  esac
+  rc=0
+  bash "$R/run" "drop-$name" cargo test --release --offline "${args[@]}" || rc=$?
+  git apply "$file"
+  test -z "$(git status --short)"
+  echo "restored $name clean"
+  grep -E 'release table|volume 0 mm3|got 45|got 10, expected 16|test result:|error\[E' "$R/drop-$name.txt" | head -12
+  test "$rc" = 101
+  grep -q 'test result: FAILED' "$R/drop-$name.txt"
+done

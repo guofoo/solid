@@ -1,0 +1,42 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/refgone2/crates/engine)
+warning: constant `MEASURE` is never used
+  --> crates/engine/src/exact/finish_width.rs:22:7
+   |
+22 | const MEASURE: f64 = 1e-9;
+   |       ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `order` is never read
+  --> crates/engine/src/exact/finish_width.rs:96:5
+   |
+87 | struct Strip {
+   |        ----- field in this struct
+...
+96 |     order: (usize, usize),
+   |     ^^^^^
+
+warning: `solid-engine` (lib test) generated 2 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.65s
+     Running unittests src/lib.rs (target/release/build/solid-engine/3595cf6b9d1b65b6/out/solid_engine-3595cf6b9d1b65b6)
+
+running 2 tests
+test exact::finish_width::tests::of_equally_narrow_strips_the_first_picks_is_named ... FAILED
+test exact::finish_width::tests::the_engines_figure_is_the_facades_for_every_shape_of_root ... ok
+
+failures:
+
+---- exact::finish_width::tests::of_equally_narrow_strips_the_first_picks_is_named stdout ----
+
+thread 'exact::finish_width::tests::of_equally_narrow_strips_the_first_picks_is_named' (198626064) panicked at crates/engine/src/exact/finish_width.rs:598:9:
+picks [0, 1], second nudged -1e-12: named Some((15, 0.9999999999989991)), the first pick is edge 12
+picks [1, 0], second nudged -1e-12: named Some((12, 0.9999999999989991)), the first pick is edge 15
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exact::finish_width::tests::of_equally_narrow_strips_the_first_picks_is_named
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 143 filtered out; finished in 3.23s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

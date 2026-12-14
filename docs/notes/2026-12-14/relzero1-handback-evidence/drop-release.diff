@@ -1,0 +1,40 @@
+diff --git a/crates/model/src/document/sketch/references.rs b/crates/model/src/document/sketch/references.rs
+index 0e42f693..68c4dd75 100644
+--- a/crates/model/src/document/sketch/references.rs
++++ b/crates/model/src/document/sketch/references.rs
+@@ -16,6 +16,15 @@ impl Sketch {
+         format!("Distance {from} to {locus} = {} mm", shown(value))
+     }
+ 
++    // A reference dimension can become a driver within the edit (including
++    // when Delete leaves a shared point). Its measure belongs to the pose
++    // just as much as the points and radii do.
++    fn take_part_pose(&mut self, pose: &SketchGeometry) {
++        self.points.clone_from(&pose.points);
++        self.curves.clone_from(&pose.curves);
++        self.constraints.clone_from(&pose.constraints);
++    }
++
+     pub fn is_reference_dimension(&self, c: Constraint) -> bool {
+         c.dimension_value().is_some() && self.operands_are_external(c)
+     }
+@@ -566,8 +575,7 @@ impl Document {
+         let Kind::Sketch(sketch) = &mut candidate.kind else {
+             unreachable!()
+         };
+-        sketch.points = solved.points;
+-        sketch.curves = solved.curves;
++        sketch.take_part_pose(&solved);
+         self.change(id, |item| *item = candidate);
+         self.sketch_ids.insert(id, ids);
+         Ok(recipe.curves[slot].2.description.clone())
+@@ -602,8 +610,7 @@ impl Document {
+             {
+                 return Err("The sketch has changed. Pick the geometry again.".into());
+             }
+-            s.points.clone_from(&g.points);
+-            s.curves.clone_from(&g.curves);
++            s.take_part_pose(g);
+         }
+         let before = candidate.revision();
+         // A tool can create a supporting datum and then its drawing geometry.

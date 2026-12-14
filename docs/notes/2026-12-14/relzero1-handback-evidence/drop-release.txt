@@ -1,0 +1,112 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v017/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.88s
+     Running tests/release_reference.rs (target/release/build/solid-model/6485542121258d55/out/release_reference-6485542121258d55)
+
+running 4 tests
+test an_unreadable_face_uses_the_file_pose_when_its_links_are_cleared ... ok
+test the_released_45_by_12_by_3_body_reads_1620_not_zero ... ok
+
+thread 'the_lost_rim_uses_its_last_good_pose_until_repicked' (197223202) panicked at crates/model/tests/release_reference.rs:180:5:
+got 10, expected 18
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test the_lost_rim_uses_its_last_good_pose_until_repicked ... FAILED
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 45, expected 100
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 45, expected 100
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 45, expected 100
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 32.01562118716424, expected 34.40930106817051
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 32.01562118716424, expected 34.40930106817051
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 45, expected 100
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 32.01562118716424, expected 34.40930106817051
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 32.01562118716424, expected 34.40930106817051
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 27.015621187164243, expected 26.409301068170507
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 27.015621187164243, expected 26.409301068170507
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 37.01562118716424, expected 42.40930106817051
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 37.01562118716424, expected 42.40930106817051
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 25, expected 32.92438108588338
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 20, expected 24.924381085883383
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 30, expected 40.92438108588338
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 90, expected 200
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 5, expected 8
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 5, expected 8
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 90, expected 37.568592028827496
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 10, expected 16
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:180:5:
+got 10, expected 16
+release table: 128 cells, 75 checked through undo/redo, 21 failed
+
+thread 'dimensions_by_repair_and_movement' (197223201) panicked at crates/model/tests/release_reference.rs:343:5:
+[
+    "Length(5, 45.0) Repair(Release) moved=true",
+    "Distance(5, 6, 45.0) Repair(Release) moved=true",
+    "Distance(5, 6, 45.0) Repair(Delete) moved=true",
+    "Distance(7, 16, 32.01562118716424) Repair(Release) moved=true",
+    "Distance(7, 16, 32.01562118716424) Repair(Delete) moved=true",
+    "DistanceToLine(5, 7, 45.0) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Centre, inside: false }, 32.01562118716424) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Centre, inside: false }, 32.01562118716424) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Nearest, inside: false }, 27.015621187164243) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Nearest, inside: false }, 27.015621187164243) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Farthest, inside: false }, 37.01562118716424) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Farthest, inside: false }, 37.01562118716424) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Centre, inside: false }, 25.0) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Nearest, inside: false }, 20.0) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Farthest, inside: false }, 30.0) Repair(Release) moved=true",
+    "DiameterToLine(5, 7, 90.0) Repair(Release) moved=true",
+    "Radius(8, 5.0) Repair(Release) moved=true",
+    "Radius(9, 5.0) Repair(Release) moved=true",
+    "Angle(5, 6, 90.0) Repair(Release) moved=true",
+    "Diameter(8, 10.0) Repair(Release) moved=true",
+    "Diameter(9, 10.0) Repair(Release) moved=true",
+]
+test dimensions_by_repair_and_movement ... FAILED
+
+failures:
+
+failures:
+    dimensions_by_repair_and_movement
+    the_lost_rim_uses_its_last_good_pose_until_repicked
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+error: test failed, to rerun pass `-p solid-model --test release_reference`

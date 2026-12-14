@@ -85,7 +85,7 @@ impl Bindings {
 
         let Some(refs) = refs else { return Ok(()) };
         let g = refs
-            .evaluate(&edges)
+            .evaluate_for_build(&edges, &mut self.projected_miss)
             .map_err(|e| e.in_sketch(sketch))?;
         let profile = refs
             .profile(&g)

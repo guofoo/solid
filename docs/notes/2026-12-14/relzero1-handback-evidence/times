@@ -1,0 +1,92 @@
+Mon Dec 14 02:12:01 PST 2026 basebuild cargo build --release --offline -p solid -p solid-remote-client
+Mon Dec 14 02:12:25 PST 2026 basebuild rc=0 seconds=24
+Mon Dec 14 02:12:58 PST 2026 tag1 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py tag1 marked
+Mon Dec 14 02:13:01 PST 2026 tag1 rc=0 seconds=3
+Mon Dec 14 02:13:01 PST 2026 base1 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py base1 marked
+Mon Dec 14 02:13:04 PST 2026 base1 rc=0 seconds=3
+Mon Dec 14 02:13:04 PST 2026 base2 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py base2 blank Box settle
+Mon Dec 14 02:13:04 PST 2026 base2 rc=0 seconds=0
+Mon Dec 14 02:13:11 PST 2026 base3 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py base3 blank Box field,40,45 settle Sketch Front settle Pick
+Mon Dec 14 02:13:12 PST 2026 base3 rc=0 seconds=1
+Mon Dec 14 02:13:29 PST 2026 base4 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py base4 blank Box field,40,45 settle Sketch Front settle Pick wait,Pick a support edge 800,376 Convert Dimension key,Escape Pick 800,604 Convert Rectangle 536,672 764,809 Pick
+Mon Dec 14 02:13:31 PST 2026 base4 rc=0 seconds=2
+Mon Dec 14 02:13:38 PST 2026 base5 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py base5 blank Box field,40,45 settle Sketch Front settle Pick wait,Pick a support edge 800,376 Convert Dimension key,Escape Pick 800,604 Convert Rectangle 536,672 764,809 Pick 764,745 Dimension key,Escape Pick 700,672 800,376,S Equal Finish Sketch Sketch 1 Extrude
+Mon Dec 14 02:13:42 PST 2026 base5 rc=0 seconds=4
+Mon Dec 14 02:13:51 PST 2026 base6 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py base6 blank Box field,40,45 settle Sketch Front settle Pick wait,Pick a support edge 800,376 Convert Dimension key,Escape Pick 800,604 Convert Rectangle 536,672 764,809 Pick 764,745 Dimension key,Escape Pick 700,672 800,376,S Equal Finish Sketch Sketch 1 Extrude settle field,10,3 wait,volume 1620 mm3 Box 1 field,45,100 settle built Sketch 1 Edit Sketch wait,area 1200 mm2
+Mon Dec 14 02:13:56 PST 2026 base6 rc=0 seconds=5
+Mon Dec 14 02:14:11 PST 2026 trace cargo test --release --offline -p solid relzero_trace -- --nocapture
+Mon Dec 14 02:14:21 PST 2026 trace rc=101 seconds=10
+Mon Dec 14 02:14:27 PST 2026 base7 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py base7 blank Box field,40,45 settle Sketch Front settle Pick wait,Pick a support edge 800,376 Convert Dimension key,Escape Pick 800,604 Convert Rectangle 536,672 764,809 Pick 764,745 Dimension key,Escape Pick 700,672 800,376,S Equal Finish Sketch Sketch 1 Extrude settle field,10,3 wait,volume 1620 mm3 Box 1 field,45,100 settle built Sketch 1 Edit Sketch wait,area 1200 mm2 800,377 Release Reference Finish Sketch built Sketch 1
+Mon Dec 14 02:14:32 PST 2026 base7 rc=0 seconds=5
+Mon Dec 14 02:14:32 PST 2026 trace2 cargo test --release --offline -p solid relzero_trace -- --nocapture
+Mon Dec 14 02:14:57 PST 2026 trace2 rc=0 seconds=25
+Mon Dec 14 02:17:07 PST 2026 probe cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:17:14 PST 2026 probe rc=101 seconds=7
+Mon Dec 14 02:17:17 PST 2026 probe2 cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:17:19 PST 2026 probe2 rc=0 seconds=2
+Mon Dec 14 02:18:27 PST 2026 first cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:18:30 PST 2026 first rc=101 seconds=3
+Mon Dec 14 02:18:50 PST 2026 novolume cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:19:01 PST 2026 novolume rc=101 seconds=11
+Mon Dec 14 02:19:24 PST 2026 fixed0 cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:19:38 PST 2026 fixed0 rc=0 seconds=14
+Mon Dec 14 02:20:09 PST 2026 noapp cargo test --release --offline -p solid --bin solid -- deleting_a_converted_line no_volume_or_mass --nocapture
+Mon Dec 14 02:20:28 PST 2026 noapp rc=101 seconds=19
+Mon Dec 14 02:20:36 PST 2026 noapp2 cargo test --release --offline -p solid --bin solid -- deleting_a_converted_line no_volume_or_mass --nocapture
+Mon Dec 14 02:20:40 PST 2026 noapp2 rc=101 seconds=4
+Mon Dec 14 02:21:19 PST 2026 app0 cargo test --release --offline -p solid --bin solid -- deleting_a_converted_line no_volume_or_mass --nocapture
+Mon Dec 14 02:21:26 PST 2026 app0 rc=0 seconds=7
+Mon Dec 14 02:22:09 PST 2026 extra cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:22:11 PST 2026 extra rc=101 seconds=2
+Mon Dec 14 02:22:29 PST 2026 extra2 cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:22:31 PST 2026 extra2 rc=0 seconds=2
+Mon Dec 14 02:23:07 PST 2026 extra3 cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:23:14 PST 2026 extra3 rc=0 seconds=7
+Mon Dec 14 02:23:52 PST 2026 drop-release cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:23:58 PST 2026 drop-release rc=101 seconds=6
+Mon Dec 14 02:23:58 PST 2026 drop-arc cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:24:06 PST 2026 drop-arc rc=101 seconds=8
+Mon Dec 14 02:24:06 PST 2026 drop-volume cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:24:18 PST 2026 drop-volume rc=101 seconds=12
+Mon Dec 14 02:24:18 PST 2026 drop-delete cargo test --release --offline -p solid --bin solid -- deleting_a_converted_line no_volume_or_mass --nocapture
+Mon Dec 14 02:24:35 PST 2026 drop-delete rc=101 seconds=17
+Mon Dec 14 02:24:35 PST 2026 drop-guard cargo test --release --offline -p solid --bin solid -- deleting_a_converted_line no_volume_or_mass --nocapture
+Mon Dec 14 02:24:42 PST 2026 drop-guard rc=101 seconds=7
+Mon Dec 14 02:26:02 PST 2026 newmodel cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+Mon Dec 14 02:26:04 PST 2026 newmodel rc=0 seconds=2
+Mon Dec 14 02:26:04 PST 2026 newapp cargo test --release --offline -p solid --bin solid -- deleting_a_converted_line no_volume_or_mass
+Mon Dec 14 02:26:11 PST 2026 newapp rc=0 seconds=7
+Mon Dec 14 02:26:11 PST 2026 build cargo build --release --offline -p solid -p solid-remote-client
+Mon Dec 14 02:26:17 PST 2026 build rc=0 seconds=6
+Mon Dec 14 02:26:17 PST 2026 windows bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/wins
+Mon Dec 14 02:26:17 PST 2026 head1 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py head1 marked
+Mon Dec 14 02:26:20 PST 2026 head1 rc=0 seconds=3
+Mon Dec 14 02:26:20 PST 2026 head2 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py head2 marked
+Mon Dec 14 02:26:22 PST 2026 head2 rc=0 seconds=2
+Mon Dec 14 02:26:22 PST 2026 head3 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py head3 marked
+Mon Dec 14 02:26:24 PST 2026 head3 rc=0 seconds=2
+Mon Dec 14 02:26:24 PST 2026 headcommands python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py headcommands blank Box field,40,45 settle Sketch Front settle Pick wait,Pick a support edge 800,376 Convert Dimension key,Escape Pick 800,604 Convert Rectangle 536,672 764,809 Pick 764,745 Dimension key,Escape Pick 700,672 800,376,S Equal Finish Sketch Sketch 1 Extrude settle field,10,3 wait,volume 1620 mm3 Box 1 field,45,100 settle built Sketch 1 Edit Sketch wait,area 1200 mm2 800,377 Release Reference Finish Sketch built Sketch 1
+Mon Dec 14 02:26:29 PST 2026 headcommands rc=0 seconds=5
+Mon Dec 14 02:26:29 PST 2026 headearly python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/relzero1/drive.py headearly mixed
+Mon Dec 14 02:26:31 PST 2026 headearly rc=0 seconds=2
+Mon Dec 14 02:26:31 PST 2026 windows rc=0 seconds=14
+Mon Dec 14 02:26:35 PST 2026 volumes tools/gate/volumes.sh
+Mon Dec 14 02:29:09 PST 2026 volumes rc=0 seconds=154
+Mon Dec 14 02:29:09 PST 2026 demos tools/gate/demos.sh demos/v0.11.sh demos/v0.21.sh demos/v0.22.sh demos/v0.32.sh demos/v0.34.sh
+Mon Dec 14 02:33:18 PST 2026 demos rc=0 seconds=249
+Mon Dec 14 02:33:18 PST 2026 model cargo test --release --offline -p solid-model
+Mon Dec 14 03:54:13 PST 2026 model rc=0 seconds=4855
+Mon Dec 14 03:54:13 PST 2026 engine cargo test --release --offline -p solid-engine
+Mon Dec 14 04:00:18 PST 2026 engine rc=0 seconds=365
+Mon Dec 14 04:00:18 PST 2026 combine cargo test --release --offline -p solid --bin solid combine
+Mon Dec 14 04:00:32 PST 2026 combine rc=0 seconds=14
+Mon Dec 14 04:00:32 PST 2026 patterns cargo test --release --offline -p solid --bin solid patterns
+Mon Dec 14 04:02:48 PST 2026 patterns rc=0 seconds=136
+Mon Dec 14 04:02:48 PST 2026 promises cargo test --release --offline -p solid --bin solid edge_edit::tests::promises
+Mon Dec 14 04:03:25 PST 2026 promises rc=0 seconds=37
+Mon Dec 14 04:03:25 PST 2026 approx1 cargo test --release --offline -p solid --bin solid refresh::tests::approx1
+Mon Dec 14 04:07:54 PST 2026 approx1 rc=0 seconds=269
+Mon Dec 14 04:07:54 PST 2026 extrasapp cargo test --release --offline -p solid --bin solid -- dimensions::tests part_sketch::tests mass_properties:: tests::seam tests::temp_places tests::clocks
+Mon Dec 14 04:10:03 PST 2026 extrasapp rc=0 seconds=129
+Mon Dec 14 04:10:03 PST 2026 health cargo test --release --offline -p solid --bin solid refresh::tests::health_table
+Mon Dec 14 05:07:59 PST 2026 health rc=0 seconds=3476

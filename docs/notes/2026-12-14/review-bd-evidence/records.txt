@@ -1,0 +1,16 @@
+old-table.txt 96 match 2 differ from head
+link.solid | Sketch 1 | dimension 4 to 26 | 58836.808 (58836.8083) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+link.solid | Sketch 2 | dimension 4 to 48 | 55622.817 (55622.8166) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, Extrude 1 edge (bottom / Arc 1). A 3 mm fillet needs 3 mm.
+link.solid | Sketch 3 | dimension 2 to 22 | 57199.896 (57199.8961) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 bottom / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+table-1.txt 96 match 0 differ from head
+link.solid | Sketch 1 | dimension 4 to 26 | 58836.808 (58836.8083) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+link.solid | Sketch 2 | dimension 4 to 48 | 55622.817 (55622.8166) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, Extrude 1 edge (Arc 1 / top). A 3 mm fillet needs 3 mm.
+link.solid | Sketch 3 | dimension 2 to 22 | 57199.896 (57199.8961) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+table-2.txt 96 match 0 differ from head
+link.solid | Sketch 1 | dimension 4 to 26 | 58836.808 (58836.8083) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+link.solid | Sketch 2 | dimension 4 to 48 | 55622.817 (55622.8166) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, Extrude 1 edge (Arc 1 / top). A 3 mm fillet needs 3 mm.
+link.solid | Sketch 3 | dimension 2 to 22 | 57199.896 (57199.8961) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+table-3.txt 96 match 0 differ from head
+link.solid | Sketch 1 | dimension 4 to 26 | 58836.808 (58836.8083) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
+link.solid | Sketch 2 | dimension 4 to 48 | 55622.817 (55622.8166) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, Extrude 1 edge (Arc 1 / top). A 3 mm fillet needs 3 mm.
+link.solid | Sketch 3 | dimension 2 to 22 | 57199.896 (57199.8961) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge, edge at Extrude 1 top / Extrude 3 Circle 1. A 3 mm fillet needs 3 mm.
