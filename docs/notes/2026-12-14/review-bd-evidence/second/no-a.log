@@ -1,0 +1,12 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/reviewA/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/reviewA/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.78s
+     Running tests/finish_ties.rs (target/release/build/solid-model/7c4918bca2ef1ae5/out/finish_ties-7c4918bca2ef1ae5)
+
+running 3 tests
+test of_two_pieces_of_one_line_the_one_picked_first_is_named ... ok
+test within_the_measure_a_wall_comes_before_a_face ... ok
+test of_two_equally_narrow_picked_lines_the_one_picked_first_is_named ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.31s
+

@@ -1,0 +1,9 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.43s
+     Running unittests src/lib.rs (target/release/build/solid-engine/3595cf6b9d1b65b6/out/solid_engine-3595cf6b9d1b65b6)
+
+running 1 test
+test exact::recipe::be_collapsed_rectangle_has_no_unique_line ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.00s
+

@@ -1,0 +1,11 @@
+--- a/app/src/replies.rs
++++ b/app/src/replies.rs
+@@ -243,7 +243,7 @@
+         }
+         let _ = checked;
+         // N-323, law 4: the editor's sketch has its answer for the part as it now is.
+-        if unchecked.is_some() && self.s.unchecked_editor().is_none() { self.edit_gate_opened(cx); }
++        if unchecked.is_some() && self.s.unchecked_editor().is_none() {  }
+         self.publish_notices(cx, failures, revolve_notices, changed);
+         if changed { self.refresh_selected_hole_count(cx); }
+         #[cfg(all(test, feature = "testtime"))]

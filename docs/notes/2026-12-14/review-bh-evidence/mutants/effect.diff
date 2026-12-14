@@ -1,0 +1,11 @@
+--- a/app/src/sketch_ui.rs
++++ b/app/src/sketch_ui.rs
+@@ -649,7 +649,7 @@
+             Effect::Preview | Effect::Say(_) | Effect::Pick(..) => None,
+             _ => self.s.editor.as_ref().map(|e| edit_gate::Input::Click(e.drawing.tool)),
+         };
+-        if input.is_some_and(|input| self.refuse_unchecked_edit(cx, input)) { return omissions; }
++        
+         self.s.begin_interaction(Interaction::Canvas);
+         // Delete while Trim or Tangent is armed ends it, and says so: the next click selects,
+         // it does not cut or pick for the relation, and what the command had picked is not

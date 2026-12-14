@@ -1,0 +1,36 @@
+model start 1797260457 cargo test --release --offline -p solid-model
+regression start 1797260612 bd_narrow bd_regression
+regression end 1797260613 1s rc=0
+cases start 1797260613 bd_narrow bd_cases
+cases end 1797260618 5s rc=0
+chain start 1797260618 bd_narrow bd_chain
+chain end 1797260620 2s rc=0
+chain3 start 1797260657 bd_narrow bd_chain
+chain3 end 1797260660 3s rc=0
+model end 1797264991 4534s rc=0
+round1 start 1797264999 cargo test --release --offline -p solid-model --test finish_ties
+round1 end 1797265011 12s rc=101
+no-a start 1797265011 cargo test --release --offline -p solid-model --test finish_ties
+no-a end 1797265021 10s rc=0
+no-a-chain start 1797265021 cargo test --release --offline -p solid-model --test bd_chain -- --nocapture --test-threads=1
+no-a-chain end 1797265023 2s rc=101
+main-model start 1797265023 cargo test --release --offline -p solid-model --test finish_ties
+main-model end 1797265033 10s rc=101
+main-engine start 1797265033 cargo test --release --offline -p solid-engine --lib of_equally_narrow_strips_the_first_picks_is_named
+main-engine end 1797265038 5s rc=101
+trace start 1797265038 cargo test --release --offline -p solid-model --test bd_chain -- --nocapture --test-threads=1
+trace end 1797265045 7s rc=0
+probes start 1797265045 cargo test --release --offline -p solid-engine --lib exact::finish_width::tests::bd_ -- --nocapture --test-threads=1
+probes end 1797265050 5s rc=0
+restored start 1797265050 cargo test --release --offline -p solid-model --test finish_ties
+restored end 1797265060 10s rc=0
+engine start 1797265064 cargo test --release --offline -p solid-engine
+engine end 1797265404 340s rc=0
+edge_edit start 1797265404 cargo test --release --offline -p solid -- edge_edit::
+edge_edit end 1797265610 206s rc=0
+volumes start 1797265610 tools/gate/volumes.sh
+volumes end 1797265755 145s rc=0
+binaries start 1797265755 cargo build --release --offline -p solid -p solid-remote-client
+binaries end 1797265755 0s rc=0
+demos start 1797265755 tools/gate/demos.sh demos/v0.12.sh demos/v0.34.sh
+demos end 1797265876 121s rc=0
