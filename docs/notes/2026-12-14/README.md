@@ -57,3 +57,24 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   fifth read (Codex); `loftnames1` stage 2 (Opus).
 - **Waiting for a place, in this order:** `finishtie1` (Opus engineer), review BA of
   `areawait1` (Opus).
+
+## State at 04:25 by the clock: the port's fifth read not clean; the port leaves v0.34.5; `port2` briefed (N-325)
+
+- `review-aq-port1-fifth-read.md`, `review-aq-5-evidence/` (the two blocking parts and the
+  tag's and the head's saves under `.solid.unchecked`, the reviewer's scripts and key
+  logs): two parts made on the tag lose their bosses on the port, one by N-317's own third
+  rule, one by an angle check on a side 5e-10 mm long. The earlier blocker is repaired.
+- N-325: the class is made of the old solver's last bits and is not closed by another
+  ruling. The port leaves v0.34.5. `port2-brief.md`: the engine solves with a copy of the
+  solver the tags were built on (as the kernel is a copy); probed first; a fresh Codex
+  engineer in `.worktrees/new/port1`, branch `port2` from `main`, to start when a place is
+  free. `port1` is kept as a branch. The owner's to overturn.
+- `chamferend1-stage2-handback-codex.md`, `chamferend1-stage2-probes.diff.txt`: the three
+  facade lines accepted on my read (N-085; 829 bodies unchanged, no pole inserted on a
+  plane in the corpus). `review-bb-chamferend1-brief.md`: review BB (Opus) running in
+  `.worktrees/audit` on a trial merge `d849eebf`.
+- Review BA of `areawait1` (Opus) running in `.worktrees/reviewA` at `085407b0`.
+- **Running (five):** the whole-suite run, `relzero1` (Codex); `loftnames1` stage 2,
+  review BA, review BB (Opus).
+- **Waiting for a place, in this order:** `port2` (Codex), `finishtie1` (not needed by
+  `port2`; a repair of `main`'s, listed until done).
