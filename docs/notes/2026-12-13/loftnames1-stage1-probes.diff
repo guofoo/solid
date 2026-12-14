@@ -1,0 +1,66 @@
+diff --git a/crates/engine/src/exact/names.rs b/crates/engine/src/exact/names.rs
+index 8367e65..85b262c 100644
+--- a/crates/engine/src/exact/names.rs
++++ b/crates/engine/src/exact/names.rs
+@@ -157,6 +157,13 @@ impl Origins {
+                 imported_role = format!("imported face {}", i + 1);
+                 &imported_role
+             }
++            // PROBE (a/b): a Loft's side by the curve of its first section.
++            Role::Side(i) if self.lofts.contains(&tag.item) && std::env::var_os("LOFTNAMES_PROBE_AB").is_some() => {
++                let (id, label) = tag.curves.get(*i as usize)?;
++                curve = Some(*id);
++                side = Some(label);
++                "side"
++            }
+             role if self.lofts.contains(&tag.item) => {
+                 use g::edges::Face;
+                 let start = match role {
+@@ -505,8 +512,13 @@ impl EndFaces {
+     }
+ 
+     pub fn other_surfaces(&self, point: crate::P3, edge: &PickName) -> Vec<SurfaceName> {
+-        self.faces_at(point).into_iter().flatten()
+-            .filter(|f| !edge.faces.contains(f)).collect()
++        let told: Vec<SurfaceName> = self.faces_at(point).into_iter().flatten()
++            .filter(|f| !edge.faces.contains(f)).collect();
++        // PROBE (c): an end that tells no face is held by its place.
++        if told.is_empty() && std::env::var_os("LOFTNAMES_PROBE_C").is_some() {
++            return vec![SurfaceName { item: 0, role: format!("place {}", point.map(|x| format!("{:.3}", x + 0.)).join(" ")), curve: None, parents: vec![] }];
++        }
++        told
+     }
+ 
+     pub fn reverse_endpoints(&self, points: &[crate::P3]) -> bool {
+diff --git a/vendor/csg_brep_model/src/names.rs b/vendor/csg_brep_model/src/names.rs
+index 510721e..2107eea 100644
+--- a/vendor/csg_brep_model/src/names.rs
++++ b/vendor/csg_brep_model/src/names.rs
+@@ -141,11 +141,25 @@ pub fn classify(k: &Kernel, b: &mut Body, key: Key, op: &BrepOp) -> Result<Vec<N
+                 let (_, _, axis) = plane_frame(*plane);
+                 let axis = [axis.x, axis.y, axis.z];
+                 let height = dot(p3(face_internal_point(k, b, f)?), axis);
+-                normal.filter(|n| dot(*n, axis).abs() > 1. - 1e-10).and_then(|_| {
++                let cap = normal.filter(|n| dot(*n, axis).abs() > 1. - 1e-10).and_then(|_| {
+                     [(sections.first()?, Face::Start), (sections.last()?, Face::End)].into_iter()
+                         .find(|(s, _)| (s.at - height).abs() <= k.tolerances.zone_tol_3d)
+                         .map(|(_, face)| Role::Named(face))
+-                })
++                });
++                // PROBE (b): a side by the nearest curve of the first section, the face's inside
++                // point taken along the axis onto that section's plane (as a Revolve's sides).
++                match (cap, sections.first()) {
++                    (None, Some(first)) if std::env::var_os("LOFTNAMES_PROBE_AB").is_some() => {
++                        let (u, v, w) = plane_frame(*plane);
++                        let frame = Frame { origin: [w.x * first.at, w.y * first.at, w.z * first.at], u: [u.x, u.y, u.z], v: [v.x, v.y, v.z] };
++                        let curves: Vec<Curve> = sketch_curves(k, &first.sketch, &frame)?.into_iter().flatten().collect();
++                        let p = p3(face_internal_point(k, b, f)?);
++                        let h = height - first.at;
++                        let q = [p[0] - axis[0] * h, p[1] - axis[1] * h, p[2] - axis[2] * h];
++                        nearest_curve(k, &curves, q)?.map(|(i, _)| Role::Side(i as u32))
++                    }
++                    (cap, _) => cap,
++                }
+             }
+             _ => return Err(BrepError::Input("names: not a generator".into())),
+         };
