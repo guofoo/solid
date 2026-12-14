@@ -366,3 +366,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   third read (Codex); `chainsay1` stage 2, `editwait1` round 2 (Opus).
 - **Next for v0.34.6, when places come:** the reads of `chainsay1`, `port2` and
   `editwait1`; then `rectsize1`, `barfit4`, `dimvalue1`.
+
+## State at 13:56 by the clock: `port2`'s third run in and ruled (N-347); its fourth run started
+
+- `port2-third-run-handback-codex.md`, `port2-third-run-hollow.csv`: no as-tag row
+  moved; one body of triangles of 0.29 mm³ loses its figure on the updated platform,
+  seven more keep a digit fewer; all true to the last digit shown.
+- `port2-fourth-run-message.md`: take `main`, the ruling, the tests it touches; then
+  review BG (fresh Opus) with the whole runs.
+- **Running (five):** the release check (since 12:30); `port2` fourth run, review BE's
+  third read (Codex); `chainsay1` stage 2, `editwait1` round 2 (Opus).
