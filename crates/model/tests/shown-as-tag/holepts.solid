@@ -1,0 +1,27 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":1,"role":"front"}],"description":"the front of Box 1","curve_labels":[null]}],
+      "sketch": {"plane": "xy", "datums": [9, null, null], "support":{"body":1,"origin":[0.0, 0.0, 15.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 0.0, 1.0],"separate":false}, "next_ids": [11, 9, 18], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [10.0, -4.00003906074361e-18]}, {"id": 3, "at": [10.0, 2.0]}, {"id": 4, "at": [15.0, 2.0]}, {"id": 5, "at": [15.0, 2.0000000005]}, {"id": 6, "at": [10.0, 2.0000000005]}, {"id": 7, "at": [10.0, 5.0000000005]}, {"id": 8, "at": [0.0, 5.0000000005]}, {"id": 9, "at": [0.0, 0.0]}, {"id": 10, "at": [-9.0, 2.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 6, "type": "line", "a": 6, "b": 7}, {"id": 7, "number": 7, "type": "line", "a": 7, "b": 8}, {"id": 8, "number": 8, "type": "line", "a": 8, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "type": "horizontal", "curve": 5}, {"id": 6, "type": "vertical", "curve": 6}, {"id": 7, "type": "horizontal", "curve": 7}, {"id": 8, "type": "vertical", "curve": 8}, {"id": 9, "type": "fix", "point": 9}, {"id": 10, "type": "coincident", "a": 1, "b": 9}, {"id": 11, "number": 1, "type": "length", "curve": 1, "value": 10.0}, {"id": 12, "number": 2, "type": "length", "curve": 2, "value": 2.0}, {"id": 13, "number": 3, "type": "length", "curve": 3, "value": 5.0}, {"id": 14, "number": 4, "type": "length", "curve": 4, "value": 5e-10}, {"id": 15, "number": 5, "type": "length", "curve": 5, "value": 5.0}, {"id": 16, "number": 6, "type": "length", "curve": 6, "value": 3.0}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5, 6, 7, 8]}]},
+      "position": [0.0, 10.0, 15.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
