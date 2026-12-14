@@ -193,3 +193,12 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   `.worktrees/tester` detached at the head.
 - **Running (five):** `port2`, review BE of `loftnames1` (Codex); `editwait1`,
   `finishtie1` round 2, review BF's second read (Opus).
+
+## State at 07:00 by the clock: `finishtie1`'s second round in and with review BD for its second read
+
+- `finishtie1-round2-handback-opus.md`: head `aed920e3`; a pick keeps its own place;
+  a table of 18 cells on the notched plate, the two-pick case and the annulus.
+- `review-bd-finishtie1-second-read.md`: sent to the same Codex reviewer, with the
+  model's whole crate to run (neither round ran it, N-130).
+- **Running (five):** `port2`, review BE of `loftnames1`, review BD's second read
+  (Codex); `editwait1`, review BF's second read of `barfit3` (Opus).
