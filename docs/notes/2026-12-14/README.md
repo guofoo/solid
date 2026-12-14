@@ -102,3 +102,19 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   each a commit the architect reads; the criterion amended; stage 2 follows without asking.
 - **Running (five):** the whole-suite run, `relzero1`, `port2` (Codex); `loftnames1` stage 2,
   review BB of `chamferend1` (Opus).
+
+## State at 04:58 by the clock: `chamferend1` merged (N-328), the whole suite green at `735e5d9c`, five running (N-329)
+
+- `review-bb-chamferend1.md`: clean by N-101; merged as `ed05925c`, the changelog's
+  conflict resolved keeping both sides, the piece's "Still open" list under its heading.
+- `whole1-report-codex.md`: 2,822 tests, 39 volumes, 34 demos, nothing failed; the tree
+  before `areawait1` and `chamferend1`. The run on the merged tree is still owed before
+  the tag.
+- `loftnames1-stage2-handback-opus.md`: stage 2 in; `8c2dc57f` (the facade) read and
+  accepted by the architect; `loftnames1-closing-message.md` sent (merge `main`, the
+  Chamfer's cell out of `DIFFERS`, the runs). Then a Codex reviewer.
+- `finishtie1-brief.md`: started, a fresh Opus engineer, `.worktrees/refgone2`.
+- `barfit2-brief.md`: started, `barfit1`'s Codex engineer resumed, `.worktrees/fixhist`
+  on `barfit2`; stage 1 is a measurement and stops for a ruling.
+- **Running (five):** `relzero1`, `port2`, `barfit2` (Codex); `loftnames1`'s closing
+  round, `finishtie1` (Opus).
