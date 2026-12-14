@@ -1,0 +1,26 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [6, null, null], "next_ids": [8, 7, 13], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [-15.0, -10.0]}, {"id": 3, "at": [15.0, -10.0]}, {"id": 4, "at": [15.0, 10.0]}, {"id": 5, "at": [-15.0, 10.0]}, {"id": 6, "at": [0.0, 0.0]}, {"id": 7, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 2, "b": 3}, {"id": 2, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 3, "number": 3, "type": "line", "a": 4, "b": 5}, {"id": 4, "number": 4, "type": "line", "a": 5, "b": 2}, {"id": 5, "number": 5, "type": "line", "a": 2, "b": 4, "construction": true, "guide": true}, {"id": 6, "number": 1, "type": "circle", "center": 7, "radius": 9.9999999995}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "number": 1, "type": "length", "curve": 1, "value": 30.0}, {"id": 6, "number": 2, "type": "length", "curve": 2, "value": 20.0}, {"id": 7, "type": "midpoint", "point": 1, "curve": 5}, {"id": 8, "type": "fix", "point": 6}, {"id": 9, "type": "coincident", "a": 1, "b": 6}, {"id": 10, "type": "coincident", "a": 7, "b": 1}, {"id": 11, "type": "coincident", "a": 7, "b": 6}, {"id": 12, "number": 1, "type": "diameter", "curve": 6, "value": 19.999999999}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4], "rectangle": true}, {"id": 2, "curves": [6]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

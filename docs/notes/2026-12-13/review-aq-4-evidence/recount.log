@@ -1,0 +1,58 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/private/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/private/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.03s
+     Running tests/coverage.rs (target/release/build/solid-model/14bdd49b7600d44c/out/coverage-14bdd49b7600d44c)
+
+running 1 test
+test door_over_found ... files 2558 sketches 3994 outlines 6018 curves 24910
+OUTLINE validate refuses, validate_built takes: 1
+  O source docs/notes/2026-12-07/review-z6-parts/f1c-parallel-side-before-first-corner-moved.solid | Sketch 1 outline 1: Two sides of the outline overlap.
+SKETCH refused_at_zero_alone: 1
+  S source docs/notes/2026-12-07/review-z6-parts/f1c-parallel-side-before-first-corner-moved.solid | Sketch 1: Two sides of the outline overlap.
+ENDS nearer than the zero, not equal: 8
+  E source crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_fixed_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+  E source crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_free_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+  E source crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_fixed_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+  E source crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_free_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+  E tag 0290 crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_fixed_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+  E tag 0295 crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_free_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+  E tag 0300 crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_fixed_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+  E tag 0305 crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_free_ZeroLine.solid | Sketch 1 curve 2 (zero 2.5522847495822404e-9)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.35s
+
+     Running tests/current.rs (target/release/build/solid-model/11dafb9417e07c4b/out/current-11dafb9417e07c4b)
+
+running 1 test
+test every ... PRODUCT DIFF crates/model/tests/fixtures/nested-save-window.solid
+SEPARATE crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_fixed_ZeroLine.solid sketch=1 relation=2 Coincident(2, 3) [-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746] miss=1.6570194105725022e-9 stable=true after=[-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746]
+SEPARATE crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_free_ZeroLine.solid sketch=1 relation=2 Coincident(2, 3) [-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746] miss=1.6570194105725022e-9 stable=true after=[-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746]
+SEPARATE crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_fixed_ZeroLine.solid sketch=1 relation=2 Coincident(2, 3) [-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746] miss=1.6570194105725022e-9 stable=true after=[-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746]
+SEPARATE crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_free_ZeroLine.solid sketch=1 relation=2 Coincident(2, 3) [-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746] miss=1.6570194105725022e-9 stable=true after=[-3.3028995100121348, 12.326588779658607] [-3.302899510119352, 12.326588780058746]
+PRODUCT DIFF crates/model/tests/fixtures/pattern-checkpoint.solid
+PRODUCT DIFF crates/model/tests/seed_off/review_ab/none.solid
+PRODUCT DIFF crates/model/tests/trim_meetings/parts/three-crossing.solid
+PRODUCT DIFF samples/flange.solid
+PRODUCT DIFF samples/handle-and-funnel.solid
+PRODUCT DIFF samples/plate.solid
+TOTAL now-list raw changes 376 files 965 sketches 1999 counts {"coincident": (499, 4), "equal circles": (377, 0), "left: equal arcs": (113, 31), "left: equal lines": (88, 15), "left: horizontal": (2042, 144), "left: typed arc size": (281, 149), "left: vertical": (1894, 219), "typed circle diameter": (634, 0), "typed circle radius": (3, 0)}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.90s
+
+     Running tests/product.rs (target/release/build/solid-model/ad70d874e5d5f598/out/product-ad70d874e5d5f598)
+
+running 1 test
+test product ... DIFF crates/model/tests/fixtures/nested-save-window.solid size 3039->1492 v11->10 modified=false unknown=false previews=true stable=true
+DIFF crates/model/tests/fixtures/pattern-checkpoint.solid size 2187->1005 v11->10 modified=false unknown=false previews=true stable=true
+DIFF crates/model/tests/seed_off/review_ab/none.solid size 47482->20239 v29->28 modified=false unknown=false previews=false stable=true
+DIFF crates/model/tests/trim_meetings/parts/three-crossing.solid size 927->927 v42->17 modified=false unknown=false previews=false stable=true
+DIFF samples/flange.solid size 2223->2224 v9->10 modified=false unknown=false previews=false stable=true
+DIFF samples/handle-and-funnel.solid size 3953->3954 v9->10 modified=false unknown=false previews=false stable=true
+DIFF samples/plate.solid size 5731->5754 v9->10 modified=false unknown=false previews=false stable=true
+products 394 originally equal 387 stable 394
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+

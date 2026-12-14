@@ -1,0 +1,12 @@
+/Users/edwardtan/git/solid-new/docs/notes/2026-12-13/port1-round4-evidence/bodies.log 2064 1687 1687
+NUMBER docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid 5 75788.52404869958 75788.70782376449
+source Counter({'true': 418, 'failed': 71, 'false': 12})
+head Counter({'true': 438, 'failed': 71, 'false': 12})
+edit Counter({'true': 406, 'failed': 90, 'false': 25})
+tag Counter({'true': 438, 'failed': 71, 'false': 12})
+/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/filtered.log 364 331 331
+NUMBER docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid 5 75788.52404869958 75788.70782376449
+source Counter({'failed': 71, 'false': 12})
+head Counter({'failed': 71, 'false': 12})
+edit Counter({'failed': 90, 'false': 25})
+tag Counter({'failed': 71, 'false': 12})

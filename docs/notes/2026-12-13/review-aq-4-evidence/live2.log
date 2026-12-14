@@ -1,0 +1,23 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/private/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.60s
+     Running tests/live.rs (target/release/build/solid-model/f08b8ebca3500343/out/live-f08b8ebca3500343)
+
+running 1 test
+old-make-pr615_395_ex/make-pr615_395_ex.solid error=None
+points [(1, [15.00000006981317, 20.0]), (2, [14.99999993018683, 20.0]), (3, [0.0, 10.0]), (4, [0.0, -1.0]), (5, [0.0, 1.0])] edge=1.3962634071162938e-7
+1 exact=true volume=24000.0
+3 exact=true volume=70685834.70658201
+old-make-tied/make-tied.solid error=None
+points [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (3, [-20.0, -10.0]), (4, [-19.9999999995, -10.0]), (5, [-9.999999999500002, -10.0]), (6, [-9.999999999500002, -5.0]), (7, [-20.0, -5.0])] edge=20.0
+4 exact=false volume=24500.000000025
+old-make-ref/make-ref.solid error=Some(BuildError { message: "Sketch 1: Two sides of the outline overlap.", hole_failure: None, feature: None, kind: General, lost: None })
+4 exact=false volume=24500.000000045835
+old-refmove/refmove.solid error=Some(BuildError { message: "Sketch 1: Two sides of the outline overlap.", hole_failure: None, feature: None, kind: General, lost: None })
+4 exact=false volume=30500.0000000625
+new-from-projection/from-projection.solid error=None
+points [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.0]), (8, [-15.0, -7.0]), (9, [-15.0, -4.000000000000001]), (10, [-25.0, -4.0])] edge=20.0
+4 exact=true volume=30650.0
+test live ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

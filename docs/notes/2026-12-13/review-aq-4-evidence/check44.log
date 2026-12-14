@@ -1,0 +1,99 @@
+window old-tag44-thin 13340
+opened []
+sketch []
+closed Sketch 1: 1 closed outline. Extrude makes a body from it
+press Created Extrude 1
+ROW     #21f button "Extrude 1" focusable 70,206 154x23 [focus,press]
+prop Selected Extrude 1
+PANEL ['about 2500 x 0 x 10 mm, about 0.005 mm3', 'Mass about 0 g', 'about 50000.001 mm2, centre (1000, 0, 0) (approximate)', 'approximate: a sketch detail is smaller than the exact surface tolerance', 'Part 1 position (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-tag44-thin/tag44-thin.solid
+exited 13340 0 1
+window old-tag44-f1c 13380
+opened []
+sketch []
+closed Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+press Created Extrude 1
+ROW     #21b button "Extrude 1" focusable 70,206 154x23 [focus,press]
+prop Selected Extrude 1. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+PANEL ['Depth', 'Draft', 'End', 'Two sides of the outline overlap.', 'Part 1 position (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-tag44-f1c/tag44-f1c.solid. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+exited 13380 0 1
+window old-tag44-neck 13413
+opened []
+open Opened tag44-neck.solid
+ROW     #1fe button "Extrude 1" focusable 70,206 154x23 [focus,press]
+prop Selected Extrude 1. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+PANEL ['Depth', 'Draft', 'End', 'Two sides of the outline overlap.', 'Part 1 position (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-tag44-neck/tag44-neck.solid. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+EQUAL tag44-neck False
+exited 13413 0 1
+window old-tag44-newneck 13435
+opened []
+start []
+start ['#1d4 static_text "1 corner. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 628x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 20 0
+step0 []
+step0 ['#1d4 static_text "2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 10 90
+step1 []
+step1 ['#1d4 static_text "3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 10 0
+step2 []
+step2 ['#1d4 static_text "4 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 10 270
+step3 []
+step3 ['#1d4 static_text "5 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 20 0
+step4 []
+step4 ['#1d4 static_text "6 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 20 90
+step5 []
+step5 ['#1d4 static_text "7 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 20 180
+step6 []
+step6 ['#1d4 static_text "8 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 9.999999998 270
+step7 []
+step7 ['#1d4 static_text "9 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 636x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 10 180
+step8 []
+step8 ['#1d4 static_text "10 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 644x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 9.999999998 90
+step9 []
+step9 ['#1d4 static_text "11 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 644x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 20 180
+step10 []
+step10 ['#1d4 static_text "12 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length" 11,949 644x22', '#188 static_text "0 closed outlines, area 0 mm2" 1263,290 217x19']
+DO 20 270
+step11 ['#1d4 static_text "Outline added: 6 horizontal, 6 vertical, 10 length dimension, 1 coincident with the origin" 11,949 534x22']
+step11 ['#1d4 static_text "Outline added: 6 horizontal, 6 vertical, 10 length dimension, 1 coincident with the origin" 11,949 534x22', '#188 static_text "1 closed outline, area 800 mm2" 1263,938 217x1']
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/w
+finish []
+finish ['#1d4 static_text "Sketch 1: 1 closed outline. Extrude makes a body from it" 11,949 345x22', '#188 static_text "1 closed outline, area 800 mm2" 1263,322 217x19']
+POINTS [{'id': 1, 'at': [0.0, 0.0]}, {'id': 2, 'at': [20.0, 0.0]}, {'id': 3, 'at': [20.0, 10.0]}, {'id': 4, 'at': [30.0, 10.0]}, {'id': 5, 'at': [30.0, 0.0]}, {'id': 6, 'at': [50.0, 0.0]}, {'id': 7, 'at': [50.0, 20.0]}, {'id': 8, 'at': [30.0, 20.0]}, {'id': 9, 'at': [30.0, 10.000000002]}, {'id': 10, 'at': [20.0, 10.000000002]}, {'id': 11, 'at': [20.0, 20.0]}, {'id': 12, 'at': [0.0, 20.0]}, {'id': 13, 'at': [0.0, 0.0]}]
+extrude ['#188 static_text "about 50 x 20 x 10 mm, about 8000 mm3" 1263,416 217x38']
+extrude ['#1d4 static_text "Created Extrude 1" 11,949 115x22', '#222 button "Extrude 1" focusable 70,206 154x23 [focus,press]', '#12e text_field ="Extrude 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#188 static_text "about 50 x 20 x 10 mm, about 8000 mm3" 1263,416 217x38']
+final ['#188 static_text "about 50 x 20 x 10 mm, about 8000 mm3" 1263,416 217x38']
+final ['#1d4 static_text "Selected Extrude 1" 11,949 120x22', '#222 button "Extrude 1" focusable,focused 70,206 154x23 [focus,press]', '#12e text_field ="Extrude 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#188 static_text "about 50 x 20 x 10 mm, about 8000 mm3" 1263,416 217x38']
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/w
+written ['#188 static_text "about 50 x 20 x 10 mm, about 8000 mm3" 1263,416 217x38']
+written ['#1d4 static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-tag44-newneck/tag44-newneck.solid" 11,949 866x22', '#222 button "Extrude 1" focusable 70,206 154x23 [focus,press]', '#12e text_field ="Extrude 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#188 static_text "about 50 x 20 x 10 mm, about 8000 mm3" 1263,416 217x38']
+exited 13435 0 1
+window old-tag44-neck2 13562
+opened []
+open Opened tag44-neck2.solid
+ROW     #1fe button "Extrude 1" focusable 70,206 154x23 [focus,press]
+prop Selected Extrude 1. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+PANEL ['Depth', 'Draft', 'End', 'Two sides of the outline overlap.', 'Part 1 position (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-tag44-neck2/tag44-neck2.solid. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+EQUAL tag44-neck2 False
+exited 13562 0 1
+window new-tag44-neck2 13593
+opened []
+open Opened tag44-neck2.solid
+ROW     #1fe button "Extrude 1" focusable 70,206 154x23 [focus,press]
+prop Selected Extrude 1. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+PANEL ['Depth', 'Draft', 'End', 'Two sides of the outline overlap.', 'Part 1 position (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-tag44-neck2/tag44-neck2.solid. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown
+EQUAL tag44-neck2 False
+exited 13593 0 1
