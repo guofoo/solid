@@ -787,6 +787,9 @@ impl App {
             self.show_drawing_cue(cx);
             return true;
         }
+        // The gate is asked before the drawing has the key: Escape and Return end the chain in
+        // hand, and a refusal must leave it as it was (N-343, 1).
+        if edit_gate::KEYS.contains(&key) && self.refuse_unchecked_edit(cx, edit_gate::Input::Key(key)) { return true; }
         let e = self.s.editor.as_mut().unwrap();
         let effect = match key {
             KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && (!e.picked.is_empty() || !e.source_picks.is_empty() || e.choosing_reference) => {

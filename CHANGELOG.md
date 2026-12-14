@@ -22,35 +22,52 @@ after the release, 3600 mm³ after the replacement): the zero came from rounding
 - Releasing or replacing before the support check has finished is now refused until the
   check is done: see “Edit Sketch waits for the part's edges” below.
 
-**Edit Sketch waits for the part's edges** (`editwait1`, N-323)
+**Edit Sketch waits for the part's edges** (`editwait1`, N-323, N-343)
 
 When a sketch follows edges of the part and you open Edit Sketch right after opening the
-file or changing the part, the sketch is checked against the part first; Properties and the
-bar say “Checking support edges”, as before. Until that check is done the editor changes
-nothing: a click with a drawing tool, a drag, a relation, Dimension, Fillet, a copy, Convert,
-Release or Replace Reference, Delete, a typed size or a field answers “Checking support
-edges: the sketch can be changed when they are checked”, and the sketch, its undo list, what
-you picked and the tool in hand stay as they were. You can still pick, hover, turn the view,
-change tools, Undo, Redo and Finish Sketch. While it waits, no number of the old
-pose is shown as a number: a reference dimension's label reads “(updating...)”, its row in
-Properties “Length 2 = updating... (reference)”, a picked line “Line 1, updating...”, a
-picked point “Point 2 at updating...”, and a point's or a rectangle's fields are not shown.
-The drawing stays as it was until the check is done. Then everything is redrawn from the
-checked sketch without picking again: on the reviewers' part the reference reads 100 mm, the
-rectangle's Width 100, Point 2 (22.5, −6); a distance from Point 2 to the vertical axis is
-22.5 mm, a diameter across the centreline at x −15 is 75 mm, and Release Reference keeps
-the 100 mm line (3600 mm³). If the check finds the edge gone, the editor opens just the
-same, and Release Reference, Replace Reference and Delete repair the sketch as before.
-Editing the sketch alone does not make it wait: you can draw at your own speed. Undo and
-Redo in the sketch do make it wait for its check again, as the support edges already did.
+file or changing the part, the sketch is checked against the part first. The toolbar's hint
+says “Checking support edges” (the status bar can give the tool's line meanwhile) and
+Properties says “updating...” in place of figures. Until that check is done the editor
+changes nothing and nothing is lost: a click with a drawing tool, a drag, a relation,
+Dimension, Fillet, a copy, Convert, Release or Replace Reference, Delete, a typed size, a
+field, and Return or Escape with a line or path half drawn answer “Checking support edges:
+the sketch can be changed when they are checked”; the sketch, its undo list, what you picked,
+the tool in hand, the corners drawn so far and the size typed stay as they were, and the same
+key or click after the check does what it does then. What is not refused during the check:
+picking, hovering, turning the view, a change of tool, Undo and Redo, Backspace taking the
+last corner back, a rename, and the ways out, which keep the corners drawn so far: Finish
+Sketch, a row of the tree and Save. While it waits, no number of the old pose is shown as a
+number: a reference dimension's label reads “(updating...)”, its row in Properties “Length 2
+= updating... (reference)”, a picked line “Line 1, updating...”, a picked point “Point 2 at
+updating...”, and a point's or a rectangle's fields are not shown. The drawing stays as it
+was until the check is done. Then everything is redrawn from the checked sketch without
+picking again: on the reviewers' part the reference reads 100 mm, the rectangle's Width 100,
+Point 2 (22.5, −6); a distance from Point 2 to the vertical axis is 22.5 mm, a diameter across
+the centreline at x −15 is 75 mm, and Release Reference keeps the 100 mm line (3600 mm³). A
+line closed after the check keeps its corners (3675 mm³ on the reviewers' part, not 3600). If
+the check finds the edge gone, the editor opens just the same, and Release Reference, Replace
+Reference and Delete repair the sketch as before. Editing the sketch alone does not make it
+wait: you can draw at your own speed. Undo and Redo in the sketch do make it wait for its
+check again, as the support edges already did.
+
+A sketch that follows the part's edges and is rolled back is not checked until it is built,
+so Edit Sketch on it changes nothing and says, as it opens and at each change, “Roll forward
+to change Sketch 3: its support edges are checked when it is built”; its figures read
+“updating...”. On v0.34.4 a distance added there took the file's place for the point, 5 mm
+where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425. A rolled-back sketch
+that follows no edge of the part is edited as before.
 
 **Still open**
 
 - With a drawing tool in hand, the pointer's cue while the part's edges are being checked can
   still name a place on the drawing as it stands (“The point goes on Line 1, at (−24, −6)”);
   the click there is refused.
+- A field left by clicking a line of the sketch during the check: the value goes back and
+  nothing changes, but the bar then reads the line's selection, not the refusal.
 - A sketch's dimension changed outside Edit Sketch (from the part's own labels) while the
-  part's edges are being checked is not held back; this was not looked at.
+  part's edges are being checked is not held back. Review BH found it writes the driver
+  typed (12 to 14) and the built body right (4200 mm³), with the points stored where the file
+  had them.
 - Edit Sketch also waits after a change that comes later in the tree than the sketch (a Hole
   added after it, a depth changed on the Extrude made from it): every sketch that follows the
   part's edges is checked again after any change but an edit of itself, as its support edges

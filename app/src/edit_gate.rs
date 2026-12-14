@@ -17,6 +17,13 @@
 //! `State::prepare_nested` when the sketch is asked for again for any change but an edit of
 //! itself alone (the same judgement that keeps or forgets its support edges), cleared by the
 //! request's final answer, a solved pose or a failure. The UI thread never waits on it.
+//!
+//! N-343: the gate is open only on a checked answer in hand; "nothing was asked" is not
+//! "checked". A sketch rolled back is never asked for (its row is out of the request), so one
+//! that follows the part's edges is closed for as long as it is rolled back, and says to roll
+//! forward (`rolled_refusal`). And a refusal changes nothing, what is in hand included: the gate
+//! is asked before an input reaches the tool (`Input::Key` in `sketch_key`), so a refused key
+//! leaves the chain being drawn as it was.
 use super::*;
 use features::Editor;
 
@@ -31,8 +38,9 @@ pub(crate) const UPDATING: &str = "updating...";
 /// Every input by which the editor can change its sketch, as its door hands it to the gate.
 /// The doors: `begin_sketch_picks` (every sketch command), `apply_sketch_picks` (a pick
 /// command's picks taken), the view's sketch click and drag (`viewport_actions`, `sketch_pick`),
-/// the typed size (`size_returned`), Delete (`apply_drawing_effect`) and the fields
-/// (`FieldExit::finish_displayed`, `start_dimension_edit`).
+/// the typed size (`size_returned`), the drawing's keys (`sketch_key`, before the tool has the
+/// key), Delete (`apply_drawing_effect`) and the fields (`FieldExit::finish_displayed`,
+/// `start_dimension_edit`).
 #[derive(Clone, Copy)]
 pub(crate) enum Input {
     Command(SketchCommand),
@@ -47,7 +55,13 @@ pub(crate) enum Input {
     Delete,
     /// A field of Properties left with a value to take.
     Field(fields::Field),
+    /// A key the editor gives its drawing (`sketch_key`; `KEYS`).
+    Key(KeyCode),
 }
+
+/// The keys `sketch_key` gives the editor's drawing, each an input of the gate.
+pub(crate) const KEYS: [KeyCode; 6] =
+    [KeyCode::Escape, KeyCode::ReturnKey, KeyCode::NumpadEnter, KeyCode::Backspace, KeyCode::Delete, KeyCode::KeyA];
 
 impl Input {
     /// Whether the input changes the sketch. What does not stays available while the gate is
@@ -71,6 +85,14 @@ impl Input {
                 Field::Name | Field::PartName | Field::Driving(..) | Field::Size(_) | Field::Position(_) | Field::Rotation(_)
                 | Field::Density | Field::ExtrusionEnd => false,
             },
+            // Escape and Return end, commit or drop the chain in hand: refused with one in hand
+            // (N-343, 1). Delete removes picks. Backspace takes a corner back, as Undo takes a
+            // step back; A arms an arc.
+            Input::Key(key) => match key {
+                KeyCode::Escape | KeyCode::ReturnKey | KeyCode::NumpadEnter => e.drawing.in_progress(),
+                KeyCode::Delete => true,
+                _ => false,
+            },
         }
     }
 }
@@ -79,8 +101,18 @@ impl State {
     /// Whether this sketch follows the part's edges and its answer for the part as it now is
     /// has not been taken.
     pub(crate) fn support_unchecked(&self, id: ItemId) -> bool {
-        self.nested_builds.unchecked.contains(&id)
-            && features::sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty())
+        features::sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty())
+            && (self.nested_builds.unchecked.contains(&id) || self.rolled_rows().contains(&id))
+    }
+
+    /// A sketch that follows the part's edges and is rolled back: no answer for it is coming
+    /// while it is (N-343, 2). The sentence that says so and names the way out.
+    pub(crate) fn rolled_refusal(&self, id: ItemId) -> Option<String> {
+        let follows = features::sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty());
+        (follows && self.rolled_rows().contains(&id)).then(|| {
+            let name = self.doc.item(id).map_or("the sketch", |i| i.name.as_str());
+            format!("Roll forward to change {name}: its support edges are checked when it is built")
+        })
     }
 
     /// The sketch in Edit Sketch while its gate is closed.
@@ -90,16 +122,16 @@ impl State {
     }
 
     /// The gate: the sentence that refuses the input, or None when it may go on.
-    pub(crate) fn edit_refusal(&self, input: Input) -> Option<&'static str> {
+    pub(crate) fn edit_refusal(&self, input: Input) -> Option<String> {
         let e = self.editor.as_ref()?;
         let refused = self.unchecked_editor().is_some() && input.edits(e);
         #[cfg(test)]
         if refused {
             REFUSED_WITH.with(|first| {
-                first.borrow_mut().get_or_insert_with(|| (e.picked.clone(), e.drawing.tool, e.drawing.in_progress()));
+                first.borrow_mut().get_or_insert_with(|| (e.picked.clone(), e.drawing.tool, e.drawing.draft_for_tests()));
             });
         }
-        refused.then_some(CHECKING)
+        refused.then(|| self.rolled_refusal(e.id).unwrap_or_else(|| CHECKING.into()))
     }
 
     /// A relation's words as shown: of the pose drawn, and while the gate is closed with
@@ -159,7 +191,7 @@ impl App {
     /// change a sketch whose support is unchecked. True when refused.
     pub(crate) fn refuse_unchecked_edit(&mut self, cx: &mut Cx, input: Input) -> bool {
         let Some(words) = self.s.edit_refusal(input) else { return false };
-        self.status(cx, words);
+        self.status(cx, &words);
         true
     }
 
@@ -182,8 +214,8 @@ impl App {
 thread_local! {
     /// The editor's labels as last handed to the view (tests read the drawing's words here).
     static DRAWN_LABELS: std::cell::RefCell<Vec<(u64, String)>> = const { std::cell::RefCell::new(Vec::new()) };
-    /// The editor's picks and tool when the gate first refused, since this was cleared.
-    pub(crate) static REFUSED_WITH: std::cell::RefCell<Option<(Vec<dimensions::Pick>, SketchTool, bool)>> = const { std::cell::RefCell::new(None) };
+    /// The editor's picks, tool and draft when the gate first refused, since this was cleared.
+    pub(crate) static REFUSED_WITH: std::cell::RefCell<Option<(Vec<dimensions::Pick>, SketchTool, String)>> = const { std::cell::RefCell::new(None) };
 }
 
 #[cfg(test)]

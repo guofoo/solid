@@ -12,6 +12,10 @@
 //! Closed: the sentence is said and the saved file is byte for byte what it was. Open: the edit
 //! is taken, on the solved pose, against hand figures. Figures: "updating..." while closed, the
 //! solved figure after, with no pick between.
+//!
+//! N-343: a sixth state, the sketch rolled back (never asked for, so never checked), closed
+//! with its own sentence; a row for the large sketch's field (`start_dimension_edit`); and the
+//! table of a draft in hand (`a_refusal_keeps_the_draft_in_hand`).
 use super::*;
 use crate::answer_gate::{Answer, AnswerGate};
 use crate::dimensions::{lookup, Pick};
@@ -26,6 +30,12 @@ use solid_model::{Document, ItemId, SketchDatum};
 use solid_viewport::{Snap, SolidViewportWidgetRefExt, ViewportAction};
 
 const GUIDE: &str = include_str!("../../../docs/notes/2026-12-14/areawait1-handback-evidence/guide.solid.unchecked");
+/// Review BH's parts: the reviewers' `marked` (the loss of a draft), and `marked` with Extrude 3
+/// cutting Cut 1 as Cut 2 (the rolled-back sketch).
+const LOSS: &str = include_str!("../../../docs/notes/2026-12-14/review-bh-evidence/loss-input.solid.unchecked");
+const ROLLED: &str = include_str!("../../../docs/notes/2026-12-14/review-bh-evidence/rollback-input.solid.unchecked");
+const LARGE: &str = include_str!("../../../docs/notes/2026-12-14/areawait1-handback-evidence/large.solid.unchecked");
+const CUT_2: ItemId = 8;
 const SKETCH: ItemId = 6;
 const EXTRUDE: ItemId = 7;
 const HOLES: ItemId = 3;
@@ -56,12 +66,41 @@ enum When {
     Failed,
     /// After the answer, an edit of the sketch alone, with its own answer outstanding.
     SketchAlone,
+    /// Rolled back before Cut 2, which Extrude 3 cuts: the sketch is never asked for, and
+    /// nothing was asked is not checked (N-343, 2).
+    Rolled,
 }
 use When::*;
-const WHENS: [When; 5] = [Opened, Upstream, Solved, Failed, SketchAlone];
+const WHENS: [When; 6] = [Opened, Upstream, Solved, Failed, SketchAlone, Rolled];
+const ROLL_FORWARD: &str = "Roll forward to change Sketch 3: its support edges are checked when it is built";
 
 impl When {
-    fn closed(self) -> bool { matches!(self, Opened | Upstream) }
+    fn closed(self) -> bool { matches!(self, Opened | Upstream | Rolled) }
+    /// The sentence a refused input says.
+    fn refusal(self) -> &'static str { if self == Rolled { ROLL_FORWARD } else { CHECKING } }
+}
+
+/// The reviewers' guide part as the cell needs it: large, areawait1's `large` (the guide's
+/// centreline and 57 more, 64 curves: its fields go to the sketch worker,
+/// `dimension_edit::large`); rolled back, Sketch 3 and Extrude 3 placed as in review BH's
+/// `rollback-input` and its Cut 2 (Cut 1 less Extrude 3) added.
+fn guide(when: When, large: bool) -> String {
+    let mut text = String::from(if large { LARGE } else { GUIDE });
+    if when == Rolled {
+        let once = |text: &mut String, at: usize, old: &str, new: &str| {
+            let i = at + text[at..].find(old).unwrap_or_else(|| panic!("no {old}"));
+            text.replace_range(i..i + old.len(), new);
+        };
+        once(&mut text, 0, r#""position": [0.0, 0.0, 40.0]"#, r#""position": [0.0, 0.0, 0.0]"#);
+        let extrude = text.find(r#""name": "Extrude 3""#).unwrap();
+        once(&mut text, extrude, r#""position": [0.0, 0.0, 0.0]"#, r#""position": [0.0, 0.0, 15.0]"#);
+        once(&mut text, 0, r#""next_id": 8"#, r#""next_id": 9"#);
+        let cut = &ROLLED[ROLLED.find(r#"{"id": 8, "name": "Cut 2""#).unwrap()..ROLLED.len() - 2];
+        assert!(text.ends_with("}]}"));
+        let end = text.len() - 2;
+        text.insert_str(end, &format!(", {cut}"));
+    }
+    text
 }
 
 /// The free geometry added to the reviewers' part, so that every relation has something to hold.
@@ -75,8 +114,8 @@ struct Free {
     across: u32,
 }
 
-fn part(when: When) -> (Document, Free) {
-    let mut d = Document::from_json(GUIDE).unwrap();
+fn part(when: When, large: bool) -> (Document, Free) {
+    let mut d = Document::from_json(&guide(when, large)).unwrap();
     let curves = |d: &Document| d.sketch_geometry(SKETCH).unwrap().curves;
     let line = d.sketch_add_path(SKETCH, [20., 30.], &[Segment::Line { to: [40., 34.] }], &[]).unwrap()[0];
     let Some(Curve::Line { a: start, .. }) = lookup(&curves(&d), line) else { unreachable!() };
@@ -114,8 +153,10 @@ fn release_all(app: &mut App, cx: &mut Cx) {
 }
 
 /// A window in the state, with Sketch 3 in Edit Sketch.
-fn reach(when: When) -> (Cx, App, Free) {
-    let (doc, free) = part(when);
+fn reach(when: When) -> (Cx, App, Free) { reach_with(when, false) }
+
+fn reach_with(when: When, large: bool) -> (Cx, App, Free) {
+    let (doc, free) = part(when, large);
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     app.s.doc = doc;
     app.s.worker = Some(display_worker());
@@ -129,9 +170,16 @@ fn reach(when: When) -> (Cx, App, Free) {
         app.s.doc.sketch_move_point(HOLES, 1, [0., 0.]).unwrap();
         app.document_changed(&mut cx);
     }
+    if when == Rolled {
+        app.pick(&mut cx, Some(CUT_2), false);
+        assert!(app.command(&mut cx, Command::RollBack));
+        release_all(&mut app, &mut cx);
+        assert!(app.s.rolled_rows().contains(&SKETCH), "Sketch 3 is rolled back");
+    }
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     assert_eq!(app.s.editor.as_ref().map(|e| e.id), Some(SKETCH), "{when:?}");
+    if when == Rolled { assert_eq!(app.status_text(), ROLL_FORWARD, "said as it opens"); }
     if !when.closed() { release_all(&mut app, &mut cx); }
     if when == Upstream {
         // The pose held is the one solved against the part as it was: the class of N-331.
@@ -161,6 +209,16 @@ fn set_picks(app: &mut App, picks: Vec<Pick>) {
 
 fn sketch_command(app: &mut App, cx: &mut Cx, command: SketchCommand) {
     app.command(cx, Command::Sketch(command));
+}
+
+/// Runs `f` with the gate open, to set a cell up through a door that is not the cell's own.
+fn opened_for<T>(app: &mut App, f: impl FnOnce(&mut App) -> T) -> T {
+    let unchecked = app.s.nested_builds.unchecked.remove(&SKETCH);
+    let rollback = app.s.rollback.take();
+    let out = f(app);
+    if unchecked { app.s.nested_builds.unchecked.insert(SKETCH); }
+    app.s.rollback = rollback;
+    out
 }
 
 fn viewport(app: &mut App, cx: &mut Cx, action: ViewportAction) {
@@ -206,6 +264,10 @@ enum Row {
     Picks,
     Delete,
     Field(FieldRow),
+    /// A key given to the drawing (`edit_gate::KEYS`).
+    Key(KeyCode),
+    /// Length 1's Value field on the large sketch: `start_dimension_edit`'s door.
+    LargeField,
 }
 
 const RELATIONS: [dimensions::Command; 10] = {
@@ -240,6 +302,9 @@ fn rows() -> Vec<Row> {
         .chain(TOOLS.into_iter().filter(|t| edit_gate::Input::Click(*t).edits(&probe)).map(Row::Click))
         .chain([Row::Drag, Row::TypedSize, Row::Picks, Row::Delete])
         .chain(FIELD_ROWS.map(Row::Field))
+        // A key with no draft in hand: Delete; the others with one in hand are the draft's table.
+        .chain(edit_gate::KEYS.into_iter().filter(|k| edit_gate::Input::Key(*k).edits(&probe)).map(Row::Key))
+        .chain([Row::LargeField])
         .collect()
 }
 
@@ -349,9 +414,7 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
             // A line begun, then its length typed and taken: the typed size's own door, so a
             // closed gate is opened for the first click alone.
             sketch_command(app, cx, SketchCommand::Tool(SketchTool::Line));
-            let closed = app.s.nested_builds.unchecked.remove(&SKETCH);
-            click(app, cx, P1);
-            if closed { app.s.nested_builds.unchecked.insert(SKETCH); }
+            opened_for(app, |app| click(app, cx, P1));
             assert!(app.s.editor.as_ref().unwrap().drawing.in_progress(), "the line is begun");
             size(app, cx, "10");
             app.sketch_key(cx, KeyCode::ReturnKey, false);
@@ -359,10 +422,10 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
         }
         Row::Picks => {
             // A relation's picks taken: the command started, its line picked, Return.
-            let closed = app.s.nested_builds.unchecked.remove(&SKETCH);
-            set_picks(app, vec![]);
-            sketch_command(app, cx, SketchCommand::Constrain(dimensions::Command::Horizontal));
-            if closed { app.s.nested_builds.unchecked.insert(SKETCH); }
+            opened_for(app, |app| {
+                set_picks(app, vec![]);
+                sketch_command(app, cx, SketchCommand::Constrain(dimensions::Command::Horizontal));
+            });
             assert!(app.s.editor.as_ref().unwrap().pick_session.is_some(), "Horizontal gathers its picks");
             app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(free.line)];
             app.apply_sketch_picks(cx);
@@ -389,6 +452,31 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
             }
             app.document_changed(cx);
         }
+        Row::Key(key) => {
+            set_picks(app, vec![Pick::Curve(free.line)]);
+            app.sketch_key(cx, key, false);
+        }
+        Row::LargeField => {
+            // The Value field typed and left by Return, as the panel takes it (`commit_fields`):
+            // a large sketch's goes to the sketch worker by `start_dimension_edit`.
+            assert!(features::sketch(&app.s.doc, SKETCH).is_some_and(crate::dimension_edit::large), "the sketch is large");
+            set_picks(app, vec![]);
+            app.pick_label(cx, u64::from(LENGTH_1), false, None);
+            app.refresh_panels(cx);
+            let (key, shown) = app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(LENGTH_1))
+                .map(|(k, _, shown)| (*k, shown.clone()))
+                .unwrap_or_else(|| panic!("Length 1's Value field: {:?} picks {:?} props {:?} said {:?} panel {:?}", app.s.shown_fields.iter().map(|f| f.2.clone()).collect::<Vec<_>>(),
+                    app.s.editor.as_ref().map(|e| e.picked.clone()), app.s.props_item, app.status_text(), app.s.sketch_panel(SKETCH).fields));
+            let text = crate::fields::field_number(number(&shown).unwrap() + 2.);
+            app.ui.text_input(cx, &[key]).set_text(cx, &text);
+            app.commit_fields(cx, None);
+            let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+            while app.dimension_edit.is_some() {
+                assert!(std::time::Instant::now() < deadline, "waiting for the large sketch's dimension");
+                app.finish_dimension_edit(cx);
+                std::thread::yield_now();
+            }
+        }
     }
 }
 
@@ -402,6 +490,8 @@ fn figure(app: &mut App, cx: &mut Cx, before: &Document, row: Row) -> Option<f64
     };
     match row {
         Row::Relation(dimensions::Command::Dimension) | Row::Click(SketchTool::Dimension) => added(),
+        // Where Point 2 is stored: the pose the edit was made on.
+        Row::LargeField => lookup(&app.s.doc.sketch_geometry(SKETCH).unwrap().points, CORNER).map(|p| p[0]),
         Row::Part(Action::Release) => {
             let sk = features::sketch(&app.s.doc, SKETCH).unwrap();
             if sk.is_part_curve(FRONT) { return None; }
@@ -422,6 +512,7 @@ fn hand(when: When, row: Row) -> Option<f64> {
     match (when, row) {
         (Solved | SketchAlone, Row::Relation(dimensions::Command::Dimension)) => Some(22.5),
         (Solved | SketchAlone, Row::Click(SketchTool::Dimension)) => Some(75.),
+        (Solved | SketchAlone, Row::LargeField) => Some(22.5),
         (Solved, Row::Part(Action::Release)) => Some(100. * 12. * 3. + disc),
         (SketchAlone, Row::Part(Action::Release)) => Some(100. * 10. * 3. + disc),
         _ => None,
@@ -436,27 +527,38 @@ fn the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is(
     for when in WHENS {
         for &row in &rows {
             cells += 1;
-            let (mut cx, mut app, free) = reach(when);
+            let (mut cx, mut app, free) = reach_with(when, matches!(row, Row::LargeField));
             let before = app.s.doc.to_json();
             let snapshot = Document::from_json(&before).unwrap();
             let undo = app.s.doc.can_undo();
             edit_gate::REFUSED_WITH.with(|r| r.borrow_mut().take());
+            if when == Rolled && matches!(row, Row::LargeField) {
+                // Properties shows no field for a row rolled back (`refresh_selection_panels`'s
+                // `locked`): there is no value to give.
+                app.pick_label(&mut cx, u64::from(LENGTH_1), false, None);
+                app.refresh_panels(&mut cx);
+                if app.s.shown_fields.iter().any(|(_, f, _)| *f == Field::Dimension(LENGTH_1)) || app.s.doc.to_json() != before {
+                    faults.push(format!("{when:?} {row:?}: a field shown for a rolled-back sketch"));
+                }
+                app.s.gate = None;
+                continue;
+            }
             drive(&mut app, &mut cx, free, row);
             let kept = edit_gate::REFUSED_WITH.with(|r| r.borrow_mut().take()).is_some_and(|(picks, tool, drawing)| {
                 let e = app.s.editor.as_ref().unwrap();
-                e.picked == picks && e.drawing.tool == tool && e.drawing.in_progress() == drawing
+                e.picked == picks && e.drawing.tool == tool && e.drawing.draft_for_tests() == drawing
             });
             let said = app.status_text();
             let after = app.s.doc.to_json();
             if when.closed() {
-                if said != CHECKING || after != before || app.s.doc.can_undo() != undo || !kept {
+                if said != when.refusal() || after != before || app.s.doc.can_undo() != undo || !kept {
                     let took = (after != before).then(|| figure(&mut app, &mut cx, &snapshot, row)).flatten();
                     faults.push(format!("{when:?} {row:?}: said {said:?}, file {}, took {took:?}, picks and tool kept {kept}",
                         if after == before { "unchanged" } else { "CHANGED" }));
                 }
             } else {
                 let took = figure(&mut app, &mut cx, &snapshot, row);
-                let refused = said == CHECKING;
+                let refused = said == CHECKING || said == ROLL_FORWARD;
                 let changed = after != before;
                 let wrong = match (hand(when, row), took) {
                     (Some(h), Some(t)) => (h - t).abs() > 1e-6 * h.max(1.),
@@ -502,7 +604,7 @@ fn number(text: &str) -> Option<f64> { text.trim().parse().ok() }
 fn no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick() {
     let mut faults = Vec::new();
     let mut cells = 0;
-    for when in [Opened, Upstream] {
+    for when in [Opened, Upstream, Rolled] {
         for shown in SHOWN {
             let (mut cx, mut app, _) = reach(when);
             match shown {
@@ -511,7 +613,9 @@ fn no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pic
                 Shown::Reference => app.pick_label(&mut cx, u64::from(REFERENCE), false, None),
             }
             app.refresh_edited_sketch(&mut cx);
-            for open in [false, true] {
+            // A sketch rolled back is masked as during a check, for as long as it is rolled back.
+            for open in if when == Rolled { &[false][..] } else { &[false, true][..] } {
+                let open = *open;
                 cells += 1;
                 if open { release_all(&mut app, &mut cx); }
                 let picked = app.ui.label(&cx, ids!(sketch_picks)).text();
@@ -597,7 +701,7 @@ fn the_table_holds_every_input() {
     assert_eq!(names(&variants(include_str!("../features.rs"), "pub enum SketchCommand {")),
         listed(commands.iter().map(|c| c.0.to_owned()).collect()), "a sketch command has no place");
     // The gate's inputs: each has its rows.
-    let inputs = ["Command", "Click", "Drag", "TypedSize", "Picks", "Delete", "Field"];
+    let inputs = ["Command", "Click", "Drag", "TypedSize", "Picks", "Delete", "Field", "Key"];
     assert_eq!(names(&variants(include_str!("../edit_gate.rs"), "pub(crate) enum Input {")),
         listed(inputs.iter().map(|c| (*c).to_owned()).collect()), "an input of the gate has no rows");
     // The fields: those the gate calls edits have rows.
@@ -620,6 +724,15 @@ fn the_table_holds_every_input() {
             assert!(FIELD_ROWS.iter().any(|r| format!("{r:?}") == name), "{name} has no row");
         }
     }
+    // The keys: every key `sketch_key` gives the drawing is one of the gate's.
+    let source = include_str!("../sketch_ui.rs");
+    let body = &source[source.find("fn sketch_key(").unwrap()..];
+    let body = &body[..body.find("\n    }\n").unwrap()];
+    let mut named: Vec<String> = body.split("KeyCode::").skip(1)
+        .map(|r| r.split(|c: char| !c.is_alphanumeric()).next().unwrap().to_owned()).collect();
+    named.sort();
+    named.dedup();
+    assert_eq!(named, listed(edit_gate::KEYS.iter().map(|k| format!("{k:?}")).collect()), "a key of the drawing is not the gate's");
     eprintln!("edit gate rows: {}", rows().len());
 }
 
@@ -678,3 +791,207 @@ fn a_sketch_edited_alone_finished_and_opened_again_does_not_wait() {
     assert!(app.s.unchecked_editor().is_none(), "opened again after an edit of itself alone");
     app.s.gate = None;
 }
+
+/// What is drawn in hand when the check starts (N-343, 1): a Line of three corners or a Path of
+/// two segments, the corners review BH drew, enclosing 25 mm².
+const CORNERS: [P2; 3] = [[-33., 45.], [-28., 41.], [-18., 43.]];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Step { Undo, Redo }
+
+/// The inputs that can end, commit or drop the chain in hand, from the code: every key
+/// `sketch_key` gives the drawing that the gate calls an edit with a chain in hand (Escape and
+/// Return end or close it, `escape` and `close_with`; Delete); a click (`place_landed` closes
+/// the chain on its first corner); a typed size (`typed_with`); Coincident, which commits the
+/// chain before it picks (`begin_sketch_picks`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum DraftInput { Key(KeyCode), CloseClick, TypedSize, Coincident }
+
+fn draft_inputs(e: &crate::features::Editor) -> Vec<DraftInput> {
+    edit_gate::KEYS.into_iter().filter(|k| edit_gate::Input::Key(*k).edits(e)).map(DraftInput::Key)
+        .chain([DraftInput::CloseClick, DraftInput::TypedSize, DraftInput::Coincident]).collect()
+}
+
+/// Review BH's `marked`, Sketch 3 in Edit Sketch, Length 1 made 14 and checked; for Redo,
+/// undone and checked; then the draft drawn and the step taken: the check runs, the draft in
+/// hand.
+fn draft(tool: SketchTool, step: Step) -> (Cx, App) {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = Document::from_json(LOSS).unwrap();
+    app.s.worker = Some(display_worker());
+    app.s.gate = Some(AnswerGate::holding_all());
+    app.document_changed(&mut cx);
+    release_all(&mut app, &mut cx);
+    app.pick(&mut cx, Some(SKETCH), false);
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    release_all(&mut app, &mut cx);
+    set_picks(&mut app, vec![Pick::Label(LENGTH_1)]);
+    let said = FieldExit::Return("14".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1), "12");
+    assert!(said.as_deref().is_some_and(|s| s.starts_with("Length 1 = 14 mm")), "{said:?}");
+    app.document_changed(&mut cx);
+    release_all(&mut app, &mut cx);
+    if step == Step::Redo {
+        assert!(app.command(&mut cx, Command::Undo));
+        release_all(&mut app, &mut cx);
+    }
+    set_picks(&mut app, vec![]);
+    sketch_command(&mut app, &mut cx, SketchCommand::Tool(tool));
+    for at in CORNERS { click(&mut app, &mut cx, at); }
+    assert!(app.s.editor.as_ref().unwrap().drawing.in_progress(), "{tool:?}: the chain in hand");
+    hold_nested(&mut app);
+    assert!(app.command(&mut cx, Command::from(step)));
+    assert!(app.s.editor.as_ref().unwrap().drawing.in_progress(), "{tool:?} {step:?}: the chain survives the step");
+    assert!(app.s.unchecked_editor().is_some(), "{tool:?} {step:?}: the check runs");
+    (cx, app)
+}
+
+impl From<Step> for Command {
+    fn from(step: Step) -> Command { if step == Step::Undo { Command::Undo } else { Command::Redo } }
+}
+
+fn give(app: &mut App, cx: &mut Cx, input: DraftInput) {
+    match input {
+        DraftInput::Key(key) => { app.sketch_key(cx, key, false); }
+        DraftInput::CloseClick => click(app, cx, CORNERS[0]),
+        DraftInput::TypedSize => {
+            size(app, cx, "10");
+            app.sketch_key(cx, KeyCode::ReturnKey, false);
+        }
+        DraftInput::Coincident => sketch_command(app, cx, SketchCommand::Constrain(dimensions::Command::Coincident)),
+    }
+}
+
+/// Finish Sketch, the part built: the saved file, the sketch's curves and Extrude 3's volume.
+fn finished(app: &mut App, cx: &mut Cx) -> (String, usize, f64) {
+    if app.s.editor.as_ref().is_some_and(|e| e.pick_session.is_some()) { app.cancel_sketch_picks(cx); }
+    assert!(app.command(cx, Command::Sketch(SketchCommand::Finish)));
+    release_all(app, cx);
+    let curves = features::sketch(&app.s.doc, SKETCH).unwrap().curves.len();
+    let volume = app.s.bodies.get(&EXTRUDE).filter(|b| b.current).map_or(f64::NAN, |b| b.mesh.volume);
+    (app.s.doc.to_json(), curves, volume)
+}
+
+/// Review BH's loss, held as a class (N-343, 1): with a draft in hand while the check runs, an
+/// input that can end, commit or drop it is refused and the draft, the typed text and the file
+/// are as they were; the same input after the check does what it does when the check was done
+/// first (the control), and the key's cells against hand figures: closed by Return or a click
+/// on its first corner, the triangle's 25 mm² x 3 = 75 mm³ more (3675 after Undo, 4275 after
+/// Redo), nine curves for six; left open, eight curves and the volume as it was.
+#[test]
+fn a_refusal_keeps_the_draft_in_hand() {
+    let mut faults = Vec::new();
+    let mut cells = 0;
+    for tool in [SketchTool::Line, SketchTool::Path] {
+        for step in [Step::Undo, Step::Redo] {
+            let inputs = { let (_, app) = draft(tool, step); let inputs = draft_inputs(app.s.editor.as_ref().unwrap()); drop(app); inputs };
+            for input in inputs {
+                cells += 1;
+                let (mut cx, mut app) = draft(tool, step);
+                let before = app.s.doc.to_json();
+                let drawn = app.s.editor.as_ref().unwrap().drawing.draft_for_tests();
+                give(&mut app, &mut cx, input);
+                let e = app.s.editor.as_ref().unwrap();
+                let mut wrong = Vec::new();
+                if app.status_text() != CHECKING { wrong.push(format!("said {:?}", app.status_text())); }
+                if e.drawing.draft_for_tests() != drawn { wrong.push(format!("draft {} for {drawn}", e.drawing.draft_for_tests())); }
+                if app.s.doc.to_json() != before { wrong.push("file CHANGED".into()); }
+                if input == DraftInput::TypedSize && app.ui.text_input(&cx, ids!(sketch_size)).text() != "10" {
+                    wrong.push(format!("typed {:?}", app.ui.text_input(&cx, ids!(sketch_size)).text()));
+                }
+                // The check ends; the same input again.
+                release_all(&mut app, &mut cx);
+                assert!(app.s.unchecked_editor().is_none());
+                if input != DraftInput::TypedSize { give(&mut app, &mut cx, input); } else { app.sketch_key(&mut cx, KeyCode::ReturnKey, false); }
+                let (saved, curves, volume) = finished(&mut app, &mut cx);
+                // The control: the check done first, the input once.
+                let (mut cx, mut control) = draft(tool, step);
+                release_all(&mut control, &mut cx);
+                give(&mut control, &mut cx, input);
+                let (theirs, _, their_volume) = finished(&mut control, &mut cx);
+                if saved != theirs { wrong.push(format!("file not the control's ({curves} curves, {volume} mm3 for {their_volume})")); }
+                let base = if step == Step::Undo { 100. * 12. * 3. } else { 100. * 14. * 3. };
+                let closes = matches!(input, DraftInput::Key(KeyCode::ReturnKey | KeyCode::NumpadEnter)) && tool == SketchTool::Line
+                    || input == DraftInput::CloseClick;
+                // Escape with the Path tool cancels its chain, on v0.34.4 as with the check done.
+                let left_open = match input {
+                    DraftInput::Key(KeyCode::Escape) => tool == SketchTool::Line,
+                    DraftInput::Key(KeyCode::ReturnKey | KeyCode::NumpadEnter) => !closes,
+                    _ => false,
+                };
+                if closes && (curves != 9 || (volume - (base + 75.)).abs() > 1e-6) {
+                    wrong.push(format!("{curves} curves, {volume} mm3 for 9 and {}", base + 75.));
+                }
+                if left_open && (curves != 8 || (volume - base).abs() > 1e-6) {
+                    wrong.push(format!("{curves} curves, {volume} mm3 for 8 and {base}"));
+                }
+                if !wrong.is_empty() { faults.push(format!("{tool:?} {step:?} {input:?}: {}", wrong.join(", "))); }
+                app.s.gate = None;
+                control.s.gate = None;
+            }
+        }
+    }
+    eprintln!("edit gate drafts: {cells} cells, {} faults", faults.len());
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
+
+/// What is not refused with a draft in hand, by rule (N-343, 1), as on v0.34.4: Backspace takes
+/// a corner back, as Undo takes a step back.
+#[test]
+fn backspace_takes_a_corner_back_while_the_edges_are_checked() {
+    let (mut cx, mut app) = draft(SketchTool::Line, Step::Undo);
+    let corners = app.s.editor.as_ref().unwrap().drawing.corner_count();
+    app.sketch_key(&mut cx, KeyCode::Backspace, false);
+    assert_ne!(app.status_text(), CHECKING);
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.corner_count(), corners - 1);
+    app.s.gate = None;
+}
+
+/// Review BH's rolled-back case end to end (N-343, 2): Roll Back before Cut 2, Edit Sketch on
+/// Sketch 3: it says to roll forward, as it opens and at the Dimension from Point 2 to the
+/// vertical axis, which writes nothing (it wrote 5 mm); its reference says "(updating...)".
+/// Rolled forward, the same Dimension is 22.5 mm and Cut 2 builds 75269.425 mm³ (review BH's
+/// checked figure; 76023.806 with the 5 mm).
+#[test]
+fn a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = Document::from_json(ROLLED).unwrap();
+    app.s.worker = Some(display_worker());
+    app.s.gate = Some(AnswerGate::holding_all());
+    app.document_changed(&mut cx);
+    release_all(&mut app, &mut cx);
+    app.pick(&mut cx, Some(CUT_2), false);
+    assert!(app.command(&mut cx, Command::RollBack));
+    release_all(&mut app, &mut cx);
+    app.pick(&mut cx, Some(SKETCH), false);
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    release_all(&mut app, &mut cx);
+    assert_eq!(app.status_text(), ROLL_FORWARD, "as it opens");
+    app.refresh_edited_sketch(&mut cx);
+    assert_eq!(edit_gate::tests_drawn_label(u64::from(REFERENCE)).as_deref(), Some("(updating...)"));
+    let before = app.s.doc.to_json();
+    let dimension = |app: &mut App, cx: &mut Cx| {
+        set_picks(app, vec![Pick::Point(CORNER), Pick::Datum(SketchDatum::VerticalAxis)]);
+        sketch_command(app, cx, SketchCommand::Constrain(dimensions::Command::Dimension));
+    };
+    dimension(&mut app, &mut cx);
+    assert_eq!(app.status_text(), ROLL_FORWARD, "at the Dimension");
+    assert_eq!(app.s.doc.to_json(), before, "nothing written");
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Finish)));
+    assert!(app.command(&mut cx, Command::RollForward));
+    release_all(&mut app, &mut cx);
+    app.pick(&mut cx, Some(SKETCH), false);
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    release_all(&mut app, &mut cx);
+    assert!(app.s.unchecked_editor().is_none(), "rolled forward and checked");
+    let old = features::sketch(&app.s.doc, SKETCH).unwrap().constraints.clone();
+    dimension(&mut app, &mut cx);
+    let added = features::sketch(&app.s.doc, SKETCH).unwrap().constraints.iter()
+        .filter(|(k, _)| !old.iter().any(|o| o.0 == *k)).find_map(|(_, c)| dimensions::value(*c));
+    assert!(added.is_some_and(|v| (v - 22.5).abs() < 1e-6), "{added:?}");
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Finish)));
+    release_all(&mut app, &mut cx);
+    let cut = app.s.bodies.get(&CUT_2).filter(|b| b.current).map(|b| b.mesh.volume);
+    assert!(cut.is_some_and(|v| (v - 75269.425).abs() < 1e-3), "Cut 2 {cut:?}");
+    app.s.gate = None;
+}
+
