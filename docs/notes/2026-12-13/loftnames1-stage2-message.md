@@ -13,6 +13,14 @@ the facade and a name in the engine. Decision N-315 in
 are false as you probed them, and it names what the design leaves unnamed. Not (a): the
 kernel does not keep what it would stand on, and no cell needs it.
 
+## 0. `git merge main` first
+
+Your branch was cut from `refsay1`'s head. By the time you read this, `refsay1` is in `main`
+with a closing round of its own, which added cells to `refsay`'s table that you also added
+to, and `smalls2` is in `main` too. Merge `main` before anything else; the table's files
+are yours to resolve (both sides' cells stay; make the record again and show that no
+recorded line of either side changed but the count line).
+
 ## 1. A name only where it is proved
 
 Your probe names a side by the curve of the first section nearest to the face's inside
