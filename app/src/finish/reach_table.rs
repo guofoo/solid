@@ -57,7 +57,7 @@ struct Case {
     /// Rows deleted before the cell, so that the finish is made on `body`, the part's root.
     remove: &'static [ItemId],
     body: ItemId,
-    picks: &'static [[f64; 3]],
+    points: &'static [[f64; 3]],
     /// The picks' length, mm, as the window measures them.
     picked: f64,
     /// The run of the picks: what the finish takes.
@@ -94,26 +94,26 @@ const SLOT_LOOP: Run = Run { edges: 4, pieces: &[Line(80.), Bend { radius: 8., t
 
 fn cases() -> Vec<Case> {
     vec![
-        Case { name: "lug", text: LUG, remove: &[], body: 4, picks: &[[20., 4., 0.]], picked: 8., run: LUG_RUN, triangles: false, refused: false,
+        Case { name: "lug", text: LUG, remove: &[], body: 4, points: &[[20., 4., 0.]], picked: 8., run: LUG_RUN, triangles: false, refused: false,
             seed: [0., 0., 0.], seed_mm: 40., seed_run: Run { edges: 1, pieces: &[Line(40.)] }, apart: false },
-        Case { name: "link", text: LINK, remove: &[8], body: 7, picks: &[[35., 10., 0.], [35., 10., -24.]], picked: 140., run: LINK_LOOP, triangles: false, refused: false,
+        Case { name: "link", text: LINK, remove: &[8], body: 7, points: &[[35., 10., 0.], [35., 10., -24.]], picked: 140., run: LINK_LOOP, triangles: false, refused: false,
             seed: [35., 0., 0.], seed_mm: 70., seed_run: LINK_LOOP, apart: true },
-        Case { name: "box", text: include_str!("reach_parts/box.solid"), remove: &[], body: 1, picks: &[[0., 5., 20.]], picked: 60.,
+        Case { name: "box", text: include_str!("reach_parts/box.solid"), remove: &[], body: 1, points: &[[0., 5., 20.]], picked: 60.,
             run: Run { edges: 1, pieces: &[Line(60.)] }, triangles: false, refused: false, seed: [0., 5., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
-        Case { name: "plate r8", text: include_str!("reach_parts/plate-r8.solid"), remove: &[], body: 2, picks: &[[0., 8., 20.]], picked: 64.,
+        Case { name: "plate r8", text: include_str!("reach_parts/plate-r8.solid"), remove: &[], body: 2, points: &[[0., 8., 20.]], picked: 64.,
             run: PLATE_LOOP, triangles: false, refused: false, seed: [0., 0., 20.], seed_mm: 64., seed_run: PLATE_LOOP, apart: true },
-        Case { name: "slot", text: include_str!("reach_parts/slot.solid"), remove: &[], body: 2, picks: &[[0., 10., 8.]], picked: 40.,
+        Case { name: "slot", text: include_str!("reach_parts/slot.solid"), remove: &[], body: 2, points: &[[0., 10., 8.]], picked: 40.,
             run: SLOT_LOOP, triangles: false, refused: false, seed: [0., 0., 8.], seed_mm: 40., seed_run: SLOT_LOOP, apart: true },
         // The notch cuts the top front line: the 22 mm piece runs no further.
-        Case { name: "run cut by a notch", text: NOTCHED, remove: &[4], body: 7, picks: &[[9.293677001974235, 10., 0.]], picked: 22.,
+        Case { name: "run cut by a notch", text: NOTCHED, remove: &[4], body: 7, points: &[[9.293677001974235, 10., 0.]], picked: 22.,
             run: Run { edges: 1, pieces: &[Line(22.)] }, triangles: false, refused: false, seed: [-16., 10., 0.], seed_mm: 8., seed_run: Run { edges: 1, pieces: &[Line(8.)] }, apart: true },
-        Case { name: "body of triangles", text: include_str!("reach_parts/torus-box.solid"), remove: &[], body: 4, picks: &[[0., 23., 20.]], picked: 60.,
+        Case { name: "body of triangles", text: include_str!("reach_parts/torus-box.solid"), remove: &[], body: 4, points: &[[0., 23., 20.]], picked: 60.,
             run: Run { edges: 1, pieces: &[Line(60.)] }, triangles: true, refused: false, seed: [0., 23., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
         // A box joined to a cylinder whose foot circle touches the box's front top edge at
         // (0, 5, 20): four edge ends meet there, all tangent. The run of the edge's left half
         // is both halves and the circle's two arcs, 30 + 30 + 47.124 + 15.708 = 122.832; the
         // exact kernel cannot close the corner there.
-        Case { name: "branch", text: include_str!("reach_parts/branch.solid"), remove: &[], body: 3, picks: &[[-15., 5., 20.]], picked: 30.,
+        Case { name: "branch", text: include_str!("reach_parts/branch.solid"), remove: &[], body: 3, points: &[[-15., 5., 20.]], picked: 30.,
             run: BRANCH_RUN, triangles: false, refused: true, seed: [0., 5., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
     ]
 }
@@ -215,12 +215,12 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
     let mut check = |ok: bool, message: String| if !ok { failures.push(message) };
     // The picks the finish ends with, and the line before, by route.
     let (n, picked_mm, run_edges, run_mm) = match route {
-        Route::EdgesAdd => (case.picks.len() + 1, case.picked + case.seed_mm, case.run.edges + case.seed_run.edges, case.run.length() + case.seed_run.length()),
-        _ => (case.picks.len(), case.picked, case.run.edges, case.run.length()),
+        Route::EdgesAdd => (case.points.len() + 1, case.picked + case.seed_mm, case.run.edges + case.seed_run.edges, case.run.length() + case.seed_run.length()),
+        _ => (case.points.len(), case.picked, case.run.edges, case.run.length()),
     };
     let body = case.body;
     let seed = case.seed;
-    let picks: Vec<[f64; 3]> = case.picks.to_vec();
+    let picks: Vec<[f64; 3]> = case.points.to_vec();
     let mut w = match route {
         Route::EdgesAdd => Window::open(case, |doc| { made(doc, tool, body, vec![seed]); }),
         Route::EdgesTakeAway => Window::open(case, |doc| { made(doc, tool, body, std::iter::once(seed).chain(picks.iter().copied()).collect()); }),
@@ -246,13 +246,13 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
         Route::ToolThenClick => {
             w.run(Command::Finish(tool));
             w.size(tool);
-            for (k, &p) in case.picks.iter().enumerate() { w.click(body, p, k > 0); }
+            for (k, &p) in case.points.iter().enumerate() { w.click(body, p, k > 0); }
             before = Some(w.note());
             check(line_before(&before), format!("{what}: the line before is {before:?}, not \"Picked: {before_words}\""));
             assert!(w.app.feature_pick_key(&mut w.cx, KeyCode::ReturnKey), "{what}: Return");
         }
         Route::SelectedThenTool => {
-            for (k, &p) in case.picks.iter().enumerate() { w.click(body, p, k > 0); }
+            for (k, &p) in case.points.iter().enumerate() { w.click(body, p, k > 0); }
             // A selection is not a finish's: its line is as it was.
             let selected = w.note();
             let plain = format!("Selected: {}, {about}{} mm in all", edges(n), mm(picked_mm));
@@ -265,7 +265,7 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
             w.run(Command::EditEdges);
             w.settle("Edges opened");
             if route == Route::EdgesAdd {
-                for &p in case.picks { w.click(body, p, false); }
+                for &p in case.points { w.click(body, p, false); }
             } else {
                 w.click(body, seed, false);
             }
@@ -286,7 +286,7 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
             w.run(Command::Pick(Some(id), false));
             w.run(Command::UsePick);
             w.settle("Use Pick opened");
-            for (k, &p) in case.picks.iter().enumerate() { w.click(body, p, k > 0); }
+            for (k, &p) in case.points.iter().enumerate() { w.click(body, p, k > 0); }
             before = Some(w.note());
             check(line_before(&before), format!("{what}: the line before is {before:?}, not \"Picked: {before_words}\""));
             w.run(Command::UsePick);
@@ -419,7 +419,7 @@ fn the_lug_says_its_run_by_every_route() {
     table("lug");
     let case = &cases()[0];
     let mut w = Window::open(case, |_| {});
-    for &p in case.picks { w.click(4, p, false); }
+    for &p in case.points { w.click(4, p, false); }
     w.run(Command::Finish(Finish::Fillet));
     w.settle("the lug's Fillet");
     let id = w.app.s.properties_row().unwrap().0;
