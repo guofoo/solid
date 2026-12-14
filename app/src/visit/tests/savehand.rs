@@ -37,8 +37,8 @@ enum Case {
     Submitted(&'static str),
 }
 
-fn status(cx: &Cx, app: &App) -> String {
-    app.ui.label(cx, ids!(status)).text()
+fn status(_cx: &Cx, app: &App) -> String {
+    app.status_text()
 }
 
 fn viewport(cx: &mut Cx, app: &mut App, action: Action) {
@@ -315,6 +315,16 @@ fn caret(cx: &mut Cx, app: &App, id: LiveId) -> (DrawPass, DrawList2d) {
     (pass, list)
 }
 
+// At 900 wide a multi-line status has 872 points (bar_fit::ALONE).
+// Report cuts without pinning the length of the test's path.
+fn report_cut(case: Case, cx: &mut Cx, app: &App) {
+    let (said, pieces) = &app.status_said;
+    let shown = app.bar_shows(cx, said, pieces.as_ref(), 872.);
+    if shown.ends_with(crate::refresh::STATUS_CUT) {
+        eprintln!("CUT900 {case:?} {shown}");
+    }
+}
+
 fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
     let place = TempPlace::new("savehand");
     let path = place.join("part.solid");
@@ -325,6 +335,11 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
         .map(|id| caret(&mut cx, &app, id));
     let built = app.s.doc.to_json().into_bytes();
     let before = hand(&cx, &app, focus);
+    let cue = app
+        .s
+        .feature_pick
+        .filter(|_| !app.s.section_face_pending() && !case.pending())
+        .map(|p| p.tool.next_pick(&app.s));
     if !matches!(press, PressSave::Alone) {
         let cancel = matches!(press, PressSave::Escape);
         if let Some(id) = focus {
@@ -402,8 +417,19 @@ fn run_via(case: Case, press: PressSave, route: Route) -> Observation {
     // still change the document and replace the bar after that answer.
     let at_press = hand(&cx, &app, focus);
     let receipt = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
+    if matches!(press, PressSave::Alone) {
+        if let Some(cue) = cue {
+            let tail = receipt.split_once("Saved <file>").unwrap().1;
+            let after = tail.split_once("not in the file.").map_or(tail, |(_, after)| after);
+            assert!(after.contains(cue), "{case:?} missing {cue}: {tail}");
+        }
+        report_cut(case, &mut cx, &app);
+    }
     settle(&mut cx, &mut app);
     let bar = status(&cx, &app).replace(path.to_str().unwrap(), "<file>");
+    if bar != receipt && matches!(press, PressSave::Alone) {
+        report_cut(case, &mut cx, &app);
+    }
     if case.lands() && matches!(press, PressSave::Alone) {
         assert!(
             receipt.contains("still being made") && bar.starts_with(&receipt),
@@ -566,13 +592,49 @@ fn saving_the_result_of_hole_leaves_the_tool_for_escape() {
     settle(&mut cx, &mut app);
     assert_eq!(hand(&cx, &app, None), before);
     assert_eq!(std::fs::read(&path).unwrap(), built.as_bytes());
-    assert_eq!(status(&cx, &app), format!("Saved {}", path.display()));
+    assert_eq!(
+        status(&cx, &app),
+        format!(
+            "Saved {}. {}",
+            path.display(),
+            crate::commands::picking::FeaturePicker::Hole.prompt()
+        )
+    );
     key(&mut cx, &mut app, KeyCode::Escape, false);
-    assert_eq!(status(&cx, &app), "Hole tool closed. Click a part or sketch to select it.");
+    assert_eq!(
+        status(&cx, &app),
+        "Hole tool closed. Click a part or sketch to select it."
+    );
     assert_eq!(app.s.inputs().rows(), [hole]);
     key(&mut cx, &mut app, KeyCode::Escape, false);
     assert_eq!(status(&cx, &app), "Nothing selected");
     assert!(app.s.inputs().rows().is_empty());
+}
+
+// No OS loop and no grant to queue a dialog. Stop at Asked::Save,
+// before the system can receive a request or supply a destination.
+#[test]
+fn first_save_without_a_path() {
+    use makepad_widgets::makepad_draw::makepad_platform::script::HostGrants;
+    let mut expected = include_str!("savehand/first_save.txt").lines();
+    for case in inventory::cases() {
+        let (mut cx, mut app, focus) = case.start();
+        cx.script_data.std.set_grants(HostGrants::NONE);
+        assert!(app.s.path.is_none());
+        let before = hand(&cx, &app, focus);
+        app.command(&mut cx, Command::Save);
+        if app.input_is_held() {
+            settle(&mut cx, &mut app);
+        }
+        assert!(app.s.file.is_none() && app.s.path.is_none());
+        let asked = matches!(app.s.asked, Some(Asked::Save));
+        assert_eq!(asked, !matches!(case, Case::Drag(_) | Case::PointDrag), "{case:?}");
+        let after = hand(&cx, &app, focus);
+        let line = format!("{case:?} | asked={asked} | {before} -> {after} | {}", app.status_text());
+        eprintln!("FIRST {line}");
+        assert_eq!(Some(line.as_str()), expected.next(), "{case:?}");
+    }
+    assert_eq!(expected.next(), None, "obsolete pathless Save cells");
 }
 
 #[test]
@@ -583,11 +645,17 @@ fn a_second_save_keeps_the_last_accepted_form_value() {
     let id = focus.unwrap();
     app.s.path = Some(path.clone());
     let doc = app.s.doc.to_json();
+    type_text(&mut cx, &mut app, id, "1 in");
+    toolbar(&mut cx, &mut app);
+    settle(&mut cx, &mut app);
+    assert!(app.status_text().starts_with("Spacing 25.4 mm. Saved "));
+    assert_eq!(app.ui.text_input(&cx, &[id]).text(), "1 in");
+    type_text(&mut cx, &mut app, id, "65");
     let original = hand(&cx, &app, focus);
     for (text, receipt) in [
-        ("65", "Spacing 65. "),
+        ("65", "Spacing 65 mm. "),
         ("65", ""),
-        ("-", "Entry not applied. Kept 65. "),
+        ("-", "Entry not applied. Kept 65 mm. "),
     ] {
         type_text(&mut cx, &mut app, id, text);
         toolbar(&mut cx, &mut app);
@@ -597,7 +665,7 @@ fn a_second_save_keeps_the_last_accepted_form_value() {
         assert_eq!(
             status(&cx, &app),
             format!(
-                "{receipt}Saved {}. Linear Pattern is still open and is not in the file.",
+                "{receipt}Saved {}. Linear Pattern is still open and is not in the file. Pick a direction edge, or press Return or Apply to use the default direction.",
                 path.display()
             )
         );

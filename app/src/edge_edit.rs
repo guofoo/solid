@@ -294,6 +294,16 @@ impl State {
         if self.failed_input(edit.id).is_none() && !self.failures.contains_key(&input) { StandsOn::Body } else { StandsOn::Waiting }
     }
 
+    /// How far a Fillet or a Chamfer runs, as the last build of a body that holds it says: the
+    /// row's own, or its part's (`Mesh::finish_runs`, item 8).
+    pub(crate) fn finish_run(&self, id: ItemId) -> Option<solid_engine::FinishRun> {
+        let own = self.bodies.get(&id).filter(|b| b.current).map(|b| &b.mesh.finish_runs)
+            .or_else(|| self.nested_measures.get(&id).map(|m| &m.finish_runs));
+        let part = super::combine::root_of(&self.doc, id).and_then(|root| self.bodies.get(&root.id))
+            .filter(|b| b.current).map(|b| &b.mesh.finish_runs);
+        own.into_iter().chain(part).flatten().find(|r| r.owner == id).copied()
+    }
+
     fn edited_edges(&self) -> Option<solid_model::FinishEdges> {
         self.doc.finish_edges(self.edge_edit.as_ref()?.id)
     }

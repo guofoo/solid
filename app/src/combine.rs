@@ -1033,6 +1033,10 @@ mod tests {
         assert_eq!(caption, "3 of 4 cut");
         assert!(status.starts_with("3 of 4 holes cut. Copy 4 lands off the part"));
         assert!(state.measure(state.doc.item(3).unwrap()).contains("22303.54"));
+        // Review AS, 10: the panel's notice of a single missing copy ends with its stop.
+        state.select_row(Some(3), false, false);
+        let note = state.selection_panel_note();
+        assert!(note.starts_with("3 of 4 holes cut. Copy 4 lands off the part") && note.ends_with("count or plane."), "{note}");
     }
 
     #[test]
@@ -1458,7 +1462,8 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
         loop {
             app.take_built(&mut cx);
             let panel = app.ui.label(&cx,ids!(selection_note)).text();
-            if panel == notice && app.s.bodies.get(&combination).is_some_and(|b| b.current && b.mesh.exact) { break; }
+            let said = if notice.is_empty() { String::new() } else { format!("{notice}.") };
+            if panel == said && app.s.bodies.get(&combination).is_some_and(|b| b.current && b.mesh.exact) { break; }
             assert!(std::time::Instant::now()<end,"at {x} expected {notice}, got {panel}");
             std::thread::yield_now();
         }

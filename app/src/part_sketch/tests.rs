@@ -607,3 +607,25 @@ fn command_first_round_edges_make_one_reference_between_centres_and_still_measur
     assert!(panel.rows.contains(&(gap, "Distance Point 3 to the farthest side of the rim of Hole 1 = 13 mm".into())));
     assert!(panel.fields.contains(&("Measure to", "Farthest side".into())));
 }
+
+/// smalls2 D.9 (the fourteenth by-hand session, finding 4): a projected edge clicked in a
+/// sketch is named as the sketch's own list names it, not "Selected centreline".
+#[test]
+fn a_projected_edge_clicked_is_named_as_the_sketch_names_it() {
+    let mut state = State::default();
+    let stock = state.doc.add(solid_model::ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = mesh.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = mesh.sketch_support(face).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let edges = mesh.project_edges(&name, frame).unwrap();
+    let edge = edges.iter().find(|e| matches!(e.curve, Some(ProjectedCurve::Line { .. }))).unwrap();
+    let Some(ProjectedCurve::Line { a, b }) = edge.curve else { unreachable!() };
+    let sk = state.doc.add_sketch(plane);
+    state.doc.attach_sketch(sk, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    let [curve] = state.doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[..] else { panic!("one curve") };
+    let named = state.doc.sketch_curve_name(sk, curve).unwrap();
+    state.enter_editor(sk, SketchTool::Pick, vec![]);
+    let said = state.pick_sketch_at([(a[0] + b[0]) / 2., (a[1] + b[1]) / 2.], 0.1, false);
+    assert_eq!(said, format!("Selected {named}. Press Delete to remove it"));
+}

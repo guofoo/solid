@@ -1,0 +1,16 @@
+window old-door-f1c 28696
+opened ['static_text "Opened door-f1c.solid" 11,949 141x22']
+selected ['static_text "Selected Sketch 1" 11,949 114x22', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,341 217x38']
+finished ['static_text "Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch" 11,949 548x22', 'static_text "Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch" 569,949 760x22', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,341 217x38']
+extrude pressed ['static_text "Created Extrude 1" 11,949 115x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1. Extrude 1 failed. Two sides of the outline overlap. Nothing of Part 1 is shown" 11,949 585x22', 'button "Extrude 1 (failed)" focusable,focused 70,206 154x23 [focus,press]']
+ITEMS old f1c 1 True
+exited 28696 0
+window old-door-flat-2500 28727
+opened ['static_text "Opened door-flat-2500.solid" 11,949 179x22']
+selected ['static_text "Selected Sketch 1" 11,949 114x22', 'static_text "1 closed outline, area 0.001 mm2" 1263,322 217x19']
+finished ['static_text "Sketch 1: 1 closed outline. Extrude makes a body from it" 11,949 345x22', 'static_text "1 closed outline, area 0.001 mm2" 1263,322 217x19']
+extrude pressed ['static_text "Created Extrude 1" 11,949 115x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 2500 x 0 x 10 mm, about 0.005 mm3" 1263,416 217x38', 'static_text "about 50000.001 mm2, centre (1000, 0, 0) (approximate)" 1263,484 217x38']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable,focused 70,206 154x23 [focus,press]', 'static_text "about 2500 x 0 x 10 mm, about 0.005 mm3" 1263,416 217x38', 'static_text "about 50000.001 mm2, centre (1000, 0, 0) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+ITEMS old flat-2500 1 True
+exited 28727 0

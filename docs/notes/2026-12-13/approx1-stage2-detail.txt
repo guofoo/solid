@@ -1,0 +1,131 @@
+approx1, stage 2 (decision N-303): detail of the hand-back. Opus, worktree reviewA, branch approx1.
+Times from `date`, figures from each command's own output. Logs in this folder.
+
+HEAD: fb9e4389 (on d2363d31, the merge of main at dbf8c594). One commit for the repair, the
+tests and the changelog piece.
+
+THE REPAIR
+  app/src/combine.rs: BuildList::takes_preview(id) = !self.finalized.contains(&id), with its
+    rule written over it.
+  app/src/replies.rs:378 (take_display_bodies), the one line:
+    if !final_answer && (self.s.bodies.get(&id).is_some_and(|b| b.current) || !self.s.root_builds.takes_preview(id)) { continue; }
+  app/src/replacement.rs:270 (publish_replacement): finalized.contains(&id) replaced by
+    !takes_preview(id). Same truth value, so publish_replacement does what it did.
+  Nothing else in replies.rs; refresh_document not touched; nothing under vendor/.
+
+THE TABLE (app/src/refresh/tests/approx1.rs, approx1/table.rs, approx1/cells.txt)
+  The rule asserted: every cell equals its document's Open cell. The Open cell is held against
+  cells.txt (the record of the figures); every other cell against that Open line. A record test
+  checks the record's shape (each document of CASES by its routes, in order) and that the
+  record itself obeys the rule; the four link documents are read by every route. DISAGREE is gone.
+  16 routes: Open, TypedNear, TypedFar, UndoBack, Redo, RollBackForward, SuppressRestore,
+    Rebuild (RebuildSelected), EarlierEdited, HideShow, and new: Recovered (FileResult::Recovered,
+    through working files: typed, window lost unsaved, a fresh window recovers the copy),
+    Reload (far typed, another writer puts the target bytes in the file, Save meets the conflict,
+    Reload asked twice), DeleteUndo (Delete; AnswerDelete(All) if Delete asks; Undo), RebuildRow
+    (Command::Rebuild(row)), HeldFar (order a), HeldRepair (order b).
+  The gate orders: deterministic as far as the gate goes. Each typed value's display answers are
+    waited for whole in the gate (gate_has_all) before the next step, so no answer races a new
+    request. In (b) display answers are let through one at a time until the part's id is in
+    root_builds.finalized (the far value's final answer taken); then what the window asks next is
+    held whole while the target is typed. The gate keeps one queue per kind, so "in the order it
+    came" is: display answers in their order, then nested, then histories, one message at a time.
+  15 documents, 92 cells:
+    by every route (16): link at 5.5, link at 6, link chamfered at 5.5 (a 1 mm chamfer on the edge
+      at (35,0,0) after Fillet 1, with the pick the window writes), link in a union at 5.5 (Union
+      of Fillet 1's part and a 40x20x30 box at (30,5,34)).
+    by Open, TypedNear, UndoBack, Redo (cut from 16; they agreed by all 10 routes before the
+      repair): bracket fillet at 50, enclosure shell at 20, shaft pattern at 5.
+    by Open and TypedNear (probed, not of the class): twofail fillet 1 at 2.5, twofail fillet 2
+      at 2.5, enclosure fillet at 35.5, enclosure chamfer at 13, bracket fillet at 11.2, bracket
+      chamfer at 10.5, flange fillet at 8, cap chamfer 2 at 8.5.
+  Cost: refresh::tests::approx1 (30 tests: 26 table tests, the record test, the two reproduction
+    tests) 30 passed, finished in 303.31 s at four threads (15:58:20-16:03:28).
+
+THE DOCUMENTS BY THE RULE (probed at the display worker, crates/model, exact base then the edit in
+the same worker and in a fresh worker; probes not committed, kept as model-probes-stage2.rs;
+logs widths.log, ladder.log, side.log)
+  "just over" = 0.5 mm over the width the failure names (the link is 0.5 over 5).
+  twofail Fillet 1, Fillet 2 (width 2, base 3 already fails): 2.5 fails, no preview either road.
+  enc Fillet 1: the failure names 70 mm for two fillets; 35.5: "Two 35.5 mm fillets need 71 mm",
+    no preview.  enc Chamfer 1 (width 12.5): 13 fails, no preview.
+  bracket Fillet 1 (10.7): 11.2 fails, no preview.  bracket Chamfer 1 (10): 10.5 fails, no preview.
+  flange Fillet 1 (7.5): 8 fails, no preview.
+  cap Chamfer 2 (the wall of Revolve 1 is 8 mm high): 8.5 fails, no preview.
+  Not by the rule (no failure names a width): shaft Chamfer 1 (exact to 8; at 12, 20 and 50
+    "Hole 1: could not verify the side of Revolve 1 along Line 5 on the exact input."); cap
+    Fillet 1 (exact to 12; at 20, 50 "Chamfer 1: could not verify Revolve 1 edge (Line 4 /
+    Line 5) on its input."); cap Chamfer 1 (exact to 12; at 20, 50 "The triangle model could not
+    verify the N mm chamfer."). These are not in the table.
+  The link's two steps to the side, at the worker: chamfered (root 9) base exact 19491.610; 5.5
+    after it in the same worker fails with the 5 mm sentence and sends a preview "approximate
+    19019.793 (no reason)"; fresh worker: same failure, no preview. Union (root 10) base exact
+    43598.262; 5.5 edited: preview "approximate 43126.400 (no reason)" then the failure; fresh: no
+    preview. Fillet 1 alone in both: preview 19126.400 then the failure. Both are of the class
+    at the worker and were put in the table by every route.
+
+WHAT EACH DOCUMENT SHOWED (all cells equal Open, with the repair)
+  link at 5.5: failed | 94 x 10 x 24 mm, volume 20318.584 mm3 | The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.
+  link at 6: the same with "A 6 mm fillet needs 6 mm."
+  link chamfered at 5.5: failed | 94 x 10 x 24 mm, volume 20211.932 mm3 | the 5.5 sentence
+  link in a union at 5.5: failed | 94 x 20 x 73 mm, volume 44318.584 mm3 | the 5.5 sentence
+  bracket fillet at 50: failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | ... 10.7 mm ... 50 mm
+  enclosure shell at 20: failed | 140 x 40 x 70 mm, volume 324342.392 mm3 | Up to Next meets ...
+  shaft pattern at 5: approximate | about 60 x 28 x 28 mm, about 28300 mm3 (approximate: the exact kernel could not verify this shape) |
+  twofail fillet 1 at 2.5: failed | 40 x 2 x 30 mm, volume 2360.73 mm3 | The face of Box 1 is 2 mm wide ...
+  twofail fillet 2 at 2.5: failed | 40 x 2 x 30 mm, volume 2400 mm3 | The face of Box 2 is 2 mm wide ...
+  enclosure fillet at 35.5: failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | ... Two 35.5 mm fillets need 71 mm.
+  enclosure chamfer at 13: failed | 140 x 40 x 70 mm, volume 77583.16 mm3 | ... 12.5 mm ... 13 mm chamfer
+  bracket fillet at 11.2: failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | ... 10.7 mm ... 11.2 mm
+  bracket chamfer at 10.5: failed | 100 x 65 x 50 mm, volume 96165.921 mm3 | ... 10 mm ... 10.5 mm chamfer
+  flange fillet at 8: failed | 110 x 12 x 110 mm, volume 103623.549 mm3 | ... 7.5 mm ... 8 mm
+  cap chamfer 2 at 8.5: failed | 100 x 38 x 100 mm, volume 86033.975 mm3 | The wall of Revolve 1 is 8 mm high ...
+
+RULE-OUT (16:03:50-16:08:12; the new half of the line taken out in the tree with nothing
+running, restored with git checkout, git status --short empty after; ruleout.log)
+  22 passed, 8 failed, 255.39 s. Failed: both reproduction tests and six table tests holding 10
+  cells: link at 5.5 by TypedNear, UndoBack, Redo, HeldFar, HeldRepair; link at 6 by the same
+  five; each read "approximate | about 93.989 x 10 x 24 mm, about 19000 mm3 | ". With the line in:
+  none (30 passed). Recovered, Reload, DeleteUndo, RebuildRow agree with Open even without the line.
+  The chamfered link and the link in a union agree with Open by every route with the line out
+  too: they hold the rule but no cell the repair turns. So the nested door showed no cell that
+  disagrees, for this or any reason; no second repair. Not observed: whether the nested worker
+  sent a non-final answer for Fillet 1 after its final one (not instrumented).
+
+THE STEPPED TEST, as it now reads (seen in the first run): after the final failure with [7, 8]
+  asked, three more display answers, each "kept approximate 19126.400; failure Some(...); pending
+  [7, 8]" then "pending []": the body from before the final answer (the 5.5 preview taken before
+  it) stays kept, not current, and the failure stands. With the gate taken away, the round ends
+  at "current exact 20318.584; failure Some(...); pending []; panel \"94 x 10 x 24 mm, volume
+  20318.584 mm3\"", the opened file's line.
+
+ONE HIDDEN WINDOW, the repair in (win/s2b-routes.log, win/s2c-routes.log; 16:09:42-16:10:31)
+  The link at 4 (s7-fillet.solid copy), Fillet 1 selected: "94 x 10 x 24 mm, volume 19598.262 mm3".
+  5.5 typed. At the first ready (no checking words) the panel holds no size line, only the words;
+  waited for " mm3" in the panel (the repair preview of the part before Fillet 1):
+    row "Fillet 1 (failed)"; panel "94 x 10 x 24 mm, volume 20318.584 mm3", "Mass 20.319 g",
+    "The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Type a smaller radius";
+    bar "Radius 5.5 mm. Fillet 1 failed. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Showing Mirror 1"
+  Save: bar "Saved <report folder>/win/s2b-link-5.5.solid. Fillet 1 failed. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Showing Mirror 1"; the file holds "radius": 5.5 (1 match). Quit, pgrep: gone.
+  Opened (a copy of the saved file), waited for "Showing ": bar "Opened s2c-link-5.5.solid. Fillet 1 failed. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Showing Mirror 1"
+    (taken at the first ready without that wait, s2b: the same without ". Showing Mirror 1").
+  Fillet 1 selected: row "Fillet 1 (failed)", panel "94 x 10 x 24 mm, volume 20318.584 mm3" and
+    the same words; bar "Selected Fillet 1. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Type a smaller radius"
+  6 from 4, the same way: bar typed "Radius 6 mm. Fillet 1 failed. The face of Extrude 1 is 5 mm wide beside this edge. A 6 mm fillet needs 6 mm. Showing Mirror 1";
+    saved "Saved <...>/s2b-link-6.solid. Fillet 1 failed. ... A 6 mm fillet needs 6 mm. Showing Mirror 1", file holds "radius": 6;
+    opened "Opened s2c-link-6.solid. Fillet 1 failed. ... A 6 mm fillet needs 6 mm. Showing Mirror 1";
+    selected "Selected Fillet 1. ... A 6 mm fillet needs 6 mm. Type a smaller radius"; panel 20318.584 by both.
+  So both routes say the same after their first word (Radius / Saved / Opened). Every window
+  quit by the remote client and confirmed gone by pid.
+
+RUNS (CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4, each a background task, none detached)
+  15:52:09 build of the app's tests: compiled.
+  15:58:20-16:03:28 refresh::tests::approx1: 30 passed, 303.31 s.
+  16:03:50-16:08:12 rule-out: 22 passed, 8 failed (above).
+  16:08:36 cargo build --release -p solid -p solid-remote-client: Finished.
+  16:10:36-16:49:22 app's whole crate without the three status modules (--skip health_table,
+    orders, meanings): main 1237 passed, 0 failed, 2 ignored, 72 filtered out, 2298.21 s; the
+    integration binaries 0+2+5 passed, 2 ignored.
+  16:49:57-18:07:59 the model's whole test crate: 87 binaries, 871 passed, 0 failed, 4 ignored.
+  18:08:15-18:29:40 tools/gate/demos.sh: "demos: 34 passed, 0 did not".
+  18:29:51-20:15:37 refresh::tests::health_table, orders, meanings: 72 passed, 0 failed, 6346.10 s. No test leaned on a preview taken after a final answer.

@@ -1,0 +1,19 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/port1/old/tag/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.06s
+     Running tests/port1_probe7.rs (/private/tmp/claude-501/s/283008210176/scratchpad/port1/old-target/release/build/solid-model/2ccc0d0b26cdcbab/out/port1_probe7-2ccc0d0b26cdcbab)
+
+running 1 test
+RESULT	flat-1000.solid	false	0.0011	20000.000222200004	Some("a sketch detail is smaller than the exact surface tolerance")
+RESULT	flat-200.solid	false	2.9999999999999987e-5	4000.0000062999998	Some("a sketch detail is smaller than the exact surface tolerance")
+RESULT	flat-2500.solid	false	0.004999999999999999	50000.001004000005	Some("a sketch detail is smaller than the exact surface tolerance")
+RESULT	lobes.solid	false	500.00000005	782.842712477548	Some("an outline crosses itself")
+RESULT	notch-6000.solid	false	6000.000000399999	2400.0000001199996	Some("a sketch detail is smaller than the exact surface tolerance")
+RESULT	tab-15000.solid	false	15000.000003	4800.000000700001	Some("a sketch detail is smaller than the exact surface tolerance")
+RESULT	tab-500.solid	false	500.0000000625	500.00000001749993	Some("a sketch detail is smaller than the exact surface tolerance")
+test seven ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+real 4.00
+user 1.23
+sys 0.44

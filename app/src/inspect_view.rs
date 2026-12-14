@@ -121,8 +121,8 @@ impl SectionSettings {
             SectionField::Offset => {
                 self.offset = read_value(text, Quantity::Length)
                     .map_err(|error| error.explain(text, || "Section Offset must be a number".into()))?;
-                // A receipt keeps its own three decimals; the field shows the stored number.
-                format!("Section Offset {} mm", show_number(self.offset))
+                // The receipt says the number as the field shows it (review AS, 6).
+                format!("Section Offset {} mm", crate::fields::field_number(self.offset))
             }
         })
     }
@@ -515,7 +515,7 @@ mod tests {
         assert_eq!(section.plane, Plane3::Xy);
         assert_eq!(
             section.edit(SectionField::Offset, " -2,34567 "),
-            Ok("Section Offset -2.346 mm".into())
+            Ok("Section Offset -2.34567 mm".into())
         );
         for input in ["", "NaN", "inf"] {
             assert_eq!(

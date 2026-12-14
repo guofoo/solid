@@ -1,0 +1,40 @@
+Sun Dec 13 14:37:15 PST 2026
+running 1 test
+[A open r4] start: no body; failure=None; pending={8} finalized={}; history=[]; measure="checking exact geometry: the exact body is still being built"; status="Opened link.solid"
+[A open r4]   submitted rev 1 bodies Some([8]); display queue ["rev 1 preview: "]
+[A open r4] after one Display: no body; failure=None; pending={8} finalized={}; history=[]; measure="checking exact geometry: the exact body is still being built"; status="Opened link.solid"
+[A open r4]   submitted rev 1 bodies Some([8]); display queue ["rev 1 final: 8 exact 19598.262 None"]
+[A open r4] after one Display: body current=true exact=true volume=19598.262 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="94 x 10 x 24 mm, volume 19598.262 mm3"; status="Opened link.solid"
+[A open r4] quiet: body current=true exact=true volume=19598.262 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="94 x 10 x 24 mm, volume 19598.262 mm3"; status="Opened link.solid"
+[A pick] start: body current=true exact=true volume=19598.262 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="94 x 10 x 24 mm, volume 19598.262 mm3"; status="Selected Fillet 1"
+[A pick] quiet: body current=true exact=true volume=19598.262 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="94 x 10 x 24 mm, volume 19598.262 mm3"; status="Selected Fillet 1"
+[A typed 5.5] start: body current=false exact=true volume=19598.262 reason=None; failure=None; pending={8} finalized={}; history=[]; measure="checking exact geometry: the exact body is still being built"; status="Radius 5.5 mm"
+[A typed 5.5]   submitted rev 2 bodies Some([8]); display queue ["rev 2 preview: 8 approx 19126.400 None"]
+[A typed 5.5] after one Display: body current=true exact=false volume=19126.400 reason=None; failure=None; pending={8} finalized={}; history=[]; measure="about 93.989 x 10 x 24 mm, about 19000 mm3 (checking exact geometry: the exact body is still being built)"; status="Radius 5.5 mm"
+[A typed 5.5]   submitted rev 2 bodies Some([8]); display queue ["rev 2 final: 8 Err \"The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.\""]
+[A typed 5.5] after one Display: body current=false exact=false volume=19126.400 reason=None; failure=Some("The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."); pending={8, 7} finalized={8}; history=[]; measure="checking exact geometry: the exact body is still being built"; status="Radius 5.5 mm"
+[A typed 5.5]   submitted rev 3 bodies Some([7, 8]); display queue ["rev 3 preview: 7 approx 20314.273 None, 8 approx 19126.400 None"]
+[A typed 5.5] after one Display: body current=true exact=false volume=19126.400 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="about 93.989 x 10 x 24 mm, about 19000 mm3"; status="Radius 5.5 mm"
+[A typed 5.5]   submitted rev 4 bodies Some([8]); display queue ["rev 4 final: "]
+[A typed 5.5] after one Display: body current=true exact=false volume=19126.400 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="about 93.989 x 10 x 24 mm, about 19000 mm3"; status="Radius 5.5 mm"
+[A typed 5.5] quiet: body current=true exact=false volume=19126.400 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="about 93.989 x 10 x 24 mm, about 19000 mm3"; status="Radius 5.5 mm"
+[A saved] body current=true exact=false volume=19126.400 reason=None; failure=None; pending={} finalized={8}; history=[]; measure="about 93.989 x 10 x 24 mm, about 19000 mm3"; status="Saved /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-approx1-probe-20422-0/link.solid"
+[B open r5.5] start: no body; failure=None; pending={8} finalized={}; history=[]; measure="checking exact geometry: the exact body is still being built"; status="Opened link.solid"
+[B open r5.5]   submitted rev 1 bodies Some([8]); display queue ["rev 1 preview: "]
+[B open r5.5] after one Display: no body; failure=None; pending={8} finalized={}; history=[]; measure="checking exact geometry: the exact body is still being built"; status="Opened link.solid"
+[B open r5.5]   submitted rev 1 bodies Some([8]); display queue ["rev 1 final: 8 Err \"The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm.\""]
+[B open r5.5] after one Display: no body; failure=Some("The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."); pending={} finalized={8}; history=[]; measure="The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Type a smaller radius"; status="Opened link.solid. Fillet 1 failed. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm"
+[B open r5.5] after one History: body current=true exact=true volume=20318.584 reason=None; failure=Some("The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."); pending={} finalized={8}; history=[8]; measure="94 x 10 x 24 mm, volume 20318.584 mm3"; status="Opened link.solid. Fillet 1 failed. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Showing Mirror 1"
+[B open r5.5] quiet: body current=true exact=true volume=20318.584 reason=None; failure=Some("The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."); pending={} finalized={8}; history=[8]; measure="94 x 10 x 24 mm, volume 20318.584 mm3"; status="Opened link.solid. Fillet 1 failed. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Showing Mirror 1"
+[B pick] start: body current=true exact=true volume=20318.584 reason=None; failure=Some("The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."); pending={7} finalized={8}; history=[8]; measure="94 x 10 x 24 mm, volume 20318.584 mm3"; status="Selected Fillet 1. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Type a smaller radius"
+[B pick]   submitted rev 2 bodies Some([7, 8]); display queue ["rev 2 preview: 7 approx 20314.273 None"]
+[B pick] after one Display: body current=true exact=true volume=20318.584 reason=None; failure=Some("The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."); pending={7} finalized={8}; history=[8]; measure="94 x 10 x 24 mm, volume 20318.584 mm3"; status="Selected Fillet 1. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Type a smaller radius"
+[B pick]   submitted rev 2 bodies Some([7, 8]); display queue ["rev 2 final: 7 exact 20318.584 None"]
+[B pick] after one Display: body current=true exact=true volume=20318.584 reason=None; failure=Some("The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm."); pending={7} finalized={8}; history=[8]; measure="94 x 10 x 24 mm, volume 20318.584 mm3"; status="Selected Fillet 1. The face of Extrude 1 is 5 mm wide beside this edge. A 5.5 mm fillet needs 5.5 mm. Type a smaller radius"
+test refresh::tests::approx1::probe_the_two_routes has been running for over 60 seconds
+thread 'refresh::tests::approx1::probe_the_two_routes' (190657954) panicked at app/src/tests/worker_notice.rs:42:33:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1281 filtered out; finished in 908.16s
+error: test failed, to rerun pass `-p solid --bin solid`
+Sun Dec 13 14:52:31 PST 2026
+
+[exited with code 0]

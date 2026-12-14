@@ -294,7 +294,7 @@ impl App {
         // (a failure, a decision to make) keeps the window open to say so.
         if let Closing::AfterSave(kind) | Closing::AfterCopy(kind) = std::mem::take(&mut self.closing) {
             if !written {
-                let message = self.ui.label(cx, ids!(status)).text();
+                let message = self.status_text();
                 self.status(cx, &format!("{message}. Solid did not close"));
             } else if if kind == Discard::Close { self.request_window_close(cx) } else { self.allow_close(cx, kind) } {
                 cx.quit();
@@ -309,12 +309,13 @@ impl App {
                 self.close_save_choices(cx);
                 self.acknowledge_file_save(&path, revision, version, lease);
                 let mut message = format!("Saved {}", path.display());
-                let in_hand = note.as_ref().is_some_and(|n| n.in_hand);
+                let pending = note.as_ref().is_some_and(|n| n.pending);
                 if let Some(note) = note {
                     message = note.words(self, message);
                 }
                 self.note_missing_lease(&mut message);
-                self.saved_answer(cx, &message, in_hand);
+                self.receipt(cx, &message);
+                if pending { self.keep_until_built(); }
                 self.refresh_panels(cx);
                 self.finish_close_save(cx);
                 return;

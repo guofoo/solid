@@ -7,6 +7,8 @@ use std::collections::{HashMap, HashSet};
 pub(super) struct Origins {
     pub(super) drill_stock_query: bool,
     pub current_item: Option<u64>,
+    /// The Fillets and Chamfers lowered, with the edges each finishes (`Mesh::finish_runs`).
+    pub finish_runs: Vec<crate::FinishRun>,
     /// Combine each copy of a feature repeat with the part on its own (see `recipe::feature_copies`).
     pub separate_copies: bool,
     nodes: HashMap<usize, NodeTag>,

@@ -52,6 +52,7 @@ mod mass_properties;
 mod measurement;
 use measurement::Tool;
 mod object_list;
+mod status_ground;
 mod tree_menu;
 mod feature_dimensions;
 mod parts;
@@ -129,6 +130,10 @@ pub struct App {
     #[rust]
     files: Option<working_files::Files>,
     #[rust] clean_close: bool,
+    /// The bar's status as said, whole, its receipt's length, and the width it was last fitted
+    /// to (smalls2 A, rule 2: three lines at most; `refresh::fit_status`).
+    #[rust] status_said: (String, Option<refresh::StatusPieces>),
+    #[rust] status_fitted: f64,
     #[rust] closing: Closing,
     #[rust] close_prompt: Option<close_prompt::ClosePrompt>,
     #[rust]
@@ -232,6 +237,7 @@ impl AppMain for App {
         crate::makepad_widgets::widgets_mod(vm);
         solid_viewport::script_mod(vm);
         object_list::script_mod(vm);
+        status_ground::script_mod(vm);
         tree_menu::script_mod(vm);
         layout::script_mod(vm)
     }
@@ -399,6 +405,8 @@ impl App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
+        // The bar's width is known once it is drawn, and changes with the window's.
+        if matches!(event, Event::Draw(_)) { self.refit_status(cx); self.fit_hint(cx); }
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
             self.focus_dimension_value(cx);
             self.replay_deferred_input(cx);

@@ -387,7 +387,7 @@ fn reach(cx: &mut Cx, app: &mut App, f: &Fixture, tool: Tool, stage: Stage) {
             let i = (0..mesh.edge_info.len()).find(|&i| !app.s.inputs().parts().iter().any(|p| p.part == Part::Edge(i as u32))).unwrap();
             let hit = PickedPart { body: f.other, part: Part::Edge(i as u32), point: mesh.edge_info[i].middle, normal: [0.; 3] };
             app.command(cx, Command::Part(Some(hit), false));
-            assert!(app.ui.label(cx, ids!(status)).text().starts_with("Picked: "), "Edges must take the first pick");
+            assert!(app.status_text().starts_with("Picked: "), "Edges must take the first pick");
         }
         (Stage::Refused, Tool::Fillet | Tool::Chamfer | Tool::Shell | Tool::Hole) => { app.command(cx, Command::Part(Some(bore(f)), false)); }
         (Stage::Refused, Tool::Plane) => app.accept_pointer_part(cx, bore(f), false),
@@ -395,12 +395,12 @@ fn reach(cx: &mut Cx, app: &mut App, f: &Fixture, tool: Tool, stage: Stage) {
         (Stage::Question, Tool::Mirror | Tool::Circular) => {
             app.command(cx, Command::Pick(Some(f.body), false));
             assert!(app.feature_pick_key(cx, KeyCode::ReturnKey));
-            assert!(app.s.pattern_waiting() || tool == Tool::Mirror && app.s.pending_pattern.is_some(), "{tool:?} must ask or build: {}", app.ui.label(cx, ids!(status)).text());
+            assert!(app.s.pattern_waiting() || tool == Tool::Mirror && app.s.pending_pattern.is_some(), "{tool:?} must ask or build: {}", app.status_text());
             drain(cx, app);
         }
         (Stage::Question, Tool::Revolve | Tool::RevolveCut) => {
             app.command(cx, Command::Pick(Some(f.profile), false));
-            assert!(app.s.revolve_waiting(), "{tool:?} asks for its axis: {}", app.ui.label(cx, ids!(status)).text());
+            assert!(app.s.revolve_waiting(), "{tool:?} asks for its axis: {}", app.status_text());
         }
         (Stage::Question, Tool::Plane) => {
             app.accept_pointer_part(cx, top_face(f), true);
@@ -499,8 +499,8 @@ fn every_tool_at_every_stage_left_by_every_exit_leaves_only_what_the_person_sele
                         if stage == Some(Stage::WorkerRefused) && app.s.visit.is_some() {
                             failures.push(format!("{cell}: the worker's refusal left the visit open"));
                         }
-                        if stage == Some(Stage::FirstPick) && !app.ui.label(&cx, ids!(status)).text().starts_with("Picked: ") {
-                            failures.push(format!("{cell}: a taken pick was reported as {}", app.ui.label(&cx, ids!(status)).text()));
+                        if stage == Some(Stage::FirstPick) && !app.status_text().starts_with("Picked: ") {
+                            failures.push(format!("{cell}: a taken pick was reported as {}", app.status_text()));
                         }
                         let old_rows = rows(&app.s.doc);
                         let identity = app.s.doc.identity();
@@ -585,7 +585,7 @@ fn a_build_on_the_worker_outlives_the_visit_that_asked_for_it() {
         assert_eq!(app.s.doc.items().len(), before, "{exit:?} removed something");
         drain(&mut cx, &mut app);
         let made = app.s.doc.items().last().unwrap();
-        assert!(matches!(made.kind, solid_model::Kind::Fillet { .. }), "{exit:?}: {}", app.ui.label(&cx, ids!(status)).text());
+        assert!(matches!(made.kind, solid_model::Kind::Fillet { .. }), "{exit:?}: {}", app.status_text());
         assert_eq!(app.s.inputs().rows(), [made.id]);
         assert!(app.s.visit.is_none());
     }

@@ -9,10 +9,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 You can save partway through a Linear Pattern or a change to a Fillet's edges and
 carry on where you left off. The status bar tells you what the file holds.
 
-1. Save keeps the tool, its picks, the form, open panels, the selection and the sketch.
+1. When the document already has a path, Save keeps the tool, its picks, the form, open panels, the selection and the sketch.
 2. Save enters a typed value and reports it first. For invalid text it restores and names the previous value.
 3. Cmd-S and the Save button work alike, even with the caret in a field.
-4. Save writes to the current file. If you are dragging a handle, release it and press Save again.
+4. Save writes to the current file. If you are dragging, release the mouse button and press Save again.
 5. Save names work still being made. When it finishes, the document shows a change and needs saving again.
 6. After “Saved”, the bar names any unfinished work left out of the file.
 7. A Line chain stays open. Save keeps a finished stretch of Path and reports “Path added” before “Saved”.
@@ -25,10 +25,16 @@ sketch changes after the platform update. A size typed before the first drawing 
 and a single Dimension pick still get no warning. A long receipt can end in an ellipsis
 on the third line.
 
-The v0.33 demo still expects Save to close Hole. After saving a hole you just
-drilled, press Escape once to close the tool and again to clear the selection.
+The first Save of a new document and Save As put down the tool in hand before
+asking for a filename. Keeping the tool through that choice is still open.
 
-**Sketch on Face**
+After drilling a hole and selecting its row, the Hole button does not show that
+the tool is still active. Escape closes the tool and says “Click a part or sketch
+to select it” even though the hole is already selected. A second Escape clears
+the selection.
+
+**Sketch on Face takes the face or plane clicked after its press** (decisions N-290, N-292,
+N-300, branch `facefirst1`)
 
 Press **Sketch on Face** and click a flat face or a reference plane to start drawing.
 You can still pick the face or plane first. If a click misses, try again or press Escape
@@ -55,6 +61,161 @@ Found by its review and not repaired (review AW, decision N-300): a click made w
 part is still being rebuilt after an edit is refused with "The displayed part changed while
 solving the sketch. Pick it again", though no sketch was being solved; v0.34.4 says the
 same.
+
+**Sentences on the window that are cut off, and sentences that say the wrong thing**
+(decisions N-188, N-192, N-193, N-204, N-239, branch `smalls2`)
+
+- With a part's last row selected (Hole 1), Fillet's and Chamfer's panel says "Picked: Part 1",
+  the part Return rounds, not "Picked: Hole 1" (review AN of `smalls1`). Held by
+  `fillet_and_chamfer_act_at_once_only_on_picked_edges`, whose part cells fail without it.
+- A rename's receipt is the rename alone: "Renamed to Corner holes", without the row's full
+  count (N-175 (2)), by every exit of the Name field: Return (which still added "4 of 4 holes
+  cut"; review AS, 4), Tab and a click on another row, for a Hole, a Linear and a Circular
+  Pattern. Ended by a click on another row, the rename is made and its receipt written, and the
+  click's own "Selected ..." follows at once: the bar shows only that (listed below). Held by
+  `rename_exits` and a cell of the status table's notices (`rename_hole`).
+- A repeat's receipt counts copies: "Linear Pattern 1: 2 copies of Hole 1. ... 3 of 3 holes cut"
+  with Count 3, and "5 copies" for a Circular Pattern of 6, in place of "repeated 2 times" (and
+  "1 copy of" in place of "repeated once"). The changed expectations: `patterns::tests` (eight
+  lines), `source_timing`, and `demos/v0.11.sh` (two lines).
+- A typed circle's receipt says the diameter it made, in one form wherever it is drawn:
+  "Outline added: 1 coincident with the origin, 1 diameter dimension" at the origin, "Outline
+  added: 1 diameter dimension" on a face (was "Added closed outline"); a typed slot's width is
+  said the same way. A circle drawn by two clicks makes no dimension: it says "Added closed
+  outline", or, where a click snapped, the relation it made ("Outline added: 1 coincident with
+  the origin"). Changed expectations: `demo_tests` (the typed hole), `square_tests` (the typed
+  slot), and `demos/v0.3.sh` and `demos/v0.5.sh` (a typed circle).
+- Delete of a plane says "That is all of Part 1, and what other parts build on it" only where
+  another part the deletion takes builds on Part 1 (a sketch on its face, a plane on its face);
+  two parts sketched on one plane, each on its own, are each "all of" with no such clause
+  (review AS, 5: by-hand 13's twins). Held by cells for each route, with and without the
+  dependence, and the twins.
+- The first hover's Select Other tip is its own sentence after a prompt with no full stop
+  ("... or choose X, Y or Z. The right button offers ...").
+- A projected edge clicked in a sketch is named as the sketch names it ("Selected Line 5. Press
+  Delete to remove it"), not "Selected centreline".
+- Every sentence about a field's value, accepted or refused, says the number as the field
+  shows it, by the field's own function: "Depth 19.9996 mm", not "Depth 20 mm", and "Radius
+  cannot be "-1"; it stays 12.34567", not "12.346" (review AS, 6). The same for planes,
+  patterns, finishes, a hole's place, the section offset and Revolve's and a Cut's notes; the
+  Density field shows its number so too. Held by a cell generated from the panel's own list of
+  number fields, for a row of every kind and a shape of every kind (`field_numbers`). Changed
+  expectation: `demos/v0.1.1-checks.sh` ("Radius 12.34567 mm"). Measurements, which no field
+  shows, keep three decimals.
+- A row's panel shows its sentences whole: the note under the selection grows with its lines
+  (it showed two). A tree caption longer than its row ends with an ellipsis on its one line
+  ("Linear Pattern 1 (3 of..."), where it was cut inside a word with no sign; the row's panel
+  carries the whole name and its notice. Known, listed and not repaired: a name longer than the
+  tree is wide hides its row's mark ("(failed)", "(4 of 9 holes cut)") behind its own "…", so
+  the bar's closing words can point at a mark that cannot be seen; the panel says both.
+  The status bar takes three lines at most, of everything it says (N-283). It says the receipt
+  first; then rows' notices, each whole or not at all, as many as fit in the three lines; then
+  the closing words, "There is more: select a marked row in the tree to read it", if a notice
+  was left out. The closing words are counted within the three lines. A row's notice is a
+  notice like the others when its row is the one selected: "Selected Sketch 4" is the receipt,
+  and Sketch 4's notice comes after it, whole or not at all. Where even the receipt (or a
+  prompt, a tip, a refusal) takes more than three lines, its beginning is kept and it is cut at
+  the end of the last word that fits, ending in "…": a rename of 300 words shows the first three
+  lines of "Renamed to ..." ending in "…" on the bar, and the name's field holds all of it; so
+  can a prompt in a narrow window (Fillet's tip over an edge of a body with a hundred-letter name, at
+  640 wide). The cut between notices is made between the pieces before they are joined, never at
+  a full stop of the joined text ("West wing. Inner holes beyond mounting slots" is one name;
+  review AS, 1). The fit is computed from the bar's own font: every status a test writes is
+  read at the bar's width in a window 1320 x 900 and in one 640 wide, so the status tables'
+  cells hold it; and a table (`every_kind_of_status_takes_at_most_three_lines_at_every_width`)
+  gives a receipt, a prompt, a hover's tip, a selected row with its notice, a receipt with
+  rows' notices and a worker's report, each longer than three lines, at 640, 900 and 1320.
+  The hint at the bar's right takes what the status leaves of the bar's line and is cut there
+  with "…", or is not shown where less than a word's room is left; it never takes width from
+  the status, at one line or at three (at 900 x 700 a receipt naming a long body went off the
+  window behind a long hint; review AS's second read, 2). Cells in `bar_fit` (the reviewer's
+  637 characters at 900 wide; Sketch 4 of the reversed bracket and the Linear Pattern after
+  Count 9, at 900 wide by the selection's own path; the hint at three widths; a caption of
+  forty letters ending with the drawn ellipsis; the panel sentence `seed1` brings). Nothing
+  else moves: for a status of one line the bar is as tall as the tag's, whether or not the hint
+  shows (v0.9's Measure hides it), its ink is on the tag's rows (795 to 804 at 1320 x 820, 675
+  to 684 at 900 x 700; it had moved 3 points up), and the status starts where it did; the
+  panel's note keeps at least its two lines' height and grows for a
+  third (Count had moved up 17 points). The panel's readouts keep their fixed height and scroll
+  (review E, S6): a long failure there is read by scrolling. A notice's last sentence in the
+  panel ends with its stop ("... count or plane."). The demo scripts read the status by what
+  it is (`status_text` in `demos/lib/gate.sh`, the label named `status`), not at a fixed point.
+- The view does not move when a sentence arrives (N-272). The bar keeps the height of one line
+  whatever the status says, and the view keeps its rectangle, its camera and its picks. A
+  status of two or three lines grows upward from the bar: its lines above the bar's own line
+  cover the bottom edge of the view, on the bar's opaque ground, until the next status. They
+  are paint only, and the view under them still answers: a pointer move there names what is
+  under it, and a click there picks it. Before this, a hover tip of two lines made the view 17
+  points shorter and fitted it again, so v0.20's click took the side face for the rim edge,
+  and v0.24's closing click snapped to the part. The step `v034-status-over-view` of v0.34's
+  demo holds it: one, two and three lines give the same view and the same two picks; three
+  moves under a tip give the same words; a click under it picks the edge.
+- Known, listed and not repaired: no least size of window is set. The platform offers none on
+  this machine (its macOS backend has no least size; the platform is not edited): the app
+  takes 1 x 1, where the bar is off the window.
+- After Return in Edges, a fillet that fails with a pick lost says its failure once: "Fillet 1
+  now has 2 edges, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its
+  ends. The saved pick needs a replacement. Undo takes the edit back". It said it twice, the
+  row's own failure added after the receipt that had said it (by-hand 15, N-290; part
+  `s9-lostplus4`: Edges on Fillet 1, the piece taken away, Return, added back, Return). Held by
+  `a_failed_edges_receipt_says_the_rows_failure_once`, on the whole bar. Only what the receipt
+  said is left out (N-301): the rest of the part's sentence stays, once, as on the tag: "...
+  Undo takes the edit back. Showing Mirror 1" at both Returns; with a row added after the
+  Fillet, "Every other feature of Part 1 is built" (a Mirror of its whole body) or "Fillet 1 and
+  Chamfer 1 failed. Showing Mirror 1" (a Chamfer that fails on its own), in
+  `a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence`. No row added to that part
+  waits behind the failure, so the count of what waits ("1 feature waits for Fillet 1", the
+  row named where the receipt said its failure) has no cell, except one: Edges refused on a
+  Fillet whose input did not build (Box 1 intersected with a Cylinder 1000 mm away) ends with
+  what waits: "Intersect 1 did not build, so Fillet 1 has no body to stand on ... Escape keeps
+  Fillet 1 as it was. 1 feature waits for Intersect 1", as the window says it (changed
+  expectation in `edges_stands_on_the_body_the_build_gives_the_feature`, whose part is now
+  built by the window's round of builds; review AS's fourth look, 3).
+- Known, not repaired (review AS's third read, N-301):
+  - The bar's fit goes stale: at 640 x 700, Save shows "Saved…" beside a whole hint until the
+    window is widened and narrowed again; at 900 x 700 on `s4-twofail`, Count 7 on Linear
+    Pattern 1, Plane 1 selected, the pattern selected again: its "There is more" becomes its
+    three missed copies after a resize to 1320 and back (`refit_status` fits in the width the
+    last hint left, and `fit_hint` then measures the shortened text).
+  - At 640, before Return in Edges on `s9-lostplus4`, a hover over the part and away to the
+    tree puts a notice back cut in its middle ("Fillet 1: Extrude 1 ..." in place of "There is
+    more: ..."; `part_hover` puts the text back without the notice's pieces); at 900 it comes
+    back right.
+  - At 640, Box 1 renamed to 300 words: the bar's three lines are painted over Roll Back and
+    part of the Y field, and a click there goes through the words to the field (accepted,
+    N-277).
+  - A part reopened (`near.solid`) and its failed Fillet 1 selected at once: the bar keeps
+    "beside an edge" after the panel names Line 2, until the row is selected again.
+  - A rename ended by a click on another row is made, and the bar says only "Selected Box 2"
+    (Box 1 renamed, Box 2 clicked in the tree); v0.34.4's build says the same, word for word.
+  - No smallest size is set for the window (below).
+- A fillet or chamfer that fails names the edge the narrow face is beside, as the Edges panel
+  names it, from the body the finish is made on: "... is 5 mm wide beside this edge, Extrude 1
+  edge (Line 2 / top)" where that edge was picked, and "... beside Extrude 1 edge (Line 2 /
+  top), which this fillet runs on to from the edge picked" where the fillet reached it by
+  running on round the tangent loop (the link picked on its near edge, r5.5 and r11; finding
+  6; the second failing part of `s7-threefail` the same). The engine's build error carries
+  the edge's lasting name; nothing under `vendor/` changed. The panel's "1 edge" has a line
+  under it: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the
+  edges tangent to it: 4 edges in all". The count comes with the build's answer for the row,
+  as "4 of 6 holes cut" does (the exact build reports the edges picked and the edges the
+  finish takes, `Mesh::finish_runs`), so the line is the same whether the part builds (r4) or
+  fails (r11); Chamfer the same. Held by `fillet_runs_on` (r4 builds, 19598.262 as by hand,
+  and its run of 4; r5.5 and r11 on each edge, word for word, built from a saved part) and a
+  cell in `bar_fit` on the label the window shows. "This edge" is said also where the narrow
+  face is beside another piece of the picked edge's curve, and in a finish of every edge; in
+  both the edge named and the width are the strip's own edge's, so only that phrase can differ.
+- Known (fault `approx1`): the link at r5.5 shows two things by two paths. Typed in the panel
+  from r4, it shows an approximate body of about 19000 mm3 and no failure; saved and reopened,
+  a failed fillet over 20318.584 mm3. "r5.5 fails" above is of the saved part.
+- Left: a typed angle shown as its supplement. From the second side on, the Line tool stores the
+  corner angle to the side before (89°) where 91 was typed from the horizontal (part
+  `s3-typed-angle`; also 33.69 as 213.69°, -60 as 300°). Dimension numbers that do not follow
+  line numbers: listed, not asked.
+- Left: rolled back between a Hole and its pattern, Sketch on Face on the Hole's body is not
+  refused early, because a later refusal is not certain there: the face sketch's Separate body
+  makes an Extrude that is accepted (a separate extrusion takes no stock). Extrude Cut from that
+  sketch is still refused only when it is pressed, and the sketch stays to be deleted by hand.
 
 ## v0.34.4: repairs (2026-12-13)
 

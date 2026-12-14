@@ -624,7 +624,7 @@ impl App {
     pub(super) fn show_on_curve(&mut self, cx: &mut Cx, was: bool, view: Option<usize>) {
         let Some(e) = &self.s.editor else { return };
         // Off the curve, the tool's words come back only in place of the words said for it.
-        let ours = was && self.ui.label(cx, ids!(status)).text().ends_with(ON_CURVE_KEY);
+        let ours = was && self.status_text().ends_with(ON_CURVE_KEY);
         if !e.drawing.in_progress() && !self.input_is_held() && (e.on_curve.is_some() || ours) {
             let status = self.on_curve_status(e.drawing.status());
             self.cue_status(cx, status, view);

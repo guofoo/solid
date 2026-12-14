@@ -17,7 +17,7 @@ impl Case {
         )
     }
 
-    fn pending(self) -> bool {
+    pub(super) fn pending(self) -> bool {
         self.lands() || matches!(self, Visit(_, Building))
     }
 
@@ -87,8 +87,9 @@ impl Case {
         let mut expected = s.before.replace(" delete?", "").replace(" discard?", "");
         if let Some((bad, kept)) = reset {
             expected = expected.replace(&format!("{bad:?}"), &format!("{kept:?}"));
+            let unit = if matches!(self, Form(..)) { " mm" } else { "" };
             assert!(
-                s.bar.contains(&format!("Kept {kept}. Saved <file>")),
+                s.bar.contains(&format!("Kept {kept}{unit}. Saved <file>")),
                 "{self:?} {}",
                 s.bar
             );
@@ -107,7 +108,7 @@ impl Case {
         }
         if matches!(self, Drag(_) | PointDrag) {
             assert!(s.file.is_none());
-            assert_eq!(s.bar, "Release the handle to save");
+            assert_eq!(s.bar, "Release the mouse button to save");
             return;
         }
         let bytes = s

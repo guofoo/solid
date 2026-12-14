@@ -13,7 +13,7 @@ pub(crate) struct Entry {
 }
 
 pub(crate) struct Receipt {
-    pub(crate) in_hand: bool,
+    pub(crate) pending: bool,
     before: Vec<String>,
     path: Option<String>,
     after: Option<String>,
@@ -23,7 +23,7 @@ impl Receipt {
     // Save As, close and file-conflict decisions retain their own note order.
     pub(crate) fn ordinary(note: String) -> Self {
         Self {
-            in_hand: false,
+            pending: false,
             before: vec![],
             path: None,
             after: Some(note),
@@ -115,6 +115,7 @@ impl App {
                 before.push(retained(shown));
             }
         }
+        let building = self.pending_save_name();
         let (path, after) = match note {
             Some(words)
                 if self
@@ -126,32 +127,21 @@ impl App {
                 (Some(words), None)
             }
             Some(words) => (None, Some(words)),
-            None => (None, self.omission(cx)),
+            None => (None, self.omission(cx, building.as_deref())),
+        };
+        // A build answers with its own next step. Otherwise repeat the
+        // active picker's cue, even for an empty picker with no omission.
+        let pending = building.is_some();
+        let after = if !pending && self.s.feature_pick.is_some() && !self.s.section_face_pending() {
+            Some(self.s.feature_pick_message(after.unwrap_or_default()))
+        } else {
+            after
         };
         Receipt {
-            in_hand: true,
+            pending,
             before,
             path,
             after,
-        }
-    }
-
-    // The file and modeling replies can arrive in the same Signal, with
-    // no frame between them. Keep the Save receipt beside the answer it
-    // anticipated. A new command has its own receipt and breaks the link.
-    pub(crate) fn take_built_after_save(&mut self, cx: &mut Cx) {
-        let saved = self
-            .edit_status
-            .as_ref()
-            .filter(|edit| edit.save_in_hand && self.pending_save_name().is_some())
-            .map(|edit| edit.receipt());
-        self.take_built(cx);
-        if let Some(saved) = saved {
-            if let Some(edit) = self.edit_status.as_mut().filter(|edit| !edit.save_in_hand) {
-                edit.earlier.insert(0, saved);
-                edit.save_in_hand = true;
-                self.show_edit_status(cx);
-            }
         }
     }
 
@@ -188,8 +178,8 @@ impl App {
         }))
     }
 
-    fn omission(&self, cx: &Cx) -> Option<String> {
-        if let Some(name) = self.pending_save_name() {
+    fn omission(&self, cx: &Cx, building: Option<&str>) -> Option<String> {
+        if let Some(name) = building {
             return Some(format!("{name} was still being made and is not in the file."));
         }
         let s = &self.s;
@@ -298,31 +288,51 @@ impl App {
     }
 
     fn enter_form(&mut self, cx: &mut Cx, entry: &mut Entry) {
-        let mut enter = |cx: &mut Cx, key: LiveId, label: &str, valid: &dyn Fn(&str) -> bool| {
-            let Some((_, last)) = self.s.panel_text.form.get_mut(&key) else {
-                return;
+        use Quantity::{Angle, Length};
+        let mut enter =
+            |cx: &mut Cx, key: LiveId, label: &str, unit: Option<Quantity>, valid: &dyn Fn(&str) -> bool| {
+                let Some((_, last)) = self.s.panel_text.form.get_mut(&key) else {
+                    return;
+                };
+                let input = self.ui.text_input(cx, &[key]);
+                let text = input.text();
+                if text == *last {
+                    return;
+                }
+                // Keep the expression in the form. Say its value in document
+                // units, including when the designer supplied a different unit.
+                let display = |text: &str| match unit.and_then(|q| read_value(text.trim(), q).ok()) {
+                    Some(n) => format!(
+                        "{}{}",
+                        fields::field_number(n),
+                        if matches!(unit, Some(Angle)) { "°" } else { " mm" }
+                    ),
+                    None => text.to_owned(),
+                };
+                if valid(text.trim()) {
+                    let value = if text.is_empty() {
+                        "cleared".into()
+                    } else {
+                        display(&text)
+                    };
+                    entry.words.push(format!("{label} {value}"));
+                    *last = text;
+                } else {
+                    input.set_text(cx, last);
+                    entry.words.push(kept(&display(last)));
+                }
             };
-            let input = self.ui.text_input(cx, &[key]);
-            let text = input.text();
-            if text == *last {
-                return;
-            }
-            if valid(text.trim()) {
-                entry
-                    .words
-                    .push(format!("{label} {}", if text.is_empty() { "cleared" } else { &text }));
-                *last = text;
-            } else {
-                input.set_text(cx, last);
-                entry.words.push(kept(last));
-            }
-        };
         let count = |t: &str| read_value(t, Quantity::Count).is_ok_and(|n| (2. ..=200.).contains(&n));
         let spacing = |t: &str| read_value(t, Quantity::Length).is_ok_and(|n| n.abs() >= solid_engine::SMALLEST_LENGTH);
         if let Some(p) = self.s.feature_pick {
             let label = p.tool.field().0;
             if !label.is_empty() {
-                enter(cx, live_id!(feature_pick_value), label, &|t| match p.tool {
+                let unit = match p.tool {
+                    FeaturePicker::Pattern(PatternTool::Mirror) => None,
+                    FeaturePicker::Pattern(PatternTool::Circular) => Some(Angle),
+                    _ => Some(Length),
+                };
+                enter(cx, live_id!(feature_pick_value), label, unit, &|t| match p.tool {
                     FeaturePicker::Pattern(PatternTool::Mirror) => t.is_empty() || patterns::read_plane(t).is_some(),
                     FeaturePicker::Pattern(PatternTool::Linear) => t.is_empty() || spacing(t),
                     FeaturePicker::Pattern(PatternTool::Circular) => {
@@ -332,26 +342,34 @@ impl App {
                 });
             }
             if p.tool.count().is_some() {
-                enter(cx, live_id!(feature_pick_count), "Count", &count);
+                enter(cx, live_id!(feature_pick_count), "Count", None, &count);
             }
         } else if self.s.editor.is_some() && self.ui.view(cx, ids!(sketch_pattern_fields)).visible() {
-            enter(cx, live_id!(copy_count), "Count", &count);
+            enter(cx, live_id!(copy_count), "Count", None, &count);
             if self.ui.view(cx, ids!(copy_row_fields)).visible() {
-                enter(cx, live_id!(copy_spacing), "Spacing", &spacing);
-                enter(cx, live_id!(copy_direction), "Direction", &|t| {
+                enter(cx, live_id!(copy_spacing), "Spacing", Some(Length), &spacing);
+                enter(cx, live_id!(copy_direction), "Direction", None, &|t| {
                     matches!(t.to_ascii_lowercase().as_str(), "x" | "y" | "line")
                 });
                 if self.ui.view(cx, ids!(copy_grid_fields)).visible() {
-                    enter(cx, live_id!(copy_second_count), "Second Count", &count);
-                    enter(cx, live_id!(copy_second_spacing), "Second Spacing", &spacing);
+                    enter(cx, live_id!(copy_second_count), "Second Count", None, &count);
+                    enter(
+                        cx,
+                        live_id!(copy_second_spacing),
+                        "Second Spacing",
+                        Some(Length),
+                        &spacing,
+                    );
                 }
             }
         } else if let Some(session) = self.s.editor.as_ref().and_then(|e| e.pick_session.as_ref()) {
             match session.command() {
-                PickCommand::Fillet => enter(cx, live_id!(sketch_size), "Radius", &|t| {
+                PickCommand::Fillet => enter(cx, live_id!(sketch_size), "Radius", Some(Length), &|t| {
                     read_value(t, Quantity::Length).is_ok_and(|n| n > 0.)
                 }),
-                PickCommand::Copy(CopyTool::Offset) => enter(cx, live_id!(sketch_size), "Offset", &spacing),
+                PickCommand::Copy(CopyTool::Offset) => {
+                    enter(cx, live_id!(sketch_size), "Offset", Some(Length), &spacing)
+                }
                 _ => {}
             }
         }

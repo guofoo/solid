@@ -353,6 +353,9 @@ pub struct Mesh {
     pub(crate) makers: Option<std::sync::Arc<edge_match::Makers>>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
+    /// Of each display edge, the tangent run a finish picked on it covers, by its first
+    /// display edge (smalls2 B); empty for a body built from triangles.
+    pub(crate) tangent_runs: Vec<u32>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
     /// B-rep centroid and number of incident topological edges, in face order.
     pub(crate) face_boundaries: Vec<FaceBoundary>,
@@ -375,6 +378,9 @@ pub struct Mesh {
     pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<extrusion_end::NextSurface>]>>,
     pub hole_row: Option<BuiltHoleRow>,
     pub hole_counts: Vec<HoleCount>,
+    /// Each Fillet and Chamfer of this body that lists its edges: how many were picked and how
+    /// many edges it rounds or bevels, run on round the tangent chains (smalls2 B, item 8).
+    pub finish_runs: Vec<FinishRun>,
     pub combination: Option<CombinationReport>,
     /// The entries of Hole rows in this body's history that were left out because they have
     /// nothing to cut (`hole_copies`), with their words.
@@ -419,6 +425,16 @@ pub struct Mesh {
     pub(crate) fitted: digits::Fitted,
 }
 
+/// A Fillet's or a Chamfer's edges as its exact build took them: the edges picked, and every
+/// edge it finishes, the picked ones and those tangent to them (`Mesh::finish_runs`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FinishRun {
+    /// The feature's row.
+    pub owner: u64,
+    pub picked: usize,
+    pub edges: usize,
+}
+
 /// Why a solid could not be built, including the subject when the builder knows it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BuildError {
@@ -427,9 +443,21 @@ pub struct BuildError {
     pub hole_failure: Option<Box<(HoleCount, Vec<LeftOutCopy>)>>,
     feature: Option<ErrorFeature>,
     kind: BuildErrorKind,
+    /// A fillet's or a chamfer's face too narrow for it: the edge it is beside (smalls2 B).
+    beside: Option<Box<BesideEdge>>,
     /// Where a stored edge's name is refused, how it was lost, decided where the match is
     /// (N-259): gone, changed its ends, or split with its pieces; none for any other failure.
     pub(crate) lost: Option<LostAs>,
+}
+
+/// The edge a face too narrow for a fillet or a chamfer is beside, by its lasting name, and
+/// the words of the message that stand for it until the model names it ([`BuildError::name_beside`]).
+#[derive(Clone, Debug, PartialEq)]
+struct BesideEdge {
+    name: PickName,
+    said: String,
+    picked: bool,
+    tool: &'static str,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -459,7 +487,29 @@ enum BuildErrorKind {
 
 impl BuildError {
     pub fn new(message: impl Into<String>) -> Self {
-        Self { message: message.into(), feature: None, hole_failure: None, kind: BuildErrorKind::General, lost: None }
+        Self { message: message.into(), feature: None, hole_failure: None, kind: BuildErrorKind::General, beside: None, lost: None }
+    }
+
+    /// The lasting name of the edge a face too narrow for a fillet or a chamfer is beside: the
+    /// model words it from the body the finish is made on, as the Edges panel words a pick.
+    pub fn beside_edge(&self) -> Option<&PickName> {
+        self.beside.as_deref().map(|b| &b.name)
+    }
+
+    /// The message with the edge the narrow face is beside named in these words ("the edge
+    /// between ... and ..."): "this edge, the edge between ...", or "the edge between ..., which
+    /// this fillet runs on to from the edge picked". Words already given are not given again.
+    pub fn name_beside(&mut self, words: &str) {
+        let Some(beside) = self.beside.take() else { return };
+        let words = words.trim().trim_end_matches('.');
+        let named = if beside.picked {
+            format!(" beside this edge, {words}.")
+        } else {
+            format!(" beside {words}, which this {} runs on to from the edge picked.", beside.tool)
+        };
+        if let Some(at) = self.message.rfind(&beside.said) {
+            self.message.replace_range(at..at + beside.said.len(), &named);
+        }
     }
 
     pub fn about_feature(feature: &str, reason: impl std::fmt::Display) -> Self {

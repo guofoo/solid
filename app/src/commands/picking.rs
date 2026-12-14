@@ -200,12 +200,15 @@ impl App {
         }
         // A feature's row stands for its part: Return takes every edge of the part, and the
         // pick is the part's heading, named as the part ("Picked: Part 1", review AJ F3), not
-        // as the part's last row.
+        // as the part's last row. The part's last row itself is the part too (review AN: with
+        // Hole 1 selected the panel said "Picked: Hole 1" where Return rounds all of Part 1).
         if matches!(tool, FeaturePicker::Finish(Finish::Fillet | Finish::Chamfer)) && self.s.rollback.is_none() {
             if let [row] = self.s.inputs().rows()[..] {
-                if let Some(root) = crate::combine::root_of(&self.s.doc, row).filter(|r| r.id != row && r.is_body()).map(|r| r.id) {
+                if let Some(root) = crate::combine::root_of(&self.s.doc, row).filter(|r| r.is_body()).map(|r| r.id) {
                     self.s.set_tool_rows(vec![root]);
-                    if self.s.doc.part_name(root).is_some() { self.s.take_tool_row(Some(root), true, true); }
+                    // Taken as the heading once: a second additive pick of a heading lets it go.
+                    let heading = self.s.inputs().heading_ids().contains(&root);
+                    if self.s.doc.part_name(root).is_some() && !heading { self.s.take_tool_row(Some(root), true, true); }
                 }
             }
         }
@@ -334,7 +337,7 @@ impl App {
                         self.s.feature_pick = pick;
                         self.document_changed(cx);
                     } else if self.s.revolve_waiting() || staged {
-                        self.status(cx, &format!("{}. {}", self.s.picked_status(), self.ui.label(cx, ids!(status)).text()));
+                        self.status(cx, &format!("{}. {}", self.s.picked_status(), self.status_text()));
                     }
                 }
             }
