@@ -202,3 +202,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   model's whole crate to run (neither round ran it, N-130).
 - **Running (five):** `port2`, review BE of `loftnames1`, review BD's second read
   (Codex); `editwait1`, review BF's second read of `barfit3` (Opus).
+
+## State at 07:05 by the clock: review BE of `loftnames1` not clean (N-334); its second round started
+
+- `review-be-loftnames1.md` with `review-be-evidence/`: two findings. A side takes
+  another line's name when the first section's outline is not stored bottom-first
+  (redrawing Line 1 moves a Fillet and a Sketch on Face to another side in silence);
+  a saved side name is dropped when the file is read (`old_loft`), so a finish
+  reopens on the opposite edge after the Loft is moved.
+- `loftnames1-round2-message.md`: sent to the same Opus engineer, `.worktrees/reviewB`.
+- **Running (five):** `port2`, review BD's second read of `finishtie1` (Codex);
+  `editwait1`, review BF's second read of `barfit3`, `loftnames1` round 2 (Opus).
