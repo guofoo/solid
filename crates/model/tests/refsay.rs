@@ -30,6 +30,19 @@
 //! - end face without a name: the piece's end at the Loft's side, the Loft moved 12 inward, the
 //!   edge runs from end to end, 45 to 100 mm (review AL's fifth read, `loft-start`).
 //!
+//! `loftnames1`, stage 1: the same end at the other faces of a tool whose sides carry no name,
+//! or carry one where a Loft's do not, by how the engine lowers the tool (`exact/recipe.rs`),
+//! each moved 12 inward so the edge runs from end to end, 100 mm:
+//! - a Sweep of the 10 x 10 square along a straight path (an Extrude tagged as the Sweep: its
+//!   sides are named);
+//! - the same square along a path straight through the block and bent above it, a quarter turn
+//!   of radius 10 (the triangles: no face of the part has a name);
+//! - a Loft of three equal squares (the triangles);
+//! - a Loft of two rectangles 10 x 12 and 10 x 8, tapered in depth only, its walls at x 5
+//!   upright (the kernel's loft: caps named, sides not);
+//! - a Loft of two circles, r 6 at z -5 and r 4.5 at z 25, a cone that meets the top at r 4.75
+//!   (the kernel's loft: caps named, side not).
+//!
 //! In each cell: what is built, against a figure worked by hand (the part's volume, then what
 //! the row built: the volume a Fillet, a Chamfer, a Hole or a pattern takes away and where its
 //! bores stand, or the volume of the 3 mm extrusion of a sketch whose 12 mm wide rectangle is
@@ -80,9 +93,13 @@ impl Kind {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Change { Longer, Shorter, SplitWhole, SplitPiece, Merged, Gone, Loft }
+enum Change { Longer, Shorter, SplitWhole, SplitPiece, Merged, Gone, Loft, SweepStraight, SweepBent, LoftThree, LoftTaper, LoftCone }
 
-const CHANGES: [Change; 7] = [Change::Longer, Change::Shorter, Change::SplitWhole, Change::SplitPiece, Change::Merged, Change::Gone, Change::Loft];
+const CHANGES: [Change; 12] = [Change::Longer, Change::Shorter, Change::SplitWhole, Change::SplitPiece, Change::Merged, Change::Gone, Change::Loft,
+    Change::SweepStraight, Change::SweepBent, Change::LoftThree, Change::LoftTaper, Change::LoftCone];
+
+/// The cone's radius at height z (`Change::LoftCone`): 6 at z -5, 4.5 at z 25.
+fn cone_r(z: f64) -> f64 { 6. - (z + 5.) / 20. }
 
 impl Change {
     fn label(self) -> &'static str {
@@ -90,6 +107,11 @@ impl Change {
             Self::Longer => "longer", Self::Shorter => "shorter", Self::SplitWhole => "split, picked whole",
             Self::SplitPiece => "split, a piece cut again", Self::Merged => "merged again", Self::Gone => "gone",
             Self::Loft => "end face without a name",
+            Self::SweepStraight => "end at a straight Sweep's side, moved",
+            Self::SweepBent => "end at a bent Sweep's side, moved",
+            Self::LoftThree => "end at a three-section Loft's side, moved",
+            Self::LoftTaper => "end at a tapered Loft's side, moved",
+            Self::LoftCone => "end at a conical Loft's side, moved",
         }
     }
     /// Sketch 2's circles as made (none for the Loft).
@@ -98,6 +120,7 @@ impl Change {
             Self::SplitWhole => vec![[10., 0.]],
             Self::Merged => vec![[0., -20.], [30., -20.]],
             Self::Loft => vec![],
+            _ if self.tool() => vec![],
             _ => vec![[0., -20.]],
         }
     }
@@ -106,6 +129,7 @@ impl Change {
         match self {
             Self::SplitWhole => (-50., 50.),
             Self::Merged => (5., 25.),
+            Self::LoftCone => (cone_r(20.), 50.),
             _ => (5., 50.),
         }
     }
@@ -121,7 +145,13 @@ impl Change {
             Self::SplitPiece => (b - 250. * PI, b - 500. * PI),
             Self::Merged => (b - 500. * PI, b - 750. * PI),
             Self::Gone => (b - 250. * PI, b - 250. * PI),
-            Self::Loft => (b - 1000., b - 2000.),
+            Self::Loft | Self::SweepStraight | Self::SweepBent | Self::LoftThree | Self::LoftTaper => (b - 1000., b - 2000.),
+            // Half a frustum of the cone between z 0 and 20, then a whole one.
+            Self::LoftCone => {
+                let (a, c) = (cone_r(0.), cone_r(20.));
+                let half = PI / 6. * 20. * (a * a + a * c + c * c);
+                (b - half, b - 2. * half)
+            }
         }
     }
     /// The length of the edge the reference stands on after the change, where a row follows
@@ -136,19 +166,24 @@ impl Change {
             Self::Merged => (2, 1),
             Self::Shorter => (1, 2),
             Self::Loft => (0, 0),
+            _ if self.tool() => (0, 0),
             Self::Longer => (1, 0),
             _ => (1, 1),
         }
     }
     fn followed(self) -> Option<f64> {
         match self {
-            Self::Longer | Self::Loft => Some(100.),
+            Self::Longer | Self::Loft | Self::SweepStraight | Self::SweepBent | Self::LoftThree | Self::LoftTaper | Self::LoftCone => Some(100.),
             Self::Shorter => Some(40.),
             Self::SplitWhole => Some(55.),
             Self::Merged => Some(45.),
             Self::SplitPiece | Self::Gone => None,
         }
     }
+    /// A change of `loftnames1`: the tool is a Sweep or a Loft, moved 12 inward.
+    fn tool(self) -> bool { matches!(self, Self::SweepStraight | Self::SweepBent | Self::LoftThree | Self::LoftTaper | Self::LoftCone) }
+    /// How many ends of the piece as made, and of the edge followed after, are at the cone.
+    fn cones_at_ends(self) -> (usize, usize) { if self == Self::LoftCone { (1, 0) } else { (0, 0) } }
 }
 
 fn geometry(d: &Document, s: ItemId) -> solid_engine::SketchGeometry { d.sketch_geometry(s).unwrap() }
@@ -189,8 +224,10 @@ struct Cell { d: Document, s1: ItemId, s2: ItemId, tool: ItemId, row: ItemId, ro
 
 fn build(d: &Document, id: ItemId) -> Arc<Mesh> { MeshEngine::new().build(&d.tagged_solid_of(id).unwrap()).unwrap() }
 
-/// The part of `change` with the reference of `kind` on its piece.
-fn made(kind: Kind, change: Change) -> Cell {
+/// The part of `change` with the reference of `kind` on its piece, or why a designer could not
+/// make it (a part of triangles has no names: an edge pick is stored as its point alone, as the
+/// window stores it, and what needs a name to be made is refused here as the command refuses it).
+fn made(kind: Kind, change: Change) -> Result<Cell, String> {
     let mut d = Document::new();
     let s1 = d.add_sketch(Plane::Xy);
     d.sketch_add(s1, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
@@ -201,6 +238,44 @@ fn made(kind: Kind, change: Change) -> Cell {
         let b = d.add_sketch_placed(Plane::Xy, [0., 0., 25.], [0.; 3]).unwrap();
         d.sketch_add(b, Outline::Rect { center: [0., -20.], size: [10., 10.] }).unwrap();
         (a, d.loft(&[a, b]).unwrap())
+    } else if change.tool() {
+        let section = |d: &mut Document, z: f64, o: Outline| {
+            let s = d.add_sketch_placed(Plane::Xy, [0., 0., z], [0.; 3]).unwrap();
+            d.sketch_add(s, o).unwrap();
+            s
+        };
+        let square = || Outline::Rect { center: [0., -20.], size: [10., 10.] };
+        match change {
+            Change::SweepStraight | Change::SweepBent => {
+                let a = section(&mut d, -5., square());
+                // The path on the YZ plane through the square's centre: up 30 along z, then (bent)
+                // a quarter turn of radius 10 toward -y above the block.
+                let (u, v, _) = solid_engine::plane_axes(Plane::Yz);
+                let p = d.add_sketch_placed(Plane::Yz, [0., -20., -5.], [0.; 3]).unwrap();
+                let at = |q: [f64; 3]| [q[0] * u[0] + q[1] * u[1] + q[2] * u[2], q[0] * v[0] + q[1] * v[1] + q[2] * v[2]];
+                let mut path = vec![Segment::Line { to: at([0., 0., 30.]) }];
+                if change == Change::SweepBent {
+                    let s = std::f64::consts::FRAC_1_SQRT_2;
+                    path.push(Segment::Arc { through: at([0., -10. + 10. * s, 30. + 10. * s]), to: at([0., -10., 40.]) });
+                }
+                d.sketch_add_path(p, [0.; 2], &path, &[]).unwrap();
+                (a, d.sweep(a, p).unwrap())
+            }
+            Change::LoftThree => {
+                let s: Vec<ItemId> = [-5., 10., 25.].into_iter().map(|z| section(&mut d, z, square())).collect();
+                (s[0], d.loft(&s).unwrap())
+            }
+            Change::LoftTaper => {
+                let a = section(&mut d, -5., Outline::Rect { center: [0., -20.], size: [10., 12.] });
+                let b = section(&mut d, 25., Outline::Rect { center: [0., -20.], size: [10., 8.] });
+                (a, d.loft(&[a, b]).unwrap())
+            }
+            _ => {
+                let a = section(&mut d, -5., Outline::Circle { center: [0., -20.], radius: cone_r(-5.) });
+                let b = section(&mut d, 25., Outline::Circle { center: [0., -20.], radius: cone_r(25.) });
+                (a, d.loft(&[a, b]).unwrap())
+            }
+        }
     } else {
         let s2 = d.add_sketch(Plane::Xy);
         for c in change.circles() { d.sketch_add(s2, Outline::Circle { center: c, radius: 5. }).unwrap(); }
@@ -214,20 +289,20 @@ fn made(kind: Kind, change: Change) -> Cell {
     let drill = FacePick { point: [-30., -8., 20.], normal: [0., 0., 1.] };
     let (row, root) = match kind {
         Kind::Fillet | Kind::Chamfer => {
-            let name = part.edge_name(edge).unwrap();
+            let name = part.edge_name(edge);
             let f = if kind == Kind::Fillet { d.fillet(cut, 1., vec![at]) } else { d.chamfer(cut, 1., vec![at]) }.unwrap();
-            d.set_pick_names(f, vec![Some(name)]);
+            d.set_pick_names(f, vec![name]);
             (f, f)
         }
         Kind::HoleEdges => {
             // 12 mm from the piece, 20 from the block's left top edge (x -50): at (-30, -8).
-            let face = part.face_name(part.face_at(drill.point, drill.normal).unwrap() as usize).unwrap().clone();
-            let p = HolePlacement::new(&part, solid_engine::placement_matrix([0.; 3], [0.; 3]), drill, Some(&face)).unwrap();
+            let face = part.face_name(part.face_at(drill.point, drill.normal).unwrap() as usize).cloned();
+            let p = HolePlacement::new(&part, solid_engine::placement_matrix([0.; 3], [0.; 3]), drill, face.as_ref()).ok_or("no hole placement on the face")?;
             let left = [-50., 0., 20.];
-            let a = p.edge_at(edge, at).unwrap();
-            let b = p.edge_at(part.edge_at(left).unwrap() as usize, left).unwrap();
-            let (_, names) = p.from_edges(&[a, b]).unwrap();
-            let (at, names) = p.at_edge_distances(&names, [12., 20.]).unwrap();
+            let a = p.edge_at(edge, at).map_err(|e| e.message)?;
+            let b = p.edge_at(part.edge_at(left).unwrap() as usize, left).map_err(|e| e.message)?;
+            let (_, names) = p.from_edges(&[a, b]).map_err(|e| e.message)?;
+            let (at, names) = p.at_edge_distances(&names, [12., 20.]).map_err(|e| e.message)?;
             let h = d.hole(cut, 4., None, at).unwrap();
             d.set_pick_names(h, names);
             (h, h)
@@ -237,11 +312,11 @@ fn made(kind: Kind, change: Change) -> Cell {
             let body = build(&d, seed);
             let edge = body.edge_at(at).unwrap() as usize;
             let p = if kind == Kind::PatternEdge {
-                d.pattern_on_edge(seed, 8., 3, body.straight_edge_name(edge).unwrap())
+                d.pattern_on_edge(seed, 8., 3, body.straight_edge_name(edge)?)
             } else {
                 // The whole body, turned 90 degrees about the edge's line: a copy that stands
                 // on the block's top along the edge, touching it, so where it stands is the axis.
-                let p = d.pattern_about_pick(seed, 90., 2, body.edge_name(edge).unwrap()).unwrap();
+                let p = d.pattern_about_pick(seed, 90., 2, body.edge_name(edge).ok_or("the edge has no name to take an axis from")?).unwrap();
                 assert!(d.set_whole_body(p, true));
                 Some(p)
             }.unwrap();
@@ -250,7 +325,7 @@ fn made(kind: Kind, change: Change) -> Cell {
         Kind::FaceSketch | Kind::PlaneSketch => {
             let sk = if kind == Kind::FaceSketch {
                 let face = part.face_at([0., 10., 20.], [0., 0., 1.]).unwrap() as usize;
-                let (name, grid, plane) = part.sketch_support(face).unwrap();
+                let (name, grid, plane) = part.sketch_support(face).ok_or("the top face offers no sketch support")?;
                 let frame = part.resolve_sketch_plane(&name, &grid, plane).unwrap();
                 let id = d.add_sketch(plane);
                 d.attach_sketch(id, cut, name, grid, plane, (frame.position, frame.rotation)).unwrap();
@@ -268,14 +343,14 @@ fn made(kind: Kind, change: Change) -> Cell {
             let e = edges.iter().find(|e| e.unique && e.name.faces.len() == 2 && e.name.faces.iter().any(|f| f.role == "top")
                 && matches!(e.curve, Some(ProjectedCurve::Line { a, b }) if (a[1] + 20.).abs() < 1e-5 && (b[1] + 20.).abs() < 1e-5
                     && (a[0].min(b[0]) - from).abs() < 1e-5 && (a[0].max(b[0]) - to).abs() < 1e-5))
-                .unwrap_or_else(|| panic!("no piece of the top front edge from {from} to {to}")).clone();
+                .ok_or_else(|| format!("no named piece of the top front edge from {from} to {to} to convert"))?.clone();
             let line = d.edit_on_part(sk, None, |d| d.convert_edges(sk, &[e], true)).unwrap()[0];
             d.edit_on_part(sk, None, |d| d.sketch_constrain_many(sk, &[Constraint::Equal(1, line), Constraint::Length(2, 12.)])).unwrap();
             let x = d.extrude(sk, 3.).unwrap();
             (sk, x)
         }
     };
-    Cell { d, s1, s2, tool, row, root, cut }
+    Ok(Cell { d, s1, s2, tool, row, root, cut })
 }
 
 /// The change, made on the cell's document.
@@ -289,6 +364,7 @@ fn change(c: &mut Cell, change: Change) {
         Change::Merged => { let p = centre(d, c.s2, [30., -20.]); d.sketch_move_point(c.s2, p, [30., 0.]).unwrap(); }
         Change::Gone => redraw_front(d, c.s1),
         Change::Loft => d.set_position(c.tool, [0., 12., 0.]),
+        _ => d.set_position(c.tool, [0., 12., 0.]),
     }
 }
 
@@ -313,7 +389,8 @@ fn built_of(kind: Kind, d: &Document, cut: ItemId, root: ItemId) -> Built {
     // Where the Circular Pattern's body stands: its bounding box, which the circles do not
     // change and the axis does.
     let centre = mesh.as_ref().filter(|_| kind == Kind::PatternAxis).map(|m| {
-        let at = |p: [f32; 3]| p.map(|v| format!("{:.3}", f64::from(v) + 0.)).join(", ");
+        // A coordinate within half a thousandth of zero is "0.000", whichever its sign.
+        let at = |p: [f32; 3]| p.map(|v| { let f = format!("{:.3}", f64::from(v) + 0.); if f == "-0.000" { "0.000".into() } else { f } }).join(", ");
         format!("box ({})..({})", at(m.min), at(m.max))
     });
     let mut bores: Vec<String> = mesh.iter().flat_map(|m| (0..m.edge_info.len()).filter_map(|i| m.round_edge(i))
@@ -367,6 +444,21 @@ fn end_at_circle(chamfer: bool) -> f64 {
     (0..=n).map(|k| f(k as f64 * h) * if k == 0 || k == n { 1. } else if k % 2 == 1 { 4. } else { 2. }).sum::<f64>() * h / 3.
 }
 
+/// The same past an end of its edge at the cone of `Change::LoftCone`, whose edge ends at
+/// x = r(20) on the front line (the cone's axis is on it): at u mm from the front and w below the
+/// top, the wall stands at sqrt(r(20 - w)^2 - u^2), so the section's piece there runs
+/// r(20) - sqrt(r(20 - w)^2 - u^2) mm further (less where the wall leans out). Simpson's rule in
+/// u and in w (from 0 to the depth at u).
+fn end_at_cone(chamfer: bool) -> f64 {
+    let simpson = |n: usize, a: f64, b: f64, f: &dyn Fn(f64) -> f64| {
+        let h = (b - a) / n as f64;
+        (0..=n).map(|k| f(a + k as f64 * h) * if k == 0 || k == n { 1. } else if k % 2 == 1 { 4. } else { 2. }).sum::<f64>() * h / 3.
+    };
+    let depth = |u: f64| if chamfer { 1. - u } else { 1. - (1. - (1. - u).powi(2)).sqrt() };
+    let top = cone_r(20.);
+    simpson(400, 0., 1., &|u| simpson(400, 0., depth(u), &|w| top - (cone_r(20. - w).powi(2) - u * u).sqrt()))
+}
+
 /// What the row builds, by hand. `length`: the edge it follows (none where none can be
 /// followed); `circles`: how many of that edge's ends are at a circle's wall; `part`: the
 /// part's volume by hand; `refused`: the row has failed, so it builds nothing of its own (a
@@ -379,8 +471,8 @@ fn end_at_circle(chamfer: bool) -> f64 {
 /// - the Circular Pattern: the part with its seed hole, and a copy of it turned about the
 ///   edge's line, which only touches it: twice the part less the hole;
 /// - the sketch's extrusion, 12 x 3 on the line, 36 a mm.
-fn by_hand(kind: Kind, length: Option<f64>, circles: usize, part: f64, refused: bool) -> Option<f64> {
-    let ends = |chamfer| circles as f64 * end_at_circle(chamfer);
+fn by_hand(kind: Kind, length: Option<f64>, (circles, cones): (usize, usize), part: f64, refused: bool) -> Option<f64> {
+    let ends = |chamfer| circles as f64 * end_at_circle(chamfer) + cones as f64 * end_at_cone(chamfer);
     match kind {
         Kind::Fillet | Kind::Chamfer | Kind::HoleEdges if refused => Some(0.),
         Kind::PatternEdge if refused => Some(80. * PI),
@@ -397,6 +489,24 @@ fn by_hand(kind: Kind, length: Option<f64>, circles: usize, part: f64, refused: 
 
 fn shown(v: Option<f64>) -> String { v.map_or("none".into(), |v| format!("{v:.3}")) }
 
+/// The figures of `loftnames1`'s cells that differ from the hand figure today, each recorded on
+/// its line (cell, which figure, why it is thought to differ): the day one meets its hand figure,
+/// the table fails until this list is changed. Each is a finding, not a promise. A cell is the
+/// line's name or its end (the change, in every kind's cell).
+const DIFFERS: [(&str, &str, &str); 6] = [
+    // A part of triangles: the round is facets (N-088), a little more than the true round.
+    ("a Fillet's pick | end at a bent Sweep's side, moved", "row as made", "the round of a part of triangles is facets"),
+    ("a Fillet's pick | end at a bent Sweep's side, moved", "row after", "the round of a part of triangles is facets"),
+    ("a Fillet's pick | end at a three-section Loft's side, moved", "row as made", "the round of a part of triangles is facets"),
+    ("a Fillet's pick | end at a three-section Loft's side, moved", "row after", "the round of a part of triangles is facets"),
+    // Not looked into in `loftnames1` (stage 1 changes nothing that ships): the bevel that ends
+    // at the conical Loft's wall takes 1.1 mm3 less than the hand figure; the round's matches.
+    ("a Chamfer's pick | end at a conical Loft's side, moved", "row as made", "not known: the bevel ending at the cone"),
+    // The kernel's volume of the whole cone, 1.1e-3 mm3 over the hand figure (7e-7 of it), in
+    // every kind's cell.
+    ("end at a conical Loft's side, moved", "part after", "the kernel's volume of the cone"),
+];
+
 /// The table, as built on this branch: `tests/refsay/cells.txt`.
 const TABLE: &str = include_str!("refsay/cells.txt");
 
@@ -406,31 +516,40 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
     let mut lines = vec![];
     let mut faults = vec![];
     let mut marks = std::collections::BTreeMap::<&str, usize>::new();
+    let mut seen: Vec<(&str, &str)> = vec![];
     for (kind, _) in KINDS {
         for ch in CHANGES {
             let name = format!("{} | {}", kind.label(), ch.label());
-            let mut c = made(kind, ch);
+            let mut c = match made(kind, ch) {
+                Ok(c) => c,
+                Err(why) => { *marks.entry("not made").or_default() += 1; lines.push(format!("{name} | not made: {why}")); continue; }
+            };
             let before = built(kind, &c);
             change(&mut c, ch);
             let after = built(kind, &c);
             let (hand_before, hand_after) = ch.part();
+            let mut differs = vec![];
+            let mut fault = |what: &str, text: String, faults: &mut Vec<String>| match DIFFERS.iter().find(|k| name.ends_with(k.0) && k.1 == what) {
+                Some(k) => { seen.push((k.0, k.1)); differs.push(format!("{text} ({})", k.2)); }
+                None => faults.push(format!("{name}: {text}")),
+            };
             for (when, b, h) in [("as made", &before, hand_before), ("after", &after, hand_after)] {
-                if (b.part - h).abs() > 1e-3 { faults.push(format!("{name}: the part {when} is {}, by hand {h}", b.part)); }
+                if (b.part - h).abs() > 1e-3 { fault(&format!("part {when}"), format!("the part {when} is {:.4}, by hand {h:.4}", b.part), &mut faults); }
             }
             if !before.failing.is_empty() || !before.says.is_empty() { faults.push(format!("{name}: as made it says {:?} {:?}", before.failing, before.says)); }
             let (from, to) = ch.piece();
-            let value_hand = |b: &Built, length: Option<f64>, circles: usize, part: f64| {
+            let value_hand = |b: &Built, length: Option<f64>, circles: (usize, usize), part: f64| {
                 let refused = b.failing.iter().any(|f| f.starts_with(&format!("{}:", c.d.item(c.row).unwrap().name))
                     || f.starts_with(&format!("{}:", c.d.item(c.root).unwrap().name)));
                 by_hand(kind, length, circles, part, refused)
             };
-            let hb = value_hand(&before, Some(to - from), ch.circles_at_ends().0, hand_before);
-            let ha = value_hand(&after, ch.followed(), ch.circles_at_ends().1, hand_after);
+            let hb = value_hand(&before, Some(to - from), (ch.circles_at_ends().0, ch.cones_at_ends().0), hand_before);
+            let ha = value_hand(&after, ch.followed(), (ch.circles_at_ends().1, ch.cones_at_ends().1), hand_after);
             for (when, v, h) in [("as made", before.value, hb), ("after", after.value, ha)] {
                 match (v, h) {
                     (Some(v), Some(h)) if (v - h).abs() <= 1e-3 => {}
                     (None, None) => {}
-                    _ => faults.push(format!("{name}: the row {when} builds {}, by hand {}", shown(v), shown(h))),
+                    _ => fault(&format!("row {when}"), format!("the row {when} builds {}, by hand {}", shown(v), shown(h)), &mut faults),
                 }
             }
             // The number the reference drives: what a Fillet, a Chamfer or a sketch's extrusion
@@ -447,7 +566,8 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
             *marks.entry(mark).or_default() += 1;
             let said: Vec<String> = after.failing.iter().chain(&after.says).cloned().collect();
             let place = |b: &Built| b.centre.clone().unwrap_or_else(|| b.bores.join(" "));
-            lines.push(format!("{name} | part {:.3} -> {:.3} | row {} -> {} (by hand {}) | at {} -> {} | {} | {mark}",
+            let differs = if differs.is_empty() { String::new() } else { format!(" | differs from the hand figure: {}", differs.join("; ")) };
+            lines.push(format!("{name} | part {:.3} -> {:.3} | row {} -> {} (by hand {}) | at {} -> {} | {} | {mark}{differs}",
                 before.part, after.part, shown(before.value), shown(after.value), shown(ha),
                 place(&before), place(&after), if said.is_empty() { "nothing said".into() } else { said.join(" ; ") }));
         }
@@ -489,6 +609,7 @@ fn every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_
             if file == "driven-0" { "Sketch 2's opening moved inward" } else { "Loft 1 moved 12 inward" },
             shown(v0), shown(v1), if said.is_empty() { "nothing said".into() } else { said.join(" ; ") }));
     }
+    for k in DIFFERS { if !seen.contains(&(k.0, k.1)) { faults.push(format!("{}: the {} meets its hand figure now; take it from DIFFERS", k.0, k.1)); } }
     let counts = marks.iter().map(|(m, n)| format!("{m}: {n}")).collect::<Vec<_>>().join(", ");
     lines.push(format!("--- the {} cells of the kinds by the changes: {counts}", KINDS.len() * CHANGES.len()));
     let now = lines.join("\n");
