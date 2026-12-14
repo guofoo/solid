@@ -1,0 +1,11 @@
+--- app/src/features.rs
++++ app/src/features.rs
+@@ -310,7 +310,7 @@
+         };
+         let profile = self.doc.profile_of(e.id).unwrap();
+         // The sketch as it stands is said as read (N-317).
+-        if let Some(warning) = read_warning(&profile) {
++        if let Some(warning) = extrude_warning(&profile) {
+             return format!("{name}: {n} closed {noun}{paths}. {warning}");
+         }
+         let used = self.doc.parent_of(e.id).is_some();

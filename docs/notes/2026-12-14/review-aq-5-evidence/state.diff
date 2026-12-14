@@ -1,0 +1,13 @@
+--- app/src/dimensions.rs
++++ app/src/dimensions.rs
+@@ -445,8 +445,8 @@
+ /// Whether an edit has left outlines overlapping, so that Extrude would refuse the sketch.
+ fn build_note(doc: &Document, id: ItemId) -> Option<String> {
+     // The state of the sketch as it stands is said as read (N-317).
+-    doc.sketch_buildable_as_read(id).err()?;
+-    features::read_warning(&doc.profile_of(id)?)
++    doc.sketch_buildable(id).err()?;
++    features::extrude_warning(&doc.profile_of(id)?)
+ }
+ fn state_text(name: &str, n: usize) -> String {
+     if n == 0 {

@@ -1,0 +1,11 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.49s
+     Running tests/follows_as_tag.rs (target/release/build/solid-model/187f8613d4c1f1f8/out/follows_as_tag-187f8613d4c1f1f8)
+
+running 2 tests
+test the_short_side_limit_is_as_the_changelog_says ... ok
+test a_sketch_the_tag_made_on_a_part_is_resolved_shown_and_released_as_the_tag_does ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+

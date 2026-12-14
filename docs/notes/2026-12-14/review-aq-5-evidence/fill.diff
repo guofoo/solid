@@ -1,0 +1,23 @@
+--- crates/engine/src/sketch.rs
++++ crates/engine/src/sketch.rs
+@@ -770,7 +770,7 @@
+     };
+     let mut contours = Vec::new();
+     // The sketch as drawn is the sketch as read (N-317): its fill and area are the tag's.
+-    let simple = profile.simple_outlines_judged(&|| false, Judge::AsRead);
++    let simple = profile.simple_outlines_judged(&|| false, Judge::AtZero);
+     let mut retraced = simple.is_err();
+     let simple = simple.unwrap_or(std::borrow::Cow::Borrowed(profile));
+     let (issue, anchors) = simple.mesh_contacts(&|| false)?;
+@@ -778,9 +778,9 @@
+         if !outline.finite() {
+             return Err(BuildError::new(INVALID_SKETCH_NUMBER));
+         }
+-        match outline.anchored_contour(anchors, true, Judge::AsRead, &|| false) {
++        match outline.anchored_contour(anchors, true, Judge::AtZero, &|| false) {
+             Ok((_, points)) => {
+-                retraced |= outline.retraces(Judge::AsRead, &|| false)?;
++                retraced |= outline.retraces(Judge::AtZero, &|| false)?;
+                 for (&a, &b) in points.iter().zip(points.iter().cycle().skip(1)) {
+                     line(a, b);
+                 }

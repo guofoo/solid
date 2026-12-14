@@ -1,0 +1,146 @@
+diff --git a/vendor/csg_brep_model/src/tess.rs b/vendor/csg_brep_model/src/tess.rs
+--- a/vendor/csg_brep_model/src/tess.rs
++++ b/vendor/csg_brep_model/src/tess.rs
+@@ -233,6 +233,23 @@
+                 collapsed &= p(eval(self.k, surface, uv)?).distance(at) < COLLAPSED;
+             }
+             if collapsed {
++                let kind=match surface.kind(){
++                    SurfaceKind::Plane(_)=>"plane",
++                    SurfaceKind::Cone(c) if c.is_cylinder()=>"cylinder",
++                    SurfaceKind::Cone(_)=>"cone",
++                    SurfaceKind::Sphere(_)=>"sphere",
++                    SurfaceKind::Torus(_)=>"torus",
++                    SurfaceKind::BSpline(_)=>"spline",
++                    SurfaceKind::OffsetSurface(_)=>"offset",
++                    SurfaceKind::SurfOfRevolution(_)=>"revolution",
++                    SurfaceKind::SurfOfExtrusion(_)=>"extrusion",
++                    SurfaceKind::Step(_)=>"step",
++                    SurfaceKind::CurveBounded(_)=>"bounded",
++                    SurfaceKind::SrfInVolume(_)=>"volume",
++                };
++                let skip=is_flat(surface) && std::env::var_os("SKIP_PLANE").is_some();
++                eprintln!("POLE {kind} skip={skip} du={} dv={} q={q:?} r={r:?} domain={:?}", (q[0]-r[0]).abs(),(q[1]-r[1]).abs(),surface.natural_uv_domain_if_built());
++                if skip {continue}
+                 out.uv.insert(i, q);
+                 out.vertex.insert(i, vertex);
+             }
+diff --git a/crates/model/tests/allparts.rs b/crates/model/tests/allparts.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/model/tests/allparts.rs
+@@ -0,0 +1,114 @@
++use solid_engine::{DisplayWorker, Job};
++use solid_model::Document;
++use std::collections::BTreeMap;
++use std::path::{Path, PathBuf};
++use std::sync::mpsc;
++use std::time::Duration;
++
++fn root() -> PathBuf {
++    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()
++}
++
++fn hang() -> Duration {
++    let text = std::fs::read_to_string(root().join("tools/gate/hang-seconds")).unwrap();
++    Duration::from_secs(text.trim().parse().unwrap())
++}
++
++fn lines_of(file: &str) -> (Vec<String>, Vec<String>) {
++    let doc = match Document::open(&root().join(file)) {
++        Ok(doc) => doc,
++        Err(why) => return (vec![format!("{file} | - | does not open: {why}")], vec![]),
++    };
++    let mut lines: Vec<String> =
++        doc.open_notes().iter().map(|note| format!("{file} | - | opened with a note: {note}")).collect();
++    let bodies: Vec<_> = doc
++        .roots()
++        .into_iter()
++        .filter(|item| item.is_body())
++        .map(|item| {
++            let solid = doc.tagged_solid_of(item.id).unwrap_or_else(|| {
++                solid_engine::Solid::Invalid(format!("{} has no solid", item.name))
++            });
++            (item.id, solid)
++        })
++        .collect();
++    let names: BTreeMap<u64, String> =
++        doc.roots().iter().map(|item| (item.id, format!("{} #{}", item.name, item.id))).collect();
++    let (send, wake) = mpsc::channel();
++    let worker = DisplayWorker::new(move || {
++        let _ = send.send(());
++    });
++    let mut pending: Vec<u64> = bodies.iter().map(|(id, _)| *id).collect();
++    eprintln!("OPEN {file} | {}",bodies.len());
++    worker.submit(Job { revision: 1, bodies });
++    let hang = hang();
++    let mut retries = BTreeMap::<u64, usize>::new();
++    while !pending.is_empty() {
++        while let Some((_, id)) = worker.poll_retry() {
++            *retries.entry(id).or_default() += 1;
++        }
++        if let Some((built, last)) = worker.poll() {
++            if !last {
++                continue;
++            }
++            for (id, result) in built.bodies {
++                let Some(at) = pending.iter().position(|p| *p == id) else { continue };
++                pending.remove(at);
++                let body = &names[&id];
++                lines.push(match result {
++                    
++                    Err(e) => format!("{file} | {body} | failed: {}", e.message),
++                    Ok(mesh) if mesh.exact => format!(
++                        "{file} | {body} | exact | {:.6} mm3 | {:.4} mm2 | {} faces | {} edges",
++                        mesh.volume,
++                        mesh.area,
++                        mesh.face_info.len(),
++                        mesh.edge_info.len()
++                    ),
++                    Ok(mesh) => match mesh.approximation_reason() {
++                        
++                        why => format!(
++                            "{file} | {body} | approximate ({}) | about {:.6} mm3 | {:.4} mm2",
++                            why.unwrap_or("no reason given"),
++                            mesh.volume,
++                            mesh.area
++                        ),
++                    },
++                });
++            }
++            continue;
++        }
++        if let Some(failure) = worker.take_failure() {
++            panic!("{file}: the display worker stopped: {failure}");
++        }
++        if wake.recv_timeout(hang).is_err() {
++            let waiting: Vec<_> = pending.iter().map(|id| names[id].as_str()).collect();
++            panic!("{file}: waited {} s for the final build of {waiting:?}", hang.as_secs());
++        }
++    }
++    let slow = retries
++        .iter()
++        .map(|(id, _)| format!("  {file} | {}", names[id]))
++        .collect();
++    (lines, slow)
++}
++
++
++#[test]
++fn all_parts(){
++    let files=include_str!("../../../../files").lines().collect::<Vec<_>>();
++    assert_eq!(files.len(),1271);
++    let next=std::sync::atomic::AtomicUsize::new(0);
++    eprintln!("START");
++    std::thread::scope(|scope|{
++        for _ in 0..4{
++            scope.spawn(||loop{
++                let i=next.fetch_add(1,std::sync::atomic::Ordering::Relaxed);
++                let Some(f)=files.get(i) else {break};
++                let (lines,_)=lines_of(f);
++                for line in lines {eprintln!("BODY {line}");}
++                eprintln!("DONE {i} {f}");
++            });
++        }
++    });
++}

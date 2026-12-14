@@ -1,0 +1,36 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.63s
+     Running tests/trace.rs (target/release/build/solid-model/659a549db39ec3e1/out/trace-659a549db39ec3e1)
+
+running 1 test
+PROBE old-base-tie/base-tie.solid
+POSE old-base-tie/base-tie.solid Sketch 2 Some("Sketch 2: The part references conflict with Length 1 = 10 mm.") None
+PROBE new-base-tie/base-tie.solid
+POSE new-base-tie/base-tie.solid Sketch 2 None Some([(1, [22.000000000000004, -2.0000000001250013]), (2, [12.0, -2.000000000125002]), (3, [12.0, -1.2500149980091246e-10]), (4, [7.0, -1.2500149945524692e-10]), (5, [7.0, 3.749985010056328e-10]), (6, [12.0, 3.749985013512967e-10]), (7, [12.0, 3.0000000003749987]), (8, [22.0, 3.0000000003749987]), (9, [10.0, 0.0]), (10, [10.0, -12.0]), (11, [10.0, 12.0]), (12, [18.48528137423857, 8.48528137423857]), (13, [9.414213562373096, 7.414213562373095])])
+PROBE old-make-tie/make-tie.solid
+POSE old-make-tie/make-tie.solid Sketch 2 None Some([(1, [20.0, -2.0000000001250013]), (2, [10.0, -2.0000000001250013]), (3, [10.0, -1.2500127003734757e-10]), (4, [5.0, -1.2500126884342485e-10]), (5, [5.0, 3.749987327484606e-10]), (6, [10.0, 3.7499873394240316e-10]), (7, [10.0, 3.0000000003749987]), (8, [20.0, 3.0000000003749987]), (9, [10.0, 0.0]), (10, [10.0, -10.0]), (11, [10.0, 10.0]), (12, [17.071067811865476, 7.071067811865476]), (13, [8.0, 6.0])])
+PROBE old-follow-directed-30.000000001/follow-directed-30.000000001.solid
+POSE old-follow-directed-30.000000001/follow-directed-30.000000001.solid Sketch 1 Some("Sketch 1: The part references conflict with Length 1 = 10 mm.") None
+PROBE old-follow-directed-30/follow-directed-30.solid
+POSE old-follow-directed-30/follow-directed-30.solid Sketch 1 Some("Sketch 1: The part references conflict with Length 1 = 10 mm.") None
+PROBE old-follow-collapse3-10.000000001/follow-collapse3-10.000000001.solid
+POSE old-follow-collapse3-10.000000001/follow-collapse3-10.000000001.solid Sketch 1 None Some([(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000000413701855e-10, -6.0]), (6, [5.000000413701855e-10, -1.0]), (7, [-10.0, -1.0])])
+PROBE ../parts/round-x1.solid
+POSE ../parts/round-x1.solid Sketch 2 Some("Sketch 2: The part references conflict with Length 1 = 10 mm.") None
+PROBE ../parts/round-x2.solid
+POSE ../parts/round-x2.solid Sketch 2 None Some([(1, [22.000000000000004, -2.0000000001250013]), (2, [12.0, -2.000000000125002]), (3, [12.0, -1.2500149980091246e-10]), (4, [7.0, -1.2500149945524692e-10]), (5, [7.0, 3.749985010056328e-10]), (6, [12.0, 3.749985013512967e-10]), (7, [12.0, 3.0000000003749987]), (8, [22.0, 3.0000000003749987]), (9, [10.0, 0.0]), (10, [10.0, -12.0]), (11, [10.0, 12.0]), (12, [18.48528137423857, 8.48528137423857]), (13, [9.414213562373096, 7.414213562373095])])
+PROBE ../parts/round-x3.solid
+POSE ../parts/round-x3.solid Sketch 2 None Some([(1, [22.000000000000004, -2.0000000001250013]), (2, [12.0, -2.000000000125002]), (3, [12.0, -1.2500149980091246e-10]), (4, [7.0, -1.2500149945524692e-10]), (5, [7.0, 3.749985010056328e-10]), (6, [12.0, 3.749985013512967e-10]), (7, [12.0, 3.0000000003749987]), (8, [22.0, 3.0000000003749987]), (9, [10.0, 0.0]), (10, [10.0, -12.0]), (11, [10.0, 12.0]), (12, [18.48528137423857, 8.48528137423857]), (13, [9.414213562373096, 7.414213562373095])])
+PROBE ../parts/round-x4.solid
+POSE ../parts/round-x4.solid Sketch 2 Some("Sketch 2: The part references conflict with Length 1 = 10 mm.") None
+PROBE ../parts/round-x5.solid
+POSE ../parts/round-x5.solid Sketch 2 Some("Sketch 2: The part references conflict with Length 1 = 10 mm.") None
+PROBE ../parts/round-x6.solid
+POSE ../parts/round-x6.solid Sketch 2 Some("Sketch 2: The part references conflict with Length 1 = 10 mm.") None
+PROBE ../parts/free.solid
+POSE ../parts/free.solid Sketch 1 Some("Sketch 1: Two sides of the outline overlap.") None
+test run ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+

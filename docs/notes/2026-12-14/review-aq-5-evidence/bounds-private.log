@@ -1,0 +1,320 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/model)
+warning: unused imports: `AtomicUsize` and `Ordering`
+ --> crates/model/tests/relanswer.rs:3:44
+  |
+3 | use std::{path::PathBuf,fs,sync::{atomic::{AtomicUsize,Ordering},mpsc},time::Duration};
+  |                                            ^^^^^^^^^^^ ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "relanswer") generated 1 warning (run `cargo fix --test "relanswer" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.91s
+     Running tests/relanswer.rs (target/release/build/solid-model/01d08afb576a4375/out/relanswer-01d08afb576a4375)
+
+running 1 test
+INPUT 0 old-replay-ref/4-saved.solid
+POSE old-replay-ref/4-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.9999999995]), (8, [-15.0, -7.9999999995]), (9, [-15.0, -4.9999999995]), (10, [-25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 0 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	0	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 1 new-replay-ref/4-saved.solid
+POSE new-replay-ref/4-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.9999999995]), (8, [-15.0, -7.9999999995]), (9, [-15.0, -4.9999999995]), (10, [-25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 1 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	1	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 2 old-replay-ref/replay-ref.solid
+POSE old-replay-ref/replay-ref.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 2 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	2	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 3 new-replay-ref/replay-ref.solid
+POSE new-replay-ref/replay-ref.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 3 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+plane 0 0 x range Some(-25.0) Some(-25.0)
+plane 0 1 x range Some(25.0) Some(25.0)
+plane 1 0 x range Some(-25.0) Some(25.0)
+plane 1 1 x range Some(-25.0) Some(25.0)
+plane 2 0 x range Some(-25.0) Some(25.0)
+plane 2 1 x range Some(-25.0) Some(-10.0)
+RESULT	3	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 4 old-base-ref/base-ref.solid
+POSE old-base-ref/base-ref.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.9999999995]), (8, [-15.0, -7.9999999995]), (9, [-15.0, -4.9999999995]), (10, [-25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 4 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	4	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 5 new-base-ref/base-ref.solid
+POSE new-base-ref/base-ref.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.9999999995]), (8, [-15.0, -7.9999999995]), (9, [-15.0, -4.9999999995]), (10, [-25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 5 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	5	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 6 old-release-ref/changed-saved.solid
+POSE old-release-ref/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 6 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	6	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 7 new-release-ref/changed-saved.solid
+POSE new-release-ref/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 7 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	7	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 8 old-type-ref/changed-saved.solid
+POSE old-type-ref/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-14.0, -10.0]), (5, [-14.0, -8.0]), (6, [-9.0, -8.0]), (7, [-9.0, -7.9999999995]), (8, [-14.0, -7.9999999995]), (9, [-14.0, -4.9999999995]), (10, [-25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 8 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	8	false	30550.00000006751	6620.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 9 new-type-ref/changed-saved.solid
+POSE new-type-ref/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.9999999995]), (8, [-15.0, -7.9999999995]), (9, [-15.0, -4.9999999995]), (10, [-25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 9 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	9	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 10 old-replace-ref/changed-saved.solid
+POSE old-replace-ref/changed-saved.solid Sketch 1 None Some([(1, [-25.0, -10.0]), (2, [25.0, -10.0]), (3, [25.0, -10.0]), (4, [35.0, -10.0]), (5, [35.0, -8.0]), (6, [40.0, -8.0]), (7, [40.0, -7.9999999995]), (8, [35.0, -7.9999999995]), (9, [35.0, -4.9999999995]), (10, [25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 10 [[-25.0, 0.0, -15.0], [40.0, 20.0, 25.0]]
+RESULT	10	false	30500.0000000625	6700.0000000175005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 11 new-replace-ref/changed-saved.solid
+POSE new-replace-ref/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, -10.0]), (4, [-15.0, -10.0]), (5, [-15.0, -8.0]), (6, [-10.0, -8.0]), (7, [-10.0, -7.9999999995]), (8, [-15.0, -7.9999999995]), (9, [-15.0, -4.9999999995]), (10, [-25.0, -4.9999999995])])
+VOLUME_OF None
+BOUNDS 11 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	11	false	30500.0000000625	6600.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 12 old-base-ref2/base-ref2.solid
+POSE old-base-ref2/base-ref2.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, 0.9999999998749995]), (4, [-15.0, 0.9999999998749995]), (5, [-15.0, 2.9999999998749995]), (6, [-10.0, 2.9999999998749995]), (7, [-10.0, 3.0000000003749996]), (8, [-15.0, 3.0000000003749996]), (9, [-15.0, 6.000000000375]), (10, [-25.0, 6.000000000375])])
+VOLUME_OF None
+BOUNDS 12 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	12	false	30500.0000000625	6600.0000000049995	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 13 new-base-ref2/base-ref2.solid
+POSE new-base-ref2/base-ref2.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, 0.9999999998749995]), (4, [-15.0, 0.9999999998749995]), (5, [-15.0, 2.9999999998749995]), (6, [-10.0, 2.9999999998749995]), (7, [-10.0, 3.0000000003749996]), (8, [-15.0, 3.0000000003749996]), (9, [-15.0, 6.000000000375]), (10, [-25.0, 6.000000000375])])
+VOLUME_OF None
+BOUNDS 13 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	13	false	30500.0000000625	6600.0000000049995	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 14 old-release-ref2/changed-saved.solid
+POSE old-release-ref2/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 14 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	14	false	30500.0000000625	6600.0000000049995	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 15 new-release-ref2/changed-saved.solid
+POSE new-release-ref2/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 15 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	15	false	30500.0000000625	6600.0000000049995	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 16 old-type-ref2/changed-saved.solid
+POSE old-type-ref2/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, 0.9999999998749994]), (4, [-14.0, 0.9999999998749994]), (5, [-14.0, 2.9999999998749995]), (6, [-9.0, 2.9999999998749995]), (7, [-9.0, 3.0000000003749996]), (8, [-14.0, 3.0000000003749996]), (9, [-14.0, 6.000000000375]), (10, [-24.0, 6.000000000375])])
+VOLUME_OF None
+BOUNDS 16 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	16	false	30525.000000065003	6610.990195140831	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 17 new-type-ref2/changed-saved.solid
+POSE new-type-ref2/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, 0.9999999998749995]), (4, [-15.0, 0.9999999998749995]), (5, [-15.0, 2.9999999998749995]), (6, [-10.0, 2.9999999998749995]), (7, [-10.0, 3.0000000003749996]), (8, [-15.0, 3.0000000003749996]), (9, [-15.0, 6.000000000375]), (10, [-25.0, 6.000000000375])])
+VOLUME_OF None
+BOUNDS 17 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	17	false	30500.0000000625	6600.0000000049995	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 18 old-replace-ref2/changed-saved.solid
+POSE old-replace-ref2/changed-saved.solid Sketch 1 None Some([(1, [25.0, -10.0]), (2, [25.0, 10.0]), (3, [25.0, 0.9999999998750013]), (4, [35.0, 0.9999999998750013]), (5, [35.0, 2.9999999998750013]), (6, [40.0, 2.9999999998750013]), (7, [40.0, 3.0000000003750014]), (8, [35.0, 3.0000000003750014]), (9, [35.0, 6.000000000375001]), (10, [25.0, 6.000000000375001])])
+VOLUME_OF None
+BOUNDS 18 [[-25.0, 0.0, -15.0], [40.0, 20.0, 25.0]]
+RESULT	18	false	30500.000000062504	6700.0000000175005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 19 new-replace-ref2/changed-saved.solid
+POSE new-replace-ref2/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-25.0, 0.9999999998749995]), (4, [-15.0, 0.9999999998749995]), (5, [-15.0, 2.9999999998749995]), (6, [-10.0, 2.9999999998749995]), (7, [-10.0, 3.0000000003749996]), (8, [-15.0, 3.0000000003749996]), (9, [-15.0, 6.000000000375]), (10, [-25.0, 6.000000000375])])
+VOLUME_OF None
+BOUNDS 19 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	19	false	30500.0000000625	6600.0000000049995	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 20 old-base-convert/base-convert.solid
+POSE old-base-convert/base-convert.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-15.0, -10.0]), (4, [-15.0, -8.0]), (5, [-10.0, -8.0]), (6, [-10.0, -7.9999999995]), (7, [-15.0, -7.9999999995]), (8, [-15.0, 10.0000000005])])
+VOLUME_OF None
+BOUNDS 20 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	20	false	32000.000001912515	6900.000000200001	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 21 new-base-convert/base-convert.solid
+POSE new-base-convert/base-convert.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-15.0, -10.0]), (4, [-15.0, -8.0]), (5, [-10.0, -8.0]), (6, [-10.0, -7.9999999995]), (7, [-15.0, -7.9999999995]), (8, [-15.0, 10.0000000005])])
+VOLUME_OF None
+BOUNDS 21 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	21	false	32000.000001912515	6900.000000200001	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 22 old-release-convert/changed-saved.solid
+POSE old-release-convert/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 22 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	22	false	32000.000001912496	6900.0000002	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 23 new-release-convert/changed-saved.solid
+POSE new-release-convert/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 23 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	23	false	32000.000001912515	6900.000000200001	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 24 old-type-convert/changed-saved.solid
+POSE old-type-convert/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-14.0, -10.0]), (4, [-14.0, -8.0]), (5, [-9.0, -8.0]), (6, [-9.0, -7.9999999995]), (7, [-14.0, -7.9999999995]), (8, [-14.0, 10.000000000499998])])
+VOLUME_OF None
+BOUNDS 24 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	24	false	32200.000001744545	6920.000000181817	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 25 new-type-convert/changed-saved.solid
+POSE new-type-convert/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-15.0, -10.0]), (4, [-15.0, -8.0]), (5, [-10.0, -8.0]), (6, [-10.0, -7.9999999995]), (7, [-15.0, -7.9999999995]), (8, [-15.0, 10.0000000005])])
+VOLUME_OF None
+BOUNDS 25 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	25	false	32000.000001912515	6900.000000200001	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 26 old-replace-convert/changed-saved.solid
+POSE old-replace-convert/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-15.0, -10.0]), (4, [-15.0, -8.0]), (5, [-10.0, -8.0]), (6, [-10.0, -7.9999999995]), (7, [-15.0, -7.9999999995]), (8, [-15.0, 10.0000000005])])
+VOLUME_OF None
+BOUNDS 26 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	26	false	32000.000001912515	6900.000000200001	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 27 new-replace-convert/changed-saved.solid
+POSE new-replace-convert/changed-saved.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (3, [-15.0, -10.0]), (4, [-15.0, -8.0]), (5, [-10.0, -8.0]), (6, [-10.0, -7.9999999995]), (7, [-15.0, -7.9999999995]), (8, [-15.0, 10.0000000005])])
+VOLUME_OF None
+BOUNDS 27 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	27	false	32000.000001912515	6900.000000200001	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 28 old-base-dist2/base-dist2.solid
+POSE old-base-dist2/base-dist2.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [10.0, -1.4264227261632254e-25]), (3, [10.0, 2.0]), (4, [20.0, 2.0]), (5, [20.0, 2.0000000005]), (6, [15.0, 2.0000000005]), (7, [15.0, 5.0000000005]), (8, [5.4005947214207334e-17, 5.0000000005]), (9, [0.0, 0.0]), (10, [25.0, -10.0]), (11, [25.0, 10.0])])
+VOLUME_OF None
+BOUNDS 28 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	28	false	30650.000000087504	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 29 new-base-dist2/base-dist2.solid
+POSE new-base-dist2/base-dist2.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [10.0, -1.4264227261632254e-25]), (3, [10.0, 2.0]), (4, [20.0, 2.0]), (5, [20.0, 2.0000000005]), (6, [15.0, 2.0000000005]), (7, [15.0, 5.0000000005]), (8, [5.4005947214207334e-17, 5.0000000005]), (9, [0.0, 0.0]), (10, [25.0, -10.0]), (11, [25.0, 10.0])])
+VOLUME_OF None
+BOUNDS 29 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	29	false	30650.000000087504	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 30 old-release-dist2/changed-saved.solid
+POSE old-release-dist2/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 30 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	30	false	30650.000000087504	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 31 new-release-dist2/changed-saved.solid
+POSE new-release-dist2/changed-saved.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 31 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	31	false	30650.000000087504	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 32 old-type-dist2/changed-saved.solid
+POSE old-type-dist2/changed-saved.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [11.0, 9.20974892284835e-26]), (3, [11.0, 2.0]), (4, [20.0, 2.0]), (5, [20.0, 2.0000000005]), (6, [15.0, 2.0000000005]), (7, [15.0, 5.0000000005]), (8, [-1.920210787407943e-17, 5.0000000005]), (9, [0.0, 0.0]), (10, [25.0, -10.0]), (11, [25.0, 10.0])])
+VOLUME_OF None
+BOUNDS 32 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	32	false	30670.0000000875	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 33 new-type-dist2/changed-saved.solid
+POSE new-type-dist2/changed-saved.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [10.0, -1.4264227261632254e-25]), (3, [10.0, 2.0]), (4, [20.0, 2.0]), (5, [20.0, 2.0000000005]), (6, [15.0, 2.0000000005]), (7, [15.0, 5.0000000005]), (8, [5.4005947214207334e-17, 5.0000000005]), (9, [0.0, 0.0]), (10, [25.0, -10.0]), (11, [25.0, 10.0])])
+VOLUME_OF None
+BOUNDS 33 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	33	false	30650.000000087504	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 34 old-replace-dist2/changed-saved.solid
+POSE old-replace-dist2/changed-saved.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [10.0, -1.4264227261632254e-25]), (3, [10.0, 2.0]), (4, [20.0, 2.0]), (5, [20.0, 2.0000000005]), (6, [15.0, 2.0000000005]), (7, [15.0, 5.0000000005]), (8, [5.4005947214207334e-17, 5.0000000005]), (9, [0.0, 0.0]), (10, [25.0, -10.0]), (11, [25.0, 10.0])])
+VOLUME_OF None
+BOUNDS 34 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	34	false	30650.000000087504	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 35 new-replace-dist2/changed-saved.solid
+POSE new-replace-dist2/changed-saved.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [10.0, -1.4264227261632254e-25]), (3, [10.0, 2.0]), (4, [20.0, 2.0]), (5, [20.0, 2.0000000005]), (6, [15.0, 2.0000000005]), (7, [15.0, 5.0000000005]), (8, [5.4005947214207334e-17, 5.0000000005]), (9, [0.0, 0.0]), (10, [25.0, -10.0]), (11, [25.0, 10.0])])
+VOLUME_OF None
+BOUNDS 35 [[-25.0, 0.0, -15.0], [25.0, 20.0, 25.0]]
+RESULT	35	false	30650.000000087504	6700.000000005	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 36 old-base-tie/base-tie.solid
+POSE old-base-tie/base-tie.solid Sketch 2 Some("Sketch 2: The part references conflict with Length 1 = 10 mm.") None
+VOLUME_OF None
+RESULT	36	failed	-	-	"Sketch 2: The part references conflict with Length 1 = 10 mm."
+INPUT 37 new-base-tie/base-tie.solid
+POSE new-base-tie/base-tie.solid Sketch 2 None Some([(1, [22.000000000000004, -2.0000000001250013]), (2, [12.0, -2.000000000125002]), (3, [12.0, -1.2500149980091246e-10]), (4, [7.0, -1.2500149945524692e-10]), (5, [7.0, 3.749985010056328e-10]), (6, [12.0, 3.749985013512967e-10]), (7, [12.0, 3.0000000003749987]), (8, [22.0, 3.0000000003749987]), (9, [10.0, 0.0]), (10, [10.0, -12.0]), (11, [10.0, 12.0]), (12, [18.48528137423857, 8.48528137423857]), (13, [9.414213562373096, 7.414213562373095])])
+VOLUME_OF None
+BOUNDS 37 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+RESULT	37	false	9818.153704098915	3418.433045339092	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 38 old-release-tie/changed-saved.solid
+POSE old-release-tie/changed-saved.solid Sketch 2 None None
+VOLUME_OF None
+BOUNDS 38 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+RESULT	38	false	9818.153704098915	3418.4330453390908	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 39 new-release-tie/changed-saved.solid
+POSE new-release-tie/changed-saved.solid Sketch 2 None None
+VOLUME_OF None
+BOUNDS 39 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+RESULT	39	false	9818.153704098915	3418.433045339092	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 40 old-type-tie/changed-saved.solid
+POSE old-type-tie/changed-saved.solid Sketch 2 None Some([(1, [22.0, -2.000000000125002]), (2, [11.000000000000002, -2.000000000125002]), (3, [11.000000000000002, -1.2500180203545247e-10]), (4, [6.000000000000002, -1.2500180165193266e-10]), (5, [6.000000000000002, 3.7499819885941915e-10]), (6, [11.000000000000002, 3.7499819924293896e-10]), (7, [11.000000000000002, 3.000000000374998]), (8, [22.0, 3.000000000374998]), (9, [10.000000000000002, 0.0]), (10, [10.000000000000002, -12.0]), (11, [10.000000000000002, 12.0]), (12, [18.48528137423857, 8.485281374238571]), (13, [9.414213562373092, 7.414213562373095])])
+VOLUME_OF None
+BOUNDS 40 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+RESULT	40	false	9868.153704103968	3438.4330453390744	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 41 new-type-tie/changed-saved.solid
+POSE new-type-tie/changed-saved.solid Sketch 2 None Some([(1, [22.000000000000004, -2.0000000001250013]), (2, [12.0, -2.000000000125002]), (3, [12.0, -1.2500149980091246e-10]), (4, [7.0, -1.2500149945524692e-10]), (5, [7.0, 3.749985010056328e-10]), (6, [12.0, 3.749985013512967e-10]), (7, [12.0, 3.0000000003749987]), (8, [22.0, 3.0000000003749987]), (9, [10.0, 0.0]), (10, [10.0, -12.0]), (11, [10.0, 12.0]), (12, [18.48528137423857, 8.48528137423857]), (13, [9.414213562373096, 7.414213562373095])])
+VOLUME_OF None
+BOUNDS 41 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+RESULT	41	false	9818.153704098915	3418.433045339092	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 42 old-replace-tie/changed-saved.solid
+POSE old-replace-tie/changed-saved.solid Sketch 2 None Some([(1, [1.9999999999999998, -2.000000000125059]), (2, [-8.0, -2.000000000125059]), (3, [-8.0, -1.2505883190158518e-10]), (4, [-13.0, -1.2505882381707922e-10]), (5, [-13.0, 3.7494118696215405e-10]), (6, [-8.0, 3.749411950466865e-10]), (7, [-8.0, 3.0000000003749414]), (8, [1.9999999999999998, 3.0000000003749414]), (9, [-10.000000000000002, 3.552713678800501e-15]), (10, [-10.000000000000004, -12.0]), (11, [-10.000000000000002, 12.0]), (12, [-9.999999999999984, 12.000000000000002]), (13, [-19.071067811865483, 10.928932188134524])])
+VOLUME_OF None
+BOUNDS 42 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+RESULT	42	false	9818.153704099326	3417.3737544862815	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 43 new-replace-tie/changed-saved.solid
+POSE new-replace-tie/changed-saved.solid Sketch 2 None Some([(1, [22.000000000000004, -2.0000000001250013]), (2, [12.0, -2.000000000125002]), (3, [12.0, -1.2500149980091246e-10]), (4, [7.0, -1.2500149945524692e-10]), (5, [7.0, 3.749985010056328e-10]), (6, [12.0, 3.749985013512967e-10]), (7, [12.0, 3.0000000003749987]), (8, [22.0, 3.0000000003749987]), (9, [10.0, 0.0]), (10, [10.0, -12.0]), (11, [10.0, 12.0]), (12, [18.48528137423857, 8.48528137423857]), (13, [9.414213562373096, 7.414213562373095])])
+VOLUME_OF None
+BOUNDS 43 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+RESULT	43	false	9818.153704098915	3418.433045339092	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 44 old-base-ownstep/base-ownstep.solid
+POSE old-base-ownstep/base-ownstep.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.500000000000001, -7.999999999200001]), (9, [6.500000000000001, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 44 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	44	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 45 new-base-ownstep/base-ownstep.solid
+POSE new-base-ownstep/base-ownstep.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.500000000000001, -7.999999999200001]), (9, [6.500000000000001, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 45 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	45	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 46 old-release-ownstep/changed-saved.solid
+POSE old-release-ownstep/changed-saved.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.499999999999999, -7.9999999992]), (9, [6.499999999999999, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 46 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	46	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 47 new-release-ownstep/changed-saved.solid
+POSE new-release-ownstep/changed-saved.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.500000000000001, -7.999999999200001]), (9, [6.500000000000001, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 47 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	47	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 48 old-type-ownstep/changed-saved.solid
+POSE old-type-ownstep/changed-saved.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.9999999999999992, -10.0]), (5, [0.9999999999999992, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.499999999999999, -7.9999999992]), (9, [6.499999999999999, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 48 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	48	false	32515.000000183994	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 49 new-type-ownstep/changed-saved.solid
+POSE new-type-ownstep/changed-saved.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.500000000000001, -7.999999999200001]), (9, [6.500000000000001, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 49 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	49	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 50 old-replace-ownstep/changed-saved.solid
+POSE old-replace-ownstep/changed-saved.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.500000000000001, -7.999999999200001]), (9, [6.500000000000001, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 50 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	50	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 51 new-replace-ownstep/changed-saved.solid
+POSE new-replace-ownstep/changed-saved.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.500000000000001, -7.999999999200001]), (9, [6.500000000000001, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 51 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	51	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 52 old-follow-directed-30.000000001/follow-directed-30.000000001.solid
+POSE old-follow-directed-30.000000001/follow-directed-30.000000001.solid Sketch 1 Some("Sketch 1: The part references conflict with Length 1 = 10 mm.") None
+VOLUME_OF None
+RESULT	52	failed	-	-	"Sketch 1: The part references conflict with Length 1 = 10 mm."
+INPUT 53 old-follow-dual/follow-dual.solid
+POSE old-follow-dual/follow-dual.solid Sketch 1 Some("Sketch 1: The part references conflict with Length 1 = 2 mm.") None
+VOLUME_OF None
+RESULT	53	failed	-	-	"Sketch 1: The part references conflict with Length 1 = 2 mm."
+INPUT 54 old-follow-ownstep-53/follow-ownstep-53.solid
+POSE old-follow-ownstep-53/follow-ownstep-53.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.500000000000001, -7.999999999200001]), (9, [6.500000000000001, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+VOLUME_OF None
+BOUNDS 54 [[-26.5, 0.0, -15.0], [26.5, 20.0, 25.0]]
+RESULT	54	false	32495.000000183998	7190.000000008	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 55 old-follow-collapse3-10.000000001/follow-collapse3-10.000000001.solid
+POSE old-follow-collapse3-10.000000001/follow-collapse3-10.000000001.solid Sketch 1 None Some([(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000000413701855e-10, -6.0]), (6, [5.000000413701855e-10, -1.0]), (7, [-10.0, -1.0])])
+VOLUME_OF None
+BOUNDS 55 [[-10.0, 0.0, -15.0], [5.0, 20.0, 25.0]]
+RESULT	55	false	6500.0000006125	2550.0000001	Some("a sketch detail is smaller than the exact surface tolerance")
+test inspect ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.06s
+

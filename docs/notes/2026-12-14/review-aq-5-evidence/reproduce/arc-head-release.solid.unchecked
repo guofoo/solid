@@ -1,0 +1,54 @@
+{
+  "format": "solid-document",
+  "version": 35,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [null, 5, null], "next_ids": [9, 6, 12], "points": [{"id": 1, "at": [-10.000000000000002, -12.0]}, {"id": 2, "at": [10.000000000000002, -12.0]}, {"id": 3, "at": [10.000000000000002, 12.0]}, {"id": 4, "at": [-10.000000000000002, 12.0]}, {"id": 5, "at": [10.000000000000002, -3.951875741902434e-26]}, {"id": 6, "at": [-10.000000000000002, 6.43056700707889e-30]}, {"id": 7, "at": [-1.0, 0.0]}, {"id": 8, "at": [1.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 1, "type": "arc", "center": 5, "start": 2, "end": 3, "clockwise": false}, {"id": 3, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 2, "type": "arc", "center": 6, "start": 4, "end": 1, "clockwise": false}, {"id": 5, "number": 3, "type": "line", "a": 7, "b": 8, "construction": true, "guide": true}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "horizontal", "curve": 3}, {"id": 3, "number": 1, "type": "diameter", "curve": 2, "value": 24.0}, {"id": 4, "type": "fix", "point": 7}, {"id": 5, "type": "fix", "point": 8}, {"id": 6, "type": "point_on", "point": 6, "curve": 5}, {"id": 7, "type": "tangent", "a": 1, "b": 2}, {"id": 8, "type": "tangent", "a": 2, "b": 3}, {"id": 9, "type": "tangent", "a": 3, "b": 4}, {"id": 10, "type": "tangent", "a": 4, "b": 1}, {"id": 11, "type": "parallel", "a": 1, "b": 3}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 2",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the end of Extrude 1","curve_labels":[null]}],
+      "sketch": {"plane": "xy", "support":{"body":2,"origin":[0.0, 0.0, 10.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 0.0, 1.0],"separate":false}, "next_ids": [14, 11, 18], "points": [{"id": 1, "at": [20.0, -2.0000000001250013]}, {"id": 2, "at": [10.0, -2.0000000001250013]}, {"id": 3, "at": [10.0, -1.2500127003734757e-10]}, {"id": 4, "at": [5.0, -1.2500126884342485e-10]}, {"id": 5, "at": [5.0, 3.749987327484606e-10]}, {"id": 6, "at": [10.0, 3.7499873394240316e-10]}, {"id": 7, "at": [10.0, 3.0000000003749987]}, {"id": 8, "at": [20.0, 3.0000000003749987]}, {"id": 9, "at": [10.0, 0.0]}, {"id": 10, "at": [10.0, -10.0]}, {"id": 11, "at": [10.0, 10.0]}, {"id": 12, "at": [17.071067811865476, 7.071067811865476]}, {"id": 13, "at": [8.0, 6.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 6, "type": "line", "a": 6, "b": 7}, {"id": 7, "number": 7, "type": "line", "a": 7, "b": 8}, {"id": 8, "number": 8, "type": "line", "a": 8, "b": 1}, {"id": 9, "number": 1, "type": "arc", "center": 9, "start": 10, "end": 11, "clockwise": false, "construction": true}, {"id": 10, "number": 9, "type": "line", "a": 12, "b": 13, "construction": true}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "type": "horizontal", "curve": 5}, {"id": 6, "type": "vertical", "curve": 6}, {"id": 7, "type": "horizontal", "curve": 7}, {"id": 8, "type": "vertical", "curve": 8}, {"id": 9, "number": 1, "type": "length", "curve": 1, "value": 10.0}, {"id": 10, "number": 2, "type": "length", "curve": 2, "value": 2.0}, {"id": 11, "number": 3, "type": "length", "curve": 3, "value": 5.0}, {"id": 12, "number": 4, "type": "length", "curve": 4, "value": 5e-10}, {"id": 13, "number": 5, "type": "length", "curve": 5, "value": 5.0}, {"id": 14, "number": 6, "type": "length", "curve": 6, "value": 3.0}, {"id": 16, "type": "point_on", "point": 12, "curve": 9}, {"id": 17, "type": "tangent", "a": 8, "b": 9}], "outlines": [{"id": 2, "curves": [1, 2, 3, 4, 5, 6, 7, 8]}]},
+      "position": [0.0, 0.0, 10.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Extrude 2",
+      "extrude": {"sketch": 3, "height": 10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Union 1",
+      "combine": {"mode": "union", "inputs": [2, 4]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

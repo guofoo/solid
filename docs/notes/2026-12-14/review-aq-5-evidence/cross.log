@@ -1,0 +1,192 @@
+SOURCE old [{'id': 1, 'at': [0.0, 0.0]}, {'id': 2, 'at': [10.0, 0.0]}, {'id': 3, 'at': [10.0000000005, 0.0]}, {'id': 4, 'at': [10.0000000005, 5.0]}, {'id': 5, 'at': [-1.0001099326221796e-16, 5.0]}, {'id': 6, 'at': [0.0, 0.0]}, {'id': 7, 'at': [15.0000000005, -10.0]}, {'id': 8, 'at': [15.0000000005, 10.0]}] None
+window old-boss-from-old 17775
+opened []
+open Opened boss-from-old.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 30 x 20 x 40 mm, about 18500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT old-boss-from-old ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 30 x 20 x 40 mm, about 18500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/old-boss-from-old/boss-from-old.solid
+BYTES old-boss-from-old True
+exited 17775 0 1
+window new-boss-from-old 17838
+opened []
+open Opened boss-from-old.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 30 x 20 x 40 mm, about 18500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-boss-from-old ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 30 x 20 x 40 mm, about 18500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-boss-from-old/boss-from-old.solid
+BYTES new-boss-from-old True
+exited 17838 0 1
+SOURCE new [{'id': 1, 'at': [0.0, 0.0]}, {'id': 2, 'at': [10.0, 0.0]}, {'id': 3, 'at': [15.0, 0.0]}, {'id': 4, 'at': [15.0, 5.0]}, {'id': 5, 'at': [0.0, 5.0]}, {'id': 6, 'at': [0.0, 0.0]}, {'id': 7, 'at': [20.0, -10.0]}, {'id': 8, 'at': [20.0, 10.0]}] None
+window old-boss-from-new 17898
+opened []
+open Opened boss-from-new.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['30 x 20 x 40 mm, volume 18750 mm3']
+final Selected Union 1
+RESULT old-boss-from-new ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['30 x 20 x 40 mm, volume 18750 mm3'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/old-boss-from-new/boss-from-new.solid
+BYTES old-boss-from-new True
+exited 17898 0 1
+window new-boss-from-new 17944
+opened []
+open Opened boss-from-new.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['30 x 20 x 40 mm, volume 18750 mm3']
+final Selected Union 1
+RESULT new-boss-from-new ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['30 x 20 x 40 mm, volume 18750 mm3'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-boss-from-new/boss-from-new.solid
+BYTES new-boss-from-new True
+exited 17944 0 1
+window new-cross-release-ref 17980
+opened []
+open Opened cross-release-ref.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-release-ref ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-release-ref/cross-release-ref.solid
+BYTES new-cross-release-ref True
+exited 17980 0 1
+window new-cross-replace-ref 18028
+opened []
+open Opened cross-replace-ref.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 65 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-replace-ref ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 65 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-replace-ref/cross-replace-ref.solid
+BYTES new-cross-replace-ref True
+exited 18028 0 1
+window new-cross-type-ref 18078
+opened []
+open Opened cross-type-ref.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30550 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-type-ref ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30550 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-type-ref/cross-type-ref.solid
+BYTES new-cross-type-ref True
+exited 18078 0 1
+window new-cross-release-ref2 18127
+opened []
+open Opened cross-release-ref2.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-release-ref2 ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-release-ref2/cross-release-ref2.solid
+BYTES new-cross-release-ref2 True
+exited 18127 0 1
+window new-cross-replace-ref2 18177
+opened []
+open Opened cross-replace-ref2.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 65 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-replace-ref2 ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 65 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-replace-ref2/cross-replace-ref2.solid
+BYTES new-cross-replace-ref2 True
+exited 18177 0 1
+window new-cross-type-ref2 18239
+opened []
+open Opened cross-type-ref2.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30525 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-type-ref2 ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30525 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-type-ref2/cross-type-ref2.solid
+BYTES new-cross-type-ref2 True
+exited 18239 0 1
+window new-cross-release-dist2 18300
+opened []
+open Opened cross-release-dist2.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30650 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-release-dist2 ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30650 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-release-dist2/cross-release-dist2.solid
+BYTES new-cross-release-dist2 True
+exited 18300 0 1
+window new-cross-replace-dist2 18350
+opened []
+open Opened cross-replace-dist2.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30650 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-replace-dist2 ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30650 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-replace-dist2/cross-replace-dist2.solid
+BYTES new-cross-replace-dist2 True
+exited 18350 0 1
+window new-cross-type-dist2 18411
+opened []
+open Opened cross-type-dist2.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30670 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-type-dist2 ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30670 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-type-dist2/cross-type-dist2.solid
+BYTES new-cross-type-dist2 True
+exited 18411 0 1
+window new-cross-release-convert 18475
+opened []
+open Opened cross-release-convert.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 32000 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-release-convert ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 32000 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-release-convert/cross-release-convert.solid
+BYTES new-cross-release-convert True
+exited 18475 0 1
+window new-cross-replace-convert 18523
+opened []
+open Opened cross-replace-convert.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 32000 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-replace-convert ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 32000 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-replace-convert/cross-replace-convert.solid
+BYTES new-cross-replace-convert True
+exited 18523 0 1
+window new-cross-type-convert 18571
+opened []
+open Opened cross-type-convert.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 32200 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-type-convert ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 32200 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-type-convert/cross-type-convert.solid
+BYTES new-cross-type-convert True
+exited 18571 0 1
+window new-cross-release-tie 18629
+opened []
+open Opened cross-release-tie.solid
+ROWS ['Roll Back', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2']
+0 Union 1 Selected Union 1 ['about 44 x 24 x 20 mm, about 9824 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-release-tie ['Roll Back', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2'] ['about 44 x 24 x 20 mm, about 9824 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-release-tie/cross-release-tie.solid
+BYTES new-cross-release-tie True
+exited 18629 0 1
+window new-cross-replace-tie 18696
+opened []
+open Opened cross-replace-tie.solid
+ROWS ['Roll Back', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2']
+0 Union 1 Selected Union 1 ['about 44 x 24 x 20 mm, about 9824 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-replace-tie ['Roll Back', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2'] ['about 44 x 24 x 20 mm, about 9824 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-replace-tie/cross-replace-tie.solid
+BYTES new-cross-replace-tie True
+exited 18696 0 1
+window new-cross-type-tie 18770
+opened []
+open Opened cross-type-tie.solid
+ROWS ['Roll Back', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2']
+0 Union 1 Selected Union 1 ['about 44 x 24 x 20 mm, about 9874 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-cross-type-tie ['Roll Back', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2'] ['about 44 x 24 x 20 mm, about 9874 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/windows/new-cross-type-tie/cross-type-tie.solid
+BYTES new-cross-type-tie True
+exited 18770 0 1

@@ -1,0 +1,26 @@
+ref base same
+ref release same
+ref type 11 changes incl 10 point coordinates max 5.0
+ref replace 17 changes incl 11 point coordinates max 45.0
+ref2 base same
+ref2 release same
+ref2 type 17 changes incl 16 point coordinates max 5.0
+ref2 replace 22 changes incl 20 point coordinates max 45.0
+convert base same
+convert release 1 changes incl 1 point coordinates max 1.7763568394002505e-15
+convert type 10 changes incl 9 point coordinates max 5.0
+convert replace same
+dist2 base same
+dist2 release 2 changes incl 2 point coordinates max 1.2401363058635908e-16
+dist2 type 11 changes incl 10 point coordinates max 5.0
+dist2 replace same
+tie base 8 changes incl 8 point coordinates max 1.7763568394002505e-15
+tie release 27 changes incl 27 point coordinates max 3.552713678800501e-15
+tie type 34 changes incl 33 point coordinates max 2.0
+tie replace 38 changes incl 34 point coordinates max 27.071067811865483
+ownstep base same
+ownstep release 3 changes incl 3 point coordinates max 1.7763568394002505e-15
+ownstep type 11 changes incl 10 point coordinates max 6.5
+ownstep replace same
+oldtrace 24.143641004232094
+tracing 24.143579826800384
