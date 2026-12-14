@@ -36,6 +36,12 @@ that the exact surface had failed its triangle check.
 - In the block cut by a conical Loft, the volume before the Chamfer reads
   0.0006 mm³ above the value calculated by hand.
 
+**Which edge a failed Fillet or Chamfer names** (decision N-324)
+
+When the face is too narrow beside two of the picked edges by the same amount, the
+failure now names the one picked first. Before, which of the two it named could change
+from one build of the same part to another.
+
 **The status bar uses the room it has**
 
 A long file path after Save or a long name after a rename can use all three lines

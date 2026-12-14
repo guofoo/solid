@@ -557,8 +557,9 @@ pub(super) fn lower(
                     }
                     chosen[i] = true;
                     // The member of the chain the point was picked on: the others the finish
-                    // reaches by running on round the tangent chain (smalls2 B).
-                    if let Some(id) = super::chains::nearest_member(&entities, &chain.ids, point) { picked_here.push(id); }
+                    // reaches by running on round the tangent chain (smalls2 B). Kept in the
+                    // order of the feature's picks, with the run each covers (N-324).
+                    if let Some(id) = super::chains::nearest_member(&entities, &chain.ids, point) { picked_here.push((id, chain.ids.clone())); }
                 }
                 if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {
                     return Err(explain("too many edges to finish at once. Pick fewer edges"));
