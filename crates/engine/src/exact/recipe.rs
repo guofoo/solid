@@ -1108,3 +1108,18 @@ fn rectangle_bounds(outline: &crate::Outline) -> Option<[crate::P2; 2]> {
     }
     Some([lo, hi])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Review BE's second read (`ambiguous.rs`, N-341 4): a rectangle of no width has no
+    /// horizontal line and two vertical ones on top of each other; no side is put on a line.
+    #[test]
+    fn be_collapsed_rectangle_has_no_unique_line() {
+        let rect = crate::Outline::Rect { center: [0., 0.], size: [0., 10.] };
+        if let Some((_, roles)) = loft_rectangle(&rect) {
+            assert_eq!(roles, vec![None; 4]);
+        }
+    }
+}
