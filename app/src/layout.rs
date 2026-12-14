@@ -458,7 +458,7 @@ script_mod! {
                         close_cancel := Button{text: "Cancel"}
                     }
                     rollback_status := Label{visible: false draw_text.color: #x754715}
-                    Bar{
+                    status_bar := Bar{
                         // Neither the bar nor the box clips: the further lines are drawn above them.
                         clip_y: false
                         // The bar keeps the height of one line whatever the status says, so the
@@ -497,7 +497,7 @@ script_mod! {
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
                         // The status has the first claim on the bar's line (N-283, 2): the hint
                         // takes what the status leaves of it, on one line cut with "…", or none
-                        // (`App::fit_hint` sets its width).
+                        // (`App::refit_bar` sets its width).
                         hint := Label{padding: Inset{left: 3 right: 3 top: 3 bottom: 3} max_lines: 1 text_overflow: TextOverflow.Ellipsis text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
                     }
                     tree_menu := TreeMenu{}
