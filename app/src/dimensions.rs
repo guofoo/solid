@@ -533,7 +533,7 @@ impl State {
         with_state(&self.doc, id, message)
     }
     pub fn delete_sketch_picks(&mut self) -> String {
-        let Some(e) = &mut self.editor else {
+        let Some(e) = &self.editor else {
             return "Edit a sketch first".into();
         };
         let id = e.id;
@@ -546,7 +546,7 @@ impl State {
             // A free-standing point is a hole position: it goes with its dimensions and relations.
             let names: Vec<_> = points.iter().filter_map(|&p| self.doc.sketch_point_label(id, p)).collect();
             if let Err(reason) = self.doc.sketch_remove_points(id, &points) { return reason; }
-            e.picked.clear();
+            self.editor.as_mut().unwrap().picked.clear();
             return with_state(&self.doc, id, format!("Deleted {}", names.join(" and ")));
         }
         if curves.is_empty() && labels.is_empty() {
@@ -565,19 +565,18 @@ impl State {
         }
         // Free-standing points picked with the curves go in the same step (review F, finding 8).
         let point_names: Vec<_> = points.iter().filter_map(|&p| self.doc.sketch_point_label(id, p)).collect();
-        let revision = self.doc.revision();
-        self.doc.begin_group();
-        let mut done = self.doc.sketch_remove_entities(id, &[], &curves, &labels);
-        if done.is_ok() && !points.is_empty() {
-            done = self.doc.sketch_remove_points(id, &points);
-        }
-        self.doc.end_group();
-        if let Err(reason) = done {
-            if self.doc.revision() != revision { self.doc.undo(); }
+        // A point shared with a drawn line survives Delete. Like Release
+        // Reference, dropping its last support can turn its size into a driver.
+        let pose = self.display_pose(id);
+        if let Err(reason) = self.doc.edit_on_part(id, pose.as_deref(), |doc| {
+            doc.sketch_remove_entities(id, &[], &curves, &labels)?;
+            if !points.is_empty() { doc.sketch_remove_points(id, &points)?; }
+            Ok(())
+        }) {
             return reason;
         }
         removed.extend(point_names);
-        e.picked.clear();
+        self.editor.as_mut().unwrap().picked.clear();
         let sk = features::sketch(&self.doc, id).unwrap();
         let mut counts = [0; 2];
         for (k, c) in prior {

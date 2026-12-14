@@ -4,6 +4,24 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Release Reference keeps the size you see**
+
+Once the support check finishes, releasing a converted edge keeps its position
+and the dimension shown on it. A line that grew from 45 to 100 mm stays
+100 mm long. Properties shows the rebuilt extrusion’s volume and area.
+If the volume cannot be measured to a meaningful digit, it says “volume unavailable”.
+Replace Reference on the same edge keeps them too. On v0.34.4 the release made the
+dimension drive the line at 45 mm, the replacement left it reading 45 mm, and after
+either Properties could read “volume 0 mm3” for a body that had been built (1620 mm³
+after the release, 3600 mm³ after the replacement): the zero came from rounding it.
+
+**Still open**
+
+- A body smaller than 0.0005 mm³ (a cube of 0.05 mm) reads “volume unavailable”,
+  although its volume is known. Before, it read “volume 0 mm3”.
+- Releasing or replacing before the support check has finished is unchanged: see
+  “Still open in Edit Sketch while the part's edges are being checked” below.
+
 **Chamfer reaches the curved wall** (decision N-319)
 
 When an edge ends at a wall made by a Loft between two circles or by revolving an
@@ -310,10 +328,6 @@ N-294)
 - Adding a distance from that point to the vertical axis can set it to 5 mm instead of 22.5 mm.
 - A diameter placed across a centreline can likewise be set to 20 mm instead of 75 mm.
 - Releasing the reference early can keep 45 mm of line and give 1620 mm³ where waiting gives 3600 mm³.
-
-**Release Reference after the check**
-
-- With a reference length on that line, releasing it at 100 mm can give “45 x 12 x 3 mm, volume 0 mm3” in Properties.
 
 **Still silent**
 

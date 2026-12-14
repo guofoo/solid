@@ -320,6 +320,9 @@ impl Mesh {
     /// area on a cylinder (twice that, for faces whose curvature is not known by formula, is
     /// taken as `2 miss / r` with r the smallest cylinder's, or the body's size where none).
     pub fn sketch_spread(&self, miss: f64) -> (f64, f64) {
+        // The document supplies the sketches used as stored. The worker
+        // supplies those it solved against a support (N-323).
+        let miss = miss.max(self.projected_miss);
         if !(miss > 0.) {
             return (0., 0.);
         }
