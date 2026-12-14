@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [2, 1, 1], "points": [{"id": 1, "at": [15.0, 15.0]}], "curves": [], "constraints": [], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}
