@@ -614,7 +614,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
             Solid::Loft {
                 sections: vec![section, end],
             },
-            (2, 0),
+            (6, 12),
         ),
         (
             "Mirror",
