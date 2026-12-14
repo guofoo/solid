@@ -91,3 +91,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **In `main` and not yet run whole together:** `smalls2`, `approx1`, `savehand1`, `barfit1`,
   `refsay1` (the whole-suite run in `.worktrees/gate` is of these, at `735e5d9c`), and now
   `areawait1`.
+
+## State at 04:50 by the clock: `port2`'s probe is in: the copy gives the old platform's bits (N-327)
+
+- `port2-stage1-handback-codex.md`: 20 of 20 coordinates exact with the copy, four differ
+  with the platform's solver; review AQ's Box and arc are the tag's in rows, volumes and
+  released bytes. Stopped at `facet_table`: two shelled cones, which are rows 8 and 9 of
+  `port1` (the platform's mesh, N-199, N-200), not the solver.
+- `port2-stage1-answer.md`: sent; `vendor/` lifted for the copy and the facade's adaptation,
+  each a commit the architect reads; the criterion amended; stage 2 follows without asking.
+- **Running (five):** the whole-suite run, `relzero1`, `port2` (Codex); `loftnames1` stage 2,
+  review BB of `chamferend1` (Opus).
