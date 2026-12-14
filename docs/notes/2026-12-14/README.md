@@ -389,3 +389,19 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **Running (five):** the release check (since 12:30); `port2` fourth run, review BE's
   third read of `loftnames1`, review BJ of `chainsay1` (Codex); `editwait1` round 2
   (Opus).
+
+## State at 14:38 by the clock: `port2`'s fourth run in (`7cdb4aa5`); review BG started
+
+- `port2-fourth-run-handback-codex.md`: `main` taken without a conflict; the cone
+  shelled 0.3 at a tenth kept by name as "unavailable" (out: both mesh tables fail); the
+  platform's change found (`csg_sdf`, `f748b1293`: another solve of a cell's vertex,
+  the cones' bounds 3.5 to 8.8 times wider); no as-tag row moved; engine 462, 39 volumes.
+  Its two commits are tests and the changelog, read by the architect.
+- `review-bg-port2-brief.md`: a fresh Opus reviewer in `.worktrees/new/reviewP`, the
+  old platform's `main` in `.worktrees/v015` for comparison, the app's whole crate
+  inside the review.
+- **Waiting for a place:** the port's other whole runs (the model's crate, the facade by
+  package, the comparison), `.worktrees/keep/port-check.sh 7cdb4aa5`.
+- **Running (five):** the release check (since 12:30); review BE's third read of
+  `loftnames1`, review BJ of `chainsay1` (Codex); `editwait1` round 2, review BG of
+  `port2` (Opus).
