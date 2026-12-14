@@ -1,0 +1,45 @@
+date PST	name	status	wall seconds	pass	fail	ignored
+21:14:29	releasecontrol	0	5
+21:14:14	relanswer	0	2	1	0	0
+21:14:12	released	0	2
+21:13:59	release	0	7
+21:13:36	resized	0	3
+21:12:42	caller	101	9	1	2	0
+21:12:22	prread	0	3
+21:12:19	attached	0	1	1	0	0
+21:12:11	ledge3	0	5
+21:12:01	ledge2	0	2
+21:11:53	ledge1	0	2
+21:11:47	ledge	1	0
+21:11:26	live2	0	2	1	0	0
+21:11:17	live	101	3
+21:10:55	oblique2	0	4
+21:10:44	oblique1	0	3
+21:10:34	oblique	0	1
+21:09:31	verify	0	7
+21:09:01	cuts	0	5
+21:08:54	control	0	4
+21:08:50	isolate	0	15
+21:08:22	filtered	0	221	1	0	0
+21:08:02	project	0	9
+21:07:53	check44	0	6
+21:04:41	answers	0	17	1	0	0
+21:04:24	recount	0	27	3	0	0
+21:03:57	stale	0	7
+21:03:31	subset	101	13	0	1	0
+21:03:18	coverage	101	13
+21:03:00	fit	0	13
+21:02:34	repair	0	18
+21:01:53	next	0	25
+21:01:01	probe	0	27
+21:00:13	roads	0	23
+20:59:44	more	0	26
+20:58:49	cases	0	32
+20:58:12	gesture-app	101	6	2	1	0
+20:58:06	door-app	101	92	1	2	0
+20:56:34	door-model	101	6	2	2	0
+20:56:27	built-model	101	204	2	2	0
+20:53:03	app	0	37	3	0	0
+20:52:26	model	0	6	8	0	0
+20:52:04	replay	0	14
+20:51:34	build	0	29

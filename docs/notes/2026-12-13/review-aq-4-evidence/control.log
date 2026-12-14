@@ -1,0 +1,27 @@
+window new-isolate 15567
+opened []
+0 Box 1 Selected Box 1 ['40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm ['50 x 20 x 30 mm, volume 30000 mm3']
+2 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+3 Front Front view ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+4 Fit Fit to view ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/w
+5 ('snap', 'made') Fit to view ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+6 Sketch 1 Selected Sketch 1 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+7 Edit Sketch Pick: click an outline to edit it ['Two sides of the outline overlap: Extrude will refuse this sketch']
+8 Pick Pick: click an outline to edit it ['Two sides of the outline overlap: Extrude will refuse this sketch']
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/w
+9 ('snap', 'edit') Pick: click an outline to edit it ['Two sides of the outline overlap: Extrude will refuse this sketch']
+pick0 ('pix', 446, 647) Selected Point 3 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+PICK new ['#1d4 static_text "Selected Point 3" 11,949 104x22', '#12e text_field ="Sketch 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#131 static_text "Point 3 at (-25, -10)" 1263,242 224x22', '#14a text_field ="-25" focusable,editable 1334,324 156x22 [focus,set_value,set_text_selection,replace_text]', '#14f text_field ="-10" focusable,editable 1334,356 156x22 [focus,set_value,set_text_selection,replace_text]']
+pick1 ('pix', 446, 589) Selected Point 10 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+PICK new ['#1d4 static_text "Selected Point 10" 11,949 112x22', '#12e text_field ="Sketch 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#131 static_text "Point 10 at (-25, -5)" 1263,242 224x22', '#14a text_field ="-25" focusable,editable 1334,324 156x22 [focus,set_value,set_text_selection,replace_text]', '#14f text_field ="-5" focusable,editable 1334,356 156x22 [focus,set_value,set_text_selection,replace_text]']
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/w
+pick2 ('pix', 563, 589) Selected Point 9 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+PICK new ['#1d4 static_text "Selected Point 9" 11,949 104x22', '#12e text_field ="Sketch 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#131 static_text "Point 9 at (-15, -5)" 1263,242 224x22', '#14a text_field ="-15" focusable,editable 1334,324 156x22 [focus,set_value,set_text_selection,replace_text]', '#14f text_field ="-5" focusable,editable 1334,356 156x22 [focus,set_value,set_text_selection,replace_text]']
+pick3 ('pix', 446, 413) Selected Point 1 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+PICK new ['#1d4 static_text "Selected Point 1" 11,949 104x22', '#12e text_field ="Sketch 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#131 static_text "Point 1 at (-25, 10)" 1263,242 224x22', '#14a text_field ="-25" focusable,editable 1334,324 156x22 [focus,set_value,set_text_selection,replace_text]', '#14f text_field ="10" focusable,editable 1334,356 156x22 [focus,set_value,set_text_selection,replace_text]']
+fin Finish Sketch Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch ['Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1 is fully constrained. Two sides of the outline overlap: Extrude will refuse this sketch', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+root Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-isolate/isolate.solid
+exited 15567 0 1

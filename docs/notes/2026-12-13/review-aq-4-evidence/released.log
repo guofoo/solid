@@ -1,0 +1,40 @@
+window old-released-old 21728
+opened []
+open Opened released-old.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT old-released-old ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-released-old/released-old.solid
+BYTES old-released-old True
+exited 21728 0 1
+window old-released-new 21775
+opened []
+open Opened released-new.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT old-released-new ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-released-new/released-new.solid
+BYTES old-released-new True
+exited 21775 0 1
+window new-released-old 21819
+opened []
+open Opened released-old.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-released-old ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-released-old/released-old.solid
+BYTES new-released-old True
+exited 21819 0 1
+window new-released-new 21869
+opened []
+open Opened released-new.solid
+ROWS ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1']
+0 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+final Selected Union 1
+RESULT new-released-new ['Roll Back', 'Part 1', 'Box 1', 'Union 1', 'Extrude 1'] ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance'] Selected Union 1
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-released-new/released-new.solid
+BYTES new-released-new True
+exited 21869 0 1

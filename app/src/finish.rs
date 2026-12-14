@@ -213,7 +213,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
             doc.set_hole_to_next(id, false);
             doc.set_hole_on_face(id, *diameter, Some(blind), face);
             doc.end_group();
-            return format!("Depth Blind {} mm. Type a number to change it", show_number(blind));
+            return format!("Depth Blind {} mm. Type a number to change it", crate::fields::field_number(blind));
         }
     }
     let value = match read_value(text, Quantity::Length) {
@@ -251,7 +251,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
         }
         _ => return "Unknown feature field".into(),
     };
-    format!("{label} {} mm", show_number(value))
+    format!("{label} {} mm", crate::fields::field_number(value))
 }
 
 impl State {
@@ -304,6 +304,13 @@ impl State {
     fn flat_pick(&self, pick: &PickedPart) -> Option<FacePick> {
         let body = self.bodies.get(&pick.body).filter(|b| b.current)?;
         Some(FacePick { point: pick.point, normal: body.mesh.flat_face_normal(pick.mesh_hit().part)? })
+    }
+
+    pub(crate) fn sketch_support(&self) -> Result<(), String> {
+        if let Some(id) = self.selected_plane() {
+            return self.plane_frame(id).map(|_| ()).ok_or_else(|| crate::planes::WAIT_FOR_PLANE.into());
+        }
+        self.picked_face(Finish::SketchOnFace).map(|_| ())
     }
 
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
@@ -539,7 +546,8 @@ impl State {
             if !applied { return Some("The feature could not use those edges".into()); }
             return Some(match failure {
                 None => edges.applied(count),
-                Some(reason) => edges.applied_failed(count, &reason),
+                // The receipt says the row's failure: the health does not say it again (N-290).
+                Some(reason) => self.says_failure(body, edges.applied_failed(count, &reason)),
             });
         }
         let checked = match result {

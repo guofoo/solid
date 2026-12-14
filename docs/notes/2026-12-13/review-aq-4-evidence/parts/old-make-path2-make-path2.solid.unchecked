@@ -1,0 +1,35 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "yz", "datums": [2, null, null], "next_ids": [3, 2, 4], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 2.0}], "constraints": [{"id": 1, "type": "fix", "point": 2}, {"id": 2, "type": "coincident", "a": 1, "b": 2}, {"id": 3, "number": 1, "type": "diameter", "curve": 1, "value": 4.0}], "outlines": [{"id": 1, "curves": [1]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 2",
+      "sketch": {"plane": "xy", "datums": [5, null, null], "next_ids": [6, 4, 9], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [10.0, 0.0]}, {"id": 3, "at": [10.0000000015, 0.0]}, {"id": 4, "at": [25.0000000015, 0.0]}, {"id": 5, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2, "drawing": true}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3, "drawing": true}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4, "drawing": true}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "horizontal", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "fix", "point": 5}, {"id": 5, "type": "coincident", "a": 1, "b": 5}, {"id": 6, "number": 1, "type": "length", "curve": 1, "value": 10.0}, {"id": 7, "number": 2, "type": "length", "curve": 2, "value": 1.5e-9}, {"id": 8, "number": 3, "type": "length", "curve": 3, "value": 15.0}], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sweep 1",
+      "sweep": {"profile": 1, "path": 2},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    }
+  ]
+}

@@ -10,6 +10,16 @@ demo_waiting() { [ "$(date +%s)" -lt "$1" ]; }
 # demo passed is decided in one place, `demo_verdict` (demos/lib/verdict.sh): status 0 and that
 # last line, both.
 . "$(dirname "$0")/lib/verdict.sh"
+
+# A label of the window read by what it is: the static text whose widget path ends in the name
+# given (`status`, `hint`, `sketch_status`), wherever the window puts it (review AS, ruling 3: a
+# status read at a fixed point, 11,789, was lost when the bar's first line moved). `rc` is the
+# demo's own call to the remote control, defined before the first read.
+demo_label() {
+    rc ui find path="$1" state=visible | awk '/^#[0-9a-f]+ static_text "/ { sub(/^[^"]*"/, ""); sub(/" -?[0-9]+,-?[0-9]+ [0-9]+x[0-9]+( .*)?$/, ""); print; exit }'
+}
+# The status bar's text: the one function every demo reads the status with.
+status_text() { demo_label status; }
 demo_name=$(basename "$0" .sh)
 demo_passed() {
     demo_last=$?

@@ -1,0 +1,78 @@
+window new-cut-thin-0-Revolve 16265
+opened []
+sketch []
+1 Revolve A path needs at least three different corners ['A path needs at least three different corners', 'A path needs at least three different corners: Extrude will refuse this sketch']
+ANS thin False Revolve A path needs at least three different corners ['Roll Back', 'Sketch 1']
+exited 16265 0 1
+window new-cut-thin-0-RevolveCut 16314
+opened []
+sketch []
+1 Revolve Cut A path needs at least three different corners ['A path needs at least three different corners', 'A path needs at least three different corners: Extrude will refuse this sketch']
+ANS thin False Revolve Cut A path needs at least three different corners ['Roll Back', 'Sketch 1']
+exited 16314 0 1
+window new-cut-thin-0-ExtrudeCut 16337
+opened []
+sketch []
+1 Extrude Cut A path needs at least three different corners ['A path needs at least three different corners', 'A path needs at least three different corners: Extrude will refuse this sketch']
+ANS thin False Extrude Cut A path needs at least three different corners ['Roll Back', 'Sketch 1']
+exited 16337 0 1
+window new-cut-thin-1-Revolve 16354
+opened []
+sketch []
+0 Finish Sketch Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch ['Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch', 'Sketch 1 is fully constrained. A path needs at least three different corners: Extrude will refuse this sketch', 'A path needs at least three different corners: Extrude will refuse this sketch']
+1 Revolve A path needs at least three different corners ['A path needs at least three different corners', 'A path needs at least three different corners: Extrude will refuse this sketch']
+ANS thin True Revolve A path needs at least three different corners ['Roll Back', 'Sketch 1']
+exited 16354 0 1
+window new-cut-thin-1-RevolveCut 16371
+opened []
+sketch []
+0 Finish Sketch Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch ['Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch', 'Sketch 1 is fully constrained. A path needs at least three different corners: Extrude will refuse this sketch', 'A path needs at least three different corners: Extrude will refuse this sketch']
+1 Revolve Cut A path needs at least three different corners ['A path needs at least three different corners', 'A path needs at least three different corners: Extrude will refuse this sketch']
+ANS thin True Revolve Cut A path needs at least three different corners ['Roll Back', 'Sketch 1']
+exited 16371 0 1
+window new-cut-thin-1-ExtrudeCut 16389
+opened []
+sketch []
+0 Finish Sketch Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch ['Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch', 'Sketch 1 is fully constrained. A path needs at least three different corners: Extrude will refuse this sketch', 'A path needs at least three different corners: Extrude will refuse this sketch']
+1 Extrude Cut A path needs at least three different corners ['A path needs at least three different corners', 'A path needs at least three different corners: Extrude will refuse this sketch']
+ANS thin True Extrude Cut A path needs at least three different corners ['Roll Back', 'Sketch 1']
+exited 16389 0 1
+window new-cut-f1c-0-Revolve 16405
+opened []
+sketch []
+1 Revolve Two sides of the outline overlap. ['Two sides of the outline overlap.', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+ANS f1c False Revolve Two sides of the outline overlap. ['Roll Back', 'Sketch 1']
+exited 16405 0 1
+window new-cut-f1c-0-RevolveCut 16422
+opened []
+sketch []
+1 Revolve Cut Two sides of the outline overlap. ['Two sides of the outline overlap.', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+ANS f1c False Revolve Cut Two sides of the outline overlap. ['Roll Back', 'Sketch 1']
+exited 16422 0 1
+window new-cut-f1c-0-ExtrudeCut 16436
+opened []
+sketch []
+1 Extrude Cut Two sides of the outline overlap. ['Two sides of the outline overlap.', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+ANS f1c False Extrude Cut Two sides of the outline overlap. ['Roll Back', 'Sketch 1']
+exited 16436 0 1
+window new-cut-f1c-1-Revolve 16451
+opened []
+sketch []
+0 Finish Sketch Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch ['Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+1 Revolve Two sides of the outline overlap. ['Two sides of the outline overlap.', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+ANS f1c True Revolve Two sides of the outline overlap. ['Roll Back', 'Sketch 1']
+exited 16451 0 1
+window new-cut-f1c-1-RevolveCut 16476
+opened []
+sketch []
+0 Finish Sketch Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch ['Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+1 Revolve Cut Two sides of the outline overlap. ['Two sides of the outline overlap.', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+ANS f1c True Revolve Cut Two sides of the outline overlap. ['Roll Back', 'Sketch 1']
+exited 16476 0 1
+window new-cut-f1c-1-ExtrudeCut 16503
+opened []
+sketch []
+0 Finish Sketch Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch ['Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+1 Extrude Cut Two sides of the outline overlap. ['Two sides of the outline overlap.', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+ANS f1c True Extrude Cut Two sides of the outline overlap. ['Roll Back', 'Sketch 1']
+exited 16503 0 1

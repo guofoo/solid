@@ -1,0 +1,39 @@
+Review AS, a short fourth look: the fifth round of `smalls2`, which answers your third read's
+finding on `says_failure` (decision N-301 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md;
+the round's message and the engineer's hand-back are
+/Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-round5-message.md and
+smalls2-handback-opus-8.md). Your worktree (/Users/edwardtan/git/solid-new/.worktrees/v015) is
+now detached at the branch's new head, `f7f8bcae`. You read `b976d2ff`; read only what is new:
+`git diff b976d2ff..f7f8bcae -- app crates CHANGELOG.md README.md` (the rest of that range is
+`main`'s notes, merged in). Same rules as your first brief, all of them (four threads; hidden
+windows only, quit by the remote client; never `patch`; you change nothing on the branch and
+commit nothing).
+
+Your first line is again the verdict on the owner's line: "Clean by N-101" (no loss of work, no
+wrong part or number, no red test) or "Not clean" and which.
+
+1. The code is two files: `app/src/health.rs` (a receipt that said a row's failure now leaves
+   only that failure and its reason out of the part's sentence: `Holds::said`, `part_sentence`)
+   and `app/src/edge_edit/tests.rs`. Read both. Is anything else of the health's sentence
+   changed for a status that no command's words said (`said` is None)? It must not be.
+2. On a hidden window, your own case again: `s9-lostplus4`, Fillet 1, Edges, the lit 4 mm piece
+   removed, Return, added back, Return. Each failure once, and "Showing Mirror 1" back, at 900
+   and at 2400 wide. Then one step to the side of your choosing (a second part in the document
+   that also fails; the same with the failed row selected first).
+3. The side effect the engineer reports: Edges refused on a Fillet whose Intersect did not
+   build now ends "... as it was. Nothing of Part 1 is shown", and the test's expectation was
+   changed to that. Make that state on a window (the test in `edge_edit/tests.rs` shows how
+   the part is made): is the sentence true of what the view shows, and is it said once?
+4. Put the round's change out (in a private copy with a target folder of its own, or in your
+   worktree while nothing of yours runs, restored after): the two new cells fail on the
+   missing words. Give the counts.
+5. The changelog's piece under `## v0.34.5 (in work, untagged)`: the sentence on a long rename,
+   the line on a rename ended by a click on another row, and the six items under "Known, not
+   repaired": each true of this build? `## v0.34.4`'s entry unchanged from `main`'s
+   (`git diff main f7f8bcae -- CHANGELOG.md` shows only the piece above it)?
+6. Runs: `edge_edit::` and the health's and notices' tests by narrow filters. Not the app's
+   whole crate (the engineer ran it at this head: 1301 passed) and not the demos (34 passed).
+
+Report: at most 250 words, in your last message and as `report-4.md` in your report folder:
+the verdict line; points 1 to 5 each in a line or two with what you saw; the runs with
+counts; what you did not run; that the worktree is clean and nothing of yours is running.

@@ -1,0 +1,170 @@
+You are a fresh engineer on Solid, a 3D CAD application in Rust on Makepad. You take the
+first stage of one small piece, `savehand1`, on a branch of that name that already exists
+for you:
+
+    worktree: /Users/edwardtan/git/solid-new/.worktrees/v016   (branch `savehand1`, cut from `main` at the tag v0.34.4)
+    report folder: /private/tmp/claude-501/s/283008210176/scratchpad/codex/savehand1/
+
+**This stage repairs nothing.** It makes an inventory, holds it in a table that is generated
+and run, and ends in a proposal. The architect rules on the table; the repair is stage 2.
+
+## Why
+
+A designer pressed Save with a tool in hand and the file did not hold what the window
+showed, and nothing said so. A reviewer then tried three cases on a hidden window, on
+this build and on the tag before it, the same on both:
+
+- The Edges panel open on a Fillet, a piece of an edge added, then Save: the status says
+  "Saved <file>. Fillet 1 failed. ..." and the file holds one edge. The pick is not in the
+  file and nothing says so. Whether the panel is still open with the pick in it was not
+  looked at.
+- A radius typed into its field (2 becomes 25), not entered, then Save: the file holds 25
+  and the status says only "Saved <file>".
+- A Hole being placed, then Save: the file is unchanged.
+
+And one case is already ruled and built: Save with a Path in progress in a sketch ends the
+chain, says "Path added: ..." first and then "Saved <file>" (decisions N-276, N-281).
+
+So Save today finishes some things in hand, as Return would, and passes over others, and
+says which in one case of four. There is no law. Before one is written I want to know the
+whole class: the last piece that was started from a list made from memory named four
+kinds where the code had seven (decision N-294).
+
+## Read first
+
+- `AGENTS.md` in the worktree (the project's rules). In `docs/DECISIONS.md` the rows N-290
+  (the session that found this), N-294 and N-296 (why an inventory comes first), N-275 (the
+  form a law takes here), N-276 and N-281 (Save and the other presses held behind a close).
+- `docs/notes/2026-12-13/review-av-byhand15-probes.md`, section 2, and
+  `docs/notes/2026-12-13/by-hand-15-notes.md` (search it for "Save").
+- The code: `app/src/commands.rs` (`execute_command`: what every command does before it is
+  dispatched, and which commands call `commit_fields`; `file_command`),
+  `app/src/file_commands.rs` (`save`, `save_to`, `write_document`: find where a typed field
+  is taken), `app/src/actions.rs` (`TOOLBAR_COMMANDS`), `app/src/commands/picking.rs`
+  (`FeaturePicker`), `app/src/edge_edit.rs`, `app/src/deferred_input.rs`.
+- The tables that already cross tools with exits, for their form and their lists:
+  `app/src/sketch_tools/held_exit_tests.rs`, `chain_exit_tests.rs`, `held_view_tests.rs`,
+  `app/src/visit/tests.rs` (`EXITS`), `app/src/sketch_trim/tests/exits.rs`,
+  `app/src/commands/picking/tests/`, and for a table with a recorded file of cells
+  `crates/model/tests/refgone.rs` with `refgone/cells.txt`.
+
+## What to do
+
+1. **The list of states, made from the code and not from memory.** A state is: something
+   in hand that the document does not yet hold. Make the list from the lists that define
+   the class and say in the hand-back how you made it, so that I can see nothing is
+   missing: every command of `TOOLBAR_COMMANDS` and every key that puts a tool, a picker, a
+   form, a panel or an editor in hand (in a part and in a sketch), crossed with each kind
+   of thing that tool can hold: nothing yet; one pick of several it needs; every pick it
+   needs with its form open; a value typed into a field and not entered; a chain of a
+   sketch tool in progress; a body being placed; a drag held; an edit of what is already
+   built (the Edges panel, a row's form opened again, a dimension being typed). Where two
+   tools go through one piece of code and cannot differ, say so and keep one cell for the
+   class, naming the others.
+
+2. **For each state, what Save does today**, on a real document with a path, by
+   `Command::Save` in a test (the file written in a `TempPlace`), each state built three
+   times from the same start:
+   - **Save**: the file; the whole status; what is in hand afterwards (tool, panel, form,
+     the field's text, the picks that are lit).
+   - **Return, then Save** (the tool's own finish), where the state has one: the file.
+   - **Escape, then Save**: the file.
+   Each cell records which of the two the Save file equals, byte for byte (`as Return`,
+   `as Escape`, `both` where they are equal, `neither`: then say what it holds), and three
+   yes-or-no answers: is everything the window shows after Save in the file; if not, does
+   the status say what is not; if Save finished something, does the status say that it
+   did, before "Saved".
+   A press of the toolbar's Save and of the key: one cell is enough if they reach the same
+   command; show that they do.
+
+3. **The table, generated and run.** A test module in the app's crate, generated from the
+   lists of item 1 (a tool added to the toolbar tomorrow must appear in it or fail it),
+   each cell asserting today's answers, with a recorded file of cells in the manner of
+   `refgone/cells.txt`. It asserts what is true today, wrong or right; stage 2 will change
+   cells and show each change. Pin the counts (states, and each class) in a test.
+
+4. **Three cells on a hidden window**, to show that the table's road is the window's: the
+   Edges case and the typed radius above, and one of your choice from a class the table
+   found that I have not named. The bar, the panel and the saved file of each.
+
+5. **The proposal, one page.** For each of the two laws below, the cells that change and
+   how (counted by class), the code it touches, and what it does to a designer who presses
+   Save by reflex every minute. Then your own recommendation, which may be neither.
+   - **Law A:** Save finishes what is in hand as Return would, where Return can without
+     asking for more, says that first and then "Saved"; where Return cannot, Save writes
+     what is built, leaves the tool in hand, and says what the file does not hold.
+   - **Law B:** Save finishes nothing and ends nothing: it writes what is built, leaves
+     everything in hand, and says what the file does not hold.
+   Say also what happens to the recovery copy (the working file) in a state where the
+   file and the window differ: is what is in hand in it. Read the code for that; no crash
+   run.
+
+## What this stage must not do
+
+No change outside tests. Nothing under `vendor/`. No expectation of an existing test
+changed. No web lookup.
+
+## Runs (four threads)
+
+The new table; the modules whose helpers you use. `cargo test --release --offline -p solid
+--no-run` builds once before the first run: on this busy machine that is ten to twenty
+minutes. Not the app's whole crate, not the demos, not the volumes: nothing but tests is
+added, and the whole runs belong to stage 2.
+
+## Hand back
+
+Commit on `savehand1`. Your final message is the report, at most 400 words: how the list
+was made and its counts; the table in a line per class (how many cells are as Return, as
+Escape, neither; how many leave the window and the file different, and how many of those
+say so); the cells you think a designer would call a loss or a surprise, each in a
+sentence with its words; the three window cells; the two laws' counts and your
+recommendation in three sentences; the runs with counts; what you did not run; the head;
+the tree clean and nothing of yours running. Write the same text to your report folder as
+`report.md`, and the full inventory and the one-page proposal as `detail.txt` there.
+
+## Rules that are not negotiable (nothing mechanical holds you to them: you are trusted to)
+
+- **Edit files only in your worktree and in your report folder; tools (cargo, git, the app,
+  the demo scripts) may write where they normally write.** Nothing is changed in the shared
+  checkout (/Users/edwardtan/git/solid-new itself), in another worktree, or under
+  `docs/notes/`. Do not wrap your commands in a sandbox of your own.
+- You commit on your branch, with the git identity that is configured (no `-c user.name`).
+  Never `main`. Never push; never rewrite history; never a bare `git stash`. Commits stay
+  local.
+- **The application's binary has no `--help`: `solid --help`, a bare `solid`, or any flag it
+  does not know opens a real window on the owner's screen.** Start the app only hidden, with
+  private folders and a file path:
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<report folder>/data SOLID_LOCK_DIR=<report folder>/locks ./target/release/solid --remote <a new path or a COPY of a file, in your report folder> > app.log 2>&1 &`
+  It prints `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
+  (`help` lists the commands) and **stop it only with `./target/release/solid-remote N quit`**,
+  then confirm with pgrep that it has gone. Never `kill` or `pkill` anything. Never touch a
+  `solid` process you did not start. Never press Open, Import STEP, Save As, Export STL or
+  Export STEP in a window (they open the system's file panel on the owner's screen); never
+  Save a document with no path.
+- No network requests, no installs, no external crates. Never type `patch` (in the owner's
+  shell it is an alias that fetches from the network): use `git apply`, `git apply -R` or
+  `/usr/bin/patch`. Nor `log`, `ni`, `ns`, `nrb`, `nrd`, `myip`, `myip2`.
+- `../mp/makepad`, `../mp/relax` and `../solid` are read-only. No change under `vendor/`.
+- Do not use any tool that looks at or drives the owner's screen, mouse or keyboard.
+- Offline builds. **Your share of the machine is four threads: export `CARGO_BUILD_JOBS=4` and
+  `RUST_TEST_THREADS=4` before every cargo command, the demo and volume scripts included**
+  (decision N-195: the machine has 18 cores and up to five workers; a test binary otherwise
+  starts 18 threads of its own, and three whole runs at once put the load at 75). The machine
+  is shared with up to four other workers: one heavy run at a time; narrow tests while you work; the whole runs once, on the final
+  head. A long run is waited for in the foreground (give it the time it needs: the app's
+  whole crate can take forty minutes on a busy machine); nothing of yours is left running
+  when you end, and nothing is started detached (`nohup`, `disown`) but the hidden app.
+- A rule-out (putting a fault back to see a test fail) is never made in the tree a run is
+  building from: use a private copy in your report folder with a target folder of its own
+  (`git archive HEAD | tar -x -C <copy>`), or make it only when nothing is running and
+  restore the tree before the next run (`git status --short` empty).
+- A test waits for what it can observe and never sleeps; a test's temporary folder comes
+  from `TempPlace` (AGENTS.md, "Checking the running app").
+- "A repair is done when its test fails with the repair taken out": show that by a run, for
+  each repair, in the hand-back. A test that fails only because a wait ran out does not
+  count.
+- Honest reporting: a failure is reported as a failure, a check you did not run as not run.
+  Times come from `date`; every figure from a command's own output.
+- `AGENTS.md` in your worktree may be older than `main`'s in its lines on which agents work
+  here (the owner changed them on 2026-12-11: Codex agents and Claude subagents both do);
+  every other rule in it binds you, and `git merge main` brings the current text.

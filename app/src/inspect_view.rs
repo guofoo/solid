@@ -121,8 +121,8 @@ impl SectionSettings {
             SectionField::Offset => {
                 self.offset = read_value(text, Quantity::Length)
                     .map_err(|error| error.explain(text, || "Section Offset must be a number".into()))?;
-                // A receipt keeps its own three decimals; the field shows the stored number.
-                format!("Section Offset {} mm", show_number(self.offset))
+                // The receipt says the number as the field shows it (review AS, 6).
+                format!("Section Offset {} mm", crate::fields::field_number(self.offset))
             }
         })
     }
@@ -150,7 +150,7 @@ const SECTION_FIELDS: [(&[LiveId], SectionField); 2] = [
     (ids!(section_plane), SectionField::Plane),
     (ids!(section_offset), SectionField::Offset),
 ];
-const DISPLAY_BUTTONS: [(&[LiveId], Display, &str); 3] = [
+pub(super) const DISPLAY_BUTTONS: [(&[LiveId], Display, &str); 3] = [
     (
         ids!(display_shaded_edges),
         Display::ShadedEdges,
@@ -255,10 +255,20 @@ impl App {
         );
     }
 
+    // A view change leaves the feature picker in hand. Sketch on Face
+    // has no panel, so repeat its cue after the view's own words.
+    pub(super) fn view_answer(&mut self, cx: &mut Cx, message: &str) {
+        if self.s.picking_sketch_support() && !self.s.section_face_pending() {
+            self.status(cx, &self.s.feature_pick_message(message.into()));
+        } else {
+            self.status(cx, message);
+        }
+    }
+
     pub(super) fn cancel_section_face(&mut self, cx: &mut Cx) {
         self.s.end_section_face();
         self.sync_section(cx);
-        self.status(cx, "Section face pick cancelled");
+        self.view_answer(cx, "Section face pick cancelled");
     }
 
     pub(super) fn choose_section_reference(&mut self, cx: &mut Cx, id: ItemId) {
@@ -274,7 +284,7 @@ impl App {
         self.s.end_section_face();
         self.sync_section(cx);
         self.sync_section_fields(cx);
-        self.status(cx, &format!("Section on {}", self.s.doc.item(id).unwrap().name));
+        self.view_answer(cx, &format!("Section on {}", self.s.doc.item(id).unwrap().name));
     }
 
     pub(super) fn choose_section_face(&mut self, cx: &mut Cx, hit: Option<(ItemId, Part)>) {
@@ -287,7 +297,7 @@ impl App {
         self.s.end_section_face();
         self.sync_section(cx);
         self.sync_section_fields(cx);
-        self.status(cx, "Section on face");
+        self.view_answer(cx, "Section on face");
     }
 
     pub(super) fn move_section(&mut self, cx: &mut Cx, by: f64) {
@@ -489,7 +499,7 @@ mod tests {
         assert_eq!(section.plane, Plane3::Xy);
         assert_eq!(
             section.edit(SectionField::Offset, " -2,34567 "),
-            Ok("Section Offset -2.346 mm".into())
+            Ok("Section Offset -2.34567 mm".into())
         );
         for input in ["", "NaN", "inf"] {
             assert_eq!(

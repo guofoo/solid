@@ -24,8 +24,17 @@ pub(crate) fn composed<'a>(health: &[String], rest: impl Iterator<Item = &'a str
     PIECES.with(|p| *p.borrow_mut() = Some((health.to_vec(), rest.map(str::to_owned).collect())));
 }
 
+thread_local! { static WRITTEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
+
+/// Every status written on this thread since the last call, in order (review AS, 4: a click
+/// away writes the selection's words over the rename's).
+pub(crate) fn written() -> Vec<String> {
+    WRITTEN.with(|w| std::mem::take(&mut *w.borrow_mut()))
+}
+
 pub(crate) fn check(text: &str) {
     COUNT.with(|n| n.0.set(n.0.get() + 1));
+    WRITTEN.with(|w| w.borrow_mut().push(text.to_owned()));
     let mut seen = std::collections::HashSet::new();
     match PIECES.with(|p| p.borrow_mut().take()) {
         Some((health, rest)) => {

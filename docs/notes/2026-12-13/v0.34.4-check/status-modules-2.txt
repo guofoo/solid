@@ -1,0 +1,11 @@
+head d236c6bb (main: testtime1, seed1, closework1, heldcue1, refgone2)
+Sun Dec 13 08:32:13 PST 2026
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 1205 filtered out; finished in 6030.00s
+     Running tests/sketch_latency.rs (target/release/build/solid/b4c1b0778af2e8ff/out/sketch_latency-b4c1b0778af2e8ff)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+     Running tests/sketch_parity.rs (target/release/build/solid/e757edaf7ac8f3ea/out/sketch_parity-e757edaf7ac8f3ea)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+     Running tests/step_exchange.rs (target/release/build/solid/234e7a3de5d239ed/out/step_exchange-234e7a3de5d239ed)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+cargo test --release --offline -p solid -- refresh::tests::health_table    12335.30s user 100.91s system 206% cpu 1:40:31.39 total

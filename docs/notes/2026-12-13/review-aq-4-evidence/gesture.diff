@@ -1,0 +1,11 @@
+--- crates/engine/src/sketch.rs
++++ crates/engine/src/sketch.rs
+@@ -285,7 +285,7 @@
+     /// Whether this outline can be committed as one closed sketch contour: judged at the
+     /// sketch's zero, as the door is (a click, a typed side, a drag, a tie; N-304).
+     pub fn validate(&self) -> Result<(), BuildError> {
+-        self.validate_contours(false, Judge::AtZero)
++        self.validate_contours(false, Judge::AsRead)
+     }
+ 
+     /// Whether this outline builds, for a feature that is in the document: the tag's

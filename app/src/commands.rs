@@ -72,8 +72,8 @@ impl App {
                 return true;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
-                // The receipt's own row (N-165, point 4).
-                self.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.s.receipt_holds.get() });
+                // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
+                self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..self.s.receipt_holds.get() });
                 message = Some(status);
             }
         }
@@ -167,8 +167,9 @@ impl App {
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         let handled = self.execute_command(cx, command);
         // A feature tool's words stand for this revision as an edit's receipt does.
-        if picking::FeaturePicker::from_command(command).is_some() {
-            let shown = self.ui.label(cx, ids!(status)).text();
+        if picking::FeaturePicker::from_command(command).is_some()
+            && (!matches!(command, Command::Finish(Finish::SketchOnFace)) || self.s.picking_sketch_support()) {
+            let shown = self.status_text();
             match self.edit_status.as_mut() {
                 Some(edit) if edit.edit => {}
                 // The tool's words are the receipt that stands (a whole status compared).
@@ -445,7 +446,7 @@ impl App {
 
     /// Selection: select all, visibility and colour, picking rows, bodies and parts.
     fn selection_command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        if self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
+        if self.accept_sketch_support(cx, command) || self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
         let Some(command) = self.feature_pick_selection(cx, command) else { return true; };
         match command {
             Command::SelectAll => {

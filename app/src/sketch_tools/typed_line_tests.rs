@@ -265,3 +265,27 @@ fn clicking_after_a_refused_typed_size_does_not_add_a_dimension() {
     drawing.commit(&mut doc, sketch, clicked);
     assert!(doc.sketch_geometry(sketch).unwrap().constraints.is_empty());
 }
+
+/// smalls2 D.3 (the thirteenth by-hand session, finding 7): a circle's receipt says every
+/// relation and dimension the tool added, in one form wherever it is drawn: a circle typed at
+/// 100 on the origin said "Outline added: 1 coincident with the origin" and left out the
+/// diameter it made; one typed away from the origin said "Added closed outline".
+#[test]
+fn a_typed_circle_s_receipt_says_the_diameter_it_made() {
+    for (centre, words) in [
+        ([0., 0.], "Outline added: 1 coincident with the origin, 1 diameter dimension"),
+        ([10., 10.], "Outline added: 1 diameter dimension"),
+    ] {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(Plane::Xy);
+        let mut drawing = Drawing::default();
+        drawing.choose(SketchTool::Circle);
+        drawing.click(centre, 0.1);
+        let effect = drawing.typed("100");
+        let result = drawing.commit(&mut doc, sketch, effect);
+        assert!(result.starts_with(words), "{centre:?}: {result}");
+        let dimensions: Vec<_> = doc.sketch_geometry(sketch).unwrap().constraints.into_iter()
+            .filter_map(|(_, c)| c.dimension_value()).collect();
+        assert_eq!(dimensions, [100.], "{centre:?}");
+    }
+}

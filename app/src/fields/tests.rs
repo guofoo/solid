@@ -455,3 +455,20 @@ fn a_picked_paths_corners_are_written_as_lengths_are() {
 }
 
 mod panels;
+
+/// smalls2 D.10 (the fourteenth by-hand session, finding 5): a size in a field's receipt is the
+/// size as the field shows it, by the field's own function: "Depth 20 mm" was said of a depth
+/// the field showed as 19.9996.
+#[test]
+fn a_receipt_says_a_size_as_its_field_shows_it() {
+    let mut doc = Document::new();
+    let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+    doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
+    let extrude = doc.extrude(sketch, 20.).unwrap();
+    let cylinder = doc.add(ShapeKind::Cylinder);
+    for (id, field, text) in [(extrude, Field::Size(0), "19.9996"), (extrude, Field::Size(1), "1.2345"), (cylinder, Field::Size(0), "12.34567"), (cylinder, Field::Position(0), "1.0004")] {
+        let message = apply_field(&mut doc, id, field, text);
+        if text == "19.9996" { assert!(message.starts_with("Depth 19.9996 mm"), "{message}"); }
+        assert!(message.contains(&format!("{} ", field_number(text.parse().unwrap()))) && message.contains(text), "{text}: {message}");
+    }
+}

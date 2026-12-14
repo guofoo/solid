@@ -1,0 +1,94 @@
+A fourth read of the port. Same rules as your earlier reads (the block at the end of your
+first brief binds this one too: four threads, `patch` never typed, a window only hidden with
+--remote, a file path and private SOLID_DATA_DIR and SOLID_LOCK_DIR, stopped with quit). You
+change nothing on the branch and commit nothing.
+
+    your worktree: /Users/edwardtan/git/solid-new/.worktrees/new/reviewP   (now detached at `ee908578`, the head of `port1`)
+    report: report-4.md in your report folder
+
+## What happened to your third read
+
+Not clean, and rightly: a whole part that v0.34.3 builds (your tab of 500, and the tab of
+15,000 and the notch of 6,000) had no body on the port. The fault was the architect's ruling
+(N-280), which let the sketch's zero judge a build. Decision N-304 in
+/Users/edwardtan/git/solid-new/docs/DECISIONS.md withdrew it: **the port does not narrow what
+builds. A feature that is in the document is built by the tag's tests to the letter; the zero
+stands at the door** (a click, a typed side, a drag, a tie, a command's acceptance of a new
+feature). Then decisions N-310 and N-311 ruled on what the engineer measured. Read the three
+rows, and in /Users/edwardtan/git/solid-new/docs/notes/2026-12-13/ :
+`port1-round4-message.md`, `port1-handback-opus-4.md` (with `port1-round4-evidence/`),
+`port1-round4-part2-message.md`, `port1-m1-m2-message.md`.
+
+`git diff e579e635 ee908578 -- . ':!docs'` is what changed since the head you read (the two
+merges of `main` in between brought notes and decisions only). What is claimed:
+
+- Every caller that builds a feature judges `Judge::AsRead`; the gestures, the hint and a
+  command's acceptance of a new feature judge at the zero (`Profile::refused_at_zero_alone`,
+  `Document::sketch_door`).
+- `crates/model/tests/builds_as_tag.rs`: eight documents made and saved on the tag's window
+  (your three, two slivers and a control, the lobes, f1c with the Extrude the tag makes and
+  fails), each asserting the tag's bytes, state, words and volume.
+- Your body table, run unchanged: of 2,064 results none differs from the tag in state or
+  words, in either direction; one differs at six places (the known 75788.524 against
+  75788.708).
+- Of 3,994 sketches of the table's inputs, the door refuses as they stand only f1c and the
+  four ZeroLine cells.
+
+What I ruled and listed, so that you can say where it is wrong: a new feature from a sliver
+thinner than its zero is refused where the tag built about 0.005 mm3 (recorded as a change);
+f1c's new Extrude is refused at the press where the tag made it and failed it; **a sketch
+that already holds a side under the zero keeps its features' bodies but cannot have a size
+changed, and its hint speaks of a new feature** (listed under "Still open", for `zero1`);
+the neck of 8,000 mm3 that both versions lose at reopen (listed).
+
+## What I ask
+
+First line: **"Clean by N-101"** if you confirm no loss of work, no wrong part or number and
+no red test; otherwise **"Not clean"** and which. Then every other finding, one by one, each
+with what you did and what you saw.
+
+1. **Your blocker, replayed** on the frozen v0.34.3 window and on the head: the tab of 500
+   by its eight typed entries where the head lets you, and the three saved parts opened on
+   both: row, panel, bar, bytes.
+2. **Each claim taken out**, in a private copy: the build put back at the zero
+   (`builds_as_tag` fails which rows); the door taken out (which cells).
+3. **Does the table hold the tag or the head?** Take three of its eight rows and get the
+   tag's answer yourself, from the tag's source or its window, not from the table's file.
+4. **The other direction, and the same direction again, by parts of your own making.** This
+   is where your third read found what nobody else had, and it is what I most want from
+   this one. Make and save on the tag's window, and open on the head, parts with a detail
+   under the zero of kinds the table does not hold: an arc whose chord is under it; a
+   circle beside a line by less than it; a side under it in a Revolve's profile, in a
+   Sweep's profile and along its path, in a Loft's section, in a sketch on a face and in
+   one of that sketch's projected references; a Cut whose sketch holds one; a pattern and
+   a Mirror of such a feature. For each: the same state, the same words, the same volume as
+   on the tag? A body on the head where the tag fails is as much a finding as the reverse.
+5. **Around the door.** On the head, is there a road by which a feature comes to be built
+   from a sketch the door refuses, other than opening a file that holds it: Rib and Hole
+   (they have no door), Undo and Redo across a delete, Recover, Reload, a pattern or a
+   Mirror, Edit Sketch of a used sketch and Finish, a sketch on a face re-picked? What is
+   then built, and is it what the tag builds?
+6. **The listed limit, tried as a designer.** On the head, with the tab of 500: the way out
+   (remove the side under the zero and close the outline again): how many steps, does the
+   Extrude keep or regain its body at every step, is anything lost, and can a length then
+   be typed? A finding only if work is lost or a number is wrong; otherwise one line.
+7. **The record:** the port's piece of the changelog against the build, sentence by
+   sentence, with your three corrections of last time.
+
+## Runs (four threads)
+
+`-p solid-model --test builds_as_tag --test read_as_tag --test fallback_at_open --test
+opens_as_main`; the app's `features::door_tests` and `close_tests::n304`; your body table
+again only over the inputs' failed and approximate results (or whole, if you judge it worth
+its two hours). **Not** the engine's or the model's whole crates, the comparison or the
+volumes: the engineer is running them on this head now and reports them. Not the app's
+whole crate or the demos: they run once, on the head that holds `main` after four other
+branches are in it.
+
+## Report
+
+`report-4.md` and its substance in your last message, at most 450 words: the verdict line;
+the replay; the rule-outs; point 3's three rows; point 4 as a list (part, tag, head); point
+5's roads; point 6 in a line; the record; each finding, most serious first, with how to see
+it again; the runs with counts and seconds; **every probe you did not run**; the worktree
+clean and nothing of yours running. Times from `date`.

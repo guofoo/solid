@@ -1,0 +1,43 @@
+window new-rel-undo 22050
+opened []
+0 Box 1 Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+op0 Sketch 1 (failed) Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face ['Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op1 Edit Sketch Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op2 Pick Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op3 ('pix', 470, 504) Selected centreline. Press Delete to remove it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op4 Release Reference Released the curve. It can now be edited in the sketch. ['Two sides of the outline overlap: Extrude will refuse this sketch']
+undo0 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-undo/rel-undo.solid
+undo0 save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-undo/rel-undo.solid ['Two sides of the outline overlap: Extrude will refuse this sketch']
+undo1 Undo Undo edit to Sketch 1. Selected Sketch 1 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+undo2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-undo/rel-undo.solid
+undo2 save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-undo/rel-undo.solid ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+undo3 Redo Redo edit to Sketch 1. Selected Sketch 1 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+undo4 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-undo/rel-undo.solid
+undo4 save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-undo/rel-undo.solid ['Two sides of the outline overlap: Extrude will refuse this sketch']
+fin0 Finish Sketch Sketch 1: 1 closed outline and 1 centreline. Two sides of the outline overlap: Extrude will refuse this sketch ['Sketch 1: 1 closed outline and 1 centreline. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1 has 4 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+fin1 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-undo/rel-undo.solid
+SAVED save-saved.solid None {'id': 3, 'at': [-20.0, -10.0]} False False
+SAVED undo0-saved.solid None {'id': 3, 'at': [-20.0, -10.0]} False False
+SAVED undo2-saved.solid [[1, 1]] {'id': 3, 'at': [-20.0, -10.0]} False True
+SAVED undo4-saved.solid None {'id': 3, 'at': [-20.0, -10.0]} False False
+exited 22050 0 1
+window new-rel-control 22234
+opened []
+0 Box 1 Selected Box 1 ['40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm ['50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view ['50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view ['50 x 20 x 30 mm, volume 30000 mm3']
+op0 Sketch 1 Selected Sketch 1 ['Two sides of the outline overlap: Extrude will refuse this sketch']
+op1 Edit Sketch Pick: click an outline to edit it ['Two sides of the outline overlap: Extrude will refuse this sketch']
+op2 Pick Pick: click an outline to edit it ['Two sides of the outline overlap: Extrude will refuse this sketch']
+op3 ('pix', 446, 504) Selected centreline. Press Delete to remove it ['Two sides of the outline overlap: Extrude will refuse this sketch']
+op4 Release Reference Released the curve. It can now be edited in the sketch. ['Two sides of the outline overlap: Extrude will refuse this sketch']
+fin0 Finish Sketch Sketch 1: 1 closed outline and 1 centreline. Two sides of the outline overlap: Extrude will refuse this sketch ['Sketch 1: 1 closed outline and 1 centreline. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1 has 4 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+fin1 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-control/rel-control.solid
+SAVED save-saved.solid None {'id': 3, 'at': [-25.0, -10.0]} True False
+exited 22234 0 1

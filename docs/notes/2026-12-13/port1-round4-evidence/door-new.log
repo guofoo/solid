@@ -1,0 +1,14 @@
+window new-door-f1c 17743
+opened ['static_text "Opened door-f1c.solid" 11,949 141x22']
+selected ['static_text "Selected Sketch 1" 11,949 114x22', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,341 217x38']
+finished ['static_text "Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch" 11,949 548x22', 'static_text "Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch" 569,949 760x22', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,341 217x38']
+extrude pressed ['static_text "Two sides of the outline overlap." 11,949 200x22', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,341 217x38']
+ITEMS new f1c 1 False
+exited 17743 0
+window new-door-flat-2500 18057
+opened ['static_text "Opened door-flat-2500.solid" 11,949 179x22']
+selected ['static_text "Selected Sketch 1" 11,949 114x22', 'static_text "A path needs at least three different corners: Extrude will refuse this sketch" 1263,322 217x39']
+finished ['static_text "Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch" 11,949 623x22', 'static_text "Sketch 1 is fully constrained. A path needs at least three different corners: Extrude will refuse this sketch" 644,949 637x22', 'static_text "A path needs at least three different corners: Extrude will refuse this sketch" 1263,322 217x39']
+extrude pressed ['static_text "A path needs at least three different corners" 11,949 272x22', 'static_text "A path needs at least three different corners: Extrude will refuse this sketch" 1263,322 217x39']
+ITEMS new flat-2500 1 False
+exited 18057 0

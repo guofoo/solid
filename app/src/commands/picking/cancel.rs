@@ -3,6 +3,7 @@ use super::*;
 impl FeaturePicker {
     pub(crate) fn cancellation(self) -> String {
         let name = match self {
+            Self::Finish(Finish::SketchOnFace) => "Sketch on Face".into(),
             Self::Finish(tool) => format!("{tool:?}"),
             Self::Sections(tool) => format!("{tool:?}"),
             Self::Pattern(PatternTool::Linear) => "Linear Pattern".into(),
