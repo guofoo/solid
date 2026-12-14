@@ -72,10 +72,13 @@ sides are called now and where a designer meets it; under "Still open": bodies o
 triangles (a bent Sweep, a Loft of three sections or of different curves, a drafted
 rectangle) have no names, so a Fillet or a Chamfer there still moves in silence
 (9.697 to 21.550, 22.5 to 50); a file saved before stays silent until the edge is picked
-again; sections reordered call the sides gone. And your two findings as they are: a
-Chamfer whose edge ends at a conical Loft's wall takes 21.519 mm3 where 22.625 is right
-(a piece of its own, `chamferend1`; do not look into it here), and a conical Loft's volume
-reads 0.001 mm3 over.
+again; sections reordered call the sides gone. And your two findings as they were measured since (decision N-319, `chamferend1`): the
+Chamfer whose edge ends at a conical Loft's wall is a body the program calls approximate,
+with its reason; the kernel's solid was right and the facade's triangulation refused it.
+That piece repairs it in `vendor/csg_brep_model/src/tess.rs`; do not touch that file. If
+`main` holds the repair when you merge it, that cell of `refsay` meets its hand figure
+(22.625) and comes out of `DIFFERS`; if it does not yet, the cell stays as it is and the
+other branch takes it out. A conical Loft's volume reads 0.0006 mm3 over: listed.
 
 ## Commits and runs
 
