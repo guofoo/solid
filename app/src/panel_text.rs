@@ -124,6 +124,9 @@ impl Meaning {
 
 #[derive(Default)]
 pub(crate) struct PanelText {
+    // A form's initial values and those last accepted by Save. Neither
+    // belongs to the document until the user applies the form.
+    pub(crate) form: HashMap<LiveId, (String, String)>,
     texts: HashMap<LiveId, (Binding, String)>,
     pub(crate) meaning: Meaning,
 }
@@ -224,6 +227,14 @@ impl App {
         shown: &str, exit: &FieldExit,
     ) -> bool {
         if matches!(exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown) { self.end_visit(cx); }
+        self.enter_field(cx, key, owner, field, shown, exit)
+    }
+
+    // Save uses the same blur and solve as an ordinary click without ending a visit.
+    pub(crate) fn enter_field(
+        &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field,
+        shown: &str, exit: &FieldExit,
+    ) -> bool {
         if field == Field::ExtrusionEnd && self.start_end_pick(cx, key, owner, shown, exit)
             || self.defer_hole_coordinate(owner, key, field, shown, exit)
         { return true; }

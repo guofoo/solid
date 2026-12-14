@@ -4,6 +4,35 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Saving with a tool in hand**
+
+You can save partway through a Linear Pattern or a change to a Fillet's edges and
+carry on where you left off. The status bar tells you what the file holds.
+
+1. When the document already has a path, Save keeps the tool, its picks, the form, open panels, the selection and the sketch.
+2. Save enters a typed value and reports it first. For invalid text it restores and names the previous value.
+3. Cmd-S and the Save button work alike, even with the caret in a field.
+4. Save writes to the current file. If you are dragging, release the mouse button and press Save again.
+5. Save names work still being made. When it finishes, the document shows a change and needs saving again.
+6. After “Saved”, the bar names any unfinished work left out of the file.
+7. A Line chain stays open. Save keeps a finished stretch of Path and reports “Path added” before “Saved”.
+
+**Still open**
+
+The sides of an unfinished Line chain stay out of the file. A Path with a complete
+segment ends on Save. Keeping a chain open with its sides in the file waits for the
+sketch changes after the platform update. A size typed before the first drawing click
+and a single Dimension pick still get no warning. A long receipt can end in an ellipsis
+on the third line.
+
+The first Save of a new document and Save As put down the tool in hand before
+asking for a filename. Keeping the tool through that choice is still open.
+
+After drilling a hole and selecting its row, the Hole button does not show that
+the tool is still active. Escape closes the tool and says “Click a part or sketch
+to select it” even though the hole is already selected. A second Escape clears
+the selection.
+
 **Sketch on Face takes the face or plane clicked after its press** (decisions N-290, N-292,
 N-300, branch `facefirst1`)
 
@@ -57,8 +86,7 @@ make the selection and press the command again.
 Found by its review and not repaired (review AW, decision N-300): a click made while a
 part is still being rebuilt after an edit is refused with "The displayed part changed while
 solving the sketch. Pick it again", though no sketch was being solved; v0.34.4 says the
-same. Save pressed with Sketch on Face in hand puts the tool down without a word, as it
-does with Fillet (`savehand1`, in work).
+same.
 
 **Sentences on the window that are cut off, and sentences that say the wrong thing**
 (decisions N-188, N-192, N-193, N-204, N-239, branch `smalls2`)

@@ -72,7 +72,7 @@ fn add_plane(doc: &mut Document) -> ItemId {
     doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Yz), offset: 17. }, vec![]).unwrap()
 }
 
-fn words(cx: &Cx, app: &App) -> String { app.ui.label(cx, ids!(status)).text() }
+fn words(_cx: &Cx, app: &App) -> String { app.status_text() }
 
 fn saved_sketch(cx: &mut Cx, app: &mut App, click: Click) -> (String, Vec<u8>) {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
@@ -88,7 +88,7 @@ fn saved_sketch(cx: &mut Cx, app: &mut App, click: Click) -> (String, Vec<u8>) {
     assert!(app.s.doc.sketch_has_support(id));
     assert!(app.s.feature_pick.is_none() && !app.ui.button(cx, ids!(sketch_on_face)).open());
     let place = TempPlace::new("face-first");
-    let path = place.join("part.solid");
+    let path = app.s.path.clone().unwrap_or_else(|| place.join("part.solid"));
     app.s.path = Some(path.clone());
     assert!(app.command(cx, Command::Save));
     wait_for_file(cx, app);
@@ -224,6 +224,11 @@ fn clicks_by_exits() {
             assert_eq!(app.s.doc.revision(), revision, "{cell}");
             assert_eq!(snapshot(&app), before, "{cell}");
             assert!(app.pending_face_sketch.is_none() && app.s.editor.is_none() && nothing_staged(&app), "{cell}");
+            let save = matches!(exit, Exit::Button(Command::Save));
+            let place = save.then(|| TempPlace::new("face-first-save"));
+            if let Some(place) = &place {
+                app.s.path = Some(place.join("part.solid"));
+            }
             if let Some(view) = view {
                 match exit {
                     Exit::Button(command) => { app.command(&mut cx, command); }
@@ -242,7 +247,15 @@ fn clicks_by_exits() {
                     continue;
                 }
                 assert!(app.ui.button(&cx, ids!(sketch_on_face)).open(), "{cell}");
-                assert_eq!(words(&cx, &app), format!("{view}. {CUE}"), "{cell}");
+                if save {
+                    // N-307. Save keeps the picker and repeats its cue.
+                    wait_for_file(&mut cx, &mut app);
+                    let path = app.s.path.as_ref().unwrap();
+                    assert_eq!(words(&cx, &app), format!("Saved {}. {CUE}", path.display()), "{cell}");
+                    assert_eq!(std::fs::read_to_string(path).unwrap(), before.0, "{cell}");
+                } else {
+                    assert_eq!(words(&cx, &app), format!("{view}. {CUE}"), "{cell}");
+                }
             }
             if view.is_some() || matches!(exit, Exit::Take) {
                 scene.click(&mut cx, &mut app, target);

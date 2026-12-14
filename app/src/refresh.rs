@@ -214,7 +214,7 @@ impl App {
     }
 
     /// The status written from its pieces, joined once.
-    fn show_edit_status(&mut self, cx: &mut Cx) {
+    pub(super) fn show_edit_status(&mut self, cx: &mut Cx) {
         let Some(edit) = self.edit_status.as_ref() else { return };
         let message = edit.message();
         // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).

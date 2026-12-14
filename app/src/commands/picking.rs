@@ -131,7 +131,7 @@ impl FeaturePicker {
         }
     }
 
-    fn field(self) -> (&'static str, String) {
+    pub(crate) fn field(self) -> (&'static str, String) {
         match self {
             Self::Finish(Finish::SketchOnFace) => ("", String::new()),
             Self::Finish(tool) => {
@@ -151,7 +151,7 @@ impl FeaturePicker {
         !matches!(self, Self::Hole | Self::Revolve | Self::RevolveCut | Self::Finish(Finish::SketchOnFace))
     }
 
-    fn count(self) -> Option<u32> {
+    pub(crate) fn count(self) -> Option<u32> {
         match self {
             Self::Pattern(PatternTool::Linear) => Some(patterns::LINEAR_COUNT),
             Self::Pattern(PatternTool::Circular) => Some(patterns::CIRCULAR_COUNT),
@@ -217,6 +217,7 @@ impl App {
         let (_, text) = tool.field();
         self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
         self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
+        self.remember_form(cx, &[live_id!(feature_pick_value), live_id!(feature_pick_count)]);
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, &crate::refresh::join_status(&[&tool.next_pick_words(&self.s), omissions]));
         self.document_changed(cx);

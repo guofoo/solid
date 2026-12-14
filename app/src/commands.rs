@@ -6,14 +6,14 @@ mod repair;
 pub(crate) use repair::plane_repair_order;
 
 pub(crate) fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> Option<Command> {
-    if field_focused { return None; }
     let modifier = modifiers.logo || modifiers.control;
+    if key_code == KeyCode::KeyS && modifier && !modifiers.shift { return Some(Command::Save); }
+    if field_focused { return None; }
     let command = match key_code {
         KeyCode::KeyZ if modifier && modifiers.shift => Command::Redo,
         KeyCode::KeyZ if modifier => Command::Undo,
         KeyCode::KeyY if modifier => Command::Redo,
         KeyCode::KeyS if modifier && modifiers.shift => Command::SaveAs,
-        KeyCode::KeyS if modifier => Command::Save,
         KeyCode::KeyO if modifier => Command::Discard(Discard::Open),
         KeyCode::KeyN if modifier => Command::Discard(Discard::New),
         KeyCode::KeyD if modifier => Command::Duplicate,
@@ -128,6 +128,22 @@ impl App {
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective)
             && self.hold_input(deferred_input::After::Command(command))
         {
+            return true;
+        }
+        // Save observes the visit. In particular it must not run the feature
+        // picker’s "another command" cancellation, or drop in-flight picks.
+        if matches!(command, Command::Save) && self.s.path.is_some() {
+            if let Some(reason) = self.s.file_refusal(command) {
+                self.status(cx, reason);
+                return false;
+            }
+            if !self.s.accepts_commands() {
+                self.status(cx, "Release the mouse button to save");
+                return false;
+            }
+            self.s.begin_interaction(Interaction::Key);
+            self.cancel_delete_question(cx);
+            self.save_in_hand(cx);
             return true;
         }
         if let Some(id) = self.pending_command_body(command) {

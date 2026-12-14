@@ -105,7 +105,7 @@ script_mod! {
                         open_doc := FileButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
                         recent_doc := FileButton{text: "Recent" draw_icon.svg: crate_resource("self:resources/icons/file.recent.svg")}
                         import_step := FileButton{text: "Import STEP" draw_icon.svg: crate_resource("self:resources/icons/file.import_step.svg")}
-                        save_doc := FileButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
+                        save_doc := FileButton{grab_key_focus: false hide_keyboard_on_tap: false text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
                         save_as := FileButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
                         export_stl := FileButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
                         export_step := FileButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}

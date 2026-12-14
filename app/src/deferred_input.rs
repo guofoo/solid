@@ -118,6 +118,7 @@ pub(super) struct DeferredInput {
     answers: Vec<String>,
     receipts: Vec<usize>,
     answer_written: bool,
+    before_build: Option<String>,
     // The last camera press before the view draws, in answers.
     view_answer: Option<(usize, [f64; 2])>,
 }
@@ -249,6 +250,7 @@ impl App {
     // A press that publishes the same words again is still a new
     // answer. A focus change or an obsolete button publishes nothing.
     pub(super) fn answer_written(&mut self) {
+        self.deferred_input.before_build = None;
         if !self.deferred_input.answers.is_empty() {
             self.deferred_input.answer_written = true;
         }
@@ -712,11 +714,23 @@ impl App {
             })
     }
 
+    // The file and modeling workers can answer in one signal, with no
+    // intervening frame. Keep the earlier receipt until the promised
+    // answer arrives. An intervening command clears it in answer_written.
+    pub(super) fn keep_until_built(&mut self) {
+        self.deferred_input.before_build = self.edit_status.as_ref().map(EditStatus::receipt);
+    }
+
     pub(super) fn service_model_replies(&mut self, cx: &mut Cx) {
         self.finish_file(cx);
         self.take_sketch_presentation(cx);
         if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
+            let earlier = self.deferred_input.before_build.clone();
             self.take_built(cx);
+            if let (Some(answer), None, Some(edit)) = (earlier, &self.deferred_input.before_build, &mut self.edit_status) {
+                edit.earlier.insert(0, answer);
+                self.show_edit_status(cx);
+            }
             self.show_export_dialog_when_ready(cx);
         }
         self.file_notifications(cx);

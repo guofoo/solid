@@ -156,9 +156,20 @@ impl App {
         }
     }
 
+    fn save_mode(&self, path: &PathBuf) -> WriteMode {
+        if self.s.path.as_ref() == Some(path) && (self.s.disk_version.is_some() || self.s.initial_link_target.is_some()) {
+            WriteMode::Replace
+        } else { WriteMode::CreateNew }
+    }
+
+    pub(crate) fn save_in_hand(&mut self, cx: &mut Cx) {
+        let path = self.s.path.clone().unwrap();
+        let entry = self.enter_save_field(cx);
+        self.write_document(cx, path.clone(), self.save_mode(&path), SaveRequest::InHand(entry));
+    }
+
     pub(crate) fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
-        let mode = if self.s.path.as_ref() == Some(&path) && (self.s.disk_version.is_some() || self.s.initial_link_target.is_some()) { WriteMode::Replace } else { WriteMode::CreateNew };
-        self.write_document(cx, path, mode, SaveRequest::Ordinary);
+        self.write_document(cx, path.clone(), self.save_mode(&path), SaveRequest::Ordinary);
     }
 
     pub(crate) fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
@@ -298,12 +309,13 @@ impl App {
                 self.close_save_choices(cx);
                 self.acknowledge_file_save(&path, revision, version, lease);
                 let mut message = format!("Saved {}", path.display());
-                if let Some(note) = note.filter(|text| !self.carries_path_note(text)) {
-                    message.push_str(". ");
-                    message.push_str(&note);
+                let pending = note.as_ref().is_some_and(|n| n.pending);
+                if let Some(note) = note {
+                    message = note.words(self, message);
                 }
                 self.note_missing_lease(&mut message);
                 self.receipt(cx, &message);
+                if pending { self.keep_until_built(); }
                 self.refresh_panels(cx);
                 self.finish_close_save(cx);
                 return;
