@@ -701,3 +701,21 @@ are in `docs/DECISIONS.md` from N-266.
   `port1` (its engine and model runs), `loftnames1` stage 1 (Opus).
 - **Waiting for a place:** `approx1`'s closing round (Opus). **Waiting for a merge:**
   `barfit1` (for `savehand1`).
+
+## State at 21:23 by the clock: the port's fourth read not clean (N-314), round 5 with a fresh engineer; `loftnames1`'s inventory ruled (N-315)
+
+- `review-aq-port1-fourth-read.md`, `review-aq-4-evidence/`: a sketch on a face holding a
+  detail under the zero is shown at stored points after the Box under it is widened, and
+  Release Reference moves the boss 5 mm. Cause traced to the engine's draw route, with a
+  control. Everything else of round 4 confirmed.
+- `port1-round5-brief.md`: a fresh Opus engineer, `.worktrees/new/reviewP`, branch
+  `port1r5` from `ee908578`. The previous engineer finishes its engine and model runs on
+  `ee908578` and hands them back; it changes no more code.
+- `approx1-closing-round-message.md`: sent to its engineer.
+- `loftnames1-stage1-handback-opus.md`, `loftnames1-stage1-detail.txt`,
+  `loftnames1-stage1-probes.diff`; `loftnames1-stage2-message.md`: written, **not sent**
+  (five at work).
+- **Running (five):** review AL (`refsay1`), `savehand1`'s last round (Codex); the port's
+  previous engineer (runs), the port's round 5, `approx1`'s closing round (Opus).
+- **Waiting for a place:** `loftnames1` stage 2. **Waiting for a merge:** `barfit1`.
+  **Queued by a finding:** `chamferend1` (a Chamfer ending at a conical wall builds short).
