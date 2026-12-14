@@ -41,3 +41,19 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **Running (five):** `chamferend1` stage 2, the whole-suite run, `relzero1` (Codex); the
   port's round 5 stage B, `loftnames1` stage 2 (Opus).
 - **Waiting for a place:** the review of `areawait1` (Opus).
+
+## State at 03:44 by the clock: the port's round 5 in with two red cells; review AQ's fifth read started (N-324)
+
+- `port1-round5-stageB-handback-opus.md` (with the engineer's detail file): B1 to B6 built
+  and held; head `940aff92`, `main` merged in. One red test: two cells of `refgone` name
+  the other of two equally narrow edges in a fillet's failure.
+- N-324: read as a tie in `main`'s own `finish_width` (least by the last bit), not the
+  port's fault; a red test holds the merge all the same. `finishtie1-brief.md`: a fresh
+  Opus engineer, `.worktrees/refgone2`, to start when a place is free.
+- `review-aq-port1-fifth-read-prompt.txt`: sent; the read is running in
+  `.worktrees/new/reviewP`, detached at `940aff92` (`port1` fast-forwarded to it).
+- `review-ba-areawait1-brief.md`: ready; waits for a place.
+- **Running (five):** `chamferend1` stage 2, the whole-suite run, `relzero1`, review AQ's
+  fifth read (Codex); `loftnames1` stage 2 (Opus).
+- **Waiting for a place, in this order:** `finishtie1` (Opus engineer), review BA of
+  `areawait1` (Opus).
