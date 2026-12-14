@@ -78,8 +78,8 @@ twofail fillet 1 at 2.5 | Open | failed | 40 x 2 x 30 mm, volume 2360.73 mm3 | T
 twofail fillet 1 at 2.5 | TypedNear | failed | 40 x 2 x 30 mm, volume 2360.73 mm3 | The face of Box 1 is 2 mm wide beside this edge, Box 1 edge (front / top). A 2.5 mm fillet needs 2.5 mm.
 twofail fillet 2 at 2.5 | Open | failed | 40 x 2 x 30 mm, volume 2400 mm3 | The face of Box 2 is 2 mm wide beside this edge, Box 2 edge (front / top). A 2.5 mm fillet needs 2.5 mm.
 twofail fillet 2 at 2.5 | TypedNear | failed | 40 x 2 x 30 mm, volume 2400 mm3 | The face of Box 2 is 2 mm wide beside this edge, Box 2 edge (front / top). A 2.5 mm fillet needs 2.5 mm.
-enclosure fillet at 35.5 | Open | failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 1 / Line 2). Two 35.5 mm fillets need 71 mm.
-enclosure fillet at 35.5 | TypedNear | failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 1 / Line 2). Two 35.5 mm fillets need 71 mm.
+enclosure fillet at 35.5 | Open | failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 1 / Line 4). Two 35.5 mm fillets need 71 mm.
+enclosure fillet at 35.5 | TypedNear | failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 1 / Line 4). Two 35.5 mm fillets need 71 mm.
 enclosure chamfer at 13 | Open | failed | 140 x 40 x 70 mm, volume 77583.16 mm3 | The face of Extrude 1 is 12.5 mm wide beside this edge, Extrude 1 edge (bottom / Line 1). A 13 mm chamfer needs 13 mm.
 enclosure chamfer at 13 | TypedNear | failed | 140 x 40 x 70 mm, volume 77583.16 mm3 | The face of Extrude 1 is 12.5 mm wide beside this edge, Extrude 1 edge (bottom / Line 1). A 13 mm chamfer needs 13 mm.
 bracket fillet at 11.2 | Open | failed | 100 x 65 x 50 mm, volume 95984.584 mm3 | The face of Extrude 1 is 10.7 mm wide beside this edge, Extrude 1 edge (Line 4 / Line 5). A 11.2 mm fillet needs 11.2 mm.
