@@ -266,3 +266,16 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - `chainsay1-stage2-message.md`: six laws, to the same Opus engineer.
 - **Running (five):** `port2` third run, `whole2`, review BH of `editwait1` (Codex);
   `loftnames1` round 2, `chainsay1` stage 2 (Opus).
+
+## State at 09:41 by the clock: `loftnames1`'s second round in and with review BE for its second read
+
+- `loftnames1-round2-handback-opus.md`: head `81c5c76d`; `loft_rectangle` says which
+  line of the document lies on each side of the rebuilt rectangle and the names read
+  that; a side's name carries its section, so the file's reader can tell it from the old
+  forms; 320 cells, 8 edits, 11 reopen cells; model 891, engine 459, facade 38, 39
+  volumes, five demos. Nothing under `vendor/` in the round. The round's source (83
+  lines) read by the architect.
+- `review-be-loftnames1-second-read.md`: the same Codex reviewer, on the trial merge
+  `2eaa804d` (clean; git joined this branch's and `finishtie1`'s hands in `recipe.rs`).
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1`, review
+  BE's second read (Codex); `chainsay1` stage 2 (Opus).
