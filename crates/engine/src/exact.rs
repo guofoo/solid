@@ -335,7 +335,7 @@ impl Exact {
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let up = solid.display_up();
         mesh.makers = Some(Arc::new(crate::edge_match::Makers::from_tags(&origins.tags)));
-        let owners: HashMap<_,_> = origins.tags.iter().map(|t| (t.item,&t.label)).collect();
+        let owners: HashMap<_,_> = origins.tags.iter().map(|t| (t.item,t)).collect();
         let mut vertical = HashMap::new();
         for face in &properties.faces {
             if let Some(normal) = face.normal {
@@ -348,8 +348,8 @@ impl Exact {
             Some((p.faces.first()?, p.curve_labels.first()?.as_deref()?))
         }).collect();
         let face_words = |f: &crate::SurfaceName, curve: Option<&str>| Some(crate::FaceWords::new(
-            f, owners.get(&f.item)?, curve.or_else(|| curve_labels.get(f).copied()).map(str::to_owned),
-            vertical.get(f).copied(), |repeat| owners.get(&repeat).map(|label| (*label).clone()),
+            f, &owners.get(&f.item)?.label, curve.or_else(|| curve_labels.get(f).copied()).map(str::to_owned),
+            vertical.get(f).copied(), |repeat| owners.get(&repeat).map(|t| crate::RepeatName { label: t.label.clone(), one_copy: t.one_copy }),
         ));
         let explain = |name: &mut crate::PickName| {
             if let Some(words) = name.words(face_words) { name.description = words; }

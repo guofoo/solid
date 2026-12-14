@@ -591,7 +591,7 @@ impl Mesh {
         let e = match find(self.part_edges.iter().enumerate().map(|(i, e)| (i, &e.name)), name, &cx) {
             EdgeMatch::Found(i) => &self.part_edges[i],
             EdgeMatch::Gone => return Err(BuildError::stale_pick(format!(
-                "{} is missing from the part. Pick two edges again.", name.description))),
+                "{} Pick two edges again.", EdgeMatch::Gone.words(&name.description).unwrap_or_default()))),
             EdgeMatch::Split => return Err(BuildError::split_pick(format!(
                 "{} Pick two edges again.", EdgeMatch::Split.words(&name.description).unwrap_or_default()))),
             other => return Err(BuildError::stale_pick(format!(

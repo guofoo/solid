@@ -86,7 +86,7 @@ fn each_distinct_sentence_is_said_once_with_how_many_edges_it_is_true_of() {
     let face = |item: u64, role: &str| SurfaceName { item, role: role.into(), curve: None, parents: vec![] };
     let record = |edge: usize, length: f64, missing: &[&str], gone: bool| UnheldEnd {
         owner: f, name: PickName::new(vec![face(b, "top"), face(b, "front")], String::new()),
-        missing: missing.iter().map(|r| face(b, r)).collect(), gone: if gone { vec![face(99, "side")] } else { vec![] }, length, edge: Some(edge),
+        missing: missing.iter().map(|r| face(b, r)).collect(), gone: if gone { vec![face(99, "side")] } else { vec![] }, length, edge: Some(edge), split: false,
     };
     let subject = "The edge Box 1 edge (top / front)";
     let right = |more: &str, length: u32| match more {

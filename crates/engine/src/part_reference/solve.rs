@@ -382,13 +382,13 @@ impl ReferenceSketch {
                     }
                     None => edge.trace.windows(2).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum(),
                 };
-                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length, edge: index })
+                (!unheld.is_empty()).then(|| crate::UnheldEnd { owner, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length, edge: index, split: unheld.split })
             }).collect()
     }
 
     fn find_edge_ends<'e>(&self, edges: &'e [ProjectedEdge], source: Option<u64>, curve: CurveId, name: &PickName,
         others: &[&PickName], unheld: &mut crate::edge_match::Unheld) -> Result<(&'e ProjectedEdge, bool), String> {
-        use crate::edge_match::{find, Context, EdgeMatch};
+        use crate::edge_match::{find_nearest, Context, EdgeMatch};
         let pool = || edges.iter().enumerate().filter(|(_, e)| e.source == source).map(|(i, e)| (i, &e.name));
         let Some((_, probe)) = edges.iter().enumerate().find(|(_, e)| e.source == source) else {
             return Err("is gone".into());
@@ -406,14 +406,17 @@ impl ReferenceSketch {
         let whole = |i: usize| edges[i].whole;
         let end_faces = |i: usize, k: usize| edges[i].corner_faces[k].clone();
         let cx = Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near), whole: &whole, end_faces: &end_faces };
-        match find(pool(), name, &cx) {
-            EdgeMatch::Found(i) => {
+        match find_nearest(pool(), name, &cx) {
+            (EdgeMatch::Found(i), nearest) => {
                 *unheld = crate::edge_match::unheld(name, i, &cx);
+                // The nearest of the pieces of an edge that has split (N-135, step 5): the
+                // choice stands, and the row says so (N-294).
+                unheld.split = nearest;
                 Ok((&edges[i], false))
             }
-            EdgeMatch::Gone => Err("is gone".into()),
-            EdgeMatch::Split => Err("has split".into()),
-            EdgeMatch::Changed => Err("has changed its ends".into()),
+            (EdgeMatch::Gone, _) => Err("is gone".into()),
+            (EdgeMatch::Split, _) => Err("has split".into()),
+            (EdgeMatch::Changed, _) => Err("has changed its ends".into()),
         }
     }
     fn project_sources<'a>(

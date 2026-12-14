@@ -61,8 +61,9 @@ impl SurfaceName {
         out
     }
 
-    /// `owner` followed by the copy it is in: "Hole 1, copy 3 of Circular Pattern 1".
-    pub fn copy_label(&self, owner: &str, name: impl FnMut(u64) -> Option<String>) -> String {
+    /// `owner` followed by the copy it is in: "Hole 1, copy 3 of Circular Pattern 1", or of a
+    /// Mirror, "Hole 1, the copy of Mirror 1" (N-294).
+    pub fn copy_label<S: Into<crate::pick_words::RepeatName>>(&self, owner: &str, name: impl FnMut(u64) -> Option<S>) -> String {
         crate::pick_words::copy_label(owner, self.copies(), name)
     }
 
@@ -183,6 +184,8 @@ pub struct NodeTag {
     copy_axes: Vec<[[u64; 3]; 3]>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
     pub(crate) repeat_tool: bool,
+    /// The row makes one copy (a Mirror): its copy is "the copy of Mirror 1" (N-294).
+    pub one_copy: bool,
 }
 
 impl NodeTag {
@@ -263,6 +266,7 @@ impl NodeTag {
             copy_axes: vec![],
             hole_instances: vec![],
             repeat_tool: false,
+            one_copy: false,
         }
     }
 }

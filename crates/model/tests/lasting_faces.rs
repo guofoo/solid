@@ -183,7 +183,7 @@ fn a_second_copy_of_the_mirrored_ear_keeps_both_repeat_names_through_a_resize() 
     let (name, grid, plane) = start.sketch_support(i).unwrap();
     assert_eq!(
         name.description,
-        "the end of Extrude 2, copy 2 of Mirror 1, copy 2 of Linear Pattern 1"
+        "the end of Extrude 2, the copy of Mirror 1, copy 2 of Linear Pattern 1"
     );
     doc.sketch_set_dimension(1, 5, 46.).unwrap();
     let after = engine.build(&row(&doc)).unwrap();

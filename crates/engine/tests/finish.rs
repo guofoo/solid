@@ -903,4 +903,9 @@ fn a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain() {
     let nested = wall(vec![marker(4, 1), SurfaceName { parents: vec![marker(3, 1)], ..marker(99, 0) }]);
     assert_eq!(nested.copies(), [(3, 2), (4, 2)]);
     assert_eq!(nested.copy_label("Hole 1", name), "Hole 1, copy 2 of Circular Pattern 1, copy 2 of Mirror 1");
+    // N-294: a Mirror makes one copy, "the copy of Mirror 1", with no number; a pattern's
+    // copies keep theirs.
+    let kind = |id| name(id).map(|label| solid_engine::RepeatName { one_copy: id == 4, label });
+    assert_eq!(wall(vec![marker(4, 1)]).copy_label("Hole 1", kind), "Hole 1, the copy of Mirror 1");
+    assert_eq!(nested.copy_label("Hole 1", kind), "Hole 1, copy 2 of Circular Pattern 1, the copy of Mirror 1");
 }

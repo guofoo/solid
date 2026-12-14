@@ -434,10 +434,15 @@ impl Document {
         let length = millimetres(end.length);
         let mut said = Vec::new();
         if !end.missing.is_empty() {
-            said.push(EndSentence { subject: subject.clone(), faces: faces(&end.missing), gone: false, done, length: length.clone() });
+            said.push(EndSentence { subject: subject.clone(), faces: faces(&end.missing), gone: false, done, length: length.clone(), split: false });
         }
         if !end.gone.is_empty() {
-            said.push(EndSentence { subject, faces: faces(&end.gone), gone: true, done, length });
+            said.push(EndSentence { subject: subject.clone(), faces: faces(&end.gone), gone: true, done, length: length.clone(), split: false });
+        }
+        // A sketch's line on an edge picked whole that has split, found as the piece nearest
+        // where it was (N-135 step 5): which it follows, and how long that is (N-294).
+        if end.split {
+            said.push(EndSentence { subject, faces: vec![], gone: false, done, length, split: true });
         }
         said
     }
@@ -497,6 +502,8 @@ pub(crate) struct EndSentence {
     gone: bool,
     done: Done,
     length: String,
+    /// The edge has split and the line follows the piece nearest where it was (N-294).
+    split: bool,
 }
 
 impl EndSentence {
@@ -512,6 +519,10 @@ impl EndSentence {
         };
         let one = edges <= 1;
         let length = &self.length;
+        if self.split {
+            return if one { format!("{who} has split; the line follows the piece nearer where it was, {length} mm now") }
+                else { format!("{who} have split; each line follows the piece nearer where it was, {length} mm now") };
+        }
         let done = match self.done {
             Done::Rounded => format!("{each} rounded from end to end, {length} mm{}", if self.gone { " now" } else { "" }),
             Done::Bevelled => format!("{each} bevelled from end to end, {length} mm{}", if self.gone { " now" } else { "" }),
@@ -540,6 +551,12 @@ pub struct UnheldWords {
     pub elsewhere: usize,
     /// Edges whose every unheld end's face is no longer made ("end face gone").
     pub gone: usize,
+    /// Edges picked whole that have split, each line following the nearer piece, with no end
+    /// of either kind ("edge split"; N-294).
+    pub split: usize,
+    /// For each sentence, whether it says an edge has split (its door is a piece to follow, not
+    /// the same edge kept; N-316).
+    pub splits: Vec<bool>,
 }
 
 impl UnheldWords {
@@ -564,7 +581,7 @@ impl Document {
         for record in solid_engine::UnheldEnd::merged(ends) {
             let sentences = self.unheld_end_words(&record, built);
             if sentences.is_empty() { continue; }
-            if record.ends_elsewhere() { out.elsewhere += 1; } else { out.gone += 1; }
+            if record.ends_elsewhere() { out.elsewhere += 1; } else if !record.gone.is_empty() { out.gone += 1; } else { out.split += 1; }
             for sentence in sentences {
                 let one = sentence.say(1);
                 match said.iter_mut().find(|(_, s, _)| *s == one) {
@@ -574,6 +591,7 @@ impl Document {
             }
         }
         out.sentences = said.iter().map(|(sentence, _, edges)| sentence.say(*edges)).collect();
+        out.splits = said.iter().map(|(sentence, _, _)| sentence.split).collect();
         out
     }
 }

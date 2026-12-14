@@ -202,6 +202,17 @@ pub(crate) fn find_pieces<'n>(edges: impl Iterator<Item = (usize, &'n PickName)>
     if m == EdgeMatch::Split { (m, pieces) } else { (m, Vec::new()) }
 }
 
+/// [`find`], and whether the edge found is the piece nearest where the edge last was, chosen
+/// by step 5 among several pieces that nothing else told apart (a sketch's line on an edge
+/// picked whole that has split): the choice is the same as `find`'s, only reported (N-294).
+pub(crate) fn find_nearest<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, name: &PickName, cx: &Context) -> (EdgeMatch, bool) {
+    let (m, pieces) = find_with(edges, name, cx);
+    let nearest = matches!(m, EdgeMatch::Found(_)) && pieces.len() > 1;
+    (m, nearest)
+}
+
+/// The answer, with: for [`EdgeMatch::Split`], the pieces it could not choose between; for an
+/// edge found by where the edge last was (step 5), the pieces it chose among; else none.
 fn find_with<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, name: &PickName, cx: &Context) -> (EdgeMatch, Vec<usize>) {
     let none = Vec::new;
     let pair: Vec<_> = edges.clone().filter(|(_, p)| (cx.same)(&p.faces, &name.faces)).collect();
@@ -252,7 +263,7 @@ fn find_with<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, nam
         by.sort_by(|a, b| a.0.total_cmp(&b.0));
         if by.len() == pool.len() {
             if let [(d, i), (e, _), ..] = by.as_slice() {
-                if e - d > NEAR_TIE { return (EdgeMatch::Found(*i), none()); }
+                if e - d > NEAR_TIE { return (EdgeMatch::Found(*i), pool.iter().map(|(i, _)| *i).collect()); }
             }
         }
     }
@@ -268,10 +279,13 @@ pub struct Unheld {
     /// The faces of each such end none of whose faces is made any more: its end face is gone.
     /// Never filled for a body without a recipe, where nothing can say what is made.
     pub gone: Vec<SurfaceName>,
+    /// The edge has split and the one found is the piece nearest where it last was (step 5;
+    /// N-294): a sketch's line on an edge picked whole.
+    pub split: bool,
 }
 
 impl Unheld {
-    pub fn is_empty(&self) -> bool { self.elsewhere.is_empty() && self.gone.is_empty() }
+    pub fn is_empty(&self) -> bool { self.elsewhere.is_empty() && self.gone.is_empty() && !self.split }
 }
 
 /// The stored ends of `name` that no longer stand at the edge `i` it was found on (N-162,
@@ -414,8 +428,8 @@ mod tests {
             let cx = Context { same: &|a, b| a == b, makers, at_end: &at_end, others: &[], near: None, whole: &|_| false, end_faces: &end_faces };
             unheld(stored, 0, &cx)
         };
-        let elsewhere = |faces: Vec<SurfaceName>| Unheld { elsewhere: faces, gone: vec![] };
-        let gone = |faces: Vec<SurfaceName>| Unheld { elsewhere: vec![], gone: faces };
+        let elsewhere = |faces: Vec<SurfaceName>| Unheld { elsewhere: faces, gone: vec![], split: false };
+        let gone = |faces: Vec<SurfaceName>| Unheld { elsewhere: vec![], gone: faces, split: false };
         let unheld_of = |now: &PickName, stored: &PickName| unheld_by(now, stored, None);
         let named = |ends: [Vec<SurfaceName>; 2]| {
             let mut n = PickName::new(vec![side(4), side(5)], String::new());
@@ -452,7 +466,7 @@ mod tests {
         // Both ends, one of each kind: each in its own.
         let own_only = named([vec![side(4)], vec![side(5)]]);
         let two = Makers::from_profiles([(2, vec![vec![4, 5, 9, 1]])]);
-        assert_eq!(unheld_by(&own_only, &next_side, Some(&two)), Unheld { elsewhere: vec![face(2, "top", None)], gone: vec![side(6)] });
+        assert_eq!(unheld_by(&own_only, &next_side, Some(&two)), Unheld { elsewhere: vec![face(2, "top", None)], gone: vec![side(6)], split: false });
     }
 
     #[test]

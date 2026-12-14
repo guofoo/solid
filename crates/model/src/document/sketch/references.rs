@@ -289,7 +289,7 @@ impl Document {
     fn round_edge_description(&self, name: &PickName) -> String {
         for face in &name.faces {
             let Some(item) = self.item(face.item) else { continue };
-            let label = || face.copy_label(&item.name, |id| self.item(id).map(|i| i.name.clone()));
+            let label = || face.copy_label(&item.name, |id| self.repeat_name(id));
             match item.kind {
                 Kind::Hole { .. } if matches!(face.role.as_str(), "wall" | "counterbore wall" | "countersink cone") =>
                     return format!("the rim of {}", label()),

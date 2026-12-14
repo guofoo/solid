@@ -89,6 +89,9 @@ pub struct UnheldEnd {
     /// The edge of the body it is found as, where it is found on one: several stored picks
     /// of one row found as one edge are one edge, said once (review AL's third read, N-223).
     pub edge: Option<usize>,
+    /// The edge, picked whole, has split, and the one found is the piece nearest where it
+    /// last was (a sketch's line, N-135 step 5): the row says so (N-294).
+    pub split: bool,
 }
 
 impl Mesh {
@@ -98,7 +101,7 @@ impl Mesh {
         if !self.exact { return None; }
         let (i, unheld) = crate::bindings::index_of_edge_ends(self, name, "Edge", "", others).ok()?;
         if unheld.is_empty() { return None; }
-        Some(UnheldEnd { owner: 0, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length: self.edge_info.get(i)?.length, edge: Some(i) })
+        Some(UnheldEnd { owner: 0, name: name.clone(), missing: unheld.elsewhere, gone: unheld.gone, length: self.edge_info.get(i)?.length, edge: Some(i), split: unheld.split })
     }
 }
 
@@ -119,12 +122,13 @@ impl UnheldEnd {
             let record = match at {
                 Some(i) => &mut out[i],
                 None => {
-                    out.push(UnheldEnd { missing: Vec::new(), gone: Vec::new(), ..end.clone() });
+                    out.push(UnheldEnd { missing: Vec::new(), gone: Vec::new(), split: false, ..end.clone() });
                     out.last_mut().unwrap()
                 }
             };
             for face in &end.missing { if !record.missing.contains(face) { record.missing.push(face.clone()); } }
             for face in &end.gone { if !record.gone.contains(face) { record.gone.push(face.clone()); } }
+            record.split |= end.split;
             for (item, owner) in &end.name.removed_owners { record.name.removed_owners.entry(*item).or_insert_with(|| owner.clone()); }
         }
         for record in &mut out {

@@ -923,8 +923,8 @@ macro_rules! fillet_elsewhere { () => { "The edge Extrude 1 edge (Line 1 / end) 
 macro_rules! fillet_gone { () => { "The edge Extrude 1 edge (Line 1 / end) ended at Extrude 2 (removed) where it was picked, and that face is gone; it is rounded from end to end, 100 mm now. Open Edges and press Return to keep it as it is now" } }
 macro_rules! chamfer_elsewhere { () => { "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is bevelled from end to end, 100 mm. Open Edges and press Return to keep it as it is now" } }
 macro_rules! chamfer_gone { () => { "The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is bevelled from end to end, 65 mm now. Open Edges and press Return to keep it as it is now" } }
-macro_rules! b1_sketch { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
-macro_rules! b1_fillet { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now" } }
+macro_rules! b1_sketch { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
+macro_rules! b1_fillet { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 where it was picked; it is rounded from end to end, 100 mm. Open Edges and press Return to keep it as it is now" } }
 macro_rules! h1_sketch { () => { "The edge at Extrude 1 top / Extrude 3 Circle 1 ended at the side of Extrude 1 along a curve no longer in its sketch where it was picked, and that face is gone; the edge is 39.931 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
 
 /// G1 (review AG): the block's left line dragged past the hole; Fillet 1 ends elsewhere.
@@ -1043,6 +1043,184 @@ fn an_unheld_end_is_health_on_a_chamfer_in_every_order() { run_named(&UNHELD_CHA
 
 #[test]
 fn an_unheld_end_is_health_on_a_sketch_in_every_order() { run_named(&UNHELD_SKETCHES); }
+
+// N-294 (refsay1, stage 2): a sketch on a free plane says an end no longer held as a sketch on
+// a face does (review AL's `driven-0`), and a sketch's line on an edge picked whole that has
+// split says so, on either kind of sketch, with the length of the nearer piece it follows. The
+// same oracle: the row's caption, its panel, and the bar once, in the tree's order.
+
+const DRIVEN_0: &str = include_str!("../../../../docs/notes/2026-12-12/review-al-5-evidence/parts/driven-0.solid.unchecked");
+
+macro_rules! driven_sketch { () => { "The edge Extrude 1 edge (start / Line 1) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
+macro_rules! split_sketch { () => { "The edge Extrude 1 edge (Line 1 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow" } }
+
+/// Review AL's `driven-0` (its fifth read, item 1): Sketch 2's opening moved from (20, -20) to
+/// (20, 0), so Sketch 5's line, on a free plane, follows the whole top front edge and Extrude 5
+/// goes from 65 x 60 x 3 to 100 x 60 x 3, 11700 to 18000 mm3, by the reviewer's hand.
+fn driven_0_opening_moved() -> (Cx, App) {
+    let (mut cx, mut app) = orders::opened_as_saved(DRIVEN_0);
+    settled(&mut app, &mut cx);
+    let extrude = by_name(&app, "Extrude 5");
+    assert!((app.s.bodies[&extrude].mesh.volume - 11700.).abs() < 1e-3, "{}", app.s.bodies[&extrude].mesh.volume);
+    let s2 = by_name(&app, "Sketch 2");
+    let g = app.s.doc.sketch_geometry(s2).unwrap();
+    let centre = g.curves.iter().find_map(|(_, c)| match c {
+        solid_engine::Curve::Circle { center, .. } if g.points.iter().any(|p| p.0 == *center && p.1 == [20., -20.]) => Some(*center),
+        _ => None,
+    }).unwrap();
+    app.s.doc.sketch_move_point(s2, centre, [20., 0.]).unwrap();
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    let body = &app.s.bodies[&extrude];
+    assert!(body.current && (body.mesh.volume - 18000.).abs() < 1e-3, "{}", body.mesh.volume);
+    (cx, app)
+}
+
+/// A 100 x 40 x 20 block cut by an r5 circle inside it at (10, 0); Sketch 3, on the block's top
+/// (`on_face`) or on a free plane at z 40, holds its line on the whole top front edge, 100 mm,
+/// with a 12 mm wide rectangle Equal to it, extruded 3 (36 mm3 a mm of line). The circle moved
+/// onto the front line, (10, -20): the edge splits into -50..5 and 15..50, and the line follows
+/// the piece nearer where it was, -50..5 (N-135, step 5): 55 mm, 1980 mm3 by hand.
+fn a_sketch_on_a_whole_edge_that_splits(on_face: bool) -> (Cx, App) {
+    use solid_engine::{Constraint, Engine, Outline, Plane};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let d = &mut app.s.doc;
+    let s1 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s1, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let s2 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s2, Outline::Circle { center: [10., 0.], radius: 5. }).unwrap();
+    let e2 = d.extrude(s2, 40.).unwrap();
+    let cut = d.combine(solid_model::CombineMode::Cut, &[e1, e2]).unwrap();
+    let part = MeshEngine::new().build(&app.s.doc.tagged_solid_of(cut).unwrap()).unwrap();
+    let d = &mut app.s.doc;
+    let top = || {
+        let face = part.face_at([0., 10., 20.], [0., 0., 1.]).unwrap() as usize;
+        let (name, grid, plane) = part.sketch_support(face).unwrap();
+        let frame = part.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        (name, grid, plane, frame)
+    };
+    let sk = if on_face {
+        let (name, grid, plane, frame) = top();
+        let id = d.add_sketch(plane);
+        d.attach_sketch(id, cut, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+        id
+    } else { d.add_sketch_placed(Plane::Xy, [0., 0., 40.], [0.; 3]).unwrap() };
+    d.sketch_add(sk, Outline::Rect { center: [0., 0.], size: [100., 12.] }).unwrap();
+    let edges = if on_face {
+        let (name, _, _, frame) = top();
+        part.project_edges(&name, frame).unwrap()
+    } else {
+        MeshEngine::new().build(&d.sketch_projection_query(sk, &[cut], &Default::default(), &Default::default()).unwrap()).unwrap().sketch_edges.to_vec()
+    };
+    let e = edges.iter().find(|e| e.unique && e.name.faces.len() == 2 && e.name.faces.iter().any(|f| f.role == "top")
+        && matches!(e.curve, Some(solid_engine::ProjectedCurve::Line { a, b }) if (a[1] + 20.).abs() < 1e-5 && (b[1] + 20.).abs() < 1e-5
+            && (a[0] - b[0]).abs() > 100. - 1e-5))
+        .expect("the whole top front edge").clone();
+    let line = d.edit_on_part(sk, None, |d| d.convert_edges(sk, &[e], true)).unwrap()[0];
+    d.edit_on_part(sk, None, |d| d.sketch_constrain_many(sk, &[Constraint::Equal(1, line), Constraint::Length(2, 12.)])).unwrap();
+    let x = d.extrude(sk, 3.).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    assert!((app.s.bodies[&x].mesh.volume - 3600.).abs() < 1e-3, "{}", app.s.bodies[&x].mesh.volume);
+    let g = app.s.doc.sketch_geometry(s2).unwrap();
+    let centre = g.points.iter().find(|p| p.1 == [10., 0.]).unwrap().0;
+    app.s.doc.sketch_move_point(s2, centre, [10., -20.]).unwrap();
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    let body = &app.s.bodies[&x];
+    assert!(body.current && (body.mesh.volume - 1980.).abs() < 1e-3, "{}", body.mesh.volume);
+    (cx, app)
+}
+
+/// Review AL's eleventh read, finding 4 (N-316, its `mixed.solid`): a sketch on a free plane at z
+/// 40 holding two lines, the front edge's piece 5..50 (by its ends, between an r5 circle at
+/// (0, -20) and the block's end) and the whole rear edge (y 20), with a 12 mm wide rectangle
+/// Equal to the front line, extruded 3: 45 mm, 1620 mm3. The first circle moved inside, (0, 0),
+/// and the second, (10, 9), onto the rear line, (10, 20): the front line follows the whole
+/// edge, 100 mm (3600 mm3, by hand), and ends elsewhere; the rear edge splits into -50..5 and
+/// 15..50 and its line follows the nearer piece, 55 mm. Each sentence is followed by its own
+/// door, each said once: the same edge kept for the first, a piece to follow for the second.
+fn a_sketch_with_one_edge_longer_and_another_split() -> (Cx, App) {
+    use solid_engine::{Constraint, Engine, Outline, Plane};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let d = &mut app.s.doc;
+    let s1 = d.add_sketch(Plane::Xy);
+    d.sketch_add(s1, Outline::Rect { center: [0., 0.], size: [100., 40.] }).unwrap();
+    let e1 = d.extrude(s1, 20.).unwrap();
+    let s2 = d.add_sketch(Plane::Xy);
+    for c in [[0., -20.], [10., 9.]] { d.sketch_add(s2, Outline::Circle { center: c, radius: 5. }).unwrap(); }
+    let e2 = d.extrude(s2, 40.).unwrap();
+    let cut = d.combine(solid_model::CombineMode::Cut, &[e1, e2]).unwrap();
+    let sk = d.add_sketch_placed(Plane::Xy, [0., 0., 40.], [0.; 3]).unwrap();
+    d.sketch_add(sk, Outline::Rect { center: [-27.5, 0.], size: [45., 12.] }).unwrap();
+    let edges = MeshEngine::new().build(&d.sketch_projection_query(sk, &[cut], &Default::default(), &Default::default()).unwrap()).unwrap().sketch_edges.to_vec();
+    let line_at = |y: f64, from: f64, to: f64| edges.iter().find(|e| e.unique && e.name.faces.len() == 2 && e.name.faces.iter().any(|f| f.role == "top")
+        && matches!(e.curve, Some(solid_engine::ProjectedCurve::Line { a, b }) if (a[1] - y).abs() < 1e-5 && (b[1] - y).abs() < 1e-5
+            && (a[0].min(b[0]) - from).abs() < 1e-5 && (a[0].max(b[0]) - to).abs() < 1e-5))
+        .unwrap_or_else(|| panic!("no edge at y {y} from {from} to {to}")).clone();
+    let (front, rear) = (line_at(-20., 5., 50.), line_at(20., -50., 50.));
+    let lines = d.edit_on_part(sk, None, |d| d.convert_edges(sk, &[front, rear], true)).unwrap();
+    d.edit_on_part(sk, None, |d| d.sketch_constrain_many(sk, &[Constraint::Equal(1, lines[0]), Constraint::Length(2, 12.)])).unwrap();
+    let x = d.extrude(sk, 3.).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    assert!((app.s.bodies[&x].mesh.volume - 1620.).abs() < 1e-3, "{}", app.s.bodies[&x].mesh.volume);
+    let g = app.s.doc.sketch_geometry(s2).unwrap();
+    for (from, to) in [([0., -20.], [0., 0.]), ([10., 9.], [10., 20.])] {
+        let centre = g.points.iter().find(|p| p.1 == from).unwrap().0;
+        app.s.doc.sketch_move_point(s2, centre, to).unwrap();
+    }
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    let body = &app.s.bodies[&x];
+    assert!(body.current && (body.mesh.volume - 3600.).abs() < 1e-3, "{}", body.mesh.volume);
+    (cx, app)
+}
+
+macro_rules! mixed_sketch { () => { "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow" } }
+
+fn face_sketch_split() -> (Cx, App) { a_sketch_on_a_whole_edge_that_splits(true) }
+fn plane_sketch_split() -> (Cx, App) { a_sketch_on_a_whole_edge_that_splits(false) }
+fn select_sketch_3(app: &mut App, cx: &mut Cx) -> String { selected(app, cx, "Sketch 3") }
+fn select_sketch_5(app: &mut App, cx: &mut Cx) -> String { selected(app, cx, "Sketch 5") }
+
+const SAID_IN_STAGE_2: [Named; 8] = [
+    Named { name: "both: a sketch with one edge longer and another split, another row renamed", start: a_sketch_with_one_edge_longer_and_another_split, edit: rename_cut,
+        has: &["Renamed to Notches", concat!("Sketch 3: ", mixed_sketch!())], not: &[], own: Some("Notches"),
+        panel: &[("Sketch 3", mixed_sketch!())] },
+    Named { name: "both: a sketch with one edge longer and another split, selected", start: a_sketch_with_one_edge_longer_and_another_split, edit: select_sketch_3,
+        has: &[mixed_sketch!()], not: &["Sketch 3: The edge"], own: None, panel: &[("Sketch 3", mixed_sketch!())] },
+    Named { name: "unheld: a sketch on a free plane that ends elsewhere, another row renamed", start: driven_0_opening_moved, edit: rename_cut,
+        has: &["Renamed to Notches", concat!("Sketch 5: ", driven_sketch!())], not: &[], own: Some("Notches"),
+        panel: &[("Sketch 5", driven_sketch!())] },
+    Named { name: "unheld: a sketch on a free plane that ends elsewhere, selected", start: driven_0_opening_moved, edit: select_sketch_5,
+        has: &[driven_sketch!()], not: &["Sketch 5: The edge"], own: None, panel: &[("Sketch 5", driven_sketch!())] },
+    Named { name: "split: a sketch on a face whose whole edge split, another row renamed", start: face_sketch_split, edit: rename_cut,
+        has: &["Renamed to Notches", concat!("Sketch 3: ", split_sketch!())], not: &[], own: Some("Notches"),
+        panel: &[("Sketch 3", split_sketch!())] },
+    Named { name: "split: a sketch on a face whose whole edge split, selected", start: face_sketch_split, edit: select_sketch_3,
+        has: &[split_sketch!()], not: &["Sketch 3: The edge"], own: None, panel: &[("Sketch 3", split_sketch!())] },
+    Named { name: "split: a sketch on a free plane whose whole edge split, another row renamed", start: plane_sketch_split, edit: rename_cut,
+        has: &["Renamed to Notches", concat!("Sketch 3: ", split_sketch!())], not: &[], own: Some("Notches"),
+        panel: &[("Sketch 3", split_sketch!())] },
+    Named { name: "split: a sketch on a free plane whose whole edge split, selected", start: plane_sketch_split, edit: select_sketch_3,
+        has: &[split_sketch!()], not: &["Sketch 3: The edge"], own: None, panel: &[("Sketch 3", split_sketch!())] },
+];
+
+#[test]
+fn a_free_plane_sketch_s_unheld_end_and_a_split_whole_edge_are_health_in_every_order() {
+    run_named(&SAID_IN_STAGE_2);
+    // The row's caption, as the tree shows it.
+    for (start, row, caption) in [(driven_0_opening_moved as fn() -> (Cx, App), "Sketch 5", "ends elsewhere"),
+        (face_sketch_split, "Sketch 3", "edge split"), (plane_sketch_split, "Sketch 3", "edge split")] {
+        let (_cx, app) = start();
+        let rows = app.s.tree_rows();
+        assert!(rows.iter().any(|r| r.name == format!("{row} ({caption})")), "{row}: {:?}", rows.iter().map(|r| &r.name).collect::<Vec<_>>());
+    }
+}
 
 fn count_in(caption: &str) -> Option<(usize, usize)> {
     let (_, rest) = caption.split_once(" (")?;

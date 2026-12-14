@@ -1,7 +1,7 @@
 //! N-175 (4). Counts are on the tree. A combine or repeat can also have
 //! a warning with no count, so read the row's panel as well. Never ask the
 //! status for its classification or its list of notices. A row the tree shows
-//! "ends elsewhere" or "end face gone" (N-180) is a notice of the same kind, under
+//! "ends elsewhere" or "end face gone" (N-180), or "edge split" (N-294), is a notice of the same kind, under
 //! the same cap of three and in the same tree order (N-201). A repeat the tree shows "(X is
 //! suppressed)" is a state, as "(suppressed)" is, and no notice (seed1, N-203).
 use super::*;
@@ -45,10 +45,17 @@ fn unheld_warning(s: &State, id: ItemId, caption: &str) -> String {
     let words = s.combination_notice(id).unwrap_or_else(|| panic!("no panel words for {caption}"));
     let door = match item.kind {
         Kind::Fillet { .. } | Kind::Chamfer { .. } => "Open Edges and press Return to keep it as it is now",
+        // N-294: a sketch's line on an edge picked whole that has split, following the nearer
+        // piece; with an end of another kind as well, the split's sentence and its door come
+        // last (N-316: each sentence is followed by its own door, each door said once).
+        Kind::Sketch(_) if caption.ends_with("(edge split)") || words.contains(" split; ") => "Edit Sketch, click its line, press Replace Reference and click the piece it should follow",
         Kind::Sketch(_) => "Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now",
         _ => panic!("{caption}: a row of this kind stores no edge"),
     };
     assert!(words.starts_with("The edge ") && words.ends_with(door), "{caption}: {words}");
+    for door in ["press Replace Reference and click the same edge", "press Replace Reference and click the piece"] {
+        assert!(words.matches(door).count() <= 1, "{caption}: a door said twice: {words}");
+    }
     words
 }
 
@@ -82,7 +89,7 @@ fn check_rows(app: &App, rows: Vec<crate::object_list::ObjectRow>, status: &str)
             }
             Mark::Waiting(_) | Mark::Checking | Mark::Failed | Mark::RolledBack | Mark::Suppressed => {}
         }
-        let unheld = live && caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone"));
+        let unheld = live && caption.starts_with(" (") && (caption.contains("ends elsewhere") || caption.contains("end face gone") || caption.contains("edge split"));
         if !unheld && !matches!(item.kind, Kind::Combine { .. } | Kind::Pattern { .. } | Kind::Mirror { .. } | Kind::Hole { .. }) { continue; }
         let eligible = live && !held && in_receipt != Some(row.id);
         let warning = eligible.then(|| if unheld { Some(unheld_warning(s, row.id, &row.name)) } else { panel_warning(s, row.id, &row.name) }).flatten();
@@ -181,7 +188,7 @@ fn bracket_reversed(app: &mut App, cx: &mut Cx) -> String {
     "Extrusion direction reversed".into()
 }
 
-macro_rules! bracket_sketch_4 { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, copy 2 of Mirror 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
+macro_rules! bracket_sketch_4 { () => { "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now" } }
 
 /// N-201, the meanings table's bench (review of the merge of smalls1): four notices, the
 /// fourth an unheld end, counted and not said.
