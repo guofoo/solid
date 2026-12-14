@@ -12,6 +12,13 @@ which pattern copies missed the part. The tool hint takes the space left on a
 single line. In Edges, moving the pointer off the part brings back the same row
 notices, with “There is more” if a notice had to be left out.
 
+A receipt longer than three lines (a Measure result, a very long name) still ends in an
+ellipsis on the third line. In a sketch, where the bar's readout stands in the hint's
+place, the bar is not yet right in a narrow window: at 640 wide, after Finish Sketch, the
+readout takes the whole line and is itself cut, and the status ("Sketch 1: 1 closed
+outline. Extrude makes a body from it") is not shown; at 900 the status is squeezed into
+two lines. It was so before this repair too; it is listed, not repaired (review AZ).
+
 **Saving with a tool in hand**
 
 You can save partway through a Linear Pattern or a change to a Fillet's edges and
