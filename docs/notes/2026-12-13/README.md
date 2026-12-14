@@ -776,3 +776,20 @@ are in `docs/DECISIONS.md` from N-266.
 - **Running (five):** `chamferend1` stage 1 (Codex); review AX's second look, the port's
   previous engineer (runs), the port's round 5 stage B, `refsay1`'s closing round (Opus).
 - **Waiting:** `barfit1` (for `savehand1`'s merge), `loftnames1` stage 2 (for `refsay1`'s).
+
+## State at 23:11 by the clock: `refsay1`'s closing round in; review AL's twelfth look running on a trial merge
+
+- `port1-handback-opus-5.md`: the port's baseline on `ee908578` (engine 466, model 877
+  plain and compared, 39 volumes). That engineer has finished.
+- `refsay1-closing-handback-opus.md`, `refsay1-closing-frames/`: head `b28cfefe`; `main`
+  merged; three lines record the split that says nothing (2700 to 540, 1980 to 1260
+  twice); a mixed sketch has both doors; the panel at 1320 wide is whole.
+- `review-al-refsay1-twelfth-look-prompt.txt`: running. The reviewer reads `caf46061`, a
+  trial merge of the head into `main` as it is now (with `approx1`), in `.worktrees/audit`
+  on branch `trial/refsay1`. It is not `main`.
+- **Running (five):** `chamferend1` stage 1, review AL's twelfth look (Codex); review AX's
+  second look, the port's round 5 stage B (Opus). Four; the fifth place is kept for
+  `barfit1` or `loftnames1` stage 2, whichever merge comes first.
+- **To tell the port's engineer when `refsay1` merges:** it changes
+  `crates/engine/src/bindings/sketch.rs` and `part_reference/solve.rs`, which round 5
+  changes too.
