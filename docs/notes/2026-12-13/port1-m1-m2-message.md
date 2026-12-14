@@ -1,4 +1,4 @@
-# `port1`, round 4, second part: the two cells measured (the engineer's message, Opus), 2026-12-13, 20:47
+# `port1`, round 4, second part: the two cells measured (the engineer's message, Opus), 2026-12-13, between 20:31 and 20:36 by the clock
 
 Saved by the architect from the engineer's message. Asked by `port1-round4-part2-message.md`
 (decision N-310). Both came out as expected; the engineer goes on.

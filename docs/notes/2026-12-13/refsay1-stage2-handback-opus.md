@@ -1,4 +1,4 @@
-# `refsay1`, stage 2: the engineer's hand-back (Opus), 2026-12-13, 20:30
+# `refsay1`, stage 2: the engineer's hand-back (Opus), 2026-12-13, between 20:22 and 20:31 by the clock (decision N-309's "20:30" was not read from the clock)
 
 Saved by the architect from the engineer's message. The stage's message is
 `refsay1-stage2-message.md` (decision N-294). Head `8a24ac29`.
