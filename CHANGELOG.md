@@ -4,6 +4,13 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Release Reference keeps the size you see**
+
+Once the support check finishes, releasing a converted edge keeps its position
+and the dimension shown on it. A line that grew from 45 to 100 mm stays
+100 mm long. Properties shows the rebuilt extrusion’s volume and area.
+If the volume cannot be measured to a meaningful digit, it says “volume unavailable”.
+
 **The status bar uses the room it has**
 
 A long file path after Save or a long name after a rename can use all three lines
