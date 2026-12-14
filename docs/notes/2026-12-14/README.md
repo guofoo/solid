@@ -279,3 +279,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   `2eaa804d` (clean; git joined this branch's and `finishtie1`'s hands in `recipe.rs`).
 - **Running (five):** `port2` third run, `whole2`, review BH of `editwait1`, review
   BE's second read (Codex); `chainsay1` stage 2 (Opus).
+
+## State at 09:45 by the clock: `chainsay1`'s stop at law 3 answered (N-340)
+
+- `chainsay1-stage2-stop-handback-opus.md`: head `0d367599`, 84 cells passing; on a
+  part where four tangent edge ends meet at a point the kernel refuses the finish, a body
+  of triangles is shown, and the row went on saying the run.
+- `chainsay1-stage2-answer.md`: before a build the rule's reach; after it what was
+  built; the part a row of the table.
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1`, review
+  BE's second read of `loftnames1` (Codex); `chainsay1` stage 2 (Opus).
