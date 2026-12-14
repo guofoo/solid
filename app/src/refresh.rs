@@ -271,7 +271,7 @@ impl App {
         self.show_status_keeping(cx, text, None);
     }
 
-    fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
+    pub(super) fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         self.pending_sketch_hint = None;
         let closing;
         let (text, pieces) = match (&self.s.file, self.closing) {
@@ -283,9 +283,9 @@ impl App {
             (None, _) => (text, pieces),
         };
         let text = text.to_owned();
-        self.write_status_keeping(cx, &text, pieces);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+        self.write_status_keeping(cx, &text, pieces);
     }
 
     pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
@@ -298,9 +298,10 @@ impl App {
         // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).
         #[cfg(test)]
         tests::bar_fit::check(self, cx, text, pieces.as_ref());
+        self.pick_hover.base = None;
         self.status_said = (text.to_owned(), pieces);
-        self.status_fitted = -1.;
-        self.refit_status(cx);
+        self.status_fitted = None;
+        self.refit_bar(cx);
     }
 
     /// The status as said, whole: what the bar shows, before any cut to its three lines.
@@ -308,30 +309,30 @@ impl App {
         self.status_said.0.clone()
     }
 
-    /// The bar's status fitted to three lines of the width it was last drawn at; whole while
-    /// that width is not known (before the first frame, and with no window).
-    pub(crate) fn refit_status(&mut self, cx: &mut Cx) {
-        let label = self.ui.label(cx, ids!(status));
-        let width = label.area().rect(cx).size.x - 6.;
-        if width == self.status_fitted { return; }
-        self.status_fitted = width;
-        let (said, pieces) = self.status_said.clone();
-        let shown = self.bar_shows(cx, &said, pieces.as_ref(), width);
-        if label.text() != shown { label.set_text(cx, &shown); }
-        self.lift_status(cx, &shown, width);
-    }
-
-    /// The hint takes what the status leaves of the bar's line (N-283, ruling 2): the status's
-    /// box and the hint share the line; the status, laid out on one line, has its width first,
-    /// and the hint the rest, cut with "…", or none where less than a word's room is left. A
-    /// status of more lines than one leaves the hint nothing. Called once the bar is drawn.
-    pub(crate) fn fit_hint(&mut self, cx: &mut Cx) {
+    /// Fit from the whole message, the current hint and the bar's own width. The last
+    /// draw's two label widths depend on the previous answer, so neither is an input.
+    pub(crate) fn refit_bar(&mut self, cx: &mut Cx) {
         let hint = self.ui.label(cx, ids!(hint));
-        if !hint.visible() { return; }
-        let status_box = self.ui.view(cx, ids!(status_box)).area().rect(cx).size.x;
-        let hint_drawn = hint.area().rect(cx).size.x;
-        let shown = self.ui.label(cx, ids!(status)).text();
-        let Some(room) = self.hint_room(cx, &shown, &hint.text(), status_box + hint_drawn + BAR_SPACING) else { return };
+        let words = hint.visible().then(|| hint.text());
+        let bar = self.ui.view(cx, ids!(status_bar));
+        let mut share = bar.area().rect(cx).size.x - bar.borrow().map_or(0., |b| b.layout.padding.width());
+        if words.is_some() {
+            // Even at zero width the hint keeps its padding. The box's negative
+            // right margin gives back the spacing (layout.rs).
+            share += BAR_SPACING - HINT_SIDES;
+        } else if self.ui.widget(cx, ids!(sketch_status)).visible() {
+            // The sketch readout has its own place beside the box instead of a hint.
+            share = self.ui.view(cx, ids!(status_box)).area().rect(cx).size.x;
+        }
+        let key = (share, words);
+        if self.status_fitted.as_ref() == Some(&key) { return; }
+        let (said, pieces) = &self.status_said;
+        let (shown, lift, room) = self.fit_bar(cx, said, pieces.as_ref(), key.1.as_deref(), share);
+        self.status_fitted = Some(key);
+        let label = self.ui.label(cx, ids!(status));
+        if label.text() != shown { label.set_text(cx, &shown); }
+        self.lift_status(cx, lift);
+        let Some(room) = room else { return };
         if let Some(mut inner) = hint.borrow_mut() {
             // A hint given no room gives back the bar's spacing too.
             let (width, margin) = if room > 0. { (Size::Fixed(room), 0.) } else { (Size::Fixed(0.), -BAR_SPACING) };
@@ -341,6 +342,18 @@ impl App {
                 inner.redraw(cx);
             }
         };
+    }
+
+    /// The label's layout width is the box less the ground's one-point margin.
+    /// Only after fitting the status can we offer the hint what remains (N-283).
+    fn fit_bar(&self, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, hint: Option<&str>, share: f64)
+        -> (String, f64, Option<f64>)
+    {
+        let width = share - 1.;
+        let shown = self.bar_shows(cx, said, pieces, width);
+        let lift = self.status_lift(cx, &shown, width);
+        let room = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &shown, hint, share) });
+        (shown, lift, room)
     }
 
     /// The hint's width on a bar line of `share` points that the status's box and the hint
@@ -360,8 +373,7 @@ impl App {
     /// A status of more lines than one grows upward out of the bar's one-line box, over the
     /// bottom of the view, its last line where the one line is (N-272): the ground is raised by
     /// the height the further lines take. The box, the bar and the view keep their places.
-    fn lift_status(&mut self, cx: &mut Cx, shown: &str, width: f64) {
-        let lift = self.status_lift(cx, shown, width);
+    fn lift_status(&mut self, cx: &mut Cx, lift: f64) {
         let ground = self.ui.widget(cx, ids!(status_ground));
         if let Some(mut inner) = ground.borrow_mut::<crate::status_ground::StatusGround>() {
             // Taller than its box, the ground is laid at the box's top (the bottom alignment

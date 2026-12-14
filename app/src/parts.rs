@@ -173,10 +173,9 @@ impl State {
 /// would pick is named before the tool's own words, and they come back when it leaves.
 #[derive(Default)]
 pub(super) struct PickHover {
-    /// The status before the pointer came to rest on a part.
-    base: Option<String>,
-    /// The status this hover wrote, to tell it from one written since.
-    shown: Option<String>,
+    /// The next status write supersedes this hover, even for identical words
+    /// with different row boundaries.
+    pub(super) base: Option<(String, Option<crate::refresh::StatusPieces>)>,
     /// The right button's Select Other is said once a session.
     told_select_other: bool,
 }
@@ -187,41 +186,39 @@ impl App {
     pub(super) fn part_hover(&mut self, cx: &mut Cx, hit: Option<solid_viewport::view::PartHit>) {
         if !self.s.pick_tool_active() {
             self.pick_hover.base = None;
-            self.pick_hover.shown = None;
             return;
         }
-        let current = self.status_text();
-        let base = match (&self.pick_hover.shown, &self.pick_hover.base) {
-            (Some(shown), Some(base)) if *shown == current => base.clone(),
-            _ => current,
-        };
+        let base = self.pick_hover.base.take().unwrap_or_else(|| self.status_said.clone());
         // Words only for the body the view drew: a build since then is named at the next move.
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let hit = hit.map(|h| PickedPart { body: h.body, part: h.part, point: h.point, normal: h.normal })
             .filter(|h| !viewport.drawn_mesh(h.body).is_some_and(|mesh|
                 self.s.bodies.get(&h.body).is_none_or(|body| !Arc::ptr_eq(&mesh, &body.view))));
         let words = hit.and_then(|h| Some((self.s.part_words(&h).ok()?, h.part)));
-        let text = match words {
-            Some((words, part)) => {
-                // Fillet and Chamfer take edges: a face under the pointer is named as one.
-                let edges_only = self.s.feature_pick.is_some_and(|p| matches!(p.tool,
-                    commands::picking::FeaturePicker::Finish(Finish::Fillet | Finish::Chamfer)));
-                let words = if edges_only && matches!(part, Part::Face(_)) {
-                    format!("{words}, a face; this tool picks edges")
-                } else { words };
-                let mut text = format!("Under the pointer: {words}. {base}");
-                if !std::mem::replace(&mut self.pick_hover.told_select_other, true) {
-                    // Joined as sentences: a prompt with no full stop of its own gets one (smalls2
-                    // D.5: "... or choose X, Y or Z The right button offers ...").
-                    text = crate::refresh::join_status(&[text.trim_end(), SELECT_OTHER_TIP]);
-                }
-                text
-            }
-            None => base.clone(),
+        let Some((words, part)) = words else {
+            self.show_status_keeping(cx, &base.0, base.1);
+            return;
         };
-        self.show_status(cx, &text);
-        self.pick_hover.shown = Some(text);
-        self.pick_hover.base = Some(base);
+        let mut pieces = base.1.clone();
+        // Fillet and Chamfer take edges: a face under the pointer is named as one.
+        let edges_only = self.s.feature_pick.is_some_and(|p| matches!(p.tool,
+            commands::picking::FeaturePicker::Finish(Finish::Fillet | Finish::Chamfer)));
+        let words = if edges_only && matches!(part, Part::Face(_)) {
+            format!("{words}, a face; this tool picks edges")
+        } else { words };
+        let prefix = format!("Under the pointer: {words}.");
+        let mut text = format!("{prefix} {}", base.0);
+        if let Some(p) = &mut pieces {
+            p.receipt = crate::refresh::join_status(&[&prefix, &p.receipt]);
+        }
+        if !std::mem::replace(&mut self.pick_hover.told_select_other, true) {
+            // Joined as sentences: a prompt with no full stop of its own gets one (smalls2
+            // D.5: "... or choose X, Y or Z The right button offers ...").
+            text = crate::refresh::join_status(&[text.trim_end(), SELECT_OTHER_TIP]);
+            if let Some(p) = &mut pieces { p.after.push(SELECT_OTHER_TIP.into()); }
+        }
+        self.show_status_keeping(cx, &text, pieces);
+        if self.status_said.0 == text { self.pick_hover.base = Some(base); }
     }
 
     /// A pick from Select Other has the same recipient as a pick in the view.

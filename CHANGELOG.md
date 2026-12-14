@@ -4,6 +4,14 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**The status bar uses the room it has**
+
+A long file path after Save or a long name after a rename can use all three lines
+straight away. You no longer have to widen the window and narrow it again to see
+which pattern copies missed the part. The tool hint takes the space left on a
+single line. In Edges, moving the pointer off the part brings back the same row
+notices, with “There is more” if a notice had to be left out.
+
 **Saving with a tool in hand**
 
 You can save partway through a Linear Pattern or a change to a Fillet's edges and
@@ -22,8 +30,7 @@ carry on where you left off. The status bar tells you what the file holds.
 The sides of an unfinished Line chain stay out of the file. A Path with a complete
 segment ends on Save. Keeping a chain open with its sides in the file waits for the
 sketch changes after the platform update. A size typed before the first drawing click
-and a single Dimension pick still get no warning. A long receipt can end in an ellipsis
-on the third line.
+and a single Dimension pick still get no warning.
 
 The first Save of a new document and Save As put down the tool in hand before
 asking for a filename. Keeping the tool through that choice is still open.
@@ -198,15 +205,6 @@ same.
   expectation in `edges_stands_on_the_body_the_build_gives_the_feature`, whose part is now
   built by the window's round of builds; review AS's fourth look, 3).
 - Known, not repaired (review AS's third read, N-301):
-  - The bar's fit goes stale: at 640 x 700, Save shows "Saved…" beside a whole hint until the
-    window is widened and narrowed again; at 900 x 700 on `s4-twofail`, Count 7 on Linear
-    Pattern 1, Plane 1 selected, the pattern selected again: its "There is more" becomes its
-    three missed copies after a resize to 1320 and back (`refit_status` fits in the width the
-    last hint left, and `fit_hint` then measures the shortened text).
-  - At 640, before Return in Edges on `s9-lostplus4`, a hover over the part and away to the
-    tree puts a notice back cut in its middle ("Fillet 1: Extrude 1 ..." in place of "There is
-    more: ..."; `part_hover` puts the text back without the notice's pieces); at 900 it comes
-    back right.
   - At 640, Box 1 renamed to 300 words: the bar's three lines are painted over Roll Back and
     part of the Y field, and a click there goes through the words to the field (accepted,
     N-277).
