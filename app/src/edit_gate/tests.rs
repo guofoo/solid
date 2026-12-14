@@ -168,7 +168,7 @@ fn reach_with(when: When, large: bool) -> (Cx, App, Free) {
     app.s.gate = Some(AnswerGate::holding_all());
     hold_nested(&mut app);
     app.document_changed(&mut cx);
-    if when != Opened { release_all(&mut app, &mut cx); }
+    if !matches!(when, Opened | Rolled) { release_all(&mut app, &mut cx); }
     if when == Upstream {
         app.pick(&mut cx, Some(SKETCH), false);
         hold_nested(&mut app);
@@ -176,10 +176,12 @@ fn reach_with(when: When, large: bool) -> (Cx, App, Free) {
         app.document_changed(&mut cx);
     }
     if when == Rolled {
+        // Rolled back before the sketch's first answer, as review BH did: never checked.
         app.pick(&mut cx, Some(CUT_2), false);
         assert!(app.command(&mut cx, Command::RollBack));
         release_all(&mut app, &mut cx);
         assert!(app.s.rolled_rows().contains(&SKETCH), "Sketch 3 is rolled back");
+        assert!(app.s.display_pose(SKETCH).is_none(), "Rolled: never checked");
     }
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
@@ -202,7 +204,8 @@ fn reach_with(when: When, large: bool) -> (Cx, App, Free) {
         assert!(app.s.nested_builds.pending.contains(&SKETCH), "SketchAlone: its own answer is outstanding");
         set_picks(&mut app, vec![]);
     }
-    assert_eq!(app.s.unchecked_editor().is_some(), when.closed(), "{when:?}: the gate");
+    // The rolled-back state's gate is the cells' to judge.
+    if when != Rolled { assert_eq!(app.s.unchecked_editor().is_some(), when.closed(), "{when:?}: the gate"); }
     (cx, app, free)
 }
 
@@ -965,11 +968,13 @@ fn a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward() {
     app.s.doc = Document::from_json(ROLLED).unwrap();
     app.s.worker = Some(display_worker());
     app.s.gate = Some(AnswerGate::holding_all());
+    hold_nested(&mut app);
     app.document_changed(&mut cx);
-    release_all(&mut app, &mut cx);
+    // Rolled back at once, before Sketch 3's first answer: never checked.
     app.pick(&mut cx, Some(CUT_2), false);
     assert!(app.command(&mut cx, Command::RollBack));
     release_all(&mut app, &mut cx);
+    assert!(app.s.display_pose(SKETCH).is_none(), "never checked");
     app.pick(&mut cx, Some(SKETCH), false);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     release_all(&mut app, &mut cx);
