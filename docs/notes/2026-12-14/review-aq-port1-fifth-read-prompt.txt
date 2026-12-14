@@ -1,0 +1,132 @@
+A fifth read of the port. Same rules as your earlier reads (the block at the end of your
+first brief binds this one too: four threads, `patch` never typed, a window only hidden with
+--remote, a file path and private SOLID_DATA_DIR and SOLID_LOCK_DIR, stopped with quit). You
+change nothing on the branch and commit nothing.
+
+    your worktree: /Users/edwardtan/git/solid-new/.worktrees/new/reviewP   (now detached at `940aff92`, the head of `port1`)
+    report: report-5.md in your report folder
+
+## What happened to your fourth read
+
+Not clean, and rightly: the boss moved 5 mm on Release Reference, nothing said. Decision
+N-314 in /Users/edwardtan/git/solid-new/docs/DECISIONS.md took your trace and your control
+as the brief of a fresh engineer (the fourth on this class of fault went to a new hand, as
+the house rules say). It worked in two stages. Stage A measured every caller that judges a
+sketch at its zero and what its refusal does, and stopped where told to: besides the draw
+route it found a class of calls that change what is *shown or said* of a sketch as it
+stands (the count of outlines, the area, the fill, the state, the row). N-317 ruled on
+that. Read N-314 and N-317, and in /Users/edwardtan/git/solid-new/docs/notes/ :
+
+    2026-12-13/port1-round5-brief.md                    stage A, and B1 to B4
+    2026-12-13/port1-round5-stage-a-handback-opus.md    (with port1-round5-stage-a-detail.txt, -evidence/)
+    2026-12-13/port1-round5-stage-b-message.md          the rule in three sentences; B5 and B6
+    2026-12-14/port1-round5-stageB-handback-opus.md     what the engineer says it did, with its detail file
+
+The engineer's own files are whole in
+/private/tmp/claude-501/s/283008210176/scratchpad/port1r5/ (its driver `win.py`, the windows,
+the runs, the rule-out copies).
+
+`git diff ee908578 f351e4f4 -- . ':!docs'` is round 5's own work on top of the head you
+read (four commits: `183cda33`, `4f928f4b`, `559aeb2a`, `f351e4f4`). `940aff92` then merges
+`main`, which brought four reviewed branches the port had not seen (`smalls2`, `approx1`,
+`savehand1`, `barfit1`, `refsay1`): no conflict; `main`'s side touches two engine files the
+round also changes (`bindings/sketch.rs`, `part_reference/solve.rs`).
+
+What is claimed:
+
+- **B1.** Both places of the draw route ask `built_profile`: the pose the editor shows and
+  edits is the pose the feature is built from. Out: `follows_as_tag` fails 4 of 7 rows.
+- **B3.** `crates/model/tests/follows_as_tag.rs`: seven rows made on the tag (your `ref`,
+  `refmove`, `ref2`, `tied`, `ledge`, `pr615`, and a distance to an edge), each asserting
+  the tag's states at open, the tag's points after the Box goes 40 to 50, and after
+  Release Reference the tag's file byte for byte, but for one row that differs in the last
+  bit of one point (5.0 against 4.999999999999999), listed.
+- **B5.** Nothing shown or said of a sketch as it stands is judged at the zero. A source
+  guard holds 83 calls in seven classes (Gesture 24, Door 6, Promise 2, AtRest 6, AsRead 12,
+  Inner 30, NotAtZero 3) and "Shown" holds none. On windows of the frozen tag and of the
+  head over 56 parts: 0 differ at open, 0 with a row selected, 5 after Edit Sketch entered
+  and left (promise lines only: `holepts`, `rib`, `rib2`, `ribpts`, `turn`; each then
+  refuses the command in the same reason). `features::shown_tests` holds 62 rows against
+  the tag's words.
+- **B6.** A solve with no gesture in it calls a line's two ends one place at the zero only
+  if the solve brought them there (a clause in `solver.rs`). Three tries on the tag; an
+  engine test; a true collapse within the zero still refused.
+- **B2, listed and not repaired:** where even the tag's test refuses the resolved pose,
+  Release Reference writes the stored points, on the tag as on the head (x = 20 where the
+  edge now is at 5).
+- **B4.** The record: 1,335 tracked parts; 439 of 446 product files equal at the first
+  save; the limits under "Still open" as they are and no wider.
+
+**One test is red on `940aff92`, and you are told so that you do not spend your read on
+it.** In the model's `refgone` table 2 of 96 cells differ: on `link.solid` Fillet 1's
+failure names the edge "at Extrude 1 bottom / Extrude 3 Circle 1" where `main`'s record
+says "top", and the reverse; volumes and every other word equal; the same with B1 and B6
+out. The name came to `main` with `smalls2` and the port had not met it before this merge.
+From reading, not measured: `crates/engine/src/exact/finish_width.rs` (about line 251)
+takes the narrowest strip by `total_cmp` of width over need, so two picked edges with the
+same 1 mm beside them are told apart by their last bit. If so it is a tie in `main`'s code,
+and it gets a repair of its own on `main`. I ask one probe of you on it (point 8), and it
+does not decide your first line if the probe shows a tie. Anything else red does.
+
+## What I ask
+
+First line: **"Clean by N-101"** if you confirm no loss of work, no wrong part or number and
+no red test other than those two cells; otherwise **"Not clean"** and which. Then every
+other finding, one by one, each with what you did and what you saw.
+
+1. **Your blocker, replayed** on the frozen v0.34.3 window and on the head: your tab from
+   the projected corner, the Box 40 to 50, Edit Sketch (Point 3 at (-25, -10)?), Release
+   Reference on the centreline, Finish, Save: the boss's top face, the bytes against the
+   tag's. And your earlier blockers once each (the tab of 500 and its two sisters at open).
+2. **Each claim taken out**, in a private copy: B1 (which rows of `follows_as_tag`, which
+   app cell); each of B5's four kinds of call put back at the zero (which rows of
+   `shown_tests`); B6's clause (the engine follow test). The engineer reports that the
+   readout's rule-out does **not** fail, "no row has an area of exactly 0": say whether
+   that leaves a call unheld, and make the part that would hold it if you can.
+3. **Does each table hold the tag or the head?** Three rows of `follows_as_tag` and five of
+   `shown-as-tag/words.tsv`: get the tag's answer yourself, from the tag's window, not from
+   the table's file.
+4. **One step to the side of the last fault: what else is resolved, shown, kept or written
+   of a document with no gesture made?** This is the class that has come back four times.
+   The guard's classes are the engineer's reading: take the 6 of "AtRest", the 2 of
+   "Promise" and a sample of ten of "Inner" and check each against the code, as you did
+   the draw route: is there a road with no gesture on which its refusal drops a pose, marks
+   a row, changes words, or changes what a later command writes? Then by parts of your own
+   making, on the tag's window and the head's: a sketch on a face with a side under the
+   zero held to the part by each kind of tie the editor has (a projected corner, a
+   converted edge, a distance to an edge, a point on an edge, tangent to a projected arc),
+   the part then changed so that the follow must solve: rows, points, body, and after
+   Release Reference, Replace Reference, a dimension typed, Undo, a save and reopen: the
+   file against the tag's.
+5. **B6, tried against its own rule.** A solve with no gesture that truly brings two ends
+   together within the zero (the Box narrowed so that the tab's side collapses) must still
+   say it cannot follow; ends the document already held within the zero must follow as on
+   the tag. One part of each kind you make yourself, on both builds. And the engineer's
+   second try (two opposite edges: both builds refuse with "part references conflict",
+   cause not found): is that the tag's own answer for a reason you can name?
+6. **B2 and the last-bit release**, as listed: are the steps and the bytes as the changelog
+   says, on both builds?
+7. **The record:** the port's piece of the changelog against the build, sentence by
+   sentence, with the figures of B4.
+8. **The two red cells.** In a private copy, print for `link.solid`'s two cells every
+   strip `finish_width` compares (edge, width, need, picked, wall) and which it takes. Are
+   the two candidates' widths equal to 1e-9? That is all; do not repair it.
+
+## Runs (four threads)
+
+`-p solid-model --test follows_as_tag --test builds_as_tag --test read_as_tag --test
+fallback_at_open --test opens_as_main`; the model's `every_tracked_part_round_trips` (48
+parts came in under `tests/shown-as-tag/`); the app's `features::door_tests`,
+`features::shown_tests`, `close_tests`, `part_sketch` and the source guard
+(`tests::zero_callers`); the engine's follow tests. **Not** the engine's or the model's
+whole crates or the volumes (the engineer ran them on this head: engine 468 passed; model
+885 passed and the one above; 39 volumes as recorded). Not the app's whole crate or the
+demos: they run once, when the other branches are in.
+
+## Report
+
+`report-5.md` and its substance in your last message, at most 450 words: the verdict line;
+the replay; the rule-outs; point 3's rows; point 4 as a list (call or part, tag, head);
+points 5 to 8 in a line or two each; each finding, most serious first, with how to see it
+again; the runs with counts and seconds; **every probe you did not run**; the worktree
+clean and nothing of yours running. Times from `date`.

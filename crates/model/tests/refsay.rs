@@ -526,15 +526,14 @@ fn shown(v: Option<f64>) -> String { v.map_or("none".into(), |v| format!("{v:.3}
 /// its line (cell, which figure, why it is thought to differ): the day one meets its hand figure,
 /// the table fails until this list is changed. Each is a finding, not a promise. A cell is the
 /// line's name or its end (the change, in every kind's cell).
-const DIFFERS: [(&str, &str, &str); 6] = [
+const DIFFERS: [(&str, &str, &str); 5] = [
     // A part of triangles: the round is facets (N-088), a little more than the true round.
     ("a Fillet's pick | end at a bent Sweep's side, moved", "row as made", "the round of a part of triangles is facets"),
     ("a Fillet's pick | end at a bent Sweep's side, moved", "row after", "the round of a part of triangles is facets"),
     ("a Fillet's pick | end at a three-section Loft's side, moved", "row as made", "the round of a part of triangles is facets"),
     ("a Fillet's pick | end at a three-section Loft's side, moved", "row after", "the round of a part of triangles is facets"),
-    // Not looked into in `loftnames1` (stage 1 changes nothing that ships): the bevel that ends
-    // at the conical Loft's wall takes 1.1 mm3 less than the hand figure; the round's matches.
-    ("a Chamfer's pick | end at a conical Loft's side, moved", "row as made", "not known: the bevel ending at the cone"),
+    // The bevel that ends at the conical Loft's wall met its hand figure once `chamferend1`
+    // (N-319) let the facade triangulate the kernel's right solid; it left this list then.
     // The kernel's volume of the whole cone, 1.1e-3 mm3 over the hand figure (7e-7 of it), in
     // every kind's cell.
     ("end at a conical Loft's side, moved", "part after", "the kernel's volume of the cone"),

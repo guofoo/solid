@@ -1,0 +1,11 @@
+--- crates/engine/src/sketch/solver.rs
++++ crates/engine/src/sketch/solver.rs
+@@ -1246,7 +1246,7 @@
+         _ => ends_zero,
+     };
+     for &(id, curve) in &sketch.curves {
+-        check_endpoints(id, curve, pair_zero, |p| {
++        check_endpoints(id, curve, |_,_| if at_rest {0.} else {ends_zero}, |p| {
+             let i = adapter.points[&p].0;
+             Ok((sketch.points[i].1, points[i].1))
+         })?;

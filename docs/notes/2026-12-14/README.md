@@ -1,0 +1,104 @@
+# Notes of 2026-12-14
+
+Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-13/`.
+
+## State at 00:53 by the clock: `barfit1` and `refsay1` merged (N-321, N-322); `areawait1`, `loftnames1` stage 2 and a whole-suite run started
+
+- `barfit1-handback-codex.md`, `barfit1-failures.tsv`, `barfit1-count.txt`: the status bar's
+  fit, five of six cases repaired (one mechanism, `refit_bar`; a hover keeps the status's
+  pieces); case 5 is another cause and stays listed. 1,575 cells: 145 fail before, none after.
+- `review-az-barfit1-message.md`, `review-az-barfit1.md`: clean by N-101. Merged as
+  `b2dbe920`. Listed: the sketch readout's layout at 640 and 900 (`barfit2`).
+- `review-al-refsay1-twelfth-look.md`: "Not clean" for one wrong number that is `main`'s
+  and the tag's (a sketch's area read from the file's pose for a moment after its row is
+  selected), everything of the branch confirmed. Ruled N-322: a review judges its branch;
+  `refsay1` merged as `a7daaab5`; the number is `areawait1`.
+- `areawait1-brief.md`, `areawait1-evidence/` (three parts under `.solid.unchecked`, the
+  reviewer's observations and scripts): a fresh Codex engineer, `.worktrees/v016`, branch
+  `areawait1` from `main`.
+- `whole1-brief.md`: a Codex tester runs the whole suite on `main` at `735e5d9c`
+  (`.worktrees/gate`), at four threads, ahead of the release check.
+- `../2026-12-13/loftnames1-stage2-message.md`: sent; stage 2 running.
+- The port's engineer told that `main` now changes two engine files it changes.
+- `docs/ARCHITECTURE.md`: the preview rule and the law of Save added.
+- **Running (five):** `chamferend1` stage 2, `areawait1`, the whole-suite run (Codex); the
+  port's round 5 stage B, `loftnames1` stage 2 (Opus).
+- **In `main` and not yet run whole together:** `smalls2`, `approx1`, `savehand1`,
+  `barfit1`, `refsay1` (the run above is that).
+
+## State at 02:12 by the clock: `areawait1` in, waiting for its review; `relzero1` started (N-323)
+
+- `areawait1-handback-codex.md`, `areawait1-handback-evidence/` (scripts, six parts under
+  `.solid.unchecked`, the texts and frames of seventeen windows): the readout says
+  "updating..." until the sketch's own answer is in; five lines; 64 cells, 24 fail with the
+  repair out. Head `085407b0` in `.worktrees/v016`. Its review (Opus) waits for a place.
+- Its inventory of the 36 readers of the same fallback found, on `main`: an edit in Edit
+  Sketch taken on a pose not yet checked against the part (`editwait1`, queued, with its
+  rule in N-323); and a Release Reference that moves the line it releases, with a body's
+  row saying volume 0 (`relzero1`).
+- `relzero1-brief.md`: a fresh Codex engineer, `.worktrees/v017`, branch `relzero1` from
+  `main` `5dde5c6c`, session `01a27409-5784-7331-8180-2a4afe0f1018`.
+- **Running (five):** `chamferend1` stage 2, the whole-suite run, `relzero1` (Codex); the
+  port's round 5 stage B, `loftnames1` stage 2 (Opus).
+- **Waiting for a place:** the review of `areawait1` (Opus).
+
+## State at 03:44 by the clock: the port's round 5 in with two red cells; review AQ's fifth read started (N-324)
+
+- `port1-round5-stageB-handback-opus.md` (with the engineer's detail file): B1 to B6 built
+  and held; head `940aff92`, `main` merged in. One red test: two cells of `refgone` name
+  the other of two equally narrow edges in a fillet's failure.
+- N-324: read as a tie in `main`'s own `finish_width` (least by the last bit), not the
+  port's fault; a red test holds the merge all the same. `finishtie1-brief.md`: a fresh
+  Opus engineer, `.worktrees/refgone2`, to start when a place is free.
+- `review-aq-port1-fifth-read-prompt.txt`: sent; the read is running in
+  `.worktrees/new/reviewP`, detached at `940aff92` (`port1` fast-forwarded to it).
+- `review-ba-areawait1-brief.md`: ready; waits for a place.
+- **Running (five):** `chamferend1` stage 2, the whole-suite run, `relzero1`, review AQ's
+  fifth read (Codex); `loftnames1` stage 2 (Opus).
+- **Waiting for a place, in this order:** `finishtie1` (Opus engineer), review BA of
+  `areawait1` (Opus).
+
+## State at 04:25 by the clock: the port's fifth read not clean; the port leaves v0.34.5; `port2` briefed (N-325)
+
+- `review-aq-port1-fifth-read.md`, `review-aq-5-evidence/` (the two blocking parts and the
+  tag's and the head's saves under `.solid.unchecked`, the reviewer's scripts and key
+  logs): two parts made on the tag lose their bosses on the port, one by N-317's own third
+  rule, one by an angle check on a side 5e-10 mm long. The earlier blocker is repaired.
+- N-325: the class is made of the old solver's last bits and is not closed by another
+  ruling. The port leaves v0.34.5. `port2-brief.md`: the engine solves with a copy of the
+  solver the tags were built on (as the kernel is a copy); probed first; a fresh Codex
+  engineer in `.worktrees/new/port1`, branch `port2` from `main`, to start when a place is
+  free. `port1` is kept as a branch. The owner's to overturn.
+- `chamferend1-stage2-handback-codex.md`, `chamferend1-stage2-probes.diff.txt`: the three
+  facade lines accepted on my read (N-085; 829 bodies unchanged, no pole inserted on a
+  plane in the corpus). `review-bb-chamferend1-brief.md`: review BB (Opus) running in
+  `.worktrees/audit` on a trial merge `d849eebf`.
+- Review BA of `areawait1` (Opus) running in `.worktrees/reviewA` at `085407b0`.
+- **Running (five):** the whole-suite run, `relzero1` (Codex); `loftnames1` stage 2,
+  review BA, review BB (Opus).
+- **Waiting for a place, in this order:** `port2` (Codex), `finishtie1` (not needed by
+  `port2`; a repair of `main`'s, listed until done).
+
+## State at 04:36 by the clock: `areawait1` merged (N-326); `port2`'s probe started
+
+- `review-ba-areawait1.md`: clean by N-101 (468 samples, none wrong; 24 of 64 cells fail on
+  content with the repair out; "updating..." never stayed). Merged as `093a40e0`.
+- `port2` started: a fresh Codex engineer in `.worktrees/new/port1`, branch `port2` from
+  `main` `761fe5aa`; `.worktrees/v015` (detached at `main`) lent for one bit test.
+- **Running (five):** the whole-suite run, `relzero1`, `port2` (Codex); `loftnames1` stage 2,
+  review BB of `chamferend1` (Opus).
+- **Waiting for a place:** `finishtie1` (low; listed until done).
+- **In `main` and not yet run whole together:** `smalls2`, `approx1`, `savehand1`, `barfit1`,
+  `refsay1` (the whole-suite run in `.worktrees/gate` is of these, at `735e5d9c`), and now
+  `areawait1`.
+
+## State at 04:50 by the clock: `port2`'s probe is in: the copy gives the old platform's bits (N-327)
+
+- `port2-stage1-handback-codex.md`: 20 of 20 coordinates exact with the copy, four differ
+  with the platform's solver; review AQ's Box and arc are the tag's in rows, volumes and
+  released bytes. Stopped at `facet_table`: two shelled cones, which are rows 8 and 9 of
+  `port1` (the platform's mesh, N-199, N-200), not the solver.
+- `port2-stage1-answer.md`: sent; `vendor/` lifted for the copy and the facade's adaptation,
+  each a commit the architect reads; the criterion amended; stage 2 follows without asking.
+- **Running (five):** the whole-suite run, `relzero1`, `port2` (Codex); `loftnames1` stage 2,
+  review BB of `chamferend1` (Opus).

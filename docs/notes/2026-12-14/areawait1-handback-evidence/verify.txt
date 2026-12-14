@@ -1,0 +1,11 @@
+90 starts, corresponding remote quits, exit 0, pgrep gone
+repaired0-mixed Counter({'1200': 32}) 5 returns Counter({'1200': 5})
+repaired1-mixed Counter({'1200': 32}) 5 returns Counter({'1200': 5})
+repaired2-mixed Counter({'1200': 31, 'updating...': 1}) 5 returns Counter({'1200': 5})
+repaired0-bothlong Counter({'1200': 31, 'updating...': 1}) 5 returns Counter({'1200': 5})
+repaired1-bothlong Counter({'1200': 32}) 5 returns Counter({'1200': 5})
+repaired2-bothlong Counter({'1200': 31, 'updating...': 1}) 5 returns Counter({'1200': 5})
+repaired0-bothsplit Counter({'660': 31, 'updating...': 1}) 5 returns Counter({'660': 5})
+repaired1-bothsplit Counter({'660': 32}) 5 returns Counter({'660': 5})
+repaired2-bothsplit Counter({'660': 32}) 5 returns Counter({'660': 5})
+repaired Counter({'1200': 189, '660': 95, 'returns': 45, 'updating...': 4}) samples 288

@@ -337,6 +337,30 @@ data directory on ordinary launches. A remote launch without an override disable
   `RUSTC_BOOTSTRAP` set for the app's crate, for the standard library's unstable spawn hook: it is built by hand
   only, and nothing a test needs to pass may stand on it (decision N-273).
 
+## The status bar
+
+One line at the bottom of the window holds the status (left) and the hint (right); in a
+sketch a readout stands in the hint's place (decisions N-272, N-283, N-301, N-321).
+
+- A status is kept whole, as said, with its pieces (`StatusPieces` in `app/src/refresh.rs`):
+  the receipt of the command, then what rows of the tree say, then what a worker reported.
+  `status_text()` gives the whole message; tests and the remote read that.
+- What the bar shows is fitted from the whole message every time, never from what it
+  showed before: `App::refit_bar` takes the message, the hint's words and the bar's own
+  inner width, and neither label's last drawn width. The status has the first claim: up to
+  three lines, growing upward over the bottom of the view; the receipt is never cut while a
+  later piece is shown; a row's piece is shown whole or left out, and "There is more: ..."
+  closes a status that left one out; what still does not fit ends in "…". The hint takes
+  what a one-line status leaves, or nothing.
+- A hover over the part in a picking tool writes its words before the status and puts the
+  status back, pieces and all, when the pointer leaves (`PickHover` in `app/src/parts.rs`);
+  any status written meanwhile takes its place.
+- Two tables hold it: `refresh::tests::bar_fit` (the fit itself, and every status a test
+  writes is read at the bar's widths) and `refresh::tests::bar_history` (what is shown does
+  not depend on what was shown before: makers of a status by changes of hint and width).
+- Known: the readout's layout in a narrow window, and a selected row's receipt that keeps
+  an early failure's words (changelog, v0.34.5).
+
 ## Viewport
 
 New code. The old project's viewport cannot be lifted out: it depends on the old document, part,

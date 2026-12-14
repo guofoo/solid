@@ -1,0 +1,54 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v016/app)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 32.60s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 1 test
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 3
+[bar-longest] 468 chars, 4 lines at 1320: Selected Sketch 3. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+64 cells, 24 faults
+
+thread 'refresh::tests::sketch_area::the_selected_sketch_measures_only_the_pose_used_by_extrude' (196861588) panicked at app/src/refresh/tests/sketch_area.rs:205:5:
+Mixed Open before: 1 closed outline, area 540 mm2
+Mixed Edit before: 1 closed outline, area 1200 mm2
+Mixed Undo before: 1 closed outline, area 540 mm2
+Mixed Redo before: 1 closed outline, area 1200 mm2
+BothLong Open before: 1 closed outline, area 540 mm2
+BothLong Edit before: 1 closed outline, area 1200 mm2
+BothLong Undo before: 1 closed outline, area 540 mm2
+BothLong Redo before: 1 closed outline, area 1200 mm2
+BothSplit Open before: 1 closed outline, area 1200 mm2
+BothSplit Edit before: 1 closed outline, area 660 mm2
+BothSplit Undo before: 1 closed outline, area 1200 mm2
+BothSplit Redo before: 1 closed outline, area 660 mm2
+Unmoved Open before: 1 closed outline, area 1200 mm2
+Unmoved Edit before: 1 closed outline, area 1200 mm2
+Unmoved Undo before: 1 closed outline, area 660 mm2
+Unmoved Redo before: 1 closed outline, area 1200 mm2
+Conflict Open before: 1 closed outline, area 144 mm2
+Conflict Edit before: 1 closed outline, area 144 mm2
+Conflict Undo before: 1 closed outline, area 144 mm2
+Conflict Redo before: 1 closed outline, area 144 mm2
+Face Open before: 1 closed outline, area 4800 mm2
+Face Edit before: 1 closed outline, area 4800 mm2
+Face Undo before: 1 closed outline, area 3600 mm2
+Face Redo before: 1 closed outline, area 4800 mm2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::sketch_area::the_selected_sketch_measures_only_the_pose_used_by_extrude ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::sketch_area::the_selected_sketch_measures_only_the_pose_used_by_extrude
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1340 filtered out; finished in 10.66s
+
+error: test failed, to rerun pass `-p solid --bin solid`

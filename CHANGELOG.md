@@ -4,6 +4,22 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Chamfer reaches the curved wall** (decision N-319)
+
+When an edge ends at a wall made by a Loft between two circles or by revolving an
+arc, Chamfer now shows the exact body with the bevel following the wall. Previously
+the bevel could end flat at the wall. Solid showed an approximate body and said
+that the exact surface had failed its triangle check.
+
+**Still open**
+
+- Revolving a full circle gives a body made of triangles. Chamfer and Fillet on
+  that body are faceted and their measurements are approximate.
+- The block cut by a conical Loft (100 × 40 × 20, the Loft from radius 6 to 4.5 across it)
+  reads a little above the value calculated by hand, as one part in two places: before the
+  Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
+  12 mm inward, 78262.9622 against 78262.9611.
+
 **A Loft's sides have names** (`loftnames1`, decisions N-315, N-319)
 
 A side of a Loft is now called by the line of the first section it rises from: "the side of
@@ -45,12 +61,6 @@ two flat end faces are its section caps, as before.
   along Line 4".
 - A Loft whose sections are picked in another order names its sides from the other first
   section: an edge that ended at one of its sides is then said to be gone.
-- A Chamfer at a conical Loft's wall is shown as an approximate body (it reads 21.519 mm³
-  against 22.625 by hand). The kernel builds the bevel right; the program's triangulation
-  of that solid refused it and fell back. `chamferend1` repairs it; until it is merged the
-  cell stays listed in `refsay`'s table as differing from its hand figure.
-- A conical Loft's volume reads a hair over its hand figure: in the table's block with the
-  cone moved, 78262.9622 mm³ against 78262.9611.
 
 **The status bar uses the room it has**
 
@@ -331,6 +341,23 @@ N-294)
 - Nothing that is built changed: every volume and length of the reference table
   (`crates/model/tests/refsay/cells.txt`), of `refgone/cells.txt` and of the volume table
   is the same to the digit.
+- When a sketch follows an edge of the part, Properties says “updating...” until the sketch
+  has been checked. It then gives the area Extrude uses (1200 mm² for 100 × 12, 660 mm² for
+  55 × 12) or the failure. A fixed sketch still shows its area at once (`areawait1`, N-322).
+
+**Still open in Edit Sketch while the part's edges are being checked** (`areawait1`)
+
+- A reference dimension can read 45 mm on the drawing until the 100 mm edge arrives.
+- Its row in Properties and the selected label in the bar can keep saying 45 mm after the drawing changes.
+- A selected line can still say 45 mm until picked again, and the rectangle's Width can stay at 45 even then.
+- A selected point and its fields can still show (−5, −6) until picked again at (22.5, −6).
+- Adding a distance from that point to the vertical axis can set it to 5 mm instead of 22.5 mm.
+- A diameter placed across a centreline can likewise be set to 20 mm instead of 75 mm.
+- Releasing the reference early can keep 45 mm of line and give 1620 mm³ where waiting gives 3600 mm³.
+
+**Release Reference after the check**
+
+- With a reference length on that line, releasing it at 100 mm can give “45 x 12 x 3 mm, volume 0 mm3” in Properties.
 
 **Still silent**
 
@@ -364,10 +391,6 @@ N-294)
   mm³), but the edges' ties are gone, the 20 mm one that still held as well. Undo brings both
   back. To keep two edge distances, choose From two edges and pick both edges again: the
   controls alone keep no tie.
-- A sketch's area in Properties can be the area of the pose in the file for a moment after
-  its row is selected, where the part has since moved an edge the sketch follows: 540 mm²
-  where the 100 by 12 outline is 1200, and 1200 where a 55 by 12 one is 660. It corrects
-  itself with no click, and the body built is right. In repair (`areawait1`, decision N-322).
 - A sketch whose two notices do not fit the bar's three lines, selected as the only marked
   row, has "There is more: select a marked row in the tree to read it" on the bar while that
   row is the one selected. Properties has both notices whole.

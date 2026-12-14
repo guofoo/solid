@@ -1,0 +1,63 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/private/crates/model)
+warning: unused imports: `AtomicUsize` and `Ordering`
+ --> crates/model/tests/relanswer.rs:3:44
+  |
+3 | use std::{path::PathBuf,fs,sync::{atomic::{AtomicUsize,Ordering},mpsc},time::Duration};
+  |                                            ^^^^^^^^^^^ ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "relanswer") generated 1 warning (run `cargo fix --test "relanswer" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.18s
+     Running tests/relanswer.rs (target/release/build/solid-model/01d08afb576a4375/out/relanswer-01d08afb576a4375)
+
+running 1 test
+INPUT 0 old-arcrel/arcrel.solid
+POSE old-arcrel/arcrel.solid Sketch 2 None None
+VOLUME_OF None
+BOUNDS 0 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+plane 0 0 x range Some(-22.0) Some(-22.0)
+plane 0 1 x range Some(22.0) Some(22.0)
+plane 1 0 x range Some(-10.0) Some(10.0)
+plane 1 1 x range Some(-10.0) Some(10.0)
+plane 2 0 x range Some(-22.0) Some(22.0)
+plane 2 1 x range Some(7.0) Some(22.0)
+RESULT	0	false	9818.153704098915	3418.4330453390908	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 1 new-arcrel/arcrel.solid
+POSE new-arcrel/arcrel.solid Sketch 2 None None
+VOLUME_OF None
+BOUNDS 1 [[-22.0, -12.0, 0.0], [22.0, 12.0, 20.0]]
+plane 0 0 x range Some(-22.0) Some(-22.0)
+plane 0 1 x range Some(22.0) Some(22.0)
+plane 1 0 x range Some(-10.0) Some(10.0)
+plane 1 1 x range Some(-10.0) Some(10.0)
+plane 2 0 x range Some(-22.0) Some(22.0)
+plane 2 1 x range Some(5.0) Some(20.0)
+RESULT	1	false	9818.153704099035	3417.3737544863684	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 2 old-boss-direct/boss-direct.solid
+POSE old-boss-direct/boss-direct.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 2 [[-15.0, 0.0, -15.0], [15.0, 20.0, 25.0]]
+plane 0 0 x range Some(-15.0) Some(-15.0)
+plane 0 1 x range Some(15.0) Some(15.0)
+plane 1 0 x range Some(-15.0) Some(15.0)
+plane 1 1 x range Some(-15.0) Some(15.0)
+plane 2 0 x range Some(-15.0) Some(15.0)
+plane 2 1 x range Some(-1.0001099e-16) Some(10.0)
+RESULT	2	false	18500.0000006125	4500.000000104999	Some("a sketch detail is smaller than the exact surface tolerance")
+INPUT 3 new-boss-direct/boss-direct.solid
+POSE new-boss-direct/boss-direct.solid Sketch 1 None None
+VOLUME_OF None
+BOUNDS 3 [[-15.0, 0.0, -15.0], [15.0, 20.0, 25.0]]
+plane 0 0 x range Some(-15.0) Some(-15.0)
+plane 0 1 x range Some(15.0) Some(15.0)
+plane 1 0 x range Some(-15.0) Some(15.0)
+plane 1 1 x range Some(-15.0) Some(15.0)
+plane 2 0 x range Some(-15.0) Some(15.0)
+plane 2 1 x range Some(0.0) Some(15.0)
+RESULT	3	true	18750.000000556247	4600.000000095625	None
+test inspect ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+

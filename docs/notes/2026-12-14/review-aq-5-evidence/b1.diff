@@ -1,0 +1,20 @@
+--- crates/engine/src/bindings/sketch.rs
++++ crates/engine/src/bindings/sketch.rs
+@@ -49,7 +49,7 @@
+                 // The pose the editor shows and edits is the pose the feature is built from: a
+                 // sketch the document holds is resolved by the tag's tests (N-314, N-317).
+                 match refs.evaluate(&edges).and_then(|g| {
+-                    let profile = refs.built_profile(&g)?;
++                    let profile = refs.profile(&g)?;
+                     if !on.name.ends.is_empty() { bounds = profile.outline_bounds(); }
+                     Ok(g)
+                 }) {
+@@ -75,7 +75,7 @@
+             self.sketch_edges = Arc::new(edges);
+             if let Some(refs) = refs {
+                 match refs.evaluate(&self.sketch_edges).and_then(|g| {
+-                    refs.built_profile(&g)?;
++                    refs.profile(&g)?;
+                     Ok(g)
+                 }) {
+                     Ok(g) => self.sketch_geometry = Some(Arc::new(g)),

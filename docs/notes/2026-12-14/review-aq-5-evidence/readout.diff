@@ -1,0 +1,11 @@
+--- app/src/combine.rs
++++ app/src/combine.rs
+@@ -16,7 +16,7 @@
+ pub(super) fn sketch_area_note(profile: &solid_engine::Profile, area: Option<f64>) -> String {
+     if area == Some(0.) {
+         // The selected sketch's readout is the sketch as read (N-317).
+-        if let Some(warning) = super::features::read_warning(profile) { return warning; }
++        if let Some(warning) = super::features::extrude_warning(profile) { return warning; }
+     }
+     let n = profile.outlines.len();
+     let area = area.map(show_number).unwrap_or_else(|| "unknown".into());

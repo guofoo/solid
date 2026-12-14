@@ -1,0 +1,57 @@
+date PST	name	status	wall seconds	pass	fail	ignored
+04:01:35	endcases	0	7
+04:01:15	corner	0	3
+04:00:44	back	0	12
+04:00:13	tops-tag	0	3	1	0	0
+04:00:10	tops-private	0	6	1	0	0
+03:59:57	planecase2	0	7	1	0	0
+03:59:50	change2-private	0	8	1	0	0
+03:59:42	change2-tag	0	1	1	0	0
+03:59:15	planecase	101	4	0	1	0
+03:59:11	change-private	101	7	0	1	0
+03:59:04	change-tag	101	0	0	1	0
+03:58:47	asread	0	8	1	0	0
+03:58:45	arcrel	0	7
+03:58:24	tngtrace	0	10	1	0	0
+03:58:20	tiecheck	0	6
+03:57:58	cross	0	11
+03:57:57	bounds-tag	0	17	1	0	0
+03:57:40	bounds-private	0	19	1	0	0
+03:57:30	boss	0	3
+03:57:21	reopen	0	29
+03:57:03	guardextra	0	12	2	0	0
+03:56:52	extra	0	15
+03:56:51	plane	0	10	2	0	0
+03:56:41	otherfollow	0	4	8	0	0
+03:56:31	oldtrace	0	161	1	0	0
+03:56:26	roads	0	48
+03:55:34	bases	0	34
+03:54:24	tie	0	10
+03:54:10	round	0	7
+03:53:28	tang	0	9
+03:53:11	tracing	0	7	1	0	0
+03:52:47	readred	101	4	2	2	0
+03:52:43	readgreen	0	10	1	0	0
+03:52:16	strip	0	12	1	0	0
+03:51:02	out-bare	101	6	4	1	0
+03:50:56	out-b6	101	18	4	1	0
+03:50:38	out-fill	101	7	0	1	0
+03:50:31	out-state	101	7	0	1	0
+03:50:24	out-summary	101	7	0	1	0
+03:50:17	real	0	25
+03:50:17	out-readout	0	7	1	0	0
+03:50:10	out-app	101	78	0	1	0
+03:49:42	gui	0	11
+03:49:13	zeros	0	3
+03:48:54	custom	0	32
+03:48:52	out-model	101	144	0	2	0
+03:47:53	direct	0	12
+03:47:37	shown	0	88
+03:46:22	engine	0	2	5	0	0
+03:46:20	app	0	132	99	0	0
+03:46:09	replay3	1	5
+03:46:04	replay2	1	41
+03:45:19	replay	1	29
+03:44:08	tracked	0	6	1	0	0
+03:44:02	model	0	8	10	0	0
+03:43:54	build	0	9

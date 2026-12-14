@@ -1,0 +1,167 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/bytemuck)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax/lex)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax/session)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax_api/macro)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax/base)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax_api)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/cpu_budget)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/micro_serde)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/key_code)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/script/derive_impl)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax/backend)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/script/derive)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/math)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/shader)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/html)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/ttf-parser)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/stack_budget)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/regex)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/core_util)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/script)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/simd-adler32)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/apple_sys)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_exact)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/unicode/unicode-properties)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/script/compute)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/bitflags)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/fast_inflate)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/byteorder)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/civil_time)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/base64)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/network)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/fxhash)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/zune/zune-png)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/rustybuzz)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_boolean)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/sdfer)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/strict_json)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/toml_parser)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/font_core)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/remote)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/gpu_trace)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/a11y)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/platform/hal)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/solid/vendor/csg_brep)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/mp/makepad/libs/jobs)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/solid/crates/worker)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/solid/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/solid/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fifth/tag/solid/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 39s
+     Running tests/trace.rs (target/release/build/solid-model/81a7d40fd86342ce/out/trace-81a7d40fd86342ce)
+
+running 1 test
+PROBE old-follow-collapse-10.000000001/follow-collapse-10.000000001.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [15.0, -6.0]), (6, [15.0, -1.0]), (7, [-10.0, -1.0])]
+SEED [(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [15.0, -6.0]), (6, [5.000000413701855e-10, -1.0]), (7, [-10.0, -1.0])] constraints=[(1, Fix(3)), (2, Fix(4)), (3, Fix(7)), (4, Horizontal(3)), (5, Horizontal(5)), (6, Vertical(4)), (7, DistanceToLine(6, 10, 5.0)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000003622125016e-10, -6.0]), (6, [5.000003471808697e-10, -1.0]), (7, [-10.0, -1.0])]
+POSE old-follow-collapse-10.000000001/follow-collapse-10.000000001.solid Sketch 1 None Some([(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000003622125016e-10, -6.0]), (6, [5.000003471808697e-10, -1.0]), (7, [-10.0, -1.0])])
+PROBE old-follow-collapse-10/follow-collapse-10.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [15.0, -6.0]), (6, [15.0, -1.0]), (7, [-10.0, -1.0])]
+SEED [(1, [-5.0, 10.0]), (2, [-5.0, -10.0]), (11, [5.0, 10.0]), (12, [5.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [15.0, -6.0]), (6, [0.0, -1.0]), (7, [-10.0, -1.0])] constraints=[(1, Fix(3)), (2, Fix(4)), (3, Fix(7)), (4, Horizontal(3)), (5, Horizontal(5)), (6, Vertical(4)), (7, DistanceToLine(6, 10, 5.0)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-5.0, 10.0]), (2, [-5.0, -10.0]), (11, [5.0, 10.0]), (12, [5.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [3.208423161345361e-16, -6.0]), (6, [3.0581068416410406e-16, -1.0]), (7, [-10.0, -1.0])]
+FAIL "Line 3 needs two different endpoints." []
+SOLVED [(1, [-5.0, 10.0]), (2, [-5.0, -10.0]), (11, [5.0, 10.0]), (12, [5.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [7.5, -6.0]), (6, [7.5, -1.0]), (7, [-10.0, -1.0])]
+DROP 7 Distance Point 6 to Line 10 = 5 mm Ok([(1, [-5.0, 10.0]), (2, [-5.0, -10.0]), (11, [5.0, 10.0]), (12, [5.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [7.5, -6.0]), (6, [7.5, -1.0]), (7, [-10.0, -1.0])])
+POSE old-follow-collapse-10/follow-collapse-10.solid Sketch 1 Some("Sketch 1: The part references conflict with Distance Point 6 to Line 10 = 5 mm.") None
+PROBE old-follow-collapse2-10.000000001/follow-collapse2-10.000000001.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [15.0, -6.0]), (6, [15.0, -1.0]), (7, [-10.0, -1.0])]
+SEED [(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000000413701855e-10, -6.0]), (6, [15.0, -1.0]), (7, [-10.0, -1.0])] constraints=[(1, Fix(3)), (2, Fix(4)), (3, Fix(7)), (4, Horizontal(3)), (5, Horizontal(5)), (6, Vertical(4)), (7, DistanceToLine(5, 10, 5.0)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000009816327538e-10, -6.0]), (6, [5.000009977145478e-10, -1.0]), (7, [-10.0, -1.0])]
+POSE old-follow-collapse2-10.000000001/follow-collapse2-10.000000001.solid Sketch 1 None Some([(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000009816327538e-10, -6.0]), (6, [5.000009977145478e-10, -1.0]), (7, [-10.0, -1.0])])
+PROBE old-follow-collapse3-10.000000001/follow-collapse3-10.000000001.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [15.0, -6.0]), (6, [15.0, -1.0]), (7, [-10.0, -1.0])]
+SEED [(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000000413701855e-10, -6.0]), (6, [5.000000413701855e-10, -1.0]), (7, [-10.0, -1.0])] constraints=[(1, Fix(3)), (2, Fix(4)), (3, Fix(7)), (4, Horizontal(3)), (5, Horizontal(5)), (6, DistanceToLine(5, 10, 5.0)), (7, DistanceToLine(6, 10, 5.0)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000000413701855e-10, -6.0]), (6, [5.000000413701855e-10, -1.0]), (7, [-10.0, -1.0])]
+POSE old-follow-collapse3-10.000000001/follow-collapse3-10.000000001.solid Sketch 1 None Some([(1, [-5.0000000005, 10.0]), (2, [-5.0000000005, -10.0]), (11, [5.0000000005, 10.0]), (12, [5.0000000005, -10.0]), (3, [-10.0, -6.0]), (4, [0.0, -6.0]), (5, [5.000000413701855e-10, -6.0]), (6, [5.000000413701855e-10, -1.0]), (7, [-10.0, -1.0])])
+PROBE old-follow-directed-30.000000001/follow-directed-30.000000001.solid
+SOLVED [(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [15.0, 0.0]), (4, [15.0, 5.0]), (5, [0.0, 5.0]), (6, [0.0, 0.0]), (7, [20.0, -10.0]), (8, [20.0, 10.0])]
+SEED [(1, [-4.9999999995, 0.0]), (2, [5.0000000005, 0.0]), (3, [10.0000000005, 0.0]), (4, [10.0000000005, 5.0]), (5, [-4.9999999995, 5.0]), (6, [0.0, 0.0]), (7, [15.0000000005, -10.0]), (8, [15.0000000005, 10.0])] constraints=[(1, Horizontal(1)), (2, Horizontal(2)), (3, Vertical(3)), (4, Horizontal(4)), (5, Vertical(5)), (6, Fix(6)), (7, Coincident(1, 6)), (8, Length(1, 10.0)), (10, Length(3, 5.0)), (12, DistanceToLine(4, 6, 5.0)), (4294967295, Fix(7)), (4294967294, Fix(8))]
+SOLVED [(1, [-8.600940629520636e-17, 0.0]), (2, [10.0, 0.0]), (3, [10.0000000005, 0.0]), (4, [10.0000000005, 5.0]), (5, [-1.0001099326221796e-16, 5.0]), (6, [0.0, 0.0]), (7, [15.0000000005, -10.0]), (8, [15.0000000005, 10.0])]
+POSE old-follow-directed-30.000000001/follow-directed-30.000000001.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [10.0000000005, 0.0]), (4, [10.0000000005, 5.0]), (5, [-1.0001099326221796e-16, 5.0]), (6, [0.0, 0.0]), (7, [15.0000000005, -10.0]), (8, [15.0000000005, 10.0])])
+PROBE old-follow-directed-30.00000001/follow-directed-30.00000001.solid
+SOLVED [(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [15.0, 0.0]), (4, [15.0, 5.0]), (5, [0.0, 5.0]), (6, [0.0, 0.0]), (7, [20.0, -10.0]), (8, [20.0, 10.0])]
+SEED [(1, [-4.999999995, 0.0]), (2, [5.000000005, 0.0]), (3, [10.000000005, 0.0]), (4, [10.000000005, 5.0]), (5, [-4.999999995, 5.0]), (6, [0.0, 0.0]), (7, [15.000000005, -10.0]), (8, [15.000000005, 10.0])] constraints=[(1, Horizontal(1)), (2, Horizontal(2)), (3, Vertical(3)), (4, Horizontal(4)), (5, Vertical(5)), (6, Fix(6)), (7, Coincident(1, 6)), (8, Length(1, 10.0)), (10, Length(3, 5.0)), (12, DistanceToLine(4, 6, 5.0)), (4294967295, Fix(7)), (4294967294, Fix(8))]
+SOLVED [(1, [-8.600940629520636e-17, 0.0]), (2, [10.0, 0.0]), (3, [10.000000005, 0.0]), (4, [10.000000005, 5.0]), (5, [-1.0001099326221796e-16, 5.0]), (6, [0.0, 0.0]), (7, [15.000000005, -10.0]), (8, [15.000000005, 10.0])]
+POSE old-follow-directed-30.00000001/follow-directed-30.00000001.solid Sketch 1 None Some([(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [10.000000005, 0.0]), (4, [10.000000005, 5.0]), (5, [-1.0001099326221796e-16, 5.0]), (6, [0.0, 0.0]), (7, [15.000000005, -10.0]), (8, [15.000000005, 10.0])])
+PROBE old-follow-directed-30/follow-directed-30.solid
+SOLVED [(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [15.0, 0.0]), (4, [15.0, 5.0]), (5, [0.0, 5.0]), (6, [0.0, 0.0]), (7, [20.0, -10.0]), (8, [20.0, 10.0])]
+SEED [(1, [-5.0, 0.0]), (2, [5.0, 0.0]), (3, [10.0, 0.0]), (4, [10.0, 5.0]), (5, [-5.0, 5.0]), (6, [0.0, 0.0]), (7, [15.0, -10.0]), (8, [15.0, 10.0])] constraints=[(1, Horizontal(1)), (2, Horizontal(2)), (3, Vertical(3)), (4, Horizontal(4)), (5, Vertical(5)), (6, Fix(6)), (7, Coincident(1, 6)), (8, Length(1, 10.0)), (10, Length(3, 5.0)), (12, DistanceToLine(4, 6, 5.0)), (4294967295, Fix(7)), (4294967294, Fix(8))]
+SOLVED [(1, [-8.600943276498597e-17, 0.0]), (2, [10.0, 0.0]), (3, [10.0, 0.0]), (4, [10.0, 5.0]), (5, [-1.0001098002732816e-16, 5.0]), (6, [0.0, 0.0]), (7, [15.0, -10.0]), (8, [15.0, 10.0])]
+FAIL "Line 2 needs two different endpoints." []
+SOLVED [(1, [-4.000439333442024e-17, 0.0]), (2, [5.0, 0.0]), (3, [10.0, 0.0]), (4, [10.0, 5.0]), (5, [-5.000548339621918e-17, 5.0]), (6, [0.0, 0.0]), (7, [15.0, -10.0]), (8, [15.0, 10.0])]
+DROP 8 Length 1 = 10 mm Ok([(1, [-4.000439333442024e-17, 0.0]), (2, [5.0, 0.0]), (3, [10.0, 0.0]), (4, [10.0, 5.0]), (5, [-5.000548339621918e-17, 5.0]), (6, [0.0, 0.0]), (7, [15.0, -10.0]), (8, [15.0, 10.0])])
+POSE old-follow-directed-30/follow-directed-30.solid Sketch 1 Some("Sketch 1: The part references conflict with Length 1 = 10 mm.") None
+PROBE old-follow-dual-42/follow-dual-42.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-20.0, -10.0]), (4, [20.0, -10.0]), (5, [20.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.9999999995]), (8, [-20.0, -7.9999999995])]
+SEED [(1, [-21.0, 10.0]), (2, [-21.0, -10.0]), (11, [21.0, 10.0]), (12, [21.0, -10.0]), (3, [-21.0, -10.0]), (4, [21.0, -10.0]), (5, [20.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.9999999995]), (8, [-21.0, -7.999999999500002])] constraints=[(1, Coincident(3, 2)), (2, PointOn(4, 10)), (3, Horizontal(2)), (4, Vertical(3)), (5, Horizontal(4)), (6, Vertical(5)), (7, Horizontal(6)), (8, PointOn(8, 1)), (9, Length(3, 2.0)), (10, Length(4, 10.0)), (11, Length(5, 5e-10)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-21.0, 10.0]), (2, [-21.0, -10.0]), (11, [21.0, 10.0]), (12, [21.0, -10.0]), (3, [-21.0, -9.999999999622254]), (4, [21.0, -9.99999999943338]), (5, [21.0, -7.9999999992445066]), (6, [11.0, -7.999999999102852]), (7, [10.999999999574873, -7.999999997486557]), (8, [-21.0, -7.999999997439339])]
+FAIL "The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees." [6]
+SOLVED [(1, [-21.0, 10.0]), (2, [-21.0, -10.0]), (11, [21.0, 10.0]), (12, [21.0, -10.0]), (3, [-21.0, -10.0]), (4, [21.0, -10.0]), (5, [21.0, -8.000000000780789]), (6, [11.0, -8.000000000780789]), (7, [11.0, -7.999999998719213]), (8, [-21.0, -7.999999998719213])]
+DROP 9 Length 1 = 2 mm Ok([(1, [-21.0, 10.0]), (2, [-21.0, -10.0]), (11, [21.0, 10.0]), (12, [21.0, -10.0]), (3, [-21.0, -10.0]), (4, [21.0, -10.0]), (5, [21.0, -8.000000000780789]), (6, [11.0, -8.000000000780789]), (7, [11.0, -7.999999998719213]), (8, [-21.0, -7.999999998719213])])
+POSE old-follow-dual-42/follow-dual-42.solid Sketch 1 Some("Sketch 1: The part references conflict with Length 1 = 2 mm.") None
+PROBE old-follow-dual/follow-dual.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-20.0, -10.0]), (4, [20.0, -10.0]), (5, [20.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.9999999995]), (8, [-20.0, -7.9999999995])]
+SEED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [20.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.9999999995]), (8, [-25.0, -7.999999999500002])] constraints=[(1, Coincident(3, 2)), (2, PointOn(4, 10)), (3, Horizontal(2)), (4, Vertical(3)), (5, Horizontal(4)), (6, Vertical(5)), (7, Horizontal(6)), (8, PointOn(8, 1)), (9, Length(3, 2.0)), (10, Length(4, 10.0)), (11, Length(5, 5e-10)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -9.999999994583197]), (4, [25.0, -9.999999991874795]), (5, [25.0, -7.999999989166391]), (6, [15.0, -7.999999987135089]), (7, [14.999999998961554, -7.99999998481835]), (8, [-25.0, -7.999999984141249])]
+FAIL "The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees." [6]
+SOLVED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.999999999500001]), (8, [-25.0, -7.999999999500001])]
+DROP 9 Length 1 = 2 mm Ok([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.999999999500001]), (8, [-25.0, -7.999999999500001])])
+POSE old-follow-dual/follow-dual.solid Sketch 1 Some("Sketch 1: The part references conflict with Length 1 = 2 mm.") None
+PROBE old-follow-dualhold/follow-dualhold.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-20.0, -10.0]), (4, [20.0, -10.0]), (5, [20.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.9999999995]), (8, [-20.0, -7.9999999995])]
+SEED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.9999999995]), (8, [-25.0, -7.999999999500002])] constraints=[(1, Coincident(3, 2)), (2, PointOn(4, 10)), (3, Horizontal(2)), (4, PointOn(5, 10)), (5, Horizontal(4)), (6, Vertical(5)), (7, Horizontal(6)), (8, PointOn(8, 1)), (9, Length(3, 2.0)), (10, Length(4, 10.0)), (11, Length(5, 5e-10)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.9999999995]), (8, [-25.0, -7.9999999995])]
+POSE old-follow-dualhold/follow-dualhold.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.9999999995]), (8, [-25.0, -7.9999999995])])
+PROBE old-follow-dualrelax/follow-dualrelax.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-20.0, -10.0]), (4, [20.0, -10.0]), (5, [20.0, -8.0]), (6, [1.6521487485780475e-16, -8.0]), (7, [1.6521487485780475e-16, -7.9999999995]), (8, [-20.0, -7.9999999995])]
+SEED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [1.6521487485780475e-16, -8.0]), (7, [1.6521487485780475e-16, -7.9999999995]), (8, [-25.0, -7.999999999500002])] constraints=[(1, Coincident(3, 2)), (2, PointOn(4, 10)), (3, Horizontal(2)), (4, PointOn(5, 10)), (5, Horizontal(4)), (6, Vertical(5)), (7, Horizontal(6)), (8, PointOn(8, 1)), (9, Length(3, 2.0)), (10, Equal(4, 6)), (11, Length(5, 5e-10)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [1.6521487485780475e-16, -8.0]), (7, [1.6521487485780475e-16, -7.9999999995]), (8, [-25.0, -7.999999999500002])]
+POSE old-follow-dualrelax/follow-dualrelax.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [1.6521487485780475e-16, -8.0]), (7, [1.6521487485780475e-16, -7.9999999995]), (8, [-25.0, -7.999999999500002])])
+PROBE old-follow-dualseed/follow-dualseed.solid
+SOLVED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.9999999995]), (8, [-25.0, -7.9999999995])]
+SEED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.9999999995]), (8, [-25.0, -7.9999999995])] constraints=[(1, Coincident(3, 2)), (2, PointOn(4, 10)), (3, Horizontal(2)), (4, Vertical(3)), (5, Horizontal(4)), (6, Vertical(5)), (7, Horizontal(6)), (8, PointOn(8, 1)), (9, Length(3, 2.0)), (10, Length(4, 10.0)), (11, Length(5, 5e-10)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.9999999995]), (8, [-25.0, -7.9999999995])]
+POSE old-follow-dualseed/follow-dualseed.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -7.9999999995]), (8, [-25.0, -7.9999999995])])
+PROBE old-follow-dualthick/follow-dualthick.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-20.0, -10.0]), (4, [20.0, -10.0]), (5, [20.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.0]), (8, [-20.0, -7.0])]
+SEED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [20.0, -8.0]), (6, [10.0, -8.0]), (7, [10.0, -7.0]), (8, [-25.0, -7.0])] constraints=[(1, Coincident(3, 2)), (2, PointOn(4, 10)), (3, Horizontal(2)), (4, Vertical(3)), (5, Horizontal(4)), (6, Vertical(5)), (7, Horizontal(6)), (8, PointOn(8, 1)), (9, Length(3, 2.0)), (10, Length(4, 10.0)), (11, Length(5, 1.0)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -9.999999994583193]), (4, [25.0, -9.999999991874793]), (5, [25.0, -7.999999989166386]), (6, [15.0, -7.999999987135091]), (7, [15.0, -6.999999985780886]), (8, [-25.0, -6.999999985103787])]
+POSE old-follow-dualthick/follow-dualthick.solid Sketch 1 None Some([(1, [-25.0, 10.0]), (2, [-25.0, -10.0]), (11, [25.0, 10.0]), (12, [25.0, -10.0]), (3, [-25.0, -10.0]), (4, [25.0, -10.0]), (5, [25.0, -8.0]), (6, [15.0, -8.0]), (7, [15.0, -6.999999999999999]), (8, [-25.0, -6.999999999999999])])
+PROBE old-follow-ownstep-53/follow-ownstep-53.solid
+SOLVED [(1, [-20.0, 10.0]), (2, [-20.0, -10.0]), (11, [20.0, 10.0]), (12, [20.0, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [13.0, -8.0]), (7, [13.0, -7.9999999992]), (8, [0.0, -7.9999999992]), (9, [0.0, -4.9999999992]), (10, [-10.0, -4.9999999992])]
+SEED [(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [13.0, -7.9999999992]), (8, [0.0, -7.9999999992]), (9, [0.0, -4.9999999992]), (10, [-10.0, -4.9999999992])] constraints=[(1, Fix(3)), (2, Horizontal(2)), (3, Vertical(3)), (4, Horizontal(4)), (5, Vertical(5)), (6, Horizontal(6)), (7, Vertical(7)), (8, Horizontal(8)), (9, Vertical(9)), (10, Length(2, 10.0)), (11, Length(3, 2.0)), (12, DistanceToLine(6, 10, 7.0)), (13, Length(5, 8e-10)), (14, Length(6, 13.0)), (15, Length(7, 3.0)), (4294967295, Fix(1)), (4294967294, Fix(2)), (4294967293, Fix(11)), (4294967292, Fix(12))]
+SOLVED [(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.499999999999999, -7.9999999992]), (9, [6.499999999999999, -4.9999999992]), (10, [-10.0, -4.9999999992])]
+POSE old-follow-ownstep-53/follow-ownstep-53.solid Sketch 1 None Some([(1, [-26.5, 10.0]), (2, [-26.5, -10.0]), (11, [26.5, 10.0]), (12, [26.5, -10.0]), (3, [-10.0, -10.0]), (4, [0.0, -10.0]), (5, [0.0, -8.0]), (6, [19.5, -8.0]), (7, [19.5, -7.9999999992]), (8, [6.499999999999999, -7.9999999992]), (9, [6.499999999999999, -4.9999999992]), (10, [-10.0, -4.9999999992])])
+test run ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

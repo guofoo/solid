@@ -406,3 +406,4 @@ pub(super) mod bar_fit;
 mod rename_exits;
 mod field_numbers;
 mod bar_history;
+mod sketch_area;
