@@ -4,6 +4,20 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Chamfer reaches the curved wall** (decision N-319)
+
+When an edge ends at a wall made by a Loft between two circles or by revolving an
+arc, Chamfer now shows the exact body with the bevel following the wall. Previously
+the bevel could end flat at the wall. Solid showed an approximate body and said
+that the exact surface had failed its triangle check.
+
+**Still open**
+
+- Revolving a full circle gives a body made of triangles. Chamfer and Fillet on
+  that body are faceted and their measurements are approximate.
+- In the block cut by a conical Loft, the volume before the Chamfer reads
+  0.0006 mm³ above the value calculated by hand.
+
 **The status bar uses the room it has**
 
 A long file path after Save or a long name after a rename can use all three lines
