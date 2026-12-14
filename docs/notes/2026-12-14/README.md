@@ -183,3 +183,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   lines no test holds.
 - **Running (five):** `port2`, review BE of `loftnames1`, `barfit3` (Codex);
   `editwait1`, `finishtie1` round 2 (Opus).
+
+## State at 06:54 by the clock: `barfit3` in and with review BF for its second read
+
+- `barfit3-handback-codex.md`: head `ae789ae5`; the status's cap had the same rule and
+  is repaired with the readout's; nine expectations typed by hand; the refit at Finish
+  is now held on the first draw.
+- `review-bf-barfit3-message.md`: sent to the reviewer of `barfit2` (Opus), in
+  `.worktrees/tester` detached at the head.
+- **Running (five):** `port2`, review BE of `loftnames1` (Codex); `editwait1`,
+  `finishtie1` round 2, review BF's second read (Opus).
