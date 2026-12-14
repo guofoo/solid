@@ -1,6 +1,7 @@
 //! A bar with a history must agree with a fresh fit of the same message and hint.
 //! Draw the actual bar, so yesterday's label rectangles and walks really are there.
 use super::*;
+use bar_fit::readout;
 use makepad_widgets::ui_checks::UiCheckTarget;
 use solid_viewport::view::PartHit;
 
@@ -151,7 +152,7 @@ fn the_same_message_hint_and_width_give_the_same_bar() {
                         let mut expected = p.clone();
                         if matches!(maker, Hover) { expected.receipt.insert_str(0, &pointer); }
                         let said = expected.joined(rows);
-                        let shown = app.bar_shows(cx, &said, Some(&expected), width);
+                        let shown = readout::reference(&app, cx, &said, Some(&expected), width);
                         let lines = app.bar_lines(cx, &shown, width);
                         app.status(cx, "Ready");
                         hint.set_visible(cx, !matches!(change, Appear));
@@ -165,7 +166,7 @@ fn the_same_message_hint_and_width_give_the_same_bar() {
                         draw(&mut target, &mut app, cx, window);
 
                         let room = if hint.visible() && lines == 1 {
-                            app.hint_room(cx, &shown, &hint.text(), share).unwrap()
+                            expected_hint(&app, cx, &shown, share)
                         } else { 0. };
                         let actual = app.ui.label(cx, ids!(status));
                         let text = actual.text();
@@ -187,4 +188,113 @@ fn the_same_message_hint_and_width_give_the_same_bar() {
     eprintln!("bar cells {cells}, failed {failures}");
     assert_eq!(cells, 1575);
     assert_eq!(failures, 0);
+}
+
+// Price the two runs with the labels, independently of the fitting code.
+fn expected_hint(app: &App, cx: &mut Cx, shown: &str, share: f64) -> f64 {
+    let status = app.ui.label(cx, ids!(status));
+    let hint = app.ui.label(cx, ids!(hint));
+    let remaining = share - 7. - 4. - readout::advance(cx, &status, shown);
+    if remaining < 48. { return 0.; }
+    remaining.min(readout::advance(cx, &hint, &hint.text()).ceil() + 7.)
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Next { Finish, Positive, Negative, Ordinary(Maker), Saving, Opening, Importing, Close, Quit }
+
+// Every ordinary write interrupts a real positive face query before it is
+// taken. A pending file or close substitutes its own message for the command.
+fn interrupt(app: &mut App, cx: &mut Cx, next: Next) {
+    let (_sender, receive) = std::sync::mpsc::channel();
+    let expected = match next {
+        Next::Ordinary(Command) => { app.status(cx, "Fit to view"); "Fit to view" }
+        Next::Ordinary(Field) => { app.field_answer(cx, "Renamed to Plate"); "Renamed to Plate" }
+        Next::Ordinary(Save) => { app.receipt(cx, "Saved Plate.solid"); "Saved Plate.solid" }
+        Next::Ordinary(Selected) => { app.pick(cx, Some(1), false); "Selected Box 1" }
+        Next::Ordinary(Worker) => { app.build_status(cx, "Rebuilt".into()); "Rebuilt" }
+        Next::Ordinary(Hover | Leave) => {
+            app.command(cx, crate::Command::Finish(Finish::Fillet));
+            let hit = PartHit { body: 1, part: solid_viewport::Part::Edge(0),
+                point: app.s.bodies[&1].mesh.edge_info[0].middle, normal: [0.; 3] };
+            app.part_hover(cx, Some(hit));
+            if matches!(next, Next::Ordinary(Leave)) {
+                app.part_hover(cx, None);
+                assert!(!app.status_text().contains("Under the pointer"));
+                "Pick edges"
+            } else { "Under the pointer" }
+        }
+        _ => {
+            let operation = match next {
+                Next::Opening => FileOperation::Open,
+                Next::Importing => FileOperation::Import,
+                _ => FileOperation::Save,
+            };
+            app.s.file = Some(PendingFile { path: "Plate.solid".into(), operation, receive });
+            if matches!(next, Next::Close) { app.closing = Closing::AfterSave(Discard::Close); }
+            if matches!(next, Next::Quit) { app.closing = Closing::AfterCopy(Discard::Quit); }
+            app.status(cx, "Front view");
+            match next {
+                Next::Close => "Close again",
+                Next::Quit => "Quit again",
+                _ => operation.message(),
+            }
+        }
+    };
+    assert!(app.pending_sketch_hint.is_none());
+    app.take_built(cx);
+    assert!(app.status_text().contains(expected), "{next:?}: {}", app.status_text());
+}
+
+#[test]
+fn finish_face_answers_and_interruptions_ignore_the_previous_companion() {
+    let mut cells = 0;
+    let mut failed = 0;
+    let routes = [Next::Finish, Next::Positive, Next::Negative, Next::Saving, Next::Opening,
+        Next::Importing, Next::Close, Next::Quit].into_iter().chain(MAKERS.map(Next::Ordinary));
+    for (w, width) in readout::widths() {
+        for prior in ["hint", "readout"] {
+            for (direction, start) in [("narrow", w + 420), ("widen", w - 260)] {
+                for next in routes.clone() {
+                    let part = if matches!(next, Next::Negative) { "facemiss" } else { "face" };
+                    let (mut cx, mut app, id) = readout::part(part);
+                    let cx = &mut cx;
+                    let mut target = UiCheckTarget::new(cx);
+                    if prior == "readout" {
+                        let other = app.s.doc.add_sketch(Plane::Xy);
+                        app.s.doc.sketch_add_point(other, [11., 21.], &[]).unwrap();
+                        readout::finish(&mut app, cx, other);
+                    } else { app.status(cx, "Ready"); }
+                    draw(&mut target, &mut app, cx, start);
+                    let note = readout::finish(&mut app, cx, id);
+                    draw(&mut target, &mut app, cx, start);
+                    assert!(app.pending_sketch_hint.is_some());
+                    let name = format!("history/{prior}/{direction}/{next:?}");
+                    cells += 1;
+                    if matches!(next, Next::Finish | Next::Positive | Next::Negative) {
+                        if !matches!(next, Next::Finish) {
+                            readout::answer(&mut app, cx, matches!(next, Next::Positive));
+                        }
+                        if !readout::check_drawn(&mut app, cx, &mut target, &name, (w, width), &note) { failed += 1; }
+                    } else {
+                        interrupt(&mut app, cx, next);
+                        draw(&mut target, &mut app, cx, w);
+                        let label = app.ui.label(cx, ids!(status));
+                        let hint = app.ui.label(cx, ids!(hint));
+                        let (said, pieces) = &app.status_said;
+                        let expected = readout::reference(&app, cx, said, pieces.as_ref(), width);
+                        let lines = app.bar_lines(cx, &expected, width);
+                        let room = if lines == 1 { expected_hint(&app, cx, &expected, width + 1.) } else { 0. };
+                        if app.ui.label(cx, ids!(sketch_status)).visible() || !hint.visible() || label.text() != expected ||
+                            app.bar_lines(cx, &label.text(), label.area().rect(cx).size.x) != lines ||
+                            (hint.area().rect(cx).size.x - room).abs() > 0.01 {
+                            failed += 1;
+                            eprintln!("FAIL {name} {w}: {} {:?}", label.text(), hint.area().rect(cx));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    eprintln!("readout history {cells} cells, {failed} failed");
+    assert_eq!((cells, failed), (180, 0));
 }

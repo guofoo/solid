@@ -132,6 +132,8 @@ pub struct App {
     #[rust] clean_close: bool,
     /// The whole message and its pieces. Writing it invalidates the last width and hint.
     #[rust] status_said: (String, Option<refresh::StatusPieces>),
+    /// Finish's whole readout survives a shorter display and a face query's answer.
+    #[rust] sketch_readout: Option<String>,
     #[rust] status_fitted: Option<(f64, Option<String>)>,
     #[rust] closing: Closing,
     #[rust] close_prompt: Option<close_prompt::ClosePrompt>,

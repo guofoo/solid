@@ -481,11 +481,22 @@ script_mod! {
                                 SolidView{
                                     width: Fill height: Fit
                                     draw_bg.color: #xeef0f4
-                                    // The ink of one line where the tag has it (rows 795 to 804 at
-                                    // 1320 x 820, review AS's second read, 4): the label stands 1.5
-                                    // lower in its ground, and the ground, set on the bar's bottom,
-                                    // 1.5 lower again; its last line's ink keeps the 4 below it.
-                                    status := Label{width: Fill margin: Inset{top: 1.5 bottom: -1.5} padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
+                                    // The readout shares the last baseline or stands below the
+                                    // status. Neither label takes width away from the other.
+                                    flow: Overlay align: Align{x: 1.0 y: 1.0}
+                                    status_line := View{
+                                        width: Fill height: Fit
+                                        // The ink of one line where the tag has it (rows 795 to 804 at
+                                        // 1320 x 820, review AS's second read, 4): the label stands 1.5
+                                        // lower in its ground, and the ground, set on the bar's bottom,
+                                        // 1.5 lower again; its last line's ink keeps the 4 below it.
+                                        status := Label{width: Fill margin: Inset{top: 1.5 bottom: -1.5} padding: Inset{left: 3 right: 3 top: 2 bottom: 4} text: "Ready" draw_text.color: #x4b5563}
+                                    }
+                                    sketch_status := Label{
+                                        visible: false max_lines: 1 draw_text.color: #x4b5563
+                                        // Match the status baseline and end at the right edge.
+                                        margin: Inset{bottom: 2.5} padding: 0.
+                                    }
                                 }
                             }
                         }
@@ -494,7 +505,6 @@ script_mod! {
                             open_anyway := Button{text: "Open Anyway"}
                             cancel_open := Button{text: "Cancel"}
                         }
-                        sketch_status := Label{visible: false draw_text.color: #x4b5563}
                         // The status has the first claim on the bar's line (N-283, 2): the hint
                         // takes what the status leaves of it, on one line cut with "…", or none
                         // (`App::refit_bar` sets its width).
