@@ -90,9 +90,10 @@ struct Strip {
     edge: usize,
     /// Whether the edge the strip is beside was picked (or is a piece of a picked curve).
     beside_picked: bool,
-    /// The place of the edge among the feature's picks, as the document holds them: the first
-    /// pick it was picked by (`beside_picked`) or else whose run it is on, and how many edges
-    /// along that run from the edge picked. `(MAX, MAX)` where no picks are held.
+    /// The place of the edge among the feature's picks, as the document holds them (N-332): the
+    /// pick of this very edge; else the first pick whose run holds it, and how many edges along
+    /// that run from the edge picked; else the first pick of whose curve it is a piece.
+    /// `(MAX, MAX)` where no picks are held (every edge).
     order: (usize, usize),
     opposite: usize,
     width: f64,
@@ -270,16 +271,19 @@ fn strips(
                         matches!(root, Trim::Ring(r) if (dot(r.axis,run).abs()-width).abs() < TOL);
                     // Beside the picked edge, or a piece of its curve; else beside an edge
                     // the finish reached by running on (smalls2 B).
-                    let picked_at = |p: &Pick| p.edge == i
-                        || trims.get(p.edge).and_then(Option::as_ref).is_some_and(|t| t.same_curve(root));
-                    let beside_picked = picks.is_none_or(|picks| picks.iter().any(picked_at));
+                    let piece_of = |p: &Pick| trims.get(p.edge).and_then(Option::as_ref).is_some_and(|t| t.same_curve(root));
+                    let beside_picked = picks.is_none_or(|picks| picks.iter().any(|p| p.edge == i || piece_of(p)));
+                    // The strip's place among the picks (N-332): the pick whose own edge it is
+                    // beside; failing that, the first pick whose run holds its edge, with the steps
+                    // along the run; failing that, the first pick of whose curve its edge is a
+                    // piece. A pick never gives its place to an edge another pick picked.
                     let order = picks
-                        .and_then(|picks| if beside_picked {
-                            picks.iter().position(picked_at).map(|n| (n, 0))
-                        } else {
-                            picks.iter().enumerate().find_map(|(n, p)| {
-                                p.run.iter().find(|r| r.0 == i).map(|r| (n, r.1))
-                            })
+                        .and_then(|picks| {
+                            picks.iter().position(|p| p.edge == i).map(|n| (n, 0))
+                                .or_else(|| picks.iter().enumerate().find_map(|(n, p)| {
+                                    p.run.iter().find(|r| r.0 == i).map(|r| (n, r.1))
+                                }))
+                                .or_else(|| picks.iter().position(piece_of).map(|n| (n, 0)))
                         })
                         .unwrap_or((usize::MAX, usize::MAX));
                     result.push(Strip {

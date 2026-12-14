@@ -21,8 +21,8 @@ that the exact surface had failed its triangle check.
 **Which edge a failed Fillet or Chamfer names** (decision N-324)
 
 When the face is too narrow beside two of the picked edges by the same amount, the
-failure now names the one picked first, as the Edges panel lists the picks. Before, which
-of the two it named could change from one build of the same part to another.
+failure now names the one picked first. Before, which of the two it named could change
+from one build of the same part to another.
 
 **The status bar uses the room it has**
 
