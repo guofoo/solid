@@ -120,13 +120,17 @@ pub(in crate::refresh::tests) fn answer(app: &mut App, cx: &mut Cx, on_face: boo
 
 // A fresh bar, with the ordinary hint giving back its entire walk.
 pub(in crate::refresh::tests) fn widths() -> [(u32, f64); 3] {
+    measured(ALONE.map(|(w, _)| w))
+}
+
+fn measured(windows: [u32; 3]) -> [(u32, f64); 3] {
     let (mut cx, app) = crate::tests::widget_tree_without_a_window();
     let mut target = UiCheckTarget::new(&mut cx);
     let hint = app.ui.label(&cx, ids!(hint));
     hint.borrow_mut().unwrap().walk.width = Size::Fixed(0.);
     hint.borrow_mut().unwrap().walk.margin.left = -4.;
     let bar = app.ui.widget(&cx, ids!(status_bar));
-    ALONE.map(|(w, _)| {
+    windows.map(|w| {
         target.draw(&mut cx, &bar, dvec2(w as f64, 40.));
         (w, app.ui.label(&cx, ids!(status)).area().rect(&cx).size.x)
     })
@@ -195,10 +199,10 @@ pub(in crate::refresh::tests) fn check_drawn(
     let actual = if s.size.x <= 0. { 0 } else { (s.size.y / step).round() as usize };
     let dy = r.pos.y - s.pos.y;
     let expected_dy = step * (count - 1 + usize::from(below)) as f64;
-    let placed = !show || ((dy - expected_dy).abs() < 1. && r.size.y < 1.5 * step &&
+    let placed = !show || ((dy - expected_dy).abs() < 1. && r.size.y < 1.5 * step && r.pos.y + r.size.y <= 40. &&
         r.pos.x >= s.pos.x - 0.1 && r.pos.x + r.size.x <= w as f64 + 0.1 &&
         (below || r.pos.x >= s.pos.x + last + 3.9));
-    let ok = status.text() == expected && actual == count && (s.size.x - width).abs() < 0.1 &&
+    let ok = status.text() == expected && s.pos.y + s.size.y <= 40. && actual == count && (s.size.x - width).abs() < 0.1 &&
         !app.ui.label(cx, ids!(hint)).visible() && text == want && show == !want.is_empty() &&
         placed && count + usize::from(below) <= 3 && runs.len() == 1 + usize::from(show)
         && runs.iter().all(|run| !run.truncated && !run.declared_empty);
@@ -231,6 +235,30 @@ fn finish_and_face_answer_share_at_most_three_rows() {
     }
     eprintln!("readout fit {cells} cells, {failed} failed");
     assert_eq!((cells, failed), (132, 0));
+}
+
+// The original windows cut 14 after the first digit without any mark.
+// Move the edge to allow "1…", then to just below and just above "14…".
+#[test]
+fn the_ellipsis_cannot_turn_fourteen_into_one() {
+    let (mut cells, mut failed) = (0, 0);
+    for (w, width) in widths() {
+        let case = format!("number{w}");
+        let (mut cx, mut app, id) = part(&case);
+        let mut target = UiCheckTarget::new(&mut cx);
+        let note = finish(&mut app, &mut cx, id);
+        let before = note.split_once("14 degrees").unwrap().0;
+        let label = app.ui.label(&cx, ids!(sketch_status));
+        let mut edge = |n| (advance(&mut cx, &label, &format!("{before}{n}…")) + w as f64 - width).ceil() as u32;
+        let whole = edge(14);
+        for size in measured([edge(1), whole - 1, whole]) {
+            let name = format!("digits/{case}");
+            cells += 1;
+            if !check_drawn(&mut app, &mut cx, &mut target, &name, size, &note) { failed += 1; }
+        }
+    }
+    eprintln!("readout digits {cells} cells, {failed} failed");
+    assert_eq!((cells, failed), (9, 0));
 }
 
 #[test]
