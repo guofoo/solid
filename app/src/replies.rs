@@ -375,7 +375,7 @@ impl App {
                 #[cfg(all(test, feature = "testtime"))]
                 crate::tests::delivered(&self.s, "display", Some(id), final_answer);
                 // Validation may already have supplied a current mesh for this recipe.
-                if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
+                if !final_answer && (self.s.bodies.get(&id).is_some_and(|b| b.current) || !self.s.root_builds.takes_preview(id)) { continue; }
                 if let Ok(mesh) = &result {
                     if final_answer && !mesh.referenced_revolves().is_empty() {
                         let rolled = self.s.rolled_rows();

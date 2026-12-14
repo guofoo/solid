@@ -925,6 +925,15 @@ impl BuildList {
         self.pending.clear();
         if refines { self.pending.extend(job.bodies.iter().map(|(id,_)| *id)); }
     }
+    /// Whether a preview of this body may still be taken. Once the engine has answered the
+    /// body's present recipe finally (`finalized`, cleared when the recipe changes), no preview
+    /// of that recipe is taken: what the window shows at rest is the final answer (N-303). Both
+    /// doors by which a display answer becomes a body read it: `take_display_bodies` and
+    /// `publish_replacement`.
+    pub(super) fn takes_preview(&self, id: ItemId) -> bool {
+        !self.finalized.contains(&id)
+    }
+
     pub(super) fn finish(&mut self, id: ItemId) {
         self.retrying.remove(&id);
         self.pending.remove(&id);
