@@ -351,3 +351,18 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **By-hand session 16** started 12:47 (a fresh Opus tester), on the frozen build.
 - **Running (five):** the release check; `port2` third run (Codex); `chainsay1` stage
   2, `editwait1` round 2, by-hand 16 (Opus). **Waiting:** review BE's third read.
+
+## State at 13:33 by the clock: by-hand session 16 in, nothing holds the tag (N-346); review BE's third read started
+
+- `by-hand-16-report.md`, `by-hand-16-followup.md`, `by-hand-16-notes.md`,
+  `by-hand-16-parts/` (47, unchecked), `by-hand-16-pics/` (six): "yes"; every piece
+  held; marks 23, 21, 16. Of five findings repeated on the tag's build, four are the
+  tag's too (the typed Width half taken back; the readout absent beside a notice; a Fillet
+  too large dropping its pick; the round face's words) and one is new and of words
+  ("There is more" while the row is selected). All listed in the changelog's entry.
+- **Review BE's third read** of `loftnames1` started 13:32 (Codex, resumed), with the
+  app's whole crate on the trial.
+- **Running (five):** the release check (since 12:30); `port2` third run, review BE's
+  third read (Codex); `chainsay1` stage 2, `editwait1` round 2 (Opus).
+- **Next for v0.34.6, when places come:** the reads of `chainsay1`, `port2` and
+  `editwait1`; then `rectsize1`, `barfit4`, `dimvalue1`.
