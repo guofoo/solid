@@ -763,3 +763,16 @@ are in `docs/DECISIONS.md` from N-266.
   previous engineer (runs), the port's round 5 stage B, `refsay1`'s closing round (Opus).
 - **Waiting:** `loftnames1` stage 2 (`refsay1`'s merge); `barfit1` (`savehand1`'s merge).
 - **Not run on `main` since two merges:** the app's whole crate (once, alone, at the end).
+
+## State at 22:52 by the clock: `savehand1`'s last round in; review AX's second look running on a trial merge
+
+- `savehand1-last-round-handback-codex.md`: head `1a612247`; `main` merged (four
+  conflicts: the changelog, `fields.rs`, `layout.rs`, `refresh.rs`; its own bar is out
+  and Save uses the shared one); 88 of 265 cells changed in words; the app's whole crate
+  1,311 passed and 34 demos passed on that head.
+- `review-ax-savehand1-second-look-message.md`: sent. The reviewer reads `2c090f21`, a
+  trial merge of the head into `main` as it is now (with `approx1`), in `.worktrees/v017`
+  on branch `trial/savehand1`. It is not `main`.
+- **Running (five):** `chamferend1` stage 1 (Codex); review AX's second look, the port's
+  previous engineer (runs), the port's round 5 stage B, `refsay1`'s closing round (Opus).
+- **Waiting:** `barfit1` (for `savehand1`'s merge), `loftnames1` stage 2 (for `refsay1`'s).
