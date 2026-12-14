@@ -283,6 +283,23 @@ N-294)
 - Nothing that is built changed: every volume and length of the reference table
   (`crates/model/tests/refsay/cells.txt`), of `refgone/cells.txt` and of the volume table
   is the same to the digit.
+- When a sketch follows an edge of the part, Properties says “updating...” until the sketch
+  has been checked. It then gives the area Extrude uses (1200 mm² for 100 × 12, 660 mm² for
+  55 × 12) or the failure. A fixed sketch still shows its area at once (`areawait1`, N-322).
+
+**Still open in Edit Sketch while the part's edges are being checked** (`areawait1`)
+
+- A reference dimension can read 45 mm on the drawing until the 100 mm edge arrives.
+- Its row in Properties and the selected label in the bar can keep saying 45 mm after the drawing changes.
+- A selected line can still say 45 mm until picked again, and the rectangle's Width can stay at 45 even then.
+- A selected point and its fields can still show (−5, −6) until picked again at (22.5, −6).
+- Adding a distance from that point to the vertical axis can set it to 5 mm instead of 22.5 mm.
+- A diameter placed across a centreline can likewise be set to 20 mm instead of 75 mm.
+- Releasing the reference early can keep 45 mm of line and give 1620 mm³ where waiting gives 3600 mm³.
+
+**Release Reference after the check**
+
+- With a reference length on that line, releasing it at 100 mm can give “45 x 12 x 3 mm, volume 0 mm3” in Properties.
 
 **Still silent**
 
@@ -317,10 +334,6 @@ N-294)
   mm³), but the edges' ties are gone, the 20 mm one that still held as well. Undo brings both
   back. To keep two edge distances, choose From two edges and pick both edges again: the
   controls alone keep no tie.
-- A sketch's area in Properties can be the area of the pose in the file for a moment after
-  its row is selected, where the part has since moved an edge the sketch follows: 540 mm²
-  where the 100 by 12 outline is 1200, and 1200 where a 55 by 12 one is 660. It corrects
-  itself with no click, and the body built is right. In repair (`areawait1`, decision N-322).
 - A sketch whose two notices do not fit the bar's three lines, selected as the only marked
   row, has "There is more: select a marked row in the tree to read it" on the bar while that
   row is the one selected. Properties has both notices whole.

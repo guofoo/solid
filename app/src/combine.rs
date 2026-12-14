@@ -502,6 +502,11 @@ impl State {
             return MeasureReadout::with_state(if retrying { Rechecking } else { Updating });
         }
         if let Kind::Sketch(s) = &item.kind {
+            // Only the sketch's own projection settles its area. Until then even
+            // this revision's editor fill may use the file or a previous solve.
+            if !s.part_curves.is_empty() && self.nested_builds.pending.contains(&item.id) {
+                return MeasureReadout::with_state(Updating);
+            }
             let revision = self.doc.revision();
             if let Some((_, _, text)) = self.sketch_readout.borrow().as_ref()
                 .filter(|(rev, id, _)| *rev == revision && *id == item.id) {
