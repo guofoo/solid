@@ -1,0 +1,66 @@
+diff --git a/crates/engine/src/exact/finish_width.rs b/crates/engine/src/exact/finish_width.rs
+index b762f86f..6b53e5aa 100644
+--- a/crates/engine/src/exact/finish_width.rs
++++ b/crates/engine/src/exact/finish_width.rs
+@@ -248,7 +248,8 @@ pub(super) fn shortage(
+     let strips = worker.read_body_cancellable(steps, Some(stop), move |k, b| {
+         strips(k, b, &selected, here.as_deref(), size, round)
+     })?;
+-    let Some(s) = strips.into_iter().min_by(|a, b| {
++    let all: Vec<&Strip> = strips.iter().collect();
++    let Some(s) = strips.iter().min_by(|a, b| {
+         (a.width / a.need)
+             .total_cmp(&(b.width / b.need))
+             .then(b.wall.cmp(&a.wall))
+@@ -256,6 +257,27 @@ pub(super) fn shortage(
+         return Ok(None);
+     };
+     let names = origins.face_origins(&faces);
++    {
++        // FINISHTIE PRINT (temporary)
++        let lasting = origins.lasting_faces(&faces, &names);
++        let eo = super::names::EdgeOrigins::new(&edges, &lasting, &names);
++        let least = all.iter().map(|a| a.width / a.need).fold(f64::INFINITY, f64::min);
++        for a in &all {
++            let beside = &edges[a.edge];
++            let nm = match beside.faces.as_slice() {
++                &[x, y] if x != y && beside.points.len() >= 2 => {
++                    let (first, last) = (beside.points[0], beside.points[beside.points.len() - 1]);
++                    let closed = dot(sub(first, last), sub(first, last)) < 1e-18;
++                    eo.edge([x, y], &beside.points, closed).map(|(n, _, _)| n.faces.iter().map(|f| format!("{}:{}{}", f.item, f.role, f.curve.map(|c| format!(" curve {c}")).unwrap_or_default())).collect::<Vec<_>>().join(" / "))
++                }
++                _ => None,
++            };
++            let taken = a.edge == s.edge && a.face == s.face && a.opposite == s.opposite;
++            eprintln!("FINISHTIE strip edge={} name={:?} width={:.17} need={:.17} ratio={:.17} picked={} wall={} face={} within={:.3e} {}",
++                a.edge, nm, a.width, a.need, a.width / a.need, a.beside_picked, a.wall, a.face, a.width - a.need * least, if taken { "TAKEN" } else { "" });
++        }
++        eprintln!("FINISHTIE end");
++    }
+     let face = &faces[s.face];
+     let owners =
+         |f: &BrepEntity| -> Vec<u64> { names[&f.id].iter().map(|n| n.faces[0].item).collect() };
+diff --git a/crates/model/tests/fillet_runs_on.rs b/crates/model/tests/fillet_runs_on.rs
+index e4fd06e7..8ad3e14c 100644
+--- a/crates/model/tests/fillet_runs_on.rs
++++ b/crates/model/tests/fillet_runs_on.rs
+@@ -33,6 +33,7 @@ fn build(doc: &Document, id: u64) -> Result<Arc<Mesh>, String> {
+ 
+ /// The session's Fillet 1 taken out and a fillet of this radius made on Mirror 1 at the point.
+ fn fillet(radius: f64, at: [f64; 3]) -> (Document, u64) {
++    eprintln!("FINISHTIE CELL fillet_runs_on r{radius} at {at:?}");
+     let mut doc = Document::from_json(LINK).unwrap();
+     assert!(matches!(doc.item(FILLET).unwrap().kind, Kind::Fillet { .. }));
+     doc.delete_unasked(&[FILLET], &Default::default()).unwrap();
+diff --git a/crates/model/tests/refgone.rs b/crates/model/tests/refgone.rs
+index b8af0c62..145a3450 100644
+--- a/crates/model/tests/refgone.rs
++++ b/crates/model/tests/refgone.rs
+@@ -463,6 +463,7 @@ fn the_designers_parts_edited_every_everyday_way_build_as_the_table_says() {
+     let mut left = vec![];
+     let mut counts = Counts::default();
+     for (file, cell, r, same_shape) in cells() {
++        eprintln!("FINISHTIE CELL {cell}");
+         let line = match &r {
+             Ok(d) => {
+                 let (b, histories) = built_with(d);
