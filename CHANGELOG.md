@@ -63,9 +63,6 @@ ends in an ellipsis on the third line.
   The view stays in place under the pointer.
 - When a file with a long name is already open elsewhere, the message and
   buttons can run past the edge of a narrow window.
-- A sketch's name that holds a number grouped with a no-break space (“Load 1 400 N”)
-  can be shortened inside that number, to “Load 1…”. The “…” is always shown, and
-  the bar's own figures are never cut.
 
 **Saving with a tool in hand**
 

@@ -66,6 +66,11 @@ pub(crate) fn fit_status(said: &str, pieces: Option<&StatusPieces>, mut fits: im
     pieces.joined(rows)
 }
 
+// A no-break space can group digits in a name, as in “Load 1 400 N”.
+fn bar_word_break(c: char) -> bool {
+    c.is_whitespace() && !matches!(c, '\u{a0}' | '\u{2007}' | '\u{202f}')
+}
+
 /// The bar's last step (N-283, ruling 3), on what is about to be shown, whatever made it: a
 /// text that takes more than three lines is cut at the end of the last word with which it fits,
 /// and ends in "…". Its beginning is kept: a receipt's first words say what was done.
@@ -73,7 +78,7 @@ pub(crate) fn cap_status(text: &str, mut fits: impl FnMut(&str) -> bool) -> Stri
     if fits(text) { return text.to_owned(); }
     let cut = |end: usize| format!("{}{STATUS_CUT}", text[..end].trim_end_matches([',', ';', ':', '.', ' ']));
     // The ends of words, in order; the longest cut that fits is found by halving.
-    let ends: Vec<usize> = text.char_indices().filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).collect();
+    let ends: Vec<usize> = text.match_indices(bar_word_break).map(|(i, _)| i).collect();
     let (mut fit, mut over) = (None, ends.len());
     let mut low = 0;
     while low < over {
@@ -82,9 +87,12 @@ pub(crate) fn cap_status(text: &str, mut fits: impl FnMut(&str) -> bool) -> Stri
     }
     match fit {
         Some(k) => cut(ends[k]),
-        // Not one word fits: as many letters as do.
+        // Keep the letter fallback for oversized names, but never split
+        // the first token if its parts were deliberately joined.
         None => {
-            let letters: Vec<usize> = text.char_indices().map(|(i, _)| i).skip(1).collect();
+            let first = &text[..ends.first().copied().unwrap_or(text.len())];
+            if first.contains(char::is_whitespace) { return STATUS_CUT.to_owned(); }
+            let letters: Vec<usize> = first.char_indices().map(|(i, _)| i).skip(1).collect();
             let k = letters.partition_point(|&end| fits(&cut(end)));
             if k == 0 { STATUS_CUT.to_owned() } else { cut(letters[k - 1]) }
         }
@@ -317,8 +325,8 @@ impl App {
         self.status_said.0.clone()
     }
 
-    /// A status or readout write invalidates the fit. All other changes are
-    /// covered by the width and ordinary hint. Never read a label's last width.
+    /// A status write invalidates the fit. Installing the sketch readout
+    /// hides the hint, changing the key. Never read a label's last width.
     pub(crate) fn refit_bar(&mut self, cx: &mut Cx) {
         let hint = self.ui.label(cx, ids!(hint));
         let words = hint.visible().then(|| hint.text());
@@ -394,8 +402,8 @@ impl App {
             fit.readout = note.clone();
         } else {
             // No letter fallback here: half a number is a different number.
-            let ends: Vec<_> = note.match_indices(char::is_whitespace).map(|(i, _)| i).collect();
-            let cut = |end: usize| format!("{}{STATUS_CUT}", note[..end].trim_end());
+            let ends: Vec<_> = note.match_indices(bar_word_break).map(|(i, _)| i).collect();
+            let cut = |end: usize| format!("{}{STATUS_CUT}", note[..end].trim_end_matches(bar_word_break));
             let n = ends.partition_point(|&end| measure(&cut(end)) <= room);
             if n > 0 { fit.readout = cut(ends[n - 1]); }
         }
