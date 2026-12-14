@@ -519,3 +519,103 @@ are in `docs/DECISIONS.md` from N-266.
   Then review AS reads the diff, then I merge.
 - **Running (five):** review AQ's third read, `savehand1` stage 2, `facefirst1`
   follow-up 2 (Codex); `refsay1` stage 2, `smalls2` round 5 (Opus).
+
+## State at 14:24 by the clock: `facefirst1` follow-up 2 in (`35327038`); review AW checks it
+
+- `facefirst1-handback-codex-3.md`: `main` merged (`ceab27e8`), the cue is "Click a flat
+  face or a plane to start a sketch on it." (two lines), 27 picking tests with the 855
+  cells, 13 demos. I read the diff: the string and the table's constant.
+- **Review AW** (resumed 14:24, `.worktrees/v017` at `35327038`): the two lines, the
+  changelog's resolution, the table, one window. Clean → I merge.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
+  stage 2, `smalls2` round 5, review AW (Opus).
+
+## State at 14:29 by the clock: **`facefirst1` merged** (`cd9afcea`, N-302); `approx1` stage 1 started
+
+- **Merged:** `facefirst1` on review AW's second look (`review-aw-facefirst1-second-look.md`).
+  The first code on `main` since v0.34.4's tag. The changelog's v0.34.5 entry lists the
+  two items its review found and did not repair.
+- **`approx1` stage 1** (a fresh Opus engineer, `.worktrees/reviewA`, branch `approx1`,
+  started 14:29): `approx1-stage1-brief.md`. The link at r5.5: approximate after the edit,
+  failed after reopening. Cause, table of routes, proposal. No repair.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
+  stage 2, `smalls2` round 5, `approx1` stage 1 (Opus).
+
+## State at 15:40 by the clock: `approx1` stage 1 in and ruled (N-303); stage 2 sent
+
+- **`approx1` stage 1** (`3498c6b4`, tests only): `approx1-stage1-handback-opus.md`,
+  `approx1-stage1-detail.txt`, `approx1-stage1-probe-run.txt`. The engine agrees with
+  itself; the window takes a preview after the final failure of the same recipe
+  (`replies.rs:378`), and the next plan never asks again. 10 routes by 5 documents, 50
+  cells: the link at 5.5 and at 6 disagree by three routes of ten.
+- **Ruled (N-303):** the truth is the failure; the one-line repair now (the replacement
+  path already holds the same rule); the table asserts "every route equals Open"; widened
+  by routes (Recovered, Reload, Delete then Undo, Rebuild from the menu, a value typed
+  while answers are held) and documents (just over the named width; fillet not last; the
+  link nested). The roadmap's second update stays after the port, with this as evidence.
+- **Stage 2** (the same Opus engineer, sent 15:40): `approx1-stage2-message.md`. Its
+  review goes to a Codex engineer.
+- **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
+  stage 2, `smalls2` round 5, `approx1` stage 2 (Opus).
+
+## State at 17:06 by the clock: `smalls2` round 5 in (`f7f8bcae`); review AS's fourth look started
+
+- `smalls2-handback-opus-8.md`: `says_failure` leaves out only the failure the receipt
+  said ("Showing Mirror 1" stays; rule-out: both cells fail); the app's whole crate 1,301
+  passed; 34 demos passed. A side effect it names: Edges refused on a Fillet whose Intersect
+  did not build now ends "... Nothing of Part 1 is shown" (expectation changed). The rename
+  ended by a click on another row says only "Selected ..." on the tag too: listed. Three
+  lines for the next engineer on the bar's fit.
+- I read the diff of `app/src/health.rs`: `Holds::said` beside `Holds::failure`,
+  `part_sentence` leaves out the failure and its reason only.
+- **Review AS, fourth look** (Codex, resumed, `.worktrees/v015` at `f7f8bcae`):
+  `review-as-smalls2-fourth-look-prompt.txt`. Clean → I merge `smalls2`; then `barfit1`
+  to a fresh Codex engineer (its brief is drafted in the session folder).
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's fourth look
+  (Codex); `refsay1` stage 2, `approx1` stage 2 (Opus).
+
+## State at 17:58 by the clock: review AQ's third read of the port is **not clean** (N-304); round 4 sent
+
+- `review-aq-port1-third-read.md`, `review-aq-3-evidence/`: everything asked is green
+  (comparison 867, model 867, engine 466, 965 of 973 files identical, 2,064 bodies in the
+  same state, volumes 39), and **a whole part the tag builds has no body on the head**: a
+  plate with a shelf 5e-10 thick, made on the tag's window by eight typed sizes: "about 500
+  mm3" on the tag, "Two sides of the outline overlap. Nothing of Part 1 is shown" on the
+  head. Also 15,000 and 6,000. And an older fault on both: a neck of 8,000 mm3 lost at
+  reopen.
+- **Ruled (N-304), mine:** N-280 let the zero judge "a build". What is in a document builds
+  by the tag's tests to the letter; the zero stands at the door (a gesture, a new feature's
+  acceptance). The round ends at a measurement (the reviewer's body table on the changed
+  head), and I rule on it before the whole runs.
+- **`port1` round 4** (the same Opus engineer, sent 17:58): `port1-round4-message.md`.
+- **Running (five):** `savehand1` stage 2, review AS's fourth look (Codex); `refsay1`
+  stage 2, `approx1` stage 2, `port1` round 4 (Opus).
+
+## State at 18:46 by the clock: `savehand1` stage 2 in (`1cd889f2`, N-305); review AX started
+
+- `savehand1-stage2-handback-codex.md`: the seven rules built, 265 cells by both routes,
+  187 changed; four window runs; the app's whole crate 1,291 passed; 33 of 34 demos. The red
+  one (`demos/v0.33.sh`) relied on Save putting the Hole tool down: ruled, the demo follows
+  the law (a second Escape), in the engineer's last round.
+- **Review AX** (a fresh Opus engineer, `.worktrees/v017` at `1cd889f2`):
+  `review-ax-savehand1-brief.md`.
+- **Order:** `smalls2` merges first (it reworks the bar this branch touches); then the
+  engineer's last round: the review's findings, the demo, the merge of `main`, the whole
+  crate; then a look at the merged difference.
+- **Running (five):** review AS's fourth look (Codex); `refsay1` stage 2, `approx1`
+  stage 2, `port1` round 4, review AX (Opus).
+
+## State at 18:49 by the clock: review AS's fourth look clean (N-306); `smalls2` round 6 (small) sent
+
+- `review-as-smalls2-fourth-look.md`: clean by N-101 at `f7f8bcae`. One finding: the
+  fifth round's changed expectation ("Nothing of Part 1 is shown") is the test's state and
+  not the window's, which says "1 feature waits for Intersect 1"; the changelog repeats it.
+- A trial merge of mine (`9f7e1826`, detached in `.worktrees/v019`, not on `main`) shows
+  two conflicts with `main` since `facefirst1`: the changelog's heading and one condition
+  in `commands.rs`.
+- **`smalls2` round 6** (the same Opus engineer, sent 18:49): `smalls2-round6-message.md`:
+  the test's state made the window's; `main` merged with the other side described; narrow
+  runs and demos. Then review AS reads the difference (Codex), then I merge.
+- **Running (five, all Opus):** `refsay1` stage 2, `approx1` stage 2, `port1` round 4,
+  review AX, `smalls2` round 6. The Codex places come back with review AS's look,
+  `barfit1` and the reads of `refsay1` and `approx1`.

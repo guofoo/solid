@@ -4,6 +4,36 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Sketch on Face takes the face or plane clicked after its press** (decisions N-290, N-292,
+N-300, branch `facefirst1`)
+
+Press **Sketch on Face** and click a flat face or a reference plane to start drawing.
+You can still pick the face or plane first. If a click misses, try again or press Escape
+to keep your original selection.
+
+**Known problems**
+
+These commands still need the selection first. If you see one of these messages,
+make the selection and press the command again.
+
+| Command | Message |
+| --- | --- |
+| Extrude | Select an unused sketch with a closed outline |
+| Edit Sketch | Select a sketch in the tree to edit it |
+| Union, Cut, Intersect | Select two or more bodies: the first one selected is the base |
+| Duplicate | Select something to duplicate |
+| Delete, Shift+Delete | Select something to delete |
+| Roll Back | Select one feature in the tree to roll back |
+| Remove Feature | Select one finishing feature |
+| Use Pick | Select a feature to repair |
+| Edges | Select one Fillet or Chamfer, then press Edges |
+
+Found by its review and not repaired (review AW, decision N-300): a click made while a
+part is still being rebuilt after an edit is refused with "The displayed part changed while
+solving the sketch. Pick it again", though no sketch was being solved; v0.34.4 says the
+same. Save pressed with Sketch on Face in hand puts the tool down without a word, as it
+does with Fillet (`savehand1`, in work).
+
 **Sentences on the window that are cut off, and sentences that say the wrong thing**
 (decisions N-188, N-192, N-193, N-204, N-239, branch `smalls2`)
 
