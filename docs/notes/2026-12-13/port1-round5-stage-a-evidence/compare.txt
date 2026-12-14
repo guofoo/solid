@@ -1,0 +1,77 @@
+errors []
+parts 56 sketch rows 62
+
+== at open (rows, bar, root answer, file unchanged): 3
+('old-make-ref-make-ref', {'open_rows': (['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'], ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']), 'open_bar': ('Opened old-make-ref-make-ref.solid', 'Opened old-make-ref-make-ref.solid. Sketch 1 failed. Sketch 1: Two sides of the outline overlap'), 'rows': (['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'], ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']), 'root_bar': ('Selected Box 1', 'Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap')})
+('old-make-ref2-make-ref2', {'open_rows': (['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'], ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']), 'open_bar': ('Opened old-make-ref2-make-ref2.solid', 'Opened old-make-ref2-make-ref2.solid. Sketch 1 failed. Sketch 1: Two sides of the outline overlap'), 'rows': (['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'], ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']), 'root_bar': ('Selected Box 1', 'Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap')})
+('old-refmove-refmove', {'open_rows': (['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'], ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']), 'open_bar': ('Opened old-refmove-refmove.solid', 'Opened old-refmove-refmove.solid. Sketch 1 failed. Sketch 1: Two sides of the outline overlap'), 'rows': (['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'], ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']), 'root_bar': ('Selected Box 1', 'Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap')})
+
+== a sketch row selected: 30
+bat-flat-200-by-1.5e-8-extruded Sketch 1 panel | tag: ['1 closed outline, area 0 mm2'] | head: ['A path needs at least three different corners: Extrude will refuse this sketch']
+bat-flat-2500-by-2e-7-extruded Sketch 1 panel | tag: ['1 closed outline, area 0.001 mm2'] | head: ['A path needs at least three different corners: Extrude will refuse this sketch']
+bat-lobes-with-a-spike-5e-10-extruded Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['The outline crosses itself: Extrude will refuse this sketch']
+bat-notch-6000 Sketch 1 panel | tag: ['1 closed outline, area 600 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+bat-tab-15000 Sketch 1 panel | tag: ['1 closed outline, area 1500 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+bat-tab-500 Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-cut-make-cut Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-face-make-face Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-holepts-make-holepts Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-holes-make-holes Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-loft-make-loft Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-mcut-make-mcut Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-mirror-make-mirror Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-mirror2-make-mirror2 Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-pattern-make-pattern Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-pcut-make-pcut Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-projection-make-projection Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-ref-make-ref Sketch 1 select_bar | tag: Selected Sketch 1 | head: Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face
+old-make-ref-make-ref Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+old-make-ref2-make-ref2 Sketch 1 select_bar | tag: Selected Sketch 1 | head: Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face
+old-make-ref2-make-ref2 Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+old-make-rib-make-rib Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-rib2-make-rib2 Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-ribpts-make-ribpts Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-rside-make-rside Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-sweep-make-sweep Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-turn-make-turn Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-turn2-make-turn2 Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-type1-make-type1 Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-make-type2-make-type2 Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+old-refmove-refmove Sketch 1 select_bar | tag: Selected Sketch 1 | head: Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face
+old-refmove-refmove Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+old-rel-edge-rel-edge Sketch 1 panel | tag: ['1 closed outline, area 50 mm2'] | head: ['Two sides of the outline overlap: Extrude will refuse this sketch']
+
+== Edit Sketch entered and left: 30
+bat-flat-200-by-1.5e-8-extruded Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch
+bat-flat-2500-by-2e-7-extruded Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. A path needs at least three different corners: Extrude will refuse this sketch
+bat-lobes-with-a-spike-5e-10-extruded Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. The outline crosses itself: Extrude will refuse this sketch
+bat-notch-6000 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+bat-tab-15000 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+bat-tab-500 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-cut-make-cut Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-face-make-face Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-holepts-make-holepts Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Extrude adds to the support body. Choose Separate body for a new part | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-holes-make-holes Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-loft-make-loft Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-mcut-make-mcut Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-mirror-make-mirror Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-mirror2-make-mirror2 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-pattern-make-pattern Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-pcut-make-pcut Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-projection-make-projection Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-ref-make-ref Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch. Sketch 1 failed. Sketch 1: Two sides of the outline overlap
+old-make-ref-make-ref Sketch 1 finish_rows | tag: ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'] | head: ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']
+old-make-ref2-make-ref2 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch. Sketch 1 failed. Sketch 1: Two sides of the outline overlap
+old-make-ref2-make-ref2 Sketch 1 finish_rows | tag: ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'] | head: ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']
+old-make-rib-make-rib Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it | head: Sketch 1: 1 closed outline and 1 path. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-rib2-make-rib2 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it | head: Sketch 1: 1 closed outline and 1 path. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-ribpts-make-ribpts Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it | head: Sketch 1: 1 closed outline and 1 path. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-rside-make-rside Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-sweep-make-sweep Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-turn-make-turn Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Extrude makes a body from it | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-turn2-make-turn2 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-type1-make-type1 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-make-type2-make-type2 Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch
+old-refmove-refmove Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline. Its feature uses this sketch | head: Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch. Sketch 1 failed. Sketch 1: Two sides of the outline overlap
+old-refmove-refmove Sketch 1 finish_rows | tag: ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1'] | head: ['Part 1', 'Box 1', 'Union 1', 'Extrude 1', 'Sketch 1 (failed)']
+old-rel-edge-rel-edge Sketch 1 finish_bar | tag: Sketch 1: 1 closed outline and 1 centreline. Its feature uses this sketch | head: Sketch 1: 1 closed outline and 1 centreline. Two sides of the outline overlap: Extrude will refuse this sketch

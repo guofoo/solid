@@ -1,0 +1,108 @@
+port1 round 5 (N-314), fresh engineer. Started Sun Dec 13 21:23:38 PST 2026
+
+Worktree /Users/edwardtan/git/solid-new/.worktrees/new/reviewP, branch port1r5, cut from ee908578.
+Head at hand-back: 183cda33 (one commit: the A1 guard). Stage B NOT started: the brief's first
+stop condition is met (A1 found callers other than the draw route whose refusal changes what is
+shown and said with no gesture made), measured on windows below.
+
+== A1. Every caller that judges at the zero (app/src/tests/zero_callers.rs holds the table) ==
+84 calls outside tests, from the code's own list (Judge::AtZero; Outline::validate;
+ReferenceSketch::profile; validate_loft_sections; refused_at_zero_alone; sketch_door;
+sketch_buildable; overlap_reason; extrude_warning; mesh_profile and its wrappers sketch_mesh and
+SketchFillCache::mesh; check_endpoints and the solves that reach it with zero != 0: inspect,
+inspect_drag_holding, probe_points, solve_edit, solve_edit_holding, solve_typed_dimension,
+solve_relation_holding, solve_in_place, solve_sketch).
+  Gesture 24 (refuses the gesture, leaves all as it was): model sketch.rs solve_with(false) and
+    the settle of a taken edit; the edit solves (drag x3, edit solves x8, notices of a taken
+    edit); loops.rs (new outline; a file's read takes stored=true, the tag's test);
+    references.rs:565 repick; relations.rs:88 tie; app typed outline field (features.rs:608),
+    drawing tools (sketch_tools.rs:165,585; next.rs:179,340; tangent.rs:49), tie probe
+    (relations.rs:443).
+  Door 6 (refuses the command, nothing made): features.rs:462 (Extrude/Cut/Revolve/Revolve Cut),
+    sketch_inputs.rs:55, revolve_axis/editor.rs:25, sections.rs:93 (Sweep), :94 (Loft),
+    model sections.rs:105 (Loft command, validate_loft_sections).
+  Shown 11 (no gesture made; the refusal changes what is shown or said):
+    engine bindings/sketch.rs:50 and :76, SketchPlaneUse::Draw (the finding): drops the resolved
+      pose (editor shows/edits stored points; a later Release writes them) and marks the sketch's
+      history row failed. Roads: open, every rebuild, the history, the nested display, the editor.
+    app combine.rs:18 (extrude_warning) and :513 (sketch_mesh) - the selected sketch's readout:
+      "<check>: Extrude will refuse this sketch" in place of "1 closed outline, area A mm2".
+      Road: selecting the sketch row (no gesture on the sketch).
+    app features.rs:304 (extrude_warning) - Finish Sketch's summary, also when Edit Sketch is
+      entered and left with nothing done.
+    app dimensions.rs:445-446 (sketch_buildable + extrude_warning in build_note/state_note) - the
+      sketch state note after Finish and in with_state messages.
+    app sketch_ui.rs:21 (sketch_mesh) - the sketch drawn in the view: no fill.
+    app sketch_ui.rs:144 (overlap_reason) - Finish's note on an under-constrained sketch.
+    app dimensions/display.rs:215-216 (fill cache / sketch_mesh) - the editor's fill and area.
+  Inspection 6 (endpoint test at the zero, Purpose::Inspect, on a stored pose; refuses only if a
+    solve moves a line's ends and leaves them within the zero; no instance found, see A2):
+    part_reference/solve.rs:288 (ReferenceSketch::evaluate: both the draw route and the build of
+      a referenced sketch's feature; a refusal would drop the pose or FAIL THE FEATURE) and :304
+      (its blame, words only); model sketch.rs:780 sketch_state, inspection.rs:72 and :99 (panel
+      state, free motion: "Sketch constraints could not be inspected"); app refresh.rs:505
+      (large sketch on a worker).
+  Inner 34 (definitions and wrappers; roads are their callers'). Not at zero 3 (solver.rs:249
+    zero 0; history.rs:137 is Option::inspect; document.rs:1034 volume_of, tests only).
+  Against the previous list by kind (port1-handback-opus-4.md): it put bindings/sketch.rs:50/76
+  among gestures (wrong: shown); it put overlap_reason/extrude_warning/mesh_profile under "a hint"
+  without saying the hint replaces the area readout and Finish's words over a sketch whose
+  feature builds; it did not list the endpoint test inside ReferenceSketch::evaluate (Inspect
+  purpose, zero != 0) nor Sketch::inspect.
+  Guard: tests::zero_callers, 2 tests pass (19.42/28.26/2.74 s real/user/sys incl. build).
+  Rule-out: a new `o.validate()` in app/src/sketch_ui.rs fails it ("a call that judges at the
+  zero, not in the table ... app/src/sketch_ui.rs:998"), 4.68 s real; tree restored.
+  Source guards together (temp_places, clocks, seam, sources, zero_callers, demo_lines):
+  25 passed, 4.85/3.68/1.11 s.
+
+== A2 (a). Referenced sketches resolved as the draw route does ==
+Probe crates/model/tests/r5_a2a.rs (kept in a2a/, not committed), on the body table's inputs
+(review-port1/third: list of 1269 originals + 1289 tag saves) + 56 extra (8 builds-as-tag,
+46 review AQ old-make-*, old-refmove, old-rel-edge); run on the head and with an uncommitted
+env switch making both Draw places ask built_profile; tree restored after (git status clean but
+the guard files).
+  files 2614, sketches 4056, referenced 1033, draw-route errors on head 126.
+  profile refuses, built_profile takes: 3 - old-make-ref, old-make-ref2, old-refmove (review AQ's
+  parts made to test this). None in the corpus made for another purpose -> second stop not met.
+  The other 123 errors identical both ways (support edge gone / could not verify / chamfer etc.;
+  3 are "Two sides of the outline overlap." the same both ways).
+  Sketch::inspect fails on 0 of 4056 sketches; no draw-route error is the endpoint test.
+  Runs: head 107.74/106.85/0.67 s; built 116.62/111.83/0.51 s (no recompile).
+  With built_profile old-refmove's Point 3 resolves to (-25,-10), Points 9 and 10 to
+  (-15,-5) and (-25,-5) (to 1e-9), as on the tag.
+
+== A2 (b). Hidden windows, frozen v0.34.3 vs head (ee908578 binary) ==
+Driver a2b/win.py; 56 parts x 2 = 112 windows, all exit 0, no file changed on disk, quit by
+remote and confirmed gone. Per part: rows and bar at open, the root's final answer, each sketch
+row selected (panel), Edit Sketch entered and left with nothing done (bar, rows). Whole
+comparison: a2b/compare.txt; raw: a2b/results.jsonl.
+  At open (rows, bar): 3 parts differ - ref, ref2, refmove: head "Sketch 1 (failed)" and
+    "Sketch 1 failed. Sketch 1: Two sides of the outline overlap" (the draw route). Root answers
+    (volume, approximation words): 0 of 56 differ.
+  A sketch row selected: 30 parts differ. 27: the hint in place of the area readout, e.g.
+    tab-500 tag "1 closed outline, area 50 mm2", head "Two sides of the outline overlap: Extrude
+    will refuse this sketch"; flat-2500/200 "A path needs at least three different corners: ...";
+    lobes "The outline crosses itself: ...". 3 (ref, ref2, refmove): "Press Use Pick, then click
+    the new flat face".
+  Edit Sketch entered and left with nothing done: 30 parts differ: tag "Sketch 1: 1 closed
+    outline. Its feature uses this sketch" (or "Extrude makes a body from it" etc.), head adds
+    "<check>: Extrude will refuse this sketch"; ref/ref2/refmove stay failed.
+  26 parts identical (f1c, flat-1000, arcs 1-8, converted, gaps, ledges, pr615, micro, newpath,
+    paths, slot, straight, tied).
+  Windows ran 21:32 to 21:41 (three chunks; two chunks stopped by me on a wait my driver could
+  not meet - an empty document, a sketch Finish removed as empty - fixed and rerun).
+
+== Stop ==
+Brief: "If A1 finds a caller, other than the draw route, whose refusal changes what is shown,
+kept or written with no gesture made: stop and report it to me before you change it." Met by the
+hint and fill callers (combine.rs:18/513, features.rs:304, dimensions.rs:445-446, sketch_ui.rs:21
+/144, dimensions/display.rs:215-216), measured on 27 tag-made parts. Latent, not measured in any
+file: the endpoint test at the zero inside ReferenceSketch::evaluate (draw AND build of a
+referenced feature) and Sketch::inspect.
+
+== Not run ==
+Stage B entirely (B1 repair, B2, B3 fixtures and app cell, B4 record). The engine's and model's
+whole crates, SOLID_SKETCH_COMPARE, volumes.sh, door_tests, close_tests, part_sketch: not run
+(no code that ships changed; the only commit is a test module). App whole crate, demos: not run
+(as the brief says).
+Ended Sun Dec 13 21:47:51 PST 2026
