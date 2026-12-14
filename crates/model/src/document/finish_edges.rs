@@ -45,6 +45,17 @@ fn edges(count: usize) -> String {
     if count == 1 { "1 edge".into() } else { format!("{count} edges") }
 }
 
+/// What the window holds of a Fillet's or a Chamfer's build (N-340): the build's count of
+/// its run on an exact body; a body that is approximate, on which how far it runs is not
+/// known; the row failed; or no answer yet.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FinishAnswer {
+    Ran(solid_engine::FinishRun),
+    Approximate,
+    Failed,
+    Waiting,
+}
+
 /// How far a Fillet or a Chamfer picked on edges of a body runs on that body (N-339): the
 /// picks, and every edge the finish takes, the picks and the edges tangent to them, in edges
 /// and in length. The one reading for the line said of the picks before the build, the
@@ -104,16 +115,16 @@ impl FinishEdges {
         if self.every { "every edge".into() } else { edges(self.points.len()) }
     }
 
-    /// The panel's line for the feature as stored: what was picked, and, where the feature runs
-    /// on round edges tangent to it, that it does and how far, in edges and length (smalls2 B,
-    /// N-339). "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round
-    /// the edges tangent to it: 4 edges, 215.398 mm in all". How far it runs is read on the
-    /// body the feature is made on (`input`), by [`FinishReach::on`], the reading the line
-    /// before the build makes; where the window holds no drawing of that body, the build's own
-    /// answer for the row (`run`, from `Mesh::finish_runs`); with neither, or on a body built
-    /// from triangles, no run is said. The edge picked is named as that body names it, or by
-    /// its stored name.
-    pub fn stored_words(&self, input: Option<&solid_engine::Mesh>, run: Option<solid_engine::FinishRun>) -> String {
+    /// The panel's line for the feature as stored: what was picked, and what the build made of
+    /// it (smalls2 B, N-339, N-340). Where the build ran the finish on round edges tangent to
+    /// the picks, how far: "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on
+    /// from it round the edges tangent to it: 4 edges, 215.398 mm in all", read on the body
+    /// the feature is made on (`input`) by [`FinishReach::on`], the reading the line before
+    /// the build makes, where it is the build's count, and otherwise the build's own count.
+    /// Where the build made the finish on an approximate body or it failed, no count and no
+    /// length: a clause says the run is not known. Before the answer, the picks alone. The
+    /// edge picked is named as that body names it, or by its stored name.
+    pub fn stored_words(&self, input: Option<&solid_engine::Mesh>, answer: FinishAnswer) -> String {
         if self.every || self.points.is_empty() { return self.stored_count(); }
         let found: Vec<usize> = input.map(|mesh| mesh.stored_edges(&self.points, &self.names, self.input_pose).iter()
             .filter_map(|f| f.lit()).map(|(e, _)| e as usize).collect()).unwrap_or_default();
@@ -130,9 +141,14 @@ impl FinishEdges {
             Some(words) => format!("1 edge picked: {words}"),
             None => format!("{} picked", edges(self.points.len())),
         };
-        let reach = match input {
-            Some(mesh) => FinishReach::on(mesh, &found),
-            None => run.map(FinishReach::of_build),
+        let them = if self.points.len() == 1 { "it" } else { "them" };
+        let unknown = |why: String| format!("{picked}. How far {} runs on round the edges tangent to {them} is not known {why}", self.name);
+        let reach = match answer {
+            FinishAnswer::Waiting => None,
+            FinishAnswer::Approximate => return unknown("on an approximate body".into()),
+            FinishAnswer::Failed => return unknown(format!("while {} fails", self.name)),
+            FinishAnswer::Ran(run) => Some(input.and_then(|mesh| FinishReach::on(mesh, &found))
+                .filter(|reach| reach.edges == run.edges).unwrap_or_else(|| FinishReach::of_build(run))),
         };
         match reach.filter(FinishReach::runs_on) {
             Some(reach) => format!("{picked}. {}", reach.words(&self.name, self.points.len())),

@@ -167,6 +167,9 @@ pub(crate) struct State {
     /// it was drawn then, with that body's recipe. Its row's line reads how far it runs on
     /// that body while the body's recipe is unchanged (`State::finish_input_mesh`, N-339).
     pub(crate) finish_inputs: HashMap<ItemId, (solid_engine::Solid, Arc<solid_engine::Mesh>)>,
+    /// The Fillet or Chamfer whose receipt said its run before the build answered, with the
+    /// document's revision then (`State::unsaid_run`, N-340).
+    pub(crate) said_run: Option<(ItemId, u64)>,
     /// The open tool's visit: what was selected when it opened (`visit.rs`).
     pub(crate) visit: Option<crate::visit::Visit>,
     pub(crate) show_marks: bool,
@@ -555,6 +558,7 @@ impl Default for State {
             editor: None,
             feature_pick: None,
             finish_inputs: HashMap::new(),
+            said_run: None,
             show_marks: true,
             tool: Tool::Select,
             section: Default::default(),

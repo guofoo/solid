@@ -64,6 +64,9 @@ struct Case {
     run: Run,
     /// A body of triangles: it has no runs, and the finish on it takes the picks alone.
     triangles: bool,
+    /// The exact kernel refuses the run, and the window shows the finish on a body of
+    /// triangles: after the answer, how far it runs on is not known (N-340).
+    refused: bool,
     /// A further edge, for the Edges and Use Pick routes, with its length and its run.
     seed: [f64; 3],
     seed_mm: f64,
@@ -84,26 +87,34 @@ const LUG_RUN: Run = Run { edges: 7, pieces: &[Line(16.), Bend { radius: 2., tur
 const LINK_LOOP: Run = Run { edges: 4, pieces: &[Line(140.), Bend { radius: 12., turn: 2. * PI }] };
 /// The plate's outline: 64 + 64 + 24 + 24 mm lines and four quarter arcs of r8: 226.265.
 const PLATE_LOOP: Run = Run { edges: 8, pieces: &[Line(176.), Bend { radius: 8., turn: 2. * PI }] };
+/// The branch's run: the front top edge's two halves and the foot circle's two arcs of r10.
+const BRANCH_RUN: Run = Run { edges: 4, pieces: &[Line(60.), Bend { radius: 10., turn: 2. * PI }] };
 /// The slot's outline: two 40 mm lines and two half-circles of r8: 130.265.
 const SLOT_LOOP: Run = Run { edges: 4, pieces: &[Line(80.), Bend { radius: 8., turn: 2. * PI }] };
 
 fn cases() -> Vec<Case> {
     vec![
-        Case { name: "lug", text: LUG, remove: &[], body: 4, picks: &[[20., 4., 0.]], picked: 8., run: LUG_RUN, triangles: false,
+        Case { name: "lug", text: LUG, remove: &[], body: 4, picks: &[[20., 4., 0.]], picked: 8., run: LUG_RUN, triangles: false, refused: false,
             seed: [0., 0., 0.], seed_mm: 40., seed_run: Run { edges: 1, pieces: &[Line(40.)] }, apart: false },
-        Case { name: "link", text: LINK, remove: &[8], body: 7, picks: &[[35., 10., 0.], [35., 10., -24.]], picked: 140., run: LINK_LOOP, triangles: false,
+        Case { name: "link", text: LINK, remove: &[8], body: 7, picks: &[[35., 10., 0.], [35., 10., -24.]], picked: 140., run: LINK_LOOP, triangles: false, refused: false,
             seed: [35., 0., 0.], seed_mm: 70., seed_run: LINK_LOOP, apart: true },
         Case { name: "box", text: include_str!("reach_parts/box.solid"), remove: &[], body: 1, picks: &[[0., 5., 20.]], picked: 60.,
-            run: Run { edges: 1, pieces: &[Line(60.)] }, triangles: false, seed: [0., 5., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
+            run: Run { edges: 1, pieces: &[Line(60.)] }, triangles: false, refused: false, seed: [0., 5., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
         Case { name: "plate r8", text: include_str!("reach_parts/plate-r8.solid"), remove: &[], body: 2, picks: &[[0., 8., 20.]], picked: 64.,
-            run: PLATE_LOOP, triangles: false, seed: [0., 0., 20.], seed_mm: 64., seed_run: PLATE_LOOP, apart: true },
+            run: PLATE_LOOP, triangles: false, refused: false, seed: [0., 0., 20.], seed_mm: 64., seed_run: PLATE_LOOP, apart: true },
         Case { name: "slot", text: include_str!("reach_parts/slot.solid"), remove: &[], body: 2, picks: &[[0., 10., 8.]], picked: 40.,
-            run: SLOT_LOOP, triangles: false, seed: [0., 0., 8.], seed_mm: 40., seed_run: SLOT_LOOP, apart: true },
+            run: SLOT_LOOP, triangles: false, refused: false, seed: [0., 0., 8.], seed_mm: 40., seed_run: SLOT_LOOP, apart: true },
         // The notch cuts the top front line: the 22 mm piece runs no further.
         Case { name: "run cut by a notch", text: NOTCHED, remove: &[4], body: 7, picks: &[[9.293677001974235, 10., 0.]], picked: 22.,
-            run: Run { edges: 1, pieces: &[Line(22.)] }, triangles: false, seed: [-16., 10., 0.], seed_mm: 8., seed_run: Run { edges: 1, pieces: &[Line(8.)] }, apart: true },
+            run: Run { edges: 1, pieces: &[Line(22.)] }, triangles: false, refused: false, seed: [-16., 10., 0.], seed_mm: 8., seed_run: Run { edges: 1, pieces: &[Line(8.)] }, apart: true },
         Case { name: "body of triangles", text: include_str!("reach_parts/torus-box.solid"), remove: &[], body: 4, picks: &[[0., 23., 20.]], picked: 60.,
-            run: Run { edges: 1, pieces: &[Line(60.)] }, triangles: true, seed: [0., 23., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
+            run: Run { edges: 1, pieces: &[Line(60.)] }, triangles: true, refused: false, seed: [0., 23., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
+        // A box joined to a cylinder whose foot circle touches the box's front top edge at
+        // (0, 5, 20): four edge ends meet there, all tangent. The run of the edge's left half
+        // is both halves and the circle's two arcs, 30 + 30 + 47.124 + 15.708 = 122.832; the
+        // exact kernel cannot close the corner there.
+        Case { name: "branch", text: include_str!("reach_parts/branch.solid"), remove: &[], body: 3, picks: &[[-15., 5., 20.]], picked: 30.,
+            run: BRANCH_RUN, triangles: false, refused: true, seed: [0., 5., -20.], seed_mm: 60., seed_run: Run { edges: 1, pieces: &[Line(60.)] }, apart: true },
     ]
 }
 
@@ -304,8 +315,9 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
             check(receipt == created || receipt == format!("{created}. Its exact body is still being built"),
                 format!("{what}: the receipt is {receipt:?}, not {created:?}"));
         }
-        // On triangles a Fillet of every edge is not made (as before this piece): no run said.
-        Route::EveryEdge if case.triangles && !receipt.starts_with("Created") => {
+        // On triangles, or on the branch, a finish of every edge may not be made (as before
+        // this piece): no run said.
+        Route::EveryEdge if (case.triangles || case.refused) && !receipt.starts_with("Created") => {
             check(!receipt.contains("runs on"), format!("{what}: the receipt is {receipt:?}"));
             return if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) };
         }
@@ -327,6 +339,28 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
         return if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) };
     }
     let picked_words = format!("{} picked", edges(n));
+    if case.refused || case.triangles {
+        // The finish is on a body of triangles (the kernel refused the run, or the part is of
+        // triangles): the row says the picks and that how far it runs on is not known.
+        let them = if n == 1 { "it" } else { "them" };
+        let unknown = format!(". How far {name} runs on round the edges tangent to {them} is not known on an approximate body");
+        check(after.as_deref().is_some_and(|l| l.starts_with(&picked_words) && l.ends_with(&unknown) && !l.contains(" mm")),
+            format!("{what}: the row says {after:?}, not the picks and {unknown:?}"));
+        check(finish_run.is_none() && !exact, format!("{what}: the build ran {finish_run:?}, exact={exact}"));
+        // The bar does not leave the receipt's run standing.
+        let bar = w.status();
+        check(!bar.contains("runs on from"), format!("{what}: the bar still says {bar:?}"));
+        if case.refused && matches!(route, Route::ToolThenClick | Route::SelectedThenTool) {
+            check(bar.starts_with(&format!("Created {name}{unknown}")), format!("{what}: the bar says {bar:?}"));
+        }
+        if case.triangles {
+            // The finish on triangles takes the picks alone: within 1% of the hand figure.
+            let removal = case.run.removal(tool);
+            let want = input_volume.1 - removal;
+            check((built - want).abs() <= 0.01 * removal, format!("{what}: built {built:.3}, by hand {want:.3} ({:.3} less {removal:.3})", input_volume.1));
+        }
+        return if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) };
+    }
     match &after {
         Some(line) if said_run => check(line.starts_with(&picked_words) && line.ends_with(&format!(". {}", runs_on(&name, n, run_edges, run_mm))),
             format!("{what}: the row says {line:?}, not the run {}", runs_on(&name, n, run_edges, run_mm))),
@@ -336,14 +370,12 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
     // One count: before, after, and the build's own.
     let after_count = after.as_deref().map(count_said);
     if let Some(before) = &before { check(Some(count_said(before)) == after_count, format!("{what}: {before:?} before, {after:?} after")); }
-    match (!case.triangles, finish_run) {
-        (true, Some(run)) => {
+    match finish_run {
+        Some(run) => {
             check(Some(run.edges) == after_count && run.edges == run_edges, format!("{what}: the build ran {run:?}, the row says {after_count:?}, by hand {run_edges}"));
             check((run.length - run_mm).abs() < 5e-3, format!("{what}: the build's run is {} mm, by hand {}", run.length, mm(run_mm)));
         }
-        (true, None) => check(false, format!("{what}: the build gave no run")),
-        // A body of triangles has no runs: the build says none, and the finish takes the picks.
-        (false, run) => check(run.is_none() && after_count == Some(n), format!("{what}: on triangles the build ran {run:?}, the row says {after_count:?}")),
+        None => check(false, format!("{what}: the build gave no run")),
     }
     // The volume against the hand figure: the input's, less the finish's section along the run.
     let hand = match route {
@@ -354,10 +386,8 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
     if let Some(removal) = hand {
         let (input_exact, input) = input_volume;
         let want = input - removal;
-        // A finish on triangles rounds a drawing of the edge: within 1% of the hand figure.
-        let within = if case.triangles { 0.01 * removal } else { 0.01 };
         check(exact == input_exact, format!("{what}: built exact={exact}, its input exact={input_exact}"));
-        check((built - want).abs() <= within, format!("{what}: built {built:.3}, by hand {want:.3} ({input:.3} less {removal:.3})"));
+        check((built - want).abs() <= 0.01, format!("{what}: built {built:.3}, by hand {want:.3} ({input:.3} less {removal:.3})"));
     }
     if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) }
 }
@@ -413,4 +443,7 @@ fn the_slot_says_its_run_by_every_route() { table("slot"); }
 fn a_run_cut_by_a_notch_says_its_picks_alone_by_every_route() { table("run cut by a notch"); }
 
 #[test]
-fn a_body_of_triangles_says_its_picks_alone_by_every_route() { table("body of triangles"); }
+fn a_body_of_triangles_says_its_picks_and_no_run_by_every_route() { table("body of triangles"); }
+
+#[test]
+fn a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known() { table("branch"); }

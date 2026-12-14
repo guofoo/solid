@@ -45,15 +45,21 @@ fn built(radius: f64, at: [f64; 3]) -> Result<Arc<Mesh>, String> {
     build(&doc, id)
 }
 
-/// The fillet row's failure as the part's history says it, and the panel's count of its edges
-/// read on the body it is made on.
+/// The fillet row's failure as the part's history says it, and the panel's line of its edges:
+/// the build's answer for the row, read on the body it is made on (N-340).
 fn history_said(radius: f64, at: [f64; 3]) -> (Option<String>, String) {
     let (doc, id) = fillet(radius, at);
     let root = doc.roots().into_iter().find(|r| r.is_body()).unwrap().id;
     let history = doc.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
     let edges = doc.finish_edges(id).unwrap();
     let input = history.rows.get(&edges.input).and_then(|r| r.mesh.as_deref());
-    (history.rows[&id].reason().map(str::to_owned), edges.stored_words(input, None))
+    let row = &history.rows[&id];
+    let answer = match (row.reason(), row.mesh.as_deref().and_then(|m| m.finish_runs.iter().find(|r| r.owner == id))) {
+        (Some(_), _) => solid_model::FinishAnswer::Failed,
+        (None, Some(run)) => solid_model::FinishAnswer::Ran(*run),
+        (None, None) => solid_model::FinishAnswer::Waiting,
+    };
+    (row.reason().map(str::to_owned), edges.stored_words(input, answer))
 }
 
 /// The two straight top edges as the Edges panel names them on Mirror 1 (each is the one
@@ -62,6 +68,8 @@ const NEAR_EDGE: &str = "Extrude 1 edge (Line 1 / top)";
 const FAR_EDGE: &str = "Extrude 1 edge (Line 2 / top)";
 /// The tangent loop the fillet runs round: the two straight top edges and the two arcs.
 const LOOP: &str = "4 edges, 215.398 mm in all";
+/// What the panel says of a run the build did not make: the fillet failed (N-340).
+const UNKNOWN: &str = "How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails";
 
 #[test]
 fn a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on() {
@@ -94,18 +102,18 @@ fn the_edge_the_narrow_face_is_beside_is_named_as_the_edges_panel_names_it() {
         if near.as_deref().is_none_or(|said| !said.ends_with(&expect)) {
             wrong.push(format!("r{radius} on the near edge: {near:?}, not ending {expect:?}"));
         }
-        // The panel: what was picked, and that the fillet runs on, over how many edges.
-        let expect = format!("1 edge picked: {NEAR_EDGE}. Fillet 1 runs on from it round the edges tangent to it: {LOOP}");
+        // The panel: what was picked, and that how far it runs on is not known, as it failed.
+        let expect = format!("1 edge picked: {NEAR_EDGE}. {UNKNOWN}");
         if count != expect { wrong.push(format!("r{radius} near, the panel: {count:?}, not {expect:?}")); }
         let (far, count) = history_said(radius, FAR);
         let expect = format!("The face of Extrude 1 is 5 mm wide beside this edge, {FAR_EDGE}. {need}");
         if far.as_deref().is_none_or(|said| !said.ends_with(&expect)) {
             wrong.push(format!("r{radius} on the far edge: {far:?}, not ending {expect:?}"));
         }
-        let expect = format!("1 edge picked: {FAR_EDGE}. Fillet 1 runs on from it round the edges tangent to it: {LOOP}");
+        let expect = format!("1 edge picked: {FAR_EDGE}. {UNKNOWN}");
         if count != expect { wrong.push(format!("r{radius} far, the panel: {count:?}, not {expect:?}")); }
     }
-    // r4 builds, and its panel says the same of the loop it rounds.
+    // r4 builds, and its panel says the loop it rounds.
     let (none, count) = history_said(4., NEAR);
     if none.is_some() { wrong.push(format!("r4 failed: {none:?}")); }
     if !count.ends_with(LOOP) { wrong.push(format!("r4, the panel: {count:?}")); }

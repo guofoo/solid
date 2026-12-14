@@ -4,6 +4,28 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Fillet and Chamfer say how far they run before Return** (decisions N-339, N-340)
+
+A Fillet or a Chamfer runs on from the edges you pick round every edge tangent to
+them. Solid now says so before the build: in the panel of the tool, of Edges and of
+Use Pick, and in the receipt when the feature is made at once. On the lug, one
+vertical edge clicked reads "Picked: 1 edge, 8 mm. Fillet 2 runs on from it round
+the edges tangent to it: 7 edges, 141.115 mm in all", and Return answers "Created
+Fillet 2. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115
+mm in all" (17344.726 mm³, as by hand). The feature's row says the run as soon as
+the build answers, with no second click. Where the run is only the picks, as on a
+box edge, the words are unchanged. If the exact build cannot make the run and Solid
+shows a body of triangles, or the feature fails, the row and the bar say that how
+far it runs on is not known on that body, with no count and no length.
+
+**Still open**
+
+- The edges of the run are not lit in the view before Return; only the picks are.
+- A feature put in earlier in the tree can make a later Fillet or Chamfer run
+  further when the part is built again, and nothing says so. Under Roll Back, a
+  Fillet put in before Fillet 1 made Fillet 1 run on from 1 edge to 5 at Roll
+  Forward (17352.74 mm³); the bar said only "Rolled forward to the whole part".
+
 **Release Reference keeps the size you see**
 
 Once the support check finishes, releasing a converted edge keeps its position

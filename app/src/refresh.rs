@@ -1062,11 +1062,18 @@ impl App {
         let said = edges.as_ref().filter(|_| !editing)
             .map(|e| {
                 let input = item.and_then(|id| self.s.finish_input_mesh(id, e.input));
-                e.stored_words(input.as_deref(), item.and_then(|id| self.s.finish_run(id)))
+                e.stored_words(input.as_deref(), item.map_or(solid_model::FinishAnswer::Waiting, |id| self.s.finish_answer(id)))
             })
             .filter(|said| edges.as_ref().is_some_and(|e| *said != e.stored_count()));
         self.ui.widget(cx, ids!(edges_said)).set_visible(cx, said.is_some());
         if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
+        // A receipt that said the run is said again without it once the build has not made it,
+        // as a receipt is made again when a count arrives after it.
+        if let Some((revision, receipt)) = self.s.unsaid_run() {
+            if self.edit_status.as_ref().is_some_and(|e| e.revision == revision && e.answer.starts_with(&format!("{}. ", receipt.split(". ").next().unwrap_or_default()))) {
+                self.replace_receipt(cx, receipt);
+            }
+        }
     }
 
     /// Refresh both read-only measurements from the current selection and build.

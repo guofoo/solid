@@ -404,6 +404,39 @@ impl State {
         (self.displayed_solid(input, true).as_ref() == Some(recipe)).then(|| mesh.clone())
     }
 
+    /// What the window holds of Fillet or Chamfer `id`'s build (N-340): failed; the build's
+    /// count of its run; a body that is approximate, as its measure finally says; or no answer
+    /// yet (the body still building, or checking for its exact form).
+    pub(crate) fn finish_answer(&self, id: ItemId) -> solid_model::FinishAnswer {
+        use solid_model::FinishAnswer;
+        if self.failures.contains_key(&id) { return FinishAnswer::Failed; }
+        if let Some(run) = self.finish_run(id) { return FinishAnswer::Ran(run); }
+        let Some(item) = self.doc.item(id) else { return FinishAnswer::Waiting };
+        // The row's own body, or the part's that holds it, whose measure is final.
+        let shown = if self.bodies.contains_key(&id) || self.nested_measures.contains_key(&id) { item }
+            else { super::combine::root_of(&self.doc, id).unwrap_or(item) };
+        match self.measure_readout(shown).state {
+            super::combine::MeasureState::About(_) => FinishAnswer::Approximate,
+            _ => FinishAnswer::Waiting,
+        }
+    }
+
+    /// The receipt of a finish made at once said how far it runs on: once the build has
+    /// answered with a body that is approximate, or the finish failed, the receipt is said
+    /// again without the run, and with why it is not known (N-340). Kept until the answer.
+    pub(crate) fn unsaid_run(&mut self) -> Option<(u64, String)> {
+        let (id, revision) = self.said_run?;
+        let edges = self.doc.finish_edges(id).filter(|_| self.doc.revision() == revision);
+        let Some(edges) = edges else { self.said_run = None; return None };
+        let answer = self.finish_answer(id);
+        if answer == solid_model::FinishAnswer::Waiting { return None; }
+        self.said_run = None;
+        if matches!(answer, solid_model::FinishAnswer::Ran(_)) { return None; }
+        let line = edges.stored_words(None, answer);
+        let why = line.split_once(". How far ").map(|(_, why)| format!("How far {why}"))?;
+        Some((revision, format!("Created {}. {why}", edges.name)))
+    }
+
     pub(super) fn repick_job(&mut self) -> Result<Job,String> {
         use solid_model::Kind;
         let [body] = self.inputs().rows()[..] else { return Err("Select a failed or suppressed finishing feature".into()) };
@@ -648,7 +681,10 @@ impl State {
         // One receipt whichever way the feature was made: where it runs on round the edges
         // tangent to its picks, it says how far (N-339, law 2).
         let created = match pending.reach.filter(solid_model::FinishReach::runs_on) {
-            Some(reach) => format!("Created {name}. {}", reach.words(&name, reach.picked)),
+            Some(reach) => {
+                self.said_run = Some((id, self.doc.revision()));
+                format!("Created {name}. {}", reach.words(&name, reach.picked))
+            }
             None => format!("Created {name}"),
         };
         let Some(mesh) = mesh else {

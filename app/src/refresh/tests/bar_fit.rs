@@ -348,7 +348,8 @@ fn the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails() {
     let built = edges_line(&mut app, cx);
     let run = ". Fillet 1 runs on from it round the edges tangent to it: 4 edges, 215.398 mm in all";
     assert!(built.as_deref().is_some_and(|l| l.starts_with("1 edge picked: ") && l.ends_with(run)), "r4: {built:?}");
-    // At r11 the fillet fails beside the far edge, and the line says the same.
+    // At r11 the fillet fails beside the far edge: the line says the pick, and that how far it
+    // runs on is not known (N-340).
     let fillet = app.s.doc.items().iter().find(|i| i.name == "Fillet 1").unwrap().id;
     let message = crate::fields::apply_field(&mut app.s.doc, fillet, Field::Size(0), "11");
     app.status(cx, &message);
@@ -356,7 +357,8 @@ fn the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails() {
     round(&mut app, cx);
     assert!(app.s.failures.contains_key(&fillet), "r11 built");
     let failed = edges_line(&mut app, cx);
-    assert!(failed.as_deref().is_some_and(|l| l.ends_with(run)), "r11: {failed:?}");
+    let unknown = ". How far Fillet 1 runs on round the edges tangent to it is not known while Fillet 1 fails";
+    assert!(failed.as_deref().is_some_and(|l| l.starts_with("1 edge picked: ") && l.ends_with(unknown)), "r11: {failed:?}");
 }
 
 pub(super) mod readout;
