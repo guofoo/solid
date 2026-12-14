@@ -294,7 +294,12 @@ N-294)
 - A selected line can still say 45 mm until picked again, and the rectangle's Width can stay at 45 even then.
 - A selected point and its fields can still show (−5, −6) until picked again at (22.5, −6).
 - Adding a distance from that point to the vertical axis can set it to 5 mm instead of 22.5 mm.
-- Releasing a reference early can leave the line at its old length of 45 mm.
+- A diameter placed across a centreline can likewise be set to 20 mm instead of 75 mm.
+- Releasing the reference early can keep 45 mm of line and give 1620 mm³ where waiting gives 3600 mm³.
+
+**Release Reference after the check**
+
+- With a reference length on that line, releasing it at 100 mm can give “45 x 12 x 3 mm, volume 0 mm3” in Properties.
 
 **Still silent**
 
