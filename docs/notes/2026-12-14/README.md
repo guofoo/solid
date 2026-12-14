@@ -78,3 +78,16 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   review BA, review BB (Opus).
 - **Waiting for a place, in this order:** `port2` (Codex), `finishtie1` (not needed by
   `port2`; a repair of `main`'s, listed until done).
+
+## State at 04:36 by the clock: `areawait1` merged (N-326); `port2`'s probe started
+
+- `review-ba-areawait1.md`: clean by N-101 (468 samples, none wrong; 24 of 64 cells fail on
+  content with the repair out; "updating..." never stayed). Merged as `093a40e0`.
+- `port2` started: a fresh Codex engineer in `.worktrees/new/port1`, branch `port2` from
+  `main` `761fe5aa`; `.worktrees/v015` (detached at `main`) lent for one bit test.
+- **Running (five):** the whole-suite run, `relzero1`, `port2` (Codex); `loftnames1` stage 2,
+  review BB of `chamferend1` (Opus).
+- **Waiting for a place:** `finishtie1` (low; listed until done).
+- **In `main` and not yet run whole together:** `smalls2`, `approx1`, `savehand1`, `barfit1`,
+  `refsay1` (the whole-suite run in `.worktrees/gate` is of these, at `735e5d9c`), and now
+  `areawait1`.
