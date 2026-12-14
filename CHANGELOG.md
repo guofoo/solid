@@ -75,7 +75,13 @@ two flat end faces are its section caps, as before.
 - A reference to a Loft's side (a Fillet, a Chamfer, a Shell's open face, a Hole on the face
   or from its edges, a pattern's direction or axis, a Sketch on Face, a sketch line taken from
   its edge) is saved with the side's name and opens on the same side, even after the Loft
-  has moved; before, a Fillet or Chamfer opened on the opposite edge at its old point.
+  has moved; before, a Fillet or Chamfer opened on the opposite edge at its old point. The
+  same holds on a copy of a Loft, its sides and its end faces: a Linear or Circular Pattern's
+  copy, a Mirror's image, copies apart or joined, a copy of a copy, a Loft joined to a block
+  and repeated as a feature. Before, a Fillet or Chamfer on the second copy of a 10 × 10 × 20
+  Loft patterned twice, the pattern moved 10 mm, opened on the opposite edge, saying only
+  that an old loft name did not identify a section (the body's centre y 9.980 saved, 10.020
+  reopened).
 
 **Still open** (Loft and Sweep names)
 
@@ -91,8 +97,8 @@ two flat end faces are its section caps, as before.
   section: a reference to one of its sides is then said to be gone.
 - A pick on a Loft's side saved by v0.34.4 or before was kept as a point, and it stays a
   point until picked again: when the Loft moves, a Fillet held by its point can land on
-  another edge (in a 10 × 10 × 20 Loft moved 10 mm, the round's centre goes from y 9.961 to
-  10.039).
+  another edge (in a 10 × 10 × 20 Loft moved 10 mm, the filleted body's centre goes from
+  y 9.961 to 10.039).
 
 **Which edge a failed Fillet or Chamfer names** (decision N-324)
 
