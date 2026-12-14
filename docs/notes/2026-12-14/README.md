@@ -130,3 +130,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   tag). `barfit2-stage2-message.md`: the placement ruled, law 4 restated; sent.
 - **Running (five):** `port2`, `barfit2` stage 2 (Codex); `loftnames1`'s closing
   round, `finishtie1`, review BC of `relzero1` (Opus).
+
+## State at 05:42 by the clock: `finishtie1` in and in review BD
+
+- `finishtie1-handback-opus.md` and `finishtie1-handback-evidence/`: the tie measured
+  (three cells of `link.solid` on `main` are decided by noise, one of them an exact
+  tie decided by the body's edge order); the rule built in `named`; two cells of
+  `refgone`'s record changed by the rule; head `377ff282`.
+- `review-bd-finishtie1-brief.md`: a fresh Codex reviewer, `.worktrees/reviewA`
+  detached at the head.
+- **Running (five):** `port2`, `barfit2` stage 2, review BD (Codex); `loftnames1`'s
+  closing round, review BC of `relzero1` (Opus).
