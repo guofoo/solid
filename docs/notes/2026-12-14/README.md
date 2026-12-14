@@ -303,3 +303,19 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   and the by-hand session can begin, v0.34.5 goes without `loftnames1`.
 - **Running (five):** `port2` third run, `whole2`, review BH of `editwait1` (Codex);
   `loftnames1` round 3, `chainsay1` stage 2 (Opus).
+
+## State at 12:07 by the clock: `whole2` and review BH in; `main` has two red tests; v0.34.5 cut (N-342 to N-344)
+
+- `whole2-report-codex.md`: 2,874 passed, 1 failed (a source guard, since `barfit3`),
+  39 volumes, 34 demos.
+- `review-bh-editwait1.md` with `review-bh-evidence/`: not clean. A refused Return or
+  Escape after Undo or Redo eats a half-drawn Line or Path (new on the branch); a
+  rolled-back sketch takes the file's pose (the tag's fault, through the branch's door);
+  one door without a cell. It also found the second red test of `main` (a recorded
+  line, since `finishtie1`).
+- `mainred1-brief.md`: both red tests, a fresh Codex engineer.
+- `editwait1-round2-message.md`: the same Opus engineer.
+- **v0.34.5 is cut to what is on `main` (N-344).** `mainred1`, then by-hand session
+  16, the release check alone, the tag.
+- **Running (five):** `port2` third run, `mainred1` (Codex); `loftnames1` round 3,
+  `chainsay1` stage 2, `editwait1` round 2 (Opus).
