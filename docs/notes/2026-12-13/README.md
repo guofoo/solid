@@ -688,3 +688,16 @@ are in `docs/DECISIONS.md` from N-266.
   `refgone/cells.txt` again (changed by both sides).
 - **Running (five):** reviews AY and AL and `savehand1`'s engineer (Codex); `port1` (its
   engine and model runs) and `loftnames1` stage 1 (Opus).
+
+## State at 20:51 by the clock: review AY clean (N-313); review AQ's fourth read of the port running
+
+- `review-ay-approx1.md`: clean by N-101 at `fb9e4389`; the side a guard can hurt pressed
+  and found whole. `approx1-closing-round-message.md`: written, **not sent** (five at
+  work): the engineer merges `main`, holds the table's routes to the code's list of
+  commands, adds a nested part's panel to its cells, corrects the record. Then review AY's
+  second look and the merge.
+- Review AQ's fourth read of `port1` (head `ee908578`): running since about 20:50.
+- **Running (five):** review AL (`refsay1`), `savehand1`'s last round, review AQ (Codex);
+  `port1` (its engine and model runs), `loftnames1` stage 1 (Opus).
+- **Waiting for a place:** `approx1`'s closing round (Opus). **Waiting for a merge:**
+  `barfit1` (for `savehand1`).
