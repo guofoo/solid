@@ -643,3 +643,19 @@ are in `docs/DECISIONS.md` from N-266.
   `review-ay-approx1-prompt.txt`.
 - **Running (four):** review AY (Codex); `refsay1` stage 2, `port1` round 4, `smalls2`
   round 6 (Opus).
+
+## State at 20:31 by the clock: `refsay1` stage 2 in, review AL reads it (N-309); `port1`'s measurement accepted, two cells first (N-310)
+
+- `refsay1-stage2-handback-opus.md` (head `8a24ac29`): N-294's ruling built, every recorded
+  figure the same; model and engine 1,330, app 1,284, demos 34, volumes 39.
+  `review-al-refsay1-prompt.txt`: review AL's eleventh read (Codex, resumed). Its session
+  kept its old working folder (`.worktrees/audit`, the branch's own worktree, at the same
+  head) although it was started from `.worktrees/refgone2`: both are checked when it ends.
+- `port1-handback-opus-4.md`, `port1-round4-evidence/` (head `3890547f`): no result of
+  2,064 differs from the tag in state or words; seven tag-made parts in `builds_as_tag`.
+  `port1-round4-part2-message.md`: sent. M1 (the tag's saved f1c with its failed Extrude,
+  opened on the head) and M2 (how many corpus sketches the door refuses as they stand)
+  first; then a row, two door cells, the record, the engine's and model's runs. The app's
+  whole crate and the demos once, after the four other branches are in `main`.
+- **Running (four):** reviews AY and AL (Codex); `smalls2` round 6 and `port1` (Opus).
+  `savehand1`'s last round waits for `smalls2` in `main`.
