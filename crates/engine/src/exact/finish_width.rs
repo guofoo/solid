@@ -608,4 +608,67 @@ mod tests {
             .unwrap();
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
+
+    /// Clause (c) (review BD's second read): a box 80 x 15 x 50 with a slot cut through its edge
+    /// at z = -25, so that edge stands in two pieces of one line, and three holes, 6 mm from the
+    /// left piece, 5 mm from the right one and 5 mm from the edge at z = 25. The left piece and
+    /// the back edge picked, each run only itself: the right piece is on no run and is no pick's
+    /// own edge, and takes the place of the pick of whose curve it is a piece. Picked first, the
+    /// left piece's place goes to the right piece, which beats the back edge; picked second, the
+    /// back edge is named.
+    #[test]
+    fn a_piece_of_a_picked_curve_on_no_run_takes_that_picks_place() {
+        let worker = std::thread::Builder::new().stack_size(stack_size());
+        let wrong = worker
+            .spawn(|| {
+                guarded(stack_size(), &CancelToken::new(), None, || {
+                    let mut wrong = Vec::new();
+                    let mut k = new_kernel();
+                    let stock = ops::make_box(&mut k, [80., 15., 50.])?;
+                    let mut slot = ops::make_box(&mut k, [10., 20., 20.])?;
+                    ops::place(&mut k, &mut slot, [0., 0., -25.], [0.; 3])?;
+                    let mut b = ops::boolean(&mut k, BoolMode::Difference, stock, slot)?;
+                    for (x, z) in [(-20., -15.), (20., -16.), (0., 16.)] {
+                        let mut drill = ops::make_cylinder(&mut k, 4., 20.)?;
+                        ops::place(&mut k, &mut drill, [x, 0., z], [0.; 3])?;
+                        b = ops::boolean(&mut k, BoolMode::Difference, b, drill)?;
+                    }
+                    let edges = query::edges(&k, &mut b)?;
+                    let at = |x: f64, z: f64| edges.iter().position(|e| len(sub(e.mid, [x, 7.5, z])) < 1e-7);
+                    let (Some(left), Some(right), Some(back)) = (at(-22.5, -25.), at(22.5, -25.), at(0., 25.)) else {
+                        panic!("the two pieces and the back edge are not found among {} edges", edges.len());
+                    };
+                    for later_first in [false, true] {
+                        let alone = |edge| Pick { edge, run: vec![(edge, 0)] };
+                        let mut picks = [alone(left), alone(back)];
+                        if later_first {
+                            picks.reverse();
+                        }
+                        let found = strips(&k, &mut b, &[left, back, right], Some(&picks), 7., false)?;
+                        let place = usize::from(later_first);
+                        for (edge, expect, gap) in [(left, place, 6.), (right, place, 5.), (back, 1 - place, 5.)] {
+                            match found.iter().find(|s| s.edge == edge) {
+                                Some(s) if s.beside_picked && (s.width - gap).abs() < MEASURE && s.order == (expect, 0) => {}
+                                Some(s) => wrong.push(format!(
+                                    "back first {later_first}: edge {edge} picked {} width {} order {:?}, not ({expect}, 0) at {gap}",
+                                    s.beside_picked, s.width, s.order
+                                )),
+                                None => wrong.push(format!("back first {later_first}: no strip beside edge {edge}")),
+                            }
+                        }
+                        let named = named(found).map(|s| s.edge);
+                        let expect = if later_first { back } else { right };
+                        if named != Some(expect) {
+                            wrong.push(format!("back first {later_first}: named {named:?}, not edge {expect}"));
+                        }
+                    }
+                    Ok(wrong)
+                })
+                .unwrap()
+            })
+            .unwrap()
+            .join()
+            .unwrap();
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
 }

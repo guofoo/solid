@@ -5,7 +5,7 @@
 //! within the measure a wall comes before a face. Each document is built after it is saved to
 //! JSON and read back, as a file is opened.
 use solid_engine::{MeshEngine, Outline, P3, Plane, Segment};
-use solid_model::{Document, ItemId};
+use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 
 /// A plate 80 x 50 with a notch 10 x 10 in its lower side: Lines 1 and 5 are the two pieces of
 /// the lower side either side of the notch, one straight line and not joined; Line 7 is the top.
@@ -125,6 +125,98 @@ fn within_the_measure_a_wall_comes_before_a_face() {
         let said = chamfered(d, id, 1.5, vec![]);
         if said != expect {
             wrong.push(format!("height {h:.12}: {said:?}, not {expect:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// A plate 80 x 50 whose four corners are rounded 10 mm, so that its top (z = 15, "end") and its
+/// bottom (z = 0, "start") are each one tangent run of eight edges: Line 1 is the lower side,
+/// Line 3 the upper. A hole of radius 4 through it at each of `holes`.
+fn rounded(holes: &[[f64; 2]]) -> (Document, ItemId) {
+    let mut d = Document::new();
+    let s = d.add_sketch(Plane::Xy);
+    d.sketch_add(s, Outline::Path {
+        start: [-40., -25.],
+        segments: [[40., -25.], [40., 25.], [-40., 25.]].map(|to| Segment::Line { to }).to_vec(),
+    })
+    .unwrap();
+    d.sketch_fillet_corners(s, &[1, 2, 3, 4], 10.).unwrap();
+    for &center in holes {
+        d.sketch_add(s, Outline::Circle { center, radius: 4. }).unwrap();
+    }
+    let id = d.extrude(s, 15.).unwrap();
+    (d, id)
+}
+
+/// Clause (a) (review BD's second read): Line 1 on top (6 mm beside it), Line 3 below and Line 3
+/// on top (5 mm beside each), a 7 mm Chamfer. Line 3 on top is on the run of the first pick, but
+/// it was picked itself: its place is its own pick's, and of the two tied the one picked first
+/// is named, in either order.
+#[test]
+fn an_edge_picked_on_another_picks_run_keeps_its_own_place() {
+    let below = "The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (start / Line 3). A 7 mm chamfer needs 7 mm.";
+    let top = "The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 3 / end). A 7 mm chamfer needs 7 mm.";
+    let mut wrong = Vec::new();
+    for (points, expect) in [
+        (vec![[0., -25., 15.], [0., 25., 0.], [0., 25., 15.]], below),
+        (vec![[0., -25., 15.], [0., 25., 15.], [0., 25., 0.]], top),
+    ] {
+        let (d, id) = rounded(&[[0., -15.], [0., 16.]]);
+        let said = chamfered(d, id, 7., points.clone());
+        if said != expect {
+            wrong.push(format!("picks {points:?}: {said:?}, not {expect:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Clause (b): Line 1 picked on top and on the bottom, Line 3 not picked, 5 mm beside it above
+/// and below; nothing else short. Line 3 on top is on the first pick's run and Line 3 below on
+/// the second's: the one on the run of the pick made first is named, in either order.
+#[test]
+fn of_two_edges_run_on_to_the_one_on_the_first_picks_run_is_named() {
+    let words = |side: &str| format!(
+        "The face of Extrude 1 is 5 mm wide beside Extrude 1 edge ({side}), which this chamfer runs on to from the edge picked. A 7 mm chamfer needs 7 mm."
+    );
+    let mut wrong = Vec::new();
+    for (points, expect) in [
+        (vec![[0., -25., 15.], [0., -25., 0.]], words("Line 3 / end")),
+        (vec![[0., -25., 0.], [0., -25., 15.]], words("start / Line 3")),
+    ] {
+        let (d, id) = rounded(&[[0., 16.]]);
+        let said = chamfered(d, id, 7., points.clone());
+        if said != expect {
+            wrong.push(format!("picks {points:?}: {said:?}, not {expect:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Clause (b) on pieces (review BD's second read): the rounded plate with a slot 10 mm wide cut
+/// through its lower side, so that Line 1 is two pieces on top and two below; a hole 6 mm from
+/// the left pieces and one 5 mm from the right. A 7 mm Chamfer on the left piece on top and the
+/// right piece below. The right piece on top is on the first pick's run (and a piece of its
+/// curve): it takes that pick's place, and beats the right piece below when that is picked
+/// second; picked first, the right piece below is named. (The two pieces on top read alike in
+/// words; the width tells them apart.)
+#[test]
+fn a_piece_on_a_picks_run_takes_that_picks_place() {
+    let top = "The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (Line 1 / end). A 7 mm chamfer needs 7 mm.";
+    let below = "The face of Extrude 1 is 5 mm wide beside this edge, Extrude 1 edge (start / Line 1). A 7 mm chamfer needs 7 mm.";
+    let mut wrong = Vec::new();
+    for (points, expect) in [
+        (vec![[-20., -25., 15.], [20., -25., 0.]], top),
+        (vec![[20., -25., 0.], [-20., -25., 15.]], below),
+    ] {
+        let (mut d, plate) = rounded(&[[-20., -15.], [20., -16.]]);
+        let slot = d.add(ShapeKind::Box);
+        d.set_shape(slot, Shape::Box { width: 10., height: 20., depth: 20. });
+        d.set_position(slot, [0., -25., 7.5]);
+        let id = d.combine(CombineMode::Cut, &[plate, slot]).unwrap();
+        let said = chamfered(d, id, 7., points.clone());
+        if said != expect {
+            wrong.push(format!("picks {points:?}: {said:?}, not {expect:?}"));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
