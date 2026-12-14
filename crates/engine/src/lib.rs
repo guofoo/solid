@@ -344,6 +344,8 @@ pub struct Mesh {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
+    /// Largest miss (mm) of the sketch poses solved during this build.
+    pub(crate) projected_miss: f64,
     /// Pattern owner and whether its resolved edge is a rim (otherwise a straight line).
     pub(crate) edge_pattern_axes: Vec<(u64, bool)>,
     pub(crate) referenced_revolves: Vec<(u64, bool)>,

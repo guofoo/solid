@@ -744,10 +744,9 @@ impl Document {
     pub fn sketch_geometry(&self, sketch: ItemId) -> Option<SketchGeometry> {
         Some(self.sketch(sketch)?.geometry())
     }
-    /// The largest distance (mm) by which a sketch that `id` is built from misses its own
-    /// dimensions and relations, as it was read or solved (N-088): a stored sketch is kept as
-    /// stored within 0.000001 mm of them (N-094), and the body's numbers are written to what
-    /// that leaves true. 0 for a body built from no sketch.
+    /// Largest miss (mm) of the dimensions and relations of sketches used
+    /// as stored in `id`. The mesh adds the miss of sketches solved against
+    /// the part when bounding the digits it can report (N-088, N-323).
     pub fn sketch_miss(&self, id: ItemId) -> f64 {
         let mut seen = std::collections::HashSet::new();
         let mut pending = vec![id];
@@ -755,10 +754,10 @@ impl Document {
         while let Some(id) = pending.pop() {
             if !seen.insert(id) { continue; }
             let Some(item) = self.item(id) else { continue };
-            if item.sketch().is_some() {
-                if let Some(geometry) = self.sketch_geometry(id) {
-                    worst = worst.max(geometry.miss().min(1.));
-                }
+            // A sketch with part edges is solved again at build time. The
+            // mesh carries that pose's miss, not the stored seed's (N-323).
+            if let Some(sketch) = item.sketch().filter(|s| s.part_curves.is_empty()) {
+                worst = worst.max(sketch.geometry().miss().min(1.));
             }
             pending.extend(item.input_ids().copied());
         }

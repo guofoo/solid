@@ -42,6 +42,7 @@ pub(crate) struct Bindings {
     sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
     pub sketch_frame: Option<crate::SketchFrame>,
     pub placed_sketch: bool,
+    pub projected_miss: f64,
     pub sketch_face_fill: Arc<Vec<crate::ProjectedFaceTriangle>>,
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
