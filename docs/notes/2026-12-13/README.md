@@ -807,3 +807,14 @@ are in `docs/DECISIONS.md` from N-266.
 - `loftnames1-stage2-message.md`: its line on this finding corrected.
 - **Running (four):** review AL's twelfth look, `chamferend1` stage 2 (Codex); review AX's
   second look, the port's round 5 stage B (Opus).
+
+## State at 23:25 by the clock: `savehand1` merged (N-320); `barfit1` started
+
+- `review-ax-savehand1-second-look.md`: clean by N-101 on the trial merge; `main` now
+  holds `savehand1` (the merge `5d63584c`, the same tree as the trial outside `docs/`).
+- `barfit1-brief.md`: started, a fresh Codex engineer in `.worktrees/fixhist` (branch
+  `barfit1` from `main`); six cases of the status bar's stale fit; one round.
+- **Running (four):** review AL's twelfth look, `chamferend1` stage 2, `barfit1` (Codex);
+  the port's round 5 stage B (Opus).
+- **Waiting:** `loftnames1` stage 2 (for `refsay1`'s merge).
+- **In `main` and not yet run whole together:** `smalls2`, `approx1`, `savehand1`.
