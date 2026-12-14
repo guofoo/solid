@@ -297,8 +297,14 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
         Some((item.id, outline))
     }).collect();
     let lofts: std::collections::HashSet<_> = items.iter().filter(|i| matches!(i.kind,Kind::Loft {..})).map(|i|i.id).collect();
+    // What builds before 2026-12-01 wrote for a Loft's faces: caps as "top", "end" and the
+    // like, and the sides of a Loft of equal sections as "side" along a curve with no section;
+    // none of them says which section it belongs to. The tag (v0.34.4) wrote a section cap with
+    // its section and nothing for a side. A side this build writes names its section (N-334):
+    // "side" along a curve, with the one parent "section".
     fn old_loft(f: &SurfaceName, lofts:&std::collections::HashSet<u64>) -> bool {
-        (lofts.contains(&f.item) && !(f.role=="section cap" && matches!(f.parents.as_slice(),[p] if p.role=="section")))
+        let section = matches!(f.parents.as_slice(),[p] if p.role=="section" && p.parents.is_empty());
+        (lofts.contains(&f.item) && !(section && (f.role=="section cap" || (f.role=="side" && f.curve.is_some()))))
             || f.parents.iter().any(|p|old_loft(p,lofts))
     }
     fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {
