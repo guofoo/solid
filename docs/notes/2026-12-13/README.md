@@ -734,3 +734,20 @@ are in `docs/DECISIONS.md` from N-266.
 - **Next looks (Codex):** AY at `approx1`'s new head, AL at `refsay1`'s, AX at
   `savehand1`'s, AQ's fifth read of the port. **Waiting for a merge:** `loftnames1` stage
   2 (for `refsay1`), `barfit1` (for `savehand1`).
+
+## State at 21:54 by the clock: `approx1`'s closing round in, review AY's second look running; the port's stage A ruled (N-317)
+
+- `approx1-closing-handback-opus.md`: head `2c39d25f`; `main` merged (one conflict, a list
+  of test modules); all 88 failed cells re-recorded for the words `smalls2` changed, no
+  size or volume moved by the engineer's account; the guard sorts 58 variants into three
+  lists. `review-ay-approx1-second-look-prompt.txt`: the look, running.
+- `port1-round5-stage-a-handback-opus.md`, `port1-round5-stage-a-detail.txt`,
+  `port1-round5-stage-a-evidence/`: 84 calls judge at the zero; 11 show or say a document's
+  sketch with no gesture; 6 are solves with no gesture. 56 tag-made parts on both builds:
+  30 differ when a sketch row is selected. `port1-round5-stage-b-message.md`: sent.
+- `chamferend1-stage1-brief.md`: written, **not started** (five at work).
+- **Running (five):** review AY's second look, `savehand1`'s last round (Codex); the
+  port's previous engineer (runs), the port's round 5 stage B, `refsay1`'s closing round
+  (Opus).
+- **Waiting:** `chamferend1` (a place); `loftnames1` stage 2 (`refsay1`'s merge);
+  `barfit1` (`savehand1`'s merge).
