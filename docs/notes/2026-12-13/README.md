@@ -793,3 +793,17 @@ are in `docs/DECISIONS.md` from N-266.
 - **To tell the port's engineer when `refsay1` merges:** it changes
   `crates/engine/src/bindings/sketch.rs` and `part_reference/solve.rs`, which round 5
   changes too.
+
+## State at 23:15 by the clock: `chamferend1` measured and ruled (N-319); its stage 2 running
+
+- `chamferend1-stage1-handback-codex.md`, `chamferend1-stage1-detail.txt`,
+  `chamferend1-stage1-probes.diff`: the kernel's bevel is right; the facade's
+  triangulation refuses it (two parameters of one corner 8e-8 apart on the bevel's plane,
+  taken for a pole) and the program shows an approximate body with a flat end, saying so.
+  114 cells against hand figures: 84 exact all right; 29 approximate off (23 on a body of
+  triangles, 4 on the conical Loft, 2 on a revolved arc).
+- `chamferend1-stage2-message.md`: sent. No pole on a plane, in the facade; the whole
+  corpus compared with and without it first; the facade's commit is read by the architect.
+- `loftnames1-stage2-message.md`: its line on this finding corrected.
+- **Running (four):** review AL's twelfth look, `chamferend1` stage 2 (Codex); review AX's
+  second look, the port's round 5 stage B (Opus).
