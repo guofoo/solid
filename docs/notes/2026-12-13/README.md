@@ -590,3 +590,17 @@ are in `docs/DECISIONS.md` from N-266.
 - **`port1` round 4** (the same Opus engineer, sent 17:58): `port1-round4-message.md`.
 - **Running (five):** `savehand1` stage 2, review AS's fourth look (Codex); `refsay1`
   stage 2, `approx1` stage 2, `port1` round 4 (Opus).
+
+## State at 18:46 by the clock: `savehand1` stage 2 in (`1cd889f2`, N-305); review AX started
+
+- `savehand1-stage2-handback-codex.md`: the seven rules built, 265 cells by both routes,
+  187 changed; four window runs; the app's whole crate 1,291 passed; 33 of 34 demos. The red
+  one (`demos/v0.33.sh`) relied on Save putting the Hole tool down: ruled, the demo follows
+  the law (a second Escape), in the engineer's last round.
+- **Review AX** (a fresh Opus engineer, `.worktrees/v017` at `1cd889f2`):
+  `review-ax-savehand1-brief.md`.
+- **Order:** `smalls2` merges first (it reworks the bar this branch touches); then the
+  engineer's last round: the review's findings, the demo, the merge of `main`, the whole
+  crate; then a look at the merged difference.
+- **Running (five):** review AS's fourth look (Codex); `refsay1` stage 2, `approx1`
+  stage 2, `port1` round 4, review AX (Opus).
