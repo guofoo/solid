@@ -159,6 +159,15 @@ impl Origins {
                 imported_role = format!("imported face {}", i + 1);
                 &imported_role
             }
+            // A Loft's side, which the facade gives a curve of the first section only where an
+            // edge of the side lies on it (loftnames1, N-315): "side" along that curve, as an
+            // Extrude's. The Loft's tag holds the first section's curves.
+            Role::Side(i) if self.lofts.contains(&tag.item) => {
+                let (id, label) = tag.curves.get(*i as usize)?;
+                curve = Some(*id);
+                side = Some(label);
+                "side"
+            }
             role if self.lofts.contains(&tag.item) => {
                 use g::edges::Face;
                 let start = match role {

@@ -753,6 +753,8 @@ impl Document {
         let curve = face.curve.map(|id| {
             let sketch = match owner.map(|i| &i.kind) {
                 Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Rib {sketch,..} | Kind::Sweep {profile:sketch,..}) => self.item(*sketch).and_then(Item::sketch),
+                // A Loft's side is named by a curve of its first section (loftnames1).
+                Some(Kind::Loft {sections}) => sections.first().and_then(|s| self.item(*s)).and_then(Item::sketch),
                 _ => None,
             };
             match (sketch.and_then(|s| s.curve_name(id)), sketch.is_some(), absent) {
