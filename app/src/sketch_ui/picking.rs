@@ -158,6 +158,8 @@ impl PickCommand {
 
 impl App {
     pub(super) fn begin_sketch_picks(&mut self, cx: &mut Cx, command: SketchCommand) -> bool {
+        // Every sketch command passes here first (`sketch_command`): the editor's gate (N-323).
+        if self.refuse_unchecked_edit(cx, edit_gate::Input::Command(command)) { return true; }
         if let SketchCommand::ApplyPattern(tool) = command {
             if self.s.editor.as_ref().and_then(|e| e.pick_session.as_ref())
                 .and_then(|s| s.command.pattern()) == Some(tool)
@@ -256,6 +258,8 @@ impl App {
     }
 
     pub(crate) fn apply_sketch_picks(&mut self, cx: &mut Cx) -> bool {
+        if self.s.editor.as_ref().is_some_and(|e| e.pick_session.is_some())
+            && self.refuse_unchecked_edit(cx, edit_gate::Input::Picks) { return true; }
         let Some(mut session) = self.s.editor.as_mut().and_then(|e| e.pick_session.take()) else { return false; };
         let revision = self.s.doc.revision();
         if session.revision != revision {

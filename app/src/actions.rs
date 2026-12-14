@@ -307,6 +307,9 @@ impl App {
                 ViewportAction::SketchClick {
                     point, raw, reach, additive, snap, double,
                 } => {
+                    if let Some(tool) = self.s.editor.as_ref().map(|e| e.drawing.tool) {
+                        if self.refuse_unchecked_edit(cx, edit_gate::Input::Click(tool)) { continue; }
+                    }
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
                             let additive = additive || e.extends_pick_set();
@@ -403,7 +406,11 @@ impl App {
                     self.sketch_hover_action(cx, point, snap, reach);
                 },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
-                ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
+                ViewportAction::SketchDragBegin { index } => {
+                    if self.refuse_unchecked_edit(cx, edit_gate::Input::Drag) { continue; }
+                    self.s.begin_point_drag(index);
+                    self.s.sync_build_drag();
+                }
                 ViewportAction::SketchDrag { point, snap, reach } => {
                     // A point dragged onto a curve lands on it and is tied there when let go (N-093).
                     let raw = self.ui.solid_viewport(cx, ids!(viewport)).unsnapped_sketch_pointer().unwrap_or(point);
@@ -701,6 +708,7 @@ impl App {
     /// the click used. The window passes the viewport's; a test passes its own (sketch9).
     pub(crate) fn sketch_pick(&mut self, cx: &mut Cx, at: [f64; 2], label: Option<u64>, additive: bool, double: bool, projection: &impl dimensions::Projects) {
         if !(double && label.is_some()) && self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
+            if self.refuse_unchecked_edit(cx, edit_gate::Input::Click(SketchTool::Dimension)) { return; }
             self.dimension_at(cx, projection, at);
             return;
         }

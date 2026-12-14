@@ -120,6 +120,10 @@ impl App {
         if text == shown || !features::sketch(&self.s.doc, id).is_some_and(large) {
             return false;
         }
+        // Refused by the editor's gate in `finish_displayed` (N-323).
+        if self.s.edit_refusal(crate::edit_gate::Input::Field(visible_field)).is_some() {
+            return false;
+        }
         debug_assert!(self.dimension_edit.is_none());
         let submitted = (owner, visible_field, text.clone());
         let text = text.clone();

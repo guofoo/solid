@@ -1,0 +1,624 @@
+//! editwait1 (N-323, N-331): the table of the editor's gate.
+//!
+//! The rows are every input by which the editor changes its sketch, generated from the code's
+//! own lists (the sketch commands, the relations, the copies, the part actions, the drawing
+//! tools, the fields): `the_table_holds_every_input` reads those lists from the sources, so a
+//! command added later has to be given a row. The states are those of the answer for the part
+//! as it now is. Each cell starts a window of its own on a real document (the reviewers'
+//! `guide.solid`: a 45 mm converted front edge in the file where the part now has 100 mm, a
+//! 12 mm high rectangle tied to it, a reference length on the edge and a centreline at x=-15),
+//! holds the workers' answers in the `AnswerGate` and lets them go: no clock.
+//!
+//! Closed: the sentence is said and the saved file is byte for byte what it was. Open: the edit
+//! is taken, on the solved pose, against hand figures. Figures: "updating..." while closed, the
+//! solved figure after, with no pick between.
+use super::*;
+use crate::answer_gate::{Answer, AnswerGate};
+use crate::dimensions::{lookup, Pick};
+use crate::edit_gate::{CHECKING, UPDATING};
+use crate::features::SketchCommand;
+use crate::fields::{Field, FieldExit};
+use crate::part_sketch::Action;
+use crate::sketch_copies::CopyTool;
+use makepad_widgets::*;
+use solid_engine::{Constraint, Curve, Outline, Segment, P2};
+use solid_model::{Document, ItemId, SketchDatum};
+use solid_viewport::{Snap, SolidViewportWidgetRefExt, ViewportAction};
+
+const GUIDE: &str = include_str!("../../../docs/notes/2026-12-14/areawait1-handback-evidence/guide.solid.unchecked");
+const SKETCH: ItemId = 6;
+const EXTRUDE: ItemId = 7;
+const HOLES: ItemId = 3;
+/// Sketch 3's own: the rectangle's bottom line and right side, its corner points, the converted
+/// front and rear edges, the reference Length 2 on the front edge, Length 1 and the centreline.
+const BOTTOM: u32 = 1;
+const RIGHT: u32 = 2;
+const CORNER: u32 = 2;
+const TOP_LEFT: u32 = 4;
+const FRONT: u32 = 5;
+const REAR: u32 = 6;
+const CENTRELINE: u32 = 7;
+const REFERENCE: u32 = 7;
+const LENGTH_1: u32 = 6;
+const RECTANGLE: u64 = 3;
+const REACH: f64 = 1.;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum When {
+    /// Opened, the sketch's answer for the part as it now is outstanding.
+    Opened,
+    /// The part changed upstream with the sketch's answer for the old part in, Edit Sketch
+    /// opened at once: the pose held is solved against the part as it was.
+    Upstream,
+    /// The answer arrived with a solved pose.
+    Solved,
+    /// The answer arrived with a failure: the edge the sketch follows is gone.
+    Failed,
+    /// After the answer, an edit of the sketch alone, with its own answer outstanding.
+    SketchAlone,
+}
+use When::*;
+const WHENS: [When; 5] = [Opened, Upstream, Solved, Failed, SketchAlone];
+
+impl When {
+    fn closed(self) -> bool { matches!(self, Opened | Upstream) }
+}
+
+/// The free geometry added to the reviewers' part, so that every relation has something to hold.
+#[derive(Clone, Copy)]
+struct Free {
+    line: u32,
+    start: u32,
+    circle: u32,
+    centre: u32,
+    /// A diameter from the circle's centre across the centreline (110 mm), for Measure as.
+    across: u32,
+}
+
+fn part(when: When) -> (Document, Free) {
+    let mut d = Document::from_json(GUIDE).unwrap();
+    let curves = |d: &Document| d.sketch_geometry(SKETCH).unwrap().curves;
+    let line = d.sketch_add_path(SKETCH, [20., 30.], &[Segment::Line { to: [40., 34.] }], &[]).unwrap()[0];
+    let Some(Curve::Line { a: start, .. }) = lookup(&curves(&d), line) else { unreachable!() };
+    // A line across it at x = 30, for Trim.
+    d.sketch_add_path(SKETCH, [30., 25.], &[Segment::Line { to: [30., 40.] }], &[]).unwrap();
+    let known: Vec<u32> = curves(&d).iter().map(|c| c.0).collect();
+    d.sketch_add(SKETCH, Outline::Circle { center: [40., -35.], radius: 4. }).unwrap();
+    let (circle, centre) = curves(&d).iter().find_map(|&(k, c)| match c {
+        Curve::Circle { center, .. } if !known.contains(&k) => Some((k, center)),
+        _ => None,
+    }).unwrap();
+    let across = d.sketch_constrain_dimension(SKETCH, Constraint::DiameterToLine(centre, CENTRELINE, 110.), None).unwrap();
+    match when {
+        // The part as the file has it (the front edge 45 long); it moves after the first answer.
+        Upstream => d.sketch_move_point(HOLES, 1, [0., -20.]).unwrap(),
+        // Extrude 1 a cylinder: the block's front edge the sketch follows is gone.
+        Failed => {
+            assert!(d.sketch_remove(1, 1));
+            d.sketch_add(1, Outline::Circle { center: [0., 0.], radius: 60. }).unwrap();
+        }
+        _ => {}
+    }
+    (Document::from_json(&d.to_json()).unwrap(), Free { line, start, circle, centre, across })
+}
+
+fn hold_nested(app: &mut App) {
+    app.s.gate_hold_all();
+    app.s.gate_release(Answer::Display);
+    app.s.gate_release(Answer::History);
+}
+
+fn release_all(app: &mut App, cx: &mut Cx) {
+    for answer in crate::answer_gate::ANSWERS { app.s.gate_release(answer); }
+    crate::refresh::tests::round(app, cx);
+}
+
+/// A window in the state, with Sketch 3 in Edit Sketch.
+fn reach(when: When) -> (Cx, App, Free) {
+    let (doc, free) = part(when);
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = doc;
+    app.s.worker = Some(display_worker());
+    app.s.gate = Some(AnswerGate::holding_all());
+    hold_nested(&mut app);
+    app.document_changed(&mut cx);
+    if when != Opened { release_all(&mut app, &mut cx); }
+    if when == Upstream {
+        app.pick(&mut cx, Some(SKETCH), false);
+        hold_nested(&mut app);
+        app.s.doc.sketch_move_point(HOLES, 1, [0., 0.]).unwrap();
+        app.document_changed(&mut cx);
+    }
+    app.pick(&mut cx, Some(SKETCH), false);
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+    assert_eq!(app.s.editor.as_ref().map(|e| e.id), Some(SKETCH), "{when:?}");
+    if !when.closed() { release_all(&mut app, &mut cx); }
+    if when == Upstream {
+        // The pose held is the one solved against the part as it was: the class of N-331.
+        assert!(app.s.display_pose(SKETCH).is_some(), "Upstream holds the old pose");
+    }
+    if when == Failed {
+        assert!(app.s.failures.contains_key(&SKETCH), "Failed: no failure for the sketch");
+    }
+    if when == SketchAlone {
+        hold_nested(&mut app);
+        set_picks(&mut app, vec![Pick::Label(LENGTH_1)]);
+        let said = FieldExit::Return("10".into()).finish_displayed(&mut app.s, SKETCH, Field::Dimension(LENGTH_1), "12");
+        assert!(said.as_deref().is_some_and(|s| s.starts_with("Length 1 = 10 mm")), "{said:?}");
+        app.document_changed(&mut cx);
+        assert!(app.s.nested_builds.pending.contains(&SKETCH), "SketchAlone: its own answer is outstanding");
+        set_picks(&mut app, vec![]);
+    }
+    assert_eq!(app.s.unchecked_editor().is_some(), when.closed(), "{when:?}: the gate");
+    (cx, app, free)
+}
+
+fn set_picks(app: &mut App, picks: Vec<Pick>) {
+    let e = app.s.editor.as_mut().unwrap();
+    e.picked = picks;
+    e.source_picks.clear();
+}
+
+fn sketch_command(app: &mut App, cx: &mut Cx, command: SketchCommand) {
+    app.command(cx, Command::Sketch(command));
+}
+
+fn viewport(app: &mut App, cx: &mut Cx, action: ViewportAction) {
+    let view = app.ui.solid_viewport(cx, ids!(viewport));
+    let actions = cx.capture_actions(|cx| cx.widget_action(view.widget_uid(), action));
+    app.handle_actions(cx, &actions);
+}
+
+fn click(app: &mut App, cx: &mut Cx, at: P2) {
+    viewport(app, cx, ViewportAction::SketchHover { point: at, snap: Snap::Free, reach: REACH });
+    viewport(app, cx, ViewportAction::SketchClick { point: at, raw: at, reach: REACH, snap: Snap::Free, additive: false, double: false });
+}
+
+fn size(app: &mut App, cx: &mut Cx, text: &str) {
+    app.ui.text_input(cx, ids!(sketch_size)).set_text(cx, text);
+}
+
+/// 4 pixels to the millimetre, the sketch's origin at pixel (400, 400), up on the screen is +v.
+struct Projection;
+impl dimensions::Projects for Projection {
+    fn project(&self, p: [f64; 2]) -> Option<[f64; 2]> { Some([400. + p[0] * 4., 400. - p[1] * 4.]) }
+    fn hit(&self, at: [f64; 2]) -> Option<([f64; 2], f64)> { Some(([(at[0] - 400.) / 4., (400. - at[1]) / 4.], 2.)) }
+}
+
+/// Empty places of the sketch, clear of its curves and of the part's edges' projections.
+const P1: P2 = [60., -50.];
+const P2_: P2 = [75., -60.];
+const P3: P2 = [70., -66.];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum FieldRow { Point, Dimension, Outline, AxisMeasure, RoundMeasure }
+
+#[derive(Clone, Copy, Debug)]
+enum Row {
+    Relation(dimensions::Command),
+    Fillet,
+    Copy(CopyTool),
+    ApplyPattern(CopyTool),
+    Part(Action),
+    Click(SketchTool),
+    Drag,
+    TypedSize,
+    Picks,
+    Delete,
+    Field(FieldRow),
+}
+
+const RELATIONS: [dimensions::Command; 10] = {
+    use dimensions::Command::*;
+    [Horizontal, Vertical, Parallel, Perpendicular, Tangent, Equal, Coincident, Fix, Dimension, Midpoint]
+};
+const COPIES: [CopyTool; 4] = [CopyTool::Mirror, CopyTool::Row, CopyTool::Ring, CopyTool::Offset];
+const ACTIONS: [Action; 3] = [Action::Convert, Action::Replace, Action::Release];
+const TOOLS: [SketchTool; 11] = [
+    SketchTool::Line, SketchTool::Rectangle, SketchTool::Circle, SketchTool::Centreline, SketchTool::Slot,
+    SketchTool::Path, SketchTool::Pick, SketchTool::Dimension, SketchTool::CentreRectangle, SketchTool::Trim,
+    SketchTool::Point,
+];
+const FIELD_ROWS: [FieldRow; 5] = [FieldRow::Point, FieldRow::Dimension, FieldRow::Outline, FieldRow::AxisMeasure, FieldRow::RoundMeasure];
+
+/// An editor to ask the gate's judgement of an input that needs none of its state.
+fn probe() -> crate::features::Editor {
+    let mut s = State::default();
+    s.new_sketch(solid_engine::Plane::Xy);
+    s.editor.take().unwrap()
+}
+
+/// The rows, generated from the lists; a drawing tool's row is there when the gate calls its
+/// click an edit (Select's click is a pick).
+fn rows() -> Vec<Row> {
+    let probe = probe();
+    RELATIONS.map(Row::Relation).into_iter()
+        .chain([Row::Fillet])
+        .chain(COPIES.map(Row::Copy))
+        .chain(COPIES.map(Row::ApplyPattern))
+        .chain(ACTIONS.map(Row::Part))
+        .chain(TOOLS.into_iter().filter(|t| edit_gate::Input::Click(*t).edits(&probe)).map(Row::Click))
+        .chain([Row::Drag, Row::TypedSize, Row::Picks, Row::Delete])
+        .chain(FIELD_ROWS.map(Row::Field))
+        .collect()
+}
+
+/// What an open cell's input leaves in the document: a change, or (for the inputs that only
+/// open a form or answer for themselves on this part) nothing, but not the gate's sentence.
+fn changes(when: When, row: Row) -> bool {
+    // Row and Ring open their forms; Apply for Mirror and Offset has no form; Apply Ring waits
+    // for its centre to be picked; the part has no dimension to a round edge for Measure to.
+    // On the cylinder of Failed there is no straight edge to replace the rear line with.
+    !matches!(row, Row::Copy(CopyTool::Row | CopyTool::Ring) | Row::ApplyPattern(CopyTool::Mirror | CopyTool::Offset | CopyTool::Ring)
+        | Row::Field(FieldRow::RoundMeasure))
+        && !matches!((when, row), (Failed, Row::Part(Action::Replace)))
+}
+
+/// A support edge of the part not yet in the sketch: a straight one where there is one.
+fn unconverted_edge(app: &App) -> solid_engine::ProjectedEdge {
+    let names = &app.s.doc.item(SKETCH).unwrap().pick_names;
+    let support = &app.s.part_sketches[&SKETCH];
+    let free = |e: &&solid_engine::ProjectedEdge| e.unique && e.curve.is_some() && !names.iter().flatten().any(|n| *n == e.name);
+    support.edges.iter().filter(free).find(|e| matches!(e.curve, Some(solid_engine::ProjectedCurve::Line { .. })))
+        .or_else(|| support.edges.iter().find(free)).cloned()
+        .expect("an unconverted support edge")
+}
+
+/// The input, through the window's own door.
+fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
+    let edges = app.s.part_sketches.get(&SKETCH).is_some_and(|s| !s.edges.is_empty());
+    match row {
+        Row::Relation(command) => {
+            use dimensions::Command::*;
+            let picks = match command {
+                Horizontal | Vertical => vec![Pick::Curve(free.line)],
+                Fix => vec![Pick::Point(free.start)],
+                Parallel => vec![Pick::Curve(free.line), Pick::Curve(BOTTOM)],
+                Perpendicular => vec![Pick::Curve(free.line), Pick::Curve(BOTTOM)],
+                Tangent => vec![Pick::Curve(free.line), Pick::Curve(free.circle)],
+                Equal => vec![Pick::Curve(free.line), Pick::Curve(RIGHT)],
+                Coincident => vec![Pick::Point(free.start), Pick::Point(free.centre)],
+                Midpoint => vec![Pick::Point(free.centre), Pick::Curve(free.line)],
+                // The reviewers' distance from Point 2 to the vertical axis: 22.5, not 5.
+                Dimension => vec![Pick::Point(CORNER), Pick::Datum(SketchDatum::VerticalAxis)],
+            };
+            set_picks(app, picks);
+            sketch_command(app, cx, SketchCommand::Constrain(command));
+        }
+        Row::Fillet => {
+            set_picks(app, vec![Pick::Point(TOP_LEFT)]);
+            size(app, cx, "2");
+            sketch_command(app, cx, SketchCommand::Fillet);
+        }
+        Row::Copy(tool) => {
+            set_picks(app, if tool == CopyTool::Mirror { vec![Pick::Curve(free.line), Pick::Curve(CENTRELINE)] } else { vec![Pick::Curve(free.line)] });
+            if tool == CopyTool::Offset { size(app, cx, "3"); }
+            sketch_command(app, cx, SketchCommand::Copy(tool));
+        }
+        Row::ApplyPattern(tool) => {
+            set_picks(app, vec![Pick::Curve(free.line)]);
+            if matches!(tool, CopyTool::Row | CopyTool::Ring) { sketch_command(app, cx, SketchCommand::Copy(tool)); }
+            sketch_command(app, cx, SketchCommand::ApplyPattern(tool));
+        }
+        Row::Part(action) => {
+            match action {
+                Action::Release => set_picks(app, vec![Pick::Curve(FRONT)]),
+                Action::Replace => set_picks(app, vec![Pick::Curve(REAR)]),
+                Action::Convert => set_picks(app, vec![]),
+            }
+            if edges && !matches!(action, Action::Release) {
+                let edge = unconverted_edge(app);
+                app.s.editor.as_mut().unwrap().source_picks = vec![edge];
+            }
+            sketch_command(app, cx, SketchCommand::Part(action));
+        }
+        Row::Click(SketchTool::Dimension) => {
+            // The reviewers' diameter from Point 2 across the centreline: 75, not 20.
+            sketch_command(app, cx, SketchCommand::Tool(SketchTool::Dimension));
+            set_picks(app, vec![Pick::Point(CORNER), Pick::Curve(CENTRELINE)]);
+            let at = dimensions::Projects::project(&Projection, [-40., -30.]).unwrap();
+            app.sketch_pick(cx, at, None, false, false, &Projection);
+        }
+        Row::Click(SketchTool::Trim) => {
+            sketch_command(app, cx, SketchCommand::Tool(SketchTool::Trim));
+            click(app, cx, [36., 33.2]);
+        }
+        Row::Click(tool) => {
+            sketch_command(app, cx, SketchCommand::Tool(tool));
+            let clicks: &[P2] = match tool {
+                SketchTool::Point => &[P1],
+                SketchTool::Slot => &[P1, P2_, P3],
+                // A path closed on its first corner.
+                SketchTool::Path => &[P1, P2_, P3, P1],
+                _ => &[P1, P2_],
+            };
+            for &at in clicks { click(app, cx, at); }
+            if tool == SketchTool::Line && app.s.unchecked_editor().is_none() {
+                app.sketch_key(cx, KeyCode::Escape, false);
+            }
+        }
+        Row::Drag => {
+            let g = app.s.display_geometry(SKETCH).unwrap();
+            let sk = features::sketch(&app.s.doc, SKETCH).unwrap();
+            let index = g.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).position(|(id, _)| *id == free.start).unwrap();
+            viewport(app, cx, ViewportAction::SketchDragBegin { index });
+            viewport(app, cx, ViewportAction::SketchDrag { point: [25., 40.], snap: Snap::Free, reach: REACH });
+            viewport(app, cx, ViewportAction::SketchDragEnd);
+        }
+        Row::TypedSize => {
+            // A line begun, then its length typed and taken: the typed size's own door, so a
+            // closed gate is opened for the first click alone.
+            sketch_command(app, cx, SketchCommand::Tool(SketchTool::Line));
+            let closed = app.s.nested_builds.unchecked.remove(&SKETCH);
+            click(app, cx, P1);
+            if closed { app.s.nested_builds.unchecked.insert(SKETCH); }
+            assert!(app.s.editor.as_ref().unwrap().drawing.in_progress(), "the line is begun");
+            size(app, cx, "10");
+            app.sketch_key(cx, KeyCode::ReturnKey, false);
+            if app.s.unchecked_editor().is_none() { app.sketch_key(cx, KeyCode::Escape, false); }
+        }
+        Row::Picks => {
+            // A relation's picks taken: the command started, its line picked, Return.
+            let closed = app.s.nested_builds.unchecked.remove(&SKETCH);
+            set_picks(app, vec![]);
+            sketch_command(app, cx, SketchCommand::Constrain(dimensions::Command::Horizontal));
+            if closed { app.s.nested_builds.unchecked.insert(SKETCH); }
+            assert!(app.s.editor.as_ref().unwrap().pick_session.is_some(), "Horizontal gathers its picks");
+            app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(free.line)];
+            app.apply_sketch_picks(cx);
+        }
+        Row::Delete => {
+            set_picks(app, vec![Pick::Curve(free.line)]);
+            app.command(cx, Command::Delete);
+        }
+        Row::Field(field) => {
+            let g = app.s.display_geometry(SKETCH).unwrap();
+            let (picks, field, shown, text) = match field {
+                FieldRow::Point => (vec![Pick::Point(free.start)], Field::Point(free.start, 0),
+                    crate::fields::field_number(lookup(&g.points, free.start).unwrap()[0]), "33"),
+                FieldRow::Dimension => (vec![Pick::Label(LENGTH_1)], Field::Dimension(LENGTH_1),
+                    crate::fields::field_number(dimensions::value(lookup(&g.constraints, LENGTH_1).unwrap()).unwrap()), "11"),
+                FieldRow::Outline => (vec![Pick::Curve(BOTTOM)], Field::Outline(RECTANGLE, 2),
+                    app.s.sketch_panel(SKETCH).fields.iter().find(|f| f.0 == "Width").map_or(String::new(), |f| f.1.clone()), "50"),
+                FieldRow::AxisMeasure => (vec![Pick::Label(free.across)], Field::AxisMeasure(free.across), "Diameter".into(), "Radius"),
+                FieldRow::RoundMeasure => (vec![Pick::Label(free.across)], Field::RoundMeasure(free.across), String::new(), "Farthest"),
+            };
+            set_picks(app, picks);
+            if let Some(words) = FieldExit::Return(text.into()).finish_displayed(&mut app.s, SKETCH, field, &shown) {
+                app.field_answer(cx, &words);
+            }
+            app.document_changed(cx);
+        }
+    }
+}
+
+/// The figure an input took, for the three edits the reviewers measured; None for the others.
+/// Release Reference: Sketch 3 finished and Extrude 3 built, its volume.
+fn figure(app: &mut App, cx: &mut Cx, before: &Document, row: Row) -> Option<f64> {
+    let added = || {
+        let old = &features::sketch(before, SKETCH).unwrap().constraints;
+        features::sketch(&app.s.doc, SKETCH).unwrap().constraints.iter()
+            .filter(|(k, _)| !old.iter().any(|o| o.0 == *k)).find_map(|(_, c)| dimensions::value(*c))
+    };
+    match row {
+        Row::Relation(dimensions::Command::Dimension) | Row::Click(SketchTool::Dimension) => added(),
+        Row::Part(Action::Release) => {
+            let sk = features::sketch(&app.s.doc, SKETCH).unwrap();
+            if sk.is_part_curve(FRONT) { return None; }
+            assert!(app.command(cx, Command::Sketch(SketchCommand::Finish)));
+            release_all(app, cx);
+            app.s.bodies.get(&EXTRUDE).filter(|b| b.current).map(|b| b.mesh.volume)
+        }
+        _ => None,
+    }
+}
+
+/// The hand figures. Point 2 of the solved pose is at (22.5, -6): the 45 mm rectangle grows to
+/// 100 about its middle, -77.5 to 22.5. Across the centreline at x = -15: 2 x (22.5 + 15) = 75.
+/// Released, the front edge keeps 100 mm: 100 x 12 x 3 = 3600, or 100 x 10 x 3 = 3000 after
+/// Length 1 is made 10 (SketchAlone); the free circle of radius 4 is extruded too, 16 pi x 3.
+fn hand(when: When, row: Row) -> Option<f64> {
+    let disc = std::f64::consts::PI * 4. * 4. * 3.;
+    match (when, row) {
+        (Solved | SketchAlone, Row::Relation(dimensions::Command::Dimension)) => Some(22.5),
+        (Solved | SketchAlone, Row::Click(SketchTool::Dimension)) => Some(75.),
+        (Solved, Row::Part(Action::Release)) => Some(100. * 12. * 3. + disc),
+        (SketchAlone, Row::Part(Action::Release)) => Some(100. * 10. * 3. + disc),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is() {
+    let rows = rows();
+    let mut faults = Vec::new();
+    let mut cells = 0;
+    for when in WHENS {
+        for &row in &rows {
+            cells += 1;
+            let (mut cx, mut app, free) = reach(when);
+            let before = app.s.doc.to_json();
+            let snapshot = Document::from_json(&before).unwrap();
+            let undo = app.s.doc.can_undo();
+            edit_gate::REFUSED_WITH.with(|r| r.borrow_mut().take());
+            drive(&mut app, &mut cx, free, row);
+            let kept = edit_gate::REFUSED_WITH.with(|r| r.borrow_mut().take()).is_some_and(|(picks, tool, drawing)| {
+                let e = app.s.editor.as_ref().unwrap();
+                e.picked == picks && e.drawing.tool == tool && e.drawing.in_progress() == drawing
+            });
+            let said = app.status_text();
+            let after = app.s.doc.to_json();
+            if when.closed() {
+                if said != CHECKING || after != before || app.s.doc.can_undo() != undo || !kept {
+                    let took = (after != before).then(|| figure(&mut app, &mut cx, &snapshot, row)).flatten();
+                    faults.push(format!("{when:?} {row:?}: said {said:?}, file {}, took {took:?}, picks and tool kept {kept}",
+                        if after == before { "unchanged" } else { "CHANGED" }));
+                }
+            } else {
+                let took = figure(&mut app, &mut cx, &snapshot, row);
+                let refused = said == CHECKING;
+                let changed = after != before;
+                let wrong = match (hand(when, row), took) {
+                    (Some(h), Some(t)) => (h - t).abs() > 1e-6 * h.max(1.),
+                    (Some(_), None) => true,
+                    _ => false,
+                };
+                if refused || changes(when, row) && !changed || wrong {
+                    faults.push(format!("{when:?} {row:?}: said {said:?}, file {}, took {took:?} for {:?}",
+                        if changed { "changed" } else { "unchanged" }, hand(when, row)));
+                }
+            }
+            app.s.gate = None;
+        }
+    }
+    eprintln!("edit gate table: {cells} cells, {} faults", faults.len());
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
+
+/// What is picked, and the figures it shows: Properties' picked words and fields at the window,
+/// the reference row, the bar's words, the drawing's label.
+#[derive(Clone, Copy, Debug)]
+enum Shown { Line, Point, Reference }
+const SHOWN: [Shown; 3] = [Shown::Line, Shown::Point, Shown::Reference];
+
+fn window_rows(app: &App, cx: &Cx) -> Vec<String> {
+    let view = app.ui.view(cx, ids!(constraint_rows));
+    let Some(view) = view.borrow() else { return Vec::new() };
+    view.children.iter().map(|(_, w)| w.text()).collect()
+}
+
+fn field_text(app: &App, name: &str) -> Option<String> {
+    let panel = app.s.sketch_panel(SKETCH);
+    let _ = panel;
+    app.s.shown_fields.iter().find(|(_, f, _)| match (name, f) {
+        ("X", Field::Point(_, 0)) | ("Y", Field::Point(_, 1)) | ("Width", Field::Outline(_, 2)) => true,
+        _ => false,
+    }).map(|(_, _, text)| text.clone())
+}
+
+fn number(text: &str) -> Option<f64> { text.trim().parse().ok() }
+
+#[test]
+fn no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick() {
+    let mut faults = Vec::new();
+    let mut cells = 0;
+    for when in [Opened, Upstream] {
+        for shown in SHOWN {
+            let (mut cx, mut app, _) = reach(when);
+            match shown {
+                Shown::Line => { let words = app.s.select_sketch(Some(Pick::Curve(BOTTOM)), false); app.complete_sketch_pick(&mut cx, words, true); }
+                Shown::Point => { let words = app.s.select_sketch(Some(Pick::Point(CORNER)), false); app.complete_sketch_pick(&mut cx, words, true); }
+                Shown::Reference => app.pick_label(&mut cx, u64::from(REFERENCE), false, None),
+            }
+            app.refresh_edited_sketch(&mut cx);
+            for open in [false, true] {
+                cells += 1;
+                if open { release_all(&mut app, &mut cx); }
+                let picked = app.ui.label(&cx, ids!(sketch_picks)).text();
+                let rows = window_rows(&app, &cx);
+                let reference_row = rows.iter().find(|r| r.starts_with("Length 2 =")).cloned().unwrap_or_default();
+                let bar = app.status_text();
+                let label = edit_gate::tests_drawn_label(u64::from(REFERENCE)).unwrap_or_default();
+                let mut wrong = Vec::new();
+                if !open {
+                    if reference_row != format!("Length 2 = {UPDATING} (reference)") { wrong.push(format!("row {reference_row:?}")); }
+                    if label != format!("({UPDATING})") { wrong.push(format!("label {label:?}")); }
+                    match shown {
+                        Shown::Line => {
+                            if picked != format!("Line 1, {UPDATING}") { wrong.push(format!("picked {picked:?}")); }
+                            if let Some(w) = field_text(&app, "Width") { wrong.push(format!("Width {w}")); }
+                        }
+                        Shown::Point => {
+                            if picked != format!("Point 2 at {UPDATING}") { wrong.push(format!("picked {picked:?}")); }
+                            if let Some(x) = field_text(&app, "X") { wrong.push(format!("X {x}")); }
+                        }
+                        Shown::Reference => {
+                            if bar != format!("Length 2 = {UPDATING} (reference)") { wrong.push(format!("bar {bar:?}")); }
+                        }
+                    }
+                } else {
+                    if reference_row != "Length 2 = 100 mm (reference)" { wrong.push(format!("row {reference_row:?}")); }
+                    if label != "(100)" { wrong.push(format!("label {label:?}")); }
+                    match shown {
+                        Shown::Line => {
+                            if picked != "Line 1, 100 mm" { wrong.push(format!("picked {picked:?}")); }
+                            if field_text(&app, "Width").as_deref().and_then(number) != Some(100.) { wrong.push(format!("Width {:?}", field_text(&app, "Width"))); }
+                        }
+                        Shown::Point => {
+                            if picked != "Point 2 at (22.5, -6)" { wrong.push(format!("picked {picked:?}")); }
+                            if field_text(&app, "X").as_deref().and_then(number).is_none_or(|x| (x - 22.5).abs() > 1e-6) {
+                                wrong.push(format!("X {:?}", field_text(&app, "X")));
+                            }
+                        }
+                        Shown::Reference => {
+                            if bar != "Length 2 = 100 mm (reference)" { wrong.push(format!("bar {bar:?}")); }
+                        }
+                    }
+                }
+                if !wrong.is_empty() {
+                    faults.push(format!("{when:?} {shown:?} {}: {}", if open { "after" } else { "while checking" }, wrong.join(", ")));
+                }
+            }
+            app.s.gate = None;
+        }
+    }
+    eprintln!("edit gate figures: {cells} cells, {} faults", faults.len());
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
+
+/// The lists the table is generated from are the code's own: every variant of each has its
+/// place, and every input the gate does not call an edit is named with its reason.
+#[test]
+fn the_table_holds_every_input() {
+    fn variants(source: &str, opening: &str) -> Vec<String> {
+        let body = &source[source.find(opening).unwrap_or_else(|| panic!("no {opening}")) + opening.len()..];
+        let body = &body[..body.find("\n}").unwrap()];
+        body.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("//") && !l.starts_with('#'))
+            .map(|l| l.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap().to_owned()).collect()
+    }
+    let names = |list: &[String]| { let mut v = list.to_vec(); v.sort(); v };
+    let listed = |items: Vec<String>| { let mut v = items; v.sort(); v };
+    assert_eq!(names(&variants(include_str!("../dimensions.rs"), "pub enum Command {")),
+        listed(RELATIONS.iter().map(|c| format!("{c:?}")).collect()), "a relation has no row");
+    assert_eq!(names(&variants(include_str!("../sketch_copies.rs"), "pub enum CopyTool {")),
+        listed(COPIES.iter().map(|c| format!("{c:?}")).collect()), "a copy has no row");
+    assert_eq!(names(&variants(include_str!("../part_sketch.rs"), "pub enum Action {")),
+        listed(ACTIONS.iter().map(|c| format!("{c:?}")).collect()), "a part action has no row");
+    assert_eq!(names(&variants(include_str!("../sketch_tools.rs"), "pub enum SketchTool {")),
+        listed(TOOLS.iter().map(|c| format!("{c:?}")).collect()), "a drawing tool has no row");
+    // The sketch commands: an edit has its rows above; the others are not edits of the sketch.
+    let commands = [
+        ("New", "a new sketch"), ("Edit", "opens the editor"), ("Finish", "closes it"),
+        ("Tool", "a change of tool"), ("Arc", "a change of tool"), ("Feature", "a feature from the sketch"),
+        ("Sections", "a feature from sketches"),
+        ("Constrain", "rows Relation"), ("Fillet", "row Fillet"), ("Copy", "rows Copy"),
+        ("ApplyPattern", "rows ApplyPattern"), ("Part", "rows Part"),
+    ];
+    assert_eq!(names(&variants(include_str!("../features.rs"), "pub enum SketchCommand {")),
+        listed(commands.iter().map(|c| c.0.to_owned()).collect()), "a sketch command has no place");
+    // The gate's inputs: each has its rows.
+    let inputs = ["Command", "Click", "Drag", "TypedSize", "Picks", "Delete", "Field"];
+    assert_eq!(names(&variants(include_str!("../edit_gate.rs"), "pub(crate) enum Input {")),
+        listed(inputs.iter().map(|c| (*c).to_owned()).collect()), "an input of the gate has no rows");
+    // The fields: those the gate calls edits have rows.
+    let probe = probe();
+    let fields = [("Outline", true), ("Point", true), ("Dimension", true), ("AxisMeasure", true), ("RoundMeasure", true),
+        ("Name", false), ("PartName", false), ("Driving", false), ("Size", false), ("Position", false), ("Rotation", false),
+        ("Density", false), ("ExtrusionEnd", false)];
+    assert_eq!(names(&variants(include_str!("../fields.rs"), "pub(crate) enum Field {")),
+        listed(fields.iter().map(|c| c.0.to_owned()).collect()), "a field has no place");
+    let sample = |name: &str| match name {
+        "Outline" => Field::Outline(1, 0), "Point" => Field::Point(1, 0), "Dimension" => Field::Dimension(1),
+        "AxisMeasure" => Field::AxisMeasure(1), "RoundMeasure" => Field::RoundMeasure(1), "Name" => Field::Name,
+        "PartName" => Field::PartName, "Size" => Field::Size(0), "Position" => Field::Position(0),
+        "Rotation" => Field::Rotation(0), "Density" => Field::Density, "ExtrusionEnd" => Field::ExtrusionEnd,
+        _ => Field::Driving(1, crate::feature_dimensions::Driver::Constraint(1)),
+    };
+    for (name, edits) in fields {
+        assert_eq!(edit_gate::Input::Field(sample(name)).edits(&probe), edits, "{name}");
+        if edits {
+            assert!(FIELD_ROWS.iter().any(|r| format!("{r:?}") == name), "{name} has no row");
+        }
+    }
+    eprintln!("edit gate rows: {}", rows().len());
+}

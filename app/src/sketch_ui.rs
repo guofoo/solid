@@ -275,7 +275,9 @@ impl App {
                 self.committed_sketches.push(SceneSketch{id:e.id,matrix:world,look:SketchLook::Preview,lines:Arc::new(lines),
                     points:Default::default(),fill_indices:Default::default(),fill_positions:Default::default()});
             }
-            viewport.set_sketch_labels(cx, display.labels, display.relation_rows);
+            let mut labels = display.labels;
+            self.s.mask_unchecked_labels(id, &mut labels);
+            viewport.set_sketch_labels(cx, labels, display.relation_rows);
         } else {
             self.sketch_fill = Default::default();
             self.refresh_measure_overlay(cx);
@@ -639,6 +641,13 @@ impl App {
     /// A worker publishes its own receipt after the input hold.
     fn apply_drawing_effect(&mut self, cx: &mut Cx, effect: Effect) -> String {
         let mut omissions = String::new();
+        // Every drawing's commit passes here too: the editor's gate (N-323).
+        let input = match &effect {
+            Effect::Delete => Some(edit_gate::Input::Delete),
+            Effect::Preview | Effect::Say(_) | Effect::Pick(..) => None,
+            _ => self.s.editor.as_ref().map(|e| edit_gate::Input::Click(e.drawing.tool)),
+        };
+        if input.is_some_and(|input| self.refuse_unchecked_edit(cx, input)) { return omissions; }
         self.s.begin_interaction(Interaction::Canvas);
         // Delete while Trim or Tangent is armed ends it, and says so: the next click selects,
         // it does not cut or pick for the relation, and what the command had picked is not
@@ -804,6 +813,7 @@ impl App {
     /// (N-157, ruling 3): the size it reads is made, and text it cannot read makes nothing and
     /// says why.
     pub(super) fn size_returned(&mut self, cx: &mut Cx, text: &str, alt: bool) {
+        if self.refuse_unchecked_edit(cx, edit_gate::Input::TypedSize) { return; }
         let Some(e) = &mut self.s.editor else { return };
         let free = alt || e.drawing.pointer_free();
         self.s.prepare_typed_join(Some(text), free);

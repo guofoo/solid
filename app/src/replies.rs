@@ -142,6 +142,7 @@ impl App {
         let edge_worker_stopped = self.take_edge_hole(cx);
         self.take_feature_replies(cx);
         if self.hold_input(deferred_input::After::Replies) { return; }
+        let unchecked = self.s.unchecked_editor();
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut build_errors = Vec::new();
         let mut checked = Vec::new();
@@ -241,6 +242,8 @@ impl App {
             }
         }
         let _ = checked;
+        // N-323, law 4: the editor's sketch has its answer for the part as it now is.
+        if unchecked.is_some() && self.s.unchecked_editor().is_none() { self.edit_gate_opened(cx); }
         self.publish_notices(cx, failures, revolve_notices, changed);
         if changed { self.refresh_selected_hole_count(cx); }
         #[cfg(all(test, feature = "testtime"))]

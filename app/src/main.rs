@@ -75,6 +75,7 @@ mod state;
 mod fields;
 mod panel_text;
 mod dimension_edit;
+mod edit_gate;
 mod deferred_input;
 mod refresh;
 mod health;

@@ -66,12 +66,15 @@ impl State {
         }
         for (&id, support) in &history.sketch_supports {
             self.accept_sketch_projection(id, support);
+            // The recovered support is of this revision of the document (N-323).
+            self.nested_builds.unchecked.remove(&id);
         }
         for (&id, row) in &history.rows {
             // A raw nested request may still be in flight. The recovered result is final for this row.
             if self.nested_builds.pending.contains(&id) {
                 self.nested_builds.finish(id);
             }
+            self.nested_builds.unchecked.remove(&id);
             if let Some(mesh) = &row.mesh {
                 if id != root {
                     self.cache_measure(id, mesh);

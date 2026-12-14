@@ -327,6 +327,11 @@ impl FieldExit {
         if matches!(&self, Self::Blur(text) if text == shown) {
             return None;
         }
+        // The editor's gate for every field (N-323): nothing is taken, the field shows again
+        // what it showed.
+        if !matches!(self, Self::Escape) {
+            if let Some(words) = state.edit_refusal(crate::edit_gate::Input::Field(field)) { return Some(words.into()); }
+        }
         if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_) | Field::RoundMeasure(_)) {
             if let Some(pose) = state.display_pose(id) {
                 return state
