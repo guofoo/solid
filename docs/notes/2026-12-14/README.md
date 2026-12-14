@@ -257,3 +257,12 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **What v0.34.5 still waits for:** review BH of `editwait1`; `loftnames1`'s second
   round and its second read; then a by-hand session on the frozen build and the release
   check alone. A piece not clean by then is cut to v0.34.6 and listed (rule 1).
+
+## State at 09:13 by the clock: `chainsay1` measured (N-339) and in its second stage
+
+- `chainsay1-stage1-handback-opus.md` with `chainsay1-stage1-evidence/`: the part the
+  by-hand session saw is right by the rule (7 edges, 141.115 mm, 17344.726 by hand); the
+  fault is that nothing says the run before Return.
+- `chainsay1-stage2-message.md`: six laws, to the same Opus engineer.
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1` (Codex);
+  `loftnames1` round 2, `chainsay1` stage 2 (Opus).
