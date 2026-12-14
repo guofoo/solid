@@ -1,0 +1,50 @@
+== box, Chamfer 1 two edges (two runs: front/top and the front-right vertical)
+  input: row 1 exact=true volume=24000.000 display edges=12
+  pick (0.00, 5.00, 20.00) -> #1 Box 1 edge (front / top) | 60.000 mm | middle (0.00, 5.00, 20.00) (off by 0.0000)
+  pick (30.00, 0.00, 20.00) -> #0 Box 1 edge (front / right) | 10.000 mm | middle (30.00, 0.00, 20.00) (off by 0.0000)
+  (i) before: panel "Picked: 2 edges, 70 mm in all"
+  (iii) tangent_run: 2 edges, 70 mm
+       #0 Box 1 edge (front / right) | 10.000 mm | middle (30.00, 0.00, 20.00)
+       #1 Box 1 edge (front / top) | 60.000 mm | middle (0.00, 5.00, 20.00)
+       joints (angle between tangents, 0 = tangent): #0-#1 90.00 deg, #1-#0 90.00 deg
+       reached tangent from the picks: 2 of 2; not reached: []
+  build: exact=true volume=23965.333 (removed 34.667)
+  (iv) finish_runs: Some(FinishRun { owner: 2, picked: 2, edges: 2 })
+  (ii) after: "2 edges picked"
+  taken by geometry: 2 edges, 70 mm
+  (v) agree: yes
+== touch (Revolve 360 of a triangle touching the axis), Fillet r1 outer rim
+  input: row 2 exact=true volume=4188.790 display edges=2
+  pick (20.00, 15.00, 0.00) -> #1 Revolve 1 edge (Line 2 / Line 3) | 94.248 mm | middle (20.00, -15.00, 0.00) | closed (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 94.248 mm in all"
+  (iii) tangent_run: 1 edges, 94.248 mm
+       #1 Revolve 1 edge (Line 2 / Line 3) | 94.248 mm | middle (20.00, -15.00, 0.00) | closed
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=true volume=4109.159 (removed 79.631)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 1, edges: 1 })
+  (ii) after: "1 edge picked: Revolve 1 edge (Line 2 / Line 3)"
+  taken by geometry: 1 edges, 94.248 mm
+  (v) agree: yes
+== touch, Chamfer 1 outer rim
+  input: row 2 exact=true volume=4188.790 display edges=2
+  pick (20.00, 15.00, 0.00) -> #1 Revolve 1 edge (Line 2 / Line 3) | 94.248 mm | middle (20.00, -15.00, 0.00) | closed (off by 0.0000)
+  (i) before: panel "Picked: 1 edge, 94.248 mm in all"
+  (iii) tangent_run: 1 edges, 94.248 mm
+       #1 Revolve 1 edge (Line 2 / Line 3) | 94.248 mm | middle (20.00, -15.00, 0.00) | closed
+       joints (angle between tangents, 0 = tangent): 
+       reached tangent from the picks: 1 of 1; not reached: []
+  build: exact=true volume=4048.717 (removed 140.073)
+  (iv) finish_runs: Some(FinishRun { owner: 3, picked: 1, edges: 1 })
+  (ii) after: "1 edge picked: Revolve 1 edge (Line 2 / Line 3)"
+  taken by geometry: 1 edges, 94.248 mm
+  (v) agree: yes
+== touch, Fillet r1 every edge
+  input: row 2 exact=true volume=4188.790 display edges=2
+  (i) before: panel "Picked: (no edge picked: Return takes every edge)"
+  (iii) tangent_run: 0 edges, -0 mm
+  build: exact=true volume=4105.361 (removed 83.429)
+  (iv) finish_runs: None
+  (ii) after: "every edge"
+  taken by geometry: 2 edges, 125.664 mm
+  (v) agree: n/a (every edge) (2 edges taken of 2)

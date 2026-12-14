@@ -1,0 +1,67 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+warning: unused imports: `ShapeKind` and `Shape`
+ --> crates/model/tests/be_probe.rs:2:50
+  |
+2 | use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
+  |                                                  ^^^^^  ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "be_probe") generated 1 warning (run `cargo fix --test "be_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.80s
+     Running tests/be_probe.rs (target/release/build/solid-model/d17affa3f2d91188/out/be_probe-d17affa3f2d91188)
+
+running 2 tests
+test review_exchange ... EXCHANGE fillet v=2000.000000 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[] issues=[(4, "Fillet 1: Loft 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.")] unheld=0 notes=[]
+EXCHANGE chamfer v=2000.000000 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[] issues=[(4, "Chamfer 1: Loft 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement.")] unheld=0 notes=[]
+EXCHANGE sketch no mesh [(4, "Sketch 3: the side of Loft 1 along Line 1 is gone. Pick a flat face."), (5, "Extrude 1 waits for Sketch 3, which failed: the side of Loft 1 along Line 1 is gone. Pick a flat face.")] notes=[]
+EXCHANGE shell v=2000.000000 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[] issues=[(4, "Shell 1: the side of Loft 1 along Line 1 is gone. The saved pick needs a replacement.")] unheld=0 notes=[]
+EXCHANGE sideHole v=2000.000000 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[] issues=[(4, "Hole 1: the side of Loft 1 along Line 1 is gone. The saved pick needs a replacement.")] unheld=0 notes=[]
+EXCHANGE hole v=2000.000000 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[] issues=[(4, "Hole 1: Loft 1 edge (section cap / Line 1) is gone. Pick two edges again.")] unheld=0 notes=[]
+EXCHANGE linear v=1984.292037 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[[-0.4998343011176116, -0.007430040691442929, 1.6666666666666667]] issues=[(5, "Pattern: Loft 1 edge (section cap / Line 1) is gone. Choose X, Y or Z in Direction, or recreate the pattern with another edge.")] unheld=0 notes=[]
+EXCHANGE circular v=1984.292037 exact=true box=[-5.0, -5.0, 0.0]..[5.0, 5.0, 20.0] curved=[[-0.4998343011176116, -0.007430040691442929, 1.6666666666666667]] issues=[(5, "Pattern: Loft 1 edge (section cap / Line 1) is gone. Choose X, Y or Z in Axis, or recreate the pattern with another pick.")] unheld=0 notes=[]
+EXCHANGE freeLine no mesh [(4, "Sketch 3: Loft 1 edge (section cap / Line 1) is gone."), (5, "Extrude 1 waits for Sketch 3, which failed: Sketch 3: Loft 1 edge (section cap / Line 1) is gone.")] notes=[]
+EXCHANGE faceLine no mesh [(5, "Extrude 1 waits for Sketch 3, which failed: Sketch 3: Loft 1 edge (section cap / Line 1) is gone."), (4, "Sketch 3: Loft 1 edge (section cap / Line 1) is gone.")] notes=[]
+EXCHANGE sidePlane no mesh [(6, "Extrude 1 waits for Sketch 3, which failed: Plane 1: the side of Loft 1 along Line 1 is gone. Pick a flat face."), (5, "Plane 1: the side of Loft 1 along Line 1 is gone. Pick a flat face.")] notes=[]
+ok
+test review_repeat ... STOCK patternfillet exact=true vol=4000.0000000000005 [-5.0, -5.0, 0.0] [25.0, 5.0, 20.0]
+PICK patternfillet PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }], description: "Loft 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 2"), Some("Line 3")], location: None }
+REPEAT patternfillet initial v=3995.707963 exact=true box=[-5.0, -5.0, 0.0]..[25.0, 5.0, 20.0] curved=[[24.953192200708287, 4.245396473041247, 4.9999999999999964]] issues=[] unheld=0
+REOPEN patternfillet same=false notes=["Fillet 1 uses its stored point because its old loft name does not identify a section"] picks=[]
+REPEAT patternfillet live v=3995.707963 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[[24.953192200708287, 14.245396473041248, 4.999999999999997]] issues=[] unheld=0 centre=[9.984127506790562, 9.994869124457702, 9.999999999995449] verticals=[[25.0, 5.0, 10.0]]
+REPEAT patternfillet disk v=3995.707963 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[[24.24539647304125, 5.0468077992917095, 4.999999999999993]] issues=[] unheld=0 centre=[9.984127506778504, 10.005130875540194, 10.0] verticals=[[25.0, 15.0, 10.0]]
+STOCK patternchamfer exact=true vol=4000.0000000000005 [-5.0, -5.0, 0.0] [25.0, 5.0, 20.0]
+PICK patternchamfer PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }], description: "Loft 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 2"), Some("Line 3")], location: None }
+REPEAT patternchamfer initial v=3990.000000 exact=true box=[-5.0, -5.0, 0.0]..[25.0, 5.0, 20.0] curved=[] issues=[] unheld=0
+REOPEN patternchamfer same=false notes=["Chamfer 1 uses its stored point because its old loft name does not identify a section"] picks=[]
+REPEAT patternchamfer live v=3990.000000 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[] issues=[] unheld=0 centre=[9.963241436925646, 9.98830409356725, 10.0] verticals=[[25.0, 5.0, 10.0], [24.0, 15.0, 10.0], [25.0, 14.0, 10.0]]
+REPEAT patternchamfer disk v=3990.000000 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[] issues=[] unheld=0 centre=[9.963241436925646, 10.011695906432747, 10.0] verticals=[[25.0, 15.0, 10.0], [25.0, 6.0, 10.0], [24.0, 5.0, 10.0]]
+STOCK mirrorfillet exact=true vol=4000.0000000000005 [-5.0, -5.0, 0.0] [25.0, 5.0, 20.0]
+PICK mirrorfillet PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(4), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }], description: "Loft 1, the copy of Mirror 1 edge (Line 3 / Line 4)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 3"), Some("Line 4")], location: None }
+REPEAT mirrorfillet initial v=3995.707963 exact=true box=[-5.0, -5.0, 0.0]..[25.0, 5.0, 20.0] curved=[[24.953192200708287, 4.245396473041247, 4.9999999999999964]] issues=[] unheld=0
+REOPEN mirrorfillet same=false notes=["Fillet 1 uses its stored point because its old loft name does not identify a section"] picks=[]
+REPEAT mirrorfillet live v=3995.707963 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[[24.953192200708287, 14.245396473041248, 4.999999999999997]] issues=[] unheld=0 centre=[9.984127506778552, 9.994869124459404, 10.000000000000043] verticals=[[25.0, 5.0, 10.0]]
+REPEAT mirrorfillet disk v=3995.707963 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[[24.24539647304125, 5.046807799291709, 4.999999999999993]] issues=[] unheld=0 centre=[9.98412750678325, 10.005130875535135, 9.999999999995444] verticals=[[25.0, 15.0, 10.0]]
+STOCK mirrorchamfer exact=true vol=4000.0000000000005 [-5.0, -5.0, 0.0] [25.0, 5.0, 20.0]
+PICK mirrorchamfer PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(4), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }], description: "Loft 1, the copy of Mirror 1 edge (Line 3 / Line 4)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 3"), Some("Line 4")], location: None }
+REPEAT mirrorchamfer initial v=3990.000000 exact=true box=[-5.0, -5.0, 0.0]..[25.0, 5.0, 20.0] curved=[] issues=[] unheld=0
+REOPEN mirrorchamfer same=false notes=["Chamfer 1 uses its stored point because its old loft name does not identify a section"] picks=[]
+REPEAT mirrorchamfer live v=3990.000000 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[] issues=[] unheld=0 centre=[9.963241436925644, 9.98830409356725, 10.0] verticals=[[25.0, 5.0, 10.0], [24.0, 15.0, 10.0], [25.0, 14.0, 10.0]]
+REPEAT mirrorchamfer disk v=3990.000000 exact=true box=[-5.0, 5.0, 0.0]..[25.0, 15.0, 20.0] curved=[] issues=[] unheld=0 centre=[9.963241436925644, 10.011695906432747, 10.0] verticals=[[25.0, 15.0, 10.0], [25.0, 6.0, 10.0], [24.0, 5.0, 10.0]]
+STOCK joinedfillet exact=true vol=4000.0000000000005 [-5.0, -5.0, 0.0] [15.0, 5.0, 20.0]
+PICK joinedfillet PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 2"), Some("Line 3")], location: None }
+REPEAT joinedfillet initial v=3995.707963 exact=true box=[-5.0, -5.0, 0.0]..[15.0, 5.0, 20.0] curved=[[14.953192200708287, 4.245396473041249, 4.999999999999999]] issues=[] unheld=0
+REOPEN joinedfillet same=false notes=["Fillet 1 uses its stored point because its old loft name does not identify a section"] picks=[]
+REPEAT joinedfillet live v=3995.707963 exact=true box=[-5.0, 5.0, 0.0]..[15.0, 15.0, 20.0] curved=[[14.953192200708287, 14.245396473041248, 4.9999999999999964]] issues=[] unheld=0 centre=[4.989498315622982, 9.99486912445773, 9.999999999997506] verticals=[[15.0, 5.0, 10.0]]
+REPEAT joinedfillet disk v=3995.707963 exact=true box=[-5.0, 5.0, 0.0]..[15.0, 15.0, 20.0] curved=[[14.245396473041248, 5.046807799291713, 4.999999999999997]] issues=[] unheld=0 centre=[4.989498315619455, 10.005130875540065, 10.000000000000002] verticals=[[15.0, 15.0, 10.0]]
+STOCK joinedchamfer exact=true vol=4000.0000000000005 [-5.0, -5.0, 0.0] [15.0, 5.0, 20.0]
+PICK joinedchamfer PickName { faces: [SurfaceName { item: 3, role: "side", curve: Some(2), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }, SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }, SurfaceName { item: 3, role: "side", curve: Some(3), parents: [SurfaceName { item: 1, role: "section", curve: None, parents: [] }] }], description: "Loft 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3)", removed_owners: {}, ends: [], split_junction: false, piece_beside: None, curve_labels: [Some("Line 2"), Some("Line 3")], location: None }
+REPEAT joinedchamfer initial v=3990.000000 exact=true box=[-5.0, -5.0, 0.0]..[15.0, 5.0, 20.0] curved=[] issues=[] unheld=0
+REOPEN joinedchamfer same=false notes=["Chamfer 1 uses its stored point because its old loft name does not identify a section"] picks=[]
+REPEAT joinedchamfer live v=3990.000000 exact=true box=[-5.0, 5.0, 0.0]..[15.0, 15.0, 20.0] curved=[] issues=[] unheld=0 centre=[4.975772765246449, 9.988304093567251, 10.000000000000002] verticals=[[15.0, 5.0, 10.0], [14.0, 15.0, 10.0], [15.0, 14.0, 10.0]]
+REPEAT joinedchamfer disk v=3990.000000 exact=true box=[-5.0, 5.0, 0.0]..[15.0, 15.0, 20.0] curved=[] issues=[] unheld=0 centre=[4.97577276524645, 10.011695906432749, 10.000000000000002] verticals=[[15.0, 15.0, 10.0], [15.0, 6.0, 10.0], [14.0, 5.0, 10.0]]
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.69s
+

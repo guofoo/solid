@@ -213,3 +213,79 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - `loftnames1-round2-message.md`: sent to the same Opus engineer, `.worktrees/reviewB`.
 - **Running (five):** `port2`, review BD's second read of `finishtie1` (Codex);
   `editwait1`, review BF's second read of `barfit3`, `loftnames1` round 2 (Opus).
+
+## State at 07:11 by the clock: `barfit3` merged (N-335); `whole2` started
+
+- `review-bf-barfit3.md`: clean by N-101 on its second read; merged as `3cdcc787`.
+- `whole2-message.md`: the tester of `whole1` (Codex) runs the whole suite, the
+  facade's crate, the volumes and every demo on `main` at `b37324f5`: five merges
+  since its first run (`areawait1`, `chamferend1`, `relzero1`, `barfit2`, `barfit3`).
+- **Running (five):** `port2`, review BD's second read of `finishtie1`, `whole2`
+  (Codex); `editwait1`, `loftnames1` round 2 (Opus).
+- **The queue stays where it is** (`refsay1` stage 3 with `chainsay1`, `approx2`,
+  `savehand2`): the places that come free go to closing v0.34.5 (the reviews of what
+  is in flight, a by-hand session on the merged tree, the release check).
+
+## State at 08:33 by the clock: `port2` in (N-336) and on its third run; review BD's second read clean
+
+- `port2-handback-codex.md`: head `a8ed0fd7`; every criterion of N-327 held; outside
+  tests and `vendor/` it changes sixteen lines of the program, read by the architect.
+- `port2-third-run-message.md`: the engineer takes `main` (my trial merge `877cd941`,
+  only the changelog conflicted), rules on the as-tag rows that `relzero1` moved on
+  purpose (the reference is `main` on the old platform), and runs the whole suite on the
+  new platform, the app's crate for the first time.
+- `review-bd-finishtie1-second-read-report.md`: clean by N-101; clause (a) of the rule is
+  held by no test on the branch; the reviewer's three tests in
+  `review-bd-evidence/second/`.
+- `finishtie1-clause-tests-message.md`: a test-only round to the engineer before the merge.
+- **Running (five):** `port2` third run, `whole2` (Codex); `editwait1`,
+  `loftnames1` round 2, `finishtie1` clause tests (Opus).
+
+## State at 08:55 by the clock: `finishtie1` merged (N-337); `editwait1` in and with review BH (N-338); `chainsay1` stage 1 started
+
+- `finishtie1-clause-tests-handback-opus.md`: four tests, one for each clause of the
+  rule; merged as `aa32f8a7`.
+- `editwait1-handback-opus.md`: head `24f4b5cc`; the gate, its nine doors, 205 cells.
+- `review-bh-editwait1-brief.md`: a fresh Codex reviewer in `.worktrees/tester` on the
+  trial merge `849fdbf1`.
+- `chainsay1-stage1-brief.md`: a fresh Opus engineer in `.worktrees/fixhist`; a
+  measurement, no repair.
+- **Merged since last night:** `areawait1`, `chamferend1`, `relzero1`, `barfit2`,
+  `barfit3`, `finishtie1`.
+- **Running (five):** `port2` third run, `whole2`, review BH (Codex); `loftnames1`
+  round 2, `chainsay1` stage 1 (Opus).
+- **What v0.34.5 still waits for:** review BH of `editwait1`; `loftnames1`'s second
+  round and its second read; then a by-hand session on the frozen build and the release
+  check alone. A piece not clean by then is cut to v0.34.6 and listed (rule 1).
+
+## State at 09:13 by the clock: `chainsay1` measured (N-339) and in its second stage
+
+- `chainsay1-stage1-handback-opus.md` with `chainsay1-stage1-evidence/`: the part the
+  by-hand session saw is right by the rule (7 edges, 141.115 mm, 17344.726 by hand); the
+  fault is that nothing says the run before Return.
+- `chainsay1-stage2-message.md`: six laws, to the same Opus engineer.
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1` (Codex);
+  `loftnames1` round 2, `chainsay1` stage 2 (Opus).
+
+## State at 09:41 by the clock: `loftnames1`'s second round in and with review BE for its second read
+
+- `loftnames1-round2-handback-opus.md`: head `81c5c76d`; `loft_rectangle` says which
+  line of the document lies on each side of the rebuilt rectangle and the names read
+  that; a side's name carries its section, so the file's reader can tell it from the old
+  forms; 320 cells, 8 edits, 11 reopen cells; model 891, engine 459, facade 38, 39
+  volumes, five demos. Nothing under `vendor/` in the round. The round's source (83
+  lines) read by the architect.
+- `review-be-loftnames1-second-read.md`: the same Codex reviewer, on the trial merge
+  `2eaa804d` (clean; git joined this branch's and `finishtie1`'s hands in `recipe.rs`).
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1`, review
+  BE's second read (Codex); `chainsay1` stage 2 (Opus).
+
+## State at 09:45 by the clock: `chainsay1`'s stop at law 3 answered (N-340)
+
+- `chainsay1-stage2-stop-handback-opus.md`: head `0d367599`, 84 cells passing; on a
+  part where four tangent edge ends meet at a point the kernel refuses the finish, a body
+  of triangles is shown, and the row went on saying the run.
+- `chainsay1-stage2-answer.md`: before a build the rule's reach; after it what was
+  built; the part a row of the table.
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1`, review
+  BE's second read of `loftnames1` (Codex); `chainsay1` stage 2 (Opus).

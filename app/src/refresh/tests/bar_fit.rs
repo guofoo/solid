@@ -360,3 +360,15 @@ fn the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails() {
 }
 
 pub(super) mod readout;
+
+#[test]
+fn the_status_keeps_grouped_numbers_whole() {
+    // Room for "Load 1…" but not all four digits. Also try a grouped
+    // number first, where the oversized-word fallback could split it.
+    for space in ['\u{a0}', '\u{2007}', '\u{202f}'] {
+        let number = format!("1{space}400 N");
+        let message = format!("Load {number}");
+        assert_eq!(cap_status(&message, |s| s.chars().count() <= 7), "Load…");
+        assert_eq!(cap_status(&number, |s| s.chars().count() <= 3), "…");
+    }
+}

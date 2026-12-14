@@ -94,6 +94,12 @@ two flat end faces are its section caps, as before.
   another edge (in a 10 × 10 × 20 Loft moved 10 mm, the round's centre goes from y 9.961 to
   10.039).
 
+**Which edge a failed Fillet or Chamfer names** (decision N-324)
+
+When the face is too narrow beside two of the picked edges by the same amount, the
+failure now names the one picked first. Before, which of the two it named could change
+from one build of the same part to another.
+
 **The status bar uses the room it has**
 
 A long file path after Save or a long name after a rename can use all three lines
@@ -121,9 +127,6 @@ ends in an ellipsis on the third line.
   The view stays in place under the pointer.
 - When a file with a long name is already open elsewhere, the message and
   buttons can run past the edge of a narrow window.
-- A sketch's name that holds a number grouped with a no-break space (“Load 1 400 N”)
-  can be shortened inside that number, to “Load 1…”. The “…” is always shown, and
-  the bar's own figures are never cut.
 
 **Saving with a tool in hand**
 

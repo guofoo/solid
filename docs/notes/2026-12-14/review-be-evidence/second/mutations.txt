@@ -1,0 +1,81 @@
+clean Mon Dec 14 09:44:56 PST 2026
+translation start=1797270296 end=1797270311 seconds=15 status=101
+2 passed 2 failed 0 ignored
+    a_reference_to_a_lofts_side_follows_its_line_through_edits_of_the_section
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.33s
+
+error: test failed, to rerun pass `-p solid-model --test loftsides`
+clean Mon Dec 14 09:45:11 PST 2026
+clean Mon Dec 14 09:45:11 PST 2026
+old start=1797270311 end=1797270325 seconds=14 status=101
+2 passed 2 failed 0 ignored
+    every_reference_to_a_lofts_side_reopens_where_it_was_saved
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.45s
+
+error: test failed, to rerun pass `-p solid-model --test loftsides`
+clean Mon Dec 14 09:45:25 PST 2026
+clean Mon Dec 14 09:45:25 PST 2026
+parent start=1797270325 end=1797270337 seconds=12 status=101
+1 passed 3 failed 0 ignored
+    every_reference_to_a_lofts_side_reopens_where_it_was_saved
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.42s
+
+error: test failed, to rerun pass `-p solid-model --test loftsides`
+clean Mon Dec 14 09:45:37 PST 2026
+clean Mon Dec 14 09:45:37 PST 2026
+equal start=1797270337 end=1797270349 seconds=12 status=101
+2 passed 2 failed 0 ignored
+    a_reference_to_a_lofts_side_follows_its_line_through_edits_of_the_section
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.62s
+
+error: test failed, to rerun pass `-p solid-model --test loftsides`
+clean Mon Dec 14 09:45:49 PST 2026
+clean Mon Dec 14 09:45:49 PST 2026
+unequal start=1797270349 end=1797270361 seconds=12 status=101
+2 passed 2 failed 0 ignored
+    a_reference_to_a_lofts_side_follows_its_line_through_edits_of_the_section
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.93s
+
+error: test failed, to rerun pass `-p solid-model --test loftsides`
+clean Mon Dec 14 09:46:01 PST 2026
+clean Mon Dec 14 09:46:01 PST 2026
+guess start=1797270361 end=1797270373 seconds=12 status=0
+4 passed 0 failed 0 ignored
+test every_reference_to_a_lofts_side_reopens_where_it_was_saved ... references to a Loft's side reopened: 10 kinds and loft-start, 0 faults
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.20s
+
+clean Mon Dec 14 09:46:13 PST 2026
+clean Mon Dec 14 09:46:13 PST 2026
+producerGuess start=1797270373 end=1797270385 seconds=12 status=0
+4 passed 0 failed 0 ignored
+test every_reference_to_a_lofts_side_reopens_where_it_was_saved ... references to a Loft's side reopened: 10 kinds and loft-start, 0 faults
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.60s
+
+clean Mon Dec 14 09:46:25 PST 2026
+clean Mon Dec 14 09:46:25 PST 2026
+probeGood start=1797270385 end=1797270393 seconds=8 status=0
+1 passed 0 failed 0 ignored
+running 1 test
+test exact::names::be_unknown_side_is_never_guessed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.00s
+
+clean Mon Dec 14 09:46:33 PST 2026
+clean Mon Dec 14 09:46:33 PST 2026
+probeGuess start=1797270393 end=1797270395 seconds=2 status=101
+0 passed 1 failed 0 ignored
+    exact::names::be_unknown_side_is_never_guessed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
+clean Mon Dec 14 09:46:35 PST 2026

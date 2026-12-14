@@ -299,3 +299,46 @@ fn dragging_the_constrained_corner_keeps_the_canvas_in_place() {
     send(&mut app, ViewportAction::SketchDragEnd);
     assert!(heights[2] > heights[1] && heights[4] < heights[3], "{heights:?}");
 }
+
+// Review BF: these answers are written out, independent of both the token
+// search and the measured reference above. Draw once at the known width
+// after Finish, before a later draw's refit can hide a missing readout.
+#[test]
+fn first_draw_keeps_numbers_whole() {
+    let cases = [
+        ("number640", 640, "An under-constrained sketch can still be extruded. Top Rear adjustment retainer with centre holes…"),
+        ("number900", 900, "An under-constrained sketch can still be extruded. Forward Deck mounting plate, removable insert, Left adjustment retainer with upper holes…"),
+        ("number1320", 1320, "An under-constrained sketch can still be extruded. Removable front Deck mounting plate and removable insert with holes for two pins and a pair of stops in the long slot, Left adjustment support with centre holes…"),
+        ("Load 1\u{a0}400 N", 390, "An under-constrained sketch can still be extruded. Load…"),
+        ("Load 1\u{2007}400 N", 390, "An under-constrained sketch can still be extruded. Load…"),
+        ("Load 1\u{202f}400 N", 390, "An under-constrained sketch can still be extruded. Load…"),
+        ("22.5", 354, "An under-constrained sketch can still be extruded.…"),
+        ("-14", 354, "An under-constrained sketch can still be extruded.…"),
+        ("Bracket 14", 396, "An under-constrained sketch can still be extruded. Bracket…"),
+    ];
+    let mut failures = 0;
+    for (name, width, expected) in cases {
+        let numbered = name.starts_with("number");
+        let (mut cx, mut app, id) = part(if numbered { name } else { "rect" });
+        if !numbered { app.s.doc.rename_row(id, name).unwrap(); }
+        if name == "Bracket 14" {
+            let other = app.s.doc.add_sketch(Plane::Xy);
+            app.s.doc.rename_row(other, "Bracket").unwrap();
+        }
+        let bar = app.ui.widget(&cx, ids!(status_bar));
+        let size = dvec2(width as f64, 40.);
+        let mut target = UiCheckTarget::new(&mut cx);
+        target.draw(&mut cx, &bar, size);
+        finish(&mut app, &mut cx, id);
+        let runs = target.draw(&mut cx, &bar, size);
+        let label = app.ui.label(&cx, ids!(sketch_status));
+        let shown = label.text();
+        if !label.visible() || shown != expected || runs.len() != 2 ||
+            runs.iter().any(|r| r.truncated || r.declared_empty) {
+            failures += 1;
+            eprintln!("FAIL {name:?} {width}: visible={} {shown:?}, expected {expected:?}", label.visible());
+        }
+    }
+    eprintln!("first draw: {} cells, {failures} failed", cases.len());
+    assert_eq!(failures, 0);
+}
