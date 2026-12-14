@@ -1,0 +1,76 @@
+diff --git a/app/src/refresh/tests/approx1.rs b/app/src/refresh/tests/approx1.rs
+index e02b5db3..dfc0a409 100644
+--- a/app/src/refresh/tests/approx1.rs
++++ b/app/src/refresh/tests/approx1.rs
+@@ -418,3 +418,47 @@ fn routes_come_from_the_code_s_list() {
+     short.retain(|(v, _)| *v != "Command::Rebuild");
+     assert_eq!(unplaced(&declared, &short), ["Command::Rebuild is in 0 lists []"]);
+ }
++
++#[test]
++fn relzero_trace() {
++    let root=std::path::PathBuf::from(std::env::var("R").unwrap());
++    let place=crate::tests::temp_place::TempPlace::new("relzero-trace");
++    let path=place.join("marked.solid");
++    std::fs::copy(root.join("parts/marked.solid"),&path).unwrap();
++    let (mut cx,mut app)=opened(&path,false);
++    round(&mut app,&mut cx);
++    let s=&mut app.s;
++    s.enter_editor(6,crate::sketch_tools::SketchTool::Pick,vec![]);
++    s.editor.as_mut().unwrap().picked=vec![crate::dimensions::Pick::Curve(5)];
++    let pose=s.display_pose(6).unwrap();
++    let print=|label:&str,d:&solid_model::Document| {
++        let g=d.sketch_geometry(6).unwrap();
++        let c=g.constraints.last().unwrap().1;
++        let sk=crate::features::sketch(d,6).unwrap();
++        eprintln!("{label} points {:?} last {:?} ref {} links {:?} miss {}",g.points,c,sk.is_reference_dimension(c),sk.part_curves,g.miss());
++    };
++    print("file",&s.doc);
++    eprintln!("pose {:?}",pose);
++    let mut copy=s.doc.build_snapshot();
++    copy.edit_on_part(6,Some(&pose),|d| {
++        print("before edge",d);
++        d.release_part_edge(6,5)?;
++        print("after edge",d);
++        Ok(())
++    }).unwrap();
++    eprintln!("command {}",s.part_command(crate::part_sketch::Action::Release));
++    assert_eq!(s.doc.to_json(),copy.to_json());
++    print("command",&s.doc);
++    let saved=place.join("released.solid");
++    eprintln!("save {:?}",s.doc.save(&saved));
++    std::fs::write(root.join("released.json"),s.doc.to_json()).unwrap();
++    if saved.exists(){ std::fs::copy(saved,root.join("released.solid")).unwrap(); }
++    app.document_changed(&mut cx);
++    round(&mut app,&mut cx);
++    let s=&app.s;
++    let item=s.doc.item(7).unwrap();
++    let mesh=&s.bodies[&7].mesh;
++    let miss=s.doc.sketch_miss(7);
++    eprintln!("worker exact {} V {} A {} C {:?} bounds {:?} miss {} V {:?} A {:?} C {:?} readout {} {:?}",mesh.exact,mesh.volume,mesh.area,mesh.centre,mesh.exact_bounds,miss,mesh.shown_volume(miss),mesh.shown_area(miss),mesh.shown_centre(miss),s.measure(item),s.mass_note(item));
++    eprintln!("integral {:?}",solid_engine::integrate_exact(&s.doc.tagged_solid_of(7).unwrap(),vec![1e-9]));
++}
+diff --git a/crates/engine/src/bindings/sketch.rs b/crates/engine/src/bindings/sketch.rs
+index 55ad9d03..c45aa661 100644
+--- a/crates/engine/src/bindings/sketch.rs
++++ b/crates/engine/src/bindings/sketch.rs
+@@ -90,6 +90,7 @@ impl Bindings {
+         let profile = refs
+             .profile(&g)
+             .map_err(|e| e.in_sketch(sketch))?;
++        eprintln!("build {sketch} {:?} profile {:?} simple {:?}",g,profile,profile.check_buildable_outlines());
+         match usage {
+             SketchPlaneUse::Place(feature) => match feature.as_mut() {
+                 Solid::RevolveAbout {
+diff --git a/crates/engine/src/exact/integral.rs b/crates/engine/src/exact/integral.rs
+index b5b6f8af..ca291af4 100644
+--- a/crates/engine/src/exact/integral.rs
++++ b/crates/engine/src/exact/integral.rs
+@@ -23,6 +23,7 @@ pub fn integrate_exact(solid: &Solid, accuracies: Vec<f64>) -> Result<Vec<Integr
+         .worker
+         .read_body(steps, move |k, b| {
+             use makepad_csg_brep_model::{cost::thread_cpu, query::volume_area};
++            eprintln!("facade faces {} shells {} closed {:?}", b.faces().len(), b.shells().len(),makepad_csg_brep_model::ops::check_solid(b,"probe"));
+             accuracies
+                 .iter()
+                 .map(|&a| {

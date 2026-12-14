@@ -1,0 +1,44 @@
+diff --git a/app/src/mass_properties.rs b/app/src/mass_properties.rs
+index e0aef953..ebe30add 100644
+--- a/app/src/mass_properties.rs
++++ b/app/src/mass_properties.rs
+@@ -40,9 +40,20 @@ impl BodyMeasures {
+         }
+     }
+ 
++    // If the error bound leaves no significant digit, neither a zero
++    // volume nor a mass or centre derived from it describes the solid.
++    fn has_volume(&self) -> bool {
++        let shown = self.volume.shown();
++        self.volume.error.is_finite() && shown.is_finite() && shown >= solid_engine::shown_step(0.) / 2.
++    }
++
+     pub(super) fn size_and_volume(&self) -> String {
+         let [x, y, z] = self.size.map(show_number);
+-        let volume = show_within(self.volume.value, Some(self.volume.error));
++        if !self.has_volume() {
++            let prefix = if self.exact { "" } else { "about " };
++            return format!("{prefix}{x} x {y} x {z} mm, volume unavailable");
++        }
++        let volume = show_number(self.volume.shown());
+         if self.exact {
+             format!("{x} x {y} x {z} mm, volume {volume} mm3")
+         } else {
+@@ -94,7 +105,7 @@ impl State {
+ 
+     pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
+         if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
+-        let measures = self.shown_measures(item)?;
++        let measures = self.shown_measures(item).filter(BodyMeasures::has_volume)?;
+         let (volume, exact) = (measures.volume.value, measures.exact);
+         // The mass carries no more digits than the volume it is made from.
+         let grams = (volume / 1000.) * item.density;
+@@ -108,7 +119,7 @@ impl State {
+         if self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) {
+             return None;
+         }
+-        let measures = self.shown_measures(item)?;
++        let measures = self.shown_measures(item).filter(BodyMeasures::has_volume)?;
+         Some(measures.area_and_centre(&self.doc.world_matrix(item.id)))
+     }
+ }

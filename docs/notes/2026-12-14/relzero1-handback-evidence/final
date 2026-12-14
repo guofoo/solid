@@ -1,0 +1,8 @@
+set -eu
+export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4
+test -z "$(git status --short)"
+git rev-parse HEAD
+bash "$R/run" newmodel cargo test --release --offline -p solid-model --test release_reference -- --nocapture
+bash "$R/run" newapp cargo test --release --offline -p solid --bin solid -- deleting_a_converted_line no_volume_or_mass
+bash "$R/run" build cargo build --release --offline -p solid -p solid-remote-client
+bash "$R/run" windows bash "$R/wins"

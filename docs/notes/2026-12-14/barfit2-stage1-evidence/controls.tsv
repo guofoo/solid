@@ -1,0 +1,82 @@
+phase	event	width	lines	status_with_line_breaks	hint_visible	readout
+empty	finish	640	1	Removed empty Sketch 1	true	
+empty	finish	900	1	Removed empty Sketch 1	true	
+empty	finish	1320	1	Removed empty Sketch 1	true	
+exit	close	640	3	Saving ... Solid will close when the file is written. Could not write the recovery copy: Solid is not keeping | recovery copies in this window. Closing now loses this document, which has never been saved. Close | again to close without waiting	true	
+exit	close	900	2	Saving ... Solid will close when the file is written. Could not write the recovery copy: Solid is not keeping recovery copies in this window. Closing | now loses this document, which has never been saved. Close again to close without waiting	true	
+exit	close	1320	2	Saving ... Solid will close when the file is written. Could not write the recovery copy: Solid is not keeping recovery copies in this window. Closing now loses this document, which has never been saved. Close again to | close without waiting	true	
+exit	command	640	1	Fit to view	true	
+exit	command	900	1	Fit to view	true	
+exit	command	1320	1	Fit to view	true	
+exit	elsewhere	640	0		false	
+exit	elsewhere	900	0		false	
+exit	elsewhere	1320	0		false	
+exit	field	640	1	Renamed to Plate	true	
+exit	field	900	1	Renamed to Plate	true	
+exit	field	1320	1	Renamed to Plate	true	
+exit	hover	640	2	Under the pointer: edge of Box 1. Pick edges on one body to round, or select the body for all sharp | edges. Press Return or Apply. The right button offers Select Other, for a face or an edge behind it.	true	
+exit	hover	900	2	Under the pointer: edge of Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. The right button | offers Select Other, for a face or an edge behind it.	true	
+exit	hover	1320	1	Under the pointer: edge of Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. The right button offers Select Other, for a face or an edge behind it.	true	
+exit	import	640	1	Importing STEP ...	true	
+exit	import	900	1	Importing STEP ...	true	
+exit	import	1320	1	Importing STEP ...	true	
+exit	leave	640	1	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	true	
+exit	leave	900	1	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	true	
+exit	leave	1320	1	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.	true	
+exit	opening	640	1	Opening ...	true	
+exit	opening	900	1	Opening ...	true	
+exit	opening	1320	1	Opening ...	true	
+exit	quit	640	3	Saving ... Solid will close when the file is written. Could not write the recovery copy: Solid is not keeping | recovery copies in this window. Quitting now loses this document, which has never been saved. Quit | again to close without waiting	true	
+exit	quit	900	2	Saving ... Solid will close when the file is written. Could not write the recovery copy: Solid is not keeping recovery copies in this window. Quitting | now loses this document, which has never been saved. Quit again to close without waiting	true	
+exit	quit	1320	2	Saving ... Solid will close when the file is written. Could not write the recovery copy: Solid is not keeping recovery copies in this window. Quitting now loses this document, which has never been saved. Quit again to | close without waiting	true	
+exit	row	640	1	Selected Box 1	true	
+exit	row	900	1	Selected Box 1	true	
+exit	row	1320	1	Selected Box 1	true	
+exit	save	640	1	Saved Plate.solid	true	
+exit	save	900	1	Saved Plate.solid	true	
+exit	save	1320	1	Saved Plate.solid	true	
+exit	saving	640	1	Saving ...	true	
+exit	saving	900	1	Saving ...	true	
+exit	saving	1320	1	Saving ...	true	
+exit	worker	640	1	Sketch 1: 1 closed outline. Extrude makes a body from it. Rebuilt	true	
+exit	worker	900	1	Sketch 1: 1 closed outline. Extrude makes a body from it. Rebuilt	true	
+exit	worker	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it. Rebuilt	true	
+start	close	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	close	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	close	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	command	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	command	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	command	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	elsewhere	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	elsewhere	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	elsewhere	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	field	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	field	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	field	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	hover	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	hover	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	hover	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	import	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	import	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	import	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	leave	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	leave	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	leave	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	opening	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	opening	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	opening	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	quit	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	quit	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	quit	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	row	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	row	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	row	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	save	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	save	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	save	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	saving	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	saving	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	saving	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	worker	640	0		false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	worker	900	2	Sketch 1: 1 closed outline. | Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+start	worker	1320	1	Sketch 1: 1 closed outline. Extrude makes a body from it	false	An under-constrained sketch can still be extruded. Sketch 1 has 4 degrees of freedom left. Point 1 can still move

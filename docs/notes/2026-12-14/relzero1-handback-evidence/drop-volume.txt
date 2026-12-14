@@ -1,0 +1,285 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v017/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v017/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.71s
+     Running tests/release_reference.rs (target/release/build/solid-model/6485542121258d55/out/release_reference-6485542121258d55)
+
+running 4 tests
+test an_unreadable_face_uses_the_file_pose_when_its_links_are_cleared ... ok
+
+thread 'the_released_45_by_12_by_3_body_reads_1620_not_zero' (197225248) panicked at crates/model/tests/release_reference.rs:363:5:
+volume 0 mm3, expected 1620, Bounded { value: 1620.0000000000002, error: 1422.0000000000161 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test the_released_45_by_12_by_3_body_reads_1620_not_zero ... FAILED
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+test the_lost_rim_uses_its_last_good_pose_until_repicked ... ok
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:231:5:
+spread 0, solved miss 0.0000000000000017763568394002505
+release table: 128 cells, 48 checked through undo/redo, 64 failed
+
+thread 'dimensions_by_repair_and_movement' (197225246) panicked at crates/model/tests/release_reference.rs:343:5:
+[
+    "Length(5, 45.0) Repair(Release) moved=true",
+    "Length(5, 45.0) Repair(Replace) moved=true",
+    "Length(5, 45.0) Repair(Delete) moved=true",
+    "Length(5, 45.0) Relation moved=true",
+    "Distance(5, 6, 45.0) Repair(Release) moved=true",
+    "Distance(5, 6, 45.0) Repair(Replace) moved=true",
+    "Distance(5, 6, 45.0) Repair(Delete) moved=true",
+    "Distance(5, 6, 45.0) Relation moved=true",
+    "Distance(7, 16, 32.01562118716424) Repair(Release) moved=true",
+    "Distance(7, 16, 32.01562118716424) Repair(Replace) moved=true",
+    "Distance(7, 16, 32.01562118716424) Repair(Delete) moved=true",
+    "Distance(7, 16, 32.01562118716424) Relation moved=true",
+    "DistanceToLine(5, 7, 45.0) Repair(Release) moved=true",
+    "DistanceToLine(5, 7, 45.0) Repair(Replace) moved=true",
+    "DistanceToLine(5, 7, 45.0) Repair(Delete) moved=true",
+    "DistanceToLine(5, 7, 45.0) Relation moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Centre, inside: false }, 32.01562118716424) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Centre, inside: false }, 32.01562118716424) Repair(Replace) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Centre, inside: false }, 32.01562118716424) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Centre, inside: false }, 32.01562118716424) Relation moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Nearest, inside: false }, 27.015621187164243) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Nearest, inside: false }, 27.015621187164243) Repair(Replace) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Nearest, inside: false }, 27.015621187164243) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Nearest, inside: false }, 27.015621187164243) Relation moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Farthest, inside: false }, 37.01562118716424) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Farthest, inside: false }, 37.01562118716424) Repair(Replace) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Farthest, inside: false }, 37.01562118716424) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Point(7), rim: 8, measure: Farthest, inside: false }, 37.01562118716424) Relation moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Centre, inside: false }, 25.0) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Centre, inside: false }, 25.0) Repair(Replace) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Centre, inside: false }, 25.0) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Centre, inside: false }, 25.0) Relation moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Nearest, inside: false }, 20.0) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Nearest, inside: false }, 20.0) Repair(Replace) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Nearest, inside: false }, 20.0) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Nearest, inside: false }, 20.0) Relation moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Farthest, inside: false }, 30.0) Repair(Release) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Farthest, inside: false }, 30.0) Repair(Replace) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Farthest, inside: false }, 30.0) Repair(Delete) moved=true",
+    "DistanceToRound(RoundDistance { from: Line(6), rim: 8, measure: Farthest, inside: false }, 30.0) Relation moved=true",
+    "DiameterToLine(5, 7, 90.0) Repair(Release) moved=true",
+    "DiameterToLine(5, 7, 90.0) Repair(Replace) moved=true",
+    "DiameterToLine(5, 7, 90.0) Repair(Delete) moved=true",
+    "DiameterToLine(5, 7, 90.0) Relation moved=true",
+    "Radius(8, 5.0) Repair(Release) moved=true",
+    "Radius(8, 5.0) Repair(Replace) moved=true",
+    "Radius(8, 5.0) Repair(Delete) moved=true",
+    "Radius(8, 5.0) Relation moved=true",
+    "Radius(9, 5.0) Repair(Release) moved=true",
+    "Radius(9, 5.0) Repair(Replace) moved=true",
+    "Radius(9, 5.0) Repair(Delete) moved=true",
+    "Radius(9, 5.0) Relation moved=true",
+    "Angle(5, 6, 90.0) Repair(Release) moved=true",
+    "Angle(5, 6, 90.0) Repair(Replace) moved=true",
+    "Angle(5, 6, 90.0) Repair(Delete) moved=true",
+    "Angle(5, 6, 90.0) Relation moved=true",
+    "Diameter(8, 10.0) Repair(Release) moved=true",
+    "Diameter(8, 10.0) Repair(Replace) moved=true",
+    "Diameter(8, 10.0) Repair(Delete) moved=true",
+    "Diameter(8, 10.0) Relation moved=true",
+    "Diameter(9, 10.0) Repair(Release) moved=true",
+    "Diameter(9, 10.0) Repair(Replace) moved=true",
+    "Diameter(9, 10.0) Repair(Delete) moved=true",
+    "Diameter(9, 10.0) Relation moved=true",
+]
+test dimensions_by_repair_and_movement ... FAILED
+
+failures:
+
+failures:
+    dimensions_by_repair_and_movement
+    the_released_45_by_12_by_3_body_reads_1620_not_zero
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+error: test failed, to rerun pass `-p solid-model --test release_reference`

@@ -1,0 +1,259 @@
+use solid_engine::{Curve, Engine, FacePick, HolePlacement, Mesh, MeshEngine, Outline, Plane, Segment};
+use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
+use std::sync::Arc;
+
+fn build(d: &Document, id: ItemId) -> Arc<Mesh> { MeshEngine::new().build(&d.tagged_solid_of(id).unwrap()).unwrap() }
+
+fn rect(c: [f64; 2], w: f64, h: f64) -> Outline { Outline::Rect { center: c, size: [w, h] } }
+fn circle(r: f64) -> Outline { Outline::Circle { center: [0.; 2], radius: r } }
+fn triangle() -> Outline {
+    Outline::Path { start: [-6., -5.], segments: vec![Segment::Line { to: [6., -5.] }, Segment::Line { to: [0., 6.] }] }
+}
+
+fn section(d: &mut Document, plane: Plane, at: [f64; 3], o: Outline) -> ItemId {
+    let id = d.add_sketch_placed(plane, at, [0.; 3]).unwrap();
+    d.try_sketch_add(id, o).unwrap();
+    id
+}
+
+fn loft(d: &mut Document, outlines: &[Outline]) -> ItemId {
+    let ids: Vec<ItemId> = outlines.iter().enumerate().map(|(i, o)| section(d, Plane::Xy, [0., 0., 20. * i as f64], o.clone())).collect();
+    d.loft(&ids).unwrap()
+}
+#[path="support/temp_place.rs"] mod temp_place;
+use solid_engine::{Constraint,ProjectedCurve,PickName};
+use solid_model::{DrawRelation,ReferencePlane,PlaneSupport};
+fn evidence(n:&str)->std::path::PathBuf{std::path::PathBuf::from(std::env::var("E").unwrap()).join(format!("{n}.solid"))}
+fn dump(n:&str,d:&Document){std::fs::write(evidence(n),d.to_json()).unwrap()}
+fn square(w:f64)->Outline{rect([0.;2],w,w)}
+fn path(w:f64,h:f64,shift:usize,step:usize)->Outline{
+ let (x,y)=(w/2.,h/2.);
+ let pts=[[-x,-y],[x,-y],[x,y],[-x,y]];
+ Outline::Path{start:pts[shift],segments:(1..4).map(|i|Segment::Line{to:pts[(shift+step*i)%4]}).collect()}
+}
+fn rounded()->Outline{
+ let k=8.+2f64.sqrt();
+ Outline::Path{start:[-8.,-10.],segments:vec![
+ Segment::Line{to:[8.,-10.]},Segment::Arc{through:[k,-k],to:[10.,-8.]},
+ Segment::Line{to:[10.,8.]},Segment::Arc{through:[k,k],to:[8.,10.]},
+ Segment::Line{to:[-8.,10.]},Segment::Arc{through:[-k,k],to:[-10.,8.]},
+ Segment::Line{to:[-10.,-8.]},Segment::Arc{through:[-k,-k],to:[-8.,-10.]}]}
+}
+fn describe(n:&str,d:&Document,s:ItemId,l:ItemId,root:ItemId,z:f64,top:f64){
+ let g=d.sketch_geometry(s).unwrap();
+ let pt=|id|g.points.iter().find(|p|p.0==id).unwrap().1;
+ let mut lines=vec![];
+ for &(id,c) in &g.curves{if let Curve::Line{a,b}=c{lines.push((id,pt(a),pt(b)))}}
+ let m=build(d,root);
+ println!("LINES {n} {lines:?}");
+ let (mut yes,mut no,mut wrong)=(0,0,0);
+ for (i,f) in m.face_info.iter().enumerate(){
+   let pick=m.face_names.get(i).and_then(|x|x.as_ref());
+   let mut vs:Vec<_>=m.face_triangles().filter(|t|t.0==i as u32).flat_map(|t|t.1).collect();
+   if [z,top].iter().any(|h|vs.iter().all(|p|(p[2]-h).abs()<1e-6)){continue}
+   if pick.is_some_and(|p|p.faces[0].item!=l){continue}
+   vs.retain(|p|(p[2]-z).abs()<1e-6);
+   vs.sort_by(|a,b|a.partial_cmp(b).unwrap()); vs.dedup();
+   let mut ids=vec![];
+   for &(id,a,b) in &lines{
+     let (u,v)=(b[0]-a[0],b[1]-a[1]);
+     let on=vs.iter().filter(|p|{let (x,y)=(p[0]-a[0],p[1]-a[1]);(x*v-y*u).abs()<1e-6 && x*u+y*v>=-1e-6 && x*u+y*v<=u*u+v*v+1e-6}).count();
+     if on>=2{ids.push(id)}
+   }
+   if let Some(p)=pick{yes+=1; if ids.as_slice()!=[p.faces[0].curve.unwrap_or(0)]{wrong+=1}}else{no+=1}
+   println!("FACE {n} {i} {:?} base={vs:?} actual={ids:?} name={pick:?} selectable={} normal={:?}",f.middle,m.face_name(i).is_some(),f.normal);
+ }
+ println!("COUNT {n} exact={} named={yes} unnamed={no} wrong={wrong} v={:.6}",m.exact,m.volume);
+}
+#[test]
+fn review_shapes(){
+ for (n,os,r) in [
+ ("wide",vec![rect([0.;2],100.,4.),square(2.)],0.),
+ ("narrow",vec![square(2.),rect([0.;2],100.,4.)],0.),
+ ("round",vec![square(20.),circle(5.)],0.),
+ ("triangle",vec![triangle(),square(10.)],0.),
+ ("arcs",vec![rounded(),square(10.)],0.),
+ ("turn45",vec![rect([0.;2],20.,14.),rect([0.;2],10.,8.)],45.),
+ ("turn90",vec![rect([0.;2],20.,14.),rect([0.;2],10.,8.)],90.),
+ ("three",vec![square(20.),square(14.),square(10.)],0.),
+ ("large",vec![square(20.),square(10.)],0.),
+ ("small",vec![square(10.),square(20.)],0.),
+ ("reverse",vec![path(20.,14.,0,3),square(10.)],0.),
+ ("startRight",vec![path(20.,14.,1,1),square(10.)],0.),
+ ("offset",vec![square(20.),square(10.)],0.),
+ ("split",vec![square(10.),square(10.)],0.)]{
+ let mut d=Document::new();
+ let z=if n=="offset"{7.}else{0.};
+ let mut ss=vec![];
+ for (i,o) in os.iter().enumerate(){
+  let at=z+20.*i as f64;
+  let sk=if n=="offset"{let p=d.add_reference_plane(ReferencePlane{support:PlaneSupport::Base(Plane::Xy),offset:at},vec![]).unwrap();d.add_sketch_on_plane(p).unwrap()}else{d.add_sketch_placed(Plane::Xy,[0.,0.,at],[0.,0.,if i==1{r}else{0.}]).unwrap()};
+  d.try_sketch_add(sk,o.clone()).unwrap(); ss.push(sk)
+ }
+ let Ok(l)=d.loft(&ss) else{println!("REFUSED {n} {:?}",d.loft(&ss));continue};
+ let root=if n=="split"{
+ let s=section(&mut d,Plane::Xy,[0.,0.,-1.],rect([0.,-5.],2.,6.));
+ let tool=d.extrude(s,22.).unwrap();d.combine(CombineMode::Cut,&[l,tool]).unwrap()
+ }else{l};
+ dump(n,&d);describe(n,&d,ss[0],l,root,z,z+20.*(os.len()-1)as f64);
+ }
+}
+fn finish(d:&mut Document,l:ItemId,m:&Mesh,at:[f64;3],kind:&str)->(ItemId,PickName){
+ let p=m.edge_name(m.edge_at(at).unwrap() as usize).unwrap();
+ let f=if kind=="chamfer"{d.chamfer(l,1.,vec![at])}else{d.fillet(l,1.,vec![at])}.unwrap();
+ d.set_pick_names(f,vec![Some(p.clone())]); (f,p)
+}
+fn attach(d:&mut Document,l:ItemId,m:&Mesh,i:usize)->(ItemId,PickName){
+ let (name,grid,plane)=m.sketch_support(i).unwrap(); let fr=m.resolve_sketch_plane(&name,&grid,plane).unwrap();
+ let sk=d.add_sketch(plane);d.attach_sketch(sk,l,name.clone(),grid,plane,(fr.position,fr.rotation)).unwrap();
+ d.try_sketch_add(sk,square(4.)).unwrap();(d.extrude(sk,3.).unwrap(),name)
+}
+fn state(d:&Document,root:ItemId)->String{
+ match d.build_history(root,&mut MeshEngine::new(),&||false){
+ None=>format!("no history"),
+ Some(h)=>{
+ let reasons=h.rows.iter().filter_map(|(id,r)|r.reason().map(|s|(*id,s))).collect::<Vec<_>>();
+ let Some(m)=h.rows[&root].mesh.as_ref() else{return format!("no mesh {reasons:?}")};
+ let curved=m.face_info.iter().filter(|f|f.normal.is_none()).map(|f|f.middle).collect::<Vec<_>>();
+ format!("v={:.6} exact={} box={:?}..{:?} curved={curved:?} issues={reasons:?} unheld={}",m.volume,m.exact,m.min,m.max,m.unheld_ends.len())
+ }}
+}
+fn edit(d:&mut Document,how:&str){
+ d.begin_group();
+ match how{
+ "move"=>{assert!(d.sketch_set(1,1,rect([1.,0.],22.,14.)))},
+ "transition"=>{assert!(d.sketch_set(1,1,path(22.,14.,1,1)))},
+ "order"=>{assert!(d.sketch_remove(1,1));d.try_sketch_add(1,path(20.,14.,1,1)).unwrap();},
+ _=>{
+ let g=d.sketch_geometry(1).unwrap();
+ let k=if how=="redraw"{2}else{1};
+ let Curve::Line{a,b}=g.curves.iter().find(|p|p.0==k).unwrap().1 else{panic!()};
+ let pt=|id|g.points.iter().find(|p|p.0==id).unwrap().1;
+ let mut seg=vec![];
+ if how=="add"{seg.push(Segment::Line{to:[0.,-9.]})}
+ seg.push(Segment::Line{to:pt(b)});
+ d.sketch_remove_curve(1,k).unwrap();
+ d.sketch_add_path(1,pt(a),&seg,&[DrawRelation::Shared(0,a),DrawRelation::Shared(seg.len(),b)]).unwrap();
+ }}
+ d.end_group();
+}
+#[test]
+fn review_edits(){
+ for how in ["move","redraw","add","order","other","transition"]{
+ for kind in ["sketch","fillet"]{
+ let mut d=Document::new();
+ let os=if how=="transition"{vec![path(20.,14.,1,1);2]}else{vec![rect([0.;2],20.,14.),rect([0.;2],10.,8.)]};
+ let l=loft(&mut d,&os);let m=build(&d,l);
+ let face=m.face_info.iter().position(|f|f.normal.is_some_and(|n|n[0]>0.9)).unwrap();
+ let (root,pick)=if kind=="sketch"{attach(&mut d,l,&m,face)}else{finish(&mut d,l,&m,if how=="transition"{[10.,0.,20.]}else{[5.,0.,20.]},kind)};
+ let name=format!("edit-{how}-{kind}");
+ let check=|phase:&str,d:&Document|{
+ let m=build(d,l);
+ let at=if kind=="sketch"{m.named_face_index(&pick).map(|i|m.face_info[i].middle)}else{m.named_edge_index(&pick).map(|i|m.edge_info[i].middle)};
+ println!("EDIT {name} {phase} {} resolves={at:?} {}",pick.description,state(d,root));
+ };
+ check("before",&d);dump(&format!("{name}-before"),&d);
+ edit(&mut d,how);dump(&name,&d);check("after",&d);
+ if kind=="sketch"{describe(how,&d,1,l,l,0.,20.)}
+ assert!(d.undo());check("undo",&d);assert!(d.redo());check("redo",&d);
+ }}
+}
+fn disk(n:&str,d:&mut Document,l:ItemId,root:ItemId){
+ let place=temp_place::TempPlace::inside(&std::path::PathBuf::from(std::env::var("E").unwrap()),"round");
+ let file=place.join("probe.solid");
+ println!("ROUND {n} start {} picks={:?}",state(d,root),d.item(root).unwrap().pick_names);
+ d.save(&file).unwrap();std::fs::copy(&file,evidence(n)).unwrap();
+ let mut x=Document::open(&file).unwrap();
+ println!("ROUND {n} open {} same={} notes={:?} picks={:?}",state(&x,root),x.to_json()==d.to_json(),x.open_notes(),x.item(root).unwrap().pick_names);
+ x.save(&place.join("again.solid")).unwrap();dump(&format!("{n}-again"),&x);
+ for (phase,a) in [("live",d),("reopened",&mut x)]{
+ a.set_position(l,[0.,2.,0.]);println!("ROUND {n} {phase} moved {}",state(a,root));
+ assert!(a.undo());println!("ROUND {n} {phase} undo {}",state(a,root));
+ assert!(a.redo());println!("ROUND {n} {phase} redo {}",state(a,root));
+ }
+}
+#[test]
+fn review_round(){
+ for n in ["fillet","chamfer","cap","sketch","hole","linear","circular","faceLine","freeLine"]{
+ let mut d=Document::new();let l=loft(&mut d,&[square(10.),square(10.)]);let m=build(&d,l);
+ let drill=FacePick{point:[0.,0.,20.],normal:[0.,0.,1.]};
+ let top=m.face_at(drill.point,drill.normal).unwrap() as usize;
+ let fe=[0.,-5.,20.];let le=[-5.,0.,20.];
+ let root=match n{
+ "fillet"|"chamfer"=>finish(&mut d,l,&m,[5.,5.,10.],n).0,
+ "sketch"=>attach(&mut d,l,&m,m.face_info.iter().position(|f|f.normal.is_some_and(|v|v[1]< -0.9)).unwrap()).0,
+ "cap"=>{let h=d.hole(l,2.,None,drill).unwrap();d.set_pick_names(h,vec![m.face_name(top).cloned()]);h},
+ "hole"=>{
+ let p=HolePlacement::new(&m,solid_engine::placement_matrix([0.;3],[0.;3]),drill,m.face_name(top)).unwrap();
+ let a=p.edge_at(m.edge_at(fe).unwrap() as usize,fe).unwrap();let b=p.edge_at(m.edge_at(le).unwrap() as usize,le).unwrap();
+ let (_,names)=p.from_edges(&[a,b]).unwrap();let (at,names)=p.at_edge_distances(&names,[3.,2.]).unwrap();
+ let h=d.hole(l,2.,None,at).unwrap();d.set_pick_names(h,names);h},
+ "linear"|"circular"=>{
+ let h=d.hole(l,1.,None,drill).unwrap();let body=build(&d,h);let i=body.edge_at(fe).unwrap() as usize;
+ if n=="linear"{d.pattern_on_edge(h,2.,3,body.straight_edge_name(i).unwrap()).unwrap()}else{
+ let p=d.pattern_about_pick(h,90.,2,body.edge_name(i).unwrap()).unwrap();assert!(d.set_whole_body(p,true));p}},
+ _=>{
+ let (sk,es)=if n=="faceLine"{
+ let (name,grid,plane)=m.sketch_support(top).unwrap();let fr=m.resolve_sketch_plane(&name,&grid,plane).unwrap();let sk=d.add_sketch(plane);let es=m.project_edges(&name,fr).unwrap();
+ d.attach_sketch(sk,l,name,grid,plane,(fr.position,fr.rotation)).unwrap();(sk,es.to_vec())
+ }else{let sk=d.add_sketch_placed(Plane::Xy,[0.,0.,40.],[0.;3]).unwrap();
+ let e=build_query(&d,sk,l);(sk,e.sketch_edges.to_vec())};
+ d.try_sketch_add(sk,rect([0.;2],10.,3.)).unwrap();
+ let e=es.into_iter().find(|e|e.unique && e.name.faces.iter().any(|f|f.curve==Some(1))&&e.name.faces.iter().any(|f|f.role=="section cap")&&matches!(e.curve,Some(ProjectedCurve::Line{..}))).unwrap();
+ let c=d.edit_on_part(sk,None,|d|d.convert_edges(sk,&[e],true)).unwrap()[0];
+ d.edit_on_part(sk,None,|d|d.sketch_constrain_many(sk,&[Constraint::Equal(1,c),Constraint::Length(2,3.)])).unwrap();
+ d.extrude(sk,3.).unwrap()
+ }};
+ disk(n,&mut d,l,root)
+ }
+}
+fn build_query(d:&Document,sk:ItemId,l:ItemId)->Arc<Mesh>{MeshEngine::new().build(&d.sketch_projection_query(sk,&[l],&Default::default(),&Default::default()).unwrap()).unwrap()}
+#[test]
+fn review_disk_more(){
+ for n in ["sideHole","shell","sidePlane"]{
+ let mut d=Document::new();let l=loft(&mut d,&[square(10.),square(10.)]);let m=build(&d,l);
+ let at=FacePick{point:[0.,-5.,10.],normal:[0.,-1.,0.]};
+ let i=m.face_at(at.point,at.normal).unwrap() as usize;
+ let pick=m.face_name(i).unwrap().clone();
+ let root=if n=="sidePlane"{
+ let (name,grid,plane)=m.sketch_support(i).unwrap();
+ let r=d.add_reference_plane(ReferencePlane{support:PlaneSupport::Face(solid_model::PlaneFace{target:l,grid,plane}),offset:2.},vec![name]).unwrap();
+ let sk=d.add_sketch_on_plane(r).unwrap();d.try_sketch_add(sk,square(2.)).unwrap();d.extrude(sk,2.).unwrap()
+ }else{
+ let r=if n=="shell"{d.shell(l,1.,Some(at))}else{d.hole(l,2.,None,at)}.unwrap();
+ d.set_pick_names(r,vec![Some(pick)]);r};
+ disk(n,&mut d,l,root)
+ }
+}
+#[test]
+fn review_swap(){
+ for n in ["fillet","chamfer"]{
+ let mut d=Document::new();let l=loft(&mut d,&[square(10.),square(10.)]);let m=build(&d,l);
+ let (root,_)=finish(&mut d,l,&m,[5.,5.,10.],n);
+ d.set_position(l,[0.,10.,0.]);
+ let place=temp_place::TempPlace::inside(&std::path::PathBuf::from(std::env::var("E").unwrap()),"reopen");
+ let file=place.join("probe.solid");d.save(&file).unwrap();std::fs::copy(&file,evidence(&format!("shifted{n}"))).unwrap();
+ let x=Document::open(&file).unwrap();
+ for (phase,a) in [("live",&d),("disk",&x)]{
+ let m=build(a,root);
+ let edges:Vec<_>=m.edge_info.iter().filter(|e|e.length>19.99).map(|e|e.middle).collect();
+ println!("SHIFT {n} {phase} {} notes={:?} verticals={edges:?}",state(a,root),a.open_notes());
+ }
+ }
+}
+#[test]
+fn review_again(){
+ let mut d=Document::open(&std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/notes/2026-12-12/review-al-5-evidence/parts/loft-start.solid.unchecked")).unwrap();
+ let get=|s:&str| d.items().iter().find(|i|i.name==s).unwrap().id;
+ let (l,cut,r)=(get("Loft 1"),get("Cut 1"),get("Chamfer 1"));
+ let m=build(&d,cut);
+ let solid_model::Kind::Chamfer{edges,..}=&d.item(r).unwrap().kind else{panic!()};
+ let names=edges.iter().map(|p|m.edge_name(m.edge_at(*p).unwrap() as usize)).collect();
+ d.set_pick_names(r,names);dump("again",&d);
+ let mut x=Document::open(&evidence("again")).unwrap();
+ for (phase,a) in [("live",&mut d),("disk",&mut x)]{
+ println!("AGAIN {phase} notes={:?} names={:?}",a.open_notes(),a.item(r).unwrap().pick_names);
+ println!("AGAIN {phase} before {}",state(a,r));
+ a.set_position(l,[0.,12.,0.]);println!("AGAIN {phase} after {}",state(a,r));
+ }
+}

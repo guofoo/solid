@@ -358,3 +358,5 @@ fn the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails() {
     let failed = edges_line(&mut app, cx);
     assert!(failed.as_deref().is_some_and(|l| l.ends_with(run)), "r11: {failed:?}");
 }
+
+pub(super) mod readout;

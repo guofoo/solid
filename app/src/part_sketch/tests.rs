@@ -629,3 +629,60 @@ fn a_projected_edge_clicked_is_named_as_the_sketch_names_it() {
     let said = state.pick_sketch_at([(a[0] + b[0]) / 2., (a[1] + b[1]) / 2.], 0.1, false);
     assert_eq!(said, format!("Selected {named}. Press Delete to remove it"));
 }
+
+#[test]
+fn deleting_a_converted_line_keeps_its_shared_points_and_their_displayed_distance() {
+    use solid_engine::{Outline, Plane, Segment};
+    use solid_model::{DrawRelation, Shape, ShapeKind};
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    let size = |width| Shape::Box { width, height: 10., depth: 60. };
+    s.doc.set_shape(stock, size(45.));
+    s.doc.set_position(stock, [0.; 3]);
+    let mut engine = MeshEngine::new();
+    let id = s.doc.add_sketch(Plane::Xy);
+    let query = s.doc.sketch_projection_query(id, &[stock], &Default::default(), &Default::default()).unwrap();
+    let projected = engine.build(&query).unwrap();
+    let edge = projected
+        .sketch_edges
+        .iter()
+        .find(|e| {
+            e.unique
+                && matches!(e.curve,
+        Some(ProjectedCurve::Line {a,b}) if a[1] == 5. && b[1] == 5.)
+        })
+        .unwrap();
+    let line = s.doc.convert_edges(id, std::slice::from_ref(edge), false).unwrap()[0];
+    let g = s.doc.sketch_geometry(id).unwrap();
+    let (a, b) = g.curves[0].1.ends().unwrap();
+    for (point, at) in g.points {
+        s.doc
+            .sketch_add_path(id, at, &[Segment::Line { to: [at[0], 15.] }], &[DrawRelation::Shared(0, point)])
+            .unwrap();
+    }
+    let key = s.doc.sketch_constrain(id, Constraint::Distance(a, b, 45.)).unwrap();
+    s.doc.sketch_add(id, Outline::Rect { center: [0., -15.], size: [45., 12.] }).unwrap();
+    s.doc.sketch_constrain_many(id, &[Constraint::Equal(4, line), Constraint::Length(5, 12.)]).unwrap();
+    let body = s.doc.extrude(id, 3.).unwrap();
+    s.doc.set_shape(stock, size(100.));
+    let mesh = engine.build(&s.doc.sketch_plane_query(id).unwrap()).unwrap();
+    let solved = mesh.sketch_geometry.as_ref().unwrap();
+    s.part_sketches.entry(id).or_default().remember(
+        features::sketch(&s.doc, id).unwrap(),
+        &s.doc.item(id).unwrap().pick_names,
+        Some(solved),
+        false,
+    );
+    s.enter_editor(id, SketchTool::Pick, vec![]);
+    s.editor.as_mut().unwrap().picked = vec![Pick::Curve(line)];
+    let measured = |g: &SketchGeometry| g.constraints.iter().find(|r| r.0 == key).unwrap().1;
+    assert_eq!(measured(&s.display_pose(id).unwrap()), Constraint::Distance(a, b, 100.));
+    assert!(s.delete_sketch_picks().starts_with("Deleted"));
+    let after = s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(measured(&after), Constraint::Distance(a, b, 100.));
+    assert_eq!(after.points, solved.points);
+    let m = engine.build(&s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    assert!(m.exact);
+    s.accept_body(body, Ok(m));
+    assert_eq!(s.measure(s.doc.item(body).unwrap()), "100 x 12 x 3 mm, volume 3600 mm3");
+}

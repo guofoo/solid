@@ -1,0 +1,3 @@
+#!/bin/bash
+name=$1; shift
+bash "$R/cmd" "$name" 'wait,Pick a support edge' 800,376 Convert Dimension key,Escape Pick 800,604 Convert Rectangle 536,672 764,809 Pick 764,745 Dimension key,Escape Pick 700,672 800,376,S Equal 'Finish Sketch' 'Sketch 1' Extrude "$@"

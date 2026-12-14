@@ -68,12 +68,14 @@ fn measured(g: &SketchGeometry, c: Constraint) -> Option<Constraint> {
     use Constraint::*;
     Some(match c {
         Length(id, _) => match curve(id)? { Curve::Line { a, b } => Length(id, distance(a, b)?), _ => return None },
-        Radius(id, _) => match curve(id)? {
-            Curve::Arc { center, start, .. } => Radius(id, distance(center, start)?),
-            Curve::Circle { radius, .. } => Radius(id, radius),
-            _ => return None,
-        },
-        Diameter(id, _) => match curve(id)? { Curve::Circle { radius, .. } => Diameter(id, 2. * radius), _ => return None },
+        Radius(id, _) | Diameter(id, _) => {
+            let radius = match curve(id)? {
+                Curve::Arc { center, start, .. } => distance(center, start)?,
+                Curve::Circle { radius, .. } => radius,
+                _ => return None,
+            };
+            if matches!(c, Diameter(..)) { Diameter(id, 2. * radius) } else { Radius(id, radius) }
+        }
         Distance(a, b, _) => Distance(a, b, distance(a, b)?),
         DistanceToRound(spec, _) => g.dimension_to_round(spec.from, spec.rim, spec.measure)?,
         DistanceToLine(p, l, _) | DiameterToLine(p, l, _) => {
@@ -180,7 +182,13 @@ pub fn hold_external_with_origin(g: &mut SketchGeometry, curves: &[CurveId], ori
 
 impl ReferenceSketch {
     pub fn evaluate(&self, edges: &[ProjectedEdge]) -> Result<SketchGeometry, BuildError> {
-        self.solve(edges, None)
+        self.solve(edges, None, None)
+    }
+
+    pub(crate) fn evaluate_for_build(
+        &self, edges: &[ProjectedEdge], worst: &mut f64,
+    ) -> Result<SketchGeometry, BuildError> {
+        self.solve(edges, None, Some(worst))
     }
 
     /// A person can repair several missing references one at a time. Other missing
@@ -190,13 +198,14 @@ impl ReferenceSketch {
         edges: &[ProjectedEdge],
         curve: CurveId,
     ) -> Result<SketchGeometry, BuildError> {
-        self.solve(edges, Some(curve))
+        self.solve(edges, Some(curve), None)
     }
 
     fn solve(
         &self,
         edges: &[ProjectedEdge],
         replacing: Option<CurveId>,
+        worst: Option<&mut f64>,
     ) -> Result<SketchGeometry, BuildError> {
         let mut g = self.geometry.clone();
         let (pinned, projections) = self.project_sources(&mut g, edges, replacing)?;
@@ -339,6 +348,11 @@ impl ReferenceSketch {
                     "Point {p} cannot stay on {edge} within its ends."
                 )));
             }
+        }
+        // Only the driving rows of this settled pose bound the digits of
+        // the body. A stored reference can differ by the entire part edit.
+        if let Some(worst) = worst {
+            *worst = worst.max(g.miss());
         }
         held.restore(&mut g);
         Ok(g)

@@ -1,0 +1,52 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v017/app)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 21.54s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 1 test
+[bar-longest] 11 chars, 1 lines at 1320: Opening ...
+[bar-longest] 19 chars, 1 lines at 1320: Opened marked.solid
+build Sketch 3 SketchGeometry { origin: None, points: [(1, [-77.5, -6.000000000000002]), (2, [22.5, -6.000000000000002]), (3, [22.5, 5.999999999999999]), (4, [-77.5, 5.999999999999999]), (5, [50.0, -20.0]), (6, [-50.0, -20.0]), (7, [-50.0, 20.0]), (8, [5.0, 20.0])], curves: [(1, Line { a: 1, b: 2 }), (2, Line { a: 2, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Line { a: 5, b: 6 }), (6, Line { a: 7, b: 8 })], constraints: [(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (5, Equal(1, 5)), (6, Length(2, 12.0)), (7, Length(5, 100.0))] } profile Profile { outlines: [Path { start: [-77.5, -6.000000000000002], segments: [Line { to: [22.5, -6.000000000000002] }, Line { to: [22.5, 5.999999999999999] }, Line { to: [-77.5, 5.999999999999999] }] }] } simple Ok(())
+[bar-longest] 470 chars, 4 lines at 1320: Opened marked.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+file points [(1, [-49.99999999999999, -6.000000000000003]), (2, [-4.9999999999999964, -6.000000000000003]), (3, [-4.999999999999996, 6.0]), (4, [-50.0, 6.0]), (5, [50.0, -20.0]), (6, [5.000000000000007, -20.0]), (7, [-50.0, 20.0]), (8, [50.0, 20.0])] last Length(5, 44.99999999999999) ref true links [(5, Some(5)), (6, Some(7))] miss 0.000000000000007105427357601002
+pose SketchGeometry { origin: None, points: [(1, [-77.5, -6.000000000000002]), (2, [22.5, -6.000000000000002]), (3, [22.5, 5.999999999999999]), (4, [-77.5, 5.999999999999999]), (5, [50.0, -20.0]), (6, [-50.0, -20.0]), (7, [-50.0, 20.0]), (8, [5.0, 20.0])], curves: [(1, Line { a: 1, b: 2 }), (2, Line { a: 2, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Line { a: 5, b: 6 }), (6, Line { a: 7, b: 8 })], constraints: [(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (5, Equal(1, 5)), (6, Length(2, 12.0)), (7, Length(5, 100.0))] }
+before edge points [(1, [-77.5, -6.000000000000002]), (2, [22.5, -6.000000000000002]), (3, [22.5, 5.999999999999999]), (4, [-77.5, 5.999999999999999]), (5, [50.0, -20.0]), (6, [-50.0, -20.0]), (7, [-50.0, 20.0]), (8, [5.0, 20.0])] last Length(5, 44.99999999999999) ref true links [(5, Some(5)), (6, Some(7))] miss 55.00000000000001
+after edge points [(1, [-77.5, -6.000000000000002]), (2, [22.5, -6.000000000000002]), (3, [22.5, 5.999999999999999]), (4, [-77.5, 5.999999999999999]), (5, [50.0, -20.0]), (6, [-50.0, -20.0]), (7, [-50.0, 20.0]), (8, [5.0, 20.0])] last Length(5, 44.99999999999999) ref false links [(6, Some(7))] miss 55.00000000000001
+command Released the curve. It can now be edited in the sketch.
+command points [(1, [-77.5, -6.000000000000002]), (2, [22.5, -6.000000000000002]), (3, [22.5, 5.999999999999999]), (4, [-77.5, 5.999999999999999]), (5, [50.0, -20.0]), (6, [-50.0, -20.0]), (7, [-50.0, 20.0]), (8, [5.0, 20.0])] last Length(5, 44.99999999999999) ref false links [(6, Some(7))] miss 55.00000000000001
+save Ok(())
+build Sketch 3 SketchGeometry { origin: None, points: [(1, [-50.0, -6.000000000000003]), (2, [-5.0000000000000036, -6.000000000000003]), (3, [-5.000000000000003, 6.0]), (4, [-50.0, 6.0]), (5, [22.499999999999996, -20.0]), (6, [-22.499999999999996, -20.0]), (7, [-50.0, 20.0]), (8, [5.0, 20.0])], curves: [(1, Line { a: 1, b: 2 }), (2, Line { a: 2, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Line { a: 5, b: 6 }), (6, Line { a: 7, b: 8 })], constraints: [(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (5, Equal(1, 5)), (6, Length(2, 12.0)), (7, Length(5, 44.99999999999999))] } profile Profile { outlines: [Path { start: [-50.0, -6.000000000000003], segments: [Line { to: [-5.0000000000000036, -6.000000000000003] }, Line { to: [-5.000000000000003, 6.0] }, Line { to: [-50.0, 6.0] }] }] } simple Ok(())
+worker exact true V 1620.0000000000005 A 1422.0000000000005 C [-27.499999999999996, -4.375865837119497e-15, 41.5] bounds Some([[-50.0, -6.0000000000000036, 40.0], [-5.000000000000003, 6.0, 43.0]]) miss 1 V Bounded { value: 1620.0000000000005, error: 1422.0000000000166 } A Bounded { value: 1422.0000000000005, error: 480.000001422 } C ([-27.499999999999996, -4.375865837119497e-15, 41.5], 81.93010571348225) readout 45 x 12 x 3 mm, volume 0 mm3 Some("area 1000 mm2, centre (0, 0, 0)")
+build Sketch 3 SketchGeometry { origin: None, points: [(1, [-50.0, -6.000000000000003]), (2, [-5.0000000000000036, -6.000000000000003]), (3, [-5.000000000000003, 6.0]), (4, [-50.0, 6.0]), (5, [22.499999999999996, -20.0]), (6, [-22.499999999999996, -20.0]), (7, [-50.0, 20.0]), (8, [5.0, 20.0])], curves: [(1, Line { a: 1, b: 2 }), (2, Line { a: 2, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Line { a: 5, b: 6 }), (6, Line { a: 7, b: 8 })], constraints: [(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (5, Equal(1, 5)), (6, Length(2, 12.0)), (7, Length(5, 44.99999999999999))] } profile Profile { outlines: [Path { start: [-50.0, -6.000000000000003], segments: [Line { to: [-5.0000000000000036, -6.000000000000003] }, Line { to: [-5.000000000000003, 6.0] }, Line { to: [-50.0, 6.0] }] }] } simple Ok(())
+facade faces 6 shells 2 closed Ok(())
+integral Ok([(1620.0000000000005, 1422.0000000000005, 203125)])
+test refresh::tests::approx1::relzero_trace ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1340 filtered out; finished in 0.99s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/b4c1b0778af2e8ff/out/sketch_latency-b4c1b0778af2e8ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/e757edaf7ac8f3ea/out/sketch_parity-e757edaf7ac8f3ea)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/234e7a3de5d239ed/out/step_exchange-234e7a3de5d239ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

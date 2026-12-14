@@ -1,0 +1,63 @@
+== measure2-refgone.log | a_reference_is_found_from_the_file_as_from_memory | None | x2
+    edge=1 name=Some("2:bottom / 2:side curve 1") width=0.99999999999998523 need=3.00000000000000000 ratio=0.33333333333332843 picked=true wall=false face=4 within=-1.110e-16 TAKEN
+    edge=3 name=Some("2:side curve 1 / 2:top") width=0.99999999999998523 need=3.00000000000000000 ratio=0.33333333333332843 picked=true wall=false face=9 within=-1.110e-16 
+== measure2-refgone.log | a_reference_is_found_from_the_file_as_from_memory | None | x2
+    edge=18 name=Some("2:bottom / 7:side curve 2") width=0.99999999999994316 need=3.00000000000000089 ratio=0.33333333333331427 picked=true wall=false face=3 within=0.000e0 TAKEN
+    edge=19 name=Some("2:top / 7:side curve 2") width=0.99999999999994316 need=2.99999999999999911 ratio=0.33333333333331450 picked=true wall=false face=4 within=6.661e-16 
+== measure2-refgone.log | case_3_the_rim_that_became_whole_is_found_and_the_slot_is_cut_by_the_hand_figure | None | x5
+    edge=18 name=Some("2:bottom / 7:side curve 2") width=0.99999999999994327 need=2.99999999999999911 ratio=0.33333333333331450 picked=true wall=false face=3 within=5.551e-16 
+    edge=19 name=Some("2:top / 7:side curve 2") width=0.99999999999994327 need=3.00000000000000089 ratio=0.33333333333331433 picked=true wall=false face=4 within=0.000e0 TAKEN
+== measure2-refgone.log | case_3_then_the_rim_moved_the_arc_and_the_slot_follow_it | None | x2
+    edge=18 name=Some("2:bottom / 7:side curve 2") width=0.99999999999997158 need=3.00000000000000089 ratio=0.33333333333332377 picked=true wall=false face=3 within=0.000e0 TAKEN
+    edge=19 name=Some("2:top / 7:side curve 2") width=0.99999999999997158 need=2.99999999999999911 ratio=0.33333333333332393 picked=true wall=false face=4 within=5.551e-16 
+== measure2-refgone.log | the_designers_parts_edited_every_everyday_way_build_as_the_table_says | link.solid | Sketch 1 | dimension 4 to 26 | x1
+    edge=18 name=Some("2:bottom / 7:side curve 2") width=0.99999999999994327 need=2.99999999999999911 ratio=0.33333333333331450 picked=true wall=false face=3 within=5.551e-16 
+    edge=19 name=Some("2:top / 7:side curve 2") width=0.99999999999994327 need=3.00000000000000089 ratio=0.33333333333331433 picked=true wall=false face=4 within=0.000e0 TAKEN
+== measure2-refgone.log | the_designers_parts_edited_every_everyday_way_build_as_the_table_says | link.solid | Sketch 1 | Extrude 1's end changed | x1
+    edge=21 name=Some("2:top / 7:side curve 2") width=0.99999999999999822 need=3.00000000000000089 ratio=0.33333333333333265 picked=true wall=true face=10 within=0.000e0 TAKEN
+== measure2-refgone.log | the_designers_parts_edited_every_everyday_way_build_as_the_table_says | link.solid | Sketch 2 | dimension 4 to 48 | x1
+    edge=1 name=Some("2:bottom / 2:side curve 1") width=0.99999999999998523 need=3.00000000000000000 ratio=0.33333333333332843 picked=true wall=false face=4 within=-1.110e-16 TAKEN
+    edge=3 name=Some("2:side curve 1 / 2:top") width=0.99999999999998523 need=3.00000000000000000 ratio=0.33333333333332843 picked=true wall=false face=9 within=-1.110e-16 
+== measure2-refgone.log | the_designers_parts_edited_every_everyday_way_build_as_the_table_says | link.solid | Sketch 3 | dimension 2 to 22 | x1
+    edge=18 name=Some("2:bottom / 7:side curve 2") width=0.99999999999994316 need=3.00000000000000089 ratio=0.33333333333331427 picked=true wall=false face=3 within=0.000e0 TAKEN
+    edge=19 name=Some("2:top / 7:side curve 2") width=0.99999999999994316 need=2.99999999999999911 ratio=0.33333333333331450 picked=true wall=false face=4 within=6.661e-16 
+== measure2-fillet_runs_on.log | a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on | fillet_runs_on r5.5 at [35.0, 10.0, 0.0] | x1
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=5.50000000000000000 ratio=0.90909090909090906 picked=false wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=5.50000000000000000 ratio=0.90909090909090995 picked=false wall=false face=5 within=4.441e-15 
+== measure2-fillet_runs_on.log | a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on | fillet_runs_on r5.5 at [35.0, 10.0, -24.0] | x1
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=5.50000000000000000 ratio=0.90909090909090906 picked=true wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=5.50000000000000000 ratio=0.90909090909090995 picked=true wall=false face=5 within=4.441e-15 
+== measure2-fillet_runs_on.log | a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on | fillet_runs_on r11 at [35.0, 10.0, 0.0] | x1
+    edge=3 name=Some("2:side curve 2 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=1 within=5.000e0 
+    edge=9 name=Some("2:side curve 1 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=true wall=false face=0 within=5.000e0 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=11.00000000000000000 ratio=0.45454545454545453 picked=false wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=11.00000000000000000 ratio=0.45454545454545497 picked=false wall=false face=5 within=4.441e-15 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=false wall=false face=2 within=5.000e0 
+    edge=11 name=Some("2:side curve 4 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=3 within=5.000e0 
+== measure2-fillet_runs_on.log | a_fillet_that_runs_on_does_not_say_this_edge_of_an_edge_it_was_not_picked_on | fillet_runs_on r11 at [35.0, 10.0, -24.0] | x1
+    edge=3 name=Some("2:side curve 2 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=1 within=5.000e0 
+    edge=9 name=Some("2:side curve 1 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=false wall=false face=0 within=5.000e0 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=11.00000000000000000 ratio=0.45454545454545453 picked=true wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=11.00000000000000000 ratio=0.45454545454545497 picked=true wall=false face=5 within=4.441e-15 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=true wall=false face=2 within=5.000e0 
+    edge=11 name=Some("2:side curve 4 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=3 within=5.000e0 
+== measure2-fillet_runs_on.log | the_edge_the_narrow_face_is_beside_is_named_as_the_edges_panel_names_it | fillet_runs_on r5.5 at [35.0, 10.0, 0.0] | x1
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=5.50000000000000000 ratio=0.90909090909090906 picked=false wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=5.50000000000000000 ratio=0.90909090909090995 picked=false wall=false face=5 within=4.441e-15 
+== measure2-fillet_runs_on.log | the_edge_the_narrow_face_is_beside_is_named_as_the_edges_panel_names_it | fillet_runs_on r5.5 at [35.0, 10.0, -24.0] | x1
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=5.50000000000000000 ratio=0.90909090909090906 picked=true wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=5.50000000000000000 ratio=0.90909090909090995 picked=true wall=false face=5 within=4.441e-15 
+== measure2-fillet_runs_on.log | the_edge_the_narrow_face_is_beside_is_named_as_the_edges_panel_names_it | fillet_runs_on r11 at [35.0, 10.0, 0.0] | x1
+    edge=3 name=Some("2:side curve 2 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=1 within=5.000e0 
+    edge=9 name=Some("2:side curve 1 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=true wall=false face=0 within=5.000e0 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=11.00000000000000000 ratio=0.45454545454545453 picked=false wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=11.00000000000000000 ratio=0.45454545454545497 picked=false wall=false face=5 within=4.441e-15 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=false wall=false face=2 within=5.000e0 
+    edge=11 name=Some("2:side curve 4 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=3 within=5.000e0 
+== measure2-fillet_runs_on.log | the_edge_the_narrow_face_is_beside_is_named_as_the_edges_panel_names_it | fillet_runs_on r11 at [35.0, 10.0, -24.0] | x1
+    edge=3 name=Some("2:side curve 2 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=1 within=5.000e0 
+    edge=9 name=Some("2:side curve 1 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=false wall=false face=0 within=5.000e0 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000000 need=11.00000000000000000 ratio=0.45454545454545453 picked=true wall=false face=5 within=0.000e0 TAKEN
+    edge=10 name=Some("2:side curve 3 / 2:top") width=5.00000000000000444 need=11.00000000000000000 ratio=0.45454545454545497 picked=true wall=false face=5 within=4.441e-15 
+    edge=10 name=Some("2:side curve 3 / 2:top") width=10.00000000000000000 need=11.00000000000000000 ratio=0.90909090909090906 picked=true wall=false face=2 within=5.000e0 
+    edge=11 name=Some("2:side curve 4 / 2:top") width=9.99999999999999822 need=11.00000000000000000 ratio=0.90909090909090895 picked=false wall=true face=3 within=5.000e0 

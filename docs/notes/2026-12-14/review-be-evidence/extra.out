@@ -1,0 +1,28 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+warning: unused imports: `ShapeKind` and `Shape`
+ --> crates/model/tests/be_probe.rs:2:50
+  |
+2 | use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
+  |                                                  ^^^^^  ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "be_probe") generated 1 warning (run `cargo fix --test "be_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.63s
+     Running tests/be_probe.rs (target/release/build/solid-model/d17affa3f2d91188/out/be_probe-d17affa3f2d91188)
+
+running 1 test
+test review_before_and_swap ... PROBE fillet initial resolved=Ok([5.0, 0.0, 20.0]) v=3399.051252 exact=true box=[-10.0, -7.0, 0.0]..[10.0, 7.0, 20.0] curved=[[4.3524495484298, -3.3524439874004983, 19.981697727894282]] issues=[] unheld=0
+PROBE fillet swapped resolved=Ok([5.0, 0.0, 20.0]) v=3399.051252 exact=true box=[-10.0, -7.0, 0.0]..[10.0, 7.0, 20.0] curved=[[4.3524495484298, -3.3524439874004983, 19.981697727894286]] issues=[] unheld=0
+PROBE fillet add resolved=Err(BuildError { message: "Edge: Loft 1 edge (section cap / Line 2) is gone. The saved pick needs a replacement.", hole_failure: None, feature: Some(ErrorFeature { label: "Edge", detail_start: Some(6) }), kind: MissingPick, beside: None, lost: Some(Gone) }) v=3566.532539 exact=false box=[-10.0, -9.0, 0.0]..[10.0, 7.0, 20.0] curved=[[9.603421298621527, 6.776053446604246, 1.4814814814814816], [-9.510602710751815, 6.871097687245943, 0.7407407407407408], [-3.2316570112736196, -8.16687672551315, 0.7407407407407408]] issues=[(4, "Fillet 1: could not verify Loft 1 edge (section cap / Line 2) on its input.")] unheld=0
+PROBE fillet undo resolved=Ok([5.0, 0.0, 20.0]) v=3399.051252 exact=true box=[-10.0, -7.0, 0.0]..[10.0, 7.0, 20.0] curved=[[4.3524495484298, -3.3524439874004983, 19.981697727894282]] issues=[] unheld=0
+PROBE fillet redo resolved=Err(BuildError { message: "Edge: Loft 1 edge (section cap / Line 2) is gone. The saved pick needs a replacement.", hole_failure: None, feature: Some(ErrorFeature { label: "Edge", detail_start: Some(6) }), kind: MissingPick, beside: None, lost: Some(Gone) }) v=3566.532539 exact=false box=[-10.0, -9.0, 0.0]..[10.0, 7.0, 20.0] curved=[[9.603421298621527, 6.776053446604246, 1.4814814814814816], [-9.510602710751815, 6.871097687245943, 0.7407407407407408], [-3.2316570112736196, -8.16687672551315, 0.7407407407407408]] issues=[(4, "Fillet 1: could not verify Loft 1 edge (section cap / Line 2) on its input.")] unheld=0
+PROBE sketch initial resolved=Ok([5.520833333333333, -1.7916666666666667, 17.916666666666668]) v=48.000000 exact=true box=[8.926694, -2.0, 0.4126562]..[12.807263, 2.0, 5.020833] curved=[] issues=[] unheld=0
+PROBE sketch swapped resolved=Ok([7.708333333333333, 0.4583333333333333, 9.166666666666666]) v=48.000000 exact=true box=[4.220811, -2.0, 19.236185]..[8.101381, 2.0, 23.844362] curved=[] issues=[] unheld=0
+PROBE sketch add resolved=Err(BuildError { message: "Face: the side of Loft 1 along Line 2 is gone. The saved pick needs a replacement.", hole_failure: None, feature: Some(ErrorFeature { label: "Face", detail_start: Some(6) }), kind: MissingPick, beside: None, lost: Some(Gone) }) no mesh [(4, "Sketch 3: could not verify the side of Loft 1 along Line 2."), (5, "Extrude 1 waits for Sketch 3, which failed: could not verify the side of Loft 1 along Line 2.")]
+PROBE sketch undo resolved=Ok([5.520833333333333, -1.7916666666666667, 17.916666666666668]) v=48.000000 exact=true box=[8.926694, -2.0, 0.4126562]..[12.807263, 2.0, 5.020833] curved=[] issues=[] unheld=0
+PROBE sketch redo resolved=Err(BuildError { message: "Face: the side of Loft 1 along Line 2 is gone. The saved pick needs a replacement.", hole_failure: None, feature: Some(ErrorFeature { label: "Face", detail_start: Some(6) }), kind: MissingPick, beside: None, lost: Some(Gone) }) no mesh [(4, "Sketch 3: could not verify the side of Loft 1 along Line 2."), (5, "Extrude 1 waits for Sketch 3, which failed: could not verify the side of Loft 1 along Line 2.")]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.50s
+
