@@ -8,6 +8,26 @@ Press **Sketch on Face** and click a flat face or a reference plane to start dra
 You can still pick the face or plane first. If a click misses, try again or press Escape
 to keep your original selection.
 
+A fillet or chamfer typed too large for its face now shows the same answer whether you type
+it or open the saved file (`approx1`, decision N-303). Before, typing a radius just over the
+face's width (for example 5.5 mm on a 5 mm face) could show a rough body with "about" in
+its size and no error, while opening the saved file showed the fillet failed with its
+reason. Now both show the feature failed, the part before it at its exact size, and the
+sentence that says how wide the face is. The rule: once the exact build has given its final
+answer for a feature, a rough preview of that same feature is never shown in its place.
+What you see when building has stopped is the final answer for the document you have,
+however you got to it.
+
+What the check does not cover yet: the routes and kinds of part listed here. It checks 16
+ways of reaching a document (Open, typing, Undo, Redo, Roll Back, Suppress, Rebuild, Hide
+and Show, editing an earlier row, Recover, Reload, Delete then Undo, and typing while the
+last edit is still being built) on four versions of one part, and four of those ways on
+three more parts. Eight other fillets and chamfers were checked by Open and by typing only:
+none of them shows a rough preview of a refused feature. Not checked: Import STEP, Recent
+files, Edges, dragging a value in the view, sketches and holes, patterns and mirrors as the
+refused feature, and parts whose failure does not say how wide the face is. While an exact
+build is still running, the preview still reads "(approximate)" without saying why.
+
 **Known problems**
 
 These commands still need the selection first. If you see one of these messages,

@@ -267,7 +267,7 @@ impl App {
         let frame_on_open = target.frame_on_open;
         let displayed = self.s.bodies.get(&id).map(|body| &body.mesh);
         let same_input = same_mesh(ready.previous.as_ref(), displayed);
-        if !ready.final_answer && (self.s.root_builds.finalized.contains(&id) || !same_input) {
+        if !ready.final_answer && (!self.s.root_builds.takes_preview(id) || !same_input) {
             mailbox.targets.remove(&id);
             return false;
         }
