@@ -1,0 +1,28 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+warning: unused imports: `ShapeKind` and `Shape`
+ --> crates/model/tests/be_probe.rs:2:50
+  |
+2 | use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
+  |                                                  ^^^^^  ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "be_probe") generated 1 warning (run `cargo fix --test "be_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.03s
+     Running tests/be_probe.rs (target/release/build/solid-model/d17affa3f2d91188/out/be_probe-d17affa3f2d91188)
+
+running 1 test
+test copy_of_loft_keeps_the_finished_corner_on_reopen ... 
+thread 'copy_of_loft_keeps_the_finished_corner_on_reopen' (202280318) panicked at crates/model/tests/be_probe.rs:436:5:
+lost a finish on reopen [("roundtrip20_false", 9.994869124457702, 10.005130875540194), ("roundtrip20_true", 9.98830409356725, 10.011695906432747), ("roundtrip10_false", 9.99486912445773, 10.005130875540065), ("roundtrip10_true", 9.988304093567251, 10.011695906432749), ("roundtrip0_false", 9.994869124459404, 10.005130875535135), ("roundtrip0_true", 9.98830409356725, 10.011695906432747)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    copy_of_loft_keeps_the_finished_corner_on_reopen
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.28s
+
+error: test failed, to rerun pass `-p solid-model --test be_probe`

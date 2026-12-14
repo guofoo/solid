@@ -1,0 +1,88 @@
+legacyFromTag first ['Opened part.solid']
+legacyFromTag tree ['#222 button "Fillet 1" focusable 70,296 154x23 [focus,press]']
+legacyFromTag Fillet 1 #186 static_text "1 edge picked" 1083,384 224x22 #18a static_text "10 x 10 x 20 mm, volume 1995.708 mm3" 1083,416 217x38 #18f static_text "area 990.987 mm2, centre (-0.01, -0.01, 10)" 1083,484 217x38
+legacyFromTag byte equality True versions 10 10
+legacyFromTag 12052 quit 0 pgrep absent
+capFromTag first ['Opened part.solid']
+capFromTag tree ['#222 button "Hole 1" focusable 70,296 154x23 [focus,press]']
+capFromTag Hole 1 #18a static_text "10 x 10 x 20 mm, volume 1937.168 mm3" 1083,544 217x38 #18f static_text "area 1119.381 mm2, centre (0, 0, 10)" 1083,612 217x38
+capFromTag byte equality True versions 13 13
+capFromTag 12114 quit 0 pgrep absent
+oldForm first ['Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section']
+oldForm tree ['#222 button "Fillet 1" focusable 70,296 154x23 [focus,press]']
+oldForm Fillet 1 #186 static_text "1 edge picked" 1083,384 224x22 #18a static_text "10 x 10 x 20 mm, volume 1995.708 mm3" 1083,416 217x38 #18f static_text "area 990.987 mm2, centre (-0.01, -0.01, 10)" 1083,484 217x38
+oldForm byte equality False versions 13 10
+oldForm Fillet 1 pick_names changed [{'faces': [{'item': 3, 'role': 'side', 'curve': 2}, {'item': 3, 'role': 'side', 'curve': 3}], 'description': 'Loft 1 edge (Line 2 / Line 3) -> None
+oldForm 12187 quit 0 pgrep absent
+toTagFillet first ['Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section']
+toTagFillet tree ['#225 button "Fillet 1 (checking)" focusable 70,296 154x23 [focus,press]']
+STATUS #1d4 static_text "Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section" 11,789 604x22
+toTagFillet byte equality False versions 13 10
+toTagFillet Fillet 1 pick_names changed [{'faces': [{'item': 3, 'role': 'side', 'curve': 2, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}]}, {'item': 3, 'role': 'side', 'c -> None
+toTagFillet 12245 quit 0 pgrep absent
+toTagChamfer first ['Opened part.solid. Chamfer 1 uses its stored point because its old loft name does not identify a section']
+toTagChamfer tree ['#225 button "Chamfer 1 (checking)" focusable 70,296 154x23 [focus,press]']
+STATUS #1d4 static_text "Opened part.solid. Chamfer 1 uses its stored point because its old loft name does not identify a section" 11,789 625x22
+toTagChamfer byte equality False versions 13 10
+toTagChamfer Chamfer 1 pick_names changed [{'faces': [{'item': 3, 'role': 'side', 'curve': 2, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}]}, {'item': 3, 'role': 'side', 'c -> None
+toTagChamfer 12364 quit 0 pgrep absent
+tagReadfillet first ['Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section']
+tagReadfillet tree ['#225 button "Fillet 1" focusable 70,296 154x23 [focus,press]']
+tagReadfillet Fillet 1 #188 static_text "10 x 10 x 20 mm, volume 1995.708 mm3" 1083,384 217x38 #18d static_text "area 990.987 mm2, centre (-0.01, -0.01, 10)" 1083,452 217x38
+tagReadfillet byte equality False versions 13 10
+tagReadfillet Fillet 1 pick_names changed [{'faces': [{'item': 3, 'role': 'side', 'curve': 2, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}]}, {'item': 3, 'role': 'side', 'c -> None
+tagReadfillet 12418 quit 0 pgrep absent
+tagReadshiftedfillet first ['Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section']
+tagReadshiftedfillet tree ['#225 button "Fillet 1" focusable 70,296 154x23 [focus,press]']
+tagReadshiftedfillet Fillet 1 #188 static_text "10 x 10 x 20 mm, volume 1995.708 mm3" 1083,384 217x38 #18d static_text "area 990.987 mm2, centre (-0.01, 10.01, 10)" 1083,452 217x38
+tagReadshiftedfillet byte equality False versions 13 10
+tagReadshiftedfillet Fillet 1 pick_names changed [{'faces': [{'item': 3, 'role': 'side', 'curve': 2, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}]}, {'item': 3, 'role': 'side', 'c -> None
+tagReadshiftedfillet 12469 quit 0 pgrep absent
+tagReadshell first ['Opened part.solid. Shell 1 uses its stored point because its old loft name does not identify a section']
+tagReadshell tree ['#225 button "Shell 1" focusable 70,296 154x23 [focus,press]']
+STATUS #1d4 static_text "Opened part.solid. Shell 1 uses its stored point because its old loft name does not identify a section" 11,789 603x22
+tagReadshell byte equality False versions 13 10
+tagReadshell Shell 1 pick_names changed [{'faces': [{'item': 3, 'role': 'side', 'curve': 1, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}]}], 'description': 'the side of L -> None
+tagReadshell 12527 quit 0 pgrep absent
+tagReadsideHole first ['Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section']
+tagReadsideHole tree ['#225 button "Hole 1" focusable 70,296 154x23 [focus,press]']
+tagReadsideHole Hole 1 #188 static_text "10 x 10 x 20 mm, volume 1968.584 mm3" 1083,544 217x38 #18d static_text "area 1056.549 mm2, centre (0, 0, 10)" 1083,612 217x38
+tagReadsideHole byte equality False versions 13 10
+tagReadsideHole Hole 1 pick_names changed [{'faces': [{'item': 3, 'role': 'side', 'curve': 1, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}]}], 'description': 'the side of L -> None
+tagReadsideHole 12595 quit 0 pgrep absent
+tagReadhole first ['Opened part.solid']
+tagReadhole tree ['#225 button "Hole 1 (failed)" focusable 70,296 154x23 [focus,press]']
+STATUS #1d4 static_text "Opened part.solid. Hole 1 failed. Hole 1: Loft 1 edge (section cap / Line 1) is missing from the part. Pick two edges again. Showing Loft 1" 11,789 820x22
+tagReadhole byte equality True versions 23 23
+tagReadhole 12689 quit 0 pgrep absent
+tagReadsketch first ['Opened part.solid']
+tagReadsketch tree ['#232 button "Extrude 1 (waiting for Sketch 3)" focusable 70,326 154x23 [focus,press]']
+STATUS 
+tagReadsketch byte equality True versions 16 16
+tagReadsketch 12732 quit 0 pgrep absent
+tagReadlinear first ['Opened part.solid']
+tagReadlinear tree ['#232 button "Linear Pattern 1 (failed)" focusable 70,326 154x23 [focus,press]']
+STATUS #1d4 static_text "Opened part.solid. Linear Pattern 1 failed. Pattern: Loft 1 edge (section cap / Line 1) is gone. Choose X, Y or Z in Direction, or recreate the pattern with another edge" 11,789 987x22
+tagReadlinear byte equality True versions 15 15
+tagReadlinear 12774 quit 0 pgrep absent
+tagReadcircular first ['Opened part.solid']
+tagReadcircular tree ['#232 button "Circular Pattern 1 (failed)" focusable 70,326 154x23 [focus,press]']
+STATUS #1d4 static_text "Opened part.solid. Circular Pattern 1 failed. Pattern: Loft 1 edge (section cap / Line 1) is gone. Choose X, Y or Z in Axis, or recreate the pattern with another pick" 11,789 963x22
+tagReadcircular byte equality True versions 18 18
+tagReadcircular 12875 quit 0 pgrep absent
+tagReadfaceLine first ['Opened part.solid']
+tagReadfaceLine tree ['#232 button "Extrude 1 (waiting for Sketch 3)" focusable 70,326 154x23 [focus,press]']
+STATUS 
+tagReadfaceLine byte equality True versions 23 23
+tagReadfaceLine 12909 quit 0 pgrep absent
+tagReadfreeLine first ['Opened part.solid']
+tagReadfreeLine tree ['#232 button "Extrude 1 (waiting for Sketch 3)" focusable 70,326 154x23 [focus,press]']
+STATUS 
+tagReadfreeLine byte equality True versions 41 41
+tagReadfreeLine 12972 quit 0 pgrep absent
+tagReadagain first ['Opened part.solid. Chamfer 1 uses its stored point because its old loft name does not identify a section']
+tagReadagain tree ['#23f button "Chamfer 1" focusable 70,356 154x23 [focus,press]']
+tagReadagain Chamfer 1 #188 static_text "100 x 40 x 20 mm, volume 78228.771 mm3" 1083,384 217x38 #18d static_text "area 13600.631 mm2, centre (0.008, 0.397, 10.008)" 1083,452 217x38
+tagReadagain byte equality False versions 27 27
+tagReadagain Chamfer 1 pick_names changed [{'faces': [{'item': 4, 'role': 'bottom'}, {'item': 4, 'role': 'front'}], 'description': 'Box 1 edge (bottom / front)', 'curve_labels': [Non -> None
+tagReadagain 13017 quit 0 pgrep absent
