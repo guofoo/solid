@@ -1,0 +1,15 @@
+set -eu
+export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4
+test -z "$(git status --short)"
+git rev-parse HEAD
+bash "$R/run" volumes tools/gate/volumes.sh
+mkdir -p "$R/demodirs"
+TMPDIR="$R/demodirs" bash "$R/run" demos tools/gate/demos.sh demos/v0.11.sh demos/v0.21.sh demos/v0.22.sh demos/v0.32.sh demos/v0.34.sh
+if pgrep -fl "^$PWD/target/release/solid --remote"; then exit 1; else echo "no demo processes"; fi
+bash "$R/run" model cargo test --release --offline -p solid-model
+bash "$R/run" engine cargo test --release --offline -p solid-engine
+for t in combine patterns edge_edit::tests::promises refresh::tests::approx1; do
+  bash "$R/run" "${t##*::}" cargo test --release --offline -p solid --bin solid "$t"
+done
+bash "$R/run" extrasapp cargo test --release --offline -p solid --bin solid -- dimensions::tests part_sketch::tests mass_properties:: tests::seam tests::temp_places tests::clocks
+bash "$R/run" health cargo test --release --offline -p solid --bin solid refresh::tests::health_table

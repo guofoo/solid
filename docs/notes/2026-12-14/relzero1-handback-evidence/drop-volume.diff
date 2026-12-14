@@ -1,0 +1,156 @@
+diff --git a/crates/engine/src/bindings.rs b/crates/engine/src/bindings.rs
+index 01ce796e..e4fd526d 100644
+--- a/crates/engine/src/bindings.rs
++++ b/crates/engine/src/bindings.rs
+@@ -42,6 +42,7 @@ pub(crate) struct Bindings {
+     sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
+     pub sketch_frame: Option<crate::SketchFrame>,
+     pub placed_sketch: bool,
++    pub projected_miss: f64,
+     pub sketch_face_fill: Arc<Vec<crate::ProjectedFaceTriangle>>,
+     pub sketch_error: Option<BuildError>,
+     pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
+diff --git a/crates/engine/src/bindings/sketch.rs b/crates/engine/src/bindings/sketch.rs
+index 55ad9d03..c5ae276b 100644
+--- a/crates/engine/src/bindings/sketch.rs
++++ b/crates/engine/src/bindings/sketch.rs
+@@ -85,7 +85,7 @@ impl Bindings {
+ 
+         let Some(refs) = refs else { return Ok(()) };
+         let g = refs
+-            .evaluate(&edges)
++            .evaluate_for_build(&edges, &mut self.projected_miss)
+             .map_err(|e| e.in_sketch(sketch))?;
+         let profile = refs
+             .profile(&g)
+diff --git a/crates/engine/src/digits.rs b/crates/engine/src/digits.rs
+index 3f01a3dc..8a05cbad 100644
+--- a/crates/engine/src/digits.rs
++++ b/crates/engine/src/digits.rs
+@@ -320,6 +320,9 @@ impl Mesh {
+     /// area on a cylinder (twice that, for faces whose curvature is not known by formula, is
+     /// taken as `2 miss / r` with r the smallest cylinder's, or the body's size where none).
+     pub fn sketch_spread(&self, miss: f64) -> (f64, f64) {
++        // The document supplies the sketches used as stored. The worker
++        // supplies those it solved against a support (N-323).
++        let miss = miss.max(self.projected_miss);
+         if !(miss > 0.) {
+             return (0., 0.);
+         }
+diff --git a/crates/engine/src/display.rs b/crates/engine/src/display.rs
+index 0162d20c..009b857f 100644
+--- a/crates/engine/src/display.rs
++++ b/crates/engine/src/display.rs
+@@ -82,6 +82,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
+     // region is shared.
+     let mut mesh = Mesh {
+         exact,
++        projected_miss: 0.,
+         item_frames: Default::default(),
+         approximation: Default::default(), named_root:None, sketch_frame:None, face_names: vec![], edge_names: vec![], sketch_face_fill: Default::default(), incomplete_reference_faces: Default::default(), sketch_error: None, sketch_edges: Default::default(), sketch_geometry: None, edge_pattern_axes: vec![], referenced_revolves: vec![], measure_trims: Default::default(), part_edges: vec![], makers: None, straight_edges: vec![], straight_segments: vec![], tangent_runs: vec![], round_edges: vec![], surface_axes: Default::default(), round_faces: vec![], quadric: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
+         exact_bounds: None, facet_bounds: [[0.; 3]; 2],
+diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
+index 188486a9..2dcb0264 100644
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -344,6 +344,8 @@ pub struct Mesh {
+     pub sketch_error: Option<BuildError>,
+     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
+     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
++    /// Largest miss (mm) of the sketch poses solved during this build.
++    pub(crate) projected_miss: f64,
+     /// Pattern owner and whether its resolved edge is a rim (otherwise a straight line).
+     pub(crate) edge_pattern_axes: Vec<(u64, bool)>,
+     pub(crate) referenced_revolves: Vec<(u64, bool)>,
+diff --git a/crates/engine/src/mesh_engine.rs b/crates/engine/src/mesh_engine.rs
+index 901d91f1..25dc72ca 100644
+--- a/crates/engine/src/mesh_engine.rs
++++ b/crates/engine/src/mesh_engine.rs
+@@ -383,6 +383,7 @@ impl MeshEngine {
+         mesh.sketch_face_fill = bindings.sketch_face_fill;
+         mesh.sketch_error = bindings.sketch_error;
+         mesh.sketch_geometry = bindings.sketch_geometry;
++        mesh.projected_miss = bindings.projected_miss;
+         mesh.edge_pattern_axes = bindings.edge_pattern_axes;
+         mesh.referenced_revolves = bindings.referenced_revolves;
+         mesh.captured = bindings.captured;
+diff --git a/crates/model/src/document/sketch.rs b/crates/model/src/document/sketch.rs
+index e3db4b68..27fadadc 100644
+--- a/crates/model/src/document/sketch.rs
++++ b/crates/model/src/document/sketch.rs
+@@ -744,10 +744,9 @@ impl Document {
+     pub fn sketch_geometry(&self, sketch: ItemId) -> Option<SketchGeometry> {
+         Some(self.sketch(sketch)?.geometry())
+     }
+-    /// The largest distance (mm) by which a sketch that `id` is built from misses its own
+-    /// dimensions and relations, as it was read or solved (N-088): a stored sketch is kept as
+-    /// stored within 0.000001 mm of them (N-094), and the body's numbers are written to what
+-    /// that leaves true. 0 for a body built from no sketch.
++    /// Largest miss (mm) of the dimensions and relations of sketches used
++    /// as stored in `id`. The mesh adds the miss of sketches solved against
++    /// the part when bounding the digits it can report (N-088, N-323).
+     pub fn sketch_miss(&self, id: ItemId) -> f64 {
+         let mut seen = std::collections::HashSet::new();
+         let mut pending = vec![id];
+@@ -755,10 +754,10 @@ impl Document {
+         while let Some(id) = pending.pop() {
+             if !seen.insert(id) { continue; }
+             let Some(item) = self.item(id) else { continue };
+-            if item.sketch().is_some() {
+-                if let Some(geometry) = self.sketch_geometry(id) {
+-                    worst = worst.max(geometry.miss().min(1.));
+-                }
++            // A sketch with part edges is solved again at build time. The
++            // mesh carries that pose's miss, not the stored seed's (N-323).
++            if let Some(sketch) = item.sketch().filter(|s| s.part_curves.is_empty()) {
++                worst = worst.max(sketch.geometry().miss().min(1.));
+             }
+             pending.extend(item.input_ids().copied());
+         }
+diff --git a/crates/engine/src/part_reference/solve.rs b/crates/engine/src/part_reference/solve.rs
+index 2327b33b..8c2a08db 100644
+--- a/crates/engine/src/part_reference/solve.rs
++++ b/crates/engine/src/part_reference/solve.rs
+@@ -180,7 +182,13 @@ pub fn hold_external_with_origin(g: &mut SketchGeometry, curves: &[CurveId], ori
+ 
+ impl ReferenceSketch {
+     pub fn evaluate(&self, edges: &[ProjectedEdge]) -> Result<SketchGeometry, BuildError> {
+-        self.solve(edges, None)
++        self.solve(edges, None, None)
++    }
++
++    pub(crate) fn evaluate_for_build(
++        &self, edges: &[ProjectedEdge], worst: &mut f64,
++    ) -> Result<SketchGeometry, BuildError> {
++        self.solve(edges, None, Some(worst))
+     }
+ 
+     /// A person can repair several missing references one at a time. Other missing
+@@ -190,13 +198,14 @@ impl ReferenceSketch {
+         edges: &[ProjectedEdge],
+         curve: CurveId,
+     ) -> Result<SketchGeometry, BuildError> {
+-        self.solve(edges, Some(curve))
++        self.solve(edges, Some(curve), None)
+     }
+ 
+     fn solve(
+         &self,
+         edges: &[ProjectedEdge],
+         replacing: Option<CurveId>,
++        worst: Option<&mut f64>,
+     ) -> Result<SketchGeometry, BuildError> {
+         let mut g = self.geometry.clone();
+         let (pinned, projections) = self.project_sources(&mut g, edges, replacing)?;
+@@ -340,6 +349,11 @@ impl ReferenceSketch {
+                 )));
+             }
+         }
++        // Only the driving rows of this settled pose bound the digits of
++        // the body. A stored reference can differ by the entire part edit.
++        if let Some(worst) = worst {
++            *worst = worst.max(g.miss());
++        }
+         held.restore(&mut g);
+         Ok(g)
+     }

@@ -1,0 +1,25 @@
+diff --git a/crates/engine/src/part_reference/solve.rs b/crates/engine/src/part_reference/solve.rs
+index 2327b33b..8c2a08db 100644
+--- a/crates/engine/src/part_reference/solve.rs
++++ b/crates/engine/src/part_reference/solve.rs
+@@ -68,12 +68,14 @@ fn measured(g: &SketchGeometry, c: Constraint) -> Option<Constraint> {
+     use Constraint::*;
+     Some(match c {
+         Length(id, _) => match curve(id)? { Curve::Line { a, b } => Length(id, distance(a, b)?), _ => return None },
+-        Radius(id, _) => match curve(id)? {
+-            Curve::Arc { center, start, .. } => Radius(id, distance(center, start)?),
+-            Curve::Circle { radius, .. } => Radius(id, radius),
+-            _ => return None,
+-        },
+-        Diameter(id, _) => match curve(id)? { Curve::Circle { radius, .. } => Diameter(id, 2. * radius), _ => return None },
++        Radius(id, _) | Diameter(id, _) => {
++            let radius = match curve(id)? {
++                Curve::Arc { center, start, .. } => distance(center, start)?,
++                Curve::Circle { radius, .. } => radius,
++                _ => return None,
++            };
++            if matches!(c, Diameter(..)) { Diameter(id, 2. * radius) } else { Radius(id, radius) }
++        }
+         Distance(a, b, _) => Distance(a, b, distance(a, b)?),
+         DistanceToRound(spec, _) => g.dimension_to_round(spec.from, spec.rim, spec.measure)?,
+         DistanceToLine(p, l, _) | DiameterToLine(p, l, _) => {

@@ -1,0 +1,3 @@
+#!/bin/bash
+name=$1; shift
+bash "$R/commands" "$name" settle field,10,3 'wait,volume 1620 mm3' 'Box 1' field,45,100 settle built 'Sketch 1' 'Edit Sketch' 'wait,area 1200 mm2' "$@"

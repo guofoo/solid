@@ -1,0 +1,3 @@
+#!/bin/bash
+name=$1; shift
+bash "$R/run" "$name" python3 "$R/drive.py" "$name" blank Box field,40,45 settle 'Sketch Front' settle Pick "$@"

@@ -1,0 +1,2 @@
+#!/bin/bash
+bash "$R/upstream" "$1" 800,377 'Release Reference' 'Finish Sketch' built 'Sketch 1'
