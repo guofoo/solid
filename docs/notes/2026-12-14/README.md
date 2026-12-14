@@ -340,3 +340,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **By-hand session 16** takes the next place that comes free.
 - **Running (five):** the release check; `port2` third run (Codex); `loftnames1` round
   3, `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 12:47 by the clock: `loftnames1` round 3 in; by-hand session 16 started
+
+- `loftnames1-round3-handback-opus.md`: head `a1ba5a51`; an old Loft name is one with
+  no parent that is a section; 315 names read back, 88 cells (33 failed before); the
+  model's crate 900 passed, the engine's 463, 39 volumes, 17 demos.
+- `review-be-loftnames1-third-read.md`: the message for the third read, with the app's
+  whole crate on the trial `2350ad46` (N-342). **It waits for a place.**
+- **By-hand session 16** started 12:47 (a fresh Opus tester), on the frozen build.
+- **Running (five):** the release check; `port2` third run (Codex); `chainsay1` stage
+  2, `editwait1` round 2, by-hand 16 (Opus). **Waiting:** review BE's third read.
