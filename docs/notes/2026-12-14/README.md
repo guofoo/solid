@@ -225,3 +225,18 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **The queue stays where it is** (`refsay1` stage 3 with `chainsay1`, `approx2`,
   `savehand2`): the places that come free go to closing v0.34.5 (the reviews of what
   is in flight, a by-hand session on the merged tree, the release check).
+
+## State at 08:33 by the clock: `port2` in (N-336) and on its third run; review BD's second read clean
+
+- `port2-handback-codex.md`: head `a8ed0fd7`; every criterion of N-327 held; outside
+  tests and `vendor/` it changes sixteen lines of the program, read by the architect.
+- `port2-third-run-message.md`: the engineer takes `main` (my trial merge `877cd941`,
+  only the changelog conflicted), rules on the as-tag rows that `relzero1` moved on
+  purpose (the reference is `main` on the old platform), and runs the whole suite on the
+  new platform, the app's crate for the first time.
+- `review-bd-finishtie1-second-read-report.md`: clean by N-101; clause (a) of the rule is
+  held by no test on the branch; the reviewer's three tests in
+  `review-bd-evidence/second/`.
+- `finishtie1-clause-tests-message.md`: a test-only round to the engineer before the merge.
+- **Running (five):** `port2` third run, `whole2` (Codex); `editwait1`,
+  `loftnames1` round 2, `finishtie1` clause tests (Opus).
