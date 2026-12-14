@@ -173,3 +173,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   sharpened; a wall before a face within the measure accepted and to be held.
 - **Running (five):** `port2`, review BE of `loftnames1` (Codex); `editwait1`,
   review BF of `barfit2`, `finishtie1` round 2 (Opus).
+
+## State at 06:45 by the clock: `barfit2` merged (N-333); `barfit3` started
+
+- `review-bf-barfit2.md`: clean by N-101; merged as `fa8f2ccb`. One edge: a number in
+  a sketch's name joined by a no-break space is cut ("Load 1…"), with its "…".
+- `barfit3-message.md`: the same Codex engineer, branch `barfit3` from `main`,
+  `.worktrees/fixhist`: no cut at a no-break space; expectations typed by hand; two
+  lines no test holds.
+- **Running (five):** `port2`, review BE of `loftnames1`, `barfit3` (Codex);
+  `editwait1`, `finishtie1` round 2 (Opus).
