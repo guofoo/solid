@@ -376,3 +376,16 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   review BG (fresh Opus) with the whole runs.
 - **Running (five):** the release check (since 12:30); `port2` fourth run, review BE's
   third read (Codex); `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 13:59 by the clock: `chainsay1` in and with review BJ
+
+- `chainsay1-stage2-handback-opus.md`: head `043147d8`; 96 cells; four put-backs
+  (40, 20, 56, 16 cells); the app's whole crate one commit earlier 1,352 passed and 3
+  failed (two `main`'s, repaired since; one its own, repaired in the last commit).
+  The branch part's body says it is approximate in Properties, with the kernel's reason;
+  its row has no mark (listed, with `approx2`).
+- `review-bj-chainsay1-brief.md`: a fresh Codex reviewer on the trial merge
+  `aced0cc0` in `.worktrees/reviewA`, with the app's whole crate.
+- **Running (five):** the release check (since 12:30); `port2` fourth run, review BE's
+  third read of `loftnames1`, review BJ of `chainsay1` (Codex); `editwait1` round 2
+  (Opus).
