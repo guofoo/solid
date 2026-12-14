@@ -557,3 +557,19 @@ are in `docs/DECISIONS.md` from N-266.
   review goes to a Codex engineer.
 - **Running (five):** review AQ's third read, `savehand1` stage 2 (Codex); `refsay1`
   stage 2, `smalls2` round 5, `approx1` stage 2 (Opus).
+
+## State at 17:06 by the clock: `smalls2` round 5 in (`f7f8bcae`); review AS's fourth look started
+
+- `smalls2-handback-opus-8.md`: `says_failure` leaves out only the failure the receipt
+  said ("Showing Mirror 1" stays; rule-out: both cells fail); the app's whole crate 1,301
+  passed; 34 demos passed. A side effect it names: Edges refused on a Fillet whose Intersect
+  did not build now ends "... Nothing of Part 1 is shown" (expectation changed). The rename
+  ended by a click on another row says only "Selected ..." on the tag too: listed. Three
+  lines for the next engineer on the bar's fit.
+- I read the diff of `app/src/health.rs`: `Holds::said` beside `Holds::failure`,
+  `part_sentence` leaves out the failure and its reason only.
+- **Review AS, fourth look** (Codex, resumed, `.worktrees/v015` at `f7f8bcae`):
+  `review-as-smalls2-fourth-look-prompt.txt`. Clean → I merge `smalls2`; then `barfit1`
+  to a fresh Codex engineer (its brief is drafted in the session folder).
+- **Running (five):** review AQ's third read, `savehand1` stage 2, review AS's fourth look
+  (Codex); `refsay1` stage 2, `approx1` stage 2 (Opus).
