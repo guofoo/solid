@@ -15,8 +15,8 @@ A fillet or chamfer typed too large for its face now shows the same answer wheth
 it or open the saved file (`approx1`, decision N-303). Before, typing a radius just over the
 face's width (for example 5.5 mm on a 5 mm face) could show a rough body with "about" in
 its size and no error, while opening the saved file showed the fillet failed with its
-reason. Now both show the feature failed, the part before it at its exact size, and the
-sentence that says how wide the face is. The rule: once the exact build has given its final
+reason. Now both show the feature failed and left out, the rest of the part at its exact
+size (a feature after it still builds), and the sentence that says how wide the face is. The rule: once the exact build has given its final
 answer for a feature, a rough preview of that same feature is never shown in its place.
 What you see when building has stopped is the final answer for the document you have,
 however you got to it.
@@ -203,9 +203,10 @@ does with Fillet (`savehand1`, in work).
   cell in `bar_fit` on the label the window shows. "This edge" is said also where the narrow
   face is beside another piece of the picked edge's curve, and in a finish of every edge; in
   both the edge named and the width are the strip's own edge's, so only that phrase can differ.
-- Known (fault `approx1`): the link at r5.5 shows two things by two paths. Typed in the panel
-  from r4, it shows an approximate body of about 19000 mm3 and no failure; saved and reopened,
-  a failed fillet over 20318.584 mm3. "r5.5 fails" above is of the saved part.
+- Repaired in this version by `approx1` (above): the link at r5.5 showed two things by two
+  paths (typed in the panel from r4, an approximate body of about 19000 mm3 and no failure;
+  saved and reopened, a failed fillet over 20318.584 mm3). Both paths now show the failed
+  fillet over 20318.584 mm3.
 - Left: a typed angle shown as its supplement. From the second side on, the Line tool stores the
   corner angle to the side before (89°) where 91 was typed from the horizontal (part
   `s3-typed-angle`; also 33.69 as 213.69°, -60 as 300°). Dimension numbers that do not follow
