@@ -894,14 +894,25 @@ fn edges_stands_on_the_body_the_build_gives_the_feature() {
     let hit = PickedPart { body: a, part: Part::Edge(0), point: TOP_FRONT, normal: [0., 1., 0.] };
     app.command(&mut cx, Command::Part(Some(hit), false));
     assert!(status(&app, &cx).starts_with("Fillet 1 changes its edges on the exact body"), "{}", status(&app, &cx));
-    // The history answers: no body.
-    let history = history_of(&mut app, f);
-    assert_eq!(history.rows[&f].waiting_for, Some(a), "the Fillet waits for Intersect 1");
+    // The window's state, by the window's road: the same part opened and built by its round on
+    // the display worker; its history answers no body, and the Fillet is recorded as waiting for
+    // Intersect 1 (the state above was made by hand, before any answer).
     app.command(&mut cx, Command::CancelEdges);
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = solid_model::Document::from_json(&json).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    crate::refresh::tests::round(&mut app, &mut cx);
+    app.s.worker = None;
+    app.s.set_input_rows(vec![f]);
+    assert!(app.s.failures.contains_key(&f), "the Fillet is recorded with its input's failure");
+    assert_eq!(app.s.history.row(f).and_then(|r| r.waiting_for), Some(a), "the Fillet waits for Intersect 1");
     app.command(&mut cx, Command::EditEdges);
-    // The refusal says Intersect 1's failure; the rest of its part's sentence follows (N-301).
+    // The refusal says Intersect 1's failure; the rest of its part's sentence follows, as the
+    // window says it (N-301; review AS's fourth look, 3: an empty view, and "1 feature waits for
+    // Intersect 1" once).
     let said = "Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be changed until it does. \
-        Escape keeps Fillet 1 as it was. Nothing of Part 1 is shown";
+        Escape keeps Fillet 1 as it was. 1 feature waits for Intersect 1";
     assert_eq!(status(&app, &cx), said);
     assert!(app.s.inputs().parts().is_empty(), "nothing lit");
     app.command(&mut cx, Command::Part(Some(hit), false));

@@ -107,10 +107,12 @@ One entry per version: what a user can now do, and what is known not to work yet
   Chamfer 1 failed. Showing Mirror 1" (a Chamfer that fails on its own), in
   `a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence`. No row added to that part
   waits behind the failure, so the count of what waits ("1 feature waits for Fillet 1", the
-  row named where the receipt said its failure) has no cell. Edges refused on a Fillet whose
-  input did not build says the same way what its part shows: "Intersect 1 did not build, so
-  Fillet 1 has no body to stand on ... Escape keeps Fillet 1 as it was. Nothing of Part 1 is
-  shown" (changed expectation in `edges_stands_on_the_body_the_build_gives_the_feature`).
+  row named where the receipt said its failure) has no cell, except one: Edges refused on a
+  Fillet whose input did not build (Box 1 intersected with a Cylinder 1000 mm away) ends with
+  what waits: "Intersect 1 did not build, so Fillet 1 has no body to stand on ... Escape keeps
+  Fillet 1 as it was. 1 feature waits for Intersect 1", as the window says it (changed
+  expectation in `edges_stands_on_the_body_the_build_gives_the_feature`, whose part is now
+  built by the window's round of builds; review AS's fourth look, 3).
 - Known, not repaired (review AS's third read, N-301):
   - The bar's fit goes stale: at 640 x 700, Save shows "Saved…" beside a whole hint until the
     window is widened and narrowed again; at 900 x 700 on `s4-twofail`, Count 7 on Linear
