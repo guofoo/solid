@@ -674,3 +674,17 @@ are in `docs/DECISIONS.md` from N-266.
   `port1` round 4 part 2 and `loftnames1` stage 1, Opus.
 - **Waiting:** `savehand1`'s last round (message written) and `barfit1` (brief drafted in
   the session's scratch folder), both for `smalls2` in `main`.
+
+## State at 20:41 by the clock: `smalls2` merged (`56117cd4`, N-312); `savehand1`'s last round sent
+
+- `review-as-smalls2-fifth-look.md`: clean by N-101 at `cd84fccb`. The merge had no
+  conflict. Not run on the merged head: the app's whole crate (the next run that holds it
+  is `savehand1`'s).
+- `savehand1-last-round-message.txt`: sent to the Codex engineer (20:41).
+- `review-aq-port1-fourth-read-prompt.txt`: written, the port's head `ee908578`; it
+  starts at the next free place.
+- **Order:** `barfit1` after `savehand1` is in `main` (both change the bar's code in
+  `refresh.rs`). After review AL, `refsay1`'s engineer merges `main` and makes
+  `refgone/cells.txt` again (changed by both sides).
+- **Running (five):** reviews AY and AL and `savehand1`'s engineer (Codex); `port1` (its
+  engine and model runs) and `loftnames1` stage 1 (Opus).
