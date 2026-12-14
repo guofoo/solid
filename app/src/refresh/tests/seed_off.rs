@@ -88,9 +88,10 @@ fn row<'a>(rows: &'a [String], name: &str) -> &'a str {
 
 fn panel(app: &App, cx: &Cx) -> String { app.ui.label(cx, ids!(selection_note)).text() }
 
-/// The panel's sentence for `row`, idle because `off` is switched off.
+/// The panel's sentence for `row`, idle because `off` is switched off. In the panel a notice's
+/// last sentence ends with its stop (smalls2, round 2: "... count or plane.").
 fn idle_panel(row: &str, off: &str) -> String {
-    format!("The repeated feature, {off}, is suppressed: {row} makes nothing until {off} is enabled")
+    format!("The repeated feature, {off}, is suppressed: {row} makes nothing until {off} is enabled.")
 }
 
 /// Nothing the bar says is about a row that repeats nothing for a row below it switched off.

@@ -1,0 +1,18 @@
+volnew 2064 1687 1687
+volold 2064 1680 1680
+tag vs head 521 521 0
+kinds Counter({('true', 'true'): 438, ('failed', 'failed'): 71, ('false', 'false'): 12}) state changes 0 errors differ 0 different numbers 25 6dp 0
+max (8.466304279863834e-08, 9.310109152430596e-13, (1253, 14), 'tools/gate/parts/cover.solid', ('true', 90936.6812058646, '38887.53791440128', 'None'), ('true', 90936.68120577994, '38887.53791439801', 'None')) max relative (8.461938705295324e-08, 1.3702230499518605e-12, (8, 15), 'crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid', ('true', 61755.921458134966, '36645.77678514083', 'None'), ('true', 61755.92145805035, '36645.776785137554', 'None'))
+head vs back 521 521 0
+kinds Counter({('true', 'true'): 438, ('failed', 'failed'): 71, ('false', 'false'): 12}) state changes 0 errors differ 0 different numbers 18 6dp 0
+max (8.466304279863834e-08, 9.310109152430596e-13, (1253, 14), 'tools/gate/parts/cover.solid', ('true', 90936.6812058646, '38887.53791440128', 'None'), ('true', 90936.68120577994, '38887.53791439801', 'None')) max relative (8.461938705295324e-08, 1.3702230499518605e-12, (8, 15), 'crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid', ('true', 61755.921458134966, '36645.77678514083', 'None'), ('true', 61755.92145805035, '36645.776785137554', 'None'))
+edit vs backedit 521 521 0
+kinds Counter({('true', 'true'): 406, ('failed', 'failed'): 90, ('false', 'false'): 25}) state changes 0 errors differ 0 different numbers 21 6dp 0
+max (8.472125045955181e-08, 1.3718146576694375e-12, (419, 15), 'docs/notes/2026-12-03/by-hand-6/cover-n1.solid', ('true', 61758.525458157674, '36647.1767851409', 'None'), ('true', 61758.52545807295, '36647.17678513759', 'None')) max relative (8.472125045955181e-08, 1.3718146576694375e-12, (8, 15), 'crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid', ('true', 61758.525458157674, '36647.1767851409', 'None'), ('true', 61758.52545807295, '36647.17678513759', 'None'))
+raw 501 501 0
+kinds Counter({('true', 'true'): 418, ('failed', 'failed'): 71, ('false', 'false'): 12}) state changes 0 errors differ 0 different numbers 69 6dp 1
+max (0.1837750649137888, 2.424840267316726e-06, (397, 5), 'docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid', ('false', 75788.52404869958, '53753.00875716204', 'Some("the sketch outlines touch or cross")'), ('false', 75788.70782376449, '53752.979949131084', 'Some("the sketch outlines touch or cross")')) max relative (0.1837750649137888, 2.424840267316726e-06, (397, 5), 'docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid', ('false', 75788.52404869958, '53753.00875716204', 'Some("the sketch outlines touch or cross")'), ('false', 75788.70782376449, '53752.979949131084', 'Some("the sketch outlines touch or cross")'))
+volold tag head state differences 0 value changes 7
+volnew tag head state differences 0 value changes 0
+volold source tag state differences 0 value changes 0
+volnew source tag state differences 0 value changes 61

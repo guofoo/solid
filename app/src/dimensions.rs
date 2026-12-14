@@ -234,7 +234,9 @@ impl State {
         select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
         match &e.picked[..] {
             [] => "No outline selected".into(),
-            [Pick::Curve(c)] if sk.is_construction(*c) => match lookup(&sk.curves, *c) {
+            // A projected edge is named as the sketch's list names it, not as a centreline
+            // (smalls2 D.9, the fourteenth by-hand session, finding 4).
+            [Pick::Curve(c)] if sk.is_construction(*c) && !sk.is_part_curve(*c) => match lookup(&sk.curves, *c) {
                 Some(Curve::Line { .. }) => "Selected centreline. Press Delete to remove it".into(),
                 _ => "Selected construction curve. Press Delete to remove it".into(),
             },

@@ -298,6 +298,19 @@ impl Mesh {
         Some(&self.edge_names.get(edge)?.as_ref()?.description)
     }
 
+    /// The display edges a fillet or a chamfer picked on these edges covers: the edges and every
+    /// edge tangent to them, run on to as the finish selector runs on (smalls2 B). Only the
+    /// edges themselves for a body built from triangles.
+    pub fn tangent_run(&self, edges: &[usize]) -> Vec<usize> {
+        let runs: std::collections::BTreeSet<u32> = edges.iter().filter_map(|&e| self.tangent_runs.get(e).copied()).collect();
+        let mut all: Vec<usize> = self.tangent_runs.iter().enumerate()
+            .filter(|(_, r)| runs.contains(r)).map(|(e, _)| e).collect();
+        all.extend(edges.iter().copied().filter(|e| self.tangent_runs.get(*e).is_none()));
+        all.sort();
+        all.dedup();
+        all
+    }
+
     pub fn edge_name(&self, edge: usize) -> Option<PickName> {
         self.unique_edge_name(edge,self.edge_names.get(edge)?.as_ref()?)
     }

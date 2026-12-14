@@ -1,0 +1,80 @@
+--- crates/engine/src/sketch.rs
++++ crates/engine/src/sketch.rs
+@@ -205,7 +205,7 @@
+     /// The outline's shape for the build of a feature that is in the document: the tag's tests
+     /// (N-304).
+     pub(crate) fn shape(&self) -> Result<cad::Shape, BuildError> {
+-        self.shape_judged(Judge::AsRead)
++        self.shape_judged(Judge::AtZero)
+     }
+ 
+     fn shape_judged(&self, judge: Judge) -> Result<cad::Shape, BuildError> {
+@@ -244,7 +244,7 @@
+ 
+     /// The contour for the build of a feature that is in the document: the tag's tests (N-304).
+     fn contour(&self, allow_retrace: bool, stop: &dyn Fn() -> bool) -> Result<(cad::Shape, cad::Loop), BuildError> {
+-        self.contour_judged(allow_retrace, Judge::AsRead, stop)
++        self.contour_judged(allow_retrace, Judge::AtZero, stop)
+     }
+ 
+     fn contour_judged(&self, allow_retrace: bool, judge: Judge, stop: &dyn Fn() -> bool) -> Result<(cad::Shape, cad::Loop), BuildError> {
+@@ -291,7 +291,7 @@
+     /// Whether this outline builds, for a feature that is in the document: the tag's
+     /// `validate`, to the letter (N-304).
+     pub(crate) fn validate_built(&self) -> Result<(), BuildError> {
+-        self.validate_contours(false, Judge::AsRead)
++        self.validate_contours(false, Judge::AtZero)
+     }
+ 
+     /// Whether a stored outline opens. A previously saved retraced path can be opened for
+@@ -664,7 +664,7 @@
+         let mut shapes = Vec::with_capacity(simple.outlines.len());
+         for (outline, anchors) in simple.outlines.iter().zip(&anchors) {
+             crate::mesh_engine::check_cancelled(stop)?;
+-            shapes.push(outline.anchored_contour(anchors, false, Judge::AsRead, stop)?.0);
++            shapes.push(outline.anchored_contour(anchors, false, Judge::AtZero, stop)?.0);
+         }
+         Ok(cad::Sketch::new(shapes))
+     }
+--- crates/engine/src/sketch/contact.rs
++++ crates/engine/src/sketch/contact.rs
+@@ -591,7 +591,7 @@
+     /// The outlines split into their lobes, for the build of a feature that is in the document:
+     /// the tag's tests (N-304).
+     pub(crate) fn simple_outlines(&self, stop: &dyn Fn() -> bool) -> Result<std::borrow::Cow<'_, Profile>, BuildError> {
+-        self.simple_outlines_judged(stop, Judge::AsRead)
++        self.simple_outlines_judged(stop, Judge::AtZero)
+     }
+ 
+     pub(crate) fn simple_outlines_judged(&self, stop: &dyn Fn() -> bool, judge: Judge) -> Result<std::borrow::Cow<'_, Profile>, BuildError> {
+--- crates/engine/src/sketch/revolve.rs
++++ crates/engine/src/sketch/revolve.rs
+@@ -87,7 +87,7 @@
+             // A rigid projection can round a tangent pair into a crossing. Carry
+             // the shared sample through the same transform as both boundaries.
+             if let Some(points) = anchors.map(|a| &a[i]).filter(|p| !p.is_empty()) {
+-                let (_, ring) = o.anchored_contour(points, false, Judge::AsRead, stop)?;
++                let (_, ring) = o.anchored_contour(points, false, Judge::AtZero, stop)?;
+                 outlines.push(Outline::Path { start: project(ring[0]),
+                     segments: ring[1..].iter().map(|&p| Segment::Line { to: project(p) }).collect() });
+             } else {
+--- crates/engine/src/sections.rs
++++ crates/engine/src/sections.rs
+@@ -63,7 +63,7 @@
+ /// The same checks for the build of a loft that is in the document, after an input moves: the
+ /// tag's tests (N-304).
+ pub(crate) fn validate_built_loft_sections(sections: &[ProfileSection]) -> Result<(), BuildError> {
+-    check_sections(sections, Judge::AsRead, &|| false)?;
++    check_sections(sections, Judge::AtZero, &|| false)?;
+     for section in sections {
+         section.profile.outlines[0].validate_built()?;
+     }
+@@ -232,7 +232,7 @@
+ }
+ 
+ pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection], stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
+-    check_sections(sections, Judge::AsRead, stop)?;
++    check_sections(sections, Judge::AtZero, stop)?;
+     let base = sections[0].frame;
+     let (u, mut v, mut n) = base.axes();
+     if dot(sub(sections[1].frame.position, base.position), n) < 0. {

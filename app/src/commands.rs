@@ -72,8 +72,8 @@ impl App {
                 return true;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
-                // The receipt's own row (N-165, point 4).
-                self.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..self.s.receipt_holds.get() });
+                // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
+                self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..self.s.receipt_holds.get() });
                 message = Some(status);
             }
         }
@@ -169,7 +169,7 @@ impl App {
         // A feature tool's words stand for this revision as an edit's receipt does.
         if picking::FeaturePicker::from_command(command).is_some()
             && (!matches!(command, Command::Finish(Finish::SketchOnFace)) || self.s.picking_sketch_support()) {
-            let shown = self.ui.label(cx, ids!(status)).text();
+            let shown = self.status_text();
             match self.edit_status.as_mut() {
                 Some(edit) if edit.edit => {}
                 // The tool's words are the receipt that stands (a whole status compared).

@@ -539,6 +539,8 @@ pub(super) fn lower(
             let input = worker.mesh_diagnostic(input_steps.clone(), CHORD, Some(stop))?;
             let mut filters = Vec::new();
             let mut selected_edges = Vec::new();
+            let mut picked_here = Vec::new();
+            let every_edge = edges.is_empty();
             let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
                 let picked = worker.finish_edges(input_steps.clone(), stop)?;
@@ -554,6 +556,9 @@ pub(super) fn lower(
                         return Err(BuildError::stale_pick("The edge is no longer at the stored point. Pick it again."));
                     }
                     chosen[i] = true;
+                    // The member of the chain the point was picked on: the others the finish
+                    // reaches by running on round the tangent chain (smalls2 B).
+                    if let Some(id) = super::chains::nearest_member(&entities, &chain.ids, point) { picked_here.push(id); }
                 }
                 if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {
                     return Err(explain("too many edges to finish at once. Pick fewer edges"));
@@ -571,6 +576,11 @@ pub(super) fn lower(
             } else if let Solid::Box { size: sides } = unplaced(body) {
                 length = 4. * sides.iter().sum::<f64>();
             }
+            // What the panel says of the row: the edges picked and the edges finished (item 8).
+            if let Some(owner) = owner.filter(|_| !every_edge) {
+                origins.finish_runs.retain(|r| r.owner != owner);
+                origins.finish_runs.push(crate::FinishRun { owner, picked: edges.len(), edges: selected_edges.len() });
+            }
             let edges = g::edges::EdgeSel {
                 named: vec![],
                 any: filters,
@@ -587,7 +597,7 @@ pub(super) fn lower(
             let result = match worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop)) {
                 Err(error) if error.kind == makepad_csg_brep_model::guard::DiagnosticKind::Finish => {
                     let round = matches!(solid, Solid::Fillet { .. });
-                    let width = match super::finish_width::shortage(worker, input_steps, stop, &selected_edges, origins, size, round) {
+                    let width = match super::finish_width::shortage(worker, input_steps, stop, &selected_edges, (!every_edge).then_some(&picked_here[..]), origins, size, round) {
                         Ok(width) => width,
                         Err(error) if stop() || error.kind == crate::BuildErrorKind::Cancelled => return Err(error),
                         Err(_) => None,

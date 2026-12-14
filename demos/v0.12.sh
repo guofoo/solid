@@ -64,9 +64,6 @@ start_app() {
     fail "window did not appear; see $OUT/app-$RUN.log"
 }
 
-status_text() {
-    rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9]+,789 .*$/, ""); print; exit }'
-}
 
 expect_status() {
     deadline=$(demo_deadline)

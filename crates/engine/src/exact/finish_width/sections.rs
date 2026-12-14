@@ -106,6 +106,23 @@ impl Ring {
 }
 
 impl Trim {
+    /// Two trims of one curve: pieces of one line, or of one circle. A tangent chain's pieces
+    /// of the curve a person picked are that edge to them, not edges reached by running on.
+    pub fn same_curve(&self, other: &Self) -> bool {
+        const NEAR: f64 = 1e-6;
+        let on_line = |a: P3, b: P3, p: P3| {
+            let d = sub(b, a);
+            len(cross(d, sub(p, a))) <= NEAR * len(d).max(1.)
+        };
+        match (self, other) {
+            (Trim::Line { a, b }, Trim::Line { a: c, b: d }) => on_line(*a, *b, *c) && on_line(*a, *b, *d),
+            (Trim::Ring(r), Trim::Ring(q)) => len(sub(r.center, q.center)) <= NEAR
+                && (r.radius - q.radius).abs() <= NEAR
+                && len(cross(r.axis, q.axis)) <= NEAR,
+            _ => false,
+        }
+    }
+
     pub fn read(k: &Kernel, b: &Body, e: &query::EdgeInfo) -> Option<Self> {
         let data = b.edge(e.id).ok()?;
         let curve = data.curve.as_ref()?;

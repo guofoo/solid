@@ -1,0 +1,64 @@
+window old-rel-point 21182
+opened []
+0 Box 1 Selected Box 1 ['40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm ['50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view ['50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view ['50 x 20 x 30 mm, volume 30000 mm3']
+op0 Sketch 1 Selected Sketch 1 []
+op1 Edit Sketch Pick: click an outline to edit it []
+op2 Pick Pick: click an outline to edit it []
+op3 ('pix', 446, 647) Selected Point 3 []
+op4 Release Reference Released the relation to the part. []
+op5 Finish Sketch Sketch 1: 1 closed outline. Its feature uses this sketch []
+op6 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-rel-point/rel-point.solid
+STORED old point None [{'id': 3, 'at': [-25.0, -10.0]}, {'id': 4, 'at': [-15.0, -10.0]}, {'id': 5, 'at': [-15.0, -8.0]}, {'id': 6, 'at': [-10.0, -8.0]}]
+exited 21182 0 1
+window new-rel-point 21304
+opened []
+0 Box 1 Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+op0 Sketch 1 (failed) Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face ['Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op1 Edit Sketch Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op2 Pick Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op3 ('pix', 470, 664) Selected Point 3 ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op4 Release Reference Outline 1: Two sides of the outline overlap. ['Outline 1: Two sides of the outline overlap.', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op5 Finish Sketch Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', 'Sketch 1 is fully constrained. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op6 Union 1 Selected Union 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Selected Union 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', 'about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-point/rel-point.solid. Sketch 1 failed. Sketch 1: Two sides of the outline overlap
+STORED new point [[1, 1]] [{'id': 1, 'at': [-20.0, 10.0]}, {'id': 2, 'at': [-20.0, -10.0]}, {'id': 3, 'at': [-20.0, -10.0]}, {'id': 4, 'at': [-10.0, -10.0]}]
+exited 21304 0 1
+window old-rel-edge 21412
+opened []
+0 Box 1 Selected Box 1 ['40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm ['50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view ['50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view ['50 x 20 x 30 mm, volume 30000 mm3']
+op0 Sketch 1 Selected Sketch 1 []
+op1 Edit Sketch Pick: click an outline to edit it []
+op2 Pick Pick: click an outline to edit it []
+op3 ('pix', 446, 504) Selected centreline. Press Delete to remove it []
+op4 Release Reference Released the curve. It can now be edited in the sketch. []
+op5 Finish Sketch Sketch 1: 1 closed outline and 1 centreline. Its feature uses this sketch []
+op6 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-rel-edge/rel-edge.solid
+STORED old edge None [{'id': 1, 'at': [-25.0, 10.0]}, {'id': 2, 'at': [-25.0, -10.0]}, {'id': 3, 'at': [-25.0, -10.0]}, {'id': 4, 'at': [-15.0, -10.0]}]
+exited 21412 0 1
+window new-rel-edge 21542
+opened []
+0 Box 1 Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+op0 Sketch 1 (failed) Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face ['Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op1 Edit Sketch Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op2 Pick Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op3 ('pix', 470, 504) Selected centreline. Press Delete to remove it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+op4 Release Reference Released the curve. It can now be edited in the sketch. ['Two sides of the outline overlap: Extrude will refuse this sketch']
+op5 Finish Sketch Sketch 1: 1 closed outline and 1 centreline. Two sides of the outline overlap: Extrude will refuse this sketch ['Sketch 1: 1 closed outline and 1 centreline. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1 has 4 degrees of freedom left. Point 1 can still move. Two sides of the outline overlap: Extrude will refuse this sketch', 'Two sides of the outline overlap: Extrude will refuse this sketch']
+op6 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-rel-edge/rel-edge.solid
+STORED new edge None [{'id': 1, 'at': [-20.0, 10.0]}, {'id': 2, 'at': [-20.0, -10.0]}, {'id': 3, 'at': [-20.0, -10.0]}, {'id': 4, 'at': [-10.0, -10.0]}]
+exited 21542 0 1

@@ -1,0 +1,45 @@
+A fifth, short look at `smalls2`, after your fourth found it clean by N-101 with one
+finding. Same rules as your earlier looks; you change nothing on the branch and commit
+nothing.
+
+    your worktree: /Users/edwardtan/git/solid-new/.worktrees/v015   (now detached at `cd84fccb`, the branch's head)
+    report: report-5.md in your report folder
+
+Since `f7f8bcae`, which you read, the branch has two commits (decision N-306 in
+/Users/edwardtan/git/solid-new/docs/DECISIONS.md; the engineer's hand-back is
+/Users/edwardtan/git/solid-new/docs/notes/2026-12-13/smalls2-handback-opus-9.md):
+
+- `166dc684`: your finding. The test of Edges refused on a Fillet whose Intersect did not
+  build now reaches the window's state by the window's road (the part opened and built by a
+  round on the display worker, the Fillet recorded as waiting for Intersect 1) and expects
+  the window's words: "... Escape keeps Fillet 1 as it was. 1 feature waits for Intersect
+  1". The changelog's sentence follows. `refresh.rs` changes one line (`pub(crate) mod
+  tests`).
+- `cd84fccb`: the merge of `main`, which brought `facefirst1` (Sketch on Face takes the
+  face or plane clicked after its press). Two conflicts: `CHANGELOG.md` and
+  `app/src/commands.rs` (main's widened condition, with the branch's `status_text()`).
+
+What I ask, and no more:
+
+1. **Your finding closed?** The cell against the window at this head (the words, once).
+   With round 4's `says_failure` put back in a private copy: the cell fails. Does the new
+   setup assert the state it claims (the Fillet in `failures`, waiting for Intersect 1), or
+   could it pass on another state?
+2. **The merge.** Read `git show cd84fccb` as a merge: each conflict against both parents.
+   `git diff 9f7e1826 cd84fccb -- . ':!docs'` should show only point 1 (9f7e1826 is the
+   architect's own trial merge of the two sides, never built). The tagged entries of the
+   changelog are `main`'s, byte for byte? Then **the two pieces together on a window**, at
+   900 and at 640 wide: press Sketch on Face (its cue on the bar, the hint beside it), a
+   view key, a click on a face (the sketch starts; the receipt); a refusal of Sketch on
+   Face; a long status while Sketch on Face is in hand (a failed part's sentence at 640):
+   is the cue still said, the status at most three lines, the receipt never cut while a
+   later piece shows, as on each side alone?
+3. **Runs (four threads):** `commands::picking::` and every test of Sketch on Face
+   (`face_first`), `bar_fit`, the Edges cell; two demos that read the status. Not the
+   whole crate, not the status modules, not the other demos: the engineer ran 269 narrow
+   tests and 15 demos at this head, and the whole crate at `f7f8bcae`.
+
+First line: **"Clean by N-101"** or **"Not clean"** and which (lost work, a wrong part or
+number, a red test). Then each finding with how to see it again; what you ran with counts
+and seconds; every probe you did not run; the worktree clean and nothing of yours running.
+At most 250 words, the same text in report-5.md. Times from `date`.

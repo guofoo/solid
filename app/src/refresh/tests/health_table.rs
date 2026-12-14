@@ -35,8 +35,9 @@ fn find(app: &App, name: &str) -> Option<ItemId> {
 fn typed(app: &mut App, cx: &mut Cx, name: &str, field: Field, text: &str) -> String {
     let id = by_name(app, name);
     let message = crate::fields::apply_field(&mut app.s.doc, id, field, text);
-    // The field's row is the receipt's own, as `FieldExit::finish_displayed`'s callers say (N-165).
-    app.s.receipt_holds.set(crate::health::Holds { own: Some(id), ..app.s.receipt_holds.get() });
+    // The field's row is the receipt's own, as `FieldExit::finish_displayed`'s callers say (N-165),
+    // by the same rule (a rename has none, N-175 (2)).
+    app.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..app.s.receipt_holds.get() });
     app.status(cx, &message);
     app.document_changed(cx);
     message
@@ -843,6 +844,8 @@ fn plate_with_a_point_off() -> (Cx, App) {
 
 fn rename_plate(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Box 1", Field::Name, "Plate") }
 
+fn rename_hole(app: &mut App, cx: &mut Cx) -> String { typed(app, cx, "Hole 1", Field::Name, "Corner holes") }
+
 fn sketch_opened(app: &mut App, cx: &mut Cx) -> String {
     app.command(cx, Command::Sketch(crate::features::SketchCommand::New(solid_engine::Plane::Xy)));
     app.ui.label(cx, ids!(status)).text()
@@ -869,7 +872,7 @@ const FINDINGS: [Named; 4] = [
 
 /// N-139's three cases as N-165 rules them: a full count is the tree's, and the bar's only in
 /// the receipt of the command whose own row it is.
-const NOTICES: [Named; 8] = [
+const NOTICES: [Named; 9] = [
     Named { name: "N-139 1: Hole 1 switched on under Mirror 1 and Mirror 2", start: enclosure_hole_off, edit: hole_on,
         has: &[], not: &["Mirror 1:", "Mirror 2:"], own: Some("Hole 1"), panel: &[] },
     Named { name: "N-139 2: a Chamfer typed beside a Hole of four", start: bracket, edit: chamfer_beside_four_holes,
@@ -884,6 +887,9 @@ const NOTICES: [Named; 8] = [
         has: &["Point added. Hole 1: 4 of 5 holes cut"], not: &[], own: None, panel: &[] },
     Named { name: "short: a rename beside a short count", start: plate_with_a_point_off, edit: rename_plate,
         has: &["Renamed to Plate. Hole 1: 4 of 5 holes cut"], not: &[], own: Some("Plate"), panel: &[] },
+    // N-175 (2), smalls2 D.1: a rename's receipt is the rename alone, not its row's full count.
+    Named { name: "own: a rename of a Hole of four, all cut", start: plate_with_four_holes, edit: rename_hole,
+        has: &["Renamed to Corner holes"], not: &["4 of 4"], own: None, panel: &[] },
     Named { name: "short: a sketch opened beside a short count", start: plate_with_a_point_off, edit: sketch_opened,
         has: &[], not: &["4 of 5"], own: None, panel: &[] },
 ];

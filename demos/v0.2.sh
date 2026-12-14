@@ -143,10 +143,6 @@ list_names() {
         END { print names }'
 }
 
-# The status bar: the text at the bottom left.
-status_text() {
-    rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
-}
 
 press() {
     answer=$(rc ui act q="role=button name=\"$1\"" press wait=1 2>&1)

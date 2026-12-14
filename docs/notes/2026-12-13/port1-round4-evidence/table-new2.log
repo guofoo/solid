@@ -1,0 +1,49 @@
+window new-open-tab-500 18146
+opened ['static_text "Opened open-tab-500.solid" 11,949 174x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+opening ['static_text "Opened open-tab-500.solid" 11,949 174x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 15 x 5 x 10 mm, about 500 mm3" 1263,416 217x38', 'static_text "about 500 mm2, centre (5, 2.5, 5) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+SAME new tab-500 True
+sketch ['static_text "Selected Sketch 1" 11,949 114x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,322 217x38']
+exited 18146 0
+window new-open-tab-15000 18212
+opened ['static_text "Opened open-tab-15000.solid" 11,949 190x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+opening ['static_text "Opened open-tab-15000.solid" 11,949 190x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 60 x 30 x 10 mm, about 15000 mm3" 1263,416 217x38', 'static_text "about 4800 mm2, centre (25, 15, 5) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+SAME new tab-15000 True
+sketch ['static_text "Selected Sketch 1" 11,949 114x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,322 217x38']
+exited 18212 0
+window new-open-notch-6000 18275
+opened ['static_text "Opened open-notch-6000.solid" 11,949 196x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+opening ['static_text "Opened open-notch-6000.solid" 11,949 196x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 30 x 20 x 10 mm, about 6000 mm3" 1263,416 217x38', 'static_text "about 2400 mm2, centre (15, 10, 5) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+SAME new notch-6000 True
+sketch ['static_text "Selected Sketch 1" 11,949 114x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "Two sides of the outline overlap: Extrude will refuse this sketch" 1263,322 217x38']
+exited 18275 0
+window new-open-flat-2500 18378
+opened ['static_text "Opened open-flat-2500.solid" 11,949 182x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+opening ['static_text "Opened open-flat-2500.solid" 11,949 182x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 2500 x 0 x 10 mm, about 0.005 mm3" 1263,416 217x38', 'static_text "about 50000.001 mm2, centre (1000, 0, 0) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+SAME new flat-2500 True
+sketch ['static_text "Selected Sketch 1" 11,949 114x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "A path needs at least three different corners: Extrude will refuse this sketch" 1263,322 217x39']
+exited 18378 0
+window new-open-flat-200 18477
+opened ['static_text "Opened open-flat-200.solid" 11,949 174x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+opening ['static_text "Opened open-flat-200.solid" 11,949 174x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 200 x 0 x 10 mm, about 0 mm3" 1263,416 217x38', 'static_text "about 4000 mm2, centre (100, 0, 0) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+SAME new flat-200 True
+sketch ['static_text "Selected Sketch 1" 11,949 114x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "A path needs at least three different corners: Extrude will refuse this sketch" 1263,322 217x39']
+exited 18477 0
+window new-open-flat-1000 18571
+opened ['static_text "Opened open-flat-1000.solid" 11,949 182x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+opening ['static_text "Opened open-flat-1000.solid" 11,949 182x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 1000 x 0 x 10 mm, about 0.001 mm3" 1263,416 217x38', 'static_text "about 20000 mm2, centre (500, 0, 0) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+SAME new flat-1000 True
+sketch ['static_text "Selected Sketch 1" 11,949 114x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "1 closed outline, area 0 mm2" 1263,322 217x19']
+exited 18571 0
+window new-open-lobes 18675
+opened ['static_text "Opened open-lobes.solid" 11,949 158x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+opening ['static_text "Opened open-lobes.solid" 11,949 158x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+feature ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 15 x 10 x 10 mm, about 500 mm3" 1263,416 217x38', 'static_text "about 782.843 mm2, centre (5, 5, 5) (approximate)" 1263,484 217x38', 'static_text "approximate: an outline crosses itself" 1263,526 217x38']
+SAME new lobes True
+sketch ['static_text "Selected Sketch 1" 11,949 114x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "The outline crosses itself: Extrude will refuse this sketch" 1263,341 217x38']
+exited 18675 0

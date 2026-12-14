@@ -54,6 +54,51 @@ impl FinishEdges {
         if self.every { "every edge".into() } else { edges(self.points.len()) }
     }
 
+    /// The panel's line for the feature as stored: what was picked, and, where the feature runs
+    /// on round edges tangent to it, that it does and over how many edges in all (smalls2 B).
+    /// "1 edge picked: Extrude 1 edge (Line 1 / top). Fillet 1 runs on from it round the edges
+    /// tangent to it: 4 edges in all". How far it runs is the build's answer for the row
+    /// (`run`, from `Mesh::finish_runs`); where the row failed, it is read on the body the
+    /// feature is made on (`input`). The edge picked is named as that body names it, or by its
+    /// stored name.
+    pub fn stored_words(&self, input: Option<&solid_engine::Mesh>, run: Option<solid_engine::FinishRun>) -> String {
+        if self.every || self.points.is_empty() { return self.stored_count(); }
+        let found: Vec<usize> = input.map(|mesh| mesh.stored_edges(&self.points, &self.names, self.input_pose).iter()
+            .filter_map(|f| f.lit()).map(|(e, _)| e as usize).collect()).unwrap_or_default();
+        // The one edge picked, in the words the Edges panel gives it.
+        let words = match (self.points.len(), &found[..]) {
+            (1, &[edge]) => input.and_then(|mesh| mesh.edge_description(edge)).map(str::to_owned),
+            _ => None,
+        }.or_else(|| match &self.names[..] {
+            // Its stored name's words (FinishEdges::edge_words before refgone2 moved it).
+            [Some(name)] => Some(name.description.clone()),
+            _ => None,
+        });
+        let picked = match words {
+            Some(words) => format!("1 edge picked: {words}"),
+            None => format!("{} picked", edges(self.points.len())),
+        };
+        let all = match (run, input) {
+            (Some(run), _) => run.edges,
+            (None, Some(mesh)) if !found.is_empty() => mesh.tangent_run(&found).len(),
+            _ => 0,
+        };
+        let held = if found.is_empty() { self.points.len() } else { found.len() };
+        if all <= held { return picked; }
+        let them = if self.points.len() == 1 { "it" } else { "them" };
+        format!("{picked}. {} runs on from {them} round the edges tangent to {them}: {all} edges in all", self.name)
+    }
+
+    /// A finish's failure beside a face too narrow for it, with the edge the face is beside
+    /// named from the body the finish is made on, as the Edges panel words a pick (smalls2 B).
+    /// Unchanged where the failure names no edge or the body does not hold it.
+    pub fn name_beside(error: &mut solid_engine::BuildError, input: &solid_engine::Mesh) {
+        let Some(name) = error.beside_edge() else { return };
+        let Some(words) = input.named_edge_index(name).ok().and_then(|i| input.edge_description(i)) else { return };
+        let words = words.to_owned();
+        error.name_beside(&words);
+    }
+
     /// The panel's line while the edges are being changed: "3 edges, 1 lost".
     pub fn edit_count(count: usize, lost: usize) -> String {
         if lost == 0 { edges(count) } else { format!("{}, {lost} lost", edges(count)) }

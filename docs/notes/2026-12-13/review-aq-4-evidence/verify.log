@@ -1,0 +1,86 @@
+window old-step-size 17152
+opened []
+0 Sketch 1 Selected Sketch 1 []
+1 Edit Sketch Pick: click an outline to edit it []
+2 Length 1 = 10 mm Length 1 = 10 mm []
+3 ('field', 2, '12') Length 1 = 12 mm. Sketch 1 is fully constrained []
+4 Finish Sketch Sketch 1: 1 closed outline. Its feature uses this sketch []
+5 Extrude 1 Selected Extrude 1 ['about 22 x 10 x 10 mm, about 2200 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-step-size/step-size.solid
+step-size old False
+exited 17152 0 1
+window old-fresh-ref 17228
+opened []
+0 Front Front view []
+1 Fit Fit to view []
+sel0 Sketch 1 Selected Sketch 1 []
+sel1 Edit Sketch Pick: click an outline to edit it []
+sel2 Pick Pick: click an outline to edit it []
+sel3 ('pix', 446, 647) Selected Point 3 []
+PICK ['  #131 static_text "Point 3 at (-25, -10)" 1263,242 224x22']
+finish0 Finish Sketch Sketch 1: 1 closed outline. Its feature uses this sketch []
+finish1 Union 1 Selected Union 1 ['about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-fresh-ref/fresh-ref.solid
+fresh-ref old True
+exited 17228 0 1
+window old-from-projection 17279
+opened []
+0 Box 1 Selected Box 1 ['40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm ['50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view ['50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view ['50 x 20 x 30 mm, volume 30000 mm3']
+sel0 Sketch 1 Selected Sketch 1 []
+sel1 Edit Sketch Pick: click an outline to edit it []
+sel2 Pick Pick: click an outline to edit it []
+sel3 ('pix', 446, 647) Selected Point 3 []
+PICK ['  #131 static_text "Point 3 at (-25, -10)" 1263,242 224x22']
+len0 Length 4 = 0 mm Length 4 = 0 mm []
+len1 ('field', 2, '1') Length 4 = 1 mm. Sketch 1 is fully constrained []
+finish0 Finish Sketch Sketch 1: 1 closed outline. Its feature uses this sketch []
+finish1 Union 1 Selected Union 1 ['50 x 20 x 40 mm, volume 30650 mm3']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/old-from-projection/from-projection.solid
+from-projection old False
+exited 17279 0 1
+window new-step-size 17438
+opened []
+0 Sketch 1 Selected Sketch 1 []
+1 Edit Sketch Pick: click an outline to edit it []
+2 Length 1 = 10 mm Length 1 = 10 mm []
+3 ('field', 2, '12') Line 2 needs two different endpoints. Sketch 1 is fully constrained []
+4 Finish Sketch Sketch 1: 1 closed outline. Its feature uses this sketch []
+5 Extrude 1 Selected Extrude 1 ['about 20 x 10 x 10 mm, about 2000 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-step-size/step-size.solid
+step-size new True
+exited 17438 0 1
+window new-fresh-ref 17484
+opened []
+0 Front Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap']
+1 Fit Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap']
+sel0 Sketch 1 (failed) Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face ['Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+sel1 Edit Sketch Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+sel2 Pick Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+sel3 ('pix', 470, 664) Selected Point 3 ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+PICK ['  #131 static_text "Point 3 at (-20, -10)" 1263,242 224x22']
+finish0 Finish Sketch Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Sketch 1: 1 closed outline. Two sides of the outline overlap: Extrude will refuse this sketch. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', 'Sketch 1 is fully constrained. Two sides of the outline overlap: Extrude will refuse this sketch', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+finish1 Union 1 Selected Union 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Selected Union 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', 'about 50 x 20 x 40 mm, about 30500 mm3', 'approximate: a sketch detail is smaller than the exact surface tolerance']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-fresh-ref/fresh-ref.solid. Sketch 1 failed. Sketch 1: Two sides of the outline overlap
+fresh-ref new True
+exited 17484 0 1
+window new-from-projection 17531
+opened []
+0 Box 1 Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Selected Box 1. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '40 x 20 x 30 mm, volume 24000 mm3']
+1 ('field', 1, '50') Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Width 50 mm. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+2 Front Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Front view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+3 Fit Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap ['Fit to view. Sketch 1 failed. Sketch 1: Two sides of the outline overlap', '50 x 20 x 30 mm, volume 30000 mm3']
+sel0 Sketch 1 (failed) Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face ['Selected Sketch 1. Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face', 'Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+sel1 Edit Sketch Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+sel2 Pick Pick: click an outline to edit it ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+sel3 ('pix', 470, 664) Selected Point 3 ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+PICK ['  #131 static_text "Point 3 at (-20, -10)" 1263,242 224x22']
+len0 Length 4 = 0 mm Length 4 = 0 mm ['Sketch 1: Two sides of the outline overlap. Press Use Pick, then click the new flat face']
+len1 ('field', 2, '1') Length 4 = 1 mm. Sketch 1 is fully constrained []
+finish0 Finish Sketch Sketch 1: 1 closed outline. Its feature uses this sketch []
+finish1 Union 1 Selected Union 1 ['50 x 20 x 40 mm, volume 30650 mm3']
+save Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-port1/fourth/windows/new-from-projection/from-projection.solid
+from-projection new False
+exited 17531 0 1

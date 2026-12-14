@@ -266,3 +266,27 @@ fn a_pick_tool_names_what_the_pointer_rests_on_and_says_select_other_once() {
     let closed = app.ui.label(&cx, ids!(status)).text();
     assert_eq!(hover(&mut cx, &mut app, Some(Part::Edge(0))), closed);
 }
+
+/// smalls2 D.5 (the thirteenth by-hand session, finding 7): a prompt that ends without a full
+/// stop ("... or choose X, Y or Z") and the first hover's Select Other tip are two sentences.
+#[test]
+fn the_select_other_tip_is_its_own_sentence_after_a_prompt_with_no_full_stop() {
+    use solid_engine::Engine;
+    use solid_viewport::{view::PartHit, Part};
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.document_changed(&mut cx);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    app.document_changed(&mut cx);
+    app.command(&mut cx, Command::Pick(Some(body), false));
+    app.command(&mut cx, Command::Pattern(patterns::PatternTool::Circular));
+    let prompt = app.ui.label(&cx, ids!(status)).text();
+    assert!(prompt.contains("or choose X, Y or Z"), "{prompt}");
+    let id = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    let hit = PartHit { body, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.; 3] };
+    let actions = cx.capture_actions(|cx| cx.widget_action(id, ViewportAction::PartHover(Some(hit))));
+    app.handle_actions(&mut cx, &actions);
+    let status = app.ui.label(&cx, ids!(status)).text();
+    assert!(status.contains(&format!("or choose X, Y or Z. {}", parts::SELECT_OTHER_TIP)), "{status}");
+}

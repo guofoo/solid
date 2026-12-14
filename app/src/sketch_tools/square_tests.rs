@@ -1283,7 +1283,7 @@ mod landing {
             click_at(&mut cx, &mut app, [second[0], second[1] - 10.]);
             type_in(&mut cx, &mut app, "6");
             return_in_field(&mut cx, &mut app, "6");
-            assert_eq!(status(&cx, &app), "Slot added: 2 horizontal, 4 tangent, 1 parallel");
+            assert_eq!(status(&cx, &app), "Slot added: 2 horizontal, 4 tangent, 1 parallel, 1 diameter dimension");
             let g = app.s.doc.sketch_geometry(id).unwrap();
             assert!(g.points.iter().any(|(_, p)| *p == [5., -10.]) && g.points.iter().any(|(_, p)| *p == [centres[0], centres[1] - 10.]), "{:?}", g.points);
         }

@@ -1,0 +1,22 @@
+window old-probe5-tab 3225
+opened ['static_text "Opened probe5-tab.solid" 11,949 157x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+built ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 15 x 5 x 10 mm, about 500 mm3" 1263,416 217x38', 'static_text "about 500 mm2, centre (5, 2.5, 5) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+LABELS ['#100 static_text "Properties" 1263,132 71x30', '#12d static_text "Name" 1263,174 62x22']
+depth typed ['static_text "Depth 20 mm" 11,949 88x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 15 x 5 x 20 mm, about 1000 mm3" 1263,416 217x38', 'static_text "about 900 mm2, centre (5, 2.5, 10) (approximate)" 1263,484 217x38']
+depth 20 ['static_text "Depth 20 mm" 11,949 88x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 15 x 5 x 20 mm, about 1000 mm3" 1263,416 217x38', 'static_text "about 900 mm2, centre (5, 2.5, 10) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+editing ['static_text "Pick: click an outline to edit it" 11,949 183x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "1 closed outline, area 50 mm2" 1263,714 217x19']
+FRAME [561.0, 589.0, 24.0]
+drag (10,5) to (10,6) ['static_text "Point 7 is fully constrained. Sketch 1 is fully constrained" 11,949 341x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "1 closed outline, area 50 mm2" 1263,714 217x19']
+BODY after drag ['#225 button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+FRAME [561.0, 589.0, 24.0]
+drag (15,2) to (17,2) ['static_text "Point 5 is fully constrained. Sketch 1 is fully constrained" 11,949 341x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "1 closed outline, area 50 mm2" 1263,714 217x19']
+BODY after drag 2 ['#225 button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+Length 1 selected ['static_text "Length 1 = 10 mm" 11,949 115x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "1 closed outline, area 50 mm2" 1263,780 217x19']
+FIELDS ['#af text_field focusable,editable 377,49 110x22 [focus,set_value,set_text_selection,replace_text]', '#12e text_field ="Sketch 1" focusable,editable 1334,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#14a text_field ="10" focusable,editable 1334,324 156x22 [focus,set_value,set_text_selection,replace_text]']
+Length 1 typed 12 ['static_text "Length 1 = 12 mm. Sketch 1 is fully constrained" 11,949 291x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "1 closed outline, area 60 mm2" 1263,780 217x19']
+BODY after length ['#225 button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+finished ['static_text "Sketch 1: 1 closed outline. Its feature uses this sketch" 11,949 331x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "1 closed outline, area 60 mm2" 1263,322 217x19']
+feature after the edits ['static_text "Selected Extrude 1" 11,949 120x22', 'button "Extrude 1" focusable 70,206 154x23 [focus,press]', 'static_text "about 17 x 5 x 20 mm, about 1200 mm3" 1263,416 217x38', 'static_text "about 1000 mm2, centre (6, 2.5, 10) (approximate)" 1263,484 217x38', 'static_text "approximate: a sketch detail is smaller than the exact surface tolerance" 1263,526 217x57']
+BODY end ['#1d4 static_text "Selected Extrude 1" 11,949 120x22', '#24e button "Extrude 1" focusable 70,206 154x23 [focus,press]']
+SAVED [[0.0, 0.0], [12.0, 2.765305307724927e-18], [12.0, 2.0], [17.0, 2.0], [17.0, 2.0000000005], [12.0, 2.0000000005], [12.0, 5.0000000005], [-2.4939339550115867e-25, 5.0000000005], [0.0, 0.0]] [12.0, 2.0, 5.0, 5e-10, 5.0, 3.0] {'sketch': 1, 'height': 20.0, 'both': False, 'draft': 0.0}
+exited 3225 0
