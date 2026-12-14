@@ -4,6 +4,17 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**The December 10 platform update**
+
+Solid now builds on the platform updated on 2026-12-10. The sketch solver used by
+earlier versions is included in the source tree, so sketches open, follow their
+parts and save as before.
+
+The temporary mesh for a shelled cone can give a coarser volume while the exact
+body builds. On the 2 mm shell in our tests the preview changed from about 1,500
+to about 1,000 mm³. The 1 mm shell still shows about 900 mm³. The final volumes
+remain 1,446.274 and 861.017 mm³ respectively.
+
 **The status bar uses the room it has**
 
 A long file path after Save or a long name after a rename can use all three lines
