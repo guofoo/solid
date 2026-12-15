@@ -57,6 +57,7 @@ struct HiddenRow {
     part: ItemId,
     heading: String,
     row: String,
+    refused: bool,
 }
 
 impl StatusPieces {
@@ -73,6 +74,11 @@ impl StatusPieces {
             }
         }
         let Some(last) = parts.pop() else { return self.visible_closing(kept).into() };
+        // The click's own receipt already directs the reader to show
+        // this part. Complete that direction without giving it twice.
+        if !here && !self.picking && owners.len() == 1 && last.refused {
+            return format!("Then select {} in the tree to read the notice", last.row);
+        }
         let mut show = last.heading.clone();
         if !parts.is_empty() {
             let others = parts.iter().map(|p| p.heading.as_str()).collect::<Vec<_>>().join(", ");
@@ -309,7 +315,9 @@ impl App {
             (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id));
         let hidden = rows.iter().flat_map(|piece| &piece.owners).filter_map(|&id| {
             let (part, heading) = self.s.hidden_part(id)?;
-            Some((id, HiddenRow { part, heading, row: self.s.doc.item(id)?.name.clone() }))
+            Some((id, HiddenRow {
+                part, heading, row: self.s.doc.item(id)?.name.clone(), refused: edit.refused_hidden_row == Some(id),
+            }))
         }).collect();
         let pieces = StatusPieces { receipt: edit.receipt(), rows, hidden, shown, picking, prompt, after: edit.events.clone() };
         #[cfg(test)]

@@ -224,6 +224,6 @@ fn the_refused_click_names_the_part_and_does_not_select_it() {
     assert!(app.s.inputs().rows().is_empty());
     assert_eq!(
         draw(&mut app, &mut cx, &mut target, 760),
-        "Show Part 1 to select its rows. There is more: show Part 1, then select Linear Pattern 1 in the tree"
+        "Show Part 1 to select its rows. Then select Linear Pattern 1 in the tree to read the notice"
     );
 }
