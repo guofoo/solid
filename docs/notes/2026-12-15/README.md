@@ -107,3 +107,14 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
 - `finishsay1-stage1-message.md`: a measurement by `barfit4`'s Codex engineer.
 - **Running (five):** review BH of `editwait1`, `finishsay1` stage 1 (Codex);
   `loftnames1` round 6, review BK of `slotcorners1`, `toolwrap1` round 2 (Opus).
+
+## State at 07:02 by the clock: review BK of `slotcorners1` not clean (N-371), round 2 started
+
+- `review-bk-slotcorners1.md`, `review-bk-slotcorners1-evidence/`: an Offset copy's
+  partner lands on the other side of its offset with the typed outline held (new with
+  the branch); two typed Corners that `main` reaches are refused; a fifth corner on a
+  Row copy drops the Row (`main`'s).
+- `slotcorners1-round2-message.md`: three laws (what follows keeps its side; nothing
+  reached before is refused; a typed Corners cannot drop a recipe) and the cut.
+- **Running (five):** review BH of `editwait1`, `finishsay1` stage 1, `slotcorners1`
+  round 2 (Codex); `loftnames1` round 6, `toolwrap1` round 2 (Opus).
