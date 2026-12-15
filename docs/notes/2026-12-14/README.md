@@ -455,3 +455,13 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **Running (five):** the release check (the facade since 17:03); the port's whole runs
   (since 17:18); review BJ of `chainsay1` (Codex); `editwait1` round 3, `loftnames1`
   round 4 (Opus).
+
+## State at 18:02 by the clock: review BJ of `chainsay1` clean (N-351); `rectsize1`'s measurement started
+
+- `review-bj-chainsay1.md`, `review-bj-evidence/`: clean by N-101; 24 finishes counted
+  on the saved body; the app's whole crate 1,363 passed. It merges after the tag.
+- `rectsize1-stage1-brief.md`: a fresh Codex engineer in `.worktrees/v018` measures the
+  typed-size fault across every field that moves points; no source changed.
+- **Running (five):** the release check (the facade since 17:03); the port's whole runs
+  (since 17:18); `rectsize1` stage 1 (Codex); `editwait1` round 3, `loftnames1` round 4
+  (Opus).
