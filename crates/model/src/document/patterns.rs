@@ -231,6 +231,30 @@ pub(super) fn mirror_bounds(source: [P3; 2], plane: Plane3, offset: f64, keep: b
 }
 
 impl Kind {
+    /// What kind of repeat this feature is, for the words of an instance in a name (N-367): the
+    /// one place the closed list is made, by a match with no default arm, so that a new kind of
+    /// feature does not compile until it says what it is. The committed recipe's tag
+    /// (`Document::recipe_of`), a preview's tag (the window's pattern commands, a Mirror on a
+    /// plane) and the words (`Document::repeat_name`) all read it.
+    pub fn repeat_kind(&self) -> solid_engine::RepeatKind {
+        use solid_engine::RepeatKind;
+        match self {
+            Self::Imported(_) | Self::Shape(_) | Self::Sketch(_) | Self::Plane(_) | Self::Extrude { .. } | Self::Rib { .. }
+            | Self::Sweep { .. } | Self::Loft { .. } | Self::Revolve { .. } | Self::Fillet { .. } | Self::Chamfer { .. }
+            | Self::Shell { .. } | Self::Combine { .. } => RepeatKind::Uncounted,
+            // One hole, at its face pick: no instances.
+            Self::Hole { sketch: None, .. } => RepeatKind::Uncounted,
+            // One hole at every free-standing point of the sketch, each named by its point.
+            Self::Hole { sketch: Some(_), .. } => RepeatKind::SketchPoints,
+            Self::Mirror { .. } => RepeatKind::Mirror,
+            Self::Pattern { pattern, .. } => match pattern {
+                PatternKind::Linear { .. } | PatternKind::LinearEdge { .. } | PatternKind::LinearCylinder { .. } => RepeatKind::LinearRow,
+                PatternKind::LinearGrid { .. } => RepeatKind::LinearGrid,
+                PatternKind::Circular { .. } | PatternKind::CircularPick { .. } => RepeatKind::Circular,
+            },
+        }
+    }
+
     pub fn repeatable(&self) -> bool {
         self.whole_body() == Some(false) || matches!(self, Self::Hole { .. } | Self::Rib { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
     }

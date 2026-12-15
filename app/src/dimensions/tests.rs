@@ -1827,7 +1827,10 @@ fn a_free_point_and_a_line_picked_together_go_in_one_delete_and_come_back_in_one
     s.editor.as_mut().unwrap().picked = vec![P(point), C(line)];
     let before = s.doc.sketch_geometry(id).unwrap();
     let message = s.delete_sketch_picks();
-    assert!(message.contains("Point 1"), "{message}");
+    // The point is called by the name Edit Sketch gives it, its id (N-367): the rectangle's
+    // corners are points 1 to 4, so the free point is Point 5.
+    assert_eq!(point, 5);
+    assert!(message.contains("Point 5") && !message.contains("Point 1"), "{message}");
     let after = s.doc.sketch_geometry(id).unwrap();
     assert!(s.doc.sketch_hole_points(id).is_empty(), "the point is gone");
     assert!(!after.curves.iter().any(|c| c.0 == line), "the line is gone");

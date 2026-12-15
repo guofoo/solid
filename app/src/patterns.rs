@@ -173,6 +173,9 @@ impl Creation {
             Self::Mirror { plane, whole_body } => (Kind::Mirror { source: item.id, whole_body, plane, offset: 0., keep: true }, None),
         };
         tag.set_display_up([0.,1.,0.]);
+        // The kind the row will be, read through the document's one maker, as its committed
+        // recipe reads it (N-367).
+        tag.repeat = kind.repeat_kind();
         kind.repeated_by(item, source, pick.cloned(), Some(tag.item), seed)
             .expect("pattern or mirror of a built body").tagged(tag)
     }
@@ -866,7 +869,10 @@ impl State {
                     format!("The copy turned {}°", solid_engine::drill_measure(angle))
                 }
             }
-            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => format!("The copy in row {}, column {},", slot / 200 + 1, slot % 200 + 1),
+            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => {
+                let (row, column) = solid_engine::grid_place(slot);
+                format!("The copy in row {}, column {},", row + 1, column + 1)
+            }
             Kind::Pattern { .. } => format!("Copy {}", slot + 1),
             Kind::Mirror { .. } if slot == 0 => "The seed position".into(),
             Kind::Mirror { .. } => "The mirrored copy".into(),

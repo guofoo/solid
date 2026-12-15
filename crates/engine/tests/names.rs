@@ -614,7 +614,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
             Solid::Loft {
                 sections: vec![section, end],
             },
-            (2, 0),
+            (6, 12),
         ),
         (
             "Mirror",
@@ -651,6 +651,8 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
         } else {
             (1..=4).map(|i| (i, format!("Line {i}"))).collect()
         };
+        // A Loft's side names its first section (N-334), as its caps name theirs.
+        if label == "Loft" { tag.loft_sections = vec![70, 91]; }
         let m = engine.build(&solid.tagged(tag)).unwrap();
         let faces = (0..m.face_info.len())
             .filter(|&i| m.face_name(i).is_some())

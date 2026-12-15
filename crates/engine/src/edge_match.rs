@@ -83,13 +83,13 @@ impl Makers {
 
     /// Whether `g` is a face where the edge's own face `f` stops (N-151): a face of the same
     /// feature, next to it in the feature's own shape. Two sides from neighbouring curves of one
-    /// profile loop; a cap (`top`, `bottom`, `start`, `end`) and a side; two faces of a primitive
+    /// profile loop; a cap (`top`, `bottom`, `start`, `end`, a Loft's `section cap`) and a side; two faces of a primitive
     /// that are not opposite (a wall and its caps). Read from the recipe's profile loops and the
     /// faces' names: a feature whose shape is not read so (an imported body, a Combine, a Loft's
     /// later sections, a blend) never excuses.
     pub fn stops(&self, f: &SurfaceName, g: &SurfaceName) -> bool {
         if f.item != g.item || f == g || !self.makes(g) { return false; }
-        let cap = |s: &SurfaceName| s.curve.is_none() && matches!(s.role.as_str(), "top" | "bottom" | "start" | "end" | "start cap" | "end cap");
+        let cap = |s: &SurfaceName| s.curve.is_none() && matches!(s.role.as_str(), "top" | "bottom" | "start" | "end" | "start cap" | "end cap" | "section cap");
         match (f.curve, g.curve) {
             (Some(a), Some(b)) => self.1.get(&f.item).is_some_and(|loops| loops.iter().any(|l| {
                 let n = l.len();
