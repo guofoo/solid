@@ -322,10 +322,18 @@ fn rows() -> Vec<Row> {
 fn changes(when: When, row: Row) -> bool {
     // Row and Ring open their forms; Apply for Mirror and Offset has no form; Apply Ring waits
     // for its centre to be picked; the part has no dimension to a round edge for Measure to.
-    // On the cylinder of Failed there is no straight edge to replace the rear line with.
+    // On the cylinder of Failed there is no straight edge to replace the rear line with. The
+    // rectangle's Width is held Equal to the part's front edge: since rectsize1 (N-352, N-366)
+    // it stays, and the bar says what holds it (`open_answer`).
     !matches!(row, Row::Copy(CopyTool::Row | CopyTool::Ring) | Row::ApplyPattern(CopyTool::Mirror | CopyTool::Offset | CopyTool::Ring)
-        | Row::Field(FieldRow::RoundMeasure))
+        | Row::Field(FieldRow::RoundMeasure | FieldRow::Outline))
         && !matches!((when, row), (Failed, Row::Part(Action::Replace)))
+}
+
+/// An open cell's own answer where it changes nothing (`changes`): the Width held by Equal says
+/// rectsize1's sentence, "Width stays ...", and names the Equal that holds it.
+fn open_answer(row: Row, said: &str) -> bool {
+    !matches!(row, Row::Field(FieldRow::Outline)) || said.contains("Width stays") && said.contains("Equal")
 }
 
 /// A support edge of the part not yet in the sketch: a straight one where there is one.
@@ -581,7 +589,7 @@ fn the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is(
                     (Some(_), None) => true,
                     _ => false,
                 };
-                if refused || changes(when, row) && !changed || wrong {
+                if refused || changes(when, row) && !changed || wrong || !open_answer(row, &said) {
                     faults.push(format!("{when:?} {row:?}: said {said:?}, file {}, took {took:?} for {:?}",
                         if changed { "changed" } else { "unchanged" }, hand(when, row)));
                 }
