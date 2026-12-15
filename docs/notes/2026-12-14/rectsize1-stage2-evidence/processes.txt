@@ -1,0 +1,18 @@
+started 58200 width
+quit 58200 {"ok":1}
+gone 58200 0 pgrep 0
+started 58280 saved50
+quit 58280 {"ok":1}
+gone 58280 0 pgrep 0
+started 58354 loss-RU
+quit 58354 {"ok":1}
+gone 58354 0 pgrep 0
+started 58442 loss-RV
+quit 58442 {"ok":1}
+gone 58442 0 pgrep 0
+started 58520 rim
+quit 58520 {"ok":1}
+gone 58520 0 pgrep 0
+started 58590 refused
+quit 58590 {"ok":1}
+gone 58590 0 pgrep 0
