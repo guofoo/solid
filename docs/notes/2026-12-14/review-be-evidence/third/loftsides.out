@@ -1,0 +1,22 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.43s
+     Running tests/loftsides.rs (target/release/build/solid-model/3378ebee8ba86987/out/loftsides-3378ebee8ba86987)
+
+running 4 tests
+test a_lofts_side_name_holds_its_section_and_is_gone_when_another_sketch_becomes_first ... ok
+a Loft's sides by the line under each: 320 cells, 0 faults
+test a_lofts_side_is_named_by_the_line_under_it_however_its_outline_is_stored ... ok
+a Sketch on Face on the +X side, Line 1 drawn again: 48.000000 as before, nothing said
+a Fillet on the +X side's top edge, Line 1 drawn again: 3399.051252 as before, nothing said
+a Sketch on Face on the +X side, Line 2 drawn again: Extrude 1: Extrude 1 waits for Sketch 3, which failed: the side of Loft 1 along Line 2 is gone. Pick a flat face. ; Sketch 3: Sketch 3: the side of Loft 1 along Line 2 is gone. Pick a flat face.
+a Fillet on the +X side's top edge, Line 2 drawn again: Fillet 1: Fillet 1: Loft 1 edge (section cap / Line 2) is gone. The saved pick needs a replacement.
+a Sketch on Face on the +X side, the outline drawn again from another corner: Extrude 1: Extrude 1 waits for Sketch 3, which failed: the side of Loft 1 along Line 2 is gone. Pick a flat face. ; Sketch 3: Sketch 3: the side of Loft 1 along Line 2 is gone. Pick a flat face.
+a Fillet on the +X side's top edge, the outline drawn again from another corner: Fillet 1: Fillet 1: Loft 1 edge (section cap / Line 2) is gone. The saved pick needs a replacement.
+a Sketch on Face on the +X side, equal sections made unequal: the extrusion at x 12.496, y 0.000
+a Fillet on the +X side's top edge, equal sections made unequal: 5877.328376, afresh on +X 5877.328376 (on +Y 5875.703161)
+test a_reference_to_a_lofts_side_follows_its_line_through_edits_of_the_section ... ok
+references to a Loft's side reopened: 10 kinds and loft-start, 0 faults
+test every_reference_to_a_lofts_side_reopens_where_it_was_saved ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.87s
+

@@ -1,0 +1,65 @@
+no refusal Tool(Dimension) Key(Delete) "Dimension: click a round curve for size, or pick a point or line for distance or angle. C
+no refusal Typed Key(Escape) "1 corner. A click here places nothing: move the pointer farther from the corner, zoom in,
+no refusal Dragging Relation(Horizontal) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Vertical) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Parallel) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Perpendicular) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Tangent) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Equal) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Coincident) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Fix) "Pick: click an outline to edit it"
+no refusal Dragging Relation(Midpoint) "Pick: click an outline to edit it"
+no refusal Dragging Fillet "Pick: click an outline to edit it"
+no refusal Dragging Copy(Mirror) "Pick: click an outline to edit it"
+no refusal Dragging Copy(Row) "Pick: click an outline to edit it"
+no refusal Dragging Copy(Ring) "Pick: click an outline to edit it"
+no refusal Dragging Copy(Offset) "Pick: click an outline to edit it"
+no refusal Dragging ApplyPattern(Mirror) "Pick: click an outline to edit it"
+no refusal Dragging ApplyPattern(Row) "Pick: click an outline to edit it"
+no refusal Dragging ApplyPattern(Ring) "Pick: click an outline to edit it"
+no refusal Dragging ApplyPattern(Offset) "Pick: click an outline to edit it"
+no refusal Dragging Part(Convert) "Pick: click an outline to edit it"
+no refusal Dragging Part(Replace) "Pick: click an outline to edit it"
+no refusal Dragging Part(Release) "Pick: click an outline to edit it"
+no refusal Dragging Delete "Pick: click an outline to edit it"
+no refusal Dragging Key(Delete) "Pick: click an outline to edit it"
+hand scheduled completed refused changed-on-refusal different-retry-state different-file
+Tool(Centreline) 27 27 27 0 0 0
+Tool(Circle) 28 28 28 0 0 0
+Tool(Rectangle) 28 28 28 0 0 0
+Tool(Line) 28 28 28 0 0 0
+Tool(Dimension) 25 25 24 0 0 0
+Tool(Pick) 25 25 25 0 0 0
+Tool(Slot) 27 27 27 0 0 0
+Tool(Path) 27 27 27 0 0 0
+SecondSlot 28 28 28 0 0 0
+Tool(Point) 24 24 24 0 0 0
+Tool(CentreRectangle) 28 28 28 0 0 0
+Tool(Trim) 24 24 24 0 0 0
+TangentArc 27 27 27 0 0 0
+MoreLine 28 28 28 0 0 0
+Through 27 27 27 0 0 0
+Arc 27 27 27 0 0 0
+Multiple 25 25 25 0 0 0
+Typed 28 28 27 0 0 0
+Property 26 26 26 1 1 1
+MorePath 27 27 27 0 0 0
+Fillet 27 27 27 0 0 0
+Dragging 23 23 0 0 0 0
+Replacing 25 25 25 0 0 0
+Rel(Perpendicular) 28 28 28 0 0 0
+Converting 27 27 27 0 0 0
+Rel(Parallel) 28 28 28 0 0 0
+Rel(Vertical) 28 28 28 0 0 0
+Rel(Fix) 27 27 27 0 0 0
+Rel(Horizontal) 28 28 28 0 0 0
+Rel(Coincident) 28 28 28 0 0 0
+Rel(Equal) 28 28 28 0 0 0
+Copy(Ring) 28 28 28 0 0 0
+Rel(Tangent) 28 28 28 0 0 0
+Copy(Row) 28 28 28 0 0 0
+Copy(Mirror) 28 28 28 0 0 0
+Rel(Midpoint) 28 28 28 0 0 0
+Copy(Offset) 28 28 28 0 0 0
+TOTAL 37 999 999 974 1 1 1
+different Property Field(Dimension) kept=false file=false Pick [Label(6)] None None false false [] 0 false "" Some("12") 0 vs Pick [Label(6)] None None false false [] 0 false "" Some("14") 0

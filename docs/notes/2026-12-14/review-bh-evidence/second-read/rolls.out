@@ -1,0 +1,103 @@
+Mon Dec 14 16:43:17 PST 2026 rollback-canonical 94561 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-canonical/part.solid
+before ? ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-canonical/part.solid'] [] []
+quit 94561 exit 0 pgrep gone True
+Mon Dec 14 16:43:17 PST 2026 rollback-fast 94590 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-fast/part.solid
+rolled ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Cut', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE entry ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+OPEN MESSAGE fast True
+point ? ['Selected Point 2'] ['Sketch 3'] ['Point 2 at updating...']
+measure ? ['Selected Point 2'] ['Sketch 3'] ['Point 2 at updating...']
+Roll Forward ? ['Finish the sketch first'] ['Sketch 3'] []
+TREE Roll Forward ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+Roll Back ? ['Finish the sketch first'] ['Sketch 3'] []
+TREE Roll Back ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+first-click ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+DENIED fast True
+second-click ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+fix ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+refused ? ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-fast/part.solid'] ['Sketch 3'] []
+BYTES fast True {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0}
+whole ? ['Rolled forward to the whole part'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] []
+TREE whole ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Cut', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+immediate checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+ready-fast ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+pt788 ready ['Selected Point 2'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+chosen ready ['Dimension: click another point, a line or a support edge'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+driver ready ['Dimension added. Sketch 3 has 1 degree of freedom left. Point 1 can still move'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+driven ready ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-fast/part.solid'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+DRIVER fast {'id': 10, 'number': 1, 'type': 'distance_to_line', 'point': 2, 'curve': 7, 'value': 22.5} {'id': 2, 'at': [22.5, -6.000000000000002]}
+built ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 94590 exit 0 pgrep gone True
+Mon Dec 14 16:43:20 PST 2026 rollback-checked 94902 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-checked/part.solid
+first ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+rolled ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Cut', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE entry ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+OPEN MESSAGE checked True
+point ? ['Selected Line 1. Press Delete to remove it'] ['Sketch 3'] ['Line 1, updating...']
+measure ? ['Selected Line 1. Press Delete to remove it'] ['Sketch 3'] ['Line 1, updating...']
+Roll Forward ? ['Finish the sketch first'] ['Sketch 3'] []
+TREE Roll Forward ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+Roll Back ? ['Finish the sketch first'] ['Sketch 3'] []
+TREE Roll Back ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+first-click ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+DENIED checked True
+second-click ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+fix ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+refused ? ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-checked/part.solid'] ['Sketch 3'] []
+BYTES checked True {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0}
+whole ? ['Rolled forward to the whole part'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] []
+TREE whole ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Cut', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+immediate ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+ready-checked ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+pt788 ready ['Selected Line 1. Press Delete to remove it'] ['Sketch 3', '-27.5', '0', '100', '12'] ['Line 1, 100 mm', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+pt829 ready ['Selected Point 2'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+chosen ready ['Dimension: click another point, a line or a support edge'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+driver ready ['Dimension added. Sketch 3 has 1 degree of freedom left. Point 1 can still move'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+driven ready ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-checked/part.solid'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+DRIVER checked {'id': 10, 'number': 1, 'type': 'distance_to_line', 'point': 2, 'curve': 7, 'value': 22.5} {'id': 2, 'at': [22.5, -6.000000000000002]}
+built ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 94902 exit 0 pgrep gone True
+Mon Dec 14 16:43:25 PST 2026 rollback-stock 95240 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-stock/part.solid
+rolled ? ['Rolled back to before Cut 1. Roll Forward shows the whole part'] ['Extrude 1', '20', '0', 'Blind', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Cut', 'Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE entry ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+OPEN MESSAGE stock True
+point ? ['Selected Point 2'] ['Sketch 3'] ['Point 2 at updating...']
+measure ? ['Selected Point 2'] ['Sketch 3'] ['Point 2 at updating...']
+Roll Forward ? ['Finish the sketch first'] ['Sketch 3'] []
+TREE Roll Forward ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+Roll Back ? ['Finish the sketch first'] ['Sketch 3'] []
+TREE Roll Back ['Extrude', 'Extrude Cut', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+first-click ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+DENIED stock True
+second-click ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+fix ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+refused ? ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-stock/part.solid'] ['Sketch 3'] []
+BYTES stock True {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0}
+whole ? ['Rolled forward to the whole part'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] []
+TREE whole ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Cut', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+immediate checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+ready-stock ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+pt788 ready ['Selected Point 2'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+chosen ready ['Dimension: click another point, a line or a support edge'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+driver ready ['Dimension added. Sketch 3 has 1 degree of freedom left. Point 1 can still move'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+driven ready ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-stock/part.solid'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+DRIVER stock {'id': 10, 'number': 1, 'type': 'distance_to_line', 'point': 2, 'curve': 7, 'value': 22.5} {'id': 2, 'at': [22.5, -6.000000000000002]}
+built ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 95240 exit 0 pgrep gone True
+Mon Dec 14 16:43:29 PST 2026 rollback-reopen 95578 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-reopen/part.solid
+reopened ? ['Opened part.solid'] [] []
+TREE reopened ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Extrude', 'Extrude Cut', 'Cut', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+ready-reopen ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+pt788 ready ['Selected Point 2'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+chosen ready ['Dimension: click another point, a line or a support edge'] ['Sketch 3', '22.5', '-6'] ['Point 2 at (22.5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+driver ready ['Dimension added. Sketch 3 has 1 degree of freedom left. Point 1 can still move'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+driven ready ['Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/rollback-reopen/part.solid'] ['Sketch 3', '22.5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+DRIVER reopen {'id': 10, 'number': 1, 'type': 'distance_to_line', 'point': 2, 'curve': 7, 'value': 22.5} {'id': 2, 'at': [22.5, -6.000000000000002]}
+built ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 95578 exit 0 pgrep gone True

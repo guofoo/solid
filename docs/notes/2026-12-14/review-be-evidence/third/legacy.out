@@ -1,0 +1,54 @@
+sideV344 opening ['#1d4 static_text "Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section" 11,789 604x22']
+sideV344 Fillet 1 #188 static_text "10 x 10 x 20 mm, volume 1995.708 mm3" 1083,384 217x38 #18d static_text "area 990.987 mm2, centre (-0.01, -0.01, 10)" 1083,452 217x38
+sideV344 equal False geometry ('1995.708', '-0.01, -0.01, 10') warning True
+sideV344 627 quit 0 pgrep absent
+sideTrial opening ['#1da static_text "Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section" 11,792 913x19']
+sideTrial Fillet 1 #186 static_text "1 edge picked" 1083,384 224x22 #18a static_text "10 x 10 x 20 mm, volume 1995.708 mm3" 1083,416 217x38 #18f static_text "area 990.987 mm2, centre (-0.01, -0.01, 10)" 1083,484 217x38
+sideTrial equal False geometry ('1995.708', '-0.01, -0.01, 10') warning True
+sideTrial 689 quit 0 pgrep absent
+LEGACY side ('1995.708', '-0.01, -0.01, 10') ('1995.708', '-0.01, -0.01, 10') matching bytes True warnings [True, True]
+sideInstanceV344 opening ['#1d4 static_text "Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section" 11,789 604x22']
+sideInstanceV344 Fillet 1 #188 static_text "30 x 10 x 20 mm, volume 3995.708 mm3" 1083,384 217x38 #18d static_text "area 1990.987 mm2, centre (9.984, -0.005, 10)" 1083,452 217x38
+sideInstanceV344 equal False geometry ('3995.708', '9.984, -0.005, 10') warning True
+sideInstanceV344 762 quit 0 pgrep absent
+sideInstanceTrial opening ['#1da static_text "Opened part.solid. Fillet 1 uses its stored point because its old loft name does not identify a section" 11,792 913x19']
+sideInstanceTrial Fillet 1 #186 static_text "1 edge picked" 1083,384 224x22 #18a static_text "30 x 10 x 20 mm, volume 3995.708 mm3" 1083,416 217x38 #18f static_text "area 1990.987 mm2, centre (9.984, -0.005, 10)" 1083,484 217x38
+sideInstanceTrial equal False geometry ('3995.708', '9.984, -0.005, 10') warning True
+sideInstanceTrial 837 quit 0 pgrep absent
+LEGACY sideInstance ('3995.708', '9.984, -0.005, 10') ('3995.708', '9.984, -0.005, 10') matching bytes True warnings [True, True]
+topV344 opening ['#1d4 static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,789 601x22']
+topV344 Hole 1 #188 static_text "10 x 10 x 20 mm, volume 1937.168 mm3" 1083,544 217x38 #18d static_text "area 1119.381 mm2, centre (0, 0, 10)" 1083,612 217x38
+topV344 equal False geometry ('1937.168', '0, 0, 10') warning True
+topV344 898 quit 0 pgrep absent
+topTrial opening ['#1da static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,792 913x19']
+topTrial Hole 1 #18a static_text "10 x 10 x 20 mm, volume 1937.168 mm3" 1083,544 217x38 #18f static_text "area 1119.381 mm2, centre (0, 0, 10)" 1083,612 217x38
+topTrial equal False geometry ('1937.168', '0, 0, 10') warning True
+topTrial 976 quit 0 pgrep absent
+LEGACY top ('1937.168', '0, 0, 10') ('1937.168', '0, 0, 10') matching bytes True warnings [True, True]
+endV344 opening ['#1d4 static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,789 601x22']
+endV344 Hole 1 #188 static_text "10 x 10 x 20 mm, volume 1937.168 mm3" 1083,544 217x38 #18d static_text "area 1119.381 mm2, centre (0, 0, 10)" 1083,612 217x38
+endV344 equal False geometry ('1937.168', '0, 0, 10') warning True
+endV344 1054 quit 0 pgrep absent
+endTrial opening ['#1da static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,792 913x19']
+endTrial Hole 1 #18a static_text "10 x 10 x 20 mm, volume 1937.168 mm3" 1083,544 217x38 #18f static_text "area 1119.381 mm2, centre (0, 0, 10)" 1083,612 217x38
+endTrial equal False geometry ('1937.168', '0, 0, 10') warning True
+endTrial 1139 quit 0 pgrep absent
+LEGACY end ('1937.168', '0, 0, 10') ('1937.168', '0, 0, 10') matching bytes True warnings [True, True]
+capV344 opening ['#1d4 static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,789 601x22']
+capV344 Hole 1 #188 static_text "10 x 10 x 20 mm, volume 1937.168 mm3" 1083,544 217x38 #18d static_text "area 1119.381 mm2, centre (0, 0, 10)" 1083,612 217x38
+capV344 equal False geometry ('1937.168', '0, 0, 10') warning True
+capV344 1202 quit 0 pgrep absent
+capTrial opening ['#1da static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,792 913x19']
+capTrial Hole 1 #18a static_text "10 x 10 x 20 mm, volume 1937.168 mm3" 1083,544 217x38 #18f static_text "area 1119.381 mm2, centre (0, 0, 10)" 1083,612 217x38
+capTrial equal False geometry ('1937.168', '0, 0, 10') warning True
+capTrial 1271 quit 0 pgrep absent
+LEGACY cap ('1937.168', '0, 0, 10') ('1937.168', '0, 0, 10') matching bytes True warnings [True, True]
+endOfEdgeV344 opening ['#1d4 static_text "Opened part.solid. Chamfer 1 uses its stored point because its old loft name does not identify a section" 11,789 625x22']
+endOfEdgeV344 Chamfer 1 #188 static_text "100 x 40 x 20 mm, volume 78228.771 mm3" 1083,384 217x38 #18d static_text "area 13600.631 mm2, centre (0.008, 0.397, 10.008)" 1083,452 217x38
+endOfEdgeV344 equal False geometry ('78228.771', '0.008, 0.397, 10.008') warning True
+endOfEdgeV344 1359 quit 0 pgrep absent
+endOfEdgeTrial opening ['#1da static_text "Opened part.solid. Chamfer 1 uses its stored point because its old loft name does not identify a section" 11,792 913x19']
+endOfEdgeTrial Chamfer 1 #186 static_text "1 edge picked" 1083,384 224x22 #18a static_text "100 x 40 x 20 mm, volume 78228.771 mm3" 1083,416 217x38 #18f static_text "area 13600.631 mm2, centre (0.008, 0.397, 10.008)" 1083,484 217x38
+endOfEdgeTrial equal False geometry ('78228.771', '0.008, 0.397, 10.008') warning True
+endOfEdgeTrial 1460 quit 0 pgrep absent
+LEGACY endOfEdge ('78228.771', '0.008, 0.397, 10.008') ('78228.771', '0.008, 0.397, 10.008') matching bytes True warnings [True, True]

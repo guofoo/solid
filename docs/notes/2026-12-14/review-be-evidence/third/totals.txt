@@ -1,0 +1,17 @@
+putback Counter({'edge': 187, 'face': 83}) 7 7 regression 6
+table Counter({"a Fillet's pick": 7, "a Chamfer's pick": 7, "a Shell's open face": 7, 'a Hole on the face': 7, "a stored end at a Loft's side": 5})
+bodies 10 edges faces cross [324, 156, 4] resolved 10
+END 12 found 9 cannot verify 3 unheld 2
+distinct changed 8
+six geometry comparisons 6
+older forms 6
+wrong labels 6
+app 1355 0 4
+loftcopies 3 0 0
+loftsides 4 0 0
+loftnames 4 0 0
+refsay 1 0 0
+refgone 32 0 0
+finish_ties 6 0 0
+tracked 1 0 0
+engine 463 0 0

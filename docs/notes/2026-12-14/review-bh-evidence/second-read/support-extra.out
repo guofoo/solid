@@ -1,0 +1,51 @@
+Mon Dec 14 16:50:59 PST 2026 extra-unlinked 23044 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/extra-unlinked/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+entry ? ['Pick: click an outline to edit it'] ['Sketch 3'] []
+final ? ['Pick: click an outline to edit it'] ['Sketch 3'] []
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+point-edit ? ['Point added'] ['Sketch 3'] []
+POINT unlinked 9 {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0}
+body ? ['Selected Cut 2'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 76023.806 mm3', 'area 15456.858 mm2, centre (0.483, -0.185, 9.861)']
+quit 23044 exit 0 pgrep gone True
+Mon Dec 14 16:51:01 PST 2026 extra-basic 23198 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/extra-basic/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3', 'Box 1']
+before ? ['Pick: click an outline to edit it'] ['Sketch 2'] []
+TREE before ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+edited ? ['Point added'] ['Sketch 2'] []
+TREE edited ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+BASIC 2 3 {'id': 3, 'at': [-28.0, 35.0]}
+quit 23198 exit 0 pgrep gone True
+Mon Dec 14 16:51:01 PST 2026 extra-failure 23226 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/extra-failure/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+done ? ['Pick: click an outline to edit it'] ['Sketch 3'] ['Cut 1 (failed)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 45 mm (reference)', 'Sketch 3 waits for Cut 1, which failed: The intersection is empty because the bodies share no volume. Press Use Pick, then click the new flat face']
+corner ? ['Dimension: click another point, a line or a support edge'] ['Sketch 3', '-5', '-6'] ['Cut 1 (failed)', 'Point 2 at (-5, -6)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 45 mm (reference)', 'Sketch 3 waits for Cut 1, which failed: The intersection is empty because the bodies share no volume. Press Use Pick, then click the new flat face']
+after checking ['Dimension added. Sketch 3 has 1 degree of freedom left. Point 1 can still move'] ['Sketch 3', '5', 'Radius'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 45 mm (reference)', 'updating...']
+FAILED-EDIT {'id': 10, 'number': 1, 'type': 'distance_to_line', 'point': 2, 'curve': 7, 'value': 5.0}
+quit 23226 exit 0 pgrep gone True
+Mon Dec 14 16:51:02 PST 2026 extra-repeated 23300 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/extra-repeated/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3', 'Box 1']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE entry ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+Roll Back checking ['Finish the sketch first'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE Roll Back ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+Roll Forward checking ['Finish the sketch first'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE Roll Forward ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+checked ready ['Finish the sketch first'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE checked ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+visit0 ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE visit0 ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)', 'Cut 3', 'Box 1']
+attempt0 ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+AGAIN 0 9 {'id': 2, 'at': [22.5, -6.000000000000002]}
+visit1 ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+TREE visit1 ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3', 'Box 1']
+attempt1 ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+AGAIN 1 10 {'id': 2, 'at': [22.5, -6.000000000000002]}
+visit2 ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+TREE visit2 ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3', 'Box 1']
+attempt2 ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+AGAIN 2 11 {'id': 2, 'at': [22.5, -6.000000000000002]}
+quit 23300 exit 0 pgrep gone True

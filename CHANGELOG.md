@@ -434,6 +434,34 @@ N-294)
   the top one after the door (“Line 1 / end”), as the receipt says. The line, and Extrude 5
   at 18000 mm³, stay as they are.
 
+**Found by hand on this build and not repaired** (the sixteenth by-hand session, decision
+N-346; each is the same on v0.34.4 unless it says otherwise)
+
+- A typed Width or Height of a rectangle that has a corner tied to the origin is half taken
+  back, and nothing says so. Draw a rectangle from the origin to (40, 20), Edit Sketch, pick
+  the bottom line and type Width 60: the width becomes 50 and the bar says "Updated outline";
+  typing 60 again gives 55, then 57.5. A rectangle that nothing holds takes 60, and a
+  Dimension of 60 on the line holds. Until it is repaired, set such a size with Dimension.
+- After Finish Sketch the readout about constraints is not shown while a row's notice is on
+  the bar (a pattern whose copies land off the part), though lines are free. Select the
+  sketch, or finish it again, to read it.
+- "There is more: select a marked row in the tree to read it" (listed above for a sketch) is
+  also how a pattern's long notice ends in a narrow window while that pattern's row is the
+  one selected. Properties has the notice whole. This one is new: on v0.34.4 the notice ran
+  off the window's edge.
+- A Fillet typed too large for its face on its first Return makes no row: the bar gives the
+  reason, the tool ends and the picked edge is dropped. Pick the edge again.
+- Sketch on Face on a round face, or on a face of a part that is still being rebuilt, is
+  refused with "To sketch on a face, pick a flat face of a part of its own". Only "flat" is
+  the reason.
+- A Loft between two circles is approximate ("the exact loft needs aligned sections with one
+  outline") when the plane of its second circle was made from the part's back face. Made as
+  an offset from a base plane it is exact. Nothing on the window says why.
+- Dimension places the value the sketch has and offers no box for the value wanted; a number
+  typed straight after it is refused with "Click the first point before entering a size".
+- In a window 760 points wide the right end of the toolbar (the view buttons, Union, Cut,
+  Intersect, Plane) is off the window.
+
 ## v0.34.4: repairs (2026-12-13)
 
 What the thirteenth and the fourteenth by-hand sessions found, and the close of a sketch

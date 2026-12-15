@@ -1,0 +1,15 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.10s
+     Running tests/loftcopies.rs (target/release/build/solid-model/e7c53ab16de95263/out/loftcopies-e7c53ab16de95263)
+
+running 3 tests
+test copy_of_loft_keeps_the_finished_corner_on_reopen ... ok
+names given to a Loft's copies read back: 8 bodies, 315 names, 0 faults
+test every_name_given_to_a_face_or_an_edge_of_a_lofts_copies_is_read_back_equal ... ok
+test every_reference_to_a_lofts_copy_reopens_where_it_was_saved has been running for over 60 seconds
+references to a Loft's copies reopened: 8 ways by 11 kinds, 88 cells, 0 faults
+test every_reference_to_a_lofts_copy_reopens_where_it_was_saved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 79.63s
+

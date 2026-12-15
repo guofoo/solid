@@ -1,0 +1,6 @@
+Mon Dec 14 16:47:40 PST 2026 rule1 exit=101 seconds=352
+rule1 101 ['edit gate drafts: 28 cells, 14 faults', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1357 filtered out; finished in 138.64s']
+Mon Dec 14 16:51:36 PST 2026 rolled exit=101 seconds=236
+rolled 101 ['edit gate figures: 15 cells, 3 faults', 'edit gate table: 258 cells, 41 faults', 'test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 1355 filtered out; finished in 224.26s']
+Mon Dec 14 16:55:10 PST 2026 worker exit=101 seconds=214
+worker 101 ['edit gate table: 258 cells, 2 faults', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1357 filtered out; finished in 207.25s']

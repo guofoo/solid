@@ -1,0 +1,1 @@
+app/src/edit_gate/tests.rs:1014: new blank line at EOF.

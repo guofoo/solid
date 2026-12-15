@@ -1,0 +1,18 @@
+grid2Trial Linear Pattern 1 #18a static_text "40 x 34 x 20 mm, volume 8000 mm3" 1083,582 217x38 #18f static_text "area 4000 mm2, centre (15, 12, 10)" 1083,650 217x19
+Trial cap ['#1e0 static_text "Flat face of Loft 1, copy 202 of Linear Pattern 1, 100 mm2. Shell, Hole or Sketch on Face" 773,789 536x22', '#1da static_text "Selected the section cap of Loft 1, copy 202 of Linear Pattern 1" 11,792 758x19', '#135 static_text "Selected: 1 face, 100 mm2 in all" 1083,208 227x19']
+Trial edge ['#1e0 static_text "Edge of Loft 1, copy 202 of Linear Pattern 1, 10 mm. Fillet rounds it, Chamfer bevels it" 787,789 522x22', '#1da static_text "Selected Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)" 11,792 772x19', '#135 static_text "Selected: 1 edge, 10 mm in all" 1083,208 227x19']
+grid2Trial Chamfer 1 #186 static_text "1 edge picked: Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)" 1083,384 224x60 #18a static_text "40 x 34 x 20 mm, volume 7995 mm3" 1083,454 217x38 #18f static_text "area 3993.142 mm2, centre (14.988, 11.992, 9.994)" 1083,522 217x38
+saved Trial [{'faces': [{'item': 3, 'role': 'section cap', 'parents': [{'item': 2, 'role': 'section', 'arity': 0}, {'item': 4, 'role': 'instance 201', 'arity': 0}]}, {'item': 3, 'role': 'side', 'curve': 2, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}, {'item': 4, 'role': 'instance 201', 'arity': 0}]}], 'description': 'Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)', 'curve_labels': [None, 'Line 2']}]
+grid2Trial 10492 quit 0 pgrep absent
+grid2Main Linear Pattern 1 #18a static_text "40 x 34 x 20 mm, volume 8000 mm3" 1083,582 217x38 #18f static_text "area 4000 mm2, centre (15, 12, 10)" 1083,650 217x19
+Main cap ['#1e0 static_text "Flat face of Loft 1, copy 202 of Linear Pattern 1, 100 mm2. Shell, Hole or Sketch on Face" 773,789 536x22', '#1da static_text "Selected the section cap of Loft 1, copy 202 of Linear Pattern 1" 11,792 758x19', '#135 static_text "Selected: 1 face, 100 mm2 in all" 1083,208 227x19']
+Main edge ['#1da static_text "Selected edge on Linear Pattern 1. The feature could not be identified" 11,792 884x19', '#135 static_text "Selected: 1 edge, 10 mm in all" 1083,174 227x19']
+grid2Main Chamfer 1 #186 static_text "1 edge picked" 1083,384 224x22 #18a static_text "40 x 34 x 20 mm, volume 7995 mm3" 1083,416 217x38 #18f static_text "area 3993.142 mm2, centre (14.988, 11.992, 9.994)" 1083,484 217x38
+saved Main None
+grid2Main 10789 quit 0 pgrep absent
+grid2Tag Linear Pattern 1 #188 static_text "40 x 34 x 20 mm, volume 8000 mm3" 1083,582 217x38 #18d static_text "area 4000 mm2, centre (15, 12, 10)" 1083,650 217x19
+Tag cap ['#1d4 static_text "Selected the section cap of Loft 1, copy 202 of Linear Pattern 1" 11,789 383x22', '#1db static_text "Flat face of Loft 1, copy 202 of Linear Pattern 1, 100 mm2. Shell, Hole or Sketch on Face" 774,789 535x22', '#134 static_text "Selected: 1 face, 100 mm2 in all" 1083,208 227x19']
+Tag edge ['#1d4 static_text "Selected edge on Linear Pattern 1. The feature could not be identified" 11,789 424x22', '#134 static_text "Selected: 1 edge, 10 mm in all" 1083,174 227x19']
+grid2Tag Chamfer 1 #188 static_text "40 x 34 x 20 mm, volume 7995 mm3" 1083,384 217x38 #18d static_text "area 3993.142 mm2, centre (14.988, 11.992, 9.994)" 1083,452 217x38
+saved Tag None
+grid2Tag 11176 quit 0 pgrep absent

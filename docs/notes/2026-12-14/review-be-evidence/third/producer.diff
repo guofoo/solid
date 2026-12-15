@@ -1,0 +1,11 @@
+--- 
++++ 
+@@ -1067,7 +1067,7 @@
+     };
+     let on = sides.map(|(axis, value)| {
+         let mut lying = (0..curves.len()).filter(|&k| curves[k][0] != curves[k][1] && curves[k].iter().all(|p| p[axis] == value));
+-        match (lying.next(), lying.next()) { (Some(k), None) => Some(k), _ => None }
++        match (lying.next(), lying.next()) { (Some(k), None) => Some(k), _ => Some(0) }
+     });
+     Some((rect, on.to_vec()))
+ }

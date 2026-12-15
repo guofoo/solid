@@ -1,0 +1,83 @@
+2350ad46 Mon Dec 14 12:47:10 2026 -0800 Trial merge of loftnames1 (round 3) into main
+30c2bde0 Mon Dec 14 10:25:10 2026 -0800 Merge branch 'main' into loftnames1
+b40cfd6d Mon Dec 14 10:39:09 2026 -0800 Engine tests (loftnames1 round 3, N-341 4): review BE's two unit tests of the unproved side beside the code they test: a side the recipe put on no line has no name, and a rectangle of no width puts no side on a line
+dd109010 Mon Dec 14 10:39:10 2026 -0800 Reading a Loft's names (loftnames1 round 3, N-341 1-3): an old Loft name is one with no parent that is a section, whatever else it carries; every name given to a face or an edge of a Loft's copies read back equal (8 bodies); every kind of reference by every way a Loft's face arrives in a body reopened where it was saved (88 cells); review BE's regression of its second read
+a1ba5a51 Mon Dec 14 10:39:59 2026 -0800 Changelog (loftnames1 round 3, N-341): a reference to a Loft's side or end face reopens where it was on a copy too, with the copy's figures before; 9.961 to 10.039 is the filleted body's centre
+dccba2b2 Tue Dec 1 17:08:38 2026 -0800 Bind loft caps to their generating sections and turn the bore in that frame
+eb8a3a15 Wed Dec 2 06:46:40 2026 -0800 Keep pattern and mirror instances distinct in persistent pick names
+c536113d Wed Dec 2 19:01:45 2026 -0800 Let sketch and feature commands collect their picks
+            Role::Named(face) => face.name(),
+            Role::Side(_) if self.holes.contains(&tag.item) => "wall",
+            Role::Side(i) => {
+                let (id, label) = tag.curves.get(*i as usize)?;
+                curve = Some(*id);
+                side = Some(label);
+                "side"
+            }
+            Role::Inner(Some(f)) => {
+                parents.push(self.translate(f)?.0);
+                    Kind::Loft {sections} => sections.first().copied(),
+                    _ => None,
+                };
+                if let Some(s) = section.and_then(|id| self.item(id)?.sketch()) {
+                    if matches!(item.kind, Kind::Extrude { .. }) {
+                        tag.outline_ids = s.outlines.iter().map(|(id, _)| *id).collect();
+                    }
+                    tag.loops = s.outlines.iter().map(|(_,curves)| curves.iter().map(|&id|
+                        (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect()).collect();
+                    if let [single] = tag.loops.as_slice() { tag.curves.clone_from(single); }
+                }
+                solid.tagged(tag)
+            role if self.lofts.contains(&tag.item) => {
+                use g::edges::Face;
+                let start = match role {
+                    Role::Named(Face::Start | Face::Bottom) => true,
+                    Role::Named(Face::End | Face::Top) => false,
+                    _ => return None,
+                };
+                if let Some(&item) = if start { tag.loft_sections.first() } else { tag.loft_sections.last() } {
+                    parents.push(SurfaceName { item, role: "section".into(), curve: None, parents: vec![] });
+                    "section cap"
+                } else if start { "start cap" } else { "end cap" }
+            }
+            Role::Named(g::edges::Face::Bottom) if self.holes.contains(&tag.item) => "floor",
+            Role::Named(g::edges::Face::Wall) if self.drafts.contains(&tag.item) => {
+eb8a3a15d (guofoo 2026-12-02 06:46:40 -0800 142)             face.add_instance(item,slot);
+dccba2b24 (guofoo 2026-12-01 17:08:38 -0800 160)             role if self.lofts.contains(&tag.item) => {
+dccba2b24 (guofoo 2026-12-01 17:08:38 -0800 168)                     parents.push(SurfaceName { item, role: "section".into(), curve: None, parents: vec![] });
+dccba2b24 (guofoo 2026-12-01 17:08:38 -0800 169)                     "section cap"
+eb8a3a15d (guofoo 2026-12-02 06:46:40 -0800 249)                 for &(item,slot) in path { face.add_instance(item,slot); }
+    fn old_loft(f: &SurfaceName, lofts:&std::collections::HashSet<u64>) -> bool {
+        (lofts.contains(&f.item) && !(f.role=="section cap" && matches!(f.parents.as_slice(),[p] if p.role=="section")))
+            || f.parents.iter().any(|p|old_loft(p,lofts))
+    }
+    fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {
+ app/src/refresh/tests/approx1/cells.txt |  4 ++--
+ app/src/tests/seam.rs                   | 25 +++++++++++++++++++++++++
+ 2 files changed, 27 insertions(+), 2 deletions(-)
+diff --git a/crates/model/src/file/names.rs b/crates/model/src/file/names.rs
+index d97ca218..7484dc98 100644
+--- a/crates/model/src/file/names.rs
++++ b/crates/model/src/file/names.rs
+@@ -298,13 +298,15 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
+     }).collect();
+     let lofts: std::collections::HashSet<_> = items.iter().filter(|i| matches!(i.kind,Kind::Loft {..})).map(|i|i.id).collect();
+     // What builds before 2026-12-01 wrote for a Loft's faces: caps as "top", "end" and the
+-    // like, and the sides of a Loft of equal sections as "side" along a curve with no section;
+-    // none of them says which section it belongs to. The tag (v0.34.4) wrote a section cap with
+-    // its section and nothing for a side. A side this build writes names its section (N-334):
+-    // "side" along a curve, with the one parent "section".
++    // like, and the sides of a Loft of equal sections as "side" along a curve; a copy's face
++    // either as its source's or (from 2026-12-02) with the copy's instance added. None of them
++    // has a parent that is a "section". The tag (v0.34.4) wrote a section cap with its section
++    // and nothing for a side; a side this build writes names its section too (N-334). So a name
++    // on a Loft is old where no parent of it is a "section", whatever else it carries (the
++    // instances of copies, a copy of a copy): what the old forms share, not the new forms'
++    // shape (N-341).
+     fn old_loft(f: &SurfaceName, lofts:&std::collections::HashSet<u64>) -> bool {
+-        let section = matches!(f.parents.as_slice(),[p] if p.role=="section" && p.parents.is_empty());
+-        (lofts.contains(&f.item) && !(section && (f.role=="section cap" || (f.role=="side" && f.curve.is_some()))))
++        (lofts.contains(&f.item) && !f.parents.iter().any(|p| p.role == "section"))
+             || f.parents.iter().any(|p|old_loft(p,lofts))
+     }
+     fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {

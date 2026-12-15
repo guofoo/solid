@@ -1,0 +1,168 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/refsay.rs (target/release/build/solid-model/7634badc3a3e5507/out/refsay-7634badc3a3e5507)
+
+running 1 test
+said once: refsay, Fillet 1's notice
+said once: refsay, Fillet 1's failure
+said once: refsay, Fillet 1's failure
+said once: refsay, Fillet 1's failure
+said once: refsay, Fillet 1's failure
+said once: refsay, Fillet 1's failure
+said once: refsay, Fillet 1's notice
+said once: refsay, Fillet 1's notice
+said once: refsay, Fillet 1's notice
+said once: refsay, Fillet 1's notice
+said once: refsay, Chamfer 1's notice
+said once: refsay, Chamfer 1's failure
+said once: refsay, Chamfer 1's failure
+said once: refsay, Chamfer 1's failure
+said once: refsay, Chamfer 1's failure
+said once: refsay, Chamfer 1's failure
+said once: refsay, Chamfer 1's notice
+said once: refsay, Chamfer 1's notice
+said once: refsay, Chamfer 1's notice
+said once: refsay, Chamfer 1's notice
+said once: refsay, Hole 1's failure
+said once: refsay, Hole 1's failure
+said once: refsay, Hole 1's failure
+said once: refsay, Hole 1's failure
+said once: refsay, Hole 1's failure
+said once: refsay, Linear Pattern 1's failure
+said once: refsay, Linear Pattern 1's failure
+said once: refsay, Linear Pattern 1's failure
+said once: refsay, Linear Pattern 1's failure
+said once: refsay, Linear Pattern 1's failure
+said once: refsay, Circular Pattern 1's failure
+said once: refsay, Circular Pattern 1's failure
+said once: refsay, Circular Pattern 1's failure
+said once: refsay, Circular Pattern 1's failure
+said once: refsay, Circular Pattern 1's failure
+said once: refsay, Sketch 3's notice
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Sketch 3's notice
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 3's notice
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Sketch 3's notice
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Extrude 3's failure
+said once: refsay, Sketch 3's failure
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 4's notice
+said once: refsay, Sketch 5's notice
+said once: refsay, Chamfer 1's notice
+said once: refsay, Sketch 3's notice
+said once: refsay, Sketch 3's notice
+said once: refsay, Sketch 3's notice
+a Fillet's pick | longer | part 79214.602 -> 78429.204 | row 9.659 -> 21.460 (by hand 21.460) | at  ->  | Fillet 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is rounded from end to end, 100 mm | said
+a Fillet's pick | shorter | part 79214.602 -> 78821.903 | row 9.659 -> 0.000 (by hand 0.000) | at  ->  | Fillet 1: Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement. | said
+a Fillet's pick | split, picked whole | part 78429.204 -> 79214.602 | row 21.460 -> 0.000 (by hand 0.000) | at  ->  | Fillet 1: Fillet 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement. | said
+a Fillet's pick | split, a piece cut again | part 79214.602 -> 78429.204 | row 9.659 -> 0.000 (by hand 0.000) | at  ->  | Fillet 1: Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement. | said
+a Fillet's pick | merged again | part 78429.204 -> 77643.806 | row 4.296 -> 0.000 (by hand 0.000) | at  ->  | Fillet 1: Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement. | said
+a Fillet's pick | gone | part 79214.602 -> 79214.602 | row 9.659 -> 0.000 (by hand 0.000) | at  ->  | Fillet 1: Fillet 1: Extrude 1 edge (Line 1 / end) is gone. The saved pick needs a replacement. | said
+a Fillet's pick | end face without a name | part 79000.000 -> 78000.000 | row 9.657 -> 21.460 (by hand 21.460) | at  ->  | Fillet 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; it is rounded from end to end, 100 mm | said
+a Fillet's pick | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 9.657 -> 21.460 (by hand 21.460) | at  ->  | Fillet 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; it is rounded from end to end, 100 mm | said
+a Fillet's pick | end at a bent Sweep's side, moved | part 79000.000 -> 78000.000 | row 9.697 -> 21.550 (by hand 21.460) | at  ->  | nothing said | silent and a number moved | differs from the hand figure: the row as made builds 9.697, by hand 9.657 (the round of a part of triangles is facets); the row after builds 21.550, by hand 21.460 (the round of a part of triangles is facets)
+a Fillet's pick | end at a three-section Loft's side, moved | part 79000.000 -> 78000.000 | row 9.697 -> 21.550 (by hand 21.460) | at  ->  | nothing said | silent and a number moved | differs from the hand figure: the row as made builds 9.697, by hand 9.657 (the round of a part of triangles is facets); the row after builds 21.550, by hand 21.460 (the round of a part of triangles is facets)
+a Fillet's pick | end at a tapered Loft's side, moved | part 79000.000 -> 78000.000 | row 9.657 -> 21.460 (by hand 21.460) | at  ->  | Fillet 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; it is rounded from end to end, 100 mm | said
+a Fillet's pick | end at a conical Loft's side, moved | part 79131.481 -> 78262.962 | row 9.710 -> 21.460 (by hand 21.460) | at  ->  | Fillet 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Circle 1 where it was picked; it is rounded from end to end, 100 mm | said | differs from the hand figure: the part after is 78262.9622, by hand 78262.9611 (the kernel's volume of the cone)
+a Chamfer's pick | longer | part 79214.602 -> 78429.204 | row 22.508 -> 50.000 (by hand 50.000) | at  ->  | Chamfer 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; it is bevelled from end to end, 100 mm | said
+a Chamfer's pick | shorter | part 79214.602 -> 78821.903 | row 22.508 -> 0.000 (by hand 0.000) | at  ->  | Chamfer 1: Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement. | said
+a Chamfer's pick | split, picked whole | part 78429.204 -> 79214.602 | row 50.000 -> 0.000 (by hand 0.000) | at  ->  | Chamfer 1: Chamfer 1: Extrude 1 edge (Line 1 / end) has split. The saved pick needs a replacement. | said
+a Chamfer's pick | split, a piece cut again | part 79214.602 -> 78429.204 | row 22.508 -> 0.000 (by hand 0.000) | at  ->  | Chamfer 1: Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement. | said
+a Chamfer's pick | merged again | part 78429.204 -> 77643.806 | row 10.017 -> 0.000 (by hand 0.000) | at  ->  | Chamfer 1: Chamfer 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement. | said
+a Chamfer's pick | gone | part 79214.602 -> 79214.602 | row 22.508 -> 0.000 (by hand 0.000) | at  ->  | Chamfer 1: Chamfer 1: Extrude 1 edge (Line 1 / end) is gone. The saved pick needs a replacement. | said
+a Chamfer's pick | end face without a name | part 79000.000 -> 78000.000 | row 22.500 -> 50.000 (by hand 50.000) | at  ->  | Chamfer 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; it is bevelled from end to end, 100 mm | said
+a Chamfer's pick | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 22.500 -> 50.000 (by hand 50.000) | at  ->  | Chamfer 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; it is bevelled from end to end, 100 mm | said
+a Chamfer's pick | end at a bent Sweep's side, moved | part 79000.000 -> 78000.000 | row 22.500 -> 50.000 (by hand 50.000) | at  ->  | nothing said | silent and a number moved
+a Chamfer's pick | end at a three-section Loft's side, moved | part 79000.000 -> 78000.000 | row 22.500 -> 50.000 (by hand 50.000) | at  ->  | nothing said | silent and a number moved
+a Chamfer's pick | end at a tapered Loft's side, moved | part 79000.000 -> 78000.000 | row 22.500 -> 50.000 (by hand 50.000) | at  ->  | Chamfer 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; it is bevelled from end to end, 100 mm | said
+a Chamfer's pick | end at a conical Loft's side, moved | part 79131.481 -> 78262.962 | row 22.625 -> 50.000 (by hand 50.000) | at  ->  | Chamfer 1 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Circle 1 where it was picked; it is bevelled from end to end, 100 mm | said | differs from the hand figure: the part after is 78262.9622, by hand 78262.9611 (the kernel's volume of the cone)
+a Hole's edge distance | longer | part 79214.602 -> 78429.204 | row 251.327 -> 251.327 (by hand 251.327) | at z(-30.000, -8.000) -> z(-30.000, -8.000) | nothing said | silent and the same number
+a Hole's edge distance | shorter | part 79214.602 -> 78821.903 | row 251.327 -> 0.000 (by hand 0.000) | at z(-30.000, -8.000) ->  | Hole 1: Hole 1: Extrude 1 edge (Line 1 / end) has changed its ends. Pick two edges again. | said
+a Hole's edge distance | split, picked whole | part 78429.204 -> 79214.602 | row 251.327 -> 0.000 (by hand 0.000) | at z(-30.000, -8.000) ->  | Hole 1: Hole 1: Extrude 1 edge (Line 1 / end) has split. Pick two edges again. | said
+a Hole's edge distance | split, a piece cut again | part 79214.602 -> 78429.204 | row 251.327 -> 0.000 (by hand 0.000) | at z(-30.000, -8.000) ->  | Hole 1: Hole 1: Extrude 1 edge (Line 1 / end) has changed its ends. Pick two edges again. | said
+a Hole's edge distance | merged again | part 78429.204 -> 77643.806 | row 251.327 -> 0.000 (by hand 0.000) | at z(-30.000, -8.000) ->  | Hole 1: Hole 1: Extrude 1 edge (Line 1 / end) has changed its ends. Pick two edges again. | said
+a Hole's edge distance | gone | part 79214.602 -> 79214.602 | row 251.327 -> 0.000 (by hand 0.000) | at z(-30.000, -8.000) ->  | Hole 1: Hole 1: Extrude 1 edge (Line 1 / end) is gone. Pick two edges again. | said
+a Hole's edge distance | end face without a name | part 79000.000 -> 78000.000 | row 251.327 -> 251.327 (by hand 251.327) | at z(-30.000, -8.000) -> z(-30.000, -8.000) | nothing said | silent and the same number
+a Hole's edge distance | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 251.327 -> 251.327 (by hand 251.327) | at z(-30.000, -8.000) -> z(-30.000, -8.000) | nothing said | silent and the same number
+a Hole's edge distance | end at a bent Sweep's side, moved | not made: Pick a named straight edge of the part.
+a Hole's edge distance | end at a three-section Loft's side, moved | not made: Pick a named straight edge of the part.
+a Hole's edge distance | end at a tapered Loft's side, moved | part 79000.000 -> 78000.000 | row 251.327 -> 251.327 (by hand 251.327) | at z(-30.000, -8.000) -> z(-30.000, -8.000) | nothing said | silent and the same number
+a Hole's edge distance | end at a conical Loft's side, moved | part 79131.481 -> 78262.962 | row 251.327 -> 251.327 (by hand 251.327) | at z(-30.000, -8.000) -> z(-30.000, -8.000) | nothing said | silent and the same number | differs from the hand figure: the part after is 78262.9622, by hand 78262.9611 (the kernel's volume of the cone)
+a Linear Pattern's direction | longer | part 79214.602 -> 78429.204 | row 753.982 -> 753.982 (by hand 753.982) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) | nothing said | silent and the same number
+a Linear Pattern's direction | shorter | part 79214.602 -> 78821.903 | row 753.982 -> 251.327 (by hand 251.327) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-30.000, -8.000) | Linear Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has changed its ends. Choose X, Y or Z in Direction, or recreate the pattern with another edge. | said
+a Linear Pattern's direction | split, picked whole | part 78429.204 -> 79214.602 | row 753.982 -> 251.327 (by hand 251.327) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-30.000, -8.000) | Linear Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has split. Choose X, Y or Z in Direction, or recreate the pattern with another edge. | said
+a Linear Pattern's direction | split, a piece cut again | part 79214.602 -> 78429.204 | row 753.982 -> 251.327 (by hand 251.327) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-30.000, -8.000) | Linear Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has changed its ends. Choose X, Y or Z in Direction, or recreate the pattern with another edge. | said
+a Linear Pattern's direction | merged again | part 78429.204 -> 77643.806 | row 753.982 -> 251.327 (by hand 251.327) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-30.000, -8.000) | Linear Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has changed its ends. Choose X, Y or Z in Direction, or recreate the pattern with another edge. | said
+a Linear Pattern's direction | gone | part 79214.602 -> 79214.602 | row 753.982 -> 251.327 (by hand 251.327) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-30.000, -8.000) | Linear Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) is gone. Choose X, Y or Z in Direction, or recreate the pattern with another edge. | said
+a Linear Pattern's direction | end face without a name | part 79000.000 -> 78000.000 | row 753.982 -> 753.982 (by hand 753.982) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) | nothing said | silent and the same number
+a Linear Pattern's direction | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 753.982 -> 753.982 (by hand 753.982) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) | nothing said | silent and the same number
+a Linear Pattern's direction | end at a bent Sweep's side, moved | not made: Pick a part with a unique name on an exact body.
+a Linear Pattern's direction | end at a three-section Loft's side, moved | not made: Pick a part with a unique name on an exact body.
+a Linear Pattern's direction | end at a tapered Loft's side, moved | part 79000.000 -> 78000.000 | row 753.982 -> 753.982 (by hand 753.982) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) | nothing said | silent and the same number
+a Linear Pattern's direction | end at a conical Loft's side, moved | part 79131.481 -> 78262.962 | row 753.982 -> 753.982 (by hand 753.982) | at z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) -> z(-14.000, -8.000) z(-22.000, -8.000) z(-30.000, -8.000) | nothing said | silent and the same number | differs from the hand figure: the part after is 78262.9622, by hand 78262.9611 (the kernel's volume of the cone)
+a Circular Pattern's axis | longer | part 79214.602 -> 78429.204 | row 157926.549 -> 156355.753 (by hand 156355.753) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) | nothing said | silent and the same number
+a Circular Pattern's axis | shorter | part 79214.602 -> 78821.903 | row 157926.549 -> 78570.575 (by hand 78570.575) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 20.000) | Circular Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has changed its ends. Choose X, Y or Z in Axis, or recreate the pattern with another pick. | said
+a Circular Pattern's axis | split, picked whole | part 78429.204 -> 79214.602 | row 156355.753 -> 78963.274 (by hand 78963.274) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 20.000) | Circular Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has split. Choose X, Y or Z in Axis, or recreate the pattern with another pick. | said
+a Circular Pattern's axis | split, a piece cut again | part 79214.602 -> 78429.204 | row 157926.549 -> 78177.876 (by hand 78177.876) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 20.000) | Circular Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has changed its ends. Choose X, Y or Z in Axis, or recreate the pattern with another pick. | said
+a Circular Pattern's axis | merged again | part 78429.204 -> 77643.806 | row 156355.753 -> 77392.478 (by hand 77392.478) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 20.000) | Circular Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) has changed its ends. Choose X, Y or Z in Axis, or recreate the pattern with another pick. | said
+a Circular Pattern's axis | gone | part 79214.602 -> 79214.602 | row 157926.549 -> 78963.274 (by hand 78963.274) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 20.000) | Circular Pattern 1: Pattern: Extrude 1 edge (Line 1 / end) is gone. Choose X, Y or Z in Axis, or recreate the pattern with another pick. | said
+a Circular Pattern's axis | end face without a name | part 79000.000 -> 78000.000 | row 157497.345 -> 155497.345 (by hand 155497.345) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) | nothing said | silent and the same number
+a Circular Pattern's axis | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 157497.345 -> 155497.345 (by hand 155497.345) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) | nothing said | silent and the same number
+a Circular Pattern's axis | end at a bent Sweep's side, moved | not made: the edge has no name to take an axis from
+a Circular Pattern's axis | end at a three-section Loft's side, moved | not made: the edge has no name to take an axis from
+a Circular Pattern's axis | end at a tapered Loft's side, moved | part 79000.000 -> 78000.000 | row 157497.345 -> 155497.345 (by hand 155497.345) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) | nothing said | silent and the same number
+a Circular Pattern's axis | end at a conical Loft's side, moved | part 79131.481 -> 78262.962 | row 157760.307 -> 156023.268 (by hand 156023.267) | at box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) -> box (-50.000, -20.000, 0.000)..(50.000, 20.000, 60.000) | nothing said | silent and the same number | differs from the hand figure: the part after is 78262.9622, by hand 78262.9611 (the kernel's volume of the cone)
+a sketch's line on the face | longer | part 79214.602 -> 78429.204 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 3 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now | said
+a sketch's line on the face | shorter | part 79214.602 -> 78821.903 | row 1620.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. | said
+a sketch's line on the face | split, picked whole | part 78429.204 -> 79214.602 | row 3600.000 -> 1980.000 (by hand 1980.000) | at  ->  | Sketch 3 [edge split]: The edge Extrude 1 edge (Line 1 / end) has split; the line follows the piece nearer where it was, 55 mm now | said
+a sketch's line on the face | split, a piece cut again | part 79214.602 -> 78429.204 | row 1620.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. | said
+a sketch's line on the face | merged again | part 78429.204 -> 77643.806 | row 720.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. | said
+a sketch's line on the face | gone | part 79214.602 -> 79214.602 | row 1620.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) is gone. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) is gone. | said
+a sketch's line on the face | end face without a name | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; the edge is 100 mm now | said
+a sketch's line on the face | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; the edge is 100 mm now | said
+a sketch's line on the face | end at a bent Sweep's side, moved | not made: the top face offers no sketch support
+a sketch's line on the face | end at a three-section Loft's side, moved | not made: the top face offers no sketch support
+a sketch's line on the face | end at a tapered Loft's side, moved | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; the edge is 100 mm now | said
+a sketch's line on the face | end at a conical Loft's side, moved | part 79131.481 -> 78262.962 | row 1629.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Circle 1 where it was picked; the edge is 100 mm now | said | differs from the hand figure: the part after is 78262.9622, by hand 78262.9611 (the kernel's volume of the cone)
+a sketch's line on a free plane | longer | part 79214.602 -> 78429.204 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 3 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now | said
+a sketch's line on a free plane | shorter | part 79214.602 -> 78821.903 | row 1620.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. | said
+a sketch's line on a free plane | split, picked whole | part 78429.204 -> 79214.602 | row 3600.000 -> 1980.000 (by hand 1980.000) | at  ->  | Sketch 3 [edge split]: The edge Extrude 1 edge (Line 1 / end) has split; the line follows the piece nearer where it was, 55 mm now | said
+a sketch's line on a free plane | split, a piece cut again | part 79214.602 -> 78429.204 | row 1620.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. | said
+a sketch's line on a free plane | merged again | part 78429.204 -> 77643.806 | row 720.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) has changed its ends. | said
+a sketch's line on a free plane | gone | part 79214.602 -> 79214.602 | row 1620.000 -> none (by hand none) | at  ->  | Extrude 3: Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) is gone. ; Sketch 3: Sketch 3: Extrude 1 edge (Line 1 / end) is gone. | said
+a sketch's line on a free plane | end face without a name | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; the edge is 100 mm now | said
+a sketch's line on a free plane | end at a straight Sweep's side, moved | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Sweep 1 along Line 2 where it was picked; the edge is 100 mm now | said
+a sketch's line on a free plane | end at a bent Sweep's side, moved | not made: no named piece of the top front edge from 5 to 50 to convert
+a sketch's line on a free plane | end at a three-section Loft's side, moved | not made: no named piece of the top front edge from 5 to 50 to convert
+a sketch's line on a free plane | end at a tapered Loft's side, moved | part 79000.000 -> 78000.000 | row 1620.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Line 2 where it was picked; the edge is 100 mm now | said
+a sketch's line on a free plane | end at a conical Loft's side, moved | part 79131.481 -> 78262.962 | row 1629.000 -> 3600.000 (by hand 3600.000) | at  ->  | Sketch 4 [ends elsewhere]: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Loft 1 along Circle 1 where it was picked; the edge is 100 mm now | said | differs from the hand figure: the part after is 78262.9622, by hand 78262.9611 (the kernel's volume of the cone)
+review AL's driven-0 | Sketch 2's opening moved inward | Extrude 5 11700.000 -> 18000.000 (by hand 18000) | Sketch 5 [ends elsewhere]: The edge Extrude 1 edge (start / Line 1) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now | said
+review AL's loft-start | Loft 1 moved 12 inward | Chamfer 1 78228.771 -> 76450.000 (by hand 76450) | nothing said | silent and a number moved
+review AL's loft-start, its edge picked again | Loft 1 moved 12 inward | Chamfer 1 78228.771 -> 76450.000 (by hand 76450) | Chamfer 1 [ends elsewhere]: The edge Box 1 edge (bottom / front) no longer ends at the side of Loft 1 along Line 4 where it was picked; it is bevelled from end to end, 100 mm | said
+review AL's pp-true-1 (eleventh read) | a sketch's line on the face | split, the cut's X to 20, the other 15 mm piece dimensioned, X to -40 | Extrude 3 2700.000 -> 540.000 (by hand 540) | nothing said | silent and a number moved
+review AL's pp-true-3 (eleventh read) | a sketch's line on the face | split, the other 35 mm piece dimensioned, the circle to x -10 | Extrude 3 1980.000 -> 1260.000 (by hand 1260) | nothing said | silent and a number moved
+review AL's pp-false-3 (eleventh read) | a sketch's line on a free plane | split, the other 35 mm piece dimensioned, the circle to x -10 | Extrude 3 1980.000 -> 1260.000 (by hand 1260) | nothing said | silent and a number moved
+--- the 84 cells of the kinds by the changes: not made: 10, said: 55, silent and a number moved: 4, silent and the same number: 15
+test every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_records ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.19s
+
