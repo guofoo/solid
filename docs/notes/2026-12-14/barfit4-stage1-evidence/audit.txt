@@ -1,0 +1,26 @@
+windows 196 pids 196 all quit, status 0, absent from pgrep
+images 506
+date Mon Dec 14 20:52:52 PST 2026
+branch barfit4
+HEAD d04536fae6f4fcc38c60e172be3aa846f84e6f50
+status ''
+A rows 1 168 Counter({'-': 120, 'all': 24, 'other': 24})
+A rows 2 150 Counter({'-': 123, 'other': 18, 'some': 8, 'all': 1})
+A rows 3 117 Counter({'-': 85, 'other': 25, 'some': 7})
+A rows 5 57 Counter({'-': 31, 'other': 24, 'some': 2})
+holding same marked Counter({('Linear Pattern 1', 'all'): 21, ('Linear Pattern 1', 'some'): 9, ('Fillet 2', 'some'): 3, ('Sketch 3', 'all'): 3, ('Chamfer 3', 'some'): 2, ('Fillet 2', 'all'): 1, ('Union 1', 'some'): 1, ('Sketch 4', 'some'): 1, ('Fillet 1', 'some'): 1})
+B 410 Counter({'lost': 141, 'open': 135, 'whole': 120, 'cut': 13, 'no fit': 1})
+can show Counter({('2', False): 81, ('1', False): 34, ('0', False): 14, ('0', True): 12})
+exit counts Counter({('repeat', 'whole'): 70, ('escape', 'open'): 45, ('return', 'open'): 45, ('save', 'open'): 45, ('extrude', 'lost'): 45, ('row', 'lost'): 44, ('finish', 'whole'): 34, ('settled', 'lost'): 21, ('first', 'lost'): 13, ('first', 'whole'): 10, ('finish', 'lost'): 9, ('repeat', 'cut'): 9, ('after', 'lost'): 9, ('finish', 'cut'): 2, ('first', 'cut'): 2, ('answer760', 'whole'): 2, ('answer1000', 'whole'): 2, ('answer1320', 'whole'): 2, ('row', 'no fit'): 1})
+lines Counter({('lost', '0'): 141, ('open', '0'): 135, ('whole', '2'): 57, ('whole', '3'): 34, ('whole', '1'): 29, ('cut', '3'): 13, ('no fit', '0'): 1})
+B hand Counter({('FFF', 'Under-constrained: 6 degrees of freedom. The outline is open at 2 points'): 3, ('FFF', 'Under-constrained: 23 degrees of freedom. The outline is open at 2 points'): 3, ('P3', 'Under-constrained: 7 degrees of freedom. The outline is open at 2 points'): 3, ('P3', 'Under-constrained: 24 degrees of freedom. The outline is open at 2 points'): 3, ('P6', 'Under-constrained: 7 degrees of freedom. The outline is open at 2 points'): 3, ('P6', 'Under-constrained: 24 degrees of freedom. The outline is open at 2 points'): 3, ('none', 'Under-constrained: 6 degrees of freedom. The outline is open at 2 points'): 3, ('byhand6', 'Under-constrained: 7 degrees of freedom. The outline is open at 2 points'): 1, ('none', 'Under-constrained: 23 degrees of freedom. The outline is open at 2 points'): 1, ('none', 'Under-constrained: 17 degrees of freedom. The outline is open at 2 points'): 1, ('none', 'Under-constrained: 22 degrees of freedom. The outline is open at 2 points'): 1})
+event Counter({('760', '2', '2'): 2, ('1000', '1', '2'): 2, ('1320', '1', '2'): 2, ('760', '2', '3'): 1, ('1000', '1', '1'): 1, ('1320', '1', '1'): 1})
+C Counter({'-': 30, 'F3': 18, 'F4': 8, 'F2': 1}) Counter({'-': 50, 'yes': 7})
+C non-Save Counter({('1', '-'): 7, ('2', 'F4'): 5, ('2', 'F3'): 4, ('1', 'F4'): 3, ('2', 'F2'): 1})
+C 760 hint difference []
+C top20 1/3 count Counter({('1', 'same'): 20, ('3', 'same'): 20})
+first three stack [('C-stack-Chamfer', ' Box 3. There is more: select a marked row in the tree to read it'), ('C-stack-Fillet', 'ge is no longer at the stored point. Pick it again. Showing Box 4')]
+6 Count 6. Linear Pattern 1: 2 of 6 holes cut. Copies 3–6 land off the part and remove nothing. Check the pattern’s spacing, count or plane [2, 1, 1]
+12 Count 12. Linear Pattern 1: 2 of 12 holes cut. Copies 3–12 land off the part and remove nothing. Check the pattern’s spacing, count or plane [2, 1, 1]
+50 Count 50. Linear Pattern 1: 2 of 50 holes cut. Copies 3–50 land off the part and remove nothing. Check the pattern’s spacing, count or plane [2, 1, 1]
+B late full row room (2863.1492, 3, 942.6801) (52.09333, 1, 52.09333)

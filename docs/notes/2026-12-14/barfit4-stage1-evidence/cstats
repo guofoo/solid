@@ -1,0 +1,4 @@
+receipts 57 replay 74 Counter({'same': 74})
+20 Counter({(2, '-', 'F3'): 18, (2, '-', 'F2'): 1, (2, '-', 'F4'): 1}) Counter({'none': 20})
+57 Counter({(1, '-', '-'): 30, (2, '-', 'F3'): 18, (2, '-', 'F4'): 5, (1, '-', 'F4'): 3, (2, '-', 'F2'): 1}) Counter({'none': 27, 'partial': 19, 'whole': 11})
+replay differences []

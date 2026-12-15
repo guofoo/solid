@@ -1,0 +1,132 @@
+route-ExtrudeCut-760 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 353x19
+route-ExtrudeCut-760 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 384,789 365x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 369x19
+route-ExtrudeCut-760 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 384,789 365x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 369x19
+result Extrude Cut 760 False The cut removes no material. Move the sketch onto the body.
+quit 96176 {"ok":1}
+
+route-ExtrudeCut-1000 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+route-ExtrudeCut-1000 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 593x19
+route-ExtrudeCut-1000 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 593x19
+result Extrude Cut 1000 False The cut removes no material. Move the sketch onto the body.
+quit 96200 {"ok":1}
+
+route-ExtrudeCut-1320 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 913x19
+route-ExtrudeCut-1320 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 913x19
+route-ExtrudeCut-1320 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 913x19
+result Extrude Cut 1320 False The cut removes no material. Move the sketch onto the body.
+quit 96219 {"ok":1}
+
+route-Revolve-760 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 353x19
+route-Revolve-760 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Building revolve" 11,792 353x19
+route-Revolve-760 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Created Revolve 1" 11,792 353x19
+result Revolve 760 False Created Revolve 1
+quit 96237 {"ok":1}
+
+route-Revolve-1000 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+route-Revolve-1000 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Building revolve" 11,792 593x19
+route-Revolve-1000 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Created Revolve 1" 11,792 593x19
+result Revolve 1000 False Created Revolve 1
+quit 96290 {"ok":1}
+
+route-Revolve-1320 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 913x19
+route-Revolve-1320 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Building revolve" 11,792 913x19
+route-Revolve-1320 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Revolve 1" 11,792 913x19
+result Revolve 1320 False Created Revolve 1
+quit 96355 {"ok":1}
+
+route-RevolveCut-760 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 353x19
+route-RevolveCut-760 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 384,789 365x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 369x19
+route-RevolveCut-760 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 384,789 365x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 369x19
+result Revolve Cut 760 False The cut removes no material. Move the sketch onto the body.
+quit 96411 {"ok":1}
+
+route-RevolveCut-1000 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+route-RevolveCut-1000 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 593x19
+route-RevolveCut-1000 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 593x19
+result Revolve Cut 1000 False The cut removes no material. Move the sketch onto the body.
+quit 96430 {"ok":1}
+
+route-RevolveCut-1320 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 913x19
+route-RevolveCut-1320 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 913x19
+route-RevolveCut-1320 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "The cut removes no material. Move the sketch onto the body." 11,792 913x19
+result Revolve Cut 1320 False The cut removes no material. Move the sketch onto the body.
+quit 96447 {"ok":1}
+
+route-Rib-760 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 353x19
+route-Rib-760 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Rib needs one open line or one connected chain of lines." 11,792 353x19
+route-Rib-760 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Rib needs one open line or one connected chain of lines." 11,792 353x19
+result Rib 760 False Rib needs one open line or one connected chain of lines.
+quit 96466 {"ok":1}
+
+route-Rib-1000 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+route-Rib-1000 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Rib needs one open line or one connected chain of lines." 11,792 593x19
+route-Rib-1000 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Rib needs one open line or one connected chain of lines." 11,792 593x19
+result Rib 1000 False Rib needs one open line or one connected chain of lines.
+quit 96487 {"ok":1}
+
+route-Rib-1320 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 913x19
+route-Rib-1320 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Rib needs one open line or one connected chain of lines." 11,792 913x19
+route-Rib-1320 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Rib needs one open line or one connected chain of lines." 11,792 913x19
+result Rib 1320 False Rib needs one open line or one connected chain of lines.
+quit 96513 {"ok":1}
+
+route-Hole-760 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 353x19
+route-Hole-760 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Created Hole 1: at the point of sketch 6" 11,792 353x19
+route-Hole-760 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Created Hole 1: at the point of sketch 6" 11,792 353x19
+result Hole 760 False Created Hole 1: at the point of sketch 6
+quit 96537 {"ok":1}
+
+route-Hole-1000 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+route-Hole-1000 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Created Hole 1: at the point of sketch 6" 11,792 593x19
+route-Hole-1000 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Created Hole 1: at the point of sketch 6" 11,792 593x19
+result Hole 1000 False Created Hole 1: at the point of sketch 6
+quit 96594 {"ok":1}
+
+route-Hole-1320 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 913x19
+route-Hole-1320 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Hole 1: at the point of sketch 6" 11,792 913x19
+route-Hole-1320 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Hole 1: at the point of sketch 6" 11,792 913x19
+result Hole 1320 False Created Hole 1: at the point of sketch 6
+quit 96645 {"ok":1}
+
+route-Loft-760 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 353x19
+route-Loft-760 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick another closed sketch section for Loft." 11,792 353x19
+route-Loft-760 picked #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 504,789 245x22 #1da static_text "Picked: 2 objects. Pick another section or press Return or Apply to make the Loft." 11,792 489x19
+route-Loft-760 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Loft 1: 2 sections: Sketch 6, Sketch 7" 11,792 353x19
+result Loft 760 False Loft 1: 2 sections: Sketch 6, Sketch 7
+quit 96687 {"ok":1}
+
+route-Loft-1000 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+route-Loft-1000 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick another closed sketch section for Loft." 11,792 593x19
+route-Loft-1000 picked #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Picked: 2 objects. Pick another section or press Return or Apply to make the Loft." 11,792 593x19
+route-Loft-1000 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Loft 1: 2 sections: Sketch 6, Sketch 7" 11,792 593x19
+result Loft 1000 False Loft 1: 2 sections: Sketch 6, Sketch 7
+quit 96747 {"ok":1}
+
+route-Loft-1320 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 913x19
+route-Loft-1320 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick another closed sketch section for Loft." 11,792 913x19
+route-Loft-1320 picked #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Picked: 2 objects. Pick another section or press Return or Apply to make the Loft." 11,792 913x19
+route-Loft-1320 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Loft 1: 2 sections: Sketch 6, Sketch 7" 11,792 913x19
+result Loft 1320 False Loft 1: 2 sections: Sketch 6, Sketch 7
+quit 96805 {"ok":1}
+
+route-Sweep-760 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 353x19
+route-Sweep-760 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Pick the sketch path for Sweep. Press Return or Apply." 11,792 353x19
+route-Sweep-760 picked #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 380,789 369x22 #1da static_text "Picked: 2 objects. Press Return or Apply to make the Sweep." 11,792 365x19
+route-Sweep-760 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Sweep 1: Sketch 6 along Sketch 7" 11,792 353x19
+result Sweep 760 False Sweep 1: Sketch 6 along Sketch 7
+quit 96866 {"ok":1}
+
+route-Sweep-1000 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+route-Sweep-1000 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick the sketch path for Sweep. Press Return or Apply." 11,792 593x19
+route-Sweep-1000 picked #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Picked: 2 objects. Press Return or Apply to make the Sweep." 11,792 593x19
+route-Sweep-1000 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Sweep 1: Sketch 6 along Sketch 7" 11,792 593x19
+result Sweep 1000 False Sweep 1: Sketch 6 along Sketch 7
+quit 96933 {"ok":1}
+
+route-Sweep-1320 before #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 913x19
+route-Sweep-1320 pressed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick the sketch path for Sweep. Press Return or Apply." 11,792 913x19
+route-Sweep-1320 picked #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Picked: 2 objects. Press Return or Apply to make the Sweep." 11,792 913x19
+route-Sweep-1320 settled #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Sweep 1: Sketch 6 along Sketch 7" 11,792 913x19
+result Sweep 1320 False Sweep 1: Sketch 6 along Sketch 7
+quit 96981 {"ok":1}
+

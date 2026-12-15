@@ -1,0 +1,1 @@
+('windows/C-branch-Chamfer/building.txt', 'Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all', 1320, 345, 381)

@@ -1,0 +1,58 @@
+label	chars	advance	lines	nav	one	three	twice	actual_hint	maker	text
+long/row	230	1377.44	2	0	-	F2	-	0	picks::pick_item + features::finished_sketch	Row of three clearance holes along the long edge of the plate spaced thirty millimetres apart for the M8 cap screws that hold the cover plate and the hinge: 1 closed outline and 1 path. Extrude makes a body from it. Selected Box 1
+long/finish	214	1280.44	2	0	-	F3	-	0	features::finished_sketch	Row of three clearance holes along the long edge of the plate spaced thirty millimetres apart for the M8 cap screws that hold the cover plate and the hinge: 1 closed outline and 1 path. Extrude makes a body from it
+plain/saveExtrudeCut	199	1237.07	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick an unused closed sketch. Pick the part too if several parts could be cut. Press Return or Apply.
+plain/saveFillet	193	1209.29	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+plain/saveChamfer	193	1206.59	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.
+plain/saveLinearPattern	188	1170.43	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+plain/saveline	182	1153.2	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/stable0/case.solid. The unfinished outline was not saved. Close it or press Escape to keep an open path.
+plain/saveMirror	183	1132.29	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+long/undo	184	1100.24	2	0	-	F3	-	0	picks::history_status	Undo edit to Row of three clearance holes along the long edge of the plate spaced thirty millimetres apart for the M8 cap screws that hold the cover plate and the hinge. Selected Box 1
+long/redo	184	1099.29	2	0	-	F3	-	0	picks::history_status	Redo edit to Row of three clearance holes along the long edge of the plate spaced thirty millimetres apart for the M8 cap screws that hold the cover plate and the hinge. Selected Box 1
+plain/saveCircularPattern	173	1082.31	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick the body or feature to copy. Press Return or Apply to choose its axis.
+plain/saveRevolveCut	170	1066.99	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick an unused closed sketch in the tree to cut a revolve from the part.
+plain/saveHole	175	1064.91	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Click a flat or cylindrical face to drill there, or pick a sketch with points
+plain/saveSweep	168	1063.52	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick the closed profile and one path for Sweep. Press Return or Apply.
+plain/saveShell	163	1028.91	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick flat faces to leave open on one body. Press Return or Apply.
+long/rename	166	1002.47	2	0	-	F3	-	0	fields::apply_field	Renamed to Row of three clearance holes along the long edge of the plate spaced thirty millimetres apart for the M8 cap screws that hold the cover plate and the hinge
+plain/saveRib	159	1000.29	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick the Rib line sketch and its body. Press Return or Apply.
+plain/saveSketchonFace	151	932.08	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Click a flat face or a plane to start a sketch on it.
+plain/saveLoft	142	902.76	2	0	-	F3	-	0	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid. Pick another closed sketch section for Loft.
+plain/askPlane	142	836.45	2	0	-	F4	-	0	planes	Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.
+lug-Fillet/pick	137	807.28	2	0	-	F4	-	0	selection/words + feature_pick_message	Picked: Extrude 1 edge (Line 1 / Line 2). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+lug-Chamfer/pick	137	804.57	2	0	-	F4	-	0	selection/words + feature_pick_message	Picked: Extrude 1 edge (Line 1 / Line 2). Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.
+branch-Fillet/pick	129	759.52	2	0	-	F4	-	0	selection/words + feature_pick_message	Picked: Box 1 edge (front / top). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+branch-Chamfer/pick	129	756.81	2	0	-	F4	-	0	selection/words + feature_pick_message	Picked: Box 1 edge (front / top). Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.
+plain/rename	116	713.87	1	0	-	F4	-	0	fields::apply_field	Renamed to Counterbored mounting hole for the left hand bracket assembly near the rear rebate wall of the base plate
+plain/longselect	114	693.89	1	0	-	F4	-	0	selection/words	Selected Counterbored mounting hole for the left hand bracket assembly near the rear rebate wall of the base plate
+branch-Chamfer/created	110	687.11	1	0	-	F4	yes	0	finish::finish_modifier or unsaid_run	Created Chamfer 1. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body
+branch-Fillet/created	108	644.65	1	86	-	-	yes	86	finish::finish_modifier or unsaid_run	Created Fillet 1. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body
+plain/savePlane	96	637.17	1	94	-	-	-	94	save_hand::Receipt::words + file_commands	Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/C-plain/case.solid
+lug-Chamfer/created	102	622.83	1	108	-	-	yes	108	finish::finish_modifier or unsaid_run	Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+plain/askExtrudeCut	101	593.04	1	138	-	-	-	138	commands/picking::prompt or tool entry	Pick an unused closed sketch. Pick the part too if several parts could be cut. Press Return or Apply.
+lug-Fillet/created	100	580.37	1	151	-	-	yes	151	finish::finish_modifier or unsaid_run	Created Fillet 2. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+plain/askFillet	95	565.27	1	166	-	-	-	166	commands/picking::prompt or tool entry	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+plain/askChamfer	95	562.56	1	168	-	-	-	168	commands/picking::prompt or tool entry	Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.
+lug-Chamfer/edges	93	562.28	1	169	-	-	-	169	edge_edit	Chamfer 1: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly
+lug-Fillet/edges	92	541.05	1	190	-	-	-	190	edge_edit	Fillet 2: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly
+branch-Fillet/edges	92	541.05	1	190	-	-	-	190	edge_edit	Fillet 1: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly
+plain/askLinearPattern	90	526.4	1	205	-	-	-	205	commands/picking::prompt or tool entry	Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+plain/row	84	509.75	1	221	-	-	-	221	picks::pick_item + features::finished_sketch	Sketch 6: 1 closed outline and 2 paths. Extrude makes a body from it. Selected Box 1
+plain/askMirror	85	488.27	1	243	-	-	-	243	commands/picking::prompt or tool entry	Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+plain/askCircularPattern	75	438.28	1	293	-	-	-	293	commands/picking::prompt or tool entry	Pick the body or feature to copy. Press Return or Apply to choose its axis.
+plain/askRevolveCut	72	422.96	1	308	-	-	-	308	commands/picking::prompt or tool entry	Pick an unused closed sketch in the tree to cut a revolve from the part.
+plain/askHole	77	420.88	1	310	-	-	-	310	commands/picking::prompt or tool entry	Click a flat or cylindrical face to drill there, or pick a sketch with points
+plain/askSweep	70	419.49	1	312	-	-	-	312	commands/picking::prompt or tool entry	Pick the closed profile and one path for Sweep. Press Return or Apply.
+plain/askShell	65	384.88	1	346	-	-	-	346	commands/picking::prompt or tool entry	Pick flat faces to leave open on one body. Press Return or Apply.
+plain/askRib	61	356.27	1	375	-	-	-	375	commands/picking::prompt or tool entry	Pick the Rib line sketch and its body. Press Return or Apply.
+lug-Chamfer/redo	46	290.31	1	381	-	-	yes	381	picks::history_status	Redo creation of Chamfer 1. Selected Chamfer 1
+plain/askSketchonFace	53	288.05	1	381	-	-	-	381	commands/picking::prompt or tool entry	Click a flat face or a plane to start a sketch on it.
+lug-Chamfer/undo	44	274.69	1	381	-	-	-	381	picks::history_status	Undo creation of Chamfer 1. Nothing selected
+plain/askLoft	44	258.73	1	381	-	-	-	381	commands/picking::prompt or tool entry	Pick another closed sketch section for Loft.
+lug-Chamfer/cancel	41	254.2	1	381	-	-	-	381	edge_edit	Chamfer 1 kept its edges. Edges cancelled
+lug-Fillet/undo	43	253.47	1	381	-	-	-	381	picks::history_status	Undo creation of Fillet 2. Nothing selected
+branch-Fillet/undo	43	253.47	1	381	-	-	-	381	picks::history_status	Undo creation of Fillet 1. Nothing selected
+lug-Fillet/redo	44	247.85	1	381	-	-	yes	381	picks::history_status	Redo creation of Fillet 2. Selected Fillet 2
+branch-Fillet/redo	44	247.85	1	381	-	-	yes	381	picks::history_status	Redo creation of Fillet 1. Selected Fillet 1
+lug-Fillet/cancel	40	232.97	1	381	-	-	-	381	edge_edit	Fillet 2 kept its edges. Edges cancelled
+branch-Fillet/cancel	40	232.97	1	381	-	-	-	381	edge_edit	Fillet 1 kept its edges. Edges cancelled

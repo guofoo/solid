@@ -1,0 +1,19 @@
+label	kind	chars	advance	lines	nav	one	three	text
+lug-Chamfer/created	current	102	622.83	1	108	-	-	Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug-Chamfer/created	once	95	570.24	1	161	-	-	Created Chamfer 1. It runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug-Chamfer/created	rewrite	93	572.19	1	159	-	-	Created Chamfer 1. It continues along tangent edges from the pick: 7 edges, 141.115 mm in all
+lug-Chamfer/redo	current	46	290.31	1	381	-	-	Redo creation of Chamfer 1. Selected Chamfer 1
+lug-Chamfer/redo	once	26	164.67	1	381	-	-	Redo creation of Chamfer 1
+lug-Fillet/created	current	100	580.37	1	151	-	-	Created Fillet 2. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug-Fillet/created	once	94	549.01	1	182	-	-	Created Fillet 2. It runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug-Fillet/created	rewrite	92	550.96	1	180	-	-	Created Fillet 2. It continues along tangent edges from the pick: 7 edges, 141.115 mm in all
+lug-Fillet/redo	current	44	247.85	1	381	-	-	Redo creation of Fillet 2. Selected Fillet 2
+lug-Fillet/redo	once	25	143.44	1	381	-	-	Redo creation of Fillet 2
+branch-Chamfer/created	current	110	687.11	1	0	-	F4	Created Chamfer 1. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body
+branch-Chamfer/created	once	103	632.52	1	98	-	-	Created Chamfer 1. How far it runs on round the edges tangent to it is not known on an approximate body
+branch-Chamfer/created	rewrite	83	524.6	1	206	-	-	Created Chamfer 1. Its extent along tangent edges is unknown on an approximate body
+branch-Fillet/created	current	108	644.65	1	86	-	-	Created Fillet 1. How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body
+branch-Fillet/created	once	102	611.29	1	120	-	-	Created Fillet 1. How far it runs on round the edges tangent to it is not known on an approximate body
+branch-Fillet/created	rewrite	82	503.37	1	228	-	-	Created Fillet 1. Its extent along tangent edges is unknown on an approximate body
+branch-Fillet/redo	current	44	247.85	1	381	-	-	Redo creation of Fillet 1. Selected Fillet 1
+branch-Fillet/redo	once	25	143.44	1	381	-	-	Redo creation of Fillet 1
