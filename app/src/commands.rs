@@ -31,17 +31,35 @@ pub(crate) fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused
     Some(command)
 }
 
+/// What became of the fields' typed text at their door (`App::commit_fields`, N-360). Refused:
+/// the editor's gate is closed and a field's typed text is kept, with its focus and the bar's
+/// sentence; the input that would have taken it stops there, whole.
+#[must_use = "an input that takes a field stops when the field is refused (N-360)"]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum FieldCommit {
+    /// A field's exit was applied, started or held for the queue.
+    Taken,
+    /// No field had an exit to take.
+    Nothing,
+    /// A field's typed text was refused: it stays as typed, and the input stops.
+    Refused,
+}
+
 impl App {
     // The properties panel.
 
     /// A field of the panel lost the focus or took Return: applies what it holds.
-    pub(crate) fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> bool {
-        if self.input_is_held() { return self.hold_field_exits(cx, actions); }
+    pub(crate) fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> FieldCommit {
+        if self.input_is_held() {
+            // Held for the queue, each typed exit asked at the gate first (N-366).
+            return self.hold_field_exits(cx, actions);
+        }
         let Some(id) = self.s.props_item else {
-            return false;
+            return FieldCommit::Nothing;
         };
         let mut message = None;
         let mut ended = false;
+        let mut refused = false;
         let mut cancel_dimension = false;
         for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
@@ -62,6 +80,11 @@ impl App {
             } else {
                 continue;
             };
+            // N-348: a refused exit leaves the field as it was, its text and the focus (the
+            // batch's own entry, `refuse_field_entry`, asks first; this is for the other callers,
+            // which stop on the answer, N-360).
+            let typed = matches!(&exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown);
+            if typed && self.refuse_field(cx, key, field) { refused = true; continue; }
             ended = true;
             cancel_dimension |= matches!(exit, FieldExit::Escape)
                 && matches!(field, Field::Dimension(_));
@@ -69,7 +92,7 @@ impl App {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if self.start_field_edit(cx, key, id, field, shown, &exit) {
-                return true;
+                return FieldCommit::Taken;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
                 // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
@@ -82,7 +105,7 @@ impl App {
             self.document_changed(cx);
         }
         if cancel_dimension { self.cancel_dimension_tool(cx); }
-        ended
+        if refused { FieldCommit::Refused } else if ended { FieldCommit::Taken } else { FieldCommit::Nothing }
     }
 
     pub(crate) fn input_interaction(&self, cx: &Cx, event: &Event) -> Option<Interaction> {
@@ -122,6 +145,16 @@ impl App {
     }
 
     fn dispatch_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        // N-348: a command that would change the editor's sketch is asked as it enters, before
+        // anything is ended or cancelled on its way to the sketch's own door.
+        if self.s.editor.is_some() {
+            let input = match command {
+                Command::Sketch(command) => Some(edit_gate::Input::Command(command)),
+                Command::Delete => Some(edit_gate::Input::Delete),
+                _ => None,
+            };
+            if input.is_some_and(|input| self.refuse_unchecked_edit(cx, input)) { return true; }
+        }
         if self.input_is_held() && matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
             return self.view_command(cx, command);
         }
@@ -141,6 +174,8 @@ impl App {
                 self.status(cx, "Release the mouse button to save");
                 return false;
             }
+            // Save takes a field's typed text first: with the editor's gate closed, refused whole.
+            if self.refuse_field_in_hand(cx) { return false; }
             self.s.begin_interaction(Interaction::Key);
             self.cancel_delete_question(cx);
             self.save_in_hand(cx);
@@ -282,7 +317,7 @@ impl App {
         }
         if matches!(command, Command::Finish(_) | Command::UsePick | Command::Pattern(_) | Command::Plane |
             Command::Sketch(SketchCommand::Sections(_) | SketchCommand::Feature(_))) {
-            self.commit_fields(cx, None);
+            if self.commit_fields(cx, None) == FieldCommit::Refused { return true; }
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             if self.hold_input(deferred_input::After::Execute(command)) { return true; }
         }

@@ -1,0 +1,71 @@
+case,old,typed,sort,field and bar
+circle-Sides-true-Far,20,70,ordinary,70 Updated outline
+circle-Angles-true-Far,20,70,ordinary,70 Updated outline
+circle-Round-true-Far,20,70,ordinary,70 Updated outline
+circle-Contact-true-Far,20,70,ordinary,70 Updated outline
+circle-Axis-true-Far,20,70,ordinary,70 Updated outline
+circle-Rim-true-Far,20,70,ordinary,70 Updated outline
+circle-Fillet-true-Far,20,70,ordinary,70 Updated outline
+circle-Sides-true-Narrow,20,16,ordinary,16 Updated outline
+circle-Angles-true-Narrow,20,16,ordinary,16 Updated outline
+circle-Round-true-Narrow,20,16,ordinary,16 Updated outline
+circle-Contact-true-Narrow,20,16,ordinary,16 Updated outline
+circle-Axis-true-Narrow,20,16,ordinary,16 Updated outline
+circle-Rim-true-Narrow,20,16,ordinary,16 Updated outline
+circle-Fillet-true-Narrow,20,16,ordinary,16 Updated outline
+circle-Sides-true-Onto,20,30,ordinary,30 Updated outline
+circle-Angles-true-Onto,20,30,ordinary,30 Updated outline
+circle-Round-true-Onto,20,30,ordinary,30 Updated outline
+circle-Contact-true-Onto,20,30,ordinary,30 Updated outline
+circle-Axis-true-Onto,20,30,ordinary,30 Updated outline
+circle-Rim-true-Onto,20,30,ordinary,30 Updated outline
+circle-Fillet-true-Onto,20,30,ordinary,30 Updated outline
+circle-Sides-true-Grow,20,40,ordinary,40 Updated outline
+circle-Angles-true-Grow,20,40,ordinary,40 Updated outline
+circle-Round-true-Grow,20,40,ordinary,40 Updated outline
+circle-Contact-true-Grow,20,40,ordinary,40 Updated outline
+circle-Axis-true-Grow,20,40,ordinary,40 Updated outline
+circle-Rim-true-Grow,20,40,ordinary,40 Updated outline
+circle-Fillet-true-Grow,20,40,ordinary,40 Updated outline
+circle-Sides-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 2 from Circle 1, -5 mm, Tangent: Circle 1, Line 1. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, -5 mm."
+circle-Angles-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 2 from Circle 1, -5 mm, Tangent: Circle 1, Line 1. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, -5 mm."
+circle-Round-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 3 from Circle 2, -5 mm, Tangent: Circle 2, Line 1. The offset would cross the centre of its round. Conflicts with Offset: Circle 3 from Circle 2, -5 mm."
+circle-Contact-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 3 from Circle 2, -5 mm, Tangent: Circle 2, Line 1 at Point 10. The offset would cross the centre of its round. Conflicts with Offset: Circle 3 from Circle 2, -5 mm."
+circle-Axis-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 2 from Circle 1, -5 mm, Tangent: Circle 1, Line 1. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, -5 mm."
+circle-Rim-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 3 from Circle 2, -5 mm, Tangent: Circle 2, Line 1. The offset would cross the centre of its round. Conflicts with Offset: Circle 3 from Circle 2, -5 mm."
+circle-Fillet-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 2 from Circle 1, -5 mm, Tangent: Circle 1, Line 1. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, -5 mm."
+circle-Sides-false-Far,30,70,ordinary,70 Updated outline
+circle-Angles-false-Far,30,70,ordinary,70 Updated outline
+circle-Round-false-Far,30,70,ordinary,70 Updated outline
+circle-Contact-false-Far,30,70,ordinary,70 Updated outline
+circle-Axis-false-Far,30,70,ordinary,70 Updated outline
+circle-Rim-false-Far,30,70,ordinary,70 Updated outline
+circle-Fillet-false-Far,30,70,ordinary,70 Updated outline
+circle-Sides-false-Narrow,30,16,ordinary,16 Updated outline
+circle-Angles-false-Narrow,30,16,ordinary,16 Updated outline
+circle-Round-false-Narrow,30,16,ordinary,16 Updated outline
+circle-Contact-false-Narrow,30,16,ordinary,16 Updated outline
+circle-Axis-false-Narrow,30,16,ordinary,16 Updated outline
+circle-Rim-false-Narrow,30,16,ordinary,16 Updated outline
+circle-Fillet-false-Narrow,30,16,ordinary,16 Updated outline
+circle-Sides-false-Onto,30,20,ordinary,20 Updated outline
+circle-Angles-false-Onto,30,20,ordinary,20 Updated outline
+circle-Round-false-Onto,30,20,ordinary,20 Updated outline
+circle-Contact-false-Onto,30,20,ordinary,20 Updated outline
+circle-Axis-false-Onto,30,20,ordinary,20 Updated outline
+circle-Rim-false-Onto,30,20,ordinary,20 Updated outline
+circle-Fillet-false-Onto,30,20,ordinary,20 Updated outline
+circle-Sides-false-Grow,30,40,ordinary,40 Updated outline
+circle-Angles-false-Grow,30,40,ordinary,40 Updated outline
+circle-Round-false-Grow,30,40,ordinary,40 Updated outline
+circle-Contact-false-Grow,30,40,ordinary,40 Updated outline
+circle-Axis-false-Grow,30,40,ordinary,40 Updated outline
+circle-Rim-false-Grow,30,40,ordinary,40 Updated outline
+circle-Fillet-false-Grow,30,40,ordinary,40 Updated outline
+circle-Sides-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 2 from Circle 1, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, 5 mm."
+circle-Angles-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 2 from Circle 1, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, 5 mm."
+circle-Round-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 3 from Circle 2, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 3 from Circle 2, 5 mm."
+circle-Contact-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 3 from Circle 2, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 3 from Circle 2, 5 mm."
+circle-Axis-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 2 from Circle 1, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, 5 mm."
+circle-Rim-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 3 from Circle 2, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 3 from Circle 2, 5 mm."
+circle-Fillet-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 2 from Circle 1, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, 5 mm."

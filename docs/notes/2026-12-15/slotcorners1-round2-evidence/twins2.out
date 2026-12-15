@@ -1,0 +1,44 @@
+  after offset : Created 4 linked sketch curves
+  dimension [(30, 5)] Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '50')]
+  dimension [(5, 20), (0, 0)] Dimension added. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '5')]
+  value 35 Distance Origin to Line 8 = 35 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Line 8 moved 30 mm to make room for Distance Origin to Line 8. Fix it to hold it.
+move-copy dimension {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0), 9: (0.0, 0.0)} agrees True
+  after offset : Created 4 linked sketch curves
+move-copy 1 Updated outline 35,5; 85,5; 85,35; 35,35 {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0)}
+move-copy 2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-move-copy-checked/working.solid 35,5; 85,5; 85,35; 35,35 {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0)}
+move-copy 3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-move-copy-checked/working.solid 35,5; 85,5; 85,35; 35,35 {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0)}
+  after offset : Created 4 linked sketch curves
+  dimension [(30, 10)] Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '40')]
+  dimension [(10, 20), (0, 0)] Dimension added. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '10')]
+  value 40 Distance Origin to Line 4 = 40 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Line 4 moved 30 mm to make room for Distance Origin to Line 4. Fix it to hold it.
+move-seed dimension {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0), 9: (0.0, 0.0)} agrees True
+  after offset : Created 4 linked sketch curves
+move-seed 1 Updated outline 40,10; 80,10; 80,30; 40,30 {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0)}
+move-seed 2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-move-seed-checked/working.solid 40,10; 80,10; 80,30; 40,30 {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0)}
+move-seed 3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-move-seed-checked/working.solid 40,10; 80,10; 80,30; 40,30 {1: (40.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (40.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0)}
+  after offset : Created 4 linked sketch curves
+  dimension [(30, 5)] Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '50')]
+  value 38 Length 1 = 38 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+narrow dimension {1: (16.0, 10.0), 2: (44.0, 10.0), 3: (44.0, 30.0), 4: (16.0, 30.0), 5: (11.0, 5.0), 6: (49.0, 5.0), 7: (49.0, 35.0), 8: (11.0, 35.0)} agrees True
+  after offset : Created 4 linked sketch curves
+narrow 1 Updated outline 11,5; 49,5; 49,35; 11,35 {1: (16.0, 10.0), 2: (44.0, 10.0), 3: (44.0, 30.0), 4: (16.0, 30.0), 5: (11.0, 5.0), 6: (49.0, 5.0), 7: (49.0, 35.0), 8: (11.0, 35.0)}
+narrow 2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-narrow-checked/working.solid 11,5; 49,5; 49,35; 11,35 {1: (16.0, 10.0), 2: (44.0, 10.0), 3: (44.0, 30.0), 4: (16.0, 30.0), 5: (11.0, 5.0), 6: (49.0, 5.0), 7: (49.0, 35.0), 8: (11.0, 35.0)}
+narrow 3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-narrow-checked/working.solid 11,5; 49,5; 49,35; 11,35 {1: (16.0, 10.0), 2: (44.0, 10.0), 3: (44.0, 30.0), 4: (16.0, 30.0), 5: (11.0, 5.0), 6: (49.0, 5.0), 7: (49.0, 35.0), 8: (11.0, 35.0)}
+  after offset : Created 4 linked sketch curves
+  dimension [(30, 5)] Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '50')]
+  value 40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+  dimension [(50, 20)] Dimension added. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '30')]
+  value 20 Length 2 = 20 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+onto dimension {1: (15.0, 15.0), 2: (45.0, 15.0), 3: (45.0, 25.0), 4: (15.0, 25.0), 5: (10.0, 10.0), 6: (50.0, 10.0), 7: (50.0, 30.0), 8: (10.0, 30.0)} agrees True
+  after offset : Created 4 linked sketch curves
+onto 1 Updated outline 10,10; 50,10; 50,30; 10,30 {1: (15.0, 15.0), 2: (45.0, 15.0), 3: (45.0, 25.0), 4: (15.0, 25.0), 5: (10.0, 10.0), 6: (50.0, 10.0), 7: (50.0, 30.0), 8: (10.0, 30.0)}
+onto 2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-onto-checked/working.solid 10,10; 50,10; 50,30; 10,30 {1: (15.0, 15.0), 2: (45.0, 15.0), 3: (45.0, 25.0), 4: (15.0, 25.0), 5: (10.0, 10.0), 6: (50.0, 10.0), 7: (50.0, 30.0), 8: (10.0, 30.0)}
+onto 3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/parts/trial/typed-onto-checked/working.solid 10,10; 50,10; 50,30; 10,30 {1: (15.0, 15.0), 2: (45.0, 15.0), 3: (45.0, 25.0), 4: (15.0, 25.0), 5: (10.0, 10.0), 6: (50.0, 10.0), 7: (50.0, 30.0), 8: (10.0, 30.0)}
+  after offset : Created 4 linked sketch curves
+  dimension [(30, 5)] Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move [('af', ''), ('12e', 'Sketch 1'), ('14b', '50')]
+  value 8 Could not keep the Offset on its original side. Horizontal: Line 1 would change sides. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+impossible dimension {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (5.0, 5.0), 6: (55.0, 5.0), 7: (55.0, 35.0), 8: (5.0, 35.0)} agrees not possible
+  after offset : Created 4 linked sketch curves
+impossible 1 Corners stay at 5,5; 55,5; 55,35; 5,35. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. Could not keep the Offset on its original side. Distance Point 6 to Line 2 = 5 mm would change sides. 5,5; 55,5; 55,35; 5,35 {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (5.0, 5.0), 6: (55.0, 5.0), 7: (55.0, 35.0), 8: (5.0, 35.0)}
+impossible 2 Corners stay at 5,5; 55,5; 55,35; 5,35. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. Could not keep the Offset on its original side. Distance Point 6 to Line 2 = 5 mm would change sides. 5,5; 55,5; 55,35; 5,35 {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (5.0, 5.0), 6: (55.0, 5.0), 7: (55.0, 35.0), 8: (5.0, 35.0)}
+impossible 3 Corners stay at 5,5; 55,5; 55,35; 5,35. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. Could not keep the Offset on its original side. Distance Point 6 to Line 2 = 5 mm would change sides. 5,5; 55,5; 55,35; 5,35 {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (5.0, 5.0), 6: (55.0, 5.0), 7: (55.0, 35.0), 8: (5.0, 35.0)}

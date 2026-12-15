@@ -1,0 +1,350 @@
+case,old,typed,sort,field and bar
+fixed-axis,"10,10; 50,10; 50,30; 10,30","-10,10; 30,10; 30,30; -10,30",ordinary,"-10,10; 30,10; 30,30; -10,30 Updated outline"
+driver-Width,40,60,ordinary,60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+driver-Height,20,40,ordinary,40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+fillet-far,"10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30","40,10; 80,10; 80,25; 78.535534,28.535534 ~ 75,30; 40,30",ordinary,"40,10; 80,10; 80,25; 78.535534,28.535534 ~ 75,30; 40,30 Updated outline"
+fillet-grow,"10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30","0,10; 60,10; 60,25; 58.535534,28.535534 ~ 55,30; 0,30",ordinary,"0,10; 60,10; 60,25; 58.535534,28.535534 ~ 55,30; 0,30 Updated outline"
+fillet-narrow,"10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30","22,10; 38,10; 38,25; 36.535534,28.535534 ~ 33,30; 22,30",ordinary,"22,10; 38,10; 38,25; 36.535534,28.535534 ~ 33,30; 22,30 Updated outline"
+fillet-short,"10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30","28,10; 32,10; 32,25; 30.535534,28.535534 ~ 27,30; 28,30",refused,"10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30 Corners stay at 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30. Related constraints: Tangent: Line 2, Arc 1, Tangent: Arc 1, Line 3, Radius 1 = 5 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3. The outline crosses itself"
+Diameter-true-Far,20,70,ordinary,70 Updated outline
+Diameter-true-Narrow,20,16,ordinary,16 Updated outline
+Diameter-true-Onto,20,30,ordinary,30 Updated outline
+Diameter-true-Grow,20,40,ordinary,40 Updated outline
+Diameter-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 2 from Circle 1, -5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, -5 mm."
+Diameter-false-Far,30,70,ordinary,70 Updated outline
+Diameter-false-Narrow,30,16,ordinary,16 Updated outline
+Diameter-false-Onto,30,20,ordinary,20 Updated outline
+Diameter-false-Grow,30,40,ordinary,40 Updated outline
+Diameter-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 2 from Circle 1, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, 5 mm."
+triangle,"0,0; 40,0; 20,34.641016","0,0; 60,0; 30,51.961524",excess,"0,0; 40,0; 20,34.641016 Corners stay at 0,0; 40,0; 20,34.641016. Related constraints: Coincident: Point 1, Origin, Equal: Line 1, Line 2, Equal: Line 2, Line 3. The edit requires other points to move."
+slanted-slot,"12.892308,4.938462; 47.892308,24.938462; 50.061538,32.892308 ~ 42.107692,35.061538; 7.107692,15.061538; 4.938462,7.107692 ~ 12.892308,4.938462","22.892308,4.938462; 57.892308,24.938462; 60.061538,32.892308 ~ 52.107692,35.061538; 17.107692,15.061538; 14.938462,7.107692 ~ 22.892308,4.938462",excess,"12.892308,4.938462; 47.892308,24.938462; 50.061538,32.892308 ~ 42.107692,35.061538; 7.107692,15.061538; 4.938462,7.107692 ~ 12.892308,4.938462 Corners stay at 12.892308,4.938462; 47.892308,24.938462; 50.061538,32.892308 ~ 42.107692,35.061538; 7.107692,15.061538; 4.938462,7.107692 ~ 12.892308,4.938462. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move."
+topology-Row-true-true,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 30,35; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Pattern X: Points 1 and 5, 0 mm, Pattern Y: Points 1 and 5, 45 mm, Pattern X: Points 2 and 6, 0 mm, Pattern Y: Points 2 and 6, 45 mm, Pattern X: Points 3 and 7, 0 mm, Pattern Y: Points 3 and 7, 45 mm, Pattern X: Points 4 and 8, 0 mm, Pattern Y: Points 4 and 8, 45 mm. Changing those corners would remove or change a constraint."
+topology-Row-true-false,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Pattern X: Points 1 and 5, 0 mm, Pattern Y: Points 1 and 5, 45 mm, Pattern X: Points 2 and 6, 0 mm, Pattern Y: Points 2 and 6, 45 mm, Pattern X: Points 3 and 7, 0 mm, Pattern Y: Points 3 and 7, 45 mm, Pattern X: Points 4 and 8, 0 mm, Pattern Y: Points 4 and 8, 45 mm. Changing those corners would remove or change a constraint."
+topology-Row-false-true,"10,55; 50,55; 50,75; 10,75","10,55; 50,55; 50,75; 30,80; 10,75",wrong,"10,55; 50,55; 50,75; 30,80; 10,75 Updated outline"
+topology-Row-false-false,"10,55; 50,55; 50,75; 10,75","10,55; 50,55; 10,75",refused,"10,55; 50,55; 50,75; 10,75 Corners stay at 10,55; 50,55; 50,75; 10,75. Related constraints: Pattern X: Points 1 and 5, 0 mm, Pattern Y: Points 1 and 5, 45 mm, Pattern X: Points 2 and 6, 0 mm, Pattern Y: Points 2 and 6, 45 mm, Pattern X: Points 3 and 7, 0 mm, Pattern Y: Points 3 and 7, 45 mm, Pattern X: Points 4 and 8, 0 mm, Pattern Y: Points 4 and 8, 45 mm. Changing those corners would remove or change a constraint."
+topology-Ring-true-true,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 30,35; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4. Changing those corners would remove or change a constraint."
+topology-Ring-true-false,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4. Changing those corners would remove or change a constraint."
+topology-Ring-false-true,"-10,-10; -50,-10; -50,-30; -10,-30","-10,-10; -50,-10; -50,-30; -30,-35; -10,-30",wrong,"-10,-10; -50,-10; -50,-30; -30,-35; -10,-30 Updated outline"
+topology-Ring-false-false,"-10,-10; -50,-10; -50,-30; -10,-30","-10,-10; -50,-10; -10,-30",wrong,"-10,-10; -50,-10; -10,-30 Updated outline"
+topology-Mirror-true-true,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 30,35; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. Changing those corners would remove or change a constraint."
+topology-Mirror-true-false,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. Changing those corners would remove or change a constraint."
+topology-Mirror-false-true,"-10,10; -50,10; -50,30; -10,30","-10,10; -50,10; -50,30; -30,35; -10,30",wrong,"-10,10; -50,10; -50,30; -30,35; -10,30 Updated outline"
+topology-Mirror-false-false,"-10,10; -50,10; -50,30; -10,30","-10,10; -50,10; -10,30",refused,"-10,10; -50,10; -50,30; -10,30 Corners stay at -10,10; -50,10; -50,30; -10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. Changing those corners would remove or change a constraint."
+topology-Offset-true-true,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 30,40; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. Changing those corners would remove or change a constraint."
+topology-Offset-true-false,"10,10; 50,10; 50,30; 10,30","10,10; 50,10; 10,30",refused,"10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. Changing those corners would remove or change a constraint."
+topology-Offset-false-true,"5,5; 55,5; 55,35; 5,35","5,5; 55,5; 55,35; 30,40; 5,35",refused,"5,5; 55,5; 55,35; 5,35 Corners stay at 5,5; 55,5; 55,35; 5,35. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. Changing those corners would remove or change a constraint."
+topology-Offset-false-false,"5,5; 55,5; 55,35; 5,35","5,5; 55,5; 5,35",refused,"5,5; 55,5; 55,35; 5,35 Corners stay at 5,5; 55,5; 55,35; 5,35. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. Changing those corners would remove or change a constraint."
+rim-false-true-Far,20,70,wrong,70 Updated outline
+rim-false-true-Narrow,20,16,ordinary,16 Updated outline
+rim-false-true-Onto,20,30,wrong,30 Updated outline
+rim-false-true-Grow,20,40,wrong,40 Updated outline
+rim-false-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 2 from Circle 1, -5 mm, Tangent: Circle 1, Circle 3. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, -5 mm."
+rim-true-true-Far,20,70,ordinary,70 Updated outline
+rim-true-true-Narrow,20,16,ordinary,16 Updated outline
+rim-true-true-Onto,20,30,ordinary,30 Updated outline
+rim-true-true-Grow,20,40,ordinary,40 Updated outline
+rim-true-true-Collapse,20,8,refused,"20 Diameter stays 20 mm. Related constraints: Offset: Circle 2 from Circle 1, -5 mm, Tangent: Circle 1, Circle 3 at Point 3. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, -5 mm."
+rim-false-false-Far,30,70,ordinary,70 Updated outline
+rim-false-false-Narrow,30,16,ordinary,16 Updated outline
+rim-false-false-Onto,30,20,ordinary,20 Updated outline
+rim-false-false-Grow,30,40,ordinary,40 Updated outline
+rim-false-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 2 from Circle 1, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, 5 mm."
+rim-true-false-Far,30,70,ordinary,70 Updated outline
+rim-true-false-Narrow,30,16,ordinary,16 Updated outline
+rim-true-false-Onto,30,20,ordinary,20 Updated outline
+rim-true-false-Grow,30,40,ordinary,40 Updated outline
+rim-true-false-Collapse,30,8,refused,"30 Diameter stays 30 mm. Related constraints: Offset: Circle 2 from Circle 1, 5 mm. The offset would cross the centre of its round. Conflicts with Offset: Circle 2 from Circle 1, 5 mm."
+Sides-Corners-true-Far,"10,10; 50,10; 50,30; 10,30","40,10; 80,10; 80,30; 40,30",wrong,"40,10; 80,10; 80,30; 40,30 Updated outline"
+Angles-Corners-true-Far,"10,10; 50,10; 50,30; 10,30","40,10; 80,10; 80,30; 40,30",wrong,"40,10; 80,10; 80,30; 40,30 Updated outline"
+Round-Corners-true-Far,"10,10; 50,10; 50,30; 10,30","40,10; 80,10; 80,30; 40,30",wrong,"40,10; 80,10; 80,30; 40,30 Updated outline"
+Contact-Corners-true-Far,"10,10; 50,10; 50,30; 10,30","40,10; 80,10; 80,30; 40,30",wrong,"40,10; 80,10; 80,30; 40,30 Updated outline"
+Axis-Corners-true-Far,"10,10; 50,10; 50,30; 10,30","40,10; 80,10; 80,30; 40,30",wrong,"40,10; 80,10; 80,30; 40,30 Updated outline"
+Rim-Corners-true-Far,"10,10; 50,10; 50,30; 10,30","40,10; 80,10; 80,30; 40,30",wrong,"40,10; 80,10; 80,30; 40,30 Updated outline"
+Fillet-Corners-true-Far,"10,10; 50,10; 50,30; 10,30","40,10; 80,10; 80,30; 40,30",wrong,"40,10; 80,10; 80,30; 40,30 Updated outline"
+Sides-Corners-true-Narrow,"10,10; 50,10; 50,30; 10,30","16,10; 44,10; 44,30; 16,30",ordinary,"16,10; 44,10; 44,30; 16,30 Updated outline"
+Angles-Corners-true-Narrow,"10,10; 50,10; 50,30; 10,30","16,10; 44,10; 44,30; 16,30",ordinary,"16,10; 44,10; 44,30; 16,30 Updated outline"
+Round-Corners-true-Narrow,"10,10; 50,10; 50,30; 10,30","16,10; 44,10; 44,30; 16,30",ordinary,"16,10; 44,10; 44,30; 16,30 Updated outline"
+Contact-Corners-true-Narrow,"10,10; 50,10; 50,30; 10,30","16,10; 44,10; 44,30; 16,30",ordinary,"16,10; 44,10; 44,30; 16,30 Updated outline"
+Axis-Corners-true-Narrow,"10,10; 50,10; 50,30; 10,30","16,10; 44,10; 44,30; 16,30",ordinary,"16,10; 44,10; 44,30; 16,30 Updated outline"
+Rim-Corners-true-Narrow,"10,10; 50,10; 50,30; 10,30","16,10; 44,10; 44,30; 16,30",ordinary,"16,10; 44,10; 44,30; 16,30 Updated outline"
+Fillet-Corners-true-Narrow,"10,10; 50,10; 50,30; 10,30","16,10; 44,10; 44,30; 16,30",ordinary,"16,10; 44,10; 44,30; 16,30 Updated outline"
+Sides-Corners-true-Onto,"10,10; 50,10; 50,30; 10,30","5,5; 55,5; 55,35; 5,35",wrong,"5,5; 55,5; 55,35; 5,35 Updated outline"
+Angles-Corners-true-Onto,"10,10; 50,10; 50,30; 10,30","5,5; 55,5; 55,35; 5,35",wrong,"5,5; 55,5; 55,35; 5,35 Updated outline"
+Round-Corners-true-Onto,"10,10; 50,10; 50,30; 10,30","5,5; 55,5; 55,35; 5,35",wrong,"5,5; 55,5; 55,35; 5,35 Updated outline"
+Contact-Corners-true-Onto,"10,10; 50,10; 50,30; 10,30","5,5; 55,5; 55,35; 5,35",wrong,"5,5; 55,5; 55,35; 5,35 Updated outline"
+Axis-Corners-true-Onto,"10,10; 50,10; 50,30; 10,30","5,5; 55,5; 55,35; 5,35",wrong,"5,5; 55,5; 55,35; 5,35 Updated outline"
+Rim-Corners-true-Onto,"10,10; 50,10; 50,30; 10,30","5,10; 55,10; 55,30; 5,30",wrong,"5,10; 55,10; 55,30; 5,30 Updated outline"
+Fillet-Corners-true-Onto,"10,10; 50,10; 50,30; 10,30","5,5; 55,5; 55,35; 5,35",wrong,"5,5; 55,5; 55,35; 5,35 Updated outline"
+Sides-Corners-true-Grow,"10,10; 50,10; 50,30; 10,30","0,10; 60,10; 60,30; 0,30",wrong,"0,10; 60,10; 60,30; 0,30 Updated outline"
+Angles-Corners-true-Grow,"10,10; 50,10; 50,30; 10,30","0,10; 60,10; 60,30; 0,30",wrong,"0,10; 60,10; 60,30; 0,30 Updated outline"
+Round-Corners-true-Grow,"10,10; 50,10; 50,30; 10,30","0,10; 60,10; 60,30; 0,30",wrong,"0,10; 60,10; 60,30; 0,30 Updated outline"
+Contact-Corners-true-Grow,"10,10; 50,10; 50,30; 10,30","0,10; 60,10; 60,30; 0,30",wrong,"0,10; 60,10; 60,30; 0,30 Updated outline"
+Axis-Corners-true-Grow,"10,10; 50,10; 50,30; 10,30","0,10; 60,10; 60,30; 0,30",wrong,"0,10; 60,10; 60,30; 0,30 Updated outline"
+Rim-Corners-true-Grow,"10,10; 50,10; 50,30; 10,30","0,10; 60,10; 60,30; 0,30",wrong,"0,10; 60,10; 60,30; 0,30 Updated outline"
+Fillet-Corners-true-Grow,"10,10; 50,10; 50,30; 10,30","0,10; 60,10; 60,30; 0,30",wrong,"0,10; 60,10; 60,30; 0,30 Updated outline"
+Sides-Corners-true-Collapse,"10,10; 50,10; 50,30; 10,30","26,10; 34,10; 34,30; 26,30",wrong,"26,10; 34,10; 34,30; 26,30 Updated outline"
+Angles-Corners-true-Collapse,"10,10; 50,10; 50,30; 10,30","26,10; 34,10; 34,30; 26,30",wrong,"26,10; 34,10; 34,30; 26,30 Updated outline"
+Round-Corners-true-Collapse,"10,10; 50,10; 50,30; 10,30","26,10; 34,10; 34,30; 26,30",wrong,"26,10; 34,10; 34,30; 26,30 Updated outline"
+Contact-Corners-true-Collapse,"10,10; 50,10; 50,30; 10,30","26,10; 34,10; 34,30; 26,30",wrong,"26,10; 34,10; 34,30; 26,30 Updated outline"
+Axis-Corners-true-Collapse,"10,10; 50,10; 50,30; 10,30","26,10; 34,10; 34,30; 26,30",wrong,"26,10; 34,10; 34,30; 26,30 Updated outline"
+Rim-Corners-true-Collapse,"10,10; 50,10; 50,30; 10,30","26,10; 34,10; 34,30; 26,30",wrong,"26,10; 34,10; 34,30; 26,30 Updated outline"
+Fillet-Corners-true-Collapse,"10,10; 50,10; 50,30; 10,30","26,10; 34,10; 34,30; 26,30",wrong,"26,10; 34,10; 34,30; 26,30 Updated outline"
+Sides-Width-true-Far,40,80,wrong,80 Updated outline
+Angles-Width-true-Far,40,80,wrong,80 Updated outline
+Round-Width-true-Far,40,80,wrong,80 Updated outline
+Contact-Width-true-Far,40,80,wrong,80 Updated outline
+Axis-Width-true-Far,40,80,wrong,80 Updated outline
+Rim-Width-true-Far,40,80,wrong,80 Updated outline
+Fillet-Width-true-Far,40,80,wrong,80 Updated outline
+Sides-Width-true-Narrow,40,24,ordinary,24 Updated outline
+Angles-Width-true-Narrow,40,24,ordinary,24 Updated outline
+Round-Width-true-Narrow,40,24,ordinary,24 Updated outline
+Contact-Width-true-Narrow,40,24,ordinary,24 Updated outline
+Axis-Width-true-Narrow,40,24,ordinary,24 Updated outline
+Rim-Width-true-Narrow,40,24,ordinary,24 Updated outline
+Fillet-Width-true-Narrow,40,24,ordinary,24 Updated outline
+Sides-Width-true-Onto,40,50,wrong,50 Updated outline
+Angles-Width-true-Onto,40,50,wrong,50 Updated outline
+Round-Width-true-Onto,40,50,wrong,50 Updated outline
+Contact-Width-true-Onto,40,50,wrong,50 Updated outline
+Axis-Width-true-Onto,40,50,wrong,50 Updated outline
+Rim-Width-true-Onto,40,50,wrong,50 Updated outline
+Fillet-Width-true-Onto,40,50,wrong,50 Updated outline
+Sides-Width-true-Grow,40,60,wrong,60 Updated outline
+Angles-Width-true-Grow,40,60,wrong,60 Updated outline
+Round-Width-true-Grow,40,60,wrong,60 Updated outline
+Contact-Width-true-Grow,40,60,wrong,60 Updated outline
+Axis-Width-true-Grow,40,60,wrong,60 Updated outline
+Rim-Width-true-Grow,40,60,wrong,60 Updated outline
+Fillet-Width-true-Grow,40,60,wrong,60 Updated outline
+Sides-Width-true-Collapse,40,8,wrong,8 Updated outline
+Angles-Width-true-Collapse,40,8,wrong,8 Updated outline
+Round-Width-true-Collapse,40,8,wrong,8 Updated outline
+Contact-Width-true-Collapse,40,8,wrong,8 Updated outline
+Axis-Width-true-Collapse,40,8,wrong,8 Updated outline
+Rim-Width-true-Collapse,40,8,wrong,8 Updated outline
+Fillet-Width-true-Collapse,40,8,wrong,8 Updated outline
+Sides-Height-true-Far,20,60,wrong,60 Updated outline
+Angles-Height-true-Far,20,60,wrong,60 Updated outline
+Round-Height-true-Far,20,60,wrong,60 Updated outline
+Contact-Height-true-Far,20,60,wrong,60 Updated outline
+Axis-Height-true-Far,20,60,wrong,60 Updated outline
+Rim-Height-true-Far,20,60,wrong,60 Updated outline
+Fillet-Height-true-Far,20,60,wrong,60 Updated outline
+Sides-Height-true-Narrow,20,6,ordinary,6 Updated outline
+Angles-Height-true-Narrow,20,6,ordinary,6 Updated outline
+Round-Height-true-Narrow,20,6,ordinary,6 Updated outline
+Contact-Height-true-Narrow,20,6,ordinary,6 Updated outline
+Axis-Height-true-Narrow,20,6,ordinary,6 Updated outline
+Rim-Height-true-Narrow,20,6,ordinary,6 Updated outline
+Fillet-Height-true-Narrow,20,6,ordinary,6 Updated outline
+Sides-Height-true-Onto,20,30,wrong,30 Updated outline
+Angles-Height-true-Onto,20,30,wrong,30 Updated outline
+Round-Height-true-Onto,20,30,wrong,30 Updated outline
+Contact-Height-true-Onto,20,30,wrong,30 Updated outline
+Axis-Height-true-Onto,20,30,wrong,30 Updated outline
+Rim-Height-true-Onto,20,30,wrong,30 Updated outline
+Fillet-Height-true-Onto,20,30,wrong,30 Updated outline
+Sides-Height-true-Grow,20,40,wrong,40 Updated outline
+Angles-Height-true-Grow,20,40,wrong,40 Updated outline
+Round-Height-true-Grow,20,40,wrong,40 Updated outline
+Contact-Height-true-Grow,20,40,wrong,40 Updated outline
+Axis-Height-true-Grow,20,40,wrong,40 Updated outline
+Rim-Height-true-Grow,20,40,wrong,40 Updated outline
+Fillet-Height-true-Grow,20,40,wrong,40 Updated outline
+Sides-Height-true-Collapse,20,8,wrong,8 Updated outline
+Angles-Height-true-Collapse,20,8,wrong,8 Updated outline
+Round-Height-true-Collapse,20,8,wrong,8 Updated outline
+Contact-Height-true-Collapse,20,8,wrong,8 Updated outline
+Axis-Height-true-Collapse,20,8,wrong,8 Updated outline
+Rim-Height-true-Collapse,20,8,wrong,8 Updated outline
+Fillet-Height-true-Collapse,20,8,wrong,8 Updated outline
+Sides-RectU-true-Far,30,60,excess,"30 Centre u stays 30 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. The sketch cannot take that shape."
+Angles-RectU-true-Far,30,60,excess,"30 Centre u stays 30 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Perpendicular: Line 1, Line 2, Angle 1 = 90°. The sketch cannot take that shape."
+Round-RectU-true-Far,30,60,excess,"30 Centre u stays 30 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Tangent: Circle 1, Line 1. The sketch cannot take that shape."
+Contact-RectU-true-Far,30,60,excess,"30 Centre u stays 30 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Tangent: Circle 1, Line 1 at Point 10. The sketch cannot take that shape."
+Axis-RectU-true-Far,30,60,excess,"30 Centre u stays 30 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Diameter 1 = Ø14 mm. The sketch cannot take that shape."
+Rim-RectU-true-Far,30,60,excess,"30 Centre u stays 30 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Distance Line 3 to the centre of Circle 1 = 30 mm on the part. The sketch cannot take that shape."
+Fillet-RectU-true-Far,30,60,excess,"30 Centre u stays 30 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Point on: Point 12, Line 1. The sketch cannot take that shape."
+Sides-RectV-true-Far,20,50,excess,"20 Centre v stays 20 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. The sketch cannot take that shape."
+Angles-RectV-true-Far,20,50,excess,"20 Centre v stays 20 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Perpendicular: Line 1, Line 2, Angle 1 = 90°. The sketch cannot take that shape."
+Round-RectV-true-Far,20,50,excess,"20 Centre v stays 20 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Tangent: Circle 1, Line 1. The sketch cannot take that shape."
+Contact-RectV-true-Far,20,50,excess,"20 Centre v stays 20 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Tangent: Circle 1, Line 1 at Point 10. The sketch cannot take that shape."
+Axis-RectV-true-Far,20,50,excess,"20 Centre v stays 20 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Diameter 1 = Ø14 mm. The sketch cannot take that shape."
+Rim-RectV-true-Far,20,50,excess,"20 Centre v stays 20 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Distance Line 2 to the centre of Circle 1 = 50 mm on the part. The sketch cannot take that shape."
+Fillet-RectV-true-Far,20,50,excess,"20 Centre v stays 20 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm, Point on: Point 12, Line 1. The sketch cannot take that shape."
+Sides-PointU-true-Far,10,-20,ordinary,"-20 Point 1 at (-20, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-true-Far,10,-20,ordinary,"-20 Point 1 at (-20, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-true-Far,10,-20,ordinary,"-20 Point 1 at (-20, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-true-Far,10,-20,ordinary,"-20 Point 1 at (-20, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-true-Far,10,-20,ordinary,"-20 Point 1 at (-20, 10). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-true-Far,10,-20,ordinary,"-20 Point 1 at (-20, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-true-Far,10,-20,ordinary,"-20 Point 1 at (-20, 10). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-true-Narrow,10,24,ordinary,"24 Point 1 at (24, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-true-Narrow,10,24,ordinary,"24 Point 1 at (24, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-true-Narrow,10,24,ordinary,"24 Point 1 at (24, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-true-Narrow,10,24,ordinary,"24 Point 1 at (24, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-true-Narrow,10,24,ordinary,"24 Point 1 at (24, 10). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-true-Narrow,10,24,ordinary,"24 Point 1 at (24, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-true-Narrow,10,24,ordinary,"24 Point 1 at (24, 10). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-true-Onto,10,5,ordinary,"5 Point 1 at (5, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-true-Onto,10,5,ordinary,"5 Point 1 at (5, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-true-Onto,10,5,ordinary,"5 Point 1 at (5, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-true-Onto,10,5,ordinary,"5 Point 1 at (5, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-true-Onto,10,5,ordinary,"5 Point 1 at (5, 10). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-true-Onto,10,5,ordinary,"5 Point 1 at (5, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-true-Onto,10,5,ordinary,"5 Point 1 at (5, 10). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-true-Grow,10,2,ordinary,"2 Point 1 at (2, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-true-Grow,10,2,ordinary,"2 Point 1 at (2, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-true-Grow,10,2,ordinary,"2 Point 1 at (2, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-true-Grow,10,2,ordinary,"2 Point 1 at (2, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-true-Grow,10,2,ordinary,"2 Point 1 at (2, 10). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-true-Grow,10,2,ordinary,"2 Point 1 at (2, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-true-Grow,10,2,ordinary,"2 Point 1 at (2, 10). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-true-Collapse,10,42,wrong,"42 Point 1 at (42, 10). Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Angles-PointU-true-Collapse,10,42,wrong,"42 Point 1 at (42, 10). Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Round-PointU-true-Collapse,10,42,wrong,"42 Point 1 at (42, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Contact-PointU-true-Collapse,10,42,wrong,"42 Point 1 at (42, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Axis-PointU-true-Collapse,10,42,wrong,"42 Point 1 at (42, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Rim-PointU-true-Collapse,10,42,wrong,"42 Point 1 at (42, 10). Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-true-Collapse,10,42,wrong,"42 Point 1 at (42, 10). Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-true-Far,10,-20,ordinary,"-20 Point 1 at (10, -20). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-true-Far,10,-20,ordinary,"-20 Point 1 at (10, -20). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-true-Far,10,-20,ordinary,"-20 Point 1 at (10, -20). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-true-Far,10,-20,ordinary,"-20 Point 1 at (10, -20). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-true-Far,10,-20,ordinary,"-20 Point 1 at (10, -20). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-true-Far,10,-20,ordinary,"-20 Point 1 at (10, -20). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-true-Far,10,-20,ordinary,"-20 Point 1 at (10, -20). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-true-Narrow,10,18,ordinary,"18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-true-Narrow,10,18,ordinary,"18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-true-Narrow,10,18,ordinary,"18 Point 1 at (10, 18). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-true-Narrow,10,18,ordinary,"18 Point 1 at (10, 18). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-true-Narrow,10,18,ordinary,"18 Point 1 at (10, 18). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-true-Narrow,10,18,ordinary,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-true-Narrow,10,18,ordinary,"18 Point 1 at (10, 18). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-true-Onto,10,5,ordinary,"5 Point 1 at (10, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-true-Onto,10,5,ordinary,"5 Point 1 at (10, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-true-Onto,10,5,ordinary,"5 Point 1 at (10, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-true-Onto,10,5,ordinary,"5 Point 1 at (10, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-true-Onto,10,5,ordinary,"5 Point 1 at (10, 5). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-true-Onto,10,5,ordinary,"5 Point 1 at (10, 5). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-true-Onto,10,5,ordinary,"5 Point 1 at (10, 5). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-true-Grow,10,2,ordinary,"2 Point 1 at (10, 2). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-true-Grow,10,2,ordinary,"2 Point 1 at (10, 2). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-true-Grow,10,2,ordinary,"2 Point 1 at (10, 2). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-true-Grow,10,2,ordinary,"2 Point 1 at (10, 2). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-true-Grow,10,2,ordinary,"2 Point 1 at (10, 2). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-true-Grow,10,2,ordinary,"2 Point 1 at (10, 2). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-true-Grow,10,2,ordinary,"2 Point 1 at (10, 2). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-true-Collapse,10,22,wrong,"22 Point 1 at (10, 22). Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Angles-PointV-true-Collapse,10,22,wrong,"22 Point 1 at (10, 22). Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Round-PointV-true-Collapse,10,22,wrong,"22 Point 1 at (10, 22). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Contact-PointV-true-Collapse,10,22,wrong,"22 Point 1 at (10, 22). Sketch 1 has 3 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-true-Collapse,10,22,wrong,"22 Point 1 at (10, 22). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Rim-PointV-true-Collapse,10,22,wrong,"22 Point 1 at (10, 22). Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-true-Collapse,10,22,wrong,"22 Point 1 at (10, 22). Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre"
+Sides-Corners-false-Far,"5,5; 55,5; 55,35; 5,35","35,5; 85,5; 85,35; 35,35",wrong,"35,5; 85,5; 85,35; 35,35 Updated outline"
+Angles-Corners-false-Far,"5,5; 55,5; 55,35; 5,35","35,5; 85,5; 85,35; 35,35",wrong,"35,5; 85,5; 85,35; 35,35 Updated outline"
+Round-Corners-false-Far,"5,5; 55,5; 55,35; 5,35","35,5; 85,5; 85,35; 35,35",wrong,"35,5; 85,5; 85,35; 35,35 Updated outline"
+Contact-Corners-false-Far,"5,5; 55,5; 55,35; 5,35","35,5; 85,5; 85,35; 35,35",wrong,"35,5; 85,5; 85,35; 35,35 Updated outline"
+Axis-Corners-false-Far,"5,5; 55,5; 55,35; 5,35","35,5; 85,5; 85,35; 35,35",wrong,"35,5; 85,5; 85,35; 35,35 Updated outline"
+Rim-Corners-false-Far,"5,5; 55,5; 55,35; 5,35","35,5; 85,5; 85,35; 35,35",wrong,"35,5; 85,5; 85,35; 35,35 Updated outline"
+Fillet-Corners-false-Far,"5,5; 55,5; 55,35; 5,35","35,5; 85,5; 85,35; 35,35",wrong,"35,5; 85,5; 85,35; 35,35 Updated outline"
+Sides-Corners-false-Narrow,"5,5; 55,5; 55,35; 5,35","11,5; 49,5; 49,35; 11,35",wrong,"11,5; 49,5; 49,35; 11,35 Updated outline"
+Angles-Corners-false-Narrow,"5,5; 55,5; 55,35; 5,35","11,5; 49,5; 49,35; 11,35",wrong,"11,5; 49,5; 49,35; 11,35 Updated outline"
+Round-Corners-false-Narrow,"5,5; 55,5; 55,35; 5,35","11,5; 49,5; 49,35; 11,35",wrong,"11,5; 49,5; 49,35; 11,35 Updated outline"
+Contact-Corners-false-Narrow,"5,5; 55,5; 55,35; 5,35","11,5; 49,5; 49,35; 11,35",wrong,"11,5; 49,5; 49,35; 11,35 Updated outline"
+Axis-Corners-false-Narrow,"5,5; 55,5; 55,35; 5,35","11,5; 49,5; 49,35; 11,35",wrong,"11,5; 49,5; 49,35; 11,35 Updated outline"
+Rim-Corners-false-Narrow,"5,5; 55,5; 55,35; 5,35","11,5; 49,5; 49,35; 11,35",wrong,"11,5; 49,5; 49,35; 11,35 Updated outline"
+Fillet-Corners-false-Narrow,"5,5; 55,5; 55,35; 5,35","11,5; 49,5; 49,35; 11,35",wrong,"11,5; 49,5; 49,35; 11,35 Updated outline"
+Sides-Corners-false-Onto,"5,5; 55,5; 55,35; 5,35","10,10; 50,10; 50,30; 10,30",wrong,"10,10; 50,10; 50,30; 10,30 Updated outline"
+Angles-Corners-false-Onto,"5,5; 55,5; 55,35; 5,35","10,10; 50,10; 50,30; 10,30",wrong,"10,10; 50,10; 50,30; 10,30 Updated outline"
+Round-Corners-false-Onto,"5,5; 55,5; 55,35; 5,35","10,10; 50,10; 50,30; 10,30",wrong,"10,10; 50,10; 50,30; 10,30 Updated outline"
+Contact-Corners-false-Onto,"5,5; 55,5; 55,35; 5,35","10,10; 50,10; 50,30; 10,30",wrong,"10,10; 50,10; 50,30; 10,30 Updated outline"
+Axis-Corners-false-Onto,"5,5; 55,5; 55,35; 5,35","10,10; 50,10; 50,30; 10,30",wrong,"10,10; 50,10; 50,30; 10,30 Updated outline"
+Rim-Corners-false-Onto,"5,5; 55,5; 55,35; 5,35","10,5; 50,5; 50,35; 10,35",wrong,"10,5; 50,5; 50,35; 10,35 Updated outline"
+Fillet-Corners-false-Onto,"5,5; 55,5; 55,35; 5,35","10,10; 50,10; 50,30; 10,30",wrong,"10,10; 50,10; 50,30; 10,30 Updated outline"
+Sides-Corners-false-Grow,"5,5; 55,5; 55,35; 5,35","-5,5; 65,5; 65,35; -5,35",ordinary,"-5,5; 65,5; 65,35; -5,35 Updated outline"
+Angles-Corners-false-Grow,"5,5; 55,5; 55,35; 5,35","-5,5; 65,5; 65,35; -5,35",ordinary,"-5,5; 65,5; 65,35; -5,35 Updated outline"
+Round-Corners-false-Grow,"5,5; 55,5; 55,35; 5,35","-5,5; 65,5; 65,35; -5,35",ordinary,"-5,5; 65,5; 65,35; -5,35 Updated outline"
+Contact-Corners-false-Grow,"5,5; 55,5; 55,35; 5,35","-5,5; 65,5; 65,35; -5,35",ordinary,"-5,5; 65,5; 65,35; -5,35 Updated outline"
+Axis-Corners-false-Grow,"5,5; 55,5; 55,35; 5,35","-5,5; 65,5; 65,35; -5,35",ordinary,"-5,5; 65,5; 65,35; -5,35 Updated outline"
+Rim-Corners-false-Grow,"5,5; 55,5; 55,35; 5,35","-5,5; 65,5; 65,35; -5,35",ordinary,"-5,5; 65,5; 65,35; -5,35 Updated outline"
+Fillet-Corners-false-Grow,"5,5; 55,5; 55,35; 5,35","-5,5; 65,5; 65,35; -5,35",ordinary,"-5,5; 65,5; 65,35; -5,35 Updated outline"
+Sides-Corners-false-Collapse,"5,5; 55,5; 55,35; 5,35","26,5; 34,5; 34,35; 26,35",wrong,"26,5; 34,5; 34,35; 26,35 Updated outline"
+Angles-Corners-false-Collapse,"5,5; 55,5; 55,35; 5,35","26,5; 34,5; 34,35; 26,35",wrong,"26,5; 34,5; 34,35; 26,35 Updated outline"
+Round-Corners-false-Collapse,"5,5; 55,5; 55,35; 5,35","26,5; 34,5; 34,35; 26,35",wrong,"26,5; 34,5; 34,35; 26,35 Updated outline"
+Contact-Corners-false-Collapse,"5,5; 55,5; 55,35; 5,35","26,5; 34,5; 34,35; 26,35",wrong,"26,5; 34,5; 34,35; 26,35 Updated outline"
+Axis-Corners-false-Collapse,"5,5; 55,5; 55,35; 5,35","26,5; 34,5; 34,35; 26,35",wrong,"26,5; 34,5; 34,35; 26,35 Updated outline"
+Rim-Corners-false-Collapse,"5,5; 55,5; 55,35; 5,35","26,5; 34,5; 34,35; 26,35",wrong,"26,5; 34,5; 34,35; 26,35 Updated outline"
+Fillet-Corners-false-Collapse,"5,5; 55,5; 55,35; 5,35","26,5; 34,5; 34,35; 26,35",wrong,"26,5; 34,5; 34,35; 26,35 Updated outline"
+Sides-PointU-false-Far,5,-25,ordinary,"-25 Point 5 at (-25, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-false-Far,5,-25,ordinary,"-25 Point 5 at (-25, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-false-Far,5,-25,ordinary,"-25 Point 5 at (-25, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-false-Far,5,-25,ordinary,"-25 Point 5 at (-25, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-false-Far,5,-25,ordinary,"-25 Point 5 at (-25, 5). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-false-Far,5,-25,ordinary,"-25 Point 5 at (-25, 5). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-false-Far,5,-25,ordinary,"-25 Point 5 at (-25, 5). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-false-Narrow,5,19,ordinary,"19 Point 5 at (19, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-false-Narrow,5,19,ordinary,"19 Point 5 at (19, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-false-Narrow,5,19,ordinary,"19 Point 5 at (19, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-false-Narrow,5,19,ordinary,"19 Point 5 at (19, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-false-Narrow,5,19,ordinary,"19 Point 5 at (19, 5). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-false-Narrow,5,19,ordinary,"19 Point 5 at (19, 5). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-false-Narrow,5,19,ordinary,"19 Point 5 at (19, 5). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-false-Onto,5,10,ordinary,"10 Point 5 at (10, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-false-Onto,5,10,ordinary,"10 Point 5 at (10, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-false-Onto,5,10,ordinary,"10 Point 5 at (10, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-false-Onto,5,10,ordinary,"10 Point 5 at (10, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-false-Onto,5,10,ordinary,"10 Point 5 at (10, 5). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-false-Onto,5,10,ordinary,"10 Point 5 at (10, 5). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-false-Onto,5,10,ordinary,"10 Point 5 at (10, 5). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-false-Grow,5,-3,ordinary,"-3 Point 5 at (-3, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointU-false-Grow,5,-3,ordinary,"-3 Point 5 at (-3, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointU-false-Grow,5,-3,ordinary,"-3 Point 5 at (-3, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-false-Grow,5,-3,ordinary,"-3 Point 5 at (-3, 5). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-false-Grow,5,-3,ordinary,"-3 Point 5 at (-3, 5). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointU-false-Grow,5,-3,ordinary,"-3 Point 5 at (-3, 5). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-false-Grow,5,-3,ordinary,"-3 Point 5 at (-3, 5). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointU-false-Collapse,5,47,wrong,"47 Point 5 at (47, 5). Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Angles-PointU-false-Collapse,5,47,bad receipt,"5 Point 5 U stays 5 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 4, Line 8. The drag could not reach a constrained position. Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Round-PointU-false-Collapse,5,47,bad receipt,"5 Point 5 U stays 5 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 4, Line 8. The drag could not reach a constrained position. Sketch 1 has 3 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointU-false-Collapse,5,47,wrong,"47 Point 5 at (47, 5). Sketch 1 has 3 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointU-false-Collapse,5,47,wrong,"47 Point 5 at (47, 5). Sketch 1 has 4 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Rim-PointU-false-Collapse,5,47,bad receipt,"5 Point 5 U stays 5 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 4, Line 8. The drag could not reach a constrained position. Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Fillet-PointU-false-Collapse,5,47,wrong,"47 Point 5 at (47, 5). Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre. Two outlines overlap: Extrude will refuse this sketch"
+Sides-PointV-false-Far,5,-25,ordinary,"-25 Point 5 at (5, -25). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-false-Far,5,-25,ordinary,"-25 Point 5 at (5, -25). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-false-Far,5,-25,ordinary,"-25 Point 5 at (5, -25). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-false-Far,5,-25,ordinary,"-25 Point 5 at (5, -25). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-false-Far,5,-25,ordinary,"-25 Point 5 at (5, -25). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-false-Far,5,-25,ordinary,"-25 Point 5 at (5, -25). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-false-Far,5,-25,ordinary,"-25 Point 5 at (5, -25). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-false-Narrow,5,13,ordinary,"13 Point 5 at (5, 13). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-false-Narrow,5,13,ordinary,"13 Point 5 at (5, 13). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-false-Narrow,5,13,ordinary,"13 Point 5 at (5, 13). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-false-Narrow,5,13,ordinary,"13 Point 5 at (5, 13). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-false-Narrow,5,13,ordinary,"13 Point 5 at (5, 13). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-false-Narrow,5,13,ordinary,"13 Point 5 at (5, 13). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-false-Narrow,5,13,ordinary,"13 Point 5 at (5, 13). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-false-Onto,5,10,ordinary,"10 Point 5 at (5, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-false-Onto,5,10,ordinary,"10 Point 5 at (5, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-false-Onto,5,10,ordinary,"10 Point 5 at (5, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-false-Onto,5,10,ordinary,"10 Point 5 at (5, 10). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-false-Onto,5,10,ordinary,"10 Point 5 at (5, 10). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-false-Onto,5,10,ordinary,"10 Point 5 at (5, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-false-Onto,5,10,ordinary,"10 Point 5 at (5, 10). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-false-Grow,5,-3,ordinary,"-3 Point 5 at (5, -3). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Angles-PointV-false-Grow,5,-3,ordinary,"-3 Point 5 at (5, -3). Sketch 1 has 4 degrees of freedom left. Point 1 can still move"
+Round-PointV-false-Grow,5,-3,ordinary,"-3 Point 5 at (5, -3). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-false-Grow,5,-3,ordinary,"-3 Point 5 at (5, -3). Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-false-Grow,5,-3,ordinary,"-3 Point 5 at (5, -3). Sketch 1 has 6 degrees of freedom left. Point 1 can still move"
+Rim-PointV-false-Grow,5,-3,ordinary,"-3 Point 5 at (5, -3). Sketch 1 has 3 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-false-Grow,5,-3,ordinary,"-3 Point 5 at (5, -3). Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
+Sides-PointV-false-Collapse,5,27,wrong,"27 Point 5 at (5, 27). Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Angles-PointV-false-Collapse,5,27,bad receipt,"5 Point 5 V stays 5 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 4, Line 8. The drag could not reach a constrained position. Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Round-PointV-false-Collapse,5,27,wrong,"27 Point 5 at (5, 27). Sketch 1 has 3 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Contact-PointV-false-Collapse,5,27,wrong,"27 Point 5 at (5, 27). Sketch 1 has 3 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Axis-PointV-false-Collapse,5,27,wrong,"27 Point 5 at (5, 27). Sketch 1 has 4 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch"
+Rim-PointV-false-Collapse,5,27,bad receipt,"5 Point 5 V stays 5 mm. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 4, Line 8. The drag could not reach a constrained position. Sketch 1 has 2 degrees of freedom left. Point 1 can still move"
+Fillet-PointV-false-Collapse,5,27,wrong,"27 Point 5 at (5, 27). Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre. Two outlines overlap: Extrude will refuse this sketch"

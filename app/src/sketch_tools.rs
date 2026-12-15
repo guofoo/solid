@@ -293,6 +293,11 @@ impl Drawing {
     pub fn in_progress(&self) -> bool {
         !self.corners.is_empty()
     }
+    /// The chain in hand, in words a test compares: its corners, segments and arc stage.
+    #[cfg(test)]
+    pub fn draft_for_tests(&self) -> String {
+        format!("{:?} {:?} {}", self.corners, self.segments.len(), self.arc_armed())
+    }
     /// Whether the next click places a point of the sketch (a corner, an end or a centre), and
     /// not an arc's middle, a circle's size, a slot's width or a pick.
     pub fn next_click_places_point(&self) -> bool {
