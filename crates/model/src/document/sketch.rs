@@ -84,6 +84,7 @@ enum SketchEdit<'a> {
     Relations(&'a [Constraint]),
     NewGeometry,
     HoldTrimmedPose,
+    Corners(OutlineId),
     RetypeCircle(CurveId,PointId),
     Size(CurveId, Vec<PointId>),
 }
@@ -242,6 +243,7 @@ impl Sketch {
                 }
                 return self.solve_with(false, |g|g.solve_edit(None,first[2])).map(|p| (p, vec![]));
             }
+            Some(SketchEdit::Corners(id)) => return self.solve_corners(id, first[2]),
             Some(SketchEdit::HoldTrimmedPose) => {
                 let held: Vec<_> = self.points.iter().map(|&(id, _)| id).collect();
                 return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, None)).map(|p| (p, held));

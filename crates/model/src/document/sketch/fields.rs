@@ -36,6 +36,8 @@ impl Document {
             placed.check_input_coordinates(old.as_ref())?;
             seed = placed;
             (&seed, Some(SketchEdit::Size(curve, points)))
+        } else if ordered && matches!(outline, Outline::Path { .. }) {
+            (outline, Some(SketchEdit::Corners(id)))
         } else {
             let circle = s.outlines.iter().find(|(key, _)| *key == id).and_then(|(_, edges)| {
                 let [curve] = edges[..] else { return None };
@@ -104,6 +106,37 @@ impl Document {
 }
 
 impl Sketch {
+    pub(super) fn solve_corners(&mut self, id: OutlineId, first: u64) -> Result<(Profile, Vec<PointId>), String> {
+        // Read the loop after retyping. A linked loop or a fillet's original
+        // corner must stay free. Shared centres only need one hold.
+        let (_, edges) = self.outlines.iter().find(|(key, _)| *key == id).ok_or("Missing outline.")?;
+        let mut vertices = BTreeSet::new();
+        let mut centers = BTreeSet::new();
+        for &edge in edges {
+            let curve = self.curve(edge).ok_or("Missing side.")?;
+            vertices.insert(curve.ends().ok_or("Expected a line or arc.")?.0);
+            centers.extend(curve.center());
+        }
+        let mut held: Vec<_> = vertices.iter().copied().collect();
+        let n = held.len();
+        held.extend(centers.difference(&vertices));
+        let solve = |s: &mut Sketch, points: &[PointId]| {
+            s.solve_with(false, |g| g.solve_edit_holding(first, points, None))
+        };
+        // A through-point rounded to field precision can reconstruct a
+        // slightly different centre. Let the permanent relations recover it
+        // with every vertex held. The full tuple still has to match.
+        if held.len() != n {
+            let mut trial = self.clone();
+            if let Ok(profile) = solve(&mut trial, &held) {
+                *self = trial;
+                return Ok((profile, held));
+            }
+        }
+        let profile = solve(self, &held[..n])?;
+        Ok((profile, held))
+    }
+
     /// The temporary hold takes its measure from the seeded line or circle.
     /// A fixed corner cannot be reseeded. Place the entire rectangle from
     /// that corner, even when its H/V relations have been removed. All other

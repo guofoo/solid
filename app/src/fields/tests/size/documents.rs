@@ -1,5 +1,5 @@
-//! Build the grid from drawing tools and real holds, including the named
-//! edges of the same 100 x 60 x 20 extrusion as in the window sessions.
+//! Isolate individual holds in the original 216 cases. See tools.rs for the
+//! drawing and copy commands, including both ends of whole-loop links.
 use super::*;
 use crate::part_sketch::Support;
 use solid_engine::{Engine, MeshEngine, Plane, ProjectedCurve};
@@ -37,6 +37,8 @@ impl Case {
         } else {
             self.seed(&mut doc, id, support.as_ref());
         }
+        // One side deliberately isolates the two spacing controls from
+        // closed-loop edits. It cannot exercise Corners on a copy.
         if self.row() {
             doc.create_sketch_pattern(
                 id,
@@ -114,6 +116,8 @@ impl Case {
         if self.circle() {
             doc.sketch_add_with(id, Outline::Circle { center: [x, y], radius: 10. }, &inferred).unwrap();
         } else {
+            // Only straight sides here so directions can be removed one by
+            // one. The tool grid also covers arc centres and fillet corners.
             if self.field == Corners {
                 let path = Outline::Path {
                     start: [x, y],
@@ -170,6 +174,8 @@ impl Case {
                 }
                 vec![Constraint::Equal(1, 2)]
             }
+            // One Symmetric pair about a fixed line. Sketch Mirror instead
+            // adds a second loop and links all its points (tools.rs).
             Mirror => {
                 let v = self.vertical();
                 if self.circle() {

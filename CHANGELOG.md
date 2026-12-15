@@ -70,17 +70,25 @@ just as dragging does. When the outline is no longer rectangular, the bar
 gives the point’s new position and says Width and Height are gone from
 Properties. Select a side to edit Corners. Undo restores the rectangle.
 
+**Editing Corners moves linked outlines together** (`slotcorners1`, decision N-364)
+
+Select a side of a sketch copy made with Offset, Sketch Mirror, Row or
+Ring and edit Corners. The original follows the copy, and editing the
+original moves the copies too. For example, lengthen a 40 mm side to
+60 mm in the second row. Both sides become 60 mm long and the spacing
+stays at 45 mm. On a rectangle with a 5 mm Sketch Fillet, the hidden
+corner moves with the sides and the radius stays at 5 mm.
+
+The whole list of Corners has to fit. On a slot with a driving radius
+of 6 mm, typing corners 16 mm apart cannot widen it. The bar gives the
+unchanged corners and lists the radius. Undo restores a successful edit
+in one step, including the linked geometry.
+
 **Still open**
 
 - “Related constraints” can omit the constraint that prevents the edit
   and name one that does not. The bar lists Horizontal and Vertical ties
   only when it has no other constraint to name.
-- Typing Corners on an outline that has copies (Offset, Mirror, Row or
-  Ring), on the outline those copies were made from, or on one with a
-  Sketch Fillet is refused where a dimension placed by hand reaches the
-  same shape. The bar says the sketch cannot take that shape and nothing
-  changes. (A slot on its own takes typed Corners. A line here said it
-  did not: that came from a fault in the review's script, decision N-364.)
 - When a sketch outline follows a part edge, a refusal gives the shape
   drawn on screen while Properties shows the stored points. The bar can
   say a corner stays at 115 mm while Properties reads 100 mm.
