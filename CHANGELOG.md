@@ -158,10 +158,13 @@ two flat end faces are its section caps, as before.
   "at Point 201" (before: copy 2, copy 3 and copy 202). Where the program has no number
   for a copy that the window shows, it says none. What kind of repeat a feature is is read
   in one place, for the words, the committed body and the preview alike.
-- A sketch's free point is called by the same name in every sentence: "Deleted Point 4" and
-  "Point 4 of Sketch 1 is not over the part" now give the point's number in Edit Sketch.
-  Before, they counted the free points still there, so after one was deleted the same point
-  was "Point 3" in these sentences and "Point 4" in Edit Sketch.
+- A sketch's free point is called by the same name in every sentence: the Delete message
+  and a Hole's refusal ("Point 9 of Sketch 1 is not over the part") now give the number
+  Edit Sketch gives the point. Before, they counted the free points still there, so the
+  same point had two numbers: in the v0.31 demo, the fifth point on the plate's top is
+  "Point 13 at (0, 0)" in Properties and was "Deleted Point 5" when deleted; it is now
+  "Deleted Point 13". On a sketch whose lines were taken from the face's edges, the first
+  point added is Point 9 in both.
 - A pick on a bore saved by the build before this one keeps "copy 5 of Hole 1" in the words
   saved with it; the file opens with nothing said, the selection and Properties say "Hole 1
   at Point 4", and a Save writes the stored words again as they were until the edge is
