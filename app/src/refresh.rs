@@ -1105,8 +1105,8 @@ impl App {
         if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
         // A receipt that said the run is said again without it once the build has not made it,
         // as a receipt is made again when a count arrives after it.
-        if let Some((revision, receipt)) = self.s.unsaid_run() {
-            if self.edit_status.as_ref().is_some_and(|e| e.revision == revision && e.answer.starts_with(&format!("{}. ", receipt.split(". ").next().unwrap_or_default()))) {
+        if let Some((id, revision, receipt)) = self.s.unsaid_run() {
+            if self.edit_status.as_ref().is_some_and(|e| e.revision == revision && e.holds.own == Some(id) && e.answer.starts_with("Created ")) {
                 self.replace_receipt(cx, receipt);
             }
         }

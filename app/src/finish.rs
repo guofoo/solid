@@ -424,17 +424,20 @@ impl State {
     /// The receipt of a finish made at once said how far it runs on: once the build has
     /// answered with a body that is approximate, or the finish failed, the receipt is said
     /// again without the run, and with why it is not known (N-340). Kept until the answer.
-    pub(crate) fn unsaid_run(&mut self) -> Option<(u64, String)> {
+    pub(crate) fn unsaid_run(&mut self) -> Option<(ItemId, u64, String)> {
         let (id, revision) = self.said_run?;
         let edges = self.doc.finish_edges(id).filter(|_| self.doc.revision() == revision);
         let Some(edges) = edges else { self.said_run = None; return None };
         let answer = self.finish_answer(id);
         if answer == solid_model::FinishAnswer::Waiting { return None; }
         self.said_run = None;
-        if matches!(answer, solid_model::FinishAnswer::Ran(_)) { return None; }
-        let line = edges.stored_words(None, answer);
-        let why = line.split_once(". How far ").map(|(_, why)| format!("How far {why}"))?;
-        Some((revision, format!("Created {}. {why}", edges.name)))
+        let why = match answer {
+            solid_model::FinishAnswer::Approximate => "on an approximate body",
+            solid_model::FinishAnswer::Failed => "while the feature fails",
+            solid_model::FinishAnswer::Waiting | solid_model::FinishAnswer::Ran(_) => return None,
+        };
+        let picks = if edges.points.len() == 1 { "pick" } else { "picks" };
+        Some((id, revision, format!("Created {}. The run round the edges tangent to the {picks} is not known {why}", edges.name)))
     }
 
     pub(super) fn repick_job(&mut self) -> Result<Job,String> {
@@ -683,7 +686,9 @@ impl State {
         let created = match pending.reach.filter(solid_model::FinishReach::runs_on) {
             Some(reach) => {
                 self.said_run = Some((id, self.doc.revision()));
-                format!("Created {name}. {}", reach.words(&name, reach.picked))
+                let picks = if reach.picked == 1 { "pick" } else { "picks" };
+                format!("Created {name}, which runs on round the edges tangent to the {picks}: {} edges, {} mm in all",
+                    reach.edges, show_number(reach.length))
             }
             None => format!("Created {name}"),
         };
