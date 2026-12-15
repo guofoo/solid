@@ -1,0 +1,18 @@
+D-badplaneoff-760-None opened Opened case.solid. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+D-badplaneoff-760-None row0 Selected Plane 1. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+D-badplaneoff-760-None fit0 Fit to view. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+Both760 Linear Pattern 1 Linear Pattern 1 Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree
+Both760 Union 1 Union 1 Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it
+D-badplaneoff-1320-None opened Opened case.solid. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+D-badplaneoff-1320-None row0 Selected Plane 1. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face. Press Use Pick, then click the new flat face
+D-badplaneoff-1320-None fit0 Fit to view. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+Both1320 Linear Pattern 1 Linear Pattern 1 Selected Linear Pattern 1. 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+Both1320 Union 1 Union 1 Selected Union 1. The bodies do not touch. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+Reopened264 Opened case.solid. Hole 1 failed. Hole 1: Point 1 of Sketch 6 is not over the part: its axis misses it. Showing Box 1
+Reopened264 Selected Hole 1. Hole 1: Point 1 of Sketch 6 is not over the part: its axis misses it. Press Use Pick, then click the new flat face
+Reopened269 Opened case.solid. Hole 1 failed. Hole 1: Point 1 of Sketch 6 is not over the part: its axis misses it. Showing Box 1
+Reopened269 Selected Hole 1. Hole 1: Point 1 of Sketch 6 is not over the part: its axis misses it. Press Use Pick, then click the new flat face
+RetryFillet 0 {'feature_pick_value': '0'} Radius must be positive. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+RetryFillet 4 {'name': 'Fillet 2', 'param0': '4', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'} Created Fillet 2
+RetryChamfer 0 {'feature_pick_value': '0'} Size must be positive. Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.
+RetryChamfer 4 {'name': 'Chamfer 1', 'param0': '4', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'} Created Chamfer 1

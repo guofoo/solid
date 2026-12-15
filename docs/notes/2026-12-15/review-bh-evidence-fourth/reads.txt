@@ -1,0 +1,189 @@
+actions.rs:66 apply_action_batch: let commit = if fields_done { FieldCommit::Nothing } else { self.commit_fields(cx, Some(actions)) };
+actions.rs:344 viewport_actions: let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+actions.rs:381 viewport_actions: if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
+actions.rs:600 property_actions: if clicked(&self.ui,cx,ids!(hole_points)) && self.commit_fields(cx, None) != FieldCommit::Refused {
+actions.rs:656 file_dialog_actions: && self.commit_reply_field(cx) == Some(false);
+close_prompt.rs:35 request_window_close: && self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return false; }
+commands/picking.rs:218 begin_feature_pick_with_note: self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
+commands/picking.rs:219 begin_feature_pick_with_note: self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
+commands/picking.rs:442 sync_feature_pick: let input = self.ui.text_input(cx, ids!(feature_pick_value));
+commands/picking.rs:451 feature_pick_actions: let value = self.ui.text_input(cx, ids!(feature_pick_value));
+commands/picking.rs:452 feature_pick_actions: let count = self.ui.text_input(cx, ids!(feature_pick_count));
+commands/picking.rs:456 feature_pick_actions: if value.returned(actions).is_some() {
+commands/picking.rs:464 feature_pick_actions: if self.ui.button(cx, ids!(feature_pick_apply)).clicked(actions) || count.returned(actions).is_some() {
+commands/picking.rs:518 apply_feature_pick_with_axis: let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
+commands/picking.rs:519 apply_feature_pick_with_axis: let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
+commands.rs:55 commit_fields: return self.hold_field_exits(cx, actions);
+commands.rs:65 commit_fields: let input = self.ui.text_input(cx, &[key]);
+commands.rs:68 commit_fields: FieldExit::Escape
+commands.rs:69 commit_fields: } else if let Some((text, _)) = input.returned(actions) {
+commands.rs:70 commit_fields: FieldExit::Return(text)
+commands.rs:71 commit_fields: } else if input.key_focus_lost(actions) {
+commands.rs:72 commit_fields: FieldExit::Blur(input.text())
+commands.rs:76 commit_fields: } else if input.text() != *shown {
+commands.rs:79 commit_fields: FieldExit::Blur(input.text())
+commands.rs:86 commit_fields: let typed = matches!(&exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown);
+commands.rs:89 commit_fields: cancel_dimension |= matches!(exit, FieldExit::Escape)
+commands.rs:94 commit_fields: if self.start_field_edit(cx, key, id, field, shown, &exit) {
+commands.rs:97 commit_fields: if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
+commands.rs:181 dispatch_command: self.save_in_hand(cx);
+commands.rs:320 execute_command: if self.commit_fields(cx, None) == FieldCommit::Refused { return true; }
+deferred_input.rs:18 : Field(ItemId, LiveId, Field, FieldExit),
+deferred_input.rs:348 defer_hole_coordinate: shown: &str, exit: &FieldExit) -> bool
+deferred_input.rs:350 defer_hole_coordinate: let (FieldExit::Return(text) | FieldExit::Blur(text)) = exit else { return false };
+deferred_input.rs:498 apply_deferred_input: let input = self.ui.text_input(cx, &[key]);
+deferred_input.rs:565 apply_deferred_input: self.apply_deferred_field(cx, owner, key, field, exit)
+deferred_input.rs:640 hold_window_event: let input = self.ui.text_input(cx, &[*key]);
+deferred_input.rs:655 hold_window_event: if *end as usize == input.text().len() {
+deferred_input.rs:765 hold_field_exits: pub(super) fn hold_field_exits(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> commands::FieldCommit {
+deferred_input.rs:772 hold_field_exits: let input = self.ui.text_input(cx, &[key]);
+deferred_input.rs:775 hold_field_exits: FieldExit::Escape
+deferred_input.rs:776 hold_field_exits: } else if let Some((text, _)) = input.returned(actions) {
+deferred_input.rs:777 hold_field_exits: FieldExit::Return(text)
+deferred_input.rs:778 hold_field_exits: } else if input.key_focus_lost(actions) {
+deferred_input.rs:779 hold_field_exits: FieldExit::Blur(input.text())
+deferred_input.rs:784 hold_field_exits: FieldExit::Blur(input.text())
+deferred_input.rs:786 hold_field_exits: if matches!(&exit, FieldExit::Blur(text) if *text == shown ||
+deferred_input.rs:798 hold_field_exits: self.end_panel_input(cx, key, &exit);
+deferred_input.rs:804 apply_deferred_field: fn apply_deferred_field(
+deferred_input.rs:810 apply_deferred_field: exit: FieldExit,
+deferred_input.rs:820 apply_deferred_field: if self.replaying_drawing() && matches!(exit, FieldExit::Escape) { return; }
+deferred_input.rs:832 apply_deferred_field: let cancel_dimension = matches!((&exit, field), (FieldExit::Escape, Field::Dimension(_)));
+deferred_input.rs:836 apply_deferred_field: if self.start_field_edit(cx, key, owner, field, &shown, &exit) {
+deferred_input.rs:839 apply_deferred_field: if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {
+deferred_input.rs:906 defer_action_batch: if !fields_done && self.hold_field_exits(cx, Some(actions)) == commands::FieldCommit::Refused {
+dimension_edit.rs:100 start_dimension_edit: pub(super) fn start_dimension_edit(
+dimension_edit.rs:106 start_dimension_edit: exit: &FieldExit,
+dimension_edit.rs:117 start_dimension_edit: let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
+dimension_edit.rs:133 start_dimension_edit: doc.edit_on_part(id, Some(&pose), |doc| Ok(apply_field(doc, id, field, &text)))
+dimension_edit.rs:136 start_dimension_edit: apply_field(doc, id, field, &text)
+dimensions/tool.rs:287 focus_dimension_value: let input = self.ui.text_input(cx, ids!(param0));
+disk/recovery.rs:47 write_document: if !matches!(request, SaveRequest::InHand(_)) && self.commit_reply_field(cx) == Some(false) {
+disk/recovery.rs:150 handle_save_choices: let field = self.ui.text_input(cx, ids!(conflict_name));
+disk/recovery.rs:156 handle_save_choices: || self.ui.text_input(cx, ids!(conflict_name)).returned(actions).is_some()) {
+disk/recovery.rs:157 handle_save_choices: let name = self.ui.text_input(cx, ids!(conflict_name)).text();
+edge_edit.rs:432 edges_line: format!("{}: {}; Return keeps it as it is now. {line}", edges.name, words.text())
+edit_gate.rs:237 key_input: let typed = e.drawing.reads_field() && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty();
+edit_gate.rs:259 field_in_hand: .find(|(key, field, shown)| Input::Field(*field).edits(e) && self.ui.text_input(cx, &[*key]).text() != *shown)
+edit_gate.rs:269 refuse_field_entry: let input = self.ui.text_input(cx, &[key]);
+edit_gate.rs:271 refuse_field_entry: let exit = input.returned(actions).is_some() || input.key_focus_lost(actions);
+edit_gate.rs:282 refuse_field: self.ui.text_input(cx, &[key]).set_key_focus(cx);
+edit_gate.rs:301 refuse_typed_exit: pub(crate) fn refuse_typed_exit(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field, exit: &fields::FieldExit, shown: &str) -> bool {
+edit_gate.rs:302 refuse_typed_exit: let (fields::FieldExit::Return(text) | fields::FieldExit::Blur(text)) = exit else { return false };
+edit_gate.rs:304 refuse_typed_exit: self.ui.text_input(cx, &[key]).set_text(cx, text);
+extrusion_ends/pick.rs:13 start_end_pick: pub(crate) fn start_end_pick(&mut self, cx: &mut Cx, key: LiveId, owner: ItemId, shown: &str, exit: &FieldExit) -> bool {
+extrusion_ends/pick.rs:15 start_end_pick: FieldExit::Return(text) => text,
+extrusion_ends/pick.rs:16 start_end_pick: FieldExit::Blur(text) if text != shown => text,
+extrusion_ends/pick.rs:20 start_end_pick: self.end_panel_input(cx, key, exit);
+feature_dimensions.rs:180 pick_driving_dimension: let field = self.ui.text_input(cx, ids!(driving_value));
+field_choices.rs:139 open_field_choice: if self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return; }
+field_choices.rs:175 choose_field_value: let exit = FieldExit::Return(value);
+field_choices.rs:176 choose_field_value: if self.start_field_edit(cx, key, id, field, &shown, &exit) { return; }
+field_choices.rs:177 choose_field_value: if let Some(message) = exit.finish_displayed(&mut self.s, id, field, &shown) {
+field_choices.rs:185 open_section_planes: let shown = self.ui.text_input(cx, ids!(section_plane)).text();
+field_choices.rs:200 open_copy_directions: let shown = self.ui.text_input(cx, ids!(copy_direction)).text();
+field_choices.rs:208 choose_copy_direction: self.ui.text_input(cx, ids!(copy_direction)).set_text(cx, text);
+fields.rs:156 apply_field: pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
+fields.rs:157 apply_field: if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
+fields.rs:160 apply_field: return apply_field(doc, tool, field, text);
+fields.rs:345 apply_field: pub(crate) enum FieldExit {
+fields.rs:351 apply_field: impl FieldExit {
+fields.rs:356 finish_displayed: pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+fields.rs:496 commit_field: (text != shown).then(|| apply_field(doc, id, field, text))
+file_commands.rs:51 allow_close: && self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused {
+file_commands.rs:167 save_in_hand: pub(crate) fn save_in_hand(&mut self, cx: &mut Cx) {
+file_commands.rs:169 save_in_hand: let entry = self.enter_save_field(cx);
+file_commands.rs:195 read_document: let text = version.text()?;
+finish/reach_table.rs:188 note: fn note(&self) -> String { self.app.ui.label(&self.cx, ids!(selection_note)).text() }
+finish/reach_table.rs:189 status: fn status(&self) -> String { self.app.ui.label(&self.cx, ids!(status)).text() }
+finish/reach_table.rs:193 row_line: self.app.ui.widget(&self.cx, ids!(edges_said)).visible().then(|| line.text())
+finish/reach_table.rs:197 size: self.app.ui.text_input(&self.cx, ids!(feature_pick_value)).set_text(&mut self.cx, size);
+history/failed_marks.rs:73 again: assert!(app.s.edge_edit.is_some(), "{way:?}: Edit Edges did not open: {}", app.ui.label(cx, ids!(status)).text());
+history/failed_marks.rs:120 check: let status = app.ui.label(cx, ids!(status)).text();
+import.rs:41 cli_document: let text = file.text()?;
+inspect_view.rs:324 enter_save_section: let text = self.ui.text_input(cx, path).text();
+inspect_view.rs:327 enter_save_section: self.end_panel_input(cx, path[0], &FieldExit::Blur(text.clone()));
+inspect_view.rs:356 section_actions: let input = self.ui.text_input(cx, path);
+inspect_view.rs:358 section_actions: FieldExit::Escape
+inspect_view.rs:359 section_actions: } else if let Some((text, _)) = input.returned(actions) {
+inspect_view.rs:360 section_actions: FieldExit::Return(text)
+inspect_view.rs:361 section_actions: } else if input.key_focus_lost(actions) {
+inspect_view.rs:362 section_actions: FieldExit::Blur(input.text())
+inspect_view.rs:366 section_actions: self.end_panel_input(cx, path[0], &exit);
+inspect_view.rs:370 section_actions: if let FieldExit::Return(text) | FieldExit::Blur(text) = exit {
+main.rs:95 install: use fields::{show_number, show_within, Field, FieldExit, EditStatus};
+main.rs:426 dismiss_dimension_inspector: if self.commit_fields(cx, None) == commands::FieldCommit::Refused { return; }
+panel_text.rs:147 is_draft: .is_some_and(|(old, baseline)| *old == binding && input.text() != *baseline)
+panel_text.rs:176 publish_panel_text: let input = self.ui.text_input(cx, path);
+panel_text.rs:188 publish_panel_text: if input.text() != value {
+panel_text.rs:203 has_focused_property_draft: let input = self.ui.text_input(cx, &[*key]);
+panel_text.rs:211 end_panel_input: pub(crate) fn end_panel_input(&mut self, cx: &Cx, key: LiveId, exit: &FieldExit) {
+panel_text.rs:213 end_panel_input: let current = self.ui.text_input(cx, &[key]).text();
+panel_text.rs:215 end_panel_input: FieldExit::Escape => *baseline = current,
+panel_text.rs:216 end_panel_input: FieldExit::Return(text) | FieldExit::Blur(text) if current == *text => {
+panel_text.rs:224 start_field_edit: pub(crate) fn start_field_edit(
+panel_text.rs:227 start_field_edit: shown: &str, exit: &FieldExit,
+panel_text.rs:229 start_field_edit: if matches!(exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown) { self.end_visit(cx); }
+panel_text.rs:230 start_field_edit: self.enter_field(cx, key, owner, field, shown, exit)
+panel_text.rs:234 enter_field: pub(crate) fn enter_field(
+panel_text.rs:236 enter_field: shown: &str, exit: &FieldExit,
+panel_text.rs:238 enter_field: if field == Field::ExtrusionEnd && self.start_end_pick(cx, key, owner, shown, exit)
+panel_text.rs:241 enter_field: self.end_panel_input(cx, key, exit);
+panel_text.rs:242 enter_field: self.start_dimension_edit(cx, owner, field, shown, exit)
+patterns.rs:751 unheld_notice: Kind::Fillet { .. } | Kind::Chamfer { .. } => format!("{}. Open Edges and press Return to keep it as it is now", words.text()),
+patterns.rs:758 unheld_notice: _ => words.text(),
+refresh.rs:332 refit_bar: let words = hint.visible().then(|| hint.text());
+refresh.rs:344 refit_bar: if label.text() != fit.status { label.set_text(cx, &fit.status); }
+refresh.rs:357 refit_bar: if readout.text() != fit.readout { readout.set_text(cx, &fit.readout); }
+refresh.rs:974 refresh_selection_panels: let held = if !ready && self.s.panel_text.is_draft(cx, field[0], binding, &self.ui.text_input(cx, field)) {
+replies.rs:49 commit_reply_field: pub(crate) fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
+replies.rs:57 commit_reply_field: let _waits = self.hold_field_exits(cx, None);
+replies.rs:63 commit_reply_field: let text = self.ui.text_input(cx, &[key]).text();
+replies.rs:65 commit_reply_field: let exit = FieldExit::Blur(text);
+replies.rs:66 commit_reply_field: if self.start_field_edit(cx, key, id, field, shown, &exit) { return Some(false); }
+replies.rs:67 commit_reply_field: if let Some(message) = exit.finish_displayed(&mut self.s, id, field, shown) {
+replies.rs:83 ready_for_reply: match self.commit_reply_field(cx) {
+save_hand.rs:67 enter_save_field: pub(crate) fn enter_save_field(&mut self, cx: &mut Cx) -> Entry {
+save_hand.rs:73 enter_save_field: let text = self.ui.text_input(cx, &[key]).text();
+save_hand.rs:78 enter_save_field: let exit = FieldExit::Blur(text);
+save_hand.rs:79 enter_save_field: if self.enter_field(cx, key, id, field, &shown, &exit) {
+save_hand.rs:88 enter_save_field: let message = exit.finish_displayed(&mut self.s, id, field, &shown);
+save_hand.rs:245 sketch_omission: return Some(self.ui.label(cx, ids!(copy_heading)).text());
+save_hand.rs:252 sketch_omission: if e.picked.is_empty() && self.ui.text_input(cx, ids!(sketch_size)).text().is_empty() {
+save_hand.rs:277 remember_form: let text = self.ui.text_input(cx, &[key]).text();
+save_hand.rs:287 form_changed: .any(|(&key, (initial, _))| self.ui.text_input(cx, &[key]).text() != *initial)
+save_hand.rs:297 enter_form: let input = self.ui.text_input(cx, &[key]);
+save_hand.rs:298 enter_form: let text = input.text();
+sketch_copies/panel.rs:42 sync_pattern_fields: let size = self.ui.text_input(cx, ids!(sketch_size));
+sketch_copies/panel.rs:43 sync_pattern_fields: let show_size = pattern.is_none() || !size.text().trim().is_empty();
+sketch_copies/panel.rs:103 open_sketch_copy: let size = self.ui.text_input(cx, ids!(sketch_size)).text();
+sketch_copies/panel.rs:124 second_direction: let step = self.ui.text_input(cx, ids!(copy_second_spacing)).text();
+sketch_copies/panel.rs:128 second_direction: let count_text = self.ui.text_input(cx, ids!(copy_second_count)).text();
+sketch_copies/panel.rs:139 apply_pattern_fields: let count_text = self.ui.text_input(cx, ids!(copy_count)).text();
+sketch_copies/panel.rs:150 apply_pattern_fields: Some((self.ui.text_input(cx, ids!(copy_spacing)).text(),
+sketch_copies/panel.rs:151 apply_pattern_fields: self.ui.text_input(cx, ids!(copy_direction)).text(), second, second_spacing))
+sketch_copies/panel.rs:218 cancel_sketch_pattern: self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+sketch_copies/panel.rs:248 sketch_pattern_actions: || fields.iter().any(|id| self.ui.text_input(cx, id).escaped(actions)) {
+sketch_copies/panel.rs:253 sketch_pattern_actions: || fields.last().is_some_and(|last| self.ui.text_input(cx, last).returned(actions).is_some());
+sketch_copies/panel.rs:262 sketch_pattern_actions: if self.ui.text_input(cx, field).returned(actions).is_none() { continue; }
+sketch_copies/panel.rs:264 sketch_pattern_actions: let input = self.ui.text_input(cx, next);
+sketch_ui/picking/click_table.rs:103 status: app.ui.label(cx, ids!(status)).text()
+sketch_ui/picking.rs:243 complete_sketch_pick: && self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty();
+sketch_ui/picking.rs:248 complete_sketch_pick: self.ui.text_input(cx, ids!(sketch_size)).set_key_focus(cx);
+sketch_ui/picking.rs:274 apply_sketch_picks: let size = self.ui.text_input(cx, ids!(sketch_size)).text();
+sketch_ui/picking.rs:333 apply_sketch_picks: self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+sketch_ui/picking.rs:347 cancel_sketch_picks: self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+sketch_ui.rs:75 sync_sketch_tools: let input = self.ui.text_input(cx, ids!(sketch_size));
+sketch_ui.rs:195 sketch_command: SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
+sketch_ui.rs:230 sketch_command: self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+sketch_ui.rs:444 drawing_cue: let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+sketch_ui.rs:780 sketch_key: let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+sketch_ui.rs:792 sketch_key: self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+sketch_ui.rs:836 size_returned: self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+sketch_ui.rs:851 start_line_entry: let input = self.ui.text_input(cx, ids!(sketch_size));
+sketch_ui.rs:864 size_action: if self.ui.text_input(cx, ids!(sketch_size)).returned(actions).is_some() {
+sketch_ui.rs:872 size_action: let input = self.ui.text_input(cx, ids!(sketch_size));
+sketch_ui.rs:874 size_action: if input.returned(actions).is_some() && self.apply_sketch_picks(cx) { return; }
+sketch_ui.rs:876 size_action: if let Some((text, modifiers)) = input.returned(actions) {
+tree_menu.rs:418 take_menu_choice: let field = self.ui.text_input(cx, ids!(name));
+working_files.rs:508 working_timer: if label.text() != text {
