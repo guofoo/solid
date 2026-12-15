@@ -4,6 +4,7 @@ use super::*;
 use crate::sketch_copies::CopyTool;
 use crate::sketch_tools::{Effect, SketchTool};
 use solid_engine::Plane;
+mod poses;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Shape {
