@@ -95,3 +95,15 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   values are read from the window (N-364).
 - **Running (five):** review BH of `editwait1` (Codex); `toolwrap1`, review BL of
   `barfit4`, `loftnames1` round 6, review BK of `slotcorners1` (Opus).
+
+## State at 06:47 by the clock: `barfit4` merged (N-369); `toolwrap1` back for one law more (N-370); `finishsay1` being measured
+
+- `review-bl-barfit4.md`, `review-bl-evidence/`: clean by N-101; the app's whole crate
+  with `rectsize1` in, 1,379 passed. Merged as `a669e4ed`.
+- `toolwrap1-handback-opus.md`, `toolwrap1-evidence/`: every button whole from 240
+  points; `toolwrap1-round2-message.md`: the rows must not change with the tool in hand
+  (the view moved 34 points when Circle was chosen), and the four demos go back to
+  `main`'s text.
+- `finishsay1-stage1-message.md`: a measurement by `barfit4`'s Codex engineer.
+- **Running (five):** review BH of `editwait1`, `finishsay1` stage 1 (Codex);
+  `loftnames1` round 6, review BK of `slotcorners1`, `toolwrap1` round 2 (Opus).
