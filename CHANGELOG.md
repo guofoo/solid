@@ -51,6 +51,39 @@ afterwards that makes the feature fail gets the failure's own words on the bar
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
 
+**Typing a size in a sketch keeps its constraints** (`rectsize1`, decisions N-352, N-358)
+
+On a 40 × 20 mm rectangle drawn from the origin, type 60 in Width. The
+free side moves to 60 on the first Return. The bar says the centre moved
+to (30, 10) mm and names the origin coincidence. With a fixed point on
+the rim of a 20 mm circle, typing Diameter 30 can move the centre 5 mm
+to keep the rim on that point. Undo restores the whole edit in one step.
+
+A Centre edit moves the outline without resizing it. On that original
+rectangle, typing Centre u 60 leaves the corner at the origin and all
+dimensions in place. The bar says “Centre u stays 20 mm” and lists the
+constraints. A point coordinate or a list of Corners that cannot be
+reached also leaves the sketch unchanged.
+
+If you remove a rectangle’s ties, typing a corner coordinate can move it
+just as dragging does. When the outline is no longer rectangular, the bar
+gives the point’s new position and says Width and Height are gone from
+Properties. Select a side to edit Corners. Undo restores the rectangle.
+
+**Still open**
+
+- “Related constraints” can omit the constraint that prevents the edit
+  and name one that does not. The bar lists Horizontal and Vertical ties
+  only when it has no other constraint to name.
+- For a slot drawn with the Slot tool, Corners refuses every typed change.
+  To lengthen the slot, place a Distance between its arc centres. Setting
+  that Distance to 60 mm can give the same shape that Corners refused.
+- When a sketch outline follows a part edge, a refusal gives the shape
+  drawn on screen while Properties shows the stored points. The bar can
+  say a corner stays at 115 mm while Properties reads 100 mm.
+- Equal partners and sizes edited through an existing dimension can
+  still move linked geometry without naming every move.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new

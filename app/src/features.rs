@@ -582,11 +582,24 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
     let Some(old) = doc.sketch_outline(id, key) else {
         return "Outline no longer exists".into();
     };
+    let previous = sketch_ui::outline_fields(&old);
+    let Some((label, value)) = previous.get(index) else {
+        return "The outline has changed. Pick it again.".into();
+    };
+    let refused = |doc: &Document, reason: &str| {
+        let stays = if matches!(old, Outline::Path { .. }) {
+            format!("Corners stay at {value}")
+        } else {
+            format!("{label} stays {value} mm")
+        };
+        let holds = sketch(doc, id).unwrap().field_holds(Some(key), None);
+        fields::stays(&stays, &holds, reason)
+    };
     let mut outline = old.clone();
     if matches!(outline, Outline::Path { .. }) {
         outline = match sketch_tools::parse_path(text) {
             Ok(path) => path,
-            Err(reason) => return reason,
+            Err(reason) => return refused(doc, &reason),
         };
     } else {
         let v = match read_value(text, Quantity::Length) {
@@ -600,16 +613,33 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
             _ => return "Unknown outline field".into(),
         }
         if let Err(error) = outline.validate() {
-            return error.message;
+            return refused(doc, &error.message);
         }
     }
     if outline == old {
         return "Outline unchanged".into();
     }
-    match doc.try_sketch_set(id, key, outline) {
+    let wanted = sketch_ui::outline_fields(&outline);
+    // A Centre edit is a translation. Compare both coordinates and both
+    // extents. Corners is one field containing the whole ordered path.
+    let edit = doc.sketch_outline_field(id, key, &outline, |actual| {
+        let fields = sketch_ui::outline_fields(actual);
+        if index < 2 { fields == wanted } else { fields.get(index) == wanted.get(index) }
+    });
+    match edit {
+        Ok(true) if index >= 2 => {
+            let actual = sketch_ui::outline_fields(&doc.sketch_outline(id, key).unwrap());
+            if actual[..2] == wanted[..2] {
+                return "Updated outline".into();
+            }
+            let holds = sketch(doc, id).unwrap().field_holds(Some(key), None);
+            let (label, value) = &actual[index];
+            let why = if holds.is_empty() { "The sketch relations required the move".into() }
+                else { format!("Held by {holds}") };
+            format!("{label} {value} mm. The centre moved to ({}, {}) mm. {why}.", actual[0].1, actual[1].1)
+        }
         Ok(true) => "Updated outline".into(),
-        Ok(false) => "The constraints kept the outline at its current values".into(),
-        Err(reason) => outline_error(reason),
+        result => refused(doc, &result.err().map(outline_error).unwrap_or_default()),
     }
 }
 
@@ -961,7 +991,7 @@ mod tests {
         doc.revolve(sketch_id, 360.).unwrap();
         // Centre u 0 puts the rectangle across the axis (seen on the window).
         let message = edit_outline(&mut doc, sketch_id, key, 0, "0");
-        assert_eq!(message, REVOLVE_SIDE);
+        assert!(message.contains(REVOLVE_SIDE) && message.contains("Centre u stays 10 mm"), "{message}");
         assert!(!message.contains("u side"), "{message}");
     }
 
