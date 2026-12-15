@@ -393,9 +393,9 @@ fn every_toolbar_button_is_whole_on_the_window_from_the_least_width() {
     for (width, state) in &least { eprintln!("[least] {width} {state:?}"); }
     let (most, stack) = least.iter().max().copied().unwrap();
     eprintln!("toolbar cells {cells}, failed {failed}; the most demanding stack needs {most}: {stack:?}");
+    assert_eq!(failed, 0, "{failed} of {cells} cells");
     assert_eq!(cells, states().len() * widths().count());
     assert_eq!(cells, 18 * 151, "the table's size: 18 stacks by 151 widths (every whole width from 300 to 400, every 20 to 1400)");
-    assert_eq!(failed, 0, "{failed} of {cells} cells");
     assert!(most <= LEAST && LEAST - most < 10, "the least width is {LEAST}; the most demanding stack needs {most}: {stack:?}");
 }
 
