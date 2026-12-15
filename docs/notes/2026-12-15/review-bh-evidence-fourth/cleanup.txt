@@ -1,0 +1,11 @@
+Tue Dec 15 09:03:05 PST 2026
+main-live.out script exceptions 3
+main-nonpress.out script exceptions 3
+timing.out script exceptions 1
+main-widths.out script exceptions 2
+checked-widths.out script exceptions 2
+proof-label.out script exceptions 3
+main-quick.out script exceptions 5
+UI windows 366 successful quit checks 366 missing Counter() extra Counter()
+pgrep -fl review and trial commands still running []
+remote quit and pgrep immediate checks cover all our windows True

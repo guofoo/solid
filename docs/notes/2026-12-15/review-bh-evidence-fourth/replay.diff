@@ -1,0 +1,12 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -826,9 +826,6 @@
+         };
+         // N-366: replayed while the gate is closed, a typed exit is refused and goes back into
+         // its field.
+-        if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+-            return;
+-        }
+         let cancel_dimension = matches!((&exit, field), (FieldExit::Escape, Field::Dimension(_)));
+         if exit.focuses_view() {
+             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
