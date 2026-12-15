@@ -1,0 +1,18 @@
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -126,14 +126,7 @@ impl Sketch {
+         // A through-point rounded to field precision can reconstruct a
+         // slightly different centre. Let the permanent relations recover it
+         // with every vertex held. The full tuple still has to match.
+-        if held.len() != n {
+-            let mut trial = self.clone();
+-            if let Ok(profile) = solve(&mut trial, &held) {
+-                *self = trial;
+-                return Ok((profile, held));
+-            }
+-        }
+-        let profile = solve(self, &held[..n])?;
++        let profile = { let _ = n; solve(self, &held)? };
+         Ok((profile, held))
+     }
+ 

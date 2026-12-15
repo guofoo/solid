@@ -89,6 +89,14 @@ impl Selection {
     pub(crate) fn subpart_owners(&self) -> &HashSet<ItemId> { &self.part_owners }
 }
 
+/// A pick's row can be followed by a tool prompt. Only the notice
+/// may be omitted, never the directions for making the next pick.
+#[derive(Clone, Debug)]
+pub(crate) struct PickedRow {
+    pub(crate) piece: crate::health::RowPiece,
+    pub(crate) prompt: Option<&'static str>,
+}
+
 impl State {
     pub(crate) fn remember_selection(&mut self) {
         if self.chosen.picks.is_empty() && self.chosen.unmapped.is_empty() && self.chosen.part_owners.is_empty() {
@@ -168,23 +176,23 @@ impl State {
     /// A selection's words with the selected row's own notice or failure after them; the row's
     /// words are kept apart ([`State::split_row`]) so that the bar can leave them out as a row's
     /// piece (N-283, ruling 3: folded into the receipt, the fit had nothing to leave out).
-    fn with_row(&self, words: String, note: String) -> String {
+    fn with_row(&self, id: ItemId, words: String, note: String) -> String {
         let said = format!("{words}. {note}");
-        *self.receipt_row.borrow_mut() = Some(note);
+        *self.receipt_row.borrow_mut() = Some(PickedRow { piece: crate::health::RowPiece::one(id, note), prompt: None });
         said
     }
 
     /// A receipt made of a selection's words and its row's words ([`State::with_row`]), split
     /// again: the receipt, and the row's piece. Any other text is a receipt alone. What
     /// `with_row` kept is taken, so it splits one receipt only.
-    pub(crate) fn split_row(&self, text: &str) -> (String, Option<String>) {
-        match self.receipt_row.borrow_mut().take() {
-            Some(note) => match text.strip_suffix(note.as_str()).and_then(|t| t.strip_suffix(". ")) {
-                Some(receipt) if !receipt.is_empty() => (receipt.to_owned(), Some(note)),
-                _ => (text.to_owned(), None),
-            },
-            None => (text.to_owned(), None),
+    pub(crate) fn split_row(&self, text: &str) -> (String, Option<PickedRow>) {
+        if let Some(row) = self.receipt_row.borrow_mut().take() {
+            let suffix = crate::refresh::join_status(&[row.piece.words.as_str(), row.prompt.unwrap_or_default()]);
+            if let Some(receipt) = text.strip_suffix(&suffix).and_then(|t| t.strip_suffix(". ")).filter(|t| !t.is_empty()) {
+                return (receipt.to_owned(), Some(row));
+            }
         }
+        (text.to_owned(), None)
     }
 
     pub(crate) fn gesture_status(&self) -> String {
@@ -205,7 +213,7 @@ impl State {
             if self.visit.is_none() && surface.is_none() && self.doc.is_hole_repeater(id) {
                 return note;
             }
-            return self.with_row(words, note);
+            return self.with_row(id, words, note);
         }
         // A face or edge has its own name. Add a Hole row's count to a
         // surface gesture only when the build left a drill out.
@@ -216,7 +224,7 @@ impl State {
         match self.change_notice(id) {
             Some(note) => {
                 self.receipt_holds.set(crate::health::Holds { notice: Some(id), ..self.receipt_holds.get() });
-                self.with_row(words, note)
+                self.with_row(id, words, note)
             }
             None => words,
         }

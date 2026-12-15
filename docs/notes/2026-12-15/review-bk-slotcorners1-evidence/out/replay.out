@@ -1,0 +1,45 @@
+offset-slot-seed
+  after offset : Created 4 linked sketch curves
+  dim offset-slot-seed | before 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14 | after 0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14 | Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 can still change radius
+  after offset : Created 4 linked sketch curves
+  cor offset-slot-seed | before 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14 | ['Updated outline', 'field=0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/offset-slot-seed-cor/working.solid', 'field=0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/offset-slot-seed-cor/working.solid', 'field=0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+mirror-line-seed
+  after mirror : Created 4 linked sketch curves
+  dim mirror-line-seed | before 10,10; 50,10; 50,30; 10,30 | after 0,10; 60,10; 60,30; 0,30 | Length 1 = 60 mm. Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+  after mirror : Created 4 linked sketch curves
+  cor mirror-line-seed | before 10,10; 50,10; 50,30; 10,30 | ['Updated outline', 'field=0,10; 60,10; 60,30; 0,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/mirror-line-seed-cor/working.solid', 'field=0,10; 60,10; 60,30; 0,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/mirror-line-seed-cor/working.solid', 'field=0,10; 60,10; 60,30; 0,30', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+mirror-slot-copy
+  after mirror : Created 4 linked sketch curves
+  dim mirror-slot-copy | before -10,14; -50,14; -56,20 ~ -50,26; -10,26; -4,20 ~ -10,14 | after 0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14 | Length 1 = 60 mm. Sketch 1 has 4 degrees of freedom left. Arc 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch
+  after mirror : Created 4 linked sketch curves
+  cor mirror-slot-copy | before -10,14; -50,14; -56,20 ~ -50,26; -10,26; -4,20 ~ -10,14 | ['Updated outline', 'field=0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/mirror-slot-copy-cor/working.solid', 'field=0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/mirror-slot-copy-cor/working.solid', 'field=0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+row-line-copy
+  after row : Created 4 linked sketch curves
+  dim row-line-copy | before 10,55; 50,55; 50,75; 10,75 | after 0,55; 60,55; 60,75; 0,75 | Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+  after row : Created 4 linked sketch curves
+  cor row-line-copy | before 10,55; 50,55; 50,75; 10,75 | ['Updated outline', 'field=0,55; 60,55; 60,75; 0,75', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/row-line-copy-cor/working.solid', 'field=0,55; 60,55; 60,75; 0,75', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/row-line-copy-cor/working.solid', 'field=0,55; 60,55; 60,75; 0,75', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+row-slot-seed
+  after row : Created 4 linked sketch curves
+  dim row-slot-seed | before 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14 | after 0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14 | Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 can still change radius
+  after row : Created 4 linked sketch curves
+  cor row-slot-seed | before 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14 | ['Updated outline', 'field=0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/row-slot-seed-cor/working.solid', 'field=0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/row-slot-seed-cor/working.solid', 'field=0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+ring-line-seed
+  after ring : Created 4 linked sketch curves
+  dim ring-line-seed | before 10,10; 50,10; 50,30; 10,30 | after 10,10; 70,10; 70,30; 10,30 | Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+  after ring : Created 4 linked sketch curves
+  cor ring-line-seed | before 10,10; 50,10; 50,30; 10,30 | ['Updated outline', 'field=10,10; 70,10; 70,30; 10,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/ring-line-seed-cor/working.solid', 'field=10,10; 70,10; 70,30; 10,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/ring-line-seed-cor/working.solid', 'field=10,10; 70,10; 70,30; 10,30', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+ring-slot-copy
+  after ring : Created 4 linked sketch curves
+  dim ring-slot-copy | before -10,-14; -50,-14; -56,-20 ~ -50,-26; -10,-26; -4,-20 ~ -10,-14 | after 0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14 | Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 can still change radius
+  after ring : Created 4 linked sketch curves
+  cor ring-slot-copy | before -10,-14; -50,-14; -56,-20 ~ -50,-26; -10,-26; -4,-20 ~ -10,-14 | ['Updated outline', 'field=0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/ring-slot-copy-cor/working.solid', 'field=0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/ring-slot-copy-cor/working.solid', 'field=0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+fillet-54
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  dim fillet-54 | before 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30 | after 0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30 | Length 1 = 54 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  cor fillet-54 | before 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30 | ['Updated outline', 'field=0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/fillet-54-cor/working.solid', 'field=0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/fillet-54-cor/working.solid', 'field=0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30', 'undo: Undo edit to Sketch 1. Selected Sketch 1']
+fillet-60
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  dim fillet-60 | before 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30 | after -4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30 | Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  cor fillet-60 | before 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30 | ['Updated outline', 'field=-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/fillet-60-cor/working.solid', 'field=-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30', 'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/fillet-60-cor/working.solid', 'field=-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30', 'undo: Undo edit to Sketch 1. Selected Sketch 1']

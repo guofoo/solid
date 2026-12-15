@@ -31,10 +31,11 @@ fn message(app: &App, cx: &mut Cx, maker: Maker, rows: usize, width: f64, length
                 Field => "Renamed to Box", Save => "Saved /parts/Box", Selected => "Selected Box",
                 _ => "Fit to view",
             }.into(),
-            rows: (1..=rows).map(|i| format!("Row {i}")).collect(),
+            rows: (1..=rows).map(|i| crate::health::RowPiece { words: format!("Row {i}"), ..Default::default() }).collect(),
+            shown: None, picking: true, prompt: None,
             after: if matches!(maker, Worker) { vec!["Rebuilt".into()] } else { vec![] },
         };
-        let end = p.rows.last_mut().unwrap_or(&mut p.receipt);
+        let end = p.rows.last_mut().map(|p| &mut p.words).unwrap_or(&mut p.receipt);
         if matches!(maker, Field | Save) {
             end.push_str(&"W".repeat(n));
         } else {
@@ -62,13 +63,13 @@ fn message(app: &App, cx: &mut Cx, maker: Maker, rows: usize, width: f64, length
 }
 
 fn publish(app: &mut App, cx: &mut Cx, maker: Maker, p: &StatusPieces, hit: PartHit) {
-    let mut rows = p.rows.iter();
+    let mut rows = p.rows.iter().map(|p| &p.words);
     match maker {
         Field => app.field_answer(cx, &p.receipt),
         Save => app.receipt(cx, &p.receipt),
         Selected if !p.rows.is_empty() => {
             let note = rows.next().unwrap();
-            app.s.receipt_row.replace(Some(note.clone()));
+            app.s.receipt_row.replace(Some(crate::selection::PickedRow { piece: crate::health::RowPiece::one(1, note.clone()), prompt: None }));
             app.status(cx, &join_status(&[&p.receipt, note]));
         }
         _ => app.status(cx, &p.receipt),
@@ -112,7 +113,7 @@ fn the_same_message_hint_and_width_give_the_same_bar() {
     // The first hover also offers Select Other. A worker speaking under
     // the pointer replaces the base, so leaving must keep that newer report.
     app.status(cx, "Selected Box");
-    app.edit_status.as_mut().unwrap().row = Some("One edge lost".into());
+    app.edit_status.as_mut().unwrap().row = Some(crate::selection::PickedRow { piece: crate::health::RowPiece::one(body, "One edge lost".into()), prompt: None });
     app.show_edit_status(cx);
     app.part_hover(cx, Some(hit));
     assert!(app.status_text().ends_with(crate::parts::SELECT_OTHER_TIP));
@@ -211,7 +212,7 @@ fn interrupt(app: &mut App, cx: &mut Cx, next: Next) {
         Next::Ordinary(Field) => { app.field_answer(cx, "Renamed to Plate"); "Renamed to Plate" }
         Next::Ordinary(Save) => { app.receipt(cx, "Saved Plate.solid"); "Saved Plate.solid" }
         Next::Ordinary(Selected) => { app.pick(cx, Some(1), false); "Selected Box 1" }
-        Next::Ordinary(Worker) => { app.build_status(cx, "Rebuilt".into()); "Rebuilt" }
+        Next::Ordinary(Worker) => unreachable!("a report belongs to the same answer"),
         Next::Ordinary(Hover | Leave) => {
             app.command(cx, crate::Command::Finish(Finish::Fillet));
             let hit = PartHit { body: 1, part: solid_viewport::Part::Edge(0),
@@ -270,7 +271,12 @@ fn finish_face_answers_and_interruptions_ignore_the_previous_companion() {
                     assert!(app.pending_sketch_hint.is_some());
                     let name = format!("history/{prior}/{direction}/{next:?}");
                     cells += 1;
-                    if matches!(next, Next::Finish | Next::Positive | Next::Negative) {
+                    if matches!(next, Next::Ordinary(Worker)) {
+                        app.build_status(cx, "Rebuilt".into());
+                        assert!(app.pending_sketch_hint.is_some());
+                        assert!(app.status_text().ends_with("Rebuilt"));
+                        if !readout::check_drawn(&mut app, cx, &mut target, &name, (w, width), &note) { failed += 1; }
+                    } else if matches!(next, Next::Finish | Next::Positive | Next::Negative) {
                         if !matches!(next, Next::Finish) {
                             readout::answer(&mut app, cx, matches!(next, Next::Positive));
                         }

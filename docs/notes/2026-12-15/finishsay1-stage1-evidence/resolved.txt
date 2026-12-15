@@ -1,0 +1,29 @@
+Early0S Selected curved face of Cone 1 => Waiting for the body of Cone 1 before running the command => Click a flat face or a plane to start a sketch on it.
+Early0T To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own
+Exact0S Selected the wall of Cone 1 => Click a flat face or a plane to start a sketch on it. => Click a flat face or a plane to start a sketch on it.
+Exact0T To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own
+Early1S Selected flat face on bracket => Waiting for the body of bracket before running the command => Line: click the corners. Return closes the outline
+Early1T Finding the sketch face => Finding the sketch face => Line: click the corners. Return closes the outline
+Exact1S Selected the imported face 4 of bracket => Line: click the corners. Return closes the outline => Line: click the corners. Return closes the outline
+Exact1T Line: click the corners. Return closes the outline => Line: click the corners. Return closes the outline => Line: click the corners. Return closes the outline
+Exact2S Selected the imported face 1 of replay-cone => Click a flat face or a plane to start a sketch on it. => Click a flat face or a plane to start a sketch on it.
+Exact2T To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own
+Exact3S Selected the wall of Cylinder 1 => Click a flat face or a plane to start a sketch on it. => Click a flat face or a plane to start a sketch on it.
+Exact3T To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own
+Exact4S Selected the wall of Sphere 1 => Click a flat face or a plane to start a sketch on it. => Click a flat face or a plane to start a sketch on it.
+Exact4T To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own
+Exact5S Selected the blend of Fillet 1 => Click a flat face or a plane to start a sketch on it. => Click a flat face or a plane to start a sketch on it.
+Exact5T To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own
+Exact6S Selected flat face on Fillet 1. The feature could not be identified => Sketch fixed where the face is now. The face has no lasting name because its body is built from t => Sketch fixed where the face is now. The face has no lasting name because its body is built from triangles. It will not follow the part.
+Exact6T Sketch fixed where the face is now. The face has no lasting name because its body is built fro => Sketch fixed where the face is now. The face has no lasting name because its body is built from t => Sketch fixed where the face is now. The face has no lasting name because its body is built from triangles. It will not follow the part.
+Exact7S Selected the top of Extrude 1 => Line: click the corners. Return closes the outline => Line: click the corners. Return closes the outline
+Exact7T Line: click the corners. Return closes the outline => Line: click the corners. Return closes the outline => Line: click the corners. Return closes the outline
+HotTFalse Selected Chamfer 1 {'name': 'Chamfer 1', 'param0': '3', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'} ['Properties', 'Name', 'Size (mm)', 'Size', '1 edge', '1 edge picked: Extrude 1 edge (Line 3 / top)', '100 x 20 x 40 mm, volume 64400 mm3', 'Mass 64.4 g', 'area 13986.4 mm2, centre (49.92, 9.98, -19.22)', '']
+HotTFalse Waiting for the body of Chamfer 1 before running the command => Waiting for the body of Chamfer 1 before running the command => To sketch on a face, pick a flat face of a part of its own
+typed Size 2.8 mm armed Waiting for the body of Chamfer 1 before running the command
+HotSFalse Selected Chamfer 1 {'name': 'Chamfer 1', 'param0': '3', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'} ['Properties', 'Name', 'Size (mm)', 'Size', '1 edge', '1 edge picked: Extrude 1 edge (Line 3 / top)', '100 x 20 x 40 mm, volume 64400 mm3', 'Mass 64.4 g', 'area 13986.4 mm2, centre (49.92, 9.98, -19.22)', '']
+HotSFalse Nothing selected => Click a flat face or a plane to start a sketch on it. => Click a flat face or a plane to start a sketch on it.
+typed Size 2.8 mm armed Size 2.8 mm
+HotTTrue Selected Chamfer 1 {'name': 'Chamfer 1', 'param0': '3', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'} ['Properties', 'Name', 'Size (mm)', 'Size', '1 edge', '1 edge picked: Extrude 1 edge (Line 3 / top)', '100 x 20 x 40 mm, volume 64400 mm3', 'Mass 64.4 g', 'area 13986.4 mm2, centre (49.92, 9.98, -19.22)', '']
+HotTTrue To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own => To sketch on a face, pick a flat face of a part of its own
+typed Size 2.8 mm armed Click a flat face or a plane to start a sketch on it.

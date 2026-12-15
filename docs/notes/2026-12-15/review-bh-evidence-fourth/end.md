@@ -1,0 +1,3 @@
+## End state
+
+All 366 personally driven hidden windows, including exploratory attempts, have a matching remote quit, exit zero and immediate pgrep check. No review window remained at the final pgrep. The stock gate's demo processes are separate from this count. See `cleanup.txt`, `final-pgrep.txt` and `final-status.txt`. No added git worktree. I removed the three private release target caches with `cargo clean --release --offline --target-dir` on each archive (private 2 s, merged-base main 3 s, current main 3 s). The report, scripts, take-out diffs, diagnostic pair, logs, frames and saved parts remain. Git status is empty on trial/editwait1-port at 84242704. Every task has finished.

@@ -40,6 +40,7 @@ script_mod! {
                     max_lines: 1 text_overflow: TextOverflow.Ellipsis}
             }
         }
+        notice_mark := Label{visible: false width: Fit height: Fit text: "(notice)" draw_text.color: #x884210}
         }
         View{width: Fill height: Fit padding: Inset{left: 50 right: 6}
             build_note := Label{visible: false width: Fill height: Fit draw_text.color: #x6b7280}
@@ -72,6 +73,7 @@ pub struct ObjectRow {
     pub(crate) mark: crate::combine::tree::Mark,
     pub id: u64,
     pub name: String,
+    pub notice: bool,
     pub build_note: Option<&'static str>,
     pub depth: usize,
     pub heading: bool,
@@ -120,6 +122,7 @@ impl Widget for ObjectList {
                     }
                     item.widget(cx, ids!(pick_mark)).set_visible(cx, row.selected && row.picked);
                     item.widget(cx, ids!(rollback_bar)).set_visible(cx, row.bar);
+                    item.widget(cx, ids!(notice_mark)).set_visible(cx, row.notice);
                     if let Some(mut content) = item.view(cx, ids!(content)).borrow_mut() {
                         content.walk.height = Size::Fixed(if row.bar { 27. } else { 30. });
                     }

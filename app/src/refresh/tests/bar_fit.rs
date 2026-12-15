@@ -46,8 +46,8 @@ fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, show
     };
     if let Some(kept) = fits.iter().position(|f| f == shown) {
         let Some(pieces) = pieces else { return Err("a status of no rows' pieces is cut".into()) };
-        if kept < pieces.rows.len() && app.bar_lines(cx, &pieces.joined(kept + 1), width) <= STATUS_LINES {
-            return Err(format!("the piece {:?} fits and is left out", pieces.rows[kept]));
+        if fits.iter().skip(kept + 1).any(|text| app.bar_lines(cx, text, width) <= STATUS_LINES) {
+            return Err(format!("a longer prefix fits after {kept} of {} pieces", pieces.rows.len()));
         }
         return Ok(());
     }
@@ -59,7 +59,7 @@ fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, show
 }
 
 fn pieces(receipt: &str, rows: &[&str]) -> StatusPieces {
-    StatusPieces { receipt: receipt.into(), rows: rows.iter().map(|r| (*r).to_owned()).collect(), after: vec![] }
+    StatusPieces { receipt: receipt.into(), rows: rows.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, prompt: None, after: vec![] }
 }
 
 /// Three failing parts and a pattern's notice (by-hand 13's `s7-threefail` as it reads on this
@@ -105,13 +105,17 @@ const SKETCH4: [&str; 4] = [
 fn the_637_characters_take_three_lines_at_900_wide() {
     let (mut cx, app) = crate::tests::widget_tree_without_a_window();
     let cx = &mut cx;
-    let status = pieces("Selected Sketch 4", &SKETCH4);
+    let mut status = pieces("Selected Sketch 4", &SKETCH4);
+    status.shown = Some(10);
+    for (row, id) in status.rows.iter_mut().zip([10, 6, 7, 13]) { row.owners.push(id); }
     let said = status.joined(4);
     assert_eq!(said.len(), 637);
     for width in [WIDTHS[0].1, 900. - 412.] {
         let shown = app.bar_shows(cx, &said, Some(&status), width);
         assert!(app.bar_lines(cx, &shown, width) <= STATUS_LINES, "at {width}: {shown}");
-        assert!(shown.ends_with(STATUS_MORE), "{shown}");
+        let ending = if shown.contains(SKETCH4[0]) { "There is more: select another marked row in the tree to read it" }
+            else { "The rest is in Properties and at the other marked rows in the tree" };
+        assert!(shown.ends_with(ending), "{shown}");
         judge(&app, cx, &said, Some(&status), &shown, width).unwrap();
     }
 }
@@ -170,7 +174,7 @@ fn every_kind_of_status_takes_at_most_three_lines_at_every_width() {
         ("a hover's tip", long("Under the pointer: Extrude 1 edge (Line 1 / top)."), None),
         ("a selected row with its notice", String::new(), Some(pieces("Selected Linear Pattern 1", &[&long("Linear Pattern 1: 7 of 9 copies are off the body:")]))),
         ("a receipt with rows' pieces", String::new(), Some(pieces(&long("Height 2 mm."), &ROWS))),
-        ("a worker's report", String::new(), Some(StatusPieces { receipt: "Height 2 mm".into(), rows: ROWS.iter().map(|r| (*r).to_owned()).collect(), after: vec![long(&report)] })),
+        ("a worker's report", String::new(), Some(StatusPieces { receipt: "Height 2 mm".into(), rows: ROWS.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, prompt: None, after: vec![long(&report)] })),
     ];
     for (kind, said, status) in &kinds {
         let said = status.as_ref().map_or_else(|| said.clone(), |p| p.joined(p.rows.len()));
@@ -196,7 +200,7 @@ fn selected_at_900(app: &mut App, cx: &mut Cx, name: &str) -> (String, StatusPie
     let note = app.s.change_notice(id).or_else(|| app.s.failure_text(id)).unwrap_or_else(|| panic!("{name} has no notice"));
     // The receipt is the selection's words alone; the row's notice is in a row's piece.
     assert_eq!(pieces.receipt, format!("Selected {name}"), "{name}: the receipt of {said:?}");
-    assert!(pieces.rows.iter().any(|r| r.contains(note.trim_end_matches('.'))), "{name}: its notice is no row's piece of {said:?}");
+    assert!(pieces.rows.iter().any(|r| r.words.contains(note.trim_end_matches('.'))), "{name}: its notice is no row's piece of {said:?}");
     let shown = app.bar_shows(cx, &said, Some(&pieces), ALONE[1].1);
     judge(app, cx, &said, Some(&pieces), &shown, ALONE[1].1).unwrap_or_else(|why| panic!("{name}: {why}: {shown}"));
     assert!(shown.starts_with(&format!("Selected {name}")), "{shown}");
@@ -217,8 +221,9 @@ fn the_reversed_brackets_sketch_4_gives_its_notice_as_a_rows_piece_at_900() {
     assert!(app.bar_lines(&mut cx, &said, ALONE[1].1) > STATUS_LINES, "the whole status fits: {said}");
     // As the window shows it at 900 x 700: the receipt, Sketch 4's notice, Union 1's, the
     // closing words.
-    assert!(pieces.rows[0].starts_with("The edge Extrude 1 edge (Line 4 / Line 5) no longer ends"), "{said}");
-    assert_eq!(shown, pieces.joined(2));
+    assert!(pieces.rows[0].words.starts_with("The edge Extrude 1 edge (Line 4 / Line 5) no longer ends"), "{said}");
+    assert_eq!(shown, join_status(&[&pieces.receipt, &pieces.rows[0].words, &pieces.rows[1].words,
+        "There is more: select another marked row in the tree to read it"]));
 }
 
 const S4_TWOFAIL: &str = include_str!("../../../../docs/notes/2026-12-11/by-hand-13-parts/s4-twofail.solid.unchecked");
@@ -239,8 +244,8 @@ fn the_linear_pattern_after_count_9_gives_its_notice_as_a_rows_piece_at_900() {
     // Its notice of five copies off the part takes more than three lines: the receipt and the
     // closing words, as the window shows them at 900 x 700.
     let (_, pieces, shown) = selected_at_900(&mut app, &mut cx, "Linear Pattern 1");
-    assert!(pieces.rows[0].contains("Copy 9 lands off the part"), "{:?}", pieces.rows);
-    assert_eq!(shown, pieces.joined(0));
+    assert!(pieces.rows[0].words.contains("Copy 9 lands off the part"), "{:?}", pieces.rows);
+    assert_eq!(shown, "Selected Linear Pattern 1. The rest is in Properties");
 }
 
 /// The hint takes what the status leaves of the bar's line (N-283, ruling 2): the reviewer's

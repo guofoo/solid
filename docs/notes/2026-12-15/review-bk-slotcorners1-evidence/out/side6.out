@@ -1,0 +1,136 @@
+twokinds
+   Created 4 linked sketch curves
+   Created 4 linked sketch curves
+  seed field 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14
+  wide: typed '10,14; 70,14; 76,20 ~ 70,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 70,14; 76,20 ~ 70,26; 10,26; 4,20 ~ 10,14'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 14.0), 2: (70.0, 14.0), 3: (70.0, 26.0), 4: (10.0, 26.0), 5: (70.0, 20.0), 6: (10.0, 20.0), 7: (10.0, 9.0), 8: (70.0, 9.0), 9: (70.0, 31.0), 10: (10.0, 31.0), 11: (0.0, 0.0), 12: (0.0, 60.0), 13: (0.0, 0.0), 14: (-10.0, 14.0), 15: (-70.0, 14.0), 16: (-70.0, 26.0), 17: (-10.0, 26.0), 18: (-70.0, 20.0), 19: (-10.0, 20.0)}
+      offset copy 10,9; 70,9; 81,20 ~ 70,31; 10,31; -1,20 ~ 10,9
+      mirror copy -10,14; -70,14; -76,20 ~ -70,26; -10,26; -4,20 ~ -10,14
+     undo to start True
+copyofcopy
+   Created 4 linked sketch curves
+   Created 4 linked sketch curves
+  row-of-mirror field -10,55; -50,55; -50,75; -10,75
+  wide: typed '-10,55; -70,55; -70,75; -10,75'
+     before '-10,55; -50,55; -50,75; -10,75'
+     after  '-10,55; -70,55; -70,75; -10,75'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (70.0, 10.0), 3: (70.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-70.0, 10.0), 10: (-70.0, 30.0), 11: (-10.0, 30.0), 12: (-10.0, 55.0), 13: (-70.0, 55.0), 14: (-70.0, 75.0), 15: (-10.0, 75.0)}
+      seed 10,10; 70,10; 70,30; 10,30
+      mirror -10,10; -70,10; -70,30; -10,30
+     undo to start True
+row2
+   Created 4 linked sketch curves
+   ['#110 static_text "Counts include the original. Second direction runs perpendicular to the first." 1083,222 224x60', '#112 static_text "Count" 1083,292 62x22', '#11f check_box "Second direction" off focusable 1080,385 130x28 [focus,toggle]']
+   ['#113 text_field ="2" focusable,editable 1154,292 156x22 [focus,set_value,set_text_selectio', '#118 text_field ="60" focusable,editable 1154,324 156x22 [focus,set_value,set_text_selecti', '#11c text_field ="X" focusable,disabled,editable 1154,356 156x22 [focus,set_value,set_text', '#123 text_field ="2" focusable,editable 1154,430 156x22 [focus,set_value,set_text_selectio', '#127 text_field ="10" focusable,editable 1154,481 156x22 [focus,set_value,set_text_selecti', '#12e text_field ="Sketch 1" focusable,editable 1154,557 156x22 [focus,set_value,set_text_s', '#14b text_field ="70,10; 110,10; 110,30; 70,30" focusable,editable 1154,726 156x22 [focus,']
+   [('113', '2'), ('118', '60'), ('11c', 'X'), ('123', '2'), ('127', '10'), ('12e', 'Sketch 1'), ('14b', '70,10; 110,10; 110,30; 70,30')]
+   Updated the sketch row.
+  outlines 4
+  diagonal copy field 70,50; 110,50; 110,70; 70,70
+  wide: typed '70,50; 130,50; 130,70; 70,70'
+     before '70,50; 110,50; 110,70; 70,70'
+     after  '70,50; 130,50; 130,70; 70,70'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (70.0, 10.0), 3: (70.0, 30.0), 4: (10.0, 30.0), 5: (70.0, 10.0), 6: (130.0, 10.0), 7: (130.0, 30.0), 8: (70.0, 30.0), 9: (10.0, 50.0), 10: (70.0, 50.0), 11: (70.0, 70.0), 12: (10.0, 70.0), 13: (70.0, 50.0), 14: (130.0, 50.0), 15: (130.0, 70.0), 16: (70.0, 70.0)}
+      seed 10,10; 70,10; 70,30; 10,30
+      x copy 70,10; 130,10; 130,30; 70,30
+      y copy 10,50; 70,50; 70,70; 10,70
+     undo to start True
+twofillets
+   Corner rounded at 5 mm. Change Value to resize it
+  field 10,15; 11.464466,11.464466 ~ 15,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30
+  wide: typed '10,15; 11.464466,11.464466 ~ 15,10; 70,10; 70,25; 68.535534,28.535534 ~ 65,30; 10,30'
+     before '10,15; 11.464466,11.464466 ~ 15,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30'
+     after  '10,15; 11.464466,11.464466 ~ 15,10; 70,10; 70,25; 68.535534,28.535534 ~ 65,30; 10,30'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (70.0, 10.0), 3: (70.0, 30.0), 4: (10.0, 30.0), 5: (65.0, 25.0), 6: (70.0, 25.0), 7: (65.0, 30.0), 8: (15.0, 15.0), 9: (10.0, 15.0), 10: (15.0, 10.0)}
+     undo to start True
+arcfillet
+   Path added: 2 horizontal, 1 vertical, 2 tangent
+   Corner rounded at 4 mm. Change Value to resize it
+  field 10,10; 50,10; 60,20 ~ 50,30; 14,30; 11.171573,28.828427 ~ 10,26
+  wide: typed '10,10; 70,10; 80,20 ~ 70,30; 14,30; 11.171573,28.828427 ~ 10,26'
+     before '10,10; 50,10; 60,20 ~ 50,30; 14,30; 11.171573,28.828427 ~ 10,26'
+     after  '10,10; 70,10; 80,20 ~ 70,30; 14,30; 11.171573,28.828427 ~ 10,26'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (70.0, 10.0), 3: (70.0, 30.0), 4: (10.0, 30.0), 5: (70.0, 20.0), 6: (14.0, 26.0), 7: (14.0, 30.0), 8: (10.0, 26.0)}
+     undo to start True
+dimseed
+   Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+   Created 4 linked sketch curves
+  copy field 10,55; 50,55; 50,75; 10,75
+  wide: typed '10,55; 70,55; 70,75; 10,75'
+     before '10,55; 50,55; 50,75; 10,75'
+     after  '10,55; 50,55; 50,75; 10,75'
+     bar    'Corners stay at 10,55; 50,55; 50,75; 10,75. Related constraints: Pattern X: Points 1 and 5, 0 mm, Pattern Y: Points 1 and 5, 45 mm, Pattern X: Points 2 and 6, 0 mm, Pattern Y: Points 2 and 6, 45 mm, Pattern X: Points 3 and 7, 0 mm, Pattern Y: Points 3 and 7, 45 mm, Pattern X: Points 4 and 8, 0 mm, Pattern Y: Points 4 and 8, 45 mm. The edit requires other points to move.'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0)}
+     same bytes True
+  taller: typed '10,55; 50,55; 50,85; 10,85'
+     before '10,55; 50,55; 50,75; 10,75'
+     after  '10,55; 50,55; 50,85; 10,85'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 40.0), 4: (10.0, 40.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 85.0), 8: (10.0, 85.0)}
+     undo to start True
+originseed
+   Outline added: 2 horizontal, 2 vertical, 1 coincident with the origin
+   Created 4 linked sketch curves
+  copy field 0,45; 40,45; 40,65; 0,65
+  shift: typed '10,45; 50,45; 50,65; 10,65'
+     before '0,45; 40,45; 40,65; 0,65'
+     after  '0,45; 40,45; 40,65; 0,65'
+     bar    'Corners stay at 0,45; 40,45; 40,65; 0,65. Related constraints: Pattern X: Points 1 and 6, 0 mm, Pattern Y: Points 1 and 6, 45 mm, Pattern X: Points 2 and 7, 0 mm, Pattern Y: Points 2 and 7, 45 mm, Pattern X: Points 3 and 8, 0 mm, Pattern Y: Points 3 and 8, 45 mm, Pattern X: Points 4 and 9, 0 mm, Pattern Y: Points 4 and 9, 45 mm. The edit requires other points to move.'
+     constraints/datums/ids/outlines kept True | points {1: (0.0, 0.0), 2: (40.0, 0.0), 3: (40.0, 20.0), 4: (0.0, 20.0), 5: (0.0, 0.0), 6: (0.0, 45.0), 7: (40.0, 45.0), 8: (40.0, 65.0), 9: (0.0, 65.0)}
+     same bytes True
+  wide: typed '0,45; 60,45; 60,65; 0,65'
+     before '0,45; 40,45; 40,65; 0,65'
+     after  '0,45; 60,45; 60,65; 0,65'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (0.0, 0.0), 2: (60.0, 0.0), 3: (60.0, 20.0), 4: (0.0, 20.0), 5: (0.0, 0.0), 6: (0.0, 45.0), 7: (60.0, 45.0), 8: (60.0, 65.0), 9: (0.0, 65.0)}
+     undo to start True
+overseed
+  onto: typed '10,10; 50,10; 50,30; 10,30'
+     before '10,55; 50,55; 50,75; 10,75'
+     after  '10,10; 50,10; 50,30; 10,30'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, -35.0), 2: (50.0, -35.0), 3: (50.0, -15.0), 4: (10.0, -15.0), 5: (10.0, 10.0), 6: (50.0, 10.0), 7: (50.0, 30.0), 8: (10.0, 30.0)}
+     same bytes False
+     undo to start True
+  onto: typed '10,10; 50,10; 50,30; 10,30'
+     before '5,5; 55,5; 55,35; 5,35'
+     after  '10,10; 50,10; 50,30; 10,30'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (5.0, 5.0), 2: (55.0, 5.0), 3: (55.0, 35.0), 4: (5.0, 35.0), 5: (10.0, 10.0), 6: (50.0, 10.0), 7: (50.0, 30.0), 8: (10.0, 30.0)}
+     same bytes False
+     undo to start True
+shared
+   Outline added: 2 horizontal, 2 vertical, 1 coincident
+  A 10,10; 50,10; 50,30; 10,30 | constraints ['horizontal', 'vertical', 'horizontal', 'vertical', 'horizontal', 'vertical', 'horizontal', 'vertical']
+  B 50,30; 70,30; 70,50; 50,50
+  wide: typed '10,10; 60,10; 60,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30'
+     after  '10,10; 60,10; 60,30; 10,30'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (60.0, 10.0), 3: (60.0, 30.0), 4: (10.0, 30.0), 5: (70.0, 30.0), 6: (70.0, 50.0), 7: (60.0, 50.0)}
+  ERROR shared RuntimeError('no field Corners')
+edgecount
+  five: typed '10,55; 50,55; 50,75; 30,80; 10,75'
+     before '10,55; 50,55; 50,75; 10,75'
+     after  '10,55; 50,55; 50,75; 30,80; 10,75'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept False | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0), 9: (30.0, 80.0)}
+     same bytes False
+  arc: typed '10,55; 50,55; 60,65 ~ 50,75; 10,75'
+     before '10,55; 50,55; 50,75; 30,80; 10,75'
+     after  '10,55; 50,55; 60,65 ~ 50,75; 10,75'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept False | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0), 10: (50.0, 65.0)}
+     same bytes False
+  shift: typed '10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6'
+     before '0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6'
+     after  '0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6'
+     bar    'Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.'
+     constraints/datums/ids/outlines kept True | points {1: (0.0, -6.0), 2: (40.0, -6.0), 3: (40.0, 6.0), 4: (0.0, 6.0), 5: (40.0, 0.0), 6: (0.0, 0.0), 7: (0.0, 0.0)}
+     same bytes True

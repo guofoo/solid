@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/proof-label.py", line 34, in <module>
+    try:case(n,m,kind)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/proof-label.py", line 3, in case
+    name=f'proof-{i}-{kind}-{n}-{m}'
+UnboundLocalError: local variable 'i' referenced before assignment
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/proof-label.py", line 34, in <module>
+    try:case(n,m,kind)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/proof-label.py", line 3, in case
+    name=f'proof-{i}-{kind}-{n}-{m}'
+UnboundLocalError: local variable 'i' referenced before assignment
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/proof-label.py", line 34, in <module>
+    try:case(n,m,kind)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/proof-label.py", line 3, in case
+    name=f'proof-{i}-{kind}-{n}-{m}'
+UnboundLocalError: local variable 'i' referenced before assignment

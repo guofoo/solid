@@ -1,0 +1,18 @@
+Tue Dec 15 05:58:15 PST 2026 1-marks start: bar_answers::every_omission
+Tue Dec 15 05:58:50 PST 2026 1-marks exit 101 in 35 s; test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 24.97s 
+Tue Dec 15 05:58:50 PST 2026 2-closing start: bar_answers::every_omission
+Tue Dec 15 05:59:24 PST 2026 2-closing exit 101 in 34 s; test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 26.26s 
+Tue Dec 15 05:59:25 PST 2026 3-prompt start: bar_answers::every_omission
+Tue Dec 15 05:59:58 PST 2026 3-prompt exit 101 in 33 s; test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 25.94s 
+Tue Dec 15 05:59:58 PST 2026 8-run start: finish::reach_table::
+Tue Dec 15 06:01:39 PST 2026 8-run exit 101 in 101 s; test result: FAILED. 4 passed; 5 failed; 0 ignored; 0 measured; 1365 filtered out; finished in 93.15s 
+Tue Dec 15 06:01:39 PST 2026 9-unknown start: finish::reach_table::
+Tue Dec 15 06:03:10 PST 2026 9-unknown exit 101 in 91 s; test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 1365 filtered out; finished in 80.38s 
+Tue Dec 15 06:03:11 PST 2026 4-lifetime start: bar_answers::finish::
+Tue Dec 15 06:05:37 PST 2026 4-lifetime exit 101 in 146 s; test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 1370 filtered out; finished in 133.31s 
+Tue Dec 15 06:05:38 PST 2026 5-row start: bar_answers::finish::
+Tue Dec 15 06:06:16 PST 2026 5-row exit 101 in 39 s; test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 1370 filtered out; finished in 25.77s 
+Tue Dec 15 06:06:16 PST 2026 6-face start: bar_answers::finish::
+Tue Dec 15 06:09:02 PST 2026 6-face exit 101 in 166 s; test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 1370 filtered out; finished in 153.36s 
+Tue Dec 15 06:09:03 PST 2026 7-next start: bar_answers::finish::
+Tue Dec 15 06:11:49 PST 2026 7-next exit 101 in 166 s; test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 1370 filtered out; finished in 153.37s 

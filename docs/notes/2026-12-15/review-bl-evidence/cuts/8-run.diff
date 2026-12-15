@@ -1,0 +1,13 @@
+--- a/app/src/finish.rs
++++ b/app/src/finish.rs
+@@ -686,9 +686,7 @@
+         let created = match pending.reach.filter(solid_model::FinishReach::runs_on) {
+             Some(reach) => {
+                 self.said_run = Some((id, self.doc.revision()));
+-                let picks = if reach.picked == 1 { "pick" } else { "picks" };
+-                format!("Created {name}, which runs on round the edges tangent to the {picks}: {} edges, {} mm in all",
+-                    reach.edges, show_number(reach.length))
++                format!("Created {name}. {}", reach.words(&name, reach.picked))
+             }
+             None => format!("Created {name}"),
+         };

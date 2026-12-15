@@ -1,0 +1,20 @@
+--- a/app/src/commands.rs
++++ b/app/src/commands.rs
+@@ -52,7 +52,7 @@
+     pub(crate) fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> FieldCommit {
+         if self.input_is_held() {
+             // Held for the queue, each typed exit asked at the gate first (N-366).
+-            return self.hold_field_exits(cx, actions);
++            return match self.hold_field_exits(cx, actions) { FieldCommit::Refused => FieldCommit::Nothing, other => other };
+         }
+         let Some(id) = self.s.props_item else {
+             return FieldCommit::Nothing;
+@@ -105,7 +105,7 @@
+             self.document_changed(cx);
+         }
+         if cancel_dimension { self.cancel_dimension_tool(cx); }
+-        if refused { FieldCommit::Refused } else if ended { FieldCommit::Taken } else { FieldCommit::Nothing }
++        if refused { FieldCommit::Nothing } else if ended { FieldCommit::Taken } else { FieldCommit::Nothing }
+     }
+ 
+     pub(crate) fn input_interaction(&self, cx: &Cx, event: &Event) -> Option<Interaction> {

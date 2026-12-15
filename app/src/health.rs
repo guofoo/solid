@@ -74,7 +74,12 @@ impl State {
     /// its sentence, then the notices of its rows that say something is missing (N-165); the
     /// first three parts and the first three notices, then the rest counted. `holds`: what the
     /// receipt already says itself (a failure, a row's notice).
+    #[cfg(test)]
     pub(crate) fn health(&self, rows: &[MarkedRow], holds: Holds) -> Vec<String> {
+        self.health_pieces(rows, holds).into_iter().map(|piece| piece.words).collect()
+    }
+
+    pub(crate) fn health_pieces(&self, rows: &[MarkedRow], holds: Holds) -> Vec<RowPiece> {
         let held = holds.failure;
         let mut parts: Vec<(ItemId, Vec<&MarkedRow>)> = Vec::new();
         for row in rows.iter().filter(|r| !r.heading) {
@@ -99,12 +104,14 @@ impl State {
         if holds_bar && (self.editor.is_some() || self.delete_question.is_some() || self.confirm_discard.is_some()) { return Vec::new(); }
         let mut sentences = Vec::new();
         let mut more = 0;
-        let (mut notices, mut more_notices) = (0, 0);
+        let mut other_failures = Vec::new();
+        let mut parts_named = 0;
+        let (mut notices, mut more_notices) = (0, Vec::new());
         for (part, list) in parts.iter() {
             // The part's rows whose notice, as the tree shows it now, says something is missing.
-            let short: Vec<String> = list.iter().filter(|r| matches!(r.mark, Mark::Built | Mark::Building) && holds.notice != Some(r.id))
+            let short: Vec<_> = list.iter().filter(|r| matches!(r.mark, Mark::Built | Mark::Building) && holds.notice != Some(r.id))
                 .filter_map(|r| self.row_notice(r.id).filter(|n| n.short).map(|n| (r.id, n)))
-                .filter_map(|(id, n)| Some(format!("{}: {}", self.doc.item(id)?.name, n.words))).collect();
+                .filter_map(|(id, n)| Some(RowPiece::one(id, format!("{}: {}", self.doc.item(id)?.name, n.words)))).collect();
             #[cfg(test)]
             let short = if out("STATUS1_OUT_SHORT_HEALTH") { Vec::new() } else { short };
             #[cfg(test)]
@@ -114,34 +121,41 @@ impl State {
             // A part whose rows only wait for another part's failure is counted in that part's
             // sentence (refreshflake2, S2); one that waits for a row the tree does not mark
             // failed says so itself.
+            let mut owners = causes.clone();
             let sentence = if causes.is_empty() {
                 list.iter().find_map(|r| match r.mark {
-                    Mark::Waiting(cause) if !failed.contains(&cause) => Some(format!("{} waits for {}",
-                        self.doc.item(r.id)?.name, self.doc.item(cause)?.name)),
+                    Mark::Waiting(cause) if !failed.contains(&cause) => {
+                        owners.push(r.id);
+                        Some(format!("{} waits for {}", self.doc.item(r.id)?.name, self.doc.item(cause)?.name))
+                    }
                     _ => None,
                 })
             } else {
                 self.part_sentence(*part, list, &causes, &waiting, held, holds.said)
             };
             let said = match sentence {
-                Some(sentence) if parts_said(&sentences) < PARTS_SAID => { sentences.push(Said::Part(sentence)); true }
-                Some(_) => { more += 1; false }
+                Some(words) if parts_named < PARTS_SAID => {
+                    sentences.push(RowPiece { words, owners });
+                    parts_named += 1;
+                    true
+                }
+                Some(_) => { more += 1; other_failures.extend(owners); false }
                 None => true,
             };
             for notice in short {
-                if said && notices < NOTICES_SAID { sentences.push(Said::Notice(notice)); notices += 1 } else { more_notices += 1 }
+                if said && notices < NOTICES_SAID { sentences.push(notice); notices += 1 } else { more_notices.extend(notice.owners) }
             }
         }
-        let mut sentences: Vec<String> = sentences.into_iter().map(Said::words).collect();
-        match more {
-            0 => {}
-            1 => sentences.push("1 more part has failed features".into()),
-            n => sentences.push(format!("{n} more parts have failed features")),
+        if more > 0 {
+            let words = if more == 1 { "1 more part has failed features".into() } else { format!("{more} more parts have failed features") };
+            sentences.push(RowPiece { words, owners: other_failures });
         }
-        match more_notices {
-            0 => {}
-            1 => sentences.push("1 more row has a notice".into()),
-            n => sentences.push(format!("{n} more rows have notices")),
+        if !more_notices.is_empty() {
+            let words = match more_notices.len() {
+                1 => "1 more row has a notice".into(),
+                n => format!("{n} more rows have notices"),
+            };
+            sentences.push(RowPiece { words, owners: more_notices });
         }
         sentences
     }
@@ -266,11 +280,14 @@ impl State {
     }
 }
 
-/// One piece of the health: a part's sentence, or a row's notice said with its part.
-enum Said { Part(String), Notice(String) }
-
-impl Said {
-    fn words(self) -> String { match self { Said::Part(words) | Said::Notice(words) => words } }
+/// The rows to visit for this piece. A part can have several failures and
+/// the health counts further rows together after the last one named.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub(crate) struct RowPiece {
+    pub(crate) words: String,
+    pub(crate) owners: Vec<ItemId>,
 }
 
-fn parts_said(said: &[Said]) -> usize { said.iter().filter(|s| matches!(s, Said::Part(_))).count() }
+impl RowPiece {
+    pub(crate) fn one(id: ItemId, words: String) -> Self { Self { words, owners: vec![id] } }
+}
