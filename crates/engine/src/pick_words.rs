@@ -3,16 +3,20 @@ use crate::{PartDetails, PickName, SurfaceName};
 
 /// A repeat as its copies are named (N-294): a Mirror makes one copy, and it is "the copy of
 /// Mirror 1", with no number; a pattern numbers its copies, the original counting as copy 1:
-/// "copy 3 of Linear Pattern 1".
+/// "copy 3 of Linear Pattern 1"; a pattern in two directions says where the copy stands, in
+/// the words of its own panel: "the copy in row 2, column 2 of Linear Pattern 1" (N-349).
 #[derive(Clone, Debug, PartialEq)]
 pub struct RepeatName {
     pub label: String,
     /// The repeat makes one copy (a Mirror).
     pub one_copy: bool,
+    /// The repeat lays its copies out in rows and columns (a Linear Pattern in two
+    /// directions): a copy's slot is its place in the grid ([`crate::grid_place`]).
+    pub grid: bool,
 }
 
 impl From<String> for RepeatName {
-    fn from(label: String) -> Self { Self { label, one_copy: false } }
+    fn from(label: String) -> Self { Self { label, one_copy: false, grid: false } }
 }
 
 impl From<&str> for RepeatName {
@@ -119,8 +123,13 @@ pub(crate) fn copy_label<S: Into<RepeatName>>(
     let mut text = owner.to_owned();
     for (repeat, copy) in copies {
         if let Some(repeat) = name(repeat) {
-            let RepeatName { label, one_copy } = repeat.into();
+            let RepeatName { label, one_copy, grid } = repeat.into();
             if one_copy { text.push_str(&format!(", the copy of {label}")); }
+            else if grid {
+                // `copy` counts the original as copy 1: its slot is one less.
+                let (row, column) = crate::grid_place(copy.saturating_sub(1));
+                text.push_str(&format!(", the copy in row {}, column {} of {label}", row + 1, column + 1));
+            }
             else { text.push_str(&format!(", copy {copy} of {label}")); }
         }
     }
@@ -128,12 +137,11 @@ pub(crate) fn copy_label<S: Into<RepeatName>>(
 }
 
 impl PartDetails<'_> {
-    /// `one_copy` tells a repeat that makes one copy (a Mirror; N-294).
-    pub fn origin_words<'a>(&self, mut name: impl FnMut(u64) -> Option<&'a str>, mut one_copy: impl FnMut(u64) -> bool) -> Option<String> {
+    /// `repeat` tells how a repeat names its copies (N-294, N-349).
+    pub fn origin_words<'a>(&self, mut name: impl FnMut(u64) -> Option<&'a str>, repeat: impl FnMut(u64) -> Option<RepeatName>) -> Option<String> {
         let [a, b] = self.makers?;
         let [Some(first), Some(second)] = [name(a), name(b)] else { return None };
         Some(if a == b {
-            let repeat = |id| name(id).map(|label| RepeatName { label: label.to_owned(), one_copy: one_copy(id) });
             format!("of {}", copy_label(first, self.copies.iter().copied(), repeat))
         } else {
             format!("between {first} and {second}")

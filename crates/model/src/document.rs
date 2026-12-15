@@ -783,7 +783,11 @@ impl Document {
     /// A repeat's name as its copies are worded: a Mirror's one copy is "the copy of Mirror 1",
     /// with no number (N-294); a pattern's copies are numbered.
     pub(crate) fn repeat_name(&self, id: ItemId) -> Option<solid_engine::RepeatName> {
-        self.item(id).map(|i| solid_engine::RepeatName { label: i.name.clone(), one_copy: matches!(i.kind, Kind::Mirror { .. }) })
+        self.item(id).map(|i| solid_engine::RepeatName {
+            label: i.name.clone(),
+            one_copy: matches!(i.kind, Kind::Mirror { .. }),
+            grid: matches!(i.kind, Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. }),
+        })
     }
 
     fn describe_pick(&self, pick: &mut solid_engine::PickName) {
@@ -870,6 +874,7 @@ impl Document {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.set_display_up(frames[&item.id]);
                 tag.one_copy = matches!(item.kind, Kind::Mirror { .. });
+                tag.grid = matches!(item.kind, Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. });
                 tag
             };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));

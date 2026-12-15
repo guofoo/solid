@@ -109,7 +109,7 @@ impl Document {
     }
 
     fn surface_origin(&self, item: &Item, details: &PartDetails<'_>) -> String {
-        if let Some(origin) = details.origin_words(|id| self.item(id).map(|item| item.name.as_str()), |id| self.item(id).is_some_and(|item| matches!(item.kind, Kind::Mirror { .. }))) {
+        if let Some(origin) = details.origin_words(|id| self.item(id).map(|item| item.name.as_str()), |id| self.repeat_name(id)) {
             return origin;
         }
         // Without lineage a composite's name identifies where the pick is,

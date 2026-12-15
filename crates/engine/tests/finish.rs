@@ -905,7 +905,15 @@ fn a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain() {
     assert_eq!(nested.copy_label("Hole 1", name), "Hole 1, copy 2 of Circular Pattern 1, copy 2 of Mirror 1");
     // N-294: a Mirror makes one copy, "the copy of Mirror 1", with no number; a pattern's
     // copies keep theirs.
-    let kind = |id| name(id).map(|label| solid_engine::RepeatName { one_copy: id == 4, label });
+    let kind = |id| name(id).map(|label| solid_engine::RepeatName { one_copy: id == 4, grid: false, label });
     assert_eq!(wall(vec![marker(4, 1)]).copy_label("Hole 1", kind), "Hole 1, the copy of Mirror 1");
     assert_eq!(nested.copy_label("Hole 1", kind), "Hole 1, copy 2 of Circular Pattern 1, the copy of Mirror 1");
+    // N-349: a pattern in two directions says where its copy stands, in its panel's words; the
+    // slot (row times 200 plus column, from 0) is not a number a person counts to.
+    let grid = |id| (id == 5).then(|| solid_engine::RepeatName { label: "Linear Pattern 1".into(), one_copy: false, grid: true });
+    assert_eq!(wall(vec![marker(5, 1)]).copy_label("Hole 1", grid), "Hole 1, the copy in row 1, column 2 of Linear Pattern 1");
+    assert_eq!(wall(vec![marker(5, 200)]).copy_label("Hole 1", grid), "Hole 1, the copy in row 2, column 1 of Linear Pattern 1");
+    assert_eq!(wall(vec![marker(5, 201)]).copy_label("Hole 1", grid), "Hole 1, the copy in row 2, column 2 of Linear Pattern 1");
+    assert_eq!(wall(vec![marker(5, 0)]).copy_label("Hole 1", grid), "Hole 1");
+    assert_eq!(solid_engine::grid_place(402), (2, 2));
 }

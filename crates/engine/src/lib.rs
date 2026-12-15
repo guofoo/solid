@@ -29,6 +29,18 @@ pub use exact::step::{read_back_differs, StepError, StepFile, StepOmission};
 mod names;
 mod pick_words;
 pub use pick_words::{FaceWords, RepeatName};
+
+/// The slots a row of a grid pattern's copies holds: a copy's slot is its row times this plus
+/// its column, so that its name keeps its place when either count changes. Only
+/// [`grid_slot`] and [`grid_place`] read it (N-349).
+const GRID_STRIDE: u32 = 200;
+
+/// The slot of the copy in `row` and `column` of a grid pattern, both counted from 0.
+pub(crate) fn grid_slot(row: u32, column: u32) -> u32 { row * GRID_STRIDE + column }
+
+/// Where the copy in `slot` of a grid pattern stands: its row and its column, both counted
+/// from 0 (the original is in row 0, column 0).
+pub fn grid_place(slot: u32) -> (u32, u32) { (slot / GRID_STRIDE, slot % GRID_STRIDE) }
 mod approximation;
 mod bindings;
 mod extrusion_end;
@@ -152,7 +164,7 @@ impl PatternStep {
     /// Copy names keep their row and column when either count changes.
     pub(crate) fn slot(self, i: u32) -> u32 {
         match self {
-            Self::Grid { columns, .. } => (i / columns) * 200 + i % columns,
+            Self::Grid { columns, .. } => grid_slot(i / columns, i % columns),
             _ => i,
         }
     }
