@@ -32,7 +32,7 @@ fn message(app: &App, cx: &mut Cx, maker: Maker, rows: usize, width: f64, length
                 _ => "Fit to view",
             }.into(),
             rows: (1..=rows).map(|i| crate::health::RowPiece { words: format!("Row {i}"), ..Default::default() }).collect(),
-            shown: None, picking: true,
+            shown: None, picking: true, prompt: None,
             after: if matches!(maker, Worker) { vec!["Rebuilt".into()] } else { vec![] },
         };
         let end = p.rows.last_mut().map(|p| &mut p.words).unwrap_or(&mut p.receipt);
@@ -69,7 +69,7 @@ fn publish(app: &mut App, cx: &mut Cx, maker: Maker, p: &StatusPieces, hit: Part
         Save => app.receipt(cx, &p.receipt),
         Selected if !p.rows.is_empty() => {
             let note = rows.next().unwrap();
-            app.s.receipt_row.replace(Some(note.clone()));
+            app.s.receipt_row.replace(Some(crate::selection::PickedRow { piece: crate::health::RowPiece::one(1, note.clone()), prompt: None }));
             app.status(cx, &join_status(&[&p.receipt, note]));
         }
         _ => app.status(cx, &p.receipt),
@@ -113,7 +113,7 @@ fn the_same_message_hint_and_width_give_the_same_bar() {
     // The first hover also offers Select Other. A worker speaking under
     // the pointer replaces the base, so leaving must keep that newer report.
     app.status(cx, "Selected Box");
-    app.edit_status.as_mut().unwrap().row = Some("One edge lost".into());
+    app.edit_status.as_mut().unwrap().row = Some(crate::selection::PickedRow { piece: crate::health::RowPiece::one(body, "One edge lost".into()), prompt: None });
     app.show_edit_status(cx);
     app.part_hover(cx, Some(hit));
     assert!(app.status_text().ends_with(crate::parts::SELECT_OTHER_TIP));

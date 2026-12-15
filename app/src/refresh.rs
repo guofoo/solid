@@ -45,6 +45,7 @@ pub(crate) struct StatusPieces {
     /// heading or the operands of an active tool.
     pub(crate) shown: Option<ItemId>,
     pub(crate) picking: bool,
+    pub(crate) prompt: Option<&'static str>,
     pub(crate) after: Vec<String>,
 }
 
@@ -66,7 +67,8 @@ impl StatusPieces {
     /// The status with the first rows kept, directing the reader to the rest.
     pub(crate) fn joined(&self, rows: usize) -> String {
         let more = (rows < self.rows.len()).then(|| self.closing(rows));
-        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(self.rows[..rows].iter().map(|p| p.words.as_str()))
+        let mut kept = self.rows[..rows].iter().map(|p| p.words.as_str());
+        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(kept.next()).chain(self.prompt).chain(kept)
             .chain(self.after.iter().map(String::as_str)).chain(more).collect();
         join_status(&pieces)
     }
@@ -256,19 +258,19 @@ impl App {
         // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
         if edit.holds.hint && !edit.follows() { self.s.delete_hint_shown = true; }
         #[cfg(test)]
-        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.as_deref()).chain(edit.notices.iter().map(String::as_str))
+        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.iter().map(|r| r.piece.words.as_str())).chain(edit.row.as_ref().and_then(|r| r.prompt)).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        let piece = |owner: Option<ItemId>, words: &String| crate::health::RowPiece {
-            words: words.clone(), owners: owner.into_iter().collect(),
-        };
-        let rows = edit.row.iter().map(|words| piece(edit.holds.failure.or(edit.holds.notice), words))
-            .chain(edit.health.iter().cloned()).chain(edit.notices.iter().map(|words| piece(edit.holds.own, words))).collect();
+        let prompt = edit.row.as_ref().and_then(|r| r.prompt);
+        let rows = edit.row.iter().map(|row| row.piece.clone()).chain(edit.health.iter().cloned())
+            .chain(edit.notices.iter().map(|words| crate::health::RowPiece {
+                words: words.clone(), owners: edit.holds.own.into_iter().collect(),
+            })).collect();
         let picking = self.s.feature_pick.is_some();
         let shown = self.s.properties_row().and_then(|(id, heading)| (!heading && !picking &&
             self.s.pending_feature_name().is_none() && self.s.inputs().parts().is_empty() &&
             !(self.s.visit.is_some() && !self.s.inputs().rows().is_empty()) &&
             (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id));
-        let pieces = StatusPieces { receipt: edit.receipt(), rows, shown, picking, after: edit.events.clone() };
+        let pieces = StatusPieces { receipt: edit.receipt(), rows, shown, picking, prompt, after: edit.events.clone() };
         #[cfg(test)]
         assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
         self.show_status_keeping(cx, &message, Some(pieces));

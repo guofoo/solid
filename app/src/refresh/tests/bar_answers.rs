@@ -67,7 +67,7 @@ fn draw(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, window: u32) -> 
 }
 
 #[derive(Debug, Clone, Copy)]
-enum Panel { Nothing, Plain, Heading, Several, Pick, Selected(ItemId), Fit(ItemId) }
+enum Panel { Nothing, Plain, Heading, Several, Pick, Operand, Selected(ItemId), Fit(ItemId) }
 
 fn show(app: &mut App, cx: &mut Cx, panel: Panel, plain: ItemId, marked: ItemId) {
     key(app, cx, KeyCode::Escape);
@@ -81,9 +81,10 @@ fn show(app: &mut App, cx: &mut Cx, panel: Panel, plain: ItemId, marked: ItemId)
             click(app, cx, plain, false, true, 1);
             assert_eq!(app.s.tree_selection().len(), 2);
         }
-        Panel::Pick => {
+        Panel::Pick | Panel::Operand => {
             press(app, cx, ids!(fillet));
-            click(app, cx, plain, false, false, 1);
+            let id = if matches!(panel, Panel::Operand) { marked } else { plain };
+            click(app, cx, id, false, false, 1);
             assert!(app.s.feature_pick.is_some() && !app.s.tool_rows().is_empty());
         }
         Panel::Selected(id) | Panel::Fit(id) => {
@@ -112,7 +113,7 @@ fn check_closing(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, size: (
             let name = &app.s.doc.item(id).unwrap().name;
             r.words.starts_with(&format!("{name}: ")) || r.words.starts_with(&format!("{name} failed"))
                 || r.words.starts_with(&format!("{name} waits for"))
-        }).or(current).unwrap_or_else(|| panic!("{what} {panel:?}: {:?}", r.words));
+        }).or(current).or_else(|| matches!(panel, Panel::Operand).then_some(marked[0])).unwrap_or_else(|| panic!("{what} {panel:?}: {:?}", r.words));
         if r.owners != [id] { failures.push(format!("{what} {panel:?} {} belongs to {:?}, expected {id}", r.words, r.owners)); }
         id
     }).collect();
@@ -125,16 +126,22 @@ fn check_closing(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, size: (
             (true, false) => "The rest is in Properties",
             (true, true) => "The rest is in Properties and at the other marked rows in the tree",
             _ if current.is_some() => "There is more: select another marked row in the tree to read it",
-            _ if matches!(panel, Panel::Pick) => "There is more: leave the tool, then select a marked row in the tree to read it",
+            _ if matches!(panel, Panel::Pick | Panel::Operand) => "There is more: leave the tool, then select a marked row in the tree to read it",
             _ => "There is more: select a marked row in the tree to read it",
         };
-        let parts: Vec<_> = std::iter::once(p.receipt.as_str()).chain(p.rows[..k].iter().map(|r| r.words.as_str()))
-            .chain(p.after.iter().map(String::as_str)).chain([closing]).collect();
+        let mut parts = vec![p.receipt.as_str()];
+        parts.extend(p.rows[..k].iter().map(|r| r.words.as_str()));
+        if matches!(panel, Panel::Operand) {
+            assert_eq!(p.rows[0].owners, [marked[0]]);
+            parts.insert(1 + usize::from(k > 0), "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.");
+        }
+        parts.extend(p.after.iter().map(String::as_str));
+        parts.push(closing);
         let words = join_status(&parts);
         (app.bar_lines(cx, &words, width) <= 3).then_some((words, omitted))
     }).unwrap();
     if actual != expected { failures.push(format!("{what} {panel:?} {w}: {actual:?}, expected {expected:?}")); }
-    if matches!(panel, Panel::Pick) { key(app, cx, KeyCode::Escape); }
+    if matches!(panel, Panel::Pick | Panel::Operand) { key(app, cx, KeyCode::Escape); }
     for &id in omitted.iter().filter(|&&id| Some(id) == current).chain(omitted.iter().filter(|&&id| Some(id) != current)) {
         if current != Some(id) { click(app, cx, id, false, false, 1); }
         let panel_words = [ids!(selection_note), ids!(build_state)].map(|path| app.ui.label(cx, path).text());
@@ -148,7 +155,7 @@ fn check_closing(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, size: (
 
 #[test]
 fn every_omission_leads_to_the_whole_notice() {
-    use solid_model::{CombineMode, Plane3};
+    use solid_model::{Axis, CombineMode, PatternKind, Plane3};
     let widths = readout::measured(WINDOWS);
     let mut failures = Vec::new();
     let (mut cells, mut visits) = (0, 0);
@@ -158,14 +165,28 @@ fn every_omission_leads_to_the_whole_notice() {
         ("copies", part!("P3"), 7), ("split", part!("m1"), 6), ("ends", part!("m3"), 6),
         ("Fillet", part!("F"), 21), ("Chamfer", part!("c1"), 6), ("lost", part!("lost"), 6),
         ("apart", part!("none"), 0), ("ineffective", part!("none"), 0),
-        ("split cut", part!("none"), 0), ("repeat", part!("none"), 0),
+        ("split cut", BOX, 0), ("repeat", BOX, 0), ("empty cut", BOX, 0),
+        ("full count", BOX, 0), ("cut copies", BOX, 0), ("loose repeat", BOX, 0),
     ] {
         for count in 1..=3 {
             let mut doc = Document::from_json(source).unwrap();
-            let first = if first != 0 { first } else {
+            let first = if first != 0 { first } else if kind == "full count" {
+                let face = solid_engine::FacePick { point: [0., 5., 0.], normal: [0., 1., 0.] };
+                let hole = doc.hole(1, 4., Some(6.), face).unwrap();
+                doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 8., count: 2 }).unwrap()
+            } else if kind == "cut copies" {
+                let sk = doc.add_sketch_placed(Plane::Xz, [0., 5., 0.], [0.; 3]).unwrap();
+                doc.sketch_add(sk, solid_engine::Outline::Rect { center: [0., 0.], size: [4., 4.] }).unwrap();
+                let (seed, _) = doc.extrude_on_body(CombineMode::Cut, 1, sk, -4.).unwrap();
+                doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 20., count: 3 }).unwrap()
+            } else {
                 let b = doc.add(ShapeKind::Box);
-                doc.set_position(b, if kind == "apart" { [90., 0., 0.] } else if kind == "repeat" { [0., 10., 0.] } else { [0.; 3] });
-                let mode = if kind == "split cut" {
+                doc.set_position(b, match kind {
+                    "apart" | "empty cut" => [90., 0., 0.],
+                    "repeat" | "loose repeat" => [0., 10., 0.],
+                    _ => [0.; 3],
+                });
+                let mode = if kind == "empty cut" { CombineMode::Cut } else if kind == "split cut" {
                     doc.set_shape(b, Shape::Box { width: 5., height: 30., depth: 80. });
                     CombineMode::Cut
                 } else {
@@ -173,7 +194,11 @@ fn every_omission_leads_to_the_whole_notice() {
                     CombineMode::Union
                 };
                 let union = doc.combine(mode, &[1, b]).unwrap();
-                if kind == "repeat" { doc.mirror_with_mode(union, Plane3::Yz, 0., true, false).unwrap() } else { union }
+                match kind {
+                    "repeat" | "loose repeat" => doc.mirror_with_mode(union, Plane3::Yz,
+                        if kind == "repeat" { 0. } else { 80. }, true, false).unwrap(),
+                    _ => union,
+                }
             };
             let plain = doc.add(ShapeKind::Box);
             let mut marked = vec![first];
@@ -183,6 +208,9 @@ fn every_omission_leads_to_the_whole_notice() {
                 doc.rename_row(id, &format!("Corner {n} on the long side of the lower mounting plate behind the support for the upper bearing")).unwrap();
                 marked.push(id);
             }
+            // The failed sketch owns the health sentence. Its waiting
+            // extrusion can also have a piece of its own when clicked.
+            if kind == "lost" { marked.push(7); }
             let (mut cx, mut app) = orders::opened_as_saved(&doc.to_json());
             round(&mut app, &mut cx);
             let what = format!("{kind}/{count}");
@@ -205,7 +233,7 @@ fn every_omission_leads_to_the_whole_notice() {
                     visits += check(&mut app, &mut cx, &mut target, Panel::Fit(first), &mut failures);
                     cells += 1;
                 }
-                for panel in [Panel::Nothing, Panel::Plain, Panel::Heading, Panel::Several, Panel::Pick].into_iter()
+                for panel in [Panel::Nothing, Panel::Plain, Panel::Heading, Panel::Several, Panel::Pick, Panel::Operand].into_iter()
                     .chain(marked.iter().flat_map(|&id| [Panel::Selected(id), Panel::Fit(id)])) {
                     show(&mut app, &mut cx, panel, plain, first);
                     visits += check(&mut app, &mut cx, &mut target, panel, &mut failures);

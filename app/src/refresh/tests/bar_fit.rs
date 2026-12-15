@@ -46,8 +46,8 @@ fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, show
     };
     if let Some(kept) = fits.iter().position(|f| f == shown) {
         let Some(pieces) = pieces else { return Err("a status of no rows' pieces is cut".into()) };
-        if kept < pieces.rows.len() && app.bar_lines(cx, &pieces.joined(kept + 1), width) <= STATUS_LINES {
-            return Err(format!("the piece {:?} fits and is left out", pieces.rows[kept]));
+        if fits.iter().skip(kept + 1).any(|text| app.bar_lines(cx, text, width) <= STATUS_LINES) {
+            return Err(format!("a longer prefix fits after {kept} of {} pieces", pieces.rows.len()));
         }
         return Ok(());
     }
@@ -59,7 +59,7 @@ fn judge(app: &App, cx: &mut Cx, said: &str, pieces: Option<&StatusPieces>, show
 }
 
 fn pieces(receipt: &str, rows: &[&str]) -> StatusPieces {
-    StatusPieces { receipt: receipt.into(), rows: rows.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, after: vec![] }
+    StatusPieces { receipt: receipt.into(), rows: rows.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, prompt: None, after: vec![] }
 }
 
 /// Three failing parts and a pattern's notice (by-hand 13's `s7-threefail` as it reads on this
@@ -174,7 +174,7 @@ fn every_kind_of_status_takes_at_most_three_lines_at_every_width() {
         ("a hover's tip", long("Under the pointer: Extrude 1 edge (Line 1 / top)."), None),
         ("a selected row with its notice", String::new(), Some(pieces("Selected Linear Pattern 1", &[&long("Linear Pattern 1: 7 of 9 copies are off the body:")]))),
         ("a receipt with rows' pieces", String::new(), Some(pieces(&long("Height 2 mm."), &ROWS))),
-        ("a worker's report", String::new(), Some(StatusPieces { receipt: "Height 2 mm".into(), rows: ROWS.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, after: vec![long(&report)] })),
+        ("a worker's report", String::new(), Some(StatusPieces { receipt: "Height 2 mm".into(), rows: ROWS.iter().map(|r| crate::health::RowPiece { words: (*r).to_owned(), ..Default::default() }).collect(), shown: None, picking: false, prompt: None, after: vec![long(&report)] })),
     ];
     for (kind, said, status) in &kinds {
         let said = status.as_ref().map_or_else(|| said.clone(), |p| p.joined(p.rows.len()));
