@@ -128,3 +128,15 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   (a refused creation keeps its tool) ruled and queued as `retry1`.
 - **Running (five):** review BH of `editwait1`, `finishsay1` stage 2, `slotcorners1`
   round 2 (Codex); `loftnames1` round 6, `toolwrap1` round 2 (Opus).
+
+## State at 09:06 by the clock: review BH's fourth read of `editwait1` not clean (N-373), the trigger used
+
+- `review-bh-editwait1-fourth-read-report.md`, `review-bh-evidence-fourth/`: the third
+  read's faults hold; two more pieces of state a refusal does not put back (the label
+  remembered for a double click; a tap forgotten for a refused key) and one loss by the
+  remote's `ui type`; the app's whole crate 1,397 passed.
+- `editwait1-merge-message.md`: no fifth round; the engineer merges `main`, lists the
+  findings, runs the whole crate; then the branch merges. The other design (an editor
+  that opens only on a checked answer) is measured next as `gatefew1`.
+- **Running (five):** `finishsay1` stage 2, `slotcorners1` round 2 (Codex);
+  `loftnames1` round 6, `toolwrap1` round 2, the merge of `editwait1` (Opus).
