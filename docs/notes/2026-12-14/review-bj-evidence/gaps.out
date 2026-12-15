@@ -1,0 +1,50 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/crates/model)
+warning: unused import: `MeshEngine`
+ --> crates/model/tests/bj_gaps.rs:1:46
+  |
+1 | use solid_engine::{DisplayWorker, Job, Mesh, MeshEngine};
+  |                                              ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Kind`
+ --> crates/model/tests/bj_gaps.rs:2:29
+  |
+2 | use solid_model::{Document, Kind};
+  |                             ^^^^
+
+warning: `solid-model` (test "bj_gaps") generated 2 warnings (run `cargo fix --test "bj_gaps" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.83s
+     Running tests/bj_gaps.rs (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/target/release/build/solid-model/543ebb208d62b3ab/out/bj_gaps-543ebb208d62b3ab)
+
+running 1 test
+GAPS same Fillet exact=true V=14578.787759 [12.0000, 12.0000, 12.0000, 12.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+GAPS same Chamfer exact=true V=14636.400923 [1.0000, 1.0000, 1.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+GAPS both Fillet exact=true V=14439.947458 [inf, inf, inf, inf, inf, inf, inf, inf]
+GAPS both Chamfer exact=true V=14555.173787 [1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000]
+GAPS solo Fillet exact=true V=9071.362697 [0.0000, 0.0000, 0.0000, 9.0380]
+GAPS solo Chamfer exact=true V=9077.814030 [0.0000, 0.0000, 0.0000, 1.0000]
+GAPS twin Fillet exact=true V=14578.787759 [12.0000, 12.0000, 12.0000, 12.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+GAPS twin Chamfer exact=true V=14636.400923 [1.0000, 1.0000, 1.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+GAPS mirror Fillet exact=true V=14578.787759 [12.0000, 12.0000, 12.0000, 12.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+GAPS mirror Chamfer exact=true V=14636.400923 [1.0000, 1.0000, 1.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (5.000, 7.000, 24.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+GAPS fork Fillet exact=false V=52087.030654 [14.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (5.000, 7.000, 24.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+GAPS fork Chamfer exact=false V=52114.086715 [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+GAPS nose0 Fillet exact=true V=9003.659362 [12.0000, 12.0000, 12.0000, 0.0000]
+GAPS nose0 Chamfer exact=true V=9038.200461 [1.0000, 1.0000, 1.0000, 0.0000]
+GAPS nose0.02 Fillet exact=false V=9016.852244 [12.0000, 12.0000, 12.0000, 0.0000]
+GAPS nose0.02 Chamfer exact=false V=9041.411926 [1.0000, 1.0000, 1.0000, 0.0000]
+GAPS nose1 Fillet exact=false V=9268.301657 [12.0000, 12.0000, 12.0000, 0.0000]
+GAPS nose1 Chamfer exact=false V=9292.864514 [1.0000, 1.0000, 1.0000, 0.0000]
+GAPS nose2.95 Fillet exact=false V=9769.181337 [12.0000, 12.0000, 12.0000, 0.0000]
+GAPS nose2.95 Chamfer exact=false V=9793.765363 [1.0000, 1.0000, 1.0000, 0.0000]
+GAPS nose3.05 Fillet exact=true V=9841.804316 [12.0000, 0.0301, 0.0000, 0.0000]
+GAPS nose3.05 Chamfer exact=true V=9853.466509 [1.0000, 0.0053, 0.0000, 0.0000]
+GAPS nose4 Fillet exact=true V=10086.351898 [12.0000, 0.0398, 0.0000, 0.0000]
+GAPS nose4 Chamfer exact=true V=10098.063692 [1.0000, 0.0149, 0.0000, 0.0000]
+test inspect_gaps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.74s
+
