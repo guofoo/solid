@@ -108,7 +108,8 @@ impl FeaturePicker {
                 }
             }
             Self::Sections(sections::Sections::Sweep) if rows.len() == 2 => "Press Return or Apply to make the Sweep.",
-            Self::Sections(sections::Sections::Loft) if rows.len() < 2 => "Pick another closed sketch section for Loft.",
+            Self::Sections(sections::Sections::Loft) if rows.is_empty() => "Pick the first closed sketch section for Loft.",
+            Self::Sections(sections::Sections::Loft) if rows.len() == 1 => "Pick another closed sketch section for Loft.",
             Self::Sections(sections::Sections::Loft) => "Pick another section or press Return or Apply to make the Loft.",
             _ => self.prompt(),
         }
