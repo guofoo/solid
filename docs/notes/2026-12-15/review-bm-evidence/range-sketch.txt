@@ -1,0 +1,41 @@
+200 {'section_plane': [108.533325, 800, 55, 20], 'choose_section_plane': [0, 0, 0, 0], 'section_offset': [0, 0, 0, 0], 'section_flip': [0, 0, 0, 0], 'section_on_face': [0, 0, 0, 0]}
+201 {'section_plane': [108.533325, 800, 55, 20], 'choose_section_plane': [169.53333, 800, 23, 20], 'section_offset': [0, 0, 0, 0], 'section_flip': [0, 0, 0, 0], 'section_on_face': [0, 0, 0, 0]}
+202 {'section_plane': [108.533325, 800, 55, 20], 'choose_section_plane': [169.53333, 800, 23, 20], 'section_offset': [0, 0, 0, 0], 'section_flip': [0, 0, 0, 0], 'section_on_face': [0, 0, 0, 0]}
+203 {'section_plane': [108.533325, 800, 55, 20], 'choose_section_plane': [169.53333, 800, 23, 20], 'section_offset': [0, 0, 0, 0], 'section_flip': [0, 0, 0, 0], 'section_on_face': [0, 0, 0, 0]}
+204 {'section_plane': [108.533325, 800, 55, 20], 'choose_section_plane': [169.53333, 800, 23, 20], 'section_offset': [0, 0, 0, 0], 'section_flip': [0, 0, 0, 0], 'section_on_face': [0, 0, 0, 0]}
+205 {'section_offset': [0, 0, 0, 0], 'section_flip': [145.38666, 819, 50.45333, 1], 'section_on_face': [0, 0, 0, 0]}
+206 {'section_offset': [0, 0, 0, 0], 'section_flip': [145.38666, 819, 50.45333, 1], 'section_on_face': [0, 0, 0, 0]}
+207 {'section_offset': [0, 0, 0, 0], 'section_flip': [145.38666, 819, 50.45333, 1], 'section_on_face': [0, 0, 0, 0]}
+208 {'section_on_face': [8, 813, 52.018005, 7]}
+209 {'section_on_face': [8, 813, 52.018005, 7]}
+210 {}
+211 {}
+212 {}
+213 {}
+214 {}
+215 {}
+216 {}
+217 {}
+218 {}
+219 {}
+220 {}
+221 {}
+222 {}
+223 {}
+224 {}
+225 {}
+226 {}
+227 {}
+228 {}
+229 {}
+230 {}
+231 {}
+232 {}
+233 {}
+234 {}
+235 {}
+236 {}
+237 {}
+238 {}
+239 {}
+240 {}
