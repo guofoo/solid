@@ -14,7 +14,7 @@ enum Support {
 }
 use Support::{Equal, Length, Midpoint, Mirror, Ring, Row, SlotMirror};
 
-fn exercise(name: &str, support: Support, seed: bool, pinned: bool) {
+fn exercise(name: &str, support: Support, seed: bool, pinned: bool, loose: bool) {
     let mut w = Window::new();
     let slot = support == SlotMirror;
     w.prepare(if slot { Shape::FreeSlot } else { Shape::Line }, None, true);
@@ -44,6 +44,12 @@ fn exercise(name: &str, support: Support, seed: bool, pinned: bool) {
     // A free-standing point is a hole. Ring takes a curve point as its pivot.
     if support == Ring {
         w.draw(SketchTool::Circle, &[construction[0], [-2., -10.]]);
+    } else if loose {
+        // A drawing line tests the list of permitted followers independently
+        // of the protection for construction geometry.
+        w.draw(SketchTool::Line, &construction);
+        let effect = w.app.s.editor.as_mut().unwrap().drawing.escape();
+        w.app.drawing_effect(&mut w.cx, effect);
     } else {
         w.draw(SketchTool::Centreline, &construction);
     }
@@ -70,6 +76,7 @@ fn exercise(name: &str, support: Support, seed: bool, pinned: bool) {
     w.command(SketchCommand::Copy(tool));
     let s = features::sketch(&w.app.s.doc, w.id).unwrap();
     assert_eq!(s.outlines.len(), if support == Ring { 3 } else { 2 }, "{}", w.status());
+    assert_eq!(s.is_construction(5), !loose && support != Ring);
     let has = |test: fn(Constraint) -> bool| s.constraints.iter().any(|&(_, c)| test(c));
     let built = match support {
         Mirror | SlotMirror => has(|c| matches!(c, Constraint::Symmetric(..))),
@@ -125,18 +132,24 @@ fn construction_stays_where_drawn() {
     for support in [Mirror, SlotMirror, Ring, Row, Length, Equal, Midpoint] {
         for seed in [true, false] {
             for pinned in [false, true] {
-                cases.push((
-                    format!(
-                        "{support:?}-{}-{}",
-                        if seed { "seed" } else { "copy" },
-                        if pinned { "fixed" } else { "free" }
-                    ),
-                    Box::new(move |name| exercise(name, support, seed, pinned)),
-                ));
+                for loose in [false, true] {
+                    if loose && matches!(support, Ring | Mirror | SlotMirror) {
+                        continue;
+                    }
+                    cases.push((
+                        format!(
+                            "{support:?}{}-{}-{}",
+                            if loose { "-line" } else { "" },
+                            if seed { "seed" } else { "copy" },
+                            if pinned { "fixed" } else { "free" }
+                        ),
+                        Box::new(move |name| exercise(name, support, seed, pinned, loose)),
+                    ));
+                }
             }
         }
     }
-    assert_eq!(cases.len(), 28);
+    assert_eq!(cases.len(), 44);
     group(cases);
 }
 
