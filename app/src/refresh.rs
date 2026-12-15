@@ -40,15 +40,35 @@ const HINT_LEAST: f64 = 48.;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct StatusPieces {
     pub(crate) receipt: String,
-    pub(crate) rows: Vec<String>,
+    pub(crate) rows: Vec<crate::health::RowPiece>,
+    /// A marked feature whose own Properties are on view, never a part
+    /// heading or the operands of an active tool.
+    pub(crate) shown: Option<ItemId>,
+    pub(crate) picking: bool,
+    pub(crate) prompt: Option<&'static str>,
     pub(crate) after: Vec<String>,
 }
 
 impl StatusPieces {
-    /// The status with these of its rows' pieces, closed by [`STATUS_MORE`] if any was left.
+    fn closing(&self, kept: usize) -> &'static str {
+        // A feature picker consumes a tree click as an operand (N-355).
+        if self.picking { return "There is more: leave the tool, then select a marked row in the tree to read it"; }
+        let Some(shown) = self.shown else { return STATUS_MORE };
+        let mut owners = self.rows[kept..].iter().flat_map(|p| &p.owners);
+        if !owners.clone().any(|&id| id == shown) {
+            "There is more: select another marked row in the tree to read it"
+        } else if owners.all(|&id| id == shown) {
+            "The rest is in Properties"
+        } else {
+            "The rest is in Properties and at the other marked rows in the tree"
+        }
+    }
+
+    /// The status with the first rows kept, directing the reader to the rest.
     pub(crate) fn joined(&self, rows: usize) -> String {
-        let more = (rows < self.rows.len()).then_some(STATUS_MORE);
-        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(self.rows[..rows].iter().map(String::as_str))
+        let more = (rows < self.rows.len()).then(|| self.closing(rows));
+        let mut kept = self.rows[..rows].iter().map(|p| p.words.as_str());
+        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(kept.next()).chain(self.prompt).chain(kept)
             .chain(self.after.iter().map(String::as_str)).chain(more).collect();
         join_status(&pieces)
     }
@@ -61,9 +81,9 @@ impl StatusPieces {
 pub(crate) fn fit_status(said: &str, pieces: Option<&StatusPieces>, mut fits: impl FnMut(&str) -> bool) -> String {
     let Some(pieces) = pieces else { return said.to_owned() };
     if fits(said) { return said.to_owned(); }
-    let mut rows = 0;
-    while rows < pieces.rows.len() && fits(&pieces.joined(rows + 1)) { rows += 1; }
-    pieces.joined(rows)
+    // A longer prefix can have a shorter closing.
+    (1..pieces.rows.len()).rev().map(|n| pieces.joined(n)).find(|text| fits(text))
+        .unwrap_or_else(|| pieces.joined(0))
 }
 
 // A no-break space can group digits in a name, as in “Load 1 400 N”.
@@ -142,6 +162,7 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
+        self.end_sketch_answer(cx);
         // The cancellation said earlier in this input stays beside a later receipt: a value,
         // set after the cancellation's own words were published, left out only where the
         // receipt is those words said again, whole; a receipt that holds them among others
@@ -155,7 +176,7 @@ impl App {
         edit.row = row;
         edit.visit = visit;
         let rows = self.s.marked_rows();
-        edit.health = self.s.health(&rows, holds);
+        edit.health = self.s.health_pieces(&rows, holds);
         edit.notices = self.s.own_notice(&rows, holds);
         self.edit_status = Some(edit);
         self.answer_written();
@@ -170,7 +191,6 @@ impl App {
                 *answer = text;
             } else {
                 edit.answer = text;
-                edit.row = None;
             }
             self.show_edit_status(cx);
         } else {
@@ -185,7 +205,9 @@ impl App {
         match self.edit_status.as_mut() {
             Some(edit) => {
                 edit.answer = text;
-                edit.row = row;
+                // A replay or a name amendment can already have split
+                // the selection. Only a fresh row replaces that piece.
+                if row.is_some() { edit.row = row; }
                 self.answer_written();
                 self.show_edit_status(cx);
             }
@@ -221,7 +243,7 @@ impl App {
             None => {
                 // No command has spoken yet: the report stands with the health after it.
                 let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
-                edit.health = self.s.health(&self.s.marked_rows(), Default::default());
+                edit.health = self.s.health_pieces(&self.s.marked_rows(), Default::default());
                 edit.events = vec![detail];
                 self.edit_status = Some(edit);
                 self.show_edit_status(cx);
@@ -236,10 +258,19 @@ impl App {
         // Delete's hint counts as shown only once it has been on the bar (review AI, finding 5).
         if edit.holds.hint && !edit.follows() { self.s.delete_hint_shown = true; }
         #[cfg(test)]
-        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.as_deref()).chain(edit.notices.iter().map(String::as_str))
+        crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.iter().map(|r| r.piece.words.as_str())).chain(edit.row.as_ref().and_then(|r| r.prompt)).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        let pieces = StatusPieces { receipt: edit.receipt(), rows: edit.row.iter().chain(&edit.health).chain(&edit.notices).cloned().collect(),
-            after: edit.events.clone() };
+        let prompt = edit.row.as_ref().and_then(|r| r.prompt);
+        let rows = edit.row.iter().map(|row| row.piece.clone()).chain(edit.health.iter().cloned())
+            .chain(edit.notices.iter().map(|words| crate::health::RowPiece {
+                words: words.clone(), owners: edit.holds.own.into_iter().collect(),
+            })).collect();
+        let picking = self.s.feature_pick.is_some();
+        let shown = self.s.properties_row().and_then(|(id, heading)| (!heading && !picking &&
+            self.s.pending_feature_name().is_none() && self.s.inputs().parts().is_empty() &&
+            !(self.s.visit.is_some() && !self.s.inputs().rows().is_empty()) &&
+            (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id));
+        let pieces = StatusPieces { receipt: edit.receipt(), rows, shown, picking, prompt, after: edit.events.clone() };
         #[cfg(test)]
         assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
         self.show_status_keeping(cx, &message, Some(pieces));
@@ -262,7 +293,7 @@ impl App {
         let notices = self.s.own_notice(&rows, holds);
         let Some(edit) = self.edit_status.as_mut() else {
             // No command has spoken yet: the health is the status.
-            let health = self.s.health(&rows, Default::default());
+            let health = self.s.health_pieces(&rows, Default::default());
             let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
             edit.health = health;
             if edit.follows() {
@@ -271,7 +302,7 @@ impl App {
             }
             return;
         };
-        let health = self.s.health(&rows, edit.holds);
+        let health = self.s.health_pieces(&rows, edit.holds);
         let mut changed = health != edit.health;
         edit.health = health;
         changed |= notices != edit.notices;
@@ -284,11 +315,20 @@ impl App {
     }
 
     pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
+        self.end_sketch_answer(cx);
         self.show_status_keeping(cx, text, None);
     }
 
-    pub(super) fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
+    pub(super) fn end_sketch_answer(&mut self, cx: &mut Cx) {
         self.pending_sketch_hint = None;
+        if self.sketch_readout.take().is_some() {
+            self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+            self.status_fitted = None;
+            self.refit_bar(cx);
+        }
+    }
+
+    pub(super) fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         let closing;
         let (text, pieces) = match (&self.s.file, self.closing) {
             (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
@@ -299,13 +339,8 @@ impl App {
             (None, _) => (text, pieces),
         };
         let text = text.to_owned();
-        self.sketch_readout = None;
-        self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+        self.ui.widget(cx, ids!(hint)).set_visible(cx, self.sketch_readout.is_none() && !self.s.measuring());
         self.write_status_keeping(cx, &text, pieces);
-    }
-
-    pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
-        self.write_status_keeping(cx, text, None);
     }
 
     fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
@@ -378,7 +413,7 @@ impl App {
         let lift = self.status_lift(cx, &status, width);
         let hint = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &status, hint, share) });
         let mut fit = BarFit { status, lift, hint, readout: String::new(), below: 0. };
-        let Some(note) = &self.sketch_readout else { return fit };
+        let Some((_, _, note)) = &self.sketch_readout else { return fit };
         if width <= 0. {
             // A windowless tree still exposes the whole message. If the bar
             // actually has a width but no text room, show no readout.
@@ -509,6 +544,10 @@ impl App {
     }
 
     pub(crate) fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
+        if self.sketch_readout.as_ref().is_some_and(|(revision, id, _)|
+            *revision != self.s.doc.revision() || features::sketch(&self.s.doc, *id).is_none()) {
+            self.end_sketch_answer(cx);
+        }
         if let Some(previous) = self.s.take_stale_measurement() {
             if self.status_text() == previous.status() {
                 self.status(cx, &self.s.measurement.status());
@@ -1069,8 +1108,8 @@ impl App {
         if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
         // A receipt that said the run is said again without it once the build has not made it,
         // as a receipt is made again when a count arrives after it.
-        if let Some((revision, receipt)) = self.s.unsaid_run() {
-            if self.edit_status.as_ref().is_some_and(|e| e.revision == revision && e.answer.starts_with(&format!("{}. ", receipt.split(". ").next().unwrap_or_default()))) {
+        if let Some((id, revision, receipt)) = self.s.unsaid_run() {
+            if self.edit_status.as_ref().is_some_and(|e| e.revision == revision && e.holds.own == Some(id) && e.answer.starts_with("Created ")) {
                 self.replace_receipt(cx, receipt);
             }
         }

@@ -139,11 +139,12 @@ impl App {
             return;
         }
         let finished = if let Some(editor) = self.s.editor.as_ref().filter(|_| self.s.feature_pick.is_none()) {
-            if id == Some(editor.id) {
+            let sketch = editor.id;
+            if id == Some(sketch) {
                 return;
             }
             if self.defer_chain(cx, move |app, cx| app.pick_item(cx, id, additive, heading)) { return; }
-            Some(self.s.finish_sketch())
+            Some((sketch, self.s.finish_sketch()))
         } else {
             None
         };
@@ -151,9 +152,9 @@ impl App {
         self.s.lit_feature = None;
         if self.s.visit.is_some() { self.s.take_tool_row(id, additive, heading); } else { self.s.select_row(id, additive, heading); }
         let selected = self.s.gesture_status();
-        let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
+        let message = finished.as_ref().map_or_else(|| selected.clone(), |(_, message)| format!("{message}. {selected}"));
         self.status(cx, &self.s.feature_pick_message(message));
-        if let Some(summary) = finished { self.queue_sketch_hint(cx, &summary, &format!(". {selected}")); }
+        if let Some((id, summary)) = finished { self.finish_answer(cx, id, &summary); }
         self.document_changed(cx);
     }
 

@@ -1,0 +1,11 @@
+--- a/app/src/picks.rs
++++ b/app/src/picks.rs
+@@ -154,7 +154,7 @@
+         let selected = self.s.gesture_status();
+         let message = finished.as_ref().map_or_else(|| selected.clone(), |(_, message)| format!("{message}. {selected}"));
+         self.status(cx, &self.s.feature_pick_message(message));
+-        if let Some((id, summary)) = finished { self.finish_answer(cx, id, &summary); }
++        if let Some((id, summary)) = finished { let _ = (id, summary); }
+         self.document_changed(cx);
+     }
+ 

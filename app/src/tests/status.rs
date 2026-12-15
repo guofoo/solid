@@ -20,8 +20,8 @@ thread_local! { static PIECES: std::cell::RefCell<Option<(Vec<String>, Vec<Strin
 /// health, and the rest (the receipt, the notices, what workers reported). Two parts may say
 /// the same words (two boxes made alike, failing alike): each piece is checked alone, with
 /// nothing cut out of the joined text.
-pub(crate) fn composed<'a>(health: &[String], rest: impl Iterator<Item = &'a str>) {
-    PIECES.with(|p| *p.borrow_mut() = Some((health.to_vec(), rest.map(str::to_owned).collect())));
+pub(crate) fn composed<'a>(health: &[crate::health::RowPiece], rest: impl Iterator<Item = &'a str>) {
+    PIECES.with(|p| *p.borrow_mut() = Some((health.iter().map(|p| p.words.clone()).collect(), rest.map(str::to_owned).collect())));
 }
 
 thread_local! { static WRITTEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }

@@ -102,12 +102,13 @@ impl State {
                     #[cfg(test)]
                     mark: row.mark,
                     id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
-                    build_note: None,
+                    notice: false, build_note: None,
                     color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
                     selected: selected.contains(&(root.id, true)), picked: picked.contains(&(root.id, true)),
                 };
             }
             let depth = row.depth;
+            let mut notice = false;
             ObjectRow {
                 #[cfg(test)]
                 mark: row.mark,
@@ -144,10 +145,14 @@ impl State {
                     } else if let Some((cut, _)) = self.copies_cut(item.id) {
                         format!("{} ({cut})", item.name)
                     } else {
+                        // Keep the mark beside the button so the name people
+                        // select and the name the accessibility API sees stay alike.
+                        notice = self.repeat_notice(item.id).is_some()
+                            || matches!(item.kind, Kind::Combine { .. }) && self.row_notice(item.id).is_some();
                         item.name.clone()
                     },
                 }) + if item.is_fixed_face_sketch() { " (fixed)" } else { "" },
-                depth,
+                notice, depth,
                 color: item.color,
                 visible: item.visible,
                 visibility_box: depth == 0 && (item.is_body() || item.reference_plane().is_some()),

@@ -1,0 +1,10 @@
+--- a/app/src/sketch_ui.rs
++++ b/app/src/sketch_ui.rs
+@@ -142,6 +142,7 @@
+ 
+     pub(super) fn finish_answer(&mut self, cx: &mut Cx, id: ItemId, summary: &str) {
+         self.queue_sketch_hint(cx, summary);
++        if !self.edit_status.as_ref().is_some_and(|e| e.answer == summary) { return; }
+         if let Some(s) = self.s.doc.sketch_state(id) {
+             let state = dimensions::state_note(&self.s.doc, id);
+             let can_extrude = self.s.doc.profile_of(id).is_some_and(|p| !p.outlines.is_empty() && p.overlap_reason().is_none());
