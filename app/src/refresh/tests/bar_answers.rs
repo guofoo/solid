@@ -1,0 +1,213 @@
+//! N-355. Start at the widget actions, including the field exit before a
+//! toolbar press and the list's mapping of a click to a row or a heading.
+use super::*;
+use bar_fit::readout;
+use makepad_widgets::ui_checks::UiCheckTarget;
+
+const WINDOWS: [u32; 3] = [760, 1000, 1320];
+
+macro_rules! part {
+    ($name:literal) => { include_str!(concat!("../../../../docs/notes/2026-12-14/barfit4-stage1-evidence/parts/", $name, ".solid.unchecked")) };
+}
+
+fn click(app: &mut App, cx: &mut Cx, id: ItemId, heading: bool, shift: bool, taps: u32) {
+    let tree = app.ui.object_list(cx, ids!(object_list));
+    let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, heading))).unwrap();
+    let uid = tree.portal_list(cx, ids!(list)).widget_uid();
+    let actions = cx.capture_actions(|cx| cx.widget_action(uid, PortalListAction::ItemClicked {
+        item_id: Some(index), abs: Default::default(), taps, modifiers: KeyModifiers { shift, ..Default::default() },
+    }));
+    app.handle_actions(cx, &actions);
+}
+
+fn press(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
+    let uid = app.ui.button(cx, path).widget_uid();
+    let actions = cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default())));
+    app.handle_actions(cx, &actions);
+}
+
+fn key(app: &mut App, cx: &mut Cx, key_code: KeyCode) {
+    app.handle_event(cx, &Event::KeyDown(KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 0. }));
+}
+
+fn type_field(app: &mut App, cx: &mut Cx, field: Field, value: &str, enter: bool) {
+    let key = app.s.shown_fields.iter().find(|(_, f, _)| *f == field).unwrap().0;
+    let input = app.ui.text_input(cx, &[key]);
+    input.set_key_focus(cx);
+    input.set_text(cx, value);
+    let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), if enter {
+        TextInputAction::Returned(value.to_owned(), Default::default())
+    } else { TextInputAction::KeyFocusLost }));
+    app.handle_actions(cx, &actions);
+}
+
+// round() checks an unabridged status. Here a real width has already been drawn.
+fn settle(app: &mut App, cx: &mut Cx) {
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while !quiet(app) || app.input_is_held() {
+        assert!(std::time::Instant::now() < end, "waiting for the bar's document and fields");
+        app.handle_signal(cx);
+        std::thread::yield_now();
+    }
+}
+
+fn draw(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, window: u32) -> String {
+    let bar = app.ui.widget(cx, ids!(status_bar));
+    for _ in 0..3 {
+        target.draw(cx, &bar, dvec2(window as f64, 40.));
+        app.refit_bar(cx);
+    }
+    app.ui.label(cx, ids!(status)).text()
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Panel { Nothing, Plain, Heading, Several, Pick, Selected(ItemId), Fit(ItemId) }
+
+fn show(app: &mut App, cx: &mut Cx, panel: Panel, plain: ItemId, marked: ItemId) {
+    key(app, cx, KeyCode::Escape);
+    if app.s.properties_row().is_some() { key(app, cx, KeyCode::Escape); }
+    match panel {
+        Panel::Nothing => press(app, cx, ids!(view_fit)),
+        Panel::Plain => click(app, cx, plain, false, false, 1),
+        Panel::Heading => click(app, cx, plain, true, false, 1),
+        Panel::Several => {
+            click(app, cx, marked, false, false, 1);
+            click(app, cx, plain, false, true, 1);
+            assert_eq!(app.s.tree_selection().len(), 2);
+        }
+        Panel::Pick => {
+            press(app, cx, ids!(fillet));
+            click(app, cx, plain, false, false, 1);
+            assert!(app.s.feature_pick.is_some() && !app.s.tool_rows().is_empty());
+        }
+        Panel::Selected(id) | Panel::Fit(id) => {
+            click(app, cx, id, false, false, 1);
+            if matches!(panel, Panel::Fit(_)) { press(app, cx, ids!(view_fit)); }
+        }
+    }
+}
+
+// One failure per part here. Read owners independently from the names on
+// health sentences and the clicked row. Never ask joined() for the closing.
+fn check_closing(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, size: (u32, f64),
+    marked: &[ItemId], panel: Panel, what: &str, failures: &mut Vec<String>) -> usize {
+    let (w, width) = size;
+    let actual = draw(app, cx, target, w);
+    let current = match panel {
+        Panel::Selected(id) | Panel::Fit(id) => {
+            assert_eq!(app.s.properties_row(), Some((id, false)));
+            Some(id)
+        }
+        _ => None,
+    };
+    let p = app.status_said.1.as_ref().unwrap();
+    let owners: Vec<_> = p.rows.iter().map(|r| {
+        let id = marked.iter().copied().find(|&id| {
+            let name = &app.s.doc.item(id).unwrap().name;
+            r.words.starts_with(&format!("{name}: ")) || r.words.starts_with(&format!("{name} failed"))
+                || r.words.starts_with(&format!("{name} waits for"))
+        }).or(current).unwrap_or_else(|| panic!("{what} {panel:?}: {:?}", r.words));
+        if r.owners != [id] { failures.push(format!("{what} {panel:?} {} belongs to {:?}, expected {id}", r.words, r.owners)); }
+        id
+    }).collect();
+    let (expected, omitted) = (0..=owners.len()).rev().find_map(|k| {
+        let omitted = &owners[k..];
+        let here = current.is_some_and(|id| omitted.contains(&id));
+        let elsewhere = omitted.iter().any(|id| Some(*id) != current);
+        let closing = match (here, elsewhere) {
+            (false, false) => "",
+            (true, false) => "The rest is in Properties",
+            (true, true) => "The rest is in Properties and at the other marked rows in the tree",
+            _ if current.is_some() => "There is more: select another marked row in the tree to read it",
+            _ if matches!(panel, Panel::Pick) => "There is more: leave the tool, then select a marked row in the tree to read it",
+            _ => "There is more: select a marked row in the tree to read it",
+        };
+        let parts: Vec<_> = std::iter::once(p.receipt.as_str()).chain(p.rows[..k].iter().map(|r| r.words.as_str()))
+            .chain(p.after.iter().map(String::as_str)).chain([closing]).collect();
+        let words = join_status(&parts);
+        (app.bar_lines(cx, &words, width) <= 3).then_some((words, omitted))
+    }).unwrap();
+    if actual != expected { failures.push(format!("{what} {panel:?} {w}: {actual:?}, expected {expected:?}")); }
+    if matches!(panel, Panel::Pick) { key(app, cx, KeyCode::Escape); }
+    for &id in omitted.iter().filter(|&&id| Some(id) == current).chain(omitted.iter().filter(|&&id| Some(id) != current)) {
+        if current != Some(id) { click(app, cx, id, false, false, 1); }
+        let panel_words = [ids!(selection_note), ids!(build_state)].map(|path| app.ui.label(cx, path).text());
+        let detail = app.s.change_notice(id).or_else(|| app.s.failure_text(id)).unwrap();
+        if app.s.props_item != Some(id) || !panel_words.iter().any(|s| s.contains(detail.trim_end_matches('.'))) {
+            failures.push(format!("{what} {panel:?} {w}: missing {detail:?} in {panel_words:?}"));
+        }
+    }
+    omitted.len()
+}
+
+#[test]
+fn every_omission_leads_to_the_whole_notice() {
+    use solid_model::{CombineMode, Plane3};
+    let widths = readout::measured(WINDOWS);
+    let mut failures = Vec::new();
+    let (mut cells, mut visits) = (0, 0);
+    // row_notice: counted (copies and edge ends), repeat and combination.
+    // Health also speaks for failures, including the owner of a wait.
+    for (kind, source, first) in [
+        ("copies", part!("P3"), 7), ("split", part!("m1"), 6), ("ends", part!("m3"), 6),
+        ("Fillet", part!("F"), 21), ("Chamfer", part!("c1"), 6), ("lost", part!("lost"), 6),
+        ("apart", part!("none"), 0), ("ineffective", part!("none"), 0),
+        ("split cut", part!("none"), 0), ("repeat", part!("none"), 0),
+    ] {
+        for count in 1..=3 {
+            let mut doc = Document::from_json(source).unwrap();
+            let first = if first != 0 { first } else {
+                let b = doc.add(ShapeKind::Box);
+                doc.set_position(b, if kind == "apart" { [90., 0., 0.] } else if kind == "repeat" { [0., 10., 0.] } else { [0.; 3] });
+                let mode = if kind == "split cut" {
+                    doc.set_shape(b, Shape::Box { width: 5., height: 30., depth: 80. });
+                    CombineMode::Cut
+                } else {
+                    if kind == "ineffective" { doc.set_shape(b, Shape::Box { width: 5., height: 5., depth: 5. }); }
+                    CombineMode::Union
+                };
+                let union = doc.combine(mode, &[1, b]).unwrap();
+                if kind == "repeat" { doc.mirror_with_mode(union, Plane3::Yz, 0., true, false).unwrap() } else { union }
+            };
+            let plain = doc.add(ShapeKind::Box);
+            let mut marked = vec![first];
+            for n in 1..count {
+                let body = doc.add(ShapeKind::Box);
+                let id = doc.fillet(body, 60., vec![[0., 55., 55.]]).unwrap();
+                doc.rename_row(id, &format!("Corner {n} on the long side of the lower mounting plate behind the support for the upper bearing")).unwrap();
+                marked.push(id);
+            }
+            let (mut cx, mut app) = orders::opened_as_saved(&doc.to_json());
+            round(&mut app, &mut cx);
+            let what = format!("{kind}/{count}");
+            for &id in &marked {
+                let row = app.s.tree_rows().into_iter().find(|r| !r.heading && r.id == id).unwrap();
+                assert!(app.s.change_notice(id).or_else(|| app.s.failure_text(id)).is_some(), "{what}: {row:?}");
+                if row.name == app.s.doc.item(id).unwrap().name { failures.push(format!("{what}: {} unmarked", row.name)); }
+            }
+            let mut target = UiCheckTarget::new(&mut cx);
+            for size in widths {
+                let check = |app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, panel, failures: &mut Vec<_>| {
+                    check_closing(app, cx, target, size, &marked, panel, &what, failures)
+                };
+                if kind == "copies" {
+                    click(&mut app, &mut cx, first, false, false, 1);
+                    if size.0 != WINDOWS[0] { type_field(&mut app, &mut cx, Field::Size(2), "3", true); }
+                    type_field(&mut app, &mut cx, Field::Size(2), "6", true);
+                    settle(&mut app, &mut cx);
+                    assert!(app.status_text().starts_with("Count 6"), "{}", app.status_text());
+                    visits += check(&mut app, &mut cx, &mut target, Panel::Fit(first), &mut failures);
+                    cells += 1;
+                }
+                for panel in [Panel::Nothing, Panel::Plain, Panel::Heading, Panel::Several, Panel::Pick].into_iter()
+                    .chain(marked.iter().flat_map(|&id| [Panel::Selected(id), Panel::Fit(id)])) {
+                    show(&mut app, &mut cx, panel, plain, first);
+                    visits += check(&mut app, &mut cx, &mut target, panel, &mut failures);
+                    cells += 1;
+                }
+            }
+        }
+    }
+    eprintln!("closing: {cells} cells, {visits} visits, {} faults", failures.len());
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

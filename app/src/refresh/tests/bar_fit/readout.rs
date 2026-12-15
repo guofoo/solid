@@ -123,7 +123,7 @@ pub(in crate::refresh::tests) fn widths() -> [(u32, f64); 3] {
     measured(ALONE.map(|(w, _)| w))
 }
 
-fn measured(windows: [u32; 3]) -> [(u32, f64); 3] {
+pub(in crate::refresh::tests) fn measured(windows: [u32; 3]) -> [(u32, f64); 3] {
     let (mut cx, app) = crate::tests::widget_tree_without_a_window();
     let mut target = UiCheckTarget::new(&mut cx);
     let hint = app.ui.label(&cx, ids!(hint));

@@ -40,15 +40,33 @@ const HINT_LEAST: f64 = 48.;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct StatusPieces {
     pub(crate) receipt: String,
-    pub(crate) rows: Vec<String>,
+    pub(crate) rows: Vec<crate::health::RowPiece>,
+    /// A marked feature whose own Properties are on view, never a part
+    /// heading or the operands of an active tool.
+    pub(crate) shown: Option<ItemId>,
+    pub(crate) picking: bool,
     pub(crate) after: Vec<String>,
 }
 
 impl StatusPieces {
-    /// The status with these of its rows' pieces, closed by [`STATUS_MORE`] if any was left.
+    fn closing(&self, kept: usize) -> &'static str {
+        // A feature picker consumes a tree click as an operand (N-355).
+        if self.picking { return "There is more: leave the tool, then select a marked row in the tree to read it"; }
+        let Some(shown) = self.shown else { return STATUS_MORE };
+        let mut owners = self.rows[kept..].iter().flat_map(|p| &p.owners);
+        if !owners.clone().any(|&id| id == shown) {
+            "There is more: select another marked row in the tree to read it"
+        } else if owners.all(|&id| id == shown) {
+            "The rest is in Properties"
+        } else {
+            "The rest is in Properties and at the other marked rows in the tree"
+        }
+    }
+
+    /// The status with the first rows kept, directing the reader to the rest.
     pub(crate) fn joined(&self, rows: usize) -> String {
-        let more = (rows < self.rows.len()).then_some(STATUS_MORE);
-        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(self.rows[..rows].iter().map(String::as_str))
+        let more = (rows < self.rows.len()).then(|| self.closing(rows));
+        let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(self.rows[..rows].iter().map(|p| p.words.as_str()))
             .chain(self.after.iter().map(String::as_str)).chain(more).collect();
         join_status(&pieces)
     }
@@ -61,9 +79,9 @@ impl StatusPieces {
 pub(crate) fn fit_status(said: &str, pieces: Option<&StatusPieces>, mut fits: impl FnMut(&str) -> bool) -> String {
     let Some(pieces) = pieces else { return said.to_owned() };
     if fits(said) { return said.to_owned(); }
-    let mut rows = 0;
-    while rows < pieces.rows.len() && fits(&pieces.joined(rows + 1)) { rows += 1; }
-    pieces.joined(rows)
+    // A longer prefix can have a shorter closing.
+    (1..pieces.rows.len()).rev().map(|n| pieces.joined(n)).find(|text| fits(text))
+        .unwrap_or_else(|| pieces.joined(0))
 }
 
 // A no-break space can group digits in a name, as in “Load 1 400 N”.
@@ -155,7 +173,7 @@ impl App {
         edit.row = row;
         edit.visit = visit;
         let rows = self.s.marked_rows();
-        edit.health = self.s.health(&rows, holds);
+        edit.health = self.s.health_pieces(&rows, holds);
         edit.notices = self.s.own_notice(&rows, holds);
         self.edit_status = Some(edit);
         self.answer_written();
@@ -221,7 +239,7 @@ impl App {
             None => {
                 // No command has spoken yet: the report stands with the health after it.
                 let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
-                edit.health = self.s.health(&self.s.marked_rows(), Default::default());
+                edit.health = self.s.health_pieces(&self.s.marked_rows(), Default::default());
                 edit.events = vec![detail];
                 self.edit_status = Some(edit);
                 self.show_edit_status(cx);
@@ -238,8 +256,17 @@ impl App {
         #[cfg(test)]
         crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.as_deref()).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
-        let pieces = StatusPieces { receipt: edit.receipt(), rows: edit.row.iter().chain(&edit.health).chain(&edit.notices).cloned().collect(),
-            after: edit.events.clone() };
+        let piece = |owner: Option<ItemId>, words: &String| crate::health::RowPiece {
+            words: words.clone(), owners: owner.into_iter().collect(),
+        };
+        let rows = edit.row.iter().map(|words| piece(edit.holds.failure.or(edit.holds.notice), words))
+            .chain(edit.health.iter().cloned()).chain(edit.notices.iter().map(|words| piece(edit.holds.own, words))).collect();
+        let picking = self.s.feature_pick.is_some();
+        let shown = self.s.properties_row().and_then(|(id, heading)| (!heading && !picking &&
+            self.s.pending_feature_name().is_none() && self.s.inputs().parts().is_empty() &&
+            !(self.s.visit.is_some() && !self.s.inputs().rows().is_empty()) &&
+            (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id));
+        let pieces = StatusPieces { receipt: edit.receipt(), rows, shown, picking, after: edit.events.clone() };
         #[cfg(test)]
         assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
         self.show_status_keeping(cx, &message, Some(pieces));
@@ -262,7 +289,7 @@ impl App {
         let notices = self.s.own_notice(&rows, holds);
         let Some(edit) = self.edit_status.as_mut() else {
             // No command has spoken yet: the health is the status.
-            let health = self.s.health(&rows, Default::default());
+            let health = self.s.health_pieces(&rows, Default::default());
             let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
             edit.health = health;
             if edit.follows() {
@@ -271,7 +298,7 @@ impl App {
             }
             return;
         };
-        let health = self.s.health(&rows, edit.holds);
+        let health = self.s.health_pieces(&rows, edit.holds);
         let mut changed = health != edit.health;
         edit.health = health;
         changed |= notices != edit.notices;

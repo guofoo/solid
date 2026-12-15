@@ -31,10 +31,11 @@ fn message(app: &App, cx: &mut Cx, maker: Maker, rows: usize, width: f64, length
                 Field => "Renamed to Box", Save => "Saved /parts/Box", Selected => "Selected Box",
                 _ => "Fit to view",
             }.into(),
-            rows: (1..=rows).map(|i| format!("Row {i}")).collect(),
+            rows: (1..=rows).map(|i| crate::health::RowPiece { words: format!("Row {i}"), ..Default::default() }).collect(),
+            shown: None, picking: true,
             after: if matches!(maker, Worker) { vec!["Rebuilt".into()] } else { vec![] },
         };
-        let end = p.rows.last_mut().unwrap_or(&mut p.receipt);
+        let end = p.rows.last_mut().map(|p| &mut p.words).unwrap_or(&mut p.receipt);
         if matches!(maker, Field | Save) {
             end.push_str(&"W".repeat(n));
         } else {
@@ -62,7 +63,7 @@ fn message(app: &App, cx: &mut Cx, maker: Maker, rows: usize, width: f64, length
 }
 
 fn publish(app: &mut App, cx: &mut Cx, maker: Maker, p: &StatusPieces, hit: PartHit) {
-    let mut rows = p.rows.iter();
+    let mut rows = p.rows.iter().map(|p| &p.words);
     match maker {
         Field => app.field_answer(cx, &p.receipt),
         Save => app.receipt(cx, &p.receipt),

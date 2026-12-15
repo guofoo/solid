@@ -476,7 +476,7 @@ pub(crate) struct EditStatus {
     pub(crate) holds: crate::health::Holds,
     /// The words of a tool the command left ("Fillet cancelled"), after the command's own.
     pub(crate) visit: Option<String>,
-    pub(crate) health: Vec<String>,
+    pub(crate) health: Vec<crate::health::RowPiece>,
     /// The receipt's own row's full count, as the tree shows it (N-165, point 4).
     pub(crate) notices: Vec<String>,
     /// The selected row's own notice or failure, said after the receipt as a row's piece that
@@ -507,7 +507,7 @@ impl EditStatus {
 
     pub(crate) fn message(&self) -> String {
         let receipt = self.receipt();
-        let pieces: Vec<&str> = std::iter::once(receipt.as_str()).chain(self.row.as_deref()).chain(self.health.iter().map(String::as_str))
+        let pieces: Vec<&str> = std::iter::once(receipt.as_str()).chain(self.row.as_deref()).chain(self.health.iter().map(|p| p.words.as_str()))
             .chain(self.notices.iter().map(String::as_str)).chain(self.events.iter().map(String::as_str)).collect();
         refresh::join_status(&pieces)
     }
