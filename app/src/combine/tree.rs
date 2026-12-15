@@ -143,7 +143,8 @@ impl State {
                         }
                     } else if let Some((cut, _)) = self.copies_cut(item.id) {
                         format!("{} ({cut})", item.name)
-                    } else if self.row_notice(item.id).is_some() {
+                    } else if self.repeat_notice(item.id).is_some()
+                        || matches!(item.kind, Kind::Combine { .. }) && self.row_notice(item.id).is_some() {
                         // Combination and repeat notices without a count still have
                         // to be findable when the bar directs us to a marked row.
                         format!("{} (notice)", item.name)
