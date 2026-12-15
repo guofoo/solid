@@ -580,13 +580,12 @@ impl App {
     /// first press to the release of the last button down, every wrapping toolbar on the window
     /// keeps the height it was drawn with (a row it gains meanwhile is clipped under it), and
     /// then it takes the rows it needs. A release the window never sees does not hold the rows
-    /// for good: the window losing the focus lets them go, and a press of a button the window
-    /// still counts as down (its release was lost) starts the hold again from that press, so
-    /// its release lets them go.
+    /// for good: the window losing the focus lets them go, and that button's next press and
+    /// release do. A press counts its own button and leaves the others as they are: a button
+    /// still down holds the rows whatever another one does (review BM, second read, finding 3).
     pub(crate) fn hold_toolbar_rows(&mut self, cx: &mut Cx, event: &Event) {
         let was_held = !self.buttons_down.is_empty();
         match event {
-            Event::MouseDown(e) if self.buttons_down.contains(e.button) => self.buttons_down = e.button,
             Event::MouseDown(e) => self.buttons_down |= e.button,
             Event::MouseUp(e) => self.buttons_down.remove(e.button),
             Event::WindowLostFocus(_) => self.buttons_down = MouseButton::empty(),
