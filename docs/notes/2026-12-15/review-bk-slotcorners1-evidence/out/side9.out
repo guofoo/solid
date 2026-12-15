@@ -1,0 +1,16 @@
+flips
+  far: typed '10,-100; 50,-100; 50,-80; 10,-80'
+     before '10,55; 50,55; 50,75; 10,75'
+     after  '10,-100; 50,-100; 50,-80; 10,-80'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, -145.0), 2: (50.0, -145.0), 3: (50.0, -125.0), 4: (10.0, -125.0), 5: (10.0, -100.0), 6: (50.0, -100.0), 7: (50.0, -80.0), 8: (10.0, -80.0)}
+  copy field 10,9; 50,9; 61,20 ~ 50,31; 10,31; -1,20 ~ 10,9 [('horizontal', None), ('horizontal', None), ('tangent', None), ('tangent', None), ('tangent', None), ('tangent', None), ('parallel', None), ('parallel', None), ('distance_to_line', 5.0), ('offset_radius', 5.0), ('parallel', None), ('distance_to_line', 5.0), ('offset_radius', 5.0), ('tangent', None), ('tangent', None), ('tangent', None), ('tangent', None)]
+  r1: typed '10,19; 50,19; 51,20 ~ 50,21; 10,21; 9,20 ~ 10,19'
+     before '10,9; 50,9; 61,20 ~ 50,31; 10,31; -1,20 ~ 10,9'
+     after  '10,9; 50,9; 61,20 ~ 50,31; 10,31; -1,20 ~ 10,9'
+     bar    'Corners stay at 10,9; 50,9; 61,20 ~ 50,31; 10,31; -1,20 ~ 10,9. Related constraints: Parallel: Line 1, Line 3, Distance Point 7 to Line 1 = 5 mm, Offset: Arc 3 from Arc 1, 5 mm, Parallel: Line 2, Line 4, Distance Point 9 to Line 2 = 5 mm, Offset: Arc 4 from Arc 2, 5 mm, Tangent: Arc 4, Line 3, Tangent: Line 3, Arc 3, Tangent: Arc 3, Line 4, Tangent: Line 4, Arc 4. The offset would cross the centre of its round. Conflicts with Offset: Arc 3 from Arc 1, 5 mm.'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0), 7: (10.0, 9.0), 8: (50.0, 9.0), 9: (50.0, 31.0), 10: (10.0, 31.0)}
+  picked Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/slot-offset-r1-dim/working.solid
+  dim placed Dimension added. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre ['', 'Sketch 1', '11']
+  dim bar The offset would cross the centre of its round. Conflicts with Offset: Arc 3 from Arc 1, 5 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre
+  dim points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0), 7: (10.0, 9.0), 8: (50.0, 9.0), 9: (50.0, 31.0), 10: (10.0, 31.0)}

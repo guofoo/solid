@@ -1,0 +1,25 @@
+offset_flip_more
+  w38: typed '11,5; 49,5; 49,35; 11,35'
+     before '5,5; 55,5; 55,35; 5,35'
+     after  '5,5; 55,5; 55,35; 5,35'
+     bar    'Corners stay at 5,5; 55,5; 55,35; 5,35. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. The sketch cannot take that shape.'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (5.0, 5.0), 6: (55.0, 5.0), 7: (55.0, 35.0), 8: (5.0, 35.0)}
+  dim bar Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+  dim points {1: (15.0, 10.0), 2: (45.0, 10.0), 3: (45.0, 30.0), 4: (15.0, 30.0), 5: (10.0, 5.0), 6: (50.0, 5.0), 7: (50.0, 35.0), 8: (10.0, 35.0)}
+  w38: typed '11,5; 49,5; 49,35; 11,35'
+     before '5,5; 55,5; 55,35; 5,35'
+     after  '11,5; 49,5; 49,35; 11,35'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (6.0, 10.0), 2: (54.0, 10.0), 3: (54.0, 30.0), 4: (6.0, 30.0), 5: (11.0, 5.0), 6: (49.0, 5.0), 7: (49.0, 35.0), 8: (11.0, 35.0)}
+  w38-2: typed '11,5; 49,5; 49,35; 11,35'
+     before '11,5; 49,5; 49,35; 11,35'
+     after  '11,5; 49,5; 49,35; 11,35'
+     bar    'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/offset-flip-w38-trial-more/working.solid'
+  w38-3: typed '11,5; 49,5; 49,35; 11,35'
+     before '11,5; 49,5; 49,35; 11,35'
+     after  '11,5; 49,5; 49,35; 11,35'
+     bar    'Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewBK/sc/parts/trial/offset-flip-w38-trial-more/working.solid'
+   r1=r2=r3 True
+   seed field 6,10; 54,10; 54,30; 6,30
+   outline note ['#18a static_text "Two outlines overlap: Extrude will refuse this sketch" 1083,715 217x38']
+     undo to start True

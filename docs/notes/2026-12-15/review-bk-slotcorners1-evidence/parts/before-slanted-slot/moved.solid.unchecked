@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "next_ids": [7, 5, 6], "points": [{"id": 1, "at": [22.892307636941897, 4.938461688175345]}, {"id": 2, "at": [57.892307547029276, 24.93846184552244]}, {"id": 3, "at": [52.1076923630581, 35.061538311824656]}, {"id": 4, "at": [17.107692452970724, 15.061538154477562]}, {"id": 5, "at": [54.99999995504369, 30.000000078673548]}, {"id": 6, "at": [20.000000044956312, 9.999999921326454]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 1, "type": "arc", "center": 5, "start": 2, "end": 3, "clockwise": false}, {"id": 3, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 2, "type": "arc", "center": 6, "start": 4, "end": 1, "clockwise": false}], "constraints": [{"id": 1, "type": "tangent", "a": 1, "b": 2}, {"id": 2, "type": "tangent", "a": 2, "b": 3}, {"id": 3, "type": "tangent", "a": 3, "b": 4}, {"id": 4, "type": "tangent", "a": 4, "b": 1}, {"id": 5, "type": "parallel", "a": 1, "b": 3}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

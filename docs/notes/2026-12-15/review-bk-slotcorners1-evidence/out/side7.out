@@ -1,0 +1,48 @@
+edgecount_before
+  five: typed '10,55; 50,55; 50,75; 30,80; 10,75'
+     before '10,55; 50,55; 50,75; 10,75'
+     after  '10,55; 50,55; 50,75; 30,80; 10,75'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept False | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0), 9: (30.0, 80.0)}
+     patterns None
+edgeseed
+  five: typed '10,10; 50,10; 50,30; 30,35; 10,30'
+     before '10,10; 50,10; 50,30; 10,30'
+     after  '10,10; 50,10; 50,30; 10,30'
+     bar    'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Pattern X: Points 1 and 5, 0 mm, Pattern Y: Points 1 and 5, 45 mm, Pattern X: Points 2 and 6, 0 mm, Pattern Y: Points 2 and 6, 45 mm, Pattern X: Points 3 and 7, 0 mm, Pattern Y: Points 3 and 7, 45 mm, Pattern X: Points 4 and 8, 0 mm, Pattern Y: Points 4 and 8, 45 mm. Changing those corners would remove or change a constraint.'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0)}
+     patterns [{'kind': 'row', 'count': [2, 1], 'spacing': [45.0, 10.0], 'direction': 'y', 'seeds': [1, 2, 3, 4], 'copies': [[5, 6, 7, 8]], 'guides': [], 'relations': [5, 6, 7, 8, 9, 10, 11, 12]}] | outlines [{'id': 1, 'curves': [1, 2, 3, 4]}, {'id': 2, 'curves': [5, 6, 7, 8]}]
+edgeseed_before
+  five: typed '10,10; 50,10; 50,30; 30,35; 10,30'
+     before '10,10; 50,10; 50,30; 10,30'
+     after  '10,10; 50,10; 50,30; 10,30'
+     bar    'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Pattern X: Points 1 and 5, 0 mm, Pattern Y: Points 1 and 5, 45 mm, Pattern X: Points 2 and 6, 0 mm, Pattern Y: Points 2 and 6, 45 mm, Pattern X: Points 3 and 7, 0 mm, Pattern Y: Points 3 and 7, 45 mm, Pattern X: Points 4 and 8, 0 mm, Pattern Y: Points 4 and 8, 45 mm. Changing those corners would remove or change a constraint.'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0)}
+     patterns [{'kind': 'row', 'count': [2, 1], 'spacing': [45.0, 10.0], 'direction': 'y', 'seeds': [1, 2, 3, 4], 'copies': [[5, 6, 7, 8]], 'guides': [], 'relations': [5, 6, 7, 8, 9, 10, 11, 12]}] | outlines [{'id': 1, 'curves': [1, 2, 3, 4]}, {'id': 2, 'curves': [5, 6, 7, 8]}]
+offset_flip
+  copy field 5,5; 55,5; 55,35; 5,35
+  w38: typed '11,5; 49,5; 49,35; 11,35'
+     before '5,5; 55,5; 55,35; 5,35'
+     after  '11,5; 49,5; 49,35; 11,35'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (6.0, 10.0), 2: (54.0, 10.0), 3: (54.0, 30.0), 4: (6.0, 30.0), 5: (11.0, 5.0), 6: (49.0, 5.0), 7: (49.0, 35.0), 8: (11.0, 35.0)}
+  dim bar Length 1 = 38 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+  dim points {1: (16.0, 10.0), 2: (44.0, 10.0), 3: (44.0, 30.0), 4: (16.0, 30.0), 5: (11.0, 5.0), 6: (49.0, 5.0), 7: (49.0, 35.0), 8: (11.0, 35.0)}
+  copy field 5,5; 55,5; 55,35; 5,35
+  w44: typed '8,5; 52,5; 52,35; 8,35'
+     before '5,5; 55,5; 55,35; 5,35'
+     after  '8,5; 52,5; 52,35; 8,35'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (13.0, 10.0), 2: (47.0, 10.0), 3: (47.0, 30.0), 4: (13.0, 30.0), 5: (8.0, 5.0), 6: (52.0, 5.0), 7: (52.0, 35.0), 8: (8.0, 35.0)}
+  dim bar Length 1 = 44 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+  dim points {1: (13.0, 10.0), 2: (47.0, 10.0), 3: (47.0, 30.0), 4: (13.0, 30.0), 5: (8.0, 5.0), 6: (52.0, 5.0), 7: (52.0, 35.0), 8: (8.0, 35.0)}
+shared2
+  wide: typed '10,10; 60,10; 60,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30'
+     after  '10,10; 60,10; 60,30; 10,30'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (10.0, 10.0), 2: (60.0, 10.0), 3: (60.0, 30.0), 4: (10.0, 30.0), 5: (70.0, 30.0), 6: (70.0, 50.0), 7: (60.0, 50.0)}
+     outlines [{'id': 1, 'curves': [1, 2, 3, 4]}, {'id': 2, 'curves': [5, 6, 7, 8]}] curves [{'id': 1, 'number': 1, 'type': 'line', 'a': 1, 'b': 2}, {'id': 2, 'number': 2, 'type': 'line', 'a': 2, 'b': 3}, {'id': 3, 'number': 3, 'type': 'line', 'a': 3, 'b': 4}, {'id': 4, 'number': 4, 'type': 'line', 'a': 4, 'b': 1}, {'id': 5, 'number': 5, 'type': 'line', 'a': 3, 'b': 5}, {'id': 6, 'number': 6, 'type': 'line', 'a': 5, 'b': 6}, {'id': 7, 'number': 7, 'type': 'line', 'a': 6, 'b': 7}, {'id': 8, 'number': 8, 'type': 'line', 'a': 7, 'b': 3}]
+     undo to start True
+  dim bar Length 1 = 50 mm. Sketch 1 has 5 degrees of freedom left. Point 1 can still move
+  dim points {1: (10.0, 10.0), 2: (60.0, 10.0), 3: (60.0, 30.0), 4: (10.0, 30.0), 5: (70.0, 30.0), 6: (70.0, 50.0), 7: (60.0, 50.0)}

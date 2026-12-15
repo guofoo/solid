@@ -1,0 +1,70 @@
+through
+  field 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14
+  radius: typed '10,14; 50,14; 56.4,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.'
+     constraints kept True | same as start True | arcs [(2, None, False), (4, None, False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+  flipped: typed '10,14; 50,14; 44,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 44,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Updated outline'
+     constraints kept True | same as start False | arcs [(2, [44.0, 20.0], True), (4, [4.0, 20.0], False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+     undo to start True
+  sub: typed '10,14; 50,14; 56.0000004,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Updated outline'
+     constraints kept True | same as start False | arcs [(2, None, False), (4, [4.0, 20.0], False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+     undo to start True
+  over: typed '10,14; 50,14; 56.0000006,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.'
+     constraints kept True | same as start True | arcs [(2, None, False), (4, None, False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+  vertex: typed '10,14; 60.0000004,14; 66.0000004,20 ~ 60.0000004,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 60,14; 66,20 ~ 60,26; 10,26; 4,20 ~ 10,14'
+     bar    'Updated outline'
+     constraints kept True | same as start False | arcs [(2, [66.0000004, 20.0], False), (4, [4.0, 20.0], False)] | points {1: (10.0, 14.0), 2: (60.0000004, 14.0), 3: (60.0000004, 26.0), 4: (10.0, 26.0), 5: (60.0000004, 20.0), 6: (10.0, 20.0)}
+     undo to start True
+  offaxis: typed '10,14; 50,14; 55.9,21.1 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.'
+     constraints kept True | same as start True | arcs [(2, None, False), (4, None, False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+through_before
+  field 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14
+  radius: typed '10,14; 50,14; 56.4,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.'
+     constraints kept True | same as start True | arcs [(2, None, False), (4, None, False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+  flipped: typed '10,14; 50,14; 44,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 44,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Updated outline'
+     constraints kept True | same as start False | arcs [(2, [44.0, 20.0], True), (4, [4.0, 20.0], False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+     undo to start True
+  sub: typed '10,14; 50,14; 56.0000004,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Updated outline'
+     constraints kept True | same as start False | arcs [(2, None, False), (4, None, False)] | points {1: (10.0, 14.0), 2: (50.0000001, 14.0), 3: (50.0000001, 26.0), 4: (10.0, 26.0), 5: (50.0000001, 20.0), 6: (10.0, 20.0)}
+     undo to start True
+  over: typed '10,14; 50,14; 56.0000006,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.'
+     constraints kept True | same as start True | arcs [(2, None, False), (4, None, False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}
+  vertex: typed '10,14; 60.0000004,14; 66.0000004,20 ~ 60.0000004,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 60,14; 66,20 ~ 60,26; 10,26; 4,20 ~ 10,14'
+     bar    'Updated outline'
+     constraints kept True | same as start False | arcs [(2, [66.0000004, 20.0], False), (4, [4.0, 20.0], False)] | points {1: (10.0, 14.0), 2: (60.0000004, 14.0), 3: (60.0000004, 26.0), 4: (10.0, 26.0), 5: (60.0000004, 20.0), 6: (10.0, 20.0)}
+     undo to start True
+  offaxis: typed '10,14; 50,14; 55.9,21.1 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     after  '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar    'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.'
+     constraints kept True | same as start True | arcs [(2, None, False), (4, None, False)] | points {1: (10.0, 14.0), 2: (50.0, 14.0), 3: (50.0, 26.0), 4: (10.0, 26.0), 5: (50.0, 20.0), 6: (10.0, 20.0)}

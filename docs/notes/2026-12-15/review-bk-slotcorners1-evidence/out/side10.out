@@ -1,0 +1,9 @@
+offset_move
+  copy field 5,5; 55,5; 55,35; 5,35
+  moved: typed '35,5; 85,5; 85,35; 35,35'
+     before '5,5; 55,5; 55,35; 5,35'
+     after  '35,5; 85,5; 85,35; 35,35'
+     bar    'Updated outline'
+     constraints/datums/ids/outlines kept True | points {1: (30.0, 10.0), 2: (80.0, 10.0), 3: (80.0, 30.0), 4: (30.0, 30.0), 5: (35.0, 5.0), 6: (85.0, 5.0), 7: (85.0, 35.0), 8: (35.0, 35.0)}
+   outline note ['#18a static_text "Two outlines overlap: Extrude will refuse this sketch" 1083,715 217x38']
+     undo to start True

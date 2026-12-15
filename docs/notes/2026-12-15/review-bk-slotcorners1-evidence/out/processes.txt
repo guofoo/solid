@@ -1,0 +1,234 @@
+06:41:40 started 40440 trial look
+06:41:41 quit 40440 {"ok":1}
+06:41:41 gone 40440 0
+06:42:20 started 40896 trial offset-line-copy-dim
+06:42:22 quit 40896 {"ok":1}
+06:42:22 gone 40896 0
+06:42:22 started 40985 trial offset-line-copy-cor
+06:42:25 quit 40985 {"ok":1}
+06:42:25 gone 40985 0
+06:42:44 started 41836 trial offset-slot-seed-dim
+06:42:48 quit 41836 {"ok":1}
+06:42:48 gone 41836 0
+06:42:48 started 42008 trial offset-slot-seed-cor
+06:42:56 quit 42008 {"ok":1}
+06:42:56 gone 42008 0
+06:42:56 started 42489 trial mirror-line-seed-dim
+06:42:59 quit 42489 {"ok":1}
+06:42:59 gone 42489 0
+06:42:59 started 42703 trial mirror-line-seed-cor
+06:43:02 quit 42703 {"ok":1}
+06:43:02 gone 42703 0
+06:43:02 started 42972 trial mirror-slot-copy-dim
+06:43:07 quit 42972 {"ok":1}
+06:43:07 gone 42972 0
+06:43:07 started 43296 trial mirror-slot-copy-cor
+06:43:12 quit 43296 {"ok":1}
+06:43:12 gone 43296 0
+06:43:12 started 43490 trial row-line-copy-dim
+06:43:14 quit 43490 {"ok":1}
+06:43:14 gone 43490 0
+06:43:14 started 43595 trial row-line-copy-cor
+06:43:17 quit 43595 {"ok":1}
+06:43:17 gone 43595 0
+06:43:17 started 43737 trial row-slot-seed-dim
+06:43:19 quit 43737 {"ok":1}
+06:43:19 gone 43737 0
+06:43:19 started 43815 trial row-slot-seed-cor
+06:43:21 quit 43815 {"ok":1}
+06:43:21 gone 43815 0
+06:43:21 started 43933 trial ring-line-seed-dim
+06:43:23 quit 43933 {"ok":1}
+06:43:23 gone 43933 0
+06:43:23 started 44031 trial ring-line-seed-cor
+06:43:26 quit 44031 {"ok":1}
+06:43:26 gone 44031 0
+06:43:26 started 44182 trial ring-slot-copy-dim
+06:43:27 quit 44182 {"ok":1}
+06:43:27 gone 44182 0
+06:43:27 started 44278 trial ring-slot-copy-cor
+06:43:30 quit 44278 {"ok":1}
+06:43:30 gone 44278 0
+06:43:30 started 44410 trial fillet-54-dim
+06:43:31 quit 44410 {"ok":1}
+06:43:31 gone 44410 0
+06:43:31 started 44484 trial fillet-54-cor
+06:43:33 quit 44484 {"ok":1}
+06:43:33 gone 44484 0
+06:43:33 started 44638 trial fillet-60-dim
+06:43:35 quit 44638 {"ok":1}
+06:43:35 gone 44638 0
+06:43:35 started 44727 trial fillet-60-cor
+06:43:37 quit 44727 {"ok":1}
+06:43:37 gone 44727 0
+06:44:00 started 45150 trial look2
+06:44:02 quit 45150 {"ok":1}
+06:44:02 gone 45150 0
+06:45:20 started 46023 trial ring3
+06:45:22 quit 46023 {"ok":1}
+06:45:22 gone 46023 0
+06:45:22 started 46131 trial ring3-dim
+06:45:24 quit 46131 {"ok":1}
+06:45:24 gone 46131 0
+06:45:24 started 46262 trial slant
+06:45:26 quit 46262 {"ok":1}
+06:45:26 gone 46262 0
+06:46:01 started 46942 trial ring3-exact
+06:46:04 quit 46942 {"ok":1}
+06:46:04 gone 46942 0
+06:46:04 started 47108 before ring3-exact
+06:46:07 quit 47108 {"ok":1}
+06:46:07 gone 47108 0
+06:46:31 started 47547 trial triangle
+06:46:33 quit 47547 {"ok":1}
+06:46:33 gone 47547 0
+06:46:33 started 47618 before triangle
+06:46:34 quit 47618 {"ok":1}
+06:46:34 gone 47618 0
+06:47:01 started 49159 trial triangle-dim
+06:47:02 quit 49159 {"ok":1}
+06:47:02 gone 49159 0
+06:47:02 started 49230 trial slanted-slot
+06:47:03 quit 49230 {"ok":1}
+06:47:03 gone 49230 0
+06:47:03 started 49278 before slanted-slot
+06:47:04 quit 49278 {"ok":1}
+06:47:04 gone 49278 0
+06:47:31 started 49724 trial through
+06:47:35 quit 49724 {"ok":1}
+06:47:35 gone 49724 0
+06:47:35 started 49996 before through
+06:47:39 quit 49996 {"ok":1}
+06:47:39 gone 49996 0
+06:48:20 started 50635 trial twokinds
+06:48:22 quit 50635 {"ok":1}
+06:48:22 gone 50635 0
+06:48:22 started 50782 trial copyofcopy
+06:48:25 quit 50782 {"ok":1}
+06:48:25 gone 50782 0
+06:48:25 started 50907 trial row2
+06:48:28 quit 50907 {"ok":1}
+06:48:28 gone 50907 0
+06:48:28 started 51041 trial twofillets
+06:48:29 quit 51041 {"ok":1}
+06:48:30 gone 51041 0
+06:48:30 started 51147 trial arcfillet
+06:48:31 quit 51147 {"ok":1}
+06:48:31 gone 51147 0
+06:48:31 started 51233 trial dimseed
+06:48:34 quit 51233 {"ok":1}
+06:48:34 gone 51233 0
+06:48:34 started 51370 trial originseed
+06:48:37 quit 51370 {"ok":1}
+06:48:37 gone 51370 0
+06:48:37 started 51517 trial overseed
+06:48:39 quit 51517 {"ok":1}
+06:48:39 gone 51517 0
+06:48:39 started 51652 trial overseed-offset
+06:48:41 quit 51652 {"ok":1}
+06:48:41 gone 51652 0
+06:48:41 started 51800 trial shared
+06:48:43 quit 51800 {"ok":1}
+06:48:43 gone 51800 0
+06:48:43 started 51994 trial edgecount
+06:48:45 quit 51994 {"ok":1}
+06:48:45 gone 51994 0
+06:48:45 started 52179 trial slot-origin
+06:48:46 quit 52179 {"ok":1}
+06:48:46 gone 52179 0
+06:49:42 started 53027 before edgecount
+06:49:44 quit 53027 {"ok":1}
+06:49:44 gone 53027 0
+06:49:44 started 53098 trial edgeseed
+06:49:45 quit 53098 {"ok":1}
+06:49:45 gone 53098 0
+06:49:45 started 53172 before edgeseed
+06:49:47 quit 53172 {"ok":1}
+06:49:47 gone 53172 0
+06:49:47 started 53249 trial offset-flip-w38
+06:49:48 quit 53249 {"ok":1}
+06:49:48 gone 53249 0
+06:49:48 started 53341 trial offset-flip-w38-dim
+06:49:50 quit 53341 {"ok":1}
+06:49:50 gone 53341 0
+06:49:50 started 53410 trial offset-flip-w44
+06:49:52 quit 53410 {"ok":1}
+06:49:52 gone 53410 0
+06:49:52 started 53483 trial offset-flip-w44-dim
+06:49:53 quit 53483 {"ok":1}
+06:49:53 gone 53483 0
+06:49:53 started 53555 trial shared2
+06:49:55 quit 53555 {"ok":1}
+06:49:55 gone 53555 0
+06:49:55 started 53636 trial shared2-dim
+06:49:57 quit 53636 {"ok":1}
+06:49:57 gone 53636 0
+06:50:31 started 55233 before rectrow
+06:50:33 quit 55233 {"ok":1}
+06:50:33 gone 55233 0
+06:50:37 started 55574 before rectrow
+06:50:38 quit 55574 {"ok":1}
+06:50:38 gone 55574 0
+06:50:45 started 56029 before rectrow
+06:50:47 quit 56029 {"ok":1}
+06:50:47 gone 56029 0
+06:50:47 started 56180 before circlerow
+06:50:48 quit 56180 {"ok":1}
+06:50:48 gone 56180 0
+06:50:48 started 56283 before point
+06:50:49 quit 56283 {"ok":1}
+06:50:49 gone 56283 0
+06:50:49 started 56368 before drag
+06:50:50 quit 56368 {"ok":1}
+06:50:50 gone 56368 0
+06:50:50 started 56494 before filletdrag
+06:50:52 quit 56494 {"ok":1}
+06:50:52 gone 56494 0
+06:50:52 started 56617 before rowapply
+06:50:53 quit 56617 {"ok":1}
+06:50:53 gone 56617 0
+06:50:53 started 56735 trial rectrow
+06:50:55 quit 56735 {"ok":1}
+06:50:55 gone 56735 0
+06:50:55 started 56895 trial circlerow
+06:50:56 quit 56895 {"ok":1}
+06:50:56 gone 56895 0
+06:50:56 started 57005 trial point
+06:50:57 quit 57005 {"ok":1}
+06:50:57 gone 57005 0
+06:50:57 started 57087 trial drag
+06:50:59 quit 57087 {"ok":1}
+06:50:59 gone 57087 0
+06:50:59 started 57209 trial filletdrag
+06:51:00 quit 57209 {"ok":1}
+06:51:00 gone 57209 0
+06:51:00 started 57312 trial rowapply
+06:51:01 quit 57312 {"ok":1}
+06:51:01 gone 57312 0
+06:51:13 started 58010 before offset-flip-w38-before
+06:51:14 quit 58010 {"ok":1}
+06:51:14 gone 58010 0
+06:51:14 started 58166 trial offset-flip-w40-dim
+06:51:16 quit 58166 {"ok":1}
+06:51:16 gone 58166 0
+06:51:16 started 58315 trial offset-flip-w38-trial-more
+06:51:19 quit 58315 {"ok":1}
+06:51:19 gone 58315 0
+06:51:41 started 59790 trial row-far
+06:51:43 quit 59790 {"ok":1}
+06:51:43 gone 59790 0
+06:51:43 started 59939 trial slot-offset-r1
+06:51:45 quit 59939 {"ok":1}
+06:51:45 gone 59939 0
+06:51:45 started 60092 trial slot-offset-r1-dim
+06:51:46 quit 60092 {"ok":1}
+06:51:46 gone 60092 0
+06:51:58 started 60927 trial offset-move
+06:52:00 quit 60927 {"ok":1}
+06:52:00 gone 60927 0
+06:52:16 started 62024 before offset-move
+06:52:18 quit 62024 {"ok":1}
+06:52:18 gone 62024 0
+06:52:18 started 62176 trial offset-move-seed
+06:52:20 quit 62176 {"ok":1}
+06:52:20 gone 62176 0
