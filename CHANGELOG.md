@@ -119,7 +119,12 @@ Extrude to Hole and the last relation buttons as well. Now a toolbar that does n
 fit takes another row, with its buttons in the same order, and the view below gives
 up the height. At 760 points the part's toolbars take five rows and a sketch's
 seven; every button is whole and does what it does at full width. Where one row
-holds them nothing moves: at 1320 points the window is drawn as before.
+holds them nothing moves: at 1320 points the window is drawn as before. From 300
+points wide, in the window as it opens (820 points high, its title bar counted),
+every button, check box and field of every set of bars that can stand together is
+whole and can be pressed: a part's, a sketch's and a sketch on a face's toolbars,
+each with Section on or off, and in a part with the Plane, Mirror or Delete
+question (decision N-376).
 
 Within a part, a sketch or a sketch on a part, the toolbars keep their rows and
 every button its place whatever tool is in hand, whatever is selected and wherever
@@ -131,18 +136,28 @@ gives way to them as before, and "in the panel" stands in its place beside "Size
 where its leaving had moved Finish Sketch and the rest of the row. In a
 sketch on a part, the words about the part's edges ("Checking support edges", "Pick
 a support edge or face" and the others) keep a place of their own beside the tools,
-and a longer sentence takes two lines there. While a button is held down the rows do
-not change, so the view does not shift under the pointer; a row that a toolbar needs
-meanwhile (the reference buttons that a lost curve brings) comes at the release.
+and a longer sentence takes two lines there. From the first press of a mouse button
+to the release of the last one down the rows do not change, so the view does not
+shift under the pointer; a row that a toolbar needs meanwhile (the reference buttons
+that a lost curve brings) comes at that release. A release the window never sees
+does not hold the rows for good: the window losing the focus lets them go, and so
+does the release of a press of the same button again.
 
 **Still open**
 
-- The window can still be made narrower than the toolbars can serve. At 820 points
-  high every button is whole from 240 points wide in a sketch on a face, from 220
-  with the Delete question and from 200 otherwise; below that the last rows run
-  past the bottom of the window. Below about 480 points the
-  two side panels take the whole width and the view is not shown. A least width
-  for the window is proposed, not set.
+- The window can still be made narrower than 300 points (the platform's least is
+  200 by 120, which the app cannot set), and below 300 the toolbars do not always
+  serve it. At 820 points high, title bar counted, every button is whole from 291
+  points in a sketch on a face with Section on, 244 in a part with Section and the
+  Delete question, 228 in a sketch with Section or in a sketch on a face, 226 in a
+  part with Section and the Plane or Mirror question, 215 with the Delete question,
+  207 with Section, 205 in a sketch or with the Plane or Mirror question, and at
+  every width in a part alone. Below those the last rows run past the bottom of the
+  window: Section's Flip and On Face, a question's last buttons, the sketch's last
+  relation buttons. One thing is worse there than before: in a sketch with Section
+  on at 200 points the plane chooser cannot be reached (it stands below the
+  window's bottom), where the single row had it on the window. Below about 480
+  points the two side panels take the whole width and the view is not shown.
 - A separator can begin a wrapped row: at 760 points Union stands 19 points from
   the window's left edge, behind the separator that had stood before it, where
   the other rows begin at 8.

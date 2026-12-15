@@ -576,16 +576,24 @@ pub(crate) const WRAPPING_BARS: [&[LiveId]; 6] = [
 impl App {
     /// The view does not move under a held pointer (N-330). Within a mode and a width the rows
     /// do not change (N-370), but the mode can change while a button is down: a worker's answer
-    /// can bring the reference buttons of a lost curve into a sketch's relation bar. So from a
-    /// press to its release every wrapping toolbar on the window keeps the height it was drawn
-    /// with (a row it gains meanwhile is clipped under it), and at the release it takes the
-    /// rows it needs.
+    /// can bring the reference buttons of a lost curve into a sketch's relation bar. So from the
+    /// first press to the release of the last button down, every wrapping toolbar on the window
+    /// keeps the height it was drawn with (a row it gains meanwhile is clipped under it), and
+    /// then it takes the rows it needs. A release the window never sees does not hold the rows
+    /// for good: the window losing the focus lets them go, and a press of a button the window
+    /// still counts as down (its release was lost) starts the hold again from that press, so
+    /// its release lets them go.
     pub(crate) fn hold_toolbar_rows(&mut self, cx: &mut Cx, event: &Event) {
-        let held = match event {
-            Event::MouseDown(_) => true,
-            Event::MouseUp(_) => false,
+        let was_held = !self.buttons_down.is_empty();
+        match event {
+            Event::MouseDown(e) if self.buttons_down.contains(e.button) => self.buttons_down = e.button,
+            Event::MouseDown(e) => self.buttons_down |= e.button,
+            Event::MouseUp(e) => self.buttons_down.remove(e.button),
+            Event::WindowLostFocus(_) => self.buttons_down = MouseButton::empty(),
             _ => return,
-        };
+        }
+        let held = !self.buttons_down.is_empty();
+        if held == was_held { return; }
         for path in WRAPPING_BARS {
             let bar = self.ui.view(cx, path);
             let height = match held {

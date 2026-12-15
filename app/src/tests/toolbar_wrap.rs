@@ -1,31 +1,50 @@
-//! toolwrap1 (by-hand 16, finding 8; N-357): at every width the window can take, every button
-//! of the toolbar in hand is on the window and can be pressed. Where one row does not hold
-//! them the toolbar takes another row, in the same order, and the view gives the height; at a
-//! width where one row holds them nothing moves.
+//! toolwrap1 (by-hand 16, finding 8; N-357, N-376): from a stated least width, at the height
+//! the window opens with (its title bar counted), every control of every stack of bars that
+//! can stand together is whole on the window and can be pressed. Where one row does not hold
+//! a toolbar's buttons it takes another row, in the same order, and the view gives the height;
+//! at a width where one row holds them nothing moves.
 //!
 //! The table is generated from the window's own lists: the toolbars `layout::WRAPPING_BARS`
 //! and the prompts' rows, each walked for the buttons, check boxes and fields it shows, in
-//! every state that changes what a toolbar holds (a part; Section on; Plane and Mirror asking
-//! for a plane; Delete asking; a sketch; a sketch on a part's face, under each of the four
-//! sentences its bar can say), by every width from `NARROWEST` to 1400 in steps of 20, in a
-//! window 820 high. What it asserts is what was drawn: each rectangle as the layout placed it.
+//! every stack (`states`: each mode's bars, with Section on and off, and in a part with each
+//! question; a sketch on a part's face under each of the four sentences its bar can say;
+//! `the_stacks_are_every_set_of_bars_that_can_stand_together` holds the list to the program's
+//! routes), by every whole width from `LEAST` to 400 and every 20 from there to 1400, in the
+//! body a window 820 high gives. What it asserts is what was drawn:
+//! each rectangle as the layout placed it.
 use super::*;
 use crate::layout::WRAPPING_BARS;
+use crate::measurement::Tool;
 use crate::patterns::PatternTool;
+use crate::sketch_copies::CopyTool;
 use makepad_widgets::ui_checks::UiCheckTarget;
 use solid_engine::Engine;
 use solid_viewport::Part;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-const HEIGHT: f64 = 820.;
-/// The narrowest width, in steps of 20, at which the toolbars hold every button whole in a
-/// window 820 high: below it the rows they take run past the bottom of the window (the window
-/// takes any width down to 1, and sets no least size).
-const NARROWEST: u32 = 240;
-/// The bottom of the view in a window 820 high: the status bar's line below it (main's 779).
-const VIEW_BOTTOM: f64 = 779.;
+/// The window opens 820 high, and on the owner's screen its title bar takes 32 of them: a
+/// hidden window on Metal at 1320 by 820 draws New at y 35 and the view from 153 to 779, where
+/// the body alone (this table's draw, and the headless backend) has New at 3 and the view from
+/// 121; the status bar's line is at 792 in both. The body has 788.
+const WINDOW_HEIGHT: f64 = 820.;
+const TITLE_BAR: f64 = 32.;
+const HEIGHT: f64 = WINDOW_HEIGHT - TITLE_BAR;
+/// The least width at which every control of every stack is whole in that body, said in the
+/// changelog: the most demanding stack (a sketch on a part's face with Section on) needs 291,
+/// and this figure serves every stack with nine points to spare
+/// (`every_toolbar_button_is_whole_on_the_window_from_the_least_width` finds each stack's least
+/// at every whole width from 200, and holds this figure to within ten points of the most
+/// demanding one).
+const LEAST: u32 = 300;
+/// Every whole width is drawn up to here; above, every 20.
+const WHOLE_TO: u32 = 400;
+/// The bottom of the view: the status bar's line below it (main's 779 in a body 820 high).
+const VIEW_BOTTOM: f64 = HEIGHT - 41.;
 
-fn widths() -> impl Iterator<Item = u32> { (NARROWEST..=1400).step_by(20) }
+/// Every whole width from `LEAST` to `WHOLE_TO`, then every 20 to 1400.
+fn widths() -> impl Iterator<Item = u32> {
+    (LEAST..=WHOLE_TO).chain((WHOLE_TO + 20..=1400).step_by(20))
+}
 
 /// What the face sketch's bar can say (`App::refresh_part_ready`), each a state of the table.
 const PART_READY: [&str; 4] = [
@@ -35,34 +54,75 @@ const PART_READY: [&str; 4] = [
     "Part references need an exact support body",
 ];
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum State { Part, Section, Plane, Mirror, Delete, Sketch, FaceSketch(usize) }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Mode { Part, Sketch, FaceSketch(usize) }
 
-const STATES: [State; 10] = [
-    State::Part, State::Section, State::Plane, State::Mirror, State::Delete, State::Sketch,
-    State::FaceSketch(0), State::FaceSketch(1), State::FaceSketch(2), State::FaceSketch(3),
-];
+/// The questions that bring a bar of their own under the toolbars.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Question { Plane, Mirror, Delete }
+
+impl Question {
+    const ALL: [Question; 3] = [Question::Plane, Question::Mirror, Question::Delete];
+
+    /// The controls its bar adds (main's window: Plane 61, Mirror 62, Delete 59 against the
+    /// part's 57).
+    fn controls(self) -> usize {
+        match self { Question::Plane => 4, Question::Mirror => 5, Question::Delete => 2 }
+    }
+}
+
+/// A stack of bars that can stand together: a mode's bars, Section's on or off, a question's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct State { mode: Mode, section: bool, question: Option<Question> }
+
+const PART: State = State { mode: Mode::Part, section: false, question: None };
+const SKETCH: State = State { mode: Mode::Sketch, section: false, question: None };
+const FACE_SKETCH: State = State { mode: Mode::FaceSketch(1), section: false, question: None };
+
+/// Every stack: each mode with Section off and on, and in a part each question with Section off
+/// and on (a question in a sketch leaves the sketch: the program's routes, held by
+/// `the_stacks_are_every_set_of_bars_that_can_stand_together`).
+fn states() -> Vec<State> {
+    let modes = [Mode::Part, Mode::Sketch, Mode::FaceSketch(0), Mode::FaceSketch(1), Mode::FaceSketch(2), Mode::FaceSketch(3)];
+    let mut out = Vec::new();
+    for mode in modes {
+        for section in [false, true] {
+            let questions: Vec<Option<Question>> = match mode {
+                Mode::Part => std::iter::once(None).chain(Question::ALL.map(Some)).collect(),
+                Mode::Sketch | Mode::FaceSketch(_) => vec![None],
+            };
+            out.extend(questions.into_iter().map(|question| State { mode, section, question }));
+        }
+    }
+    out
+}
 
 impl State {
     /// The controls the toolbars show in this state (counted on main's window, by-hand
-    /// widths' measurement): a table that finds fewer has lost a toolbar, not passed.
+    /// widths' measurement: a part 57, a sketch 66, a sketch on a face 69, Section's bar 5
+    /// more): a table that finds fewer has lost a toolbar, not passed.
     fn count(self) -> usize {
-        match self {
-            State::Part => 57, State::Section => 62, State::Plane => 61, State::Mirror => 62,
-            State::Delete => 59, State::Sketch => 66, State::FaceSketch(_) => 69,
-        }
+        let mode = match self.mode { Mode::Part => 57, Mode::Sketch => 66, Mode::FaceSketch(_) => 69 };
+        mode + if self.section { 5 } else { 0 } + self.question.map_or(0, Question::controls)
     }
 
     /// Main's frame at 1320 (`toolbar_wrap/main_1320.txt`, read off main's window at
     /// `3ef2c71c`) under this state's name; a face sketch's under the words main's window
     /// showed, the second.
     fn main_name(self) -> Option<&'static str> {
-        Some(match self {
-            State::Part => "part", State::Section => "section", State::Plane => "plane",
-            State::Mirror => "mirror", State::Delete => "delete", State::Sketch => "sketch",
-            State::FaceSketch(1) => "faceSketch", State::FaceSketch(_) => return None,
+        Some(match (self.mode, self.section, self.question) {
+            (Mode::Part, false, None) => "part",
+            (Mode::Part, true, None) => "section",
+            (Mode::Part, false, Some(Question::Plane)) => "plane",
+            (Mode::Part, false, Some(Question::Mirror)) => "mirror",
+            (Mode::Part, false, Some(Question::Delete)) => "delete",
+            (Mode::Sketch, false, None) => "sketch",
+            (Mode::FaceSketch(1), false, None) => "faceSketch",
+            _ => return None,
         })
     }
+
+    fn with_section(self) -> State { State { section: true, ..self } }
 }
 
 fn press(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
@@ -89,23 +149,39 @@ fn open(state: State) -> (Cx, App) {
 
 fn set(state: State, cx: &mut Cx, app: &mut App) {
     let shown = |app: &App, cx: &Cx, path: &[LiveId]| app.ui.widget(cx, path).visible();
-    match state {
-        State::Part => {}
-        State::Section => {
-            app.command(cx, Command::Section);
-            assert!(shown(app, cx, ids!(section_bar)));
+    match state.mode {
+        Mode::Part => {}
+        Mode::Sketch => {
+            app.command(cx, Command::Sketch(SketchCommand::New(Plane::Xy)));
+            assert!(shown(app, cx, ids!(sketch_bar)));
         }
-        State::Plane => {
+        Mode::FaceSketch(_) => {
+            let body = built_box(app, cx);
+            let mesh = app.s.bodies[&body].mesh.clone();
+            let face = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
+            app.s.pick_part(Some(PickedPart { body, part: Part::Face(face as u32), point: [0., 30., 0.], normal: [0., 1., 0.] }), false);
+            app.s.sketch_on_face().unwrap();
+            app.document_changed(cx);
+            assert!(shown(app, cx, ids!(part_sketch_bar)) && shown(app, cx, ids!(part_ready)));
+        }
+    }
+    if state.section {
+        app.command(cx, Command::Section);
+        assert!(shown(app, cx, ids!(section_bar)), "{state:?}: {}", app.status_text());
+    }
+    match state.question {
+        None => {}
+        Some(Question::Plane) => {
             app.command(cx, Command::Plane);
             assert!(shown(app, cx, ids!(plane_choice)), "{}", app.status_text());
         }
-        State::Mirror => {
+        Some(Question::Mirror) => {
             let id = built_box(app, cx);
             app.pick(cx, Some(id), false);
             app.command(cx, Command::Pattern(PatternTool::Mirror));
             assert!(shown(app, cx, ids!(mirror_choice)), "{}", app.status_text());
         }
-        State::Delete => {
+        Some(Question::Delete) => {
             // Box 1 and a pattern built on it (main's window: Box, Mirror on the Front plane).
             let id = built_box(app, cx);
             app.s.doc.mirror(id, solid_model::Plane3::Xy, 0., true).unwrap();
@@ -115,20 +191,13 @@ fn set(state: State, cx: &mut Cx, app: &mut App) {
             app.command(cx, Command::Delete);
             assert!(shown(app, cx, ids!(delete_prompt)), "{}", app.status_text());
         }
-        State::Sketch => {
-            app.command(cx, Command::Sketch(SketchCommand::New(Plane::Xy)));
-            assert!(shown(app, cx, ids!(sketch_bar)));
-        }
-        State::FaceSketch(words) => {
-            let body = built_box(app, cx);
-            let mesh = app.s.bodies[&body].mesh.clone();
-            let face = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
-            app.s.pick_part(Some(PickedPart { body, part: Part::Face(face as u32), point: [0., 30., 0.], normal: [0., 1., 0.] }), false);
-            app.s.sketch_on_face().unwrap();
-            app.document_changed(cx);
-            assert!(shown(app, cx, ids!(part_sketch_bar)) && shown(app, cx, ids!(part_ready)));
-            app.ui.label(cx, ids!(part_ready)).set_text(cx, PART_READY[words]);
-        }
+    }
+    let questions: [&[LiveId]; 3] = [ids!(plane_choice), ids!(mirror_choice), ids!(delete_prompt)];
+    let question_shown = questions.iter().filter(|p| shown(app, cx, p)).count();
+    assert_eq!(question_shown, state.question.is_some() as usize, "{state:?}");
+    assert_eq!(shown(app, cx, ids!(sketch_bar)), state.mode != Mode::Part, "{state:?}");
+    if let Mode::FaceSketch(words) = state.mode {
+        app.ui.label(cx, ids!(part_ready)).set_text(cx, PART_READY[words]);
     }
 }
 
@@ -243,7 +312,7 @@ fn judge(state: State, width: u32, drawn: &[Control], natural: &[Control], view:
                 faults.push(format!("{} is not in main's frame of {name}", c.name()));
                 continue;
             };
-            let squeezed = state == State::FaceSketch(1) && c.bar == id!(sketch_bar) && c.from_right;
+            let squeezed = state == FACE_SKETCH && c.bar == id!(sketch_bar) && c.from_right;
             let shift = if c.from_right { w - 1320. - if squeezed { 3. } else { 0. } } else { 0. };
             let at = Rect { pos: dvec2(m.pos.x + shift, m.pos.y), size: m.size };
             if (at.pos.x - c.rect.pos.x).abs() > 0.05 || !near(at.pos.y, c.rect.pos.y) || !near(at.size.x, c.rect.size.x) || !near(at.size.y, c.rect.size.y) {
@@ -278,24 +347,37 @@ fn rows_hold(state: State, width: u32, drawn: &[Control], main: &HashMap<(String
     faults
 }
 
+/// Each stack's least width: every whole width from the platform's least window (200) to
+/// `WHOLE_TO` is drawn, and every 20 above; a stack's least is one past the widest width at
+/// which something of it is not whole. From `LEAST` up every cell is asserted, and the figure is
+/// held to the most demanding stack, within ten points.
 #[test]
-fn every_toolbar_button_is_whole_on_the_window_at_every_width() {
+fn every_toolbar_button_is_whole_on_the_window_from_the_least_width() {
     for words in PART_READY { assert!(include_str!("../refresh.rs").contains(words), "{words} is not the bar's"); }
     let main = main_1320();
     let (mut cells, mut failed) = (0, 0);
     let mut rows_by_width = Vec::new();
-    for state in STATES {
+    let mut least = Vec::new();
+    for state in states() {
         let (mut cx, mut app) = open(state);
         let cx = &mut cx;
         let mut target = UiCheckTarget::new(cx);
         draw(&mut target, &mut app, cx, 1400.);
         let natural = controls(&app, cx);
-        for width in widths() {
+        let mut stack_least = 200;
+        let (mut at_200, mut last_cut) = (String::new(), String::new());
+        for width in (200..LEAST).chain(widths()) {
             draw(&mut target, &mut app, cx, width as f64);
             let drawn = controls(&app, cx);
             let view = app.ui.widget(cx, ids!(viewport)).area().rect(cx);
             let mut faults = judge(state, width, &drawn, &natural, view, &main);
             faults.extend(rows_hold(state, width, &drawn, &main));
+            if !faults.is_empty() {
+                stack_least = width + 1;
+                last_cut = faults.join("; ");
+                if width == 200 { at_200 = last_cut.clone(); }
+            }
+            if width < LEAST { continue; }
             cells += 1;
             if !faults.is_empty() {
                 failed += 1;
@@ -303,10 +385,18 @@ fn every_toolbar_button_is_whole_on_the_window_at_every_width() {
             }
             if [760, 1000, 1320].contains(&width) { rows_by_width.push(format!("{state:?} {width}: view top {}", view.pos.y)); }
         }
+        least.push((stack_least, state));
+        eprintln!("[cut] {state:?}: at {} {last_cut}", stack_least - 1);
+        eprintln!("[cut] {state:?}: at 200 {at_200}");
     }
     eprintln!("[toolbar-wrap] {}", rows_by_width.join(", "));
-    eprintln!("toolbar cells {cells}, failed {failed}");
-    assert_eq!((cells, failed), (590, 0));
+    for (width, state) in &least { eprintln!("[least] {width} {state:?}"); }
+    let (most, stack) = least.iter().max().copied().unwrap();
+    eprintln!("toolbar cells {cells}, failed {failed}; the most demanding stack needs {most}: {stack:?}");
+    assert_eq!(cells, states().len() * widths().count());
+    assert_eq!(cells, 18 * 151, "the table's size: 18 stacks by 151 widths (every whole width from 300 to 400, every 20 to 1400)");
+    assert_eq!(failed, 0, "{failed} of {cells} cells");
+    assert!(most <= LEAST && LEAST - most < 10, "the least width is {LEAST}; the most demanding stack needs {most}: {stack:?}");
 }
 
 /// The commands that open the system's file panel or read the recent list from disk: their
@@ -315,11 +405,15 @@ fn every_toolbar_button_is_whole_on_the_window_at_every_width() {
 const PRESS_ONLY: [LiveId; 7] = [id!(open_doc), id!(recent_doc), id!(import_step), id!(save_doc), id!(save_as), id!(export_stl), id!(export_step)];
 
 fn mouse(app: &mut App, cx: &mut Cx, at: Vec2d, down: bool, time: f64) -> ActionsBuf {
+    mouse_button(app, cx, at, down, time, MouseButton::PRIMARY)
+}
+
+fn mouse_button(app: &mut App, cx: &mut Cx, at: Vec2d, down: bool, time: f64, button: MouseButton) -> ActionsBuf {
     let window_id = app.ui.window(cx, ids!(main_window)).window_id().unwrap();
     let event = if down {
-        Event::MouseDown(MouseDownEvent { abs: at, button: MouseButton::PRIMARY, window_id, modifiers: Default::default(), handled: Default::default(), time })
+        Event::MouseDown(MouseDownEvent { abs: at, button, window_id, modifiers: Default::default(), handled: Default::default(), time })
     } else {
-        Event::MouseUp(MouseUpEvent { abs: at, button: MouseButton::PRIMARY, window_id, modifiers: Default::default(), time })
+        Event::MouseUp(MouseUpEvent { abs: at, button, window_id, modifiers: Default::default(), time })
     };
     cx.capture_actions(|cx| app.handle_event(cx, &event))
 }
@@ -329,8 +423,8 @@ fn mouse(app: &mut App, cx: &mut Cx, at: Vec2d, down: bool, time: f64) -> Action
 fn seen(app: &App, cx: &Cx) -> String {
     let bars: Vec<String> = bars(app, cx).into_iter().map(|(id, _)| id.to_string()).collect();
     let tool = app.s.editor.as_ref().map(|e| format!("{:?}", e.drawing.tool));
-    let listing = app.s.menu_target_selected(crate::tree_menu::Target::SectionPlane);
-    format!("{:?} | {} | {:?} {:?} | {:?} | plane list {listing}", app.status_text(), app.s.doc.to_json(), tool, app.s.tool, bars)
+    let list = app.open_menu_target(cx);
+    format!("{:?} | {} | {:?} {:?} | {:?} | list open for {list:?}", app.status_text(), app.s.doc.to_json(), tool, app.s.tool, bars)
 }
 
 fn from(actions: &Actions, uid: WidgetUid) -> Vec<String> {
@@ -342,14 +436,14 @@ fn clicked_elsewhere(actions: &Actions, uid: WidgetUid) -> bool {
         .any(|a| a.widget_uid != uid && format!("{:?}", a.action).contains("Clicked("))
 }
 
-/// At 760 and at the narrowest width, a real press and release at each control's centre,
+/// At 760 and at the least width, a real press and release at each control's centre,
 /// entering where the window's inputs enter (`App::handle_event`), does what that control does:
 /// the same as its own action on a window in the same state, said and done the same.
 #[test]
 fn a_click_at_each_toolbar_button_centre_does_what_the_button_does() {
     let (mut cells, mut failed) = (0, 0);
-    for state in STATES {
-        for width in [760, NARROWEST] {
+    for state in states() {
+        for width in [760, LEAST] {
             let count = {
                 let (mut cx, mut app) = open(state);
                 let mut target = UiCheckTarget::new(&mut cx);
@@ -364,6 +458,11 @@ fn a_click_at_each_toolbar_button_centre_does_what_the_button_does() {
                 draw(&mut target, &mut app, cx, width as f64);
                 let c = controls(&app, cx)[index].clone();
                 let at = c.rect.pos + c.rect.size * 0.5;
+                // The section's plane is a field of a few words: where the section is shown in
+                // the view, a click on it opens their list (N-077), as its arrow does; in a
+                // sketch the section is not shown and the field takes the keys
+                // (`App::choice_clicked`'s gate on `view_section`, as on main).
+                let choices = c.id == id!(section_plane) && app.s.view_section().is_some();
                 let pressed = mouse(&mut app, cx, at, true, 1.);
                 let mut faults = Vec::new();
                 // A pointer is only ever on the window: a centre off it cannot be clicked.
@@ -388,10 +487,7 @@ fn a_click_at_each_toolbar_button_centre_does_what_the_button_does() {
                     // The keys go to the field once the click's event settles (the window's loop
                     // takes the queued focus before the next event).
                     let field = app.ui.widget(cx, &[c.id]);
-                    // The section's plane is a field of a few words: a click on it opens their list
-                    // (N-077), as its arrow does.
-                    let choices = c.id == id!(section_plane);
-                    if choices && !app.s.menu_target_selected(crate::tree_menu::Target::SectionPlane) {
+                    if choices && !matches!(app.open_menu_target(cx), Some(crate::tree_menu::Target::SectionPlane)) {
                         faults.push("the plane's list did not open".into());
                     }
                     if c.kind == Kind::Field && !choices && !field.key_focus(cx) && cx.next_key_focus() != field.area() {
@@ -410,7 +506,7 @@ fn a_click_at_each_toolbar_button_centre_does_what_the_button_does() {
                             let actions = cx2.capture_actions(|cx| cx.widget_action(uid, CheckBoxAction::Change(!on)));
                             twin.handle_actions(cx2, &actions);
                         }
-                        Kind::Field if c.id == id!(section_plane) => press(&mut twin, cx2, ids!(choose_section_plane)),
+                        Kind::Field if choices => press(&mut twin, cx2, ids!(choose_section_plane)),
                         Kind::Field => twin.ui.widget(cx2, &[c.id]).set_key_focus(cx2),
                     }
                     let (real, own) = (seen(&app, cx), seen(&twin, cx2));
@@ -425,33 +521,93 @@ fn a_click_at_each_toolbar_button_centre_does_what_the_button_does() {
         }
     }
     eprintln!("toolbar clicks {cells}, failed {failed}");
-    assert_eq!((cells, failed), (2 * STATES.iter().map(|s| s.count()).sum::<usize>(), 0));
+    assert_eq!((cells, failed), (2 * states().iter().map(|s| s.count()).sum::<usize>(), 0));
 }
 
-/// The view does not move under a held pointer (N-330). In a face sketch 1200 wide the
-/// relation bar holds one row without the reference buttons (Convert, Replace Reference,
-/// Release Reference) and takes two with them: they come while a button is held in the view,
-/// and the view keeps its rectangle until the release; then the toolbar takes its row and the
-/// view gives the height.
+/// What happens to the buttons between a left press in the view and the release that ends
+/// the hold, each a row of the hold's table.
+#[derive(Clone, Copy, Debug)]
+enum Between {
+    /// Nothing: the left button's own release ends it.
+    Nothing,
+    /// The right button pressed and released elsewhere while the left is down: the left's
+    /// release ends it (review BM, finding 3).
+    RightPressAndRelease,
+    /// The right button pressed while the left is down, the left released first: the right's
+    /// release ends it.
+    LeftUpFirst,
+    /// The left button's release never comes, and the window loses the focus: that ends it.
+    LostFocus,
+    /// The left button's release never comes, and the left is pressed again: that press's
+    /// release ends it.
+    PressedAgain,
+}
+
+/// The view does not move under a held pointer (N-330), from the first press to the release of
+/// the last button down. In a face sketch 1200 wide the relation bar holds one row without the
+/// reference buttons (Convert, Replace Reference, Release Reference) and takes two with them:
+/// they come while a button is held in the view, and the view keeps its rectangle until the
+/// hold ends; then the toolbar takes its row and the view gives the height. A hold whose release
+/// never comes does not last for good.
 #[test]
-fn the_view_does_not_move_while_a_pointer_is_held() {
-    let (mut cx, mut app) = open(State::FaceSketch(1));
-    let cx = &mut cx;
-    let mut target = UiCheckTarget::new(cx);
-    let view = |app: &App, cx: &Cx| app.ui.widget(cx, ids!(viewport)).area().rect(cx);
-    app.ui.view(cx, ids!(part_sketch_bar)).set_visible(cx, false);
-    draw(&mut target, &mut app, cx, 1200.);
-    let before = view(&app, cx);
-    let at = before.pos + before.size * 0.5;
-    mouse(&mut app, cx, at, true, 1.);
-    app.ui.view(cx, ids!(part_sketch_bar)).set_visible(cx, true);
-    draw(&mut target, &mut app, cx, 1200.);
-    assert_eq!(view(&app, cx), before, "the view moved under the held pointer");
-    let moved = mouse(&mut app, cx, at + dvec2(0., 40.), false, 1.05);
-    app.handle_actions(cx, &moved);
-    draw(&mut target, &mut app, cx, 1200.);
-    let after = view(&app, cx);
-    assert_eq!((after.pos.y, after.pos.y + after.size.y), (before.pos.y + 34., VIEW_BOTTOM), "after the release the bar takes its row");
+fn the_view_does_not_move_until_the_last_button_is_up() {
+    let rows = [Between::Nothing, Between::RightPressAndRelease, Between::LeftUpFirst, Between::LostFocus, Between::PressedAgain];
+    let mut failed = Vec::new();
+    for between in rows {
+        let (mut cx, mut app) = open(FACE_SKETCH);
+        let cx = &mut cx;
+        let mut target = UiCheckTarget::new(cx);
+        let view = |app: &App, cx: &Cx| app.ui.widget(cx, ids!(viewport)).area().rect(cx);
+        app.ui.view(cx, ids!(part_sketch_bar)).set_visible(cx, false);
+        draw(&mut target, &mut app, cx, 1200.);
+        let before = view(&app, cx);
+        let at = before.pos + before.size * 0.5;
+        let elsewhere = at + dvec2(100., 80.);
+        let (left, right) = (MouseButton::PRIMARY, MouseButton::SECONDARY);
+        let mut held_views = Vec::new();
+        let mut step = |app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, what: &str, event: Option<(Vec2d, bool, MouseButton)>| {
+            match event {
+                Some((p, down, button)) => {
+                    let actions = mouse_button(app, cx, p, down, 1. + held_views.len() as f64 * 0.05, button);
+                    app.handle_actions(cx, &actions);
+                }
+                None => {
+                    let window_id = app.ui.window(cx, ids!(main_window)).window_id().unwrap();
+                    app.handle_event(cx, &Event::WindowLostFocus(window_id));
+                }
+            }
+            draw(target, app, cx, 1200.);
+            held_views.push((what.to_owned(), view(app, cx)));
+        };
+        step(&mut app, cx, &mut target, "left down", Some((at, true, left)));
+        app.ui.view(cx, ids!(part_sketch_bar)).set_visible(cx, true);
+        draw(&mut target, &mut app, cx, 1200.);
+        let last: &[(&str, Option<(Vec2d, bool, MouseButton)>)] = match between {
+            Between::Nothing => &[("left up", Some((at, false, left)))],
+            Between::RightPressAndRelease => &[("right down", Some((elsewhere, true, right))), ("right up", Some((elsewhere, false, right))), ("left up", Some((at, false, left)))],
+            Between::LeftUpFirst => &[("right down", Some((elsewhere, true, right))), ("left up", Some((at, false, left))), ("right up", Some((elsewhere, false, right)))],
+            Between::LostFocus => &[("the focus lost", None)],
+            Between::PressedAgain => &[("left down again", Some((at, true, left))), ("left up", Some((at, false, left)))],
+        };
+        for (what, event) in last { step(&mut app, cx, &mut target, what, *event); }
+        // Every view before the last step is the held one; the last step lets the rows go.
+        let (end, after) = held_views.pop().unwrap();
+        for (what, v) in &held_views {
+            if *v != before { failed.push(format!("{between:?}: after {what} the view is {v:?}, held at {before:?}")); }
+        }
+        if (after.pos.y, after.pos.y + after.size.y) != (before.pos.y + 34., VIEW_BOTTOM) {
+            failed.push(format!("{between:?}: after {end} the view is {after:?}: the bar did not take its row"));
+        }
+        // A later press and release in the view leaves the rows as the bars need them.
+        let actions = mouse(&mut app, cx, after.pos + after.size * 0.5, true, 5.);
+        app.handle_actions(cx, &actions);
+        let actions = mouse(&mut app, cx, after.pos + after.size * 0.5, false, 5.05);
+        app.handle_actions(cx, &actions);
+        draw(&mut target, &mut app, cx, 1200.);
+        if view(&app, cx) != after { failed.push(format!("{between:?}: a later click moved the view to {:?}", view(&app, cx))); }
+    }
+    eprintln!("hold rows {}, faults {}", rows.len(), failed.len());
+    assert!(failed.is_empty(), "{failed:#?}");
 }
 
 /// The words of a face sketch's bar change as the part's edges are checked: they alone never
@@ -461,7 +617,7 @@ fn the_view_does_not_move_while_a_pointer_is_held() {
 fn the_face_sketch_words_never_move_a_button_or_the_view() {
     let mut frames: Vec<Vec<(String, Vec<(String, Rect)>, Rect)>> = Vec::new();
     for words in 0..PART_READY.len() {
-        let (mut cx, mut app) = open(State::FaceSketch(words));
+        let (mut cx, mut app) = open(State { mode: Mode::FaceSketch(words), ..FACE_SKETCH });
         let cx = &mut cx;
         let mut target = UiCheckTarget::new(cx);
         let mut frame = Vec::new();
@@ -490,7 +646,7 @@ fn the_face_sketch_words_never_move_a_button_or_the_view() {
 /// place before the toolbars took their rows picks nothing.
 #[test]
 fn a_pick_in_the_view_at_760_lands_on_what_is_drawn_there() {
-    let (mut cx, mut app) = open(State::Sketch);
+    let (mut cx, mut app) = open(SKETCH);
     let cx = &mut cx;
     let id = app.s.inputs().rows()[0];
     app.s.doc.sketch_add(id, solid_engine::Outline::Circle { center: [0., 0.], radius: 10. }).unwrap();
@@ -523,8 +679,10 @@ fn a_pick_in_the_view_at_760_lands_on_what_is_drawn_there() {
 enum Within {
     /// The mode as it opens: the part's Select, the sketch's Line, nothing selected.
     AsOpened,
-    PartTool(&'static str),
-    PartSelected(&'static str),
+    /// A part's tool in hand, with nothing and with the box selected.
+    PartTool(Tool),
+    PartSelected(Tool),
+    /// A sketch's tool in hand.
     Tool(SketchTool),
     Arc,
     /// A gesture's stand: Line's first corner, a line between corners (two corners), Circle's
@@ -535,31 +693,42 @@ enum Within {
     RectangleCorner,
     /// Sketch Fillet picking its corner (the field takes a radius).
     FilletPicking,
-    /// A Sketch Row or Ring waiting for its fields (the size field gives way to them).
-    Copy(crate::sketch_copies::CopyTool),
-    /// The sketch's circle selected, with Pick and with Line in hand.
-    CircleSelected(SketchTool),
+    /// A sketch copy waiting for its picks or its fields (Row's and Ring's fields take the size
+    /// field's place).
+    Copy(CopyTool),
+    /// The sketch's circle selected, with Pick in hand: the one tool that selects in the view.
+    /// (Choosing another tool clears the selection, `SketchCommand::Tool` in `sketch_ui.rs`,
+    /// and a click with a drawing tool draws: a circle selected with Line in hand is not a
+    /// state the window can reach.)
+    CircleSelected,
+}
+
+/// Every sketch copy: a match with no default arm, so that a copy added to `CopyTool` fails to
+/// compile here until it joins the list.
+fn copy_tools() -> Vec<CopyTool> {
+    let all = [CopyTool::Mirror, CopyTool::Row, CopyTool::Ring, CopyTool::Offset];
+    let index = |c: CopyTool| match c { CopyTool::Mirror => 0, CopyTool::Row => 1, CopyTool::Ring => 2, CopyTool::Offset => 3 };
+    assert!(all.iter().enumerate().all(|(i, c)| index(*c) == i));
+    all.to_vec()
 }
 
 /// The controls that leave a bar within a mode, each with the widget that holds its room.
 const ROOMS: [(&str, &str, &[LiveId]); 1] = [("sketch_bar", "sketch_size", ids!(sketch_size_room))];
 
-const PART_TOOLS: [&str; 4] = ["tool_select", "tool_move", "tool_rotate", "tool_measure"];
-
+/// The changes within a mode, from the program's closed lists: the part's tools
+/// (`Tool::ALL`), the sketch's (`SketchTool::ALL`), the sketch copies.
 fn within_list(mode: State) -> Vec<Within> {
-    use crate::sketch_copies::CopyTool;
     let mut list = vec![Within::AsOpened];
-    if mode == State::Part {
-        list.extend(PART_TOOLS.map(Within::PartTool));
-        list.extend(PART_TOOLS.map(Within::PartSelected));
+    if mode.mode == Mode::Part {
+        list.extend(Tool::ALL.map(Within::PartTool));
+        list.extend(Tool::ALL.map(Within::PartSelected));
         return list;
     }
-    list.extend([SketchTool::Line, SketchTool::Rectangle, SketchTool::Circle, SketchTool::Centreline, SketchTool::Slot,
-        SketchTool::Path, SketchTool::Pick, SketchTool::Dimension, SketchTool::CentreRectangle, SketchTool::Trim,
-        SketchTool::Point].map(Within::Tool));
+    list.extend(SketchTool::ALL.map(Within::Tool));
     list.extend([Within::Arc, Within::LineCorner, Within::LineBetween, Within::CircleCentre, Within::RectangleCorner,
-        Within::FilletPicking, Within::Copy(CopyTool::Row), Within::Copy(CopyTool::Ring),
-        Within::CircleSelected(SketchTool::Pick), Within::CircleSelected(SketchTool::Line)]);
+        Within::FilletPicking]);
+    list.extend(copy_tools().into_iter().map(Within::Copy));
+    list.push(Within::CircleSelected);
     list
 }
 
@@ -573,6 +742,21 @@ fn view_click(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, at: Vec2d,
     app.handle_event(cx, &Event::Actions(up));
 }
 
+/// A click in the sketch at `p` (sketch millimetres) as the view says it to the window: the
+/// pointer's move, then the press, the view's own actions (`ViewportAction::SketchHover`,
+/// `SketchClick`). A real press in a test leaves the press open: after a release the platform
+/// ends it (`fingers.mouse_up`, which a test does not reach).
+fn view_place(app: &mut App, cx: &mut Cx, p: [f64; 2]) {
+    use solid_viewport::{Snap, ViewportAction};
+    let reach = 8. / 3.288;
+    let view = app.ui.solid_viewport(cx, ids!(viewport)).widget_uid();
+    for action in [ViewportAction::SketchHover { point: p, snap: Snap::Grid, reach },
+        ViewportAction::SketchClick { point: p, raw: p, reach, snap: Snap::Grid, additive: false, double: false }] {
+        let actions = cx.capture_actions(|cx| cx.widget_action(view, action));
+        app.handle_actions(cx, &actions);
+    }
+}
+
 /// The mode opened, with a part in it for Part and a circle in the sketch, then the change
 /// made as a person makes it. Says what it reached, so that a cell cannot pass on a change
 /// that did not happen.
@@ -582,7 +766,7 @@ fn open_within(mode: State, within: Within) -> (Cx, App, UiCheckTarget, String) 
     let mut target_owned = UiCheckTarget::new(cx);
     let target = &mut target_owned;
     let mut part = None;
-    if mode == State::Part {
+    if mode.mode == Mode::Part {
         part = Some(built_box(&mut app, cx));
         app.pick(cx, None, false);
     } else {
@@ -591,48 +775,74 @@ fn open_within(mode: State, within: Within) -> (Cx, App, UiCheckTarget, String) 
         app.document_changed(cx);
     }
     draw(target, &mut app, cx, 1320.);
-    let view = app.ui.widget(cx, ids!(viewport)).area().rect(cx);
-    let spot = |fx: f64, fy: f64| view.pos + dvec2(view.size.x * fx, view.size.y * fy);
-    let tool = |app: &mut App, cx: &mut Cx, t| { app.command(cx, Command::Sketch(SketchCommand::Tool(t))); };
+    let tool = |app: &mut App, cx: &mut Cx, t| press(app, cx, App::sketch_tool_button(t));
     match within {
         Within::AsOpened => {}
-        Within::PartTool(id) => press(&mut app, cx, &[LiveId::from_str(id)]),
-        Within::PartSelected(id) => {
+        Within::PartTool(t) => press(&mut app, cx, t.button()),
+        Within::PartSelected(t) => {
             app.pick(cx, part, false);
-            press(&mut app, cx, &[LiveId::from_str(id)]);
+            press(&mut app, cx, t.button());
         }
-        Within::Tool(t) => tool(&mut app, cx, t),
+        Within::Tool(t) => press(&mut app, cx, App::sketch_tool_button(t)),
         Within::Arc => {
             tool(&mut app, cx, SketchTool::Line);
             app.command(cx, Command::Sketch(SketchCommand::Arc));
         }
         Within::LineCorner | Within::LineBetween => {
             tool(&mut app, cx, SketchTool::Line);
-            view_click(&mut app, cx, target, spot(0.2, 0.2), 1.);
-            if matches!(within, Within::LineBetween) { view_click(&mut app, cx, target, spot(0.35, 0.2), 3.); }
+            view_place(&mut app, cx, [-40., 20.]);
+            if matches!(within, Within::LineBetween) { view_place(&mut app, cx, [0., 20.]); }
         }
         Within::CircleCentre => {
             tool(&mut app, cx, SketchTool::Circle);
-            view_click(&mut app, cx, target, spot(0.2, 0.2), 1.);
+            view_place(&mut app, cx, [-40., 20.]);
         }
         Within::RectangleCorner => {
             tool(&mut app, cx, SketchTool::Rectangle);
-            view_click(&mut app, cx, target, spot(0.2, 0.2), 1.);
+            view_place(&mut app, cx, [-40., 20.]);
         }
         Within::FilletPicking => { app.command(cx, Command::Sketch(SketchCommand::Fillet)); }
         Within::Copy(copy) => { app.command(cx, Command::Sketch(SketchCommand::Copy(copy))); }
-        Within::CircleSelected(t) => {
+        Within::CircleSelected => {
             tool(&mut app, cx, SketchTool::Pick);
             let on = app.ui.solid_viewport(cx, ids!(viewport)).window_point_for_test([0., 10.]).unwrap();
             view_click(&mut app, cx, target, on, 1.);
-            if t != SketchTool::Pick { tool(&mut app, cx, t); }
         }
     }
-    let reached = match &app.s.editor {
-        None => format!("tool {:?}, selected {:?}", app.s.tool, app.s.tree_selection()),
-        Some(e) => format!("tool {:?}, corners {}, picked {:?}, pick session {:?}, copy {:?}", e.drawing.tool,
-            e.drawing.in_progress(), e.picked, e.pick_session.as_ref().map(|s| s.command()), e.pending_copy),
+    // What it reached, and whether that is the state its name says.
+    let (reached, is) = match &app.s.editor {
+        None => {
+            let selected = app.s.tree_selection();
+            let is = match within {
+                Within::AsOpened => app.s.tool == Tool::Select && selected.is_empty(),
+                Within::PartTool(t) => app.s.tool == t && selected.is_empty(),
+                Within::PartSelected(t) => app.s.tool == t && !selected.is_empty(),
+                _ => false,
+            };
+            (format!("tool {:?}, selected {selected:?}", app.s.tool), is)
+        }
+        Some(e) => {
+            let d = &e.drawing;
+            let session = e.pick_session.as_ref().map(|s| s.command());
+            let plain = e.picked.is_empty() && session.is_none() && !d.arc_armed();
+            let is = match within {
+                Within::AsOpened => d.tool == SketchTool::Line && d.corner_count() == 0 && plain,
+                Within::Tool(t) => d.tool == t && d.corner_count() == 0 && plain,
+                Within::Arc => d.arc_armed(),
+                Within::LineCorner => d.tool == SketchTool::Line && d.corner_count() == 1 && plain,
+                Within::LineBetween => d.tool == SketchTool::Line && d.corner_count() == 2 && plain,
+                Within::CircleCentre => d.tool == SketchTool::Circle && d.corner_count() == 1 && plain,
+                Within::RectangleCorner => d.tool == SketchTool::Rectangle && d.corner_count() == 1 && plain,
+                Within::FilletPicking => session == Some(crate::sketch_ui::picking::PickCommand::Fillet),
+                Within::Copy(c) => session == Some(crate::sketch_ui::picking::PickCommand::Copy(c)),
+                Within::CircleSelected => d.tool == SketchTool::Pick && format!("{:?}", e.picked) == "[Curve(1)]",
+                Within::PartTool(_) | Within::PartSelected(_) => false,
+            };
+            (format!("tool {:?}, corners {}, arc {}, picked {:?}, pick session {session:?}, copy {:?}", d.tool,
+                d.corner_count(), d.arc_armed(), e.picked, e.pending_copy), is)
+        }
     };
+    assert!(is, "{mode:?} {within:?} did not reach its state: {reached}");
     (cx_owned, app, target_owned, reached)
 }
 
@@ -642,10 +852,10 @@ fn open_within(mode: State, within: Within) -> (Cx, App, UiCheckTarget, String) 
 /// fails on any control or the view standing elsewhere than in the mode as it opened.
 #[test]
 fn within_a_mode_the_rows_do_not_change_with_the_tool_the_selection_or_a_gesture() {
-    let modes = [State::Part, State::Sketch, State::FaceSketch(1)];
+    let modes = [PART, SKETCH, FACE_SKETCH].into_iter().flat_map(|m| [m, m.with_section()]).collect::<Vec<_>>();
     let (mut cells, mut failed) = (0, 0);
     let mut reached_all = Vec::new();
-    for mode in modes {
+    for mode in modes.clone() {
         let mut frames: Vec<(BTreeMap<String, Rect>, Rect)> = Vec::new();
         for within in within_list(mode) {
             let (mut cx, mut app, mut target, reached) = open_within(mode, within);
@@ -693,5 +903,57 @@ fn within_a_mode_the_rows_do_not_change_with_the_tool_the_selection_or_a_gesture
     }
     eprintln!("[within] {}", reached_all.join("\n[within] "));
     eprintln!("within cells {cells}, failed {failed}");
+    assert_eq!(cells, modes.iter().map(|m| within_list(*m).len() - 1).sum::<usize>() * widths().count());
+    assert_eq!(cells, (2 * 8 + 4 * 22) * 151, "the table's size: 8 changes in a part, 22 in a sketch, each with Section off and on, by 151 widths");
     assert_eq!(failed, 0, "{failed} of {cells} cells");
+}
+
+/// The bars on the window, as a set: each toolbar and prompt shown, and the face sketch's own
+/// row.
+fn stack(app: &App, cx: &Cx) -> Vec<String> {
+    let mut shown: Vec<String> = bars(app, cx).into_iter().map(|(id, _)| id.to_string()).collect();
+    if app.ui.widget(cx, ids!(part_sketch_bar)).visible() { shown.push("part_sketch_bar".into()); }
+    shown
+}
+
+/// The table's stacks are every set of bars that can stand together: from a part, a sketch and
+/// a sketch on a part's face, every sequence of up to three of Section, Plane, Mirror and
+/// Delete by the program's own commands shows one of the sets `states()` draws, and each of
+/// those is shown by some sequence.
+#[test]
+fn the_stacks_are_every_set_of_bars_that_can_stand_together() {
+    #[derive(Clone, Copy, Debug)]
+    enum Step { Section, Question(Question) }
+    let steps: Vec<Option<Step>> = std::iter::once(None).chain(std::iter::once(Some(Step::Section)))
+        .chain(Question::ALL.map(|q| Some(Step::Question(q)))).collect();
+    let mut reached = BTreeSet::new();
+    for mode in [Mode::Part, Mode::Sketch, Mode::FaceSketch(1)] {
+        for a in &steps { for b in &steps { for c in &steps {
+            let sequence = [*a, *b, *c];
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let cx = &mut cx;
+            // A part with a box; a sketch on a face has its own; a plain sketch has none (with a
+            // body in the document a sketch shows the part's reference row).
+            if mode == Mode::Part { built_box(&mut app, cx); }
+            set(State { mode, section: false, question: None }, cx, &mut app);
+            let boxed = app.s.doc.items().iter().find(|i| i.name == "Box 1").map(|i| i.id);
+            // Delete asks when the box has a pattern built on it.
+            if let Some(boxed) = boxed.filter(|_| sequence.iter().any(|s| matches!(s, Some(Step::Question(Question::Delete))))) {
+                app.s.doc.mirror(boxed, solid_model::Plane3::Xy, 0., true).unwrap();
+                app.document_changed(cx);
+            }
+            for step in sequence.into_iter().flatten() {
+                match step {
+                    Step::Section => { app.command(cx, Command::Section); }
+                    Step::Question(Question::Plane) => { app.command(cx, Command::Plane); }
+                    Step::Question(Question::Mirror) => { app.pick(cx, boxed, false); app.command(cx, Command::Pattern(PatternTool::Mirror)); }
+                    Step::Question(Question::Delete) => { app.pick(cx, boxed, false); app.command(cx, Command::Delete); }
+                }
+            }
+            reached.insert(stack(&app, cx));
+        }}}
+    }
+    let drawn: BTreeSet<Vec<String>> = states().into_iter().map(|state| { let (cx, app) = open(state); stack(&app, &cx) }).collect();
+    assert_eq!(reached, drawn, "the stacks the commands reach, against the table's");
+    assert_eq!(drawn.len(), 12, "a part with nothing, Section, each question and each with Section; a sketch and a sketch on a face, each with and without Section");
 }

@@ -322,6 +322,12 @@ impl App {
         self.status(cx, &message);
     }
 
+    /// What the open list was opened for, if one is open: for tests outside this module.
+    #[cfg(test)]
+    pub(crate) fn open_menu_target(&self, cx: &Cx) -> Option<Target> {
+        self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().and_then(|menu| menu.target)
+    }
+
     pub(super) fn close_tree_menu(&mut self, cx: &mut Cx) {
         if self.hold_input(deferred_input::After::DismissMenu) { return; }
         if let Some(mut menu) = self.ui.widget(cx, ids!(tree_menu)).borrow_mut::<TreeMenu>() {
