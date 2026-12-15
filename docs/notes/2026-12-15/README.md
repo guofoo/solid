@@ -64,3 +64,14 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   Both go to the engineer before the fourth read.
 - **Running (five):** review BE, `slotcorners1` stage 2 (Codex); `toolwrap1`, `editwait1`
   round 4 finishing, review BL (Opus).
+
+## State at 05:29 by the clock: `loftnames1`'s fifth read not clean (N-367); round 6 with a fresh engineer
+
+- `review-be-loftnames1-fifth-read-report.md`, `review-be-evidence-fifth/`: round 5's
+  repair holds; "copy 5 of Hole 1" for the second of two bores on a Loft's side (the
+  class a third time); ten app tests red from round 5's new flag.
+- `loftnames1-round6-brief.md`: the words for a copy closed by construction (one
+  closed list of kinds of repeat, no default arm, no number where none is proven), by
+  a fresh Opus engineer on the trial; a timebox if the sixth read finds the class again.
+- **Running (five):** `slotcorners1` stage 2 (Codex); `toolwrap1`, `editwait1` round 4
+  finishing, review BL of `barfit4`, `loftnames1` round 6 (Opus).
