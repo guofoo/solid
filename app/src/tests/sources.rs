@@ -172,7 +172,7 @@ fn the_walk_reads_every_folder_of_tests() {
 /// these inputs are `edit_gate::tests::doors`.
 #[test]
 fn every_caller_of_commit_fields_stops_on_refused() {
-    const CALLERS: [(&str, &str, &str); 22] = [
+    const CALLERS: [(&str, &str, &str); 23] = [
         ("app/src/actions.rs", "apply_action_batch", "the batch stops, whole"),
         ("app/src/actions.rs", "property_actions", "Use Points is not started"),
         ("app/src/close_prompt.rs", "request_window_close", "the window stays, no prompt"),
@@ -188,6 +188,7 @@ fn every_caller_of_commit_fields_stops_on_refused() {
         ("app/src/fields/tests/size.rs", "type_value", "a test: asserts Taken, a refusal of the grid's kind (\"stays ...\") included"),
         ("app/src/fields/tests/size.rs", "retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge", "a test: asserts Taken"),
         ("app/src/fields/tests/size.rs", "a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision", "a test: asserts Taken"),
+        ("app/src/fields/tests/size/tools.rs", "enter", "a test: asserts Taken for each Return in the tool grid"),
         ("app/src/fields/tests/size.rs", "enter", "a test: the row fails on Refused after the answer"),
         ("app/src/finish/tests.rs", "hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside", "a test: asserts not Refused"),
         ("app/src/finish/tests.rs", "a_hole_command_retires_the_previous_panel_before_another_keystroke", "a test: asserts not Refused"),

@@ -369,7 +369,7 @@ impl Window {
         let actions = self.cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });
-        assert!(self.app.commit_fields(&mut self.cx, Some(&actions)));
+        assert_eq!(self.app.commit_fields(&mut self.cx, Some(&actions)), crate::commands::FieldCommit::Taken);
     }
 }
 

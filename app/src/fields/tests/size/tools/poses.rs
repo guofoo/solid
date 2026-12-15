@@ -1,6 +1,7 @@
 //! N-371. Compare both partners by point ID, even when the typed one
 //! overlaps the other one's old position.
 use super::*;
+mod construction;
 
 #[derive(Clone, Copy, Debug)]
 enum Change {
@@ -128,7 +129,13 @@ fn offset_case(name: &str, seed: bool, field: Entry, change: Change, extra: Witn
     extra.attach(&mut w, field);
     w.pick(&[[38., if seed { 10. } else { 10. - d }]]);
     let mut bounds = [10., 10., 50., 30.];
-    let refused = matches!(change, Collapse).then_some("Offset");
+    // These three requests would translate a separate centreline with the
+    // bottom edge. The held fallback must leave that construction alone.
+    let refused = match (extra, field, change) {
+        (Witness::Axis, Corners, Onto) | (Witness::Axis, RectV, Far) => Some("The sketch cannot take that shape."),
+        (_, _, Collapse) => Some("Offset"),
+        _ => None,
+    };
     let text = match field {
         Corners => {
             bounds = match (seed, change) {
