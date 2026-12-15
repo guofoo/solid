@@ -1,0 +1,37 @@
+Windows 42 private 27 quit receipts 42 missing checks set() current matches set()
+measure-tiny Counter({'Undo': 7, 'Redo': 7, 'Pick(Some(2), false)': 1, 'Sketch(Edit)': 1, 'RebuildSelected': 1, 'Visibility(1, false)': 1, 'Visibility(1, true)': 1, 'Sketch(Finish)': 1, 'Save': 1}) 12 Counter({'==========': 12}) [('cpu_us', 25847, 41937), ('events', 6, 25), ('draws', 2, 8)]
+measure-guide Counter({'Undo': 7, 'Redo': 7, 'Pick(Some(6), false)': 1, 'Sketch(Edit)': 1, 'RebuildSelected': 1, 'Visibility(5, false)': 1, 'Visibility(5, true)': 1, 'Sketch(Finish)': 1, 'Save': 1}) 12 Counter({'==========': 12}) [('cpu_us', 20750, 45522), ('events', 6, 28), ('draws', 2, 10)]
+measure-large Counter({'Undo': 7, 'Redo': 7, 'Pick(Some(6), false)': 1, 'Sketch(Edit)': 1, 'RebuildSelected': 1, 'Visibility(5, false)': 1, 'Visibility(5, true)': 1, 'Sketch(Finish)': 1, 'Save': 1}) 12 Counter({'==========': 12}) [('cpu_us', 37594, 51337), ('events', 6, 29), ('draws', 2, 10)]
+measure-stair+ Counter({'Undo': 7, 'Redo': 7, 'Pick(Some(9), false)': 1, 'Sketch(Edit)': 1, 'RebuildSelected': 1, 'Visibility(12, false)': 1, 'Visibility(12, true)': 1, 'Sketch(Finish)': 1, 'Save': 1}) 12 Counter({'==========': 12}) [('cpu_us', 303620, 384928), ('events', 19, 40), ('draws', 7, 15)]
+plain-stair Counter({'Undo': 6, 'Redo': 6, 'Pick(Some(9), false)': 1, 'Sketch(Edit)': 1, 'RebuildSelected': 1, 'Sketch(Finish)': 1, 'Save': 1}) 12 Counter({'==========': 12}) [('cpu_us', 267320, 529936), ('events', 16, 40), ('draws', 6, 15)]
+extra-guide+ Counter({'Undo': 7, 'Redo': 7, 'Pick(Some(6), false)': 1, 'Sketch(Edit)': 1, 'RebuildSelected': 1, 'Visibility(8, false)': 1, 'Visibility(8, true)': 1, 'Sketch(Finish)': 1, 'Save': 1}) 12 Counter({'==========': 11, '==!=======': 1}) [('cpu_us', 25279, 46529), ('events', 6, 26), ('draws', 2, 9)]
+legacy vs named bad
+geo True 300 300
+edges True 13902 13902
+fill True 34461 34461
+frame True 155 155
+posed True 1882 1882
+release True 1731 1731
+saved True 1882 1882
+legacy vs named unrelated
+geo True 300 300
+edges True 6392 6392
+fill True 1488 1488
+frame True 155 155
+posed True 1882 1882
+release True 1731 1731
+saved True 1882 1882
+proof release files matching actual save [('3-69-6-after.release', True), ('1-3-6-after.release', True), ('4-103-6-after.release', False), ('2-38-6-after.release', False)]
+waited release files matching actual save [('1-3-6-after.release', True), ('2-38-6-after.release', False)]
+redone release files matching actual save [('3-69-6-after.release', False), ('4-100-6-after.release', True), ('5-134-6-after.release', False), ('1-3-6-after.release', False), ('2-38-6-after.release', True)]
+changed-stair 1-3-9-after.release [{'id': 1, 'at': [29.999999999999996, 150.0]}, {'id': 2, 'at': [-30.000000000000004, 150.0]}]
+changed-stair 2-35-9-after.release [{'id': 1, 'at': [29.999999999999996, 150.0]}, {'id': 2, 'at': [-30.000000000000004, 150.0]}]
+changed-stair 3-70-9-after.release [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}]
+changed-stair 4-108-9-after.release [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}]
+changed-stair 5-143-9-after.release [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}]
+changed-stair 6-176-9-after.release [{'id': 1, 'at': [29.999999999999996, 151.0]}, {'id': 2, 'at': [-30.000000000000004, 151.0]}]
+changed-tiny 1-3-2-after.release [{'id': 1, 'at': [-40.0, 30.0]}, {'id': 2, 'at': [40.0, 30.0]}]
+changed-tiny 2-35-2-after.release [{'id': 1, 'at': [-43.0, 30.0]}, {'id': 2, 'at': [43.0, 30.0]}]
+changed-tied 1-3-2-after.release [{'id': 1, 'at': [-20.0, 10.0]}, {'id': 2, 'at': [-20.0, -10.0]}]
+changed-tied 3-45-2-after.release [{'id': 1, 'at': [-22.5, 10.0]}, {'id': 2, 'at': [-22.5, -10.0]}]
+changed-tied 4-76-2-after.release [{'id': 1, 'at': [-22.5, 10.0]}, {'id': 2, 'at': [-22.5, -10.0]}]
