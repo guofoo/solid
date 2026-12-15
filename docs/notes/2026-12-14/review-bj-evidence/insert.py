@@ -1,0 +1,23 @@
+from window import *
+with window('insert',parts/'lug.solid') as w:
+    aim(w)
+    w.press('Fillet 1')
+    w.press('Roll Back')
+    drawn(w,'Roll Forward')
+    w.press('Fillet')
+    w.click(830,452)
+    picked=w.snap('picked',True)
+    assert '1 edge, 10 mm' in picked
+    w.key('ReturnKey')
+    w.wait('Created Fillet')
+    drawn(w,'mm3')
+    w.snap('inserted',True)
+    w.press('Roll Forward')
+    drawn(w,'mm3')
+    w.snap('forward',True)
+    w.press('Fillet 1')
+    drawn(w,'mm3')
+    w.snap('after',True)
+    w.press('Save')
+    w.wait('Saved')
+    w.snap('saved')

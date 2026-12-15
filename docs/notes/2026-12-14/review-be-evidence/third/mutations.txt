@@ -1,0 +1,27 @@
+clean Mon Dec 14 16:47:46 PST 2026
+old start=1797295666 end=1797295787 seconds=121 status=101
+8 passed 3 failed 0 ignored
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.16s
+
+error: 1 target failed:
+    `-p solid-model --test loftcopies`
+clean Mon Dec 14 16:49:48 PST 2026
+clean Mon Dec 14 16:49:48 PST 2026
+lookup start=1797295788 end=1797295793 seconds=5 status=101
+0 passed 1 failed 0 ignored
+    exact::names::tests::be_unknown_side_is_never_guessed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
+clean Mon Dec 14 16:49:54 PST 2026
+clean Mon Dec 14 16:49:54 PST 2026
+producer start=1797295794 end=1797295798 seconds=4 status=101
+0 passed 1 failed 0 ignored
+    exact::recipe::tests::be_collapsed_rectangle_has_no_unique_line
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`
+clean Mon Dec 14 16:49:59 PST 2026

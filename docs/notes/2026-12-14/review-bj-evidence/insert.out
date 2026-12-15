@@ -1,0 +1,9 @@
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/windows/insert/picked.png","w":0,"sz":[1320,820],"capture_ms":7.684,"encode_ms":10.628,"capture_kind":"pixels","frame":39,"patch":0}
+
+picked Rolled back to before Fillet 1. Roll forward before exporting | Nothing selected. Fillet cancelled | Nothing selected. Add a shape from the toolbar, or click one to select it.
+quit 29135 {"ok":1}
+
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/insert.py", line 10, in <module>
+    assert '1 edge, 10 mm' in picked
+AssertionError

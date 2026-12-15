@@ -1,0 +1,12 @@
+--- 
++++ 
+@@ -306,7 +306,8 @@
+     // instances of copies, a copy of a copy): what the old forms share, not the new forms'
+     // shape (N-341).
+     fn old_loft(f: &SurfaceName, lofts:&std::collections::HashSet<u64>) -> bool {
+-        (lofts.contains(&f.item) && !f.parents.iter().any(|p| p.role == "section"))
++        let section = matches!(f.parents.as_slice(),[p] if p.role=="section" && p.parents.is_empty());
++        (lofts.contains(&f.item) && !(section && (f.role=="section cap" || (f.role=="side" && f.curve.is_some()))))
+             || f.parents.iter().any(|p|old_loft(p,lofts))
+     }
+     fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {

@@ -1,0 +1,103 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/app)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.84s
+     Running unittests src/main.rs (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/target/release/build/solid/6d1ce3d47d09bb40/out/solid-6d1ce3d47d09bb40)
+
+running 8 tests
+test finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route ... ok
+test finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known ... FAILED
+test finish::reach_table::the_box_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::a_run_cut_by_a_notch_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::the_lug_says_its_run_by_every_route ... FAILED
+test finish::reach_table::the_plate_says_its_run_by_every_route ... FAILED
+test finish::reach_table::the_link_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_link_says_its_run_by_every_route ... FAILED
+test finish::reach_table::the_slot_says_its_run_by_every_route ... FAILED
+
+failures:
+
+---- finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known stdout ----
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 4 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+
+thread 'finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known' (206527997) panicked at app/src/finish/reach_table.rs:413:5:
+4 of 12 cells of the branch failed:
+branch / ToolThenClick / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / ToolThenClick / Fillet: the bar says "Created Fillet 1"
+branch / ToolThenClick / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / ToolThenClick / Chamfer: the bar says "Created Chamfer 1"
+branch / SelectedThenTool / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / SelectedThenTool / Fillet: the bar says "Created Fillet 1"
+branch / SelectedThenTool / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / SelectedThenTool / Chamfer: the bar says "Created Chamfer 1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- finish::reach_table::the_lug_says_its_run_by_every_route stdout ----
+[bar-longest] 184 chars, 2 lines at 1320: Picked: Extrude 1 edge (Line 1 / Line 2). Added to Fillet 2. Fillet 2: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+[bar-longest] 186 chars, 2 lines at 1320: Picked: Extrude 1 edge (Line 1 / Line 2). Added to Chamfer 1. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+
+thread 'finish::reach_table::the_lug_says_its_run_by_every_route' (206530932) panicked at app/src/finish/reach_table.rs:413:5:
+4 of 12 cells of the lug failed:
+lug / ToolThenClick / Fillet: the receipt is "Created Fillet 2", not "Created Fillet 2. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all"
+lug / ToolThenClick / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all"
+lug / SelectedThenTool / Fillet: the receipt is "Created Fillet 2", not "Created Fillet 2. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all"
+lug / SelectedThenTool / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all"
+
+---- finish::reach_table::the_plate_says_its_run_by_every_route stdout ----
+
+thread 'finish::reach_table::the_plate_says_its_run_by_every_route' (206531833) panicked at app/src/finish/reach_table.rs:413:5:
+4 of 12 cells of the plate r8 failed:
+plate r8 / ToolThenClick / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all"
+plate r8 / ToolThenClick / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all"
+plate r8 / SelectedThenTool / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all"
+plate r8 / SelectedThenTool / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all"
+
+---- finish::reach_table::the_link_says_its_run_by_every_route stdout ----
+
+thread 'finish::reach_table::the_link_says_its_run_by_every_route' (206530329) panicked at app/src/finish/reach_table.rs:413:5:
+4 of 12 cells of the link failed:
+link / ToolThenClick / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all"
+link / ToolThenClick / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all"
+link / SelectedThenTool / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all"
+link / SelectedThenTool / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all"
+
+---- finish::reach_table::the_slot_says_its_run_by_every_route stdout ----
+
+thread 'finish::reach_table::the_slot_says_its_run_by_every_route' (206538810) panicked at app/src/finish/reach_table.rs:413:5:
+4 of 12 cells of the slot failed:
+slot / ToolThenClick / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all"
+slot / ToolThenClick / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all"
+slot / SelectedThenTool / Fillet: the receipt is "Created Fillet 1", not "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all"
+slot / SelectedThenTool / Chamfer: the receipt is "Created Chamfer 1", not "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all"
+
+
+failures:
+    finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known
+    finish::reach_table::the_link_says_its_run_by_every_route
+    finish::reach_table::the_lug_says_its_run_by_every_route
+    finish::reach_table::the_plate_says_its_run_by_every_route
+    finish::reach_table::the_slot_says_its_run_by_every_route
+
+test result: FAILED. 3 passed; 5 failed; 0 ignored; 0 measured; 1350 filtered out; finished in 75.51s
+
+error: test failed, to rerun pass `-p solid --bin solid`

@@ -1,0 +1,150 @@
+Mon Dec 14 16:49:53 PST 2026 support-below 20202 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-below/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3', 'Box 1']
+rolled ? ['Rolled back to before Cut 3. Roll Forward shows the whole part'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+point-edit ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT below 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 20202 exit 0 pgrep gone True
+Mon Dec 14 16:49:56 PST 2026 support-later 20489 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-later/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3', 'Box 1']
+rolled ? ['Rolled back to before Cut 3. Roll Forward shows the whole part'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)', 'Cut 3', 'Box 1']
+point-edit ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT later 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 20489 exit 0 pgrep gone True
+Mon Dec 14 16:49:59 PST 2026 support-above 20681 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-above/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 3', 'Box 1', 'Cut 2', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 3', 'Box 1', 'Cut 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)']
+point-edit checking ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+POINT above 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75089.425 mm3', 'area 16252.531 mm2, centre (0.294, -0.211, 9.794)']
+quit 20681 exit 0 pgrep gone True
+Mon Dec 14 16:50:02 PST 2026 support-swapped 21019 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-swapped/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 3', 'Box 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 3', 'Box 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)']
+point-edit ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT swapped 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75089.425 mm3', 'area 16252.531 mm2, centre (0.294, -0.211, 9.794)']
+quit 21019 exit 0 pgrep gone True
+Mon Dec 14 16:50:05 PST 2026 support-above-suppressed 21251 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-above-suppressed/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 3 (suppressed)', 'Box 1', 'Cut 2', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 3 (suppressed)', 'Box 1', 'Cut 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)']
+point-edit checking ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+POINT above-suppressed 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 21251 exit 0 pgrep gone True
+Mon Dec 14 16:50:07 PST 2026 support-suppressed 21397 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-suppressed/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1 (suppressed)', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Sketch 3 (end face gone)', 'The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along Circle 1 where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now.', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1 (suppressed)', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3 (end face gone)']
+point-edit ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT suppressed 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along Circle 1 where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along Circle 1 where it was picked, and that face is gone; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now', 'Sketch 3 (end face gone)', '100 x 40 x 20 mm, volume 77390 mm3', 'area 15775 mm2, centre (0.464, 0, 9.781)']
+quit 21397 exit 0 pgrep gone True
+Mon Dec 14 16:50:08 PST 2026 support-endoff 21516 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-endoff/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (suppressed)', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (suppressed)', 'Extrude 3', 'Sketch 3 (ends elsewhere)']
+point-edit ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT endoff 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 77643.806 mm3', 'area 14106.858 mm2, centre (-0.101, -0.181, 10)']
+quit 21516 exit 0 pgrep gone True
+Mon Dec 14 16:50:10 PST 2026 support-failed 21676 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-failed/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ? ['Pick: click an outline to edit it'] ['Sketch 3'] ['Cut 1 (failed)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 45 mm (reference)', 'Sketch 3 waits for Cut 1, which failed: The intersection is empty because the bodies share no volume. Press Use Pick, then click the new flat face']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1 (failed)', 'Extrude 2', 'Sketch 2', 'Cut 2 (waiting for Cut 1)', 'Extrude 3 (waiting for Cut 1)', 'Sketch 3 (waiting for Cut 1)']
+point-edit checking ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 45 mm (reference)', 'updating...']
+POINT failed 9 {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 44.99999999999999}
+body ? ['Selected Cut 2. Cut 1 failed. 3 features wait for it'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['Selected Cut 2. Cut 1 failed. 3 features wait for it', 'Cut 1 (failed)', 'Cut 2 waits for Cut 1, which failed: The intersection is empty because the bodies share no volume.']
+quit 21676 exit 0 pgrep gone True
+Mon Dec 14 16:50:12 PST 2026 support-failed-rolled 21763 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-failed-rolled/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+prechecked ? ['Pick: click an outline to edit it'] ['Sketch 3'] ['Cut 1 (failed)', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 45 mm (reference)', 'Sketch 3 waits for Cut 1, which failed: The intersection is empty because the bodies share no volume. Press Use Pick, then click the new flat face']
+rolled ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+final ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+point-edit ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+POINT failed-rolled 8 {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0}
+body ? ['Selected Cut 2. Cut 1 failed. 3 features wait for it'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['Selected Cut 2. Cut 1 failed. 3 features wait for it', 'Cut 1 (failed)', 'Cut 2 waits for Cut 1, which failed: The intersection is empty because the bodies share no volume.']
+quit 21763 exit 0 pgrep gone True
+Mon Dec 14 16:50:13 PST 2026 support-undo 21859 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-undo/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+rolled ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+history ? ['Undo edit to Sketch 3. Selected Cut 1'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE history ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+final ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+point-edit ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+POINT undo 8 {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 75269.425 mm3', 'area 16030.531 mm2, centre (0.372, -0.187, 9.795)']
+quit 21859 exit 0 pgrep gone True
+Mon Dec 14 16:50:16 PST 2026 support-redo 22073 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-redo/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+rolled ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+history ? ['Redo edit to Sketch 3. Selected Cut 1'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE history ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+final ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+point-edit ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+POINT redo 8 {'id': 2, 'at': [22.5, -7.000000000000001]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 74834.425 mm3', 'area 16320.531 mm2, centre (0.455, -0.188, 9.756)']
+quit 22073 exit 0 pgrep gone True
+Mon Dec 14 16:50:20 PST 2026 support-back-undo 22349 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-back-undo/part.solid
+initial ? ['Opened part.solid'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+rolled ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+history ? ['Sketch 3 is as it was opened. Finish Sketch before undoing earlier steps'] ['Sketch 3'] []
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 14 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 14 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1400 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+point-edit ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 14 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT back-undo 9 {'id': 2, 'at': [22.5, -7.000000000000001]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+body ? ['Selected Cut 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 74834.425 mm3', 'area 16320.531 mm2, centre (0.455, -0.188, 9.756)']
+quit 22349 exit 0 pgrep gone True
+Mon Dec 14 16:50:23 PST 2026 support-no-edge 22626 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/support-no-edge/part.solid
+initial ? ['Opened part.solid. 7 unrecognised fields (faces, description, curve_labels). Save will not keep them. Sketch 3 uses its stored point for a pick whose name could not be read'] [] []
+TREE initial ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+rolled ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE rolled ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Pick: click an outline to edit it'] ['Sketch 3'] []
+final ? ['Pick: click an outline to edit it'] ['Sketch 3'] []
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+point-edit ? ['Point added'] ['Sketch 3'] []
+POINT no-edge 9 {'id': 2, 'at': [-4.9999999999999964, -6.000000000000003]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 45.0}
+body ? ['Selected Cut 2'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] ['100 x 40 x 20 mm, volume 76023.806 mm3', 'area 15456.858 mm2, centre (0.483, -0.185, 9.861)']
+quit 22626 exit 0 pgrep gone True

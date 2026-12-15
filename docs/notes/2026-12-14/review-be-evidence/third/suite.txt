@@ -1,0 +1,70 @@
+loftcopies start=1797295802 end=1797295887 seconds=85 status=0
+3 passed 0 failed 0 ignored
+references to a Loft's copies reopened: 8 ways by 11 kinds, 88 cells, 0 faults
+test every_reference_to_a_lofts_copy_reopens_where_it_was_saved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 79.63s
+
+loftsides start=1797295887 end=1797295893 seconds=6 status=0
+4 passed 0 failed 0 ignored
+references to a Loft's side reopened: 10 kinds and loft-start, 0 faults
+test every_reference_to_a_lofts_side_reopens_where_it_was_saved ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.87s
+
+loftnames start=1797295893 end=1797295895 seconds=2 status=0
+4 passed 0 failed 0 ignored
+Loft of a square (four curves) and a triangle (three) | triangles | faces 5 | named 0 | names: none | without: curved at (-9.852, -0.050, 0.741); plane (0.00, -0.97, 0.24) at (3.168, -9.815, 0.741); plane (-0.88, 0.48, 0.01) at (-0.812, 4.526, 19.259); plane (0.00, 0.00, -1.00) at (0.656, 1.640, 0.000); plane (0.00, 0.00, 1.00) at (-0.792, -1.734, 20.000)
+test every_generated_body_names_the_faces_the_table_records ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+refsay start=1797295895 end=1797295932 seconds=37 status=0
+1 passed 0 failed 0 ignored
+--- the 84 cells of the kinds by the changes: not made: 10, said: 55, silent and a number moved: 4, silent and the same number: 15
+test every_kind_of_edge_reference_by_every_change_of_its_edge_says_what_the_table_records ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.19s
+
+refgone start=1797295932 end=1797296330 seconds=398 status=0
+32 passed 0 failed 0 ignored
+edge references: 804 found, 6 called lost while an edge between their faces is there, 21 rightly gone, 76 in rows that wait
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 396.07s
+
+finish_ties start=1797296330 end=1797296337 seconds=7 status=0
+6 passed 0 failed 0 ignored
+test a_piece_on_a_picks_run_takes_that_picks_place ... ok
+test of_two_equally_narrow_picked_lines_the_one_picked_first_is_named ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.26s
+
+tracked start=1797296337 end=1797296355 seconds=18 status=0
+1 passed 0 failed 0 ignored
+382 product files saved to their own bytes; 889 old files held to main's save, largest move 1.9839585796432857e-7 (docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid); 21 sketches keep their first pose; 0 files failed
+test every_tracked_part_round_trips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 16.99s
+
+engine start=1797296355 end=1797296782 seconds=427 status=0
+463 passed 0 failed 0 ignored
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+volumes start=1797296782 end=1797297025 seconds=243 status=0
+0 passed 0 failed 0 ignored
+  tools/gate/parts/pb2.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-v1.solid | Chamfer 1 #15
+  tools/gate/parts/pillow.solid | Chamfer 1 #15
+volumes: 301.7 s of CPU (user and system, the whole test process)
+demos start=1797297025 end=1797298108 seconds=1083 status=0
+0 passed 0 failed 0 ignored
+PASS v0.6
+PASS v0.7
+PASS v0.8
+PASS v0.9
+demos: 34 passed, 0 did not

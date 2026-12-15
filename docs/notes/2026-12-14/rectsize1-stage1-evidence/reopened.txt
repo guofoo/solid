@@ -1,0 +1,12 @@
+RU base {'panel': ['20', '10', '40', '20'], 'bar': 'Selected Line 1. Press Delete to remove it', 'state': ['Fully constrained']}
+constraints same after reopen True
+RU after1 {'panel': ['60', '10', '40', '20'], 'bar': 'Selected Line 3. Press Delete to remove it', 'state': ['Under-constrained: 3 degrees of freedom']}
+constraints same after reopen True
+RU undo {'panel': ['20', '10', '40', '20'], 'bar': 'Selected Line 1. Press Delete to remove it', 'state': ['Fully constrained']}
+constraints same after reopen True
+RV base {'panel': ['20', '10', '40', '20'], 'bar': 'Selected Line 1. Press Delete to remove it', 'state': ['Fully constrained']}
+constraints same after reopen True
+RV after1 {'panel': ['20', '30', '40', '20'], 'bar': 'Selected Line 3. Press Delete to remove it', 'state': ['Under-constrained: 4 degrees of freedom']}
+constraints same after reopen True
+RV undo {'panel': ['20', '10', '40', '20'], 'bar': 'Selected Line 1. Press Delete to remove it', 'state': ['Fully constrained']}
+constraints same after reopen True
