@@ -28,3 +28,18 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   way); a measurement by a fresh Codex engineer, no source changed.
 - **Running (five):** `barfit4` stage 2, `loftflip1` stage 1 (Codex); `toolwrap1`,
   `loftnames1` round 5, `editwait1` round 4 (Opus).
+
+## State at 01:30 by the clock: `loftflip1` measured (N-363); `loftnames1` round 5 in, its fifth read started; `slotcorners1` diagnosed (N-364), its repair started
+
+- `loftflip1-stage1-handback-codex.md`, `loftflip1-stage1-evidence/`: 14,160 cells; 10,980
+  Lofts approximate where an exact one exists, none wrong; the repair waits for
+  `loftnames1`.
+- `loftnames1-round5-handback-opus.md`: a copy's place from its own slot (`1643f267`);
+  `review-be-loftnames1-fifth-read-message.md`: the fifth read, on the trial with `main`
+  merged in (`9853c6b7`), with the app's whole crate.
+- `slotcorners1-stage1-message.md`, `slotcorners1-stage1-handback-codex.md`,
+  `slotcorners1-stage1-evidence/`: a tool-drawn slot takes typed Corners (the review's
+  script cut the value); 17 real refusals on outlines with copies or a fillet.
+  `slotcorners1-stage2-message.md`: the repair.
+- **Running (five):** `barfit4` stage 2, review BE, `slotcorners1` stage 2 (Codex);
+  `toolwrap1`, `editwait1` round 4 (Opus).
