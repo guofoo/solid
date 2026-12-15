@@ -1,0 +1,97 @@
+A:trial
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [trial] A-free-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 7 about Line 5, Symmetric: Points 2 and 8 about Line 5, Symmetric: Points 3 and 9 about Line 5, Symmetric: Points 4 and 10 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-60.0, 10.0, -5.0, 60.0)
+     refused: title clean True
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [trial] A-free-copy: typed '-20,10; -80,10; -80,30; -20,30'
+     before '-20,10; -60,10; -60,30; -20,30' after '-20,10; -60,10; -60,30; -20,30'
+     bar1 'Corners stay at -20,10; -60,10; -60,30; -20,30. Related constraints: Symmetric: Points 1 and 7 about Line 5, Symmetric: Points 2 and 8 about Line 5, Symmetric: Points 3 and 9 about Line 5, Symmetric: Points 4 and 10 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-60.0, 10.0, -5.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [trial] A-fixed-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-80.0, 10.0, -5.0, 60.0)
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [trial] A-fixed-copy: typed '-20,10; -80,10; -80,30; -20,30'
+     before '-20,10; -60,10; -60,30; -20,30' after '-20,10; -80,10; -80,30; -20,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-80.0, 10.0, -5.0, 60.0)
+     r-files equal True 1
+     undo==start True
+B:trial
+    Created 4 linked sketch curves
+  [trial] B-rowofmirror-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [trial] B-rowofmirror-rowcopy: typed '-10,55; -70,55; -70,75; -10,75'
+     before '-10,55; -50,55; -50,75; -10,75' after '-10,55; -70,55; -70,75; -10,75'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [trial] B-offsetofmirror-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [trial] B-mirrorofoffset-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (5.0, 5.0, 75.0, 35.0)
+     r-files equal True 1
+     undo==start True
+B:r2
+    Created 4 linked sketch curves
+  [r2] B-rowofmirror-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [r2] B-rowofmirror-rowcopy: typed '-10,55; -70,55; -70,75; -10,75'
+     before '-10,55; -50,55; -50,75; -10,75' after '-10,55; -70,55; -70,75; -10,75'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [r2] B-offsetofmirror-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [r2] B-mirrorofoffset-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (5.0, 5.0, 75.0, 35.0)
+     r-files equal True 1
+     undo==start True

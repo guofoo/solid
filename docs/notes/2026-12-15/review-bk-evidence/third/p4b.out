@@ -1,0 +1,41 @@
+L:trial
+   tangent: Tangent added. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius
+  [trial] L-tan-plain-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0)} 
+     after {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0)}
+     refused: title clean True
+   circle: Outline added: 1 coincident
+   tangent: Tangent added. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius
+    Selected Line 11. Press Delete to remove it
+  [trial] L-tan-2-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0), 15: (40.0, -30.0), 16: (60.0, -10.0)} 
+     after {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0), 15: (40.0, -30.0), 16: (60.0, -10.0)}
+     refused: title clean True
+   tangent: Tangent added. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius
+   ring: Created 4 linked sketch curves
+  [trial] L-tan-ring-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0), 15: (80.0, 0.0), 16: (100.0, 0.0), 17: (100.0, 10.0), 18: (80.0, 10.0), 19: (-19.9999936, 0.0), 20: (-39.9999936, 0.0), 21: (-39.9999936, -10.0), 22: (-19.9999936, -10.0)} 
+     after {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0), 15: (80.0, 0.0), 16: (100.0, 0.0), 17: (100.0, 10.0), 18: (80.0, 10.0), 19: (-19.9999936, 0.0), 20: (-39.9999936, 0.0), 21: (-39.9999936, -10.0), 22: (-19.9999936, -10.0)}
+     refused: title clean True
+   co: Coincident added. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+   fillet: Corner rounded at 5 mm. Change Value to resize it
+  [trial] L-riding-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Point on: Point 15, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (60.0, -10.0), 13: (100.0, -10.0), 14: (100.0, 10.0), 15: (60.0, 10.0), 16: (95.0, 5.0), 17: (100.0, 5.0), 18: (95.0, 10.0)} 
+     after {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (60.0, -10.0), 13: (100.0, -10.0), 14: (100.0, 10.0), 15: (60.0, 10.0), 16: (95.0, 5.0), 17: (100.0, 5.0), 18: (95.0, 10.0)}
+     refused: title clean True
