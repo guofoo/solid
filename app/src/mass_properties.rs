@@ -63,7 +63,9 @@ impl BodyMeasures {
 
     fn area_and_centre(self, world: &M34) -> String {
         let area = show_within(self.area.value, Some(self.area.error));
-        let [x, y, z] = apply(world, self.centre.0).map(|c| show_within(c, Some(self.centre.1)));
+        let scale = self.size.into_iter().fold(0., f64::max);
+        let [x, y, z] = apply(world, self.centre.0)
+            .map(|c| show_within(crate::fields::computed_component(c, scale), Some(self.centre.1)));
         if self.exact {
             format!("area {area} mm2, centre ({x}, {y}, {z})")
         } else {

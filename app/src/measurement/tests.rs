@@ -118,7 +118,7 @@ fn placed_faces_measure_their_gap_and_angle_independently_of_click_locations()
 }
 
 #[test]
-fn overlapping_coplanar_faces_touch_regardless_of_where_each_was_clicked() {
+fn overlapping_coplanar_faces_touch_but_a_real_small_gap_is_shown() {
     let mut state = State::default();
     let body = box_at(&mut state, [0.; 3], [0.; 3]);
     let nearly_coplanar = box_at(&mut state, [0., 1e-10, 0.], [0.; 3]);
@@ -128,8 +128,14 @@ fn overlapping_coplanar_faces_touch_regardless_of_where_each_was_clicked() {
         let mut measured = Measurement::default();
         measured.pick(state.measurement_point(first).unwrap());
         let status = measured.pick(state.measurement_point(second).unwrap());
-        assert!(status.ends_with(": 0 mm. Face angle 0°. Faces parallel, 0 mm apart"), "{status}");
-        assert_eq!(measured.overlay().unwrap().1.text, "0 mm");
+        let label = measured.overlay().unwrap().1.text;
+        if second_body == body {
+            assert_eq!(label, "0 mm");
+        } else {
+            let shown: f64 = label.strip_suffix(" mm").unwrap().parse().unwrap();
+            assert!((shown - 1e-10).abs() < 1e-14, "{label}");
+        }
+        assert!(status.ends_with(&format!(": {label}. Face angle 0°. Faces parallel, {label} apart")), "{status}");
     }
 }
 
@@ -448,7 +454,7 @@ fn only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why() {
     assert!(s.measurement.overlay().is_some());
     assert!(s.accept_body(id, Ok(exact)).is_none());
     assert!(s.measurement.status().starts_with("Axis of circular edge of Cylinder 1 to "));
-    assert!(s.measurement.status().ends_with(": 0 mm"));
+    assert!(s.measurement.status().ends_with(": 0 mm"), "{}", s.measurement.status());
     let smaller = solid_engine::Solid::Cylinder { radius: 1., top_radius: 1., height: 20. };
     let notice = s.accept_body(id, MeshEngine::new().build(&smaller));
     assert!(s.measurement.overlay().is_none(), "preview rim still on screen");
@@ -490,7 +496,7 @@ fn the_same_two_rim_picks_are_remeasured_on_the_exact_cylinder() {
     let notice = s.accept_body(id, MeshEngine::new().build(&solid));
     assert!(notice.is_none(), "{notice:?}");
     assert!(s.measurement.status().starts_with("Axis of circular edge of Cylinder 1 to "));
-    assert!(s.measurement.status().ends_with(": 0 mm"));
+    assert!(s.measurement.status().ends_with(": 0 mm"), "{}", s.measurement.status());
     assert!(s.measurement.overlay().is_some());
 }
 

@@ -16,6 +16,24 @@ pub(crate) fn show_number(v: f64) -> String {
 // decisions (N-181) and copy names. A finer label must not move a point.
 pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
 
+/// A calculated component can retain a few units of floating-point
+/// roundoff after projection, integration or a change of frame. Only
+/// discard those residuals at the scale of the calculation. Never use
+/// this on a supplied value, or erase a modelling step at a large scale.
+pub(crate) fn computed_component(value: f64, scale: f64) -> f64 {
+    let roundoff = 16. * f64::EPSILON * scale.abs().max(1.);
+    if value.abs() <= roundoff && value.abs() < solid_engine::SMALLEST_LENGTH { 0. } else { value }
+}
+
+pub(crate) fn computed_pair([x, y]: [f64; 2]) -> [f64; 2] {
+    [computed_component(x, y), computed_component(y, x)]
+}
+
+pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
+    let [x, y] = computed_pair(point).map(show_number);
+    format!("{name} at ({x}, {y})")
+}
+
 fn keep_nonzero(v: f64, rounded: String) -> String {
     if rounded == "0" || rounded == "-0" { solid_engine::drill_measure(v) } else { rounded }
 }
@@ -52,6 +70,7 @@ pub(crate) mod shown {
     /// A Hole on a flat face: its distances from two edges, or its X and Y on the face.
     pub(crate) fn hole_place(uv: Option<[f64; 2]>, edges: bool) -> [(&'static str, String); 2] {
         let labels = if edges { ["Edge 1", "Edge 2"] } else { ["X", "Y"] };
+        let uv = uv.map(super::computed_pair);
         [0, 1].map(|i| (labels[i], uv.map(|v| field_number(v[i])).unwrap_or_default()))
     }
 

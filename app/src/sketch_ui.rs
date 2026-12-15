@@ -893,7 +893,7 @@ pub(super) fn body_params(state: &State, item: &solid_model::Item) -> Vec<(&'sta
 /// and read back by the sketch tools' own `path_text` and `parse_path`.
 fn corners_text(o: &Outline) -> String {
     let shown = |v: f64| crate::fields::field_number(v).parse::<f64>().unwrap_or(v);
-    let pair = |[u, v]: solid_engine::P2| [shown(u), shown(v)];
+    let pair = |p| crate::fields::computed_pair(p).map(shown);
     let Outline::Path { start, segments } = o else { return sketch_tools::path_text(o) };
     sketch_tools::path_text(&Outline::Path { start: pair(*start), segments: segments.iter().map(|s| match *s {
         solid_engine::Segment::Line { to } => solid_engine::Segment::Line { to: pair(to) },

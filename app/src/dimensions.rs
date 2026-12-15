@@ -644,8 +644,7 @@ impl State {
             .iter()
             .filter_map(|&p| match p {
                 Pick::Point(p) => {
-                    let [u, v] = point(&g, p);
-                    Some(format!("{} at ({}, {})", sk.point_name(p), show_number(u), show_number(v)))
+                    Some(crate::fields::point_words(&sk.point_name(p), point(&g, p)))
                 }
                 Pick::Curve(k) => {
                     let c = lookup(&g.curves, k)?;
@@ -723,7 +722,7 @@ pub fn move_point(doc: &mut Document, id: ItemId, p: u32, target: P2) -> String 
 }
 
 fn point_position_note(name: &str, at: P2, target: P2) -> String {
-    let position = format!("{name} at ({}, {})", show_number(at[0]), show_number(at[1]));
+    let position = crate::fields::point_words(name, at);
     if length(sub(at, target)) < 1e-6 {
         position
     } else {

@@ -481,3 +481,14 @@ fn a_receipt_says_a_size_as_its_field_shows_it() {
 }
 
 mod size;
+
+#[test]
+fn the_centred_hole_does_not_show_projection_roundoff_as_an_offset() {
+    let pair = |uv| shown::hole_place(Some(uv), false);
+    assert_eq!(pair([0., -3.673940397e-16]), [("X", "0".into()), ("Y", "0".into())]);
+    assert_eq!(pair([40., -1e-7])[1].1, "-0.0000001");
+    assert_eq!(point_words("Point 2", [-12., -4.262300161e-15]), "Point 2 at (-12, 0)");
+    assert_eq!(point_words("Point 2", [-12., 1e-7]), "Point 2 at (-12, 0.0000001)");
+    assert_eq!(show_number(computed_component(0.000001, 1e12)), "0.000001");
+    assert_ne!(field_number(-3.673940397e-16), "0");
+}

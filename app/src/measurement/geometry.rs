@@ -48,18 +48,26 @@ pub(crate) struct Distance {
 }
 
 pub(super) fn distance(a: &Endpoint, b: &Endpoint) -> Distance {
+    // The centre of a fitted circular edge can be a few floating-point
+    // steps off its axis, even on a concentric pair.
+    let axis_distance = |mm| {
+        let scale = length(a.anchor.hit.point).max(length(b.anchor.hit.point));
+        crate::fields::computed_component(mm, scale)
+    };
     // A flat seat also serves as its bounded face for depths, angles and points.
     if let (Some(x), Some(y)) = (&a.geometry, &b.geometry) {
         if let (Some(first), Some(second)) = (x.axis(), y.axis()) {
             let points = MeasureShape::line(first).measure(&MeasureShape::line(second)).points;
-            let label = format!("{} mm", show_number(length(sub(points[1], points[0]))));
+            let label = format!("{} mm", show_number(axis_distance(length(sub(points[1], points[0])))));
             return Distance { points, status: format!("{} to {}: {label}", x.name(), y.name()), label };
         }
     }
     let gap = a.shape.measure(&b.shape);
     let points = gap.points;
     let delta = sub(points[1], points[0]);
-    let mm = length(delta);
+    let mm = if [a, b].iter().any(|e| e.geometry.as_ref().and_then(Geometry::axis).is_some()) {
+        axis_distance(length(delta))
+    } else { length(delta) };
     let prefix = if gap.approximate { "about " } else { "" };
     let value = format!("{prefix}{}", show_number(mm));
     let point_pair = [a, b]
