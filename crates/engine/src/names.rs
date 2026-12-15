@@ -186,6 +186,9 @@ pub struct NodeTag {
     pub(crate) repeat_tool: bool,
     /// The row makes one copy (a Mirror): its copy is "the copy of Mirror 1" (N-294).
     pub one_copy: bool,
+    /// The row lays its copies out in rows and columns: "the copy in row 2, column 2 of
+    /// Linear Pattern 1" (N-349).
+    pub grid: bool,
 }
 
 impl NodeTag {
@@ -267,6 +270,7 @@ impl NodeTag {
             hole_instances: vec![],
             repeat_tool: false,
             one_copy: false,
+            grid: false,
         }
     }
 }

@@ -866,7 +866,10 @@ impl State {
                     format!("The copy turned {}°", solid_engine::drill_measure(angle))
                 }
             }
-            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => format!("The copy in row {}, column {},", slot / 200 + 1, slot % 200 + 1),
+            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => {
+                let (row, column) = solid_engine::grid_place(slot);
+                format!("The copy in row {}, column {},", row + 1, column + 1)
+            }
             Kind::Pattern { .. } => format!("Copy {}", slot + 1),
             Kind::Mirror { .. } if slot == 0 => "The seed position".into(),
             Kind::Mirror { .. } => "The mirrored copy".into(),
