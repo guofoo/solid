@@ -1,0 +1,34 @@
+   ['Properties', 'Edit Sketch Row', 'Counts include the original. Second dire', 'Count', 'Spacing', 'Direction', 'Name', 'Under-constrained: 4 degrees of freedom', 'Line 1, 40 mm', 'Top (XZ)', 'Centre u', 'Centre v', 'Width', 'Height']
+   Width 60: 'Updated outline'
+   Height 30: 'Updated outline'
+   ['Properties', 'Edit Sketch Row', 'Counts include the original. Second dire', 'Count', 'Spacing', 'Direction', 'Name', 'Under-constrained: 3 degrees of freedom', 'Circle 2, diameter 20 mm', 'Top (XZ)', 'Centre u', 'Centre v', 'Diameter']
+   Diameter 30: 'Updated outline'
+   ['Properties', 'Name', 'Under-constrained: 2 degrees of freedom', 'Point 1 at (30, 20)', 'Top (XZ)', 'U', 'V', '0 closed outlines, area 0 mm2']
+   U 40: 'Point 1 at (40, 20). Sketch 1 has 2 degrees of freedom left. Point 1 can still move'
+   V 30: 'Point 1 at (40, 30). Sketch 1 has 2 degrees of freedom left. Point 1 can still move'
+   drag Point 3 at (58, 30). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+   {1: (10.0, 10.0), 2: (58.0, 10.0), 3: (58.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (58.0, 55.0), 7: (58.0, 75.0), 8: (10.0, 75.0)}
+   drag Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Arc 1 still has a free centre
+   {1: (18.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (18.0, 30.0), 5: (45.0, 25.0), 6: (50.0, 25.0), 7: (45.0, 30.0)}
+   apply Updated the sketch row.
+   outlines 3 {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0), 9: (10.0, 100.0), 10: (50.0, 100.0), 11: (50.0, 120.0), 12: (10.0, 120.0)}
+   ['Properties', 'Edit Sketch Row', 'Counts include the original. Second dire', 'Count', 'Spacing', 'Direction', 'Name', 'Under-constrained: 4 degrees of freedom', 'Line 1, 40 mm', 'Top (XZ)', 'Centre u', 'Centre v', 'Width', 'Height']
+   Width 60: 'Updated outline'
+   Height 30: 'Updated outline'
+   ['Properties', 'Edit Sketch Row', 'Counts include the original. Second dire', 'Count', 'Spacing', 'Direction', 'Name', 'Under-constrained: 3 degrees of freedom', 'Circle 2, diameter 20 mm', 'Top (XZ)', 'Centre u', 'Centre v', 'Diameter']
+   Diameter 30: 'Updated outline'
+   ['Properties', 'Name', 'Under-constrained: 2 degrees of freedom', 'Point 1 at (30, 20)', 'Top (XZ)', 'U', 'V', '0 closed outlines, area 0 mm2']
+   U 40: 'Point 1 at (40, 20). Sketch 1 has 2 degrees of freedom left. Point 1 can still move'
+   V 30: 'Point 1 at (40, 30). Sketch 1 has 2 degrees of freedom left. Point 1 can still move'
+   drag Point 3 at (58, 30). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+   {1: (10.0, 10.0), 2: (58.0, 10.0), 3: (58.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (58.0, 55.0), 7: (58.0, 75.0), 8: (10.0, 75.0)}
+   drag Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Arc 1 still has a free centre
+   {1: (18.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (18.0, 30.0), 5: (45.0, 25.0), 6: (50.0, 25.0), 7: (45.0, 30.0)}
+   apply Updated the sketch row.
+   outlines 3 {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (10.0, 55.0), 6: (50.0, 55.0), 7: (50.0, 75.0), 8: (10.0, 75.0), 9: (10.0, 100.0), 10: (50.0, 100.0), 11: (50.0, 120.0), 12: (10.0, 120.0)}
+rectrow byte for byte before == trial: True
+circlerow byte for byte before == trial: True
+point byte for byte before == trial: True
+drag byte for byte before == trial: True
+filletdrag byte for byte before == trial: True
+rowapply byte for byte before == trial: True

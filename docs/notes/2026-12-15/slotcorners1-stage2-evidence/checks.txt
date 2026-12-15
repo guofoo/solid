@@ -1,0 +1,48 @@
+windows verified 16
+row-copy points [(1, 0.0, 10.0), (2, 60.0, 10.0), (3, 60.0, 30.0), (4, 0.0, 30.0), (5, 0.0, 55.0), (6, 60.0, 55.0), (7, 60.0, 75.0), (8, 0.0, 75.0)] holds 12
+row-seed points [(1, 10.0, 10.0), (2, 54.0, 10.0), (3, 54.0, 30.0), (4, 10.0, 30.0), (5, 10.0, 55.0), (6, 54.0, 55.0), (7, 54.0, 75.0), (8, 10.0, 75.0)] holds 12
+fillet54 points [(1, 0.0, 10.0), (2, 54.0, 10.0), (3, 54.0, 30.0), (4, 0.0, 30.0), (5, 49.0, 25.0), (6, 54.0, 25.0), (7, 49.0, 30.0)] holds 9
+fillet60 points [(1, -4.285714, 10.0), (2, 55.714286, 10.0), (3, 55.714286, 30.0), (4, -4.285714, 30.0), (5, 50.714286, 25.0), (6, 55.714286, 25.0), (7, 50.714286, 30.0)] holds 9
+offset-slot points [(1, 0.0, 14.0), (2, 60.0, 14.0), (3, 60.0, 26.0), (4, -0.0, 26.0), (5, 60.0, 20.0), (6, 0.0, 20.0), (7, 0.0, 9.0), (8, 60.0, 9.0), (9, 60.0, 31.0), (10, 0.0, 31.0)] holds 17
+byte-identical drag row-chain
+byte-identical drag fillet
+converted loop unchanged
+red2 original 1 0 {}
+red2 original 2 0 {}
+red2 original 3 0 {}
+red2 tools 1 57 {'ordinary': 38, 'centre': 2, 'refused': 17}
+red2 tools 2 40 {'ordinary': 38, 'centre': 2}
+red2 tools 3 40 {'ordinary': 38, 'centre': 2}
+red2 17 first-Return content failures
+preliminary original 1 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+preliminary original 2 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+preliminary original 3 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+preliminary tools 1 57 {'ordinary': 55, 'centre': 2}
+preliminary tools 2 57 {'ordinary': 55, 'centre': 2}
+preliminary tools 3 57 {'ordinary': 55, 'centre': 2}
+cut original 1 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+cut original 2 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+cut original 3 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+cut tools 1 57 {'ordinary': 38, 'centre': 2, 'refused': 17}
+cut tools 2 40 {'ordinary': 38, 'centre': 2}
+cut tools 3 40 {'ordinary': 38, 'centre': 2}
+cut 17 first-Return content failures
+grid1 original 1 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid1 original 2 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid1 original 3 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid1 tools 1 57 {'ordinary': 55, 'centre': 2}
+grid1 tools 2 57 {'ordinary': 55, 'centre': 2}
+grid1 tools 3 57 {'ordinary': 55, 'centre': 2}
+grid2 original 1 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid2 original 2 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid2 original 3 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid2 tools 1 57 {'ordinary': 55, 'centre': 2}
+grid2 tools 2 57 {'ordinary': 55, 'centre': 2}
+grid2 tools 3 57 {'ordinary': 55, 'centre': 2}
+grid3 original 1 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid3 original 2 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid3 original 3 216 {'refused': 73, 'ordinary': 119, 'centre': 19, 'path': 5}
+grid3 tools 1 57 {'ordinary': 55, 'centre': 2}
+grid3 tools 2 57 {'ordinary': 55, 'centre': 2}
+grid3 tools 3 57 {'ordinary': 55, 'centre': 2}
+cut failures identical to pre-repair

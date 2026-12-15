@@ -1,0 +1,97 @@
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/private/crates/viewport)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/fourth/private/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.33s
+     Running unittests src/main.rs (target/release/build/solid/20e051df7dd37733/out/solid-20e051df7dd37733)
+
+running 5 tests
+test edit_gate::tests::doubles::the_platform_count_is_the_platforms ... ok
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 507 chars, 4 lines at 1320: Sketch 3: 1 closed outline. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 508 chars, 4 lines at 1320: Sketch 3: 2 closed outlines. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 518 chars, 4 lines at 1320: Sketch 3: 1 closed outline and 1 path. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+edit gate taps: 4 cells, 4 faults
+
+thread 'edit_gate::tests::entries::a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click' (220616631) panicked at app/src/edit_gate/tests/entries.rs:606:5:
+Undo closing click: in hand Line [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false picks [] command None copy None reference false drag false size "" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus view taps Some(0) for Line [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false picks [] command None copy None reference false drag false size "" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus view taps Some(1)
+Undo 19 in Size: in hand Line [[-33.0, 45.0], [-28.0, 41.0]] 1 false picks [] command None copy None reference false drag false size "19" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus size taps Some(0) for Line [[-33.0, 45.0], [-28.0, 41.0]] 1 false picks [] command None copy None reference false drag false size "19" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus size taps Some(1)
+Redo closing click: in hand Line [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false picks [] command None copy None reference false drag false size "" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus view taps Some(0) for Line [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false picks [] command None copy None reference false drag false size "" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus view taps Some(1)
+Redo 19 in Size: in hand Line [[-33.0, 45.0], [-28.0, 41.0]] 1 false picks [] command None copy None reference false drag false size "19" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus size taps Some(0) for Line [[-33.0, 45.0], [-28.0, 41.0]] 1 false picks [] command None copy None reference false drag false size "19" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 focus size taps Some(1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edit_gate::tests::entries::a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click ... FAILED
+[bar-longest] 519 chars, 4 lines at 1320: Sketch 3: 1 closed outline and 2 paths. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo has been running for over 60 seconds
+edit gate doubles label with Dimension: 36 cells, 5 faults
+
+thread 'edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension' (220616627) panicked at app/src/edit_gate/tests/doubles.rs:159:5:
+label with Dimension r=2 a=2: doubles [false, false] for [false, true], the value opened at press None for Some(1), 6 curves, 3600 mm3 for 6 and 5399.999999999998, file not the control's
+label with Dimension r=2 a=3: doubles [false, false, true] for [false, true, false], the value opened at press Some(2) for Some(1)
+label with Dimension r=1 a=4: doubles [false, true, false, true] for [false, true, false, false]
+label with Dimension r=2 a=4: doubles [false, false, true, false] for [false, true, false, false], the value opened at press Some(2) for Some(1)
+label with Dimension r=4 a=4: doubles [false, true, false, true] for [false, true, false, false]
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension ... FAILED
+edit gate doubles Line end after Undo: 36 cells, 5 faults
+
+thread 'edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo' (220616629) panicked at app/src/edit_gate/tests/doubles.rs:159:5:
+Line end after Undo r=2 a=2: doubles [false, false] for [false, true], 9 curves, 3675 mm3 for 8 and 3600, file not the control's
+Line end after Undo r=2 a=3: doubles [false, false, true] for [false, true, false], 8 curves, 3600 mm3 for 9 and 3600, file not the control's
+Line end after Undo r=1 a=4: doubles [false, true, false, true] for [false, true, false, false]
+Line end after Undo r=2 a=4: doubles [false, false, true, false] for [false, true, false, false]
+Line end after Undo r=4 a=4: doubles [false, true, false, true] for [false, true, false, false]
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo ... FAILED
+edit gate doubles Line end after Redo: 36 cells, 5 faults
+
+thread 'edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo' (220616628) panicked at app/src/edit_gate/tests/doubles.rs:159:5:
+Line end after Redo r=2 a=2: doubles [false, false] for [false, true], 9 curves, 4274.999999999998 mm3 for 8 and 4199.999999999998, file not the control's
+Line end after Redo r=2 a=3: doubles [false, false, true] for [false, true, false], 8 curves, 4199.999999999998 mm3 for 9 and 4199.999999999998, file not the control's
+Line end after Redo r=1 a=4: doubles [false, true, false, true] for [false, true, false, false]
+Line end after Redo r=2 a=4: doubles [false, false, true, false] for [false, true, false, false]
+Line end after Redo r=4 a=4: doubles [false, true, false, true] for [false, true, false, false]
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo ... FAILED
+
+failures:
+
+failures:
+    edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension
+    edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo
+    edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo
+    edit_gate::tests::entries::a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 1387 filtered out; finished in 84.00s
+
+error: test failed, to rerun pass `-p solid --bin solid`

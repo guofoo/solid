@@ -3,18 +3,23 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-15, 00:56): v0.1 to v0.34 are done and tagged, with repair releases through
+**Status (2026-12-15, 07:21): v0.1 to v0.34 are done and tagged, with repair releases through
 v0.34.5 (2026-12-14). The architect's grade of v0.34.5 is 84 of 100 (90 passes; 88 on
 v0.34.4), given after the sixteenth by-hand session: every piece held and about forty
 volumes were right, and it found a typed size that is not reached and not said. No new
 command has been started since v0.34 (2026-12-03): the work has been repairs, each read
 before it merged (N-101). **`main` builds on the platform as the owner updated it on
 2026-12-10: the port merged on 2026-12-14 at 20:28 (N-354).** In work: v0.34.6 (merged: what a
-Fillet's pick says of its tangent run, N-356, and a typed size in a sketch that keeps
-its constraints, N-361, N-362; in a further round each: the gate of Edit Sketch, its last
-on the present design, N-360, and the names of a Loft's sides, N-359; in work: the status
-bar's words, N-355, and the toolbars that wrap, N-357; measured and waiting for the gate:
-Dimension asking for its value, N-357). Next: the repairs to a sketch's close, which waited
+Fillet's pick says of its tangent run, N-356, a typed size in a sketch that keeps its
+constraints, N-361, N-362, and the status bar's words, N-369; in review: the gate of
+Edit Sketch, its last round on the present design, N-360, N-366; in a further round
+each: typed Corners on an outline with copies or a fillet, whose review found a copy's
+partner on the wrong side of its offset, N-371, the names of a Loft's sides, with a
+fresh engineer and a timebox, N-367, and the toolbars that wrap, N-370; measured and
+waiting: Dimension asking for its value, N-357, and a Loft between sections whose
+sketches face different ways, N-363; in work: what Sketch on Face says of a pick it
+cannot use and a closing that points at a hidden part's row, N-372; ruled and waiting:
+a refused creation that keeps its tool and its picks, `retry1`, N-372). Next: the repairs to a sketch's close, which waited
 for the port (N-293), the three updates to the architecture below (N-103), then v0.35.
 Assemblies, drawings and the other platforms are under Later and not started. The workers
 are a mix of Codex agents and Claude subagents on Opus 5.5 (N-186).**

@@ -1,0 +1,12 @@
+--- a/app/src/replies.rs
++++ b/app/src/replies.rs
+@@ -49,9 +49,6 @@
+     pub(crate) fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
+         // N-366: the door's verdict first. Refused, the field keeps its text and the input that
+         // would take it (Save, a dialog's answer, a feature's reply) waits for it.
+-        if self.refuse_field_in_hand(cx) {
+-            return Some(false);
+-        }
+         if self.input_is_held() {
+             // Held (or refused at the hold), the field still has its exit to come.
+             let _waits = self.hold_field_exits(cx, None);

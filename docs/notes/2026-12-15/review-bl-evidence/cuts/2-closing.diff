@@ -1,0 +1,11 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -269,7 +269,7 @@
+         let shown = self.s.properties_row().and_then(|(id, heading)| (!heading && !picking &&
+             self.s.pending_feature_name().is_none() && self.s.inputs().parts().is_empty() &&
+             !(self.s.visit.is_some() && !self.s.inputs().rows().is_empty()) &&
+-            (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id));
++            (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id)).filter(|_| false);
+         let pieces = StatusPieces { receipt: edit.receipt(), rows, shown, picking, prompt, after: edit.events.clone() };
+         #[cfg(test)]
+         assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");

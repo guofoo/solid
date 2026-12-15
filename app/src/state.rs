@@ -226,7 +226,7 @@ pub(crate) struct State {
     /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
     pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
     /// The selected row's words the last selection's receipt ended with (`State::with_row`).
-    pub(crate) receipt_row: std::cell::RefCell<Option<String>>,
+    pub(crate) receipt_row: std::cell::RefCell<Option<crate::selection::PickedRow>>,
     /// The idle repeats and their causes under the last rollback position shown,
     /// even when a failure hides a mark (N-264). None until the first tree of this document.
     pub(crate) idle_seen: Option<Vec<(ItemId, ItemId)>>,
@@ -476,7 +476,9 @@ impl State {
     pub(crate) fn feature_pick_message(&self, message: String) -> String {
         if let Some(pick) = self.feature_pick {
             if message.is_empty() { return pick.tool.next_pick_words(self); }
-            format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(self))
+            let prompt = pick.tool.next_pick(self);
+            if let Some(row) = self.receipt_row.borrow_mut().as_mut() { row.prompt = Some(prompt); }
+            format!("{}. {prompt}", message.trim_end_matches('.'))
         } else {
             message
         }

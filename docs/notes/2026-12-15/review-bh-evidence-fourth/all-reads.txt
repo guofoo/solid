@@ -1,0 +1,308 @@
+app/src/sketch_copies/panel.rs:42:        let size = self.ui.text_input(cx, ids!(sketch_size));
+app/src/sketch_copies/panel.rs:43:        let show_size = pattern.is_none() || !size.text().trim().is_empty();
+app/src/sketch_copies/panel.rs:103:        let size = self.ui.text_input(cx, ids!(sketch_size)).text();
+app/src/sketch_copies/panel.rs:124:        let step = self.ui.text_input(cx, ids!(copy_second_spacing)).text();
+app/src/sketch_copies/panel.rs:128:        let count_text = self.ui.text_input(cx, ids!(copy_second_count)).text();
+app/src/sketch_copies/panel.rs:139:        let count_text = self.ui.text_input(cx, ids!(copy_count)).text();
+app/src/sketch_copies/panel.rs:150:            Some((self.ui.text_input(cx, ids!(copy_spacing)).text(),
+app/src/sketch_copies/panel.rs:151:                self.ui.text_input(cx, ids!(copy_direction)).text(), second, second_spacing))
+app/src/sketch_copies/panel.rs:218:        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+app/src/sketch_copies/panel.rs:248:            || fields.iter().any(|id| self.ui.text_input(cx, id).escaped(actions)) {
+app/src/sketch_copies/panel.rs:253:            || fields.last().is_some_and(|last| self.ui.text_input(cx, last).returned(actions).is_some());
+app/src/sketch_copies/panel.rs:262:            if self.ui.text_input(cx, field).returned(actions).is_none() { continue; }
+app/src/sketch_copies/panel.rs:264:                let input = self.ui.text_input(cx, next);
+app/src/panel_text.rs:147:                .is_some_and(|(old, baseline)| *old == binding && input.text() != *baseline)
+app/src/panel_text.rs:176:        let input = self.ui.text_input(cx, path);
+app/src/panel_text.rs:188:        if input.text() != value {
+app/src/panel_text.rs:203:            let input = self.ui.text_input(cx, &[*key]);
+app/src/panel_text.rs:211:    pub(crate) fn end_panel_input(&mut self, cx: &Cx, key: LiveId, exit: &FieldExit) {
+app/src/panel_text.rs:213:            let current = self.ui.text_input(cx, &[key]).text();
+app/src/panel_text.rs:215:                FieldExit::Escape => *baseline = current,
+app/src/panel_text.rs:216:                FieldExit::Return(text) | FieldExit::Blur(text) if current == *text => {
+app/src/panel_text.rs:224:    pub(crate) fn start_field_edit(
+app/src/panel_text.rs:227:        shown: &str, exit: &FieldExit,
+app/src/panel_text.rs:229:        if matches!(exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown) { self.end_visit(cx); }
+app/src/panel_text.rs:230:        self.enter_field(cx, key, owner, field, shown, exit)
+app/src/panel_text.rs:234:    pub(crate) fn enter_field(
+app/src/panel_text.rs:236:        shown: &str, exit: &FieldExit,
+app/src/panel_text.rs:238:        if field == Field::ExtrusionEnd && self.start_end_pick(cx, key, owner, shown, exit)
+app/src/panel_text.rs:241:        self.end_panel_input(cx, key, exit);
+app/src/panel_text.rs:242:        self.start_dimension_edit(cx, owner, field, shown, exit)
+app/src/replacement.rs:448:    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing Hole coordinates");
+app/src/replacement.rs:451:    let message = app.ui.label(&cx, ids!(status)).text();
+app/src/replacement.rs:471:    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "The section and geometry worker panicked");
+app/src/dimensions/tool.rs:287:        let input = self.ui.text_input(cx, ids!(param0));
+app/src/inspect_view.rs:324:            let text = self.ui.text_input(cx, path).text();
+app/src/inspect_view.rs:327:            self.end_panel_input(cx, path[0], &FieldExit::Blur(text.clone()));
+app/src/inspect_view.rs:356:            let input = self.ui.text_input(cx, path);
+app/src/inspect_view.rs:358:                FieldExit::Escape
+app/src/inspect_view.rs:359:            } else if let Some((text, _)) = input.returned(actions) {
+app/src/inspect_view.rs:360:                FieldExit::Return(text)
+app/src/inspect_view.rs:361:            } else if input.key_focus_lost(actions) {
+app/src/inspect_view.rs:362:                FieldExit::Blur(input.text())
+app/src/inspect_view.rs:366:            self.end_panel_input(cx, path[0], &exit);
+app/src/inspect_view.rs:370:            if let FieldExit::Return(text) | FieldExit::Blur(text) = exit {
+app/src/inspect_view.rs:446:        assert_eq!(button.text(), "On Face");
+app/src/inspect_view.rs:471:        assert_eq!(app.ui.text_input(&cx, ids!(section_plane)).text(), "Face");
+app/src/inspect_view.rs:606:        let plane = app.ui.text_input(&cx, ids!(section_plane));
+app/src/inspect_view.rs:607:        let offset = app.ui.text_input(&cx, ids!(section_offset));
+app/src/inspect_view.rs:615:        assert_eq!(plane.text(), "Front");
+app/src/inspect_view.rs:616:        assert_eq!(offset.text(), "0");
+app/src/inspect_view.rs:624:        assert_eq!(plane.text(), "Top");
+app/src/inspect_view.rs:630:        assert_eq!(offset.text(), "0");
+app/src/inspect_view.rs:632:            app.ui.widget(&cx, ids!(status)).text(),
+app/src/inspect_view.rs:639:        assert_eq!(offset.text(), "0");
+app/src/inspect_view.rs:700:        assert_eq!(app.ui.widget(&cx, ids!(status)).text(), "Wireframe");
+app/src/parts.rs:365:            assert_eq!(app.ui.label(&cx,ids!(status)).text(), expected);
+app/src/export/step.rs:307:            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing STEP");
+app/src/export/step.rs:320:                app.ui.label(&cx, ids!(status)).text(),
+app/src/export/step.rs:335:                    app.ui.label(&cx, ids!(status)).text(),
+app/src/export/step.rs:340:                assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
+app/src/export/step.rs:345:                    app.ui.label(&cx, ids!(status)).text(),
+app/src/dimension_edit.rs:100:    pub(super) fn start_dimension_edit(
+app/src/dimension_edit.rs:106:        exit: &FieldExit,
+app/src/dimension_edit.rs:117:        let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
+app/src/dimension_edit.rs:133:                doc.edit_on_part(id, Some(&pose), |doc| Ok(apply_field(doc, id, field, &text)))
+app/src/dimension_edit.rs:136:                apply_field(doc, id, field, &text)
+app/src/dimension_edit.rs:333:        app.ui.text_input(cx, &[key]).set_text(cx, value);
+app/src/dimension_edit.rs:334:        assert_eq!(app.commit_fields(cx, None), crate::commands::FieldCommit::Taken);
+app/src/dimension_edit.rs:369:            let input = app.ui.text_input(&cx, ids!(param0));
+app/src/dimension_edit.rs:373:            assert_eq!(app.commit_fields(&mut cx, Some(&actions)), crate::commands::FieldCommit::Taken);
+app/src/dimension_edit.rs:393:        let field = app.ui.text_input(&cx, &[key]);
+app/src/dimension_edit.rs:399:        assert_eq!(field.text(), "3.5");
+app/src/dimension_edit.rs:401:            TextInputAction::Returned(field.text(), Default::default())));
+app/src/dimension_edit.rs:432:            assert_eq!(app.ui.text_input(&cx, &[key]).text(), "3.5");
+app/src/dimension_edit.rs:433:            assert!(app.ui.label(&cx, ids!(status)).text().contains("3.5"));
+app/src/dimension_edit.rs:465:                FieldExit::Return("4".into())
+app/src/dimension_edit.rs:498:        let input = app.ui.text_input(&cx, &[key]);
+app/src/dimension_edit.rs:499:        assert_eq!(input.text(), "2.5");
+app/src/dimension_edit.rs:516:        assert_eq!(input.text(), "4");
+app/src/dimension_edit.rs:517:        assert_eq!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Taken);
+app/src/dimension_edit.rs:648:                app.ui.label(&cx, ids!(sketch_state)).text(),
+app/src/dimension_edit.rs:931:        app.ui.text_input(&cx, &[field]).set_text(&mut cx, "2.5");
+app/src/dimension_edit.rs:934:        assert_eq!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Taken);
+app/src/dimension_edit.rs:941:        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Solving sketch");
+app/src/edge_edit.rs:432:        format!("{}: {}; Return keeps it as it is now. {line}", edges.name, words.text())
+app/src/working_files.rs:508:                        if label.text() != text {
+app/src/import.rs:41:    let text = file.text()?;
+app/src/import.rs:131:            app.ui.label(&cx, ids!(status)).text(),
+app/src/import.rs:141:            .text()
+app/src/import.rs:149:            .text()
+app/src/import.rs:168:        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Importing STEP ...");
+app/src/import.rs:178:            app.ui.label(&cx, ids!(status)).text(),
+app/src/import.rs:244:    assert!(!step_content(&path, version.text().unwrap()));
+app/src/file_commands.rs:51:            && self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused {
+app/src/file_commands.rs:167:    pub(crate) fn save_in_hand(&mut self, cx: &mut Cx) {
+app/src/file_commands.rs:169:        let entry = self.enter_save_field(cx);
+app/src/file_commands.rs:195:            let text = version.text()?;
+app/src/mass_properties.rs:147:        assert_eq!(measure.text(), "building");
+app/src/mass_properties.rs:150:        assert_eq!(measure.text(), expected);
+app/src/mass_properties.rs:151:        assert_eq!(mass_note.text(), "area 5200 mm2, centre (12.25, 3, -5.125)");
+app/src/mass_properties.rs:154:        assert_eq!(measure.text(), expected);
+app/src/mass_properties.rs:155:        assert_eq!(mass_note.text(), "area 5200 mm2, centre (12.25, 3, -5.125)");
+app/src/mass_properties.rs:174:            app.ui.label(&cx, ids!(measure)).text(),
+app/src/mass_properties.rs:178:            app.ui.label(&cx, ids!(mass_note)).text(),
+app/src/mass_properties.rs:207:            app.ui.label(&cx, ids!(measure)).text(),
+app/src/mass_properties.rs:211:            app.ui.label(&cx, ids!(mass_note)).text(),
+app/src/mass_properties.rs:229:        assert_eq!(note.text(), "area 5200 mm2, centre (0, 10, 0)");
+app/src/mass_properties.rs:240:        assert_eq!(measure.text(), "updating...");
+app/src/mass_properties.rs:242:        assert!(note.text().is_empty());
+app/src/mass_properties.rs:246:        assert_eq!(measure.text(), "20 x 20 x 30 mm, volume 12000 mm3");
+app/src/mass_properties.rs:248:        assert_eq!(note.text(), "area 3200 mm2, centre (0, 10, 0)");
+app/src/mass_properties.rs:253:        assert_eq!(measure.text(), "0 closed outlines, area 0 mm2");
+app/src/mass_properties.rs:414:    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), "building");
+app/src/mass_properties.rs:430:    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), reason);
+app/src/mass_properties.rs:454:    apply_field(&mut s.doc, id, Field::Density, "7.85");
+app/src/mass_properties.rs:477:    assert_eq!(app.ui.widget(&cx, ids!(measure)).text(), numbers);
+app/src/mass_properties.rs:478:    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), format!("approximate: {explanation}"));
+app/src/mass_properties.rs:501:        assert!(app.ui.label(&cx,ids!(status)).text().contains(&expected));
+app/src/mass_properties.rs:507:        assert_eq!(app.ui.label(&cx,ids!(body_mass)).text(),format!("Mass {grams} g"));
+app/src/mass_properties.rs:508:        assert_eq!(app.ui.text_input(&cx,ids!(density)).text(),crate::fields::field_number(grams/2.));
+app/src/mass_properties.rs:509:        assert!(app.ui.label(&cx,ids!(density_source)).text().contains(&base_name));
+app/src/mass_properties.rs:510:        apply_field(&mut app.s.doc,id,Field::Density,"3");
+app/src/mass_properties.rs:512:        assert_eq!(app.ui.label(&cx,ids!(body_mass)).text(),"Mass 6 g");
+app/src/mass_properties.rs:665:    apply_field(&mut s.doc, root, Field::Density, "7.85");
+app/src/refresh.rs:133:    /// The window's answer to what was typed in a field (`FieldExit::finish_displayed`, the one
+app/src/refresh.rs:332:        let words = hint.visible().then(|| hint.text());
+app/src/refresh.rs:344:        if label.text() != fit.status { label.set_text(cx, &fit.status); }
+app/src/refresh.rs:357:        if readout.text() != fit.readout { readout.set_text(cx, &fit.readout); }
+app/src/refresh.rs:974:                    let held = if !ready && self.s.panel_text.is_draft(cx, field[0], binding, &self.ui.text_input(cx, field)) {
+app/src/edit_gate.rs:55:/// `FieldExit::finish_displayed`, `start_dimension_edit`) ask again.
+app/src/edit_gate.rs:237:        let typed = e.drawing.reads_field() && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty();
+app/src/edit_gate.rs:259:            .find(|(key, field, shown)| Input::Field(*field).edits(e) && self.ui.text_input(cx, &[*key]).text() != *shown)
+app/src/edit_gate.rs:269:        let input = self.ui.text_input(cx, &[key]);
+app/src/edit_gate.rs:271:        let exit = input.returned(actions).is_some() || input.key_focus_lost(actions);
+app/src/edit_gate.rs:282:        self.ui.text_input(cx, &[key]).set_key_focus(cx);
+app/src/edit_gate.rs:301:    pub(crate) fn refuse_typed_exit(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field, exit: &fields::FieldExit, shown: &str) -> bool {
+app/src/edit_gate.rs:302:        let (fields::FieldExit::Return(text) | fields::FieldExit::Blur(text)) = exit else { return false };
+app/src/edit_gate.rs:304:        self.ui.text_input(cx, &[key]).set_text(cx, text);
+app/src/commands/picking.rs:218:        self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
+app/src/commands/picking.rs:219:        self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
+app/src/commands/picking.rs:442:            let input = self.ui.text_input(cx, ids!(feature_pick_value));
+app/src/commands/picking.rs:451:        let value = self.ui.text_input(cx, ids!(feature_pick_value));
+app/src/commands/picking.rs:452:        let count = self.ui.text_input(cx, ids!(feature_pick_count));
+app/src/commands/picking.rs:456:        if value.returned(actions).is_some() {
+app/src/commands/picking.rs:464:        if self.ui.button(cx, ids!(feature_pick_apply)).clicked(actions) || count.returned(actions).is_some() {
+app/src/commands/picking.rs:518:        let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
+app/src/commands/picking.rs:519:        let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
+app/src/save_hand.rs:67:    pub(crate) fn enter_save_field(&mut self, cx: &mut Cx) -> Entry {
+app/src/save_hand.rs:73:                let text = self.ui.text_input(cx, &[key]).text();
+app/src/save_hand.rs:78:                let exit = FieldExit::Blur(text);
+app/src/save_hand.rs:79:                if self.enter_field(cx, key, id, field, &shown, &exit) {
+app/src/save_hand.rs:88:                let message = exit.finish_displayed(&mut self.s, id, field, &shown);
+app/src/save_hand.rs:245:            return Some(self.ui.label(cx, ids!(copy_heading)).text());
+app/src/save_hand.rs:252:        if e.picked.is_empty() && self.ui.text_input(cx, ids!(sketch_size)).text().is_empty() {
+app/src/save_hand.rs:277:            let text = self.ui.text_input(cx, &[key]).text();
+app/src/save_hand.rs:287:            .any(|(&key, (initial, _))| self.ui.text_input(cx, &[key]).text() != *initial)
+app/src/save_hand.rs:297:                let input = self.ui.text_input(cx, &[key]);
+app/src/save_hand.rs:298:                let text = input.text();
+app/src/replies.rs:49:    pub(crate) fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
+app/src/replies.rs:57:            let _waits = self.hold_field_exits(cx, None);
+app/src/replies.rs:63:            let text = self.ui.text_input(cx, &[key]).text();
+app/src/replies.rs:65:            let exit = FieldExit::Blur(text);
+app/src/replies.rs:66:            if self.start_field_edit(cx, key, id, field, shown, &exit) { return Some(false); }
+app/src/replies.rs:67:            if let Some(message) = exit.finish_displayed(&mut self.s, id, field, shown) {
+app/src/replies.rs:83:        match self.commit_reply_field(cx) {
+app/src/commands.rs:52:    pub(crate) fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> FieldCommit {
+app/src/commands.rs:55:            return self.hold_field_exits(cx, actions);
+app/src/commands.rs:65:            let input = self.ui.text_input(cx, &[key]);
+app/src/commands.rs:68:                    FieldExit::Escape
+app/src/commands.rs:69:                } else if let Some((text, _)) = input.returned(actions) {
+app/src/commands.rs:70:                    FieldExit::Return(text)
+app/src/commands.rs:71:                } else if input.key_focus_lost(actions) {
+app/src/commands.rs:72:                    FieldExit::Blur(input.text())
+app/src/commands.rs:76:            } else if input.text() != *shown {
+app/src/commands.rs:79:                FieldExit::Blur(input.text())
+app/src/commands.rs:86:            let typed = matches!(&exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown);
+app/src/commands.rs:89:            cancel_dimension |= matches!(exit, FieldExit::Escape)
+app/src/commands.rs:94:            if self.start_field_edit(cx, key, id, field, shown, &exit) {
+app/src/commands.rs:97:            if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
+app/src/commands.rs:181:            self.save_in_hand(cx);
+app/src/commands.rs:320:            if self.commit_fields(cx, None) == FieldCommit::Refused { return true; }
+app/src/disk/recovery.rs:47:        if !matches!(request, SaveRequest::InHand(_)) && self.commit_reply_field(cx) == Some(false) {
+app/src/disk/recovery.rs:150:            let field = self.ui.text_input(cx, ids!(conflict_name));
+app/src/disk/recovery.rs:156:                || self.ui.text_input(cx, ids!(conflict_name)).returned(actions).is_some()) {
+app/src/disk/recovery.rs:157:            let name = self.ui.text_input(cx, ids!(conflict_name)).text();
+app/src/field_choices.rs:139:        if self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return; }
+app/src/field_choices.rs:175:        let exit = FieldExit::Return(value);
+app/src/field_choices.rs:176:        if self.start_field_edit(cx, key, id, field, &shown, &exit) { return; }
+app/src/field_choices.rs:177:        if let Some(message) = exit.finish_displayed(&mut self.s, id, field, &shown) {
+app/src/field_choices.rs:185:        let shown = self.ui.text_input(cx, ids!(section_plane)).text();
+app/src/field_choices.rs:200:        let shown = self.ui.text_input(cx, ids!(copy_direction)).text();
+app/src/field_choices.rs:208:        self.ui.text_input(cx, ids!(copy_direction)).set_text(cx, text);
+app/src/field_choices.rs:460:        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Plane Top");
+app/src/field_choices.rs:519:        assert_eq!(app.ui.text_input(&cx, ids!(copy_direction)).text(), "");
+app/src/field_choices.rs:521:        assert_eq!(app.ui.text_input(&cx, ids!(copy_direction)).text(), "Line");
+app/src/field_choices.rs:522:        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Direction Line. Press Apply Row");
+app/src/worker_failures.rs:176:                .text()
+app/src/worker_failures.rs:191:                app.ui.label(&cx, ids!(status)).text()
+app/src/worker_failures.rs:232:            .text()
+app/src/worker_failures.rs:302:            .text()
+app/src/worker_failures.rs:323:            app.ui.label(&cx, ids!(status)).text(),
+app/src/worker_failures.rs:331:            app.ui.label(&cx, ids!(status)).text(),
+app/src/extrusion_ends/pick.rs:13:    pub(crate) fn start_end_pick(&mut self, cx: &mut Cx, key: LiveId, owner: ItemId, shown: &str, exit: &FieldExit) -> bool {
+app/src/extrusion_ends/pick.rs:15:            FieldExit::Return(text) => text,
+app/src/extrusion_ends/pick.rs:16:            FieldExit::Blur(text) if text != shown => text,
+app/src/extrusion_ends/pick.rs:20:            self.end_panel_input(cx, key, exit);
+app/src/sketch_ui/picking.rs:243:                    && self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty();
+app/src/sketch_ui/picking.rs:248:                self.ui.text_input(cx, ids!(sketch_size)).set_key_focus(cx);
+app/src/sketch_ui/picking.rs:274:        let size = self.ui.text_input(cx, ids!(sketch_size)).text();
+app/src/sketch_ui/picking.rs:333:            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+app/src/sketch_ui/picking.rs:347:        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+app/src/fields.rs:156:pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
+app/src/fields.rs:157:    if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
+app/src/fields.rs:160:        return apply_field(doc, tool, field, text);
+app/src/fields.rs:345:pub(crate) enum FieldExit {
+app/src/fields.rs:351:impl FieldExit {
+app/src/fields.rs:356:    pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+app/src/fields.rs:496:    (text != shown).then(|| apply_field(doc, id, field, text))
+app/src/actions.rs:66:            let commit = if fields_done { FieldCommit::Nothing } else { self.commit_fields(cx, Some(actions)) };
+app/src/actions.rs:344:                        let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+app/src/actions.rs:381:                            if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
+app/src/actions.rs:600:        if clicked(&self.ui,cx,ids!(hole_points)) && self.commit_fields(cx, None) != FieldCommit::Refused {
+app/src/actions.rs:656:                && self.commit_reply_field(cx) == Some(false);
+app/src/history/failed_marks.rs:73:            assert!(app.s.edge_edit.is_some(), "{way:?}: Edit Edges did not open: {}", app.ui.label(cx, ids!(status)).text());
+app/src/history/failed_marks.rs:120:        let status = app.ui.label(cx, ids!(status)).text();
+app/src/sketch_ui.rs:75:        let input = self.ui.text_input(cx, ids!(sketch_size));
+app/src/sketch_ui.rs:195:            SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
+app/src/sketch_ui.rs:230:        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+app/src/sketch_ui.rs:444:        let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+app/src/sketch_ui.rs:780:        let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+app/src/sketch_ui.rs:792:            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+app/src/sketch_ui.rs:836:            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+app/src/sketch_ui.rs:851:        let input = self.ui.text_input(cx, ids!(sketch_size));
+app/src/sketch_ui.rs:864:        if self.ui.text_input(cx, ids!(sketch_size)).returned(actions).is_some() {
+app/src/sketch_ui.rs:872:        let input = self.ui.text_input(cx, ids!(sketch_size));
+app/src/sketch_ui.rs:874:        if input.returned(actions).is_some() && self.apply_sketch_picks(cx) { return; }
+app/src/sketch_ui.rs:876:        if let Some((text, modifiers)) = input.returned(actions) {
+app/src/tree_menu.rs:418:                    let field = self.ui.text_input(cx, ids!(name));
+app/src/features.rs:1096:            assert_eq!(app.ui.label(&cx, ids!(param1_label)).text(), "Axis");
+app/src/features.rs:1097:            let field = |app: &App, cx: &mut Cx| app.ui.text_input(cx, ids!(param1)).text();
+app/src/features.rs:1101:                assert!(apply_field(&mut app.s.doc, f, Field::Size(1), invalid).contains("loose line"));
+app/src/features.rs:1106:                    assert_eq!(apply_field(&mut app.s.doc, f, Field::Size(1), name), format!("Axis {name}"));
+app/src/features.rs:1133:        let msg = apply_field(&mut s.doc, f, Field::Size(1), "Line 5");
+app/src/features.rs:1251:        assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Depth");
+app/src/features.rs:1252:        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "10");
+app/src/features.rs:1253:        assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "3"), "Depth 3 mm");
+app/src/features.rs:1254:        let reason = apply_field(&mut app.s.doc, tool, Field::Size(0), "-3");
+app/src/features.rs:1257:        assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "0"), "Depth must be positive");
+app/src/sketch_ui/picking/click_table.rs:103:    app.ui.label(cx, ids!(status)).text()
+app/src/finish/hole_points.rs:296:            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finding the sketch face");
+app/src/finish/hole_points.rs:304:            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Sketch points cancelled because the selection or document changed");
+app/src/feature_dimensions.rs:180:        let field = self.ui.text_input(cx, ids!(driving_value));
+app/src/feature_dimensions.rs:217:        apply_field(&mut s.doc, cut, Field::Driving(depth.owner, depth.driver), "4.5");
+app/src/feature_dimensions.rs:224:        apply_field(&mut s.doc, cut, Field::Driving(dimension.owner, dimension.driver), "8");
+app/src/feature_dimensions.rs:258:            apply_field(&mut s.doc, shell, Field::Driving(dimension.owner, dimension.driver), "2");
+app/src/planes.rs:544:        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Plane cancelled");
+app/src/planes.rs:560:            let status = app.ui.label(&cx, ids!(status)).text();
+app/src/planes.rs:573:            assert!(std::time::Instant::now() < end, "{}", app.ui.label(&cx, ids!(status)).text());
+app/src/planes.rs:577:        let status = app.ui.label(&cx, ids!(status)).text();
+app/src/planes.rs:584:        assert!(app.ui.label(&cx, ids!(status)).text().ends_with("or press Return for a plane on this face"));
+app/src/planes.rs:603:        assert_eq!(app.ui.label(&cx, ids!(status)).text(), CHOOSE_PLANE);
+app/src/planes.rs:610:            app.ui.label(&cx, ids!(status)).text(),
+app/src/planes.rs:715:    let status = app.ui.label(&cx, ids!(status)).text();
+app/src/export.rs:511:        let status = app.ui.label(&cx, ids!(status)).text();
+app/src/export.rs:701:    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "encoding failed");
+app/src/deferred_input.rs:18:    Field(ItemId, LiveId, Field, FieldExit),
+app/src/deferred_input.rs:49:    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected Box 1");
+app/src/deferred_input.rs:55:        app.ui.label(&cx, ids!(status)).text(),
+app/src/deferred_input.rs:95:        .text()
+app/src/deferred_input.rs:348:        shown: &str, exit: &FieldExit) -> bool
+app/src/deferred_input.rs:350:        let (FieldExit::Return(text) | FieldExit::Blur(text)) = exit else { return false };
+app/src/deferred_input.rs:498:                let input = self.ui.text_input(cx, &[key]);
+app/src/deferred_input.rs:565:                self.apply_deferred_field(cx, owner, key, field, exit)
+app/src/deferred_input.rs:640:                    let input = self.ui.text_input(cx, &[*key]);
+app/src/deferred_input.rs:655:                        if *end as usize == input.text().len() {
+app/src/deferred_input.rs:765:    pub(super) fn hold_field_exits(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> commands::FieldCommit {
+app/src/deferred_input.rs:772:            let input = self.ui.text_input(cx, &[key]);
+app/src/deferred_input.rs:775:                    FieldExit::Escape
+app/src/deferred_input.rs:776:                } else if let Some((text, _)) = input.returned(actions) {
+app/src/deferred_input.rs:777:                    FieldExit::Return(text)
+app/src/deferred_input.rs:778:                } else if input.key_focus_lost(actions) {
+app/src/deferred_input.rs:779:                    FieldExit::Blur(input.text())
+app/src/deferred_input.rs:784:                FieldExit::Blur(input.text())
+app/src/deferred_input.rs:786:            if matches!(&exit, FieldExit::Blur(text) if *text == shown ||
+app/src/deferred_input.rs:798:            self.end_panel_input(cx, key, &exit);
+app/src/deferred_input.rs:804:    fn apply_deferred_field(
+app/src/deferred_input.rs:810:        exit: FieldExit,
+app/src/deferred_input.rs:820:            if self.replaying_drawing() && matches!(exit, FieldExit::Escape) { return; }
+app/src/deferred_input.rs:832:        let cancel_dimension = matches!((&exit, field), (FieldExit::Escape, Field::Dimension(_)));
+app/src/deferred_input.rs:836:        if self.start_field_edit(cx, key, owner, field, &shown, &exit) {
+app/src/deferred_input.rs:839:        if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {
+app/src/deferred_input.rs:906:        if !fields_done && self.hold_field_exits(cx, Some(actions)) == commands::FieldCommit::Refused {
+app/src/main.rs:95:use fields::{show_number, show_within, Field, FieldExit, EditStatus};
+app/src/main.rs:426:        if self.commit_fields(cx, None) == commands::FieldCommit::Refused { return; }
+app/src/finish/face_sketch.rs:445:            assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Click the new"), "fixed {fixed}");
+app/src/finish/face_sketch.rs:464:            assert!(app.pending_face_sketch.is_some(), "fixed {fixed}: {}", app.ui.label(&cx, ids!(status)).text());
+app/src/close_prompt.rs:35:            && self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return false; }
+app/src/combine.rs:1504:            let panel = app.ui.label(&cx,ids!(selection_note)).text();
+app/src/combine.rs:1511:            assert_eq!(app.ui.label(&cx,ids!(status)).text().matches(notice).count(), 1, "at {x}");
+app/src/combine.rs:1513:            assert_eq!(app.ui.label(&cx,ids!(status)).text().matches(notice).count(), 1, "selecting the Union says its notice once");
+app/src/combine.rs:1586:    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Hole 1 and Chamfer 1 failed. Showing Fillet 1");
+app/src/combine.rs:1714:            let status = app.ui.label(cx, ids!(status)).text();
+app/src/finish/reach_table.rs:188:    fn note(&self) -> String { self.app.ui.label(&self.cx, ids!(selection_note)).text() }
+app/src/finish/reach_table.rs:189:    fn status(&self) -> String { self.app.ui.label(&self.cx, ids!(status)).text() }
+app/src/finish/reach_table.rs:193:        self.app.ui.widget(&self.cx, ids!(edges_said)).visible().then(|| line.text())
+app/src/finish/reach_table.rs:197:        self.app.ui.text_input(&self.cx, ids!(feature_pick_value)).set_text(&mut self.cx, size);
+app/src/patterns.rs:751:            Kind::Fillet { .. } | Kind::Chamfer { .. } => format!("{}. Open Edges and press Return to keep it as it is now", words.text()),
+app/src/patterns.rs:758:            _ => words.text(),

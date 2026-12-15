@@ -311,7 +311,10 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
     let id = existing.unwrap_or_else(|| w.app.s.properties_row().map(|r| r.0).unwrap());
     match route {
         Route::ToolThenClick | Route::SelectedThenTool => {
-            let created = if said_run { format!("Created {name}. {}", runs_on(&name, n, run_edges, run_mm)) } else { format!("Created {name}") };
+            let picks = if n == 1 { "pick" } else { "picks" };
+            let created = if said_run {
+                format!("Created {name}, which runs on round the edges tangent to the {picks}: {}, {} mm in all", edges(run_edges), mm(run_mm))
+            } else { format!("Created {name}") };
             check(receipt == created || receipt == format!("{created}. Its exact body is still being built"),
                 format!("{what}: the receipt is {receipt:?}, not {created:?}"));
         }
@@ -351,7 +354,9 @@ fn cell(case: &Case, input_volume: (bool, f64), route: Route, tool: Finish) -> R
         let bar = w.status();
         check(!bar.contains("runs on from"), format!("{what}: the bar still says {bar:?}"));
         if case.refused && matches!(route, Route::ToolThenClick | Route::SelectedThenTool) {
-            check(bar.starts_with(&format!("Created {name}{unknown}")), format!("{what}: the bar says {bar:?}"));
+            let picks = if n == 1 { "pick" } else { "picks" };
+            let expected = format!("Created {name}. The run round the edges tangent to the {picks} is not known on an approximate body");
+            check(bar == expected, format!("{what}: the bar says {bar:?}, expected {expected:?}"));
         }
         if case.triangles {
             // The finish on triangles takes the picks alone: within 1% of the hand figure.
@@ -447,3 +452,36 @@ fn a_body_of_triangles_says_its_picks_and_no_run_by_every_route() { table("body 
 
 #[test]
 fn a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known() { table("branch"); }
+
+// Review BJ. The front edge of the branch touches the foot circle at
+// its midpoint. The exact build refuses this run after the first receipt.
+#[test]
+fn all_three_failures_stay_on_the_bar_after_the_stack_chamfer() {
+    use makepad_widgets::ui_checks::UiCheckTarget;
+    let mut branch = cases().into_iter().find(|c| c.name == "branch").unwrap();
+    branch.text = include_str!("../../../docs/notes/2026-12-14/review-bj-evidence/stack.solid.unchecked");
+    let mut w = Window::open(&branch, |_| {});
+    crate::refresh::tests::round(&mut w.app, &mut w.cx);
+    let mut target = UiCheckTarget::new(&mut w.cx);
+    let bar = w.app.ui.widget(&w.cx, ids!(status_bar));
+    target.draw(&mut w.cx, &bar, dvec2(760., 40.));
+    w.run(Command::Finish(Finish::Chamfer));
+    w.size(Finish::Chamfer);
+    w.click(branch.body, branch.points[0], false);
+    assert!(w.app.feature_pick_key(&mut w.cx, KeyCode::ReturnKey));
+    w.settle("Chamfer 1 and the build of the three failed parts");
+    for _ in 0..3 {
+        target.draw(&mut w.cx, &bar, dvec2(760., 40.));
+        w.app.refit_bar(&mut w.cx);
+    }
+    let mut expected = "Created Chamfer 1. The run round the edges tangent to the pick is not known on an approximate body".to_owned();
+    for n in 2..=4 {
+        expected.push_str(&format!(". Fillet {n} failed. The edge is no longer at the stored point. Pick it again. Showing Box {n}"));
+    }
+    assert_eq!(w.status(), expected);
+    let hint = w.app.ui.label(&w.cx, ids!(hint));
+    assert!(hint.visible());
+    assert_eq!(hint.area().rect(&w.cx).size.x, 0.);
+    let width = w.app.ui.label(&w.cx, ids!(status)).area().rect(&w.cx).size.x;
+    assert_eq!(w.app.bar_lines(&mut w.cx, &expected, width), 3);
+}

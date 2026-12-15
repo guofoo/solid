@@ -1,0 +1,64 @@
+D-lost-760-Part2 opened Opened case.solid
+D-lost-760-Part2 hide Hidden Part 2. Sketch 3 failed. 1 feature waits for it
+D-lost-760-Part2 row0 Hidden objects cannot be selected. Sketch 3 failed. 1 feature waits for it
+D-lost-760-Part2 fit0 Fit to view. Sketch 3 failed. 1 feature waits for it
+D-lost-760-Part2 row1 Hidden objects cannot be selected. Sketch 3 failed. 1 feature waits for it
+D-lost-760-Part2 fit1 Fit to view. Sketch 3 failed. 1 feature waits for it
+D-lost-760-Part2 show Shown Part 2. Sketch 3 failed. 1 feature waits for it
+D-lost-760-Part2 shown0 Selected Sketch 3. Sketch 3: Extrude 1 edge (Line 1 / end) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it
+D-lost-760-Part2 shown1 Selected Extrude 3. Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) is gone. Sketch 3 failed. 1 feature waits for 
+D-m1-760-Part2 opened Opened case.solid. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch,
+D-m1-760-Part2 hide Hidden Part 2. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, cli
+D-m1-760-Part2 row0 Hidden objects cannot be selected. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm n
+D-m1-760-Part2 fit0 Fit to view. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click
+D-m1-760-Part2 show Shown Part 2. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, clic
+D-m1-760-Part2 shown0 Selected Sketch 3. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its
+D-m3-760-Part2 opened Opened case.solid. There is more: select a marked row in the tree to read it
+D-m3-760-Part2 hide Hidden Part 2. There is more: select a marked row in the tree to read it
+D-m3-760-Part2 row0 Hidden objects cannot be selected. There is more: select a marked row in the tree to read it
+D-m3-760-Part2 fit0 Fit to view. There is more: select a marked row in the tree to read it
+D-m3-760-Part2 show Shown Part 2. There is more: select a marked row in the tree to read it
+D-m3-760-Part2 shown0 Selected Sketch 3. The rest is in Properties
+Roll760 select Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree ['Hole 1', 'Linear Pattern 1 (2 of 12 cut)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll760 roll Rolled back to before Linear Pattern 1. Roll Forward shows the whole part. Union 1: The bodies do not touch ['Hole 1', 'Linear Pattern 1 (rolled back)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll760 prior Selected Hole 1. Union 1: The bodies do not touch ['Hole 1', 'Linear Pattern 1 (rolled back)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll760 rolled Selected Linear Pattern 1. Union 1: The bodies do not touch ['Hole 1', 'Linear Pattern 1 (rolled back)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll760 other Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it ['Hole 1', 'Linear Pattern 1 (2 of 12 cut)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Last760 open Opened case.solid. There is more: select a marked row in the tree to read it ['Properties']
+Last760 select Selected Linear Pattern 1. The rest is in Properties ['Properties']
+Last760 hide Hidden Part 1. There is more: select a marked row in the tree to read it ['Properties']
+Last760 hidden Hidden objects cannot be selected. There is more: select a marked row in the tree to read it ['Properties']
+Last760 show Shown Part 1. There is more: select a marked row in the tree to read it ['Properties']
+Last760 again Selected Linear Pattern 1. The rest is in Properties ['Properties']
+D-lost-1320-Part2 opened Opened case.solid
+D-lost-1320-Part2 hide Hidden Part 2. Sketch 3 failed. 1 feature waits for it
+D-lost-1320-Part2 row0 Hidden objects cannot be selected. Sketch 3 failed. 1 feature waits for it
+D-lost-1320-Part2 fit0 Fit to view. Sketch 3 failed. 1 feature waits for it
+D-lost-1320-Part2 row1 Hidden objects cannot be selected. Sketch 3 failed. 1 feature waits for it
+D-lost-1320-Part2 fit1 Fit to view. Sketch 3 failed. 1 feature waits for it
+D-lost-1320-Part2 show Shown Part 2. Sketch 3 failed. 1 feature waits for it
+D-lost-1320-Part2 shown0 Selected Sketch 3. Sketch 3: Extrude 1 edge (Line 1 / end) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it
+D-lost-1320-Part2 shown1 Selected Extrude 3. Extrude 3 waits for Sketch 3, which failed: Sketch 3: Extrude 1 edge (Line 1 / end) is gone. Sketch 3 failed. 1 feature waits for 
+D-m1-1320-Part2 opened Opened case.solid. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch,
+D-m1-1320-Part2 hide Hidden Part 2. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, cli
+D-m1-1320-Part2 row0 Hidden objects cannot be selected. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm n
+D-m1-1320-Part2 fit0 Fit to view. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click
+D-m1-1320-Part2 show Shown Part 2. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, clic
+D-m1-1320-Part2 shown0 Selected Sketch 3. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its
+D-m3-1320-Part2 opened Opened case.solid. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the ed
+D-m3-1320-Part2 hide Hidden Part 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge i
+D-m3-1320-Part2 row0 Hidden objects cannot be selected. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it wa
+D-m3-1320-Part2 fit0 Fit to view. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 
+D-m3-1320-Part2 show Shown Part 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is
+D-m3-1320-Part2 shown0 Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 
+Roll1320 select Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree ['Hole 1', 'Linear Pattern 1 (2 of 12 cut)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll1320 roll Rolled back to before Linear Pattern 1. Roll Forward shows the whole part. Union 1: The bodies do not touch ['Hole 1', 'Linear Pattern 1 (rolled back)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll1320 prior Selected Hole 1. Union 1: The bodies do not touch ['Hole 1', 'Linear Pattern 1 (rolled back)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll1320 rolled Selected Linear Pattern 1. Union 1: The bodies do not touch ['Hole 1', 'Linear Pattern 1 (rolled back)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Roll1320 other Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it ['Hole 1', 'Linear Pattern 1 (2 of 12 cut)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+Last1320 open Opened case.solid. There is more: select a marked row in the tree to read it ['Properties']
+Last1320 select Selected Linear Pattern 1. The rest is in Properties ['Properties']
+Last1320 hide Hidden Part 1. There is more: select a marked row in the tree to read it ['Properties']
+Last1320 hidden Hidden objects cannot be selected. There is more: select a marked row in the tree to read it ['Properties']
+Last1320 show Shown Part 1. There is more: select a marked row in the tree to read it ['Properties']
+Last1320 again Selected Linear Pattern 1. The rest is in Properties ['Properties']

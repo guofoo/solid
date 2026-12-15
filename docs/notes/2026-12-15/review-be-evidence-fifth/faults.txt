@@ -1,0 +1,7 @@
+changed 260 all Off True
+Counter({'a grid of 2 by 3': 80, 'a mirror of a grid': 80, 'a grid of 3 by 2': 60, 'a grid of 2 by 2': 40})
+Counter({('current', 'notice'): 65, ('current', 'properties'): 65, ('reopened', 'notice'): 65, ('reopened', 'properties'): 65})
+Counter({'201': 100, '202': 100, '401': 20, '402': 20, '203': 20})
+Counter({"the top of an Extrude's copy": 52, "a Loft's cap": 52, "a Loft's side": 52, "the edge between a Loft's cap and side": 52, "the edge between two of a Loft's sides": 52})
+unmodified trial gridwords
+['TOGGLE row 1 column 1 -> Loft 1 edge (section cap / Line 2), issues []', 'TOGGLE row 1 column 2 -> Loft 1, copy 2 of Linear Pattern 1 edge (section cap / Line 2), issues []', 'TOGGLE row 2 column 1 -> Loft 1, the copy in row 2, column 1 of Linear Pattern 1 edge (section cap / Line 2), issues ["Chamfer 1: Chamfer 1: Loft 1, the copy in row 2, column 1 of Linear Pattern 1 edge (section cap / Line 2) is gone. The saved pick needs a replacement."]', 'TOGGLE row 2 column 2 -> Loft 1, the copy in row 2, column 2 of Linear Pattern 1 edge (section cap / Line 2), issues ["Chamfer 1: Chamfer 1: Loft 1, the copy in row 2, column 2 of Linear Pattern 1 edge (section cap / Line 2) is gone. The saved pick needs a replacement."]']

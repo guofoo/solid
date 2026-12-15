@@ -1,0 +1,12 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -869,9 +865,6 @@
+     ) {
+         // N-366: a batch held while a field's typed text is in hand and the gate is closed is
+         // refused whole, as its entry refuses it when input is not held (`apply_action_batch`).
+-        if !fields_done && self.refuse_field_entry(cx, actions) {
+-            return;
+-        }
+         let mut owned = Vec::new();
+         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+         let mut meshes = Vec::new();

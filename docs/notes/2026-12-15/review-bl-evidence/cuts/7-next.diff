@@ -1,0 +1,11 @@
+--- a/app/src/main.rs
++++ b/app/src/main.rs
+@@ -262,7 +262,7 @@
+                 Event::TouchUpdate(t) => t.touches.iter().any(|p| matches!(p.state, TouchState::Start)),
+                 _ => self.input_interaction(cx, event).is_some(),
+             };
+-            if pressed { self.end_sketch_answer(cx); }
++            let _ = pressed;
+         }
+         self.working_timer(cx, event);
+         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }

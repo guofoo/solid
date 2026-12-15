@@ -1,0 +1,11 @@
+--- 
++++ 
+@@ -133,7 +133,7 @@
+             // `copy` counts the original as copy 1: its slot is one less.
+             let (row, column) = crate::grid_place(copy.saturating_sub(1));
+             if one_copy { text.push_str(&format!(", the copy of {label}")); }
+-            else if grid || (linear && row > 0) {
++            else if grid {
+                 text.push_str(&format!(", the copy in row {}, column {} of {label}", row + 1, column + 1));
+             }
+             else { text.push_str(&format!(", copy {copy} of {label}")); }
