@@ -235,6 +235,7 @@ impl App {
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
+        if matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension)) { self.open_ask(cx); }
     }
 
     pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {
@@ -864,7 +865,8 @@ impl App {
         // N-348: Apply of a pick command and the bar's Return are asked as they enter.
         if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions)
             && self.refuse_unchecked_edit(cx, edit_gate::Input::Picks) { return; }
-        if self.ui.text_input(cx, ids!(sketch_size)).returned(actions).is_some() {
+        if let Some((text, _)) = self.ui.text_input(cx, ids!(sketch_size)).returned(actions) {
+            if self.ask_from_size(cx, &text) { return; }
             if let Some(input) = self.size_return_input() {
                 if self.refuse_unchecked_edit(cx, input) { return; }
             }

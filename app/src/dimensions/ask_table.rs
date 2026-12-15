@@ -343,9 +343,11 @@ fn document(maker: Maker, state: State) -> Made {
             let ends = |doc: &Document, c| line_ends(doc, s, c);
             let cs: Vec<Constraint> = match shape {
                 Shape::Line => { let (a, _) = ends(&doc, ids.l1); vec![Constraint::Fix(a), Constraint::Horizontal(ids.l1)] }
+                // The second line's start moves up and down above the first line's start: off the
+                // extreme of the distance, which the solver takes for a dimension it holds already.
                 Shape::Points => {
-                    let (a1, b1) = ends(&doc, ids.l1); let (_, b2) = ends(&doc, ids.l2);
-                    vec![Constraint::Fix(a1), Constraint::Fix(b1), Constraint::Fix(b2), Constraint::Horizontal(ids.l2)]
+                    let (a1, b1) = ends(&doc, ids.l1); let (a2, b2) = ends(&doc, ids.l2);
+                    vec![Constraint::Fix(a1), Constraint::Fix(b1), Constraint::Fix(b2), Constraint::VerticalPoints(a2, a1)]
                 }
                 Shape::PointLine => { let (a2, b2) = ends(&doc, ids.l2); vec![Constraint::Fix(a2), Constraint::Fix(b2), Constraint::VerticalPoints(ids.point, a2)] }
                 Shape::Gap => {
@@ -458,21 +460,26 @@ impl Win {
         win
     }
 
-    /// The platform's turn after an input: the actions the input made are given to the window,
-    /// the key focus given is taken and the widgets are told, until nothing more happens.
+    /// The platform's turn after an input, until nothing more happens: the key focus given is
+    /// taken and the widgets are told (the blur goes in front of the handler's actions, in the
+    /// same batch, as the platform runs it), then the actions are given to the window.
     fn settle(&mut self, mut actions: ActionsBuf) {
         for _ in 0..100 {
-            if !actions.is_empty() {
-                let event = Event::Actions(std::mem::take(&mut actions));
-                actions = self.cx.capture_actions(|cx| self.app.handle_event(cx, &event));
-                continue;
-            }
             let prev = self.cx.key_focus();
             self.cx.action(());
             self.cx.handle_actions();
             let focus = self.cx.key_focus();
-            if focus == prev { return; }
-            let event = Event::KeyFocus(KeyFocusEvent { prev, focus });
+            if focus != prev {
+                let event = Event::KeyFocus(KeyFocusEvent { prev, focus });
+                let mut moved = self.cx.capture_actions(|cx| self.app.handle_event(cx, &event));
+                moved.extend(std::mem::take(&mut actions));
+                actions = moved;
+            }
+            if actions.is_empty() {
+                if focus == prev { return; }
+                continue;
+            }
+            let event = Event::Actions(std::mem::take(&mut actions));
             actions = self.cx.capture_actions(|cx| self.app.handle_event(cx, &event));
         }
         panic!("the window did not settle");
@@ -505,7 +512,8 @@ impl Win {
     fn type_text(&mut self, text: &str) {
         for c in text.chars() {
             let key_code = match c {
-                '0' => KeyCode::Key0, '1' => KeyCode::Key1, '2' => KeyCode::Key2, '5' => KeyCode::Key5,
+                '0' => KeyCode::Key0, '1' => KeyCode::Key1, '2' => KeyCode::Key2, '4' => KeyCode::Key4,
+                '5' => KeyCode::Key5, '6' => KeyCode::Key6,
                 '.' => KeyCode::Period, other => panic!("no key for {other}"),
             };
             let press = KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 0. };
@@ -530,11 +538,13 @@ impl Win {
 
     /// A click of the view at `at` (mm): the press takes the key focus to the view (a field's
     /// blur goes first, in its own batch), the view counts the press, and its pick is handed to
-    /// `sketch_pick` as the view hands it.
+    /// `sketch_pick` as the view hands it. A blur the gate refuses gives the field its focus back
+    /// and ends the view's press (`refuse_field`): then no pick comes.
     fn click(&mut self, at: P2, label: Option<u32>, additive: bool, quick: bool) {
         let view = self.app.ui.widget(&self.cx, ids!(viewport)).area();
         let blur = self.focus_to(view);
         self.settle(blur);
+        if self.cx.key_focus() != view { return; }
         self.clock += if quick { 0.1 } else { 2. };
         let px = Projection.project(at).unwrap();
         let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
@@ -731,6 +741,7 @@ fn run(maker: Maker, state: State, key: Key) -> Outcome {
         // The same dimension placed first, by the tool; then the tool put down.
         let Maker::Made(shape, _) = maker else { unreachable!() };
         place(&mut win, shape, Route::Tool, &ids, state);
+        win.draw();
         win.press(ids!(sketch_pick));
         win.key(KeyCode::Escape, false);
         win.key(KeyCode::Escape, false);
@@ -845,7 +856,9 @@ fn judge(_maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
         match key {
             Key::None => {
                 check(near(o.saved, v), format!("law 1: saved {:?}", o.saved));
-                check(o.drawn.as_deref().is_some_and(|d| d.contains(&o.shown)), format!("law 1: the drawn label is {:?}", o.drawn));
+                // The drawing's figure, as the label's words round it.
+                let figure = rhs.trim_end_matches(" mm").trim_end_matches('°').trim_start_matches('Ø');
+                check(o.drawn.as_deref().is_some_and(|d| d.contains(figure)), format!("law 1: the drawn label is {:?}, not {figure}", o.drawn));
             }
             Key::Digits => {
                 check(o.after.value_text.as_deref() == Some("12"), format!("law 2: Value shows {:?} after 12 typed", o.after.value_text));
@@ -1036,4 +1049,180 @@ cells! {
 fn smoke() {
     let o = run(Maker::Made(Shape::Line, T), State::Free, Key::DigitsReturn);
     eprintln!("{o:#?}");
+}
+
+// --- The ask under the gate of Edit Sketch (N-373): three orders. ---
+
+/// The guide's driving Length 1 (12 mm) on the rectangle's right side.
+const GUIDE_LENGTH_1: u32 = 6;
+const GUIDE_RIGHT: u32 = 2;
+
+/// The guide part in Edit Sketch, the answers let go.
+fn guide_window() -> Win { Win::open(&document(Maker::DoubleClick, State::Reference)) }
+
+fn hold_nested(win: &mut Win) {
+    win.app.s.gate_hold_all();
+    win.app.s.gate_release(crate::answer_gate::Answer::Display);
+    win.app.s.gate_release(crate::answer_gate::Answer::History);
+}
+
+fn length_1(win: &Win) -> f64 { lookup(&dims(&win.app.s.doc, win.sketch), GUIDE_LENGTH_1).unwrap() }
+
+fn double_click_length_1(win: &mut Win) {
+    let at = win.on(GUIDE_RIGHT);
+    win.click(at, Some(GUIDE_LENGTH_1), false, false);
+    win.click(at, Some(GUIDE_LENGTH_1), false, true);
+}
+
+/// Length 1 made 16 with the gate open, then Undo with the answers held: the check of the
+/// sketch's support edges starts, as doors.rs starts it (an Undo inside Edit Sketch).
+fn check_started_by_undo(win: &mut Win) {
+    double_click_length_1(win);
+    win.draw();
+    win.type_text("16");
+    win.key(KeyCode::ReturnKey, false);
+    assert_eq!(length_1(win), 16., "the setup's 16: {}", win.bar());
+    hold_nested(win);
+    win.press(ids!(undo));
+    win.draw();
+    assert_eq!(length_1(win), 12., "the Undo: {}", win.bar());
+    assert!(win.app.s.unchecked_editor().is_some(), "the check runs");
+}
+
+/// (a) A placement pressed while the check runs: refused with the check's sentence, and no ask
+/// opens, by the tool, by picks and then the command, and by a double click on a label.
+#[test]
+fn no_ask_opens_on_a_placement_the_gate_refuses() {
+    let mut win = guide_window();
+    check_started_by_undo(&mut win);
+    let before = dims(&win.app.s.doc, win.sketch);
+    // The tool: nothing picked, the Dimension tool, then the rear edge and a place for the label.
+    win.press(ids!(sketch_pick));
+    win.key(KeyCode::Escape, false);
+    assert!(win.picked().is_empty(), "{:?}", win.picked());
+    win.press(ids!(sketch_dimension));
+    assert_eq!(win.tool(), Some(SketchTool::Dimension), "the tool, which the gate lets through");
+    let at = win.on(REAR);
+    win.click(at, None, false, false);
+    win.click([at[0], at[1] + 8.], None, false, false);
+    assert_eq!(win.bar(), crate::edit_gate::CHECKING, "the tool's placement");
+    assert!(win.app.ask().is_none() && !win.app.dimension_value_focus, "the tool: an ask opened");
+    win.key(KeyCode::Escape, false);
+    win.press(ids!(sketch_pick));
+    // Picks and then the command.
+    let at = win.on(REAR);
+    win.click(at, None, false, false);
+    assert_eq!(win.picked(), [Pick::Curve(REAR)], "the pick, which the gate lets through: {}", win.bar());
+    win.press(ids!(sketch_dimension));
+    assert_eq!(win.bar(), crate::edit_gate::CHECKING, "the command");
+    assert!(win.app.ask().is_none(), "the command: an ask opened");
+    // A double click on a label: Value takes the focus as it did; nothing asks.
+    double_click_length_1(&mut win);
+    win.draw();
+    assert!(win.app.ask().is_none() && !win.bar().contains(ASK), "the double click asked: {}", win.bar());
+    assert_eq!(dims(&win.app.s.doc, win.sketch), before, "nothing placed");
+}
+
+/// (b) The check starts under an open ask (an Undo pressed with nothing typed, the dimension
+/// still selected alone). Return, Tab, a click elsewhere and Save follow the gate: refused with
+/// its sentence, the typed text stays in Value. When the check answers the ask is still open,
+/// with its text, and its Return then sets the value.
+#[test]
+fn an_ask_open_when_the_check_starts_follows_the_gate_and_keeps_its_text() {
+    let mut win = guide_window();
+    double_click_length_1(&mut win);
+    win.draw();
+    win.type_text("16");
+    win.key(KeyCode::ReturnKey, false);
+    assert_eq!(length_1(&win), 16.);
+    double_click_length_1(&mut win);
+    win.draw();
+    assert!(win.app.ask().is_some() && win.bar().contains(ASK), "the ask: {}", win.bar());
+    hold_nested(&mut win);
+    win.press(ids!(undo));
+    win.draw();
+    assert!(win.app.s.unchecked_editor().is_some(), "the check runs: {}", win.bar());
+    assert_eq!(win.picked(), [Pick::Label(GUIDE_LENGTH_1)], "the dimension selected alone after the Undo");
+    assert!(win.app.ask().is_some(), "the ask open after the Undo");
+    // Digits on the canvas go to the ask's Value (law 2).
+    win.type_text("14");
+    assert_eq!(win.value_text().as_deref(), Some("14"), "the digits in Value");
+    let gate = |win: &Win, what: &str| {
+        assert_eq!(win.bar(), crate::edit_gate::CHECKING, "{what}");
+        assert_eq!(win.value_text().as_deref(), Some("14"), "{what}: the text");
+        assert_eq!(length_1(win), 12., "{what}: the value");
+        assert!(win.app.ask().is_some(), "{what}: the ask");
+    };
+    win.key(KeyCode::ReturnKey, false);
+    gate(&win, "Return");
+    win.key(KeyCode::Tab, false);
+    gate(&win, "Tab");
+    win.click(EMPTY, None, false, false);
+    gate(&win, "a click elsewhere");
+    assert_eq!(win.picked(), [Pick::Label(GUIDE_LENGTH_1)], "the click was refused whole");
+    win.key(KeyCode::KeyS, true);
+    gate(&win, "Save");
+    assert!(!win.path.exists(), "Save wrote the file");
+    release_all(&mut win.app, &mut win.cx);
+    win.draw();
+    assert!(win.app.s.unchecked_editor().is_none(), "the check answered");
+    assert!(win.app.ask().is_some(), "the ask open after the answer");
+    assert_eq!(win.value_text().as_deref(), Some("14"), "the text after the answer");
+    win.key(KeyCode::ReturnKey, false);
+    assert_eq!(length_1(&win), 14., "{}", win.bar());
+    assert!(win.bar().starts_with("Length 1 = 14 mm"), "{}", win.bar());
+}
+
+/// (c) Keys held by law 2 that the gate refuses: a double click on a label while the check runs
+/// gives Value the focus at the next frame; digits and Return typed before it are held, then
+/// given to Value, where the gate refuses the Return: the text stays, nothing is set.
+#[test]
+fn keys_held_for_the_value_meet_the_gate_at_its_door() {
+    let mut win = guide_window();
+    check_started_by_undo(&mut win);
+    double_click_length_1(&mut win);
+    win.type_text("14");
+    win.key(KeyCode::ReturnKey, false);
+    assert_eq!(length_1(&win), 12., "held, not applied");
+    win.draw();
+    assert_eq!(win.value_text().as_deref(), Some("14"), "the held digits in Value");
+    assert_eq!(win.focus(), "Value");
+    assert_eq!(win.bar(), crate::edit_gate::CHECKING);
+    assert_eq!(length_1(&win), 12.);
+    release_all(&mut win.app, &mut win.cx);
+    win.draw();
+    assert_eq!(length_1(&win), 12., "nothing set by the answer");
+}
+
+/// Law 4 with the focus on the canvas: an ask whose dimension is still selected alone after a
+/// button that takes no value (Fit) is ended by the first Escape, at its value, the tool in hand;
+/// the second Escape puts the tool down. Law 2 on the canvas: digits typed there go to Value.
+#[test]
+fn escape_and_digits_on_the_canvas_go_to_an_open_ask() {
+    let made = document(Maker::Made(Shape::Line, Route::Tool), State::Free);
+    let mut win = Win::open(&made);
+    place(&mut win, Shape::Line, Route::Tool, &made.ids, State::Free);
+    win.draw();
+    let label = win.picked();
+    assert!(win.bar().contains(ASK), "{}", win.bar());
+    win.press(ids!(view_fit));
+    assert_eq!(win.picked(), label, "Fit keeps the selection");
+    assert_ne!(win.focus(), "Value");
+    win.key(KeyCode::Escape, false);
+    assert!(win.bar().starts_with("Length 1 kept at 10 mm"), "the first Escape: {}", win.bar());
+    assert_eq!(win.tool(), Some(SketchTool::Dimension), "the tool in hand");
+    win.key(KeyCode::Escape, false);
+    assert!(win.bar().starts_with("Dimension cancelled"), "the second Escape: {}", win.bar());
+    // Digits on the canvas, the ask open again by a double click.
+    let at = win.on(made.ids.l1);
+    let Pick::Label(k) = label[0] else { panic!("{label:?}") };
+    win.click(at, Some(k), false, false);
+    win.click(at, Some(k), false, true);
+    win.draw();
+    win.press(ids!(view_fit));
+    win.type_text("12");
+    assert_eq!(win.focus(), "Value");
+    assert_eq!(win.value_text().as_deref(), Some("12"));
+    win.key(KeyCode::ReturnKey, false);
+    assert!(win.bar().starts_with("Length 1 = 12 mm"), "{}", win.bar());
 }

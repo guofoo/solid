@@ -61,6 +61,7 @@ impl App {
         let mut ended = false;
         let mut refused = false;
         let mut cancel_dimension = false;
+        let mut asked = None;
         for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
@@ -86,15 +87,20 @@ impl App {
             let typed = matches!(&exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown);
             if typed && self.refuse_field(cx, key, field) { refused = true; continue; }
             ended = true;
+            // N-357: the ask's Value field (laws 3 to 5).
+            let asking = self.ask().filter(|a| field == Field::Dimension(a.label)).is_some();
             cancel_dimension |= matches!(exit, FieldExit::Escape)
-                && matches!(field, Field::Dimension(_));
+                && matches!(field, Field::Dimension(_)) && !asking;
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if self.start_field_edit(cx, key, id, field, shown, &exit) {
                 return FieldCommit::Taken;
             }
-            if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
+            let taken = asking.then(|| exit.clone());
+            let status = exit.finish_displayed(&mut self.s, id, field, shown);
+            if let Some(exit) = taken { asked = Some((key, exit, status.clone())); }
+            if let Some(status) = status {
                 // The receipt's own row (N-165, point 4); a rename has none (N-175 (2), review AS 4).
                 self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, id), ..self.s.receipt_holds.get() });
                 message = Some(status);
@@ -103,6 +109,11 @@ impl App {
         if let Some(message) = message {
             self.field_answer(cx, &message);
             self.document_changed(cx);
+        }
+        match asked {
+            Some((_, FieldExit::Escape, _)) => { self.ask_kept(cx); }
+            Some((key, exit, said)) => self.ask_answered(cx, key, &exit, said.as_deref()),
+            None => {}
         }
         if cancel_dimension { self.cancel_dimension_tool(cx); }
         if refused { FieldCommit::Refused } else if ended { FieldCommit::Taken } else { FieldCommit::Nothing }

@@ -605,6 +605,9 @@ impl App {
     }
 
     pub(super) fn hold_window_event(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if self.hold_for_value_focus(cx, event) {
+            return true;
+        }
         if !self.input_is_held() {
             return false;
         }
@@ -699,6 +702,35 @@ impl App {
             _ => return false,
         };
         self.hold_input(input)
+    }
+
+    /// N-357, law 2: a wait of its own. Between a dimension's placing click and the frame that
+    /// gives its Value field the focus, keys are held for the field (`replay_deferred_input` gives
+    /// them once the focus is there); a clipboard, composition or drop is refused in its words.
+    fn hold_for_value_focus(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if !self.dimension_value_focus || self.deferred_input.replaying {
+            return false;
+        }
+        let input = match event {
+            Event::KeyDown(key) => After::Event(Event::KeyDown(key.clone())),
+            Event::KeyUp(key) => After::Event(Event::KeyUp(key.clone())),
+            Event::TextInput(text) => After::Event(Event::TextInput(text.clone())),
+            Event::TextRangeReplace(text) => After::Event(Event::TextRangeReplace(text.clone())),
+            Event::TextCut(_)
+            | Event::TextCopy(_)
+            | Event::Clipboard(_)
+            | Event::ImeAction(_)
+            | Event::SelectionHandleDrag(_)
+            | Event::Drop(_) => {
+                let reason = "The new dimension's Value field is taking the key focus. Retry the clipboard, composition or drop action";
+                self.show_status(cx, reason);
+                cx.refuse_injected_input(reason);
+                return true;
+            }
+            _ => return false,
+        };
+        self.deferred_input.queue.push_back(input);
+        true
     }
 
     fn deferred_focus(&self, cx: &Cx, area: Area) -> DeferredFocus {

@@ -6,6 +6,13 @@ pub(crate) const TOOL_HINT: &str = "Dimension: click a round curve for size, or 
 /// The first words of a Dimension click that lands on nothing it can measure (sketch9).
 pub(crate) const MISSED: &str = "Nothing to dimension here.";
 
+/// Law 8 of N-357: one function decides what the picks measure, for the tool and for picks then
+/// the command: two parallel lines measure their gap (with the Parallel that keeps it one).
+pub(super) fn dimension_kind(cmd: Command, g: &SketchGeometry, picks: &[Pick]) -> Result<Vec<Constraint>, String> {
+    let between = (cmd == Command::Dimension).then(|| parallel_distance(g, picks)).flatten();
+    between.map_or_else(|| cmd.constraints(g, picks), Ok)
+}
+
 pub(super) fn parallel_distance(g: &SketchGeometry, picks: &[Pick]) -> Option<Vec<Constraint>> {
     let [Pick::Curve(a), Pick::Curve(b)] = *picks else {
         return None;
@@ -272,7 +279,7 @@ impl App {
             .dimension_click(pick, projection.hit(at), datum, false);
         self.status(cx, &message);
         self.document_changed(cx);
-        self.dimension_value_focus = revision != self.s.doc.revision();
+        if revision != self.s.doc.revision() { self.open_ask(cx); }
     }
 
     pub(crate) fn focus_dimension_value(&mut self, cx: &mut Cx) {

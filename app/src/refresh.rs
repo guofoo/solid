@@ -175,6 +175,9 @@ impl App {
         let mut edit = EditStatus::new(revision, answer, keep, holds);
         edit.row = row;
         edit.visit = visit;
+        // N-357, law 5: what a click elsewhere took from a dimension's ask, at the head of the
+        // click's own answer.
+        edit.earlier.extend(self.ask_said.take().map(|said| said.words));
         let rows = self.s.marked_rows();
         edit.health = self.s.health_pieces(&rows, holds);
         edit.notices = self.s.own_notice(&rows, holds);

@@ -187,6 +187,52 @@ then the gaps below stay as they are.
   added after it, a depth changed on the Extrude made from it). The wait ends with that
   check; nothing is lost or refused for good.
 
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381)
+
+Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
+where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
+“Length 1 = 12 mm”. As soon as the dimension is placed the bar says so: “Length 1 = 10 mm.
+Type its value and press Return, or Escape to keep 10.”, then how free the sketch still is,
+and the value in Properties is selected, ready for the keys. This is the same when you pick
+first and press Dimension, and when you double-click a dimension's label. (The bar used to say
+only “Dimension added”, and with picks first the keys went nowhere.)
+
+- Keys typed straight after the click are kept for the value, even before the field has the
+  focus (two runs in thirteen lost them before). A number typed in the bar's size field
+  while a dimension asks goes to the dimension.
+- Tab takes the value as Return does. A value the sketch cannot take changes nothing: the bar
+  says the value the dimension stays at and the constraints around it (“Length 1 stays 10 mm.
+  Related constraints: …”), and your text stays selected to type again.
+- Escape keeps the value as placed and leaves the tool in hand; a second Escape puts the tool
+  down (or clears the picks).
+- A click elsewhere first takes what you typed, and the bar starts with what became of it
+  (“Length 1 = 12 mm.” or “Length 1 stays 10 mm. …”), then does what that click does. Save
+  takes it the same way.
+- A reference dimension (one that measures the part) does not ask: digits or Return after it
+  say that it measures the part.
+- Two parallel lines picked first and then Dimension measure the gap between them, as the
+  tool does (they were taken for an angle and refused).
+- While the part's edges are being checked, a placement is refused as before and nothing
+  asks. If the check starts while a dimension asks, Return, Tab, a click elsewhere and Save
+  are refused with the check's sentence and your text stays; when the check answers, the
+  dimension still asks with your text.
+- The demo scripts that read the bar after a dimension is placed now read the new sentence.
+
+**Still open with a new dimension**
+
+- The sentence for a value the sketch cannot take lists the constraints near the dimension,
+  not the one that holds it (as for other sizes typed in a sketch).
+- On a large sketch (64 curves or constraints or more), whose values are solved apart, a value
+  that cannot be reached is not left in the field, selected, to type again.
+- A distance to a round edge of the part asks as the others do; the test table does not hold
+  it, because its part has no round edge (it was tried once in the window).
+- Listed with the decision and not changed here: a placing click that lands on an axis can
+  place a distance to the axis instead of a length; a semicircle with both ends fixed can
+  answer its radius as redundant; nine drawing tools answer a number typed after their last
+  click with “Click the first point…”.
+- A size typed in a sketch and not ended with Return is still applied by Finish Sketch with
+  the sketch's summary and no word of what became of the outline (N-369).
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new

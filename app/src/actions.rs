@@ -764,7 +764,7 @@ impl App {
         if open_label && self.s.editor.as_ref().is_some_and(|e| {
             matches!(e.picked.as_slice(), [dimensions::Pick::Label(id)] if label == Some(u64::from(*id)))
         }) {
-            self.dimension_value_focus = true;
+            self.open_ask(cx);
         }
     }
 }

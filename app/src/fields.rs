@@ -233,7 +233,10 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
         Ok(value) => value,
         Err(error) => {
             let message = error.message(text);
-            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
+            if let Field::Dimension(k) = field {
+                return dimensions::with_state(doc, id, dimensions::ask::stays(doc, id, k, &message));
+            }
+            return if matches!(field, Field::Point(..)) {
                 dimensions::with_state(doc, id, message)
             } else {
                 message
@@ -279,7 +282,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             sketch_timing::dimension();
             let message = match doc.sketch_set_dimension(id, k, value) {
                 Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
-                Err(reason) => reason,
+                Err(reason) => dimensions::ask::stays(doc, id, k, &reason),
             };
             dimensions::with_state(doc, id, message)
         }

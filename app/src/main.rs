@@ -146,6 +146,11 @@ pub struct App {
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
     #[rust]
     dimension_value_focus: bool,
+    /// N-357: the dimension asking for its value, and what a click elsewhere took from it.
+    #[rust]
+    ask: Option<dimensions::ask::Ask>,
+    #[rust]
+    ask_said: Option<dimensions::ask::Said>,
     #[rust]
     replacements: Option<replacement::Mailbox>,
     #[rust]
@@ -365,6 +370,8 @@ impl App {
                 self.ui.handle_event(cx, event, &mut Scope::empty());
                 return;
             }
+            // N-357: the keys of a dimension's ask, before the drawing's.
+            if self.ask_window_event(cx, event) { return; }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
                 return;
@@ -412,6 +419,7 @@ impl App {
                     && !self.request_window_close(cx) => request.accept_close.set(false),
             _ => {}
         }
+        if !matches!(event, Event::KeyDown(_)) && self.ask_window_event(cx, event) { return; }
         if let Event::TextInput(text) = event {
             if self.start_line_entry(cx, &text.input) { return; }
         }

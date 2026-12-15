@@ -4,6 +4,7 @@ use solid_engine::{Constraint, Curve, SketchGeometry, P2};
 use solid_model::SketchDatum;
 
 pub mod display;
+pub(crate) mod ask;
 mod tool;
 pub(super) use tool::TOOL_HINT;
 #[cfg(test)]
@@ -487,7 +488,6 @@ impl State {
             return with_state(&self.doc, id, "Origin is already fixed".into());
         }
         let pose = self.display_pose(id);
-        let pairs = cmd == Command::Dimension && e.drawing.tool == SketchTool::Dimension;
         let axis = e.picked.iter().position(|pick| matches!((cmd, pick),
             (Command::Horizontal, Pick::Datum(SketchDatum::HorizontalAxis))
             | (Command::Vertical, Pick::Datum(SketchDatum::VerticalAxis))));
@@ -506,8 +506,7 @@ impl State {
         for shown in [true, false] {
             let constraints = |g: &SketchGeometry, picks: &[Pick]| {
                 let measured = if let Some(axis) = axis { tool::axis_relation(cmd, g, picks, axis) } else {
-                    let between = pairs.then(|| tool::parallel_distance(g, picks)).flatten();
-                    between.map_or_else(|| cmd.constraints(g, picks), Ok)
+                    tool::dimension_kind(cmd, g, picks)
                 }?;
                 let written: Vec<_> = measured.iter().map(|&c| crate::fields::dimension_from_geometry(c)).collect();
                 rounded.set(written != measured);
