@@ -89,22 +89,25 @@ just as dragging does. When the outline is no longer rectangular, the bar
 gives the point’s new position and says Width and Height are gone from
 Properties. Select a side to edit Corners. Undo restores the rectangle.
 
-**Editing Corners moves linked outlines together** (`slotcorners1`, decision N-364)
+**Editing Corners on linked outlines** (`slotcorners1`, decisions N-364 and N-371)
 
-Select a side of a sketch copy made with Offset, Sketch Mirror, Row or
-Ring and edit Corners. The original follows the copy, and editing the
-original moves the copies too. For example, lengthen a 40 mm side to
-60 mm in the second row. Both sides become 60 mm long and the spacing
-stays at 45 mm. On a rectangle with a 5 mm Sketch Fillet, the hidden
-corner moves with the sides and the radius stays at 5 mm.
+Edit Corners on the original or on a copy made with Offset, Sketch
+Mirror, Row or a two-instance Ring. The other outline follows. Move
+a 50 mm wide copy with a 5 mm outward Offset by 30 mm and the original
+moves 30 mm too, still 40 mm wide. Narrow the copy to 38 mm and the
+original becomes 28 mm wide. A 5 mm Sketch Fillet keeps its radius
+and its hidden corner follows the sides.
 
-The whole list of Corners has to fit. On a slot with a driving radius
-of 6 mm, typing corners 16 mm apart cannot widen it. The bar gives the
-unchanged corners and lists the radius. Undo restores a successful edit
-in one step, including the linked geometry.
+The whole list of Corners has to fit. At 8 mm wide the copy would leave
+no room for the original. The bar gives the unchanged Corners and names
+the Offset. Adding or removing a corner that would break the link also
+leaves the sketch unchanged. Undo restores a successful edit in one step.
 
 **Still open**
 
+- Some slanted copies need more than the six decimal places shown in
+  Corners. For example, a copy in a three-instance Ring can refuse the
+  very corners reached by placing a Length dimension on its side.
 - A size typed and not ended with Return is applied when Finish Sketch is
   pressed, and the bar then gives the sketch's summary without saying what
   became of the outline ("The centre moved to …"). The file holds the new

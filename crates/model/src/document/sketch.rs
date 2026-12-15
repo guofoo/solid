@@ -78,6 +78,7 @@ pub struct Sketch {
     pub(crate) projected_sources: BTreeMap<CurveId, Option<ItemId>>,
 }
 
+#[derive(Clone)]
 enum SketchEdit<'a> {
     Drag(PointId, P2),
     Dimension(ConstraintId),
@@ -810,12 +811,17 @@ impl Document {
         preference: Option<SketchEdit<'_>>,
         edit: impl FnOnce(&mut Sketch, &mut SketchIds) -> Result<T, String>,
     ) -> Result<(T, bool), String> {
-        self.edit_sketch_checked(id, preference, edit, |_, _| Ok(()))
+        let typed = match preference {
+            Some(SketchEdit::Dimension(key)) => Some(fields::Typed::Driver(key)),
+            _ => None,
+        };
+        self.edit_sketch_checked(id, typed, preference, edit, |_, _| Ok(()))
     }
 
     fn edit_sketch_checked<T>(
         &mut self,
         id: ItemId,
+        typed: Option<fields::Typed>,
         preference: Option<SketchEdit<'_>>,
         edit: impl FnOnce(&mut Sketch, &mut SketchIds) -> Result<T, String>,
         accept: impl FnOnce(&Sketch, &Sketch) -> Result<(), String>,
@@ -855,7 +861,10 @@ impl Document {
         }
         let dimension_edit = matches!(preference, Some(SketchEdit::Dimension(_)));
         let explicit = matches!(preference, Some(SketchEdit::Relations(_)));
-        let (profile, still) = sketch.solve(preference, first)?;
+        let (profile, still) = match typed {
+            Some(field) => sketch.solve_field(prior, field, preference, first)?,
+            None => sketch.solve(preference, first)?,
+        };
         // What the edit must pass, at the pose it is checked at.
         let checks = |sketch: &Sketch, profile: &Profile| -> Result<(), String> {
             if explicit {
@@ -884,6 +893,9 @@ impl Document {
         }
         // A typed value is a condition on the stored pose, including settling. Check
         // before touching the document, the undo stack or any of its allocators.
+        if let Some(field) = typed {
+            prior.check_followers(&sketch, field)?;
+        }
         accept(prior, &sketch)?;
         // Removed curves lose their source names in the same undo step.
         let removed: Vec<_> = sketch.part_curves.iter().enumerate().filter(|(_,r)|sketch.curve(r.0).is_none()).map(|(i,_)|i).collect();

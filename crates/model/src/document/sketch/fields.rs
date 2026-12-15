@@ -1,5 +1,7 @@
 //! Properties edits use the ordinary sketch transaction and its final, settled pose.
 use super::*;
+mod pose;
+pub(super) use pose::Typed;
 
 impl Document {
     /// A field supplies corners in order, even if a coordinate happens to be
@@ -9,7 +11,7 @@ impl Document {
         sketch: ItemId,
         id: OutlineId,
         outline: &Outline,
-        accept: impl FnOnce(&Outline) -> bool,
+        accept: impl Fn(&Outline) -> bool,
     ) -> Result<bool, String> {
         self.set_outline_checked(sketch, id, outline, true, accept)
     }
@@ -20,7 +22,7 @@ impl Document {
         id: OutlineId,
         outline: &Outline,
         ordered: bool,
-        accept: impl FnOnce(&Outline) -> bool,
+        accept: impl Fn(&Outline) -> bool,
     ) -> Result<bool, String> {
         if self.sketch(sketch).is_some_and(|s| {
             s.outlines.iter().find(|r| r.0 == id).is_some_and(|r| r.1.iter().any(|&c| s.is_part_curve(c)))
@@ -31,13 +33,12 @@ impl Document {
         outline.check_input_coordinates(old.as_ref())?;
         let s = self.sketch(sketch).ok_or("The selected item is not a sketch.")?;
         let size = old.as_ref().filter(|_| ordered).and_then(|old| s.size_field(id, old, outline));
+        let resizing = size.is_some();
         let seed;
         let (outline, preference) = if let Some((placed, curve, points)) = size {
             placed.check_input_coordinates(old.as_ref())?;
             seed = placed;
             (&seed, Some(SketchEdit::Size(curve, points)))
-        } else if ordered && matches!(outline, Outline::Path { .. }) {
-            (outline, Some(SketchEdit::Corners(id)))
         } else {
             let circle = s.outlines.iter().find(|(key, _)| *key == id).and_then(|(_, edges)| {
                 let [curve] = edges[..] else { return None };
@@ -45,28 +46,50 @@ impl Document {
             });
             (outline, circle.filter(|_| matches!(outline, Outline::Circle { .. })))
         };
-        self.edit_sketch_checked(
-            sketch,
-            preference,
-            |s, ids| s.set_outline(id, outline, ids, ordered),
-            |prior, candidate| {
-                if ordered {
-                    // Only Corners may change topology. Even there, do not
-                    // discard a dimension or snap with a removed side.
-                    if matches!(outline, Outline::Path { .. })
-                        && (candidate.constraints != prior.constraints || candidate.datums != prior.datums)
-                    {
-                        return Err("Changing those corners would remove or change a constraint.".into());
+        let try_edit = |doc: &mut Self, preference| {
+            doc.edit_sketch_checked(
+                sketch,
+                ordered.then_some(Typed::Outline(id)),
+                preference,
+                |s, ids| s.set_outline(id, outline, ids, ordered),
+                |prior, candidate| {
+                    if ordered {
+                        // Only Corners may change topology. Even there, do not
+                        // discard a dimension or snap with a removed side.
+                        if matches!(outline, Outline::Path { .. })
+                            && (candidate.constraints != prior.constraints
+                                || candidate.datums != prior.datums
+                                || !prior.keeps_recipe(candidate, id))
+                        {
+                            return Err("Changing those corners would remove or change a constraint.".into());
+                        }
+                        let actual = candidate.typed_outline(id).ok_or("The outline would be lost.")?;
+                        if !accept(&actual) {
+                            return Err("The sketch cannot take that shape.".into());
+                        }
                     }
-                    let actual = candidate.typed_outline(id).ok_or("The outline would be lost.")?;
-                    if !accept(&actual) {
-                        return Err("The sketch cannot take that shape.".into());
-                    }
-                }
-                Ok(())
-            },
-        )
-        .map(|(_, changed)| changed)
+                    Ok(())
+                },
+            )
+            .map(|(_, changed)| changed)
+        };
+
+        // Try the ordinary solve first. It can adjust rounded coordinates
+        // within field precision, including slanted sides and equal lengths.
+        let ordinary = try_edit(self, preference);
+        if ordinary.is_ok() || !ordered {
+            return ordinary;
+        }
+        let hold = match outline {
+            Outline::Path { .. } => true,
+            Outline::Rect { .. } => !resizing && self.sketch(sketch).unwrap().touches_offset(Typed::Outline(id)),
+            Outline::Circle { .. } => false,
+        };
+        if hold {
+            try_edit(self, Some(SketchEdit::Corners(id)))
+        } else {
+            ordinary
+        }
     }
 
     /// Use the same drag and anchors as the pointer, but require the typed
@@ -84,6 +107,7 @@ impl Document {
         let mut became_path = false;
         self.edit_sketch_checked(
             sketch,
+            Some(Typed::Point(point)),
             Some(SketchEdit::Drag(point, target)),
             |_, _| Ok(()),
             |prior, candidate| {
@@ -106,6 +130,25 @@ impl Document {
 }
 
 impl Sketch {
+    fn keeps_recipe(&self, next: &Self, id: OutlineId) -> bool {
+        if self.patterns != next.patterns {
+            return false;
+        }
+        let Some((_, edges)) = self.outlines.iter().find(|r| r.0 == id) else { return false };
+        if next.outlines.iter().any(|r| r.0 == id && &r.1 == edges) {
+            return true;
+        }
+        // Mirror stores point pairs, Offset uses parallel sides and
+        // distances or linked radii. No new side may escape those links.
+        let points: BTreeSet<_> = edges.iter().filter_map(|&e| self.curve(e)).flat_map(loops::curve_points).collect();
+        !self.touches_offset(Typed::Outline(id))
+            && !self.constraints.iter().any(|&(_, c)| match c {
+                Constraint::Symmetric(a, b, _) => points.contains(&a) != points.contains(&b),
+                Constraint::OffsetRadius(a, b, _) => edges.contains(&a) || edges.contains(&b),
+                _ => false,
+            })
+    }
+
     pub(super) fn solve_corners(&mut self, id: OutlineId, first: u64) -> Result<(Profile, Vec<PointId>), String> {
         // Read the loop after retyping. A linked loop or a fillet's original
         // corner must stay free. Shared centres only need one hold.
@@ -120,9 +163,8 @@ impl Sketch {
         let mut held: Vec<_> = vertices.iter().copied().collect();
         let n = held.len();
         held.extend(centers.difference(&vertices));
-        let solve = |s: &mut Sketch, points: &[PointId]| {
-            s.solve_with(false, |g| g.solve_edit_holding(first, points, None))
-        };
+        let solve =
+            |s: &mut Sketch, points: &[PointId]| s.solve_with(false, |g| g.solve_edit_holding(first, points, None));
         // A through-point rounded to field precision can reconstruct a
         // slightly different centre. Let the permanent relations recover it
         // with every vertex held. The full tuple still has to match.
