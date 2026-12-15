@@ -405,3 +405,17 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **Running (five):** the release check (since 12:30); review BE's third read of
   `loftnames1`, review BJ of `chainsay1` (Codex); `editwait1` round 2, review BG of
   `port2` (Opus).
+
+## State at 16:40 by the clock: `editwait1` round 2 in and with review BH's second read
+
+- `editwait1-round2-handback-opus.md`: head `1cad8f46`; a refused key keeps the draft
+  (28 cells, 14 fail with the rule out); a rolled-back sketch that follows the part is
+  closed and says to roll forward (a sixth state, 258 cells); the ninth door has its
+  cell; the app's whole crate on that head, none failed (11,692 s); 34 demos.
+- `review-bh-editwait1-second-read-message.md`: the same Codex reviewer on the new
+  trial merge `e5023207` in `.worktrees/tester` (it differs from the engineer's head
+  by a changelog section and notes, so the whole crate is not run again).
+- **Waiting for a place:** the port's other whole runs, `.worktrees/keep/port-check.sh 7cdb4aa5`.
+- **Running (five):** the release check (since 12:30, in the whole workspace's tests);
+  review BE's third read of `loftnames1`, review BJ of `chainsay1`, review BH's second
+  read of `editwait1` (Codex); review BG of `port2` (Opus).
