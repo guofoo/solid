@@ -753,10 +753,7 @@ impl Case {
     /// edges' check runs, run by the Undo, as review BH ran it.
     fn checked(self) -> (Cx, App, ItemId) {
         let (mut cx, mut app, id) = self.open();
-        app.s.worker = Some(crate::replies::display_worker());
-        app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
-        app.document_changed(&mut cx);
-        release_all(&mut app, &mut cx);
+        assert!(self.part() && app.s.worker.is_some(), "{self:?}: answered by the display worker");
         app.s.doc.sketch_add(id, Outline::Circle { center: [-60., -60.], radius: 3. }).unwrap();
         app.document_changed(&mut cx);
         release_all(&mut app, &mut cx);

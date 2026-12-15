@@ -52,7 +52,20 @@ impl Case {
             app.s.part_sketches.insert(id, part);
         }
         app.s.set_input_rows(vec![id]);
+        // A sketch that follows the part's edges shows its sizes once those edges are checked
+        // (editwait1, N-323 law 3): the display worker answers, before Edit Sketch and after it.
+        let checked = self.part();
+        if checked {
+            app.s.worker = Some(crate::replies::display_worker());
+            app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+            app.document_changed(&mut cx);
+            release_all(&mut app, &mut cx);
+        }
         assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+        if checked {
+            release_all(&mut app, &mut cx);
+            assert!(app.s.unchecked_editor().is_none(), "{self:?}: the edges are checked");
+        }
         let pick =
             if matches!(self.field, PointU | PointV) { Pick::Point(self.first()) } else { Pick::Curve(self.side()) };
         app.s.select_sketch(Some(pick), false);
