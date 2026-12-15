@@ -224,3 +224,75 @@ fn every_caller_of_commit_fields_stops_on_refused() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// N-366: one door, by the guard. Every place outside the tests that applies a field's exit (a
+/// call of `start_field_edit`, `enter_field`, `finish_displayed` or `hold_field_exits`) is in this
+/// table, by its file and function, as one of three: the door itself (`commit_fields`); reached
+/// only behind the door (the caller that asked it is named); or a route of its own, which asks the
+/// door's verdict (`refuse_field_in_hand`, `refuse_typed_exit`, `refuse_field_entry`) before its
+/// first such call. An applier not in the table, or an own route that does not ask first, fails
+/// here. The own routes' rows are `edit_gate::tests::doors` (Save, Save with a tool in hand, a
+/// dialog's answer, a feature's reply, a held exit).
+#[test]
+fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first() {
+    #[derive(PartialEq)]
+    enum Kind { Door, Behind, Own }
+    const APPLIES: [&str; 4] = ["start_field_edit(", "enter_field(", "finish_displayed(", "hold_field_exits("];
+    const ASKS: [&str; 3] = ["refuse_field_in_hand(", "refuse_typed_exit(", "refuse_field_entry("];
+    let table: [(&str, &str, Kind, &str); 7] = [
+        ("app/src/commands.rs", "commit_fields", Kind::Door, "the door: each typed exit asked at `refuse_field`; held exits at `hold_field_exits`"),
+        ("app/src/panel_text.rs", "start_field_edit", Kind::Behind, "its every caller is a row of this table, each asked before it"),
+        ("app/src/save_hand.rs", "enter_save_field", Kind::Behind, "`execute_command`'s Save asks `refuse_field_in_hand` before `save_in_hand`, its one caller"),
+        ("app/src/field_choices.rs", "choose_field_value", Kind::Behind, "`open_field_choice` asks `commit_fields` before the choices open; no field with choices is a sketch's"),
+        ("app/src/replies.rs", "commit_reply_field", Kind::Own, "Save (`write_document`), a file dialog's answer, a feature's reply (`ready_for_reply`)"),
+        ("app/src/deferred_input.rs", "apply_deferred_field", Kind::Own, "a held exit replayed: refused, its text goes back into the field"),
+        ("app/src/deferred_input.rs", "defer_action_batch", Kind::Own, "a batch held while input is held: refused whole, as `apply_action_batch` refuses it"),
+    ];
+    let mut found = Vec::new();
+    let mut wrong = Vec::new();
+    let mut holds = false;
+    for path in rust_files() {
+        let file = path.strip_prefix(root()).unwrap().to_string_lossy().replace('\\', "/");
+        let name = path.file_name().unwrap().to_string_lossy();
+        if file.contains("/tests/") || name == "tests.rs" || name.ends_with("_tests.rs") { continue; }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        if !APPLIES.iter().any(|a| code.contains(a)) { continue; }
+        let lines: Vec<&str> = code.lines().collect();
+        for (line, statement) in statements(&code) {
+            let Some(call) = APPLIES.iter().find(|a| statement.contains(**a)) else { continue };
+            if statement.contains(&format!("fn {call}")) { continue; }
+            let (start, within) = lines[..line].iter().enumerate().rev().find_map(|(at_line, l)| {
+                let at = l.find("fn ")?;
+                let before = &l[..at];
+                (before.trim().is_empty() || before.trim_end().ends_with(')') || before.trim().starts_with("pub")).then_some(())?;
+                Some((at_line, l[at + 3..].split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap().to_string()))
+            }).unwrap_or_default();
+            let Some((_, _, kind, _)) = table.iter().find(|(f, w, ..)| *f == file && *w == within) else {
+                wrong.push(format!("{file}:{line}: {within} applies a field's exit ({call}) and is not in the table"));
+                continue;
+            };
+            let before = lines[start..line - 1].join(" ");
+            if *kind == Kind::Own && !ASKS.iter().any(|a| before.contains(a)) {
+                wrong.push(format!("{file}:{line}: {within} is its own route and applies a field's exit ({call}) before it asks the door's verdict"));
+            }
+            if *kind == Kind::Door && *call != "hold_field_exits(" && !before.contains("refuse_field(") {
+                wrong.push(format!("{file}:{line}: the door applies an exit ({call}) before the gate"));
+            }
+            if *call == "hold_field_exits(" { holds = true; }
+            found.push((file.clone(), within));
+        }
+    }
+    // The door's held branch and the held routes go through `hold_field_exits`, which asks the
+    // gate for each typed exit before it holds one.
+    let deferred = code_alone(&std::fs::read_to_string(root().join("app/src/deferred_input.rs")).unwrap());
+    let body = deferred.split("fn hold_field_exits(").nth(1).and_then(|b| b.split("
+    }
+").next()).unwrap_or_default();
+    if holds && !(body.contains("refuse_typed_exit(") && body.find("refuse_typed_exit(") < body.find("hold_input(")) {
+        wrong.push("hold_field_exits holds an exit before it asks the gate".into());
+    }
+    for (file, within, ..) in table {
+        if !found.iter().any(|(f, w)| f == file && w == within) { wrong.push(format!("{file}: {within} is in the table and applies no field's exit")); }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

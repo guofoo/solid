@@ -47,8 +47,14 @@ impl App {
     // Commit a dirty field to its rendered owner. Some(false) means the field
     // still holds a draft or an equivalent spelling and must remain visible.
     pub(crate) fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
+        // N-366: the door's verdict first. Refused, the field keeps its text and the input that
+        // would take it (Save, a dialog's answer, a feature's reply) waits for it.
+        if self.refuse_field_in_hand(cx) {
+            return Some(false);
+        }
         if self.input_is_held() {
-            self.hold_field_exits(cx, None);
+            // Held (or refused at the hold), the field still has its exit to come.
+            let _waits = self.hold_field_exits(cx, None);
             return Some(false);
         }
         let id = self.s.props_item?;

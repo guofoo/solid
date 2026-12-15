@@ -286,6 +286,25 @@ impl App {
         true
     }
 
+    /// The door's verdict asked first (N-366) by a place that takes a field's text without
+    /// passing `commit_fields` (Save, a file dialog's answer, a feature's reply): a field's typed
+    /// text in hand while the gate is closed is refused (`refuse_field`), and that place stops.
+    /// True when refused.
+    pub(crate) fn refuse_field_in_hand(&mut self, cx: &mut Cx) -> bool {
+        let Some((key, field)) = self.field_in_hand(cx) else { return false };
+        self.refuse_field(cx, key, field)
+    }
+
+    /// The door's verdict for an exit taken out of its field (N-366): held for the queue, or
+    /// replayed from it. A typed exit refused while the gate is closed goes back into its field,
+    /// with the focus and the bar's sentence (`refuse_field`). True when refused.
+    pub(crate) fn refuse_typed_exit(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field, exit: &fields::FieldExit, shown: &str) -> bool {
+        let (fields::FieldExit::Return(text) | fields::FieldExit::Blur(text)) = exit else { return false };
+        if text == shown || self.s.edit_refusal(Input::Field(field)).is_none() { return false; }
+        self.ui.text_input(cx, &[key]).set_text(cx, text);
+        self.refuse_field(cx, key, field)
+    }
+
     /// The gate has opened (law 4): the drawing, Properties and the bar's selected words are
     /// made again from the solved pose, with no pick.
     pub(crate) fn edit_gate_opened(&mut self, cx: &mut Cx) {

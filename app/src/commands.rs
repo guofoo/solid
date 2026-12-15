@@ -51,7 +51,8 @@ impl App {
     /// A field of the panel lost the focus or took Return: applies what it holds.
     pub(crate) fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> FieldCommit {
         if self.input_is_held() {
-            return if self.hold_field_exits(cx, actions) { FieldCommit::Taken } else { FieldCommit::Nothing };
+            // Held for the queue, each typed exit asked at the gate first (N-366).
+            return self.hold_field_exits(cx, actions);
         }
         let Some(id) = self.s.props_item else {
             return FieldCommit::Nothing;
@@ -174,9 +175,7 @@ impl App {
                 return false;
             }
             // Save takes a field's typed text first: with the editor's gate closed, refused whole.
-            if let Some((key, field)) = self.field_in_hand(cx) {
-                if self.refuse_field(cx, key, field) { return false; }
-            }
+            if self.refuse_field_in_hand(cx) { return false; }
             self.s.begin_interaction(Interaction::Key);
             self.cancel_delete_question(cx);
             self.save_in_hand(cx);

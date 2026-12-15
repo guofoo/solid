@@ -17,6 +17,12 @@
 //! cannot say that the key focus takes text (`Cx::key_focus_takes_text` is false): after the
 //! answer Close and Quit take no field here, in the row and in its control alike; the hidden
 //! windows of the release build show the field taken.
+//!
+//! N-366: rows for the other places that apply a field's exit (`tests::sources::`'s appliers):
+//! Save and Save with a tool in hand, Save As's answer, a feature's reply (it waits for a focused
+//! draft and says nothing), and the field's Return while input is held. A held exit's replay
+//! (`apply_deferred_field`) is not a row: a test window cannot settle the focus that replays the
+//! queue, so the held row stops where the exit would enter it.
 use super::*;
 use super::entries::{in_hand, label_click, length_field, press, returned, type_into};
 use crate::tests::temp_place::TempPlace;
@@ -24,7 +30,7 @@ use crate::tests::temp_place::TempPlace;
 /// The part written at a path of its own (Save writes there), opened, the check of Sketch 3 run
 /// from Open with 14 typed in Length 1. `unsaved`: Length 1 made 16 after the answer first, then
 /// Undo and Redo, the check run by the Redo: the document has unsaved work.
-fn typed_at(place: &TempPlace, unsaved: bool) -> (Cx, App, LiveId) {
+fn typed_at(place: &TempPlace, unsaved: bool, door: Door) -> (Cx, App, LiveId) {
     let path = place.join("part.solid");
     std::fs::write(&path, LOSS).unwrap();
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
@@ -56,6 +62,13 @@ fn typed_at(place: &TempPlace, unsaved: bool) -> (Cx, App, LiveId) {
         assert_eq!(app.ui.text_input(&cx, &[key]).text(), "12");
         assert!(!app.s.is_modified(), "a clean document");
     }
+    if door == Door::SaveWithTool {
+        // A tool in hand with Length 1's Value shown, as a double click on its label with
+        // Dimension in hand leaves them (a tool's button drops the pick, so it is set here).
+        app.s.editor.as_mut().unwrap().drawing.choose(SketchTool::Dimension);
+        assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Dimension, "Dimension in hand");
+        key = length_field(&mut app, &mut cx);
+    }
     assert!(app.s.unchecked_editor().is_some(), "the check runs");
     type_into(&mut app, &mut cx, &[key], "14");
     (cx, app, key)
@@ -71,6 +84,17 @@ enum Door {
     Close,
     /// `allow_close`: Quit, by the platform's quit request.
     Quit,
+    /// Save, as its key and menu give it (`execute_command`'s Save, `save_in_hand`).
+    Save,
+    /// Save with Dimension in hand (`enter_save_field`).
+    SaveWithTool,
+    /// Save As's dialog answering with a path (`file_dialog_actions`, `commit_reply_field`).
+    Dialog,
+    /// A feature's reply arriving (`ready_for_reply`, `commit_reply_field`).
+    Reply,
+    /// The field's Return while input is held (`hold_action_batch`, `hold_field_exits`), then
+    /// the hold ends as Finish in Edges' answer ends it.
+    Held,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -105,6 +129,22 @@ fn enter(app: &mut App, cx: &mut Cx, door: Door, key: LiveId) -> bool {
         Door::Extrude => { app.command(cx, Command::Sketch(SketchCommand::Feature(crate::features::Feature::Extrude))); false }
         Door::Close => request_close(app, cx),
         Door::Quit => request_quit(app, cx),
+        Door::Save | Door::SaveWithTool => { app.command(cx, Command::Save); crate::tests::wait_for_file(cx, app); false }
+        Door::Dialog => {
+            app.s.asked = Some(Asked::Save);
+            let path = app.s.path.clone().unwrap();
+            app.handle_actions(cx, &[Box::new(FileDialogAction::SaveFileSelected { id: id!(dialog), path })]);
+            crate::tests::wait_for_file(cx, app);
+            false
+        }
+        Door::Reply => { app.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(crate::features::Feature::Extrude))); false }
+        Door::Held => {
+            app.hold_input_until_edit_answers();
+            returned(app, cx, &[key]);
+            app.service_waited_edit(cx);
+            app.replay_deferred_input(cx);
+            false
+        }
     }
 }
 
@@ -113,9 +153,9 @@ fn enter(app: &mut App, cx: &mut Cx, door: Door, key: LiveId) -> bool {
 fn seen(app: &App, cx: &Cx, key: LiveId, closes: bool, place: &TempPlace) -> String {
     let text = app.ui.text_input(cx, &[key]).text();
     let hand = app.s.editor.as_ref().map(|_| in_hand(app, cx)).unwrap_or_default();
-    format!("closes {closes} clean_close {} prompt {:?}/{} confirm {:?} text {text:?} hand {hand} doc {} disk {}",
+    format!("closes {closes} clean_close {} prompt {:?}/{} confirm {:?} held {} text {text:?} hand {hand} doc {} disk {}",
         app.clean_close, app.close_prompt.map(|p| p as u8), app.ui.view(cx, ids!(close_prompt)).visible(),
-        app.s.confirm_discard, app.s.doc.to_json().len(), std::fs::read(place.join("part.solid")).map_or(0, |b| b.len()))
+        app.s.confirm_discard, app.input_is_held(), app.s.doc.to_json().len(), std::fs::read(place.join("part.solid")).map_or(0, |b| b.len()))
 }
 
 /// After the answer: the input, and the prompt's answer if it asked.
@@ -143,28 +183,45 @@ fn a_typed_field_is_refused_at_every_door_that_takes_it() {
         (Door::Button, false, Then::Nothing), (Door::Extrude, false, Then::Nothing),
         (Door::Close, false, Then::Nothing), (Door::Close, true, Then::Cancel), (Door::Close, true, Then::Save),
         (Door::Quit, false, Then::Nothing), (Door::Quit, true, Then::Nothing),
+        // N-366: the other places that apply a field's exit (`tests::sources::`'s appliers).
+        (Door::Save, false, Then::Nothing), (Door::Save, true, Then::Nothing),
+        (Door::SaveWithTool, false, Then::Nothing), (Door::SaveWithTool, true, Then::Nothing),
+        (Door::Dialog, false, Then::Nothing), (Door::Dialog, true, Then::Nothing),
+        (Door::Reply, false, Then::Nothing), (Door::Held, false, Then::Nothing), (Door::Held, true, Then::Nothing),
     ];
     let mut faults = Vec::new();
     for (door, unsaved, then) in rows {
         let name = format!("{door:?} {} {then:?}", if unsaved { "unsaved" } else { "clean" });
+        eprintln!("edit gate field doors: row {name}");
         let place = TempPlace::new("field-doors");
-        let (mut cx, mut app, key) = typed_at(&place, unsaved);
-        let before = (app.s.doc.to_json(), std::fs::read(place.join("part.solid")).unwrap(), seen(&app, &cx, key, false, &place));
+        let (mut cx, mut app, key) = typed_at(&place, unsaved, door);
+        let before = (app.s.doc.to_json(), std::fs::read(place.join("part.solid")).unwrap(), seen(&app, &cx, key, false, &place), app.status_text());
         edit_gate::REFUSED_WITH.with(|r| r.borrow_mut().take());
         let closes = enter(&mut app, &mut cx, door, key);
         let mut wrong = Vec::new();
         if closes { wrong.push("the close went on".to_string()); }
-        if app.status_text() != CHECKING { wrong.push(format!("said {:?}", app.status_text())); }
+        // A feature's reply waits while a field holds a draft with the focus
+        // (`has_focused_property_draft`): it takes nothing, refuses nothing and says nothing.
+        let said = if door == Door::Reply { before.3.clone() } else { CHECKING.to_string() };
+        if app.status_text() != said { wrong.push(format!("said {:?}", app.status_text())); }
+        if !super::entries::focused(&app, &cx, key) { wrong.push(format!("the focus went to {}", super::entries::focus(&app, &cx))); }
         if app.ui.text_input(&cx, &[key]).text() != "14" { wrong.push(format!("the field shows {:?}", app.ui.text_input(&cx, &[key]).text())); }
         if app.s.doc.to_json() != before.0 { wrong.push("the document CHANGED".into()); }
         if std::fs::read(place.join("part.solid")).unwrap() != before.1 { wrong.push("the file on disk CHANGED".into()); }
         let now = seen(&app, &cx, key, closes, &place);
         if now != before.2 { wrong.push(format!("{now} for {}", before.2)); }
+        if app.input_is_held() {
+            // The exit went into the queue: its replay applies the field's text (a test window
+            // cannot settle the focus that replays it, and the answer waits behind the queue).
+            wrong.push("the field's exit was held for the queue while the gate is closed".into());
+            faults.push(format!("{name}: {}", wrong.join(", ")));
+            continue;
+        }
         release_all(&mut app, &mut cx);
         let (row, file, disk) = after_answer(&mut app, &mut cx, door, then, key, &place);
         app.s.gate = None;
         let control_place = TempPlace::new("field-doors-control");
-        let (mut cx, mut control, key) = typed_at(&control_place, unsaved);
+        let (mut cx, mut control, key) = typed_at(&control_place, unsaved, door);
         release_all(&mut control, &mut cx);
         let (theirs, their_file, their_disk) = after_answer(&mut control, &mut cx, door, then, key, &control_place);
         control.s.gate = None;

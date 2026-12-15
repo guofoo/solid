@@ -102,7 +102,10 @@ it does when you wait. This holds in these cases, on the reviewers' part:
   points).
 - A value typed in Properties, at every input that takes it. Length 1 typed 14 over 12 during
   the check stays in its field with the focus when you press Return, a relation's or a copy's
-  button, Save, or the window's Close or Quit; after the check Return gives 14 mm and
+  button, Save, the window's Close or Quit, or Return while the window still works through
+  earlier input, and when Save As's dialog answers (an earlier build let the dialog's answer
+  mark the 14 as taken, and after the check the field showed 12 again); a feature's result
+  arriving waits for the field. After the check Return gives 14 mm and
   4200 mm³, as waiting does. The window's Close during the check no longer opens the “Save
   changes” prompt or closes the window: on a clean document an earlier build closed it and the
   14 went with it, and with unsaved work its prompt took the focus and the 14 was written over
