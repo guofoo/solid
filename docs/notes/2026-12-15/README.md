@@ -85,3 +85,13 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   said and the app's whole crate.
 - **Running (five):** `slotcorners1` stage 2, review BH (Codex); `toolwrap1`, review BL
   of `barfit4`, `loftnames1` round 6 (Opus).
+
+## State at 06:38 by the clock: `slotcorners1`'s repair in (N-368), review BK started
+
+- `slotcorners1-stage2-handback-codex.md`, `slotcorners1-stage2-evidence/`: typed
+  Corners held for one solve while copies, seeds and a fillet's corner follow; the 17
+  reach; both whole crates green at `c17c9d3d`.
+- `review-bk-slotcorners1-message.md`: the `rectsize1` reviewer reads it, told how
+  values are read from the window (N-364).
+- **Running (five):** review BH of `editwait1` (Codex); `toolwrap1`, review BL of
+  `barfit4`, `loftnames1` round 6, review BK of `slotcorners1` (Opus).
