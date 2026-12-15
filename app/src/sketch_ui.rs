@@ -66,22 +66,25 @@ pub(super) fn loose_geometry(id: ItemId, sk: &solid_model::Sketch, matrix: M34, 
 }
 
 impl App {
-    pub(super) fn sync_sketch_tools(&mut self, cx: &mut Cx) {
-        self.sync_pattern_fields(cx);
-        let Some(e) = &self.s.editor else { self.sync_pick_command(cx); return; };
-        let arc = e.drawing.arc_armed();
-        let sizing_line = e.drawing.takes_line_size();
-        // The caption stays "Size" and keeps its room whatever the tool (N-370): what the field
-        // takes is said in its hint, which costs no width. A field that gives way to a pattern's
-        // own fields (`sync_pattern_fields`) points to them.
+    /// The caption stays "Size" and keeps its room whatever the tool (N-370): what the field
+    /// takes is said in its hint, which costs no width. A field that gives way to a pattern's own
+    /// fields (`sync_pattern_fields`, which calls this) points to them.
+    pub(crate) fn sync_size_hint(&mut self, cx: &mut Cx) {
+        let Some(e) = &self.s.editor else { return };
         let fillet = e.pick_session.as_ref().is_some_and(|s| s.command() == picking::PickCommand::Fillet);
         let input = self.ui.text_input(cx, ids!(sketch_size));
         let hint = if input.is_read_only() { "in the panel" }
             else if fillet { "radius: 3" }
-            else if sizing_line { "20 or 20 45deg" }
+            else if e.drawing.takes_line_size() { "20 or 20 45deg" }
             else if e.drawing.tool == SketchTool::Circle { "diameter: 12.5" }
             else { "40 20 or 12.5" };
         if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
+    }
+
+    pub(super) fn sync_sketch_tools(&mut self, cx: &mut Cx) {
+        self.sync_pattern_fields(cx);
+        let Some(e) = &self.s.editor else { self.sync_pick_command(cx); return; };
+        let arc = e.drawing.arc_armed();
         for (path, tool) in [
             (ids!(sketch_trim), SketchTool::Trim),
             (ids!(sketch_point), SketchTool::Point),

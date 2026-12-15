@@ -277,3 +277,21 @@ fn refreshing_an_edited_sketch_row_keeps_its_focused_count_and_updates_spacing()
     assert_eq!(app.s.doc.profile_of(sketch).unwrap().outlines.len(), 5);
     assert_eq!(count.text(), "5");
 }
+
+/// N-370: while a Sketch Row asks for its own fields the size field stays on the toolbar, takes
+/// no keys and points to the panel; at Cancel it takes keys again and its hint is the tool's.
+#[test]
+fn the_size_field_keeps_its_place_while_a_row_asks_for_its_fields_and_comes_back_at_cancel() {
+    let (mut cx, mut app, _) = panel();
+    let size = app.ui.text_input(&cx, ids!(sketch_size));
+    let hint = size.empty_text();
+    click(&mut app, &mut cx, ids!(sketch_row));
+    assert!(app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+    assert!(size.visible() && app.ui.widget(&cx, ids!(sketch_size_label)).visible());
+    assert!(size.is_read_only());
+    assert_eq!(size.empty_text(), "in the panel");
+    click(&mut app, &mut cx, ids!(copy_cancel));
+    assert!(!app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+    assert!(!size.is_read_only());
+    assert_eq!(size.empty_text(), hint);
+}

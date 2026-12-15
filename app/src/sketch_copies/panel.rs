@@ -44,6 +44,7 @@ impl App {
         let size = self.ui.text_input(cx, ids!(sketch_size));
         let show_size = pattern.is_none() || !size.text().trim().is_empty();
         if size.is_read_only() == show_size { size.set_is_read_only(cx, !show_size); }
+        self.sync_size_hint(cx);
         if let Some(e) = &mut self.s.editor {
             if e.shown_pattern != editing {
                 if e.shown_pattern.map(|(id, _)| id) != editing.map(|(id, _)| id) {
