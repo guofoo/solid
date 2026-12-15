@@ -1,0 +1,12 @@
+--- a/app/src/replies.rs
++++ b/app/src/replies.rs
+@@ -418,7 +418,8 @@
+                     if edit.answer.starts_with(&message) {
+                         let end = message.len();
+                         edit.answer.replace_range(end - features::BODY_HINT.len()..end, features::FACE_HINT);
+-                        self.show_edit_status(cx);
++                        let only = edit.answer[..end - features::BODY_HINT.len() + features::FACE_HINT.len()].to_owned();
++                        self.show_status_keeping(cx, &only, None);
+                     }
+                 }
+             }

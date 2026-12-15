@@ -1,0 +1,1233 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:119:1
+    |
+119 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:119:1
+    |
+119 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+warning: `solid` (bin "solid") generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.32s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 32 tests
+[bar-longest] 73 chars, 1 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 148 chars, 1 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Fillet 3 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 163 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 238 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Fillet 4 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 253 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 268 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4
+[bar-longest] 364 chars, 3 lines at 1320: Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4
+[bar-longest] 398 chars, 3 lines at 1320: Picked: Box 1 edge (front / top). Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+test finish::reach_table::all_three_failures_stay_on_the_bar_after_the_stack_chamfer ... ok
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+test finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route ... ok
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 4 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+test finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known ... ok
+test finish::reach_table::the_box_says_its_picks_alone_by_every_route ... ok
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (-2.000, 0.000, -5.000), where 3 of the selected edges meet (Fillet Corner Error: Vertex Computation Failure)
+test finish::reach_table::a_run_cut_by_a_notch_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::the_lug_says_its_run_by_every_route ... ok
+[bar-longest] 411 chars, 3 lines at 1320: Count 6. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+[bar-longest] 420 chars, 3 lines at 1320: Nothing selected. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+[bar-longest] 447 chars, 4 lines at 1320: Selected 2 objects: Linear Pattern 1, Box 1. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+[bar-longest] 498 chars, 4 lines at 1320: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+[bar-longest] 513 chars, 4 lines at 1320: Picked: Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+test finish::reach_table::the_plate_says_its_run_by_every_route ... ok
+[bar-longest] 568 chars, 4 lines at 1320: Count 6. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet
+[bar-longest] 583 chars, 4 lines at 1320: Count 6. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2
+[bar-longest] 592 chars, 4 lines at 1320: Nothing selected. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2
+[bar-longest] 619 chars, 5 lines at 1320: Selected 2 objects: Linear Pattern 1, Box 1. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2
+[bar-longest] 670 chars, 5 lines at 1320: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2
+[bar-longest] 685 chars, 5 lines at 1320: Picked: Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2
+
+thread 'solid-section' (212893423) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+[bar-longest] 740 chars, 5 lines at 1320: Count 6. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet
+[bar-longest] 755 chars, 6 lines at 1320: Count 6. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 3
+[bar-longest] 764 chars, 6 lines at 1320: Nothing selected. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 3
+[bar-longest] 791 chars, 6 lines at 1320: Selected 2 objects: Linear Pattern 1, Box 1. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 3
+[bar-longest] 842 chars, 6 lines at 1320: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 3
+[bar-longest] 857 chars, 6 lines at 1320: Picked: Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 3
+test finish::reach_table::the_slot_says_its_run_by_every_route ... ok
+
+thread 'solid-section' (212893787) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212893940) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212894139) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212894222) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212894531) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212894657) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212894793) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212895017) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212894939) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test finish::reach_table::the_link_says_its_run_by_every_route ... ok
+
+thread 'solid-section' (212895502) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212895569) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer ... ok
+
+thread 'solid-section' (212895728) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+[bar-longest] 889 chars, 6 lines at 1320: Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 3
+[bar-longest] 904 chars, 7 lines at 1320: Picked: Box 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Corner 1 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 2. Corner 2 on the long side of the lower mounting plate behind the support for the upper bearing failed. The triangle model could not verify the 60 mm fillet. Showing Box 3
+
+thread 'solid-section' (212896003) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896101) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896177) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896395) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896555) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896714) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896743) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896781) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896947) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896969) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212896851) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212897408) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212897508) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212897553) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212897618) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212897912) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898051) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898121) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898439) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898618) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898667) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898811) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898820) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212899004) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212899027) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212898952) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212899458) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212899519) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212899561) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212899696) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212899987) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900104) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900151) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900363) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900506) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900552) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900661) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900771) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900880) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900922) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212900855) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212901275) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212901278) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212901368) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212901428) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+closing: 1287 cells, 515 visits, 0 faults
+test refresh::tests::bar_answers::every_omission_leads_to_the_whole_notice ... ok
+test refresh::tests::bar_fit::a_panel_sentence_of_more_than_two_lines_is_shown_whole ... ok
+test refresh::tests::bar_fit::a_prompt_of_more_than_three_lines_keeps_its_beginning_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_receipt_of_more_than_three_lines_keeps_its_first_words_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_tree_caption_of_forty_letters_ends_with_an_ellipsis_on_its_one_line ... ok
+
+thread 'solid-section' (212901698) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_fit::every_kind_of_status_takes_at_most_three_lines_at_every_width ... ok
+test refresh::tests::bar_fit::readout::dragging_the_constrained_corner_keeps_the_canvas_in_place ... ok
+
+thread 'solid-section' (212901805) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212901930) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212902100) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212902238) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212902308) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212902307) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212902502) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+readout fit 132 cells, 0 failed
+test refresh::tests::bar_fit::readout::finish_and_face_answer_share_at_most_three_rows ... ok
+
+thread 'solid-section' (212902494) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212902635) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+first draw: 9 cells, 0 failed
+test refresh::tests::bar_fit::readout::first_draw_keeps_numbers_whole ... ok
+
+thread 'solid-section' (212902871) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+readout digits 9 cells, 0 failed
+test refresh::tests::bar_fit::readout::the_ellipsis_cannot_turn_fourteen_into_one ... ok
+test refresh::tests::bar_fit::the_637_characters_take_three_lines_at_900_wide ... ok
+test refresh::tests::bar_fit::the_bar_leaves_out_whole_rows_pieces_and_never_cuts_inside_one ... ok
+test refresh::tests::bar_fit::the_hint_takes_what_the_status_leaves_of_the_bars_line ... ok
+
+thread 'solid-section' (212903048) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212903113) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212903150) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212903181) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212903319) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_fit::the_linear_pattern_after_count_9_gives_its_notice_as_a_rows_piece_at_900 ... ok
+
+thread 'solid-section' (212903580) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212903715) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212903636) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212903954) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904017) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904014) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904128) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904083) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904187) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904305) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904436) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904494) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904525) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904663) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212904725) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_fit::the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails ... ok
+
+thread 'solid-section' (212904975) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905119) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905037) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905366) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_fit::the_reversed_brackets_sketch_4_gives_its_notice_as_a_rows_piece_at_900 ... ok
+test refresh::tests::bar_fit::the_status_keeps_grouped_numbers_whole ... ok
+
+thread 'solid-section' (212905418) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905445) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905518) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905573) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905484) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212905934) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906157) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906215) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906226) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906311) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906506) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906743) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906829) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212906984) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212907196) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212907337) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212907387) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212907487) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212907611) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212907593) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212907877) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212908389) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212908398) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212908511) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212908632) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212908826) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909150) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909332) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909245) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909666) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909736) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909807) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909908) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212909987) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+readout history 180 cells, 0 failed
+test refresh::tests::bar_history::finish_face_answers_and_interruptions_ignore_the_previous_companion ... ok
+
+thread 'solid-section' (212909912) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+bar Command failed 0
+bar Field failed 0
+bar Save failed 0
+bar Selected failed 0
+bar Hover failed 0
+bar Leave failed 0
+bar Worker failed 0
+bar cells 1575, failed 0
+test refresh::tests::bar_history::the_same_message_hint_and_width_give_the_same_bar ... ok
+
+thread 'solid-section' (212910087) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910293) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910357) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910361) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910418) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910533) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910682) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910826) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212910773) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911009) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911063) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911105) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911187) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911132) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911247) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911399) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911491) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911591) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911598) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911720) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212911790) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912030) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912131) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912085) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912322) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912383) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912434) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912544) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912568) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912480) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912733) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912871) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212912935) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913028) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913115) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913228) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913318) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913536) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913648) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913744) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212913919) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914030) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914122) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914168) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914120) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914314) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914513) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914560) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_answers::finish::middle has been running for over 60 seconds
+
+thread 'solid-section' (212914678) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914754) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212914830) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915001) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915106) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915185) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915382) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_answers::finish::narrow has been running for over 60 seconds
+
+thread 'solid-section' (212915496) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915560) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915643) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915642) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915740) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212915853) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916034) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916086) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916167) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916177) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916317) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916725) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916629) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212916712) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917066) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917162) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_answers::finish::wide has been running for over 60 seconds
+
+thread 'solid-section' (212917230) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917328) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917161) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917465) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917587) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917746) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917804) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917858) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212917953) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918030) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918327) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918437) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918389) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918665) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918702) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918764) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918836) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918831) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212918944) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919011) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919302) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919368) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919420) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919446) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919607) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919918) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212919912) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920047) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920332) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920333) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920539) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920552) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920668) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920615) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212920698) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921051) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921181) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921248) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921294) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921553) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921695) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921808) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212921999) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212922096) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212922182) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212922213) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212922434) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212922591) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212922776) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212922803) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212923185) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212923219) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212923404) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212923333) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212923623) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212923639) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212923910) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924016) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924168) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924144) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924234) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924426) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924421) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924603) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924694) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212924952) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212925064) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212925116) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212925409) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212925607) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212925694) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926053) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926159) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926318) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926362) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926408) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926502) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926696) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212926922) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212927088) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212927063) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212927455) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212927487) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212927748) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212927683) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212927990) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212928147) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212928146) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212928371) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212928552) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212928700) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212928613) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212928920) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212929131) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212929159) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212929228) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212929668) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212929845) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212929809) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212929837) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212930056) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212930325) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212930494) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212930581) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212930589) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212930923) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212930866) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212931124) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212931216) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212931331) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212931615) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212931588) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212931773) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212931857) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932055) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932221) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932398) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932485) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932598) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932794) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932859) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212932970) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933036) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933096) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933162) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933590) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933528) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933717) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933726) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212933960) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212934134) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212934434) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212934630) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212934822) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212934717) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212934921) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212935078) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212935148) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212935415) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212935454) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212935634) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212935844) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212935934) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212936109) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212936202) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212936335) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212936616) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212936746) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212936944) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212936947) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+finish: 1000 points, 240 cells, 0 failed
+test refresh::tests::bar_answers::finish::middle ... ok
+
+thread 'solid-section' (212937056) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212937141) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212937303) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212937545) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212937760) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212938186) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+finish: 760 points, 240 cells, 0 failed
+test refresh::tests::bar_answers::finish::narrow ... ok
+
+thread 'solid-section' (212938628) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212939190) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212939347) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212939826) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (212940880) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+finish: 1320 points, 240 cells, 0 failed
+test refresh::tests::bar_answers::finish::wide ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 188.01s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

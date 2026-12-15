@@ -1,0 +1,29 @@
+1797326918 build cargo build --release --offline -p solid -p solid-remote-client
+1797326934 app cargo test --release --offline -p solid --no-fail-fast
+1797326947 fresh python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/words.py grid gridMirror gridLinear gridGrid mirror
+1797326963 replay python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/switch.py grid gridMirror gridLinear gridGrid
+1797327009 holes python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/holes.py close2 close3 pair away many
+1797327074 edits python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/explore.py delete circle nested rename mixed three tall line tagCap tagFinish oldCap readTag readFinish oldChamfer oldOff
+1797327136 deletion python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/deletes.py alone both gonealone goneboth
+1797327189 distinguish python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/distinguish.py simple-pick inner-pick outer-pick trial-pick tag-pick
+1797327278 extra python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/extra.py c202 old-check edge-check rename-open nested-open mixed-open points-check tagMany-check few-check fewtag-check
+1797327380 rims python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/rims.py rims tag-rims
+1797327402 rimcheck python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/repeat.py read-rims tag-again
+1797327436 tagcontrol python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/control.py tag-control trial-control
+1797337392 gridwords cargo test --release --offline -p solid-model --test gridwords -- --nocapture
+1797337903 loftcopies cargo test --release --offline -p solid-model --test loftcopies -- --nocapture
+1797337977 loftsides cargo test --release --offline -p solid-model --test loftsides -- --nocapture
+1797337983 loftnames cargo test --release --offline -p solid-model --test loftnames -- --nocapture
+1797337985 refsay cargo test --release --offline -p solid-model --test refsay -- --nocapture
+1797338019 refgone cargo test --release --offline -p solid-model --test refgone -- --nocapture
+1797338374 finish_ties cargo test --release --offline -p solid-model --test finish_ties -- --nocapture
+1797338379 engine cargo test --release --offline -p solid-engine --no-fail-fast
+1797338718 guards cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+1797338846 volumes tools/gate/volumes.sh
+1797339081 demos tools/gate/demos.sh
+1797340143 private bash /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/private.sh
+1797340144 cut cargo test --release --offline -p solid-model --test gridwords -- --nocapture
+1797340799 rimtest cargo test --release --offline -p solid-model --test rim_words -- --nocapture
+1797340806 parentbuild cargo build --release --offline -p solid -p solid-remote-client
+1797340968 parentcontrol python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/control.py parent-control
+1797340975 parenttests cargo test --release --offline -p solid -- --exact patterns::tests::a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch patterns::tests::a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_keeps_the_last_good_body patterns::tests::all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes patterns::tests::each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_placement patterns::tests::each_feature_can_be_suppressed_enabled_and_removed_with_the_same_history_as_finishing patterns::tests::every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals patterns::tests::mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so patterns::tests::patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_paths patterns::tests::the_demo_cuts_four_then_five_holes_and_six_bolt_holes_and_mirrors_half_an_l patterns::tests::the_linear_gap_uses_the_rounded_up_world_width_of_a_rotated_body

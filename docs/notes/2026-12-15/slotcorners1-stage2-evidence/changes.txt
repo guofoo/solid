@@ -1,0 +1,7 @@
+ CHANGELOG.md                               |  20 +-
+ app/src/fields/tests/size.rs               |   3 +-
+ app/src/fields/tests/size/documents.rs     |  10 +-
+ app/src/fields/tests/size/tools.rs         | 523 +++++++++++++++++++++++++++++
+ crates/model/src/document/sketch.rs        |   2 +
+ crates/model/src/document/sketch/fields.rs |  33 ++
+ 6 files changed, 582 insertions(+), 9 deletions(-)

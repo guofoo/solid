@@ -1,0 +1,21 @@
+matched assertions 10
+patterns::tests::a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: DeferredRep vs false, one_copy: false, grid: false, linear: false }, solid: DeferredRe
+patterns::tests::a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_keeps_the_last_good_body app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Pattern { s vs false, one_copy: false, grid: false, linear: false }, solid: Pattern { 
+patterns::tests::all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: DeferredRep vs false, one_copy: false, grid: false, linear: false }, solid: DeferredRe
+patterns::tests::each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_placement app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Pattern { s vs false, one_copy: false, grid: false, linear: false }, solid: Pattern { 
+patterns::tests::each_feature_can_be_suppressed_enabled_and_removed_with_the_same_history_as_finishing app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Pattern { s vs false, one_copy: false, grid: false, linear: false }, solid: Pattern { 
+patterns::tests::every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Pattern { s vs false, one_copy: false, grid: false, linear: false }, solid: Pattern { 
+patterns::tests::mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Tagged { ta vs false, one_copy: false, grid: false, linear: false }, solid: Tagged { t
+patterns::tests::patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_paths app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Pattern { s vs false, one_copy: false, grid: false, linear: false }, solid: Pattern { 
+patterns::tests::the_demo_cuts_four_then_five_holes_and_six_bolt_holes_and_mirrors_half_an_l app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Pattern { s vs false, one_copy: false, grid: false, linear: false }, solid: Pattern { 
+patterns::tests::the_linear_gap_uses_the_rounded_up_world_width_of_a_rotated_body app/src/patterns/tests.rs:36:17 assertion `left == right` failed only linear? True
+   false, one_copy: false, grid: false, linear: true }, solid: Pattern { s vs false, one_copy: false, grid: false, linear: false }, solid: Pattern { 

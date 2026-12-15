@@ -1,0 +1,71 @@
+diff --git a/crates/model/src/document/sketch.rs b/crates/model/src/document/sketch.rs
+index aa0d11b0..43657d49 100644
+--- a/crates/model/src/document/sketch.rs
++++ b/crates/model/src/document/sketch.rs
+@@ -84,6 +84,7 @@ enum SketchEdit<'a> {
+     Relations(&'a [Constraint]),
+     NewGeometry,
+     HoldTrimmedPose,
++    Corners(OutlineId),
+     RetypeCircle(CurveId,PointId),
+     Size(CurveId, Vec<PointId>),
+ }
+@@ -242,6 +243,7 @@ impl Sketch {
+                 }
+                 return self.solve_with(false, |g|g.solve_edit(None,first[2])).map(|p| (p, vec![]));
+             }
++            Some(SketchEdit::Corners(id)) => return self.solve_corners(id, first[2]),
+             Some(SketchEdit::HoldTrimmedPose) => {
+                 let held: Vec<_> = self.points.iter().map(|&(id, _)| id).collect();
+                 return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, None)).map(|p| (p, held));
+diff --git a/crates/model/src/document/sketch/fields.rs b/crates/model/src/document/sketch/fields.rs
+index e3a30f5b..ed29b8f4 100644
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -36,6 +36,8 @@ impl Document {
+             placed.check_input_coordinates(old.as_ref())?;
+             seed = placed;
+             (&seed, Some(SketchEdit::Size(curve, points)))
++        } else if ordered && matches!(outline, Outline::Path { .. }) {
++            (outline, Some(SketchEdit::Corners(id)))
+         } else {
+             let circle = s.outlines.iter().find(|(key, _)| *key == id).and_then(|(_, edges)| {
+                 let [curve] = edges[..] else { return None };
+@@ -104,6 +106,37 @@ impl Document {
+ }
+ 
+ impl Sketch {
++    pub(super) fn solve_corners(&mut self, id: OutlineId, first: u64) -> Result<(Profile, Vec<PointId>), String> {
++        // Read the loop after retyping. A linked loop or a fillet's original
++        // corner must stay free. Shared centres only need one hold.
++        let (_, edges) = self.outlines.iter().find(|(key, _)| *key == id).ok_or("Missing outline.")?;
++        let mut vertices = BTreeSet::new();
++        let mut centers = BTreeSet::new();
++        for &edge in edges {
++            let curve = self.curve(edge).ok_or("Missing side.")?;
++            vertices.insert(curve.ends().ok_or("Expected a line or arc.")?.0);
++            centers.extend(curve.center());
++        }
++        let mut held: Vec<_> = vertices.iter().copied().collect();
++        let n = held.len();
++        held.extend(centers.difference(&vertices));
++        let solve = |s: &mut Sketch, points: &[PointId]| {
++            s.solve_with(false, |g| g.solve_edit_holding(first, points, None))
++        };
++        // A through-point rounded to field precision can reconstruct a
++        // slightly different centre. Let the permanent relations recover it
++        // with every vertex held. The full tuple still has to match.
++        if held.len() != n {
++            let mut trial = self.clone();
++            if let Ok(profile) = solve(&mut trial, &held) {
++                *self = trial;
++                return Ok((profile, held));
++            }
++        }
++        let profile = solve(self, &held[..n])?;
++        Ok((profile, held))
++    }
++
+     /// The temporary hold takes its measure from the seeded line or circle.
+     /// A fixed corner cannot be reseeded. Place the entire rectangle from
+     /// that corner, even when its H/V relations have been removed. All other

@@ -1,0 +1,11 @@
+--- a/app/src/finish.rs
++++ b/app/src/finish.rs
+@@ -437,7 +437,7 @@
+             solid_model::FinishAnswer::Waiting | solid_model::FinishAnswer::Ran(_) => return None,
+         };
+         let picks = if edges.points.len() == 1 { "pick" } else { "picks" };
+-        Some((id, revision, format!("Created {}. The run round the edges tangent to the {picks} is not known {why}", edges.name)))
++        Some((id, revision, format!("Created {0}. How far {0} runs on round the edges tangent to the {picks} is not known {why}", edges.name)))
+     }
+ 
+     pub(super) fn repick_job(&mut self) -> Result<Job,String> {

@@ -133,7 +133,7 @@ pub struct App {
     /// The whole message and its pieces. Writing it invalidates the last width and hint.
     #[rust] status_said: (String, Option<refresh::StatusPieces>),
     /// Finish's whole readout survives a shorter display and a face query's answer.
-    #[rust] sketch_readout: Option<String>,
+    #[rust] sketch_readout: Option<(u64, ItemId, String)>,
     #[rust] status_fitted: Option<(f64, Option<String>)>,
     #[rust] closing: Closing,
     #[rust] close_prompt: Option<close_prompt::ClosePrompt>,
@@ -254,6 +254,16 @@ impl AppMain for App {
 
 impl App {
     fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
+        // A release can belong to the click that just finished the sketch.
+        // A new press, including one that writes no status, ends its answer.
+        if self.sketch_readout.is_some() || self.pending_sketch_hint.is_some() {
+            let pressed = match event {
+                Event::MouseUp(_) => false,
+                Event::TouchUpdate(t) => t.touches.iter().any(|p| matches!(p.state, TouchState::Start)),
+                _ => self.input_interaction(cx, event).is_some(),
+            };
+            if pressed { self.end_sketch_answer(cx); }
+        }
         self.working_timer(cx, event);
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
         // The window is told of Alt going down and up: the drawing's cue follows it (N-144).

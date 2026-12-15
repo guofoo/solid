@@ -1,0 +1,10 @@
+--- a/app/src/state.rs
++++ b/app/src/state.rs
+@@ -477,7 +477,6 @@
+         if let Some(pick) = self.feature_pick {
+             if message.is_empty() { return pick.tool.next_pick_words(self); }
+             let prompt = pick.tool.next_pick(self);
+-            if let Some(row) = self.receipt_row.borrow_mut().as_mut() { row.prompt = Some(prompt); }
+             format!("{}. {prompt}", message.trim_end_matches('.'))
+         } else {
+             message

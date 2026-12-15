@@ -1,0 +1,18 @@
+triangle
+   Equal added. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+   Equal added. Sketch 1 has 1 degree of freedom left. Point 2 can still move
+  field 0,0; 40,0; 20,34.641016 | constraints ['horizontal', 'fix', 'coincident', 'equal', 'equal']
+  scaled: typed '0,0; 60,0; 30,51.961524'
+     before '0,0; 40,0; 20,34.641016'
+     after  '0,0; 40,0; 20,34.641016'
+     bar    'Corners stay at 0,0; 40,0; 20,34.641016. Related constraints: Coincident: Point 1, Origin, Equal: Line 1, Line 2, Equal: Line 2, Line 3. The edit requires other points to move.'
+   constraints kept True | points {1: (0.0, 0.0), 2: (40.0, 0.0), 3: (20.0, 34.6410162), 4: (0.0, 0.0)}
+triangle_before
+   Equal added. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+   Equal added. Sketch 1 has 1 degree of freedom left. Point 2 can still move
+  field 0,0; 40,0; 20,34.641016 | constraints ['horizontal', 'fix', 'coincident', 'equal', 'equal']
+  scaled: typed '0,0; 60,0; 30,51.961524'
+     before '0,0; 40,0; 20,34.641016'
+     after  '0,0; 60,0; 30,51.961524'
+     bar    'Updated outline'
+   constraints kept True | points {1: (0.0, 0.0), 2: (59.9999999, 0.0), 3: (30.0, 51.9615241), 4: (0.0, 0.0)}
