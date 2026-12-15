@@ -135,6 +135,12 @@ pub(super) struct PendingModifier {
     /// The names of the picks on the exact body shown when the command was pressed: what the
     /// row keeps when the command's own check is given up for time (N-088).
     names: Vec<Option<solid_engine::PickName>>,
+    /// How far a new Fillet or Chamfer runs, read on the body it is made on as it was drawn
+    /// when the command was given: its receipt says it (N-339, law 2).
+    reach: Option<solid_model::FinishReach>,
+    /// A Fillet's or a Chamfer's input as drawn when the command was given, with its recipe:
+    /// kept for the row once it is made (`State::finish_inputs`).
+    input: Option<(solid_engine::Solid, Arc<Mesh>)>,
 }
 
 impl PendingModifier {
@@ -374,6 +380,63 @@ impl State {
         self.finish_job(tool, false, Some(size))
     }
 
+    /// `body` as it is drawn now, current and exact, with the recipe of `row`, the row it draws:
+    /// the body a finish picked on it is made on.
+    fn drawn_input(&self, body: ItemId, row: ItemId) -> Option<(solid_engine::Solid, Arc<Mesh>)> {
+        let mesh = self.bodies.get(&body).filter(|b| b.current && b.mesh.exact)?.mesh.clone();
+        Some((self.displayed_solid(row, true)?, mesh))
+    }
+
+    fn keep_finish_input(&mut self, id: ItemId, input: Option<(solid_engine::Solid, Arc<Mesh>)>) {
+        match input {
+            Some(input) => { self.finish_inputs.insert(id, input); }
+            None => { self.finish_inputs.remove(&id); }
+        }
+    }
+
+    /// The body Fillet or Chamfer `id` is made on (`input`), where the window holds it as it is
+    /// now: the part's history (a part that failed), or the body the finish was made on, kept
+    /// when it was made or given new edges, while that body's recipe is unchanged (N-339). None
+    /// otherwise: then no figure read on it is said.
+    pub(crate) fn finish_input_mesh(&self, id: ItemId, input: ItemId) -> Option<Arc<Mesh>> {
+        if let Some(mesh) = self.history.row(input).and_then(|row| row.mesh.clone()) { return Some(mesh); }
+        let (recipe, mesh) = self.finish_inputs.get(&id)?;
+        (self.displayed_solid(input, true).as_ref() == Some(recipe)).then(|| mesh.clone())
+    }
+
+    /// What the window holds of Fillet or Chamfer `id`'s build (N-340): failed; the build's
+    /// count of its run; a body that is approximate, as its measure finally says; or no answer
+    /// yet (the body still building, or checking for its exact form).
+    pub(crate) fn finish_answer(&self, id: ItemId) -> solid_model::FinishAnswer {
+        use solid_model::FinishAnswer;
+        if self.failures.contains_key(&id) { return FinishAnswer::Failed; }
+        if let Some(run) = self.finish_run(id) { return FinishAnswer::Ran(run); }
+        let Some(item) = self.doc.item(id) else { return FinishAnswer::Waiting };
+        // The row's own body, or the part's that holds it, whose measure is final.
+        let shown = if self.bodies.contains_key(&id) || self.nested_measures.contains_key(&id) { item }
+            else { super::combine::root_of(&self.doc, id).unwrap_or(item) };
+        match self.measure_readout(shown).state {
+            super::combine::MeasureState::About(_) => FinishAnswer::Approximate,
+            _ => FinishAnswer::Waiting,
+        }
+    }
+
+    /// The receipt of a finish made at once said how far it runs on: once the build has
+    /// answered with a body that is approximate, or the finish failed, the receipt is said
+    /// again without the run, and with why it is not known (N-340). Kept until the answer.
+    pub(crate) fn unsaid_run(&mut self) -> Option<(u64, String)> {
+        let (id, revision) = self.said_run?;
+        let edges = self.doc.finish_edges(id).filter(|_| self.doc.revision() == revision);
+        let Some(edges) = edges else { self.said_run = None; return None };
+        let answer = self.finish_answer(id);
+        if answer == solid_model::FinishAnswer::Waiting { return None; }
+        self.said_run = None;
+        if matches!(answer, solid_model::FinishAnswer::Ran(_)) { return None; }
+        let line = edges.stored_words(None, answer);
+        let why = line.split_once(". How far ").map(|(_, why)| format!("How far {why}"))?;
+        Some((revision, format!("Created {}. {why}", edges.name)))
+    }
+
     pub(super) fn repick_job(&mut self) -> Result<Job,String> {
         use solid_model::Kind;
         let [body] = self.inputs().rows()[..] else { return Err("Select a failed or suppressed finishing feature".into()) };
@@ -410,9 +473,12 @@ impl State {
         tag.set_edge_hits(points.iter().copied());
         tag.picks.clone_from(&names);
         let solid = feature.tagged(tag);
+        let input = self.edge_edit.as_ref().filter(|e| e.id == id).and_then(|e| e.lit_on.clone())
+            .zip(self.doc.inputs_of(id).first().and_then(|input| self.displayed_solid(input.id, true)))
+            .filter(|(mesh, _)| mesh.exact).map(|(mesh, recipe)| (recipe, mesh));
         self.modifier_request += 1;
         self.pending_modifier = Some(PendingModifier {
-            revision: self.doc.revision(), body: id, pick_intent: self.pick_intent, repair: true, modifier, size: None, names,
+            revision: self.doc.revision(), body: id, pick_intent: self.pick_intent, repair: true, modifier, size: None, names, reach: None, input,
         });
         Ok(Job { revision: self.modifier_request, bodies: vec![(id, solid)] })
     }
@@ -502,6 +568,12 @@ impl State {
             tag.picks = self.inputs().parts().iter().map(|p| mesh.pick_name(p.mesh_hit())).collect();
         }
         let names = tag.picks.clone();
+        let edged = matches!(tool, Finish::Fillet | Finish::Chamfer);
+        let reach = (!repair && edged).then(|| self.reach_of_picks(picked)).flatten();
+        // The row the finish is made on: the picked body, or, for Use Pick on the feature drawn
+        // as the body it passes on, the feature's input.
+        let made_on = if repair && picked == body { self.doc.inputs_of(body).first().map(|i| i.id) } else { Some(picked) };
+        let input = made_on.filter(|_| edged).and_then(|row| self.drawn_input(picked, row));
         let solid = feature.tagged(tag);
         self.modifier_request += 1;
         self.pending_modifier = Some(PendingModifier {
@@ -512,6 +584,8 @@ impl State {
             modifier,
             size,
             names,
+            reach,
+            input,
         });
         Ok(Job { revision: self.modifier_request, bodies: vec![(body, solid)] })
     }
@@ -538,6 +612,7 @@ impl State {
                 Err(err) => (pending.names, Some(err.message)),
             };
             let applied = self.doc.apply_repick(body, &pending.modifier.pick(), names);
+            if applied { self.keep_finish_input(body, pending.input); }
             // Every answer ends the edit, a refusal too: left submitted, Edges would wait for an
             // answer that has come (the architect's ruling (b) on N-176's F4).
             self.edge_edit = None;
@@ -568,6 +643,7 @@ impl State {
                 notice.push_str(if kept { " Kept the hole centre on the new face." } else { " Placed the hole centre at your click." });
             }
             if !self.doc.apply_repick(body, &pick, picks) { return Some("The feature could not use that pick".into()); }
+            self.keep_finish_input(body, pending.input);
             self.set_tool_parts(Vec::new());
             self.repair_view = None;
             if self.doc.parent_of(body).is_some() {
@@ -592,6 +668,7 @@ impl State {
         if let Some(id) = id { self.doc.set_pick_names(id, names); }
         self.doc.end_group();
         let Some(id) = id else { return Some("The feature could not be inserted here".into()) };
+        self.keep_finish_input(id, pending.input);
         // Wrapping the picked body changes its parent, but its local face geometry is identical.
         if let Some(mesh) = mesh.as_ref().filter(|_| hole && self.root_builds.finalized.contains(&body)) {
             if let Some(source) = self.bodies.get(&body).filter(|b| b.current) {
@@ -601,11 +678,20 @@ impl State {
         }
         self.select_finished_feature(id);
         let name = self.doc.item(id)?.name.clone();
+        // One receipt whichever way the feature was made: where it runs on round the edges
+        // tangent to its picks, it says how far (N-339, law 2).
+        let created = match pending.reach.filter(solid_model::FinishReach::runs_on) {
+            Some(reach) => {
+                self.said_run = Some((id, self.doc.revision()));
+                format!("Created {name}. {}", reach.words(&name, reach.picked))
+            }
+            None => format!("Created {name}"),
+        };
         let Some(mesh) = mesh else {
-            return Some(format!("Created {name}. Its exact body is still being built"));
+            return Some(format!("{created}. Its exact body is still being built"));
         };
         self.accept_body(id, Ok(mesh));
-        Some(format!("Created {name}"))
+        Some(created)
     }
 
     pub(super) fn sketch_face_query(&self, id: ItemId, sketch: &solid_model::Sketch) -> Option<SketchFaceQuery> {
@@ -672,6 +758,8 @@ impl From<solid_engine::Built> for FinishReply {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod reach_table;
 
 mod face_sketch;
 pub(super) use face_sketch::PendingFaceSketch;
