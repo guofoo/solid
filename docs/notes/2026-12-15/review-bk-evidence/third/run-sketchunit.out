@@ -1,0 +1,12 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.99s
+     Running unittests src/lib.rs (target/release/build/solid-model/91002dedc662bc0e/out/solid_model-91002dedc662bc0e)
+
+running 4 tests
+test document::sketch::inspection::tests::every_solver_input_invalidates_the_report_and_readers_keep_their_snapshot ... ok
+test document::sketch::datums::tests::removing_the_last_datum_relation_restores_the_older_file_version_in_one_edit ... ok
+test document::sketch::datums::tests::fixed_datums_centre_a_rectangle_and_round_trip_without_joining_its_outline ... ok
+test document::sketch::fillet::rounding_many_rectangles_solves_the_completed_sketch_once ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.65s
+

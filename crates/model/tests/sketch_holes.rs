@@ -375,7 +375,9 @@ fn neighbours_at_the_edge_of_the_face() {
     let mut p = plate_with_sketch();
     p.doc.sketch_add_point(p.sketch, [W / 2. + 0.5, 0.], &[]).unwrap();
     let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 8., None).unwrap();
-    assert_eq!(p.error(hole), "Hole 1: Point 1 of Sketch 1 is not over the part: its axis misses it.");
+    // The point is called by the name Edit Sketch gives it, its id (N-367): the four lines
+    // taken from the face's edges hold points 1 to 8, so the one point added is Point 9.
+    assert_eq!(p.error(hole), "Hole 1: Point 9 of Sketch 1 is not over the part: its axis misses it.");
     let history = p.doc.build_history(hole, &mut MeshEngine::new(), &|| false).unwrap();
     assert!(close(history.rows[&hole].mesh.as_ref().unwrap().volume, W * H * D), "no hole is made when its one point is off");
 

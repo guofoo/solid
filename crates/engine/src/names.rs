@@ -46,14 +46,16 @@ impl SurfaceName {
             || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
     }
 
-    /// Which copy of which repeat this surface lies in, as (repeat item, copy number), the
-    /// original counting as copy 1 and left out. Nested repeats come innermost first.
-    pub fn copies(&self) -> Vec<(u64, u32)> {
+    /// Which instance of which repeat this surface lies in, as (repeat item, slot) the way the
+    /// name keeps them: a pattern's copy's slot (`Repeat::slot`), a Mirror's 1, a Hole's point
+    /// id. A slot of 0 (a pattern's original) is left out. Nested repeats come innermost first.
+    /// Only [`crate::pick_words`] makes words from them (N-367).
+    pub fn slots(&self) -> Vec<(u64, u32)> {
         let mut out = Vec::new();
         let mut todo = vec![self];
         while let Some(face) = todo.pop() {
             if let Some(slot) = face.role.strip_prefix("instance ").and_then(|n| n.parse::<u32>().ok()) {
-                if slot > 0 && !out.contains(&(face.item, slot + 1)) { out.push((face.item, slot + 1)); }
+                if slot > 0 && !out.contains(&(face.item, slot)) { out.push((face.item, slot)); }
             }
             todo.extend(face.parents.iter().rev());
         }
@@ -61,10 +63,10 @@ impl SurfaceName {
         out
     }
 
-    /// `owner` followed by the copy it is in: "Hole 1, copy 3 of Circular Pattern 1", or of a
-    /// Mirror, "Hole 1, the copy of Mirror 1" (N-294).
-    pub fn copy_label<S: Into<crate::pick_words::RepeatName>>(&self, owner: &str, name: impl FnMut(u64) -> Option<S>) -> String {
-        crate::pick_words::copy_label(owner, self.copies(), name)
+    /// `owner` followed by the instances it lies in: "Hole 1, copy 3 of Circular Pattern 1",
+    /// "Hole 1 at Point 4, the copy of Mirror 1" (N-367).
+    pub fn copy_label(&self, owner: &str, name: impl FnMut(u64) -> Option<crate::pick_words::RepeatName>) -> String {
+        crate::pick_words::copy_label(self.item, owner, self.slots(), name)
     }
 
     /// Which authored cap points along the positive axis of its generating shape.
@@ -184,8 +186,10 @@ pub struct NodeTag {
     copy_axes: Vec<[[u64; 3]; 3]>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
     pub(crate) repeat_tool: bool,
-    /// The row makes one copy (a Mirror): its copy is "the copy of Mirror 1" (N-294).
-    pub one_copy: bool,
+    /// What kind of repeat the row is (N-367), from the document's one maker
+    /// (`solid_model::Kind::repeat_kind`); a tag the document did not make is
+    /// [`RepeatKind::Uncounted`](crate::RepeatKind::Uncounted), said without a number.
+    pub repeat: crate::RepeatKind,
 }
 
 impl NodeTag {
@@ -266,7 +270,7 @@ impl NodeTag {
             copy_axes: vec![],
             hole_instances: vec![],
             repeat_tool: false,
-            one_copy: false,
+            repeat: crate::RepeatKind::Uncounted,
         }
     }
 }

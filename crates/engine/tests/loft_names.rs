@@ -110,8 +110,10 @@ fn a_loft_section_moving_below_its_partner_carries_its_bore() {
     assert!(hit.point[1] < -9.99 && hit.normal[1] < -0.999999);
 }
 
+/// The caps by their sections; since `loftnames1` (N-315) the four sides by the line of the
+/// first section an edge of each lies on, each line once.
 #[test]
-fn loft_caps_have_section_names_on_each_plane_and_the_sides_remain_point_picks() {
+fn loft_caps_have_section_names_on_each_plane_and_the_sides_their_first_sections_lines() {
     for plane in [Plane::Xz, Plane::Xy, Plane::Yz] {
         let mut shape = loft(38., 0., plane);
         let Solid::Tagged { tag, .. } = &mut shape else {
@@ -129,6 +131,10 @@ fn loft_caps_have_section_names_on_each_plane_and_the_sides_remain_point_picks()
                 id
             );
         }
-        assert_eq!(mesh.face_names.iter().flatten().count(), 2);
+        assert_eq!(mesh.face_names.iter().flatten().count(), 6);
+        let mut sides: Vec<_> = mesh.face_names.iter().flatten().map(|n| &n.faces[0])
+            .filter(|f| f.role == "side").map(|f| f.curve).collect();
+        sides.sort();
+        assert_eq!(sides, [Some(1), Some(2), Some(3), Some(4)], "{plane:?}");
     }
 }

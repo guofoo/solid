@@ -1,0 +1,40 @@
+test working_files::tests::shutdown_keeps_the_recovery_copy_after_a_write_error ... ok
+test working_files::tests::shutdown_keeps_the_recovery_copy_after_disconnection ... ok
+test working_files::tests::shutdown_keeps_the_recovery_copy_when_save_needs_another_decision ... ok
+test visit::tests::savehand::save_with_work_in_hand ... ok
+test working_files::tests::the_working_files_of_an_unclean_end_go_once_its_recovery_is_answered ... ok
+test working_files::tests::two_windows_with_unsaved_work_each_say_what_became_of_their_own_copy ... ok
+test working_files::tests::window_tests_leave_inherited_working_files_alone ... ok
+test working_files::tests::shutdown_waits_for_the_last_recovery_copy_behind_a_slow_queue ... ok
+test visit::tests::menus::every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool ... ok
+test visit::tests::body_timing::every_visit_tool_on_a_measured_body_has_one_saved_outcome_and_settled_receipt ... ok
+
+test result: ok. 1383 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 7043.75s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 1 test
+test time_sketch_dimension_and_drag ... ignored, manual hidden-window release latency
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 3 tests
+test demo_sketches_agree_with_the_reference_solver ... ignored, replays every release demo on the hidden GPU window
+test the_child_check_fails_when_the_child_runs_nothing ... ok
+test sample_sketches_agree_with_the_reference_solver ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 5 tests
+test a_late_encoding_error_never_publishes_an_earlier_solid ... ok
+test both_cli_formats_preserve_a_new_destination_during_encoding ... ok
+test step_writes_the_link_target_atomically_and_protects_older_files_and_documents ... ok
+test release_samples_and_partial_exports_are_read_back_from_the_cli ... ok
+test the_owners_coupon_is_one_closed_solid_with_all_six_surface_kinds ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.11s
+

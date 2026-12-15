@@ -1,0 +1,162 @@
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [main3] A-free-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 7 about Line 5, Symmetric: Points 2 and 8 about Line 5, Symmetric: Points 3 and 9 about Line 5, Symmetric: Points 4 and 10 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-60.0, 10.0, -5.0, 60.0)
+     refused: title clean True
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [main3] A-free-copy: typed '-20,10; -80,10; -80,30; -20,30'
+     before '-20,10; -60,10; -60,30; -20,30' after '-20,10; -60,10; -60,30; -20,30'
+     bar1 'Corners stay at -20,10; -60,10; -60,30; -20,30. Related constraints: Symmetric: Points 1 and 7 about Line 5, Symmetric: Points 2 and 8 about Line 5, Symmetric: Points 3 and 9 about Line 5, Symmetric: Points 4 and 10 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-60.0, 10.0, -5.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [main3] A-fixed-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 7 about Line 5, Symmetric: Points 2 and 8 about Line 5, Symmetric: Points 3 and 9 about Line 5, Symmetric: Points 4 and 10 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-60.0, 10.0, -5.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [main3] B-rowofmirror-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [main3] B-offsetofmirror-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [main3] B-mirrorofoffset-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Parallel: Line 1, Line 5, Distance Point 5 to Line 1 = 5 mm, Parallel: Line 2, Line 6, Distance Point 6 to Line 2 = 5 mm, Parallel: Line 3, Line 7, Distance Point 7 to Line 3 = 5 mm, Parallel: Line 4, Line 8, Distance Point 8 to Line 4 = 5 mm. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (5.0, 5.0, 55.0, 35.0)
+     refused: title clean True
+   pivot line: Kept as an open path. An outline must be closed to extrude
+    Created 4 linked sketch curves
+  [main3] C-ringfree-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-70.0, -20.0, -10.0, -5.0)
+     refused: title clean True
+   pivot line: Kept as an open path. An outline must be closed to extrude
+    Created 4 linked sketch curves
+  [main3] C-ringfree-copy: typed '-30,-20; -90,-20; -90,-40; -30,-40'
+     before '-30,-20; -70,-20; -70,-40; -30,-40' after '-30,-20; -70,-20; -70,-40; -30,-40'
+     bar1 'Corners stay at -30,-20; -70,-20; -70,-40; -30,-40. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-70.0, -20.0, -10.0, -5.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [main3] C-slotmirror-seed: typed '10,14; 70,14; 76,20 ~ 70,26; 10,26; 4,20 ~ 10,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14' after '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14'
+     bar1 'Corners stay at 10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14. Related constraints: Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2, Symmetric: Points 1 and 9 about Line 3, Symmetric: Points 2 and 10 about Line 3, Symmetric: Points 3 and 11 about Line 3, Symmetric: Points 4 and 12 about Line 3, Symmetric: Points 5 and 13 about Line 3, Symmetric: Points 6 and 14 about Line 3. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 14.0, 50.0, 26.0) copy bounds (-5.0, 10.0, 50.0, 60.0)
+     refused: title clean True
+    Created 4 linked sketch curves
+  [main3] C-slotmirror-copy: typed '-20,14; -80,14; -86,20 ~ -80,26; -20,26; -14,20 ~ -20,14'
+     before '-20,14; -60,14; -66,20 ~ -60,26; -20,26; -14,20 ~ -20,14' after '-20,14; -60,14; -66,20 ~ -60,26; -20,26; -14,20 ~ -20,14'
+     bar1 'Corners stay at -20,14; -60,14; -66,20 ~ -60,26; -20,26; -14,20 ~ -20,14. Related constraints: Symmetric: Points 1 and 9 about Line 3, Symmetric: Points 2 and 10 about Line 3, Symmetric: Points 3 and 11 about Line 3, Symmetric: Points 4 and 12 about Line 3, Symmetric: Points 5 and 13 about Line 3, Symmetric: Points 6 and 14 about Line 3. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 14.0, 50.0, 26.0) copy bounds (-5.0, 10.0, 50.0, 60.0)
+     refused: title clean True
+   guide: Kept as an open path. An outline must be closed to extrude
+    Created 4 linked sketch curves
+  [main3] C-rowguide-seed2: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (38.2842712, -20.0, 90.0, 38.2842712)
+     refused: title clean True
+    Dimension added. Sketch 1 has 6 degrees of freedom left. Point 1 can still move
+  [main3] D-length: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Equal added. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+  [main3] D-equal: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Equal: Line 1, Line 10. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Midpoint added. Sketch 1 has 5 degrees of freedom left. Point 1 can still move
+  [main3] D-midpoint: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Midpoint: Point 12, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Horizontal added. Sketch 1 has 6 degrees of freedom left. Point 1 can still move
+  [main3] D-hpoints: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Horizontal: Point 12, Point 3. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+    Dimension needs one line, two points, a point and a line, a circle or arc, or two lines. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+  [main3] D-dround: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+   point: Point added: 1 coincident
+    Dimension added. Sketch 1 has 9 degrees of freedom left. Point 1 can still move
+  [main3] D-distpton: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Distance 1 = 49.497 mm. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+   line: Lines branch at a point. The outline is open at 1 point
+  [main3] L-coinc-hline-V: typed '10,10; 50,10; 50,40; 10,40'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+   tangent: Tangent added. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius
+  [main3] L-tan-plain-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+   co: Coincident added. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+   fillet: Corner rounded at 5 mm. Change Value to resize it
+  [main3] L-riding-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Point on: Point 15, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+   dia: Dimension added. Sketch 1 has 6 degrees of freedom left. Point 1 can still move
+   tangent: Tangent added. Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch
+  [main3] T-sized-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True
+   offset: Created 1 linked sketch curve
+  [main3] T-lone-offset-wide: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Parallel: Line 1, Line 10, Distance Point 12 to Line 1 = 5 mm, Perpendicular: Line 1, Line 11, Perpendicular: Line 1, Line 12. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     refused: title clean True

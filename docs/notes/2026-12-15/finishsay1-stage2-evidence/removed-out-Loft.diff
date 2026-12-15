@@ -1,0 +1,14 @@
+diff --git a/app/src/commands/picking.rs b/app/src/commands/picking.rs
+index f910af58..1946ede0 100644
+--- a/app/src/commands/picking.rs
++++ b/app/src/commands/picking.rs
+@@ -112,8 +112,7 @@ impl FeaturePicker {
+                 }
+             }
+             Self::Sections(sections::Sections::Sweep) if rows.len() == 2 => "Press Return or Apply to make the Sweep.",
+-            Self::Sections(sections::Sections::Loft) if rows.is_empty() => "Pick the first closed sketch section for Loft.",
+-            Self::Sections(sections::Sections::Loft) if rows.len() == 1 => "Pick another closed sketch section for Loft.",
++            Self::Sections(sections::Sections::Loft) if rows.len() < 2 => "Pick another closed sketch section for Loft.",
+             Self::Sections(sections::Sections::Loft) => "Pick another section or press Return or Apply to make the Loft.",
+             _ => self.prompt(),
+         }
