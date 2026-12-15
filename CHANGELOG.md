@@ -39,13 +39,13 @@ so far, the size typed, the value typed in Properties (it stays in its field, wh
 focus) and how the next click is counted (a refused click is not the first of a double click)
 stay as they were, and the same pick, value or click after the check does what it does when
 you wait for the check. On the reviewers' part: Horizontal waiting, Line 7 clicked during the
-check and Line 10 after it makes Line 10 alone horizontal, as waiting does (on v0.34.4 both
-lines, and the triangle moved; Fix likewise fixed both points); Length 1 typed 14 over 12,
+check and Line 10 after it makes Line 10 alone horizontal, as waiting does (an earlier build of
+this check made both lines horizontal and moved the triangle; Fix likewise fixed both points); Length 1 typed 14 over 12,
 Return during the check and Return again after it gives 14 mm and 4200 mm³, and so does a
-relation's or a copy's button pressed with the 14 in hand, again after the check (on v0.34.4
-the field went back to 12 and the part stayed at 3600 mm³); the click that closes a triangle,
-refused and clicked again at once after the check, closes it: nine curves and 3675 mm³ (on
-v0.34.4 it was taken as a double click and left the line open, eight curves and 3600 mm³).
+relation's or a copy's button pressed with the 14 in hand, again after the check (the earlier
+build put the field back to 12 and the part stayed at 3600 mm³); the click that closes a triangle,
+refused and clicked again at once after the check, closes it: nine curves and 3675 mm³ (the
+earlier build took it as a double click and left the line open, eight curves and 3600 mm³).
 While a value typed in Properties is in hand during the check, a press elsewhere (a button,
 the drawing, the tree, Save) is refused with it; Escape in the field puts the old value back.
 What is not refused during the check: picking with no command waiting, hovering, turning the
