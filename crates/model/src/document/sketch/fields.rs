@@ -67,18 +67,19 @@ impl Document {
         .map(|(_, changed)| changed)
     }
 
-    /// Use the same anchors and drag as the pointer. A typed coordinate, unlike
-    /// the pointer, cannot commit a partial move or turn a rectangle into a path.
+    /// Use the same drag and anchors as the pointer, but require the typed
+    /// coordinate. Return whether a rectangle became a path in Properties.
     pub fn sketch_point_field(
         &mut self,
         sketch: ItemId,
         point: PointId,
         target: P2,
         accept: impl FnOnce(P2) -> bool,
-    ) -> Result<(), String> {
+    ) -> Result<bool, String> {
         if self.sketch(sketch).is_some_and(|s| s.is_part_point(point)) {
             return Err("This point follows the part.".into());
         }
+        let mut became_path = false;
         self.edit_sketch_checked(
             sketch,
             Some(SketchEdit::Drag(point, target)),
@@ -87,21 +88,18 @@ impl Document {
                 if !accept(candidate.point(point)?) {
                     return Err("The constraints prevent that move.".into());
                 }
-                for &(id, ref edges) in &prior.outlines {
-                    if prior.rectangles.contains(&id)
+                became_path = prior.outlines.iter().any(|(id, edges)| {
+                    prior.rectangles.contains(id)
                         && edges
                             .iter()
                             .any(|&c| prior.curve(c).is_some_and(|c| loops::curve_points(c).any(|p| p == point)))
-                        && matches!(prior.typed_outline(id), Some(Outline::Rect { .. }))
-                        && !matches!(candidate.typed_outline(id), Some(Outline::Rect { .. }))
-                    {
-                        return Err("That move would skew the rectangle.".into());
-                    }
-                }
+                        && matches!(prior.typed_outline(*id), Some(Outline::Rect { .. }))
+                        && matches!(candidate.typed_outline(*id), Some(Outline::Path { .. }))
+                });
                 Ok(())
             },
-        )
-        .map(|_| ())
+        )?;
+        Ok(became_path)
     }
 }
 

@@ -18,6 +18,11 @@ dimensions in place. The bar says “Centre u stays 20 mm” and lists the
 constraints. A point coordinate or a list of Corners that cannot be
 reached also leaves the sketch unchanged.
 
+If you remove a rectangle’s ties, typing a corner coordinate can move it
+just as dragging does. When the outline is no longer rectangular, the bar
+gives the point’s new position and says Width and Height are gone from
+Properties. Select a side to edit Corners. Undo restores the rectangle.
+
 **Still open**
 
 - The bar can list several related constraints without isolating which

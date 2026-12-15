@@ -64,6 +64,7 @@ struct Case {
 enum Outcome {
     Reached,
     Moved,
+    BecamePath,
     Refused,
 }
 use Outcome::*;
@@ -145,10 +146,10 @@ impl Case {
     fn expected(self) -> Outcome {
         match (self.field, self.hold) {
             (Width | Height, Origin | Held | Converted | On | LooseOrigin) | (Diameter, Rim) => Moved,
+            (PointU | PointV, Loose | Vertical) | (PointU, Horizontal) => BecamePath,
             (Width | Height, Span)
             | (RectU | RectV, Origin | Held | Converted | On | Full | Mirror | Centre | LooseOrigin | Drawn)
-            | (PointU | PointV, Origin | Held | Converted | On | Full | Loose | Vertical)
-            | (PointU, Horizontal)
+            | (PointU | PointV, Origin | Held | Converted | On | Full)
             | (CircleU | CircleV, Origin | Held | Converted | On | Full | Rim)
             | (Diameter, Radius)
             | (SlotWidth | SlotShift, _) => Refused,
@@ -403,6 +404,27 @@ impl Case {
         .to_string()
     }
 
+    // N-358. A coordinate can move a corner away from an untied side,
+    // just as a drag can. Check the actual panel shape on the reopened file.
+    fn check_point_outline(self, doc: &Document, id: ItemId, bar: &str) {
+        let key = features::sketch(doc, id).unwrap().outlines[0].0;
+        let outline = doc.sketch_outline(id, key).unwrap();
+        if self.expected() == BecamePath {
+            let [u, v] = if self.vertical() { [10., 18.] } else { [18., 10.] };
+            let g = doc.sketch_geometry(id).unwrap();
+            for (i, xy) in [[u, v], [50., 10.], [50., 30.], [10., 30.]].into_iter().enumerate() {
+                at(point(&g, i as u32 + 1), xy);
+            }
+            assert!(matches!(outline, Outline::Path { .. }), "{outline:?}");
+            assert_eq!(sketch_ui::outline_fields(&outline), vec![("Corners", format!("{u},{v}; 50,10; 50,30; 10,30"))]);
+            let receipt = format!("Point 1 at ({u}, {v}). The outline is no longer a rectangle, so Width and Height are gone from Properties.");
+            assert!(bar.contains(&receipt), "{bar}");
+        } else {
+            assert!(matches!(outline, Outline::Rect { .. }), "{self:?} {outline:?}");
+            assert!(!bar.contains("no longer a rectangle"), "{bar}");
+        }
+    }
+
     fn run(self) {
         let (mut cx, mut app, id) = self.open();
         let bytes = app.s.doc.to_json();
@@ -438,15 +460,16 @@ impl Case {
                     Radius => "Radius",
                     Own | Opposite => "Length",
                     Horizontal => "Horizontal",
-                    Vertical if matches!(self.field, PointU | PointV) => "skew",
                     Vertical => "Vertical",
-                    Loose => "skew",
-                    Free => panic!(),
+                    Free | Loose => panic!(),
                 };
                 assert!(bar.contains(cause), "{bar}");
             } else {
                 assert_eq!(panel, self.input(), "{self:?} {bar}");
                 self.reached(&read.sketch_geometry(id).unwrap());
+                if matches!(self.field, PointU | PointV) {
+                    self.check_point_outline(&read, id, &bar);
+                }
                 if self.expected() == Moved {
                     let hold = match self.hold {
                         Origin | LooseOrigin => "Origin",
@@ -490,6 +513,13 @@ impl Case {
         if self.expected() != Refused {
             assert!(app.s.doc.undo());
             assert_eq!(app.s.doc.sketch_geometry(id), original.sketch_geometry(id));
+            if self.expected() == BecamePath {
+                let key = features::sketch(&original, id).unwrap().outlines[0].0;
+                assert_eq!(
+                    app.s.doc.sketch_outline(id, key),
+                    Some(Outline::Rect { center: [30., 20.], size: [40., 20.] })
+                );
+            }
         }
         assert!(!app.s.doc.can_undo());
     }
@@ -518,8 +548,8 @@ fn typed_values_by_hold() {
     let all: Vec<_> = cells.iter().copied().chain(overlaps()).collect();
     assert_eq!(all.len(), 184);
     assert_eq!(
-        [Reached, Moved, Refused].map(|outcome| all.iter().filter(|c| c.expected() == outcome).count()),
-        [103, 11, 70]
+        [Reached, Moved, BecamePath, Refused].map(|outcome| all.iter().filter(|c| c.expected() == outcome).count()),
+        [103, 11, 5, 65]
     );
     check(cells);
 }

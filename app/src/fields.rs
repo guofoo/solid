@@ -258,9 +258,13 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             };
             let sketch = features::sketch(doc, id).unwrap();
             let message = match result {
-                Ok(()) => {
+                Ok(became_path) => {
                     let [u, v] = dimensions::lookup(&sketch.points, p).unwrap().map(field_number);
-                    format!("{name} at ({u}, {v})")
+                    let mut message = format!("{name} at ({u}, {v})");
+                    if became_path {
+                        message.push_str(". The outline is no longer a rectangle, so Width and Height are gone from Properties.");
+                    }
+                    message
                 }
                 Err(reason) => stays(
                     &format!("{name} {} stays {old} mm", ["U", "V"][axis]),
