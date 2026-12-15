@@ -18,6 +18,22 @@ fn tuple(points: &[P2]) -> String {
 }
 
 impl Window {
+    fn on_cylinder() -> Self {
+        use solid_engine::{Engine, MeshEngine};
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let stock = app.s.doc.add(solid_model::ShapeKind::Cylinder);
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = mesh.face_at([0., 20., 0.], [0., 1., 0.]).unwrap() as usize;
+        let (name, grid, plane) = mesh.sketch_support(face).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let id = app.s.doc.add_sketch(plane);
+        app.s.doc.attach_sketch(id, stock, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
+        app.s.part_sketches.insert(id, crate::part_sketch::Support::on_face(&mesh, &name, frame).unwrap());
+        app.s.set_input_rows(vec![id]);
+        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+        Self { cx, app, id }
+    }
+
     fn edit(
         &mut self,
         name: &str,
@@ -50,7 +66,9 @@ impl Window {
             }
             assert_eq!(panel, text, "{bar}");
             assert!(!bar.contains("stay"), "{bar}");
-            case.check_holds(&prior, &doc, self.id);
+            // Only the driver cases change an existing dimension.
+            let holds = if name.starts_with("driver-") { case } else { Case::new(Corners, Free) };
+            holds.check_holds(&prior, &doc, self.id);
             for &(edge, _) in &s.curves {
                 assert_eq!(s.sketch_pattern(edge), features::sketch(&prior, self.id).unwrap().sketch_pattern(edge));
             }
@@ -104,10 +122,10 @@ fn offset_case(name: &str, seed: bool, field: Entry, change: Change, extra: Witn
     // The selected loop is outer in both collapse cases.
     let inset = seed && matches!(change, Collapse);
     let d = if inset { -5. } else { 5. };
-    let mut w = Window::new();
+    let mut w = if matches!(extra, Witness::Rim) { Window::on_cylinder() } else { Window::new() };
     let shape = if field == Corners { Shape::Line } else { Shape::Rectangle };
     w.offset(shape, d as i32, seed);
-    extra.attach(&mut w);
+    extra.attach(&mut w, field);
     w.pick(&[[38., if seed { 10. } else { 10. - d }]]);
     let mut bounds = [10., 10., 50., 30.];
     let refused = matches!(change, Collapse).then_some("Offset");
@@ -117,6 +135,9 @@ fn offset_case(name: &str, seed: bool, field: Entry, change: Change, extra: Witn
                 (_, Far) => [40., 10., 80., 30.],
                 (true, Narrow) => [16., 10., 44., 30.],
                 (false, Narrow) => [16., 10., 44., 30.],
+                // With the top measured to the fixed rim, match just the two U limits.
+                (true, Onto) if matches!(extra, Witness::Rim) => [5., 10., 55., 30.],
+                (false, Onto) if matches!(extra, Witness::Rim) => [15., 10., 45., 30.],
                 (true, Onto) => [5., 5., 55., 35.],
                 (false, Onto) => [15., 15., 45., 25.],
                 (true, Grow) => [0., 10., 60., 30.],
@@ -199,7 +220,15 @@ fn straight_offset_both_ways() {
                 if matches!(field, RectU | RectV) && !matches!(change, Far) {
                     continue;
                 }
-                for extra in [Witness::Sides, Witness::Angles, Witness::Round, Witness::Contact, Witness::Axis] {
+                for extra in [
+                    Witness::Sides,
+                    Witness::Angles,
+                    Witness::Round,
+                    Witness::Contact,
+                    Witness::Axis,
+                    Witness::Rim,
+                    Witness::Fillet,
+                ] {
                     cases.push((
                         format!("{extra:?}-{field:?}-{seed}-{change:?}"),
                         Box::new(move |name| offset_case(name, seed, field, change, extra)),
@@ -208,7 +237,7 @@ fn straight_offset_both_ways() {
             }
         }
     }
-    assert_eq!(cases.len(), 210);
+    assert_eq!(cases.len(), 294);
     group(cases)
 }
 
@@ -326,13 +355,35 @@ enum Witness {
     Round,
     Contact,
     Axis,
+    Rim,
+    Fillet,
 }
 
 impl Witness {
-    fn attach(self, w: &mut Window) {
+    fn attach(self, w: &mut Window, field: Entry) {
         use dimensions::Command::*;
         match self {
             Self::Sides => (),
+            Self::Rim => {
+                let pick = if matches!(field, Height | PointV | RectV) { [50., 20.] } else { [30., 30.] };
+                w.pick(&[pick]);
+                let rim = w.app.s.part_sketches[&w.id].edges.iter().find(|e| e.boundary).unwrap().clone();
+                w.app.s.editor.as_mut().unwrap().source_picks = vec![rim];
+                w.command(SketchCommand::Constrain(Dimension));
+            }
+            Self::Fillet => {
+                // The top left of this second rectangle follows the extension of the first side.
+                w.draw(SketchTool::Rectangle, &[[60., -10.], [100., 10.]]);
+                w.pick(&[[60., 10.], [38., 10.]]);
+                w.command(SketchCommand::Constrain(Coincident));
+                w.pick(&[[100., 10.]]);
+                w.size("5");
+                w.command(SketchCommand::Fillet);
+                for side in [[80., -10.], [60., 0.]] {
+                    w.pick(&[side]);
+                    w.command(SketchCommand::Constrain(Dimension));
+                }
+            }
             Self::Angles => {
                 for edge in [2, 4] {
                     let s = features::sketch(&w.app.s.doc, w.id).unwrap();
@@ -372,6 +423,19 @@ impl Witness {
         let has = |pred: fn(Constraint) -> bool| s.constraints.iter().any(|&(_, c)| pred(c));
         match self {
             Self::Sides => assert_eq!(s.points.len(), 8),
+            Self::Rim => assert!(has(|c| matches!(c, Constraint::DistanceToRound(..))), "{:?}", s.constraints),
+            Self::Fillet => {
+                assert!(
+                    has(|c| matches!(c, Constraint::FilletCorner(..))) && has(|c| matches!(c, Constraint::PointOn(..))),
+                    "{:?}",
+                    s.constraints
+                );
+                let x = s.points[8].1[0];
+                at(s.points[10].1, [x + 40., bottom]);
+                at(s.points[12].1, [x + 35., bottom - 5.]);
+                at(s.points[13].1, [x + 40., bottom - 5.]);
+                at(s.points[14].1, [x + 35., bottom]);
+            }
             Self::Angles => {
                 assert!(
                     has(|c| matches!(c, Constraint::Perpendicular(..))) && has(|c| matches!(c, Constraint::Angle(..))),
