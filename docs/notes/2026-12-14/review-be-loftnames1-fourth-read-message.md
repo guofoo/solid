@@ -4,8 +4,9 @@ Round 4 is in: branch `loftnames1`, head `7937a914` (`bc64ddfe` the repair and i
 `7937a914` the changelog). A copy in a grid is now called "the copy in row 2, column 2 of
 Linear Pattern 1" for every feature; the stored slot and the names are unchanged; one
 function of the engine knows the stride. The engineer's hand-back is
-`docs/notes/2026-12-14/loftnames1-round4-handback-opus.md` on `main`; the ruling it
-answers is decision N-349.
+`/Users/edwardtan/git/solid-new/docs/notes/2026-12-14/loftnames1-round4-handback-opus.md`
+(in the main checkout: it was committed after the trial was made); the ruling it answers
+is decision N-349.
 
 ## Where you read: a new place
 
