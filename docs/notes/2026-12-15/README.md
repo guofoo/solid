@@ -75,3 +75,13 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   a fresh Opus engineer on the trial; a timebox if the sixth read finds the class again.
 - **Running (five):** `slotcorners1` stage 2 (Codex); `toolwrap1`, `editwait1` round 4
   finishing, review BL of `barfit4`, `loftnames1` round 6 (Opus).
+
+## State at 06:12 by the clock: `editwait1`'s round 4 finished, its fourth read started
+
+- `editwait1-round4b-handback-opus.md`: the merge with `main` (`79b42538`); the guard
+  over every place that applies a field's exit found two routes (a file dialog's
+  answer, a Return while input is held) and both are closed; head `84242704`.
+- `review-bh-editwait1-fourth-read-message.md`: the fourth read, with N-360's trigger
+  said and the app's whole crate.
+- **Running (five):** `slotcorners1` stage 2, review BH (Codex); `toolwrap1`, review BL
+  of `barfit4`, `loftnames1` round 6 (Opus).
