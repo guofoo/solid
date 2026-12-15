@@ -50,14 +50,30 @@ A new Fillet or Chamfer gives its name once. At 760 points wide, the Chamfer
 on the part with three failed Fillets now leaves room to say what happened
 to all three.
 
+Sketch on Face now tells you what you picked. For example, if you click
+the wall of a cylinder, the bar says it is curved and asks for a flat face
+or a plane. You get the same explanation if you select the wall first.
+If a part changes while Solid rebuilds it, the bar asks you to pick again.
+
+When a notice won’t fit and its row belongs to a hidden part, the bar names
+the part to show before you select the row. It also tells you when to leave
+a tool or read a notice already in Properties.
+
+Loft asks for the first section until you have picked one. Plane says two
+faces are not parallel when you first pick them. Small nonzero values stay
+visible, including a Linear Pattern spaced 0.000001 mm apart.
+
 **Still open**
 
 - When you leave a sketch by starting a feature such as Extrude, the bar
   gives the feature’s instructions. Select the sketch to read its remaining
   degrees of freedom in Properties.
-- A marked row of a hidden part cannot be selected. Where the bar says to
-  select another marked row and that row's part is hidden, show the part
-  first. v0.34.5 does the same (review BL, decision N-369).
+- If you press Return for a 5.5 mm Fillet beside a 5 mm face, Solid refuses
+  the Fillet, puts the tool down and drops the edge. Pick the edge again
+  to try a smaller radius. Other refused features can also lose their picks.
+- Extrude on overlapping outlines and Hole at a sketch point off the part
+  can add a row that immediately fails. This happens whether you pick the
+  sketch point before or after pressing Hole. Undo removes the new row.
 - The edges of the run are not lit in the view before Return; only the picks are.
 - A feature put in earlier in the tree can make a later Fillet or Chamfer run
   further when the part is built again, and nothing says that it changed. Under
