@@ -594,3 +594,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   place from its own slot; the table grown by a pattern's edits after the pick.
 - **Running (five):** `barfit4` stage 2, review BH (Codex); `toolwrap1` (in its whole
   run), review BK, `loftnames1` round 5 (Opus).
+
+## State at 23:52 by the clock: `editwait1`'s third read not clean by two routes (N-360), round 4 started
+
+- `review-bh-editwait1-third-read.md`, `review-bh-editwait1-third-read-report.md`,
+  `review-bh-evidence/third/`: the second read's three faults repaired; the window's Close
+  loses a typed value; two refused presses move the double click.
+- `editwait1-round4-message.md`: the design questioned after a third failed round; two
+  closures by construction (a field's one door that no caller can pass; the view's own
+  count of a double); the last round on this design, with the fallback named.
+- **Running (five):** `barfit4` stage 2 (Codex); `toolwrap1`, review BK, `loftnames1`
+  round 5, `editwait1` round 4 (Opus).
