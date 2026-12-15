@@ -473,6 +473,11 @@ pub(super) fn field(step: &str) -> Start {
                 panic!("{msg}")
             };
             app.document_changed(&mut cx);
+            // The field is taken once the sketch is checked against the part (N-323).
+            if app.s.unchecked_editor().is_some() {
+                crate::refresh::tests::round(&mut app, &mut cx);
+                assert!(app.s.unchecked_editor().is_none(), "the sketch's check arrives");
+            }
             (Field::RoundMeasure(k), "Nearest side")
         }
         "outline" | "point" | "dimension" | "bad-dimension" | "large-dimension" => {

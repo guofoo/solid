@@ -200,6 +200,11 @@ fn support(cmd: SketchCommand, step: &str) -> Start {
         app.document_changed(&mut cx);
         assert_eq!(app.s.editor.as_ref().unwrap().source_picks.len(), 1);
     } else {
+        // The editor takes Replace once the sketch is checked against the part (N-323).
+        if app.s.unchecked_editor().is_some() {
+            crate::refresh::tests::round(&mut app, &mut cx);
+            assert!(app.s.unchecked_editor().is_none(), "the sketch's check arrives");
+        }
         app.command(&mut cx, Command::Sketch(cmd));
         let e = app.s.editor.as_ref().unwrap();
         assert!(e.choosing_reference || e.gathering_picks(), "{}", status(&cx, &app));

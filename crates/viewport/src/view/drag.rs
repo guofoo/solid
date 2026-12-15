@@ -212,6 +212,13 @@ impl State {
         Drag::Orbit
     }
 
+    /// A press as the platform counts it (`tap_count`): the view's own count decides whether it
+    /// is the second of a double click (`Taps`).
+    pub(super) fn pointer_press(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, tap_count: u32) {
+        let second = self.taps.press(tap_count);
+        self.pointer_tap_down(at, primary, shift, pan, second);
+    }
+
     pub(super) fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
         let previous = self.last_click_body.take();
         self.double_press = second && primary && (self.sketch.is_some()
@@ -465,9 +472,50 @@ impl SolidViewport {
     }
 }
 
+/// The view's count of taps (N-348): the platform counts every press within its double-click
+/// time and distance (1, 2, 3, then 1 again); the view counts with it, except a press the app
+/// refused, which it forgets (`forget`), so the next press is a first one. A press is the second
+/// of a double click when the view counts two.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Taps {
+    counted: u32,
+}
+
+impl Taps {
+    /// A press the platform counts `tap_count`: whether the view takes it as a double click.
+    pub fn press(&mut self, tap_count: u32) -> bool {
+        self.counted = if tap_count <= 1 { 1 } else { self.counted + 1 };
+        self.counted == 2
+    }
+
+    /// The last press was refused: it is not a tap, and the next press is a first one.
+    pub fn forget(&mut self) {
+        self.counted = 0;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_forgotten_press_is_not_a_tap() {
+        let mut taps = Taps::default();
+        // The platform's count: a double click is its second press.
+        assert_eq!([1, 2, 3, 1, 2].map(|n| taps.press(n)), [false, true, false, false, true]);
+        // A refused press, then the next within the double-click time: a first press; the one
+        // after it is the double click the person makes, as it would have been with no refusal.
+        let mut taps = Taps::default();
+        assert!(!taps.press(1));
+        taps.forget();
+        assert_eq!([2, 3].map(|n| taps.press(n)), [false, true]);
+        // A refused second press: the next is a first one.
+        let mut taps = Taps::default();
+        assert!(!taps.press(1));
+        assert!(taps.press(2));
+        taps.forget();
+        assert!(!taps.press(3));
+    }
 
     #[test]
     fn a_handle_clipped_by_its_draw_scale_cannot_be_grabbed() {

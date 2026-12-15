@@ -248,6 +248,12 @@ impl App {
             || fields.iter().any(|id| self.ui.text_input(cx, id).escaped(actions)) {
             return self.cancel_sketch_pattern(cx);
         }
+        // N-348: Apply, or Return in the form's last field, is asked as it enters.
+        let applies = self.ui.button(cx, ids!(copy_apply)).clicked(actions)
+            || fields.last().is_some_and(|last| self.ui.text_input(cx, last).returned(actions).is_some());
+        let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
+        let input = if gathering { edit_gate::Input::Picks } else { edit_gate::Input::Command(SketchCommand::ApplyPattern(tool)) };
+        if applies && self.refuse_unchecked_edit(cx, input) { return true; }
         if self.ui.button(cx, ids!(copy_apply)).clicked(actions) {
             if !self.apply_sketch_picks(cx) { self.sketch_command(cx, SketchCommand::ApplyPattern(tool)); }
             return true;

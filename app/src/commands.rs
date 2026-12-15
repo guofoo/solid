@@ -62,6 +62,10 @@ impl App {
             } else {
                 continue;
             };
+            // N-348: a refused exit leaves the field as it was, its text and the focus (the
+            // batch's own entry, `refuse_field_entry`, asks first; this is for the other callers).
+            let typed = matches!(&exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown);
+            if typed && self.refuse_field(cx, key, field) { continue; }
             ended = true;
             cancel_dimension |= matches!(exit, FieldExit::Escape)
                 && matches!(field, Field::Dimension(_));
@@ -122,6 +126,16 @@ impl App {
     }
 
     fn dispatch_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        // N-348: a command that would change the editor's sketch is asked as it enters, before
+        // anything is ended or cancelled on its way to the sketch's own door.
+        if self.s.editor.is_some() {
+            let input = match command {
+                Command::Sketch(command) => Some(edit_gate::Input::Command(command)),
+                Command::Delete => Some(edit_gate::Input::Delete),
+                _ => None,
+            };
+            if input.is_some_and(|input| self.refuse_unchecked_edit(cx, input)) { return true; }
+        }
         if self.input_is_held() && matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
             return self.view_command(cx, command);
         }
@@ -140,6 +154,10 @@ impl App {
             if !self.s.accepts_commands() {
                 self.status(cx, "Release the mouse button to save");
                 return false;
+            }
+            // Save takes a field's typed text first: with the editor's gate closed, refused whole.
+            if let Some((key, field)) = self.field_in_hand(cx) {
+                if self.refuse_field(cx, key, field) { return false; }
             }
             self.s.begin_interaction(Interaction::Key);
             self.cancel_delete_question(cx);

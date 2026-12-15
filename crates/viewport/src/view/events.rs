@@ -181,7 +181,7 @@ impl Widget for SolidViewport {
                 let primary = button.is_none_or(|b| b.is_primary());
                 // The middle button orbits like the primary one; any other button pans.
                 let pan = !primary && !button.is_some_and(|b| b.is_middle());
-                self.state.pointer_tap_down(fe.abs, primary, fe.modifiers.shift, pan, fe.tap_count == 2);
+                self.state.pointer_press(fe.abs, primary, fe.modifiers.shift, pan, fe.tap_count);
                 if matches!(self.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. }) {
                     cx.widget_action(uid, ViewportAction::SectionDragBegin);
                 }
