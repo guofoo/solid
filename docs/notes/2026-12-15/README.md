@@ -43,3 +43,13 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   `slotcorners1-stage2-message.md`: the repair.
 - **Running (five):** `barfit4` stage 2, review BE, `slotcorners1` stage 2 (Codex);
   `toolwrap1`, `editwait1` round 4 (Opus).
+
+## State at 02:53 by the clock: `barfit4`'s repair in (N-365), review BL started
+
+- `barfit4-stage2-handback-codex.md`, `barfit4-stage2-evidence/`: the bar's closing
+  words by whose row is shown, the readout kept to the next input, a creation named
+  once; nine take-outs; the app's whole crate 1,372 passed at `3ea1d393`.
+- `review-bl-barfit4-brief.md`: a fresh Opus reviewer on the branch with `main` merged
+  in (`851db123`), with the app's whole crate.
+- **Running (five):** review BE (`loftnames1`, fifth read), `slotcorners1` stage 2
+  (Codex); `toolwrap1`, `editwait1` round 4, review BL (Opus).
