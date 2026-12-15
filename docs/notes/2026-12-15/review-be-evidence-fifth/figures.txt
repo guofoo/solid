@@ -1,0 +1,51 @@
+copy x edit table [240, 400, 720, 720, 180, 40, 240, 800]
+grid toggle True True ['4000'] []
+grid failed True True ['4000'] []
+grid restored True False ['7995'] []
+grid redone True True ['4000'] []
+grid undo True False ['7995'] []
+grid redo True True [] []
+grid reopen True True [] []
+grid reselected True True ['4000'] []
+grid 3045 True
+gridMirror toggle True True ['8000'] []
+gridMirror failed True True ['8000'] []
+gridMirror restored True False ['15995'] []
+gridMirror redone True True ['8000'] []
+gridMirror undo True False ['15995'] []
+gridMirror redo True True ['8000'] []
+gridMirror reopen True True [] []
+gridMirror reselected True True ['8000'] []
+gridMirror 3430 True
+gridLinear toggle True True ['8000'] []
+gridLinear failed True True ['8000'] []
+gridLinear restored True False ['15995'] []
+gridLinear redone True True ['8000'] []
+gridLinear undo True False ['15995'] []
+gridLinear redo True True ['8000'] []
+gridLinear reopen True True [] []
+gridLinear reselected True True ['8000'] []
+gridLinear 3460 True
+gridGrid toggle True True ['16000'] []
+gridGrid failed True True ['16000'] []
+gridGrid restored True False ['31995'] []
+gridGrid redone True True ['16000'] []
+gridGrid undo True False ['31995'] []
+gridGrid redo True True ['16000'] []
+gridGrid reopen True True [] []
+gridGrid reselected True True ['16000'] []
+gridGrid 3553 True
+oldCap bytes 3022 3022 equal True in file the section cap of Loft 1, copy 202 of Linear Pattern 1
+readTag bytes 3022 3022 equal True in file the section cap of Loft 1, copy 202 of Linear Pattern 1
+readFinish bytes 2225 2225 equal True in file Extrude 1, copy 202 of Linear Pattern 1 edge (Line 2 / end)
+oldChamfer bytes 3094 3094 equal True in file Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)
+oldOff bytes 3045 3045 equal True in file Loft 1, the copy in row 2, column 2 of Linear Pattern 1 edge (section cap / Line 2)
+Volume of 2 bores 1607.300918301276 after 1 chamfer 1598.399739116105
+mixed/2 expect 11995 [29.998, 0.0, 24.99] display 29.998, 0, 24.99 11995
+three/13 expect 11995 [29.986, 11.995, 9.996] display 29.986, 11.995, 9.996 11995
+tall/13 expect 11995 [14.992, 23.99, 9.996] display 14.992, 23.99, 9.996 11995
+line/0toggle expect 11995 [29.986, 0.0, 25.002] display 29.986, 0, 25.002 11995
+line/1toggle expect 5995 [29.971, 0.0, 9.992] display 29.971, 0, 9.992 5995
+trial-control sketch points and guide [{'id': 1, 'at': [-14.0, 0.0]}, {'id': 2, 'at': [-1.0, 0.0]}, {'id': 3, 'at': [1.0, 0.0]}, {'id': 4, 'at': [-6.0, 0.0]}] [{'id': 1, 'number': 1, 'type': 'line', 'a': 2, 'b': 3, 'construction': True, 'guide': True}] chamfer {'id': 6, 'name': 'Chamfer 1', 'pick_names': [{'faces': [{'item': 3, 'role': 'side', 'curve': 2, 'parents': [{'item': 1, 'role': 'section', 'arity': 0}]}, {'item': 5, 'role': 'wall', 'parents': [{'item': 5, 'role': 'instance 4', 'arity': 0}]}], 'description': 'edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall', 'curve_labels': ['Line 2', None]}], 'chamfer': {'source': 5, 'size': 1.0, 'edges': [[5.0, 2.5000000000000004, 6.000000000000001]]}, 'suppressed': False, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, 0.0, 0.0], 'color': [150, 178, 146], 'visible': True}
+tag-control sketch points and guide [{'id': 1, 'at': [-14.0, 0.0]}, {'id': 2, 'at': [-1.0, 0.0]}, {'id': 3, 'at': [1.0, 0.0]}, {'id': 4, 'at': [-6.0, 0.0]}] [{'id': 1, 'number': 1, 'type': 'line', 'a': 2, 'b': 3, 'construction': True, 'guide': True}] chamfer {'id': 6, 'name': 'Chamfer 1', 'chamfer': {'source': 5, 'size': 1.0, 'edges': [[5.0, 2.5000000000000004, 6.000000000000001]]}, 'suppressed': False, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, 0.0, 0.0], 'color': [150, 178, 146], 'visible': True}
+parent-control sketch points and guide [{'id': 1, 'at': [-14.0, 0.0]}, {'id': 2, 'at': [-1.0, 0.0]}, {'id': 3, 'at': [1.0, 0.0]}, {'id': 4, 'at': [-6.0, 0.0]}] [{'id': 1, 'number': 1, 'type': 'line', 'a': 2, 'b': 3, 'construction': True, 'guide': True}] chamfer {'id': 6, 'name': 'Chamfer 1', 'chamfer': {'source': 5, 'size': 1.0, 'edges': [[5.0, 2.5000000000000004, 6.000000000000001]]}, 'suppressed': False, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, 0.0, 0.0], 'color': [150, 178, 146], 'visible': True}

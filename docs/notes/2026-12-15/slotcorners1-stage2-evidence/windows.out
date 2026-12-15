@@ -1,0 +1,70 @@
+Created 4 linked sketch curves
+row-copy control 10,55; 50,55; 50,75; 10,75
+Dimension Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move ['', 'Sketch 1', '40']
+Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+['2', '45', 'Y', 'Sketch 1', '0,55; 60,55; 60,75; 0,75']
+Created 4 linked sketch curves
+row-copy typed 10,55; 50,55; 50,75; 10,75
+1 Updated outline 0,55; 60,55; 60,75; 0,75
+2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-row-copy-typed/working.solid 0,55; 60,55; 60,75; 0,75
+3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-row-copy-typed/working.solid 0,55; 60,55; 60,75; 0,75
+control [[1, 0.0, 10.0], [2, 60.0, 10.0], [3, 60.0, 30.0], [4, 0.0, 30.0], [5, 0.0, 55.0], [6, 60.0, 55.0], [7, 60.0, 75.0], [8, 0.0, 75.0]]
+typed [[1, 0.0, 10.0], [2, 60.0, 10.0], [3, 60.0, 30.0], [4, 0.0, 30.0], [5, 0.0, 55.0], [6, 60.0, 55.0], [7, 60.0, 75.0], [8, 0.0, 75.0]]
+maximum point difference 1.104202182087175e-15
+Undo restored row-copy
+Created 4 linked sketch curves
+row-seed control 10,10; 50,10; 50,30; 10,30
+Dimension Dimension added. Sketch 1 has 3 degrees of freedom left. Point 1 can still move ['', 'Sketch 1', '40']
+Length 1 = 44 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+['2', '45', 'Y', 'Sketch 1', '10,10; 54,10; 54,30; 10,30']
+Created 4 linked sketch curves
+row-seed typed 10,10; 50,10; 50,30; 10,30
+1 Updated outline 10,10; 54,10; 54,30; 10,30
+2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-row-seed-typed/working.solid 10,10; 54,10; 54,30; 10,30
+3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-row-seed-typed/working.solid 10,10; 54,10; 54,30; 10,30
+control [[1, 10.0, 10.0], [2, 54.0, 10.0], [3, 54.0, 30.0], [4, 10.0, 30.0], [5, 10.0, 55.0], [6, 54.0, 55.0], [7, 54.0, 75.0], [8, 10.0, 75.0]]
+typed [[1, 10.0, 10.0], [2, 54.0, 10.0], [3, 54.0, 30.0], [4, 10.0, 30.0], [5, 10.0, 55.0], [6, 54.0, 55.0], [7, 54.0, 75.0], [8, 10.0, 75.0]]
+maximum point difference 0.0
+Undo restored row-seed
+Corner rounded at 5 mm. Change Value to resize it
+fillet54 control 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30
+Dimension Dimension added. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre ['', 'Sketch 1', '40']
+Length 1 = 54 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre
+['', 'Sketch 1', '0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30']
+Corner rounded at 5 mm. Change Value to resize it
+fillet54 typed 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30
+1 Updated outline 0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30
+2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-fillet54-typed/working.solid 0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30
+3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-fillet54-typed/working.solid 0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30
+control [[1, 0.0, 10.0], [2, 54.0, 10.0], [3, 54.0, 30.0], [4, 0.0, 30.0], [5, 49.0, 25.0], [6, 54.0, 25.0], [7, 49.0, 30.0]]
+typed [[1, 0.0, 10.0], [2, 54.0, 10.0], [3, 54.0, 30.0], [4, 0.0, 30.0], [5, 49.0, 25.0], [6, 54.0, 25.0], [7, 49.0, 30.0]]
+maximum point difference 4.231213777558814e-15
+Undo restored fillet54
+Corner rounded at 5 mm. Change Value to resize it
+fillet60 control 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30
+Dimension Dimension added. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre ['', 'Sketch 1', '40']
+Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 still has a free centre
+['', 'Sketch 1', '-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30']
+Corner rounded at 5 mm. Change Value to resize it
+fillet60 typed 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30
+1 Updated outline -4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30
+2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-fillet60-typed/working.solid -4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30
+3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-fillet60-typed/working.solid -4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30
+control [[1, -4.28571, 10.0], [2, 55.71429, 10.0], [3, 55.71429, 30.0], [4, -4.28571, 30.0], [5, 50.71429, 25.0], [6, 55.71429, 25.0], [7, 50.71429, 30.0]]
+typed [[1, -4.28571, 10.0], [2, 55.71429, 10.0], [3, 55.71429, 30.0], [4, -4.28571, 30.0], [5, 50.71429, 25.0], [6, 55.71429, 25.0], [7, 50.71429, 30.0]]
+maximum point difference 2.8571428689616596e-07
+Undo restored fillet60
+Created 4 linked sketch curves
+offset-slot control 10,9; 50,9; 61,20 ~ 50,31; 10,31; -1,20 ~ 10,9
+Dimension Dimension added. Sketch 1 has 3 degrees of freedom left. Arc 1 can still change radius ['', 'Sketch 1', '40']
+Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Arc 1 can still change radius
+['', 'Sketch 1', '0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9']
+Created 4 linked sketch curves
+offset-slot typed 10,9; 50,9; 61,20 ~ 50,31; 10,31; -1,20 ~ 10,9
+1 Updated outline 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9
+2 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-offset-slot-typed/working.solid 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9
+3 Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/parts/fixed-offset-slot-typed/working.solid 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9
+control [[1, 0.0, 14.0], [2, 60.0, 14.0], [3, 60.0, 26.0], [4, 0.0, 26.0], [5, 60.0, 20.0], [6, 0.0, 20.0], [7, 0.0, 9.0], [8, 60.0, 9.0], [9, 60.0, 31.0], [10, 0.0, 31.0]]
+typed [[1, 0.0, 14.0], [2, 60.0, 14.0], [3, 60.0, 26.0], [4, -0.0, 26.0], [5, 60.0, 20.0], [6, 0.0, 20.0], [7, 0.0, 9.0], [8, 60.0, 9.0], [9, 60.0, 31.0], [10, 0.0, 31.0]]
+maximum point difference 3.552713678800501e-15
+Undo restored offset-slot
