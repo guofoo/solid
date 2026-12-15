@@ -337,7 +337,8 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   asks. If the check starts while a dimension asks, Return, Tab, a click elsewhere and Save
   are refused with the check's sentence and your text stays; when the check answers, the
   dimension still asks with your text.
-- The demo scripts that read the bar after a dimension is placed now read the new sentence.
+- The demo scripts that read the bar after a dimension is placed now read the new sentence,
+  and v0.30 reads "Distance 1 kept at" after its first Escape (N-385).
 
 **Still open with a new dimension**
 
