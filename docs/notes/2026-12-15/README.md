@@ -118,3 +118,13 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   reached before is refused; a typed Corners cannot drop a recipe) and the cut.
 - **Running (five):** review BH of `editwait1`, `finishsay1` stage 1, `slotcorners1`
   round 2 (Codex); `loftnames1` round 6, `toolwrap1` round 2 (Opus).
+
+## State at 07:21 by the clock: `finishsay1` measured (N-372), stage 2 started
+
+- `finishsay1-stage1-handback-codex.md`, `finishsay1-stage1-evidence/`: 751 hidden
+  windows; 40 of 204 refused creations lose the retry; 37 of 61 answers of Sketch on
+  Face do not say what was wrong; 25 of 46 closings point at a hidden part's row.
+- `finishsay1-stage2-message.md`: laws F and H and three small sentences now; law R
+  (a refused creation keeps its tool) ruled and queued as `retry1`.
+- **Running (five):** review BH of `editwait1`, `finishsay1` stage 2, `slotcorners1`
+  round 2 (Codex); `loftnames1` round 6, `toolwrap1` round 2 (Opus).
