@@ -160,6 +160,7 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
+        self.end_sketch_answer(cx);
         // The cancellation said earlier in this input stays beside a later receipt: a value,
         // set after the cancellation's own words were published, left out only where the
         // receipt is those words said again, whole; a receipt that holds them among others
@@ -311,11 +312,20 @@ impl App {
     }
 
     pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
+        self.end_sketch_answer(cx);
         self.show_status_keeping(cx, text, None);
     }
 
-    pub(super) fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
+    pub(super) fn end_sketch_answer(&mut self, cx: &mut Cx) {
         self.pending_sketch_hint = None;
+        if self.sketch_readout.take().is_some() {
+            self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+            self.status_fitted = None;
+            self.refit_bar(cx);
+        }
+    }
+
+    pub(super) fn show_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         let closing;
         let (text, pieces) = match (&self.s.file, self.closing) {
             (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
@@ -326,13 +336,8 @@ impl App {
             (None, _) => (text, pieces),
         };
         let text = text.to_owned();
-        self.sketch_readout = None;
-        self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+        self.ui.widget(cx, ids!(hint)).set_visible(cx, self.sketch_readout.is_none() && !self.s.measuring());
         self.write_status_keeping(cx, &text, pieces);
-    }
-
-    pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
-        self.write_status_keeping(cx, text, None);
     }
 
     fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
@@ -405,7 +410,7 @@ impl App {
         let lift = self.status_lift(cx, &status, width);
         let hint = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &status, hint, share) });
         let mut fit = BarFit { status, lift, hint, readout: String::new(), below: 0. };
-        let Some(note) = &self.sketch_readout else { return fit };
+        let Some((_, _, note)) = &self.sketch_readout else { return fit };
         if width <= 0. {
             // A windowless tree still exposes the whole message. If the bar
             // actually has a width but no text room, show no readout.
@@ -536,6 +541,10 @@ impl App {
     }
 
     pub(crate) fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
+        if self.sketch_readout.as_ref().is_some_and(|(revision, id, _)|
+            *revision != self.s.doc.revision() || features::sketch(&self.s.doc, *id).is_none()) {
+            self.end_sketch_answer(cx);
+        }
         if let Some(previous) = self.s.take_stale_measurement() {
             if self.status_text() == previous.status() {
                 self.status(cx, &self.s.measurement.status());

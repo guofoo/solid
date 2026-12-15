@@ -212,7 +212,7 @@ fn interrupt(app: &mut App, cx: &mut Cx, next: Next) {
         Next::Ordinary(Field) => { app.field_answer(cx, "Renamed to Plate"); "Renamed to Plate" }
         Next::Ordinary(Save) => { app.receipt(cx, "Saved Plate.solid"); "Saved Plate.solid" }
         Next::Ordinary(Selected) => { app.pick(cx, Some(1), false); "Selected Box 1" }
-        Next::Ordinary(Worker) => { app.build_status(cx, "Rebuilt".into()); "Rebuilt" }
+        Next::Ordinary(Worker) => unreachable!("a report belongs to the same answer"),
         Next::Ordinary(Hover | Leave) => {
             app.command(cx, crate::Command::Finish(Finish::Fillet));
             let hit = PartHit { body: 1, part: solid_viewport::Part::Edge(0),
@@ -271,7 +271,12 @@ fn finish_face_answers_and_interruptions_ignore_the_previous_companion() {
                     assert!(app.pending_sketch_hint.is_some());
                     let name = format!("history/{prior}/{direction}/{next:?}");
                     cells += 1;
-                    if matches!(next, Next::Finish | Next::Positive | Next::Negative) {
+                    if matches!(next, Next::Ordinary(Worker)) {
+                        app.build_status(cx, "Rebuilt".into());
+                        assert!(app.pending_sketch_hint.is_some());
+                        assert!(app.status_text().ends_with("Rebuilt"));
+                        if !readout::check_drawn(&mut app, cx, &mut target, &name, (w, width), &note) { failed += 1; }
+                    } else if matches!(next, Next::Finish | Next::Positive | Next::Negative) {
                         if !matches!(next, Next::Finish) {
                             readout::answer(&mut app, cx, matches!(next, Next::Positive));
                         }

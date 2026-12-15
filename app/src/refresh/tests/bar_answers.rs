@@ -4,11 +4,17 @@ use super::*;
 use bar_fit::readout;
 use makepad_widgets::ui_checks::UiCheckTarget;
 
+mod finish;
+
 const WINDOWS: [u32; 3] = [760, 1000, 1320];
 
 macro_rules! part {
     ($name:literal) => { include_str!(concat!("../../../../docs/notes/2026-12-14/barfit4-stage1-evidence/parts/", $name, ".solid.unchecked")) };
 }
+
+const BOX: &str = part!("none");
+const FAILED: &str = part!("F");
+const THREE: &str = part!("FFF");
 
 fn click(app: &mut App, cx: &mut Cx, id: ItemId, heading: bool, shift: bool, taps: u32) {
     let tree = app.ui.object_list(cx, ids!(object_list));

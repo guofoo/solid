@@ -412,7 +412,10 @@ impl App {
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
             self.pending_sketch_hint = None;
             if revision == self.s.doc.revision() {
-                if let Some(message) = answer { self.write_status(cx, &message); }
+                if let (Some(message), Some(edit)) = (answer, self.edit_status.as_mut()) {
+                    edit.answer = message;
+                    self.show_edit_status(cx);
+                }
             }
         }
     }

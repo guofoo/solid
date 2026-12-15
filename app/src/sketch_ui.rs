@@ -124,9 +124,12 @@ impl App {
         self.status(cx, &message);
         self.document_changed(cx);
     }
-    pub(super) fn queue_sketch_hint(&mut self, cx: &Cx, summary: &str, suffix: &str) {
+    fn queue_sketch_hint(&mut self, cx: &Cx, summary: &str) {
         let Some(query) = self.s.sketch_face_query.take() else { return };
         let Some(prefix) = summary.strip_suffix(features::BODY_HINT) else { return };
+        // After the selected row has been split out, only the selection's
+        // own words follow the summary in the receipt.
+        let Some(suffix) = self.edit_status.as_ref().and_then(|e| e.answer.strip_prefix(summary)) else { return };
         let message = format!("{prefix}{}{suffix}", features::FACE_HINT);
         let (send, ready) = std::sync::mpsc::channel();
         self.pending_sketch_hint = Some((self.s.doc.revision(), ready));
@@ -137,22 +140,25 @@ impl App {
 
     pub(super) fn sketch_status(&mut self, cx: &mut Cx, message: &str, finished: Option<ItemId>) {
         self.status(cx, message);
-        if let Some(id) = finished {
-            self.queue_sketch_hint(cx, message, "");
-            if let Some(s) = self.s.doc.sketch_state(id) {
-                let state = dimensions::state_note(&self.s.doc, id);
-                let can_extrude = self.s.doc.profile_of(id).is_some_and(|p| !p.outlines.is_empty() && p.overlap_reason().is_none());
-                let note = if s.freedom > 0 && can_extrude {
-                    format!("An under-constrained sketch can still be extruded. {state}")
-                } else {
-                    state
-                };
-                self.sketch_readout = Some(note);
-                self.ui.widget(cx, ids!(hint)).set_visible(cx, false);
-                // Hiding the hint changes the fit key. Fit the readout
-                // before the first draw, while the bar already has a width.
-                self.refit_bar(cx);
-            }
+        if let Some(id) = finished { self.finish_answer(cx, id, message); }
+    }
+
+    pub(super) fn finish_answer(&mut self, cx: &mut Cx, id: ItemId, summary: &str) {
+        self.queue_sketch_hint(cx, summary);
+        if let Some(s) = self.s.doc.sketch_state(id) {
+            let state = dimensions::state_note(&self.s.doc, id);
+            let can_extrude = self.s.doc.profile_of(id).is_some_and(|p| !p.outlines.is_empty() && p.overlap_reason().is_none());
+            let note = if s.freedom > 0 && can_extrude {
+                format!("An under-constrained sketch can still be extruded. {state}")
+            } else {
+                state
+            };
+            self.sketch_readout = Some((self.s.doc.revision(), id, note));
+            self.status_fitted = None;
+            self.ui.widget(cx, ids!(hint)).set_visible(cx, false);
+            // Hiding the hint changes the fit key. Fit the readout
+            // before the first draw, while the bar already has a width.
+            self.refit_bar(cx);
         }
     }
     pub(super) fn sketch_command(&mut self, cx: &mut Cx, command: SketchCommand) {
