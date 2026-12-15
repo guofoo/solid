@@ -75,13 +75,20 @@ two flat end faces are its section caps, as before.
 - A reference to a Loft's side (a Fillet, a Chamfer, a Shell's open face, a Hole on the face
   or from its edges, a pattern's direction or axis, a Sketch on Face, a sketch line taken from
   its edge) is saved with the side's name and opens on the same side, even after the Loft
-  has moved; before, a Fillet or Chamfer opened on the opposite edge at its old point. The
-  same holds on a copy of a Loft, its sides and its end faces: a Linear or Circular Pattern's
-  copy, a Mirror's image, copies apart or joined, a copy of a copy, a Loft joined to a block
-  and repeated as a feature. Before, a Fillet or Chamfer on the second copy of a 10 × 10 × 20
-  Loft patterned twice, the pattern moved 10 mm, opened on the opposite edge, saying only
-  that an old loft name did not identify a section (the body's centre y 9.980 saved, 10.020
-  reopened).
+  has moved. The same holds on a copy of a Loft, its sides and its end faces: a Linear or
+  Circular Pattern's copy, a Mirror's image, copies apart or joined, a copy of a copy, a Loft
+  joined to a block and repeated as a feature. In v0.34.4 a Fillet or Chamfer on a Loft's
+  side was held by its point alone, so a move could put it on another edge at once (a
+  10 × 10 × 20 Loft moved 10 mm: the filleted body's centre from y 9.961 to 10.039), and a
+  pick on a copy's end face opened at its stored point, saying that its old loft name did
+  not identify a section.
+- A copy in a Linear Pattern of two directions is called by its row and column, in the
+  words of the pattern's own panel: "Selected the side of Loft 1, the copy in row 2, column 2
+  of Linear Pattern 1 along Line 2". So for every feature's faces and edges in a grid, in
+  the selection, in a finish's Properties and in the words saved with a pick. Before, the
+  same copy was "copy 202" (its place in the file, row times 200 plus column, counted from
+  1); one direction, a circular pattern and a Mirror keep their words ("copy 3 of Linear
+  Pattern 1", "the copy of Mirror 1").
 
 **Still open** (Loft and Sweep names)
 
@@ -99,6 +106,10 @@ two flat end faces are its section caps, as before.
   point until picked again: when the Loft moves, a Fillet held by its point can land on
   another edge (in a 10 × 10 × 20 Loft moved 10 mm, the filleted body's centre goes from
   y 9.961 to 10.039).
+- A pick on a grid's copy saved by v0.34.4 or before keeps "copy 202" in the words saved
+  with it, and a Save writes them again as they are until the face is picked again. The
+  window makes its words from the document and says the row and column where it shows a
+  pick's words; a Hole on such a copy's end face, saved by v0.34.4, shows none.
 
 **Which edge a failed Fillet or Chamfer names** (decision N-324)
 
