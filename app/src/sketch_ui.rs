@@ -191,7 +191,7 @@ impl App {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
             SketchCommand::Part(action) => self.s.part_command(action),
-            SketchCommand::Edit => self.s.edit_sketch(),
+            SketchCommand::Edit => return self.request_editor(cx, SketchTool::Pick),
             SketchCommand::Finish => self.s.finish_sketch(),
             SketchCommand::Copy(tool) => self.open_sketch_copy(cx, tool, pending_copy),
             SketchCommand::ApplyPattern(tool) => self.apply_pattern_fields(cx, tool, pending_copy == Some(tool)),

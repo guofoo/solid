@@ -76,6 +76,7 @@ mod fields;
 mod panel_text;
 mod dimension_edit;
 mod edit_gate;
+mod editor_entry;
 mod deferred_input;
 mod refresh;
 mod health;
@@ -183,6 +184,7 @@ pub struct App {
     edit_status: Option<EditStatus>,
     #[rust] visit_notice: Option<String>,
     #[rust] in_input: bool,
+    #[rust] entry_press: editor_entry::Press,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -245,8 +247,16 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        self.entry_press.observe(event);
         if self.hold_window_event(cx, event) { return; }
-        self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
+        self.input_scope(cx, |app, cx| {
+            let escape = app.s.entry.is_some() && matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape);
+            // Let a field or popup handle its own Escape as well.
+            if !escape || app.entry_dialog(cx) || cx.key_focus_takes_text() {
+                app.dispatch_window_event(cx, event);
+            }
+            if escape && app.s.entry.is_some() { app.cancel_entry(cx, "Edit Sketch cancelled"); }
+        });
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
         // ends here when nothing of it is left (`visit.rs`).
         self.settle_visit(cx);
@@ -440,6 +450,3 @@ impl App {
         self.refresh_panels(cx);
     }
 }
-
-#[cfg(test)]
-mod editor_entry;

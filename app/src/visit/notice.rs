@@ -30,6 +30,7 @@ impl App {
         if self.in_input { return action(self, cx); }
         self.in_input = true;
         let result = action(self, cx);
+        self.settle_entry(cx);
         self.in_input = false;
         self.visit_notice = None;
         result

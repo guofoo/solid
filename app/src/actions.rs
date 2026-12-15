@@ -527,7 +527,7 @@ impl App {
                 if !self.mirror_reference(cx, id) {
                     self.cancel_pattern_pick(cx);
                     self.cancel_plane_pick(cx);
-                    self.pick_tree_row(cx, id, heading, shift, double);
+                    self.pick_tree_input(cx, id, heading, shift, double, editor_entry::Entry::Name);
                 }
             }
             TreeInput::Visibility(id, show) => { self.command(cx, Command::Visibility(id, show)); }

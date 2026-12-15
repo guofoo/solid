@@ -110,14 +110,23 @@ Properties. Select a side to edit Corners. Undo restores the rectangle.
 - Equal partners and sizes edited through an existing dimension can
   still move linked geometry without naming every move.
 
-**Edit Sketch waits for the part's edges** (`editwait1`, N-323, N-343, N-348, N-360)
+**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382)
 
-When a sketch follows edges of the part and you open Edit Sketch right after opening the
-file or changing the part, the sketch is checked against the part first. The toolbar's hint
-says “Checking support edges” and Properties says “updating...” in place of figures. An input
-that would change the sketch during the check is refused whole, with “Checking support edges:
-the sketch can be changed when they are checked”, and the same input after the check does what
-it does when you wait. This holds in these cases, on the reviewers' part:
+Press Edit Sketch as soon as you open a file or change a part. If the sketch needs its
+edges checked, you stay in the part and the bar names the sketch. You can still turn the
+part, zoom or save. Pressing Edit Sketch again asks just once. Escape cancels. Selecting
+something else, changing the part, switching tools or opening another file ends the
+request. Edit points on a Hole waits the same way.
+
+The sketch opens when its answer is ready and you've finished what you were doing.
+A click you started in the part belongs to the part. The sketch's first click is a new
+click. On the reviewers' part the first distance is 22.5 mm, the diameter across the
+centreline is 75 mm and releasing the reference leaves a solid of 3600 mm³.
+
+Inside a sketch an Undo or Redo can still start another check. While that check runs,
+the toolbar says “Checking support edges” and Properties says “updating...” in place of
+figures. An input that would change the sketch is refused with “Checking support edges:
+the sketch can be changed when they are checked”. The following checks cover that wait.
 
 - A pick that a relation is waiting for. Horizontal waiting, Line 7 clicked during the check
   and Line 10 after it makes Line 10 alone horizontal, as waiting does (an earlier build of
@@ -152,12 +161,12 @@ so Edit Sketch on it changes nothing and says “Roll forward to change Sketch 3
 edges are checked when it is built”. On v0.34.5 a distance added there took the file's place
 for the point, 5 mm where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425.
 
-This way of waiting, which refuses input while the check runs, is being replaced: the next
-design opens the sketch for editing only once the check has answered (decision N-373). Until
-then the gaps below stay as they are.
-
 **Still open in Edit Sketch while the part's edges are being checked**
 
+- If the worker checking the edges stops, Edit Sketch can keep waiting in the part.
+  Escape cancels the request. There is no Retry button.
+- Once inside, Undo and Redo still make a sketch that follows edges wait, even if you
+  changed only the sketch. While it waits, inputs that would change it are still refused.
 - A click or a key that is refused during the check can change which later click counts as
   a double click. With Dimension in hand, a dimension's Value box can open on a single click
   after the check, or need one click more than usual. Nothing is written until you type into
@@ -165,8 +174,6 @@ then the gaps below stay as they are.
 - Text put into a field by an accessibility "set value" (or the remote control's `ui type`)
   just after Undo, while Undo still has the focus, can be replaced by the old value when the
   check answers. Typing at the keyboard keeps it; read the field back before you press Return.
-- Every Undo and Redo in a sketch that follows the part's edges makes it wait for the check
-  again, also when only the sketch was edited.
 - A text written into a second field by the remote control's `ui type` while a value is in
   hand shows until the panel is refreshed; the value in hand stays and is taken after the
   check. A click or Tab into that field does not do it.

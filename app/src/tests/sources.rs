@@ -296,3 +296,29 @@ fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// N-382. One private maker, called on creation, by the checked transition
+/// and by the single fixture constructor. A second literal anywhere fails.
+#[test]
+fn only_checked_entry_makes_an_editor() {
+    let mut makers = Vec::new();
+    let mut calls = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app/src"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+        for (at, _) in code.match_indices("Editor{") {
+            if !code[..at].ends_with("struct") && !code[..at].ends_with("impl") && !code[..at].ends_with("->crate::features::") {
+                makers.push(path.clone());
+            }
+        }
+        calls.extend(code.match_indices(".make_editor(").map(|_| path.clone()));
+    }
+    let file = root().join("app/src/editor_entry.rs");
+    assert_eq!(makers, [file.clone()]);
+    assert_eq!(calls, vec![file.clone(); 3]);
+    let source = std::fs::read_to_string(file).unwrap();
+    let compact: String = code_alone(&source).chars().filter(|c| !c.is_whitespace()).collect();
+    assert!(compact.contains("#[cfg(test)]pub(super)fnenter_editor("));
+    assert!(compact.contains("}fnmake_editor(&mutself,checked:Checked,"));
+    assert!(!compact.contains("pub(super)fnmake_editor("));
+}

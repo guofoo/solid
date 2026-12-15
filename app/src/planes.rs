@@ -507,7 +507,7 @@ impl App {
         if self.s.rollback.is_some() { self.s.rollback_sketches.push(id); }
         self.s.sketch_frames.insert(id, frame);
         self.s.select_finished_feature(id);
-        let message = self.s.enter_editor(id, SketchTool::Line, Vec::new());
+        let message = self.s.fresh_editor(id, SketchTool::Line, Vec::new());
         self.publish_panel_text(cx, ids!(sketch_size), None, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, &message);

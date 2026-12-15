@@ -94,12 +94,16 @@ impl App {
     }
 
     pub(crate) fn pick_tree_row(&mut self, cx: &mut Cx, id: ItemId, heading: bool, additive: bool, double: bool) {
+        self.pick_tree_input(cx, id, heading, additive, double, editor_entry::Entry::Row);
+    }
+
+    pub(super) fn pick_tree_input(&mut self, cx: &mut Cx, id: ItemId, heading: bool, additive: bool, double: bool, entry: editor_entry::Entry) {
         if heading {
             self.s.sketch_pick_target = None;
             self.command(cx, Command::PickHeading(id,additive));
             return;
         }
-        let edit = double && features::sketch(&self.s.doc, id).is_some();
+        let edit = double && entry.target(&self.s.doc, id).is_some();
         self.pick_row(cx, id, additive && !edit, false);
         // The selection itself can be waiting for an open path. Keep
         // the second click and the highlight behind it, in that order.
@@ -112,6 +116,7 @@ impl App {
         if double && self.s.editor.is_none() && self.s.inputs().rows() == [id]
             && features::sketch(&self.s.doc, id).is_some() {
             self.command(cx, Command::Sketch(SketchCommand::Edit));
+            return;
         }
         if self.s.inputs().rows() == [id] && self.s.editor.is_none() {
             self.s.lit_feature = Some(id);

@@ -98,16 +98,8 @@ impl State {
             Target::Row(id, heading) => {
                 let Some(item) = self.doc.item(id) else { return entries };
                 if !heading {
-                    let sketch = if features::sketch(&self.doc, id).is_some() {
-                        Some(id)
-                    } else {
-                        let carrier = self.doc.extrusion_settings(id).map_or(id, |s| s.tool);
-                        self.doc
-                            .inputs_of(carrier)
-                            .into_iter()
-                            .find(|i| features::sketch(&self.doc, i.id).is_some())
-                            .map(|i| i.id)
-                    };
+                    let sketch = editor_entry::Entry::SketchMenu.target(&self.doc,id)
+                        .or_else(|| editor_entry::Entry::FeatureMenu.target(&self.doc,id));
                     if let Some(sketch) = sketch {
                         entries.push(Entry(
                             "Edit Sketch",
@@ -320,6 +312,10 @@ impl App {
         let message = self.s.rebuild_part(id);
         self.refresh_document(cx, true);
         self.status(cx, &message);
+    }
+
+    pub(super) fn tree_menu_open(&self, cx: &Cx) -> bool {
+        self.ui.widget(cx, ids!(tree_menu)).borrow::<TreeMenu>().is_some_and(|menu| menu.target.is_some())
     }
 
     pub(super) fn close_tree_menu(&mut self, cx: &mut Cx) {

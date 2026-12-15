@@ -162,6 +162,7 @@ pub(crate) struct State {
     // Body-only Select hits (for example a section cap) have no feature name for Delete.
 
     pub(crate) editor: Option<Editor>,
+    pub(crate) entry: Option<editor_entry::Request>,
     pub(crate) feature_pick: Option<commands::picking::FeaturePick>,
     /// For each Fillet and Chamfer made, or given new edges, here: the body it was made on as
     /// it was drawn then, with that body's recipe. Its row's line reads how far it runs on
@@ -558,6 +559,7 @@ impl Default for State {
             pick_intent: 0,
 
             editor: None,
+            entry: None,
             feature_pick: None,
             finish_inputs: HashMap::new(),
             said_run: None,

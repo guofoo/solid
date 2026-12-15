@@ -338,7 +338,13 @@ impl App {
             (Some(file), _) => (file.operation.message(), None),
             (None, _) => (text, pieces),
         };
-        let text = text.to_owned();
+        let mut pieces = pieces;
+        let text = if let Some(entry) = &self.s.entry {
+            if let Some(parts) = &mut pieces {
+                parts.receipt = join_status(&[&entry.wait, &parts.receipt]);
+            }
+            join_status(&[entry.wait.as_str(), text])
+        } else { text.to_owned() };
         self.ui.widget(cx, ids!(hint)).set_visible(cx, self.sketch_readout.is_none() && !self.s.measuring());
         self.write_status_keeping(cx, &text, pieces);
     }
@@ -612,8 +618,8 @@ impl App {
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
-        let projecting = s.editor.as_ref().is_some_and(|e| !s.plane_projection_requested(e.id)
-            && !s.doc.projection_bodies(e.id, &s.rolled_rows()).is_empty());
+        let projecting = s.projection_target().is_some_and(|id| !s.plane_projection_requested(id)
+            && !s.doc.projection_bodies(id, &s.rolled_rows()).is_empty());
         let nested = if plan || projecting { s.nested_job() } else { s.selected_nested_job() };
         if let Some(mut job) = nested {
             job.bodies.retain(|(id, _)| !s.nested_builds.finalized.contains(id));

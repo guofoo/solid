@@ -755,7 +755,7 @@ impl State {
             .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
         let rolled = self.rolled_rows();
         let omitted = self.history.omitted_items();
-        let projected = self.editor.as_ref().map(|e| e.id)
+        let projected = self.projection_target()
             .filter(|&id| !self.doc.projection_bodies(id, &rolled).is_empty());
         let bodies: Vec<_> = self
             .doc
@@ -803,7 +803,7 @@ impl State {
     }
 
     fn nested_recipe(&self, item: &Item, omitted: &std::collections::HashSet<ItemId>) -> Option<Solid> {
-        if self.editor.as_ref().is_some_and(|e| e.id == item.id) {
+        if self.projection_target() == Some(item.id) {
             let rolled = self.rolled_rows();
             let bodies = self.doc.projection_bodies(item.id, &rolled);
             if !bodies.is_empty() || self.doc.has_projected_part_references(item.id) {

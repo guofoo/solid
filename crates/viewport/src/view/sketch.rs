@@ -313,7 +313,14 @@ impl State {
         self.sketch.as_mut().map_or(&mut self.camera, |mode| &mut mode.saved_camera)
     }
 
+    fn clear_clicks(&mut self) {
+        self.taps = Default::default();
+        self.last_press = None;
+        self.double_press = false;
+    }
+
     pub(super) fn enter_sketch(&mut self, plane: SketchPlane) {
+        self.clear_clicks();
         let saved_camera = self
             .sketch
             .take()
@@ -346,6 +353,7 @@ impl State {
 
     pub(super) fn leave_sketch(&mut self) {
         if let Some(mode) = self.sketch.take() {
+            self.clear_clicks();
             self.camera = mode.saved_camera;
             self.overlays_dirty = true;
             self.refresh_hover |= self.parts_active();

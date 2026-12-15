@@ -3,9 +3,9 @@
 //! private tap count is supplied for that button.
 use super::*;
 use crate::answer_gate::{Answer as Mail, AnswerGate, ANSWERS};
-use crate::tests::{worker_notice, widget_tree_without_a_window};
-use Entry::*;
+use crate::tests::{widget_tree_without_a_window, worker_notice};
 use Answer::*;
+use Entry::*;
 use Order::*;
 
 choices!(Order, Before, During, After, Preview, OldAnswer, Recovery, Selection, File, Escape, Twice);
@@ -27,15 +27,19 @@ fn fixture(way: Entry, outcome: Answer) -> (Document, ItemId, ItemId) {
         let parent = if way == Points {
             doc.hole_at_sketch_points_from(3, 2, Default::default(), 3., None, None).unwrap()
         } else if way == FeatureMenu {
-            doc.sketch_add(2, solid_engine::Outline::Rect { center: [0.,0.], size: [4.,4.] }).unwrap();
+            doc.sketch_add(2, solid_engine::Outline::Rect { center: [0., 0.], size: [4., 4.] }).unwrap();
             doc.extrude(2, 3.).unwrap()
-        } else { 3 };
+        } else {
+            3
+        };
         return (doc, 2, parent);
     }
     let mut d = if way == Points {
         let (body, _) = GUIDE.rsplit_once(", {\"id\": 7, \"name\": \"Extrude 3\"").unwrap();
         Document::from_json(&format!("{body}]}}")).unwrap()
-    } else { Document::from_json(if outcome == Rolled { ROLLED } else { GUIDE }).unwrap() };
+    } else {
+        Document::from_json(if outcome == Rolled { ROLLED } else { GUIDE }).unwrap()
+    };
     if outcome == Lost {
         assert!(d.sketch_remove(1, 1));
         d.sketch_add(1, solid_engine::Outline::Circle { center: [0., 0.], radius: 60. }).unwrap();
@@ -48,18 +52,24 @@ fn fixture(way: Entry, outcome: Answer) -> (Document, ItemId, ItemId) {
     let parent = if way == Points {
         d.sketch_add_point(6, [-20., 0.], &[]).unwrap();
         d.hole_at_sketch_points_from(5, 6, Default::default(), 3., None, None).unwrap()
-    } else { 7 };
+    } else {
+        7
+    };
     (Document::from_json(&d.to_json()).unwrap(), 6, parent)
 }
 
 fn draw(app: &mut App, cx: &mut Cx) {
     for w in cx.windows.id_iter().collect::<Vec<_>>() {
-        cx.windows[w].window_geom.inner_size = dvec2(1400.,900.);
+        cx.windows[w].window_geom.inner_size = dvec2(1400., 900.);
         cx.windows[w].window_geom.dpi_factor = 1.;
     }
     cx.redraw_all();
     let draw = Event::Draw(std::mem::take(&mut cx.new_draw_event));
     app.handle_event(cx, &draw);
+    while !cx.new_actions.is_empty() {
+        let actions = std::mem::take(&mut cx.new_actions);
+        app.handle_event(cx, &Event::Actions(actions));
+    }
 }
 
 fn actions(app: &mut App, cx: &mut Cx, emit: impl FnOnce(&mut Cx)) {
@@ -74,217 +84,463 @@ fn button(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
 
 fn row(app: &mut App, cx: &mut Cx, id: ItemId, taps: u32) {
     let tree = app.ui.object_list(cx, ids!(object_list));
-    let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i)==Some((id,false))).unwrap();
+    let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, false))).unwrap();
     let uid = tree.portal_list(cx, ids!(list)).widget_uid();
-    actions(app,cx, |cx| cx.widget_action(uid, PortalListAction::ItemClicked {
-        item_id:Some(index), abs:Default::default(), taps, modifiers:Default::default()
-    }));
+    actions(app, cx, |cx| {
+        cx.widget_action(
+            uid,
+            PortalListAction::ItemClicked {
+                item_id: Some(index),
+                abs: Default::default(),
+                taps,
+                modifiers: Default::default(),
+            },
+        )
+    });
 }
 
 fn request(app: &mut App, cx: &mut Cx, way: Entry, id: ItemId, parent: ItemId) {
     match way {
-        Toolbar => { row(app,cx,id,1); button(app,cx,ids!(edit_sketch)); }
-        Row => row(app,cx,id,2),
+        Toolbar => {
+            row(app, cx, id, 1);
+            button(app, cx, ids!(edit_sketch));
+        }
+        Row => row(app, cx, id, 2),
         Name => {
-            draw(app,cx);
+            draw(app, cx);
             let tree = app.ui.object_list(cx, ids!(object_list));
-            let list = tree.portal_list(cx,ids!(list));
-            let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i)==Some((id,false))).unwrap();
+            let list = tree.portal_list(cx, ids!(list));
+            let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, false))).unwrap();
             let (_, widget) = list.get_item(index).expect("drawn sketch row");
-            let uid = widget.button(cx,ids!(name)).widget_uid();
+            let uid = widget.button(cx, ids!(name)).widget_uid();
             tree.second_name_press(id);
-            actions(app,cx, |cx| cx.group_widget_actions(list.widget_uid(), widget.widget_uid(), |cx| {
-                cx.widget_action(uid, ButtonAction::Clicked(Default::default()))
-            }));
+            actions(app, cx, |cx| {
+                cx.group_widget_actions(list.widget_uid(), widget.widget_uid(), |cx| {
+                    cx.widget_action(uid, ButtonAction::Clicked(Default::default()))
+                })
+            });
         }
         SketchMenu | FeatureMenu => {
-            let target = if way==SketchMenu { id } else { parent };
+            let target = if way == SketchMenu { id } else { parent };
             let tree = app.ui.object_list(cx, ids!(object_list));
-            let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i)==Some((target,false))).unwrap();
-            let uid = tree.portal_list(cx,ids!(list)).widget_uid();
-            actions(app,cx,|cx| cx.widget_action(uid,PortalListAction::ItemContextMenu { item_id:index, abs:dvec2(60.,210.) }));
-            let menu = app.ui.widget(cx,ids!(tree_menu));
+            let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((target, false))).unwrap();
+            let uid = tree.portal_list(cx, ids!(list)).widget_uid();
+            actions(app, cx, |cx| {
+                cx.widget_action(uid, PortalListAction::ItemContextMenu { item_id: index, abs: dvec2(60., 210.) })
+            });
+            let menu = app.ui.widget(cx, ids!(tree_menu));
             let edit = menu.borrow::<tree_menu::TreeMenu>().unwrap().edit_index();
-            actions(app,cx,|cx|cx.widget_action(menu.widget_uid(), tree_menu::MenuAction::Chosen(edit)));
+            actions(app, cx, |cx| cx.widget_action(menu.widget_uid(), tree_menu::MenuAction::Chosen(edit)));
         }
-        Points => { row(app,cx,parent,1); button(app,cx,ids!(hole_points)); }
+        Points => {
+            row(app, cx, parent, 1);
+            button(app, cx, ids!(hole_points));
+        }
     }
 }
 
 fn wait(app: &mut App, kind: Mail) {
-    let end = std::time::Instant::now()+worker_failures::GATE_WAIT;
-    while app.s.gate_has_all(kind)==Some(false) {
-        assert!(std::time::Instant::now()<end,"waiting for {kind:?} answers");
-        worker_notice::wait(end,format_args!("all {kind:?} answers for entry"));
+    let end = std::time::Instant::now() + worker_failures::GATE_WAIT;
+    while app.s.gate_has_all(kind) == Some(false) {
+        assert!(std::time::Instant::now() < end, "waiting for {kind:?} answers");
+        worker_notice::wait(end, format_args!("all {kind:?} answers for entry"));
     }
 }
 
 fn settle(app: &mut App, cx: &mut Cx) {
-    for kind in ANSWERS {app.s.gate_release(kind);}
-    app.handle_event(cx,&Event::Signal);
-    crate::refresh::tests::round(app,cx);
-    app.handle_event(cx,&Event::Signal);
+    for kind in ANSWERS {
+        app.s.gate_release(kind);
+    }
+    app.handle_event(cx, &Event::Signal);
+    crate::refresh::tests::round(app, cx);
+    app.handle_event(cx, &Event::Signal);
 }
 
 fn mouse(app: &mut App, cx: &mut Cx, down: bool) {
-    let window_id = app.ui.window(cx,ids!(main_window)).window_id().unwrap();
-    let abs=dvec2(540.,410.);
-    let button=MouseButton::PRIMARY;
-    let event=if down {Event::MouseDown(MouseDownEvent {
-        abs,button,window_id,modifiers:Default::default(),handled:std::cell::Cell::new(app.ui.widget(cx,ids!(viewport)).area()),time:1.,
-    })} else {Event::MouseUp(MouseUpEvent {abs,button,window_id,modifiers:Default::default(),time:1.1})};
-    app.handle_event(cx,&event);
+    let window_id = app.ui.window(cx, ids!(main_window)).window_id().unwrap();
+    let abs = dvec2(540., 410.);
+    let button = MouseButton::PRIMARY;
+    let event = if down {
+        Event::MouseDown(MouseDownEvent {
+            abs,
+            button,
+            window_id,
+            modifiers: Default::default(),
+            handled: std::cell::Cell::new(app.ui.widget(cx, ids!(viewport)).area()),
+            time: 1.,
+        })
+    } else {
+        Event::MouseUp(MouseUpEvent { abs, button, window_id, modifiers: Default::default(), time: 1.1 })
+    };
+    app.handle_event(cx, &event);
 }
 
-fn part(app:&App,cx:&Cx) -> bool {
-    app.s.editor.is_none() && !app.ui.view(cx,ids!(sketch_bar)).visible()
+fn part(app: &App, cx: &Cx) -> bool {
+    app.s.editor.is_none() && !app.ui.view(cx, ids!(sketch_bar)).visible()
 }
 
 struct Projection;
 impl dimensions::Projects for Projection {
-    fn project(&self, p: [f64; 2]) -> Option<[f64; 2]> { Some([400. + p[0] * 4., 400. - p[1] * 4.]) }
-    fn hit(&self, at: [f64; 2]) -> Option<([f64; 2], f64)> { Some(([(at[0] - 400.) / 4., (400. - at[1]) / 4.], 2.)) }
+    fn project(&self, p: [f64; 2]) -> Option<[f64; 2]> {
+        Some([400. + p[0] * 4., 400. - p[1] * 4.])
+    }
+    fn hit(&self, at: [f64; 2]) -> Option<([f64; 2], f64)> {
+        Some(([(at[0] - 400.) / 4., (400. - at[1]) / 4.], 2.))
+    }
 }
 
-fn cell(way:Entry, outcome:Answer, order:Order) {
-    let (doc,id,parent)=fixture(way,outcome);
-    let (mut cx,mut app)=widget_tree_without_a_window();
-    app.s.doc=doc;
-    app.s.worker=Some(display_worker());
-    app.s.gate=Some(AnswerGate::holding_all());
+fn cell(way: Entry, outcome: Answer, order: Order) {
+    let (doc, id, parent) = fixture(way, outcome);
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = doc;
+    if order == OldAnswer {
+        app.s.doc.sketch_move_point(3, 1, [0., -20.]).unwrap();
+    }
+    app.s.worker = Some(display_worker());
+    app.s.gate = Some(AnswerGate::holding_all());
     app.document_changed(&mut cx);
-    if outcome==Rolled {
-        row(&mut app,&mut cx,if way==Points {parent} else {8},1);
-        assert!(app.command(&mut cx,Command::RollBack));
+    if outcome == Rolled {
+        row(&mut app, &mut cx, if way == Points { parent } else { 8 }, 1);
+        assert!(app.command(&mut cx, Command::RollBack));
         assert!(app.s.rolled_rows().contains(&id));
     }
-    if order==Before {settle(&mut app,&mut cx);}
-    if order==OldAnswer {
-        wait(&mut app,Mail::Nested);
-        app.s.doc.rename(1,"Upstream");
-        app.document_changed(&mut cx);
+    if order == Before {
+        settle(&mut app, &mut cx);
     }
-    request(&mut app,&mut cx,way,id,parent);
-    if outcome==Rolled {
-        assert!(part(&app,&cx) && app.status_text().to_lowercase().contains("roll forward"),"rolled: {}",app.status_text());
+    if order == OldAnswer {
+        wait(&mut app, Mail::Nested);
+        let previous = app.s.nested_builds.revision;
+        app.s.doc.sketch_move_point(3, 1, [0., 0.]).unwrap();
+        app.document_changed(&mut cx);
+        assert_ne!(previous, app.s.nested_builds.revision);
+    }
+    let before = app.s.doc.to_json();
+    request(&mut app, &mut cx, way, id, parent);
+    assert_eq!(app.s.doc.to_json(), before, "entry edited the file");
+    if outcome == Rolled {
+        assert!(
+            part(&app, &cx) && app.status_text().to_lowercase().contains("roll forward"),
+            "rolled: {}",
+            app.status_text()
+        );
         return;
     }
-    if order!=Before {
-        assert!(part(&app,&cx) && app.status_text().contains(WAIT),"waiting: {}",app.status_text());
+    if order != Before {
+        assert!(part(&app, &cx) && app.status_text().contains(WAIT), "waiting: {}", app.status_text());
         match order {
             During => {
-                mouse(&mut app,&mut cx,true);
-                settle(&mut app,&mut cx);
-                assert!(part(&app,&cx),"opened under a press");
-                mouse(&mut app,&mut cx,false);
+                draw(&mut app, &mut cx);
+                mouse(&mut app, &mut cx, true);
+                assert_eq!(app.ui.solid_viewport(&cx, ids!(viewport)).taps().unwrap().count(), 1);
+                settle(&mut app, &mut cx);
+                assert!(app.s.nested_builds.finalized.contains(&id));
+                assert!(part(&app, &cx), "opened under a press");
+                mouse(&mut app, &mut cx, false);
             }
             Preview | OldAnswer => {
-                wait(&mut app,Mail::Nested);
-                if order==Preview {
+                wait(&mut app, Mail::Nested);
+                if order == Preview {
                     app.s.gate.as_mut().unwrap().withheld.insert(id);
                     app.s.gate_release(Mail::Nested);
-                } else {app.s.gate_release_some(Mail::Nested,1);}
-                app.handle_event(&mut cx,&Event::Signal);
-                assert!(part(&app,&cx) && app.status_text().contains(WAIT),"early reply");
+                } else {
+                    // The old preview and its final answer were both queued before
+                    // the second request. No answer of the new generation is let out.
+                    app.s.gate_release_some(Mail::Nested, 2);
+                }
+                app.handle_event(&mut cx, &Event::Signal);
+                assert!(app.s.nested_builds.pending.contains(&id), "the final answer is still held");
+                assert!(part(&app, &cx) && app.status_text().contains(WAIT), "early reply");
                 app.s.gate.as_mut().unwrap().withheld.clear();
             }
             Recovery => {
-                wait(&mut app,Mail::Nested);
+                wait(&mut app, Mail::Nested);
                 app.s.gate_release(Mail::Nested);
-                app.handle_event(&mut cx,&Event::Signal);
-                assert!(part(&app,&cx),"opened on raw failure");
+                app.handle_event(&mut cx, &Event::Signal);
+                assert!(app.s.failures.contains_key(&id), "the raw failure arrived");
+                assert!(part(&app, &cx), "opened on raw failure");
             }
             Selection | File | Escape => {
                 let why = match order {
-                    Selection => {row(&mut app,&mut cx,1,1); "selection changed"}
+                    Selection => {
+                        row(&mut app, &mut cx, 1, 1);
+                        "selection changed"
+                    }
                     File => {
-                        app.replace_document(&mut cx,Document::from_json(GUIDE).unwrap());
+                        app.replace_document(&mut cx, Document::from_json(GUIDE).unwrap());
                         app.document_changed(&mut cx);
-                        app.handle_event(&mut cx,&Event::Signal);
+                        app.handle_event(&mut cx, &Event::Signal);
                         "document changed"
                     }
                     Escape => {
-                        app.handle_event(&mut cx,&Event::KeyDown(KeyEvent{key_code:KeyCode::Escape,modifiers:Default::default(),is_repeat:false,time:1.}));
+                        app.handle_event(
+                            &mut cx,
+                            &Event::KeyDown(KeyEvent {
+                                key_code: KeyCode::Escape,
+                                modifiers: Default::default(),
+                                is_repeat: false,
+                                time: 1.,
+                            }),
+                        );
                         "Edit Sketch cancelled"
                     }
-                    _=>unreachable!()
+                    _ => unreachable!(),
                 };
-                assert!(part(&app,&cx) && app.status_text().contains(why),"cancel: {}",app.status_text());
-                settle(&mut app,&mut cx);
-                assert!(part(&app,&cx),"opened after cancellation");
+                assert!(part(&app, &cx) && app.status_text().contains(why), "cancel: {}", app.status_text());
+                settle(&mut app, &mut cx);
+                assert!(part(&app, &cx), "opened after cancellation");
                 return;
             }
             Twice => {
-                let job=app.s.nested_builds.revision;
-                button(&mut app,&mut cx,ids!(edit_sketch));
-                assert_eq!(app.s.nested_builds.revision,job);
-                assert!(part(&app,&cx) && app.status_text().contains(WAIT));
+                let job = app.s.nested_builds.revision;
+                button(&mut app, &mut cx, ids!(edit_sketch));
+                assert_eq!(app.s.nested_builds.revision, job);
+                assert!(part(&app, &cx) && app.status_text().contains(WAIT));
             }
-            After=>{}
-            Before=>unreachable!()
+            After => {}
+            Before => unreachable!(),
         }
-        settle(&mut app,&mut cx);
+        settle(&mut app, &mut cx);
     }
-    assert!(app.ui.view(&cx,ids!(sketch_bar)).visible() && app.s.editor.as_ref().map(|e| e.id)==Some(id),"open: {}",app.status_text());
+    assert!(
+        app.ui.view(&cx, ids!(sketch_bar)).visible() && app.s.editor.as_ref().map(|e| e.id) == Some(id),
+        "open: {}",
+        app.status_text()
+    );
     assert!(!app.status_text().contains(WAIT));
+    if order == During {
+        assert_eq!(app.ui.solid_viewport(&cx, ids!(viewport)).taps().unwrap().count(), 0, "a part click crossed entry");
+    }
     assert!(app.s.unchecked_editor().is_none());
-    if outcome==Lost {assert!(app.s.build_failure(id).is_some());}
-    if outcome==Waiting {assert!(app.s.history.omitted_items().contains(&3));assert!(app.s.display_pose(id).is_some());}
-    if outcome!=Solved {return}
-    let point=|d:&Document| dimensions::lookup(&d.sketch_geometry(id).unwrap().points,2).unwrap()[0];
-    let pose=app.s.display_geometry(id).unwrap();
-    assert_eq!(dimensions::lookup(&pose.points,2).unwrap()[0],22.5);
-    let mut captions=Vec::new();
-    app.ui.widget(&cx,ids!(constraint_rows)).children(&mut |_,w|captions.push(w.text()));
-    assert!(captions.iter().any(|w|w.contains("100 mm (reference)")),"{captions:?}");
-    if matches!(order,During|After|Twice|OldAnswer) {
-        use dimensions::Pick;
-        let diameter=matches!(order,During|Twice);
-        if diameter {button(&mut app,&mut cx,ids!(sketch_dimension));}
-        let second=if diameter {Pick::Curve(7)} else {Pick::Datum(solid_model::SketchDatum::VerticalAxis)};
-        app.s.editor.as_mut().unwrap().picked=vec![Pick::Point(2),second];
-        let old=features::sketch(&app.s.doc,id).unwrap().constraints.clone();
-        if diameter {
-            let at=dimensions::Projects::project(&Projection,[-40.,-30.]).unwrap();
-            app.sketch_pick(&mut cx,at,None,false,false,&Projection);
-        } else {button(&mut app,&mut cx,ids!(sketch_dimension));}
-        let saved=Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
-        let value=features::sketch(&saved,id).unwrap().constraints.iter()
-            .filter(|(key,_)| !old.iter().any(|(k,_)| k==key)).find_map(|(_,c)| dimensions::value(*c));
-        assert_eq!(value,Some(if diameter {75.} else {22.5}),"{}",app.status_text());
+    assert_eq!(app.s.doc.to_json(), before, "opening wrote a pose");
+    if outcome == Lost {
+        assert!(app.s.build_failure(id).is_some_and(|e| e.is_lost_curve()));
+        assert!(
+            way == Points || app.status_text().contains("Click the lost curve, then press Delete to remove it"),
+            "{}",
+            app.status_text()
+        );
+    }
+    if outcome == Waiting {
+        assert!(app.s.history.omitted_items().contains(&3));
+        assert!(app.s.display_pose(id).is_some());
+    }
+    if outcome != Lost || way == Points {
+        let first = if way == Points { "Point: click to place a point" } else { "Pick: click an outline to edit it" };
+        assert!(app.status_text().starts_with(first), "{}", app.status_text());
+    }
+    if outcome != Solved {
         return;
     }
-    let editor=app.s.editor.as_mut().unwrap();
-    editor.picked=vec![dimensions::Pick::Curve(5)];
-    button(&mut app,&mut cx,ids!(release_edge));
-    let saved=Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
-    assert_eq!(point(&saved),22.5);
-    assert!(!features::sketch(&saved,id).unwrap().is_part_curve(5));
-    button(&mut app,&mut cx,ids!(finish_sketch));
-    settle(&mut app,&mut cx);
-    if way!=Points {assert!((app.s.bodies[&7].mesh.volume-3600.).abs()<1e-6);}
+    let point = |d: &Document| dimensions::lookup(&d.sketch_geometry(id).unwrap().points, 2).unwrap()[0];
+    let pose = app.s.display_geometry(id).unwrap();
+    assert_eq!(dimensions::lookup(&pose.points, 2).unwrap()[0], 22.5);
+    let mut captions = Vec::new();
+    app.ui.widget(&cx, ids!(constraint_rows)).children(&mut |_, w| captions.push(w.text()));
+    assert!(captions.iter().any(|w| w.contains("100 mm (reference)")), "{captions:?}");
+    if matches!(order, During | After | Twice | OldAnswer) {
+        use dimensions::Pick;
+        let diameter = matches!(order, During | Twice);
+        if diameter {
+            button(&mut app, &mut cx, ids!(sketch_dimension));
+        }
+        let second = if diameter { Pick::Curve(7) } else { Pick::Datum(solid_model::SketchDatum::VerticalAxis) };
+        app.s.editor.as_mut().unwrap().picked = vec![Pick::Point(2), second];
+        let old = features::sketch(&app.s.doc, id).unwrap().constraints.clone();
+        if diameter {
+            let at = dimensions::Projects::project(&Projection, [-40., -30.]).unwrap();
+            app.sketch_pick(&mut cx, at, None, false, false, &Projection);
+        } else {
+            button(&mut app, &mut cx, ids!(sketch_dimension));
+        }
+        let saved = Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
+        let value = features::sketch(&saved, id)
+            .unwrap()
+            .constraints
+            .iter()
+            .filter(|(key, _)| !old.iter().any(|(k, _)| k == key))
+            .find_map(|(_, c)| dimensions::value(*c));
+        assert_eq!(value, Some(if diameter { 75. } else { 22.5 }), "{}", app.status_text());
+        return;
+    }
+    let editor = app.s.editor.as_mut().unwrap();
+    editor.picked = vec![dimensions::Pick::Curve(5)];
+    button(&mut app, &mut cx, ids!(release_edge));
+    let saved = Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
+    assert_eq!(point(&saved), 22.5);
+    assert!(!features::sketch(&saved, id).unwrap().is_part_curve(5));
+    button(&mut app, &mut cx, ids!(finish_sketch));
+    settle(&mut app, &mut cx);
+    if way != Points {
+        assert!((app.s.bodies[&7].mesh.volume - 3600.).abs() < 1e-6);
+    }
 }
 
 #[test]
 fn entry_by_answer_by_input_order() {
-    let mut total=0;
-    let mut made=0;
-    let mut red=Vec::new();
-    for &way in Entry::ALL { for &answer in Answer::ALL { for &order in Order::ALL {
-        total+=1;
-        let applies=match answer {
-            Free | Rolled => order==Before,
-            Solved | Lost => order!=Recovery,
-            Waiting => order==Recovery,
-        };
-        if !applies {continue}
-        made+=1;
-        if std::panic::catch_unwind(||cell(way,answer,order)).is_err() {
-            eprintln!("RED {way:?} {answer:?} {order:?}");
-            red.push((way,answer,order));
+    let mut total = 0;
+    let mut made = 0;
+    let mut red = Vec::new();
+    for &way in Entry::ALL {
+        for &answer in Answer::ALL {
+            for &order in Order::ALL {
+                total += 1;
+                let applies = match answer {
+                    Free | Rolled => order == Before,
+                    Solved | Lost => order != Recovery,
+                    Waiting => order == Recovery,
+                };
+                if !applies {
+                    continue;
+                }
+                made += 1;
+                if std::panic::catch_unwind(|| cell(way, answer, order)).is_err() {
+                    eprintln!("RED {way:?} {answer:?} {order:?}");
+                    red.push((way, answer, order));
+                }
+            }
         }
-    }}}
-    eprintln!("entry table: {total} combinations, {made} applicable, {} red",red.len());
-    assert_eq!((total,made),(300,126));
-    assert!(red.is_empty(),"{red:?}");
+    }
+    eprintln!("entry table: {total} combinations, {made} applicable, {} red", red.len());
+    assert_eq!((total, made), (300, 126));
+    assert!(red.is_empty(), "{red:?}");
+}
+
+fn pending() -> (Cx, App) {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = Document::from_json(GUIDE).unwrap();
+    app.s.worker = Some(display_worker());
+    app.s.gate = Some(AnswerGate::holding_all());
+    app.document_changed(&mut cx);
+    request(&mut app, &mut cx, Toolbar, 6, 7);
+    assert!(part(&app, &cx) && app.status_text().contains(WAIT));
+    (cx, app)
+}
+
+#[test]
+fn the_button_and_its_release_belong_to_the_part() {
+    let (mut cx, mut app) = pending();
+    draw(&mut app, &mut cx);
+    mouse(&mut app, &mut cx, true);
+    settle(&mut app, &mut cx);
+    assert!(part(&app, &cx), "entered under button");
+    mouse(&mut app, &mut cx, false);
+    assert!(part(&app, &cx), "entered before release actions");
+    // A release on a row produces the part's selection. There must never
+    // have been a sketch open in which to read it.
+    row(&mut app, &mut cx, 1, 1);
+    assert_eq!(app.s.inputs().rows(), [1]);
+    assert!(part(&app, &cx) && app.status_text().contains("selection changed"));
+}
+
+#[test]
+fn a_new_selection_ends_entry() {
+    cell(Toolbar, Solved, Selection);
+}
+
+#[test]
+fn the_first_sketch_click_is_a_first_click() {
+    cell(Name, Solved, During);
+}
+
+#[test]
+fn a_different_generation_is_not_the_answer() {
+    cell(Toolbar, Solved, OldAnswer);
+}
+
+#[test]
+fn a_part_key_and_a_menu_wait_for_their_own_end() {
+    let (mut cx, mut app) = pending();
+    let key = KeyEvent { key_code: KeyCode::KeyA, modifiers: Default::default(), is_repeat: false, time: 1. };
+    app.handle_event(&mut cx, &Event::KeyDown(key.clone()));
+    settle(&mut app, &mut cx);
+    assert!(part(&app, &cx));
+    app.open_tree_menu(&mut cx, dvec2(55., 177.), tree_menu::Target::Row(6, false));
+    app.handle_event(&mut cx, &Event::KeyUp(key));
+    assert!(part(&app, &cx) && app.tree_menu_open(&cx));
+    app.close_tree_menu(&mut cx);
+    app.handle_event(&mut cx, &Event::Signal);
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Pick);
+}
+
+#[test]
+fn a_part_edit_or_another_tool_ends_entry() {
+    for (command, words) in
+        [(Command::Tool(Tool::Move), "Another tool is active"), (Command::Visibility(5, false), "part was edited")]
+    {
+        let (mut cx, mut app) = pending();
+        app.command(&mut cx, command);
+        assert!(part(&app, &cx) && app.status_text().contains(words), "{}", app.status_text());
+        settle(&mut app, &mut cx);
+        assert!(part(&app, &cx));
+    }
+}
+
+#[test]
+fn an_answer_cannot_take_a_name_being_typed() {
+    let (mut cx, mut app) = pending();
+    draw(&mut app, &mut cx);
+    let key = app.s.shown_fields.iter().find(|(_, f, _)| *f == fields::Field::Name).unwrap().0;
+    let input = app.ui.text_input(&cx, &[key]);
+    input.set_key_focus(&mut cx);
+    input.set_text(&mut cx, "Fixture plate");
+    actions(&mut app, &mut cx, |cx| cx.widget_action(input.widget_uid(), TextInputAction::Changed(input.text())));
+    settle(&mut app, &mut cx);
+    assert!(part(&app, &cx));
+    assert_eq!(input.text(), "Fixture plate");
+    actions(&mut app, &mut cx, |cx| {
+        cx.widget_action(input.widget_uid(), TextInputAction::Returned(input.text(), Default::default()))
+    });
+    assert!(part(&app, &cx) && app.status_text().contains("part was edited"), "{}", app.status_text());
+    let saved = Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
+    assert_eq!(saved.item(6).unwrap().name, "Fixture plate");
+}
+
+#[test]
+fn the_part_gets_a_queued_click_before_a_ready_answer() {
+    let (mut cx, mut app) = pending();
+    let uid = app.ui.widget(&cx, ids!(viewport)).widget_uid();
+    cx.widget_action(uid, ViewportAction::Pick { id: None, additive: false });
+    settle(&mut app, &mut cx);
+    assert!(app.s.nested_builds.finalized.contains(&6));
+    assert!(part(&app, &cx), "a queued part click would land in Edit Sketch");
+    let batch = std::mem::take(&mut cx.new_actions);
+    app.handle_event(&mut cx, &Event::Actions(batch));
+    assert!(app.s.inputs().rows().is_empty());
+    assert!(part(&app, &cx) && app.status_text().contains("selection changed"), "{}", app.status_text());
+}
+
+#[test]
+fn a_ready_answer_waits_for_held_input() {
+    let (mut cx, mut app) = pending();
+    mouse(&mut app, &mut cx, true);
+    settle(&mut app, &mut cx);
+    mouse(&mut app, &mut cx, false);
+    app.deferred_input =
+        deferred_input::DeferredInput::with_item(deferred_input::After::Command(Command::Pick(Some(1), false)));
+    app.handle_event(&mut cx, &Event::Signal);
+    assert_eq!(app.s.inputs().rows(), [1]);
+    assert!(part(&app, &cx) && app.s.entry.is_none());
+}
+
+#[test]
+fn free_needs_no_worker_and_a_long_name_keeps_escape() {
+    for answer in [Free, Solved] {
+        let (mut doc, id, parent) = fixture(Toolbar, answer);
+        doc.rename(id, &"Long sketch name ".repeat(8));
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.s.doc = doc;
+        app.s.worker = Some(display_worker());
+        app.s.gate = Some(AnswerGate::holding_all());
+        app.document_changed(&mut cx);
+        request(&mut app, &mut cx, Toolbar, id, parent);
+        if answer == Free {
+            assert!(app.s.editor.is_some());
+        } else {
+            assert!(
+                part(&app, &cx) && app.status_text().contains("…") && app.status_text().contains("Esc cancels"),
+                "{}",
+                app.status_text()
+            );
+        }
+    }
 }
