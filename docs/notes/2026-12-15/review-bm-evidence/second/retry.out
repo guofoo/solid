@@ -1,0 +1,46 @@
+intact 1797373274 cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move_until tests::toolbar_wrap::every_toolbar_button_is_whole tests::toolbar_wrap::the_stacks_are_every_set
+intact 0 52s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move_until tests::toolbar_wrap::every_toolbar_button_is_whole tests::toolbar_wrap::the_stacks_are_every_set
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1403 filtered out; finished in 20.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+anyup 1797373327 cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move_until
+anyup 101 7s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move_until
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1405 filtered out; finished in 0.36s
+error: test failed, to rerun pass `-p solid --bin solid`
+anyup restored
+290 1797373334 cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button_is_whole
+290 101 10s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button_is_whole
+FAIL State { mode: FaceSketch(0), section: true, question: None } at 290: section_bar.section_on_face at Rect { pos: Vec2d { x: 64.45333099365234, y: 757.0 }, size: Vec2d { x: 52.01800537109375, y: 34.0 } } is not whole on the window
+FAIL State { mode: FaceSketch(1), section: true, question: None } at 290: section_bar.section_on_face at Rect { pos: Vec2d { x: 64.45333099365234, y: 757.0 }, size: Vec2d { x: 52.01800537109375, y: 34.0 } } is not whole on the window
+FAIL State { mode: FaceSketch(2), section: true, question: None } at 290: section_bar.section_on_face at Rect { pos: Vec2d { x: 64.45333099365234, y: 757.0 }, size: Vec2d { x: 52.01800537109375, y: 34.0 } } is not whole on the window
+FAIL State { mode: FaceSketch(3), section: true, question: None } at 290: section_bar.section_on_face at Rect { pos: Vec2d { x: 64.45333099365234, y: 757.0 }, size: Vec2d { x: 52.01800537109375, y: 34.0 } } is not whole on the window
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1405 filtered out; finished in 3.43s
+error: test failed, to rerun pass `-p solid --bin solid`
+290 restored
+chrome 1797373345 cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button_is_whole
+chrome 101 8s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button_is_whole
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1405 filtered out; finished in 3.42s
+error: test failed, to rerun pass `-p solid --bin solid`
+chrome restored
+missing 1797373353 cargo test --release --offline -p solid -- tests::toolbar_wrap::the_stacks_are_every_set
+missing 101 27s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_stacks_are_every_set
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1405 filtered out; finished in 18.70s
+error: test failed, to rerun pass `-p solid --bin solid`
+missing restored
+partvariant 1797373380 cargo test --release --offline -p solid -- tests::toolbar_wrap::the_stacks_are_every_set
+partvariant 101 3s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_stacks_are_every_set
+error: could not compile `solid` (bin "solid") due to 3 previous errors; 3 warnings emitted
+error: could not compile `solid` (bin "solid" test) due to 4 previous errors; 4 warnings emitted
+partvariant restored
+sketchvariant 1797373383 cargo test --release --offline -p solid -- tests::toolbar_wrap::the_stacks_are_every_set
+sketchvariant 101 4s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_stacks_are_every_set
+error: could not compile `solid` (bin "solid") due to 4 previous errors; 3 warnings emitted
+error: could not compile `solid` (bin "solid" test) due to 10 previous errors; 4 warnings emitted
+sketchvariant restored
+baseline 1797373387 cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move_until tests::toolbar_wrap::every_toolbar_button_is_whole tests::toolbar_wrap::the_stacks_are_every_set
+baseline 0 26s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move_until tests::toolbar_wrap::every_toolbar_button_is_whole tests::toolbar_wrap::the_stacks_are_every_set
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1403 filtered out; finished in 18.56s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s

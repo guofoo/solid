@@ -1,0 +1,45 @@
+secdown1320 10534 [231, 153, 838, 626] [1072.4307, 35, 46.990665, 34] None ['section_toggle'] Ready
+secspace1320_0 10534 [231, 193, 838, 586] [1072.4307, 35, 46.990665, 34] [495.70667, 155, 52.018005, 34] ['section_toggle'] Section on
+secspace1320_1 10534 [231, 153, 838, 626] [1072.4307, 35, 46.990665, 34] None ['section_toggle'] Section off
+secup1320 10534 [231, 153, 838, 626] [1072.4307, 35, 46.990665, 34] None ['section_toggle'] Section off
+secdown760 10604 [231, 221, 278, 558] [316.11005, 69, 46.9906, 34] None ['section_toggle'] Ready
+secspace760_0 10604 [231, 261, 278, 518] [316.11005, 69, 46.9906, 34] [495.70667, 223, 52.018005, 34] ['section_toggle'] Section on
+secspace760_1 10604 [231, 221, 278, 558] [316.11005, 69, 46.9906, 34] None ['section_toggle'] Section off
+secup760 10604 [231, 221, 278, 558] [316.11005, 69, 46.9906, 34] None ['section_toggle'] Section off
+secdown300 10701 [0, 0, 0, 0] [75.298004, 171, 46.99066, 34] None ['section_toggle'] Ready
+secspace300_0 10701 [0, 0, 0, 0] [75.298004, 171, 46.99066, 34] [64.45333, 585, 52.018005, 34] ['section_toggle'] Section on
+secspace300_1 10701 [0, 0, 0, 0] [75.298004, 171, 46.99066, 34] None ['section_toggle'] Section off
+secup300 10701 [0, 0, 0, 0] [75.298004, 171, 46.99066, 34] None ['section_toggle'] Section off
+pickedCircle 10781 [231, 153, 838, 626] [1072.4307, 35, 46.990665, 34] None ['viewport'] Selected Circle 1. Press Delete to remove it
+takeLine 10781 [231, 153, 838, 626] [1072.4307, 35, 46.990665, 34] None ['viewport'] Line: click the corners. Return closes the outline
+lineOnCircle 10781 [231, 153, 838, 626] [1072.4307, 35, 46.990665, 34] None ['viewport'] 1 corner. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+cutOneSec 10915 [0, 0, 0, 0] [75.298004, 171, 46.99066, 34] [64.45333, 585, 52.018005, 34] ['delete'] Nothing is deleted yet: answer Delete 4 or Cancel above
+cutOneSec 300 [('delete_confirm', [0, 0, 0, 0]), ('delete_alone', [0, 0, 0, 0]), ('delete_cancel', [0, 0, 0, 0])]
+cutOneSec 315 [('delete_confirm', [68.22668, 793.50006, 62.653328, 21.999939]), ('delete_alone', [134.88, 793.50006, 115.18666, 21.999939]), ('delete_cancel', [254.06668, 793.50006, 52.93332, 21.999939])]
+cutOneSec Delete cancelled. Nothing was deleted
+cutOne 11123 [0, 0, 0, 0] [75.298004, 171, 46.99066, 34] None ['delete'] Nothing is deleted yet: answer Delete 4 or Cancel above
+cutOne 300 [('delete_confirm', [53.226677, 802.3001, 62.653328, 17.69989]), ('delete_alone', [119.88001, 802.3001, 115.18665, 17.69989]), ('delete_cancel', [239.06668, 802.3001, 52.93332, 17.69989])]
+cutOne 304 [('delete_confirm', [57.226677, 792.7001, 62.653328, 22]), ('delete_alone', [123.88001, 792.7001, 115.18665, 22]), ('delete_cancel', [243.06668, 792.7001, 52.93332, 22])]
+cutOne Delete cancelled. Nothing was deleted
+mirror mirror ['top_bar', 'section_bar', 'operation_bar', 'feature_bar', 'mirror_choice'] 67 Pick a flat face or a reference plane, or choose Front, Top or Right for Mirror. Mirror cancelled
+mirror add_plane ['plane_choice', 'top_bar', 'section_bar', 'operation_bar', 'feature_bar'] 66 Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape…
+mirror delete ['feature_bar', 'operation_bar', 'top_bar', 'section_bar'] 62 Deleted Part 1 (Box 1). Plane cancelled
+mirror sketch_front ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 71 Line: click the corners. Return closes the outline
+delete mirror ['feature_bar', 'operation_bar', 'top_bar', 'section_bar'] 62 For Mirror, select a part of its own
+delete add_plane ['plane_choice', 'top_bar', 'section_bar', 'operation_bar', 'feature_bar'] 66 Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape…
+delete delete ['top_bar', 'section_bar', 'delete_prompt', 'operation_bar', 'feature_bar'] 64 Nothing is deleted yet: answer Delete 2 or Cancel above. Plane cancelled
+delete sketch_front ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 74 Line: click the corners. Return closes the outline
+plane mirror ['feature_bar', 'operation_bar', 'top_bar', 'section_bar'] 62 Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply. Plane cancelled
+plane add_plane ['plane_choice', 'top_bar', 'section_bar', 'operation_bar', 'feature_bar'] 66 Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape…
+plane delete ['feature_bar', 'operation_bar', 'top_bar', 'section_bar'] 62 Select something to delete. Plane cancelled
+plane sketch_front ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 71 Line: click the corners. Return closes the outline
+faceSketch sketch_row ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 73 Pick curves to copy or free-standing points. For Line, pick the direction line last. Press Return or Apply Row.
+faceSketch sketch_ring ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 73 Pick curves or free-standing points to copy, then click the origin or a curve point as the centre.
+faceSketch sketch_dimension ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 74 Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+faceSketch sketch_fillet ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 74 Pick a corner to round it. Enter a Radius to change the size.
+faceSketch delete ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 74 Pick an outline curve, point, dimension or relation to delete
+sketch sketch_row ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 70 Pick curves to copy or free-standing points. For Line, pick the direction line last. Press Return or Apply Row.
+sketch sketch_ring ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 70 Pick curves or free-standing points to copy, then click the origin or a curve point as the centre.
+sketch sketch_dimension ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 71 Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+sketch sketch_fillet ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 71 Pick a corner to round it. Enter a Radius to change the size.
+sketch delete ['sketch_bar', 'relation_bar', 'top_bar', 'section_bar'] 71 Pick an outline curve, point, dimension or relation to delete
