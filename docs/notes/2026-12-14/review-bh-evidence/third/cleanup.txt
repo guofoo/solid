@@ -1,0 +1,7 @@
+Mon Dec 14 23:45:55 PST 2026
+body.out script exceptions 8
+keys.out script exceptions 32
+seven.out script exceptions 1
+UI windows 421 successful quit checks 421 missing Counter() extra Counter()
+pgrep -fl review and trial commands still running []
+remote quit and pgrep immediate checks cover all our windows True
