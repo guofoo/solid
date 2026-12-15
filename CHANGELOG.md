@@ -105,10 +105,19 @@ leaves the sketch unchanged. Undo restores a successful edit in one step.
 
 **Still open**
 
-- If changing Corners would move a free mirror centreline, Ring centre
-  or Row direction line, the edit is refused. To widen a mirrored outline,
-  for example, type the corner’s U or V coordinate or place a Length
-  dimension on the side. You can also fix the centreline first.
+- Typing Corners on an outline with copies or a Sketch Fillet is refused,
+  and nothing changes, wherever something else in the drawing that nothing
+  holds would have to move for it: a mirror's centreline, a Ring's centre, a
+  Row's direction line, a line tied to the outline by a Length, an Equal or
+  a Midpoint, a line drawn from one of its corners, a tangent circle whose
+  radius is free, an outline riding on it that has no sizes of its own. To
+  widen a mirrored outline, for example, type the corner's U or V
+  coordinate or place a Length dimension on the side. You can also fix the
+  centreline first.
+- One such refusal (a tangent circle held by a diameter, lowered) says "The
+  edit requires other points to move." where the others say the sketch
+  cannot take that shape. A refusal lists the outline's Symmetric or
+  Tangent relations, not the relation that stands in the way.
 - Some slanted copies need more than the six decimal places shown in
   Corners. For example, a copy in a three-instance Ring can refuse the
   very corners reached by placing a Length dimension on its side.
