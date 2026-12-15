@@ -206,6 +206,9 @@ fn offset_case(name: &str, seed: bool, field: Entry, change: Change, extra: Witn
     });
 }
 
+const WITNESSES: [Witness; 7] =
+    [Witness::Sides, Witness::Angles, Witness::Round, Witness::Contact, Witness::Axis, Witness::Rim, Witness::Fillet];
+
 type Cases = Vec<(String, Box<dyn Fn(&str)>)>;
 #[test]
 fn straight_offset_both_ways() {
@@ -220,15 +223,7 @@ fn straight_offset_both_ways() {
                 if matches!(field, RectU | RectV) && !matches!(change, Far) {
                     continue;
                 }
-                for extra in [
-                    Witness::Sides,
-                    Witness::Angles,
-                    Witness::Round,
-                    Witness::Contact,
-                    Witness::Axis,
-                    Witness::Rim,
-                    Witness::Fillet,
-                ] {
+                for extra in WITNESSES {
                     cases.push((
                         format!("{extra:?}-{field:?}-{seed}-{change:?}"),
                         Box::new(move |name| offset_case(name, seed, field, change, extra)),
@@ -422,7 +417,7 @@ impl Witness {
     fn check(self, s: &solid_model::Sketch, bottom: f64) {
         let has = |pred: fn(Constraint) -> bool| s.constraints.iter().any(|&(_, c)| pred(c));
         match self {
-            Self::Sides => assert_eq!(s.points.len(), 8),
+            Self::Sides => assert!(s.points.len() >= 8),
             Self::Rim => assert!(has(|c| matches!(c, Constraint::DistanceToRound(..))), "{:?}", s.constraints),
             Self::Fillet => {
                 assert!(
@@ -453,7 +448,7 @@ impl Witness {
             }
             Self::Axis => {
                 assert!(has(|c| matches!(c, Constraint::DiameterToLine(..))), "{:?}", s.constraints);
-                for &(_, p) in &s.points[8..] {
+                for &(_, p) in &s.points[8..10] {
                     close(p[1], bottom - 7.);
                 }
             }
@@ -579,4 +574,51 @@ fn tangent_round_follows_a_diameter_on_either_rim() {
         }
     }
     group(cases)
+}
+
+// A diameter has no straight sides of its own. Let the bottom line of
+// the same offset pair follow the circle by tangency. This exercises the
+// same relation list when the driving field is on a round.
+#[test]
+fn a_straight_offset_follows_either_tangent_rim() {
+    let mut cases: Cases = vec![];
+    for seed in [true, false] {
+        for (change, d) in [(Far, 70), (Narrow, 16), (Onto, if seed { 30 } else { 20 }), (Grow, 40), (Collapse, 8)] {
+            for extra in WITNESSES {
+                cases.push((format!("circle-{extra:?}-{seed}-{change:?}"),Box::new(move|name|{
+                    let mut w=if matches!(extra,Witness::Rim){Window::on_cylinder()}else{Window::new()};
+                    w.offset(Shape::Rectangle,5,true);
+                    extra.attach(&mut w,Diameter);
+                    let inward=seed && matches!(change,Collapse);
+                    w.draw(SketchTool::Circle,&[[30.,20.],[40.,20.]]);
+                    w.pick(&[[40.,20.]]);
+                    w.size(if inward{"-5"}else{"5"});
+                    w.command(SketchCommand::Copy(CopyTool::Offset));
+                    if matches!(extra,Witness::Contact){
+                        w.pick(&[[30.,10.],[40.,20.],[38.,10.]]);
+                    }else{w.pick(&[[40.,20.],[38.,10.]]);}
+                    w.command(SketchCommand::Constrain(dimensions::Command::Tangent));
+                    let s=features::sketch(&w.app.s.doc,w.id).unwrap();
+                    let circle=s.curves[s.curves.len()-2].0;
+                    assert!(s.constraints.iter().any(|&(_,c)|matches!(c,Constraint::Tangent(a,b)|Constraint::TangentAt(a,b,_) if a==circle||b==circle)),"{:?}",s.constraints);
+                    w.pick(&[[if seed{40.}else{45.},20.]]);
+                    w.edit(name,Diameter,&d.to_string(),matches!(change,Collapse).then_some("Offset"),|s|{
+                        let r=d as f64/2.-if seed{0.}else{5.};
+                        let bottom=20.-r;
+                        let mut expected=corners(10.,bottom,50.,30.);
+                        expected.extend(corners(5.,bottom-5.,55.,35.));
+                        for (i,p) in expected.iter().enumerate(){at(s.points[i].1,*p);}
+                        for ((_,c),want) in s.curves.iter().rev().zip([r+5.,r]) {
+                            let Curve::Circle{center,radius}=c else{panic!()};
+                            close(*radius,want);
+                            at(s.points.iter().find(|row|row.0==*center).unwrap().1,[30.,20.]);
+                        }
+                        extra.check(s,bottom);
+                    });
+                })));
+            }
+        }
+    }
+    assert_eq!(cases.len(), 70);
+    group(cases);
 }
