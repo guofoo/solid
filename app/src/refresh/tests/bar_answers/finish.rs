@@ -202,3 +202,26 @@ fn narrow() { first_draw_each_arrival_then_another_input(760); }
 fn middle() { first_draw_each_arrival_then_another_input(1000); }
 #[test]
 fn wide() { first_draw_each_arrival_then_another_input(1320); }
+
+#[test]
+fn selecting_a_failed_row_keeps_its_piece_after_the_face_answer() {
+    let (mut cx, mut app) = orders::opened_as_saved(include_str!(
+        "../../../../../docs/notes/2026-12-14/barfit4-stage1-evidence/parts/face3.solid.unchecked"));
+    round(&mut app, &mut cx);
+    click(&mut app, &mut cx, 40, false, false, 2);
+    click(&mut app, &mut cx, 21, false, false, 1);
+    let before = app.status_said.1.clone().unwrap();
+    assert_eq!(before.rows.len(), 3);
+    assert_eq!(before.rows[0].owners, [21]);
+    assert!(before.rows[0].words.contains("Press Use Pick"));
+    let end = std::time::Instant::now() + GATE_WAIT;
+    while app.pending_sketch_hint.is_some() {
+        assert!(std::time::Instant::now() < end, "waiting for the face under Sketch 6");
+        app.take_built(&mut cx);
+    }
+    assert!(app.status_text().contains(&format!("{}. Selected Fillet 2", features::FACE_HINT)), "{}", app.status_text());
+    assert_eq!(app.status_said.1.as_ref().unwrap().rows, before.rows);
+    let mut target = UiCheckTarget::new(&mut cx);
+    let words = draw(&mut app, &mut cx, &mut target, 760);
+    assert!(words.ends_with("There is more: select another marked row in the tree to read it"), "{words}");
+}

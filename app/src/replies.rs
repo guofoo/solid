@@ -413,8 +413,13 @@ impl App {
             self.pending_sketch_hint = None;
             if revision == self.s.doc.revision() {
                 if let (Some(message), Some(edit)) = (answer, self.edit_status.as_mut()) {
-                    edit.answer = message;
-                    self.show_edit_status(cx);
+                    // Only the hint in this summary changes. A click can
+                    // have put a selection and its row after the summary.
+                    if edit.answer.starts_with(&message) {
+                        let end = message.len();
+                        edit.answer.replace_range(end - features::BODY_HINT.len()..end, features::FACE_HINT);
+                        self.show_edit_status(cx);
+                    }
                 }
             }
         }
@@ -464,7 +469,10 @@ impl App {
             && (shown == selection || shown.starts_with(&format!("{selection}. ")))
             && self.s.copies_cut(id).is_some() {
             let words = self.s.gesture_status();
-            if let Some(edit) = self.edit_status.as_mut() { edit.holds = self.s.receipt_holds.take(); }
+            if let Some(edit) = self.edit_status.as_mut() {
+                edit.holds = self.s.receipt_holds.take();
+                edit.row = None; // Replace this selection's count, including when it has gone.
+            }
             self.replace_receipt(cx, words);
         }
     }

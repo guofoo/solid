@@ -256,9 +256,13 @@ impl App {
     fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
         // A release can belong to the click that just finished the sketch.
         // A new press, including one that writes no status, ends its answer.
-        if !matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_)) && self.input_interaction(cx, event).is_some()
-            || matches!(event, Event::TouchUpdate(t) if t.touches.iter().any(|p| p.state == TouchState::Start)) {
-            self.end_sketch_answer(cx);
+        if self.sketch_readout.is_some() || self.pending_sketch_hint.is_some() {
+            let pressed = match event {
+                Event::MouseUp(_) => false,
+                Event::TouchUpdate(t) => t.touches.iter().any(|p| matches!(p.state, TouchState::Start)),
+                _ => self.input_interaction(cx, event).is_some(),
+            };
+            if pressed { self.end_sketch_answer(cx); }
         }
         self.working_timer(cx, event);
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }

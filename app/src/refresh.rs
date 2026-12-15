@@ -189,7 +189,6 @@ impl App {
                 *answer = text;
             } else {
                 edit.answer = text;
-                edit.row = None;
             }
             self.show_edit_status(cx);
         } else {
@@ -204,7 +203,9 @@ impl App {
         match self.edit_status.as_mut() {
             Some(edit) => {
                 edit.answer = text;
-                edit.row = row;
+                // A replay or a name amendment can already have split
+                // the selection. Only a fresh row replaces that piece.
+                if row.is_some() { edit.row = row; }
                 self.answer_written();
                 self.show_edit_status(cx);
             }

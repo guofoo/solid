@@ -126,11 +126,8 @@ impl App {
     }
     fn queue_sketch_hint(&mut self, cx: &Cx, summary: &str) {
         let Some(query) = self.s.sketch_face_query.take() else { return };
-        let Some(prefix) = summary.strip_suffix(features::BODY_HINT) else { return };
-        // After the selected row has been split out, only the selection's
-        // own words follow the summary in the receipt.
-        let Some(suffix) = self.edit_status.as_ref().and_then(|e| e.answer.strip_prefix(summary)) else { return };
-        let message = format!("{prefix}{}{suffix}", features::FACE_HINT);
+        if !summary.ends_with(features::BODY_HINT) { return; }
+        let message = summary.to_owned();
         let (send, ready) = std::sync::mpsc::channel();
         self.pending_sketch_hint = Some((self.s.doc.revision(), ready));
         self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
