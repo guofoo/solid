@@ -28,11 +28,11 @@ mm in all" (17344.726 mm³, as by hand). The feature's row says the run as soon 
 the build answers, with no second click. Where the run is only the picks, as on a
 box edge, the words are unchanged on an exact body. If the exact build cannot make
 the run and Solid shows a body of triangles, or the feature fails, the row says
-that how far it runs on is not known on that body, with no count and no length,
-also where the run would be only the picks; the bar says the same where its
-receipt of the creation had given a run. A radius edited afterwards that makes
-the feature fail gets the failure's own words on the bar (the width there and the
-radius it would need), and no run.
+that how far it runs on is not known (on that body, or while the feature fails),
+with no count and no length, also where the run would be only the picks; the bar
+says the same where its receipt of the creation had given a run. A radius edited
+afterwards that makes the feature fail gets the failure's own words on the bar
+(the width there and the radius it would need), and no run.
 
 **Still open**
 
