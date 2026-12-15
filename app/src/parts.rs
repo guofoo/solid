@@ -132,6 +132,56 @@ impl State {
         Ok(message)
     }
 
+    /// The Fillet or Chamfer the edges in hand are picked for, before it is built (N-339): the
+    /// tool opened and edges clicked (the feature's name to come), Edges of a feature that
+    /// exists, or Use Pick on one that failed or is off; and the body it will be made on, which
+    /// is the body the picks are on. None for any other selection or tool.
+    pub(crate) fn finish_picks_for(&self) -> Option<(String, ItemId)> {
+        use commands::picking::FeaturePicker;
+        let body = self.inputs().parts().first()?.body;
+        if let Some(edit) = self.edge_edit.as_ref().filter(|e| !e.submitted) {
+            let edges = self.doc.finish_edges(edit.id)?;
+            return (edges.input == body).then_some((edges.name, body));
+        }
+        if let Some(pick) = self.feature_pick {
+            let label = match pick.tool {
+                FeaturePicker::Finish(Finish::Fillet) => "Fillet",
+                FeaturePicker::Finish(Finish::Chamfer) => "Chamfer",
+                _ => return None,
+            };
+            return Some((self.doc.new_feature_tag(label).label, body));
+        }
+        // Use Pick: the picks are on the feature's input, or on the feature itself where it is
+        // the part's last row, off or failed, and so drawn as the body it is made on.
+        let repair = self.sketch_pick_target.filter(|_| self.repairing()).or_else(|| self.selected_repair())?;
+        let edges = self.doc.finish_edges(repair)?;
+        let passes_on = body == repair && (self.doc.item(repair)?.suppressed || self.failures.contains_key(&repair));
+        (self.repair_input() == Some(body) || passes_on).then_some((edges.name, body))
+    }
+
+    /// How far the finish the edges in hand are picked for runs, read on the body it will be
+    /// made on as it is drawn now (`FinishReach`, the reading its row's line makes after the
+    /// build), with the feature's name. None where nothing says it: the picks are not a
+    /// finish's, are not all edges of that one body, or the body drawn is not that body as it
+    /// is now (out of date, or approximate: N-339, law 4).
+    pub(crate) fn finish_reach(&self) -> Option<(String, solid_model::FinishReach)> {
+        let (name, body) = self.finish_picks_for()?;
+        Some((name, self.reach_of_picks(body)?))
+    }
+
+    /// How far a finish on the edges in hand runs, read on `body` as it is drawn now; None
+    /// unless every pick is an edge of `body` and its drawing is current and exact.
+    pub(crate) fn reach_of_picks(&self, body: ItemId) -> Option<solid_model::FinishReach> {
+        let mesh = &self.bodies.get(&body).filter(|b| b.current)?.mesh;
+        let mut picks = Vec::new();
+        for hit in self.inputs().parts() {
+            let Part::Edge(e) = hit.part else { return None };
+            if hit.body != body { return None; }
+            picks.push(e as usize);
+        }
+        solid_model::FinishReach::on(mesh, &picks)
+    }
+
     pub(super) fn picked_note(&self) -> Option<String> {
         let (mut count, mut area, mut length) = (0, 0., 0.);
         let mut area_error = 0.;
@@ -157,12 +207,19 @@ impl State {
                 }
             }
         }
+        // Edges picked for a Fillet or a Chamfer that runs on round the edges tangent to them:
+        // the picks, then how far it runs, in the words its row says after the build (N-339).
+        let reach = self.finish_reach().filter(|(_, reach)| reach.runs_on());
         let mut parts = Vec::new();
         for (n, noun, total, error, unit, approximate) in [(count, "edge", length, None, "mm", approximate_edges), (self.inputs().parts().len() - count, "face", area, Some(area_error), "mm2", approximate_faces)] {
             if n > 0 {
                 let suffix = if n == 1 { "" } else { "s" };
                 let qualifier = if approximate { "about " } else { "" };
-                parts.push(format!("{n} {noun}{suffix}, {qualifier}{} {unit} in all", crate::show_within(total, error)));
+                let figure = crate::show_within(total, error);
+                parts.push(match &reach {
+                    Some((name, reach)) if noun == "edge" => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit}. {}", reach.words(name, n)),
+                    _ => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit} in all"),
+                });
             }
         }
         (!parts.is_empty()).then(|| self.operand_count(&parts.join(". ")))

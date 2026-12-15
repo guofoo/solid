@@ -428,13 +428,15 @@ pub struct Mesh {
 }
 
 /// A Fillet's or a Chamfer's edges as its exact build took them: the edges picked, and every
-/// edge it finishes, the picked ones and those tangent to them (`Mesh::finish_runs`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// edge it finishes, the picked ones and those tangent to them, with their length in all, mm
+/// (`Mesh::finish_runs`).
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FinishRun {
     /// The feature's row.
     pub owner: u64,
     pub picked: usize,
     pub edges: usize,
+    pub length: f64,
 }
 
 /// Why a solid could not be built, including the subject when the builder knows it.

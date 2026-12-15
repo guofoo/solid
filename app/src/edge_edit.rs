@@ -37,7 +37,7 @@ pub(crate) struct EdgeEdit {
     /// The drawing the edges were last lit on, and for each edge of the set (stored ones
     /// still in it, then added ones) where it is there: found, lost (on an exact body only,
     /// the one answer the build uses), or not checked on a drawing that is not exact.
-    lit_on: Option<Arc<Mesh>>,
+    pub(crate) lit_on: Option<Arc<Mesh>>,
     found: Vec<StoredEdge>,
     /// Each stored pick of the set found with an end it was picked at no longer at it (N-162),
     /// as the engine reports it for the row, beside the edge of the body shown it is found as;
@@ -295,7 +295,8 @@ impl State {
     }
 
     /// How far a Fillet or a Chamfer runs, as the last build of a body that holds it says: the
-    /// row's own, or its part's (`Mesh::finish_runs`, item 8).
+    /// row's own, or its part's (`Mesh::finish_runs`, item 8): what the row's line says where
+    /// the window holds no drawing of the body the finish is made on (N-339).
     pub(crate) fn finish_run(&self, id: ItemId) -> Option<solid_engine::FinishRun> {
         let own = self.bodies.get(&id).filter(|b| b.current).map(|b| &b.mesh.finish_runs)
             .or_else(|| self.nested_measures.get(&id).map(|m| &m.finish_runs));

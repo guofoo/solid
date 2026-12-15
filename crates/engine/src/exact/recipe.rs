@@ -582,7 +582,7 @@ pub(super) fn lower(
             // What the panel says of the row: the edges picked and the edges finished (item 8).
             if let Some(owner) = owner.filter(|_| !every_edge) {
                 origins.finish_runs.retain(|r| r.owner != owner);
-                origins.finish_runs.push(crate::FinishRun { owner, picked: edges.len(), edges: selected_edges.len() });
+                origins.finish_runs.push(crate::FinishRun { owner, picked: edges.len(), edges: selected_edges.len(), length });
             }
             let edges = g::edges::EdgeSel {
                 named: vec![],

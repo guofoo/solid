@@ -860,12 +860,7 @@ impl App {
             let edges = (!heading && !sketching).then(|| self.s.doc.finish_edges(item.id)).flatten();
             let editing = self.s.edge_edit.as_ref().is_some_and(|e| e.id == item.id);
             self.ui.widget(cx, ids!(edges_row)).set_visible(cx, edges.is_some());
-            // Read on the body the finish is made on: the edge picked, and the run it covers.
-            let said = edges.as_ref().filter(|_| !editing)
-                .map(|e| e.stored_words(self.s.history.row(e.input).and_then(|r| r.mesh.as_deref()), self.s.finish_run(item.id)))
-                .filter(|said| edges.as_ref().is_some_and(|e| *said != e.stored_count()));
-            self.ui.widget(cx, ids!(edges_said)).set_visible(cx, said.is_some());
-            if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
+            self.refresh_edges_said(cx);
             if let Some(edges) = &edges {
                 let count = self.s.edges_count_words().filter(|_| editing).unwrap_or_else(|| edges.stored_count());
                 self.ui.label(cx, ids!(edges_count)).set_text(cx, &count);
@@ -1056,8 +1051,34 @@ impl App {
         self.ui.window(cx, ids!(main_window)).set_title(cx, &title);
     }
 
+    /// The line under a Fillet's or a Chamfer's edge count: the edge picked, and how far the
+    /// finish runs, read on the body it is made on (`FinishEdges::stored_words`). Said again
+    /// whenever a build is taken, so the run is on the panel when the build's answer arrives,
+    /// without another pick (N-339, law 5).
+    pub(crate) fn refresh_edges_said(&mut self, cx: &mut Cx) {
+        let item = self.s.props_item.filter(|&id| self.s.properties_row() == Some((id, false)) && self.s.editor.is_none());
+        let edges = item.and_then(|id| self.s.doc.finish_edges(id));
+        let editing = self.s.edge_edit.as_ref().is_some_and(|e| Some(e.id) == item);
+        let said = edges.as_ref().filter(|_| !editing)
+            .map(|e| {
+                let input = item.and_then(|id| self.s.finish_input_mesh(id, e.input));
+                e.stored_words(input.as_deref(), item.map_or(solid_model::FinishAnswer::Waiting, |id| self.s.finish_answer(id)))
+            })
+            .filter(|said| edges.as_ref().is_some_and(|e| *said != e.stored_count()));
+        self.ui.widget(cx, ids!(edges_said)).set_visible(cx, said.is_some());
+        if let Some(said) = &said { self.ui.label(cx, ids!(edges_said)).set_text(cx, said); }
+        // A receipt that said the run is said again without it once the build has not made it,
+        // as a receipt is made again when a count arrives after it.
+        if let Some((revision, receipt)) = self.s.unsaid_run() {
+            if self.edit_status.as_ref().is_some_and(|e| e.revision == revision && e.answer.starts_with(&format!("{}. ", receipt.split(". ").next().unwrap_or_default()))) {
+                self.replace_receipt(cx, receipt);
+            }
+        }
+    }
+
     /// Refresh both read-only measurements from the current selection and build.
     pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
+        self.refresh_edges_said(cx);
         let guide = self.s.props_item.filter(|id| self.s.properties_row() == Some((*id, false)) && self.s.editor.is_none())
             .and_then(|id| self.s.cylinder_hole_guide(id));
         for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words)] {
