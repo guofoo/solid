@@ -107,6 +107,8 @@ impl App {
         cx.widget_tree_mark_dirty(view.widget_uid());
     }
     pub(super) fn pick_label(&mut self, cx: &mut Cx, id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)>) {
+        // N-348: a label picked while a command gathers picks is that command's input.
+        if self.refuse_view_input(cx, edit_gate::Input::Pick) { return; }
         if self.hold_input(deferred_input::After::Label(id, additive, plane_hit)) { return; }
         if self.pick_driving_dimension(cx, id) { return; }
         let Ok(k) = u32::try_from(id) else { return };

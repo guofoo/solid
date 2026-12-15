@@ -39,6 +39,9 @@ impl App {
 
     pub(super) fn apply_action_batch(&mut self, cx: &mut Cx, actions: &Actions, fields_done: bool, tree: Option<Vec<TreeInput>>) {
         if self.close_prompt_actions(cx, actions) { return; }
+        // N-348: a field's typed text in hand while the editor's gate is closed: its exit, and
+        // every input here that would take it first, are refused whole, before anything else.
+        if !fields_done && self.refuse_field_entry(cx, actions) { return; }
         if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
             if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
@@ -307,8 +310,11 @@ impl App {
                 ViewportAction::SketchClick {
                     point, raw, reach, additive, snap, double,
                 } => {
+                    // N-348: asked as the click enters, before the selection or the drawing is
+                    // touched; with Select in hand it is a pick (a waiting command's input).
                     if let Some(tool) = self.s.editor.as_ref().map(|e| e.drawing.tool) {
-                        if self.refuse_unchecked_edit(cx, edit_gate::Input::Click(tool)) { continue; }
+                        let input = if tool == SketchTool::Pick { edit_gate::Input::Pick } else { edit_gate::Input::Click(tool) };
+                        if self.refuse_view_input(cx, input) { continue; }
                     }
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
@@ -407,7 +413,7 @@ impl App {
                 },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
                 ViewportAction::SketchDragBegin { index } => {
-                    if self.refuse_unchecked_edit(cx, edit_gate::Input::Drag) { continue; }
+                    if self.refuse_view_input(cx, edit_gate::Input::Drag) { continue; }
                     self.s.begin_point_drag(index);
                     self.s.sync_build_drag();
                 }
@@ -708,10 +714,13 @@ impl App {
     /// the click used. The window passes the viewport's; a test passes its own (sketch9).
     pub(crate) fn sketch_pick(&mut self, cx: &mut Cx, at: [f64; 2], label: Option<u64>, additive: bool, double: bool, projection: &impl dimensions::Projects) {
         if !(double && label.is_some()) && self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
-            if self.refuse_unchecked_edit(cx, edit_gate::Input::Click(SketchTool::Dimension)) { return; }
+            if self.refuse_view_input(cx, edit_gate::Input::Click(SketchTool::Dimension)) { return; }
             self.dimension_at(cx, projection, at);
             return;
         }
+        // N-348: a pick while a command gathers picks, or while a reference is being chosen, is
+        // that command's input: refused as it enters, the selection and the picks untouched.
+        if self.refuse_view_input(cx, edit_gate::Input::Pick) { return; }
         let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
         let additive = additive || self.s.editor.as_ref().is_some_and(|e| e.extends_pick_set());
         let gathering_support = self.s.editor.as_ref().is_some_and(|e| e.gathering_support());

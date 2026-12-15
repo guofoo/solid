@@ -24,6 +24,15 @@
 //! forward (`rolled_refusal`). And a refusal changes nothing, what is in hand included: the gate
 //! is asked before an input reaches the tool (`Input::Key` in `sketch_key`), so a refused key
 //! leaves the chain being drawn as it was.
+//!
+//! N-348: the gate is asked where an input enters the window's handling, before anything is
+//! changed, and the input is taken whole or refused whole: the view's click, pick and drag as
+//! `viewport_actions` receives them (`refuse_view_input`, which also has the view forget the
+//! press, so that the next click is a single one), a key in `sketch_key`, a field's exit and every
+//! input that would take a field's text first at the entry of the action batch
+//! (`refuse_field_entry`), the size's Return and a button's command (`dispatch_command`). A pick
+//! while a command gathers picks is that command's input (`Input::Pick`). The inner doors stay,
+//! but none of them is the first place the gate is asked.
 use super::*;
 use features::Editor;
 
@@ -35,17 +44,22 @@ pub(crate) const CHECKING: &str = "Checking support edges: the sketch can be cha
 /// figure not yet known (`MeasureState::Updating`).
 pub(crate) const UPDATING: &str = "updating...";
 
-/// Every input by which the editor can change its sketch, as its door hands it to the gate.
-/// The doors: `begin_sketch_picks` (every sketch command), `apply_sketch_picks` (a pick
-/// command's picks taken), the view's sketch click and drag (`viewport_actions`, `sketch_pick`),
-/// the typed size (`size_returned`), the drawing's keys (`sketch_key`, before the tool has the
-/// key), Delete (`apply_drawing_effect`) and the fields (`FieldExit::finish_displayed`,
-/// `start_dimension_edit`).
+/// Every input by which the editor can change its sketch, as it enters the window's handling.
+/// The entries: a button's or a key's command (`dispatch_command`), the view's sketch click, pick
+/// and drag (`viewport_actions`, `sketch_pick`, `pick_label`), the typed size (`size_returned`),
+/// the drawing's keys (`sketch_key`, before the tool has the key) and the fields
+/// (`refuse_field_entry` at the action batch's entry, `commit_fields`). The inner doors
+/// (`begin_sketch_picks`, `apply_sketch_picks`, `apply_drawing_effect`,
+/// `FieldExit::finish_displayed`, `start_dimension_edit`) ask again.
 #[derive(Clone, Copy)]
 pub(crate) enum Input {
     Command(SketchCommand),
     /// A click in the view with a tool other than Select in hand.
     Click(SketchTool),
+    /// A pick in the view (a click with Select, or on a label): while a command gathers picks
+    /// (a relation, Fillet, a copy, Convert) or a reference is being chosen (Replace), it is
+    /// that command's input; with none waiting it is a selection (N-348).
+    Pick,
     /// A sketch point pulled.
     Drag,
     /// A size typed in the sketch bar and taken.
@@ -79,6 +93,7 @@ impl Input {
                 | SketchCommand::ApplyPattern(_) | SketchCommand::Part(_) => true,
             },
             Input::Click(tool) => tool != SketchTool::Pick,
+            Input::Pick => e.gathering_picks() || e.choosing_reference,
             Input::Drag | Input::TypedSize | Input::Picks | Input::Delete => true,
             Input::Field(field) => match field {
                 Field::Outline(..) | Field::Point(..) | Field::Dimension(_) | Field::AxisMeasure(_) | Field::RoundMeasure(_) => true,
@@ -195,6 +210,52 @@ impl App {
         true
     }
 
+    /// The gate where the view's click, pick or drag enters (N-348): refused, and the view
+    /// forgets the press, so that the next click is a single one and not the second of a double
+    /// click. True when refused.
+    pub(crate) fn refuse_view_input(&mut self, cx: &mut Cx, input: Input) -> bool {
+        if !self.refuse_unchecked_edit(cx, input) { return false; }
+        self.ui.solid_viewport(cx, ids!(viewport)).forget_tap();
+        true
+    }
+
+    /// A Properties field of the editor's sketch whose typed text is in hand (not what it shows
+    /// from the document) while the gate is closed (N-348).
+    pub(crate) fn field_in_hand(&self, cx: &Cx) -> Option<(LiveId, fields::Field)> {
+        let e = self.s.editor.as_ref()?;
+        self.s.unchecked_editor()?;
+        self.s.props_item?;
+        self.s.shown_fields.iter()
+            .find(|(key, field, shown)| Input::Field(*field).edits(e) && self.ui.text_input(cx, &[*key]).text() != *shown)
+            .map(|(key, field, _)| (*key, *field))
+    }
+
+    /// The entry of an action batch (N-348): with a field's typed text in hand while the gate is
+    /// closed, its exit (Return or a blur) and every input of the batch that would take the text
+    /// first, as the field's blur, are refused whole (`refuse_field`). Escape puts the field back
+    /// and is not refused.
+    pub(crate) fn refuse_field_entry(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        let Some((key, field)) = self.field_in_hand(cx) else { return false };
+        let input = self.ui.text_input(cx, &[key]);
+        if input.escaped(actions) { return false; }
+        let exit = input.returned(actions).is_some() || input.key_focus_lost(actions);
+        if !exit && !takes_the_field(actions) { return false; }
+        self.refuse_field(cx, key, field)
+    }
+
+    /// A field's exit refused (N-348): the field keeps its text, the focus is given back to it,
+    /// the view drops the press that took the focus (its click is refused with the blur) and
+    /// forgets it as a tap. True when refused.
+    pub(crate) fn refuse_field(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field) -> bool {
+        let Some(words) = self.s.edit_refusal(Input::Field(field)) else { return false };
+        self.status(cx, &words);
+        self.ui.text_input(cx, &[key]).set_key_focus(cx);
+        let view = self.ui.solid_viewport(cx, ids!(viewport));
+        view.end_press(cx);
+        view.forget_tap();
+        true
+    }
+
     /// The gate has opened (law 4): the drawing, Properties and the bar's selected words are
     /// made again from the solved pose, with no pick.
     pub(crate) fn edit_gate_opened(&mut self, cx: &mut Cx) {
@@ -208,6 +269,21 @@ impl App {
             self.status(cx, &words);
         }
     }
+}
+
+/// Whether the batch carries an input that takes a field's text first, as the field's blur: a
+/// button pressed, a click, pick, drag or menu in the view, a row of the tree.
+fn takes_the_field(actions: &Actions) -> bool {
+    actions.iter().filter_map(|a| a.downcast_ref::<WidgetAction>()).any(|w| {
+        matches!(w.action.downcast_ref::<ButtonAction>(), Some(ButtonAction::Clicked(_)))
+            || matches!(w.action.downcast_ref::<PortalListAction>(),
+                Some(PortalListAction::ItemClicked { .. } | PortalListAction::ItemContextMenu { .. }))
+            || matches!(w.action.downcast_ref::<ViewportAction>(), Some(
+                ViewportAction::SketchClick { .. } | ViewportAction::SketchPick { .. } | ViewportAction::LabelClick { .. }
+                | ViewportAction::Pick { .. } | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. }
+                | ViewportAction::Inspect(_) | ViewportAction::Context { .. } | ViewportAction::SketchDragBegin { .. }
+                | ViewportAction::DragBegin | ViewportAction::SectionDragBegin))
+    })
 }
 
 #[cfg(test)]
