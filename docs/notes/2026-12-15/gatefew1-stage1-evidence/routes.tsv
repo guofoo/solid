@@ -1,0 +1,301 @@
+source	route	class
+app/src/state.rs:70	Command::Discard	OTHER
+app/src/state.rs:71	Command::Save	OTHER
+app/src/state.rs:72	Command::SaveAs	OTHER
+app/src/state.rs:73	Command::ExportStl	OTHER
+app/src/state.rs:74	Command::ExportStep	OTHER
+app/src/state.rs:75	Command::Undo	H
+app/src/state.rs:76	Command::Redo	H
+app/src/state.rs:77	Command::Add	OUT
+app/src/state.rs:78	Command::Combine	OUT
+app/src/state.rs:79	Command::Finish	SUB
+app/src/state.rs:80	Command::Pattern	OUT
+app/src/state.rs:81	Command::Suppress	OUT
+app/src/state.rs:82	Command::RemoveFeature	OUT
+app/src/state.rs:83	Command::Rebuild	R
+app/src/state.rs:85	Command::RebuildSelected	R
+app/src/state.rs:86	Command::RollBack	OUT
+app/src/state.rs:87	Command::RollForward	OUT
+app/src/state.rs:88	Command::UsePick	OUT
+app/src/state.rs:89	Command::Tool	SUB
+app/src/state.rs:90	Command::Sketch	SUB
+app/src/state.rs:91	Command::Duplicate	OUT
+app/src/state.rs:92	Command::Delete	LOCAL
+app/src/state.rs:93	Command::DeletePart	LOCAL
+app/src/state.rs:95	Command::AnswerDelete	OUT
+app/src/state.rs:97	Command::EditEdges	OUT
+app/src/state.rs:98	Command::FinishEdges	OUT
+app/src/state.rs:99	Command::CancelEdges	OUT
+app/src/state.rs:101	Command::TakeAwayLostEdge	OUT
+app/src/state.rs:102	Command::SelectAll	OUT
+app/src/state.rs:103	Command::Visibility	V
+app/src/state.rs:104	Command::Colour	OUTCOLOR
+app/src/state.rs:105	Command::Pick	SWITCH
+app/src/state.rs:106	Command::PickHeading	SWITCH
+app/src/state.rs:107	Command::Part	SWITCH
+app/src/state.rs:108	Command::Section	OTHER
+app/src/state.rs:109	Command::Plane	OUT
+app/src/state.rs:110	Command::Display	OTHER
+app/src/state.rs:111	Command::Fit	OTHER
+app/src/state.rs:112	Command::View	OTHER
+app/src/state.rs:113	Command::Perspective	OTHER
+app/src/features.rs:23	SketchCommand::New	ENTRY
+app/src/features.rs:24	SketchCommand::Edit	ENTRY
+app/src/features.rs:25	SketchCommand::Finish	EXIT
+app/src/features.rs:26	SketchCommand::Tool	TOOL
+app/src/features.rs:27	SketchCommand::Arc	TOOL
+app/src/features.rs:28	SketchCommand::Fillet	LOCAL
+app/src/features.rs:29	SketchCommand::Copy	LOCAL
+app/src/features.rs:30	SketchCommand::ApplyPattern	LOCAL
+app/src/features.rs:31	SketchCommand::Constrain	LOCAL
+app/src/features.rs:32	SketchCommand::Part	LOCAL
+app/src/features.rs:33	SketchCommand::Feature	EXIT
+app/src/features.rs:34	SketchCommand::Sections	EXIT
+app/src/features.rs:10	Feature::Extrude	EXIT
+app/src/features.rs:11	Feature::Cut	EXIT
+app/src/features.rs:12	Feature::Revolve	EXIT
+app/src/features.rs:14	Feature::RevolveCut	EXIT
+app/src/sections.rs:8	Sections::Sweep	EXIT
+app/src/sections.rs:9	Sections::Loft	EXIT
+app/src/sections.rs:10	Sections::Rib	EXIT
+app/src/finish.rs:56	Finish::Fillet	OUT
+app/src/finish.rs:57	Finish::Chamfer	OUT
+app/src/finish.rs:58	Finish::Shell	OUT
+app/src/finish.rs:59	Finish::Hole	EXIT
+app/src/finish.rs:60	Finish::SketchOnFace	OUT
+app/src/patterns.rs:15	PatternTool::Linear	OUT
+app/src/patterns.rs:16	PatternTool::Circular	OUT
+app/src/patterns.rs:17	PatternTool::Mirror	OUT
+app/src/sketch_tools.rs:9	SketchTool::Line	LOCAL
+app/src/sketch_tools.rs:10	SketchTool::Rectangle	LOCAL
+app/src/sketch_tools.rs:11	SketchTool::Circle	LOCAL
+app/src/sketch_tools.rs:12	SketchTool::Centreline	LOCAL
+app/src/sketch_tools.rs:13	SketchTool::Slot	LOCAL
+app/src/sketch_tools.rs:14	SketchTool::Path	LOCAL
+app/src/sketch_tools.rs:15	SketchTool::Pick	PICK
+app/src/sketch_tools.rs:16	SketchTool::Dimension	LOCAL
+app/src/sketch_tools.rs:17	SketchTool::CentreRectangle	LOCAL
+app/src/sketch_tools.rs:18	SketchTool::Trim	LOCAL
+app/src/sketch_tools.rs:20	SketchTool::Point	LOCAL
+app/src/sketch_tools.rs:25	Effect::Preview	OTHER
+app/src/sketch_tools.rs:26	Effect::CheckJoin	LOCAL
+app/src/sketch_tools.rs:27	Effect::Add	LOCAL
+app/src/sketch_tools.rs:28	Effect::Path	LOCAL
+app/src/sketch_tools.rs:29	Effect::Centreline	LOCAL
+app/src/sketch_tools.rs:30	Effect::Point	LOCAL
+app/src/sketch_tools.rs:31	Effect::Slot	LOCAL
+app/src/sketch_tools.rs:32	Effect::Pick	PICK
+app/src/sketch_tools.rs:33	Effect::Trim	LOCAL
+app/src/sketch_tools.rs:34	Effect::Delete	LOCAL
+app/src/sketch_tools.rs:35	Effect::Say	OTHER
+app/src/dimensions.rs:286	Command::Horizontal	LOCAL
+app/src/dimensions.rs:287	Command::Vertical	LOCAL
+app/src/dimensions.rs:288	Command::Parallel	LOCAL
+app/src/dimensions.rs:289	Command::Perpendicular	LOCAL
+app/src/dimensions.rs:290	Command::Tangent	LOCAL
+app/src/dimensions.rs:291	Command::Equal	LOCAL
+app/src/dimensions.rs:292	Command::Coincident	LOCAL
+app/src/dimensions.rs:293	Command::Fix	LOCAL
+app/src/dimensions.rs:294	Command::Dimension	LOCAL
+app/src/dimensions.rs:295	Command::Midpoint	LOCAL
+app/src/sketch_copies.rs:8	CopyTool::Mirror	LOCAL
+app/src/sketch_copies.rs:9	CopyTool::Row	LOCAL
+app/src/sketch_copies.rs:10	CopyTool::Ring	LOCAL
+app/src/sketch_copies.rs:11	CopyTool::Offset	LOCAL
+app/src/part_sketch.rs:34	Action::Convert	LINK
+app/src/part_sketch.rs:35	Action::Replace	LINK
+app/src/part_sketch.rs:36	Action::Release	LINK
+app/src/fields.rs:114	Field::Name	LOCAL
+app/src/fields.rs:115	Field::PartName	OUT
+app/src/fields.rs:116	Field::Driving	OUT
+app/src/fields.rs:117	Field::Size	OUT
+app/src/fields.rs:118	Field::Position	OUT
+app/src/fields.rs:119	Field::Rotation	OUT
+app/src/fields.rs:120	Field::Outline	LOCAL
+app/src/fields.rs:121	Field::Point	LOCAL
+app/src/fields.rs:122	Field::Dimension	LOCAL
+app/src/fields.rs:123	Field::AxisMeasure	LOCAL
+app/src/fields.rs:124	Field::RoundMeasure	LOCAL
+app/src/fields.rs:125	Field::Density	OUT
+app/src/fields.rs:126	Field::ExtrusionEnd	OUT
+app/src/actions.rs:16	TreeInput::Context	SWITCH
+app/src/actions.rs:17	TreeInput::Pick	SWITCH
+app/src/actions.rs:18	TreeInput::Name	SWITCH
+app/src/actions.rs:19	TreeInput::Visibility	V
+crates/viewport/src/view/events.rs:7	ViewportAction::None	OTHER
+crates/viewport/src/view/events.rs:8	ViewportAction::Inspect	SWITCH
+crates/viewport/src/view/events.rs:9	ViewportAction::Context	SWITCH
+crates/viewport/src/view/events.rs:11	ViewportAction::Pick	SWITCH
+crates/viewport/src/view/events.rs:13	ViewportAction::PickPart	SWITCH
+crates/viewport/src/view/events.rs:15	ViewportAction::PickSurface	SWITCH
+crates/viewport/src/view/events.rs:18	ViewportAction::PartHover	OTHER
+crates/viewport/src/view/events.rs:20	ViewportAction::SketchHover	OTHER
+crates/viewport/src/view/events.rs:22	ViewportAction::SketchPick	PICK
+crates/viewport/src/view/events.rs:24	ViewportAction::SketchClick	LOCAL
+crates/viewport/src/view/events.rs:26	ViewportAction::LabelClick	PICK
+crates/viewport/src/view/events.rs:28	ViewportAction::SketchDragBegin	TOOL
+crates/viewport/src/view/events.rs:30	ViewportAction::SketchDrag	TOOL
+crates/viewport/src/view/events.rs:31	ViewportAction::SketchDragEnd	LOCAL
+crates/viewport/src/view/events.rs:34	ViewportAction::DragBegin	OUT
+crates/viewport/src/view/events.rs:36	ViewportAction::MoveBy	OUT
+crates/viewport/src/view/events.rs:38	ViewportAction::RotateBy	OUT
+crates/viewport/src/view/events.rs:40	ViewportAction::SectionDragBegin	OTHER
+crates/viewport/src/view/events.rs:42	ViewportAction::SectionMoved	OTHER
+crates/viewport/src/view/events.rs:43	ViewportAction::Navigated	OTHER
+crates/viewport/src/view/events.rs:44	ViewportAction::DragEnd	OUT
+app/src/actions.rs:124	(ids!(sketch_midpoint), Relation::Midpoint),	dispatch
+app/src/actions.rs:125	(ids!(sketch_horizontal), Relation::Horizontal),	dispatch
+app/src/actions.rs:126	(ids!(sketch_vertical), Relation::Vertical),	dispatch
+app/src/actions.rs:127	(ids!(sketch_coincident), Relation::Coincident),	dispatch
+app/src/actions.rs:128	(ids!(sketch_parallel), Relation::Parallel),	dispatch
+app/src/actions.rs:129	(ids!(sketch_perpendicular), Relation::Perpendicular),	dispatch
+app/src/actions.rs:130	(ids!(sketch_tangent), Relation::Tangent),	dispatch
+app/src/actions.rs:131	(ids!(sketch_equal), Relation::Equal),	dispatch
+app/src/actions.rs:132	(ids!(sketch_fix), Relation::Fix),	dispatch
+app/src/actions.rs:133	(ids!(sketch_dimension), Relation::Dimension),	dispatch
+app/src/actions.rs:145	if let Some(keys) = self.ui.button(cx, ids!(delete)).clicked_modifiers(actions) {	dispatch
+app/src/actions.rs:152	(ids!(convert), Command::Sketch(SketchCommand::Part(part_sketch::Action::Convert))),	dispatch
+app/src/actions.rs:153	(ids!(replace_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Replace))),	dispatch
+app/src/actions.rs:154	(ids!(release_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Release))),	dispatch
+app/src/actions.rs:155	(ids!(sketch_front), Command::Sketch(SketchCommand::New(Plane::Xy))),	dispatch
+app/src/actions.rs:156	(ids!(sketch_top), Command::Sketch(SketchCommand::New(Plane::Xz))),	dispatch
+app/src/actions.rs:157	(ids!(sketch_right), Command::Sketch(SketchCommand::New(Plane::Yz))),	dispatch
+app/src/actions.rs:158	(ids!(sketch_on_face), Command::Finish(Finish::SketchOnFace)),	dispatch
+app/src/actions.rs:159	(ids!(fillet), Command::Finish(Finish::Fillet)),	dispatch
+app/src/actions.rs:160	(ids!(chamfer), Command::Finish(Finish::Chamfer)),	dispatch
+app/src/actions.rs:161	(ids!(shell), Command::Finish(Finish::Shell)),	dispatch
+app/src/actions.rs:162	(ids!(hole), Command::Finish(Finish::Hole)),	dispatch
+app/src/actions.rs:163	(ids!(linear_pattern), Command::Pattern(patterns::PatternTool::Linear)),	dispatch
+app/src/actions.rs:164	(ids!(circular_pattern), Command::Pattern(patterns::PatternTool::Circular)),	dispatch
+app/src/actions.rs:165	(ids!(mirror), Command::Pattern(patterns::PatternTool::Mirror)),	dispatch
+app/src/actions.rs:166	(ids!(roll_back), Command::RollBack),	dispatch
+app/src/actions.rs:167	(ids!(roll_forward), Command::RollForward),	dispatch
+app/src/actions.rs:168	(ids!(add_plane), Command::Plane),	dispatch
+app/src/actions.rs:169	(ids!(remove_feature), Command::RemoveFeature),	dispatch
+app/src/actions.rs:170	(ids!(use_pick), Command::UsePick),	dispatch
+app/src/actions.rs:171	(ids!(edit_edges), Command::EditEdges),	dispatch
+app/src/actions.rs:172	(ids!(finish_edges), Command::FinishEdges),	dispatch
+app/src/actions.rs:173	(ids!(cancel_edges), Command::CancelEdges),	dispatch
+app/src/actions.rs:174	(ids!(take_away_lost), Command::TakeAwayLostEdge),	dispatch
+app/src/actions.rs:175	(ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),	dispatch
+app/src/actions.rs:176	(ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),	dispatch
+app/src/actions.rs:177	(ids!(sketch_line), Command::Sketch(SketchCommand::Tool(SketchTool::Line))),	dispatch
+app/src/actions.rs:178	(ids!(sketch_circle), Command::Sketch(SketchCommand::Tool(SketchTool::Circle))),	dispatch
+app/src/actions.rs:179	(ids!(sketch_arc), Command::Sketch(SketchCommand::Arc)),	dispatch
+app/src/actions.rs:180	(ids!(sketch_centreline), Command::Sketch(SketchCommand::Tool(SketchTool::Centreline))),	dispatch
+app/src/actions.rs:181	(ids!(sketch_path), Command::Sketch(SketchCommand::Tool(SketchTool::Path))),	dispatch
+app/src/actions.rs:182	(ids!(sketch_slot), Command::Sketch(SketchCommand::Tool(SketchTool::Slot))),	dispatch
+app/src/actions.rs:183	(ids!(sketch_mirror), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Mirror))),	dispatch
+app/src/actions.rs:184	(ids!(sketch_row), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Row))),	dispatch
+app/src/actions.rs:185	(ids!(sketch_ring), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Ring))),	dispatch
+app/src/actions.rs:186	(ids!(sketch_offset), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Offset))),	dispatch
+app/src/actions.rs:187	(ids!(sketch_fillet), Command::Sketch(SketchCommand::Fillet)),	dispatch
+app/src/actions.rs:188	(ids!(sketch_trim), Command::Sketch(SketchCommand::Tool(SketchTool::Trim))),	dispatch
+app/src/actions.rs:189	(ids!(sketch_point), Command::Sketch(SketchCommand::Tool(SketchTool::Point))),	dispatch
+app/src/actions.rs:190	(ids!(sketch_centre_rect), Command::Sketch(SketchCommand::Tool(SketchTool::CentreRectangle))),	dispatch
+app/src/actions.rs:191	(ids!(sketch_rectangle), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))),	dispatch
+app/src/actions.rs:192	(ids!(sketch_pick), Command::Sketch(SketchCommand::Tool(SketchTool::Pick))),	dispatch
+app/src/actions.rs:193	(ids!(extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),	dispatch
+app/src/actions.rs:194	(ids!(extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),	dispatch
+app/src/actions.rs:195	(ids!(sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),	dispatch
+app/src/actions.rs:196	(ids!(rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),	dispatch
+app/src/actions.rs:197	(ids!(loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),	dispatch
+app/src/actions.rs:198	(ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),	dispatch
+app/src/actions.rs:199	(ids!(revolve_cut), Command::Sketch(SketchCommand::Feature(Feature::RevolveCut))),	dispatch
+app/src/actions.rs:200	(ids!(sketch_extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),	dispatch
+app/src/actions.rs:201	(ids!(sketch_extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),	dispatch
+app/src/actions.rs:202	(ids!(sketch_revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),	dispatch
+app/src/actions.rs:203	(ids!(sketch_revolve_cut), Command::Sketch(SketchCommand::Feature(Feature::RevolveCut))),	dispatch
+app/src/actions.rs:204	(ids!(sketch_rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),	dispatch
+app/src/actions.rs:205	(ids!(sketch_hole), Command::Finish(Finish::Hole)),	dispatch
+app/src/actions.rs:206	(ids!(sketch_sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),	dispatch
+app/src/actions.rs:207	(ids!(sketch_loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),	dispatch
+app/src/actions.rs:208	(ids!(new_doc), Command::Discard(Discard::New)),	dispatch
+app/src/actions.rs:209	(ids!(open_doc), Command::Discard(Discard::Open)),	dispatch
+app/src/actions.rs:210	(ids!(import_step), Command::Discard(Discard::Import)),	dispatch
+app/src/actions.rs:211	(ids!(save_doc), Command::Save),	dispatch
+app/src/actions.rs:212	(ids!(save_as), Command::SaveAs),	dispatch
+app/src/actions.rs:213	(ids!(export_stl), Command::ExportStl),	dispatch
+app/src/actions.rs:214	(ids!(export_step), Command::ExportStep),	dispatch
+app/src/actions.rs:215	(ids!(undo), Command::Undo),	dispatch
+app/src/actions.rs:216	(ids!(redo), Command::Redo),	dispatch
+app/src/actions.rs:217	(ids!(duplicate), Command::Duplicate),	dispatch
+app/src/actions.rs:219	(ids!(view_fit), Command::Fit),	dispatch
+app/src/actions.rs:220	(ids!(add_box), Command::Add(ShapeKind::Box)),	dispatch
+app/src/actions.rs:221	(ids!(add_cylinder), Command::Add(ShapeKind::Cylinder)),	dispatch
+app/src/actions.rs:222	(ids!(add_sphere), Command::Add(ShapeKind::Sphere)),	dispatch
+app/src/actions.rs:223	(ids!(add_cone), Command::Add(ShapeKind::Cone)),	dispatch
+app/src/actions.rs:224	(ids!(add_torus), Command::Add(ShapeKind::Torus)),	dispatch
+app/src/actions.rs:225	(ids!(combine_union), Command::Combine(CombineMode::Union)),	dispatch
+app/src/actions.rs:226	(ids!(combine_cut), Command::Combine(CombineMode::Cut)),	dispatch
+app/src/actions.rs:227	(ids!(combine_intersect), Command::Combine(CombineMode::Intersect)),	dispatch
+app/src/actions.rs:228	(ids!(tool_select), Command::Tool(Tool::Select)),	dispatch
+app/src/actions.rs:229	(ids!(tool_move), Command::Tool(Tool::Move)),	dispatch
+app/src/actions.rs:230	(ids!(tool_rotate), Command::Tool(Tool::Rotate)),	dispatch
+app/src/actions.rs:231	(ids!(tool_measure), Command::Tool(Tool::Measure)),	dispatch
+app/src/actions.rs:232	(ids!(view_front), Command::View(StandardView::Front)),	dispatch
+app/src/actions.rs:233	(ids!(view_back), Command::View(StandardView::Back)),	dispatch
+app/src/actions.rs:234	(ids!(view_top), Command::View(StandardView::Top)),	dispatch
+app/src/actions.rs:235	(ids!(view_bottom), Command::View(StandardView::Bottom)),	dispatch
+app/src/actions.rs:236	(ids!(view_right), Command::View(StandardView::Right)),	dispatch
+app/src/actions.rs:237	(ids!(view_left), Command::View(StandardView::Left)),	dispatch
+app/src/actions.rs:238	(ids!(view_iso), Command::View(StandardView::Isometric)),	dispatch
+app/src/actions.rs:239	(ids!(perspective), Command::Perspective),	dispatch
+app/src/actions.rs:240	(ids!(section_toggle), Command::Section),	dispatch
+app/src/commands.rs:10	if key_code == KeyCode::KeyS && modifier && !modifiers.shift { return Some(Command::Save); }	dispatch
+app/src/commands.rs:13	KeyCode::KeyZ if modifier && modifiers.shift => Command::Redo,	dispatch
+app/src/commands.rs:14	KeyCode::KeyZ if modifier => Command::Undo,	dispatch
+app/src/commands.rs:15	KeyCode::KeyY if modifier => Command::Redo,	dispatch
+app/src/commands.rs:16	KeyCode::KeyS if modifier && modifiers.shift => Command::SaveAs,	dispatch
+app/src/commands.rs:17	KeyCode::KeyO if modifier => Command::Discard(Discard::Open),	dispatch
+app/src/commands.rs:18	KeyCode::KeyN if modifier => Command::Discard(Discard::New),	dispatch
+app/src/commands.rs:19	KeyCode::KeyD if modifier => Command::Duplicate,	dispatch
+app/src/commands.rs:20	KeyCode::KeyA if modifier => Command::SelectAll,	dispatch
+app/src/commands.rs:21	KeyCode::KeyB if modifier => Command::RebuildSelected,	dispatch
+app/src/commands.rs:22	KeyCode::Delete if modifiers.shift => Command::DeletePart,	dispatch
+app/src/commands.rs:23	KeyCode::Delete | KeyCode::Backspace => Command::Delete,	dispatch
+app/src/commands.rs:24	KeyCode::Escape => Command::Pick(None, false),	dispatch
+app/src/commands.rs:25	KeyCode::KeyF => Command::Fit,	dispatch
+app/src/commands.rs:26	KeyCode::KeyQ if !modifiers.logo => Command::Tool(Tool::Select),	dispatch
+app/src/commands.rs:27	KeyCode::KeyW => Command::Tool(Tool::Move),	dispatch
+app/src/commands.rs:28	KeyCode::KeyE => Command::Tool(Tool::Rotate),	dispatch
+app/src/actions.rs:540	let rebuild = self.ui.widget(cx, ids!(rebuild));	dispatch
+app/src/actions.rs:548	if let Some(show) = self.ui.check_box(cx, ids!(sketch_marks)).changed(actions) {	dispatch
+app/src/actions.rs:550	self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, show, Animate::No);	dispatch
+app/src/actions.rs:553	if let Some(value) = self.ui.check_box(cx, ids!(suppressed)).changed(actions) {	dispatch
+app/src/actions.rs:556	if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {	dispatch
+app/src/actions.rs:561	if let (Some(id), Some(enabled)) = (self.s.props_item, self.ui.check_box(cx, ids!(pattern_second)).changed(actions)) {	dispatch
+app/src/actions.rs:567	if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {	dispatch
+app/src/actions.rs:584	if let Some(reverse) = self.ui.check_box(cx, ids!(reverse_direction)).changed(actions) {	dispatch
+app/src/actions.rs:593	if clicked(&self.ui, cx, ids!(cylinder_other_end)) {	dispatch
+app/src/actions.rs:599	if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}	dispatch
+app/src/actions.rs:600	if clicked(&self.ui,cx,ids!(hole_points)) && self.commit_fields(cx, None) != FieldCommit::Refused {	dispatch
+app/src/actions.rs:601	self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);	dispatch
+app/src/actions.rs:604	if clicked(&self.ui, cx, ids!(centre_hole)) {	dispatch
+app/src/actions.rs:613	if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(rib_flip)).changed(actions)) {	dispatch
+app/src/actions.rs:619	if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {	dispatch
+app/src/actions.rs:625	if let (Some(id), Some(keep)) = (self.s.props_item, self.ui.check_box(cx, ids!(keep_original)).changed(actions)) {	dispatch
+app/src/actions.rs:633	let swatches = [ids!(color0), ids!(color1), ids!(color2), ids!(color3), ids!(color4), ids!(color5), ids!(color6), ids!(color7)];	dispatch
+app/src/sketch_ui.rs:765	if key == KeyCode::Escape && (self.cancel_sketch_picks(cx) || self.cancel_sketch_pattern(cx)) { return true; }	dispatch
+app/src/sketch_ui.rs:766	if matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter) {	dispatch
+app/src/sketch_ui.rs:775	if key == KeyCode::Escape && self.cancel_dimension_tool(cx) { return true; }	dispatch
+app/src/sketch_ui.rs:777	if key == KeyCode::KeyA {	dispatch
+app/src/sketch_ui.rs:783	let field = self.ui.text_input(cx, ids!(sketch_size)).text();	dispatch
+app/src/sketch_ui.rs:784	if matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter) && e.drawing.reads_field() && e.pending_copy.is_none()	dispatch
+app/src/sketch_ui.rs:791	if key == KeyCode::Escape && e.drawing.reads_field()	dispatch
+app/src/sketch_ui.rs:795	"self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, """");"	dispatch
+app/src/sketch_ui.rs:804	KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && (!e.picked.is_empty() || !e.source_picks.is_empty() || e.choosing_reference) => {	dispatch
+app/src/sketch_ui.rs:812	KeyCode::Escape => {	dispatch
+app/src/sketch_ui.rs:817	KeyCode::Backspace => e.drawing.backspace(),	dispatch
+app/src/sketch_ui.rs:818	KeyCode::Delete => Effect::Delete,	dispatch
+app/src/sketch_ui.rs:819	KeyCode::ReturnKey | KeyCode::NumpadEnter => e.drawing.close_with(alt),	dispatch
+app/src/sketch_ui.rs:839	"self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, """");"	dispatch
+app/src/sketch_ui.rs:841	self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);	dispatch
+app/src/sketch_ui.rs:849	|| !cx.has_key_focus(self.ui.widget(cx, ids!(viewport)).area())	dispatch
+app/src/sketch_ui.rs:854	let input = self.ui.text_input(cx, ids!(sketch_size));	dispatch
+app/src/sketch_ui.rs:865	if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions)	dispatch
+app/src/sketch_ui.rs:867	if self.ui.text_input(cx, ids!(sketch_size)).returned(actions).is_some() {	dispatch
+app/src/sketch_ui.rs:872	if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions) && self.apply_sketch_picks(cx) { return; }	dispatch
+app/src/sketch_ui.rs:873	if self.ui.button(cx, ids!(sketch_pick_cancel)).clicked(actions) && self.cancel_sketch_picks(cx) { return; }	dispatch
+app/src/sketch_ui.rs:875	let input = self.ui.text_input(cx, ids!(sketch_size));	dispatch
+app/src/sketch_ui.rs:893	self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);	dispatch
