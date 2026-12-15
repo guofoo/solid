@@ -680,11 +680,11 @@ impl Document {
     }
 
     /// The tag of a feature about to be made (a preview's): `label` is its kind's word ("Mirror",
-    /// "Linear Pattern"); a Mirror's tag says it makes one copy, as the row's will (N-294).
+    /// "Linear Pattern"). What kind of repeat it is comes from the feature's kind
+    /// (`Kind::repeat_kind`), which the preview sets when it has made that kind (N-367); until
+    /// then the tag says its copies without a number.
     pub fn new_feature_tag(&self, label: &str) -> solid_engine::NodeTag {
-        let mut tag = solid_engine::NodeTag::new(self.next_id, format!("{label} {}", self.next_number(label)));
-        tag.one_copy = label == "Mirror";
-        tag
+        solid_engine::NodeTag::new(self.next_id, format!("{label} {}", self.next_number(label)))
     }
 
     pub fn set_pick_names(&mut self, id: ItemId, names: Vec<Option<solid_engine::PickName>>) {
@@ -780,15 +780,10 @@ impl Document {
         Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| self.repeat_name(repeat)))
     }
 
-    /// A repeat's name as its copies are worded: a Mirror's one copy is "the copy of Mirror 1",
-    /// with no number (N-294); a pattern's copies are numbered.
+    /// A repeat's name and its kind (`Kind::repeat_kind`), from which the words for its
+    /// instances are made (N-367).
     pub(crate) fn repeat_name(&self, id: ItemId) -> Option<solid_engine::RepeatName> {
-        self.item(id).map(|i| solid_engine::RepeatName {
-            label: i.name.clone(),
-            one_copy: matches!(i.kind, Kind::Mirror { .. }),
-            grid: matches!(i.kind, Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. }),
-            linear: i.kind.linear_pattern(),
-        })
+        self.item(id).map(|i| solid_engine::RepeatName { label: i.name.clone(), kind: i.kind.repeat_kind() })
     }
 
     fn describe_pick(&self, pick: &mut solid_engine::PickName) {
@@ -874,9 +869,7 @@ impl Document {
             let tag_for = || {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.set_display_up(frames[&item.id]);
-                tag.one_copy = matches!(item.kind, Kind::Mirror { .. });
-                tag.grid = matches!(item.kind, Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. });
-                tag.linear = item.kind.linear_pattern();
+                tag.repeat = item.kind.repeat_kind();
                 tag
             };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));

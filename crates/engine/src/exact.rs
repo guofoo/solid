@@ -349,7 +349,7 @@ impl Exact {
         }).collect();
         let face_words = |f: &crate::SurfaceName, curve: Option<&str>| Some(crate::FaceWords::new(
             f, &owners.get(&f.item)?.label, curve.or_else(|| curve_labels.get(f).copied()).map(str::to_owned),
-            vertical.get(f).copied(), |repeat| owners.get(&repeat).map(|t| crate::RepeatName { label: t.label.clone(), one_copy: t.one_copy, grid: t.grid, linear: t.linear }),
+            vertical.get(f).copied(), |repeat| owners.get(&repeat).map(|t| crate::RepeatName { label: t.label.clone(), kind: t.repeat }),
         ));
         let explain = |name: &mut crate::PickName| {
             if let Some(words) = name.words(face_words) { name.description = words; }

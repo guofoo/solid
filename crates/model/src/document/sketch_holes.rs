@@ -12,10 +12,11 @@ impl Document {
         self.item(sketch).and_then(Item::sketch).map(Sketch::free_points).unwrap_or_default()
     }
 
-    /// What a person calls a free-standing point: "Point 3" is the third, in the order made.
+    /// What a person calls a free-standing point: the name Edit Sketch gives it ("Selected
+    /// Point 4", "Point 4 at (-6, 0)"), by its id, which stays the point's when another is
+    /// deleted or added; the one numbering of a sketch's points in the window (N-367).
     pub fn sketch_point_label(&self, sketch: ItemId, point: PointId) -> Option<String> {
-        let index = self.sketch_hole_points(sketch).iter().position(|p| p.0 == point)?;
-        Some(format!("Point {}", index + 1))
+        self.sketch_hole_points(sketch).iter().any(|p| p.0 == point).then(|| self.item(sketch)?.sketch().map(|s| s.point_name(point))).flatten()
     }
 
     /// The sketch a Hole takes its positions from, if it is placed that way.
@@ -148,8 +149,9 @@ impl Document {
         let Some(item) = self.item(sketch) else {
             return Solid::Invalid(format!("{}: its sketch is gone.", hole.name));
         };
-        let points = self.sketch_hole_points(sketch).into_iter().enumerate()
-            .map(|(i, (id, at))| HolePoint { id, label: format!("Point {}", i + 1), at }).collect();
+        // Each point by the name Edit Sketch gives it (`sketch_point_label`, N-367).
+        let points = item.sketch().map(|s| s.free_points().into_iter()
+            .map(|(id, at)| HolePoint { id, label: s.point_name(id), at }).collect()).unwrap_or_default();
         let holes = SketchHoles {
             stock: Box::new(stock), shape: spec.shape, diameter, depth,
             feature: hole.name.clone(), sketch: item.name.clone(), points, frame: None, reversed, side,

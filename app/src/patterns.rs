@@ -173,6 +173,9 @@ impl Creation {
             Self::Mirror { plane, whole_body } => (Kind::Mirror { source: item.id, whole_body, plane, offset: 0., keep: true }, None),
         };
         tag.set_display_up([0.,1.,0.]);
+        // The kind the row will be, read through the document's one maker, as its committed
+        // recipe reads it (N-367).
+        tag.repeat = kind.repeat_kind();
         kind.repeated_by(item, source, pick.cloned(), Some(tag.item), seed)
             .expect("pattern or mirror of a built body").tagged(tag)
     }

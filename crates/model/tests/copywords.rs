@@ -29,7 +29,7 @@
 //! deleted before the Hole; after the Hole (and the repeat), point 1 is deleted and point 5
 //! added. Every expected sentence is typed here from where the bore and its copy stand, never
 //! made by the words' own function. The grid's two tables (`gridwords.rs`) stay as they are.
-use solid_engine::{Engine, FacePick, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickName, Plane, Plane3};
+use solid_engine::{Engine, FacePick, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickName, Plane, Plane3, RepeatKind};
 use solid_model::{Axis, CombineMode, Document, HoleSpec, ItemId, PatternDirection, PatternKind};
 use std::sync::Arc;
 
@@ -326,11 +326,17 @@ fn a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route() {
     let unit = |v: [f64; 3]| { let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt(); v.map(|c| c / l) };
     let mut t = Table::default();
     let mut met = 0;
+    let mut kinds = vec![];
     for body in [Body::Box, Body::LoftSide] {
         for kind in KINDS {
             for route in ROUTES {
                 let Some(first) = made(body, kind, route, false) else { t.skipped.push(format!("{body:?}, {kind}, {route}")); continue };
                 met += 1;
+                // The kinds the document says its repeats are, read through its one maker.
+                for item in first.d.items() {
+                    let k = item.kind.repeat_kind();
+                    if k != RepeatKind::Uncounted && !kinds.contains(&k) { kinds.push(k); }
+                }
                 let whole = route == "the drilled body repeated whole";
                 let at = format!("{body:?}, {kind}, {route}");
                 // As drilled: points 1 and 4.
@@ -420,6 +426,12 @@ fn a_copy_is_said_by_what_the_window_shows_for_every_kind_and_route() {
         }
     }
     eprintln!("a copy's words, by kind and route: {met} arrangements met, {} cells, {} faults; not met: {:?}", t.cells, t.faults.len(), t.skipped);
+    // Every kind of the closed list is met by a document here, but the one no document gives an
+    // instance (a feature that makes no copies), which the engine's table holds
+    // (`finish.rs`, `a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain`).
+    for k in RepeatKind::ALL {
+        assert!(k == RepeatKind::Uncounted || kinds.contains(&k), "the table meets no {k:?}");
+    }
     assert_eq!((met, t.cells), (MET, CELLS), "the table's size");
     assert!(t.faults.is_empty(), "{} of {} cells say otherwise:\n{}", t.faults.len(), t.cells, t.faults.join("\n"));
 }

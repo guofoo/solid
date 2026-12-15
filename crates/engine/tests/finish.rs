@@ -892,35 +892,61 @@ fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
     assert!(MeshEngine::new().build(&recipe(top(2., 5.))).unwrap().exact);
 }
 
+/// N-367: the words for an instance are one match over the closed list of kinds of repeat. The
+/// table: every kind of [`RepeatKind::ALL`] by slots (1; a second row's first and second; 199;
+/// 200 and over), each against words typed here, never made by the function under test. A
+/// number is said only where the window shows it or a person counts it: a pattern's copy along
+/// its row ("copy 3", the panel's "Copy 3"); a grid's row and column (the panel's words, N-349,
+/// also for a pattern that has lost its second direction, N-359); a Mirror's one copy; a bore by
+/// the id of its sketch's point (Edit Sketch's "Point 4"); otherwise no number.
 #[test]
 fn a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain() {
     let marker = |item, slot: u32| SurfaceName { item, role: format!("instance {slot}"), curve: None, parents: vec![] };
     let wall = |parents| SurfaceName { item: 2, role: "wall".into(), curve: None, parents };
-    let name = |id| Some(match id { 3 => "Circular Pattern 1", 4 => "Mirror 1", _ => return None }.to_owned());
-    assert_eq!(wall(vec![marker(3, 0)]).copy_label("Hole 1", name), "Hole 1");
-    assert_eq!(wall(vec![marker(3, 2)]).copy_label("Hole 1", name), "Hole 1, copy 3 of Circular Pattern 1");
-    // A mirror of the pattern: both copies are named, the pattern's first.
+    let label = |kind: RepeatKind| match kind {
+        RepeatKind::Uncounted => "Extrude 3",
+        RepeatKind::Mirror => "Mirror 1",
+        RepeatKind::LinearRow | RepeatKind::LinearGrid => "Linear Pattern 1",
+        RepeatKind::Circular => "Circular Pattern 1",
+        RepeatKind::SketchPoints => "Hole 4",
+    };
+    let slots = [1, 2, 200, 201, 199, 402];
+    let typed = |kind: RepeatKind| -> [&str; 6] {
+        match kind {
+            RepeatKind::Uncounted => [", a copy of Extrude 3"; 6],
+            RepeatKind::Mirror => [", the copy of Mirror 1"; 6],
+            RepeatKind::LinearRow => [", copy 2 of Linear Pattern 1", ", copy 3 of Linear Pattern 1", ", the copy in row 2, column 1 of Linear Pattern 1",
+                ", the copy in row 2, column 2 of Linear Pattern 1", ", copy 200 of Linear Pattern 1", ", the copy in row 3, column 3 of Linear Pattern 1"],
+            RepeatKind::LinearGrid => [", the copy in row 1, column 2 of Linear Pattern 1", ", the copy in row 1, column 3 of Linear Pattern 1",
+                ", the copy in row 2, column 1 of Linear Pattern 1", ", the copy in row 2, column 2 of Linear Pattern 1",
+                ", the copy in row 1, column 200 of Linear Pattern 1", ", the copy in row 3, column 3 of Linear Pattern 1"],
+            RepeatKind::Circular => [", copy 2 of Circular Pattern 1", ", copy 3 of Circular Pattern 1", ", a copy of Circular Pattern 1",
+                ", a copy of Circular Pattern 1", ", copy 200 of Circular Pattern 1", ", a copy of Circular Pattern 1"],
+            RepeatKind::SketchPoints => [", the hole of Hole 4 at Point 1", ", the hole of Hole 4 at Point 2", ", the hole of Hole 4 at Point 200",
+                ", the hole of Hole 4 at Point 201", ", the hole of Hole 4 at Point 199", ", the hole of Hole 4 at Point 402"],
+        }
+    };
+    let mut faults = vec![];
+    for kind in RepeatKind::ALL {
+        let name = |id| (id == 3).then(|| RepeatName { label: label(kind).into(), kind });
+        assert_eq!(wall(vec![marker(3, 0)]).copy_label("Hole 1", name), "Hole 1", "{kind:?}: the original is plain");
+        for (slot, want) in slots.into_iter().zip(typed(kind)) {
+            let got = wall(vec![marker(3, slot)]).copy_label("Hole 1", name);
+            if got != format!("Hole 1{want}") { faults.push(format!("{kind:?} slot {slot}: {got:?}, typed {:?}", format!("Hole 1{want}"))); }
+        }
+    }
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+    // A bore at its own Hole's point: the owner's words run on, "Hole 1 at Point 4".
+    let own = |id| (id == 2).then(|| RepeatName { label: "Hole 1".into(), kind: RepeatKind::SketchPoints });
+    assert_eq!(wall(vec![marker(2, 4)]).copy_label("Hole 1", own), "Hole 1 at Point 4");
+    // A mirror of the pattern: both instances are named, the pattern's first.
     let nested = wall(vec![marker(4, 1), SurfaceName { parents: vec![marker(3, 1)], ..marker(99, 0) }]);
-    assert_eq!(nested.copies(), [(3, 2), (4, 2)]);
-    assert_eq!(nested.copy_label("Hole 1", name), "Hole 1, copy 2 of Circular Pattern 1, copy 2 of Mirror 1");
-    // N-294: a Mirror makes one copy, "the copy of Mirror 1", with no number; a pattern's
-    // copies keep theirs.
-    let kind = |id| name(id).map(|label| solid_engine::RepeatName { one_copy: id == 4, grid: false, linear: false, label });
-    assert_eq!(wall(vec![marker(4, 1)]).copy_label("Hole 1", kind), "Hole 1, the copy of Mirror 1");
-    assert_eq!(nested.copy_label("Hole 1", kind), "Hole 1, copy 2 of Circular Pattern 1, the copy of Mirror 1");
-    // N-349: a pattern in two directions says where its copy stands, in its panel's words; the
-    // slot (row times 200 plus column, from 0) is not a number a person counts to.
-    let grid = |id| (id == 5).then(|| solid_engine::RepeatName { label: "Linear Pattern 1".into(), one_copy: false, grid: true, linear: true });
-    assert_eq!(wall(vec![marker(5, 1)]).copy_label("Hole 1", grid), "Hole 1, the copy in row 1, column 2 of Linear Pattern 1");
-    assert_eq!(wall(vec![marker(5, 200)]).copy_label("Hole 1", grid), "Hole 1, the copy in row 2, column 1 of Linear Pattern 1");
-    assert_eq!(wall(vec![marker(5, 201)]).copy_label("Hole 1", grid), "Hole 1, the copy in row 2, column 2 of Linear Pattern 1");
-    assert_eq!(wall(vec![marker(5, 0)]).copy_label("Hole 1", grid), "Hole 1");
+    assert_eq!(nested.slots(), [(3, 1), (4, 1)]);
+    let both = |id| match id {
+        3 => Some(RepeatName { label: "Circular Pattern 1".into(), kind: RepeatKind::Circular }),
+        4 => Some(RepeatName { label: "Mirror 1".into(), kind: RepeatKind::Mirror }),
+        _ => None,
+    };
+    assert_eq!(nested.copy_label("Hole 1", both), "Hole 1, copy 2 of Circular Pattern 1, the copy of Mirror 1");
     assert_eq!(solid_engine::grid_place(402), (2, 2));
-    // N-359: a Linear Pattern that has lost its second direction still says a copy of its
-    // second row by its row and column (that copy is gone); its first row by number. Another
-    // repeat reads no slot as a place in a grid.
-    let line = |id| (id == 5).then(|| solid_engine::RepeatName { label: "Linear Pattern 1".into(), one_copy: false, grid: false, linear: true });
-    assert_eq!(wall(vec![marker(5, 201)]).copy_label("Hole 1", line), "Hole 1, the copy in row 2, column 2 of Linear Pattern 1");
-    assert_eq!(wall(vec![marker(5, 1)]).copy_label("Hole 1", line), "Hole 1, copy 2 of Linear Pattern 1");
-    assert_eq!(wall(vec![marker(3, 201)]).copy_label("Hole 1", name), "Hole 1, copy 202 of Circular Pattern 1");
 }
