@@ -415,6 +415,9 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
             let g = app.s.display_geometry(SKETCH).unwrap();
             let sk = features::sketch(&app.s.doc, SKETCH).unwrap();
             let index = g.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).position(|(id, _)| *id == free.start).unwrap();
+            // The press that begins the drag, as the view hears it (N-360: a refused drag
+            // forgets its own press).
+            entries::press_view(app, cx, lookup(&g.points, free.start).unwrap(), entries::PAUSE);
             viewport(app, cx, ViewportAction::SketchDragBegin { index });
             viewport(app, cx, ViewportAction::SketchDrag { point: [25., 40.], snap: Snap::Free, reach: REACH });
             viewport(app, cx, ViewportAction::SketchDragEnd);
@@ -478,7 +481,8 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
                     app.s.editor.as_ref().map(|e| e.picked.clone()), app.s.props_item, app.status_text(), app.s.sketch_panel(SKETCH).fields));
             let text = crate::fields::field_number(number(&shown).unwrap() + 2.);
             app.ui.text_input(cx, &[key]).set_text(cx, &text);
-            assert_eq!(app.commit_fields(cx, None), crate::commands::FieldCommit::Taken);
+            // A refused field stops here, as its callers do (N-360).
+            if app.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return; }
             let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
             while app.dimension_edit.is_some() {
                 assert!(std::time::Instant::now() < deadline, "waiting for the large sketch's dimension");

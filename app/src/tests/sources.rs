@@ -183,7 +183,7 @@ fn every_caller_of_commit_fields_stops_on_refused() {
         ("app/src/dimension_edit.rs", "commit", "a test: asserts Taken"),
         ("app/src/dimension_edit.rs", "a_queued_whole_field_replacement_follows_the_pick_and_uses_the_new_field_width", "a test: asserts Taken"),
         ("app/src/dimension_edit.rs", "committing_a_large_dimension_holds_the_old_sketch_and_publishes_one_edit", "a test: asserts Taken"),
-        ("app/src/edit_gate/tests.rs", "drive", "a test: asserts Taken"),
+        ("app/src/edit_gate/tests.rs", "drive", "a test: the row stops"),
         ("app/src/finish/tests.rs", "hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside", "a test: asserts not Refused"),
         ("app/src/finish/tests.rs", "a_hole_command_retires_the_previous_panel_before_another_keystroke", "a test: asserts not Refused"),
         ("app/src/finish/tests.rs", "hole_offsets_have_no_editable_field_until_the_source_face_is_available", "a test: asserts not Refused"),
