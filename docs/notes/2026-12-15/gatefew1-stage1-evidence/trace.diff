@@ -1,0 +1,133 @@
+--- a/app/src/main.rs
++++ b/app/src/main.rs
+@@ -25,6 +25,39 @@
+ };
+ 
+ pub use makepad_widgets;
++static EVENTS: std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(0);
++static DRAWS: std::sync::atomic::AtomicU64=std::sync::atomic::AtomicU64::new(0);
++fn stamp() -> String {
++    extern "C" {fn clock_gettime_nsec_np(clock:i32)->u64;}
++    let cpu=unsafe{clock_gettime_nsec_np(12)}/1000;
++    format!("{} {} {}",cpu,EVENTS.load(std::sync::atomic::Ordering::Relaxed),DRAWS.load(std::sync::atomic::Ordering::Relaxed))
++}
++impl State {
++    fn trace_pose(&self, stage:&str, id:ItemId) {
++        if std::env::var_os("POSE_TRACE").is_none() || std::env::var("WATCH").unwrap().parse::<u64>().unwrap()!=id {return}
++        if features::sketch(&self.doc,id).is_none(){return}
++        let mut copy=self.doc.build_snapshot();
++        let posed=copy.edit_on_part(id, self.display_pose(id).as_deref(), |d| Ok(d.to_json())).unwrap_or_else(|e| e);
++        let root=std::path::PathBuf::from(std::env::var_os("SOLID_DATA_DIR").unwrap());
++        let stem=format!("{}-{}-{}-{}",self.nested_builds.revision,self.doc.revision(),id,stage);
++        let save=|suffix:&str,value:String|std::fs::write(root.join(format!("{stem}.{suffix}")),value).unwrap();
++        save("saved",self.doc.save_snapshot().into_document().to_json());
++        if let Some(&(curve,_))=features::sketch(&self.doc,id).unwrap().part_curves.first() {
++            let released=copy.edit_on_part(id,self.display_pose(id).as_deref(),|d|d.release_part_edge(id,curve));
++            save("release",released.map(|_|copy.to_json()).unwrap_or_else(|e|e));
++        }
++        save("posed",posed);
++        save("geo",format!("{:?}\n{:?}",self.display_geometry(id),self.display_profile(id)));
++        save("frame",format!("{:?} {:?}",self.sketch_frames.get(&id),self.sketch_matrix(id)));
++        if let Some(s)=self.part_sketches.get(&id){
++            save("edges",format!("{:?}",s.edges.iter().map(|e|(&e.name,e.source,e.curve,e.seen_edge_on,e.boundary,e.unique,e.faces,&e.trace)).collect::<Vec<_>>()));
++            save("fill",format!("{:?}",s.fill));
++            thread_local!{static PREVIOUS:std::cell::RefCell<Option<std::sync::Arc<Vec<solid_engine::ProjectedEdge>>>>=Default::default();}
++            if stage=="after"{PREVIOUS.with(|p|{let prev=p.replace(Some(s.edges.clone()));eprintln!("GF edges {} {} {:?}",stem,s.edges.len(),prev.map(|old|old==s.edges));});}
++        }
++        eprintln!("GF file {}",stem);
++    }
++}
+ 
+ mod close_prompt;
+ mod delete_question;
+@@ -245,11 +278,16 @@
+     }
+ 
+     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
++        EVENTS.fetch_add(1,std::sync::atomic::Ordering::Relaxed);
++        if matches!(event, Event::Draw(_)){DRAWS.fetch_add(1,std::sync::atomic::Ordering::Relaxed);}
+         if self.hold_window_event(cx, event) { return; }
+         self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
+         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
+         // ends here when nothing of it is left (`visit.rs`).
+         self.settle_visit(cx);
++        let state=(self.s.doc.revision(),self.s.editor.as_ref().map(|e|e.id),self.s.unchecked_editor(),self.s.nested_builds.revision,self.s.nested_builds.pending.len(),self.s.root_builds.pending.len());
++        thread_local!{static LAST:std::cell::RefCell<String>=Default::default();}
++        LAST.with(|p|{let t=format!("{state:?}"); if t!=*p.borrow(){eprintln!("GF end {} {} {:?}",stamp(),t,self.status_text());*p.borrow_mut()=t;}});
+     }
+ }
+ 
+--- a/app/src/combine.rs
++++ b/app/src/combine.rs
+@@ -839,6 +839,7 @@
+             .map(|(id, _)| *id)
+             .filter(|&id| super::features::sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty()))
+             .collect();
++        if let Ok(k)=std::env::var("WATCH"){self.trace_pose("request",k.parse().unwrap());}
+         let job = self.nested_builds.prepare(bodies, |id| {
+             // Recovery has already published this row, including its measurements or reason.
+             if self.history.row(id).is_some() { return; }
+@@ -851,6 +852,7 @@
+             self.failures.remove(&id);
+         });
+         if job.is_some() {
++            eprintln!("GF job {} {} {} {:?} {:?} {:?} {:?}",crate::stamp(),self.nested_builds.revision,self.doc.revision(),self.editor.as_ref().map(|e|e.id),keep_edges,asked_again,self.history.omitted_items());
+             self.nested_builds.unchecked.extend(asked_again.into_iter().filter(|id| self.history.row(*id).is_none()));
+         }
+         job
+@@ -887,6 +889,7 @@
+ 
+     pub(super) fn accept_sketch_projection(&mut self, id: ItemId, mesh: &Mesh) -> Option<String> {
+         let frame = mesh.sketch_frame?;
++        if mesh.exact {self.trace_pose("before",id);}
+         self.sketch_frames.insert(id, frame);
+         if mesh.exact {
+             let support = self.part_sketches.entry(id).or_default();
+@@ -904,6 +907,7 @@
+                     }
+                 }
+             }
++            self.trace_pose("after",id);
+             if let Some(e) = &mesh.sketch_error {
+                 return self.record_failure(id, e.clone());
+             }
+--- a/app/src/commands.rs
++++ b/app/src/commands.rs
+@@ -145,6 +145,7 @@
+     }
+ 
+     fn dispatch_command(&mut self, cx: &mut Cx, command: Command) -> bool {
++        eprintln!("GF command {} {:?}",crate::stamp(),command);
+         // N-348: a command that would change the editor's sketch is asked as it enters, before
+         // anything is ended or cancelled on its way to the sketch's own door.
+         if self.s.editor.is_some() {
+--- a/app/src/replies.rs
++++ b/app/src/replies.rs
+@@ -193,6 +193,7 @@
+                 for (id, result) in built.bodies {
+                     #[cfg(all(test, feature = "testtime"))]
+                     crate::tests::delivered(&self.s, "nested", Some(id), final_answer);
++                    eprintln!("GF answer {} {} {} {} {} {} {}",crate::stamp(),built.revision,id,final_answer,result.as_ref().is_ok_and(|m|m.exact),self.s.nested_builds.unchecked.contains(&id),result.as_ref().is_ok_and(|m|m.sketch_geometry.is_some()));
+                     if final_answer { self.s.nested_builds.finish(id); }
+                     // The part's history came first and is final for this row (refreshflake).
+                     if result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() { continue; }
+--- a/app/src/history.rs
++++ b/app/src/history.rs
+@@ -64,6 +64,7 @@
+             let Some(view) = view else { return };
+             self.install_body(root, mesh.clone(), view, None, None);
+         }
++        eprintln!("GF history {} {} {:?} {:?} {:?}",crate::stamp(),root,history.omitted,history.sketch_supports.keys(),history.rows.keys());
+         for (&id, support) in &history.sketch_supports {
+             self.accept_sketch_projection(id, support);
+             // The recovered support is of this revision of the document (N-323).
+--- a/app/src/features.rs
++++ b/app/src/features.rs
+@@ -227,6 +227,7 @@
+         let mut drawing = Drawing::default();
+         drawing.choose(tool);
+         let status = drawing.status();
++        eprintln!("GF entry {} {} {} {}",crate::stamp(),id,self.support_unchecked(id),self.rolled_rows().contains(&id));
+         self.editor = Some(Editor {
+             id,
+             drawing,

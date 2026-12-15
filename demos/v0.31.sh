@@ -359,9 +359,12 @@ with opened(plate,'plate') as w:
     w.press('Edit points')
     w.press('Pick')
     w.click(*screen(w,stock3,(0,5,0),'Top',0))
-    w.expect('at (0, 0)')
+    # The point is called by the name Edit Sketch gives it, its id (N-367): the four lines
+    # taken from the face's edges hold points 5 to 12, so the fifth point added is Point 13,
+    # in Properties and in the Delete message alike (before, the message counted it Point 5).
+    w.expect('Point 13 at (0, 0)')
     key(w,'Delete')
-    w.expect('Deleted Point 5')
+    w.expect('Deleted Point 13')
     w.press('Finish Sketch')
     w.expect('Sketch 1: 4 points. Hole 1 drills at each')
     final=84000-4*m5+boss-tapped

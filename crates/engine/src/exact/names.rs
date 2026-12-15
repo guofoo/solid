@@ -27,6 +27,10 @@ pub(super) struct Origins {
     pub source_names: HashMap<g::Key, Vec<Vec<g::edges::FaceName>>>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
+    /// For a Loft whose sections the recipe rebuilt as rectangles, which curve of its first
+    /// section's own outline each curve handed to the facade stands for (`recipe::loft_rectangle`,
+    /// N-334). A Loft not here was handed its first section's own outline.
+    pub loft_sides: HashMap<u64, Vec<Option<usize>>>,
     pub whole_profiles: HashSet<usize>,
     pub contours: HashMap<usize, usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
@@ -158,6 +162,22 @@ impl Origins {
             Role::Side(i) if self.imported.contains(&tag.item) => {
                 imported_role = format!("imported face {}", i + 1);
                 &imported_role
+            }
+            // A Loft's side, which the facade gives a curve of the first section only where an
+            // edge of the side lies on it (loftnames1, N-315): "side" along that curve, as an
+            // Extrude's. The facade's index is into the curves the recipe handed it, translated
+            // into the first section's own outline by the recipe's own answer (N-334); the
+            // Loft's tag holds that outline's curves, and the side names its section.
+            Role::Side(i) if self.lofts.contains(&tag.item) => {
+                let k = match self.loft_sides.get(&tag.item) {
+                    Some(sides) => (*sides.get(*i as usize)?)?,
+                    None => *i as usize,
+                };
+                let (id, label) = tag.curves.get(k)?;
+                curve = Some(*id);
+                side = Some(label);
+                parents.push(SurfaceName { item: *tag.loft_sections.first()?, role: "section".into(), curve: None, parents: vec![] });
+                "side"
             }
             role if self.lofts.contains(&tag.item) => {
                 use g::edges::Face;
@@ -579,4 +599,25 @@ pub(super) fn qualify_shared_edges(
         name.split_junction = name.ends.iter().any(|end| !end.is_empty());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Review BE's second read (`none.rs`, N-341 4): a side the recipe could not put on one line
+    /// of the first section has no name; it is never given a guessed one.
+    #[test]
+    fn be_unknown_side_is_never_guessed() {
+        let mut origins = Origins::default();
+        let mut tag = NodeTag::new(3, "Loft 1");
+        tag.loft_sections = vec![1, 2];
+        tag.curves = vec![(7, "Line 7".into()), (8, "Line 8".into())];
+        origins.lofts.insert(3);
+        origins.loft_sides.insert(3, vec![None, Some(0)]);
+        origins.owners.insert([1; 32], Some(tag));
+        let side = |i| origins.translate(&g::edges::FaceName { origin: [1; 32], role: g::edges::Role::Side(i) });
+        assert_eq!(side(1).unwrap().0.curve, Some(7));
+        assert_eq!(side(0), None, "unproved side guessed");
+    }
 }

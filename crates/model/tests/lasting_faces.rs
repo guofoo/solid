@@ -167,16 +167,21 @@ fn both_a_boss_and_a_bore_on_the_slotted_base_keep_their_plane_when_it_grows() {
 
 #[test]
 fn a_second_copy_of_the_mirrored_ear_keeps_both_repeat_names_through_a_resize() {
-    use solid_engine::{NodeTag, PatternStep, Solid};
+    use solid_engine::{NodeTag, PatternStep, RepeatKind, Solid};
     let mut doc = Document::from_json(CLEVIS).unwrap();
     let mut engine = MeshEngine::new();
+    // A tag made here, not by the document: it says what kind of repeat it stands for, as the
+    // document's one maker would (`Kind::repeat_kind`, N-367); without it, its copy is said
+    // with no number.
+    let mut tag = NodeTag::new(80, "Linear Pattern 1");
+    tag.repeat = RepeatKind::LinearRow;
     let row = |doc: &Document| {
         Solid::Pattern {
             solid: doc.tagged_solid_of(6).unwrap().into(),
             step: PatternStep::Linear([70., 0., 0.]),
             count: 2,
         }
-        .tagged(NodeTag::new(80, "Linear Pattern 1"))
+        .tagged(tag.clone())
     };
     let start = engine.build(&row(&doc)).unwrap();
     let i = start.face_at([58., 25., 0.], [1., 0., 0.]).unwrap() as usize;

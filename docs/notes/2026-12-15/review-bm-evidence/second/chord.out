@@ -1,0 +1,20 @@
+rightGoneleft 17663 [231, 153, 838, 626] (21.918667, 92.0) ['add_box'] [760.3207, 35, 20, 34] [8, 75, 27.837334, 34] ['viewport'] Panned view
+rightGoneshrink 17663 [231, 153, 278, 626] (21.918667, 92.0) ['add_box'] [4, 69, 20, 3] [8, 75, 27.837334, 34] ['viewport'] Panned view
+rightGonerightup 17663 [231, 221, 278, 558] (21.918667, 92.0) ['view_fit'] [4, 69, 20, 34] [8, 109, 27.837334, 34] ['viewport'] Panned view
+rightGoneallup 17663 [231, 221, 278, 558] (21.918667, 92.0) ['view_fit'] [4, 69, 20, 34] [8, 109, 27.837334, 34] ['viewport'] Panned view
+headerGoneleft 18130 [231, 153, 838, 626] (21.918667, 92.0) ['add_box'] [760.3207, 35, 20, 34] [8, 75, 27.837334, 34] ['delete'] Ready
+headerGoneshrink 18130 [231, 153, 278, 626] (21.918667, 92.0) ['add_box'] [4, 69, 20, 3] [8, 75, 27.837334, 34] ['delete'] Ready
+headerGonerightup 18130 [231, 221, 278, 558] (21.918667, 92.0) ['view_fit'] [4, 69, 20, 34] [8, 109, 27.837334, 34] ['viewport'] Ready
+headerGoneallup 18130 [231, 221, 278, 558] (21.918667, 92.0) ['view_fit'] [4, 69, 20, 34] [8, 109, 27.837334, 34] ['viewport'] Ready
+stuck300press 18522 [0, 0, 0, 0] (21.918667, 92.0) ['add_box'] [0, 0, 0, 0] [8, 75, 27.837334, 34] [] Ready
+stuck3000 18522 [0, 0, 0, 0] (21.918667, 92.0) ['add_box'] [0, 0, 0, 0] [8, 75, 27.837334, 34] ['delete'] Ready
+stuck3001 18522 [0, 0, 0, 0] (21.918667, 92.0) ['add_box'] [0, 0, 0, 0] [8, 75, 27.837334, 34] ['delete'] Ready
+stuck3002 18522 [0, 0, 0, 0] (21.918667, 92.0) ['add_box'] [0, 0, 0, 0] [8, 75, 27.837334, 34] ['delete'] Ready
+stuck300recovered 18522 [0, 0, 0, 0] (21.918667, 92.0) ['export_stl'] [4, 137, 20, 34] [8, 245, 27.837334, 34] ['delete'] Ready
+stuck300 hidden ['tool_rotate', 'tool_measure', 'duplicate', 'delete', 'view_fit', 'view_front', 'view_back', 'view_top', 'view_bottom', 'view_right', 'view_left', 'view_iso', 'perspective', 'section_toggle', 'display_shaded_edges', 'display_shaded', 'display_wireframe', 'sketch_on_face', 'edit_sketch', 'rib', 'fillet', 'chamfer', 'shell', 'hole', 'linear_pattern', 'circular_pattern', 'mirror', 'combine_union', 'combine_cut', 'combine_intersect', 'add_plane']
+stuck760press 18905 [231, 153, 278, 626] (21.918667, 92.0) ['add_box'] [4, 69, 20, 3] [8, 75, 27.837334, 34] [] Ready
+stuck7600 18905 [231, 153, 278, 626] (21.918667, 92.0) ['add_box'] [4, 69, 20, 3] [8, 75, 27.837334, 34] ['delete'] Ready
+stuck7601 18905 [231, 153, 278, 626] (21.918667, 92.0) ['add_box'] [4, 69, 20, 3] [8, 75, 27.837334, 34] ['delete'] Ready
+stuck7602 18905 [231, 153, 278, 626] (21.918667, 92.0) ['add_box'] [4, 69, 20, 3] [8, 75, 27.837334, 34] ['delete'] Ready
+stuck760recovered 18905 [231, 221, 278, 558] (21.918667, 92.0) ['view_fit'] [4, 69, 20, 34] [8, 109, 27.837334, 34] ['delete'] Ready
+stuck760 hidden []

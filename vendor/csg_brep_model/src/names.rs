@@ -89,6 +89,24 @@ pub fn classify(k: &Kernel, b: &mut Body, key: Key, op: &BrepOp) -> Result<Vec<N
         }
         _ => None,
     };
+    // A loft's first section's curves, in the frame they were lofted in, and every edge of the
+    // body with its samples and faces.
+    let loft_edges = match op {
+        BrepOp::Loft { sections, plane } => match sections.first() {
+            Some(first) => {
+                let (u, v, w) = plane_frame(*plane);
+                let frame = Frame { origin: [w.x * first.at, w.y * first.at, w.z * first.at], u: [u.x, u.y, u.z], v: [v.x, v.y, v.z] };
+                let curves: Vec<Curve> = sketch_curves(k, &first.sketch, &frame)?.into_iter().flatten().collect();
+                let mut edges = Vec::new();
+                for e in query::edges(k, b)? {
+                    edges.push((e.points.clone(), edge_faces(b, e.id)?));
+                }
+                Some((curves, edges))
+            }
+            None => None,
+        },
+        _ => None,
+    };
     let mut out = Vec::with_capacity(faces.len());
     for f in faces {
         let (_, normal) = face_kind(k, b, f)?;
@@ -121,7 +139,7 @@ pub fn classify(k: &Kernel, b: &mut Body, key: Key, op: &BrepOp) -> Result<Vec<N
                 let p = p3(face_internal_point(k, b, f)?);
                 let q = [(p[0] * p[0] + p[2] * p[2]).sqrt(), p[1], 0.0];
                 match nearest_curve(k, curves, q)? {
-                    Some((i, d)) if d < 1e-3 => Some(Role::Side(i as u32)),
+                    Some((i, d)) if d < ON_CURVE => Some(Role::Side(i as u32)),
                     _ if p[2].abs() < 1e-6 && p[0] > 0.0 => Some(Role::Named(Face::Start)),
                     _ => Some(Role::Named(Face::End)),
                 }
@@ -141,15 +159,47 @@ pub fn classify(k: &Kernel, b: &mut Body, key: Key, op: &BrepOp) -> Result<Vec<N
                 let (_, _, axis) = plane_frame(*plane);
                 let axis = [axis.x, axis.y, axis.z];
                 let height = dot(p3(face_internal_point(k, b, f)?), axis);
-                normal.filter(|n| dot(*n, axis).abs() > 1. - 1e-10).and_then(|_| {
+                let cap = normal.filter(|n| dot(*n, axis).abs() > 1. - 1e-10).and_then(|_| {
                     [(sections.first()?, Face::Start), (sections.last()?, Face::End)].into_iter()
                         .find(|(s, _)| (s.at - height).abs() <= k.tolerances.zone_tol_3d)
                         .map(|(_, face)| Role::Named(face))
-                })
+                });
+                match (cap, loft_edges.as_ref()) {
+                    (Some(cap), _) => Some(cap),
+                    // A side has a curve's role only where it is proved: an edge of the face
+                    // lies on that curve of the first section. No curve, or more than one: none.
+                    (None, Some((curves, edges))) => {
+                        let mut on: Vec<usize> = Vec::new();
+                        for (points, faces) in edges {
+                            if !faces.contains(&f) { continue; }
+                            for i in lies_along(k, curves, points)? {
+                                if !on.contains(&i) { on.push(i); }
+                            }
+                        }
+                        match on.as_slice() { [i] => Some(Role::Side(*i as u32)), _ => None }
+                    }
+                    (None, None) => None,
+                }
             }
             _ => return Err(BrepError::Input("names: not a generator".into())),
         };
         out.push(role.map(|role| Names::from([FaceName { origin: key, role }])).unwrap_or_default());
+    }
+    Ok(out)
+}
+
+/// On a sketch curve (mm): the distance a Revolve's side is told by.
+const ON_CURVE: f64 = 1e-3;
+
+/// The curves every one of `points` lies on, within `ON_CURVE`.
+fn lies_along(k: &Kernel, curves: &[Curve], points: &[[f64; 3]]) -> Result<Vec<usize>, BrepError> {
+    let mut out = Vec::new();
+    if points.is_empty() { return Ok(out); }
+    'curves: for (i, c) in curves.iter().enumerate() {
+        for p in points {
+            if curve_closest_point(k, c, Point3::new(p[0], p[1], p[2]))?.closest.distance >= ON_CURVE { continue 'curves; }
+        }
+        out.push(i);
     }
     Ok(out)
 }
