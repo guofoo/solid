@@ -485,4 +485,3 @@ fn all_three_failures_stay_on_the_bar_after_the_stack_chamfer() {
     let width = w.app.ui.label(&w.cx, ids!(status)).area().rect(&w.cx).size.x;
     assert_eq!(w.app.bar_lines(&mut w.cx, &expected, width), 3);
 }
-
