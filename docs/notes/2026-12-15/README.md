@@ -20,3 +20,11 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
 - `main` is `c3e6a333` (the merge) and the commit of this state after it.
 - **Running (four):** `barfit4` stage 2 (Codex); `toolwrap1`, `loftnames1` round 5,
   `editwait1` round 4 (Opus). A place is free; the next reviews go to Codex.
+
+## State at 00:58 by the clock: `loftflip1`'s measurement started in the free place
+
+- `loftflip1-stage1-brief.md`: by-hand session 16, finding 4 (a Loft between the same two
+  circles is approximate when its second plane comes from a face that looks the other
+  way); a measurement by a fresh Codex engineer, no source changed.
+- **Running (five):** `barfit4` stage 2, `loftflip1` stage 1 (Codex); `toolwrap1`,
+  `loftnames1` round 5, `editwait1` round 4 (Opus).
