@@ -433,3 +433,16 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **Running (five):** the release check (since 12:30); the port's whole runs; review BE's
   third read of `loftnames1`, review BJ of `chainsay1` (Codex); review BG of `port2`
   (Opus).
+
+## State at 17:32 by the clock: `loftnames1`'s third read in (N-349); `editwait1` round 3 started; the release check's tests green
+
+- `review-be-loftnames1-third-read-report.md`, `review-be-evidence/third/`: the names
+  hold on every count; a copy in a two-direction Linear Pattern is called "copy 202"
+  (`main`'s words, now on a Loft's side too).
+- `loftnames1-round4-message.md`: the words repaired in one place for every feature, a
+  table of repeats by picks by where the words are read. **Waiting for a place.**
+- `editwait1` round 3: the fresh Opus engineer started at 17:30 in `.worktrees/v016`.
+- The release check on `7bdec225`: whole workspace 2,846 passed, none failed, 8 ignored
+  (16,328 s); the facade since 17:03; then the demos, the volumes, the comparison.
+- **Running (five):** the release check; the port's whole runs (since 17:18); review BJ
+  of `chainsay1` (Codex); review BG of `port2`, `editwait1` round 3 (Opus).
