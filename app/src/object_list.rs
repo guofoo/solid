@@ -185,3 +185,12 @@ fn a_ten_level_tree_leaves_room_for_names_and_keeps_depths_distinct() {
     assert!(indents.windows(2).all(|pair| pair[1] > pair[0]));
     assert_eq!(row_indent(3, 5), 48.);
 }
+
+#[cfg(test)]
+impl ObjectListRef {
+    // The platform's private tap counter isn't advanced in a windowless Cx.
+    // Supply its second press, leaving the name button and list dispatch intact.
+    pub(crate) fn second_name_press(&self, id: u64) {
+        self.borrow_mut().unwrap().double_pressed = Some(id);
+    }
+}

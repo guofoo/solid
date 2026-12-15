@@ -440,3 +440,6 @@ impl App {
         self.refresh_panels(cx);
     }
 }
+
+#[cfg(test)]
+mod editor_entry;

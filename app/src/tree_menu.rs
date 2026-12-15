@@ -440,3 +440,10 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+impl TreeMenu {
+    pub(crate) fn edit_index(&self) -> usize {
+        self.entries.iter().position(|entry| entry.0 == "Edit Sketch").expect("Edit Sketch on this row")
+    }
+}
