@@ -1,0 +1,162 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/bytemuck)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/zune/zune-core)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax_api/macro)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax_api)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/script/derive_impl)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/cpu_budget)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/stack_budget)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/script/derive)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/live_id)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/regex)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/core_util)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/objc-sys)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/micro_serde)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/html)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/key_code)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/math)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/shader)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/apple_sys)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/ttf-parser)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/simd-adler32)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/script)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/base64)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/civil_time)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/fast_inflate)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/bitflags)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/zune/zune-png)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/network)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/strict_json)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/byteorder)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/smallvec)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/rustybuzz)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/fxhash)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/sdfer)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax/session)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/toml_parser)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax/lex)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/gpu_trace)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/shared_bytes)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/font_core)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/remote)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_math)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax/base)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/lock_free)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/a11y)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/hal)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/relax/backend)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-git-oid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/git_oid)
+   Compiling makepad-filesystem-watcher v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/filesystem_watcher)
+   Compiling makepad-zune-jpeg v0.5.15 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/zune/zune-jpeg)
+   Compiling makepad-mp4-index v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/mp4_index)
+   Compiling makepad-byteorder-lite v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/byteorder-lite)
+   Compiling makepad-platform v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform)
+   Compiling weezl v0.1.12 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/gif/weezl)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/jobs)
+   Compiling makepad-gif v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/gif)
+   Compiling makepad-webp v0.2.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/webp)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/script/compute)
+   Compiling makepad-platform-video v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/video)
+   Compiling makepad-live-reload-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/live_reload_core)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_exact)
+   Compiling makepad-prof-stream v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/prof_stream)
+   Compiling makepad-script-std v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/script/std)
+   Compiling makepad-script-census v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/script/census)
+   Compiling makepad-studio-protocol v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/studio)
+   Compiling makepad-tsdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/tsdf)
+   Compiling makepad-zune-bmp v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/zune/zune-bmp)
+   Compiling makepad-zune-qoi v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/zune/zune-qoi)
+   Compiling makepad-futures v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/futures)
+   Compiling makepad-alloc-epoch v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/alloc_epoch)
+   Compiling foldhash v0.2.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/vulkan/foldhash)
+   Compiling makepad-web-manifest v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/web_manifest)
+   Compiling makepad-stack v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/stack)
+   Compiling makepad-alloc-guard v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/alloc_guard)
+   Compiling makepad-tween v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/tween)
+   Compiling makepad-image-decode v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/image_decode)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-svg v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/svg)
+   Compiling makepad-derive-widget-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/widgets/derive_widget_impl)
+   Compiling unicode-segmentation v1.12.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/unicode/unicode-segmentation)
+   Compiling unicode-bidi v0.3.18 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/unicode/unicode-bidi)
+   Compiling makepad-derive-widget v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/widgets/derive_widget)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-draw v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/draw)
+   Compiling makepad-app-icons v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/app_icons)
+   Compiling makepad-widgets-core v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/widgets/core)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/libs/csg/csg_graph)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/crates/worker)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/vendor/csg_brep)
+   Compiling makepad-widgets-data v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/widgets/families/data)
+   Compiling makepad-widgets v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/mp/makepad/widgets)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/app)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/crates/viewport)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/crates/model)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 32s
+     Running unittests src/main.rs (target/release/build/solid/b0a47d192f94d9ff/out/solid-b0a47d192f94d9ff)
+
+running 1 test
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 507 chars, 4 lines at 1320: Sketch 3: 1 closed outline. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 518 chars, 4 lines at 1320: Sketch 3: 1 closed outline and 1 path. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 578 chars, 4 lines at 1320: Kept as an open path. An outline must be closed to extrude. Sketch 3: 1 closed outline and 1 path. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand has been running for over 60 seconds
+edit gate drafts: 28 cells, 14 faults
+
+thread 'edit_gate::tests::a_refusal_keeps_the_draft_in_hand' (205507425) panicked at app/src/edit_gate/tests.rs:945:5:
+Line Undo Key(Escape): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 3600 mm3 for 3600), 6 curves, 3600 mm3 for 8 and 3600
+Line Undo Key(ReturnKey): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 3600 mm3 for 3675), 6 curves, 3600 mm3 for 9 and 3675
+Line Undo Key(NumpadEnter): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 3600 mm3 for 3675), 6 curves, 3600 mm3 for 9 and 3675
+Line Redo Key(Escape): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 4199.999999999998 mm3 for 4199.999999999998), 6 curves, 4199.999999999998 mm3 for 8 and 4200
+Line Redo Key(ReturnKey): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 4199.999999999998 mm3 for 4274.999999999998), 6 curves, 4199.999999999998 mm3 for 9 and 4275
+Line Redo Key(NumpadEnter): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 4199.999999999998 mm3 for 4274.999999999998), 6 curves, 4199.999999999998 mm3 for 9 and 4275
+Path Undo Key(Escape): said "Path cancelled", draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false
+Path Undo Key(ReturnKey): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 3600 mm3 for 3600), 6 curves, 3600 mm3 for 8 and 3600
+Path Undo Key(NumpadEnter): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 3600 mm3 for 3600), 6 curves, 3600 mm3 for 8 and 3600
+Path Undo TypedSize: draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 3600 mm3 for 3600)
+Path Redo Key(Escape): said "Path cancelled", draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false
+Path Redo Key(ReturnKey): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 4199.999999999998 mm3 for 4199.999999999998), 6 curves, 4199.999999999998 mm3 for 8 and 4200
+Path Redo Key(NumpadEnter): draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 4199.999999999998 mm3 for 4199.999999999998), 6 curves, 4199.999999999998 mm3 for 8 and 4200
+Path Redo TypedSize: draft [] 0 false for [[-33.0, 45.0], [-28.0, 41.0], [-18.0, 43.0]] 2 false, file not the control's (6 curves, 4199.999999999998 mm3 for 4199.999999999998)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand ... FAILED
+
+failures:
+
+failures:
+    edit_gate::tests::a_refusal_keeps_the_draft_in_hand
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1357 filtered out; finished in 138.64s
+
+error: test failed, to rerun pass `-p solid --bin solid`

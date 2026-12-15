@@ -1,0 +1,11 @@
+--- app/src/edit_gate.rs
++++ app/src/edit_gate.rs
+@@ -102,7 +102,7 @@
+     /// has not been taken.
+     pub(crate) fn support_unchecked(&self, id: ItemId) -> bool {
+         features::sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty())
+-            && (self.nested_builds.unchecked.contains(&id) || self.rolled_rows().contains(&id))
++            && (self.nested_builds.unchecked.contains(&id))
+     }
+ 
+     /// A sketch that follows the part's edges and is rolled back: no answer for it is coming

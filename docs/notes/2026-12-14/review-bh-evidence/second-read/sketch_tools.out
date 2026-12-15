@@ -1,0 +1,313 @@
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 277 tests
+test sketch_tools::arc_tests::backspace_reopens_each_arc_click_and_escape_cancels_the_chain ... ok
+test sketch_tools::arc_tests::clicking_the_first_corner_as_an_arc_end_waits_for_its_through_point ... ok
+test sketch_tools::arc_tests::an_arc_can_start_a_chain_preview_its_radius_and_then_resume_lines ... ok
+test sketch_tools::demo_tests::a_centre_and_any_corner_give_the_same_rectangle_as_typed_sizes ... ok
+test sketch_tools::habit_tests::fix_pressed_first_fixes_each_point_or_curve_clicked_and_stays ... ok
+test sketch_tools::demo_tests::the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_after_an_edit ... ok
+test sketch_tools::habit_tests::hole_pressed_in_an_open_sketch_finishes_it_and_drills_at_its_points ... ok
+test sketch_tools::demo_tests::the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_into_a_ring ... ok
+test sketch_tools::demo_tests::the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes ... ok
+test sketch_tools::habit_tests::undo_in_a_sketch_just_made_stops_at_the_empty_sketch ... ok
+test sketch_tools::habit_tests::undo_in_a_sketch_opened_with_edit_sketch_takes_back_its_own_edits_and_stops ... ok
+test sketch_tools::held_tests::a_chain_between_two_partly_held_ends_gets_each_direction_that_holds_something ... ok
+test sketch_tools::key_order_tests::escape_cancels_an_arc_at_every_click_boundary_without_committing_a_partial_path ... ok
+test sketch_tools::key_order_tests::pressing_arc_again_or_return_before_the_first_end_keeps_the_requested_arc ... ok
+test sketch_tools::loose_and_slot_tests::a_centreline_needs_two_distinct_ends_and_stays_active_for_another ... ok
+test sketch_tools::loose_and_slot_tests::slot_width_is_twice_the_perpendicular_distance_or_the_full_typed_number ... ok
+test sketch_tools::next_tests::af_row_20_3_typed_says_3_degrees ... ok
+test sketch_tools::next_tests::af_row_20_45_typed_says_45_degrees ... ok
+test sketch_tools::next_tests::af_row_50_typed_pointer_moved_out_of_reach ... ok
+test sketch_tools::next_tests::af_row_50_typed_says_50_and_draws_50 ... ok
+test sketch_tools::next_tests::af_row_5_typed_then_deleted ... ok
+test sketch_tools::next_tests::af_row_alt_held_while_hovering_50_typed ... ok
+test sketch_tools::held_tests::a_line_between_two_ends_held_on_the_axis_gets_no_horizontal ... ok
+test sketch_tools::next_tests::af_row_clicked ... ok
+test sketch_tools::next_tests::af_row_pointer_snapped_onto_the_start ... ok
+test sketch_tools::next_tests::af_row_pointer_snapped_onto_the_start_20_typed ... ok
+test sketch_tools::next_tests::af_row_zoomed_out_300_along_15_up ... ok
+test sketch_tools::next_tests::af_row_zoomed_out_50_along_15_up ... ok
+test sketch_tools::held_tests::a_segment_between_two_partly_held_ends_off_level_keeps_its_joints_and_says_nothing ... ok
+test sketch_tools::next_tests::the_preview_and_the_status_are_the_segment_the_next_act_makes ... ok
+test sketch_tools::on_curve::tests::an_older_sketch_opens_as_it_was_and_a_coincident_per_corner_ties_it_afterwards ... ok
+test sketch_tools::next_tests::af_row_alt_pressed_before_return_turns_the_cue_at_once ... ok
+test sketch_tools::held_tests::the_cue_through_the_window_follows_the_next_act ... ok
+test sketch_tools::on_curve::tests::review::a_chain_corner_at_an_off_grid_crossing_is_tied_to_both_lines ... ok
+test sketch_tools::on_curve::tests::review::a_drag_that_cannot_reach_the_curve_is_not_tied_to_it ... ok
+test sketch_tools::on_curve::tests::review::a_crossing_beside_a_grid_line_or_on_overlapping_lines_is_saved_where_the_status_named ... ok
+test sketch_tools::on_curve::tests::review::a_point_promised_on_an_arc_is_tied_to_it_and_stays_on_it ... ok
+test sketch_tools::on_curve::tests::review::a_refused_drag_changes_nothing_and_an_accepted_one_says_the_count_after_its_tie ... ok
+test sketch_tools::on_curve::tests::review::beside_the_part_edge_the_click_saves_what_the_hover_named ... ok
+test sketch_tools::on_curve::tests::review::parallel_supports_far_from_the_origin_are_not_pulled_together ... ok
+test sketch_tools::on_curve::tests::review::undo_at_the_history_limit_says_so ... ok
+test sketch_tools::on_curve::tests::review::a_point_placed_in_a_large_sketch_is_solved_on_the_sketch_worker ... ok
+test sketch_tools::on_curve::tests::the_neighbours_of_a_point_placed_on_a_curve ... ok
+test sketch_tools::path_tests::a_level_inference_between_two_fixed_ends_is_left_out_and_the_path_keeps_both_ends ... ok
+test sketch_tools::path_tests::a_middle_corner_is_refused_for_a_line_or_arc_without_changing_the_chain ... ok
+test sketch_tools::path_tests::a_path_needs_one_segment_and_a_rejected_finish_keeps_its_first_corner ... ok
+test sketch_tools::path_tests::a_path_shares_snapped_joints_and_infers_only_adjacent_tangencies_unless_alt_is_held ... ok
+test sketch_tools::path_tests::a_tangency_that_conflicts_between_fixed_ends_keeps_the_path_on_its_four_joints ... ok
+test sketch_tools::path_tests::alt_return_finishes_an_open_path_and_preserves_each_clicks_placement ... ok
+test sketch_tools::path_tests::backspace_retakes_the_arc_and_escape_discards_a_path_at_every_click_boundary ... ok
+test sketch_tools::path_tests::clicking_the_first_corner_closes_a_filled_outline_with_a_line_or_an_arc ... ok
+test sketch_tools::path_tests::escape_in_line_keeps_completed_segments_as_one_undoable_open_path ... ok
+test sketch_tools::path_tests::finish_sketch_keeps_complete_path_segments_and_explains_an_open_outline ... ok
+test sketch_tools::path_tests::line_and_path_report_the_length_from_the_last_corner_to_the_pointer ... ok
+test sketch_tools::path_tests::return_or_a_second_click_on_the_last_corner_finishes_one_open_path_in_one_edit ... ok
+test sketch_tools::on_curve::tests::the_designers_shaft_stays_solid_when_its_diameter_grows ... ok
+test sketch_tools::relations::close_tests::a_close_is_squared_only_by_moving_its_last_corner_alone_and_a_little ... ok
+test sketch_tools::relations::close_tests::a_free_height_keeps_the_typed_angle_trade ... ok
+test sketch_tools::relations::close_tests::a_free_neighbour_can_change_a_return_whose_ends_look_fixed ... ok
+test sketch_tools::path_tests::save_in_a_sketch_keeps_complete_paths_and_guards_an_unfinished_outline ... ok
+test sketch_tools::relations::close_tests::a_held_last_corner_a_hair_off_on_a_metre_is_said_by_its_distance_on_the_window ... ok
+test sketch_tools::relations::close_tests::a_short_return_keeps_the_trade_when_a_probe_needs_a_finer_solve ... ok
+test sketch_tools::on_curve::tests::the_shaft_stays_solid_off_the_origin_at_a_slant_drawn_first_and_on_the_sketchs_axis ... ok
+test sketch_tools::relations::close_tests::a_typed_angle_near_an_axis_still_holds_the_return_after_the_first_edit ... ok
+test sketch_tools::relations::close_tests::a_return_from_the_middle_of_arc_32_keeps_the_tie_and_trades_the_third_length ... ok
+test sketch_tools::relations::close_tests::n177_a_close_hands_the_solver_nothing_it_has_not_been_told_the_size_of ... ok
+test sketch_tools::relations::close_tests::n181_a_length_gives_way_only_on_a_side_that_runs_back_and_a_hair_only_where_it_takes_it_up ... ok
+test sketch_tools::relations::close_tests::n181_the_pick ... ok
+test sketch_tools::relations::close_tests::n182_the_check_includes_points_off_the_chain ... ok
+test sketch_tools::relations::close_tests::n182_the_cue_moves_only_the_last_corner_and_the_trial_refuses_a_silent_move ... ok
+test sketch_tools::relations::close_tests::n182_the_trade_must_also_leave_the_corners_where_drawn ... ok
+test sketch_tools::relations::close_tests::n191_a_click_without_a_relation_summary_still_says_the_close_was_refused ... ok
+test sketch_tools::relations::close_tests::n191_a_closing_click_cannot_move_the_other_end_of_an_old_line ... ok
+test sketch_tools::relations::close_tests::n191_exact_contact_also_keeps_the_length_on_a_free_side ... ok
+test sketch_tools::relations::close_tests::n191_the_reviewers_first_edit_keeps_both_return_lengths ... ok
+test sketch_tools::relations::close_tests::one_degree_is_said_as_one ... ok
+test sketch_tools::relations::close_tests::rz9_held_hairs ... ok
+test sketch_tools::relations::close_tests::rz9_rounding_edge ... ok
+test sketch_tools::relations::close_tests::square_already_is_square_as_the_words_show_it ... ok
+test sketch_tools::relations::close_tests::a_trading_close_costs_the_same_number_of_solves_beside_free_curves ... ok
+test sketch_tools::relations::close_tests::the_limit_n172_accepted_is_withdrawn_a_tied_last_corner_on_a_slanted_line_moves_not ... ok
+test sketch_tools::relations::close_tests::the_path_s_cue_promises_a_close_only_where_its_click_makes_one ... ok
+test sketch_tools::relations::close_tests::the_path_s_refusals_on_its_first_corner_are_said_as_the_line_s ... ok
+test sketch_tools::relations::close_tests::the_closing_click_s_cue_says_where_the_last_corner_goes_and_the_file_has_it_there ... ok
+test sketch_tools::relations::close_tests::the_shaft_meant_and_the_l_meant_after_the_designers_first_edit ... ok
+test sketch_tools::relations::close_tests::trade_tests::a_fixed_joint_does_not_charge_another_mechanism_to_the_trade ... ok
+test sketch_tools::relations::close_tests::trade_tests::a_refused_drag_at_the_coordinate_limit_alone_declines_the_trade ... ok
+test sketch_tools::relations::close_tests::trade_tests::neighbour_through_a_construction_link ... ok
+test sketch_tools::relations::close_tests::trade_tests::neighbour_through_a_free_radius ... ok
+test sketch_tools::relations::close_tests::trade_tests::neighbour_through_a_parallel_equal_arm ... ok
+test sketch_tools::relations::close_tests::trade_tests::over_budget_keeps_the_typed_length_and_says_so ... ok
+test sketch_tools::relations::close_tests::trade_tests::the_line_tool_keeps_the_staircase_return_length ... ok
+test sketch_tools::relations::close_tests::trade_tests::two_drags_per_free_point_up_to_the_budget ... ok
+test sketch_tools::relations::close_tests::where_the_trade_does_not_hold_the_receipt_says_what_holds_the_closing_side ... ok
+test sketch_tools::relations::close_tests::worker::close_below_the_bound_answers_here ... ok
+test sketch_tools::relations::close_tests::trade_tests::a_body_sliding_or_turning_at_contact_keeps_the_length ... ok
+test sketch_tools::relations::close_tests::worker::everyday::a_declined_trade_on_eight_equal_circles ... ok
+test sketch_tools::relations::close_tests::worker::everyday::a_fixed_edge_does_not_connect_eight_other_rectangles ... ok
+test sketch_tools::relations::close_tests::worker::everyday::a_typed_join_still_says_it_ends_the_line ... ok
+test sketch_tools::relations::close_tests::worker::everyday::rectangle_among_forty_lines ... ok
+test sketch_tools::relations::close_tests::worker::everyday::thirty_sides_without_a_square_close ... ok
+test sketch_tools::relations::close_tests::at_the_close_a_direction_outranks_a_typed_length_in_every_chain_close_direction_and_edit ... ok
+test sketch_tools::relations::close_tests::worker::exits::chain_commit_callers ... ok
+test sketch_tools::on_curve::tests::review::every_pair_of_targets_saves_what_the_status_named_at_three_zooms ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::a_finish_waiting_for_its_answer_cannot_finish_a_replacement_draft ... ok
+test sketch_tools::relations::close_tests::worker::equal_arcs_use_worker ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_work_bound ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::changed_document_keeps_the_open_chain_and_cancels_finish ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::a_label_in_the_closed_editor_is_silent ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::an_unbound_letter_is_silent ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::linear_repeat_follows_its_suppression ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::mirror_follows_its_suppression ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::shortcuts_that_send_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::keys::size_starters_without_a_key ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::two_path_saves_consume_two_different_answers ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_choice ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_field ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_replace_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::hidden_set_value ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::names_are_whole ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::replaced_mesh ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::row_then_undo ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_keys ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::typed_text ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::values::undo_twice ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::views::fit_owns_only_its_own_answer_and_only_at_the_still_pointer ... ok
+test sketch_tools::relations::close_tests::worker::exits::arc63 ... ok
+test sketch_tools::relations::close_tests::worker::exits::equal63 ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::views::held_views_in_the_editor ... ok
+test sketch_tools::relations::close_tests::worker::exits::twenty ... ok
+test sketch_tools::relations::close_tests::worker::held_input_follows_the_receipt ... ok
+test sketch_tools::relations::close_tests::worker::exits::outline63 ... ok
+test sketch_tools::relations::close_tests::worker::outline_uses_worker ... ok
+test sketch_tools::relations::close_tests::worker::typed_join_pointer_move_obeys_the_bound ... ok
+test sketch_tools::relations::dropping_a_path_end_on_the_origin_adds_a_removable_relation_unless_alt_is_held ... ok
+test sketch_tools::relations::placement_tests::a_document_refusal_keeps_the_arc_draft_and_its_clicks_for_a_retry ... ok
+test sketch_tools::relations::placement_tests::an_outline_infers_the_closing_edge_and_skips_a_free_segment_or_arc_through_click ... ok
+test sketch_tools::relations::placement_tests::return_can_start_a_closing_arc_and_backspace_can_retake_its_end_or_the_first_arc_start ... ok
+test sketch_tools::relations::placement_tests::slot_alt_releases_external_snaps_and_keeps_tangent_parallel_and_equal_radii ... ok
+test sketch_tools::relations::placement_tests::the_circle_and_a_rectangle_drawn_backwards_use_only_the_points_reported_by_the_view ... ok
+test sketch_tools::relations::rectangle_circle_and_slot_centres_stay_on_the_origin_until_the_relation_is_removed ... ok
+test sketch_tools::relations::tests::a_snapped_outline_corner_and_a_forward_tangent_arc_make_removable_relations_in_one_step ... ok
+test sketch_tools::relations::tests::conflicting_inferences_fall_back_to_geometry_and_undo_takes_only_one_step ... ok
+test sketch_tools::relations::tests::exhausting_constraint_ids_refuses_the_drawing_and_keeps_the_draft ... ok
+test sketch_tools::relations::tests::only_lines_within_two_degrees_and_non_free_clicks_get_direction_relations ... ok
+test sketch_tools::relations::tests::outline_id_exhaustion_refuses_an_arc_and_a_slot_but_allows_a_centreline ... ok
+test sketch_tools::relations::trade_component::tests::an_origin_and_a_held_part_edge_are_anchors ... ok
+test sketch_tools::relations::trade_component::tests::each_relation_joins_its_arms_but_their_common_anchor_does_not ... ok
+test sketch_tools::shape_tests::the_path_the_centreline_and_an_arc_read_no_size_and_a_click_is_a_click ... ok
+test sketch_tools::shape_tests::the_status_and_the_preview_are_the_shape_the_next_act_makes ... ok
+test sketch_tools::square_tests::a_pointer_5_px_off_at_100_px_is_a_slope_to_a_click_and_level_to_a_typed_length ... ok
+test sketch_tools::square_tests::a_pointer_6_px_from_the_start_shows_its_angle_with_a_length_typed ... ok
+test sketch_tools::square_tests::a_segment_drawn_square_gets_its_direction_by_one_rule_clicked_or_typed ... ok
+test sketch_tools::square_tests::a_slope_of_2_mm_in_50_is_made_by_two_clicks_as_clicked ... ok
+test sketch_tools::square_tests::a_square_chain_is_never_given_a_direction_it_already_holds ... ok
+test sketch_tools::square_tests::alt_on_a_typed_length_draws_where_the_pointer_shows_with_no_direction ... ok
+test sketch_tools::square_tests::alt_shows_the_angle_and_draws_free_even_in_reach ... ok
+test sketch_tools::relations::close_tests::worker::middle_arc_uses_worker ... ok
+test sketch_tools::square_tests::landing::a_click_whose_alt_differs_from_the_cue_s_stores_by_its_own ... ok
+test sketch_tools::square_tests::landing::a_click_on_the_origin_or_an_edge_end_at_the_last_corner_joins_it_and_ends_the_line ... ok
+test sketch_tools::square_tests::landing::another_tool_s_click_on_a_line_level_with_its_first_corner_goes_on_the_line ... ok
+test sketch_tools::square_tests::landing::a_typed_centreline_or_slot_keeps_what_it_has_on_main ... ok
+test sketch_tools::square_tests::squared_clicks::a_click_held_by_a_point_or_a_line_is_not_squared ... ok
+test sketch_tools::square_tests::squared_clicks::a_squared_click_is_saved_where_its_cue_drew_it_and_its_start_stays ... ok
+test sketch_tools::square_tests::squared_clicks::the_designers_squared_clicks_are_saved_where_the_cues_drew_them ... ok
+test sketch_tools::square_tests::the_cue_shows_what_the_next_act_makes_within_its_reach ... ok
+test sketch_tools::square_tests::the_designers_profile_is_square_and_its_area_is_1200 ... ok
+test sketch_tools::square_tests::the_designers_stepped_profile_typed_square_ends_fully_constrained ... ok
+test sketch_tools::square_tests::the_reviewers_run_one_grid_step_off_ends_fully_constrained_with_area_1200 ... ok
+test sketch_tools::square_tests::the_tables_give_the_same_both_ways ... ok
+test sketch_tools::stay_tests::a_on_a_middle_corner_the_cue_says_the_click_s_refusal ... ok
+test sketch_tools::stay_tests::a_point_under_the_last_corner_is_joined_where_the_view_snapped_to_the_corner ... ok
+test sketch_tools::stay_tests::a_size_typed_on_the_first_corner_says_it_closes_the_outline ... ok
+test sketch_tools::stay_tests::a_size_typed_where_the_pointer_rests_on_the_corner_goes_as_before ... ok
+test sketch_tools::stay_tests::alt_a_free_click_that_has_not_left_the_last_click_places_nothing ... ok
+test sketch_tools::stay_tests::alt_over_a_point_takes_the_tie_away_and_brings_it_back ... ok
+test sketch_tools::stay_tests::b_on_the_first_corner_of_two_the_cue_says_the_click_s_refusal ... ok
+test sketch_tools::stay_tests::coincident_s_second_click_at_one_place_takes_the_other_point ... ok
+test sketch_tools::stay_tests::e1a_on_the_last_corner_the_typed_size_says_no_tie ... ok
+test sketch_tools::stay_tests::e1b_on_the_only_corner_the_typed_size_says_no_tie ... ok
+test sketch_tools::stay_tests::e2_after_a_typed_click_on_a_point_the_cue_says_what_the_next_click_does ... ok
+test sketch_tools::stay_tests::e3_two_slow_clicks_with_a_size_typed_make_one_segment ... ok
+test sketch_tools::stay_tests::every_cell_makes_what_its_cue_said ... ok
+test sketch_tools::stay_tests::every_cue_that_ends_or_closes_is_what_its_click_does ... ok
+test sketch_tools::stay_tests::on_the_first_corner_the_cue_says_a_click_closes ... ok
+test sketch_tools::stay_tests::return_answers_for_the_size_field_wherever_the_key_focus_is ... ok
+test sketch_tools::stay_tests::typed_ends::designers_typed_diagonal_closes_and_extrudes ... ok
+test sketch_tools::stay_tests::typed_ends::joined_axes_by_freedom_and_act ... ok
+test sketch_tools::stay_tests::typed_ends::joined_side_reports_and_holds_the_new_size ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_old_floor has been running for over 60 seconds
+test sketch_tools::stay_tests::typed_ends::joined_sizes_by_freedom_target_and_act ... ok
+test sketch_tools::stay_tests::typed_ends::joins::close::joined_budget ... ok
+test sketch_tools::stay_tests::typed_ends::joins::close::joined_closes ... ok
+test sketch_tools::stay_tests::typed_ends::joins::close::joined_order ... ok
+test sketch_tools::stay_tests::typed_ends::joins::consecutive_notes ... ok
+test sketch_tools::stay_tests::typed_ends::joins::corners::joined_span ... ok
+test sketch_tools::stay_tests::typed_ends::joins::corners::tangent_refuses_join ... ok
+test sketch_tools::stay_tests::typed_ends::joins::corners::tangent_refuses_only_length ... ok
+test sketch_tools::stay_tests::typed_ends::joins::hole_and_dimension_blur ... ok
+test sketch_tools::stay_tests::typed_ends::joins::join_limit ... ok
+test sketch_tools::relations::close_tests::worker::exits::ninety ... ok
+test sketch_tools::stay_tests::typed_ends::joins::no_old_note ... ok
+test sketch_tools::stay_tests::typed_ends::joins::refused_join_click ... ok
+test sketch_tools::stay_tests::typed_ends::joins::refused_join_return ... ok
+test sketch_tools::stay_tests::typed_ends::joins::split_click ... ok
+test sketch_tools::stay_tests::typed_ends::joins::split_return ... ok
+test sketch_tools::stay_tests::typed_ends::joins::worker_join ... ok
+test sketch_tools::stay_tests::typed_ends::typed_ends_by_target_distance_and_act ... ok
+test sketch_tools::stay_tests::where_a_click_makes_nothing_the_cue_says_so_and_draws_nothing ... ok
+test sketch_tools::stay_tests::within_reach_of_the_last_corner_a_typed_size_a_pixel_off_an_axis_goes_along_it ... ok
+test sketch_tools::stay_tests::within_reach_of_the_last_corner_a_typed_size_goes_the_pointer_s_way ... ok
+test sketch_tools::stay_tests::typed_ends::joins::joined_receipts_by_exit ... ok
+test sketch_tools::tangent_tests::joints::clicked_link ... ok
+test sketch_tools::tangent_tests::joints::consecutive_arcs ... ok
+test sketch_tools::tangent_tests::joints::departure_angle ... ok
+test sketch_tools::tangent_tests::joints::direction_limit_scales_with_side ... ok
+test sketch_tools::tangent_tests::clicked_and_snapped_ends_in_every_direction ... ok
+test sketch_tools::tangent_tests::meetings::arc_close ... ok
+test sketch_tools::tangent_tests::meetings::arc_exit ... ok
+test sketch_tools::tangent_tests::meetings::arc_join ... ok
+test sketch_tools::tangent_tests::meetings::arc_receipt_once ... ok
+test sketch_tools::tangent_tests::joints::near_line ... ok
+test sketch_tools::tangent_tests::meetings::escape_after_one_click_arc ... ok
+test sketch_tools::tangent_tests::meetings::joined_cap ... ok
+test sketch_tools::tangent_tests::meetings::arc_trade ... ok
+test sketch_tools::tangent_tests::meetings::required_tangent ... ok
+test sketch_tools::tangent_tests::no_arc_preview_and_a_refusal_keeps_the_chain_for_a_retry ... ok
+test sketch_tools::tangent_tests::snapped_end_continues_and_the_next_chain_names_the_new_side ... ok
+test sketch_tools::tangent_tests::repeat_arc_at_a_shared_end_then_continue_with_a_line ... ok
+test sketch_tools::tangent_tests::two_typed_sides_and_two_clicks_for_the_caps_build_the_link ... ok
+test sketch_tools::tangent_tests::without_a_side_arc_still_needs_three_points ... ok
+test sketch_tools::tests::a_corner_snapped_to_minus_zero_reads_as_zero ... ok
+test sketch_tools::tests::a_line_closes_on_return_or_its_first_corner_and_backspace_retracts_one_corner ... ok
+test sketch_tools::tests::escape_abandons_only_the_current_gesture_then_returns_to_pick ... ok
+test sketch_tools::tests::line_status_uses_singular_for_the_first_corner ... ok
+test sketch_tools::tests::path_fields_round_trip_arc_through_points_and_refuse_invalid_corners ... ok
+test sketch_tools::tests::pick_chooses_the_nearest_boundary_inside_reach_and_clears_on_a_miss ... ok
+test sketch_tools::tests::picking_an_imported_arc_uses_its_curve_and_stops_at_its_ends ... ok
+test sketch_tools::tests::rectangle_size_accepts_decimal_commas_with_an_explicit_x ... ok
+test sketch_tools::tests::rectangles_and_circles_follow_the_pointer_and_reject_zero_size ... ok
+test sketch_tools::tests::snap_targets_include_centres_corners_arc_points_and_the_unfinished_line ... ok
+test sketch_tools::tests::typed_sizes_preserve_a_bad_attempt_and_grow_towards_the_pointer ... ok
+test sketch_tools::trial_tests::a_chain_that_snaps_at_every_corner_solves_one_edit_for_each_segment_and_one ... ok
+test sketch_tools::trial_tests::a_clicked_chain_asks_one_more_inspection_for_each_tangent_line ... ok
+test sketch_tools::trial_tests::a_close_whose_direction_a_typed_length_holds_trades_it_in_one_more_trial ... ok
+test sketch_tools::trial_tests::a_line_leaving_a_held_arc_tangent_gets_no_horizontal_and_keeps_its_tangent ... ok
+test sketch_tools::trial_tests::a_typed_chain_asks_a_fixed_few_inspections_whatever_its_length ... ok
+test sketch_tools::trial_tests::the_cells_beside_a_tangent_joint_give_the_same_both_ways ... ok
+test sketch_tools::tangent_tests::sweep::limits ... ok
+test sketch_tools::typed_click_tests::a_click_with_text_that_cannot_be_read_makes_nothing_and_says_why ... ok
+test sketch_tools::typed_click_tests::a_rectangle_with_its_size_typed_says_and_lights_no_tie ... ok
+test sketch_tools::typed_click_tests::d1_a_double_click_with_50_typed_makes_the_50_and_ends_the_chain ... ok
+test sketch_tools::typed_click_tests::d3_escape_after_a_refused_click_empties_the_field_and_keeps_the_chain ... ok
+test sketch_tools::typed_click_tests::d3_escape_with_50_typed_empties_the_field_and_keeps_the_chain ... ok
+test sketch_tools::typed_click_tests::escape_with_the_field_empty_ends_the_chain_as_before ... ok
+test sketch_tools::typed_click_tests::f1_on_a_line_a_typed_length_says_and_lights_no_tie ... ok
+test sketch_tools::typed_click_tests::f1_on_a_point_a_typed_length_says_and_lights_no_tie ... ok
+test sketch_tools::typed_click_tests::f1_on_the_axis_a_typed_length_says_and_lights_no_tie ... ok
+test sketch_tools::typed_click_tests::f2_a_centre_rectangle_with_60_40_typed_says_and_draws_the_60_by_40_it_makes ... ok
+test sketch_tools::typed_click_tests::f2_a_rectangle_with_60_40_typed_says_and_draws_the_60_by_40_it_makes ... ok
+test sketch_tools::typed_click_tests::f3_a_click_with_50_typed_makes_the_50_and_empties_the_field ... ok
+test sketch_tools::typed_click_tests::where_a_typed_size_sets_aside_a_tie_the_status_says_so ... ok
+test sketch_tools::typed_line_tests::a_line_from_a_shared_corner_keeps_its_dimensions_when_resized_after_reopen ... ok
+test sketch_tools::typed_line_tests::a_typed_chain_keeps_independent_sizes_and_closes_with_a_typed_or_clicked_end ... ok
+test sketch_tools::typed_line_tests::a_typed_circle_s_receipt_says_the_diameter_it_made ... ok
+test sketch_tools::typed_line_tests::a_typed_end_sizes_only_the_last_segment_and_preserves_a_failed_draft ... ok
+test sketch_tools::typed_line_tests::an_oblique_typed_line_after_an_arc_uses_the_arc_tangent ... ok
+test sketch_tools::typed_line_tests::clicking_after_a_refused_typed_size_does_not_add_a_dimension ... ok
+test sketch_tools::typed_line_tests::double_click_finishes_a_mixed_chain_at_its_last_corner ... ok
+test sketch_tools::typed_line_tests::returning_to_the_first_corner_closes_the_path_and_armed_arcs_keep_their_gesture ... ok
+test sketch_tools::typed_line_tests::the_typed_knob_has_four_drivers_and_its_third_length_resizes_the_outline ... ok
+test sketch_tools::typed_line_tests::typed_lines_commit_the_length_and_optional_heading_together ... ok
+test sketch_tools::typed_line_tests::typed_rectangle_circle_and_slot_sizes_are_drivers_but_click_sizes_are_free ... ok
+test sketch_tools::view_change_tests::a_change_of_the_view_under_a_still_pointer_makes_the_cue_again ... ok
+test sketch_tools::view_change_tests::the_pointer_leaves_the_last_click_where_the_view_no_longer_snaps_it_there ... ok
+test sketch_tools::square_tests::landing::every_click_stores_what_its_cue_said_and_its_start_stays has been running for over 60 seconds
+test sketch_tools::trial_tests::the_reviewers_close_in_the_channel_solves_its_edit_twice_not_three_times ... ok
+test sketch_tools::square_tests::landing::every_click_stores_what_its_cue_said_and_its_start_stays ... ok
+test sketch_tools::relations::close_tests::worker::exits::held_exits::at_the_old_floor ... ok
+
+test result: ok. 277 passed; 0 failed; 0 ignored; 0 measured; 1081 filtered out; finished in 141.70s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/b4c1b0778af2e8ff/out/sketch_latency-b4c1b0778af2e8ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/e757edaf7ac8f3ea/out/sketch_parity-e757edaf7ac8f3ea)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/234e7a3de5d239ed/out/step_exchange-234e7a3de5d239ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
