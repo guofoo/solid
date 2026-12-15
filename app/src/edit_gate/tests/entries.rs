@@ -685,7 +685,18 @@ fn give(app: &mut App, cx: &mut Cx, f: Free, row: Row, count: u32) {
         Row::Delete => press(app, cx, ids!(delete), field),
         Row::Picks => press(app, cx, ids!(sketch_pick_apply), field),
         Row::Key(k) => { app.sketch_key(cx, k, false); }
+        // A press on the view takes the key focus first, in a batch of its own: a typed field is
+        // left by it, and a refused field ends the press, so its click never comes.
+        Row::Click(_) if !press_leaves_field(app, cx, field) => {}
+        // With Select or Dimension in hand the view hands a click to `sketch_pick`; with Select
+        // it is given on a line, where a waiting command takes it or the selection does.
         Row::Click(SketchTool::Dimension) => view_pick(app, cx, [0., 31.], count, false),
+        Row::Click(SketchTool::Pick) => {
+            // A second point after one gathered (it completes a two-point relation), else a line.
+            let one_point = matches!(app.s.editor.as_ref().unwrap().picked.as_slice(), [Pick::Point(_)]);
+            let at = place(app, if one_point { Pick::Point(CORNER) } else { Pick::Curve(BOTTOM) });
+            view_pick(app, cx, at, count, false)
+        }
         Row::Click(t) => view_click(app, cx, if t == SketchTool::Trim { [36., 33.2] } else { P3 }, count),
         Row::Drag => drive(app, cx, f, row),
         Row::TypedSize => returned(app, cx, ids!(sketch_size)),
@@ -697,6 +708,17 @@ fn give(app: &mut App, cx: &mut Cx, f: Free, row: Row, count: u32) {
     }
 }
 
+/// The view's press leaving a typed field, as the window delivers it (FingerDown takes the key
+/// focus before the release is a click). Whether the press goes on: not when it was refused.
+fn press_leaves_field(app: &mut App, cx: &mut Cx, field: Option<LiveId>) -> bool {
+    let Some(key) = field else { return true };
+    let uid = app.ui.text_input(cx, &[key]).widget_uid();
+    let actions = cx.capture_actions(|cx| cx.widget_action(uid, TextInputAction::KeyFocusLost));
+    let was = edit_gate::REFUSED_WITH.with(|r| r.borrow().is_some());
+    app.handle_actions(cx, &actions);
+    was || !edit_gate::REFUSED_WITH.with(|r| r.borrow().is_some())
+}
+
 /// One hand by every input that applies to it. Returns the cells and the faults.
 fn sweep(hand: Hand) -> (usize, Vec<String>) {
     let (cx, app, _) = hand_made(hand);
@@ -704,7 +726,8 @@ fn sweep(hand: Hand) -> (usize, Vec<String>) {
     let tool = editor.drawing.tool;
     let applies = |row: &Row| match row {
         Row::Click(t) => *t == tool,
-        Row::Drag => tool == SketchTool::Pick && editor.drag.is_none() && editor.pick_session.is_none() && !editor.choosing_reference,
+        // The view drags a point only when no command gathers picks (`set_point_dragging`).
+        Row::Drag => tool == SketchTool::Pick && editor.drag.is_none() && !editor.gathering_picks(),
         Row::Picks => editor.pick_session.is_some(),
         Row::TypedSize => editor.drawing.reads_field(),
         Row::Field(f) => matches!(hand, Hand::Property) && *f == FieldRow::Dimension,
@@ -712,7 +735,10 @@ fn sweep(hand: Hand) -> (usize, Vec<String>) {
         Row::Relation(r) => edit_gate::Input::Command(SketchCommand::Constrain(*r)).edits(editor),
         _ => true,
     };
-    let inputs: Vec<Row> = rows().into_iter().filter(applies)
+    // A pick of the view with Select in hand (not in the table's rows, whose clicks are the
+    // drawing tools'): a waiting command's input, or a selection. None while a drag is held.
+    let pick = (tool == SketchTool::Pick && editor.drag.is_none()).then_some(Row::Click(SketchTool::Pick));
+    let inputs: Vec<Row> = rows().into_iter().filter(applies).chain(pick)
         .chain(edit_gate::KEYS.into_iter().filter(|k| *k != KeyCode::Delete
             && (edit_gate::Input::Key(*k).edits(editor) || editor.pick_session.is_some() && matches!(k, KeyCode::ReturnKey | KeyCode::NumpadEnter)))
             .map(Row::Key))
@@ -728,9 +754,16 @@ fn sweep(hand: Hand) -> (usize, Vec<String>) {
         let before = in_hand(&a, &cx);
         let file = a.s.doc.to_json();
         refused_now();
+        let waiting = a.s.editor.as_ref().is_some_and(|e| e.gathering_picks() || e.choosing_reference);
         give(&mut a, &mut cx, f, row, 1);
         if !refused_now() {
             if a.s.doc.to_json() != file { faults.push(format!("{hand:?} {row:?}: taken while the edges are checked, the file CHANGED")); }
+            // A pick a command is waiting for is that command's input: refused at entry, or the
+            // selection it would have left is a loss (review BH, finding 1).
+            let after = in_hand(&a, &cx);
+            if waiting && matches!(row, Row::Click(SketchTool::Pick)) && after != before {
+                faults.push(format!("{hand:?} {row:?}: a waiting command's pick taken while the edges are checked: in hand {after} for {before}"));
+            }
             a.s.gate = None;
             continue;
         }
