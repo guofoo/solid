@@ -271,9 +271,9 @@ thread_local! {
     pub(crate) static PICKS: std::cell::RefCell<Vec<(&'static str, Option<usize>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// Whether a difference reads as nothing at the digits the cue and the receipt say it in.
+/// The three-decimal tolerance of the closing rules (N-181).
 pub(crate) fn reads_as_nothing(v: f64) -> bool {
-    crate::fields::show_number(v) == "0"
+    crate::fields::below_half_thousandth(v)
 }
 
 /// "1 degree", "1.432 degrees": an angle as the words say it.
@@ -315,7 +315,7 @@ pub(crate) fn unsquared_words(start: P2, last: P2, axis: Axis, said: Said) -> St
     match said {
         Said::Cue => {
             let angle = (start[1] - last[1]).atan2(start[0] - last[0]).to_degrees();
-            if ["0", "90", "-90", "180", "-180"].contains(&crate::fields::show_number(angle).as_str()) {
+            if reads_as_nothing(angle) || ["90", "-90", "180", "-180"].contains(&crate::fields::show_number(angle).as_str()) {
                 format!(", {by_distance}")
             } else {
                 format!(" at {}", degrees_words(angle))

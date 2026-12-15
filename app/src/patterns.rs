@@ -859,8 +859,9 @@ impl State {
             Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. } | PatternKind::CircularPick { angle, count }, .. } => {
                 let step = angle / f64::from(if angle == 360. { count } else { count.saturating_sub(1).max(1) });
                 let angle = step * f64::from(slot);
-                // Use the ordinal when the panel displays the seed angle.
-                if slot > 0 && matches!(show_number(angle).as_str(), "0" | "360") {
+                // Preserve the ordinal near the seed at the original
+                // half-thousandth boundary, independent of number formatting.
+                if slot > 0 && (crate::fields::below_half_thousandth(angle) || show_number(angle) == "360") {
                     format!("Copy {}", slot + 1)
                 } else {
                     format!("The copy turned {}°", solid_engine::drill_measure(angle))

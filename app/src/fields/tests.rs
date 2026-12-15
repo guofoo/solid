@@ -5,7 +5,14 @@ fn numbers_show_without_trailing_zeros() {
     assert_eq!(show_number(40.0), "40");
     assert_eq!(show_number(12.5), "12.5");
     assert_eq!(show_number(0.125), "0.125");
-    assert_eq!(show_number(-0.0001), "0");
+    assert_eq!(show_number(-0.0001), "-0.0001");
+    assert_eq!(show_number(-0.), "0");
+    for value in [f64::from_bits(1), f64::MIN_POSITIVE, 1e-20, 1e-9, 0.000001, 0.0001] {
+        for v in [value, -value] {
+            assert_eq!(show_number(v).parse::<f64>().unwrap().signum(), v.signum());
+            assert_ne!(show_number(v).parse::<f64>().unwrap(), 0.);
+        }
+    }
     assert_eq!(show_number(1.0004), "1");
     assert_eq!(show_number(-3.25), "-3.25");
 }
@@ -307,7 +314,7 @@ fn a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open() 
 }
 
 /// smalls1 item 4: every panel field that shows a length or an angle shows the stored number
-/// in the shortest text that reads back as it, to at most six decimals, with no trailing zeros.
+/// in the shortest text that reads back as it, to six decimals unless that would erase it, without trailing zeros.
 /// The list of fields is made from the rows of real documents, every number of each row's kind
 /// set to the value (the match on `Kind` has no catch-all), by the panel's own builders.
 #[test]
@@ -316,7 +323,7 @@ fn every_length_and_angle_field_shows_the_stored_number() {
     let values = [20., 20.00002, 20.0004, 19.9996, 0.1 + 0.2, 1e-7, 123456.789012];
     let expected = |v: f64| match v {
         v if v == 0.1 + 0.2 => "0.3",
-        v if v == 1e-7 => "0",
+        v if v == 1e-7 => "0.0000001",
         20.00002 => "20.00002",
         20.0004 => "20.0004",
         19.9996 => "19.9996",

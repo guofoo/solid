@@ -2,33 +2,38 @@
 
 use super::*;
 
-/// A number as the panels show it: up to three decimals, no trailing zeros.
+/// Three decimals unless that would erase a nonzero measurement. Use the
+/// same finer precision as a drill clearance, including for sub-nanometre gaps.
 pub(crate) fn show_number(v: f64) -> String {
     let mut text = format!("{v:.3}");
     while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
         text.pop();
     }
-    if text == "-0" {
-        text = "0".into();
-    }
-    text
+    keep_nonzero(v, text)
+}
+
+// The original three-decimal tolerance is also used for construction
+// decisions (N-181) and copy names. A finer label must not move a point.
+pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
+
+fn keep_nonzero(v: f64, rounded: String) -> String {
+    if rounded == "0" || rounded == "-0" { solid_engine::drill_measure(v) } else { rounded }
 }
 
 /// A length or an angle in a panel's field: the stored number in the shortest text that reads
-/// back as the same stored number, to at most six decimals, with no trailing zeros (smalls1
+/// back as the same stored number, to six decimals unless that would erase it, with no trailing zeros (smalls1
 /// item 4: "20" for 20, "20.00002" for 20.00002, "19.9996" for 19.9996, where the field read
 /// "20" for all three). The one function for every such field, and for every sentence about a
 /// field's value, accepted or refused (review AS, 6: "it stays 12.346" beside 12.34567).
 pub(crate) fn field_number(v: f64) -> String {
     let shortest = format!("{v}");
     let decimals = shortest.split_once('.').map_or(0, |(_, d)| d.len());
-    let mut text = if decimals <= 6 && !shortest.contains('e') { shortest } else {
+    let text = if decimals <= 6 && !shortest.contains('e') { shortest } else {
         let mut text = format!("{v:.6}");
         while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) { text.pop(); }
         text
     };
-    if text == "-0" { text = "0".into(); }
-    text
+    keep_nonzero(v, text)
 }
 
 /// The fields a panel shows that are not made by a row kind's own builder, each by
