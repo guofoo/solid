@@ -76,21 +76,25 @@ impl StatusPieces {
         let Some(last) = parts.pop() else { return self.visible_closing(kept).into() };
         // The click's own receipt already directs the reader to show
         // this part. Complete that direction without giving it twice.
-        if !here && !self.picking && owners.len() == 1 && last.refused {
-            return format!("Then select {} in the tree to read the notice", last.row);
+        if !self.picking && owners.len() == 1 && last.refused {
+            return if here {
+                format!("Read the notice in Properties, then select {} in the tree", last.row)
+            } else {
+                format!("Then select {} in the tree to read the notice", last.row)
+            };
         }
         let mut show = last.heading.clone();
         if !parts.is_empty() {
             let others = parts.iter().map(|p| p.heading.as_str()).collect::<Vec<_>>().join(", ");
             show = format!("{others} and {show}");
         }
-        let start = if self.picking { "There is more: leave the tool, " }
-            else if here { "Read the notice in Properties, then " }
-            else { "There is more: " };
+        let start = if self.picking { "There is more: leave the tool, show" }
+            else if here { "Read the notice in Properties. Show" }
+            else { "There is more: show" };
         let what = if owners.len() == 1 { &last.row }
             else if !parts.is_empty() && owners.iter().all(|id| self.hidden.contains_key(id)) { "their marked rows" }
             else { "the marked rows" };
-        format!("{start}show {show}, then select {what} in the tree")
+        format!("{start} {show}, then select {what} in the tree")
     }
 
     fn visible_closing(&self, kept: usize) -> &'static str {

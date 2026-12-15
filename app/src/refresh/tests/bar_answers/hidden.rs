@@ -101,24 +101,24 @@ fn follow(source: &str, label: &str, size: (u32, f64), hide: u8, after: bool, st
                 missing.contains(&pattern) && hidden(pattern),
                 missing.contains(&union) && hidden(union),
             ) {
-                (true, true) => "show Part 1 and Part 2, then select their marked rows in the tree",
+                (true, true) => "Part 1 and Part 2, then select their marked rows in the tree",
                 (true, false) if missing.contains(&union) && !here => {
-                    "show Part 1, then select the marked rows in the tree"
+                    "Part 1, then select the marked rows in the tree"
                 }
                 (false, true) if missing.contains(&pattern) && !here => {
-                    "show Part 2, then select the marked rows in the tree"
+                    "Part 2, then select the marked rows in the tree"
                 }
-                (true, false) => "show Part 1, then select Linear Pattern 1 in the tree",
-                (false, true) => "show Part 2, then select Union 1 in the tree",
+                (true, false) => "Part 1, then select Linear Pattern 1 in the tree",
+                (false, true) => "Part 2, then select Union 1 in the tree",
                 _ => "",
             };
             if !ends.is_empty() {
                 let lead = if tool {
-                    "There is more: leave the tool, "
+                    "There is more: leave the tool, show "
                 } else if here {
-                    "Read the notice in Properties, then "
+                    "Read the notice in Properties. Show "
                 } else {
-                    "There is more: "
+                    "There is more: show "
                 };
                 sentences.push(format!("{lead}{ends}"));
             } else if !missing.is_empty() {
