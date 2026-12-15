@@ -1,0 +1,11 @@
+--- a/app/src/sketch_ui.rs
++++ b/app/src/sketch_ui.rs
+@@ -815,7 +815,7 @@
+     /// (N-157, ruling 3): the size it reads is made, and text it cannot read makes nothing and
+     /// says why.
+     pub(super) fn size_returned(&mut self, cx: &mut Cx, text: &str, alt: bool) {
+-        if self.refuse_unchecked_edit(cx, edit_gate::Input::TypedSize) { return; }
++        
+         let Some(e) = &mut self.s.editor else { return };
+         let free = alt || e.drawing.pointer_free();
+         self.s.prepare_typed_join(Some(text), free);

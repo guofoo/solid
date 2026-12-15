@@ -1,0 +1,11 @@
+gridFinish Chamfer 1 #186 static_text "1 edge picked: Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)" 1083,384 224x60 #18a static_text "50 x 38 x 20 mm, volume 13599.735 mm3" 1083,454 217x38 #18f static_text "area 5690.875 mm2, centre (15.804, 15.402, 8.039)" 1083,522 217x38
+gridFinish 5048 quit 0 pgrep absent
+gridTrial 5834 quit 0 pgrep absent
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/grid.py", line 15, in <module>
+    with launch(a,'grid2'+case,{'Main':'main','Tag':True}.get(case,False)) as (rc,press,until,settled,home,path):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/window.py", line 31, in settled
+    until(b,lambda u:f'button "{b}"' in u)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/window.py", line 23, in until
+    if proc.poll()!=None:raise RuntimeError('app exited '+str(proc.returncode))
+RuntimeError: app exited 0

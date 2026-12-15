@@ -1,0 +1,37 @@
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.34s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 1 test
+test refresh::tests::approx1::table_enclosure_fillet has been running for over 60 seconds
+test refresh::tests::approx1::table_enclosure_fillet ... FAILED
+
+failures:
+
+---- refresh::tests::approx1::table_enclosure_fillet stdout ----
+[bar-longest] 11 chars, 1 lines at 1320: Opening ...
+[bar-longest] 42 chars, 1 lines at 1320: Opened enclosure-fillet-at-35.5-Open.solid
+[bar-longest] 186 chars, 2 lines at 1320: Opened enclosure-fillet-at-35.5-Open.solid. Fillet 1 failed. The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm fillets need 71 mm. The features after it are being checked
+[bar-longest] 210 chars, 2 lines at 1320: Opened enclosure-fillet-at-35.5-Open.solid. Fillet 1 failed. The face of Extrude 1 is 70 mm wide beside this edge. Two 35.5 mm fillets need 71 mm. 1 feature waits for it. The features after it are being checked
+
+thread 'refresh::tests::approx1::table_enclosure_fillet' (202188390) panicked at app/src/refresh/tests/approx1.rs:180:5:
+enclosure fillet at 35.5: 2 cells differ from the document opened (failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 1 / Line 2). Two 35.5 mm fillets need 71 mm.):
+  enclosure fillet at 35.5 | Open | failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 1 / Line 4). Two 35.5 mm fillets need 71 mm.
+  enclosure fillet at 35.5 | TypedNear | failed | 140 x 40 x 70 mm, volume 78463.417 mm3 | The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 1 / Line 4). Two 35.5 mm fillets need 71 mm.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    refresh::tests::approx1::table_enclosure_fillet
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1353 filtered out; finished in 85.30s
+
+error: test failed, to rerun pass `-p solid --bin solid`

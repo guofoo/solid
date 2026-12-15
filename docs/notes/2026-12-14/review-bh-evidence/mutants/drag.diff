@@ -1,0 +1,11 @@
+--- a/app/src/actions.rs
++++ b/app/src/actions.rs
+@@ -407,7 +407,7 @@
+                 },
+                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
+                 ViewportAction::SketchDragBegin { index } => {
+-                    if self.refuse_unchecked_edit(cx, edit_gate::Input::Drag) { continue; }
++                    
+                     self.s.begin_point_drag(index);
+                     self.s.sync_build_drag();
+                 }

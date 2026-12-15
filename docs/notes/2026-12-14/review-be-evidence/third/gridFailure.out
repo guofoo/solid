@@ -1,0 +1,31 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.85s
+     Running tests/third_read.rs (target/release/build/solid-model/8bb1af83913a1f75/out/third_read-8bb1af83913a1f75)
+
+running 1 test
+test third_read_grid_copy_number ... GRID 0 0 the side of Loft 1 along Line 2
+GRID 0 0 Loft 1 edge (section cap / Line 2)
+GRID 0 0 Loft 1 edge (Line 2 / Line 3)
+GRID 0 24 the side of Loft 1, copy 201 of Linear Pattern 1 along Line 2
+GRID 0 24 Loft 1, copy 201 of Linear Pattern 1 edge (section cap / Line 2)
+GRID 0 24 Loft 1, copy 201 of Linear Pattern 1 edge (Line 2 / Line 3)
+GRID 30 0 the side of Loft 1, copy 2 of Linear Pattern 1 along Line 2
+GRID 30 0 Loft 1, copy 2 of Linear Pattern 1 edge (section cap / Line 2)
+GRID 30 0 Loft 1, copy 2 of Linear Pattern 1 edge (Line 2 / Line 3)
+GRID 30 24 the side of Loft 1, copy 202 of Linear Pattern 1 along Line 2
+GRID 30 24 Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)
+GRID 30 24 Loft 1, copy 202 of Linear Pattern 1 edge (Line 2 / Line 3)
+
+thread 'third_read_grid_copy_number' (205628379) panicked at crates/model/tests/third_read.rs:505:5:
+a two-by-two pattern only contains four copies, got ["the side of Loft 1, copy 201 of Linear Pattern 1 along Line 2", "Loft 1, copy 201 of Linear Pattern 1 edge (section cap / Line 2)", "Loft 1, copy 201 of Linear Pattern 1 edge (Line 2 / Line 3)", "the side of Loft 1, copy 202 of Linear Pattern 1 along Line 2", "Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)", "Loft 1, copy 202 of Linear Pattern 1 edge (Line 2 / Line 3)"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    third_read_grid_copy_number
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p solid-model --test third_read`

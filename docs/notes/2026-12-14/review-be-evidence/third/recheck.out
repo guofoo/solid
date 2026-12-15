@@ -1,0 +1,4 @@
+gridReopen opening ['#1da static_text "Opened part.solid" 11,792 913x19']
+gridReopen Chamfer 1 #186 static_text "1 edge picked: Loft 1, copy 202 of Linear Pattern 1 edge (section cap / Line 2)" 1083,384 224x60 #18a static_text "40 x 34 x 20 mm, volume 7995 mm3" 1083,454 217x38 #18f static_text "area 3993.142 mm2, centre (14.988, 11.992, 9.994)" 1083,522 217x38
+gridReopen equal True geometry ('7995', '14.988, 11.992, 9.994') warning False
+gridReopen 54657 quit 0 pgrep absent

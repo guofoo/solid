@@ -1,0 +1,12 @@
+--- a/app/src/sketch_ui/picking.rs
++++ b/app/src/sketch_ui/picking.rs
+@@ -258,8 +258,7 @@
+     }
+ 
+     pub(crate) fn apply_sketch_picks(&mut self, cx: &mut Cx) -> bool {
+-        if self.s.editor.as_ref().is_some_and(|e| e.pick_session.is_some())
+-            && self.refuse_unchecked_edit(cx, edit_gate::Input::Picks) { return true; }
++        
+         let Some(mut session) = self.s.editor.as_mut().and_then(|e| e.pick_session.take()) else { return false; };
+         let revision = self.s.doc.revision();
+         if session.revision != revision {

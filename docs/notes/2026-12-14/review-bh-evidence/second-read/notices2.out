@@ -1,0 +1,54 @@
+Mon Dec 14 16:58:54 PST 2026 notice2-other 65519 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/notice2-other/part.solid
+before ? ['Rolled back to before Cut 1. Roll Forward shows the whole part'] ['Extrude 1', '20', '0', 'Blind', '0', '0', '0', '0', '0', '0', '1'] []
+TREE before ['Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE entry ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Extrude 3', 'Sketch 3']
+done ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+attempt ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT other 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+quit 65519 exit 0 pgrep gone True
+Mon Dec 14 16:58:56 PST 2026 notice2-hover 65782 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/notice2-hover/part.solid
+before ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE before ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE entry ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+line ? ['Selected Line 1. Press Delete to remove it'] ['Sketch 3'] ['Line 1, updating...']
+hover ? ['Line: click the corners. Return closes the outline. The point goes on Line 1, at (-24, -6); hold Alt to place it free'] ['Sketch 3'] ['Line: click the corners. Return closes the outline. The point goes on Line 1, at (-24, -6); hold Alt to place it free']
+attempt ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+immediate checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE immediate ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+checked ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+quit 65782 exit 0 pgrep gone True
+Mon Dec 14 16:58:59 PST 2026 notice2-undone 66099 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/notice2-undone/part.solid
+history checking ['Undo edit to Sketch 3. Selected Sketch 3'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+measure checking ['Selected Line 1. Press Delete to remove it'] ['Sketch 3'] ['Line 1, updating...', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+done ready ['Selected Line 1. Press Delete to remove it'] ['Sketch 3', '-27.5', '0', '100', '12'] ['Line 1, 100 mm', 'Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+quit 66099 exit 0 pgrep gone True
+Mon Dec 14 16:59:02 PST 2026 notice2-hide 66490 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/notice2-hide/part.solid
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE entry ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Extrude 3', 'Sketch 3']
+done ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+attempt ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT hide 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+quit 66490 exit 0 pgrep gone True
+Mon Dec 14 16:59:06 PST 2026 notice2-ready-roll 66801 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/notice2-ready-roll/part.solid
+before ? ['Rolled back to before Cut 2. Roll Forward shows the whole part'] ['Cut 1', 'Blind', '40', '0', '0', '0', '0', '0', '0', '1'] []
+TREE before ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+entry ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+TREE entry ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 3 (rolled back)']
+line ? ['Selected Line 1. Press Delete to remove it'] ['Sketch 3'] ['Line 1, updating...']
+hover ? ['Line: click the corners. Return closes the outline. The point goes on Line 1, at (-43, -6); hold Alt to place it free'] ['Sketch 3'] ['Line: click the corners. Return closes the outline. The point goes on Line 1, at (-43, -6); hold Alt to place it free']
+attempt ? ['Roll forward to change Sketch 3: its support edges are checked when it is built'] ['Sketch 3'] []
+immediate checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE immediate ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3']
+checked ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+quit 66801 exit 0 pgrep gone True
+Mon Dec 14 16:59:09 PST 2026 notice2-after-rollback 67159 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/notice2-after-rollback/part.solid
+before ? ['Rolled back to before Cut 3. Roll Forward shows the whole part'] ['Cut 2', 'Blind', '3', '0', '0', '0', '0', '0', '0', '1'] []
+TREE before ['Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE entry ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Cut 2', 'Extrude 3', 'Sketch 3', 'Cut 3 (rolled back)', 'Box 1 (rolled back)']
+done ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+attempt ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT after-rollback 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+quit 67159 exit 0 pgrep gone True

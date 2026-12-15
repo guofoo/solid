@@ -289,3 +289,160 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   built; the part a row of the table.
 - **Running (five):** `port2` third run, `whole2`, review BH of `editwait1`, review
   BE's second read of `loftnames1` (Codex); `chainsay1` stage 2 (Opus).
+
+## State at 10:25 by the clock: review BE's second read of `loftnames1` not clean (N-341); round 3 started
+
+- `review-be-loftnames1-second-read-report.md` with `review-be-evidence/second/`: both
+  first findings repaired for a Loft referred to directly; a patterned or mirrored
+  Loft's side name is dropped at reading, so a Fillet or a Chamfer on a copy reopens on
+  the opposite edge.
+- `loftnames1-round3-message.md`: the same Opus engineer; an old name is known by what
+  the old forms share; every name the build gives is read back; the reopen table crossed
+  with the ways a Loft's face arrives in a body.
+- **The cut line (N-341):** if the third read is not clean when `editwait1` is merged
+  and the by-hand session can begin, v0.34.5 goes without `loftnames1`.
+- **Running (five):** `port2` third run, `whole2`, review BH of `editwait1` (Codex);
+  `loftnames1` round 3, `chainsay1` stage 2 (Opus).
+
+## State at 12:07 by the clock: `whole2` and review BH in; `main` has two red tests; v0.34.5 cut (N-342 to N-344)
+
+- `whole2-report-codex.md`: 2,874 passed, 1 failed (a source guard, since `barfit3`),
+  39 volumes, 34 demos.
+- `review-bh-editwait1.md` with `review-bh-evidence/`: not clean. A refused Return or
+  Escape after Undo or Redo eats a half-drawn Line or Path (new on the branch); a
+  rolled-back sketch takes the file's pose (the tag's fault, through the branch's door);
+  one door without a cell. It also found the second red test of `main` (a recorded
+  line, since `finishtie1`).
+- `mainred1-brief.md`: both red tests, a fresh Codex engineer.
+- `editwait1-round2-message.md`: the same Opus engineer.
+- **v0.34.5 is cut to what is on `main` (N-344).** `mainred1`, then by-hand session
+  16, the release check alone, the tag.
+- **Running (five):** `port2` third run, `mainred1` (Codex); `loftnames1` round 3,
+  `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 12:10 by the clock: by-hand session 16 prepared
+
+- `by-hand-16-brief.md`: eight pieces of v0.34.5, about 115 minutes; the frozen build is
+  `main` at `97d76b93`, kept in `.worktrees/keep/main-bin-97d76b93/` (`mainred1` changes
+  tests only, so the app is the one the tag will have); the tester's folder is
+  `tester16` in the scratchpad (the fifteenth visit's parts and report, `marked.solid`,
+  `driven-0.solid`, this build's README, changelog and demo scripts).
+- Places, as they come free: the read of `mainred1` (Opus) and its merge; the release
+  check on the merged `main`; the by-hand session (Opus). The reads of the three pieces
+  of v0.34.6 wait behind them.
+
+## State at 12:31 by the clock: `mainred1` merged (N-345); the release check of v0.34.5 running
+
+- `mainred1-handback-codex.md`, `review-bi-mainred1-brief.md`, `review-bi-mainred1.md`:
+  clean by N-101; merged as `95ce6469`.
+- **The release check** of v0.34.5 on `7bdec225`, shared (four threads), since 12:31:
+  `.worktrees/keep/release-check-v0.34.5.sh`, logs in the scratchpad's `gate/v0.34.5/`.
+- **By-hand session 16** takes the next place that comes free.
+- **Running (five):** the release check; `port2` third run (Codex); `loftnames1` round
+  3, `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 12:47 by the clock: `loftnames1` round 3 in; by-hand session 16 started
+
+- `loftnames1-round3-handback-opus.md`: head `a1ba5a51`; an old Loft name is one with
+  no parent that is a section; 315 names read back, 88 cells (33 failed before); the
+  model's crate 900 passed, the engine's 463, 39 volumes, 17 demos.
+- `review-be-loftnames1-third-read.md`: the message for the third read, with the app's
+  whole crate on the trial `2350ad46` (N-342). **It waits for a place.**
+- **By-hand session 16** started 12:47 (a fresh Opus tester), on the frozen build.
+- **Running (five):** the release check; `port2` third run (Codex); `chainsay1` stage
+  2, `editwait1` round 2, by-hand 16 (Opus). **Waiting:** review BE's third read.
+
+## State at 13:33 by the clock: by-hand session 16 in, nothing holds the tag (N-346); review BE's third read started
+
+- `by-hand-16-report.md`, `by-hand-16-followup.md`, `by-hand-16-notes.md`,
+  `by-hand-16-parts/` (47, unchecked), `by-hand-16-pics/` (six): "yes"; every piece
+  held; marks 23, 21, 16. Of five findings repeated on the tag's build, four are the
+  tag's too (the typed Width half taken back; the readout absent beside a notice; a Fillet
+  too large dropping its pick; the round face's words) and one is new and of words
+  ("There is more" while the row is selected). All listed in the changelog's entry.
+- **Review BE's third read** of `loftnames1` started 13:32 (Codex, resumed), with the
+  app's whole crate on the trial.
+- **Running (five):** the release check (since 12:30); `port2` third run, review BE's
+  third read (Codex); `chainsay1` stage 2, `editwait1` round 2 (Opus).
+- **Next for v0.34.6, when places come:** the reads of `chainsay1`, `port2` and
+  `editwait1`; then `rectsize1`, `barfit4`, `dimvalue1`.
+
+## State at 13:56 by the clock: `port2`'s third run in and ruled (N-347); its fourth run started
+
+- `port2-third-run-handback-codex.md`, `port2-third-run-hollow.csv`: no as-tag row
+  moved; one body of triangles of 0.29 mm³ loses its figure on the updated platform,
+  seven more keep a digit fewer; all true to the last digit shown.
+- `port2-fourth-run-message.md`: take `main`, the ruling, the tests it touches; then
+  review BG (fresh Opus) with the whole runs.
+- **Running (five):** the release check (since 12:30); `port2` fourth run, review BE's
+  third read (Codex); `chainsay1` stage 2, `editwait1` round 2 (Opus).
+
+## State at 13:59 by the clock: `chainsay1` in and with review BJ
+
+- `chainsay1-stage2-handback-opus.md`: head `043147d8`; 96 cells; four put-backs
+  (40, 20, 56, 16 cells); the app's whole crate one commit earlier 1,352 passed and 3
+  failed (two `main`'s, repaired since; one its own, repaired in the last commit).
+  The branch part's body says it is approximate in Properties, with the kernel's reason;
+  its row has no mark (listed, with `approx2`).
+- `review-bj-chainsay1-brief.md`: a fresh Codex reviewer on the trial merge
+  `aced0cc0` in `.worktrees/reviewA`, with the app's whole crate.
+- **Running (five):** the release check (since 12:30); `port2` fourth run, review BE's
+  third read of `loftnames1`, review BJ of `chainsay1` (Codex); `editwait1` round 2
+  (Opus).
+
+## State at 14:38 by the clock: `port2`'s fourth run in (`7cdb4aa5`); review BG started
+
+- `port2-fourth-run-handback-codex.md`: `main` taken without a conflict; the cone
+  shelled 0.3 at a tenth kept by name as "unavailable" (out: both mesh tables fail); the
+  platform's change found (`csg_sdf`, `f748b1293`: another solve of a cell's vertex,
+  the cones' bounds 3.5 to 8.8 times wider); no as-tag row moved; engine 462, 39 volumes.
+  Its two commits are tests and the changelog, read by the architect.
+- `review-bg-port2-brief.md`: a fresh Opus reviewer in `.worktrees/new/reviewP`, the
+  old platform's `main` in `.worktrees/v015` for comparison, the app's whole crate
+  inside the review.
+- **Waiting for a place:** the port's other whole runs (the model's crate, the facade by
+  package, the comparison), `.worktrees/keep/port-check.sh 7cdb4aa5`.
+- **Running (five):** the release check (since 12:30); review BE's third read of
+  `loftnames1`, review BJ of `chainsay1` (Codex); `editwait1` round 2, review BG of
+  `port2` (Opus).
+
+## State at 16:40 by the clock: `editwait1` round 2 in and with review BH's second read
+
+- `editwait1-round2-handback-opus.md`: head `1cad8f46`; a refused key keeps the draft
+  (28 cells, 14 fail with the rule out); a rolled-back sketch that follows the part is
+  closed and says to roll forward (a sixth state, 258 cells); the ninth door has its
+  cell; the app's whole crate on that head, none failed (11,692 s); 34 demos.
+- `review-bh-editwait1-second-read-message.md`: the same Codex reviewer on the new
+  trial merge `e5023207` in `.worktrees/tester` (it differs from the engineer's head
+  by a changelog section and notes, so the whole crate is not run again).
+- **Waiting for a place:** the port's other whole runs, `.worktrees/keep/port-check.sh 7cdb4aa5`.
+- **Running (five):** the release check (since 12:30, in the whole workspace's tests);
+  review BE's third read of `loftnames1`, review BJ of `chainsay1`, review BH's second
+  read of `editwait1` (Codex); review BG of `port2` (Opus).
+
+## State at 17:21 by the clock: `editwait1`'s second read not clean (N-348); the port's whole runs started
+
+- `review-bh-editwait1-second-read.md`, `review-bh-evidence/second-read/`: the second
+  round's three repairs hold; three more routes by which a refused input changes
+  something (a pick a command waits for, a typed field, the count of taps).
+- `editwait1-round3-brief.md`: a fresh Opus engineer on the same branch; the gate at the
+  input's entry, the law as two assertions, the reviewer's sweep as the table's start.
+  **Waiting for a place.**
+- The port's other whole runs started at 17:17 (`.worktrees/keep/port-check.sh 7cdb4aa5`,
+  logs in the session's `gate/port2/`).
+- **Running (five):** the release check (since 12:30); the port's whole runs; review BE's
+  third read of `loftnames1`, review BJ of `chainsay1` (Codex); review BG of `port2`
+  (Opus).
+
+## State at 17:32 by the clock: `loftnames1`'s third read in (N-349); `editwait1` round 3 started; the release check's tests green
+
+- `review-be-loftnames1-third-read-report.md`, `review-be-evidence/third/`: the names
+  hold on every count; a copy in a two-direction Linear Pattern is called "copy 202"
+  (`main`'s words, now on a Loft's side too).
+- `loftnames1-round4-message.md`: the words repaired in one place for every feature, a
+  table of repeats by picks by where the words are read. **Waiting for a place.**
+- `editwait1` round 3: the fresh Opus engineer started at 17:30 in `.worktrees/v016`.
+- The release check on `7bdec225`: whole workspace 2,846 passed, none failed, 8 ignored
+  (16,328 s); the facade since 17:03; then the demos, the volumes, the comparison.
+- **Running (five):** the release check; the port's whole runs (since 17:18); review BJ
+  of `chainsay1` (Codex); review BG of `port2`, `editwait1` round 3 (Opus).

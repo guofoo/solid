@@ -1,0 +1,93 @@
+loss-trial-Undo-Line-ReturnKey True
+loss-trial-Undo-Line-NumpadEnter True
+loss-trial-Undo-Line-Escape True
+loss-trial-Undo-Line-click False
+loss-trial-Undo-Path-ReturnKey True
+loss-trial-Undo-Path-NumpadEnter True
+loss-trial-Undo-Path-Escape True
+loss-trial-Undo-Path-click True
+loss-trial-Redo-Line-ReturnKey True
+loss-trial-Redo-Line-NumpadEnter True
+loss-trial-Redo-Line-Escape True
+loss-trial-Redo-Line-click False
+loss-trial-Redo-Path-ReturnKey True
+loss-trial-Redo-Path-NumpadEnter True
+loss-trial-Redo-Path-Escape True
+loss-trial-Redo-Path-click True
+before dimension True
+before replace True
+before convert True
+property marked wait [('typed', ['14']), ('input', ['14']), ('opened', ['14']), ('retry', ['14'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 14.0}
+property marked late [('typed', ['14']), ('input', ['14']), ('opened', ['14']), ('retry', ['14'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 14.0}
+property marked redo [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+property marked keypad [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+property marked other [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+property marked delete [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+property large wait [('typed', ['14']), ('input', ['14']), ('opened', ['14']), ('retry', ['14'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 14.0}
+property large late [('typed', ['14']), ('input', ['14']), ('opened', ['14']), ('retry', ['14'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 14.0}
+property large redo [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+property large keypad [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+property large other [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+property large delete [('typed', ['14']), ('input', ['12']), ('opened', ['12']), ('retry', ['12'])] {'id': 6, 'number': 1, 'type': 'length', 'curve': 2, 'value': 12.0}
+toolbar 19
+retest-marked-cmd-Coincident True ['12'] 12.0
+retest-marked-cmd-Convert True ['12'] 12.0
+retest-marked-cmd-Delete True ['12'] 12.0
+retest-marked-cmd-Dimension True ['12'] 12.0
+retest-marked-cmd-Equal True ['12'] 12.0
+retest-marked-cmd-Fix True ['12'] 12.0
+retest-marked-cmd-Horizontal True ['12'] 12.0
+retest-marked-cmd-Midpoint True ['12'] 12.0
+retest-marked-cmd-Offset True ['12'] 12.0
+retest-marked-cmd-Parallel True ['12'] 12.0
+retest-marked-cmd-Perpendicular True ['12'] 12.0
+retest-marked-cmd-Release Reference True ['12'] 12.0
+retest-marked-cmd-Replace Reference True ['12'] 12.0
+retest-marked-cmd-Sketch Fillet True ['12'] 12.0
+retest-marked-cmd-Sketch Mirror True ['12'] 12.0
+retest-marked-cmd-Sketch Ring True ['12'] 12.0
+retest-marked-cmd-Sketch Row True ['12'] 12.0
+retest-marked-cmd-Tangent True ['12'] 12.0
+retest-marked-cmd-Vertical True ['12'] 12.0
+body-control-False centre (-27.476, 0.878, 41.5)
+body-control-True centre (-27.48, 0.754, 41.5)
+body-different-False centre (-27.439, 0.771, 41.5)
+body-different-True centre (-27.447, 0.663, 41.5)
+body-same-False centre (-27.476, 0.878, 41.5)
+body-same-True centre (-27.48, 0.754, 41.5)
+loss-trace-Redo-Line-click ['BH tap point=[-33.0, 45.0] tool=Line double=false closed=None', 'BH tap point=[-33.0, 45.0] tool=Line double=false closed=Some(6)', 'BH tap point=[-33.0, 45.0] tool=Line double=true closed=None']
+loss-trace-Redo-Line-click-wait ['BH tap point=[-33.0, 45.0] tool=Line double=false closed=None', 'BH tap point=[-33.0, 45.0] tool=Line double=false closed=None']
+loss-trace-Undo-Line-click ['BH tap point=[-33.0, 45.0] tool=Line double=false closed=None', 'BH tap point=[-33.0, 45.0] tool=Line double=false closed=Some(6)', 'BH tap point=[-33.0, 45.0] tool=Line double=true closed=None']
+loss-trace-Undo-Line-click-wait ['BH tap point=[-33.0, 45.0] tool=Line double=false closed=None', 'BH tap point=[-33.0, 45.0] tool=Line double=false closed=None']
+accurate.out 8 confirmed
+baseline.out 1 confirmed
+before-extra.out 31 confirmed
+before-undo.out 9 confirmed
+body.out 6 confirmed
+cue.out 4 confirmed
+edge-again.out 3 confirmed
+field-commands.out 38 confirmed
+field-more.out 21 confirmed
+field-repeat.out exceptions 2
+field-repeat.out 12 confirmed
+keys.out 35 confirmed
+notices.out exceptions 1
+notices.out 1 confirmed
+notices2.out 6 confirmed
+paired.out 20 confirmed
+pick-aim.out 18 confirmed
+pick-retry.out 18 confirmed
+retained.out 8 confirmed
+rolls.out 5 confirmed
+seven.out 13 confirmed
+stationary-alt.out 8 confirmed
+stationary-main.out 4 confirmed
+stationary.out 4 confirmed
+support-extra.out 4 confirmed
+support.out 13 confirmed
+tools-hands.out 38 confirmed
+trace-click.out 4 confirmed
+windows 332 announced 332
+sketch_ui.rs ['Backspace', 'Delete', 'Escape', 'KeyA', 'NumpadEnter', 'ReturnKey']
+commands/picking.rs ['Escape', 'NumpadEnter', 'ReturnKey']
+edit_gate.rs ['Backspace', 'Delete', 'Escape', 'KeyA', 'NumpadEnter', 'ReturnKey']

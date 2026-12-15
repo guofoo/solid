@@ -1,0 +1,93 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/private/app)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.08s
+     Running unittests src/main.rs (target/release/build/solid/b0a47d192f94d9ff/out/solid-b0a47d192f94d9ff)
+
+running 3 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 3
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 62 chars, 1 lines at 1320: Rolled back to before Cut 2. Roll Forward shows the whole part
+[bar-longest] 71 chars, 1 lines at 1320: Checking support edges: the sketch can be changed when they are checked
+[bar-longest] 79 chars, 1 lines at 1320: Roll forward to change Sketch 3: its support edges are checked when it is built
+
+thread 'edit_gate::tests::a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward' (205631686) panicked at app/src/edit_gate/tests.rs:991:5:
+nothing written while rolled back; it wrote Some(5.0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test edit_gate::tests::a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward ... FAILED
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 208 chars, 2 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 217 chars, 2 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+edit gate figures: 15 cells, 3 faults
+
+thread 'edit_gate::tests::no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick' (205631687) panicked at app/src/edit_gate/tests.rs:681:5:
+Rolled Line while checking: row "Length 2 = 45 mm (reference)", label "(45)", picked "Line 1, 45 mm"
+Rolled Point while checking: row "Length 2 = 45 mm (reference)", label "(45)", picked "Point 2 at (-5, -6)"
+Rolled Reference while checking: row "Length 2 = 45 mm (reference)", label "(45)", bar "Length 2 = 45 mm (reference)"
+test edit_gate::tests::no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick ... FAILED
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is has been running for over 60 seconds
+edit gate table: 258 cells, 41 faults
+
+thread 'edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is' (205631688) panicked at app/src/edit_gate/tests.rs:588:5:
+Rolled Relation(Horizontal): said "Horizontal added. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Vertical): said "Vertical added. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Parallel): said "Parallel added. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Perpendicular): said "Perpendicular added. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Tangent): said "Tangent added. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Equal): said "Equal added. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Coincident): said "Coincident added. Sketch 3 has 14 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Fix): said "Fix added. Sketch 3 has 14 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Relation(Dimension): said "Dimension added. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took Some(5.0), picks and tool kept false
+Rolled Relation(Midpoint): said "Midpoint added. Sketch 3 has 14 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Fillet: said "Corner rounded at 2 mm. Change Value to resize it", file CHANGED, took None, picks and tool kept false
+Rolled Copy(Mirror): said "Created 1 linked sketch curve", file CHANGED, took None, picks and tool kept false
+Rolled Copy(Row): said "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last", file unchanged, took None, picks and tool kept false
+Rolled Copy(Ring): said "Pick more seeds, then click the origin or a curve point as the centre.", file unchanged, took None, picks and tool kept false
+Rolled Copy(Offset): said "Created 1 linked sketch curve", file CHANGED, took None, picks and tool kept false
+Rolled ApplyPattern(Mirror): said "Select a sketch pattern to edit.", file unchanged, took None, picks and tool kept false
+Rolled ApplyPattern(Row): said "Created 1 linked sketch curve", file CHANGED, took None, picks and tool kept false
+Rolled ApplyPattern(Ring): said "Pick curves or free-standing points, then pick the origin or a curve point as the centre. Choose Apply Ring. Pick more seeds, then click the origin or a curve point as the centre.", file unchanged, took None, picks and tool kept false
+Rolled ApplyPattern(Offset): said "Select a sketch pattern to edit.", file unchanged, took None, picks and tool kept false
+Rolled Part(Convert): said "Part references need an exact support body. Wait for exact geometry or choose another body.", file unchanged, took None, picks and tool kept false
+Rolled Part(Replace): said "Part references need an exact support body. Wait for exact geometry or choose another body.", file unchanged, took None, picks and tool kept false
+Rolled Part(Release): said "Released the curve. It can now be edited in the sketch.", file CHANGED, took None, picks and tool kept false
+Rolled Click(Line): said "Kept as an open path. An outline must be closed to extrude", file CHANGED, took None, picks and tool kept false
+Rolled Click(Rectangle): said "Added closed outline", file CHANGED, took None, picks and tool kept false
+Rolled Click(Circle): said "Added closed outline", file CHANGED, took None, picks and tool kept false
+Rolled Click(Centreline): said "Centreline added", file CHANGED, took None, picks and tool kept false
+Rolled Click(Slot): said "Slot added: 4 tangent, 1 parallel", file CHANGED, took None, picks and tool kept false
+Rolled Click(Path): said "Path added", file CHANGED, took None, picks and tool kept false
+Rolled Click(Dimension): said "Diameter 2 = Ø20 mm. Sketch 3 has 15 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took Some(20.0), picks and tool kept false
+Rolled Click(CentreRectangle): said "Added Centre Rectangle", file CHANGED, took None, picks and tool kept false
+Rolled Click(Trim): said "Trimmed Line 8 between Line 9 and its end. Every relation and dimension stays. Click the next piece to trim.", file CHANGED, took None, picks and tool kept false
+Rolled Click(Point): said "Point added", file CHANGED, took None, picks and tool kept false
+Rolled Drag: said "Point 11 at (25, 40). Sketch 3 has 16 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled TypedSize: said "Kept as an open path. An outline must be closed to extrude", file CHANGED, took None, picks and tool kept false
+Rolled Delete: said "Deleted Line 8. The outline is open at 2 points", file CHANGED, took None, picks and tool kept false
+Rolled Field(Point): said "Point 11 at (33, 30). Sketch 3 has 16 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Field(Dimension): said "Length 1 = 11 mm. Sketch 3 has 16 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Field(Outline): said "Updated outline", file CHANGED, took None, picks and tool kept false
+Rolled Field(AxisMeasure): said "Radius Point 15 to Line 7 = 55 mm. Sketch 3 has 16 degrees of freedom left. Circle 1 can still change radius", file CHANGED, took None, picks and tool kept false
+Rolled Field(RoundMeasure): said "Choose Centre, Nearest side, or Farthest side.", file unchanged, took None, picks and tool kept false
+Rolled Key(Delete): said "Deleted Line 8. The outline is open at 2 points", file CHANGED, took None, picks and tool kept false
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is ... FAILED
+
+failures:
+
+failures:
+    edit_gate::tests::a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward
+    edit_gate::tests::no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick
+    edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 1355 filtered out; finished in 224.26s
+
+error: test failed, to rerun pass `-p solid --bin solid`

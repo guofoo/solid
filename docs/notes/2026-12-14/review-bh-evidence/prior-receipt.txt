@@ -1,0 +1,6 @@
+---- edge_edit::tests::a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence stdout ----
+
+thread 'edge_edit::tests::a_failed_edges_receipt_keeps_the_rest_of_its_parts_sentence' (200929319) panicked at app/src/edge_edit/tests.rs:1858:9:
+assertion `left == right` failed
+  left: "Fillet 1 now has 1 edge, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. The saved pick needs a replacement. Undo takes the edit back"
+ right: "Fillet 1 now has 1 edge, and it failed: Fillet 1: Extrude 1 edge (Line 1 / top) has changed its ends. The saved pick needs a replacement. Undo takes the edit back. Every other feature of Part 1 is built"

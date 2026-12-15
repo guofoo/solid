@@ -1,0 +1,11 @@
+--- a/app/src/edit_gate.rs
++++ b/app/src/edit_gate.rs
+@@ -99,7 +99,7 @@
+                 first.borrow_mut().get_or_insert_with(|| (e.picked.clone(), e.drawing.tool, e.drawing.in_progress()));
+             });
+         }
+-        refused.then_some(CHECKING)
++        None
+     }
+ 
+     /// A relation's words as shown: of the pose drawn, and while the gate is closed with

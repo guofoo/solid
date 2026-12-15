@@ -1,0 +1,120 @@
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 86 tests
+test dimensions::display::guides::tests::a_distance_through_its_old_label_offset_has_two_nonzero_witnesses_and_parallel_strokes ... ok
+test dimensions::display::guides::multiple_directed_turns_share_the_same_circle_and_finish_at_the_stored_angle ... ok
+test dimensions::display::a_negative_right_angle_spans_one_clockwise_quadrant_and_a_reflex_angle_spans_three ... ok
+test dimensions::display::angle_guides_start_at_the_retained_corner_in_both_pick_orders ... ok
+test dimensions::display::guides::tests::an_angle_arc_meets_both_rays_and_the_arrows_follow_the_arc ... ok
+test dimensions::display::guides::tests::the_arc_for_two_separate_directed_lines_can_show_a_reflex_turn ... ok
+test dimensions::display::guides::tests::the_length_witnesses_start_at_the_measured_points_and_arrows_end_at_the_dimension_line ... ok
+test dimensions::display::guides::tests::the_radius_leader_and_its_arrow_meet_at_the_arc ... ok
+test dimensions::tests::a_circle_with_a_fixed_centre_stays_blue_until_its_radius_is_dimensioned ... ok
+test dimensions::tests::a_dimension_value_uses_angle_or_length_units_based_on_the_dimension ... ok
+test dimensions::tests::a_fillet_radius_label_leaves_its_construction_corner_free_to_pick ... ok
+test dimensions::tests::a_label_removed_before_its_click_arrives_preserves_the_current_sketch_pick ... ok
+test dimensions::tests::a_free_point_and_a_line_picked_together_go_in_one_delete_and_come_back_in_one_undo ... ok
+test dimensions::tests::a_point_to_line_dimension_names_the_point_and_actual_line_in_the_panel ... ok
+test dimensions::tests::a_multi_line_relation_is_one_undo_step_and_a_conflicting_batch_leaves_no_trace ... ok
+test dimensions::tests::a_refused_extrude_cut_keeps_both_picks_and_the_document ... ok
+test dimensions::tests::a_retraced_outline_in_an_older_file_also_explains_why_extrude_will_refuse_it ... ok
+test dimensions::display::three_hundred_angle_guides_share_one_set_of_corner_directions ... ok
+test dimensions::tests::a_row_direction_can_be_picked_where_a_ring_guide_doubles_back_over_it ... ok
+test dimensions::tests::a_short_side_still_has_a_middle_and_corner_picks_at_each_zoom ... ok
+test dimensions::tests::an_axis_centreline_has_its_own_construction_style_and_is_pickable ... ok
+test dimensions::tests::an_axis_dimension_uses_the_label_side_and_offers_radius_or_diameter ... ok
+test dimensions::tests::an_empty_sketch_has_its_own_state_and_a_shared_corner_displays_its_inside_angle ... ok
+test dimensions::tests::an_arc_radius_uses_its_center_and_point_on_arc_reports_the_document_refusal ... ok
+test dimensions::tests::crossing_or_touching_outlines_explain_the_extrude_refusal_in_properties_and_on_finish ... ok
+test dimensions::tests::deleting_a_selected_relation_dimension_or_curves_preserves_other_outlines_and_undo ... ok
+test dimensions::tests::a_boss_selects_its_depth_and_a_cut_names_the_extrusion_while_keeping_its_measurement ... ok
+test dimensions::tests::dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_plane ... ok
+test dimensions::tests::dimension_picks_the_origin_without_allocating_it_until_the_dimension_commits ... ok
+test dimensions::tests::an_overall_plate_dimension_and_a_shared_radius_work_in_either_order ... ok
+test dimensions::tests::dragging_a_tangent_circle_through_a_fixed_line_names_the_circle_that_would_collapse ... ok
+test dimensions::tests::each_dimension_starts_at_the_existing_measurement_and_selects_its_value ... ok
+test dimensions::tests::each_driving_dimension_adds_witnesses_or_arrowheads_without_adding_pickable_labels ... ok
+test dimensions::tests::each_relation_checks_its_operands_and_reports_what_the_button_needs ... ok
+test dimensions::tests::a_refused_dimension_keeps_the_point_its_fields_and_the_size_entry ... ok
+test dimensions::tests::dimension_with_an_empty_selection_stops_the_drawing_tool ... ok
+test dimensions::tests::every_relation_has_an_ascii_mark_and_marks_on_one_curve_share_an_ordered_row ... ok
+test dimensions::tests::extrude_and_body_tools_explain_the_required_selection_in_plain_words ... ok
+test dimensions::tests::finishing_a_sketch_with_only_loose_geometry_preserves_its_points_and_dimensions ... ok
+test dimensions::tests::fixing_several_points_skips_the_fixed_origin_and_undo_restores_the_free_corner ... ok
+test dimensions::tests::foreign_snaps_fixed_points_and_escape_restorations_leave_history_untouched ... ok
+test dimensions::tests::four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks ... ok
+test dimensions::tests::geometry_wins_over_a_label_and_the_label_can_be_selected_directly ... ok
+test dimensions::tests::live_point_dragging_changes_only_the_preview_and_release_is_one_undo_step ... ok
+test dimensions::tests::escape_cancels_the_gesture_then_clears_picks_then_returns_to_pick_and_keeps_editing ... ok
+test dimensions::tests::deleting_the_height_row_then_dragging_point_three_updates_the_plate ... ok
+test dimensions::tests::escape_during_a_point_drag_is_delivered_to_the_view ... ok
+test dimensions::tests::opening_a_loft_section_deletes_the_selected_relation_in_the_same_step ... ok
+test dimensions::tests::picking_a_centreline_can_dimension_it_and_delete_it_together_with_a_second_line ... ok
+test dimensions::tests::picking_an_oblique_circle_uses_eight_layout_points_for_the_curve_and_three_for_its_centre ... ok
+test dimensions::tests::points_win_over_curves_inside_reach_and_shift_toggles_geometry_and_labels ... ok
+test dimensions::tests::loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selected ... ok
+test dimensions::tests::removing_sketch_picks_names_the_dimension_outline_or_relations ... ok
+test dimensions::tests::repeated_relations_keep_distinct_button_names_in_the_panel ... ok
+test dimensions::tests::marks_start_checked_and_can_be_hidden_without_removing_panel_relations ... ok
+test dimensions::tests::retyping_the_outline_of_a_fixed_circle_explains_why_its_center_stayed ... ok
+test dimensions::tests::sketch_fillet_preserves_the_pick_and_document_on_a_bad_radius_even_at_a_held_corner ... ok
+test dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius ... ok
+test dimensions::tests::sketch_fillet_with_no_picks_switches_to_picking_corners ... ok
+test dimensions::tests::snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_targets ... ok
+test dimensions::tests::solved_points_and_curves_get_defined_active_and_picked_ink_without_losing_the_fill ... ok
+test dimensions::tests::only_the_current_sketch_tool_is_highlighted_while_editing ... ok
+test dimensions::tests::tangent_with_a_point_first_holds_the_tangency_at_that_point ... ok
+test dimensions::tests::returning_the_value_field_commits_or_restores_the_document_value_and_reports_freedom ... ok
+test dimensions::tests::pressing_each_relation_button_checks_the_selection_then_commits_the_named_relation ... ok
+test dimensions::tests::the_coordinate_fields_move_free_points_and_report_constrained_coordinates ... ok
+test dimensions::tests::the_dimension_tool_pairs_points_and_parallel_lines_and_stays_active ... ok
+test dimensions::tests::the_bare_extrude_keeps_its_mesh_while_the_profile_is_open_and_undo_rebuilds_it ... ok
+test dimensions::tests::switching_to_move_rotate_or_measure_keeps_the_selected_face_and_edge ... ok
+test dimensions::tests::the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint ... ok
+test dimensions::tests::the_next_fillet_uses_the_last_edited_radius_until_size_overrides_it_or_the_session_ends ... ok
+test dimensions::tests::the_panel_names_picks_lists_relations_and_shows_only_their_editable_fields ... ok
+test dimensions::tests::the_section_commands_explain_shift_click_and_an_implied_relation_says_so ... ok
+test dimensions::tests::the_sketch_axes_take_relations_and_keep_their_fixed_coordinates ... ok
+test dimensions::tests::the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_chain ... ok
+test dimensions::tests::the_properties_panel_scrolls_to_the_end_of_a_long_constraint_list ... ok
+test dimensions::tests::two_point_alignment_can_use_the_fixed_sketch_origin ... ok
+test dimensions::tests::two_retained_corners_dimension_the_width_after_rounding ... ok
+test dimensions::tests::the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press ... ok
+test feature_dimensions::tests::a_rib_follows_its_stock_with_one_sketch_child_and_drives_its_own_thickness ... ok
+test feature_dimensions::tests::blind_and_through_holes_offer_only_their_numeric_drivers ... ok
+test feature_dimensions::tests::each_finish_dimension_edits_its_own_row_even_below_another_finish ... ok
+test feature_dimensions::tests::the_cut_depth_and_its_sketch_dimension_edit_their_owners_and_an_automatic_end_has_no_depth_label ... ok
+test dimensions::tests::the_dimensioned_plate_rebuilds_around_its_positioned_hole_and_refuses_a_second_width ... ok
+test dimensions::tests::the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_commands ... ok
+test dimensions::tests::widget_drag_actions_show_the_solved_pose_and_fixed_point_feedback_before_release ... ok
+
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 1272 filtered out; finished in 0.28s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/b4c1b0778af2e8ff/out/sketch_latency-b4c1b0778af2e8ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/e757edaf7ac8f3ea/out/sketch_parity-e757edaf7ac8f3ea)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/234e7a3de5d239ed/out/step_exchange-234e7a3de5d239ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

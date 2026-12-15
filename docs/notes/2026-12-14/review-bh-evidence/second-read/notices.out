@@ -1,0 +1,21 @@
+Mon Dec 14 16:58:33 PST 2026 notice-other 64160 /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/windows/notice-other/part.solid
+before ? ['Rolled back to before Cut 1. Roll Forward shows the whole part'] ['Extrude 1', '20', '0', 'Blind', '0', '0', '0', '0', '0', '0', '1'] []
+TREE before ['Extrude 1', 'Sketch 1', 'Cut 1 (rolled back)', 'Extrude 2 (rolled back)', 'Sketch 2 (rolled back)', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+TREE entry ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Extrude 3', 'Sketch 3']
+entry checking ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = updating... (reference)', 'updating...']
+final ready ['Pick: click an outline to edit it'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', '1 closed outline, area 1200 mm2']
+TREE final ['Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)']
+point-edit ready ['Point added'] ['Sketch 3'] ['Equal: Line 1, Line 5', 'Length 1 = 12 mm', 'Length 2 = 100 mm (reference)', 'updating...']
+POINT other 9 {'id': 2, 'at': [22.5, -6.000000000000002]} {'id': 7, 'number': 2, 'type': 'length', 'curve': 5, 'value': 100.0}
+quit 64160 exit 0 pgrep gone True
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/notices.py", line 38, in <module>
+    verify(w,mode)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/support.py", line 52, in verify
+    pick(w,'Cut 2')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/bh.py", line 15, in pick
+    act(w,next((x for x in rows(u) if x.split(' (')[0]==n),n))
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-editwait1/second/bh.py", line 10, in act
+    if required: assert 'handled:' in out,(n,out,rows(w.ui()))
+AssertionError: ('Cut 2', '{"err":"no such node (ui find lists matches)"}\n', ['New', 'Open', 'Recent', 'Import STEP', 'Save', 'Save As', 'Export STL', 'Export STEP', 'Undo', 'Redo', 'Select', 'Move', 'Rotate', 'Measure', 'Duplicate', 'Delete', 'Fit', 'Front', 'Back', 'Top', 'Bottom', 'Right', 'Left', 'Iso', 'Perspective', 'Section', 'Shaded Edges', 'Shaded', 'Wireframe', 'Box', 'Cylinder', 'Sphere', 'Cone', 'Torus', 'Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Edit Sketch', 'Rib', 'Extrude', 'Extrude Cut', 'Revolve', 'Revolve Cut', 'Sweep', 'Loft', 'Fillet', 'Chamfer', 'Shell', 'Hole', 'Linear Pattern', 'Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Part 2', 'Extrude 3', 'Sketch 3', 'Use Pick'])
