@@ -419,3 +419,17 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - **Running (five):** the release check (since 12:30, in the whole workspace's tests);
   review BE's third read of `loftnames1`, review BJ of `chainsay1`, review BH's second
   read of `editwait1` (Codex); review BG of `port2` (Opus).
+
+## State at 17:21 by the clock: `editwait1`'s second read not clean (N-348); the port's whole runs started
+
+- `review-bh-editwait1-second-read.md`, `review-bh-evidence/second-read/`: the second
+  round's three repairs hold; three more routes by which a refused input changes
+  something (a pick a command waits for, a typed field, the count of taps).
+- `editwait1-round3-brief.md`: a fresh Opus engineer on the same branch; the gate at the
+  input's entry, the law as two assertions, the reviewer's sweep as the table's start.
+  **Waiting for a place.**
+- The port's other whole runs started at 17:17 (`.worktrees/keep/port-check.sh 7cdb4aa5`,
+  logs in the session's `gate/port2/`).
+- **Running (five):** the release check (since 12:30); the port's whole runs; review BE's
+  third read of `loftnames1`, review BJ of `chainsay1` (Codex); review BG of `port2`
+  (Opus).
