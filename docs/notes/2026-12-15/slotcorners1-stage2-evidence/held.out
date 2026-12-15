@@ -1,0 +1,895 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/reviewP/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:119:1
+    |
+119 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:119:1
+    |
+119 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.21s
+     Running unittests src/main.rs (target/release/build/solid/8212c680a4d61762/out/solid-8212c680a4d61762)
+
+running 7 tests
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 106 chars, 1 lines at 1320: Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Origin, overlap: true } 1 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Origin, overlap: true } 2 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Origin, overlap: true } 3 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+test fields::tests::size::a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision ... ok
+test fields::tests::size::by_hand_width_from_the_origin ... ok
+[bar-longest] 142 chars, 1 lines at 1320: Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Full, overlap: true } 1 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Full, overlap: true } 2 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Full, overlap: true } 3 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+test fields::tests::size::a_size_can_grow_left_from_a_fixed_right_corner_and_cannot_grow_through_two_fixes ... ok
+tool Rectangle None seed=true RectU 1 40 -> 40 Updated outline
+tool Rectangle None seed=true RectU 2 40 -> 40 Updated outline
+tool Rectangle None seed=true RectU 3 40 -> 40 Updated outline
+test fields::tests::size::retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge ... ok
+Case { field: RectU, hold: Own, overlap: true } 1 70 -> 70 Updated outline
+Case { field: RectU, hold: Own, overlap: true } 2 70 -> 70 Updated outline
+Case { field: RectU, hold: Own, overlap: true } 3 70 -> 70 Updated outline
+Case { field: Width, hold: Free, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Free, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Free, overlap: false } 3 60 -> 60 Updated outline
+tool Rectangle None seed=true RectV 1 30 -> 30 Updated outline
+tool Rectangle None seed=true RectV 2 30 -> 30 Updated outline
+tool Rectangle None seed=true RectV 3 30 -> 30 Updated outline
+Case { field: RectU, hold: Held, overlap: true } 1 70 -> 30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectU, hold: Held, overlap: true } 2 70 -> 30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectU, hold: Held, overlap: true } 3 70 -> 30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: Width, hold: Origin, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+Case { field: Width, hold: Origin, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+Case { field: Width, hold: Origin, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+tool Rectangle None seed=true Width 1 60 -> 60 Updated outline
+tool Rectangle None seed=true Width 2 60 -> 60 Updated outline
+tool Rectangle None seed=true Width 3 60 -> 60 Updated outline
+Case { field: Width, hold: Held, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).
+Case { field: Width, hold: Held, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).
+Case { field: Width, hold: Held, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).
+tool Rectangle None seed=true Height 1 40 -> 40 Updated outline
+tool Rectangle None seed=true Height 2 40 -> 40 Updated outline
+tool Rectangle None seed=true Height 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Converted, overlap: true } 1 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: Converted, overlap: true } 2 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: Converted, overlap: true } 3 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+tool Centred None seed=true RectU 1 40 -> 40 Updated outline
+tool Centred None seed=true RectU 2 40 -> 40 Updated outline
+tool Centred None seed=true RectU 3 40 -> 40 Updated outline
+Case { field: Width, hold: Converted, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 3, Point 2 on the part.
+Case { field: Width, hold: Converted, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 3, Point 2 on the part.
+Case { field: Width, hold: Converted, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 3, Point 2 on the part.
+Case { field: RectU, hold: On, overlap: true } 1 60 -> 20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: On, overlap: true } 2 60 -> 20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: On, overlap: true } 3 60 -> 20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+tool Centred None seed=true RectV 1 30 -> 30 Updated outline
+tool Centred None seed=true RectV 2 30 -> 30 Updated outline
+tool Centred None seed=true RectV 3 30 -> 30 Updated outline
+Case { field: Width, hold: On, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (30, 25) mm. Held by Point on: Point 3, Line 1 on the part.
+Case { field: Width, hold: On, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (30, 25) mm. Held by Point on: Point 3, Line 1 on the part.
+Case { field: Width, hold: On, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (30, 25) mm. Held by Point on: Point 3, Line 1 on the part.
+Case { field: RectU, hold: Drawn, overlap: true } 1 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Drawn, overlap: true } 2 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Drawn, overlap: true } 3 60 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+tool Centred None seed=true Width 1 60 -> 60 Updated outline
+tool Centred None seed=true Width 2 60 -> 60 Updated outline
+tool Centred None seed=true Width 3 60 -> 60 Updated outline
+Case { field: Width, hold: Horizontal, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Horizontal, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Horizontal, overlap: false } 3 60 -> 60 Updated outline
+Case { field: RectV, hold: Origin, overlap: true } 1 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Origin, overlap: true } 2 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Origin, overlap: true } 3 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+tool Centred None seed=true Height 1 40 -> 40 Updated outline
+tool Centred None seed=true Height 2 40 -> 40 Updated outline
+tool Centred None seed=true Height 3 40 -> 40 Updated outline
+Case { field: Width, hold: Vertical, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Vertical, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Vertical, overlap: false } 3 60 -> 60 Updated outline
+Case { field: RectV, hold: Full, overlap: true } 1 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectV, hold: Full, overlap: true } 2 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectV, hold: Full, overlap: true } 3 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+tool AtOrigin None seed=true Width 1 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+tool AtOrigin None seed=true Width 2 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+tool AtOrigin None seed=true Width 3 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+Case { field: Width, hold: Own, overlap: false } 1 60 -> 60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Width, hold: Own, overlap: false } 2 60 -> 60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Width, hold: Own, overlap: false } 3 60 -> 60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: RectV, hold: Own, overlap: true } 1 40 -> 40 Updated outline
+Case { field: RectV, hold: Own, overlap: true } 2 40 -> 40 Updated outline
+Case { field: RectV, hold: Own, overlap: true } 3 40 -> 40 Updated outline
+tool AtOrigin None seed=true Height 1 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+tool AtOrigin None seed=true Height 2 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+tool AtOrigin None seed=true Height 3 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+Case { field: Width, hold: Opposite, overlap: false } 1 60 -> 60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Width, hold: Opposite, overlap: false } 2 60 -> 60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Width, hold: Opposite, overlap: false } 3 60 -> 60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: RectV, hold: Held, overlap: true } 1 40 -> 20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectV, hold: Held, overlap: true } 2 40 -> 20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectV, hold: Held, overlap: true } 3 40 -> 20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+tool Point None seed=true PointU 1 40 -> 40 Point 1 at (40, 20). Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+tool Point None seed=true PointU 2 40 -> 40 Point 1 at (40, 20). Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+tool Point None seed=true PointU 3 40 -> 40 Point 1 at (40, 20). Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+Case { field: Width, hold: Equal, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Equal, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Equal, overlap: false } 3 60 -> 60 Updated outline
+Case { field: RectV, hold: Converted, overlap: true } 1 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: Converted, overlap: true } 2 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: Converted, overlap: true } 3 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+tool Point None seed=true PointV 1 30 -> 30 Point 1 at (30, 30). Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+tool Point None seed=true PointV 2 30 -> 30 Point 1 at (30, 30). Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+tool Point None seed=true PointV 3 30 -> 30 Point 1 at (30, 30). Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+Case { field: Width, hold: Mirror, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Mirror, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Mirror, overlap: false } 3 60 -> 60 Updated outline
+Case { field: RectV, hold: On, overlap: true } 1 30 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: On, overlap: true } 2 30 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: On, overlap: true } 3 30 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+tool Circle None seed=true CircleU 1 40 -> 40 Updated outline
+tool Circle None seed=true CircleU 2 40 -> 40 Updated outline
+tool Circle None seed=true CircleU 3 40 -> 40 Updated outline
+Case { field: Width, hold: Full, overlap: false } 1 60 -> 60 Length 1 = 60 mm. Sketch 1 is fully constrained
+Case { field: Width, hold: Full, overlap: false } 2 60 -> 60 Length 1 = 60 mm. Sketch 1 is fully constrained
+Case { field: Width, hold: Full, overlap: false } 3 60 -> 60 Length 1 = 60 mm. Sketch 1 is fully constrained
+Case { field: RectV, hold: Drawn, overlap: true } 1 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectV, hold: Drawn, overlap: true } 2 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectV, hold: Drawn, overlap: true } 3 30 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+test fields::tests::size::fourteen_overlaps_keep_the_ordered_points_curves_and_holds ... ok
+tool Circle None seed=true CircleV 1 30 -> 30 Updated outline
+tool Circle None seed=true CircleV 2 30 -> 30 Updated outline
+tool Circle None seed=true CircleV 3 30 -> 30 Updated outline
+Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 3 60 -> 60 Updated outline
+tool Circle None seed=true Diameter 1 30 -> 30 Updated outline
+tool Circle None seed=true Diameter 2 30 -> 30 Updated outline
+tool Circle None seed=true Diameter 3 30 -> 30 Updated outline
+Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 3 60 -> 60 Updated outline
+tool Circle Some(Offset) seed=false CircleU 1 40 -> 40 Updated outline
+tool Circle Some(Offset) seed=false CircleU 2 40 -> 40 Updated outline
+tool Circle Some(Offset) seed=false CircleU 3 40 -> 40 Updated outline
+Case { field: Width, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (20, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (20, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (20, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+tool Circle Some(Offset) seed=false CircleV 1 30 -> 30 Updated outline
+tool Circle Some(Offset) seed=false CircleV 2 30 -> 30 Updated outline
+tool Circle Some(Offset) seed=false CircleV 3 30 -> 30 Updated outline
+Case { field: Width, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 3 60 -> 60 Updated outline
+tool Circle Some(Offset) seed=false Diameter 1 40 -> 40 Updated outline
+tool Circle Some(Offset) seed=false Diameter 2 40 -> 40 Updated outline
+tool Circle Some(Offset) seed=false Diameter 3 40 -> 40 Updated outline
+Case { field: Width, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (40, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+tool Circle Some(Mirror) seed=false CircleU 1 -40 -> -40 Updated outline
+tool Circle Some(Mirror) seed=false CircleU 2 -40 -> -40 Updated outline
+tool Circle Some(Mirror) seed=false CircleU 3 -40 -> -40 Updated outline
+Case { field: Width, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 3 60 -> 60 Updated outline
+tool Circle Some(Mirror) seed=false CircleV 1 30 -> 30 Updated outline
+tool Circle Some(Mirror) seed=false CircleV 2 30 -> 30 Updated outline
+tool Circle Some(Mirror) seed=false CircleV 3 30 -> 30 Updated outline
+Case { field: Width, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (20, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (20, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+Case { field: Width, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (20, 20) mm. Held by Length 1 = 20 mm, Fix: Point 1.
+tool Circle Some(Mirror) seed=false Diameter 1 30 -> 30 Updated outline
+tool Circle Some(Mirror) seed=false Diameter 2 30 -> 30 Updated outline
+tool Circle Some(Mirror) seed=false Diameter 3 30 -> 30 Updated outline
+Case { field: Width, hold: Centre, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Centre, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Centre, overlap: false } 3 60 -> 60 Updated outline
+tool Circle Some(Row) seed=false CircleU 1 75 -> 75 Updated outline
+tool Circle Some(Row) seed=false CircleU 2 75 -> 75 Updated outline
+tool Circle Some(Row) seed=false CircleU 3 75 -> 75 Updated outline
+Case { field: Width, hold: Loose, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Loose, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Loose, overlap: false } 3 60 -> 60 Updated outline
+tool Circle Some(Row) seed=false CircleV 1 30 -> 30 Updated outline
+tool Circle Some(Row) seed=false CircleV 2 30 -> 30 Updated outline
+tool Circle Some(Row) seed=false CircleV 3 30 -> 30 Updated outline
+Case { field: Width, hold: LooseOrigin, overlap: false } 1 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+Case { field: Width, hold: LooseOrigin, overlap: false } 2 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+Case { field: Width, hold: LooseOrigin, overlap: false } 3 60 -> 60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.
+tool Circle Some(Row) seed=false Diameter 1 30 -> 30 Updated outline
+tool Circle Some(Row) seed=false Diameter 2 30 -> 30 Updated outline
+tool Circle Some(Row) seed=false Diameter 3 30 -> 30 Updated outline
+Case { field: Width, hold: Along, overlap: false } 1 60 -> 60 Updated outline
+Case { field: Width, hold: Along, overlap: false } 2 60 -> 60 Updated outline
+Case { field: Width, hold: Along, overlap: false } 3 60 -> 60 Updated outline
+tool Circle Some(Ring) seed=false CircleU 1 -40 -> -40 Updated outline
+tool Circle Some(Ring) seed=false CircleU 2 -40 -> -40 Updated outline
+tool Circle Some(Ring) seed=false CircleU 3 -40 -> -40 Updated outline
+Case { field: Width, hold: Span, overlap: false } 1 60 -> 40 Width stays 40 mm. Related constraints: Distance 1 = 40 mm. The edit requires other points to move.
+tool Circle Some(Ring) seed=false CircleV 1 -30 -> -30 Updated outline
+Case { field: Width, hold: Span, overlap: false } 2 60 -> 40 Width stays 40 mm. Related constraints: Distance 1 = 40 mm. The edit requires other points to move.
+tool Circle Some(Ring) seed=false CircleV 2 -30 -> -30 Updated outline
+tool Circle Some(Ring) seed=false CircleV 3 -30 -> -30 Updated outline
+Case { field: Width, hold: Span, overlap: false } 3 60 -> 40 Width stays 40 mm. Related constraints: Distance 1 = 40 mm. The edit requires other points to move.
+tool Circle Some(Ring) seed=false Diameter 1 30 -> 30 Updated outline
+Case { field: Height, hold: Free, overlap: false } 1 40 -> 40 Updated outline
+tool Circle Some(Ring) seed=false Diameter 2 30 -> 30 Updated outline
+Case { field: Height, hold: Free, overlap: false } 2 40 -> 40 Updated outline
+tool Circle Some(Ring) seed=false Diameter 3 30 -> 30 Updated outline
+Case { field: Height, hold: Free, overlap: false } 3 40 -> 40 Updated outline
+Case { field: Height, hold: Origin, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+Case { field: Height, hold: Origin, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+Case { field: Height, hold: Origin, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+tool Slot None seed=true Corners 1 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool Slot None seed=true Corners 2 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool Slot None seed=true Corners 3 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+Case { field: Height, hold: Held, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).
+Case { field: Height, hold: Held, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).
+Case { field: Height, hold: Held, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).
+tool Slot None seed=true Corners 1 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 Updated outline
+tool Slot None seed=true Corners 2 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 Updated outline
+tool Slot None seed=true Corners 3 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 Updated outline
+tool TypedSlot None seed=true Corners 1 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool TypedSlot None seed=true Corners 2 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool TypedSlot None seed=true Corners 3 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+Case { field: Height, hold: Converted, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 3, Point 2 on the part.
+Case { field: Height, hold: Converted, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 3, Point 2 on the part.
+Case { field: Height, hold: Converted, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 3, Point 2 on the part.
+tool RadiusSlot None seed=true Corners 1 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool RadiusSlot None seed=true Corners 2 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool RadiusSlot None seed=true Corners 3 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+Case { field: Height, hold: On, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (40, 20) mm. Held by Point on: Point 3, Line 1 on the part.
+Case { field: Height, hold: On, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (40, 20) mm. Held by Point on: Point 3, Line 1 on the part.
+Case { field: Height, hold: On, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (40, 20) mm. Held by Point on: Point 3, Line 1 on the part.
+tool WithoutParallel None seed=true Corners 1 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool WithoutParallel None seed=true Corners 2 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+tool WithoutParallel None seed=true Corners 3 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+Case { field: Height, hold: Horizontal, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Horizontal, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Horizontal, overlap: false } 3 40 -> 40 Updated outline
+tool WithoutParallel None seed=true Corners 1 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 Updated outline
+tool WithoutParallel None seed=true Corners 2 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 Updated outline
+tool WithoutParallel None seed=true Corners 3 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 Updated outline
+Case { field: Height, hold: Vertical, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Vertical, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Vertical, overlap: false } 3 40 -> 40 Updated outline
+tool FreeSlot None seed=true Corners 1 20,14; 60,14; 66,20 ~ 60,26; 20,26; 14,20 ~ 20,14 -> 20,14; 60,14; 66,20 ~ 60,26; 20,26; 14,20 ~ 20,14 Updated outline
+tool FreeSlot None seed=true Corners 2 20,14; 60,14; 66,20 ~ 60,26; 20,26; 14,20 ~ 20,14 -> 20,14; 60,14; 66,20 ~ 60,26; 20,26; 14,20 ~ 20,14 Updated outline
+tool FreeSlot None seed=true Corners 3 20,14; 60,14; 66,20 ~ 60,26; 20,26; 14,20 ~ 20,14 -> 20,14; 60,14; 66,20 ~ 60,26; 20,26; 14,20 ~ 20,14 Updated outline
+Case { field: Height, hold: Own, overlap: false } 1 40 -> 40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Height, hold: Own, overlap: false } 2 40 -> 40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Height, hold: Own, overlap: false } 3 40 -> 40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+tool Line None seed=true Corners 1 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+tool Line None seed=true Corners 2 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+Case { field: Height, hold: Opposite, overlap: false } 1 40 -> 40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+tool Line None seed=true Corners 3 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+Case { field: Height, hold: Opposite, overlap: false } 2 40 -> 40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Height, hold: Opposite, overlap: false } 3 40 -> 40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: Height, hold: Equal, overlap: false } 1 60 -> 60 Updated outline
+tool ClickClosed None seed=true Corners 1 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+Case { field: Height, hold: Equal, overlap: false } 2 60 -> 60 Updated outline
+tool ClickClosed None seed=true Corners 2 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+Case { field: Height, hold: Equal, overlap: false } 3 60 -> 60 Updated outline
+tool ClickClosed None seed=true Corners 3 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+tool Path None seed=true Corners 1 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+tool Path None seed=true Corners 2 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+Case { field: Height, hold: Mirror, overlap: false } 1 40 -> 40 Updated outline
+tool Path None seed=true Corners 3 10,10; 70,10; 70,30; 10,30 -> 10,10; 70,10; 70,30; 10,30 Updated outline
+Case { field: Height, hold: Mirror, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Mirror, overlap: false } 3 40 -> 40 Updated outline
+Case { field: Height, hold: Full, overlap: false } 1 40 -> 40 Length 2 = 40 mm. Sketch 1 is fully constrained
+Case { field: Height, hold: Full, overlap: false } 2 40 -> 40 Length 2 = 40 mm. Sketch 1 is fully constrained
+Case { field: Height, hold: Full, overlap: false } 3 40 -> 40 Length 2 = 40 mm. Sketch 1 is fully constrained
+tool Arc None seed=true Corners 1 -2,10; 58,10; 68,20 ~ 58,30; -2,30 -> -2,10; 58,10; 68,20 ~ 58,30; -2,30 Updated outline
+tool Arc None seed=true Corners 2 -2,10; 58,10; 68,20 ~ 58,30; -2,30 -> -2,10; 58,10; 68,20 ~ 58,30; -2,30 Updated outline
+tool Arc None seed=true Corners 3 -2,10; 58,10; 68,20 ~ 58,30; -2,30 -> -2,10; 58,10; 68,20 ~ 58,30; -2,30 Updated outline
+Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+tool ClosingArc None seed=true Corners 1 2,10; 62,10; 62,30; 2,30; -8,20 ~ 2,10 -> 2,10; 62,10; 62,30; 2,30; -8,20 ~ 2,10 Updated outline
+tool ClosingArc None seed=true Corners 2 2,10; 62,10; 62,30; 2,30; -8,20 ~ 2,10 -> 2,10; 62,10; 62,30; 2,30; -8,20 ~ 2,10 Updated outline
+tool ClosingArc None seed=true Corners 3 2,10; 62,10; 62,30; 2,30; -8,20 ~ 2,10 -> 2,10; 62,10; 62,30; 2,30; -8,20 ~ 2,10 Updated outline
+Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+[bar-longest] 173 chars, 2 lines at 1320: Trimmed Line 4 between Arc 1 and Arc 1. Removed Point on: Point 8, Line 4 (Point 8 is now an end of the piece it lay on, which holds it there). Click the next piece to trim.
+[bar-longest] 185 chars, 2 lines at 1320: Corners stay at 16,-24; 40,-24; 40,24; 16,24; 16,12; -20,0 ~ 16,-12. Related constraints: Coincident: Point 1, Origin, Point on: Point 7, Line 4. The edit requires other points to move.
+tool Trim None seed=true Corners 1 12.92945,-24; 46.92945,-24; 46.92945,24; 12.92945,24; 12.92945,12.582105; -18.041065,0 ~ 12.92945,-12.582105 -> 16,-24; 40,-24; 40,24; 16,24; 16,12; -20,0 ~ 16,-12 Corners stay at 16,-24; 40,-24; 40,24; 16,24; 16,12; -20,0 ~ 16,-12. Related constraints: Coincident: Point 1, Origin, Point on: Point 7, Line 4. The edit requires other points to move.
+
+thread 'fields::tests::size::tools::dimension_backed_tool_edits' (214115013) panicked at app/src/fields/tests/size/tools.rs:547:13:
+assertion `left == right` failed: Corners stay at 16,-24; 40,-24; 40,24; 16,24; 16,12; -20,0 ~ 16,-12. Related constraints: Coincident: Point 1, Origin, Point on: Point 7, Line 4. The edit requires other points to move.
+  left: "16,-24; 40,-24; 40,24; 16,24; 16,12; -20,0 ~ 16,-12"
+ right: "12.92945,-24; 46.92945,-24; 46.92945,24; 12.92945,24; 12.92945,12.582105; -18.041065,0 ~ 12.92945,-12.582105"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Case { field: Height, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+[bar-longest] 252 chars, 2 lines at 1320: Corners stay at 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30. Related constraints: Tangent: Line 2, Arc 1, Tangent: Arc 1, Line 3, Radius 1 = 5 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3. The edit requires other points to move.
+tool Fillet None seed=true Corners 1 0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30 -> 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30 Corners stay at 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30. Related constraints: Tangent: Line 2, Arc 1, Tangent: Arc 1, Line 3, Radius 1 = 5 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3. The edit requires other points to move.
+
+thread 'fields::tests::size::tools::dimension_backed_tool_edits' (214115013) panicked at app/src/fields/tests/size/tools.rs:547:13:
+assertion `left == right` failed: Corners stay at 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30. Related constraints: Tangent: Line 2, Arc 1, Tangent: Arc 1, Line 3, Radius 1 = 5 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3. The edit requires other points to move.
+  left: "10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30"
+ right: "0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30"
+Case { field: Height, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (30, 30) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+tool Fillet None seed=true Corners 1 -4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30 -> 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30 Corners stay at 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30. Related constraints: Tangent: Line 2, Arc 1, Tangent: Arc 1, Line 3, Radius 1 = 5 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3. The edit requires other points to move.
+
+thread 'fields::tests::size::tools::dimension_backed_tool_edits' (214115013) panicked at app/src/fields/tests/size/tools.rs:547:13:
+assertion `left == right` failed: Corners stay at 10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30. Related constraints: Tangent: Line 2, Arc 1, Tangent: Arc 1, Line 3, Radius 1 = 5 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3. The edit requires other points to move.
+  left: "10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30"
+ right: "-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30"
+Case { field: Height, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+tool Rectangle Some(Offset) seed=false Corners 1 -5,5; 65,5; 65,35; -5,35 -> -5,5; 65,5; 65,35; -5,35 Updated outline
+tool Rectangle Some(Offset) seed=false Corners 2 -5,5; 65,5; 65,35; -5,35 -> -5,5; 65,5; 65,35; -5,35 Updated outline
+tool Rectangle Some(Offset) seed=false Corners 3 -5,5; 65,5; 65,35; -5,35 -> -5,5; 65,5; 65,35; -5,35 Updated outline
+Case { field: Height, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (30, 10) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (30, 10) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (30, 10) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+tool Rectangle Some(Mirror) seed=false Corners 1 0,10; -60,10; -60,30; 0,30 -> 0,10; -60,10; -60,30; 0,30 Updated outline
+tool Rectangle Some(Mirror) seed=false Corners 2 0,10; -60,10; -60,30; 0,30 -> 0,10; -60,10; -60,30; 0,30 Updated outline
+tool Rectangle Some(Mirror) seed=false Corners 3 0,10; -60,10; -60,30; 0,30 -> 0,10; -60,10; -60,30; 0,30 Updated outline
+Case { field: Height, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+tool Rectangle Some(Mirror) seed=false Corners 1 -8,10; -52,10; -52,30; -8,30 -> -8,10; -52,10; -52,30; -8,30 Updated outline
+tool Rectangle Some(Mirror) seed=false Corners 2 -8,10; -52,10; -52,30; -8,30 -> -8,10; -52,10; -52,30; -8,30 Updated outline
+tool Rectangle Some(Mirror) seed=false Corners 3 -8,10; -52,10; -52,30; -8,30 -> -8,10; -52,10; -52,30; -8,30 Updated outline
+Case { field: Height, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (30, 10) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (30, 10) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+Case { field: Height, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (30, 10) mm. Held by Length 1 = 40 mm, Fix: Point 1.
+tool Rectangle Some(Row) seed=false Corners 1 0,55; 60,55; 60,75; 0,75 -> 0,55; 60,55; 60,75; 0,75 Updated outline
+tool Rectangle Some(Row) seed=false Corners 2 0,55; 60,55; 60,75; 0,75 -> 0,55; 60,55; 60,75; 0,75 Updated outline
+tool Rectangle Some(Row) seed=false Corners 3 0,55; 60,55; 60,75; 0,75 -> 0,55; 60,55; 60,75; 0,75 Updated outline
+Case { field: Height, hold: Centre, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Centre, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Centre, overlap: false } 3 40 -> 40 Updated outline
+tool Rectangle Some(Ring) seed=false Corners 1 0,-10; -60,-10; -60,-30; 0,-30 -> 0,-10; -60,-10; -60,-30; 0,-30 Updated outline
+tool Rectangle Some(Ring) seed=false Corners 2 0,-10; -60,-10; -60,-30; 0,-30 -> 0,-10; -60,-10; -60,-30; 0,-30 Updated outline
+tool Rectangle Some(Ring) seed=false Corners 3 0,-10; -60,-10; -60,-30; 0,-30 -> 0,-10; -60,-10; -60,-30; 0,-30 Updated outline
+Case { field: Height, hold: Loose, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Loose, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Loose, overlap: false } 3 40 -> 40 Updated outline
+tool Line Some(Row) seed=true Corners 1 10,10; 54,10; 54,30; 10,30 -> 10,10; 54,10; 54,30; 10,30 Updated outline
+tool Line Some(Row) seed=true Corners 2 10,10; 54,10; 54,30; 10,30 -> 10,10; 54,10; 54,30; 10,30 Updated outline
+tool Line Some(Row) seed=true Corners 3 10,10; 54,10; 54,30; 10,30 -> 10,10; 54,10; 54,30; 10,30 Updated outline
+Case { field: Height, hold: LooseOrigin, overlap: false } 1 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+Case { field: Height, hold: LooseOrigin, overlap: false } 2 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+Case { field: Height, hold: LooseOrigin, overlap: false } 3 40 -> 40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.
+tool FreeSlot Some(Offset) seed=false Corners 1 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9 -> 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9 Updated outline
+tool FreeSlot Some(Offset) seed=false Corners 2 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9 -> 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9 Updated outline
+tool FreeSlot Some(Offset) seed=false Corners 3 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9 -> 0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9 Updated outline
+Case { field: Height, hold: Along, overlap: false } 1 40 -> 40 Updated outline
+Case { field: Height, hold: Along, overlap: false } 2 40 -> 40 Updated outline
+Case { field: Height, hold: Along, overlap: false } 3 40 -> 40 Updated outline
+tool FreeSlot Some(Mirror) seed=false Corners 1 0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14 -> 0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14 Updated outline
+tool FreeSlot Some(Mirror) seed=false Corners 2 0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14 -> 0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14 Updated outline
+tool FreeSlot Some(Mirror) seed=false Corners 3 0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14 -> 0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14 Updated outline
+Case { field: Height, hold: Span, overlap: false } 1 40 -> 20 Height stays 20 mm. Related constraints: Distance 1 = 20 mm. The edit requires other points to move.
+Case { field: Height, hold: Span, overlap: false } 2 40 -> 20 Height stays 20 mm. Related constraints: Distance 1 = 20 mm. The edit requires other points to move.
+Case { field: Height, hold: Span, overlap: false } 3 40 -> 20 Height stays 20 mm. Related constraints: Distance 1 = 20 mm. The edit requires other points to move.
+tool FreeSlot Some(Mirror) seed=false Corners 1 -8,14; -52,14; -58,20 ~ -52,26; -8,26; -2,20 ~ -8,14 -> -8,14; -52,14; -58,20 ~ -52,26; -8,26; -2,20 ~ -8,14 Updated outline
+tool FreeSlot Some(Mirror) seed=false Corners 2 -8,14; -52,14; -58,20 ~ -52,26; -8,26; -2,20 ~ -8,14 -> -8,14; -52,14; -58,20 ~ -52,26; -8,26; -2,20 ~ -8,14 Updated outline
+tool FreeSlot Some(Mirror) seed=false Corners 3 -8,14; -52,14; -58,20 ~ -52,26; -8,26; -2,20 ~ -8,14 -> -8,14; -52,14; -58,20 ~ -52,26; -8,26; -2,20 ~ -8,14 Updated outline
+Case { field: RectU, hold: Free, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Free, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Free, overlap: false } 3 40 -> 40 Updated outline
+tool FreeSlot Some(Row) seed=false Corners 1 0,59; 60,59; 66,65 ~ 60,71; 0,71; -6,65 ~ 0,59 -> 0,59; 60,59; 66,65 ~ 60,71; 0,71; -6,65 ~ 0,59 Updated outline
+tool FreeSlot Some(Row) seed=false Corners 2 0,59; 60,59; 66,65 ~ 60,71; 0,71; -6,65 ~ 0,59 -> 0,59; 60,59; 66,65 ~ 60,71; 0,71; -6,65 ~ 0,59 Updated outline
+tool FreeSlot Some(Row) seed=false Corners 3 0,59; 60,59; 66,65 ~ 60,71; 0,71; -6,65 ~ 0,59 -> 0,59; 60,59; 66,65 ~ 60,71; 0,71; -6,65 ~ 0,59 Updated outline
+Case { field: RectU, hold: Origin, overlap: false } 1 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Origin, overlap: false } 2 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Origin, overlap: false } 3 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+tool FreeSlot Some(Ring) seed=false Corners 1 0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14 -> 0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14 Updated outline
+tool FreeSlot Some(Ring) seed=false Corners 2 0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14 -> 0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14 Updated outline
+tool FreeSlot Some(Ring) seed=false Corners 3 0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14 -> 0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14 Updated outline
+Case { field: RectU, hold: Held, overlap: false } 1 40 -> 30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectU, hold: Held, overlap: false } 2 40 -> 30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectU, hold: Held, overlap: false } 3 40 -> 30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+tool FreeSlot Some(Offset) seed=true Corners 1 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Offset) seed=true Corners 2 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Offset) seed=true Corners 3 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+Case { field: RectU, hold: Converted, overlap: false } 1 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: Converted, overlap: false } 2 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: Converted, overlap: false } 3 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+tool FreeSlot Some(Mirror) seed=true Corners 1 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Mirror) seed=true Corners 2 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Mirror) seed=true Corners 3 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+Case { field: RectU, hold: On, overlap: false } 1 30 -> 20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: On, overlap: false } 2 30 -> 20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectU, hold: On, overlap: false } 3 30 -> 20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+tool FreeSlot Some(Row) seed=true Corners 1 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Row) seed=true Corners 2 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Row) seed=true Corners 3 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+Case { field: RectU, hold: Horizontal, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Horizontal, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Horizontal, overlap: false } 3 40 -> 40 Updated outline
+tool FreeSlot Some(Ring) seed=true Corners 1 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Ring) seed=true Corners 2 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+tool FreeSlot Some(Ring) seed=true Corners 3 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 -> 8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14 Updated outline
+
+thread 'fields::tests::size::tools::dimension_backed_tool_edits' (214115013) panicked at app/src/fields/tests/size/tools.rs:615:5:
+3 failed: [(Trim, None, true, "12.92945,-24; 46.92945,-24; 46.92945,24; 12.92945,24; 12.92945,12.582105; -18.041065,0 ~ 12.92945,-12.582105"), (Fillet, None, true, "0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30"), (Fillet, None, true, "-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30")]
+test fields::tests::size::tools::dimension_backed_tool_edits ... FAILED
+Case { field: RectU, hold: Vertical, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Vertical, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Vertical, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Own, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Own, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Own, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Opposite, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Opposite, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Opposite, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Equal, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Equal, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Equal, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Mirror, overlap: false } 1 40 -> 30 Centre u stays 30 mm. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.
+Case { field: RectU, hold: Mirror, overlap: false } 2 40 -> 30 Centre u stays 30 mm. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.
+Case { field: RectU, hold: Mirror, overlap: false } 3 40 -> 30 Centre u stays 30 mm. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.
+Case { field: RectU, hold: Full, overlap: false } 1 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Full, overlap: false } 2 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Full, overlap: false } 3 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 1 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 2 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 3 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 1 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 2 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 3 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 1 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 2 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 3 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 1 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 2 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 3 40 -> 30 Centre u stays 30 mm. Related constraints: Length 1 = 20 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectU, hold: Centre, overlap: false } 1 10 -> 0 Centre u stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Centre, overlap: false } 2 10 -> 0 Centre u stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Centre, overlap: false } 3 10 -> 0 Centre u stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Loose, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Loose, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Loose, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectU, hold: LooseOrigin, overlap: false } 1 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: LooseOrigin, overlap: false } 2 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: LooseOrigin, overlap: false } 3 30 -> 20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectU, hold: Along, overlap: false } 1 50 -> 50 Updated outline
+Case { field: RectU, hold: Along, overlap: false } 2 50 -> 50 Updated outline
+Case { field: RectU, hold: Along, overlap: false } 3 50 -> 50 Updated outline
+Case { field: RectU, hold: Span, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectU, hold: Span, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectU, hold: Span, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectV, hold: Free, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Free, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Free, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Origin, overlap: false } 1 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Origin, overlap: false } 2 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Origin, overlap: false } 3 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Held, overlap: false } 1 30 -> 20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectV, hold: Held, overlap: false } 2 30 -> 20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectV, hold: Held, overlap: false } 3 30 -> 20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.
+Case { field: RectV, hold: Converted, overlap: false } 1 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: Converted, overlap: false } 2 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: Converted, overlap: false } 3 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: On, overlap: false } 1 20 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: On, overlap: false } 2 20 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: On, overlap: false } 3 20 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: RectV, hold: Horizontal, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Horizontal, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Horizontal, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Vertical, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Vertical, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Vertical, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Own, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Own, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Own, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Opposite, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Opposite, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Opposite, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Equal, overlap: false } 1 40 -> 40 Updated outline
+Case { field: RectV, hold: Equal, overlap: false } 2 40 -> 40 Updated outline
+Case { field: RectV, hold: Equal, overlap: false } 3 40 -> 40 Updated outline
+Case { field: RectV, hold: Mirror, overlap: false } 1 30 -> 20 Centre v stays 20 mm. Related constraints: Symmetric: Points 1 and 4 about Line 5. The sketch cannot take that shape.
+Case { field: RectV, hold: Mirror, overlap: false } 2 30 -> 20 Centre v stays 20 mm. Related constraints: Symmetric: Points 1 and 4 about Line 5. The sketch cannot take that shape.
+Case { field: RectV, hold: Mirror, overlap: false } 3 30 -> 20 Centre v stays 20 mm. Related constraints: Symmetric: Points 1 and 4 about Line 5. The sketch cannot take that shape.
+Case { field: RectV, hold: Full, overlap: false } 1 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectV, hold: Full, overlap: false } 2 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectV, hold: Full, overlap: false } 3 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 1 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 2 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false } 3 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 1 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 2 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false } 3 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 1 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 2 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false } 3 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: TopRight, fixed: false }, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 1 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 2 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Point1 { corner: TopRight, fixed: true }, overlap: false } 3 30 -> 20 Centre v stays 20 mm. Related constraints: Length 1 = 40 mm, Fix: Point 1. The sketch cannot take that shape.
+Case { field: RectV, hold: Centre, overlap: false } 1 10 -> 0 Centre v stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Centre, overlap: false } 2 10 -> 0 Centre v stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Centre, overlap: false } 3 10 -> 0 Centre v stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Loose, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Loose, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Loose, overlap: false } 3 30 -> 30 Updated outline
+Case { field: RectV, hold: LooseOrigin, overlap: false } 1 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: LooseOrigin, overlap: false } 2 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: LooseOrigin, overlap: false } 3 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: RectV, hold: Along, overlap: false } 1 35 -> 35 Updated outline
+Case { field: RectV, hold: Along, overlap: false } 2 35 -> 35 Updated outline
+Case { field: RectV, hold: Along, overlap: false } 3 35 -> 35 Updated outline
+Case { field: RectV, hold: Span, overlap: false } 1 30 -> 30 Updated outline
+Case { field: RectV, hold: Span, overlap: false } 2 30 -> 30 Updated outline
+Case { field: RectV, hold: Span, overlap: false } 3 30 -> 30 Updated outline
+Case { field: PointU, hold: Free, overlap: false } 1 18 -> 18 Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Free, overlap: false } 2 18 -> 18 Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Free, overlap: false } 3 18 -> 18 Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Origin, overlap: false } 1 8 -> 0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointU, hold: Origin, overlap: false } 2 8 -> 0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointU, hold: Origin, overlap: false } 3 8 -> 0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointU, hold: Held, overlap: false } 1 18 -> 10 Point 1 U stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointU, hold: Held, overlap: false } 2 18 -> 10 Point 1 U stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointU, hold: Held, overlap: false } 3 18 -> 10 Point 1 U stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointU, hold: Converted, overlap: false } 1 8 -> 0 Point 3 U stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move
+Case { field: PointU, hold: Converted, overlap: false } 2 8 -> 0 Point 3 U stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move
+Case { field: PointU, hold: Converted, overlap: false } 3 8 -> 0 Point 3 U stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move
+Case { field: PointU, hold: On, overlap: false } 1 8 -> 0 Point 3 U stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointU, hold: On, overlap: false } 2 8 -> 0 Point 3 U stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointU, hold: On, overlap: false } 3 8 -> 0 Point 3 U stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointU, hold: Horizontal, overlap: false } 1 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Horizontal, overlap: false } 2 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Horizontal, overlap: false } 3 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Vertical, overlap: false } 1 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Vertical, overlap: false } 2 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Vertical, overlap: false } 3 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Own, overlap: false } 1 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Own, overlap: false } 2 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Own, overlap: false } 3 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Opposite, overlap: false } 1 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Opposite, overlap: false } 2 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Opposite, overlap: false } 3 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Equal, overlap: false } 1 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Equal, overlap: false } 2 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Equal, overlap: false } 3 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Mirror, overlap: false } 1 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Mirror, overlap: false } 2 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Mirror, overlap: false } 3 18 -> 18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Full, overlap: false } 1 8 -> 0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained
+Case { field: PointU, hold: Full, overlap: false } 2 8 -> 0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained
+Case { field: PointU, hold: Full, overlap: false } 3 8 -> 0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained
+Case { field: PointU, hold: Loose, overlap: false } 1 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Loose, overlap: false } 2 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Loose, overlap: false } 3 18 -> 18 Point 1 at (18, 10). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+Case { field: PointU, hold: Along, overlap: false } 1 28 -> 28 Point 3 at (28, 0). Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointU, hold: Along, overlap: false } 2 28 -> 28 Point 3 at (28, 0). Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointU, hold: Along, overlap: false } 3 28 -> 28 Point 3 at (28, 0). Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointV, hold: Free, overlap: false } 1 18 -> 18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Free, overlap: false } 2 18 -> 18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Free, overlap: false } 3 18 -> 18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Origin, overlap: false } 1 8 -> 0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointV, hold: Origin, overlap: false } 2 8 -> 0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointV, hold: Origin, overlap: false } 3 8 -> 0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointV, hold: Held, overlap: false } 1 18 -> 10 Point 1 V stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointV, hold: Held, overlap: false } 2 18 -> 10 Point 1 V stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointV, hold: Held, overlap: false } 3 18 -> 10 Point 1 V stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move
+Case { field: PointV, hold: Converted, overlap: false } 1 8 -> 0 Point 3 V stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move
+Case { field: PointV, hold: Converted, overlap: false } 2 8 -> 0 Point 3 V stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move
+Case { field: PointV, hold: Converted, overlap: false } 3 8 -> 0 Point 3 V stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move
+Case { field: PointV, hold: On, overlap: false } 1 8 -> 0 Point 3 V stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointV, hold: On, overlap: false } 2 8 -> 0 Point 3 V stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointV, hold: On, overlap: false } 3 8 -> 0 Point 3 V stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointV, hold: Horizontal, overlap: false } 1 18 -> 18 Point 1 at (10, 18). Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Horizontal, overlap: false } 2 18 -> 18 Point 1 at (10, 18). Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Horizontal, overlap: false } 3 18 -> 18 Point 1 at (10, 18). Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Vertical, overlap: false } 1 18 -> 18 Point 1 at (10, 18). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Vertical, overlap: false } 2 18 -> 18 Point 1 at (10, 18). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Vertical, overlap: false } 3 18 -> 18 Point 1 at (10, 18). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Own, overlap: false } 1 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Own, overlap: false } 2 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Own, overlap: false } 3 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Opposite, overlap: false } 1 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Opposite, overlap: false } 2 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Opposite, overlap: false } 3 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Equal, overlap: false } 1 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Equal, overlap: false } 2 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Equal, overlap: false } 3 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Mirror, overlap: false } 1 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Mirror, overlap: false } 2 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Mirror, overlap: false } 3 18 -> 18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Full, overlap: false } 1 8 -> 0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained
+Case { field: PointV, hold: Full, overlap: false } 2 8 -> 0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained
+Case { field: PointV, hold: Full, overlap: false } 3 8 -> 0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained
+Case { field: PointV, hold: Loose, overlap: false } 1 18 -> 18 Point 1 at (10, 18). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Loose, overlap: false } 2 18 -> 18 Point 1 at (10, 18). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Loose, overlap: false } 3 18 -> 18 Point 1 at (10, 18). The outline is no longer a rectangle, so Width and Height are gone from Properties. Sketch 1 has 8 degrees of freedom left. Point 1 can still move
+Case { field: PointV, hold: Along, overlap: false } 1 23 -> 23 Point 3 at (0, 23). Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointV, hold: Along, overlap: false } 2 23 -> 23 Point 3 at (0, 23). Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: PointV, hold: Along, overlap: false } 3 23 -> 23 Point 3 at (0, 23). Sketch 2 has 3 degrees of freedom left. Point 3 can still move
+Case { field: Corners, hold: Free, overlap: false } 1 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Free, overlap: false } 2 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Free, overlap: false } 3 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Origin, overlap: false } 1 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin. The edit requires other points to move.
+Case { field: Corners, hold: Origin, overlap: false } 2 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin. The edit requires other points to move.
+Case { field: Corners, hold: Origin, overlap: false } 3 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin. The edit requires other points to move.
+Case { field: Corners, hold: Held, overlap: false } 1 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The edit requires other points to move.
+Case { field: Corners, hold: Held, overlap: false } 2 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The edit requires other points to move.
+Case { field: Corners, hold: Held, overlap: false } 3 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The edit requires other points to move.
+Case { field: Corners, hold: Converted, overlap: false } 1 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 3, Point 2 on the part. The edit requires other points to move.
+Case { field: Corners, hold: Converted, overlap: false } 2 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 3, Point 2 on the part. The edit requires other points to move.
+Case { field: Corners, hold: Converted, overlap: false } 3 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 3, Point 2 on the part. The edit requires other points to move.
+Case { field: Corners, hold: On, overlap: false } 1 8,15; 40,15; 40,35; 0,35 -> 0,15; 40,15; 40,35; 0,35 Corners stay at 0,15; 40,15; 40,35; 0,35. Related constraints: Point on: Point 3, Line 1 on the part. The edit requires other points to move.
+Case { field: Corners, hold: On, overlap: false } 2 8,15; 40,15; 40,35; 0,35 -> 0,15; 40,15; 40,35; 0,35 Corners stay at 0,15; 40,15; 40,35; 0,35. Related constraints: Point on: Point 3, Line 1 on the part. The edit requires other points to move.
+Case { field: Corners, hold: On, overlap: false } 3 8,15; 40,15; 40,35; 0,35 -> 0,15; 40,15; 40,35; 0,35 Corners stay at 0,15; 40,15; 40,35; 0,35. Related constraints: Point on: Point 3, Line 1 on the part. The edit requires other points to move.
+Case { field: Corners, hold: Horizontal, overlap: false } 1 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Horizontal, overlap: false } 2 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Horizontal, overlap: false } 3 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Vertical, overlap: false } 1 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Vertical, overlap: false } 2 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Vertical, overlap: false } 3 18,10; 50,10; 50,30; 10,30 -> 18,10; 50,10; 50,30; 10,30 Updated outline
+Case { field: Corners, hold: Own, overlap: false } 1 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The edit requires other points to move.
+Case { field: Corners, hold: Own, overlap: false } 2 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The edit requires other points to move.
+Case { field: Corners, hold: Own, overlap: false } 3 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The edit requires other points to move.
+Case { field: Corners, hold: Opposite, overlap: false } 1 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The edit requires other points to move.
+Case { field: Corners, hold: Opposite, overlap: false } 2 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The edit requires other points to move.
+Case { field: Corners, hold: Opposite, overlap: false } 3 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The edit requires other points to move.
+Case { field: Corners, hold: Equal, overlap: false } 1 18,10; 50,10; 50,50; 10,50 -> 10,10; 50,10; 50,50; 10,50 Corners stay at 10,10; 50,10; 50,50; 10,50. Related constraints: Equal: Line 1, Line 2. The edit requires other points to move.
+Case { field: Corners, hold: Equal, overlap: false } 2 18,10; 50,10; 50,50; 10,50 -> 10,10; 50,10; 50,50; 10,50 Corners stay at 10,10; 50,10; 50,50; 10,50. Related constraints: Equal: Line 1, Line 2. The edit requires other points to move.
+Case { field: Corners, hold: Equal, overlap: false } 3 18,10; 50,10; 50,50; 10,50 -> 10,10; 50,10; 50,50; 10,50 Corners stay at 10,10; 50,10; 50,50; 10,50. Related constraints: Equal: Line 1, Line 2. The edit requires other points to move.
+Case { field: Corners, hold: Mirror, overlap: false } 1 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 2 about Line 5. The edit requires other points to move.
+Case { field: Corners, hold: Mirror, overlap: false } 2 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 2 about Line 5. The edit requires other points to move.
+Case { field: Corners, hold: Mirror, overlap: false } 3 18,10; 50,10; 50,30; 10,30 -> 10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 2 about Line 5. The edit requires other points to move.
+Case { field: Corners, hold: Full, overlap: false } 1 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The edit requires other points to move.
+Case { field: Corners, hold: Full, overlap: false } 2 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The edit requires other points to move.
+Case { field: Corners, hold: Full, overlap: false } 3 8,0; 40,0; 40,20; 0,20 -> 0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The edit requires other points to move.
+Case { field: Corners, hold: Along, overlap: false } 1 28,0; 60,0; 60,20; 20,20 -> 20,0; 60,0; 60,20; 20,20 Corners stay at 20,0; 60,0; 60,20; 20,20. Related constraints: Point on: Point 3, Line 1 on the part. The edit requires other points to move.
+Case { field: Corners, hold: Along, overlap: false } 2 28,0; 60,0; 60,20; 20,20 -> 20,0; 60,0; 60,20; 20,20 Corners stay at 20,0; 60,0; 60,20; 20,20. Related constraints: Point on: Point 3, Line 1 on the part. The edit requires other points to move.
+Case { field: Corners, hold: Along, overlap: false } 3 28,0; 60,0; 60,20; 20,20 -> 20,0; 60,0; 60,20; 20,20 Corners stay at 20,0; 60,0; 60,20; 20,20. Related constraints: Point on: Point 3, Line 1 on the part. The edit requires other points to move.
+Case { field: CircleU, hold: Free, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleU, hold: Free, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleU, hold: Free, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleU, hold: Origin, overlap: false } 1 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: CircleU, hold: Origin, overlap: false } 2 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: CircleU, hold: Origin, overlap: false } 3 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: CircleU, hold: Held, overlap: false } 1 20 -> 10 Centre u stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleU, hold: Held, overlap: false } 2 20 -> 10 Centre u stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleU, hold: Held, overlap: false } 3 20 -> 10 Centre u stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleU, hold: Converted, overlap: false } 1 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: CircleU, hold: Converted, overlap: false } 2 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: CircleU, hold: Converted, overlap: false } 3 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: CircleU, hold: On, overlap: false } 1 10 -> 0 Centre u stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: CircleU, hold: On, overlap: false } 2 10 -> 0 Centre u stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: CircleU, hold: On, overlap: false } 3 10 -> 0 Centre u stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: CircleU, hold: Own, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleU, hold: Own, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleU, hold: Own, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleU, hold: Equal, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleU, hold: Equal, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleU, hold: Equal, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleU, hold: Mirror, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleU, hold: Mirror, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleU, hold: Mirror, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleU, hold: Full, overlap: false } 1 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.
+Case { field: CircleU, hold: Full, overlap: false } 2 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.
+Case { field: CircleU, hold: Full, overlap: false } 3 10 -> 0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.
+Case { field: CircleU, hold: Along, overlap: false } 1 30 -> 30 Updated outline
+Case { field: CircleU, hold: Along, overlap: false } 2 30 -> 30 Updated outline
+Case { field: CircleU, hold: Along, overlap: false } 3 30 -> 30 Updated outline
+Case { field: CircleU, hold: Rim, overlap: false } 1 20 -> 10 Centre u stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleU, hold: Rim, overlap: false } 2 20 -> 10 Centre u stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleU, hold: Rim, overlap: false } 3 20 -> 10 Centre u stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleV, hold: Free, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleV, hold: Free, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleV, hold: Free, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleV, hold: Origin, overlap: false } 1 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: CircleV, hold: Origin, overlap: false } 2 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: CircleV, hold: Origin, overlap: false } 3 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.
+Case { field: CircleV, hold: Held, overlap: false } 1 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleV, hold: Held, overlap: false } 2 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleV, hold: Held, overlap: false } 3 20 -> 10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleV, hold: Converted, overlap: false } 1 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: CircleV, hold: Converted, overlap: false } 2 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: CircleV, hold: Converted, overlap: false } 3 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.
+Case { field: CircleV, hold: On, overlap: false } 1 10 -> 0 Centre v stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: CircleV, hold: On, overlap: false } 2 10 -> 0 Centre v stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: CircleV, hold: On, overlap: false } 3 10 -> 0 Centre v stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.
+Case { field: CircleV, hold: Own, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleV, hold: Own, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleV, hold: Own, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleV, hold: Equal, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleV, hold: Equal, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleV, hold: Equal, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleV, hold: Mirror, overlap: false } 1 20 -> 20 Updated outline
+Case { field: CircleV, hold: Mirror, overlap: false } 2 20 -> 20 Updated outline
+Case { field: CircleV, hold: Mirror, overlap: false } 3 20 -> 20 Updated outline
+Case { field: CircleV, hold: Full, overlap: false } 1 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.
+Case { field: CircleV, hold: Full, overlap: false } 2 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.
+Case { field: CircleV, hold: Full, overlap: false } 3 10 -> 0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.
+Case { field: CircleV, hold: Along, overlap: false } 1 25 -> 25 Updated outline
+Case { field: CircleV, hold: Along, overlap: false } 2 25 -> 25 Updated outline
+Case { field: CircleV, hold: Along, overlap: false } 3 25 -> 25 Updated outline
+Case { field: CircleV, hold: Rim, overlap: false } 1 20 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleV, hold: Rim, overlap: false } 2 20 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: CircleV, hold: Rim, overlap: false } 3 20 -> 10 Centre v stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.
+Case { field: Diameter, hold: Free, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: Free, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: Free, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: Origin, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: Origin, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: Origin, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: Held, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: Held, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: Held, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: Converted, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: Converted, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: Converted, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: On, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: On, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: On, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: Own, overlap: false } 1 30 -> 30 Diameter 1 = 30 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+Case { field: Diameter, hold: Own, overlap: false } 2 30 -> 30 Diameter 1 = 30 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+Case { field: Diameter, hold: Own, overlap: false } 3 30 -> 30 Diameter 1 = 30 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move
+Case { field: Diameter, hold: Equal, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: Equal, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: Equal, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: Mirror, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: Mirror, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: Mirror, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: Full, overlap: false } 1 30 -> 30 Diameter 1 = 30 mm. Sketch 1 is fully constrained
+Case { field: Diameter, hold: Full, overlap: false } 2 30 -> 30 Diameter 1 = 30 mm. Sketch 1 is fully constrained
+Case { field: Diameter, hold: Full, overlap: false } 3 30 -> 30 Diameter 1 = 30 mm. Sketch 1 is fully constrained
+Case { field: Diameter, hold: Along, overlap: false } 1 30 -> 30 Updated outline
+Case { field: Diameter, hold: Along, overlap: false } 2 30 -> 30 Updated outline
+Case { field: Diameter, hold: Along, overlap: false } 3 30 -> 30 Updated outline
+Case { field: Diameter, hold: Rim, overlap: false } 1 30 -> 30 Diameter 30 mm. The centre moved to (15, 10) mm. Held by Point on: Point 2, Circle 1 (Point 2 fixed).
+Case { field: Diameter, hold: Rim, overlap: false } 2 30 -> 30 Diameter 30 mm. The centre moved to (15, 10) mm. Held by Point on: Point 2, Circle 1 (Point 2 fixed).
+Case { field: Diameter, hold: Rim, overlap: false } 3 30 -> 30 Diameter 30 mm. The centre moved to (15, 10) mm. Held by Point on: Point 2, Circle 1 (Point 2 fixed).
+Case { field: Diameter, hold: Radius, overlap: false } 1 30 -> 20 Diameter stays 20 mm. Related constraints: Radius 1 = 10 mm. The edit requires other points to move.
+Case { field: Diameter, hold: Radius, overlap: false } 2 30 -> 20 Diameter stays 20 mm. Related constraints: Radius 1 = 10 mm. The edit requires other points to move.
+Case { field: Diameter, hold: Radius, overlap: false } 3 30 -> 20 Diameter stays 20 mm. Related constraints: Radius 1 = 10 mm. The edit requires other points to move.
+Case { field: RowX, hold: Free, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Free, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Free, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Origin, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Origin, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Origin, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Held, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Held, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Held, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Converted, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Converted, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Converted, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: On, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: On, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: On, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Horizontal, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Horizontal, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Horizontal, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Vertical, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Vertical, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Vertical, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Own, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Own, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Own, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Opposite, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Opposite, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Opposite, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Equal, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Equal, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Equal, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Mirror, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Mirror, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Mirror, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Full, overlap: false } 1 85 -> 85 Updated the sketch row.
+Case { field: RowX, hold: Full, overlap: false } 2 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowX, hold: Full, overlap: false } 3 85 -> 85 The sketch pattern already has these settings.
+Case { field: RowY, hold: Free, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Free, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Free, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Origin, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Origin, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Origin, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Held, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Held, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Held, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Converted, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Converted, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Converted, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: On, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: On, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: On, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Horizontal, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Horizontal, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Horizontal, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Vertical, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Vertical, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Vertical, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Own, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Own, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Own, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Opposite, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Opposite, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Opposite, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Equal, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Equal, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Equal, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Mirror, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Mirror, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Mirror, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Full, overlap: false } 1 75 -> 75 Updated the sketch row.
+Case { field: RowY, hold: Full, overlap: false } 2 75 -> 75 The sketch pattern already has these settings.
+Case { field: RowY, hold: Full, overlap: false } 3 75 -> 75 The sketch pattern already has these settings.
+[bar-longest] 291 chars, 2 lines at 1320: Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.
+Case { field: SlotWidth, hold: Full, overlap: false } 1 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.
+Case { field: SlotWidth, hold: Full, overlap: false } 2 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.
+Case { field: SlotWidth, hold: Full, overlap: false } 3 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8 -> 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.
+Case { field: SlotLength, hold: Full, overlap: false } 1 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+Case { field: SlotLength, hold: Full, overlap: false } 2 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+Case { field: SlotLength, hold: Full, overlap: false } 3 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 -> 0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline
+Case { field: SlotShift, hold: Full, overlap: false } 1 10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6 -> 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.
+Case { field: SlotShift, hold: Full, overlap: false } 2 10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6 -> 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.
+Case { field: SlotShift, hold: Full, overlap: false } 3 10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6 -> 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The edit requires other points to move.
+test fields::tests::size::typed_values_by_hold ... ok
+
+failures:
+
+failures:
+    fields::tests::size::tools::dimension_backed_tool_edits
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 1362 filtered out; finished in 11.11s
+
+error: test failed, to rerun pass `-p solid --bin solid`

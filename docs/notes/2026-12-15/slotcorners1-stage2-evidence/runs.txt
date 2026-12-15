@@ -1,0 +1,24 @@
+baseline 1797327037 1797327040 3s status 0 cargo build --release --offline -p solid -p solid-remote-client
+red1 1797327197 1797327210 13s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools:: --nocapture
+red2 1797327215 1797327233 18s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools:: --nocapture
+held 1797327257 1797327281 24s status 101 cargo test --release --offline -p solid -- fields::tests::size:: --nocapture
+rounded 1797327299 1797327300 1s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools:: --nocapture
+rounded2 1797327310 1797327329 19s status 0 cargo test --release --offline -p solid -- fields::tests::size::tools:: --nocapture
+preliminary 1797327398 1797327426 28s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+build 1797327442 1797327442 0s status 0 cargo build --release --offline -p solid -p solid-remote-client
+windows 1797327442 1797327466 24s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/windows.py fixed
+drag 1797327466 1797327469 3s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/drag.py fixed
+converted 1797327469 1797327473 4s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/convert.py converted
+guards 1797327476 1797327598 122s status 0 cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+modules 1797327599 1797327858 259s status 0 cargo test --release --offline -p solid -- fields:: dimensions:: sketch_tools:: features:: dimension_edit:: sketch_ui:: sketch_copies::
+sketch-model 1797327858 1797328038 180s status 0 cargo test --release --offline -p solid-model --test outlines --test sketch --test sketch_review --test sketch_tools --test sketch_anchors --test face_sketch --test sketch_file_roundtrip --test sketch_holes --test sketch_miss --test sketch_more --test sketch_motion_advice --test take_sketch_edit
+sketch-unit 1797328038 1797328044 6s status 0 cargo test --release --offline -p solid-model --lib -- document::sketch
+edges 1797328077 1797328081 4s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/slotcorners1/stage2/edges.py
+cut 1797328088 1797328110 22s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+grid1 1797328113 1797328131 18s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+grid2 1797328131 1797328141 10s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+grid3 1797328141 1797328151 10s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+model 1797328151 1797333835 5684s status 0 cargo test --release --offline -p solid-model --no-fail-fast
+app 1797333835 1797344229 10394s status 0 cargo test --release --offline -p solid --no-fail-fast
+volumes 1797344229 1797344370 141s status 0 tools/gate/volumes.sh
+demos 1797344370 1797345335 965s status 0 tools/gate/demos.sh

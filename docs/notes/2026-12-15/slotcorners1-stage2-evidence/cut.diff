@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch/fields.rs b/crates/model/src/document/sketch/fields.rs
+index ed29b8f4..13355c42 100644
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -36,8 +36,6 @@ impl Document {
+             placed.check_input_coordinates(old.as_ref())?;
+             seed = placed;
+             (&seed, Some(SketchEdit::Size(curve, points)))
+-        } else if ordered && matches!(outline, Outline::Path { .. }) {
+-            (outline, Some(SketchEdit::Corners(id)))
+         } else {
+             let circle = s.outlines.iter().find(|(key, _)| *key == id).and_then(|(_, edges)| {
+                 let [curve] = edges[..] else { return None };
