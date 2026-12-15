@@ -235,9 +235,10 @@ fn viewport(app: &mut App, cx: &mut Cx, action: ViewportAction) {
     app.handle_actions(cx, &actions);
 }
 
+/// A click of the view at a new place, as the view gives it (N-348): hovered, then clicked with
+/// the view's own count of taps for a press the platform counts as a first one.
 fn click(app: &mut App, cx: &mut Cx, at: P2) {
-    viewport(app, cx, ViewportAction::SketchHover { point: at, snap: Snap::Free, reach: REACH });
-    viewport(app, cx, ViewportAction::SketchClick { point: at, raw: at, reach: REACH, snap: Snap::Free, additive: false, double: false });
+    entries::view_click(app, cx, at, 1);
 }
 
 fn size(app: &mut App, cx: &mut Cx, text: &str) {
@@ -1012,3 +1013,5 @@ fn a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward() {
     app.s.gate = None;
 }
 
+/// N-348: the table that enters where the window's inputs enter.
+mod entries;
