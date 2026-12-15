@@ -1,0 +1,11 @@
+--- app/src/edit_gate.rs
++++ app/src/edit_gate.rs
+@@ -95,7 +95,7 @@
+                 | SketchCommand::ApplyPattern(_) | SketchCommand::Part(_) => true,
+             },
+             Input::Click(tool) => tool != SketchTool::Pick,
+-            Input::Pick => e.gathering_picks() || e.choosing_reference,
++            Input::Pick => false,
+             Input::Drag | Input::TypedSize | Input::Picks | Input::Delete => true,
+             Input::Field(field) => match field {
+                 Field::Outline(..) | Field::Point(..) | Field::Dimension(_) | Field::AxisMeasure(_) | Field::RoundMeasure(_) => true,

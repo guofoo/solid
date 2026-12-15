@@ -234,7 +234,7 @@ impl LoopSeed {
         Ok(())
     }
 
-    fn matches(&self, sketch: &Sketch, id: OutlineId, curves: &[CurveId]) -> bool {
+    fn matches(&self, sketch: &Sketch, id: OutlineId, curves: &[CurveId], ordered: bool) -> bool {
         // A rectangle whose user removed relations can become a four-line path.
         // Use the shape the typed editor actually shows when keeping its vertex ids.
         let same_tool = self.rectangle == sketch.rectangles.contains(&id)
@@ -245,7 +245,9 @@ impl LoopSeed {
             sketch.curve(id)?.ends().and_then(|(a, _)| sketch.point(a).ok())
         }).collect();
         same_tool
-            && !self.vertices.iter().enumerate().any(|(i, xy)| old.get(i) != Some(xy) && old.contains(xy))
+            // In a field, slot order is explicit. Moving one whole width can put
+            // the new left corners exactly on the old right corners (N-352).
+            && (ordered || !self.vertices.iter().enumerate().any(|(i, xy)| old.get(i) != Some(xy) && old.contains(xy)))
             && curves.len() == self.edges.len()
             && curves.iter().zip(&self.edges).all(|(&id, edge)| {
                 matches!(
@@ -364,11 +366,23 @@ impl Sketch {
         }
         Ok(())
     }
-    pub(super) fn set_outline(&mut self, id: OutlineId, o: &Outline, ids: &mut SketchIds) -> Result<(), String> {
-        let seed = LoopSeed::from_outline(o, false, false)?;
+    pub(super) fn set_outline(&mut self, id: OutlineId, o: &Outline, ids: &mut SketchIds, ordered: bool) -> Result<(), String> {
+        let mut seed = LoopSeed::from_outline(o, false, false)?;
         let index = self.outlines.iter().position(|(k, _)| *k == id).ok_or("Missing outline.")?;
         let curves = self.outlines[index].1.clone();
-        if seed.matches(self, id, &curves) {
+        if seed.matches(self, id, &curves, ordered) {
+            // A rectangle can have crossed an axis in an earlier drag. Preserve
+            // which corner each point occupies, even then.
+            if ordered && seed.rectangle {
+                let Some(Outline::Rect { center, .. }) = self.typed_outline(id) else {
+                    return Err("The rectangle has changed.".into());
+                };
+                let bounds = o.bounds();
+                for (xy, &edge) in seed.vertices.iter_mut().zip(&curves) {
+                    let p = self.point(self.curve(edge).unwrap().ends().unwrap().0)?;
+                    *xy = [0, 1].map(|i| bounds[usize::from(p[i] > center[i])][i]);
+                }
+            }
             if let (Some(p), Outline::Rect { center, .. }) = (self.rectangle_center_point(&curves), o) {
                 self.seed_point(p, *center);
             }

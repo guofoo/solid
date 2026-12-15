@@ -1,0 +1,17 @@
+edit_gate 37 [1003, 928, 0]
+[('taps', '4', '0'), ('picks', '4', '0'), ('fields', '22', '0'), ('retried picks', '11', '0'), ('drafts', '28', '0'), ('figures', '15', '0'), ('table', '258', '0')]
+picks 37 [1003, 920, 13]
+[('picks', '4', '4'), ('retried picks', '11', '11')]
+panic detail 28 28
+named: Horizontal Undo, Horizontal Redo, Fix Undo, Fix Redo, Constrain(Horizontal), Constrain(Vertical), Constrain(Coincident), Constrain(Parallel), Constrain(Perpendicular), Constrain(Equal), Constrain(Midpoint), Constrain(Fix), Constrain(Tangent), Copy(Mirror), Fillet
+sweep: Rel(Parallel) Click(Pick), Rel(Coincident) Click(Pick), Copy(Row) Click(Pick), Rel(Perpendicular) Click(Pick), Rel(Fix) Click(Pick), Copy(Ring) Click(Pick), Rel(Vertical) Click(Pick), Rel(Equal) Click(Pick), Copy(Mirror) Click(Pick), Rel(Horizontal) Click(Pick), Rel(Tangent) Click(Pick), Rel(Midpoint) Click(Pick), Copy(Offset) Click(Pick)
+fields 37 [1003, 928, 25]
+[('fields', '22', '22')]
+panic detail 47 47
+named: Return, numpad Enter, Return on the large sketch, Horizontal, Vertical, Coincident, Parallel, Perpendicular, Tangent, Equal, Fix, Dimension, Sketch Fillet, Midpoint, Sketch Ring, Sketch Row, Offset, Sketch Mirror, Convert, Replace Reference, Release Reference, Delete
+sweep: Property Relation(Horizontal), Property Relation(Vertical), Property Relation(Parallel), Property Relation(Perpendicular), Property Relation(Tangent), Property Relation(Equal), Property Relation(Coincident), Property Relation(Fix), Property Relation(Dimension), Property Relation(Midpoint), Property Fillet, Property Copy(Mirror), Property Copy(Row), Property Copy(Ring), Property Copy(Offset), Property ApplyPattern(Mirror), Property ApplyPattern(Row), Property ApplyPattern(Ring), Property ApplyPattern(Offset), Property Part(Convert), Property Part(Replace), Property Part(Release), Property Delete, Property Field(Dimension), Property Click(Pick)
+taps 37 [1003, 928, 1]
+[('taps', '4', '4')]
+panic detail 5 5
+named: Undo closing click, Undo 19 in Size, Redo closing click, Redo 19 in Size
+sweep: MoreLine Click(Line)

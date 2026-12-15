@@ -1,0 +1,12 @@
+route	how (a line 10 long wanted at 12)	clicks	keys	works today	measured in
+Dimension tool, then clicks (tool already in hand: one click fewer)	Dimension, click line, click empty space, 1 2, Return	3	3	yes: the Value field holds the focus with 10 selected	table.py length-tool-free-digits_return; explore7 (all 11 tool-route kinds alike)
+Dimension tool, one-click kinds (circle, arc)	Dimension, click the curve, 1 2, Return	2	3	yes	table.py circle/arc-tool-*-digits_return
+Dimension tool, two-pick kinds (2 points, point-line, parallel, angle, origin, line-circle)	Dimension, click, click, 1 2, Return	3	3	yes	table.py *-tool-*-digits_return
+Dimension tool, axis kinds (point-centreline, point-axis)	Dimension, click, click, click to place, 1 2, Return	4	3	yes	table.py point_centreline/point_axis-tool-*
+Picks first, then Dimension	click line, Dimension, double-click in Value (selects all), 1 2, Return	2 + 1 double click	3	only by finding the Value field: focus stays on the canvas, digits are dropped, Return says "A line outline needs at least three corners"	explore7 picks_value; table.py *-picks-*
+Picks first, Value by a single click	click line, Dimension, click Value, Cmd-A, 1 2, Return	3	4	yes (a single click puts the cursor at the end: typed 12 gives 1012)	explore7 row
+Double click on the label (after any placement)	double-click label, 1 2, Return	1 double click	3	yes: Value focused, all selected	explore7 dblclick
+The panel's row	click "Length 1 = 10 mm", double-click Value, 1 2, Return	1 + 1 double click	3	yes	explore7 row
+The bar's Size field (the tester's)	click Size, 1 2, Return	1 (+placement)	3	never: "Click the first point before entering a size", file keeps 10	explore7 size; table.py *-size_field_12_return
+Sketch Fillet's radius	pick corner, Sketch Fillet, double-click Value, 3, Return	2 + 1 double click	2	only through Value: digits typed after are dropped, Return says "A line outline needs at least three corners"	explore8 typed2
+Typed circle (Size field while drawing)	Circle, click centre, click Size, 2 0, Return	3	3	yes; leaves "1 diameter dimension", nothing selected, no ask	explore8 typed2

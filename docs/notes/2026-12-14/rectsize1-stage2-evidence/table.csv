@@ -1,0 +1,553 @@
+field,hold,overlap,return,typed,panel and receipt,outcome
+CircleU,Along,false,1,30,30 Updated outline,reached
+CircleU,Along,false,2,30,30 Updated outline,reached
+CircleU,Along,false,3,30,30 Updated outline,reached
+CircleU,Converted,false,1,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+CircleU,Converted,false,2,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+CircleU,Converted,false,3,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+CircleU,Equal,false,1,20,20 Updated outline,reached
+CircleU,Equal,false,2,20,20 Updated outline,reached
+CircleU,Equal,false,3,20,20 Updated outline,reached
+CircleU,Free,false,1,20,20 Updated outline,reached
+CircleU,Free,false,2,20,20 Updated outline,reached
+CircleU,Free,false,3,20,20 Updated outline,reached
+CircleU,Full,false,1,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.",refused
+CircleU,Full,false,2,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.",refused
+CircleU,Full,false,3,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.",refused
+CircleU,Held,false,1,20,"10 Centre u stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleU,Held,false,2,20,"10 Centre u stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleU,Held,false,3,20,"10 Centre u stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleU,Mirror,false,1,20,20 Updated outline,reached
+CircleU,Mirror,false,2,20,20 Updated outline,reached
+CircleU,Mirror,false,3,20,20 Updated outline,reached
+CircleU,On,false,1,10,"0 Centre u stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+CircleU,On,false,2,10,"0 Centre u stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+CircleU,On,false,3,10,"0 Centre u stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+CircleU,Origin,false,1,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+CircleU,Origin,false,2,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+CircleU,Origin,false,3,10,"0 Centre u stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+CircleU,Own,false,1,20,20 Updated outline,reached
+CircleU,Own,false,2,20,20 Updated outline,reached
+CircleU,Own,false,3,20,20 Updated outline,reached
+CircleU,Rim,false,1,20,"10 Centre u stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleU,Rim,false,2,20,"10 Centre u stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleU,Rim,false,3,20,"10 Centre u stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleV,Along,false,1,25,25 Updated outline,reached
+CircleV,Along,false,2,25,25 Updated outline,reached
+CircleV,Along,false,3,25,25 Updated outline,reached
+CircleV,Converted,false,1,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+CircleV,Converted,false,2,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+CircleV,Converted,false,3,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+CircleV,Equal,false,1,20,20 Updated outline,reached
+CircleV,Equal,false,2,20,20 Updated outline,reached
+CircleV,Equal,false,3,20,20 Updated outline,reached
+CircleV,Free,false,1,20,20 Updated outline,reached
+CircleV,Free,false,2,20,20 Updated outline,reached
+CircleV,Free,false,3,20,20 Updated outline,reached
+CircleV,Full,false,1,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.",refused
+CircleV,Full,false,2,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.",refused
+CircleV,Full,false,3,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin, Diameter 1 = 20 mm. The sketch cannot take that shape.",refused
+CircleV,Held,false,1,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleV,Held,false,2,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleV,Held,false,3,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Point 2 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleV,Mirror,false,1,20,20 Updated outline,reached
+CircleV,Mirror,false,2,20,20 Updated outline,reached
+CircleV,Mirror,false,3,20,20 Updated outline,reached
+CircleV,On,false,1,10,"0 Centre v stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+CircleV,On,false,2,10,"0 Centre v stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+CircleV,On,false,3,10,"0 Centre v stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+CircleV,Origin,false,1,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+CircleV,Origin,false,2,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+CircleV,Origin,false,3,10,"0 Centre v stays 0 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+CircleV,Own,false,1,20,20 Updated outline,reached
+CircleV,Own,false,2,20,20 Updated outline,reached
+CircleV,Own,false,3,20,20 Updated outline,reached
+CircleV,Rim,false,1,20,"10 Centre v stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleV,Rim,false,2,20,"10 Centre v stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.",refused
+CircleV,Rim,false,3,20,"10 Centre v stays 10 mm. Related constraints: Point on: Point 2, Circle 1 (Point 2 fixed). The sketch cannot take that shape.",refused
+Corners,Along,false,1,"28,0; 60,0; 60,20; 20,20","20,0; 60,0; 60,20; 20,20 Corners stay at 20,0; 60,0; 60,20; 20,20. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+Corners,Along,false,2,"28,0; 60,0; 60,20; 20,20","20,0; 60,0; 60,20; 20,20 Corners stay at 20,0; 60,0; 60,20; 20,20. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+Corners,Along,false,3,"28,0; 60,0; 60,20; 20,20","20,0; 60,0; 60,20; 20,20 Corners stay at 20,0; 60,0; 60,20; 20,20. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+Corners,Converted,false,1,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+Corners,Converted,false,2,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+Corners,Converted,false,3,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+Corners,Equal,false,1,"18,10; 50,10; 50,50; 10,50","10,10; 50,10; 50,50; 10,50 Corners stay at 10,10; 50,10; 50,50; 10,50. Related constraints: Equal: Line 1, Line 2. The sketch cannot take that shape.",refused
+Corners,Equal,false,2,"18,10; 50,10; 50,50; 10,50","10,10; 50,10; 50,50; 10,50 Corners stay at 10,10; 50,10; 50,50; 10,50. Related constraints: Equal: Line 1, Line 2. The sketch cannot take that shape.",refused
+Corners,Equal,false,3,"18,10; 50,10; 50,50; 10,50","10,10; 50,10; 50,50; 10,50 Corners stay at 10,10; 50,10; 50,50; 10,50. Related constraints: Equal: Line 1, Line 2. The sketch cannot take that shape.",refused
+Corners,Free,false,1,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Free,false,2,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Free,false,3,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Full,false,1,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+Corners,Full,false,2,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+Corners,Full,false,3,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+Corners,Held,false,1,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+Corners,Held,false,2,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+Corners,Held,false,3,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+Corners,Horizontal,false,1,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Horizontal,false,2,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Horizontal,false,3,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Mirror,false,1,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.",refused
+Corners,Mirror,false,2,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.",refused
+Corners,Mirror,false,3,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.",refused
+Corners,On,false,1,"8,15; 40,15; 40,35; 0,35","0,15; 40,15; 40,35; 0,35 Corners stay at 0,15; 40,15; 40,35; 0,35. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+Corners,On,false,2,"8,15; 40,15; 40,35; 0,35","0,15; 40,15; 40,35; 0,35 Corners stay at 0,15; 40,15; 40,35; 0,35. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+Corners,On,false,3,"8,15; 40,15; 40,35; 0,35","0,15; 40,15; 40,35; 0,35 Corners stay at 0,15; 40,15; 40,35; 0,35. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+Corners,Opposite,false,1,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The sketch cannot take that shape.",refused
+Corners,Opposite,false,2,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The sketch cannot take that shape.",refused
+Corners,Opposite,false,3,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The sketch cannot take that shape.",refused
+Corners,Origin,false,1,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+Corners,Origin,false,2,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+Corners,Origin,false,3,"8,0; 40,0; 40,20; 0,20","0,0; 40,0; 40,20; 0,20 Corners stay at 0,0; 40,0; 40,20; 0,20. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+Corners,Own,false,1,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The sketch cannot take that shape.",refused
+Corners,Own,false,2,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The sketch cannot take that shape.",refused
+Corners,Own,false,3,"18,10; 50,10; 50,30; 10,30","10,10; 50,10; 50,30; 10,30 Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Length 1 = 40 mm. The sketch cannot take that shape.",refused
+Corners,Vertical,false,1,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Vertical,false,2,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Corners,Vertical,false,3,"18,10; 50,10; 50,30; 10,30","18,10; 50,10; 50,30; 10,30 Updated outline",reached
+Diameter,Along,false,1,30,30 Updated outline,reached
+Diameter,Along,false,2,30,30 Updated outline,reached
+Diameter,Along,false,3,30,30 Updated outline,reached
+Diameter,Converted,false,1,30,30 Updated outline,reached
+Diameter,Converted,false,2,30,30 Updated outline,reached
+Diameter,Converted,false,3,30,30 Updated outline,reached
+Diameter,Equal,false,1,30,30 Updated outline,reached
+Diameter,Equal,false,2,30,30 Updated outline,reached
+Diameter,Equal,false,3,30,30 Updated outline,reached
+Diameter,Free,false,1,30,30 Updated outline,reached
+Diameter,Free,false,2,30,30 Updated outline,reached
+Diameter,Free,false,3,30,30 Updated outline,reached
+Diameter,Full,false,1,30,30 Diameter 1 = 30 mm. Sketch 1 is fully constrained,reached
+Diameter,Full,false,2,30,30 Diameter 1 = 30 mm. Sketch 1 is fully constrained,reached
+Diameter,Full,false,3,30,30 Diameter 1 = 30 mm. Sketch 1 is fully constrained,reached
+Diameter,Held,false,1,30,30 Updated outline,reached
+Diameter,Held,false,2,30,30 Updated outline,reached
+Diameter,Held,false,3,30,30 Updated outline,reached
+Diameter,Mirror,false,1,30,30 Updated outline,reached
+Diameter,Mirror,false,2,30,30 Updated outline,reached
+Diameter,Mirror,false,3,30,30 Updated outline,reached
+Diameter,On,false,1,30,30 Updated outline,reached
+Diameter,On,false,2,30,30 Updated outline,reached
+Diameter,On,false,3,30,30 Updated outline,reached
+Diameter,Origin,false,1,30,30 Updated outline,reached
+Diameter,Origin,false,2,30,30 Updated outline,reached
+Diameter,Origin,false,3,30,30 Updated outline,reached
+Diameter,Own,false,1,30,30 Diameter 1 = 30 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move,reached
+Diameter,Own,false,2,30,30 Diameter 1 = 30 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move,reached
+Diameter,Own,false,3,30,30 Diameter 1 = 30 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move,reached
+Diameter,Radius,false,1,30,20 Diameter stays 20 mm. Related constraints: Radius 1 = 10 mm. The edit requires other points to move.,refused
+Diameter,Radius,false,2,30,20 Diameter stays 20 mm. Related constraints: Radius 1 = 10 mm. The edit requires other points to move.,refused
+Diameter,Radius,false,3,30,20 Diameter stays 20 mm. Related constraints: Radius 1 = 10 mm. The edit requires other points to move.,refused
+Diameter,Rim,false,1,30,"30 Diameter 30 mm. The centre moved to (15, 10) mm. Held by Point on: Point 2, Circle 1 (Point 2 fixed).",moved
+Diameter,Rim,false,2,30,"30 Diameter 30 mm. The centre moved to (15, 10) mm. Held by Point on: Point 2, Circle 1 (Point 2 fixed).",moved
+Diameter,Rim,false,3,30,"30 Diameter 30 mm. The centre moved to (15, 10) mm. Held by Point on: Point 2, Circle 1 (Point 2 fixed).",moved
+Height,Along,false,1,40,40 Updated outline,reached
+Height,Along,false,2,40,40 Updated outline,reached
+Height,Along,false,3,40,40 Updated outline,reached
+Height,Centre,false,1,40,40 Updated outline,reached
+Height,Centre,false,2,40,40 Updated outline,reached
+Height,Centre,false,3,40,40 Updated outline,reached
+Height,Converted,false,1,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 3, Point 2 on the part.",moved
+Height,Converted,false,2,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 3, Point 2 on the part.",moved
+Height,Converted,false,3,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 3, Point 2 on the part.",moved
+Height,Equal,false,1,60,60 Updated outline,reached
+Height,Equal,false,2,60,60 Updated outline,reached
+Height,Equal,false,3,60,60 Updated outline,reached
+Height,Free,false,1,40,40 Updated outline,reached
+Height,Free,false,2,40,40 Updated outline,reached
+Height,Free,false,3,40,40 Updated outline,reached
+Height,Full,false,1,40,40 Length 2 = 40 mm. Sketch 1 is fully constrained,reached
+Height,Full,false,2,40,40 Length 2 = 40 mm. Sketch 1 is fully constrained,reached
+Height,Full,false,3,40,40 Length 2 = 40 mm. Sketch 1 is fully constrained,reached
+Height,Held,false,1,40,"40 Height 40 mm. The centre moved to (30, 30) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).",moved
+Height,Held,false,2,40,"40 Height 40 mm. The centre moved to (30, 30) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).",moved
+Height,Held,false,3,40,"40 Height 40 mm. The centre moved to (30, 30) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).",moved
+Height,Horizontal,false,1,40,40 Updated outline,reached
+Height,Horizontal,false,2,40,40 Updated outline,reached
+Height,Horizontal,false,3,40,40 Updated outline,reached
+Height,Loose,false,1,40,40 Updated outline,reached
+Height,Loose,false,2,40,40 Updated outline,reached
+Height,Loose,false,3,40,40 Updated outline,reached
+Height,LooseOrigin,false,1,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.",moved
+Height,LooseOrigin,false,2,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.",moved
+Height,LooseOrigin,false,3,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.",moved
+Height,Mirror,false,1,40,40 Updated outline,reached
+Height,Mirror,false,2,40,40 Updated outline,reached
+Height,Mirror,false,3,40,40 Updated outline,reached
+Height,On,false,1,40,"40 Height 40 mm. The centre moved to (40, 20) mm. Held by Point on: Point 3, Line 1 on the part.",moved
+Height,On,false,2,40,"40 Height 40 mm. The centre moved to (40, 20) mm. Held by Point on: Point 3, Line 1 on the part.",moved
+Height,On,false,3,40,"40 Height 40 mm. The centre moved to (40, 20) mm. Held by Point on: Point 3, Line 1 on the part.",moved
+Height,Opposite,false,1,40,40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Height,Opposite,false,2,40,40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Height,Opposite,false,3,40,40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Height,Origin,false,1,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.",moved
+Height,Origin,false,2,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.",moved
+Height,Origin,false,3,40,"40 Height 40 mm. The centre moved to (20, 20) mm. Held by Coincident: Point 1, Origin.",moved
+Height,Own,false,1,40,40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Height,Own,false,2,40,40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Height,Own,false,3,40,40 Length 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Height,Span,false,1,40,20 Height stays 20 mm. Related constraints: Distance 1 = 20 mm. The edit requires other points to move.,refused
+Height,Span,false,2,40,20 Height stays 20 mm. Related constraints: Distance 1 = 20 mm. The edit requires other points to move.,refused
+Height,Span,false,3,40,20 Height stays 20 mm. Related constraints: Distance 1 = 20 mm. The edit requires other points to move.,refused
+Height,Vertical,false,1,40,40 Updated outline,reached
+Height,Vertical,false,2,40,40 Updated outline,reached
+Height,Vertical,false,3,40,40 Updated outline,reached
+PointU,Along,false,1,28,"28 Point 3 at (28, 0). Sketch 2 has 3 degrees of freedom left. Point 3 can still move",reached
+PointU,Along,false,2,28,"28 Point 3 at (28, 0). Sketch 2 has 3 degrees of freedom left. Point 3 can still move",reached
+PointU,Along,false,3,28,"28 Point 3 at (28, 0). Sketch 2 has 3 degrees of freedom left. Point 3 can still move",reached
+PointU,Converted,false,1,8,"0 Point 3 U stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move",refused
+PointU,Converted,false,2,8,"0 Point 3 U stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move",refused
+PointU,Converted,false,3,8,"0 Point 3 U stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move",refused
+PointU,Equal,false,1,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Equal,false,2,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Equal,false,3,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Free,false,1,18,"18 Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move",reached
+PointU,Free,false,2,18,"18 Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move",reached
+PointU,Free,false,3,18,"18 Point 1 at (18, 10). Sketch 1 has 4 degrees of freedom left. Point 1 can still move",reached
+PointU,Full,false,1,8,"0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained",refused
+PointU,Full,false,2,8,"0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained",refused
+PointU,Full,false,3,8,"0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained",refused
+PointU,Held,false,1,18,"10 Point 1 U stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointU,Held,false,2,18,"10 Point 1 U stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointU,Held,false,3,18,"10 Point 1 U stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointU,Horizontal,false,1,18,10 Point 1 U stays 10 mm. Related constraints: Horizontal: Line 1. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointU,Horizontal,false,2,18,10 Point 1 U stays 10 mm. Related constraints: Horizontal: Line 1. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointU,Horizontal,false,3,18,10 Point 1 U stays 10 mm. Related constraints: Horizontal: Line 1. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointU,Loose,false,1,18,10 Point 1 U stays 10 mm. That move would skew the rectangle. Sketch 1 has 8 degrees of freedom left. Point 1 can still move,refused
+PointU,Loose,false,2,18,10 Point 1 U stays 10 mm. That move would skew the rectangle. Sketch 1 has 8 degrees of freedom left. Point 1 can still move,refused
+PointU,Loose,false,3,18,10 Point 1 U stays 10 mm. That move would skew the rectangle. Sketch 1 has 8 degrees of freedom left. Point 1 can still move,refused
+PointU,Mirror,false,1,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Mirror,false,2,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Mirror,false,3,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,On,false,1,8,"0 Point 3 U stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move",refused
+PointU,On,false,2,8,"0 Point 3 U stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move",refused
+PointU,On,false,3,8,"0 Point 3 U stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move",refused
+PointU,Opposite,false,1,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Opposite,false,2,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Opposite,false,3,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Origin,false,1,8,"0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointU,Origin,false,2,8,"0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointU,Origin,false,3,8,"0 Point 1 U stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointU,Own,false,1,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Own,false,2,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Own,false,3,18,"18 Point 1 at (18, 10). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointU,Vertical,false,1,18,10 Point 1 U stays 10 mm. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointU,Vertical,false,2,18,10 Point 1 U stays 10 mm. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointU,Vertical,false,3,18,10 Point 1 U stays 10 mm. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointV,Along,false,1,23,"23 Point 3 at (0, 23). Sketch 2 has 3 degrees of freedom left. Point 3 can still move",reached
+PointV,Along,false,2,23,"23 Point 3 at (0, 23). Sketch 2 has 3 degrees of freedom left. Point 3 can still move",reached
+PointV,Along,false,3,23,"23 Point 3 at (0, 23). Sketch 2 has 3 degrees of freedom left. Point 3 can still move",reached
+PointV,Converted,false,1,8,"0 Point 3 V stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move",refused
+PointV,Converted,false,2,8,"0 Point 3 V stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move",refused
+PointV,Converted,false,3,8,"0 Point 3 V stays 0 mm. Related constraints: Coincident: Point 3, Point 2 on the part. Point 3 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 4 can still move",refused
+PointV,Equal,false,1,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Equal,false,2,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Equal,false,3,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Free,false,1,18,"18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move",reached
+PointV,Free,false,2,18,"18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move",reached
+PointV,Free,false,3,18,"18 Point 1 at (10, 18). Sketch 1 has 4 degrees of freedom left. Point 1 can still move",reached
+PointV,Full,false,1,8,"0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained",refused
+PointV,Full,false,2,8,"0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained",refused
+PointV,Full,false,3,8,"0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm. Point 1 is fully constrained. Sketch 1 is fully constrained",refused
+PointV,Held,false,1,18,"10 Point 1 V stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointV,Held,false,2,18,"10 Point 1 V stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointV,Held,false,3,18,"10 Point 1 V stays 10 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointV,Horizontal,false,1,18,"18 Point 1 at (10, 18). Sketch 1 has 7 degrees of freedom left. Point 1 can still move",reached
+PointV,Horizontal,false,2,18,"18 Point 1 at (10, 18). Sketch 1 has 7 degrees of freedom left. Point 1 can still move",reached
+PointV,Horizontal,false,3,18,"18 Point 1 at (10, 18). Sketch 1 has 7 degrees of freedom left. Point 1 can still move",reached
+PointV,Loose,false,1,18,10 Point 1 V stays 10 mm. That move would skew the rectangle. Sketch 1 has 8 degrees of freedom left. Point 1 can still move,refused
+PointV,Loose,false,2,18,10 Point 1 V stays 10 mm. That move would skew the rectangle. Sketch 1 has 8 degrees of freedom left. Point 1 can still move,refused
+PointV,Loose,false,3,18,10 Point 1 V stays 10 mm. That move would skew the rectangle. Sketch 1 has 8 degrees of freedom left. Point 1 can still move,refused
+PointV,Mirror,false,1,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Mirror,false,2,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Mirror,false,3,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,On,false,1,8,"0 Point 3 V stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move",refused
+PointV,On,false,2,8,"0 Point 3 V stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move",refused
+PointV,On,false,3,8,"0 Point 3 V stays 0 mm. Related constraints: Point on: Point 3, Line 1 on the part. The constraints prevent that move. Sketch 2 has 3 degrees of freedom left. Point 3 can still move",refused
+PointV,Opposite,false,1,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Opposite,false,2,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Opposite,false,3,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Origin,false,1,8,"0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointV,Origin,false,2,8,"0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointV,Origin,false,3,8,"0 Point 1 V stays 0 mm. Related constraints: Coincident: Point 1, Origin. Point 1 is fully constrained. Sketch 1 has 2 degrees of freedom left. Point 2 can still move",refused
+PointV,Own,false,1,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Own,false,2,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Own,false,3,18,"18 Point 1 at (10, 18). Sketch 1 has 3 degrees of freedom left. Point 1 can still move",reached
+PointV,Vertical,false,1,18,10 Point 1 V stays 10 mm. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointV,Vertical,false,2,18,10 Point 1 V stays 10 mm. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+PointV,Vertical,false,3,18,10 Point 1 V stays 10 mm. That move would skew the rectangle. Sketch 1 has 7 degrees of freedom left. Point 1 can still move,refused
+RectU,Along,false,1,50,50 Updated outline,reached
+RectU,Along,false,2,50,50 Updated outline,reached
+RectU,Along,false,3,50,50 Updated outline,reached
+RectU,Centre,false,1,10,"0 Centre u stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Centre,false,2,10,"0 Centre u stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Centre,false,3,10,"0 Centre u stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Converted,false,1,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectU,Converted,false,2,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectU,Converted,false,3,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectU,Converted,true,1,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectU,Converted,true,2,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectU,Converted,true,3,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectU,Drawn,true,1,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Drawn,true,2,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Drawn,true,3,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Equal,false,1,40,40 Updated outline,reached
+RectU,Equal,false,2,40,40 Updated outline,reached
+RectU,Equal,false,3,40,40 Updated outline,reached
+RectU,Free,false,1,40,40 Updated outline,reached
+RectU,Free,false,2,40,40 Updated outline,reached
+RectU,Free,false,3,40,40 Updated outline,reached
+RectU,Full,false,1,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Full,false,2,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Full,false,3,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Full,true,1,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Full,true,2,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Full,true,3,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectU,Held,false,1,40,"30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectU,Held,false,2,40,"30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectU,Held,false,3,40,"30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectU,Held,true,1,70,"30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectU,Held,true,2,70,"30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectU,Held,true,3,70,"30 Centre u stays 30 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectU,Horizontal,false,1,40,40 Updated outline,reached
+RectU,Horizontal,false,2,40,40 Updated outline,reached
+RectU,Horizontal,false,3,40,40 Updated outline,reached
+RectU,Loose,false,1,40,40 Updated outline,reached
+RectU,Loose,false,2,40,40 Updated outline,reached
+RectU,Loose,false,3,40,40 Updated outline,reached
+RectU,LooseOrigin,false,1,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,LooseOrigin,false,2,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,LooseOrigin,false,3,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Mirror,false,1,40,30 Centre u stays 30 mm. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.,refused
+RectU,Mirror,false,2,40,30 Centre u stays 30 mm. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.,refused
+RectU,Mirror,false,3,40,30 Centre u stays 30 mm. Related constraints: Symmetric: Points 1 and 2 about Line 5. The sketch cannot take that shape.,refused
+RectU,On,false,1,30,"20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectU,On,false,2,30,"20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectU,On,false,3,30,"20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectU,On,true,1,60,"20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectU,On,true,2,60,"20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectU,On,true,3,60,"20 Centre u stays 20 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectU,Opposite,false,1,40,40 Updated outline,reached
+RectU,Opposite,false,2,40,40 Updated outline,reached
+RectU,Opposite,false,3,40,40 Updated outline,reached
+RectU,Origin,false,1,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Origin,false,2,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Origin,false,3,30,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Origin,true,1,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Origin,true,2,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Origin,true,3,60,"20 Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectU,Own,false,1,40,40 Updated outline,reached
+RectU,Own,false,2,40,40 Updated outline,reached
+RectU,Own,false,3,40,40 Updated outline,reached
+RectU,Own,true,1,70,70 Updated outline,reached
+RectU,Own,true,2,70,70 Updated outline,reached
+RectU,Own,true,3,70,70 Updated outline,reached
+RectU,Span,false,1,40,40 Updated outline,reached
+RectU,Span,false,2,40,40 Updated outline,reached
+RectU,Span,false,3,40,40 Updated outline,reached
+RectU,Vertical,false,1,40,40 Updated outline,reached
+RectU,Vertical,false,2,40,40 Updated outline,reached
+RectU,Vertical,false,3,40,40 Updated outline,reached
+RectV,Along,false,1,35,35 Updated outline,reached
+RectV,Along,false,2,35,35 Updated outline,reached
+RectV,Along,false,3,35,35 Updated outline,reached
+RectV,Centre,false,1,10,"0 Centre v stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Centre,false,2,10,"0 Centre v stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Centre,false,3,10,"0 Centre v stays 0 mm. Related constraints: Midpoint: Point 1, Line 5, Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Converted,false,1,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectV,Converted,false,2,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectV,Converted,false,3,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectV,Converted,true,1,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectV,Converted,true,2,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectV,Converted,true,3,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 3, Point 2 on the part. The sketch cannot take that shape.",refused
+RectV,Drawn,true,1,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Drawn,true,2,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Drawn,true,3,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Equal,false,1,40,40 Updated outline,reached
+RectV,Equal,false,2,40,40 Updated outline,reached
+RectV,Equal,false,3,40,40 Updated outline,reached
+RectV,Free,false,1,30,30 Updated outline,reached
+RectV,Free,false,2,30,30 Updated outline,reached
+RectV,Free,false,3,30,30 Updated outline,reached
+RectV,Full,false,1,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Full,false,2,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Full,false,3,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Full,true,1,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Full,true,2,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Full,true,3,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape.",refused
+RectV,Held,false,1,30,"20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectV,Held,false,2,30,"20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectV,Held,false,3,30,"20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectV,Held,true,1,40,"20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectV,Held,true,2,40,"20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectV,Held,true,3,40,"20 Centre v stays 20 mm. Related constraints: Coincident: Point 1, Point 5 (Point 5 fixed). The sketch cannot take that shape.",refused
+RectV,Horizontal,false,1,30,30 Updated outline,reached
+RectV,Horizontal,false,2,30,30 Updated outline,reached
+RectV,Horizontal,false,3,30,30 Updated outline,reached
+RectV,Loose,false,1,30,30 Updated outline,reached
+RectV,Loose,false,2,30,30 Updated outline,reached
+RectV,Loose,false,3,30,30 Updated outline,reached
+RectV,LooseOrigin,false,1,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,LooseOrigin,false,2,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,LooseOrigin,false,3,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Mirror,false,1,30,20 Centre v stays 20 mm. Related constraints: Symmetric: Points 1 and 4 about Line 5. The sketch cannot take that shape.,refused
+RectV,Mirror,false,2,30,20 Centre v stays 20 mm. Related constraints: Symmetric: Points 1 and 4 about Line 5. The sketch cannot take that shape.,refused
+RectV,Mirror,false,3,30,20 Centre v stays 20 mm. Related constraints: Symmetric: Points 1 and 4 about Line 5. The sketch cannot take that shape.,refused
+RectV,On,false,1,20,"10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectV,On,false,2,20,"10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectV,On,false,3,20,"10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectV,On,true,1,30,"10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectV,On,true,2,30,"10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectV,On,true,3,30,"10 Centre v stays 10 mm. Related constraints: Point on: Point 3, Line 1 on the part. The sketch cannot take that shape.",refused
+RectV,Opposite,false,1,30,30 Updated outline,reached
+RectV,Opposite,false,2,30,30 Updated outline,reached
+RectV,Opposite,false,3,30,30 Updated outline,reached
+RectV,Origin,false,1,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Origin,false,2,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Origin,false,3,20,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Origin,true,1,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Origin,true,2,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Origin,true,3,30,"10 Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape.",refused
+RectV,Own,false,1,30,30 Updated outline,reached
+RectV,Own,false,2,30,30 Updated outline,reached
+RectV,Own,false,3,30,30 Updated outline,reached
+RectV,Own,true,1,40,40 Updated outline,reached
+RectV,Own,true,2,40,40 Updated outline,reached
+RectV,Own,true,3,40,40 Updated outline,reached
+RectV,Span,false,1,30,30 Updated outline,reached
+RectV,Span,false,2,30,30 Updated outline,reached
+RectV,Span,false,3,30,30 Updated outline,reached
+RectV,Vertical,false,1,30,30 Updated outline,reached
+RectV,Vertical,false,2,30,30 Updated outline,reached
+RectV,Vertical,false,3,30,30 Updated outline,reached
+RowX,Converted,false,1,85,85 Updated the sketch row.,reached
+RowX,Converted,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Converted,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Equal,false,1,85,85 Updated the sketch row.,reached
+RowX,Equal,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Equal,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Free,false,1,85,85 Updated the sketch row.,reached
+RowX,Free,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Free,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Full,false,1,85,85 Updated the sketch row.,reached
+RowX,Full,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Full,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Held,false,1,85,85 Updated the sketch row.,reached
+RowX,Held,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Held,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Horizontal,false,1,85,85 Updated the sketch row.,reached
+RowX,Horizontal,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Horizontal,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Mirror,false,1,85,85 Updated the sketch row.,reached
+RowX,Mirror,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Mirror,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,On,false,1,85,85 Updated the sketch row.,reached
+RowX,On,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,On,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Opposite,false,1,85,85 Updated the sketch row.,reached
+RowX,Opposite,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Opposite,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Origin,false,1,85,85 Updated the sketch row.,reached
+RowX,Origin,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Origin,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Own,false,1,85,85 Updated the sketch row.,reached
+RowX,Own,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Own,false,3,85,85 The sketch pattern already has these settings.,reached
+RowX,Vertical,false,1,85,85 Updated the sketch row.,reached
+RowX,Vertical,false,2,85,85 The sketch pattern already has these settings.,reached
+RowX,Vertical,false,3,85,85 The sketch pattern already has these settings.,reached
+RowY,Converted,false,1,75,75 Updated the sketch row.,reached
+RowY,Converted,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Converted,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Equal,false,1,75,75 Updated the sketch row.,reached
+RowY,Equal,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Equal,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Free,false,1,75,75 Updated the sketch row.,reached
+RowY,Free,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Free,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Full,false,1,75,75 Updated the sketch row.,reached
+RowY,Full,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Full,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Held,false,1,75,75 Updated the sketch row.,reached
+RowY,Held,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Held,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Horizontal,false,1,75,75 Updated the sketch row.,reached
+RowY,Horizontal,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Horizontal,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Mirror,false,1,75,75 Updated the sketch row.,reached
+RowY,Mirror,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Mirror,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,On,false,1,75,75 Updated the sketch row.,reached
+RowY,On,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,On,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Opposite,false,1,75,75 Updated the sketch row.,reached
+RowY,Opposite,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Opposite,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Origin,false,1,75,75 Updated the sketch row.,reached
+RowY,Origin,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Origin,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Own,false,1,75,75 Updated the sketch row.,reached
+RowY,Own,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Own,false,3,75,75 The sketch pattern already has these settings.,reached
+RowY,Vertical,false,1,75,75 Updated the sketch row.,reached
+RowY,Vertical,false,2,75,75 The sketch pattern already has these settings.,reached
+RowY,Vertical,false,3,75,75 The sketch pattern already has these settings.,reached
+SlotLength,Full,false,1,"0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6","0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline",reached
+SlotLength,Full,false,2,"0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6","0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline",reached
+SlotLength,Full,false,3,"0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6","0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6 Updated outline",reached
+SlotShift,Full,false,1,"10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6","0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.",refused
+SlotShift,Full,false,2,"10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6","0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.",refused
+SlotShift,Full,false,3,"10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6","0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.",refused
+SlotWidth,Full,false,1,"0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8","0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.",refused
+SlotWidth,Full,false,2,"0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8","0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.",refused
+SlotWidth,Full,false,3,"0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8","0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6 Corners stay at 0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6. Related constraints: Coincident: Point 6, Origin, Diameter 1 = 12 mm, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 1, Parallel: Line 1, Line 2. The sketch cannot take that shape.",refused
+Width,Along,false,1,60,60 Updated outline,reached
+Width,Along,false,2,60,60 Updated outline,reached
+Width,Along,false,3,60,60 Updated outline,reached
+Width,Centre,false,1,60,60 Updated outline,reached
+Width,Centre,false,2,60,60 Updated outline,reached
+Width,Centre,false,3,60,60 Updated outline,reached
+Width,Converted,false,1,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 3, Point 2 on the part.",moved
+Width,Converted,false,2,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 3, Point 2 on the part.",moved
+Width,Converted,false,3,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 3, Point 2 on the part.",moved
+Width,Equal,false,1,60,60 Updated outline,reached
+Width,Equal,false,2,60,60 Updated outline,reached
+Width,Equal,false,3,60,60 Updated outline,reached
+Width,Free,false,1,60,60 Updated outline,reached
+Width,Free,false,2,60,60 Updated outline,reached
+Width,Free,false,3,60,60 Updated outline,reached
+Width,Full,false,1,60,60 Length 1 = 60 mm. Sketch 1 is fully constrained,reached
+Width,Full,false,2,60,60 Length 1 = 60 mm. Sketch 1 is fully constrained,reached
+Width,Full,false,3,60,60 Length 1 = 60 mm. Sketch 1 is fully constrained,reached
+Width,Held,false,1,60,"60 Width 60 mm. The centre moved to (40, 20) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).",moved
+Width,Held,false,2,60,"60 Width 60 mm. The centre moved to (40, 20) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).",moved
+Width,Held,false,3,60,"60 Width 60 mm. The centre moved to (40, 20) mm. Held by Coincident: Point 1, Point 5 (Point 5 fixed).",moved
+Width,Horizontal,false,1,60,60 Updated outline,reached
+Width,Horizontal,false,2,60,60 Updated outline,reached
+Width,Horizontal,false,3,60,60 Updated outline,reached
+Width,Loose,false,1,60,60 Updated outline,reached
+Width,Loose,false,2,60,60 Updated outline,reached
+Width,Loose,false,3,60,60 Updated outline,reached
+Width,LooseOrigin,false,1,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.",moved
+Width,LooseOrigin,false,2,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.",moved
+Width,LooseOrigin,false,3,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.",moved
+Width,Mirror,false,1,60,60 Updated outline,reached
+Width,Mirror,false,2,60,60 Updated outline,reached
+Width,Mirror,false,3,60,60 Updated outline,reached
+Width,On,false,1,60,"60 Width 60 mm. The centre moved to (30, 25) mm. Held by Point on: Point 3, Line 1 on the part.",moved
+Width,On,false,2,60,"60 Width 60 mm. The centre moved to (30, 25) mm. Held by Point on: Point 3, Line 1 on the part.",moved
+Width,On,false,3,60,"60 Width 60 mm. The centre moved to (30, 25) mm. Held by Point on: Point 3, Line 1 on the part.",moved
+Width,Opposite,false,1,60,60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Width,Opposite,false,2,60,60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Width,Opposite,false,3,60,60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Width,Origin,false,1,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.",moved
+Width,Origin,false,2,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.",moved
+Width,Origin,false,3,60,"60 Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin.",moved
+Width,Own,false,1,60,60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Width,Own,false,2,60,60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Width,Own,false,3,60,60 Length 1 = 60 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move,reached
+Width,Span,false,1,60,40 Width stays 40 mm. Related constraints: Distance 1 = 40 mm. The edit requires other points to move.,refused
+Width,Span,false,2,60,40 Width stays 40 mm. Related constraints: Distance 1 = 40 mm. The edit requires other points to move.,refused
+Width,Span,false,3,60,40 Width stays 40 mm. Related constraints: Distance 1 = 40 mm. The edit requires other points to move.,refused
+Width,Vertical,false,1,60,60 Updated outline,reached
+Width,Vertical,false,2,60,60 Updated outline,reached
+Width,Vertical,false,3,60,60 Updated outline,reached

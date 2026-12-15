@@ -1,0 +1,11 @@
+--- crates/viewport/src/view/drag.rs
++++ crates/viewport/src/view/drag.rs
+@@ -490,7 +490,7 @@
+ 
+     /// The last press was refused: it is not a tap, and the next press is a first one.
+     pub fn forget(&mut self) {
+-        self.counted = 0;
++        // Leave the rejected press in the count.
+     }
+ }
+ 
