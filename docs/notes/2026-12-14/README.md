@@ -519,3 +519,89 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - `chainsay1-port-trial-message.md`: the short run on the merged tree, in work.
 - **Running (five):** `rectsize1` stage 2, `barfit4` stage 2 (Codex); `editwait1` round 3,
   `loftnames1` round 4, `chainsay1`'s short run (Opus).
+
+## State at 21:09 by the clock: `chainsay1` merged (N-356); `dimvalue1` measured first
+
+- `chainsay1-port-trial-handback-opus.md`: the short run on the merged tree, all green;
+  the lug by hand on the new platform's build (7 edges, 141.115 mm, 17344.726 mm3).
+  `main` has the piece as `5fe4eb17`.
+- `dimvalue1-stage1-brief.md`: what Dimension does at each placement and at the next
+  keys, SolidWorks' Modify box, a proposal as laws; no source changed. A fresh Opus
+  engineer in `.worktrees/new/reviewP`, branch `dimvalue1`.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2 (Codex); `editwait1` round 3,
+  `loftnames1` round 4, `dimvalue1` stage 1 (Opus).
+
+## State at 21:15 by the clock: `loftnames1` round 4 in, its fourth read started on the new `main`
+
+- `loftnames1-round4-handback-opus.md`: a grid's copy by its row and column for every
+  feature (head `7937a914`); a table of 555 cells, 285 failing with the ordinal back;
+  engine 463, model 902, the app's crate 1,355, 39 volumes, 34 demos, on the old
+  platform.
+- The trial on `main` after the port: `trial/loftnames1-port` `7cae589f` in
+  `.worktrees/new/trialA` (automatic; the facade's change is the branch's own).
+- `review-be-loftnames1-fourth-read-message.md`: the same Codex reviewer; the class it
+  found, everything its third read held replayed on the new platform, the facade by its
+  package.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, review BE (Codex);
+  `editwait1` round 3, `dimvalue1` stage 1 (Opus).
+
+## State at 21:45 by the clock: `dimvalue1` measured and ruled (N-357); `toolwrap1` started
+
+- `dimvalue1-stage1-handback-opus.md`, `dimvalue1-stage1-evidence/` (the tables): the
+  tool route already asks (Value focused, 21 of 22 set by digits and Return) and says
+  nothing of it; the bar's Size field refuses in 42 of 42; digits lost in 2 of 13 runs;
+  the picks route does not ask. Eight laws ruled; the repair waits for `editwait1` and
+  `rectsize1`, which share its ground.
+- `toolwrap1-brief.md`: every toolbar button on the window at every width (by-hand
+  finding 8); a fresh Opus engineer in `.worktrees/new/trialB`.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, review BE's fourth read
+  (Codex); `editwait1` round 3, `toolwrap1` (Opus).
+
+## State at 22:24 by the clock: `editwait1` round 3 in, its third read started on the new `main`
+
+- `editwait1-round3-handback-opus.md`: picks, fields and clicks refused whole where they
+  enter (head `93df360b`); 41 named cells and a sweep of 1003; the three put-backs fail
+  on content; the app's whole crate 1,371 passed and 34 demos, on the old platform.
+- The trial on `main` after the port: `trial/editwait1-port` `7702fd1f` in
+  `.worktrees/new/trialC` (one conflict, the changelog).
+- `review-bh-editwait1-third-read-message.md`: the same Codex reviewer; its three
+  findings replayed, each mechanism taken out, a step to the side of each new door.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, reviews BE and BH (Codex);
+  `toolwrap1` (Opus).
+
+## State at 22:41 by the clock: `rectsize1` in and corrected (N-358), review BK started
+
+- `rectsize1-stage2-handback-codex.md`, `rectsize1-stage2-evidence/`: one transaction in
+  the model; 184 cells with no silent miss and no hold lost; the model's whole crate
+  889 and the app's 1,362, on the old platform.
+- `rectsize1-stage2b-message.md`, `rectsize1-stage2b-handback-codex.md`: the refusal of a
+  typed point that skews an untied rectangle taken out (N-358); five cells reach again,
+  each the pointer's file byte for byte; head `fc41bf49`.
+- The trial on `main` after the port: `trial/rectsize1-port` `3953a760` in
+  `.worktrees/new/reviewP` (automatic; changelog piece under v0.34.6).
+- `review-bk-rectsize1-brief.md`: a fresh Opus reviewer; the three laws, a refusal tried
+  against a Dimension of the same value, the model's whole crate on the new platform.
+- **Running (five):** `barfit4` stage 2, reviews BE and BH (Codex); `toolwrap1`, review
+  BK (Opus).
+
+## State at 22:47 by the clock: `loftnames1`'s fourth read not clean by one route (N-359), round 5 started
+
+- `review-be-loftnames1-fourth-read.md`, `review-be-loftnames1-fourth-read-report.md`,
+  `review-be-evidence/fourth/`: all of the third read holds on the new platform; a grid
+  that loses its second direction says "copy 202" of a Chamfer whose edge is gone.
+- `loftnames1-round5-message.md`: the same engineer, now on the trial
+  (`trial/loftnames1-port` in `.worktrees/new/trialA`, the branch that merges); a copy's
+  place from its own slot; the table grown by a pattern's edits after the pick.
+- **Running (five):** `barfit4` stage 2, review BH (Codex); `toolwrap1` (in its whole
+  run), review BK, `loftnames1` round 5 (Opus).
+
+## State at 23:52 by the clock: `editwait1`'s third read not clean by two routes (N-360), round 4 started
+
+- `review-bh-editwait1-third-read.md`, `review-bh-editwait1-third-read-report.md`,
+  `review-bh-evidence/third/`: the second read's three faults repaired; the window's Close
+  loses a typed value; two refused presses move the double click.
+- `editwait1-round4-message.md`: the design questioned after a third failed round; two
+  closures by construction (a field's one door that no caller can pass; the view's own
+  count of a double); the last round on this design, with the fallback named.
+- **Running (five):** `barfit4` stage 2 (Codex); `toolwrap1`, review BK, `loftnames1`
+  round 5, `editwait1` round 4 (Opus).

@@ -1,0 +1,595 @@
+kind	route	state	key	placement	bar after the key	focus after	Value field after	bar after Save	saved value	outcome
+length	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	10 focused	Saved <path>	length=10	value kept
+length	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Length 1 = 12 mm. [has 25 degrees of freedom left]	length=12	12 set
+length	tool	free	digits_return	placed	Length 1 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	length=12	12 set
+length	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	length=10	value kept
+length	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	10	Saved <path>	length=10	value kept
+length	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	length=10	value kept
+length	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	length=10	value kept
+length	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	length=10	value kept
+length	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	length=10	12 lost
+length	tool	last	none	placed	Dimension added. [is fully constrained]	Value	10 focused	Saved <path>	length=10	value kept
+length	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Length 1 = 12 mm. [is fully constrained]	length=12	12 set
+length	tool	last	digits_return	placed	Length 1 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	length=12	12 set
+length	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	length=10	value kept
+length	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	10	Saved <path>	length=10	value kept
+length	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	length=10	value kept
+length	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	length=10	value kept
+length	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	length=10	value kept
+length	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	length=10	12 lost
+length	tool	over	none	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+length	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+length	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+length	tool	over	return	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+length	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+length	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+length	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+length	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+length	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+length	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	length=10	value kept
+length	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	length=10	12 lost
+length	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	length=10	12 lost
+length	picks	free	return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	length=10	value kept
+length	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	length=10	value kept
+length	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	length=10	value kept
+length	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	length=10	value kept
+length	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	length=10	value kept
+length	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	length=10	12 lost
+length	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	length=10	value kept
+length	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	length=10	12 lost
+length	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	length=10	12 lost
+length	picks	last	return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	length=10	value kept
+length	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	length=10	value kept
+length	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	length=10	value kept
+length	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	length=10	value kept
+length	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	length=10	value kept
+length	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	length=10	12 lost
+length	picks	over	none	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+length	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+length	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+length	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+length	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+length	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+length	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+length	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+length	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+two_points	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused	Saved <path>	distance=20	value kept
+two_points	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Distance 1 = 12 mm. [has 25 degrees of freedom left]	distance=12	12 set
+two_points	tool	free	digits_return	placed	Distance 1 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	distance=12	12 set
+two_points	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance=20	value kept
+two_points	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	20	Saved <path>	distance=20	value kept
+two_points	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance=20	value kept
+two_points	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance=20	value kept
+two_points	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance=20	value kept
+two_points	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance=20	12 lost
+two_points	tool	last	none	placed	Dimension added. [is fully constrained]	Value	10 focused	Saved <path>	distance=10	value kept
+two_points	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Distance 1 = 12 mm. [is fully constrained]	distance=12	12 set
+two_points	tool	last	digits_return	placed	Distance 1 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	distance=12	12 set
+two_points	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	distance=10	value kept
+two_points	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	10	Saved <path>	distance=10	value kept
+two_points	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance=10	value kept
+two_points	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance=10	value kept
+two_points	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance=10	value kept
+two_points	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	distance=10	12 lost
+two_points	tool	over	none	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	return	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+two_points	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+two_points	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance=20	value kept
+two_points	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance=20	12 lost
+two_points	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance=20	12 lost
+two_points	picks	free	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance=20	value kept
+two_points	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance=20	value kept
+two_points	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	distance=20	value kept
+two_points	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance=20	value kept
+two_points	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	distance=20	value kept
+two_points	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance=20	12 lost
+two_points	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	distance=10	value kept
+two_points	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	distance=10	12 lost
+two_points	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	distance=10	12 lost
+two_points	picks	last	return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	distance=10	value kept
+two_points	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	10	Saved <path>	distance=10	value kept
+two_points	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	distance=10	value kept
+two_points	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance=10	value kept
+two_points	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	distance=10	value kept
+two_points	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	distance=10	12 lost
+two_points	picks	over	none	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+two_points	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+two_points	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+two_points	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+two_points	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+two_points	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+two_points	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+two_points	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+two_points	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_line	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+point_line	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Distance Point 13 to Line 2 = 12 mm. [has 25 degrees of freedom left]	distance_to_line=12	12 set
+point_line	tool	free	digits_return	placed	Distance Point 13 to Line 2 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	distance_to_line=12	12 set
+point_line	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	20	Saved <path>	distance_to_line=20	value kept
+point_line	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_line	tool	last	none	placed	Dimension added. [is fully constrained]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+point_line	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Distance Point 5 to Line 2 = 12 mm. [is fully constrained]	distance_to_line=12	12 set
+point_line	tool	last	digits_return	placed	Distance Point 5 to Line 2 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	distance_to_line=12	12 set
+point_line	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	20	Saved <path>	distance_to_line=20	value kept
+point_line	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_line	tool	over	none	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	return	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_line	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_line	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_line	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_line	picks	free	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_line	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_line	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_line	picks	last	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_line	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_line	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_line	picks	over	none	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_line	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_line	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_line	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_line	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+point_line	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+point_line	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+point_line	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+point_line	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+parallel	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+parallel	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Distance Point 1 to Line 2 = 12 mm. [has 25 degrees of freedom left]	distance_to_line=12	12 set
+parallel	tool	free	digits_return	placed	Distance Point 1 to Line 2 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	distance_to_line=12	12 set
+parallel	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+parallel	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	20	Saved <path>	distance_to_line=20	value kept
+parallel	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+parallel	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+parallel	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+parallel	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+parallel	tool	last	none	placed	Dimension added. [is fully constrained]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+parallel	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Distance Point 3 to Line 3 = 12 mm. [is fully constrained]	distance_to_line=12	12 set
+parallel	tool	last	digits_return	placed	Distance Point 3 to Line 3 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	distance_to_line=12	12 set
+parallel	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+parallel	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	20	Saved <path>	distance_to_line=20	value kept
+parallel	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+parallel	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+parallel	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+parallel	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+parallel	tool	over	none	refused	The driving dimension is redundant. Conflicts with Distance Point 1 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Distance Point 1 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Distance Point 1 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	return	refused	The driving dimension is redundant. Conflicts with Distance Point 1 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Distance Point 1 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+parallel	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+parallel	picks	free	none	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 26 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	free	digits	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 26 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	free	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	free	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	free	tab	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 26 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+parallel	picks	free	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	free	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+parallel	picks	free	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+parallel	picks	free	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+parallel	picks	last	none	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 3. [has 1 degree of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	last	digits	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 3. [has 1 degree of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	last	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	last	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	last	tab	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 3. [has 1 degree of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+parallel	picks	last	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	last	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+parallel	picks	last	click_next_line	refused	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+parallel	picks	last	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+parallel	picks	over	none	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+parallel	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+parallel	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+parallel	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+parallel	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+angle	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	36.869898 focused	Saved <path>	angle=36.8699	value kept
+angle	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Angle 1 = 12°. [has 25 degrees of freedom left]	angle=12	12 set
+angle	tool	free	digits_return	placed	Angle 1 = 12°. [has 25 degrees of freedom left]	canvas	12	Saved <path>	angle=12	12 set
+angle	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	36.869898	Saved <path>	angle=36.8699	value kept
+angle	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	tool	last	none	placed	Dimension added. [is fully constrained]	Value	36.869898 focused	Saved <path>	angle=36.8699	value kept
+angle	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Angle 1 = 12°. [is fully constrained]	angle=12	12 set
+angle	tool	last	digits_return	placed	Angle 1 = 12°. [is fully constrained]	canvas	12	Saved <path>	angle=12	12 set
+angle	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	36.869898	Saved <path>	angle=36.8699	value kept
+angle	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	tool	over	none	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	return	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+angle	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+angle	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	picks	free	return	placed	A line outline needs at least three corners	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	picks	last	return	placed	A line outline needs at least three corners	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	36.869898	Saved <path>	angle=36.8699	value kept
+angle	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	angle=36.8699	value kept
+angle	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	36.869898	Saved <path>	angle=36.8699	12 lost
+angle	picks	over	none	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+angle	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+angle	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+angle	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+angle	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+angle	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+angle	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+angle	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+angle	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+circle	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused	Saved <path>	diameter=20	value kept
+circle	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Diameter 1 = 12 mm. [has 25 degrees of freedom left]	diameter=12	12 set
+circle	tool	free	digits_return	placed	Diameter 1 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	diameter=12	12 set
+circle	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	diameter=20	value kept
+circle	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	20	Saved <path>	diameter=20	value kept
+circle	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	diameter=20	value kept
+circle	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	diameter=20	value kept
+circle	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	diameter=20	value kept
+circle	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	diameter=20	12 lost
+circle	tool	last	none	placed	Dimension added. [is fully constrained]	Value	20 focused	Saved <path>	diameter=20	value kept
+circle	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Diameter 1 = 12 mm. [is fully constrained]	diameter=12	12 set
+circle	tool	last	digits_return	placed	Diameter 1 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	diameter=12	12 set
+circle	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	diameter=20	value kept
+circle	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	20	Saved <path>	diameter=20	value kept
+circle	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	diameter=20	value kept
+circle	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	diameter=20	value kept
+circle	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	diameter=20	value kept
+circle	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	diameter=20	12 lost
+circle	tool	over	none	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	return	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+circle	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+circle	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	diameter=20	value kept
+circle	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	diameter=20	12 lost
+circle	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	diameter=20	12 lost
+circle	picks	free	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	diameter=20	value kept
+circle	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	diameter=20	value kept
+circle	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	diameter=20	value kept
+circle	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	diameter=20	value kept
+circle	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	diameter=20	value kept
+circle	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	diameter=20	12 lost
+circle	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	diameter=20	value kept
+circle	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	diameter=20	12 lost
+circle	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	diameter=20	12 lost
+circle	picks	last	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	diameter=20	value kept
+circle	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	diameter=20	value kept
+circle	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	diameter=20	value kept
+circle	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	diameter=20	value kept
+circle	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	diameter=20	value kept
+circle	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	diameter=20	12 lost
+circle	picks	over	none	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+circle	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+circle	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+circle	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+circle	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+circle	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+circle	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+circle	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+circle	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+arc	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	10 focused	Saved <path>	radius=10	value kept
+arc	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Radius 1 = 12 mm. [has 25 degrees of freedom left]	radius=12	12 set
+arc	tool	free	digits_return	placed	Radius 1 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	radius=12	12 set
+arc	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	radius=10	value kept
+arc	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	10	Saved <path>	radius=10	value kept
+arc	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	radius=10	value kept
+arc	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	radius=10	value kept
+arc	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	radius=10	value kept
+arc	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	radius=10	12 lost
+arc	tool	last	none	placed	Dimension added. [is fully constrained]	Value	12.5 focused	Saved <path>	radius=12.5	value kept
+arc	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Radius 1 = 12 mm. [is fully constrained]	radius=12	12 set
+arc	tool	last	digits_return	placed	Radius 1 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	radius=12	12 set
+arc	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	12.5	Saved <path>	radius=12.5	value kept
+arc	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	12.5	Saved <path>	radius=12.5	value kept
+arc	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	radius=12.5	value kept
+arc	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	radius=12.5	value kept
+arc	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	radius=12.5	value kept
+arc	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	12.5	Saved <path>	radius=12.5	12 lost
+arc	tool	over	none	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	return	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+arc	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+arc	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	radius=10	value kept
+arc	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	radius=10	12 lost
+arc	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	radius=10	12 lost
+arc	picks	free	return	placed	A line outline needs at least three corners	canvas	10	Saved <path>	radius=10	value kept
+arc	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Saved <path>	radius=10	value kept
+arc	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	radius=10	value kept
+arc	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	radius=10	value kept
+arc	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	radius=10	value kept
+arc	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	10	Saved <path>	radius=10	12 lost
+arc	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	12.5	Saved <path>	radius=12.5	value kept
+arc	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	12.5	Saved <path>	radius=12.5	12 lost
+arc	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	12.5	Saved <path>	radius=12.5	12 lost
+arc	picks	last	return	placed	A line outline needs at least three corners	canvas	12.5	Saved <path>	radius=12.5	value kept
+arc	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	12.5	Saved <path>	radius=12.5	value kept
+arc	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	radius=12.5	value kept
+arc	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	radius=12.5	value kept
+arc	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	radius=12.5	value kept
+arc	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	12.5	Saved <path>	radius=12.5	12 lost
+arc	picks	over	none	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+arc	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+arc	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+arc	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+arc	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+arc	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+arc	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+arc	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+arc	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_origin	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	53.851648 focused	Saved <path>	distance=53.8516	value kept
+point_origin	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Distance 1 = 12 mm. [has 25 degrees of freedom left]	distance=12	12 set
+point_origin	tool	free	digits_return	placed	Distance 1 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	distance=12	12 set
+point_origin	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	53.851648	Saved <path>	distance=53.8516	value kept
+point_origin	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	53.851648	Saved <path>	distance=53.8516	value kept
+point_origin	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance=53.8516	value kept
+point_origin	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance=53.8516	value kept
+point_origin	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance=53.8516	value kept
+point_origin	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	53.851648	Saved <path>	distance=53.8516	12 lost
+point_origin	tool	last	none	placed	Dimension added. [is fully constrained]	Value	44.72136 focused	Saved <path>	distance=44.7214	value kept
+point_origin	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Refused: the constraints cannot all hold. Conflicts with Fix: Point 1, Vertical: Point 3, Point 1, Distance 1 = 12 mm. [is fully constrained]	distance=44.7214	12 lost
+point_origin	tool	last	digits_return	placed	Refused: the constraints cannot all hold. Conflicts with Fix: Point 1, Vertical: Point 3, Point 1, Distance 1 = 12 mm. [is fully constrained]	canvas	44.72136	Saved <path>	distance=44.7214	12 lost
+point_origin	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	44.72136	Saved <path>	distance=44.7214	value kept
+point_origin	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	44.72136	Saved <path>	distance=44.7214	value kept
+point_origin	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance=44.7214	value kept
+point_origin	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance=44.7214	value kept
+point_origin	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance=44.7214	value kept
+point_origin	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	44.72136	Saved <path>	distance=44.7214	12 lost
+point_origin	tool	over	none	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	return	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_origin	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_origin	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	53.851648	Saved <path>	distance=53.8516	value kept
+point_origin	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	53.851648	Saved <path>	distance=53.8516	12 lost
+point_origin	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	53.851648	Saved <path>	distance=53.8516	12 lost
+point_origin	picks	free	return	placed	A line outline needs at least three corners	canvas	53.851648	Saved <path>	distance=53.8516	value kept
+point_origin	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	53.851648	Saved <path>	distance=53.8516	value kept
+point_origin	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	distance=53.8516	value kept
+point_origin	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance=53.8516	value kept
+point_origin	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	distance=53.8516	value kept
+point_origin	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	53.851648	Saved <path>	distance=53.8516	12 lost
+point_origin	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	44.72136	Saved <path>	distance=44.7214	value kept
+point_origin	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	44.72136	Saved <path>	distance=44.7214	12 lost
+point_origin	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	44.72136	Saved <path>	distance=44.7214	12 lost
+point_origin	picks	last	return	placed	A line outline needs at least three corners	canvas	44.72136	Saved <path>	distance=44.7214	value kept
+point_origin	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	44.72136	Saved <path>	distance=44.7214	value kept
+point_origin	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	distance=44.7214	value kept
+point_origin	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance=44.7214	value kept
+point_origin	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	distance=44.7214	value kept
+point_origin	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	44.72136	Saved <path>	distance=44.7214	12 lost
+point_origin	picks	over	none	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_origin	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_origin	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_origin	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_origin	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+point_origin	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+point_origin	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+point_origin	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+point_origin	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+line_circle	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	46 focused	Saved <path>	distance_to_line=46	value kept
+line_circle	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Distance Point 9 to Line 3 = 12 mm. [has 25 degrees of freedom left]	distance_to_line=12	12 set
+line_circle	tool	free	digits_return	placed	Distance Point 9 to Line 3 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	distance_to_line=12	12 set
+line_circle	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	46	Saved <path>	distance_to_line=46	value kept
+line_circle	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Horizontal: Line 1	46	Saved <path>	distance_to_line=46	value kept
+line_circle	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=46	value kept
+line_circle	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=46	value kept
+line_circle	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=46	value kept
+line_circle	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	46	Saved <path>	distance_to_line=46	12 lost
+line_circle	tool	last	none	placed	Dimension added. [is fully constrained]	Value	40 focused	Saved <path>	distance_to_line=40	value kept
+line_circle	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Distance Point 5 to Line 2 = 12 mm. [is fully constrained]	distance_to_line=12	12 set
+line_circle	tool	last	digits_return	placed	Distance Point 5 to Line 2 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	distance_to_line=12	12 set
+line_circle	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	40	Saved <path>	distance_to_line=40	value kept
+line_circle	tool	last	tab	placed	Dimension added. [is fully constrained]	button Horizontal: Line 1	40	Saved <path>	distance_to_line=40	value kept
+line_circle	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=40	value kept
+line_circle	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=40	value kept
+line_circle	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=40	value kept
+line_circle	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	40	Saved <path>	distance_to_line=40	12 lost
+line_circle	tool	over	none	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	return	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+line_circle	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+line_circle	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	46	Saved <path>	distance_to_line=46	value kept
+line_circle	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	46	Saved <path>	distance_to_line=46	12 lost
+line_circle	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	46	Saved <path>	distance_to_line=46	12 lost
+line_circle	picks	free	return	placed	A line outline needs at least three corners	canvas	46	Saved <path>	distance_to_line=46	value kept
+line_circle	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	46	Saved <path>	distance_to_line=46	value kept
+line_circle	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=46	value kept
+line_circle	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=46	value kept
+line_circle	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=46	value kept
+line_circle	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	46	Saved <path>	distance_to_line=46	12 lost
+line_circle	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	40	Saved <path>	distance_to_line=40	value kept
+line_circle	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	40	Saved <path>	distance_to_line=40	12 lost
+line_circle	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	40	Saved <path>	distance_to_line=40	12 lost
+line_circle	picks	last	return	placed	A line outline needs at least three corners	canvas	40	Saved <path>	distance_to_line=40	value kept
+line_circle	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	40	Saved <path>	distance_to_line=40	value kept
+line_circle	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=40	value kept
+line_circle	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=40	value kept
+line_circle	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=40	value kept
+line_circle	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	40	Saved <path>	distance_to_line=40	12 lost
+line_circle	picks	over	none	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+line_circle	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+line_circle	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+line_circle	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+line_circle	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+line_circle	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+line_circle	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+line_circle	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+line_circle	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_centreline	tool	free	none	placed	Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	free	digits	placed	Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	Value	12 focused	Radius Point 13 to Line 5 = 12 mm. [has 25 degrees of freedom left]	distance_to_line=12	12 set
+point_centreline	tool	free	digits_return	placed	Radius Point 13 to Line 5 = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	distance_to_line=12	12 set
+point_centreline	tool	free	return	placed	Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	free	tab	placed	Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	button Choose radius or diameter	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	tool	last	none	placed	Radius Point 5 to Line 2 = 20 mm. [is fully constrained]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	last	digits	placed	Radius Point 5 to Line 2 = 20 mm. [is fully constrained]	Value	12 focused	Radius Point 5 to Line 2 = 12 mm. [is fully constrained]	distance_to_line=12	12 set
+point_centreline	tool	last	digits_return	placed	Radius Point 5 to Line 2 = 12 mm. [is fully constrained]	canvas	12	Saved <path>	distance_to_line=12	12 set
+point_centreline	tool	last	return	placed	Radius Point 5 to Line 2 = 20 mm. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	last	tab	placed	Radius Point 5 to Line 2 = 20 mm. [is fully constrained]	button Choose radius or diameter	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	tool	over	none	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	return	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_centreline	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_centreline	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	picks	free	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	picks	last	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_centreline	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_centreline	picks	over	none	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_centreline	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_centreline	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_centreline	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_centreline	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+point_centreline	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+point_centreline	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+point_centreline	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+point_centreline	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_axis	tool	free	none	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	Value	12 focused	Distance Point 13 to Horizontal axis = 12 mm. [has 25 degrees of freedom left]	distance_to_line=12	12 set
+point_axis	tool	free	digits_return	placed	Distance Point 13 to Horizontal axis = 12 mm. [has 25 degrees of freedom left]	canvas	12	Saved <path>	distance_to_line=12	12 set
+point_axis	tool	free	return	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	button Choose radius or diameter	20	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	free	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	free	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	free	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	tool	last	none	placed	Dimension added. [is fully constrained]	Value	20 focused	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	last	digits	placed	Dimension added. [is fully constrained]	Value	12 focused	Distance Point 3 to Horizontal axis = 12 mm. [is fully constrained]	distance_to_line=12	12 set
+point_axis	tool	last	digits_return	placed	Distance Point 3 to Horizontal axis = 12 mm. [is fully constrained]	canvas	12	Saved <path>	distance_to_line=12	12 set
+point_axis	tool	last	return	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	last	tab	placed	Dimension added. [is fully constrained]	button Choose radius or diameter	20	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	last	escape	placed	Dimension cancelled	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	last	click_empty	placed	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	last	click_next_line	placed	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	tool	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	tool	over	none	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	digits	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	digits_return	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	return	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	tab	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	escape	refused	Dimension cancelled	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	click_empty	refused	Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	click_next_line	refused	Dimension: click another line, a point, a support edge or empty space for length.	canvas	none	Saved <path>	none placed	refused
+point_axis	tool	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused
+point_axis	picks	free	none	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	free	digits	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	picks	free	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	picks	free	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	free	tab	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	free	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	free	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	free	click_next_line	placed	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	free	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	picks	last	none	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	last	digits	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	picks	last	digits_return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	picks	last	return	placed	A line outline needs at least three corners	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	last	tab	placed	Dimension added. [is fully constrained]	canvas	20	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	last	escape	placed	Picks cleared	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	last	click_empty	placed	No outline selected	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	last	click_next_line	placed	Selected Line 1. Press Delete to remove it	canvas	none	Saved <path>	distance_to_line=20	value kept
+point_axis	picks	last	size_field_12_return	placed	Click the first point before entering a size	(none)	20	Saved <path>	distance_to_line=20	12 lost
+point_axis	picks	over	none	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_axis	picks	over	digits	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Saved <path>	none placed	refused
+point_axis	picks	over	digits_return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_axis	picks	over	return	refused	A line outline needs at least three corners	button Dimension	none	Saved <path>	none placed	refused
+point_axis	picks	over	tab	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	button Sketch Fillet	none	Saved <path>	none placed	refused
+point_axis	picks	over	escape	refused	Picks cleared	button Dimension	none	Saved <path>	none placed	refused
+point_axis	picks	over	click_empty	refused	No outline selected	canvas	none	Saved <path>	none placed	refused
+point_axis	picks	over	click_next_line	refused	Selected Line 4. Press Delete to remove it	canvas	none	Saved <path>	none placed	refused
+point_axis	picks	over	size_field_12_return	refused	Click the first point before entering a size	(none)	none	Saved <path>	none placed	refused

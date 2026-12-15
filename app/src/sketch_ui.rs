@@ -901,23 +901,27 @@ fn corners_text(o: &Outline) -> String {
     }).collect() })
 }
 
+pub(super) fn outline_fields(o: &Outline) -> Vec<(&'static str, String)> {
+    match o {
+        Outline::Rect { center, size } => vec![
+            ("Centre u", crate::fields::field_number(center[0])),
+            ("Centre v", crate::fields::field_number(center[1])),
+            ("Width", crate::fields::field_number(size[0])),
+            ("Height", crate::fields::field_number(size[1])),
+        ],
+        Outline::Circle { center, radius } => vec![
+            ("Centre u", crate::fields::field_number(center[0])),
+            ("Centre v", crate::fields::field_number(center[1])),
+            ("Diameter", crate::fields::field_number(*radius * 2.)),
+        ],
+        Outline::Path { .. } => vec![("Corners", corners_text(o))],
+    }
+}
+
 pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<(&'static str, String)> {
     use solid_model::Kind;
     if let Some(o) = picked {
-        return match o {
-            Outline::Rect { center, size } => vec![
-                ("Centre u", crate::fields::field_number(center[0])),
-                ("Centre v", crate::fields::field_number(center[1])),
-                ("Width", crate::fields::field_number(size[0])),
-                ("Height", crate::fields::field_number(size[1])),
-            ],
-            Outline::Circle { center, radius } => vec![
-                ("Centre u", crate::fields::field_number(center[0])),
-                ("Centre v", crate::fields::field_number(center[1])),
-                ("Diameter", crate::fields::field_number(*radius * 2.)),
-            ],
-            Outline::Path { .. } => vec![("Corners", corners_text(o))],
-        };
+        return outline_fields(o);
     }
     match &item.kind {
         Kind::Shape(shape) => shape

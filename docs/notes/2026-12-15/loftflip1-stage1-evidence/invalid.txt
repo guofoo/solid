@@ -1,0 +1,10 @@
+started 94448 invalid-xy
+invalid-xy
+#1da static_text "Two loft sections lie on the same plane." 11,872 1033x19
+#135 static_text "Selected 2 objects: Sketch 2, Sketch 3" 1203,174 227x19
+gone 94448 0
+started 94506 invalid-xz
+invalid-xz
+#1da static_text "The loft section planes must be parallel." 11,872 1033x19
+#135 static_text "Selected 2 objects: Sketch 2, Sketch 3" 1203,174 227x19
+gone 94506 0

@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch/fields.rs b/crates/model/src/document/sketch/fields.rs
+index b2e340f6..6f11a011 100644
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -30,7 +30,7 @@ impl Document {
+         let old = self.sketch_outline(sketch, id);
+         outline.check_input_coordinates(old.as_ref())?;
+         let s = self.sketch(sketch).ok_or("The selected item is not a sketch.")?;
+-        let size = old.as_ref().filter(|_| ordered).and_then(|old| s.size_field(id, old, outline));
++        let size = old.as_ref().filter(|_| false).and_then(|old| s.size_field(id, old, outline));
+         let seed;
+         let (outline, preference) = if let Some((placed, curve, points)) = size {
+             placed.check_input_coordinates(old.as_ref())?;

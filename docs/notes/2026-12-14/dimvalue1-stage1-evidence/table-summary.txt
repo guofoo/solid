@@ -1,0 +1,44 @@
+cells: 594  errors: 0
+
+placement classes (key=none):
+   ('picks', 'free', 'placed') 10
+   ('picks', 'free', 'refused') 1
+   ('picks', 'last', 'placed') 10
+   ('picks', 'last', 'refused') 1
+   ('picks', 'over', 'refused') 11
+   ('tool', 'free', 'placed') 11
+   ('tool', 'last', 'placed') 11
+   ('tool', 'over', 'refused') 11
+
+by route and key (placed cells only):
+   ('picks', 'click_empty', 'value kept') 20
+   ('picks', 'click_next_line', 'value kept') 20
+   ('picks', 'digits', '12 lost') 20
+   ('picks', 'digits_return', '12 lost') 20
+   ('picks', 'escape', 'value kept') 20
+   ('picks', 'none', 'value kept') 20
+   ('picks', 'return', 'value kept') 20
+   ('picks', 'size_field_12_return', '12 lost') 20
+   ('picks', 'tab', 'value kept') 20
+   ('tool', 'click_empty', 'value kept') 22
+   ('tool', 'click_next_line', 'value kept') 22
+   ('tool', 'digits', '12 lost') 1
+   ('tool', 'digits', '12 set') 21
+   ('tool', 'digits_return', '12 lost') 1
+   ('tool', 'digits_return', '12 set') 21
+   ('tool', 'escape', 'value kept') 22
+   ('tool', 'none', 'value kept') 22
+   ('tool', 'return', 'value kept') 22
+   ('tool', 'size_field_12_return', '12 lost') 22
+   ('tool', 'tab', 'value kept') 22
+
+by key:
+   none {'value kept': 42, 'refused': 24}
+   digits {'12 set': 21, 'refused': 24, '12 lost': 21}
+   digits_return {'12 set': 21, 'refused': 24, '12 lost': 21}
+   return {'value kept': 42, 'refused': 24}
+   tab {'value kept': 42, 'refused': 24}
+   escape {'value kept': 42, 'refused': 24}
+   click_empty {'value kept': 42, 'refused': 24}
+   click_next_line {'value kept': 42, 'refused': 24}
+   size_field_12_return {'12 lost': 42, 'refused': 24}

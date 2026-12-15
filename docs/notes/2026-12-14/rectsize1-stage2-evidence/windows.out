@@ -1,0 +1,36 @@
+width start ['20', '10', '40', '20']
+width 1 ['30', '10', '60', '20'] Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin. [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+width 2 ['30', '10', '60', '20'] Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/stage2/parts/width/working.solid [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+width 3 ['30', '10', '60', '20'] Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/stage2/parts/width/working.solid [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+width Undo Undo edit to Sketch 1. Selected Sketch 1 [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [-1.0001096679243836e-16, 20.0], [0.0, 0.0]]
+PASS width
+saved50 start ['25', '10', '50', '20']
+saved50 1 ['30', '10', '60', '20'] Width 60 mm. The centre moved to (30, 10) mm. Held by Coincident: Point 1, Origin. [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+saved50 2 ['30', '10', '60', '20'] Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/stage2/parts/saved50/working.solid [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+saved50 3 ['30', '10', '60', '20'] Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/stage2/parts/saved50/working.solid [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+saved50 Undo Undo edit to Sketch 1. Selected Sketch 1 [[0.0, 0.0], [50.0, 0.0], [50.0, 20.0], [-1.0001096679243836e-16, 20.0], [0.0, 0.0]]
+PASS saved50
+loss-RU start ['20', '10', '40', '20']
+loss-RU 1 ['20', '10', '40', '20'] Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+loss-RU 2 ['20', '10', '40', '20'] Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+loss-RU 3 ['20', '10', '40', '20'] Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+loss-RU Undo Undo edit to Sketch 1. Selected Sketch 1 []
+PASS loss-RU
+loss-RV start ['20', '10', '40', '20']
+loss-RV 1 ['20', '10', '40', '20'] Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+loss-RV 2 ['20', '10', '40', '20'] Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+loss-RV 3 ['20', '10', '40', '20'] Centre v stays 10 mm. Related constraints: Coincident: Point 1, Origin, Length 1 = 40 mm, Length 2 = 20 mm. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+loss-RV Undo Undo edit to Sketch 1. Selected Sketch 1 []
+PASS loss-RV
+rim start ['10', '10', '20']
+rim 1 ['15', '10', '30'] Diameter 30 mm. The centre moved to (15, 10) mm. Held by Point on: Point 2, Circle 1 (Point 2 fixed). [[15.0, 10.0], [0.0, 10.0]]
+rim 2 ['15', '10', '30'] Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/stage2/parts/rim/working.solid [[15.0, 10.0], [0.0, 10.0]]
+rim 3 ['15', '10', '30'] Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/stage2/parts/rim/working.solid [[15.0, 10.0], [0.0, 10.0]]
+rim Undo Undo edit to Sketch 1. Selected Sketch 1 [[10.0, 10.0], [0.0, 10.0]]
+PASS rim
+refused start ['20', '10', '40', '20']
+refused 1 ['20', '15', '40', '30'] Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 30.0], [0.0, 30.0], [0.0, 0.0]]
+refused 2 ['20', '15', '40', '30'] Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 30.0], [0.0, 30.0], [0.0, 0.0]]
+refused 3 ['20', '15', '40', '30'] Centre u stays 20 mm. Related constraints: Coincident: Point 1, Origin. The sketch cannot take that shape. [[0.0, 0.0], [40.0, 0.0], [40.0, 30.0], [0.0, 30.0], [0.0, 0.0]]
+refused Undo Undo edit to Sketch 1. Selected Sketch 1 [[0.0, 0.0], [40.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]]
+PASS refused
