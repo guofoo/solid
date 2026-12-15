@@ -369,7 +369,7 @@ with opened(plate,'row') as w:
     shift_click(w,screen(w,stock,(-60,5,5),'Top',5))
     w.expect('Dimension: click a sketch point')
     w.click(*screen(w,stock,(-30,5,0),'Top',5))
-    w.expect('Added Distance Point')
+    w.expect('Distance Point 1 to Line 2 = 30 mm. Type its value')
     w.click(*screen(w,stock,(0,5,0),'Top',5))
     w.expect('Dimension: click another point')
     w.click(*screen(w,stock,(60,5,5),'Top',5))
