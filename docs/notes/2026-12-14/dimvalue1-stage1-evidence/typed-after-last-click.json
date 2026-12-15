@@ -1,0 +1,182 @@
+[
+ {
+  "tool": "Line",
+  "how": "canvas",
+  "after_last_click": "Outline added: 1 horizontal, 1 vertical",
+  "typed_focus": "canvas",
+  "typed_bar": "Outline added: 1 horizontal, 1 vertical",
+  "after_return_bar": "A line outline needs at least three corners",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Line",
+  "how": "size",
+  "after_last_click": "Outline added: 1 horizontal, 1 vertical",
+  "typed_focus": "Size",
+  "typed_bar": "Outline added: 1 horizontal, 1 vertical",
+  "after_return_bar": "Click the first point before entering a size",
+  "size": "\"12\"",
+  "dims": []
+ },
+ {
+  "tool": "Rectangle",
+  "how": "canvas",
+  "after_last_click": "Outline added: 2 horizontal, 2 vertical",
+  "typed_focus": "canvas",
+  "typed_bar": "Outline added: 2 horizontal, 2 vertical",
+  "after_return_bar": "A line outline needs at least three corners",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Rectangle",
+  "how": "size",
+  "after_last_click": "Outline added: 2 horizontal, 2 vertical",
+  "typed_focus": "Size",
+  "typed_bar": "Outline added: 2 horizontal, 2 vertical",
+  "after_return_bar": "Click the first point before entering a size",
+  "size": "\"12\"",
+  "dims": []
+ },
+ {
+  "tool": "Centre Rectangle",
+  "how": "canvas",
+  "after_last_click": "Added Centre Rectangle",
+  "typed_focus": "canvas",
+  "typed_bar": "Added Centre Rectangle",
+  "after_return_bar": "A line outline needs at least three corners",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Centre Rectangle",
+  "how": "size",
+  "after_last_click": "Added Centre Rectangle",
+  "typed_focus": "Size",
+  "typed_bar": "Added Centre Rectangle",
+  "after_return_bar": "Click the first point before entering a size",
+  "size": "\"12\"",
+  "dims": []
+ },
+ {
+  "tool": "Circle",
+  "how": "canvas",
+  "after_last_click": "Added closed outline",
+  "typed_focus": "canvas",
+  "typed_bar": "Added closed outline",
+  "after_return_bar": "A line outline needs at least three corners",
+  "size": "",
+  "dims": []
+ },
+ {
+  "tool": "Circle",
+  "how": "size",
+  "after_last_click": "Added closed outline",
+  "typed_focus": "text_field[12] sel=2..2",
+  "typed_bar": "Added closed outline",
+  "after_return_bar": "Click the first point before entering a size",
+  "size": "",
+  "dims": []
+ },
+ {
+  "tool": "Slot",
+  "how": "canvas",
+  "after_last_click": "Slot added: 2 horizontal, 4 tangent, 1 parallel",
+  "typed_focus": "canvas",
+  "typed_bar": "Slot added: 2 horizontal, 4 tangent, 1 parallel",
+  "after_return_bar": "Slot: click the first centre",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Slot",
+  "how": "size",
+  "after_last_click": "Slot added: 2 horizontal, 4 tangent, 1 parallel",
+  "typed_focus": "Size",
+  "typed_bar": "Slot added: 2 horizontal, 4 tangent, 1 parallel",
+  "after_return_bar": "Click the first point before entering a size",
+  "size": "\"12\"",
+  "dims": []
+ },
+ {
+  "tool": "Centreline",
+  "how": "canvas",
+  "after_last_click": "Centreline added: 1 horizontal",
+  "typed_focus": "canvas",
+  "typed_bar": "Centreline added: 1 horizontal",
+  "after_return_bar": "Centreline: click the first end",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Centreline",
+  "how": "size",
+  "after_last_click": "Centreline added: 1 horizontal",
+  "typed_focus": "Size",
+  "typed_bar": "Centreline added: 1 horizontal",
+  "after_return_bar": "Click the first point before entering a size",
+  "size": "\"12\"",
+  "dims": []
+ },
+ {
+  "tool": "Path",
+  "how": "canvas",
+  "after_last_click": "Segment 0 mm, 2 corners",
+  "typed_focus": "canvas",
+  "typed_bar": "Segment 0 mm, 2 corners",
+  "after_return_bar": "Path added: 1 horizontal",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Path",
+  "how": "size",
+  "after_last_click": "Segment 0 mm, 2 corners",
+  "typed_focus": "Size",
+  "typed_bar": "Segment 0 mm, 2 corners",
+  "after_return_bar": "Size applies to Line, Rectangle, Circle and Slot",
+  "size": "\"12\"",
+  "dims": []
+ },
+ {
+  "tool": "Arc",
+  "how": "canvas",
+  "after_last_click": "Segment 11.18 mm at 153.435 degrees, 2 corners",
+  "typed_focus": "text_field[12] sel=2..2",
+  "typed_bar": "Segment 12 mm at 153.435 degrees, 2 corners",
+  "after_return_bar": "3 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length",
+  "size": "",
+  "dims": []
+ },
+ {
+  "tool": "Arc",
+  "how": "size",
+  "after_last_click": "Segment 11.18 mm at 153.435 degrees, 2 corners",
+  "typed_focus": "window x9-Arc-size.solid * - Solid",
+  "typed_bar": "Segment 11.18 mm at 153.435 degrees, 2 corners",
+  "after_return_bar": "Outline added: 1 horizontal",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Point",
+  "how": "canvas",
+  "after_last_click": "Point added",
+  "typed_focus": "canvas",
+  "typed_bar": "Point added",
+  "after_return_bar": "A line outline needs at least three corners",
+  "size": "\"\"",
+  "dims": []
+ },
+ {
+  "tool": "Point",
+  "how": "size",
+  "after_last_click": "Point added",
+  "typed_focus": "Size",
+  "typed_bar": "Point added",
+  "after_return_bar": "Click the first point before entering a size",
+  "size": "\"12\"",
+  "dims": []
+ }
+]

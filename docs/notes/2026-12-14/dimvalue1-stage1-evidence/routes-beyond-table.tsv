@@ -1,0 +1,32 @@
+probe (script: arg)	steps	bar	focus / Value	saved file
+explore7 dblclick	place Length by tool, Pick, Escape, double-click the label	Length 1 = 10 mm	Value focused, 10 selected	-
+explore7 dblclick	... 12, Return	Length 1 = 12 mm. [25 dof]	canvas	length=12
+explore7 row	click panel row "Length 1 = 10 mm"	Length 1 = 10 mm	canvas; Value shown, not focused	-
+explore7 row	click Value, type 12	Length 1 = 10 mm	Value "1012" (cursor at end)	-
+explore7 row	Cmd-A, 12, Return	Length 1 = 12 mm	canvas	length=12
+explore7 picks_value	pick Line 1, Dimension	Dimension added	canvas; Value 10 not focused	-
+explore7 picks_value	double-click in Value, 12, Return	Length 1 = 12 mm	canvas	length=12
+explore7 picks_value	8 typed after (Pick in hand, canvas)	unchanged	nothing happens	length=12
+explore7 size	place by tool (Value focused), click Size, 12, Return	Click the first point before entering a size	no focus	length=10
+explore7 undo	place, 12, Return; Undo; Undo; Redo	Undo edit to Sketch 1 (x2), Redo edit to Sketch 1	-	12 -> 10 -> none -> 10 (two steps: placement, value)
+explore7 second	place Length 1, type 12 (no Return), click Line 2, click empty	"Dimension: click another line..." (the 12 not said), then Dimension added	Value of Length 2 focused	Length 1 = 12, Length 2 = 20
+explore7 save_typed	place, type 12, Cmd-S	Length 1 = 12 mm. [..]. Saved <path>	canvas	length=12
+explore7 nowait (x13)	click to place, then "12" and Return sent with no wait	2 of 13 runs: Dimension added (12 lost silently); 11 of 13: Length 1 = 12 mm	-	10 in 2 runs, 12 in 11
+explore7 nowait2 / nowait3	click no wait + 12 with wait; click with wait + 12 Return no wait	12 set	-	length=12
+explore7 escape_value	place, 12, Escape	Dimension cancelled (tool down to Pick; 12 discarded)	canvas, no Value	length=10
+explore7 tab_value	place, 12, Tab	Length 1 = 12 mm	button "Horizontal: Line 1"	length=12
+explore7 click_typed	place, 12, click empty canvas	Nothing to dimension here. Dimension: ... (12 applied, not said)	canvas	length=12
+explore7 unreachable	place, -5, Return	Length must be finite and positive. Conflicts with Length 1 = -5 mm. (no "stays 10")	canvas, ask over	length=10
+table point_origin-tool-last-digits_return	place (x held at -40), 12, Return	Refused: the constraints cannot all hold. Conflicts with Fix: Point 1, Vertical: Point 3, Point 1, Distance 1 = 12 mm. (no "stays 44.721")	canvas	distance=44.7214
+explore8 typed2	Circle, centre, Size 20, Return	Outline added: 1 diameter dimension	canvas, nothing selected	diameter=20
+explore8 typed	Line, corner, 15 typed on canvas (to Size), Return	(line made)	-	length=15 (typed length leaves a Length)
+explore8 typed2	rectangle, pick corner, Sketch Fillet	Corner rounded at 4 mm. Change Value to resize it	canvas; Value 4 not focused	radius=4
+explore8 typed2	3 typed, Return	unchanged; then "A line outline needs at least three corners"	canvas	radius=4
+explore8 plate	Dimension, bottom part edge, empty space	Added Length 1 = 100 mm (reference)	canvas, no Value	length=100 (reference)
+explore8 plate	12 typed, Return	unchanged (dropped silently)	canvas	length=100
+explore8 plate	Pick top edge, Dimension button	Added Length 2 = 100 mm (reference)	canvas	length=100
+explore8 convert	sketch point + part edge by tool	Added Distance Point 3 to Extrude 1 edge (Line 4 / top) = 60 mm	Value focused, selected	-
+explore8 convert	12, Return	Distance ... = 12 mm	canvas	distance_to_line=12
+explore e6	two parallel part edges by tool	Added Distance Point 4 to Extrude 1 edge (Line 2 / top) = 100 mm (reference)	canvas, digits/Return dropped	distance_to_line=100 (reference)
+e3 (incidental)	Dimension: line, then a "space" click that lands on the horizontal axis	places Distance Point 1 to Horizontal axis = 10 mm with Measure as Radius, not the length	Value focused	-
+explore9	each drawing tool after its last click, 12 on canvas + Return / 12 in Size + Return	see typed-after-last-click.json	-	-

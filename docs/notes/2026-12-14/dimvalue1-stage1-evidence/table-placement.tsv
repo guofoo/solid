@@ -1,0 +1,67 @@
+kind	route	state	class	bar at placement	focus	Value field	selected (Properties)	saved file
+length	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	10 focused sel 0..2	Length 1 = 10 mm	length=10
+length	tool	last	placed	Dimension added. [is fully constrained]	Value	10 focused sel 0..2	Length 1 = 10 mm	length=10
+length	tool	over	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+length	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Length 1 = 10 mm	length=10
+length	picks	last	placed	Dimension added. [is fully constrained]	canvas	10	Length 1 = 10 mm	length=10
+length	picks	over	refused	The driving dimension is redundant. Conflicts with Length 1 = 10 mm. [has 25 degrees of freedom left]	button Dimension	none	Line 1, 10 mm	none placed
+two_points	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused sel 0..2	Distance 1 = 20 mm	distance=20
+two_points	tool	last	placed	Dimension added. [is fully constrained]	Value	10 focused sel 0..2	Distance 1 = 10 mm	distance=10
+two_points	tool	over	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+two_points	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Distance 1 = 20 mm	distance=20
+two_points	picks	last	placed	Dimension added. [is fully constrained]	canvas	10	Distance 1 = 10 mm	distance=10
+two_points	picks	over	refused	The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Point 1 at (20, 20)⏎Point 3 at (20, 40)	none placed
+point_line	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused sel 0..2	Distance Point 13 to Line 2 = 20 mm	distance_to_line=20
+point_line	tool	last	placed	Dimension added. [is fully constrained]	Value	20 focused sel 0..2	Distance Point 5 to Line 2 = 20 mm	distance_to_line=20
+point_line	tool	over	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+point_line	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Distance Point 13 to Line 2 = 20 mm	distance_to_line=20
+point_line	picks	last	placed	Dimension added. [is fully constrained]	canvas	20	Distance Point 5 to Line 2 = 20 mm	distance_to_line=20
+point_line	picks	over	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Line 2 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Point 13 at (50, 20)⏎Line 2, 20 mm	none placed
+parallel	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused sel 0..2	Distance Point 1 to Line 2 = 20 mm	distance_to_line=20
+parallel	tool	last	placed	Dimension added. [is fully constrained]	Value	20 focused sel 0..2	Distance Point 3 to Line 3 = 20 mm	distance_to_line=20
+parallel	tool	over	refused	The driving dimension is redundant. Conflicts with Distance Point 1 to Line 2 = 20 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+parallel	picks	free	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 26 degrees of freedom left]	button Dimension	none	Line 1, 10 mm⏎Line 2, 20 mm	none placed
+parallel	picks	last	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 3. [has 1 degree of freedom left]	button Dimension	none	Line 2, 10 mm⏎Line 3, 10 mm	none placed
+parallel	picks	over	refused	The driving dimension is redundant. Conflicts with Horizontal: Line 1, Horizontal: Line 2. [has 25 degrees of freedom left]	button Dimension	none	Line 1, 10 mm⏎Line 2, 20 mm	none placed
+angle	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	36.869898 focused sel 0..9	Angle 1 = 36.87°	angle=36.8699
+angle	tool	last	placed	Dimension added. [is fully constrained]	Value	36.869898 focused sel 0..9	Angle 1 = 36.87°	angle=36.8699
+angle	tool	over	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+angle	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	36.869898	Angle 1 = 36.87°	angle=36.8699
+angle	picks	last	placed	Dimension added. [is fully constrained]	canvas	36.869898	Angle 1 = 36.87°	angle=36.8699
+angle	picks	over	refused	The driving dimension is redundant. Conflicts with Angle 1 = 36.87°. [has 25 degrees of freedom left]	button Dimension	none	Line 1, 10 mm⏎Line 3, 25 mm	none placed
+circle	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused sel 0..2	Diameter 1 = 20 mm	diameter=20
+circle	tool	last	placed	Dimension added. [is fully constrained]	Value	20 focused sel 0..2	Diameter 1 = 20 mm	diameter=20
+circle	tool	over	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+circle	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Diameter 1 = 20 mm	diameter=20
+circle	picks	last	placed	Dimension added. [is fully constrained]	canvas	20	Diameter 1 = 20 mm	diameter=20
+circle	picks	over	refused	The driving dimension is redundant. Conflicts with Diameter 1 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Circle 1, diameter 20 mm	none placed
+arc	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	10 focused sel 0..2	Radius 1 = 10 mm	radius=10
+arc	tool	last	placed	Dimension added. [is fully constrained]	Value	12.5 focused sel 0..4	Radius 1 = 12.5 mm	radius=12.5
+arc	tool	over	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+arc	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	10	Radius 1 = 10 mm	radius=10
+arc	picks	last	placed	Dimension added. [is fully constrained]	canvas	12.5	Radius 1 = 12.5 mm	radius=12.5
+arc	picks	over	refused	The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. [has 25 degrees of freedom left]	button Dimension	none	Arc 1, radius 10 mm	none placed
+point_origin	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	53.851648 focused sel 0..9	Distance 1 = 53.852 mm	distance=53.8516
+point_origin	tool	last	placed	Dimension added. [is fully constrained]	Value	44.72136 focused sel 0..8	Distance 1 = 44.721 mm	distance=44.7214
+point_origin	tool	over	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+point_origin	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	53.851648	Distance 1 = 53.852 mm	distance=53.8516
+point_origin	picks	last	placed	Dimension added. [is fully constrained]	canvas	44.72136	Distance 1 = 44.721 mm	distance=44.7214
+point_origin	picks	over	refused	The driving dimension is redundant. Conflicts with Distance 1 = 53.852 mm. [has 25 degrees of freedom left]	button Dimension	none	Point 13 at (50, 20)⏎Origin	none placed
+line_circle	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	46 focused sel 0..2	Distance Point 9 to Line 3 = 46 mm	distance_to_line=46
+line_circle	tool	last	placed	Dimension added. [is fully constrained]	Value	40 focused sel 0..2	Distance Point 5 to Line 2 = 40 mm	distance_to_line=40
+line_circle	tool	over	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+line_circle	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	46	Distance Point 9 to Line 3 = 46 mm	distance_to_line=46
+line_circle	picks	last	placed	Dimension added. [is fully constrained]	canvas	40 sel 0..2	Distance Point 5 to Line 2 = 40 mm	distance_to_line=40
+line_circle	picks	over	refused	The driving dimension is redundant. Conflicts with Distance Point 9 to Line 3 = 46 mm. [has 25 degrees of freedom left]	button Dimension	none	Line 3, 25 mm⏎Circle 1, diameter 20 mm	none placed
+point_centreline	tool	free	placed	Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	Value	20 focused sel 0..2	Radius Point 13 to Line 5 = 20 mm	distance_to_line=20
+point_centreline	tool	last	placed	Radius Point 5 to Line 2 = 20 mm. [is fully constrained]	Value	20 focused sel 0..2	Radius Point 5 to Line 2 = 20 mm	distance_to_line=20
+point_centreline	tool	over	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+point_centreline	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Radius Point 13 to Line 5 = 20 mm	distance_to_line=20
+point_centreline	picks	last	placed	Dimension added. [is fully constrained]	canvas	20	Radius Point 5 to Line 2 = 20 mm	distance_to_line=20
+point_centreline	picks	over	refused	The driving dimension is redundant. Conflicts with Radius Point 13 to Line 5 = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Point 13 at (50, 20)⏎Line 5, 100 mm	none placed
+point_axis	tool	free	placed	Dimension added. [has 25 degrees of freedom left]	Value	20 focused sel 0..2	Distance Point 13 to Horizontal axis = 20 mm	distance_to_line=20
+point_axis	tool	last	placed	Dimension added. [is fully constrained]	Value	20 focused sel 0..2	Distance Point 3 to Horizontal axis = 20 mm	distance_to_line=20
+point_axis	tool	over	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	canvas	none	(nothing)	none placed
+point_axis	picks	free	placed	Dimension added. [has 25 degrees of freedom left]	canvas	20	Distance Point 13 to Horizontal axis = 20 mm	distance_to_line=20
+point_axis	picks	last	placed	Dimension added. [is fully constrained]	canvas	20	Distance Point 3 to Horizontal axis = 20 mm	distance_to_line=20
+point_axis	picks	over	refused	The driving dimension is redundant. Conflicts with Distance Point 13 to Horizontal axis = 20 mm. [has 25 degrees of freedom left]	button Dimension	none	Point 13 at (50, 20)⏎Horizontal axis	none placed

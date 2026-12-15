@@ -544,3 +544,15 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   package.
 - **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, review BE (Codex);
   `editwait1` round 3, `dimvalue1` stage 1 (Opus).
+
+## State at 21:45 by the clock: `dimvalue1` measured and ruled (N-357); `toolwrap1` started
+
+- `dimvalue1-stage1-handback-opus.md`, `dimvalue1-stage1-evidence/` (the tables): the
+  tool route already asks (Value focused, 21 of 22 set by digits and Return) and says
+  nothing of it; the bar's Size field refuses in 42 of 42; digits lost in 2 of 13 runs;
+  the picks route does not ask. Eight laws ruled; the repair waits for `editwait1` and
+  `rectsize1`, which share its ground.
+- `toolwrap1-brief.md`: every toolbar button on the window at every width (by-hand
+  finding 8); a fresh Opus engineer in `.worktrees/new/trialB`.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, review BE's fourth read
+  (Codex); `editwait1` round 3, `toolwrap1` (Opus).
