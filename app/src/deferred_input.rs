@@ -760,11 +760,14 @@ impl App {
         })
     }
 
-    pub(super) fn hold_field_exits(&mut self, cx: &Cx, actions: Option<&Actions>) -> bool {
+    /// The fields' exits held for the queue while input is held. A typed exit is asked at the
+    /// gate first (N-366): refused, it stays in its field and is not held.
+    pub(super) fn hold_field_exits(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> commands::FieldCommit {
         let Some(owner) = self.s.props_item else {
-            return false;
+            return commands::FieldCommit::Nothing;
         };
         let mut held = false;
+        let mut refused = false;
         for (key, field, shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
@@ -786,12 +789,16 @@ impl App {
             {
                 continue;
             }
+            if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+                refused = true;
+                continue;
+            }
             // Once captured, the queue owns this value. An earlier queued Save
             // must see its own revision, even if this widget still shows a later Return.
             self.end_panel_input(cx, key, &exit);
             held |= self.hold_input(After::Field(owner, key, field, exit));
         }
-        held
+        if refused { commands::FieldCommit::Refused } else if held { commands::FieldCommit::Taken } else { commands::FieldCommit::Nothing }
     }
 
     fn apply_deferred_field(
@@ -817,6 +824,11 @@ impl App {
             );
             return;
         };
+        // N-366: replayed while the gate is closed, a typed exit is refused and goes back into
+        // its field.
+        if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+            return;
+        }
         let cancel_dimension = matches!((&exit, field), (FieldExit::Escape, Field::Dimension(_)));
         if exit.focuses_view() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
@@ -855,6 +867,11 @@ impl App {
         fields_done: bool,
         tree: Option<Vec<actions::TreeInput>>,
     ) {
+        // N-366: a batch held while a field's typed text is in hand and the gate is closed is
+        // refused whole, as its entry refuses it when input is not held (`apply_action_batch`).
+        if !fields_done && self.refuse_field_entry(cx, actions) {
+            return;
+        }
         let mut owned = Vec::new();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let mut meshes = Vec::new();
@@ -886,8 +903,8 @@ impl App {
             }
         }
         // Focus-loss actions carry no text. Save the text while its widget still has it.
-        if !fields_done {
-            self.hold_field_exits(cx, Some(actions));
+        if !fields_done && self.hold_field_exits(cx, Some(actions)) == commands::FieldCommit::Refused {
+            return;
         }
         let tree = tree.unwrap_or_else(|| self.read_tree_actions(cx, actions));
         if !owned.is_empty() || !tree.is_empty() {

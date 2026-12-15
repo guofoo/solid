@@ -1,0 +1,21 @@
+outsideheld view [231, 121, 278, 658] fit [4, 37, 20, 3] line None Plane [149.00734, 117, 38.426666, 3] Ready
+outsideup view [231, 189, 278, 590] fit [4, 37, 20, 34] line None Plane [149.00734, 151, 38.426666, 34] Ready
+outsideafter view [231, 189, 265, 590] fit [4, 37, 20, 34] line None Plane [544.04333, 151, 38.426666, 34] Ready
+viewheld view [231, 121, 278, 658] fit [4, 37, 20, 3] line None Plane [149.00734, 117, 38.426666, 3] Ready
+viewup view [231, 189, 278, 590] fit [4, 37, 20, 34] line None Plane [149.00734, 151, 38.426666, 34] Ready
+viewafter view [231, 189, 265, 590] fit [4, 37, 20, 34] line None Plane [544.04333, 151, 38.426666, 34] Ready
+secondheld view [231, 121, 278, 658] fit [4, 37, 20, 3] line None Plane [149.00734, 117, 38.426666, 3] Ready
+secondrightup view [231, 189, 278, 590] fit [4, 37, 20, 34] line None Plane [149.00734, 151, 38.426666, 34] Ready
+secondup view [231, 189, 278, 590] fit [4, 37, 20, 34] line None Plane [149.00734, 151, 38.426666, 34] Ready
+secondafter view [231, 189, 265, 590] fit [4, 37, 20, 34] line None Plane [544.04333, 151, 38.426666, 34] Ready
+sameheld view [231, 121, 278, 658] fit [4, 37, 20, 3] line None Plane [149.00734, 117, 38.426666, 3] Ready
+sameup view [231, 189, 278, 590] fit [4, 37, 20, 34] line None Plane [149.00734, 151, 38.426666, 34] Added Box 1
+sameafter view [231, 189, 265, 590] fit [4, 37, 20, 34] line None Plane [544.04333, 151, 38.426666, 34] Added Box 1
+keyheld view [231, 121, 278, 658] fit [4, 37, 20, 3] line None Plane [149.00734, 117, 38.426666, 3] Undo creation of Box 1. Nothing selected
+keyesc view [231, 121, 278, 658] fit [4, 37, 20, 3] line None Plane [149.00734, 117, 38.426666, 3] Nothing selected
+keyup view [231, 189, 278, 590] fit [4, 37, 20, 34] line None Plane [149.00734, 151, 38.426666, 34] Added Box 1
+keyafter view [231, 189, 265, 590] fit [4, 37, 20, 34] line None Plane [544.04333, 151, 38.426666, 34] Added Box 1
+sketchEsc view [231, 121, 838, 658] fit [760.3207, 3, 20, 34] line [8, 43, 29.927334, 34] Plane None Pick: click an outline to edit it
+sketchEscTwice view [231, 121, 838, 658] fit [760.3207, 3, 20, 34] line [8, 43, 29.927334, 34] Plane None Pick: click an outline to edit it
+stillheld view [231, 121, 265, 658] fit [4, 37, 20, 3] line [8, 43, 29.927334, 34] Plane None Pick: click an outline to edit it
+released view [231, 257, 265, 522] fit [4, 37, 20, 34] line [8, 77, 29.927334, 34] Plane None Pick: click an outline to edit it

@@ -1,0 +1,7 @@
+ CHANGELOG.md                                    |  25 +-
+ app/src/fields/tests/size/tools.rs              |   1 +
+ app/src/fields/tests/size/tools/poses.rs        | 624 ++++++++++++++++++++++++
+ crates/model/src/document/sketch.rs             |  16 +-
+ crates/model/src/document/sketch/fields.rs      |  98 ++--
+ crates/model/src/document/sketch/fields/pose.rs | 347 +++++++++++++
+ 6 files changed, 1070 insertions(+), 41 deletions(-)

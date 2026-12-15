@@ -1,0 +1,37 @@
+red 1797347067 1797347103 36s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools::poses:: --nocapture
+redmore 1797347208 1797347232 24s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools::poses:: --nocapture
+red3 1797347275 1797347295 20s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools::poses:: --nocapture
+red4 1797347328 1797347345 17s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools::poses:: --nocapture
+build-before 1797347376 1797347383 7s status 0 cargo build --release --offline -p solid -p solid-remote-client
+bytes-before 1797347383 1797347402 19s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+side-before 1797347402 1797347479 77s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/allside.py
+first 1797347517 1797347550 33s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+preview-modules 1797347556 1797347775 219s status 0 cargo test --release --offline -p solid -- fields:: dimensions:: sketch_tools:: features:: dimension_edit:: sketch_ui:: sketch_copies::
+preview-sketch-model 1797347775 1797347989 214s status 0 cargo test --release --offline -p solid-model --test outlines --test sketch --test sketch_review --test sketch_tools --test sketch_anchors --test face_sketch --test sketch_file_roundtrip --test sketch_holes --test sketch_miss --test sketch_more --test sketch_motion_advice --test take_sketch_edit
+preview-sketch-unit 1797347989 1797347998 9s status 0 cargo test --release --offline -p solid-model --lib -- document::sketch
+red5 1797348004 1797348050 46s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools::poses:: --show-output
+red6 1797348075 1797348100 25s status 101 cargo test --release --offline -p solid -- fields::tests::size::tools::poses:: --show-output
+bytes-before-all 1797348110 1797348145 35s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --show-output
+refined 1797348146 1797348191 45s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --show-output
+build-trial 1797348237 1797348242 5s status 0 cargo build --release --offline -p solid -p solid-remote-client
+bytes-trial 1797348242 1797348274 32s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --show-output
+side-trial 1797348276 1797348361 85s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/allside.py
+twins 1797348361 1797348375 14s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/twins.py
+diameter-red 1797348382 1797348413 31s status 0 cargo test --release --offline -p solid -- fields::tests::size::tools::poses::a_straight_offset --show-output
+bytes-before-diameter 1797348426 1797348442 16s status 0 cargo test --release --offline -p solid -- fields::tests::size::tools::poses::a_straight_offset --show-output
+bytes-trial-diameter 1797348442 1797348465 23s status 0 cargo test --release --offline -p solid -- fields::tests::size::tools::poses::a_straight_offset --show-output
+rebuild 1797348466 1797348466 0s status 0 cargo build --release --offline -p solid -p solid-remote-client
+twins2 1797348466 1797348489 23s status 0 python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/slot-round2/twins.py
+cut-side 1797348494 1797348518 24s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --show-output
+cut-former 1797348518 1797348542 24s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --show-output
+cut-recipe 1797348542 1797348565 23s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --show-output
+cut-hold 1797348565 1797348589 24s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --show-output
+build 1797348593 1797348598 5s status 0 cargo build --release --offline -p solid -p solid-remote-client
+grid 1797348598 1797348621 23s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields
+guards 1797348621 1797348713 92s status 0 cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+sketch-model 1797348713 1797348903 190s status 0 cargo test --release --offline -p solid-model --test outlines --test sketch --test sketch_review --test sketch_tools --test sketch_anchors --test face_sketch --test sketch_file_roundtrip --test sketch_holes --test sketch_miss --test sketch_more --test sketch_motion_advice --test take_sketch_edit
+sketch-unit 1797348903 1797348907 4s status 0 cargo test --release --offline -p solid-model --lib -- document::sketch
+model 1797348907 1797354521 5614s status 0 cargo test --release --offline -p solid-model --no-fail-fast
+app 1797354521 1797366682 12161s status 0 cargo test --release --offline -p solid --no-fail-fast
+volumes 1797366682 1797366812 130s status 0 tools/gate/volumes.sh
+demos 1797366812 1797367684 872s status 0 tools/gate/demos.sh

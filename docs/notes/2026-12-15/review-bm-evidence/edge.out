@@ -1,0 +1,43 @@
+sketch 200 [0, 0, 200, 820] [('sketch_mirror', [8, 789, 82.96267, 31], 'focusable'), ('sketch_revolve_cut', [92.96267, 789, 73.602, 31], 'focusable')]
+{"app":"solid","pid":45307,"w":[{"i":0,"t":"doc.solid * - Solid [remote]","title":"doc.solid * - Solid","visible":true,"sz":[200,820],"px":[400,1640],"dpi":2,"pass_dpi":2,"pos":[327,172],"key":false}],"activity":{"user_active":false,"user_seq":0,"idl
+sketch 201 [0, 0, 201, 820] [('sketch_mirror', [8, 789, 82.96267, 31], 'focusable'), ('sketch_revolve_cut', [92.96267, 789, 73.602, 31], 'focusable')]
+sketch 205 [0, 0, 205, 820] []
+sketch 210 [0, 0, 210, 820] []
+sketch 215 [0, 0, 215, 820] []
+sketch 219 [0, 0, 219, 820] []
+sketch 220 [0, 0, 220, 820] []
+sketch 239 [0, 0, 239, 820] []
+sketch 240 [0, 0, 240, 820] []
+{"app":"solid","pid":45307,"w":[{"i":0,"t":"doc.solid * - Solid [remote]","title":"doc.solid * - Solid","visible":true,"sz":[240,820],"px":[480,1640],"dpi":2,"pass_dpi":2,"pos":[327,172],"key":false}],"activity":{"user_active":false,"user_seq":0,"idl
+Revolve Cut Sketch 1 has no closed outline. Close the outline before making the feature.
+toggle Section on
+combined 71 [('section_toggle', [97.766, 205, 46.990658, 34]), ('section_plane', [108.533325, 702, 55, 22]), ('section_offset', [111.33333, 730, 90, 22]), ('section_flip', [49.386665, 758, 50.45333, 28]), ('section_on_face', [105.84, 755, 52.018005, 34])]
+faceSketch 240 [0, 0, 240, 820] []
+{"app":"solid","pid":45715,"w":[{"i":0,"t":"doc.solid * - Solid [remote]","title":"doc.solid * - Solid","visible":true,"sz":[240,820],"px":[480,1640],"dpi":2,"pass_dpi":2,"pos":[327,172],"key":false}],"activity":{"user_active":false,"user_seq":0,"idl
+faceSketch 241 [0, 0, 241, 820] []
+faceSketch 247 [0, 0, 247, 820] []
+faceSketch 250 [0, 0, 250, 820] []
+toggle Section on
+combined 74 [('section_toggle', [97.766, 205, 46.990658, 34]), ('section_plane', [108.533325, 804, 55, 16]), ('section_offset', [0, 0, 0, 0]), ('section_flip', [0, 0, 0, 0]), ('section_on_face', [0, 0, 0, 0])]
+delete 200 [0, 0, 200, 820] [('delete_cancel', [0, 0, 0, 0], 'focusable,offscreen'), ('delete_confirm', [0, 0, 0, 0], 'focusable,offscreen')]
+{"app":"solid","pid":46353,"w":[{"i":0,"t":"doc.solid * - Solid [remote]","title":"doc.solid * - Solid","visible":true,"sz":[200,820],"px":[400,1640],"dpi":2,"pass_dpi":2,"pos":[327,172],"key":false}],"activity":{"user_active":false,"user_seq":0,"idl
+delete 201 [0, 0, 201, 820] [('delete_cancel', [0, 0, 0, 0], 'focusable,offscreen'), ('delete_confirm', [0, 0, 0, 0], 'focusable,offscreen')]
+delete 205 [0, 0, 205, 820] [('delete_cancel', [0, 0, 0, 0], 'focusable,offscreen'), ('delete_confirm', [0, 0, 0, 0], 'focusable,offscreen')]
+delete 210 [0, 0, 210, 820] [('delete_cancel', [149.06668, 818.7, 52.93332, 1.2999878], 'focusable'), ('delete_confirm', [82.41334, 818.7, 62.653328, 1.2999878], 'focusable')]
+delete 215 [0, 0, 215, 820] []
+delete 219 [0, 0, 219, 820] []
+delete 220 [0, 0, 220, 820] []
+delete 239 [0, 0, 239, 820] []
+delete 240 [0, 0, 240, 820] []
+{"app":"solid","pid":46353,"w":[{"i":0,"t":"doc.solid * - Solid [remote]","title":"doc.solid * - Solid","visible":true,"sz":[240,820],"px":[480,1640],"dpi":2,"pass_dpi":2,"pos":[327,172],"key":false}],"activity":{"user_active":false,"user_seq":0,"idl
+section 200 [0, 0, 200, 820] [('section_on_face', [64.45333, 817, 52.018005, 3], 'focusable'), ('section_flip', [0, 0, 0, 0], 'focusable,offscreen')]
+{"app":"solid","pid":47006,"w":[{"i":0,"t":"doc.solid - Solid [remote]","title":"doc.solid - Solid","visible":true,"sz":[200,820],"px":[400,1640],"dpi":2,"pass_dpi":2,"pos":[327,172],"key":false}],"activity":{"user_active":false,"user_seq":0,"idle_ms
+section 201 [0, 0, 201, 820] [('section_on_face', [0, 0, 0, 0], 'focusable,offscreen'), ('section_flip', [0, 0, 0, 0], 'focusable,offscreen'), ('section_offset', [8, 812, 90, 8], 'focusable,editable')]
+section 205 [0, 0, 205, 820] [('section_on_face', [8, 803, 52.018005, 17], 'focusable')]
+section 210 [0, 0, 210, 820] []
+section 215 [0, 0, 215, 820] []
+section 219 [0, 0, 219, 820] []
+section 220 [0, 0, 220, 820] []
+section 239 [0, 0, 239, 820] []
+section 240 [0, 0, 240, 820] []
+{"app":"solid","pid":47006,"w":[{"i":0,"t":"doc.solid - Solid [remote]","title":"doc.solid - Solid","visible":true,"sz":[240,820],"px":[480,1640],"dpi":2,"pass_dpi":2,"pos":[327,172],"key":false}],"activity":{"user_active":false,"user_seq":0,"idle_ms

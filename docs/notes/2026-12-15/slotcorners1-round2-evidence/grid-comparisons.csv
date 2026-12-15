@@ -1,0 +1,703 @@
+cell,result
+pose fixed-axis,equal
+pose triangle,equal
+pose slanted-slot,equal
+pose driver-Width,equal
+pose driver-Height,equal
+pose Diameter-true-Far,equal
+pose Diameter-true-Narrow,equal
+pose Diameter-true-Onto,equal
+pose Diameter-true-Grow,equal
+pose Diameter-true-Collapse,both-stay
+pose Diameter-false-Far,equal
+pose Diameter-false-Narrow,equal
+pose Diameter-false-Onto,equal
+pose Diameter-false-Grow,equal
+pose Diameter-false-Collapse,both-stay
+"base Case { field: RectU, hold: Origin, overlap: true }",both-stay
+"base Case { field: RectU, hold: Full, overlap: true }",both-stay
+"base Case { field: RectU, hold: Own, overlap: true }",equal
+"base Case { field: RectU, hold: Held, overlap: true }",both-stay
+"base Case { field: RectU, hold: Converted, overlap: true }",both-stay
+"base Case { field: RectU, hold: On, overlap: true }",both-stay
+"base Case { field: RectU, hold: Drawn, overlap: true }",both-stay
+"base Case { field: RectV, hold: Origin, overlap: true }",both-stay
+"base Case { field: RectV, hold: Full, overlap: true }",both-stay
+"base Case { field: RectV, hold: Own, overlap: true }",equal
+"base Case { field: RectV, hold: Held, overlap: true }",both-stay
+"base Case { field: RectV, hold: Converted, overlap: true }",both-stay
+"base Case { field: RectV, hold: On, overlap: true }",both-stay
+"base Case { field: RectV, hold: Drawn, overlap: true }",both-stay
+"control Slot 10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6",both-stay
+"control Slot 0,-6; 40,-6; 48,0 ~ 40,6; 0,6; -6,0 ~ 0,-6",both-stay
+"control WithoutParallel 10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6",both-stay
+"control WithoutParallel 0,-6; 40,-6; 48,0 ~ 40,6; 0,6; -6,0 ~ 0,-6",both-stay
+"control TypedSlot 10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6",both-stay
+"control TypedSlot 0,-6; 40,-6; 48,0 ~ 40,6; 0,6; -6,0 ~ 0,-6",both-stay
+"control TypedSlot 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8",both-stay
+"control RadiusSlot 10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6",both-stay
+"control RadiusSlot 0,-6; 40,-6; 48,0 ~ 40,6; 0,6; -6,0 ~ 0,-6",both-stay
+"control RadiusSlot 0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8",both-stay
+"base Case { field: Width, hold: Free, overlap: false }",equal
+"base Case { field: Width, hold: Origin, overlap: false }",equal
+"base Case { field: Width, hold: Held, overlap: false }",equal
+"base Case { field: Width, hold: Converted, overlap: false }",equal
+"base Case { field: Width, hold: On, overlap: false }",equal
+"base Case { field: Width, hold: Horizontal, overlap: false }",equal
+"base Case { field: Width, hold: Vertical, overlap: false }",equal
+"base Case { field: Width, hold: Own, overlap: false }",equal
+"base Case { field: Width, hold: Opposite, overlap: false }",equal
+"base Case { field: Width, hold: Equal, overlap: false }",equal
+"base Case { field: Width, hold: Mirror, overlap: false }",equal
+"base Case { field: Width, hold: Full, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: TopRight, fixed: false }, overlap: false }",equal
+"base Case { field: Width, hold: Point1 { corner: TopRight, fixed: true }, overlap: false }",equal
+"base Case { field: Width, hold: Centre, overlap: false }",equal
+"base Case { field: Width, hold: Loose, overlap: false }",equal
+"base Case { field: Width, hold: LooseOrigin, overlap: false }",equal
+"base Case { field: Width, hold: Along, overlap: false }",equal
+"base Case { field: Width, hold: Span, overlap: false }",both-stay
+"base Case { field: Height, hold: Free, overlap: false }",equal
+"base Case { field: Height, hold: Origin, overlap: false }",equal
+"base Case { field: Height, hold: Held, overlap: false }",equal
+"base Case { field: Height, hold: Converted, overlap: false }",equal
+"base Case { field: Height, hold: On, overlap: false }",equal
+"base Case { field: Height, hold: Horizontal, overlap: false }",equal
+"base Case { field: Height, hold: Vertical, overlap: false }",equal
+"base Case { field: Height, hold: Own, overlap: false }",equal
+"base Case { field: Height, hold: Opposite, overlap: false }",equal
+"base Case { field: Height, hold: Equal, overlap: false }",equal
+"base Case { field: Height, hold: Mirror, overlap: false }",equal
+"base Case { field: Height, hold: Full, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: TopRight, fixed: false }, overlap: false }",equal
+"base Case { field: Height, hold: Point1 { corner: TopRight, fixed: true }, overlap: false }",equal
+"base Case { field: Height, hold: Centre, overlap: false }",equal
+"base Case { field: Height, hold: Loose, overlap: false }",equal
+"base Case { field: Height, hold: LooseOrigin, overlap: false }",equal
+"base Case { field: Height, hold: Along, overlap: false }",equal
+"base Case { field: Height, hold: Span, overlap: false }",both-stay
+"base Case { field: RectU, hold: Free, overlap: false }",equal
+"base Case { field: RectU, hold: Origin, overlap: false }",both-stay
+"base Case { field: RectU, hold: Held, overlap: false }",both-stay
+"base Case { field: RectU, hold: Converted, overlap: false }",both-stay
+"base Case { field: RectU, hold: On, overlap: false }",both-stay
+"base Case { field: RectU, hold: Horizontal, overlap: false }",equal
+"base Case { field: RectU, hold: Vertical, overlap: false }",equal
+"base Case { field: RectU, hold: Own, overlap: false }",equal
+"base Case { field: RectU, hold: Opposite, overlap: false }",equal
+"base Case { field: RectU, hold: Equal, overlap: false }",equal
+"base Case { field: RectU, hold: Mirror, overlap: false }",both-stay
+"base Case { field: RectU, hold: Full, overlap: false }",both-stay
+"base Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false }",equal
+"base Case { field: RectU, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false }",equal
+"base Case { field: RectU, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false }",equal
+"base Case { field: RectU, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectU, hold: Point1 { corner: TopRight, fixed: false }, overlap: false }",equal
+"base Case { field: RectU, hold: Point1 { corner: TopRight, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectU, hold: Centre, overlap: false }",both-stay
+"base Case { field: RectU, hold: Loose, overlap: false }",equal
+"base Case { field: RectU, hold: LooseOrigin, overlap: false }",both-stay
+"base Case { field: RectU, hold: Along, overlap: false }",equal
+"base Case { field: RectU, hold: Span, overlap: false }",equal
+"base Case { field: RectV, hold: Free, overlap: false }",equal
+"base Case { field: RectV, hold: Origin, overlap: false }",both-stay
+"base Case { field: RectV, hold: Held, overlap: false }",both-stay
+"base Case { field: RectV, hold: Converted, overlap: false }",both-stay
+"base Case { field: RectV, hold: On, overlap: false }",both-stay
+"base Case { field: RectV, hold: Horizontal, overlap: false }",equal
+"base Case { field: RectV, hold: Vertical, overlap: false }",equal
+"base Case { field: RectV, hold: Own, overlap: false }",equal
+"base Case { field: RectV, hold: Opposite, overlap: false }",equal
+"base Case { field: RectV, hold: Equal, overlap: false }",equal
+"base Case { field: RectV, hold: Mirror, overlap: false }",both-stay
+"base Case { field: RectV, hold: Full, overlap: false }",both-stay
+"base Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: false }, overlap: false }",equal
+"base Case { field: RectV, hold: Point1 { corner: BottomLeft, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: false }, overlap: false }",equal
+"base Case { field: RectV, hold: Point1 { corner: BottomRight, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: false }, overlap: false }",equal
+"base Case { field: RectV, hold: Point1 { corner: TopLeft, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectV, hold: Point1 { corner: TopRight, fixed: false }, overlap: false }",equal
+"base Case { field: RectV, hold: Point1 { corner: TopRight, fixed: true }, overlap: false }",both-stay
+"base Case { field: RectV, hold: Centre, overlap: false }",both-stay
+"base Case { field: RectV, hold: Loose, overlap: false }",equal
+"base Case { field: RectV, hold: LooseOrigin, overlap: false }",both-stay
+"base Case { field: RectV, hold: Along, overlap: false }",equal
+"base Case { field: RectV, hold: Span, overlap: false }",equal
+"base Case { field: PointU, hold: Free, overlap: false }",equal
+"base Case { field: PointU, hold: Origin, overlap: false }",both-stay
+"base Case { field: PointU, hold: Held, overlap: false }",both-stay
+"base Case { field: PointU, hold: Converted, overlap: false }",both-stay
+"base Case { field: PointU, hold: On, overlap: false }",both-stay
+"base Case { field: PointU, hold: Horizontal, overlap: false }",equal
+"base Case { field: PointU, hold: Vertical, overlap: false }",equal
+"base Case { field: PointU, hold: Own, overlap: false }",equal
+"base Case { field: PointU, hold: Opposite, overlap: false }",equal
+"base Case { field: PointU, hold: Equal, overlap: false }",equal
+"base Case { field: PointU, hold: Mirror, overlap: false }",equal
+"base Case { field: PointU, hold: Full, overlap: false }",both-stay
+"base Case { field: PointU, hold: Loose, overlap: false }",equal
+"base Case { field: PointU, hold: Along, overlap: false }",equal
+"base Case { field: PointV, hold: Free, overlap: false }",equal
+"base Case { field: PointV, hold: Origin, overlap: false }",both-stay
+"base Case { field: PointV, hold: Held, overlap: false }",both-stay
+"base Case { field: PointV, hold: Converted, overlap: false }",both-stay
+"base Case { field: PointV, hold: On, overlap: false }",both-stay
+"base Case { field: PointV, hold: Horizontal, overlap: false }",equal
+"base Case { field: PointV, hold: Vertical, overlap: false }",equal
+"base Case { field: PointV, hold: Own, overlap: false }",equal
+"base Case { field: PointV, hold: Opposite, overlap: false }",equal
+"base Case { field: PointV, hold: Equal, overlap: false }",equal
+"base Case { field: PointV, hold: Mirror, overlap: false }",equal
+"base Case { field: PointV, hold: Full, overlap: false }",both-stay
+"base Case { field: PointV, hold: Loose, overlap: false }",equal
+"base Case { field: PointV, hold: Along, overlap: false }",equal
+"base Case { field: Corners, hold: Free, overlap: false }",equal
+"base Case { field: Corners, hold: Origin, overlap: false }",both-stay
+"base Case { field: Corners, hold: Held, overlap: false }",both-stay
+"base Case { field: Corners, hold: Converted, overlap: false }",both-stay
+"base Case { field: Corners, hold: On, overlap: false }",both-stay
+"base Case { field: Corners, hold: Horizontal, overlap: false }",equal
+"base Case { field: Corners, hold: Vertical, overlap: false }",equal
+"base Case { field: Corners, hold: Own, overlap: false }",both-stay
+"base Case { field: Corners, hold: Opposite, overlap: false }",both-stay
+"base Case { field: Corners, hold: Equal, overlap: false }",both-stay
+"base Case { field: Corners, hold: Mirror, overlap: false }",both-stay
+"base Case { field: Corners, hold: Full, overlap: false }",both-stay
+"base Case { field: Corners, hold: Along, overlap: false }",both-stay
+"base Case { field: CircleU, hold: Free, overlap: false }",equal
+"base Case { field: CircleU, hold: Origin, overlap: false }",both-stay
+"base Case { field: CircleU, hold: Held, overlap: false }",both-stay
+"base Case { field: CircleU, hold: Converted, overlap: false }",both-stay
+"base Case { field: CircleU, hold: On, overlap: false }",both-stay
+"base Case { field: CircleU, hold: Own, overlap: false }",equal
+"base Case { field: CircleU, hold: Equal, overlap: false }",equal
+"base Case { field: CircleU, hold: Mirror, overlap: false }",equal
+"base Case { field: CircleU, hold: Full, overlap: false }",both-stay
+"base Case { field: CircleU, hold: Along, overlap: false }",equal
+"base Case { field: CircleU, hold: Rim, overlap: false }",both-stay
+"base Case { field: CircleV, hold: Free, overlap: false }",equal
+"base Case { field: CircleV, hold: Origin, overlap: false }",both-stay
+"base Case { field: CircleV, hold: Held, overlap: false }",both-stay
+"base Case { field: CircleV, hold: Converted, overlap: false }",both-stay
+"base Case { field: CircleV, hold: On, overlap: false }",both-stay
+"base Case { field: CircleV, hold: Own, overlap: false }",equal
+"base Case { field: CircleV, hold: Equal, overlap: false }",equal
+"base Case { field: CircleV, hold: Mirror, overlap: false }",equal
+"base Case { field: CircleV, hold: Full, overlap: false }",both-stay
+"base Case { field: CircleV, hold: Along, overlap: false }",equal
+"base Case { field: CircleV, hold: Rim, overlap: false }",both-stay
+"base Case { field: Diameter, hold: Free, overlap: false }",equal
+"base Case { field: Diameter, hold: Origin, overlap: false }",equal
+"base Case { field: Diameter, hold: Held, overlap: false }",equal
+"base Case { field: Diameter, hold: Converted, overlap: false }",equal
+"base Case { field: Diameter, hold: On, overlap: false }",equal
+"base Case { field: Diameter, hold: Own, overlap: false }",equal
+"base Case { field: Diameter, hold: Equal, overlap: false }",equal
+"base Case { field: Diameter, hold: Mirror, overlap: false }",equal
+"base Case { field: Diameter, hold: Full, overlap: false }",equal
+"base Case { field: Diameter, hold: Along, overlap: false }",equal
+"base Case { field: Diameter, hold: Rim, overlap: false }",equal
+"base Case { field: Diameter, hold: Radius, overlap: false }",both-stay
+"base Case { field: RowX, hold: Free, overlap: false }",equal
+"base Case { field: RowX, hold: Origin, overlap: false }",equal
+"base Case { field: RowX, hold: Held, overlap: false }",equal
+"base Case { field: RowX, hold: Converted, overlap: false }",equal
+"base Case { field: RowX, hold: On, overlap: false }",equal
+"base Case { field: RowX, hold: Horizontal, overlap: false }",equal
+"base Case { field: RowX, hold: Vertical, overlap: false }",equal
+"base Case { field: RowX, hold: Own, overlap: false }",equal
+"base Case { field: RowX, hold: Opposite, overlap: false }",equal
+"base Case { field: RowX, hold: Equal, overlap: false }",equal
+"base Case { field: RowX, hold: Mirror, overlap: false }",equal
+"base Case { field: RowX, hold: Full, overlap: false }",equal
+"base Case { field: RowY, hold: Free, overlap: false }",equal
+"base Case { field: RowY, hold: Origin, overlap: false }",equal
+"base Case { field: RowY, hold: Held, overlap: false }",equal
+"base Case { field: RowY, hold: Converted, overlap: false }",equal
+"base Case { field: RowY, hold: On, overlap: false }",equal
+"base Case { field: RowY, hold: Horizontal, overlap: false }",equal
+"base Case { field: RowY, hold: Vertical, overlap: false }",equal
+"base Case { field: RowY, hold: Own, overlap: false }",equal
+"base Case { field: RowY, hold: Opposite, overlap: false }",equal
+"base Case { field: RowY, hold: Equal, overlap: false }",equal
+"base Case { field: RowY, hold: Mirror, overlap: false }",equal
+"base Case { field: RowY, hold: Full, overlap: false }",equal
+"base Case { field: SlotWidth, hold: Full, overlap: false }",both-stay
+"base Case { field: SlotLength, hold: Full, overlap: false }",equal
+"base Case { field: SlotShift, hold: Full, overlap: false }",both-stay
+pose fillet-far,new-reach
+pose fillet-grow,new-reach
+pose fillet-narrow,new-reach
+pose fillet-short,both-stay
+pose topology-Row-true-true,both-stay
+pose topology-Row-true-false,both-stay
+pose topology-Row-false-true,now-refused
+pose topology-Row-false-false,both-stay
+pose topology-Ring-true-true,both-stay
+pose topology-Ring-true-false,both-stay
+pose topology-Ring-false-true,now-refused
+pose topology-Ring-false-false,now-refused
+pose topology-Mirror-true-true,both-stay
+pose topology-Mirror-true-false,both-stay
+pose topology-Mirror-false-true,now-refused
+pose topology-Mirror-false-false,both-stay
+pose topology-Offset-true-true,both-stay
+pose topology-Offset-true-false,both-stay
+pose topology-Offset-false-true,both-stay
+pose topology-Offset-false-false,both-stay
+pose rim-false-true-Far,changed
+pose rim-false-true-Narrow,equal
+pose rim-false-true-Onto,changed
+pose rim-false-true-Grow,changed
+pose rim-false-true-Collapse,both-stay
+pose rim-true-true-Far,equal
+pose rim-true-true-Narrow,equal
+pose rim-true-true-Onto,equal
+pose rim-true-true-Grow,equal
+pose rim-true-true-Collapse,both-stay
+pose rim-false-false-Far,equal
+pose rim-false-false-Narrow,equal
+pose rim-false-false-Onto,equal
+pose rim-false-false-Grow,equal
+pose rim-false-false-Collapse,both-stay
+pose rim-true-false-Far,equal
+pose rim-true-false-Narrow,equal
+pose rim-true-false-Onto,equal
+pose rim-true-false-Grow,equal
+pose rim-true-false-Collapse,both-stay
+"tools Trial { shape: Rectangle, copy: None, seed: true, field: RectU, text: ""40"", points: [[20.0, 10.0], [60.0, 10.0], [60.0, 30.0], [20.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: Rectangle, copy: None, seed: true, field: RectV, text: ""30"", points: [[10.0, 20.0], [50.0, 20.0], [50.0, 40.0], [10.0, 40.0]], radii: [] }",equal
+"tools Trial { shape: Rectangle, copy: None, seed: true, field: Width, text: ""60"", points: [[0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: Rectangle, copy: None, seed: true, field: Height, text: ""40"", points: [[10.0, 0.0], [50.0, 0.0], [50.0, 40.0], [10.0, 40.0]], radii: [] }",equal
+"tools Trial { shape: Centred, copy: None, seed: true, field: RectU, text: ""40"", points: [[40.0, 20.0], [20.0, 10.0], [60.0, 10.0], [60.0, 30.0], [20.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: Centred, copy: None, seed: true, field: RectV, text: ""30"", points: [[30.0, 30.0], [10.0, 20.0], [50.0, 20.0], [50.0, 40.0], [10.0, 40.0]], radii: [] }",equal
+"tools Trial { shape: Centred, copy: None, seed: true, field: Width, text: ""60"", points: [[30.0, 20.0], [0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: Centred, copy: None, seed: true, field: Height, text: ""40"", points: [[30.0, 20.0], [10.0, 0.0], [50.0, 0.0], [50.0, 40.0], [10.0, 40.0]], radii: [] }",equal
+"tools Trial { shape: AtOrigin, copy: None, seed: true, field: Width, text: ""60"", points: [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: AtOrigin, copy: None, seed: true, field: Height, text: ""40"", points: [[0.0, 0.0], [40.0, 0.0], [40.0, 40.0], [0.0, 40.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: Point, copy: None, seed: true, field: PointU, text: ""40"", points: [[40.0, 20.0]], radii: [] }",equal
+"tools Trial { shape: Point, copy: None, seed: true, field: PointV, text: ""30"", points: [[30.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: Circle, copy: None, seed: true, field: CircleU, text: ""40"", points: [[40.0, 20.0]], radii: [10.0] }",equal
+"tools Trial { shape: Circle, copy: None, seed: true, field: CircleV, text: ""30"", points: [[30.0, 30.0]], radii: [10.0] }",equal
+"tools Trial { shape: Circle, copy: None, seed: true, field: Diameter, text: ""30"", points: [[30.0, 20.0]], radii: [15.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Offset), seed: false, field: CircleU, text: ""40"", points: [[40.0, 20.0]], radii: [10.0, 15.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Offset), seed: false, field: CircleV, text: ""30"", points: [[30.0, 30.0]], radii: [10.0, 15.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Offset), seed: false, field: Diameter, text: ""40"", points: [[30.0, 20.0]], radii: [15.0, 20.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Mirror), seed: false, field: CircleU, text: ""-40"", points: [[40.0, 20.0], [0.0, 0.0], [0.0, 50.0], [0.0, 0.0], [-40.0, 20.0]], radii: [10.0, 10.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Mirror), seed: false, field: CircleV, text: ""30"", points: [[30.0, 30.0], [0.0, 0.0], [0.0, 50.0], [0.0, 0.0], [-30.0, 30.0]], radii: [10.0, 10.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Mirror), seed: false, field: Diameter, text: ""30"", points: [[30.0, 20.0], [0.0, 0.0], [0.0, 50.0], [0.0, 0.0], [-30.0, 20.0]], radii: [15.0, 15.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Row), seed: false, field: CircleU, text: ""75"", points: [[40.0, 20.0], [75.0, 20.0]], radii: [10.0, 10.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Row), seed: false, field: CircleV, text: ""30"", points: [[30.0, 30.0], [65.0, 30.0]], radii: [10.0, 10.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Row), seed: false, field: Diameter, text: ""30"", points: [[30.0, 20.0], [65.0, 20.0]], radii: [15.0, 15.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Ring), seed: false, field: CircleU, text: ""-40"", points: [[40.0, 20.0], [0.0, 0.0], [-40.0, -20.0]], radii: [10.0, 10.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Ring), seed: false, field: CircleV, text: ""-30"", points: [[30.0, 30.0], [0.0, 0.0], [-30.0, -30.0]], radii: [10.0, 10.0] }",equal
+"tools Trial { shape: Circle, copy: Some(Ring), seed: false, field: Diameter, text: ""30"", points: [[30.0, 20.0], [0.0, 0.0], [-30.0, -20.0]], radii: [15.0, 15.0] }",equal
+"tools Trial { shape: Slot, copy: None, seed: true, field: Corners, text: ""0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6"", points: [[0.0, -6.0], [60.0, -6.0], [60.0, 6.0], [0.0, 6.0], [60.0, 0.0], [0.0, 0.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: Slot, copy: None, seed: true, field: Corners, text: ""0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8"", points: [[0.0, -8.0], [40.0, -8.0], [40.0, 8.0], [0.0, 8.0], [40.0, 0.0], [0.0, 0.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: TypedSlot, copy: None, seed: true, field: Corners, text: ""0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6"", points: [[0.0, -6.0], [60.0, -6.0], [60.0, 6.0], [0.0, 6.0], [60.0, 0.0], [0.0, 0.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: RadiusSlot, copy: None, seed: true, field: Corners, text: ""0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6"", points: [[0.0, -6.0], [60.0, -6.0], [60.0, 6.0], [0.0, 6.0], [60.0, 0.0], [0.0, 0.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: WithoutParallel, copy: None, seed: true, field: Corners, text: ""0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6"", points: [[0.0, -6.0], [60.0, -6.0], [60.0, 6.0], [0.0, 6.0], [60.0, 0.0], [0.0, 0.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: WithoutParallel, copy: None, seed: true, field: Corners, text: ""0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8"", points: [[0.0, -8.0], [40.0, -8.0], [40.0, 8.0], [0.0, 8.0], [40.0, 0.0], [0.0, 0.0], [0.0, 0.0]], radii: [] }",equal
+"tools Trial { shape: FreeSlot, copy: None, seed: true, field: Corners, text: ""20,14; 60,14; 66,20 ~ 60,26; 20,26; 14,20 ~ 20,14"", points: [[20.0, 14.0], [60.0, 14.0], [60.0, 26.0], [20.0, 26.0], [60.0, 20.0], [20.0, 20.0]], radii: [] }",equal
+"tools Trial { shape: Line, copy: None, seed: true, field: Corners, text: ""10,10; 70,10; 70,30; 10,30"", points: [[10.0, 10.0], [70.0, 10.0], [70.0, 30.0], [10.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: ClickClosed, copy: None, seed: true, field: Corners, text: ""10,10; 70,10; 70,30; 10,30"", points: [[10.0, 10.0], [70.0, 10.0], [70.0, 30.0], [10.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: Path, copy: None, seed: true, field: Corners, text: ""10,10; 70,10; 70,30; 10,30"", points: [[10.0, 10.0], [70.0, 10.0], [70.0, 30.0], [10.0, 30.0]], radii: [] }",equal
+"tools Trial { shape: Arc, copy: None, seed: true, field: Corners, text: ""-2,10; 58,10; 68,20 ~ 58,30; -2,30"", points: [[-2.0, 10.0], [58.0, 10.0], [58.0, 30.0], [-2.0, 30.0], [58.0, 20.0]], radii: [] }",equal
+"tools Trial { shape: ClosingArc, copy: None, seed: true, field: Corners, text: ""2,10; 62,10; 62,30; 2,30; -8,20 ~ 2,10"", points: [[2.0, 10.0], [62.0, 10.0], [62.0, 30.0], [2.0, 30.0], [2.0, 20.0]], radii: [] }",equal
+"tools Trial { shape: Trim, copy: None, seed: true, field: Corners, text: ""12.92945,-24; 46.92945,-24; 46.92945,24; 12.92945,24; 12.92945,12.582105; -18.041065,0 ~ 12.92945,-12.582105"", points: [[0.0, 0.0], [0.0, 0.0], [12.92945, -24.0], [46.92945, -24.0], [46.92945, 24.0], [12.92945, 24.0], [12.92945, -12.582105], [12.92945, 12.582105]], radii: [] }",equal
+"tools Trial { shape: Fillet, copy: None, seed: true, field: Corners, text: ""0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30"", points: [[0.0, 10.0], [54.0, 10.0], [54.0, 30.0], [0.0, 30.0], [49.0, 25.0], [54.0, 25.0], [49.0, 30.0]], radii: [] }",new-reach
+"tools Trial { shape: Fillet, copy: None, seed: true, field: Corners, text: ""-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30"", points: [[-4.285714, 10.0], [55.714286, 10.0], [55.714286, 30.0], [-4.285714, 30.0], [50.714286, 25.0], [55.714286, 25.0], [50.714286, 30.0]], radii: [] }",new-reach
+"tools Trial { shape: Rectangle, copy: Some(Offset), seed: false, field: Corners, text: ""-5,5; 65,5; 65,35; -5,35"", points: [[0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0], [-5.0, 5.0], [65.0, 5.0], [65.0, 35.0], [-5.0, 35.0]], radii: [] }",new-reach
+"tools Trial { shape: Rectangle, copy: Some(Mirror), seed: false, field: Corners, text: ""0,10; -60,10; -60,30; 0,30"", points: [[0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0], [0.0, 0.0], [0.0, 60.0], [0.0, 0.0], [-0.0, 10.0], [-60.0, 10.0], [-60.0, 30.0], [-0.0, 30.0]], radii: [] }",new-reach
+"tools Trial { shape: Rectangle, copy: Some(Mirror), seed: false, field: Corners, text: ""-8,10; -52,10; -52,30; -8,30"", points: [[8.0, 10.0], [52.0, 10.0], [52.0, 30.0], [8.0, 30.0], [0.0, 0.0], [0.0, 60.0], [0.0, 0.0], [-8.0, 10.0], [-52.0, 10.0], [-52.0, 30.0], [-8.0, 30.0]], radii: [] }",new-reach
+"tools Trial { shape: Rectangle, copy: Some(Row), seed: false, field: Corners, text: ""0,55; 60,55; 60,75; 0,75"", points: [[0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0], [0.0, 55.0], [60.0, 55.0], [60.0, 75.0], [0.0, 75.0]], radii: [] }",new-reach
+"tools Trial { shape: Rectangle, copy: Some(Ring), seed: false, field: Corners, text: ""0,-10; -60,-10; -60,-30; 0,-30"", points: [[0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0], [0.0, 0.0], [-0.0, -10.0], [-60.0, -10.0], [-60.0, -30.0], [-0.0, -30.0]], radii: [] }",new-reach
+"tools Trial { shape: Line, copy: Some(Row), seed: true, field: Corners, text: ""10,10; 54,10; 54,30; 10,30"", points: [[10.0, 10.0], [54.0, 10.0], [54.0, 30.0], [10.0, 30.0], [10.0, 55.0], [54.0, 55.0], [54.0, 75.0], [10.0, 75.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Offset), seed: false, field: Corners, text: ""0,9; 60,9; 71,20 ~ 60,31; 0,31; -11,20 ~ 0,9"", points: [[0.0, 14.0], [60.0, 14.0], [60.0, 26.0], [0.0, 26.0], [60.0, 20.0], [0.0, 20.0], [0.0, 9.0], [60.0, 9.0], [60.0, 31.0], [0.0, 31.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Mirror), seed: false, field: Corners, text: ""0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14"", points: [[0.0, 14.0], [60.0, 14.0], [60.0, 26.0], [0.0, 26.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0], [0.0, 60.0], [0.0, 0.0], [-0.0, 14.0], [-60.0, 14.0], [-60.0, 26.0], [-0.0, 26.0], [-60.0, 20.0], [-0.0, 20.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Mirror), seed: false, field: Corners, text: ""-8,14; -52,14; -58,20 ~ -52,26; -8,26; -2,20 ~ -8,14"", points: [[8.0, 14.0], [52.0, 14.0], [52.0, 26.0], [8.0, 26.0], [52.0, 20.0], [8.0, 20.0], [0.0, 0.0], [0.0, 60.0], [0.0, 0.0], [-8.0, 14.0], [-52.0, 14.0], [-52.0, 26.0], [-8.0, 26.0], [-52.0, 20.0], [-8.0, 20.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Row), seed: false, field: Corners, text: ""0,59; 60,59; 66,65 ~ 60,71; 0,71; -6,65 ~ 0,59"", points: [[0.0, 14.0], [60.0, 14.0], [60.0, 26.0], [0.0, 26.0], [60.0, 20.0], [0.0, 20.0], [0.0, 59.0], [60.0, 59.0], [60.0, 71.0], [0.0, 71.0], [60.0, 65.0], [0.0, 65.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Ring), seed: false, field: Corners, text: ""0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14"", points: [[0.0, 14.0], [60.0, 14.0], [60.0, 26.0], [0.0, 26.0], [60.0, 20.0], [0.0, 20.0], [0.0, 0.0], [-0.0, -14.0], [-60.0, -14.0], [-60.0, -26.0], [-0.0, -26.0], [-60.0, -20.0], [-0.0, -20.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Offset), seed: true, field: Corners, text: ""8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14"", points: [[8.0, 14.0], [52.0, 14.0], [52.0, 26.0], [8.0, 26.0], [52.0, 20.0], [8.0, 20.0], [8.0, 9.0], [52.0, 9.0], [52.0, 31.0], [8.0, 31.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Mirror), seed: true, field: Corners, text: ""8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14"", points: [[8.0, 14.0], [52.0, 14.0], [52.0, 26.0], [8.0, 26.0], [52.0, 20.0], [8.0, 20.0], [0.0, 0.0], [0.0, 60.0], [0.0, 0.0], [-8.0, 14.0], [-52.0, 14.0], [-52.0, 26.0], [-8.0, 26.0], [-52.0, 20.0], [-8.0, 20.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Row), seed: true, field: Corners, text: ""8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14"", points: [[8.0, 14.0], [52.0, 14.0], [52.0, 26.0], [8.0, 26.0], [52.0, 20.0], [8.0, 20.0], [8.0, 59.0], [52.0, 59.0], [52.0, 71.0], [8.0, 71.0], [52.0, 65.0], [8.0, 65.0]], radii: [] }",new-reach
+"tools Trial { shape: FreeSlot, copy: Some(Ring), seed: true, field: Corners, text: ""8,14; 52,14; 58,20 ~ 52,26; 8,26; 2,20 ~ 8,14"", points: [[8.0, 14.0], [52.0, 14.0], [52.0, 26.0], [8.0, 26.0], [52.0, 20.0], [8.0, 20.0], [0.0, 0.0], [-8.0, -14.0], [-52.0, -14.0], [-52.0, -26.0], [-8.0, -26.0], [-52.0, -20.0], [-8.0, -20.0]], radii: [] }",new-reach
+pose Sides-Corners-true-Far,new-reach
+pose Angles-Corners-true-Far,new-reach
+pose Round-Corners-true-Far,new-reach
+pose Contact-Corners-true-Far,new-reach
+pose Axis-Corners-true-Far,new-reach
+pose Rim-Corners-true-Far,new-reach
+pose Fillet-Corners-true-Far,new-reach
+pose Sides-Corners-true-Narrow,new-reach
+pose Angles-Corners-true-Narrow,new-reach
+pose Round-Corners-true-Narrow,new-reach
+pose Contact-Corners-true-Narrow,new-reach
+pose Axis-Corners-true-Narrow,new-reach
+pose Rim-Corners-true-Narrow,new-reach
+pose Fillet-Corners-true-Narrow,new-reach
+pose Sides-Corners-true-Onto,new-reach
+pose Angles-Corners-true-Onto,new-reach
+pose Round-Corners-true-Onto,new-reach
+pose Contact-Corners-true-Onto,new-reach
+pose Axis-Corners-true-Onto,new-reach
+pose Rim-Corners-true-Onto,new-reach
+pose Fillet-Corners-true-Onto,new-reach
+pose Sides-Corners-true-Grow,changed
+pose Angles-Corners-true-Grow,changed
+pose Round-Corners-true-Grow,changed
+pose Contact-Corners-true-Grow,changed
+pose Axis-Corners-true-Grow,changed
+pose Rim-Corners-true-Grow,changed
+pose Fillet-Corners-true-Grow,changed
+pose Sides-Corners-true-Collapse,both-stay
+pose Angles-Corners-true-Collapse,both-stay
+pose Round-Corners-true-Collapse,both-stay
+pose Contact-Corners-true-Collapse,both-stay
+pose Axis-Corners-true-Collapse,both-stay
+pose Rim-Corners-true-Collapse,both-stay
+pose Fillet-Corners-true-Collapse,both-stay
+pose Sides-Width-true-Far,changed
+pose Angles-Width-true-Far,changed
+pose Round-Width-true-Far,changed
+pose Contact-Width-true-Far,changed
+pose Axis-Width-true-Far,changed
+pose Rim-Width-true-Far,changed
+pose Fillet-Width-true-Far,changed
+pose Sides-Width-true-Narrow,equal
+pose Angles-Width-true-Narrow,equal
+pose Round-Width-true-Narrow,equal
+pose Contact-Width-true-Narrow,equal
+pose Axis-Width-true-Narrow,equal
+pose Rim-Width-true-Narrow,equal
+pose Fillet-Width-true-Narrow,equal
+pose Sides-Width-true-Onto,changed
+pose Angles-Width-true-Onto,changed
+pose Round-Width-true-Onto,changed
+pose Contact-Width-true-Onto,changed
+pose Axis-Width-true-Onto,changed
+pose Rim-Width-true-Onto,changed
+pose Fillet-Width-true-Onto,changed
+pose Sides-Width-true-Grow,changed
+pose Angles-Width-true-Grow,changed
+pose Round-Width-true-Grow,changed
+pose Contact-Width-true-Grow,changed
+pose Axis-Width-true-Grow,changed
+pose Rim-Width-true-Grow,changed
+pose Fillet-Width-true-Grow,changed
+pose Sides-Width-true-Collapse,now-refused
+pose Angles-Width-true-Collapse,now-refused
+pose Round-Width-true-Collapse,now-refused
+pose Contact-Width-true-Collapse,now-refused
+pose Axis-Width-true-Collapse,now-refused
+pose Rim-Width-true-Collapse,now-refused
+pose Fillet-Width-true-Collapse,now-refused
+pose Sides-Height-true-Far,changed
+pose Angles-Height-true-Far,changed
+pose Round-Height-true-Far,changed
+pose Contact-Height-true-Far,changed
+pose Axis-Height-true-Far,changed
+pose Rim-Height-true-Far,changed
+pose Fillet-Height-true-Far,changed
+pose Sides-Height-true-Narrow,equal
+pose Angles-Height-true-Narrow,equal
+pose Round-Height-true-Narrow,equal
+pose Contact-Height-true-Narrow,equal
+pose Axis-Height-true-Narrow,equal
+pose Rim-Height-true-Narrow,equal
+pose Fillet-Height-true-Narrow,equal
+pose Sides-Height-true-Onto,changed
+pose Angles-Height-true-Onto,changed
+pose Round-Height-true-Onto,changed
+pose Contact-Height-true-Onto,changed
+pose Axis-Height-true-Onto,changed
+pose Rim-Height-true-Onto,changed
+pose Fillet-Height-true-Onto,changed
+pose Sides-Height-true-Grow,changed
+pose Angles-Height-true-Grow,changed
+pose Round-Height-true-Grow,changed
+pose Contact-Height-true-Grow,changed
+pose Axis-Height-true-Grow,changed
+pose Rim-Height-true-Grow,changed
+pose Fillet-Height-true-Grow,changed
+pose Sides-Height-true-Collapse,now-refused
+pose Angles-Height-true-Collapse,now-refused
+pose Round-Height-true-Collapse,now-refused
+pose Contact-Height-true-Collapse,now-refused
+pose Axis-Height-true-Collapse,now-refused
+pose Rim-Height-true-Collapse,now-refused
+pose Fillet-Height-true-Collapse,now-refused
+pose Sides-RectU-true-Far,new-reach
+pose Angles-RectU-true-Far,new-reach
+pose Round-RectU-true-Far,new-reach
+pose Contact-RectU-true-Far,new-reach
+pose Axis-RectU-true-Far,new-reach
+pose Rim-RectU-true-Far,new-reach
+pose Fillet-RectU-true-Far,new-reach
+pose Sides-RectV-true-Far,new-reach
+pose Angles-RectV-true-Far,new-reach
+pose Round-RectV-true-Far,new-reach
+pose Contact-RectV-true-Far,new-reach
+pose Axis-RectV-true-Far,new-reach
+pose Rim-RectV-true-Far,new-reach
+pose Fillet-RectV-true-Far,new-reach
+pose Sides-PointU-true-Far,equal
+pose Angles-PointU-true-Far,equal
+pose Round-PointU-true-Far,equal
+pose Contact-PointU-true-Far,equal
+pose Axis-PointU-true-Far,equal
+pose Rim-PointU-true-Far,equal
+pose Fillet-PointU-true-Far,equal
+pose Sides-PointU-true-Narrow,equal
+pose Angles-PointU-true-Narrow,equal
+pose Round-PointU-true-Narrow,equal
+pose Contact-PointU-true-Narrow,equal
+pose Axis-PointU-true-Narrow,equal
+pose Rim-PointU-true-Narrow,equal
+pose Fillet-PointU-true-Narrow,equal
+pose Sides-PointU-true-Onto,equal
+pose Angles-PointU-true-Onto,equal
+pose Round-PointU-true-Onto,equal
+pose Contact-PointU-true-Onto,equal
+pose Axis-PointU-true-Onto,equal
+pose Rim-PointU-true-Onto,equal
+pose Fillet-PointU-true-Onto,equal
+pose Sides-PointU-true-Grow,equal
+pose Angles-PointU-true-Grow,equal
+pose Round-PointU-true-Grow,equal
+pose Contact-PointU-true-Grow,equal
+pose Axis-PointU-true-Grow,equal
+pose Rim-PointU-true-Grow,equal
+pose Fillet-PointU-true-Grow,equal
+pose Sides-PointU-true-Collapse,now-refused
+pose Angles-PointU-true-Collapse,now-refused
+pose Round-PointU-true-Collapse,now-refused
+pose Contact-PointU-true-Collapse,now-refused
+pose Axis-PointU-true-Collapse,now-refused
+pose Rim-PointU-true-Collapse,now-refused
+pose Fillet-PointU-true-Collapse,now-refused
+pose Sides-PointV-true-Far,equal
+pose Angles-PointV-true-Far,equal
+pose Round-PointV-true-Far,equal
+pose Contact-PointV-true-Far,equal
+pose Axis-PointV-true-Far,equal
+pose Rim-PointV-true-Far,equal
+pose Fillet-PointV-true-Far,equal
+pose Sides-PointV-true-Narrow,equal
+pose Angles-PointV-true-Narrow,equal
+pose Round-PointV-true-Narrow,equal
+pose Contact-PointV-true-Narrow,equal
+pose Axis-PointV-true-Narrow,equal
+pose Rim-PointV-true-Narrow,equal
+pose Fillet-PointV-true-Narrow,equal
+pose Sides-PointV-true-Onto,equal
+pose Angles-PointV-true-Onto,equal
+pose Round-PointV-true-Onto,equal
+pose Contact-PointV-true-Onto,equal
+pose Axis-PointV-true-Onto,equal
+pose Rim-PointV-true-Onto,equal
+pose Fillet-PointV-true-Onto,equal
+pose Sides-PointV-true-Grow,equal
+pose Angles-PointV-true-Grow,equal
+pose Round-PointV-true-Grow,equal
+pose Contact-PointV-true-Grow,equal
+pose Axis-PointV-true-Grow,equal
+pose Rim-PointV-true-Grow,equal
+pose Fillet-PointV-true-Grow,equal
+pose Sides-PointV-true-Collapse,now-refused
+pose Angles-PointV-true-Collapse,now-refused
+pose Round-PointV-true-Collapse,now-refused
+pose Contact-PointV-true-Collapse,now-refused
+pose Axis-PointV-true-Collapse,now-refused
+pose Rim-PointV-true-Collapse,now-refused
+pose Fillet-PointV-true-Collapse,now-refused
+pose Sides-Corners-false-Far,new-reach
+pose Angles-Corners-false-Far,new-reach
+pose Round-Corners-false-Far,new-reach
+pose Contact-Corners-false-Far,new-reach
+pose Axis-Corners-false-Far,new-reach
+pose Rim-Corners-false-Far,new-reach
+pose Fillet-Corners-false-Far,new-reach
+pose Sides-Corners-false-Narrow,new-reach
+pose Angles-Corners-false-Narrow,new-reach
+pose Round-Corners-false-Narrow,new-reach
+pose Contact-Corners-false-Narrow,new-reach
+pose Axis-Corners-false-Narrow,new-reach
+pose Rim-Corners-false-Narrow,new-reach
+pose Fillet-Corners-false-Narrow,new-reach
+pose Sides-Corners-false-Onto,new-reach
+pose Angles-Corners-false-Onto,new-reach
+pose Round-Corners-false-Onto,new-reach
+pose Contact-Corners-false-Onto,new-reach
+pose Axis-Corners-false-Onto,new-reach
+pose Rim-Corners-false-Onto,new-reach
+pose Fillet-Corners-false-Onto,new-reach
+pose Sides-Corners-false-Grow,new-reach
+pose Angles-Corners-false-Grow,new-reach
+pose Round-Corners-false-Grow,new-reach
+pose Contact-Corners-false-Grow,new-reach
+pose Axis-Corners-false-Grow,new-reach
+pose Rim-Corners-false-Grow,new-reach
+pose Fillet-Corners-false-Grow,new-reach
+pose Sides-Corners-false-Collapse,both-stay
+pose Angles-Corners-false-Collapse,both-stay
+pose Round-Corners-false-Collapse,both-stay
+pose Contact-Corners-false-Collapse,both-stay
+pose Axis-Corners-false-Collapse,both-stay
+pose Rim-Corners-false-Collapse,both-stay
+pose Fillet-Corners-false-Collapse,both-stay
+pose Sides-PointU-false-Far,equal
+pose Angles-PointU-false-Far,equal
+pose Round-PointU-false-Far,equal
+pose Contact-PointU-false-Far,equal
+pose Axis-PointU-false-Far,equal
+pose Rim-PointU-false-Far,equal
+pose Fillet-PointU-false-Far,equal
+pose Sides-PointU-false-Narrow,equal
+pose Angles-PointU-false-Narrow,equal
+pose Round-PointU-false-Narrow,equal
+pose Contact-PointU-false-Narrow,equal
+pose Axis-PointU-false-Narrow,equal
+pose Rim-PointU-false-Narrow,equal
+pose Fillet-PointU-false-Narrow,equal
+pose Sides-PointU-false-Onto,equal
+pose Angles-PointU-false-Onto,equal
+pose Round-PointU-false-Onto,equal
+pose Contact-PointU-false-Onto,equal
+pose Axis-PointU-false-Onto,equal
+pose Rim-PointU-false-Onto,equal
+pose Fillet-PointU-false-Onto,equal
+pose Sides-PointU-false-Grow,equal
+pose Angles-PointU-false-Grow,equal
+pose Round-PointU-false-Grow,equal
+pose Contact-PointU-false-Grow,equal
+pose Axis-PointU-false-Grow,equal
+pose Rim-PointU-false-Grow,equal
+pose Fillet-PointU-false-Grow,equal
+pose Sides-PointU-false-Collapse,now-refused
+pose Angles-PointU-false-Collapse,both-stay
+pose Round-PointU-false-Collapse,both-stay
+pose Contact-PointU-false-Collapse,now-refused
+pose Axis-PointU-false-Collapse,now-refused
+pose Rim-PointU-false-Collapse,both-stay
+pose Fillet-PointU-false-Collapse,now-refused
+pose Sides-PointV-false-Far,equal
+pose Angles-PointV-false-Far,equal
+pose Round-PointV-false-Far,equal
+pose Contact-PointV-false-Far,equal
+pose Axis-PointV-false-Far,equal
+pose Rim-PointV-false-Far,equal
+pose Fillet-PointV-false-Far,equal
+pose Sides-PointV-false-Narrow,equal
+pose Angles-PointV-false-Narrow,equal
+pose Round-PointV-false-Narrow,equal
+pose Contact-PointV-false-Narrow,equal
+pose Axis-PointV-false-Narrow,equal
+pose Rim-PointV-false-Narrow,equal
+pose Fillet-PointV-false-Narrow,equal
+pose Sides-PointV-false-Onto,equal
+pose Angles-PointV-false-Onto,equal
+pose Round-PointV-false-Onto,equal
+pose Contact-PointV-false-Onto,equal
+pose Axis-PointV-false-Onto,equal
+pose Rim-PointV-false-Onto,equal
+pose Fillet-PointV-false-Onto,equal
+pose Sides-PointV-false-Grow,equal
+pose Angles-PointV-false-Grow,equal
+pose Round-PointV-false-Grow,equal
+pose Contact-PointV-false-Grow,equal
+pose Axis-PointV-false-Grow,equal
+pose Rim-PointV-false-Grow,equal
+pose Fillet-PointV-false-Grow,equal
+pose Sides-PointV-false-Collapse,now-refused
+pose Angles-PointV-false-Collapse,both-stay
+pose Round-PointV-false-Collapse,now-refused
+pose Contact-PointV-false-Collapse,now-refused
+pose Axis-PointV-false-Collapse,now-refused
+pose Rim-PointV-false-Collapse,both-stay
+pose Fillet-PointV-false-Collapse,now-refused
+pose circle-Sides-true-Far,equal
+pose circle-Angles-true-Far,equal
+pose circle-Round-true-Far,equal
+pose circle-Contact-true-Far,equal
+pose circle-Axis-true-Far,equal
+pose circle-Rim-true-Far,equal
+pose circle-Fillet-true-Far,equal
+pose circle-Sides-true-Narrow,equal
+pose circle-Angles-true-Narrow,equal
+pose circle-Round-true-Narrow,equal
+pose circle-Contact-true-Narrow,equal
+pose circle-Axis-true-Narrow,equal
+pose circle-Rim-true-Narrow,equal
+pose circle-Fillet-true-Narrow,equal
+pose circle-Sides-true-Onto,equal
+pose circle-Angles-true-Onto,equal
+pose circle-Round-true-Onto,equal
+pose circle-Contact-true-Onto,equal
+pose circle-Axis-true-Onto,equal
+pose circle-Rim-true-Onto,equal
+pose circle-Fillet-true-Onto,equal
+pose circle-Sides-true-Grow,equal
+pose circle-Angles-true-Grow,equal
+pose circle-Round-true-Grow,equal
+pose circle-Contact-true-Grow,equal
+pose circle-Axis-true-Grow,equal
+pose circle-Rim-true-Grow,equal
+pose circle-Fillet-true-Grow,equal
+pose circle-Sides-true-Collapse,both-stay
+pose circle-Angles-true-Collapse,both-stay
+pose circle-Round-true-Collapse,both-stay
+pose circle-Contact-true-Collapse,both-stay
+pose circle-Axis-true-Collapse,both-stay
+pose circle-Rim-true-Collapse,both-stay
+pose circle-Fillet-true-Collapse,both-stay
+pose circle-Sides-false-Far,equal
+pose circle-Angles-false-Far,equal
+pose circle-Round-false-Far,equal
+pose circle-Contact-false-Far,equal
+pose circle-Axis-false-Far,equal
+pose circle-Rim-false-Far,equal
+pose circle-Fillet-false-Far,equal
+pose circle-Sides-false-Narrow,equal
+pose circle-Angles-false-Narrow,equal
+pose circle-Round-false-Narrow,equal
+pose circle-Contact-false-Narrow,equal
+pose circle-Axis-false-Narrow,equal
+pose circle-Rim-false-Narrow,equal
+pose circle-Fillet-false-Narrow,equal
+pose circle-Sides-false-Onto,equal
+pose circle-Angles-false-Onto,equal
+pose circle-Round-false-Onto,equal
+pose circle-Contact-false-Onto,equal
+pose circle-Axis-false-Onto,equal
+pose circle-Rim-false-Onto,equal
+pose circle-Fillet-false-Onto,equal
+pose circle-Sides-false-Grow,equal
+pose circle-Angles-false-Grow,equal
+pose circle-Round-false-Grow,equal
+pose circle-Contact-false-Grow,equal
+pose circle-Axis-false-Grow,equal
+pose circle-Rim-false-Grow,equal
+pose circle-Fillet-false-Grow,equal
+pose circle-Sides-false-Collapse,both-stay
+pose circle-Angles-false-Collapse,both-stay
+pose circle-Round-false-Collapse,both-stay
+pose circle-Contact-false-Collapse,both-stay
+pose circle-Axis-false-Collapse,both-stay
+pose circle-Rim-false-Collapse,both-stay
+pose circle-Fillet-false-Collapse,both-stay

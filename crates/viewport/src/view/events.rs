@@ -138,6 +138,8 @@ impl Widget for SolidViewport {
             if self.state.receive_section(cx) { self.area.redraw(cx); }
             if self.state.receive_overlays(cx) { self.area.redraw(cx); }
         }
+        // Every press of the window is counted as the platform counts it, wherever it lands.
+        let heard = if let Event::MouseDown(m) = event { Some(self.state.count_press(m.time, m.abs)) } else { None };
         if matches!(event, Event::KeyDown(_) | Event::A11yAction(_) | Event::Scroll(_))
             || matches!(event, Event::MouseDown(m) if !self.area.rect(cx).contains(m.abs)) {
             self.state.last_click_body = None;
@@ -181,7 +183,9 @@ impl Widget for SolidViewport {
                 let primary = button.is_none_or(|b| b.is_primary());
                 // The middle button orbits like the primary one; any other button pans.
                 let pan = !primary && !button.is_some_and(|b| b.is_middle());
-                self.state.pointer_tap_down(fe.abs, primary, fe.modifiers.shift, pan, fe.tap_count == 2);
+                // The press as heard above; a touch, which comes as no mouse button, counted here.
+                let second = heard.unwrap_or_else(|| self.state.count_press(fe.time, fe.abs));
+                self.state.pointer_tap_down(fe.abs, primary, fe.modifiers.shift, pan, second);
                 if matches!(self.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. }) {
                     cx.widget_action(uid, ViewportAction::SectionDragBegin);
                 }

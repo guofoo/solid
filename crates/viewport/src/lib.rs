@@ -12,7 +12,7 @@ pub mod view;
 pub use camera::StandardView;
 pub use view::{
     Display, LabelLook, MeshData, Part, SceneBody, SceneLabel, SceneSketch, Section, SketchLook,
-    SketchPlane, Snap, SolidViewport, SolidViewportRef, SolidViewportWidgetRefExt, Tool, ViewportAction,
+    SketchPlane, Snap, SolidViewport, SolidViewportRef, SolidViewportWidgetRefExt, Taps, Tool, ViewportAction,
 };
 
 use makepad_widgets::*;

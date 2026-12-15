@@ -334,6 +334,8 @@ with opened(plate,'plate') as w:
     equal_volume(w,84000-5*m5+boss-tapped)
     row(w,'Sketch 2','Sketch 2')
     w.press('Edit Sketch')
+    # The editor takes an edit once the sketch is checked against the part as it now is (N-323).
+    w.expect('Pick a support edge or face')
     press_matching(w,r'button "([^"]*= 50 mm)"')
     w.enter(2,'40')
     w.expect('= 40 mm')

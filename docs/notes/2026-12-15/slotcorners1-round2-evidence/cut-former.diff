@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch/fields.rs b/crates/model/src/document/sketch/fields.rs
+index f16a824a..72966cf1 100644
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -76,7 +76,7 @@ impl Document {
+ 
+         // Try the ordinary solve first. It can adjust rounded coordinates
+         // within field precision, including slanted sides and equal lengths.
+-        let ordinary = try_edit(self, preference);
++        let ordinary = if ordered && matches!(outline,Outline::Path{..}) { Err(String::new()) } else { try_edit(self, preference) };
+         if ordinary.is_ok() || !ordered {
+             return ordinary;
+         }
