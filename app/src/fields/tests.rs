@@ -472,3 +472,5 @@ fn a_receipt_says_a_size_as_its_field_shows_it() {
         assert!(message.contains(&format!("{} ", field_number(text.parse().unwrap()))) && message.contains(text), "{text}: {message}");
     }
 }
+
+mod size;

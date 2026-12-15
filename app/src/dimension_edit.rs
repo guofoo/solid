@@ -106,12 +106,12 @@ impl App {
         exit: &FieldExit,
     ) -> bool {
         let visible_field = field;
-        let use_pose = matches!(field, Field::Dimension(_) | Field::RoundMeasure(_));
+        let use_pose = matches!(field, Field::Dimension(_) | Field::RoundMeasure(_) | Field::Outline(..) | Field::Point(..));
         let (id, field) = match field {
             Field::Driving(id, driver) => (id, driver.field()),
             field => (owner, field),
         };
-        if !matches!(field, Field::Dimension(_) | Field::RoundMeasure(_)) {
+        if !matches!(field, Field::Dimension(_) | Field::RoundMeasure(_) | Field::Outline(..) | Field::Point(..)) {
             return false;
         }
         let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
@@ -350,6 +350,29 @@ mod tests {
             app.handle_signal(cx);
             app.replay_deferred_input(cx);
             std::thread::yield_now();
+        }
+    }
+
+    #[test]
+    fn large_outline_and_point_fields_use_the_sketch_worker() {
+        for pick in [dimensions::Pick::Curve(1), dimensions::Pick::Point(1)] {
+            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+            app.s.doc = large_sketch();
+            edit_sketch(&mut app, &mut cx);
+            app.s.select_sketch(Some(pick), false);
+            app.document_changed(&mut cx);
+            let before = app.s.doc.to_json();
+            let input = app.ui.text_input(&cx, ids!(param0));
+            input.set_text(&mut cx, "6");
+            let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
+                TextInputAction::Returned("6".into(), Default::default())));
+            assert!(app.commit_fields(&mut cx, Some(&actions)));
+            assert!(app.dimension_edit.is_some());
+            assert_eq!(app.s.doc.to_json(), before);
+            settle(&mut app, &mut cx);
+            assert_eq!(app.s.doc.sketch_geometry(1).unwrap().points[0].1, [6., 0.]);
+            assert!(app.s.doc.undo());
+            assert_eq!(app.s.doc.to_json(), before);
         }
     }
 
