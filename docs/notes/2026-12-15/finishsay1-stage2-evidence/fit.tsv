@@ -1,0 +1,143 @@
+window	step	status width	status height	lines	whole status
+Both1000	Linear	593	18.5	1	Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree
+Both1000	Union	637.5867	18.5	1	Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it
+Both1000	hide1	593	18.5	1	Hidden Part 1. There is more: show Part 1, then select the marked rows in the tree
+Both1000	hide2	593	18.5	1	Hidden Part 2. There is more: show Part 1 and Part 2, then select their marked rows in the tree
+Both1000	leave	593	18.5	1	Fillet cancelled. There is more: show Part 1 and Part 2, then select their marked rows in the tree
+Both1000	show1	593	18.5	1	Shown Part 1. There is more: show Part 2, then select the marked rows in the tree
+Both1000	show2	593	18.5	1	Shown Part 2. There is more: select a marked row in the tree to read it
+Both1000	tool	978	37.699997	2	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the tool, show Part 1 and Part 2, then select their marked rows in the tree
+Both1320	Linear	913	18.5	1	Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree
+Both1320	Union	913	18.5	1	Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it
+Both1320	hide1	913	18.5	1	Hidden Part 1. There is more: show Part 1, then select the marked rows in the tree
+Both1320	hide2	913	18.5	1	Hidden Part 2. There is more: show Part 1 and Part 2, then select their marked rows in the tree
+Both1320	leave	913	18.5	1	Fillet cancelled. There is more: show Part 1 and Part 2, then select their marked rows in the tree
+Both1320	show1	913	18.5	1	Shown Part 1. There is more: show Part 2, then select the marked rows in the tree
+Both1320	show2	913	18.5	1	Shown Part 2. There is more: select a marked row in the tree to read it
+Both1320	tool	1137.7599	18.5	1	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the tool, show Part 1 and Part 2, then select their marked rows in the tree
+Both760	Linear	550.18665	18.5	1	Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree
+Both760	Union	637.5867	18.5	1	Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it
+Both760	hide1	496.9333	18.5	1	Hidden Part 1. There is more: show Part 1, then select the marked rows in the tree
+Both760	hide2	570.54663	18.5	1	Hidden Part 2. There is more: show Part 1 and Part 2, then select their marked rows in the tree
+Both760	leave	579.3067	18.5	1	Fillet cancelled. There is more: show Part 1 and Part 2, then select their marked rows in the tree
+Both760	show1	494.39996	18.5	1	Shown Part 1. There is more: show Part 2, then select the marked rows in the tree
+Both760	show2	423.67996	18.5	1	Shown Part 2. There is more: select a marked row in the tree to read it
+Both760	tool	738	37.699997	2	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the tool, show Part 1 and Part 2, then select their marked rows in the tree
+Exact3S	answer	913	18.5	1	The wall of Cylinder 1 is curved. Click a flat face or a plane to start a sketch on it.
+Exact3S	click	620	18.5	1	Selected the wall of Cylinder 1
+Exact3S	press	913	18.5	1	The wall of Cylinder 1 is curved. Click a flat face or a plane to start a sketch on it.
+Exact3S	settled	913	18.5	1	Selected Cylinder 1
+Exact3S	view	913	18.5	1	Fit to view
+Exact3T	answer	913	18.5	1	The wall of Cylinder 1 is curved. Click a flat face or a plane to start a sketch on it.
+Exact3T	click	913	18.5	1	The wall of Cylinder 1 is curved. Click a flat face or a plane to start a sketch on it.
+Exact3T	press	913	18.5	1	The wall of Cylinder 1 is curved. Click a flat face or a plane to start a sketch on it.
+Exact3T	settled	913	18.5	1	Selected Cylinder 1
+Exact3T	view	913	18.5	1	Fit to view
+Face08S	answer	913	18.5	1	Part 1 is hidden. Show Part 1, then click a flat face.
+Face08S	before	913	18.5	1	Fit to view
+Face08S	first	913	18.5	1	Show Part 1 to select its rows
+Face08T	answer	913	18.5	1	Part 1 is hidden. Show Part 1, then click a flat face.
+Face08T	before	913	18.5	1	Fit to view
+Face08T	first	913	18.5	1	Part 1 is hidden. Show Part 1, then click a flat face.
+Face10S	answer	913	18.5	1	Fillet 1 is rolled back. Roll forward, then click a flat face.
+Face10S	before	913	18.5	1	Fit to view
+Face10S	first	913	18.5	1	Selected Fillet 1
+Face10S	rolled	913	18.5	1	Rolled back to before Fillet 1. Roll Forward shows the whole part
+Face10T	answer	913	18.5	1	Fillet 1 is rolled back. Roll forward, then click a flat face.
+Face10T	before	913	18.5	1	Fit to view
+Face10T	first	913	18.5	1	Fillet 1 is rolled back. Roll forward, then click a flat face.
+Face10T	rolled	913	18.5	1	Rolled back to before Fillet 1. Roll Forward shows the whole part
+Face15S	answer	913	18.5	1	You picked Box 1 edge (front / top). Click inside a flat face.
+Face15S	before	913	18.5	1	Fit to view
+Face15S	first	949	18.5	1	Selected Box 1 edge (front / top)
+Face15T	answer	913	18.5	1	You picked Box 1 edge (front / top). Click inside a flat face.
+Face15T	before	913	18.5	1	Fit to view
+Face15T	first	913	18.5	1	You picked Box 1 edge (front / top). Click inside a flat face.
+Face20S	answer	913	18.5	1	You clicked the Box 1 row. Click a flat face or a plane to start a sketch on it.
+Face20S	before	913	18.5	1	Fit to view
+Face20S	first	913	18.5	1	Selected Box 1
+Face20T	answer	913	18.5	1	You clicked the Box 1 row. Click a flat face or a plane to start a sketch on it.
+Face20T	before	913	18.5	1	Fit to view
+Face20T	first	913	18.5	1	You clicked the Box 1 row. Click a flat face or a plane to start a sketch on it.
+Face21S	answer	965.2536	18.5	1	You clicked the Fillet 2 row. Click a flat face or a plane to start a sketch on it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2
+Face21S	before	913	18.5	1	Fit to view. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2
+Face21S	first	1045.2266	18.5	1	Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick
+Face21T	answer	965.2536	18.5	1	You clicked the Fillet 2 row. Click a flat face or a plane to start a sketch on it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2
+Face21T	before	913	18.5	1	Fit to view. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2
+Face21T	first	965.2536	18.5	1	You clicked the Fillet 2 row. Click a flat face or a plane to start a sketch on it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2
+FlatHotSFalse	answer	913	18.5	1	Line: click the corners. Return closes the outline
+FlatHotSFalse	armed	913	18.5	1	Size 2.8 mm
+FlatHotSFalse	click	857	18.5	1	Selected flat face on Chamfer 1. The feature could not be identified
+FlatHotSFalse	initial	913	18.5	1	Selected Chamfer 1
+FlatHotSFalse	press	857	18.5	1	Waiting for the body of Chamfer 1 before running the command
+FlatHotSFalse	typed	913	18.5	1	Size 2.8 mm
+FlatHotTFalse	answer	913	18.5	1	The displayed part changed while it was being rebuilt. Pick it again
+FlatHotTFalse	armed	913	18.5	1	Waiting for the body of Chamfer 1 before running the command
+FlatHotTFalse	click	913	18.5	1	Waiting for the body of Chamfer 1 before running the command
+FlatHotTFalse	initial	913	18.5	1	Selected Chamfer 1
+FlatHotTFalse	press	913	18.5	1	Waiting for the body of Chamfer 1 before running the command
+FlatHotTFalse	typed	913	18.5	1	Size 2.8 mm
+FlatHotTTrue	answer	913	18.5	1	Line: click the corners. Return closes the outline
+FlatHotTTrue	armed	913	18.5	1	Click a flat face or a plane to start a sketch on it.
+FlatHotTTrue	click	857	18.5	1	Finding the sketch face
+FlatHotTTrue	initial	913	18.5	1	Selected Chamfer 1
+FlatHotTTrue	press	857	18.5	1	Finding the sketch face
+FlatHotTTrue	typed	913	18.5	1	Size 2.8 mm
+H1000P121	beforeTool	593	18.5	1	Show Part 1 to select its rows. Then select Linear Pattern 1 in the tree to read the notice
+H1000P121	direction	978	37.699997	2	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the tool, show Part 1, then select Linear Pattern 1 in the tree
+H1000P121	hide	593	18.5	1	Hidden Part 1. There is more: show Part 1, then select Linear Pattern 1 in the tree
+H1000P121	leave	593	18.5	1	Fillet cancelled. There is more: show Part 1, then select Linear Pattern 1 in the tree
+H1000P121	read	593	18.5	1	Selected Linear Pattern 1. The rest is in Properties
+H1000P121	refused	593	18.5	1	Show Part 1 to select its rows. Then select Linear Pattern 1 in the tree to read the notice
+H1000P121	selected	593	18.5	1	Selected Linear Pattern 1. The rest is in Properties
+H1000P121	shown	593	18.5	1	Shown Part 1. There is more: select a marked row in the tree to read it
+H1000P6U1	direction	978	56.899998	3	Selected Union 1. The bodies do not touch. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+H1000P6U1	hide	978	56.899998	3	Hidden Part 1. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1000P6U1	read	978	56.899998	3	Selected Linear Pattern 1. 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1000P6U1	refused	978	56.899998	3	Show Part 1 to select its rows. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1000P6U1	shown	978	56.899998	3	Shown Part 1. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1000P6U2	direction	978	56.899998	3	Selected Linear Pattern 1. 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1000P6U2	hide	978	56.899998	3	Hidden Part 2. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1000P6U2	read	978	56.899998	3	Selected Union 1. The bodies do not touch. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+H1000P6U2	refused	978	56.899998	3	Show Part 2 to select its rows. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1000P6U2	shown	978	56.899998	3	Shown Part 2. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P121	beforeTool	913	18.5	1	Show Part 1 to select its rows. Then select Linear Pattern 1 in the tree to read the notice
+H1320P121	direction	1059.16	18.5	1	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the tool, show Part 1, then select Linear Pattern 1 in the tree
+H1320P121	hide	913	18.5	1	Hidden Part 1. There is more: show Part 1, then select Linear Pattern 1 in the tree
+H1320P121	leave	913	18.5	1	Fillet cancelled. There is more: show Part 1, then select Linear Pattern 1 in the tree
+H1320P121	read	913	18.5	1	Selected Linear Pattern 1. The rest is in Properties
+H1320P121	refused	913	18.5	1	Show Part 1 to select its rows. Then select Linear Pattern 1 in the tree to read the notice
+H1320P121	selected	913	18.5	1	Selected Linear Pattern 1. The rest is in Properties
+H1320P121	shown	913	18.5	1	Shown Part 1. There is more: select a marked row in the tree to read it
+H1320P6U1	direction	1298	56.899998	3	Selected Union 1. The bodies do not touch. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+H1320P6U1	hide	1298	56.899998	3	Hidden Part 1. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P6U1	read	1298	56.899998	3	Selected Linear Pattern 1. 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P6U1	refused	1298	56.899998	3	Show Part 1 to select its rows. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P6U1	shown	1298	56.899998	3	Shown Part 1. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P6U2	direction	1298	56.899998	3	Selected Linear Pattern 1. 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P6U2	hide	1298	56.899998	3	Hidden Part 2. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P6U2	read	1298	56.899998	3	Selected Union 1. The bodies do not touch. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane
+H1320P6U2	refused	1298	56.899998	3	Show Part 2 to select its rows. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H1320P6U2	shown	1298	56.899998	3	Shown Part 2. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 5 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 6 lands off the part and removes nothing: check the pattern's spacing, count or plane. Union 1: The bodies do not touch
+H760P121	beforeTool	530.94666	18.5	1	Show Part 1 to select its rows. Then select Linear Pattern 1 in the tree to read the notice
+H760P121	direction	738	37.699997	2	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the tool, show Part 1, then select Linear Pattern 1 in the tree
+H760P121	hide	491.9467	18.5	1	Hidden Part 1. There is more: show Part 1, then select Linear Pattern 1 in the tree
+H760P121	leave	500.7067	18.5	1	Fillet cancelled. There is more: show Part 1, then select Linear Pattern 1 in the tree
+H760P121	read	353	18.5	1	Selected Linear Pattern 1. The rest is in Properties
+H760P121	refused	530.94666	18.5	1	Show Part 1 to select its rows. Then select Linear Pattern 1 in the tree to read the notice
+H760P121	selected	353	18.5	1	Selected Linear Pattern 1. The rest is in Properties
+H760P121	shown	423.67996	18.5	1	Shown Part 1. There is more: select a marked row in the tree to read it
+H760P6U1	direction	663.44	18.5	1	Selected Union 1. The bodies do not touch. There is more: show Part 1, then select Linear Pattern 1 in the tree
+H760P6U1	hide	496.9333	18.5	1	Hidden Part 1. There is more: show Part 1, then select the marked rows in the tree
+H760P6U1	read	550.18665	18.5	1	Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree
+H760P6U1	refused	599.9733	18.5	1	Show Part 1 to select its rows. Read the notice in Properties, then select Linear Pattern 1 in the tree
+H760P6U1	shown	478.2	18.5	1	Shown Part 1. The rest is in Properties and at the other marked rows in the tree
+H760P6U2	direction	604.12006	18.5	1	Selected Linear Pattern 1. Read the notice in Properties. Show Part 2, then select Union 1 in the tree
+H760P6U2	hide	496.9333	18.5	1	Hidden Part 2. There is more: show Part 2, then select the marked rows in the tree
+H760P6U2	read	637.5867	18.5	1	Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it
+H760P6U2	refused	550.0933	18.5	1	Show Part 2 to select its rows. Read the notice in Properties, then select Union 1 in the tree
+H760P6U2	shown	478.2	18.5	1	Shown Part 2. The rest is in Properties and at the other marked rows in the tree
+LinearPattern	answer	913	18.5	1	Linear Pattern 1: 3 of Box 1 along X, 0.000001 mm apart
+LinearPattern	count	913	18.5	1	Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.
+Loft	answer	913	18.5	1	Pick the first closed sketch section for Loft.
+Plane	answer	913	18.5	1	The two plane faces are not parallel.

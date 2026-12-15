@@ -1,0 +1,35 @@
+redH	1797348245	296	101	cargo test --release --offline -p solid -- bar_answers::hidden:: bar_answers::support:: --nocapture
+redF	1797348642	162	101	cargo test --release --offline -p solid -- bar_answers::support::supports_on_both_routes --nocapture
+redTargets	1797348821	86	101	cargo test --release --offline -p solid -- bar_answers::support:: --nocapture
+greenH	1797348930	318	0	cargo test --release --offline -p solid -- bar_answers::hidden:: first_loft_section nonzero_spacing_receipt new_midplane_on_perpendicular_faces numbers_show_without_trailing_zeros --nocapture
+greenF	1797349248	127	101	cargo test --release --offline -p solid -- bar_answers::support:: the_refused_click_names face_first:: numbers_show_without_trailing_zeros every_length_and_angle_field circular_copy_whose held_value_tests:: deferred_input:: one_place_says_why --nocapture
+near	1797349375	231	0	cargo test --release --offline -p solid -- face_first:: the_refused_click_names held_exits::values:: close_tests:: save_with_work_in_hand --nocapture
+withoutF	1797349613	197	101	cargo test --release --offline -p solid -- bar_answers::support:: --nocapture
+withoutH	1797349810	282	101	cargo test --release --offline -p solid -- bar_answers::hidden:: --nocapture
+withoutLoft	1797350092	24	101	cargo test --release --offline -p solid -- first_loft_section --nocapture
+withoutPlane	1797350116	8	101	cargo test --release --offline -p solid -- new_midplane_on_perpendicular_faces --nocapture
+withoutNumber	1797350124	9	101	cargo test --release --offline -p solid -- nonzero_spacing_receipt --nocapture
+build	1797350137	3	0	cargo build --release --offline -p solid -p solid-remote-client
+guards	1797350141	77	0	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+replay	1797350218	130	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/finishsay1/stage2/replays.py
+tables	1797350348	475	0	cargo test --release --offline -p solid -- bar_answers:: bar_fit:: bar_history:: finish::
+engine	1797350825	353	0	cargo test --release --offline -p solid-engine --no-fail-fast
+app	1797351179	13140	101	cargo test --release --offline -p solid --no-fail-fast
+demos	1797364320	4460	1	tools/gate/demos.sh
+volumes	1797368780	68	0	tools/gate/volumes.sh
+rounding	1797368859	149	0	cargo test --release --offline -p solid -- selecting_and_finishing_a_sketch_keeps a_picked_paths_corners typed_values_by_hold mass_properties:: measurement:: the_centred_hole numbers_show_without_trailing_zeros every_length_and_angle_field nonzero_spacing_receipt --nocapture
+checkFour	1797369019	91	0	tools/gate/demos.sh demos/v0.9.sh demos/v0.11.sh demos/v0.22.sh demos/v0.30.sh
+out-Computed	1797369114	10	101	cargo test --release --offline -p solid -- the_centred_hole --nocapture
+out-Number	1797369124	8	101	cargo test --release --offline -p solid -- bar_answers::support::nonzero_spacing_receipt --nocapture
+out-Loft	1797369133	7	101	cargo test --release --offline -p solid -- first_loft_section --nocapture
+out-Plane	1797369140	6	101	cargo test --release --offline -p solid -- new_midplane_on_perpendicular_faces --nocapture
+out-F	1797369146	72	101	cargo test --release --offline -p solid -- bar_answers::support:: --nocapture
+out-H	1797369218	183	101	cargo test --release --offline -p solid -- bar_answers::hidden:: --nocapture
+final-build	1797369402	8	0	cargo build --release --offline -p solid -p solid-remote-client
+final-guards	1797369410	58	0	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+final-replay	1797369469	69	0	python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/finishsay1/stage2/finalruns/replays.py
+final-tables	1797369538	277	0	cargo test --release --offline -p solid -- bar_answers:: bar_fit:: bar_history:: finish::
+final-demos	1797369815	792	0	tools/gate/demos.sh
+final-volumes	1797370607	106	0	tools/gate/volumes.sh
+final-engine	1797370713	323	0	cargo test --release --offline -p solid-engine --no-fail-fast
+final-app	1797371036	7066	0	cargo test --release --offline -p solid --no-fail-fast
