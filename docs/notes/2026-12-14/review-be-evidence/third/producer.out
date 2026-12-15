@@ -1,0 +1,24 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.96s
+     Running unittests src/lib.rs (target/release/build/solid-engine/3595cf6b9d1b65b6/out/solid_engine-3595cf6b9d1b65b6)
+
+running 1 test
+test exact::recipe::tests::be_collapsed_rectangle_has_no_unique_line ... FAILED
+
+failures:
+
+---- exact::recipe::tests::be_collapsed_rectangle_has_no_unique_line stdout ----
+
+thread 'exact::recipe::tests::be_collapsed_rectangle_has_no_unique_line' (205660136) panicked at crates/engine/src/exact/recipe.rs:1122:13:
+assertion `left == right` failed
+  left: [Some(0), Some(0), Some(0), Some(0)]
+ right: [None, None, None, None]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exact::recipe::tests::be_collapsed_rectangle_has_no_unique_line
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-engine --lib`

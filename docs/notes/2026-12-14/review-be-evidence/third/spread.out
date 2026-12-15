@@ -1,0 +1,17 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.79s
+     Running tests/third_read.rs (target/release/build/solid-model/8bb1af83913a1f75/out/third_read-8bb1af83913a1f75)
+
+running 1 test
+test third_read_distinct ... DISTINCT 2 -11 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(5.5, 20.0, Some([(Some(3), [(4, 2)])])), (-20.0, -15.0, Some([(Some(1), [])])), (-5.4999999999999964, -3.9999999999999964, Some([(Some(1), [(4, 2)]), (Some(3), [])]))]
+DISTINCT 2 11 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(16.5, 20.0, Some([(Some(3), [])])), (5.5, 7.0, Some([(Some(1), []), (Some(3), [(4, 2)])])), (-20.0, -4.0, Some([(Some(1), [(4, 2)])]))]
+DISTINCT 2 -16 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(5.5, 20.0, Some([(Some(3), [(4, 2)])])), (-10.499999999999996, -3.9999999999999964, Some([(Some(1), [(4, 2)]), (Some(3), [])]))]
+DISTINCT 2 16 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(5.5, 12.0, Some([(Some(1), []), (Some(3), [(4, 2)])])), (-20.0, -4.0, Some([(Some(1), [(4, 2)])]))]
+DISTINCT 5 -11 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(4.0, 20.0, Some([(Some(1), [(4, 2)])])), (-20.0, -15.0, Some([(Some(1), [])]))]
+DISTINCT 5 11 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(16.5, 20.0, Some([(Some(3), [])])), (3.9999999999999982, 6.999999999999998, Some([(Some(1), []), (Some(1), [(4, 2)])])), (-20.0, -5.5, Some([(Some(3), [(4, 2)])]))]
+DISTINCT 5 -16 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(4.0, 20.0, Some([(Some(1), [(4, 2)])])), (-10.5, -5.5, Some([(Some(3), []), (Some(3), [(4, 2)])]))]
+DISTINCT 5 16 exact=true at=None unheld=0 issues=["Chamfer 1: Chamfer 1: Extrude 1 edge (Line 4 / end) has changed its ends. The saved pick needs a replacement."] pieces=[(3.9999999999999982, 11.999999999999998, Some([(Some(1), []), (Some(1), [(4, 2)])])), (-20.0, -5.5, Some([(Some(3), [(4, 2)])]))]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 3.48s
+

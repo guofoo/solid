@@ -1,0 +1,27 @@
+1797283943 app cargo test --release --offline -p solid --no-fail-fast
+1797295421 build cargo build --release --offline -p solid -p solid-remote-client
+1797295425 replay python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/replay.py pattern-Fillet-uiFillet pattern-Chamfer-uiChamfer joined-Fillet-joinFillet joined-Chamfer-joinChamfer mirror-Fillet-reflectFillet mirror-Chamfer-reflectChamfer
+1797295446 tag python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/replay.py pattern-Fillet-tagFillet pattern-Hole-tagCap mirror-Hole-tagMirror
+1797295462 legacy python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/legacy.py
+1797295471 side cargo test --release --offline -p solid-model --test third_read -- --nocapture --test-threads=1 third_read
+1797295501 extra cargo test --release --offline -p solid-model --test third_read -- --nocapture --test-threads=1 third_read
+1797295546 gridUI python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/grid.py
+1797295575 grid2 python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/grid.py Trial Main Tag
+1797295597 probes cargo test --release --offline -p solid-model --test third_read -- --nocapture --test-threads=1 third_read
+1797295642 spread cargo test --release --offline -p solid-model --test third_read -- --nocapture --test-threads=1 third_read_distinct
+1797295657 gridFailure cargo test --release --offline -p solid-model --test third_read -- --nocapture --test-threads=1 third_read_grid_copy_number
+1797295664 gridsides python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/grid_sides.py Trial Main Tag
+1797295666 old cargo test --release --offline -p solid-model --test loftcopies --test loftsides --test named_files --no-fail-fast -- --nocapture --test-threads=1
+1797295788 lookup cargo test --release --offline -p solid-engine --lib -- be_unknown_side_is_never_guessed
+1797295794 producer cargo test --release --offline -p solid-engine --lib -- be_collapsed_rectangle_has_no_unique_line
+1797295802 loftcopies cargo test --release --offline -p solid-model --test loftcopies -- --nocapture
+1797295887 loftsides cargo test --release --offline -p solid-model --test loftsides -- --nocapture
+1797295893 loftnames cargo test --release --offline -p solid-model --test loftnames -- --nocapture
+1797295895 refsay cargo test --release --offline -p solid-model --test refsay -- --nocapture
+1797295932 refgone cargo test --release --offline -p solid-model --test refgone -- --nocapture
+1797296330 finish_ties cargo test --release --offline -p solid-model --test finish_ties -- --nocapture
+1797296337 tracked cargo test --release --offline -p solid-model --test sketch_file_roundtrip -- --exact every_tracked_part_round_trips --nocapture
+1797296355 engine cargo test --release --offline -p solid-engine --no-fail-fast
+1797296782 volumes tools/gate/volumes.sh
+1797297025 demos tools/gate/demos.sh
+1797298115 recheck python3 -uB /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/third/recheck.py

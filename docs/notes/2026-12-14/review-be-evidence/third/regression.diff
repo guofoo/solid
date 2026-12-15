@@ -1,0 +1,11 @@
+--- /dev/fd/11	2026-12-14 16:50:29
++++ /dev/fd/12	2026-12-14 16:50:29
+@@ -1,5 +1,7 @@
+ fn copy_of_loft_keeps_the_finished_corner_on_reopen() {
+-    use solid_model::{Axis,PatternKind};
++    let place = temp_place::TempPlace::new("loftcopies");
++    let evidence = |n: &str| place.join(format!("{n}.solid"));
++    let dump = |n: &str, d: &Document| std::fs::write(evidence(n), d.to_json()).unwrap();
+     let mut bad=Vec::new();
+     for spacing in [20.,10.,0.] {
+         for bevel in [false,true] {

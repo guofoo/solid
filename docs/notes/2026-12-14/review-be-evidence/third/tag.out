@@ -1,0 +1,39 @@
+tagFillet Linear Pattern 1 #188 static_text "30 x 10 x 20 mm, volume 4000 mm3" 1083,448 217x38 #18d static_text "area 2000 mm2, centre (10, 0, 10)" 1083,516 217x19
+picked #1d4 static_text "Selected edge on Linear Pattern 1. The feature could not be identified" 11,789 424x22
+tagFillet Fillet 1 #188 static_text "30 x 10 x 20 mm, volume 3982.832 mm3" 1083,384 217x38 #18d static_text "area 1981.115 mm2, centre (9.937, -0.02, 10)" 1083,452 217x38
+saved tagFillet [0.0, 0.0, 0.0] None {'source': 4, 'radius': 2.0, 'edges': [[25.0, 5.0, 10.0]]}
+tagFillet 99426 quit 0 pgrep absent
+tagFilletopen opening ['#1da static_text "Opened part.solid" 11,792 913x19']
+tagFilletopen Fillet 1 #186 static_text "1 edge picked" 1083,384 224x22 #18a static_text "30 x 10 x 20 mm, volume 3982.832 mm3" 1083,416 217x38 #18f static_text "area 1981.115 mm2, centre (9.937, -0.02, 10)" 1083,484 217x38
+tagFilletopen equal True geometry ('3982.832', '9.937, -0.02, 10') warning False
+tagFilletopen 99681 quit 0 pgrep absent
+tagFillettagopen opening ['#1d4 static_text "Opened part.solid" 11,789 114x22']
+tagFillettagopen Fillet 1 #188 static_text "30 x 10 x 20 mm, volume 3982.832 mm3" 1083,384 217x38 #18d static_text "area 1981.115 mm2, centre (9.937, -0.02, 10)" 1083,452 217x38
+tagFillettagopen equal True geometry ('3982.832', '9.937, -0.02, 10') warning False
+tagFillettagopen 99811 quit 0 pgrep absent
+tagCap Linear Pattern 1 #188 static_text "30 x 10 x 20 mm, volume 4000 mm3" 1083,448 217x38 #18d static_text "area 2000 mm2, centre (10, 0, 10)" 1083,516 217x19
+picked #1d4 static_text "Selected the section cap of Loft 1, copy 2 of Linear Pattern 1" 11,789 367x22 #1db static_text "Flat face of Loft 1, copy 2 of Linear Pattern 1, 100 mm2. Shell, Hole or Sketch on Face" 790,789 519x22 #134 static_text "Selected: 1 face, 100 mm2 in all" 1083,208 227x19 #188 static_text "10 x 10 x 20 mm, volume 2000 mm3" 1083,304 217x38 #18d static_text "area 1000 mm2, centre (0, 0, 10)" 1083,372 217x19 #197 static_text "Loft 1 position in Part 1 (mm)" 1083,500 224x30
+tagCap Hole 1 #188 static_text "30 x 10 x 20 mm, volume 3607.301 mm3" 1083,544 217x38 #18d static_text "area 2274.889 mm2, centre (8.911, 0, 10)" 1083,612 217x38
+saved tagCap [0.0, 0.0, 0.0] [{'faces': [{'item': 3, 'role': 'section cap', 'parents': [{'item': 2, 'role': 'section', 'arity': 0}, {'item': 4, 'role': 'instance 1', 'arity': 0}]}], 'description': 'the section cap of Loft 1, copy 2 of Linear Pattern 1', 'curve_labels': [None], 'anchor': [20.0, 0.0, 20.0]}] {'source': 4, 'diameter': 5.0, 'depth': None, 'at': {'point': [20.0, 0.0, 20.0], 'normal': [0.0, 0.0, 1.0]}}
+tagCap 99879 quit 0 pgrep absent
+tagCapopen opening ['#1da static_text "Opened part.solid" 11,792 913x19']
+tagCapopen Hole 1 #18a static_text "30 x 10 x 20 mm, volume 3607.301 mm3" 1083,544 217x38 #18f static_text "area 2274.889 mm2, centre (8.911, 0, 10)" 1083,612 217x38
+tagCapopen equal True geometry ('3607.301', '8.911, 0, 10') warning False
+tagCapopen 145 quit 0 pgrep absent
+tagCaptagopen opening ['#1d4 static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,789 601x22']
+tagCaptagopen Hole 1 #188 static_text "30 x 10 x 20 mm, volume 3607.301 mm3" 1083,544 217x38 #18d static_text "area 2274.889 mm2, centre (8.911, 0, 10)" 1083,612 217x38
+tagCaptagopen equal False geometry ('3607.301', '8.911, 0, 10') warning True
+tagCaptagopen 212 quit 0 pgrep absent
+tagMirror Mirror 1 #188 static_text "30 x 10 x 20 mm, volume 4000 mm3" 1083,416 217x38 #18d static_text "area 2000 mm2, centre (10, 0, 10)" 1083,484 217x19
+picked #1d4 static_text "Selected the section cap of Loft 1, copy 2 of Mirror 1" 11,789 319x22 #1db static_text "Flat face of Loft 1, copy 2 of Mirror 1, 100 mm2. Shell, Hole or Sketch on Face" 839,789 470x22 #134 static_text "Selected: 1 face, 100 mm2 in all" 1083,208 227x19 #188 static_text "10 x 10 x 20 mm, volume 2000 mm3" 1083,304 217x38 #18d static_text "area 1000 mm2, centre (0, 0, 10)" 1083,372 217x19 #197 static_text "Loft 1 position in Part 1 (mm)" 1083,500 224x30
+tagMirror Hole 1 #188 static_text "30 x 10 x 20 mm, volume 3607.301 mm3" 1083,544 217x38 #18d static_text "area 2274.889 mm2, centre (8.911, 0, 10)" 1083,612 217x38
+saved tagMirror [0.0, 0.0, 0.0] [{'faces': [{'item': 3, 'role': 'section cap', 'parents': [{'item': 2, 'role': 'section', 'arity': 0}, {'item': 4, 'role': 'instance 1', 'arity': 0}]}], 'description': 'the section cap of Loft 1, copy 2 of Mirror 1', 'curve_labels': [None], 'anchor': [20.0, 0.0, 20.0]}] {'source': 4, 'diameter': 5.0, 'depth': None, 'at': {'point': [20.0, 0.0, 20.0], 'normal': [0.0, 0.0, 1.0]}}
+tagMirror 258 quit 0 pgrep absent
+tagMirroropen opening ['#1da static_text "Opened part.solid" 11,792 913x19']
+tagMirroropen Hole 1 #18a static_text "30 x 10 x 20 mm, volume 3607.301 mm3" 1083,544 217x38 #18f static_text "area 2274.889 mm2, centre (8.911, 0, 10)" 1083,612 217x38
+tagMirroropen equal True geometry ('3607.301', '8.911, 0, 10') warning False
+tagMirroropen 376 quit 0 pgrep absent
+tagMirrortagopen opening ['#1d4 static_text "Opened part.solid. Hole 1 uses its stored point because its old loft name does not identify a section" 11,789 601x22']
+tagMirrortagopen Hole 1 #188 static_text "30 x 10 x 20 mm, volume 3607.301 mm3" 1083,544 217x38 #18d static_text "area 2274.889 mm2, centre (8.911, 0, 10)" 1083,612 217x38
+tagMirrortagopen equal False geometry ('3607.301', '8.911, 0, 10') warning True
+tagMirrortagopen 459 quit 0 pgrep absent

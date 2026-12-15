@@ -1,0 +1,343 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/audit/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.62s
+     Running tests/refgone.rs (target/release/build/solid-model/1d0644523d49679c/out/refgone-1d0644523d49679c)
+
+running 32 tests
+said once: refgone, the Fillet's failure
+test a_piece_told_only_by_an_end_that_was_redrawn_has_changed_its_ends ... ok
+test a_cross_hole_rim_is_not_a_whole_rim ... ok
+said once: refgone, the Fillet's failure
+test a_piece_cut_away_with_its_end_face_is_refused_and_the_fillet_does_not_move_to_the_other ... ok
+said once: refgone, Fillet 1's notice
+said once: a lost edge
+said once: Edges
+"the edge" and "The edge": ["Fillet 1: The edge the edge edge (Line 1 / end) ended at the side of The edge along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"]; "Fillet 1: 1 edge, 1 lost. The edge the edge edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies"
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's notice
+said once: a lost edge
+said once: Edges
+"The edge" and "the edge": ["Fillet 1: The edge The edge edge (Line 1 / end) ended at the side of the edge along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"]; "Fillet 1: 1 edge, 1 lost. The edge The edge edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies"
+said once: a lost edge
+said once: the stock: Edges
+test a_rows_name_starts_no_sentence_and_is_said_as_written ... ok
+on the face, Nearer: [79214.60183647627, 1260.0000000000002]
+said once: refgone, Fillet 1's notice
+said once: a lost edge
+said once: Edges
+"the edge beam" and "The edge beam": ["Fillet 1: The edge the edge beam edge (Line 1 / end) ended at the side of The edge beam along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"]; "Fillet 1: 1 edge, 1 lost. The edge the edge beam edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies"
+on the face, Far: [79214.60183644191, 540.0]
+on the face, Tie: [79214.60183648806, 1620.0000000000002]
+said once: refgone, Fillet 1's notice
+said once: a lost edge
+said once: Edges
+"edge at home" and "Edge at home": ["Fillet 1: The edge edge at home edge (Line 1 / end) ended at the side of Edge at home along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 65 mm now"]; "Fillet 1: 1 edge, 1 lost. The edge edge at home edge (Line 1 / end) has changed its ends; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies"
+test a_row_named_the_edge_is_said_as_written_in_the_notice_and_in_edges ... ok
+on the face, Farther: [79214.60183652077, 1980.0000000000005]
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+test ag4_end_on_a_fillet_face_then_the_fillet_deleted ... ok
+said once: refgone, Sketch 3's notice
+on the face, ThreeOneHeld: [78429.20367287757, 179.99999999999994]
+on the face, ThreeTwoHeld: [78429.20367312062, 180.0000000000001]
+on a free plane, Nearer: [79214.60183647627, 1260.0000000000002]
+test ag4_rim_cut_by_a_pattern_copy_of_its_own_boss ... ok
+on a free plane, Far: [79214.60183644191, 540.0]
+on a free plane, Tie: [79214.60183648806, 1620.0000000000002]
+on a free plane, Farther: [79214.60183652077, 1980.0000000000005]
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Fillet 1's notice
+test ag4_rim_of_a_boss_on_a_web ... ok
+said once: refgone, Sketch 3's notice
+on a free plane, ThreeOneHeld: [78429.20367287757, 179.99999999999994]
+said once: refgone, Fillet 1's notice
+on a free plane, ThreeTwoHeld: [78429.20367312062, 180.0000000000001]
+test a_whole_reference_beside_a_reference_on_one_of_its_pieces_builds_as_the_tag ... ok
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's failure
+test ag5_two_circles_one_deleted ... ok
+said once: refgone, Fillet 1's notice
+test an_edge_picked_again_says_nothing ... ok
+said once: refgone, the Fillet's failure
+test an_end_clipped_by_a_cut_before_the_fillet_is_refused_in_the_new_words ... ok
+said once: refgone, Chamfer 1's notice
+test an_end_two_faces_made_with_one_still_made_is_of_the_first_kind ... ok
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: the torus: Chamfer 1's failure
+test a_closed_rim_between_a_plane_and_a_torus_is_refused ... ok
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's notice
+bracket 4a: end at 50 [-34.0, 10.0], point [-34.0, 10.0]; at 60 end [-50.0, 10.0], point [-50.0, 10.0]; failing []; stored point [-24.0, 8.0]
+test bracket_a_point_on_the_end_of_the_projected_corner_goes_with_the_end ... ok
+bracket: the corner as Sketch 4 projects it, at 50 [[34.0, 10.0], [-34.0, 10.0]], at 60 [[50.0, 10.0], [-50.0, 10.0]]; slot [[-5.499999999999999, 27.5], [5.5, 27.5], [5.5, 36.5], [-5.499999999999999, 36.5], [5.5, 32.0], [-5.499999999999999, 32.0]], saved [[-5.499999999999999, 25.5], [5.5, 25.5], [5.5, 34.5], [-5.499999999999999, 34.5], [5.5, 30.0], [-5.499999999999999, 30.0]]
+said once: refgone, Fillet 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's notice
+test bracket_length_1_to_60_rounds_the_whole_corner_the_gussets_left ... ok
+said once: a lost edge
+said once: a lost edge
+said once: case 1: Edges
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+test case_1_line_2_redrawn_fails_the_window_and_fillet_1_in_true_words ... ok
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 4's notice
+test an_edge_found_past_where_it_was_picked_says_so_on_its_row ... ok
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+test case_3_then_the_rim_moved_the_arc_and_the_slot_follow_it ... ok
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+test curves_4_and_5_redrawn_fail_the_window_and_fillet_1_as_case_1 ... ok
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+test a_reference_is_found_from_the_file_as_from_memory ... ok
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+said once: refgone, Hole 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+test delete_union_1_only_on_the_link_fails_only_what_the_bar_names_or_what_cannot_be_built ... ok
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+test link_redraw_broken_fails_the_window_and_fillet_1 ... ok
+said once: refgone, Chamfer 1's failure
+said once: a lost edge
+said once: old-after: Edges
+said once: a lost edge
+said once: "the edge between the top of Box 1 and the wall of Hole 1": the notice
+said once: a lost edge
+said once: "edge at Box 1 top / Hole 1 wall": the notice
+said once: a lost edge
+said once: "The edge": the notice
+said once: a lost edge
+said once: "Box 1": the notice
+said once: a lost edge
+said once: "": the notice
+old-after: [("Chamfer 1", "Chamfer 1: the edge between the top of Box 1 and the wall of Hole 1 (owner removed) is gone. The saved pick needs a replacement.")]; "Chamfer 1: 1 edge, 1 lost. The edge saved as \"the edge between the top of Box 1 and the wall of Hole 1 (owner removed)\" is gone; it stays as saved until another edge is added and Take Away Lost takes it out. Click an edge to add it, a lit edge to take it away; Return applies"
+test stored_words_of_unknown_form_are_quoted_whole_in_the_notice_and_in_edges ... ok
+test the_block_has_two_pieces_and_each_named_piece_is_filleted_where_it_was_picked ... ok
+said once: a sketch's refusal
+said once: a sketch's refusal
+said once: a sketch's refusal
+said once: a sketch's refusal
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Union 1's failure
+said once: refgone, Extrude 2's failure
+said once: refgone, Sketch 2's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 4's notice
+test case_3_a_fillet_on_the_rim_rounds_the_whole_rim ... ok
+test the_failures_and_notices_this_file_reads_are_read_here ... ok
+said once: the overlap: the notice
+the overlap: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"
+said once: the overlap, reversed: the notice
+the overlap, reversed: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"
+said once: the outer two: the notice
+the outer two: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"
+said once: the outer two, reversed: the notice
+the outer two, reversed: "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 2 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"
+said once: opposite: the notice
+opposite: "The edge Extrude 1 edge (Line 3 / end) no longer ends at the side of Extrude 2 along Circle 3 where it was picked; it is rounded from end to end, 100 mm. The edge Extrude 1 edge (Line 1 / end) ended at the side of Extrude 2 along a curve no longer in its sketch where it was picked, and that face is gone; it is rounded from end to end, 100 mm now"
+test the_records_of_picks_found_as_one_edge_are_one_record_said_once ... ok
+two picks on one edge: None
+test two_picks_that_now_find_one_edge_round_it_once ... ok
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+test h1_the_sketchs_door_keeps_the_rim_as_it_is_now ... ok
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+test case_3_the_rim_that_became_whole_is_found_and_the_slot_is_cut_by_the_hand_figure ... ok
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 2's notice
+said once: refgone, Sketch 3's notice
+said once: refgone, Hole 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says has been running for over 60 seconds
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Hole 2's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Sketch 4's notice
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+said once: refgone, Hole 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+[solid-engine] fillet refused by the exact kernel: fillet: the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+said once: refgone, Hole 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Hole 2's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Hole 2's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 4's failure
+said once: refgone, Sketch 4's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Union 1's failure
+said once: refgone, Extrude 2's failure
+said once: refgone, Sketch 2's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Hole 2's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Cut 1's failure
+said once: refgone, Extrude 3's failure
+said once: refgone, Sketch 3's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Hole 3's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Circular Pattern 1's failure
+said once: refgone, Circular Pattern 2's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Fillet 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Hole 1's failure
+said once: refgone, Linear Pattern 1's failure
+said once: refgone, Mirror 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+said once: refgone, Chamfer 1's failure
+edge references: 804 found, 6 called lost while an edge between their faces is there, 21 rightly gone, 76 in rows that wait
+test the_designers_parts_edited_every_everyday_way_build_as_the_table_says ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 396.07s
+

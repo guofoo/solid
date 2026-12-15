@@ -1,0 +1,11 @@
+--- 
++++ 
+@@ -170,7 +170,7 @@
+             // Loft's tag holds that outline's curves, and the side names its section.
+             Role::Side(i) if self.lofts.contains(&tag.item) => {
+                 let k = match self.loft_sides.get(&tag.item) {
+-                    Some(sides) => (*sides.get(*i as usize)?)?,
++                    Some(sides) => sides.get(*i as usize)?.unwrap_or(*i as usize),
+                     None => *i as usize,
+                 };
+                 let (id, label) = tag.curves.get(k)?;
