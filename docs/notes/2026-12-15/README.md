@@ -53,3 +53,14 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   in (`851db123`), with the app's whole crate.
 - **Running (five):** review BE (`loftnames1`, fifth read), `slotcorners1` stage 2
   (Codex); `toolwrap1`, `editwait1` round 4, review BL (Opus).
+
+## State at 04:38 by the clock: `editwait1` round 4 in (N-366); its merge with `main` and a wider guard back with its engineer
+
+- `editwait1-round4-handback-opus.md`: a typed field's one door with a verdict no caller
+  can drop, the view's own double click, the sweep with the key focus; the app's whole
+  crate 1,381 passed at `3f7cec31`.
+- `editwait1-round4b-message.md`: `rectsize1`'s tests assert on the door's old yes or no,
+  so the merged tests do not compile; and two takers of a field's text were not probed.
+  Both go to the engineer before the fourth read.
+- **Running (five):** review BE, `slotcorners1` stage 2 (Codex); `toolwrap1`, `editwait1`
+  round 4 finishing, review BL (Opus).
