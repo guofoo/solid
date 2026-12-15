@@ -1,0 +1,12 @@
+--- a/app/src/combine/tree.rs
++++ b/app/src/combine/tree.rs
+@@ -147,8 +147,7 @@
+                     } else {
+                         // Keep the mark beside the button so the name people
+                         // select and the name the accessibility API sees stay alike.
+-                        notice = self.repeat_notice(item.id).is_some()
+-                            || matches!(item.kind, Kind::Combine { .. }) && self.row_notice(item.id).is_some();
++                        notice = false;
+                         item.name.clone()
+                     },
+                 }) + if item.is_fixed_face_sketch() { " (fixed)" } else { "" },

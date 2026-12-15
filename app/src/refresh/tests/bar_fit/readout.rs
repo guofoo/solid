@@ -123,7 +123,7 @@ pub(in crate::refresh::tests) fn widths() -> [(u32, f64); 3] {
     measured(ALONE.map(|(w, _)| w))
 }
 
-fn measured(windows: [u32; 3]) -> [(u32, f64); 3] {
+pub(in crate::refresh::tests) fn measured(windows: [u32; 3]) -> [(u32, f64); 3] {
     let (mut cx, app) = crate::tests::widget_tree_without_a_window();
     let mut target = UiCheckTarget::new(&mut cx);
     let hint = app.ui.label(&cx, ids!(hint));
@@ -174,6 +174,13 @@ pub(in crate::refresh::tests) fn check_drawn(
         target.draw(cx, &bar, dvec2(w as f64, 40.));
         app.refit_bar(cx);
     }
+    check_first(app, cx, target, name, (w, width), note)
+}
+
+pub(in crate::refresh::tests) fn check_first(
+    app: &App, cx: &mut Cx, target: &mut UiCheckTarget, name: &str, (w, width): (u32, f64), note: &str,
+) -> bool {
+    let bar = app.ui.widget(cx, ids!(status_bar));
     let runs = target.draw(cx, &bar, dvec2(w as f64, 40.));
     let status = app.ui.label(cx, ids!(status));
     let readout = app.ui.label(cx, ids!(sketch_status));

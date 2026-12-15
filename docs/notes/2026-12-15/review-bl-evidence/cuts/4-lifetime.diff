@@ -1,0 +1,12 @@
+--- a/app/src/refresh.rs
++++ b/app/src/refresh.rs
+@@ -339,7 +339,8 @@
+             (None, _) => (text, pieces),
+         };
+         let text = text.to_owned();
+-        self.ui.widget(cx, ids!(hint)).set_visible(cx, self.sketch_readout.is_none() && !self.s.measuring());
++        self.sketch_readout = None;
++        self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+         self.write_status_keeping(cx, &text, pieces);
+     }
+ 
