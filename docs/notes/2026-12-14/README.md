@@ -519,3 +519,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - `chainsay1-port-trial-message.md`: the short run on the merged tree, in work.
 - **Running (five):** `rectsize1` stage 2, `barfit4` stage 2 (Codex); `editwait1` round 3,
   `loftnames1` round 4, `chainsay1`'s short run (Opus).
+
+## State at 21:09 by the clock: `chainsay1` merged (N-356); `dimvalue1` measured first
+
+- `chainsay1-port-trial-handback-opus.md`: the short run on the merged tree, all green;
+  the lug by hand on the new platform's build (7 edges, 141.115 mm, 17344.726 mm3).
+  `main` has the piece as `5fe4eb17`.
+- `dimvalue1-stage1-brief.md`: what Dimension does at each placement and at the next
+  keys, SolidWorks' Modify box, a proposal as laws; no source changed. A fresh Opus
+  engineer in `.worktrees/new/reviewP`, branch `dimvalue1`.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2 (Codex); `editwait1` round 3,
+  `loftnames1` round 4, `dimvalue1` stage 1 (Opus).
