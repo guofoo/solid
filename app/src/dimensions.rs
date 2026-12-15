@@ -8,6 +8,8 @@ mod tool;
 pub(super) use tool::TOOL_HINT;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod ask_table;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pick {
