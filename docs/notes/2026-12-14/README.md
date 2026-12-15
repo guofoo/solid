@@ -583,3 +583,14 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   against a Dimension of the same value, the model's whole crate on the new platform.
 - **Running (five):** `barfit4` stage 2, reviews BE and BH (Codex); `toolwrap1`, review
   BK (Opus).
+
+## State at 22:47 by the clock: `loftnames1`'s fourth read not clean by one route (N-359), round 5 started
+
+- `review-be-loftnames1-fourth-read.md`, `review-be-loftnames1-fourth-read-report.md`,
+  `review-be-evidence/fourth/`: all of the third read holds on the new platform; a grid
+  that loses its second direction says "copy 202" of a Chamfer whose edge is gone.
+- `loftnames1-round5-message.md`: the same engineer, now on the trial
+  (`trial/loftnames1-port` in `.worktrees/new/trialA`, the branch that merges); a copy's
+  place from its own slot; the table grown by a pattern's edits after the pick.
+- **Running (five):** `barfit4` stage 2, review BH (Codex); `toolwrap1` (in its whole
+  run), review BK, `loftnames1` round 5 (Opus).
