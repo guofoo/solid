@@ -63,6 +63,7 @@ struct Case {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Outcome {
     Reached,
+    Moved,
     Refused,
 }
 use Outcome::*;
@@ -143,12 +144,13 @@ impl Case {
 
     fn expected(self) -> Outcome {
         match (self.field, self.hold) {
-            (Width | Height, Origin | Held | Converted | On | Equal | LooseOrigin | Span)
+            (Width | Height, Origin | Held | Converted | On | LooseOrigin) | (Diameter, Rim) => Moved,
+            (Width | Height, Span)
             | (RectU | RectV, Origin | Held | Converted | On | Full | Mirror | Centre | LooseOrigin | Drawn)
             | (PointU | PointV, Origin | Held | Converted | On | Full | Loose | Vertical)
             | (PointU, Horizontal)
             | (CircleU | CircleV, Origin | Held | Converted | On | Full | Rim)
-            | (Diameter, Rim | Radius)
+            | (Diameter, Radius)
             | (SlotWidth | SlotShift, _) => Refused,
             (Corners, Free | Horizontal | Vertical) => Reached,
             (Corners, _) => Refused,
@@ -330,6 +332,7 @@ impl Case {
                 let center = match self.field {
                     CircleU => [x + 10., y],
                     CircleV => [x, y + 10.],
+                    Diameter if self.hold == Rim => [15., 10.],
                     _ => [x, y],
                 };
                 at(point(g, self.first()), center);
@@ -338,8 +341,9 @@ impl Case {
             }
             Width | Height | RectU | RectV => {
                 let p: Vec<_> = (1..=4).map(|k| point(g, k - 1 + self.first())).collect();
-                let w = if self.field == Width { 60. } else { 40. };
-                let height = if self.field == Height { h + 20. } else { h };
+                let square = self.hold == Equal && matches!(self.field, Width | Height);
+                let w = if self.field == Width || square { 60. } else { 40. };
+                let height = if self.field == Height || square { h + 20. } else { h };
                 at(p[1], [p[0][0] + w, p[0][1]]);
                 at(p[2], [p[0][0] + w, p[0][1] + height]);
                 at(p[3], [p[0][0], p[0][1] + height]);
@@ -354,8 +358,8 @@ impl Case {
                         10.
                     };
                     at(p[0], if self.vertical() { [x, y + delta] } else { [x + delta, y] });
-                } else if self.hold == Full {
-                    at(p[0], [0., 0.]);
+                } else if self.hold == Full || self.expected() == Moved {
+                    at(p[0], [x, y]);
                 } else if !matches!(self.hold, Own | Opposite) {
                     at(p[0], [x + (40. - w) / 2., y + (h - height) / 2.]);
                 }
@@ -364,12 +368,47 @@ impl Case {
         }
     }
 
+    fn before(self, g: &SketchGeometry) -> String {
+        let [x, y] = self.start();
+        let h = self.height();
+        if self.slot() {
+            for (i, wanted) in [[0., -6.], [40., -6.], [40., 6.], [0., 6.], [40., 0.], [0., 0.]].into_iter().enumerate()
+            {
+                at(point(g, i as u32 + 1), wanted);
+            }
+            return "0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6".into();
+        }
+        if self.circle() {
+            at(point(g, self.first()), [x, y]);
+            let Curve::Circle { radius, .. } = g.curves[usize::from(self.part())].1 else { panic!() };
+            close(radius, 10.);
+        } else {
+            for (i, wanted) in [[x, y], [x + 40., y], [x + 40., y + h], [x, y + h]].into_iter().enumerate() {
+                at(point(g, self.first() + i as u32), wanted);
+            }
+        }
+        match self.field {
+            Width => 40.,
+            Height => h,
+            Diameter => 20.,
+            RectU => x + 20.,
+            RectV => y + h / 2.,
+            PointU | CircleU => x,
+            PointV | CircleV => y,
+            RowX => 65.,
+            RowY => 55.,
+            Corners => return format!("{x},{y}; {},{y}; {},{}; {x},{}", x + 40., x + 40., y + h, y + h),
+            _ => unreachable!(),
+        }
+        .to_string()
+    }
+
     fn run(self) {
         let (mut cx, mut app, id) = self.open();
         let bytes = app.s.doc.to_json();
         let original = Document::from_json(&bytes).unwrap();
-        let original_value = app.ui.text_input(&cx, &[self.key()]).text();
-        assert!(!original_value.is_empty(), "{self:?}");
+        let original_value = self.before(&original.sketch_geometry(id).unwrap());
+        assert_eq!(app.ui.text_input(&cx, &[self.key()]).text(), original_value, "{self:?}");
         let mut saved = None;
         for attempt in 1..=3 {
             let revision = app.s.doc.revision();
@@ -384,7 +423,8 @@ impl Case {
                 assert_eq!(file, bytes, "{self:?} {bar}");
                 assert_eq!(revision, app.s.doc.revision());
                 assert_eq!(panel, original_value);
-                assert!(bar.contains(&format!("stays {original_value}")) && !bar.contains("Updated outline"), "{bar}");
+                let verb = if self.slot() || self.field == Corners { "stay at" } else { "stays" };
+                assert!(bar.contains(&format!("{verb} {original_value}")) && !bar.contains("Updated outline"), "{bar}");
                 let cause = match self.hold {
                     Origin | Drawn | LooseOrigin | Centre => "Origin",
                     Held | Converted => "Coincident",
@@ -407,15 +447,39 @@ impl Case {
             } else {
                 assert_eq!(panel, self.input(), "{self:?} {bar}");
                 self.reached(&read.sketch_geometry(id).unwrap());
-                if attempt == 1 {
-                    let receipt = match self.field {
-                        RowX | RowY => "Updated the sketch row",
-                        PointU | PointV => " at (",
-                        Width | Height if matches!(self.hold, Own | Opposite | Full) => "Length",
-                        Diameter if matches!(self.hold, Own | Full) => "Diameter",
-                        _ => "Updated outline",
+                if self.expected() == Moved {
+                    let hold = match self.hold {
+                        Origin | LooseOrigin => "Origin",
+                        Held => "fixed",
+                        Converted => "on the part",
+                        On | Rim => "Point on",
+                        _ => panic!(),
                     };
-                    assert!(bar.contains(receipt), "{bar}");
+                    let [x, y] = self.start();
+                    let [u, v] = match self.field {
+                        Width => [x + 30., y + 10.],
+                        Height => [x + 20., y + 20.],
+                        Diameter => [15., 10.],
+                        _ => panic!(),
+                    };
+                    assert!(
+                        bar.contains(hold)
+                            && bar.contains(&format!("centre moved to ({u}, {v})"))
+                            && bar.contains(&format!("{} mm", self.input())),
+                        "{bar}"
+                    );
+                }
+                let receipt = match self.field {
+                    _ if self.expected() == Moved => "centre moved",
+                    RowX | RowY if attempt > 1 => "already has these settings",
+                    RowX | RowY => "Updated the sketch row",
+                    PointU | PointV => " at (",
+                    Width | Height if matches!(self.hold, Own | Opposite | Full) => "Length",
+                    Diameter if matches!(self.hold, Own | Full) => "Diameter",
+                    _ => "Updated outline",
+                };
+                assert!(bar.contains(receipt), "{bar}");
+                if attempt == 1 {
                     saved = Some(file);
                 } else {
                     assert_eq!(saved.as_ref(), Some(&file));
@@ -451,7 +515,12 @@ fn fourteen_overlaps_keep_the_ordered_points_curves_and_holds() {
 #[test]
 fn typed_values_by_hold() {
     let cells = grid();
-    assert_eq!(cells.len() + overlaps().len(), 184);
+    let all: Vec<_> = cells.iter().copied().chain(overlaps()).collect();
+    assert_eq!(all.len(), 184);
+    assert_eq!(
+        [Reached, Moved, Refused].map(|outcome| all.iter().filter(|c| c.expected() == outcome).count()),
+        [103, 11, 70]
+    );
     check(cells);
 }
 
@@ -467,7 +536,10 @@ fn by_hand_width_from_the_origin() {
         at(point(&g, 1), [0., 0.]);
         readings.push(point(&g, 2)[0]);
     }
-    assert_eq!(readings, [40., 40., 40.]);
+    assert_eq!(readings, [60., 60., 60.]);
+    let bar = app.ui.label(&cx, ids!(status)).text();
+    assert!(bar.contains("centre moved to (30, 10)") && bar.contains("Origin"), "{bar}");
+    assert!(app.s.doc.undo());
     assert!(!app.s.doc.can_undo());
 }
 
@@ -491,7 +563,7 @@ fn retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge() {
     assert_eq!(translated.curves, old.curves);
     at(point(&translated, 1), [50., 10.]);
     let (refused, bar) = enter("50,10; 70,10; 90,10; 90,30; 50,30");
-    assert!(bar.contains("Corners stays") && bar.contains("Length"), "{bar}");
+    assert!(bar.contains("Corners stay at") && bar.contains("Length"), "{bar}");
     assert_eq!(refused, translated);
 }
 
@@ -507,4 +579,30 @@ fn a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision() {
     assert_eq!(before, app.s.doc.to_json(), "{id}");
     let bar = app.ui.label(&cx, ids!(status)).text();
     assert!(bar.contains("Centre u stays 20 mm") && bar.contains("Origin"), "{bar}");
+}
+
+#[test]
+fn a_size_can_grow_left_from_a_fixed_right_corner_and_cannot_grow_through_two_fixes() {
+    for both in [false, true] {
+        let cell = Case::new(Width, Free);
+        let (mut cx, mut app, id) = cell.open();
+        app.s.doc.sketch_constrain(id, Constraint::Fix(3)).unwrap();
+        if both {
+            app.s.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap();
+        }
+        app.document_changed(&mut cx);
+        let before = app.s.doc.to_json();
+        cell.type_value(&mut app, &mut cx);
+        let bar = app.ui.label(&cx, ids!(status)).text();
+        let read = Document::from_json(&app.s.doc.to_json()).unwrap();
+        let g = read.sketch_geometry(id).unwrap();
+        at(point(&g, 3), [50., 30.]);
+        if both {
+            assert_eq!(read.to_json(), before);
+            assert!(bar.contains("Width stays 40 mm") && bar.contains("Fix"), "{bar}");
+        } else {
+            at(point(&g, 1), [-10., 10.]);
+            assert!(bar.contains("centre moved to (20, 20)") && bar.contains("Fix: Point 3"), "{bar}");
+        }
+    }
 }

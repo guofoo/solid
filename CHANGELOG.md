@@ -4,6 +4,27 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.5 (in work, untagged)
 
+**Typing a size in a sketch keeps its constraints**
+
+On a 40 × 20 mm rectangle drawn from the origin, type 60 in Width. The
+free side moves to 60 on the first Return. The bar says the centre moved
+to (30, 10) mm and names the origin coincidence. With a fixed point on
+the rim of a 20 mm circle, typing Diameter 30 can move the centre 5 mm
+to keep the rim on that point. Undo restores the whole edit in one step.
+
+A Centre edit moves the outline without resizing it. On that original
+rectangle, typing Centre u 60 leaves the corner at the origin and all
+dimensions in place. The bar says “Centre u stays 20 mm” and lists the
+constraints. A point coordinate or a list of Corners that cannot be
+reached also leaves the sketch unchanged.
+
+**Still open**
+
+- The bar can list several related constraints without isolating which
+  one prevents the edit. Equal partners and sizes edited through an
+  existing dimension can still move linked geometry without naming
+  every move.
+
 **Release Reference keeps the size you see**
 
 Once the support check finishes, releasing a converted edge keeps its position

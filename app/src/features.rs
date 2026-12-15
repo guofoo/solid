@@ -582,12 +582,24 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
     let Some(old) = doc.sketch_outline(id, key) else {
         return "Outline no longer exists".into();
     };
+    let previous = sketch_ui::outline_fields(&old);
+    let Some((label, value)) = previous.get(index) else {
+        return "The outline has changed. Pick it again.".into();
+    };
+    let refused = |doc: &Document, reason: &str| {
+        let stays = if matches!(old, Outline::Path { .. }) {
+            format!("Corners stay at {value}")
+        } else {
+            format!("{label} stays {value} mm")
+        };
+        let holds = sketch(doc, id).unwrap().field_holds(Some(key), None);
+        fields::stays(&stays, &holds, reason)
+    };
     let mut outline = old.clone();
     if matches!(outline, Outline::Path { .. }) {
-        if index != 0 { return "The outline has changed. Pick it again.".into(); }
         outline = match sketch_tools::parse_path(text) {
             Ok(path) => path,
-            Err(reason) => return reason,
+            Err(reason) => return refused(doc, &reason),
         };
     } else {
         let v = match read_value(text, Quantity::Length) {
@@ -601,7 +613,7 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
             _ => return "Unknown outline field".into(),
         }
         if let Err(error) = outline.validate() {
-            return error.message;
+            return refused(doc, &error.message);
         }
     }
     if outline == old {
@@ -615,14 +627,19 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
         if index < 2 { fields == wanted } else { fields.get(index) == wanted.get(index) }
     });
     match edit {
-        Ok(true) => "Updated outline".into(),
-        result => {
-            let (label, value) = &sketch_ui::outline_fields(&old)[index];
-            let unit = if matches!(old, Outline::Path { .. }) { "" } else { " mm" };
+        Ok(true) if index >= 2 => {
+            let actual = sketch_ui::outline_fields(&doc.sketch_outline(id, key).unwrap());
+            if actual[..2] == wanted[..2] {
+                return "Updated outline".into();
+            }
             let holds = sketch(doc, id).unwrap().field_holds(Some(key), None);
-            let reason = result.err().map(outline_error).unwrap_or_default();
-            fields::stays(&format!("{label} stays {value}{unit}"), &holds, &reason)
+            let (label, value) = &actual[index];
+            let why = if holds.is_empty() { "The sketch relations required the move".into() }
+                else { format!("Held by {holds}") };
+            format!("{label} {value} mm. The centre moved to ({}, {}) mm. {why}.", actual[0].1, actual[1].1)
         }
+        Ok(true) => "Updated outline".into(),
+        result => refused(doc, &result.err().map(outline_error).unwrap_or_default()),
     }
 }
 

@@ -85,6 +85,7 @@ enum SketchEdit<'a> {
     NewGeometry,
     HoldTrimmedPose,
     RetypeCircle(CurveId,PointId),
+    Size(CurveId, Vec<PointId>),
 }
 
 fn drag_pose(
@@ -219,6 +220,18 @@ impl Sketch {
                 return Ok((profile, still));
             }
             None => return self.solve_with(false, |g| g.solve_edit(None, first[2])).map(|p| (p, vec![])),
+            Some(SketchEdit::Size(curve, points)) => {
+                // The retyped curve carries the requested size. First try
+                // the centred placement, letting linked geometry follow.
+                // If the centre must move, release only the point holds.
+                let mut trial = self.clone();
+                if let Ok(profile) = trial.solve_with(false, |g| g.solve_relation_holding(first[2], &points, &[curve])) {
+                    *self = trial;
+                    return Ok((profile, points));
+                }
+                return self.solve_with(false, |g| g.solve_relation_holding(first[2], &[], &[curve]))
+                    .map(|p| (p, vec![]));
+            }
             Some(SketchEdit::RetypeCircle(curve,center)) => {
                 // Propagate a field edit from the picked circle to its linked copies. The
                 // permanent constraints still decide whether its requested size can be held.
