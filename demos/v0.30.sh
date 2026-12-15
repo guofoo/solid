@@ -179,7 +179,7 @@ def dimension(w, *picks, place=None):
     if place is not None:
         w.expect('empty space for length')
         point(w,*place)
-    w.expect('Dimension added')
+    w.expect('Type its value and press Return')
 
 def save(w,path):
     w.press('Save')

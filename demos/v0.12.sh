@@ -341,11 +341,11 @@ park
 frame rectangle-undimensioned
 top_click -6 19
 press Dimension
-expect_status "Dimension added"
+expect_status "Type its value and press Return"
 rc ui find q='role=button name="Length 1 = 69 mm"' | grep -q 'Length 1 = 69 mm' || fail "missing width dimension"
 top_click 34 6
 press Dimension
-expect_status "Dimension added"
+expect_status "Type its value and press Return"
 rc ui find q='role=button name="Length 2 = 38 mm"' | grep -q 'Length 2 = 38 mm' || fail "missing height dimension"
 park
 frame dimensioned-rectangle
@@ -365,7 +365,7 @@ dimension() {
     top_click "$1" "$2"
     if [ "$#" = 4 ]; then top_click "$3" "$4" 1; fi
     press Dimension
-    expect_status "Dimension added"
+    expect_status "Type its value and press Return"
 }
 dimension -30 11
 dimension -24 11 -35 -8
