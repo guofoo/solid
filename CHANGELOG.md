@@ -89,7 +89,7 @@ just as dragging does. When the outline is no longer rectangular, the bar
 gives the point’s new position and says Width and Height are gone from
 Properties. Select a side to edit Corners. Undo restores the rectangle.
 
-**Editing Corners on linked outlines** (`slotcorners1`, decisions N-364 and N-371)
+**Editing Corners on linked outlines** (`slotcorners1`, decisions N-364, N-371 and N-379)
 
 Edit Corners on the original or on a copy made with Offset, Sketch
 Mirror, Row or a two-instance Ring. The other outline follows. Move
@@ -105,6 +105,10 @@ leaves the sketch unchanged. Undo restores a successful edit in one step.
 
 **Still open**
 
+- If changing Corners would move a free mirror centreline, Ring centre
+  or Row direction line, the edit is refused. To widen a mirrored outline,
+  for example, type the corner’s U or V coordinate or place a Length
+  dimension on the side. You can also fix the centreline first.
 - Some slanted copies need more than the six decimal places shown in
   Corners. For example, a copy in a three-instance Ring can refuse the
   very corners reached by placing a Length dimension on its side.

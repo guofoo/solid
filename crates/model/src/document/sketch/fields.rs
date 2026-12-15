@@ -47,6 +47,7 @@ impl Document {
             (outline, circle.filter(|_| matches!(outline, Outline::Circle { .. })))
         };
         let try_edit = |doc: &mut Self, preference| {
+            let held = matches!(preference, Some(SketchEdit::Corners(_)));
             doc.edit_sketch_checked(
                 sketch,
                 ordered.then_some(Typed::Outline(id)),
@@ -64,7 +65,7 @@ impl Document {
                             return Err("Changing those corners would remove or change a constraint.".into());
                         }
                         let actual = candidate.typed_outline(id).ok_or("The outline would be lost.")?;
-                        if !accept(&actual) {
+                        if !accept(&actual) || (held && !prior.keeps_construction(candidate, id)) {
                             return Err("The sketch cannot take that shape.".into());
                         }
                     }
