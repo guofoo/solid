@@ -1,0 +1,16 @@
+started 95867 exactloft
+exact
+#b6 static_text "Checking support edges" 852,49 151x22
+#1da static_text "Added closed outline" 11,872 1033x19
+#148 static_text "Sketch on the section cap of Loft 1" 1203,269 224x30
+#18a static_text "1 closed outline, area 12.566 mm2" 1203,309 217x19
+#194 static_text 1203,419 217x19
+gone 95867 0
+started 96805 fliploft
+flip
+#b6 static_text "Fixed sketch: no snaps or dimensions to the part" 852,49 298x22
+#1da static_text "Added closed outline" 11,872 1033x19
+#148 static_text "Parallel to Front, 0 mm from it; fixed, does not follow the part" 1203,269 224x49
+#18a static_text "1 closed outline, area 12.566 mm2" 1203,328 217x19
+#194 static_text 1203,438 217x19
+gone 96805 0

@@ -1,0 +1,39 @@
+laws12 1 {'refused': 83, 'reached': 101}
+laws12 2 {'refused': 83, 'reached': 101}
+laws12 3 {'refused': 83, 'reached': 101}
+table 1 {'refused': 70, 'reached': 103, 'moved': 11}
+table 2 {'refused': 70, 'reached': 103, 'moved': 11}
+table 3 {'refused': 70, 'reached': 103, 'moved': 11}
+first Return by field
+CircleU {'reached': 5, 'refused': 6}
+CircleV {'reached': 5, 'refused': 6}
+Corners {'reached': 3, 'refused': 10}
+Diameter {'reached': 10, 'moved': 1, 'refused': 1}
+Height {'reached': 11, 'moved': 5, 'refused': 1}
+PointU {'reached': 6, 'refused': 8}
+PointV {'reached': 7, 'refused': 7}
+RectU {'refused': 14, 'reached': 10}
+RectV {'refused': 14, 'reached': 10}
+RowX {'reached': 12}
+RowY {'reached': 12}
+SlotLength {'reached': 1}
+SlotShift {'refused': 1}
+SlotWidth {'refused': 1}
+Width {'reached': 11, 'moved': 5, 'refused': 1}
+put-backs
+lost holds 14
+without-measure ['left: [50.0, 55.0, 57.5]']
+without-size ['left: [40.0, 40.0, 40.0]']
+initial 252s 0 (459, 0, 0) 4
+laws12 18s 0 (6, 0, 0) 4
+build 5s 0  0
+table 15s 0 (7, 0, 0) 4
+sketch-model 175s 0 (95, 0, 0) 5
+sketch-unit 8s 0 (4, 0, 0) 1
+windows 10s 0  0
+modules 212s 0 (466, 0, 0) 4
+guards 63s 0 (34, 0, 0) 4
+model 4657s 0 (889, 0, 4) 92
+app 7581s 0 (1362, 0, 4) 4
+volumes 128s 0  0
+demos 959s 0  0

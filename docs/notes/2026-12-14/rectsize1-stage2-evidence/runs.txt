@@ -1,0 +1,22 @@
+initial 1797301368 1797301620 252s status 0 cargo test --release --offline -p solid -- fields:: dimensions:: sketch_tools:: features:: dimension_edit:: sketch_ui::
+grid1 1797301620 1797301642 22s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+grid2 1797301661 1797301673 12s status 101 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+grid3 1797301706 1797301720 14s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+laws12 1797301762 1797301780 18s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+without-order 1797301791 1797301797 6s status 101 cargo test --release --offline -p solid -- fourteen_overlaps_keep --nocapture
+without-measure 1797301798 1797301805 7s status 101 cargo test --release --offline -p solid -- by_hand_width_from_the_origin --nocapture
+size1 1797301883 1797301905 22s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+size2 1797301976 1797301996 20s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+size3 1797302044 1797302064 20s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+without-size 1797302071 1797302078 7s status 101 cargo test --release --offline -p solid -- by_hand_width_from_the_origin --nocapture
+build 1797302079 1797302084 5s status 0 cargo build --release --offline -p solid -p solid-remote-client
+table 1797302084 1797302099 15s status 0 cargo test --release --offline -p solid -- fields::tests::size:: large_outline_and_point_fields --nocapture
+sketch-model 1797302099 1797302274 175s status 0 cargo test --release --offline -p solid-model --test outlines --test sketch --test sketch_review --test sketch_tools --test sketch_anchors
+sketch-unit 1797302274 1797302282 8s status 0 cargo test --release --offline -p solid-model --lib -- document::sketch
+windows 1797302282 1797302292 10s status 0 python3 /private/tmp/claude-501/s/283008210176/scratchpad/codex/rectsize1/stage2/verify.py
+modules 1797302296 1797302508 212s status 0 cargo test --release --offline -p solid -- fields:: dimensions:: sketch_tools:: features:: dimension_edit:: sketch_ui::
+guards 1797302508 1797302571 63s status 0 cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+model 1797302571 1797307228 4657s status 0 cargo test --release --offline -p solid-model --no-fail-fast
+app 1797307228 1797314809 7581s status 0 cargo test --release --offline -p solid --no-fail-fast
+volumes 1797314809 1797314937 128s status 0 tools/gate/volumes.sh
+demos 1797314937 1797315896 959s status 0 tools/gate/demos.sh

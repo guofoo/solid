@@ -1,0 +1,45 @@
+--- app/src/main.rs
++++ app/src/main.rs
+@@ -399,7 +399,11 @@
+             }
+             Event::WindowCloseRequested(request)
+                 if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id)
+-                    && !self.request_window_close(cx) => request.accept_close.set(false),
++                    => {
++                    let answer=self.request_window_close(cx);
++                    eprintln!("BH native close accepted={answer} modified={} waiting={:?} asking={} status={:?}",self.s.is_modified(),self.s.unchecked_editor(),self.close_prompt.is_some(),self.status_text());
++                    request.accept_close.set(false);
++                },
+             _ => {}
+         }
+         if let Event::TextInput(text) = event {
+--- app/src/close_prompt.rs
++++ app/src/close_prompt.rs
+@@ -74,6 +74,6 @@
+     fn close_main_window(&mut self, cx: &mut Cx) {
+         self.clean_close = true;
+         self.close_prompt = Some(ClosePrompt::Closing);
+-        self.ui.window(cx, ids!(main_window)).close(cx);
++        eprintln!("BH prompt would close");
+     }
+ }
+--- crates/viewport/src/view/drag.rs
++++ crates/viewport/src/view/drag.rs
+@@ -215,7 +215,7 @@
+     /// A press as the platform counts it (`tap_count`): the view's own count decides whether it
+     /// is the second of a double click (`Taps`).
+     pub(super) fn pointer_press(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, tap_count: u32) {
+-        let second = self.taps.press(tap_count);
++        let second = self.taps.press(tap_count); eprintln!("BH tap {at:?} platform={tap_count} double={second}");
+         self.pointer_tap_down(at, primary, shift, pan, second);
+     }
+ 
+@@ -490,7 +490,7 @@
+ 
+     /// The last press was refused: it is not a tap, and the next press is a first one.
+     pub fn forget(&mut self) {
+-        self.counted = 0;
++        eprintln!("BH forget {}",self.counted); self.counted = 0;
+     }
+ }
+ 

@@ -1,0 +1,69 @@
+started 86723 fliploft
+flip-cap
+#1da static_text "A plane needs a named flat face on an exact body" 11,872 1014x19
+#135 static_text "Selected: 1 face, about 200 mm2 in all" 1203,208 227x38
+#148 static_text "2 sections: Sketch 3, Sketch 2" 1203,266 224x30
+#18a static_text "about 30 x 30 x 40 mm, about 17130 mm3" 1203,306 217x38
+#194 static_text "approximate: the exact loft needs aligned sections with one outline" 1203,416 217x38
+gone 86723 0
+started 86748 flip-save-Chamfer
+flip-save-Chamfer
+#1da static_text "Created Chamfer 1" 11,872 1033x19
+#148 static_text "Size (mm)" 1203,216 224x30
+#186 static_text "1 edge picked. How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body" 1203,384 224x80
+#18a static_text "about 30 x 30 x 40 mm, about 17100 mm3" 1203,474 217x38
+#194 static_text "approximate: the exact loft needs aligned sections with one outline" 1203,584 217x38
+{'id': 12, 'name': 'Chamfer 1', 'chamfer': {'source': 9, 'size': 1.0, 'edges': [[58.0, 10.000000000000002, 0.0]]}, 'suppressed': False, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, 0.0, 0.0], 'color': [138, 160, 186], 'visible': True}
+gone 86748 0
+started 86830 flip-save-Shell
+flip-save-Shell
+#1da static_text "Created Shell 1" 11,872 1033x19
+#148 static_text "Size (mm)" 1203,216 224x30
+#18a static_text "about 30 x 30 x 40 mm, about 6000 mm3" 1203,352 217x38
+#194 static_text "approximate: the exact loft needs aligned sections with one outline" 1203,462 217x38
+{'id': 12, 'name': 'Shell 1', 'shell': {'source': 9, 'thickness': 2.0, 'open': {'point': [50.0, 10.0, -1.4210854715202004e-14], 'normal': [0.0, 0.0, 1.0]}}, 'suppressed': False, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, 0.0, 0.0], 'color': [138, 160, 186], 'visible': True}
+gone 86830 0
+started 87663 flip-save-Sketch
+flip-save-Sketch
+#1da static_text "Sketch 4: 1 closed outline. Extrude adds to the support body. Choose Separate body for a new part" 11,872 1421x19
+#148 static_text "Parallel to Front, 0 mm from it; fixed, does not follow the part" 1203,269 224x49
+#18a static_text "1 closed outline, area 12.566 mm2" 1203,392 217x19
+#194 static_text 1203,502 217x19
+{'id': 12, 'name': 'Sketch 4', 'sketch': {'plane': 'xy', 'fixed_face': 'triangles', 'fixed_stock': {'body': 9, 'separate': False}, 'next_ids': [2, 2, 1], 'points': [{'id': 1, 'at': [50.0, 10.0]}], 'curves': [{'id': 1, 'number': 1, 'type': 'circle', 'center': 1, 'radius': 2.0}], 'constraints': [], 'outlines': [{'id': 4, 'curves': [1]}]}, 'position': [0.0, 0.0, -1.4210854715202004e-14], 'rotation': [0.0, -0.0, 0.0], 'color': [204, 150, 152], 'visible': True}
+gone 87663 0
+started 87714 exactloft
+exact-cap
+#1da static_text "Created Plane 3 from the section cap of Loft 1" 11,872 1033x19
+#148 static_text "Reference plane" 1203,216 224x30
+#18a static_text "Finding plane" 1203,352 217x19
+#194 static_text 1203,462 217x19
+gone 87714 0
+started 88101 exact-save-Chamfer
+exact-save-Chamfer
+#1da static_text "Created Chamfer 1" 11,872 1033x19
+#148 static_text "Size (mm)" 1203,216 224x30
+#186 static_text "1 edge picked" 1203,384 224x22
+#18a static_text "30 x 30 x 40 mm, volume 17115.182 mm3" 1203,416 217x38
+#194 static_text 1203,526 217x19
+{'id': 12, 'name': 'Chamfer 1', 'chamfer': {'source': 9, 'size': 1.0, 'edges': [[42.0, 10.000000000000002, 0.0]]}, 'suppressed': False, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, 0.0, 0.0], 'color': [138, 160, 186], 'visible': True}
+gone 88101 0
+started 88832 exact-save-Shell
+exact-save-Shell
+#1da static_text "Created Shell 1" 11,872 1033x19
+#148 static_text "Size (mm)" 1203,216 224x30
+#18a static_text "about 30 x 30 x 40 mm, about 6000 mm3" 1203,352 217x38
+#194 static_text "approximate: the exact kernel could not offset the shell walls inward by 2 mm" 1203,462 217x57
+{'id': 12, 'name': 'Shell 1', 'pick_names': [{'faces': [{'item': 9, 'role': 'section cap', 'parents': [{'item': 3, 'role': 'section', 'arity': 0}]}], 'description': 'the section cap of Loft 1', 'curve_labels': [None]}], 'shell': {'source': 9, 'thickness': 2.0, 'open': {'point': [50.0, 10.0, 0.0], 'normal': [0.0, 0.0, 1.0]}}, 'suppressed': False, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, 0.0, 0.0], 'color': [138, 160, 186], 'visible': True}
+gone 88832 0
+started 89364 exact-save-Sketch
+exact-save-Sketch
+#1da static_text "Sketch 5: 1 closed outline. Extrude adds to the support body. Choose Separate body for a new part" 11,872 1421x19
+#148 static_text "Sketch on the section cap of Loft 1" 1203,269 224x30
+#18a static_text "1 closed outline, area 10.529 mm2" 1203,373 217x19
+#194 static_text 1203,483 217x19
+{'id': 12, 'name': 'Sketch 5', 'pick_names': [{'faces': [{'item': 9, 'role': 'section cap', 'parents': [{'item': 3, 'role': 'section', 'arity': 0}]}], 'description': 'the section cap of Loft 1', 'curve_labels': [None]}], 'sketch': {'plane': 'xy', 'support': {'body': 9, 'origin': [0.0, 0.0, 40.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 0.0, 1.0], 'separate': False}, 'next_ids': [2, 2, 1], 'points': [{'id': 1, 'at': [50.0, 10.0]}], 'curves': [{'id': 1, 'number': 1, 'type': 'circle', 'center': 1, 'radius': 1.8307009827398275}], 'constraints': [], 'outlines': [{'id': 5, 'curves': [1]}]}, 'position': [0.0, 0.0, 0.0], 'rotation': [0.0, -0.0, 0.0], 'color': [204, 150, 152], 'visible': True}
+gone 89364 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/picks.py", line 28, in <module>
+    item=doc['items'][1];del item['plane_link'];item['sketch']['plane']=plane
+IndexError: list index out of range
