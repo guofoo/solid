@@ -1,0 +1,8 @@
+315 Counter({('escape', 'open'): 45, ('return', 'open'): 45, ('save', 'open'): 45, ('extrude', 'lost'): 45, ('row', 'lost'): 44, ('repeat', 'whole'): 40, ('finish', 'whole'): 34, ('finish', 'lost'): 9, ('repeat', 'cut'): 5, ('finish', 'cut'): 2, ('row', 'no fit'): 1})
+loss Counter({('finish', 'late', 'whole'): 9, ('extrude', 'late', 'missing'): 9, ('row', 'one', 'missing'): 9, ('extrude', 'one', 'missing'): 9, ('row', 'plain', 'missing'): 9, ('extrude', 'plain', 'missing'): 9, ('row', 'receipt', 'missing'): 9, ('extrude', 'receipt', 'missing'): 9, ('row', 'three', 'missing'): 9, ('extrude', 'three', 'missing'): 9, ('row', 'late', 'missing'): 8})
+no fit or cut [('B-latefull-1000', 'repeat', 'cut'), ('B-latefull-1000', 'row', 'no fit'), ('B-latemixed-1000', 'repeat', 'cut'), ('B-lateunder-1000', 'repeat', 'cut'), ('B-threemixed-760', 'finish', 'cut'), ('B-threemixed-760', 'repeat', 'cut'), ('B-threeunder-760', 'finish', 'cut'), ('B-threeunder-760', 'repeat', 'cut')]
+free Counter({('extrude', 2): 27, ('row', 2): 22, ('extrude', 1): 12, ('row', 1): 12, ('row', 0): 10, ('finish', 0): 6, ('extrude', 0): 6, ('finish', 2): 2, ('finish', 1): 1})
+50 Counter({('repeat', 'whole'): 21, ('first', 'lost'): 13, ('first', 'whole'): 10, ('repeat', 'cut'): 4, ('first', 'cut'): 2})
+loss Counter({('first', 'P3', 'whole'): 6, ('first', 'P6', 'whole'): 6, ('first', 'byhand6', 'whole'): 1})
+no fit or cut [('hand-FFF-760-1', 'first', 'cut'), ('hand-FFF-760-1', 'repeat', 'cut'), ('hand-FFF-760-6', 'first', 'cut'), ('hand-FFF-760-6', 'repeat', 'cut'), ('hand-P6-1000-1', 'repeat', 'cut'), ('hand-P6-1000-6', 'repeat', 'cut')]
+free Counter({('first', 1): 6, ('first', 0): 4, ('first', 2): 3})

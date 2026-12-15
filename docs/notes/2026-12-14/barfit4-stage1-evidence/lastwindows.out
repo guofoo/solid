@@ -1,0 +1,83 @@
+open-P12-760-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P12-760-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+quit 638 {"ok":1}
+
+open-P12-1000-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 593x19
+open-P12-1000-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 593x19
+quit 775 {"ok":1}
+
+open-P12-1320-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 913x19
+open-P12-1320-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 913x19
+quit 894 {"ok":1}
+
+open-P50-760-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P50-760-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+quit 1025 {"ok":1}
+
+open-P50-1000-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 593x19
+open-P50-1000-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 593x19
+quit 1165 {"ok":1}
+
+open-P50-1320-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 913x19
+open-P50-1320-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 913x19
+quit 1289 {"ok":1}
+
+open-P6-760-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6-760-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+quit 1437 {"ok":1}
+
+open-P6F-760-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6F-760-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+quit 1556 {"ok":1}
+
+open-P6F-760-1 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6F-760-1 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+quit 1679 {"ok":1}
+
+open-P6F-1000-1 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. C
+open-P6F-1000-1 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+quit 1816 {"ok":1}
+
+open-P6FC-760-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6FC-760-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+quit 1957 {"ok":1}
+
+open-P6FC-760-1 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6FC-760-1 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+quit 2063 {"ok":1}
+
+open-P6FC-760-2 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6FC-760-2 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Chamfer 3. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referen
+quit 2179 {"ok":1}
+
+open-P6FC-1000-1 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. C
+open-P6FC-1000-1 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+quit 2300 {"ok":1}
+
+open-P6FC-1000-2 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. C
+open-P6FC-1000-2 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Chamfer 3. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referen
+quit 2414 {"ok":1}
+
+open-P6U-760-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6U-760-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+quit 2531 {"ok":1}
+
+open-P6U-760-1 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-P6U-760-1 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 613,789 136x22 #1da static_text "Selected Union 1. The bodies do not touch. There is more: select a marked row in the tree to read it" 11,792 598x19
+quit 2686 {"ok":1}
+
+open-m3-760-0 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+open-m3-760-0 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 467,789 282x22 #1da static_text "Selected Sketch 3. There is more: select a marked row in the tree to read it" 11,792 452x19
+quit 2851 {"ok":1}
+
+open-reverse-760-3 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Union 1: The bodies do not touch. Mirror 1: The repeated feature leaves pieces that do not touch. There is more: select a marked 
+open-reverse-760-3 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Sketch 4. The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 w
+quit 2966 {"ok":1}
+
+open-reverse-760-4 open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Union 1: The bodies do not touch. Mirror 1: The repeated feature leaves pieces that do not touch. There is more: select a marked 
+open-reverse-760-4 pick #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 1. The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 w
+quit 3769 {"ok":1}
+
+stable0 saveline #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/windows/stable0/case.solid. The unfinished outline was not saved. Close it or 
+quit 4453 {"ok":1}
+

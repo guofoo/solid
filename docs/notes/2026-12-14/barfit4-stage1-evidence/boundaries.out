@@ -1,0 +1,21 @@
+hand-byhand6-1320-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-byhand6-1320-1 early #1da static_text "Sketch 6: 1 closed outline and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 6 has 7 degrees of freedom left. Circle 1 can still change radius" 583,792 729x19
+hand-byhand6-1320-1 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 1177,789 132x22 #1da static_text "Sketch 6: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes
+hand-byhand6-1320-1 repeat #1da static_text "Sketch 6: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,773 1301x19 #1db static_text "An under-con
+quit 99844 {"ok":1}
+
+bareunion open #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Opened case.solid. Union 1: The bodies do not touch" 11,792 353x19
+['Part 1', 'Box 1', 'Union 1', 'Cylinder 1', 'Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer']
+bareunion row #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer Spacer S
+bareunion union #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Selected Union 1. The bodies do not touch" 11,792 353x19
+quit 99993 {"ok":1}
+
+limit0 huge #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Renamed to Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mo
+quit 156 {"ok":1}
+
+limit1 huge #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Renamed to Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mo
+quit 170 {"ok":1}
+
+limit3 huge #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Renamed to Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mounting Mo
+quit 226 {"ok":1}
+

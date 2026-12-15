@@ -1,0 +1,144 @@
+hand-P3-760-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 373,789 376x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 358x19
+hand-P3-760-1 early #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freedom left. Circle 1 can still change radius" 23,792 729x19
+hand-P3-760-1 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothi
+hand-P3-760-1 repeat #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,754 741x38 #1db static_text "An under-cons
+quit 89919 {"ok":1}
+
+hand-P3-760-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 373,789 376x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 358x19
+hand-P3-760-6 early #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of freedom left. Circle 1 can still change radius" 15,792 737x19
+hand-P3-760-6 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes noth
+hand-P3-760-6 repeat #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,754 741x38 #1db static_text "An under-con
+quit 90088 {"ok":1}
+
+hand-P3-1000-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-P3-1000-1 early #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freedom left. Circle 1 can still change radius" 263,792 729x19
+hand-P3-1000-1 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothi
+hand-P3-1000-1 repeat #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,773 981x38 #1db static_text "An under-cons
+quit 90300 {"ok":1}
+
+hand-P3-1000-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-P3-1000-6 early #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of freedom left. Circle 1 can still change radius" 255,792 737x19
+hand-P3-1000-6 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes noth
+hand-P3-1000-6 repeat #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,773 981x38 #1db static_text "An under-con
+quit 90483 {"ok":1}
+
+hand-P3-1320-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-P3-1320-1 early #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freedom left. Circle 1 can still change radius" 583,792 729x19
+hand-P3-1320-1 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 1177,789 132x22 #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes
+hand-P3-1320-1 repeat #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,773 1301x19 #1db static_text "An under-con
+quit 90686 {"ok":1}
+
+hand-P3-1320-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-P3-1320-6 early #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of freedom left. Circle 1 can still change radius" 575,792 737x1
+hand-P3-1320-6 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 1184,789 125x22 #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and remove
+hand-P3-1320-6 repeat #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,773 1301x19 #1db static_text "An under-co
+quit 90871 {"ok":1}
+
+hand-P6-760-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 373,789 376x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 358x19
+hand-P6-760-1 early #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freedom left. Circle 1 can still change radius" 23,792 729x19
+hand-P6-760-1 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. There is more: select a marked row in the tree to read it" 11,773 738x38
+hand-P6-760-1 repeat #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. There is more: select a marked row in the tree to read it" 11,754 741x38 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freed
+quit 91072 {"ok":1}
+
+hand-P6-760-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 373,789 376x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 358x19
+hand-P6-760-6 early #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of freedom left. Circle 1 can still change radius" 15,792 737x19
+hand-P6-760-6 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. There is more: select a marked row in the tree to read it" 11,773 738x38
+hand-P6-760-6 repeat #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. There is more: select a marked row in the tree to read it" 11,754 741x38 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of fre
+quit 91246 {"ok":1}
+
+hand-P6-1000-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-P6-1000-1 early #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freedom left. Circle 1 can still change radius" 263,792 729x19
+hand-P6-1000-1 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothi
+hand-P6-1000-1 repeat #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing
+quit 91438 {"ok":1}
+
+hand-P6-1000-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-P6-1000-6 early #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of freedom left. Circle 1 can still change radius" 255,792 737x19
+hand-P6-1000-6 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes noth
+hand-P6-1000-6 repeat #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothin
+quit 91613 {"ok":1}
+
+hand-P6-1320-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-P6-1320-1 early #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freedom left. Circle 1 can still change radius" 583,792 729x19
+hand-P6-1320-1 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothi
+hand-P6-1320-1 repeat #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing
+quit 91818 {"ok":1}
+
+hand-P6-1320-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-P6-1320-6 early #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of freedom left. Circle 1 can still change radius" 575,792 737x1
+hand-P6-1320-6 first #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes noth
+hand-P6-1320-6 repeat #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothin
+quit 91996 {"ok":1}
+
+hand-none-760-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 373,789 376x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 358x19
+hand-none-760-1 early #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 23,792 729x19
+hand-none-760-1 first #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 23,792 729x19
+hand-none-760-1 repeat #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 23,792 729x19
+quit 92183 {"ok":1}
+
+hand-none-760-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 500,789 249x22 #1da static_text "Kept as an open path. An outline must be closed to extrude. Snapped to the part" 11,792 485x19
+hand-none-760-6 early #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 22 degrees of freedom left. Circle 1 can still change radius" 15,792 737x19
+hand-none-760-6 first #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 22 degrees of freedom left. Circle 1 can still change radius" 15,792 737x19
+hand-none-760-6 repeat #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 22 degrees of freedom left. Circle 1 can still change radius" 15,792 737x19
+quit 92217 {"ok":1}
+
+hand-none-1000-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-none-1000-1 early #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 263,792 729x19
+hand-none-1000-1 first #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 263,792 729x19
+hand-none-1000-1 repeat #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 263,792 729x19
+quit 92275 {"ok":1}
+
+hand-none-1000-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-none-1000-6 early #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 23 degrees of freedom left. Circle 1 can still change radius" 255,792 737x19
+hand-none-1000-6 first #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 23 degrees of freedom left. Circle 1 can still change radius" 255,792 737x19
+hand-none-1000-6 repeat #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 23 degrees of freedom left. Circle 1 can still change radius" 255,792 737x19
+quit 92323 {"ok":1}
+
+hand-none-1320-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-none-1320-1 early #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 583,792 729x19
+hand-none-1320-1 first #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 583,792 729x19
+hand-none-1320-1 repeat #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 1 has 6 degrees of freedom left. Circle 1 can still change radius" 583,792 729x19
+quit 92380 {"ok":1}
+
+hand-none-1320-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-none-1320-6 early #1da static_text "Sketch 1: 5 closed outlines and 1 path. Two outlines overlap: Extrude will refuse this sketch" 11,773 1301x19 #1db static_text "Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refu
+hand-none-1320-6 first #1da static_text "Sketch 1: 5 closed outlines and 1 path. Two outlines overlap: Extrude will refuse this sketch" 11,773 1301x19 #1db static_text "Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refu
+hand-none-1320-6 repeat #1da static_text "Sketch 1: 5 closed outlines and 1 path. Two outlines overlap: Extrude will refuse this sketch" 11,773 1301x19 #1db static_text "Sketch 1 has 17 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refu
+quit 92414 {"ok":1}
+
+hand-FFF-760-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 500,789 249x22 #1da static_text "Kept as an open path. An outline must be closed to extrude. Snapped to the part" 11,792 485x19
+hand-FFF-760-1 early #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+hand-FFF-760-1 first #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+hand-FFF-760-1 repeat #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+quit 92478 {"ok":1}
+
+hand-FFF-760-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 500,789 249x22 #1da static_text "Kept as an open path. An outline must be closed to extrude. Snapped to the part" 11,792 485x19
+hand-FFF-760-6 early #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+hand-FFF-760-6 first #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+hand-FFF-760-6 repeat #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+quit 92520 {"ok":1}
+
+hand-FFF-1000-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-FFF-1000-1 early #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+hand-FFF-1000-1 first #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+hand-FFF-1000-1 repeat #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+quit 92597 {"ok":1}
+
+hand-FFF-1000-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-FFF-1000-6 early #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+hand-FFF-1000-6 first #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+hand-FFF-1000-6 repeat #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+quit 92644 {"ok":1}
+
+hand-FFF-1320-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-FFF-1320-1 early #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+hand-FFF-1320-1 first #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+hand-FFF-1320-1 repeat #1da static_text "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing 
+quit 92715 {"ok":1}
+
+hand-FFF-1320-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-FFF-1320-6 early #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+hand-FFF-1320-6 first #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+hand-FFF-1320-6 repeat #1da static_text "Sketch 1: 6 closed outlines and 1 path. Extrude makes a body from it. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing
+quit 92766 {"ok":1}
+

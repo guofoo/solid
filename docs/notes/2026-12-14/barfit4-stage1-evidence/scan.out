@@ -1,0 +1,94 @@
+scanF load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 638,789 111x22 #1da static_text "Opened case.solid. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2" 11,792 623x19
+['Part 1', 'Box 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)']
+scanF 4 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+quit 73928 {"ok":1}
+
+scanFC load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Chamfer 3 failed. The edge is no longer
+['Part 1', 'Box 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)', 'Part 3', 'Box 3', 'Chamfer 3 (failed)']
+scanFC 4 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+scanFC 7 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Chamfer 3. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referen
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+quit 73963 {"ok":1}
+
+scanFFF load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer 
+['Part 1', 'Box 1', 'Part 2', 'Box 2', 'Fillet 2 (failed)', 'Part 3', 'Box 3', 'Fillet 3 (failed)', 'Part 4', 'Box 4', 'Fillet 4 (failed)']
+scanFFF 4 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+scanFFF 7 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 3. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+scanFFF 10 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 4. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+quit 74002 {"ok":1}
+
+scanP6FC load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Hole 1', 'Linear Pattern 1 (2 of 6 cut)', 'Part 2', 'Box 2', 'Fillet 2 (failed)', 'Part 3', 'Box 3', 'Chamfer 3 (failed)']
+scanP6FC 7 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+['  #135 static_text "2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern\'s spaci']
+scanP6FC 10 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referenc
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+scanP6FC 13 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Chamfer 3. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a referen
+['  #135 static_text "Press Use Pick, then click the new edges. Shift-click to add a reference, then press Retur']
+quit 74036 {"ok":1}
+
+scanP12 load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Hole 1', 'Linear Pattern 1 (2 of 12 cut)']
+scanP12 7 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+['  #135 static_text "2 of 12 holes cut. Copy 3 lands off the part and removes nothing: check the pattern\'s spac']
+quit 74136 {"ok":1}
+
+scanP50 load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Hole 1', 'Linear Pattern 1 (2 of 50 cut)']
+scanP50 7 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 511,789 238x22 #1da static_text "Selected Linear Pattern 1. There is more: select a marked row in the tree to read it" 11,792 496x19
+['  #135 static_text "2 of 50 holes cut. Copy 3 lands off the part and removes nothing: check the pattern\'s spac']
+quit 74212 {"ok":1}
+
+scanc1 load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Chamfer 1 failed. The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 3 / top). Two 35.5 mm chamfers need 
+['Part 1', 'Extrude 1', 'Sketch 1', 'Chamfer 1 (failed)']
+scanc1 3 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Chamfer 1. The face of Extrude 1 is 70 mm wide beside this edge, Extrude 1 edge (Line 3 / top). Two 35.5 mm chamfers need 71 mm. Type a sma
+[]
+quit 74322 {"ok":1}
+
+scanm1 load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketc
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Part 2', 'Extrude 3', 'Sketch 3 (edge split)']
+scanm1 8 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Sketch 3. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click i
+['  #130 static_text "Under-constrained: 5 degrees of freedom" 523,208 224x41', '  #135 static_text "The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where ']
+quit 74372 {"ok":1}
+
+scanm2 load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Sketch 3: The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketc
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Part 2', 'Extrude 3', 'Sketch 3 (edge split)']
+scanm2 8 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Sketch 3. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click i
+['  #130 static_text "Under-constrained: 2 degrees of freedom" 523,208 224x41', '  #135 static_text "The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where ']
+quit 74440 {"ok":1}
+
+scanm3 load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Part 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)']
+scanm3 8 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 467,789 282x22 #1da static_text "Selected Sketch 3. There is more: select a marked row in the tree to read it" 11,792 452x19
+['  #130 static_text "Under-constrained: 2 degrees of freedom" 523,208 224x41', '  #135 static_text "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circl']
+quit 74514 {"ok":1}
+
+scanm4 load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 469,789 280x22 #1da static_text "Opened case.solid. There is more: select a marked row in the tree to read it" 11,792 454x19
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Part 2', 'Extrude 3', 'Sketch 3 (ends elsewhere)']
+scanm4 8 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 467,789 282x22 #1da static_text "Selected Sketch 3. There is more: select a marked row in the tree to read it" 11,792 452x19
+['  #130 static_text "Under-constrained: 6 degrees of freedom. The outline is open at 2 points" 523,208 224x60', '  #135 static_text "The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circl']
+quit 74598 {"ok":1}
+
+scanreverse load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Opened case.solid. Union 1: The bodies do not touch. Mirror 1: The repeated feature leaves pieces that do not touch. There is more: select a marked 
+['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4 (ends elsewhere)', 'Fillet 1 (ends elsewhere)']
+scanreverse 9 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Hole 1. 4 of 4 holes cut. Union 1: The bodies do not touch. Mirror 1: The repeated feature leaves pieces that do not touch. There is more: 
+['  #135 static_text "4 of 4 holes cut." 523,208 227x19']
+scanreverse 13 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Sketch 4. The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 w
+['  #130 static_text "Fully constrained" 523,208 224x22', '  #135 static_text "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the e']
+scanreverse 14 #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Selected Fillet 1. The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the end of Extrude 2, the copy of Mirror 1 w
+['  #135 static_text "The edge Extrude 1 edge (Line 4 / Line 5) no longer ends at the end of Extrude 2 and the e']
+quit 74671 {"ok":1}
+
+scanplainfull load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Opened case.solid" 11,792 353x19
+['Part 1', 'Box 1', 'Sketch 6']
+quit 75164 {"ok":1}
+
+scanplainmixed load #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Opened case.solid" 11,792 353x19
+['Part 1', 'Box 1', 'Sketch 6']
+quit 75178 {"ok":1}
+

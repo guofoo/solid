@@ -1,0 +1,12 @@
+loaded Nothing selected. Add a shape from the toolbar, or click one to select it.
+quit 73060 {"ok":1}
+
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/tryui.py", line 6, in <module>
+    w.press('Linear Pattern 1')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/driver.py", line 37, in press
+    result=self.rc('ui','act',f'q=role=button name="{name}"','press','wait=1')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/driver.py", line 23, in rc
+    if p.returncode and args[0]!='quit': raise ValueError(result)
+ValueError: {"err":"no such node (ui find lists matches)"}
+

@@ -1,0 +1,23 @@
+96 panels 492 cells Counter({(1320, '-'): 148, (1000, '-'): 123, (760, '-'): 88, (760, 'other'): 49, (1000, 'other'): 32, (760, 'some'): 15, (760, 'all'): 12, (1320, 'other'): 10, (1000, 'all'): 7, (1320, 'all'): 6, (1000, 'some'): 2})
+total Counter({'-': 359, 'other': 91, 'all': 25, 'some': 17}) unmarked 11
+F 21 Counter({'-': 21}) 
+FC 30 Counter({'-': 30}) 
+FFF 39 Counter({'-': 39}) 
+P12 21 Counter({'all': 9, 'other': 9, '-': 3}) again0@760,fit0@760,select0@760,again0@1000,fit0@1000,select0@1000,again0@1320,fit0@1320,select0@1320
+P3 21 Counter({'-': 21}) 
+P3F 30 Counter({'-': 30}) 
+P3FC 39 Counter({'-': 35, 'other': 4}) 
+P50 21 Counter({'all': 9, 'other': 9, '-': 3}) again0@760,fit0@760,select0@760,again0@1000,fit0@1000,select0@1000,again0@1320,fit0@1320,select0@1320
+P6 21 Counter({'-': 15, 'all': 3, 'other': 3}) again0@760,fit0@760,select0@760
+P6F 30 Counter({'other': 13, '-': 12, 'some': 4, 'all': 1}) again0@760,fit0@760,fit1@760,select0@760,fit1@1000
+P6FC 39 Counter({'other': 21, '-': 11, 'some': 7}) again0@760,fit0@760,fit1@760,fit2@760,select0@760,fit1@1000,fit2@1000
+P6U 30 Counter({'-': 21, 'other': 5, 'some': 4}) again0@760,fit0@760,fit1@760,select0@760
+c1 21 Counter({'-': 21}) 
+lost 30 Counter({'-': 30}) 
+m1 21 Counter({'-': 21}) 
+m3 21 Counter({'-': 15, 'all': 3, 'other': 3}) again0@760,fit0@760,select0@760
+reverse 57 Counter({'-': 31, 'other': 24, 'some': 2}) fit3@760,fit4@760
+omitted 199
+changes_when_picked 177
+back_on_bar 121
+no_caption_mark 13

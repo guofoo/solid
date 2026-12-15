@@ -1,0 +1,4 @@
+event start #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Opened case.solid" 11,792 593x19
+event edit #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Pick: click an outline to edit it" 11,792 593x19
+quit 98165 {"ok":1}
+

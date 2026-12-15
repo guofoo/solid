@@ -1,0 +1,28 @@
+port check of 7cdb4aa5 Describe approximate volumes on the December 10 platform
+platform: 57c69fb07
+start 17:18:50; load 12.25 22.11 29.85
+== the model's whole crate 17:18:50
+model status 0
+passed 892 failed 0 ignored 4
+
+real 4447.85
+user 5977.42
+sys 63.61
+== facade, by package 18:32:58
+facade status 0
+passed 46 failed 0 ignored 10
+
+real 2191.32
+user 4567.52
+sys 4.74
+== solver comparison (the model's crate with SOLID_SKETCH_COMPARE=1) 19:09:30
+comparison status 0
+passed 892 failed 0 ignored 4
+
+real 4653.33
+user 5608.79
+sys 34.55
+end 20:27:03; tree: 0 changed files
+port check of 7cdb4aa5 finished
+
+[exited with code 0]

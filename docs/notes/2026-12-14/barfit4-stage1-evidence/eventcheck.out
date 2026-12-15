@@ -1,0 +1,27 @@
+event1000 selected #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 593x19
+event1000 resized #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 593x19
+['', 'Sketch 2', '0', '0', '60', '10']
+event1000 typed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 593x19
+event1000 finish #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 2 has 4 degrees of freedom left. Point 1 can still move" 317,792 675x19
+event1000 after #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 767,789 222x22 #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch. Revolve 1: The profile moved off the axis. This revolve now has a bore" 11,792 752x19
+event1000 repeat #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 2 has 4 degrees of freedom left. Point 1 can still move" 317,792 675x19
+quit 98299 {"ok":1}
+
+event760 selected #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 593x19
+event760 resized #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 353x19
+['', 'Sketch 2', '0', '0', '60', '10']
+event760 typed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 353x19
+event760 finish #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 2 has 4 degrees of freedom left. Point 1 can still move" 77,792 675x19
+event760 after #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch. Revolve 1: The profile moved off the axis. This revolve now has a bore" 11,773 738x38
+event760 repeat #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 2 has 4 degrees of freedom left. Point 1 can still move" 77,792 675x19
+quit 98412 {"ok":1}
+
+event1320 selected #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 593x19
+event1320 resized #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 913x19
+['', 'Sketch 2', '0', '0', '60', '10']
+event1320 typed #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Selected Line 3. Press Delete to remove it" 11,792 913x19
+event1320 finish #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 2 has 4 degrees of freedom left. Point 1 can still move" 637,792 675x19
+event1320 after #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch. Revolve 1: The profile moved off the axis. This revolve now has a bore" 11,792 913x19
+event1320 repeat #1da static_text "Sketch 2: 1 closed outline. Its feature uses this sketch" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 2 has 4 degrees of freedom left. Point 1 can still move" 637,792 675x19
+quit 98537 {"ok":1}
+
