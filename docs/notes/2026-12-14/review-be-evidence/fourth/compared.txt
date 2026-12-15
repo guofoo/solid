@@ -1,0 +1,29 @@
+routes 10 True edges faces cross [324, 156, 4]
+placements 10 True
+names-grid descriptions only
+names-patternOfPattern identical
+names-mirrorPattern identical
+names-patternOfPart identical
+names-joinedLinear identical
+names-joinedMirror identical
+names-joinedCircular identical
+names-mirrorOnly identical
+names-filletedPattern identical
+names-sideHolePattern identical
+finish-grid descriptions only
+finish-patternOfPattern identical
+finish-mirrorPattern identical
+finish-patternOfPart identical
+finish-joinedLinear identical
+finish-joinedMirror identical
+finish-joinedCircular identical
+finish-mirrorOnly identical
+finish-filletedPattern identical
+finish-sideHolePattern identical
+END  12 12 True
+DISTINCT  8 8 True
+mirror identical files True
+circular identical files True
+old file True
+largeX {'source': 3, 'type': 'linear_grid', 'axis': 'x', 'spacing': 30.0, 'count': 200, 'second_axis': 'y', 'second_spacing': 24.0, 'second_count': 2}
+largeY {'source': 3, 'type': 'linear_grid', 'axis': 'x', 'spacing': 30.0, 'count': 2, 'second_axis': 'y', 'second_spacing': 24.0, 'second_count': 200}

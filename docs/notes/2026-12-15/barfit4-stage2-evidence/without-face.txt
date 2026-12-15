@@ -1,0 +1,1534 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/port1/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:119:1
+    |
+119 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:119:1
+    |
+119 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.56s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 4 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 56 chars, 1 lines at 1320: Sketch 1: 1 closed outline. Extrude makes a body from it
+[bar-longest] 73 chars, 1 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 88 chars, 1 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2
+[bar-longest] 163 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 178 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3
+[bar-longest] 253 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again
+[bar-longest] 268 chars, 2 lines at 1320: Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4
+[bar-longest] 287 chars, 2 lines at 1320: Selected Sketch 6. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4
+[bar-longest] 418 chars, 3 lines at 1320: Sketch 6: 1 closed outline. Extrude makes a body from it. Selected Fillet 2. The edge is no longer at the stored point. Pick it again. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4
+
+thread 'refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer' (209303058) panicked at app/src/refresh/tests/bar_answers/finish.rs:223:43:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer ... FAILED
+
+thread 'solid-section' (209303758) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209303767) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209303787) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, nothing, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209304410) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209304450) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209304511) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209304627) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209304628) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209304696) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209304997) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209304998) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, nothing, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209305079) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, nothing, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, nothing, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209305624) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, nothing, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209305708) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, nothing, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209305754) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209306473) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209306477) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209306464) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, receipt, [Health, Face], 760 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Health, Face], 1000 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Health, Face], 1320 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209307105) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209307106) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209307104) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209307242) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209307243) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209307244) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209307590) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, receipt, [Report, Face], 1320 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209307641) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209307640) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, receipt, [Report, Face], 1000 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Report, Face], 760 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face, Health], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face, Health], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face, Health], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face, Report], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, receipt, [Face, Report], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209308278) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209308279) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, receipt, [Face, Report], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209308321) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209308973) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209308972) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209309007) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, one, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209309615) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209309676) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209309690) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209309867) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209309890) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209309937) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209310241) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, one, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209310303) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, one, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209310304) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, one, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, one, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209310987) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, one, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209310988) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, one, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209311108) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209311841) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209311829) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209311840) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, three, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209312438) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209312456) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209312455) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209312799) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209312788) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209312798) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209313073) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, three, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209313087) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, three, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209313091) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, three, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL under, row=false, three, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209314006) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, three, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209314016) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=false, three, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209314015) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209314810) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209314808) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209314809) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, nothing, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209315590) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209315640) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209315687) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209315816) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209315821) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209315822) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209316153) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, nothing, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209316204) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, nothing, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209316253) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, nothing, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, nothing, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209316970) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, nothing, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209317043) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, nothing, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209317092) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209317882) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209317934) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209317956) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, receipt, [Health, Face], 1320 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Health, Face], 760 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Health, Face], 1000 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209318512) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209318552) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209318658) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209318759) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209318760) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209318838) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209319003) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, receipt, [Report, Face], 760 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209319066) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, receipt, [Report, Face], 1320 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209319145) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, receipt, [Report, Face], 1000 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Face], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Face], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Face], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Face, Health], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Face, Health], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Face, Health], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, receipt, [Face, Report], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209319697) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, receipt, [Face, Report], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209319813) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, receipt, [Face, Report], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209319951) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209320408) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209320508) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209320580) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, one, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209321003) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, one, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209321057) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209321144) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209321211) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209321234) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209321335) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209321437) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, one, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209321560) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, one, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209321705) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, one, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, one, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209322167) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, one, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209322339) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, one, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209322396) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209323047) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209323179) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209323181) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, three, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209323832) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209323949) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209323971) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209324034) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209324194) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209324197) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209324459) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, three, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209324581) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, three, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209324582) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, three, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL under, row=true, three, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209325170) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+[bar-longest] 425 chars, 3 lines at 1320: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4. The section and geometry worker panicked
+FAIL under, row=true, three, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209325314) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL under, row=true, three, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209325385) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209325995) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209326081) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209326116) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, nothing, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209326535) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, nothing, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209326687) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209326676) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209326778) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209326894) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209326914) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209327029) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, nothing, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209327094) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, nothing, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209327254) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, nothing, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, nothing, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209327759) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, nothing, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209327813) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, nothing, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209327956) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209328393) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209328487) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209328562) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, receipt, [Health, Face], 760 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Health, Face], 1320 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Health, Face], 1000 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209328935) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209329032) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209329102) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209329152) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209329270) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209329319) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209329540) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, receipt, [Report, Face], 760 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209329626) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, receipt, [Report, Face], 1320 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209329669) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, receipt, [Report, Face], 1000 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Face], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Face], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Face], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Face, Health], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Face, Health], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Face, Health], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, receipt, [Face, Report], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209330266) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, receipt, [Face, Report], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209330332) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, receipt, [Face, Report], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209330382) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209331097) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209331090) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209331089) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, one, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209331794) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209331867) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209331866) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209332019) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209332104) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209332103) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209332427) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, one, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209332506) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, one, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209332507) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, one, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, one, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209333167) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209333168) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, one, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209333242) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209333947) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209333948) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209333962) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, three, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209334682) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209334683) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209334684) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209334900) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209334895) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209334894) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+test refresh::tests::bar_answers::finish::middle has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::narrow has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::wide has been running for over 60 seconds
+
+thread 'solid-section' (209335298) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209335306) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, three, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209335309) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, three, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL full, row=false, three, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209336171) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, three, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209336172) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=false, three, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209336181) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209336928) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209336932) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209336931) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, nothing, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209337556) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209337602) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209337665) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209337780) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209337781) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209337841) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209338144) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, nothing, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209338196) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, nothing, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209338255) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, nothing, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, nothing, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209338901) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, nothing, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209338942) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, nothing, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209338985) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209339552) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209339608) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209339614) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, receipt, [Health, Face], 760 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Health, Face], 1320 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Health, Face], 1000 after [Health, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209340186) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209340228) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209340278) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209340415) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209340434) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209340443) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209340750) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, receipt, [Report, Face], 760 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209340819) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, receipt, [Report, Face], 1000 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209340859) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, receipt, [Report, Face], 1320 after [Report, Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Face], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Face], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Face], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Face, Health], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Face, Health], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Face, Health], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, receipt, [Face, Report], 760 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209341545) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, receipt, [Face, Report], 1320 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209341633) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, receipt, [Face, Report], 1000 after [Face]: Top plate: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209341682) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209342409) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209342544) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209342567) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, one, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209343131) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209343239) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209343333) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209343413) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209343532) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209343545) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209343663) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, one, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209343807) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, one, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209343869) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, one, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, one, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209344491) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, one, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209344704) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, one, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209344754) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209345443) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209345631) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209345652) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, three, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209346160) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, three, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209346294) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209346367) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209346378) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209346611) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209346612) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209346746) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, three, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Face], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209346868) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, three, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209346970) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, three, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Face], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Face], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL full, row=true, three, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209347550) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, three, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209347685) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL full, row=true, three, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209347692) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209348416) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209348539) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209348536) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, nothing, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209349028) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209349275) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209349227) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209349237) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209349446) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209349461) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209349573) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, nothing, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209349827) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, nothing, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209349829) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, nothing, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Face], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Face], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Face], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, nothing, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209350470) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, nothing, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209350759) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, nothing, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209350757) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209351393) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209351628) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209351642) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, receipt, [Health, Face], 760 after [Health, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209351948) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, receipt, [Health, Face], 1320 after [Health, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Health, Face], 1000 after [Health, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209352139) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209352219) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209352239) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209352528) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209352569) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209352510) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, receipt, [Report, Face], 760 after [Report, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Face], 760 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209352784) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, receipt, [Report, Face], 1320 after [Report, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209352786) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, receipt, [Report, Face], 1000 after [Report, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Face, Health], 760 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Face], 1320 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Face], 1000 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Face, Health], 1320 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Face, Health], 1000 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, receipt, [Face, Report], 760 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209353422) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, receipt, [Face, Report], 1320 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209353732) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, receipt, [Face, Report], 1000 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209353734) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209354448) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209354830) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209354846) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, one, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209355147) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, one, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209355454) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209355487) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209355488) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209355779) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209355780) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209355791) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, one, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209356016) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, one, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Face], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209356052) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, one, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Face], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Face], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, one, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209356786) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, one, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209356974) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, one, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209357097) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209358071) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209358375) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209358627) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, three, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209359176) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, three, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209359386) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209359327) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209359496) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209359668) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209359925) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209359891) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, three, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209360063) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, three, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Face], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209360169) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, three, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Face], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Face], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+FAIL mixed, row=false, three, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209360899) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, three, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209361270) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=false, three, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut
+
+thread 'solid-section' (209361383) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209362101) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209362529) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, nothing, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209362591) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209362920) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, nothing, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209363172) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209363239) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209363264) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209363446) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209363506) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209363507) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, nothing, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Face], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209363809) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, nothing, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209363859) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, nothing, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Face], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Face], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, nothing, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209364552) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, nothing, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209364744) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, nothing, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209364757) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209365405) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209365660) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209365661) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, receipt, [Health, Face], 760 after [Health, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Health, Face], 1320 after [Health, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Health, Face], 1000 after [Health, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209366040) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209366307) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209366301) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209366302) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209366553) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209366554) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209366665) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, receipt, [Report, Face], 760 after [Report, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209366920) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, receipt, [Report, Face], 1000 after [Report, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face], 760 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209366928) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, receipt, [Report, Face], 1320 after [Report, Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face, Health], 760 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face], 1000 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face], 1320 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face, Health], 1000 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face, Health], 1320 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face, Report], 760 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209367594) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, receipt, [Face, Report], 1000 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, receipt, [Face, Report], 1320 after [Face]: Top plate: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209367842) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209367844) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209368551) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209368785) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209368784) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, one, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209369124) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, one, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209369471) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209369495) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209369496) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209369862) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209369863) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209369872) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, one, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Face], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209370278) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, one, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209370279) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, one, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Face], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Face], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, one, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209370880) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, one, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209371232) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, one, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209371276) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209371936) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+[bar-longest] 429 chars, 3 lines at 1320: Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it. Selected Box 1. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4. Union 1: The bodies do not touch. The section and geometry worker panicked
+
+thread 'solid-section' (209372274) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209372288) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, three, [Health, Face], 760 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Health, Face], 1320 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209372661) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, three, [Health, Face], 1000 after [Health, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209372974) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209372906) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209372973) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209373180) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209373268) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+
+thread 'solid-section' (209373295) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, three, [Report, Face], 760 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209373527) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, three, [Report, Face], 1320 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209373566) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+FAIL mixed, row=true, three, [Report, Face], 1000 after [Report, Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Face], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Face, Health], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Face], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Face], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Face, Health], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Face, Health], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+FAIL mixed, row=true, three, [Face, Report], 760 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209374352) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+[bar-longest] 436 chars, 3 lines at 1320: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored point. Pick it again. Showing Box 3. Fillet 4 failed. The edge is no longer at the stored point. Pick it again. Showing Box 4. The section and geometry worker panicked
+finish: 760 points, 240 cells, 120 failed
+
+thread 'refresh::tests::bar_answers::finish::narrow' (209303057) panicked at app/src/refresh/tests/bar_answers/finish.rs:196:5:
+assertion `left == right` failed
+  left: 120
+ right: 0
+test refresh::tests::bar_answers::finish::narrow ... FAILED
+FAIL mixed, row=true, three, [Face, Report], 1320 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209374546) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+finish: 1320 points, 240 cells, 120 failed
+
+thread 'refresh::tests::bar_answers::finish::wide' (209303059) panicked at app/src/refresh/tests/bar_answers/finish.rs:196:5:
+assertion `left == right` failed
+  left: 120
+ right: 0
+test refresh::tests::bar_answers::finish::wide ... FAILED
+FAIL mixed, row=true, three, [Face, Report], 1000 after [Face]: Sketch 1: 1 closed outline and 1 path. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1
+
+thread 'solid-section' (209374734) panicked at app/src/refresh/tests/bar_answers/finish.rs:75:9:
+test geometry worker stopped
+finish: 1000 points, 240 cells, 120 failed
+
+thread 'refresh::tests::bar_answers::finish::middle' (209303056) panicked at app/src/refresh/tests/bar_answers/finish.rs:196:5:
+assertion `left == right` failed
+  left: 120
+ right: 0
+test refresh::tests::bar_answers::finish::middle ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::bar_answers::finish::middle
+    refresh::tests::bar_answers::finish::narrow
+    refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer
+    refresh::tests::bar_answers::finish::wide
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 1363 filtered out; finished in 137.03s
+
+error: test failed, to rerun pass `-p solid --bin solid`

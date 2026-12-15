@@ -51,6 +51,42 @@ afterwards that makes the feature fail gets the failure's own words on the bar
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
 
+**Typing a size in a sketch keeps its constraints** (`rectsize1`, decisions N-352, N-358)
+
+On a 40 × 20 mm rectangle drawn from the origin, type 60 in Width. The
+free side moves to 60 on the first Return. The bar says the centre moved
+to (30, 10) mm and names the origin coincidence. With a fixed point on
+the rim of a 20 mm circle, typing Diameter 30 can move the centre 5 mm
+to keep the rim on that point. Undo restores the whole edit in one step.
+
+A Centre edit moves the outline without resizing it. On that original
+rectangle, typing Centre u 60 leaves the corner at the origin and all
+dimensions in place. The bar says “Centre u stays 20 mm” and lists the
+constraints. A point coordinate or a list of Corners that cannot be
+reached also leaves the sketch unchanged.
+
+If you remove a rectangle’s ties, typing a corner coordinate can move it
+just as dragging does. When the outline is no longer rectangular, the bar
+gives the point’s new position and says Width and Height are gone from
+Properties. Select a side to edit Corners. Undo restores the rectangle.
+
+**Still open**
+
+- “Related constraints” can omit the constraint that prevents the edit
+  and name one that does not. The bar lists Horizontal and Vertical ties
+  only when it has no other constraint to name.
+- Typing Corners on an outline that has copies (Offset, Mirror, Row or
+  Ring), on the outline those copies were made from, or on one with a
+  Sketch Fillet is refused where a dimension placed by hand reaches the
+  same shape. The bar says the sketch cannot take that shape and nothing
+  changes. (A slot on its own takes typed Corners. A line here said it
+  did not: that came from a fault in the review's script, decision N-364.)
+- When a sketch outline follows a part edge, a refusal gives the shape
+  drawn on screen while Properties shows the stored points. The bar can
+  say a corner stays at 115 mm while Properties reads 100 mm.
+- Equal partners and sizes edited through an existing dimension can
+  still move linked geometry without naming every move.
+
 **Every toolbar button stays on a narrow window** (decision N-357, by-hand 16 finding 8)
 
 In a window narrower than about 1300 points the toolbars ran off its right edge: at

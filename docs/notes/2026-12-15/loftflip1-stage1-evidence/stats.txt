@@ -1,0 +1,63 @@
+('state', 'outcome') Counter({('approx', 'available'): 5850, ('approx', 'shape-limited'): 5130, ('exact', 'available'): 2700, ('refused', 'invalid'): 480})
+('reason',) Counter({('the exact loft needs aligned sections with one outline',): 8800, ('',): 2700, ('these loft sections need triangles',): 1620, ('the path between sections is not perpendicular to the sketch',): 560, ('The loft section planes must be parallel.',): 288, ('Two loft sections lie on the same plane.',): 192})
+('axis1', 'state') Counter({('Top', 'approx'): 3820, ('Right', 'approx'): 3820, ('Front', 'approx'): 3340, ('Front', 'exact'): 1220, ('Top', 'exact'): 740, ('Right', 'exact'): 740, ('Front', 'refused'): 160, ('Top', 'refused'): 160, ('Right', 'refused'): 160})
+('shape', 'state', 'bad') Counter({('slot', 'approx', False): 3150, ('arc', 'approx', False): 3150, ('circle', 'approx', False): 2340, ('rect', 'approx', False): 2340, ('circle', 'exact', False): 1080, ('rect', 'exact', False): 1080, ('slot', 'exact', False): 270, ('arc', 'exact', False): 270, ('circle', 'refused', None): 120, ('rect', 'refused', None): 120, ('slot', 'refused', None): 120, ('arc', 'refused', None): 120})
+('geometry', 'state') Counter({('flip', 'approx'): 5760, ('aligned', 'approx'): 4164, ('aligned', 'exact'): 2700, ('turn', 'approx'): 1056, ('tilt', 'refused'): 288, ('same', 'refused'): 192})
+('named_faces', 'named_edges', 'state') Counter({('0', '0', 'approx'): 10980, ('2', '0', 'exact'): 2700, (None, None, 'refused'): 480})
+approx circle max dev 0.00993167 min samples 288 max abs raw 65.20956407 max abs shown/step 0.495438638
+approx rect max dev 0.0 min samples 20 max abs raw 0.0 max abs shown/step 0.33333
+approx arc max dev 0.00993167 min samples 156 max abs raw 32.60478203 max abs shown/step 0.5451472909
+approx slot max dev 0.00682741 min samples 296 max abs raw 16.30239102 max abs shown/step 0.4123859659
+exact circle max dev 0.00631732 min samples 254 max abs raw 6.7e-07 max abs shown/step 0.42043
+exact rect max dev 0.0 min samples 16 max abs raw 0.0 max abs shown/step 0.33333
+exact arc max dev 3.7e-07 min samples 138 max abs raw 4.3e-07 max abs shown/step 0.40341
+exact slot max dev 3.2e-07 min samples 260 max abs raw 3.9e-07 max abs shown/step 0.40341
+('reason', 'outcome') Counter({('the exact loft needs aligned sections with one outline', 'available'): 5500, ('the exact loft needs aligned sections with one outline', 'shape-limited'): 3300, ('', 'available'): 2700, ('these loft sections need triangles', 'shape-limited'): 1620, ('the path between sections is not perpendicular to the sketch', 'available'): 350, ('The loft section planes must be parallel.', 'invalid'): 288, ('the path between sections is not perpendicular to the sketch', 'shape-limited'): 210, ('Two loft sections lie on the same plane.', 'invalid'): 192})
+('geometry', 'outcome', 'state') Counter({('flip', 'available', 'approx'): 3600, ('aligned', 'available', 'exact'): 2700, ('aligned', 'shape-limited', 'approx'): 2574, ('flip', 'shape-limited', 'approx'): 2160, ('aligned', 'available', 'approx'): 1590, ('turn', 'available', 'approx'): 660, ('turn', 'shape-limited', 'approx'): 396, ('tilt', 'invalid', 'refused'): 288, ('same', 'invalid', 'refused'): 192})
+('shape', 'outcome', 'state') Counter({('slot', 'shape-limited', 'approx'): 2565, ('arc', 'shape-limited', 'approx'): 2565, ('circle', 'available', 'approx'): 2340, ('rect', 'available', 'approx'): 2340, ('circle', 'available', 'exact'): 1080, ('rect', 'available', 'exact'): 1080, ('slot', 'available', 'approx'): 585, ('arc', 'available', 'approx'): 585, ('slot', 'available', 'exact'): 270, ('arc', 'available', 'exact'): 270, ('circle', 'invalid', 'refused'): 120, ('rect', 'invalid', 'refused'): 120, ('slot', 'invalid', 'refused'): 120, ('arc', 'invalid', 'refused'): 120})
+('axis1', 'outcome', 'state') Counter({('Top', 'available', 'approx'): 2110, ('Right', 'available', 'approx'): 2110, ('Front', 'shape-limited', 'approx'): 1710, ('Top', 'shape-limited', 'approx'): 1710, ('Right', 'shape-limited', 'approx'): 1710, ('Front', 'available', 'approx'): 1630, ('Front', 'available', 'exact'): 1220, ('Top', 'available', 'exact'): 740, ('Right', 'available', 'exact'): 740, ('Front', 'invalid', 'refused'): 160, ('Top', 'invalid', 'refused'): 160, ('Right', 'invalid', 'refused'): 160})
+('h1', 'h2') Counter({('40', '80'): 9600, ('0', '80'): 1440, ('40', '0'): 1344, ('40', '-80'): 672, ('-40', '80'): 672, ('0', '0'): 192, ('0', '-80'): 96, ('-40', '0'): 96, ('-40', '-80'): 48})
+control check
+arc-face--true []
+arc-turn-true []
+arc-+-true []
+arc-shift-true []
+h80 circle 8 16064.5465032483 16080 16084.9543863797
+h80 circle 15 34220.8308324405 34260 34264.3038751527
+h80 rect 8 10240.0000000000 10240 10240.0000000000
+h80 rect 15 21813.3333333333 21813.333 21813.3333333333
+h80 slot 8 9136.1366258121 9141 9141.2385965949
+h80 slot 15 19461.8743747768 19470 19472.7426354548
+h80 arc 8 18272.2732516242 18280 18282.4771931899
+h80 arc 15 38923.7487495536 38950 38945.4852709097
+cut 10000 64570.43262255693
+cut 100000 64570.432622562024
+hand 8 20 4021.238597 2560.0 2285.309649 4570.619298
+hand 8 40 8042.477193 5120.0 4570.619298 9141.238597
+hand 8 80 16084.954386 10240.0 9141.238597 18282.477193
+hand 8 120 24127.43158 15360.0 13711.857895 27423.71579
+hand 15 20 8566.075969 5453.333333 4868.185659 9736.371318
+hand 15 40 17132.151938 10906.666667 9736.371318 19472.742635
+hand 15 80 34264.303875 21813.333333 19472.742635 38945.485271
+hand 15 120 51396.455813 32720.0 29209.113953 58418.227906
+('normal_relation', 'state') Counter({('same direction', 'approx'): 5220, ('inward', 'approx'): 3600, ('same direction', 'exact'): 2700, ('outward', 'approx'): 2160, ('perpendicular', 'refused'): 288, ('same direction', 'refused'): 192})
+('geometry', 'reason') Counter({('flip', 'the exact loft needs aligned sections with one outline'): 3600, ('aligned', 'the exact loft needs aligned sections with one outline'): 1240, ('turn', 'the exact loft needs aligned sections with one outline'): 660, ('aligned', 'the path between sections is not perpendicular to the sketch'): 350})
+Front Counter({'10 exact': 122, 'flip': 120, 'turn': 22, 'origin': 21, 'coplanar': 4})
+Top Counter({'flip': 120, '10 exact': 74, 'encoding': 62, 'turn': 22, 'origin': 7, 'coplanar': 4})
+Right Counter({'flip': 120, '10 exact': 74, 'encoding': 62, 'turn': 22, 'origin': 7, 'coplanar': 4})
+circle + exact 17132.1519375598 17132.152 17132.1519375763 0.00607588
+circle face- approx 17110.4154162203 17130 17132.1519375763 0.00993163
+circle turn approx 17110.4154162203 17130 17132.1519375763 0.00993163
+circle shift approx 17110.4154162203 17130 17132.1519375763 0.00993163
+rect + exact 10906.6666666667 10906.667 10906.6666666667 0.00000000
+rect face- approx 10906.6666666667 10906.667 10906.6666666667 0.00000000
+rect turn approx 10906.6666666667 10906.667 10906.6666666667 0.00000000
+rect shift approx 10906.6666666667 10906.667 10906.6666666667 0.00000000
+slot + approx 9730.9371873884 9700 9736.3713177274 0.00496583
+slot face- approx 9730.9371873884 9700 9736.3713177274 0.00496583
+slot turn approx 9731.0382457939 9740 9736.3713177274 0.00682741
+slot shift approx 9730.9371873884 9700 9736.3713177274 0.00496583
+arc + approx 19461.8743747768 19470 19472.7426354548 0.00993160
+arc face- approx 19461.8743747768 19470 19472.7426354548 0.00993160
+arc turn approx 19461.8743747768 19470 19472.7426354548 0.00993160
+arc shift approx 19461.8743747768 19470 19472.7426354548 0.00993160

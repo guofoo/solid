@@ -1,0 +1,88 @@
+count6 after #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Count 6. The rest is in Properties" 11,792 353x19
+count6 wider #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Count 6. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 land
+quit 18394 {"ok":1}
+
+['Part 1', 'Extrude 1', 'Sketch 1', 'Cut 1', 'Extrude 2', 'Sketch 2', 'Hole 1', 'Linear Pattern 1 (2 of 6 cut)', 'Part 2', 'Box 8', 'Union 1', 'Cylinder 1']
+mixed selected #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 565,789 184x22 #1da static_text "Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree" 11,792 550x19
+mixed union #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 653,789 96x22 #1da static_text "Selected Union 1. The bodies do not touch. There is more: select another marked row in the tree to read it" 11,792 638x19
+mixed fit #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 474,789 275x22 #1da static_text "Fit to view. The rest is in Properties and at the other marked rows in the tree" 11,792 459x19
+mixed picker #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the tool, then select a marked 
+mixed operand #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Picked: Linear Pattern 1. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. There is more: leave the t
+mixed read #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 565,789 184x22 #1da static_text "Selected Linear Pattern 1. The rest is in Properties and at the other marked rows in the tree" 11,792 550x19
+quit 18529 {"ok":1}
+
+hand-P3-760-6 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 373,789 376x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 358x19
+hand-P3-760-6 early #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it" 11,773 741x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 24 degrees of freedom left. Circle 1 can still change radius" 15,792 737x19
+hand-P3-760-6 first #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,754 741x38 #1db static_text "An under-con
+hand-P3-760-6 repeat #1da static_text "Sketch 3: 6 closed outlines and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,754 741x38 #1db static_text "An under-con
+quit 18685 {"ok":1}
+
+hand-byhand6-1320-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 913x19
+hand-byhand6-1320-1 early #1da static_text "Sketch 6: 1 closed outline and 1 path. Extrude makes a body from it" 11,792 1301x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 6 has 7 degrees of freedom left. Circle 1 can still change radius" 583,792 729x19
+hand-byhand6-1320-1 first #1da static_text "Sketch 6: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,773 1301x19 #1db static_text "An under-con
+hand-byhand6-1320-1 repeat #1da static_text "Sketch 6: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 3 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane" 11,773 1301x19 #1db static_text "An under-con
+quit 18862 {"ok":1}
+
+hand-P6-1000-1 escape #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 608,789 381x22 #1da static_text "Kept as an open path. An outline must be closed to extrude" 11,792 593x19
+hand-P6-1000-1 early #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it" 11,773 981x19 #1db static_text "An under-constrained sketch can still be extruded. Sketch 3 has 7 degrees of freedom left. Circle 1 can still change radius" 263,792 729x19
+hand-P6-1000-1 first #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing
+hand-P6-1000-1 repeat #1da static_text "Sketch 3: 1 closed outline and 1 path. Extrude makes a body from it. Linear Pattern 1: 2 of 6 holes cut. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 4 lands off the part and removes nothing
+quit 18997 {"ok":1}
+
+face760 answer #1da static_text "Sketch 6: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored 
+face760 row #1da static_text "Sketch 6: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longe
+face760 fit #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Fit to view. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the
+quit 19142 {"ok":1}
+
+face1000 answer #1da static_text "Sketch 6: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored 
+face1000 row #1da static_text "Sketch 6: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longe
+face1000 fit #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Fit to view. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the
+quit 19215 {"ok":1}
+
+face1320 answer #1da static_text "Sketch 6: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the stored 
+face1320 row #1da static_text "Sketch 6: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut. Selected Box 1. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longe
+face1320 fit #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Fit to view. Fillet 2 failed. The edge is no longer at the stored point. Pick it again. Showing Box 2. Fillet 3 failed. The edge is no longer at the
+quit 19293 {"ok":1}
+
+C-stack-Chamfer prompt-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge is no longer at the stored
+C-stack-Chamfer prompt #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge is no longer at the stored
+C-stack-Chamfer pick-wide #1e0 static_text "Edge of Box 1, 30 mm. Fillet rounds it, Chamfer bevels it" offscreen #1da static_text "Picked: Box 1 edge (front / top). Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge
+C-stack-Chamfer pick #1e0 static_text "Edge of Box 1, 30 mm. Fillet rounds it, Chamfer bevels it" offscreen #1da static_text "Picked: Box 1 edge (front / top). Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge
+C-stack-Chamfer building #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Chamfer 1, which runs on round the edges tangent to the pick: 4 edges, 122.832 mm in all" 11,792 913x19
+C-stack-Chamfer final #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Created Chamfer 1. The run round the edges tangent to the pick is not known on an approximate body. Fillet 2 failed. The edge is no longer at the st
+C-stack-Chamfer created-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Created Chamfer 1. The run round the edges tangent to the pick is not known on an approximate body. Fillet 2 failed. The edge is no longer at the st
+C-stack-Chamfer created #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Created Chamfer 1. The run round the edges tangent to the pick is not known on an approximate body. Fillet 2 failed. The edge is no longer at the st
+quit 19355 {"ok":1}
+
+C-stack-Fillet prompt-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge is no longer at the stored
+C-stack-Fillet prompt #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge is no longer at the stored
+C-stack-Fillet pick-wide #1e0 static_text "Edge of Box 1, 30 mm. Fillet rounds it, Chamfer bevels it" offscreen #1da static_text "Picked: Box 1 edge (front / top). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge
+C-stack-Fillet pick #1e0 static_text "Edge of Box 1, 30 mm. Fillet rounds it, Chamfer bevels it" offscreen #1da static_text "Picked: Box 1 edge (front / top). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. Fillet 2 failed. The edge
+C-stack-Fillet building #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Fillet 5, which runs on round the edges tangent to the pick: 4 edges, 122.832 mm in all" 11,792 913x19
+C-stack-Fillet final #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Created Fillet 5. The run round the edges tangent to the pick is not known on an approximate body. Fillet 2 failed. The edge is no longer at the sto
+C-stack-Fillet created-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Created Fillet 5. The run round the edges tangent to the pick is not known on an approximate body. Fillet 2 failed. The edge is no longer at the sto
+C-stack-Fillet created #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Created Fillet 5. The run round the edges tangent to the pick is not known on an approximate body. Fillet 2 failed. The edge is no longer at the sto
+quit 19485 {"ok":1}
+
+C-lug-Fillet prompt-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply." 11,792 913x19
+C-lug-Fillet prompt #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 583,789 166x22 #1da static_text "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply." 11,792 568x19
+C-lug-Fillet pick-wide #1e0 static_text "Edge of Extrude 1, 8 mm. Fillet rounds it, Chamfer bevels it" 948,789 361x22 #1da static_text "Picked: Extrude 1 edge (Line 1 / Line 2). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply." 11,792 9
+C-lug-Fillet pick #1e0 static_text "Edge of Extrude 1, 8 mm. Fillet rounds it, Chamfer bevels it" offscreen #1da static_text "Picked: Extrude 1 edge (Line 1 / Line 2). Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply." 11,773 738x38
+C-lug-Fillet building #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Fillet 2, which runs on round the edges tangent to the pick: 7 edges, 141.115 mm in all" 11,792 913x19
+C-lug-Fillet final #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Fillet 2, which runs on round the edges tangent to the pick: 7 edges, 141.115 mm in all" 11,792 913x19
+C-lug-Fillet created-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Created Fillet 2, which runs on round the edges tangent to the pick: 7 edges, 141.115 mm in all" 11,792 913x19
+C-lug-Fillet created #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 590,789 159x22 #1da static_text "Created Fillet 2, which runs on round the edges tangent to the pick: 7 edges, 141.115 mm in all" 11,792 575x19
+C-lug-Fillet save-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/stage2/windows/C-lug-Fillet/case.solid" 11,792 913x19
+C-lug-Fillet save #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" offscreen #1da static_text "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/barfit4/stage2/windows/C-lug-Fillet/case.solid" 11,792 738x19
+C-lug-Fillet edges-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Fillet 2: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly" 11,792 913x19
+C-lug-Fillet edges #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 559,789 190x22 #1da static_text "Fillet 2: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly" 11,792 544x19
+C-lug-Fillet saveedges-wide #1e0 static_text "Edge of Extrude 1, 8 mm. Fillet rounds it, Chamfer bevels it" 948,789 361x22 #1da static_text "Fillet 2: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was" 11,792 933x19
+C-lug-Fillet saveedges #1e0 static_text "Edge of Extrude 1, 8 mm. Fillet rounds it, Chamfer bevels it" offscreen #1da static_text "Fillet 2: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was" 11,792 738x19
+C-lug-Fillet cancel-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Fillet 2 kept its edges. Edges cancelled" 11,792 913x19
+C-lug-Fillet cancel #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Fillet 2 kept its edges. Edges cancelled" 11,792 353x19
+C-lug-Fillet undo-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Undo creation of Fillet 2. Nothing selected" 11,792 913x19
+C-lug-Fillet undo #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Undo creation of Fillet 2. Nothing selected" 11,792 353x19
+C-lug-Fillet redo-wide #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22 #1da static_text "Redo creation of Fillet 2. Selected Fillet 2" 11,792 913x19
+C-lug-Fillet redo #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 368,789 381x22 #1da static_text "Redo creation of Fillet 2. Selected Fillet 2" 11,792 353x19
+quit 19602 {"ok":1}
+

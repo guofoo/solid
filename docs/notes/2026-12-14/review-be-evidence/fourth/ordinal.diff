@@ -1,0 +1,11 @@
+--- 
++++ 
+@@ -125,7 +125,7 @@
+         if let Some(repeat) = name(repeat) {
+             let RepeatName { label, one_copy, grid } = repeat.into();
+             if one_copy { text.push_str(&format!(", the copy of {label}")); }
+-            else if grid {
++            else if grid && false {
+                 // `copy` counts the original as copy 1: its slot is one less.
+                 let (row, column) = crate::grid_place(copy.saturating_sub(1));
+                 text.push_str(&format!(", the copy in row {}, column {} of {label}", row + 1, column + 1));

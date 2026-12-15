@@ -1,0 +1,5 @@
+a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click Undo closing click: 8 curves, 3600 mm3 for 9 and 3675, file not the control's
+a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click Undo 19 in Size: 7 curves, lengths [100.0, 12.0, 100.0, 12.0, 100.0, 55.0, 6.4031242374328485], no 19, file not the control's
+a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click Redo closing click: 8 curves, 4199.999999999998 mm3 for 9 and 4275, file not the control's
+a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click Redo 19 in Size: 7 curves, lengths [100.0, 14.0, 100.0, 14.0, 100.0, 55.0, 6.4031242374328485], no 19, file not the control's
+the_sweep_by_the_windows_entries_3 MoreLine Click(Line): file not the control's, in hand after Line [] 0 false picks [] command None copy None reference false drag false size "" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0 for the control's Line [[60.0, -50.0], [75.0, -60.0], [70.0, -66.0]] 2 false picks [] command None copy None reference false drag false size "" fields ["\"Sketch 3\"/\"Sketch 3\""] sources 0

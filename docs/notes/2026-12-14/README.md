@@ -568,3 +568,40 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   findings replayed, each mechanism taken out, a step to the side of each new door.
 - **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, reviews BE and BH (Codex);
   `toolwrap1` (Opus).
+
+## State at 22:41 by the clock: `rectsize1` in and corrected (N-358), review BK started
+
+- `rectsize1-stage2-handback-codex.md`, `rectsize1-stage2-evidence/`: one transaction in
+  the model; 184 cells with no silent miss and no hold lost; the model's whole crate
+  889 and the app's 1,362, on the old platform.
+- `rectsize1-stage2b-message.md`, `rectsize1-stage2b-handback-codex.md`: the refusal of a
+  typed point that skews an untied rectangle taken out (N-358); five cells reach again,
+  each the pointer's file byte for byte; head `fc41bf49`.
+- The trial on `main` after the port: `trial/rectsize1-port` `3953a760` in
+  `.worktrees/new/reviewP` (automatic; changelog piece under v0.34.6).
+- `review-bk-rectsize1-brief.md`: a fresh Opus reviewer; the three laws, a refusal tried
+  against a Dimension of the same value, the model's whole crate on the new platform.
+- **Running (five):** `barfit4` stage 2, reviews BE and BH (Codex); `toolwrap1`, review
+  BK (Opus).
+
+## State at 22:47 by the clock: `loftnames1`'s fourth read not clean by one route (N-359), round 5 started
+
+- `review-be-loftnames1-fourth-read.md`, `review-be-loftnames1-fourth-read-report.md`,
+  `review-be-evidence/fourth/`: all of the third read holds on the new platform; a grid
+  that loses its second direction says "copy 202" of a Chamfer whose edge is gone.
+- `loftnames1-round5-message.md`: the same engineer, now on the trial
+  (`trial/loftnames1-port` in `.worktrees/new/trialA`, the branch that merges); a copy's
+  place from its own slot; the table grown by a pattern's edits after the pick.
+- **Running (five):** `barfit4` stage 2, review BH (Codex); `toolwrap1` (in its whole
+  run), review BK, `loftnames1` round 5 (Opus).
+
+## State at 23:52 by the clock: `editwait1`'s third read not clean by two routes (N-360), round 4 started
+
+- `review-bh-editwait1-third-read.md`, `review-bh-editwait1-third-read-report.md`,
+  `review-bh-evidence/third/`: the second read's three faults repaired; the window's Close
+  loses a typed value; two refused presses move the double click.
+- `editwait1-round4-message.md`: the design questioned after a third failed round; two
+  closures by construction (a field's one door that no caller can pass; the view's own
+  count of a double); the last round on this design, with the fallback named.
+- **Running (five):** `barfit4` stage 2 (Codex); `toolwrap1`, review BK, `loftnames1`
+  round 5, `editwait1` round 4 (Opus).

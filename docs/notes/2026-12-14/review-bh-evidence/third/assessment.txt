@@ -1,0 +1,73 @@
+keys-replay windows 32 matching 16 refusals 16
+body-replay windows 8 matching 0 refusals 4
+field-repeat windows 12 matching 0 refusals 0
+field-commands windows 38 matching 19 refusals 19
+picks-window windows 28 matching 14 refusals 24
+second-circle windows 2 matching 1 refusals 2
+other windows 18 matching 9 refusals 3
+fieldside windows 36 matching 18 refusals 15
+single-up windows 16 matching 8 refusals 0
+key-side windows 60 matching 30 refusals 10
+gestures windows 24 matching 0 refusals 18
+triangle windows 12 matching 0 refusals 14
+label-after windows 18 matching 0 refusals 18
+text-CoincidentFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-ConvertFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-DeleteFalse checking True focus True length [] [22.5, -7.000000000000001]
+text-DimensionFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-EqualFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-FixFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-HorizontalFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-MidpointFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-OffsetFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-ParallelFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-PerpendicularFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-Release_ReferenceFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-Replace_ReferenceFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-Sketch_FilletFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-Sketch_MirrorFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-Sketch_RingFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-Sketch_RowFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-TangentFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+text-VerticalFalse checking True focus True length [14.0] [22.5, -7.000000000000001]
+field-marked-redo focused at type/refused/open [True, True, True]
+field-marked-keypad focused at type/refused/open [True, True, True]
+field-marked-other focused at type/refused/open [True, True, True]
+field-marked-delete focused at type/refused/open [True, True, True]
+field-large-redo focused at type/refused/open [True, True, True]
+field-large-keypad focused at type/refused/open [True, True, True]
+field-large-other focused at type/refused/open [True, True, True]
+field-large-delete focused at type/refused/open [True, True, True]
+stored-Fix- identical True
+stored-Horizontal- identical True
+key decisions
+DECISION Size ReturnKey True
+DECISION Size NumpadEnter True
+DECISION Size Escape False
+DECISION Size Backspace False
+DECISION Size Delete False
+DECISION Size KeyA False
+DECISION Line ReturnKey True
+DECISION Line NumpadEnter True
+DECISION Line Escape True
+DECISION Line Backspace False
+DECISION Line Delete True
+DECISION Line KeyA False
+DECISION Line Save False
+DECISION Line Tree False
+DECISION Line Finish Sketch False
+DECISION Line Circle False
+DECISION Line Hover False
+DECISION Line view False
+DECISION Path ReturnKey True
+DECISION Path NumpadEnter True
+DECISION Path Escape True
+DECISION Path Backspace False
+DECISION Path Delete True
+DECISION Path KeyA False
+DECISION Path Save False
+DECISION Path Tree False
+DECISION Path Finish Sketch False
+DECISION Path Circle False
+DECISION Path Hover False
+DECISION Path view False

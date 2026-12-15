@@ -1,0 +1,10 @@
+--- app/src/edit_gate.rs
++++ app/src/edit_gate.rs
+@@ -277,6 +277,7 @@
+     /// the view drops the press that took the focus (its click is refused with the blur) and
+     /// forgets it as a tap. True when refused.
+     pub(crate) fn refuse_field(&mut self, cx: &mut Cx, key: LiveId, field: fields::Field) -> bool {
++        if self.s.unchecked_editor().is_some() { return false; }
+         let Some(words) = self.s.edit_refusal(Input::Field(field)) else { return false };
+         self.status(cx, &words);
+         self.ui.text_input(cx, &[key]).set_key_focus(cx);
