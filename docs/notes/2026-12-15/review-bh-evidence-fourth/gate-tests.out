@@ -1,0 +1,83 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.27s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 31 tests
+test edit_gate::tests::a_sketch_edited_alone_finished_and_opened_again_does_not_wait ... ok
+test edit_gate::tests::backspace_takes_a_corner_back_while_the_edges_are_checked ... ok
+test edit_gate::tests::a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward ... ok
+test edit_gate::tests::doors::a_typed_field_is_refused_at_every_door_that_takes_it ... ok
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension ... ok
+test edit_gate::tests::doubles::the_platform_count_is_the_platforms ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo ... ok
+test edit_gate::tests::entries::a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo ... ok
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand ... ok
+test edit_gate::tests::entries::a_refused_field_exit_keeps_the_typed_text_and_takes_it_after_the_answer ... ok
+test edit_gate::tests::entries::a_refused_pick_given_again_after_the_answer_is_the_controls ... ok
+test edit_gate::tests::entries::a_refused_pick_leaves_the_selection_and_the_next_pick_writes_one_relation ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 ... ok
+test edit_gate::tests::picks_tools_undo_redo_and_finish_stay_available_while_the_edges_are_checked ... ok
+test edit_gate::tests::no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick ... ok
+test edit_gate::tests::the_table_holds_every_input ... ok
+test tests::sources::comments_go_and_strings_stay ... ok
+test tests::sources::every_caller_of_commit_fields_stops_on_refused ... ok
+test tests::sources::every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test tests::sources::the_walk_reads_every_folder_of_tests ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 ... ok
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 ... ok
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is has been running for over 60 seconds
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 1361 filtered out; finished in 844.66s
+

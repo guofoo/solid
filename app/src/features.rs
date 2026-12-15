@@ -213,7 +213,12 @@ impl State {
                 format!("{}. {}{}", reason.trim_end_matches(|c| c == '.' || c == ' '),
                     order.next().map(|c| c.to_ascii_uppercase()).unwrap_or_default(), order.as_str())
             }
-            &[id] if sketch(&self.doc, id).is_some() => self.enter_editor(id, SketchTool::Pick, Vec::new()),
+            // A sketch rolled back that follows the part's edges says, as it opens, that it is
+            // changed once rolled forward (N-343, 2).
+            &[id] if sketch(&self.doc, id).is_some() => {
+                let status = self.enter_editor(id, SketchTool::Pick, Vec::new());
+                self.rolled_refusal(id).unwrap_or(status)
+            }
             _ => "Select a sketch in the tree to edit it".into(),
         }
     }

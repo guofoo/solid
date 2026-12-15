@@ -136,7 +136,7 @@ impl App {
     }
 
     pub(super) fn open_field_choice(&mut self, cx: &mut Cx, key: LiveId) {
-        self.commit_fields(cx, None);
+        if self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return; }
         if self.hold_input(deferred_input::After::FieldChoice(key)) { return; }
         let Some((id, choices, _, shown)) = self.field_choice(key) else {
             if self.replaying_input() { self.unapplied(cx, "The field is no longer available"); }

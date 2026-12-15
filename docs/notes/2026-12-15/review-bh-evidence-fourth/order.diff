@@ -1,0 +1,19 @@
+--- a/crates/model/src/document/sketch/loops.rs
++++ b/crates/model/src/document/sketch/loops.rs
+@@ -373,16 +373,6 @@
+         if seed.matches(self, id, &curves, ordered) {
+             // A rectangle can have crossed an axis in an earlier drag. Preserve
+             // which corner each point occupies, even then.
+-            if ordered && seed.rectangle {
+-                let Some(Outline::Rect { center, .. }) = self.typed_outline(id) else {
+-                    return Err("The rectangle has changed.".into());
+-                };
+-                let bounds = o.bounds();
+-                for (xy, &edge) in seed.vertices.iter_mut().zip(&curves) {
+-                    let p = self.point(self.curve(edge).unwrap().ends().unwrap().0)?;
+-                    *xy = [0, 1].map(|i| bounds[usize::from(p[i] > center[i])][i]);
+-                }
+-            }
+             if let (Some(p), Outline::Rect { center, .. }) = (self.rectangle_center_point(&curves), o) {
+                 self.seed_point(p, *center);
+             }

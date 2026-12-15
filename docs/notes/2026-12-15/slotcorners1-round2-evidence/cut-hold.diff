@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch/fields.rs b/crates/model/src/document/sketch/fields.rs
+index f16a824a..7edd22a3 100644
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -81,7 +81,7 @@ impl Document {
+             return ordinary;
+         }
+         let hold = match outline {
+-            Outline::Path { .. } => true,
++            Outline::Path { .. } => false,
+             Outline::Rect { .. } => !resizing && self.sketch(sketch).unwrap().touches_offset(Typed::Outline(id)),
+             Outline::Circle { .. } => false,
+         };

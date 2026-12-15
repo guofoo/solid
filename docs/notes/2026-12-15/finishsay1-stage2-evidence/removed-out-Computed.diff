@@ -1,0 +1,16 @@
+diff --git a/app/src/fields.rs b/app/src/fields.rs
+index 86676ac5..0bb67e68 100644
+--- a/app/src/fields.rs
++++ b/app/src/fields.rs
+@@ -20,9 +20,8 @@ pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
+ /// roundoff after projection, integration or a change of frame. Only
+ /// discard those residuals at the scale of the calculation. Never use
+ /// this on a supplied value, or erase a modelling step at a large scale.
+-pub(crate) fn computed_component(value: f64, scale: f64) -> f64 {
+-    let roundoff = 16. * f64::EPSILON * scale.abs().max(1.);
+-    if value.abs() <= roundoff && value.abs() < solid_engine::SMALLEST_LENGTH { 0. } else { value }
++pub(crate) fn computed_component(value: f64, _scale: f64) -> f64 {
++    value
+ }
+ 
+ pub(crate) fn computed_pair([x, y]: [f64; 2]) -> [f64; 2] {

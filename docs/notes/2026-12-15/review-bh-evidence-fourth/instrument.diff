@@ -1,0 +1,79 @@
+--- a/app/src/main.rs
++++ b/app/src/main.rs
+@@ -221,7 +221,21 @@
+     }
+ 
+     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
++        static USED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++        let simulate = std::env::var_os("BH_QUEUE").is_some() &&
++            self.s.shown_fields.iter().any(|(key, _, _)|self.ui.text_input(cx, &[*key]).returned(actions).is_some_and(|(v,_)|v=="14")) &&
++            !USED.swap(true,std::sync::atomic::Ordering::SeqCst);
++        if simulate {
++            eprintln!("BH hold before widget Return, unchecked {:?}",self.s.unchecked_editor());
++            self.hold_input_until_edit_answers();
++            assert!(self.hold_input(deferred_input::After::Command(Command::Undo)));
++        }
+         self.input_scope(cx, |app, cx| app.actions_or_resume_input(cx, actions));
++        if simulate {
++            eprintln!("BH end hold");
++            self.service_waited_edit(cx);
++            self.replay_deferred_input(cx);
++        }
+     }
+ }
+ 
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -419,6 +419,7 @@
+         match next {
+             After::Command(command) => {
+                 self.command(cx, command);
++                eprintln!("BH after command {:?} unchecked {:?}",self.status_text(),self.s.unchecked_editor());
+             }
+             After::PickedRow(id, double) => self.after_tree_row(cx, id, double),
+             After::Chain(resume) => {
+@@ -562,7 +563,9 @@
+                 self.apply_action_batch(cx, &batch.actions, true, Some(batch.tree));
+             }
+             After::Field(owner, key, field, exit) => {
+-                self.apply_deferred_field(cx, owner, key, field, exit)
++                eprintln!("BH replay field unchecked {:?}",self.s.unchecked_editor());
++                self.apply_deferred_field(cx, owner, key, field, exit);
++                eprintln!("BH replay result {:?} text {:?}",self.status_text(),self.ui.text_input(cx,&[key]).text());
+             }
+             After::SketchKey(key, alt) => {
+                 let typed = key.to_char(false).is_some_and(sketch_ui::starts_line_size);
+@@ -796,6 +799,7 @@
+             // Once captured, the queue owns this value. An earlier queued Save
+             // must see its own revision, even if this widget still shows a later Return.
+             self.end_panel_input(cx, key, &exit);
++            eprintln!("BH queued field value {:?} unchecked {:?}",input.text(),self.s.unchecked_editor());
+             held |= self.hold_input(After::Field(owner, key, field, exit));
+         }
+         if refused { commands::FieldCommit::Refused } else if held { commands::FieldCommit::Taken } else { commands::FieldCommit::Nothing }
+--- a/crates/viewport/src/view/drag.rs
++++ b/crates/viewport/src/view/drag.rs
+@@ -217,6 +217,7 @@
+     /// double click, by the view's count of taps.
+     pub(super) fn count_press(&mut self, time: f64, at: Vec2d) -> bool {
+         let second = self.taps.press(time, at);
++        eprintln!("BH press {at:?} {time:?} double={second}");
+         self.last_press = Some(second);
+         second
+     }
+@@ -293,6 +294,7 @@
+                     // can arrive while the first click's label plates are being laid out.
+                     let double = self.double_press && self.label_picking && previous.is_some()
+                         && label.is_none_or(|id| Some(id) == previous);
++                    eprintln!("BH pick previous={previous:?} actual={label:?} count_double={} dispatch_double={double}", self.double_press);
+                     if double { label = previous; }
+                     if label.is_none() { mode.pointer = Some((abs, free)); }
+                     let plane = mode.plane;
+@@ -503,6 +505,7 @@
+     /// The last press was refused: it is forgotten, the count as it was before it.
+     pub fn forget(&mut self) {
+         if let Some((last, count)) = self.before.take() {
++            eprintln!("BH forget to {count} {last:?}");
+             self.last = last;
+             self.count = count;
+         }

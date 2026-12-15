@@ -26,6 +26,7 @@ pub struct PartDetails<'a> {
     pub geometry: PartGeometry<'a>,
     pub description: Option<&'a str>,
     pub makers: Option<[u64; 2]>,
+    /// The repeat instances the pick lies in, as (repeat item, slot) (`SurfaceName::slots`).
     pub copies: Vec<(u64, u32)>,
     pub approximate: bool,
 }

@@ -120,6 +120,10 @@ impl App {
         if text == shown || !features::sketch(&self.s.doc, id).is_some_and(large) {
             return false;
         }
+        // Refused by the editor's gate in `finish_displayed` (N-323).
+        if self.s.edit_refusal(crate::edit_gate::Input::Field(visible_field)).is_some() {
+            return false;
+        }
         debug_assert!(self.dimension_edit.is_none());
         let submitted = (owner, visible_field, text.clone());
         let text = text.clone();
@@ -327,7 +331,7 @@ mod tests {
             .unwrap()
             .0;
         app.ui.text_input(cx, &[key]).set_text(cx, value);
-        assert!(app.commit_fields(cx, None));
+        assert_eq!(app.commit_fields(cx, None), crate::commands::FieldCommit::Taken);
     }
 
     fn key(app: &mut App, cx: &mut Cx, key_code: KeyCode) {
@@ -366,7 +370,7 @@ mod tests {
             input.set_text(&mut cx, "6");
             let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
                 TextInputAction::Returned("6".into(), Default::default())));
-            assert!(app.commit_fields(&mut cx, Some(&actions)));
+            assert_eq!(app.commit_fields(&mut cx, Some(&actions)), crate::commands::FieldCommit::Taken);
             assert!(app.dimension_edit.is_some());
             assert_eq!(app.s.doc.to_json(), before);
             settle(&mut app, &mut cx);
@@ -510,7 +514,7 @@ mod tests {
             .iter()
             .any(|&(visible, field, _)| visible == key && field == Field::Dimension(2)));
         assert_eq!(input.text(), "4");
-        assert!(app.commit_fields(&mut cx, None));
+        assert_eq!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Taken);
         settle(&mut app, &mut cx);
         value(&app, 1, "2.5");
         value(&app, 2, "4");
@@ -927,7 +931,7 @@ mod tests {
         app.ui.text_input(&cx, &[field]).set_text(&mut cx, "2.5");
         let counts = (EDITS.get(), DRAWS.get());
         let before = app.s.doc.revision();
-        assert!(app.commit_fields(&mut cx, None));
+        assert_eq!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Taken);
         assert!(app.dimension_edit.is_some());
         assert_eq!(app.s.doc.revision(), before);
         assert_eq!(

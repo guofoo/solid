@@ -1,0 +1,108 @@
+98 private release windows, quit acknowledged and gone
+move-copy maximum difference 8.050499366719514e-12 mm
+move-seed maximum difference 9.336531547887716e-12 mm
+narrow maximum difference 1.464821375527116e-14 mm
+onto maximum difference 1.464821375527116e-14 mm
+impossible maximum difference 0.0 mm
+No difference outside the corrected branch changes and topology losses among former reaches.
+red6 poses 349 failures 163 missing [] Counter({'ordinary': 167, 'wrong': 142, 'refused': 19, 'excess': 16, 'bad receipt': 5})
+Corners 70 {'wrong': 56, 'ordinary': 14}
+PointU 70 {'ordinary': 56, 'wrong': 11, 'bad receipt': 3}
+PointV 70 {'ordinary': 56, 'wrong': 12, 'bad receipt': 2}
+Width 35 {'wrong': 28, 'ordinary': 7}
+Height 35 {'wrong': 28, 'ordinary': 7}
+RectU 7 {'excess': 7}
+RectV 7 {'excess': 7}
+Diameter 10 {'ordinary': 8, 'refused': 2}
+rim 20 {'wrong': 3, 'ordinary': 13, 'refused': 4}
+topology 16 {'refused': 12, 'wrong': 4}
+triangle 1 {'excess': 1}
+slanted 1 {'excess': 1}
+fillet 4 {'ordinary': 3, 'refused': 1}
+fixed 1 {'ordinary': 1}
+driver 2 {'ordinary': 2}
+diameter-red poses 70 failures 0 missing [] Counter({'ordinary': 56, 'refused': 14})
+bytes-trial poses 349 failures 0 missing [] Counter({'ordinary': 270, 'refused': 79})
+Corners 70 {'ordinary': 56, 'refused': 14}
+PointU 70 {'ordinary': 56, 'refused': 14}
+PointV 70 {'ordinary': 56, 'refused': 14}
+Width 35 {'ordinary': 28, 'refused': 7}
+Height 35 {'ordinary': 28, 'refused': 7}
+RectU 7 {'ordinary': 7}
+RectV 7 {'ordinary': 7}
+Diameter 10 {'ordinary': 8, 'refused': 2}
+rim 20 {'ordinary': 16, 'refused': 4}
+topology 16 {'refused': 16}
+triangle 1 {'ordinary': 1}
+slanted 1 {'ordinary': 1}
+fillet 4 {'ordinary': 3, 'refused': 1}
+fixed 1 {'ordinary': 1}
+driver 2 {'ordinary': 2}
+bytes-trial-diameter poses 70 failures 0 missing [] Counter({'ordinary': 56, 'refused': 14})
+new before and after 419 419
+red Counter({'ordinary': 223, 'wrong': 142, 'refused': 33, 'excess': 16, 'bad receipt': 5})
+green Counter({'ordinary': 326, 'refused': 93})
+cut-side poses 419 failures 152 missing [] Counter({'ordinary': 225, 'wrong': 152, 'refused': 42})
+Corners 70 {'wrong': 56, 'ordinary': 14}
+PointU 70 {'ordinary': 56, 'wrong': 11, 'refused': 3}
+PointV 70 {'ordinary': 56, 'wrong': 12, 'refused': 2}
+Width 35 {'wrong': 28, 'ordinary': 7}
+Height 35 {'wrong': 28, 'ordinary': 7}
+RectU 7 {'wrong': 7}
+RectV 7 {'wrong': 7}
+Diameter 10 {'ordinary': 8, 'refused': 2}
+rim 20 {'wrong': 3, 'ordinary': 13, 'refused': 4}
+topology 16 {'refused': 16}
+triangle 1 {'ordinary': 1}
+slanted 1 {'ordinary': 1}
+fillet 4 {'ordinary': 3, 'refused': 1}
+fixed 1 {'ordinary': 1}
+driver 2 {'ordinary': 2}
+cut-former poses 419 failures 2 missing [] Counter({'ordinary': 324, 'refused': 93, 'excess': 2})
+Corners 70 {'ordinary': 56, 'refused': 14}
+PointU 70 {'ordinary': 56, 'refused': 14}
+PointV 70 {'ordinary': 56, 'refused': 14}
+Width 35 {'ordinary': 28, 'refused': 7}
+Height 35 {'ordinary': 28, 'refused': 7}
+RectU 7 {'ordinary': 7}
+RectV 7 {'ordinary': 7}
+Diameter 10 {'ordinary': 8, 'refused': 2}
+rim 20 {'ordinary': 16, 'refused': 4}
+topology 16 {'refused': 16}
+triangle 1 {'excess': 1}
+slanted 1 {'excess': 1}
+fillet 4 {'ordinary': 3, 'refused': 1}
+fixed 1 {'ordinary': 1}
+driver 2 {'ordinary': 2}
+cut-recipe poses 419 failures 4 missing [] Counter({'ordinary': 326, 'refused': 89, 'wrong': 4})
+Corners 70 {'ordinary': 56, 'refused': 14}
+PointU 70 {'ordinary': 56, 'refused': 14}
+PointV 70 {'ordinary': 56, 'refused': 14}
+Width 35 {'ordinary': 28, 'refused': 7}
+Height 35 {'ordinary': 28, 'refused': 7}
+RectU 7 {'ordinary': 7}
+RectV 7 {'ordinary': 7}
+Diameter 10 {'ordinary': 8, 'refused': 2}
+rim 20 {'ordinary': 16, 'refused': 4}
+topology 16 {'refused': 12, 'wrong': 4}
+triangle 1 {'ordinary': 1}
+slanted 1 {'ordinary': 1}
+fillet 4 {'ordinary': 3, 'refused': 1}
+fixed 1 {'ordinary': 1}
+driver 2 {'ordinary': 2}
+cut-hold poses 419 failures 73 missing [] Counter({'ordinary': 267, 'refused': 79, 'excess': 59, 'bad receipt': 14})
+Corners 70 {'excess': 56, 'bad receipt': 14}
+PointU 70 {'ordinary': 56, 'refused': 14}
+PointV 70 {'ordinary': 56, 'refused': 14}
+Width 35 {'ordinary': 28, 'refused': 7}
+Height 35 {'ordinary': 28, 'refused': 7}
+RectU 7 {'ordinary': 7}
+RectV 7 {'ordinary': 7}
+Diameter 10 {'ordinary': 8, 'refused': 2}
+rim 20 {'ordinary': 16, 'refused': 4}
+topology 16 {'refused': 16}
+triangle 1 {'ordinary': 1}
+slanted 1 {'ordinary': 1}
+fillet 4 {'excess': 3, 'refused': 1}
+fixed 1 {'ordinary': 1}
+driver 2 {'ordinary': 2}

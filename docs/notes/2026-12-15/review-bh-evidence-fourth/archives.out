@@ -1,0 +1,35 @@
+Tue Dec 15 08:42:55 PST 2026 main-build exit=0 seconds=186
+apply instrument ['app/src/main.rs', 'app/src/deferred_input.rs', 'crates/viewport/src/view/drag.rs']
+Tue Dec 15 08:46:08 PST 2026 probe exit=0 seconds=192
+apply replay ['app/src/deferred_input.rs']
+Tue Dec 15 08:46:17 PST 2026 probe-out exit=0 seconds=5
+reversed replay
+reversed instrument
+apply door ['app/src/commands.rs']
+Tue Dec 15 08:48:04 PST 2026 door exit=101 seconds=106
+reversed door
+apply dropped ['app/src/close_prompt.rs']
+Tue Dec 15 08:49:09 PST 2026 dropped exit=101 seconds=65
+reversed dropped
+apply dialog ['app/src/replies.rs']
+Tue Dec 15 08:50:14 PST 2026 dialog exit=101 seconds=65
+reversed dialog
+apply held-inner ['app/src/deferred_input.rs']
+Tue Dec 15 08:51:16 PST 2026 held-inner exit=101 seconds=62
+reversed held-inner
+apply held-entry ['app/src/deferred_input.rs']
+Tue Dec 15 08:52:19 PST 2026 held-entry exit=101 seconds=63
+reversed held-entry
+apply held ['app/src/deferred_input.rs']
+Tue Dec 15 08:53:09 PST 2026 held exit=101 seconds=49
+reversed held
+apply replay ['app/src/deferred_input.rs']
+Tue Dec 15 08:54:02 PST 2026 replay exit=101 seconds=53
+reversed replay
+apply count ['crates/viewport/src/view/drag.rs']
+Tue Dec 15 08:55:33 PST 2026 count exit=101 seconds=91
+Tue Dec 15 08:55:37 PST 2026 count-view exit=101 seconds=4
+reversed count
+apply order ['crates/model/src/document/sketch/loops.rs']
+Tue Dec 15 08:57:33 PST 2026 order exit=101 seconds=116
+reversed order

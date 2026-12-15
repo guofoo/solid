@@ -1,0 +1,13 @@
+diff --git a/app/src/planes.rs b/app/src/planes.rs
+index f6577494..f990c12c 100644
+--- a/app/src/planes.rs
++++ b/app/src/planes.rs
+@@ -430,7 +430,7 @@ impl App {
+                 prior.map_or(0., |p| p.offset),
+             ),
+             [a, b] => {
+-                if let Err(error) = a.frame.midway(b.frame) {
++                if let Err(error) = a.frame.reference(0., Some(b.frame)) {
+                     self.status(cx, &error.message);
+                     return;
+                 }

@@ -42,6 +42,22 @@ impl SolidViewportRef {
         true
     }
 
+    /// The app refused the last press (N-348): it is not a tap, and the next press is a first one.
+    pub fn forget_tap(&self) {
+        if let Some(mut inner) = self.borrow_mut() { inner.state.taps.forget(); }
+    }
+
+    /// Whether the last press the view heard is the second of a double click (for tests, which
+    /// give the view the platform's press, `Event::MouseDown`).
+    pub fn last_press_second(&self) -> bool {
+        self.borrow().is_some_and(|inner| inner.state.last_press == Some(true))
+    }
+
+    /// The view's count of taps as it stands (for tests: what is in hand).
+    pub fn taps(&self) -> Option<Taps> {
+        self.borrow().map(|inner| inner.state.taps)
+    }
+
     pub fn end_press(&self, cx: &mut Cx) {
         if let Some(mut inner) = self.borrow_mut() { inner.end_press(cx); }
     }

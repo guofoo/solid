@@ -1,6 +1,7 @@
 //! What `handle_actions` does: the widgets' actions (buttons, fields, the tree, the view, menus and dialogs).
 
 use super::*;
+use crate::commands::FieldCommit;
 
 pub(super) fn part_pick_body(action: &ViewportAction) -> Option<ItemId> {
     match action {
@@ -39,6 +40,9 @@ impl App {
 
     pub(super) fn apply_action_batch(&mut self, cx: &mut Cx, actions: &Actions, fields_done: bool, tree: Option<Vec<TreeInput>>) {
         if self.close_prompt_actions(cx, actions) { return; }
+        // N-348: a field's typed text in hand while the editor's gate is closed: its exit, and
+        // every input here that would take it first, are refused whole, before anything else.
+        if !fields_done && self.refuse_field_entry(cx, actions) { return; }
         if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
             if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
@@ -59,10 +63,14 @@ impl App {
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
             let revision = self.s.doc.revision();
-            if !fields_done && self.commit_fields(cx, Some(actions)) {
-                if let Some((command, original, selection)) = self.waiting_for_field.take() {
+            let commit = if fields_done { FieldCommit::Nothing } else { self.commit_fields(cx, Some(actions)) };
+            match commit {
+                // N-360: the batch that would take a refused field stops with it, whole.
+                FieldCommit::Refused => return,
+                FieldCommit::Taken => if let Some((command, original, selection)) = self.waiting_for_field.take() {
                     if original == revision && selection == self.s.inputs().rows() { self.execute_command(cx, command); }
-                }
+                },
+                FieldCommit::Nothing => {}
             }
             if self.input_is_held() {
                 self.defer_action_batch(cx, actions, true, tree);
@@ -307,6 +315,12 @@ impl App {
                 ViewportAction::SketchClick {
                     point, raw, reach, additive, snap, double,
                 } => {
+                    // N-348: asked as the click enters, before the selection or the drawing is
+                    // touched; with Select in hand it is a pick (a waiting command's input).
+                    if let Some(tool) = self.s.editor.as_ref().map(|e| e.drawing.tool) {
+                        let input = if tool == SketchTool::Pick { edit_gate::Input::Pick } else { edit_gate::Input::Click(tool) };
+                        if self.refuse_view_input(cx, input) { continue; }
+                    }
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
                             let additive = additive || e.extends_pick_set();
@@ -403,7 +417,11 @@ impl App {
                     self.sketch_hover_action(cx, point, snap, reach);
                 },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
-                ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
+                ViewportAction::SketchDragBegin { index } => {
+                    if self.refuse_view_input(cx, edit_gate::Input::Drag) { continue; }
+                    self.s.begin_point_drag(index);
+                    self.s.sync_build_drag();
+                }
                 ViewportAction::SketchDrag { point, snap, reach } => {
                     // A point dragged onto a curve lands on it and is tied there when let go (N-093).
                     let raw = self.ui.solid_viewport(cx, ids!(viewport)).unsnapped_sketch_pointer().unwrap_or(point);
@@ -579,8 +597,7 @@ impl App {
             }
         }
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
-        if clicked(&self.ui,cx,ids!(hole_points)) {
-            self.commit_fields(cx, None);
+        if clicked(&self.ui,cx,ids!(hole_points)) && self.commit_fields(cx, None) != FieldCommit::Refused {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             self.start_hole_points(cx);
         }
@@ -701,9 +718,13 @@ impl App {
     /// the click used. The window passes the viewport's; a test passes its own (sketch9).
     pub(crate) fn sketch_pick(&mut self, cx: &mut Cx, at: [f64; 2], label: Option<u64>, additive: bool, double: bool, projection: &impl dimensions::Projects) {
         if !(double && label.is_some()) && self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
+            if self.refuse_view_input(cx, edit_gate::Input::Click(SketchTool::Dimension)) { return; }
             self.dimension_at(cx, projection, at);
             return;
         }
+        // N-348: a pick while a command gathers picks, or while a reference is being chosen, is
+        // that command's input: refused as it enters, the selection and the picks untouched.
+        if self.refuse_view_input(cx, edit_gate::Input::Pick) { return; }
         let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
         let additive = additive || self.s.editor.as_ref().is_some_and(|e| e.extends_pick_set());
         let gathering_support = self.s.editor.as_ref().is_some_and(|e| e.gathering_support());

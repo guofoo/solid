@@ -118,3 +118,51 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   reached before is refused; a typed Corners cannot drop a recipe) and the cut.
 - **Running (five):** review BH of `editwait1`, `finishsay1` stage 1, `slotcorners1`
   round 2 (Codex); `loftnames1` round 6, `toolwrap1` round 2 (Opus).
+
+## State at 07:21 by the clock: `finishsay1` measured (N-372), stage 2 started
+
+- `finishsay1-stage1-handback-codex.md`, `finishsay1-stage1-evidence/`: 751 hidden
+  windows; 40 of 204 refused creations lose the retry; 37 of 61 answers of Sketch on
+  Face do not say what was wrong; 25 of 46 closings point at a hidden part's row.
+- `finishsay1-stage2-message.md`: laws F and H and three small sentences now; law R
+  (a refused creation keeps its tool) ruled and queued as `retry1`.
+- **Running (five):** review BH of `editwait1`, `finishsay1` stage 2, `slotcorners1`
+  round 2 (Codex); `loftnames1` round 6, `toolwrap1` round 2 (Opus).
+
+## State at 09:06 by the clock: review BH's fourth read of `editwait1` not clean (N-373), the trigger used
+
+- `review-bh-editwait1-fourth-read-report.md`, `review-bh-evidence-fourth/`: the third
+  read's faults hold; two more pieces of state a refusal does not put back (the label
+  remembered for a double click; a tap forgotten for a refused key) and one loss by the
+  remote's `ui type`; the app's whole crate 1,397 passed.
+- `editwait1-merge-message.md`: no fifth round; the engineer merges `main`, lists the
+  findings, runs the whole crate; then the branch merges. The other design (an editor
+  that opens only on a checked answer) is measured next as `gatefew1`.
+- **Running (five):** `finishsay1` stage 2, `slotcorners1` round 2 (Codex);
+  `loftnames1` round 6, `toolwrap1` round 2, the merge of `editwait1` (Opus).
+
+## State at 12:48 by the clock: the devhub nodes in use (N-374); `loftnames1` round 6 in (N-375); review BM of `toolwrap1` not clean (N-376)
+
+- The owner said the two devhub nodes are available. The route is proven (N-374): the
+  engine's crate and the app's whole crate for `main` ran on nodes (462 passed; 1,378
+  passed and 1 failed, 2,575 s on the MacBook), and **the app's whole crate for
+  `toolwrap1` at `999069f9` on the Mac mini: 1,386 passed, 0 failed, 4 ignored,
+  2,044 s** (rustc 1.100.1 there, 1.100.0 here). The driver is in
+  `.worktrees/keep/offload/`. The one failure on `main`
+  (`all_three_failures_stay_on_the_bar_after_the_stack_chamfer`, on the MacBook, a
+  nightly compiler) did not repeat in three rounds of the bar's tables on the Mac mini;
+  its cause is still to be found.
+- `toolwrap1-round2-handback-opus.md`: round 2 with its demos (34) and volumes (39) at
+  the head. `review-bm-toolwrap1-brief.md`, `review-bm-toolwrap1.md`,
+  `review-bm-evidence/`: not clean (least widths false with Section on and on a real
+  window; a second button frees the hold). `toolwrap1-round3-message.md`: one small round.
+- `loftnames1-round6-handback-opus.md`: the class closed by construction; `main`
+  merged into the branch by the architect (`bb4b8fb5`);
+  `review-be-loftnames1-sixth-read-message.md`: the sixth read, started. Its three
+  whole crates run on a node.
+- **Running (five):** review BE's sixth read (Codex); `finishsay1` stage 2,
+  `slotcorners1` round 2 (Codex); `toolwrap1` round 3, the merge of `editwait1`
+  (Opus). **On the node:** `loftnames1`'s whole crates; waiting behind it, a trial of
+  the volumes and all demos for `main`.
+- **A fault of the architect's:** it asked `toolwrap1`'s engineer for a report while
+  that engineer's whole run was going, and an hour of the run was lost (N-374).

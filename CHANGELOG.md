@@ -126,6 +126,204 @@ Properties. Select a side to edit Corners. Undo restores the rectangle.
 - Equal partners and sizes edited through an existing dimension can
   still move linked geometry without naming every move.
 
+**Edit Sketch waits for the part's edges** (`editwait1`, N-323, N-343, N-348, N-360)
+
+When a sketch follows edges of the part and you open Edit Sketch right after opening the
+file or changing the part, the sketch is checked against the part first. The toolbar's hint
+says “Checking support edges” and Properties says “updating...” in place of figures. An input
+that would change the sketch during the check is refused whole, with “Checking support edges:
+the sketch can be changed when they are checked”, and the same input after the check does what
+it does when you wait. This holds in these cases, on the reviewers' part:
+
+- A pick that a relation is waiting for. Horizontal waiting, Line 7 clicked during the check
+  and Line 10 after it makes Line 10 alone horizontal, as waiting does (an earlier build of
+  this check made both lines horizontal and moved the triangle; Fix likewise fixed both
+  points).
+- A value typed in Properties, at every input that takes it. Length 1 typed 14 over 12 during
+  the check stays in its field with the focus when you press Return, a relation's or a copy's
+  button, Save, the window's Close or Quit, or Return while the window still works through
+  earlier input, and when Save As's dialog answers (an earlier build let the dialog's answer
+  mark the 14 as taken, and after the check the field showed 12 again); a feature's result
+  arriving waits for the field. After the check Return gives 14 mm and
+  4200 mm³, as waiting does. The window's Close during the check no longer opens the “Save
+  changes” prompt or closes the window: on a clean document an earlier build closed it and the
+  14 went with it, and with unsaved work its prompt took the focus and the 14 was written over
+  (16 and 4800 mm³ saved where waiting saves 14 and 4200). Escape in the field puts the old
+  value back.
+- The double click. A click refused during the check is not counted: the click that closes a
+  triangle, refused and clicked again at once after the check, closes it (nine curves and
+  3675 mm³; an earlier build took it as a double click, eight curves and 3600 mm³), and after
+  one, two, three or four refused clicks the second of two quick clicks is the double click,
+  as when nothing was refused (an earlier build took two refused clicks and two quick ones as
+  a single click and closed the line, nine curves and 3675 mm³ for eight and 3600, and opened
+  a dimension's value one click late).
+
+While it waits, no number of the old pose is shown as a number: a reference dimension's label
+reads “(updating...)” and a point's or a rectangle's fields are not shown. Then everything is
+redrawn from the checked sketch: the reference reads 100 mm and Release Reference keeps the
+100 mm line (3600 mm³). Editing the sketch alone does not make it wait.
+
+A sketch that follows the part's edges and is rolled back is not checked until it is built,
+so Edit Sketch on it changes nothing and says “Roll forward to change Sketch 3: its support
+edges are checked when it is built”. On v0.34.5 a distance added there took the file's place
+for the point, 5 mm where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425.
+
+This way of waiting, which refuses input while the check runs, is being replaced: the next
+design opens the sketch for editing only once the check has answered (decision N-373). Until
+then the gaps below stay as they are.
+
+**Still open in Edit Sketch while the part's edges are being checked**
+
+- A click or a key that is refused during the check can change which later click counts as
+  a double click. With Dimension in hand, a dimension's Value box can open on a single click
+  after the check, or need one click more than usual. Nothing is written until you type into
+  the box you see, so look at whether a Value box is open before you type.
+- Text put into a field by an accessibility "set value" (or the remote control's `ui type`)
+  just after Undo, while Undo still has the focus, can be replaced by the old value when the
+  check answers. Typing at the keyboard keeps it; read the field back before you press Return.
+- Every Undo and Redo in a sketch that follows the part's edges makes it wait for the check
+  again, also when only the sketch was edited.
+- A text written into a second field by the remote control's `ui type` while a value is in
+  hand shows until the panel is refreshed; the value in hand stays and is taken after the
+  check. A click or Tab into that field does not do it.
+- With a drawing tool in hand, the pointer's cue while the part's edges are being checked can
+  still name a place on the drawing as it stands (“The point goes on Line 1, at (−24, −6)”);
+  the click there is refused.
+- On a sketch rolled back that follows the part's edges, a drawing tool's cue names a place
+  of the drawing as stored (“Line 2 at (−5, 3)”); the click there is refused.
+- After the check, the cue under a pointer that has not moved since can still name the old
+  place until the pointer moves; a click there takes what is there now.
+- After a build above it has failed, a sketch that follows the part's edges is edited on the
+  geometry stored in the file (allowed for its repair, N-331).
+- A sketch's dimension changed outside Edit Sketch (from the part's own labels) while the
+  part's edges are being checked is not held back. Review BH found it writes the driver
+  typed (12 to 14) and the built body right (4200 mm³), with the points stored where the file
+  had them.
+- Edit Sketch also waits after a change that comes later in the tree than the sketch (a Hole
+  added after it, a depth changed on the Extrude made from it). The wait ends with that
+  check; nothing is lost or refused for good.
+
+**A Loft's sides have names** (`loftnames1`, decisions N-315, N-319, N-349)
+
+A side of a Loft is now called by the line of the first section it rises from: "the side of
+Loft 1 along Line 2", as an Extrude's side is. You meet it where a face's words are shown: a
+side selected, a side in Measure, and a notice about an edge that ends at a side. A Loft's
+two flat end faces are its section caps, as before.
+
+- A Fillet, a Chamfer, or a sketch's line on an edge that ends at a Loft's side now says so
+  when the Loft moves and the edge gets longer: "The edge Extrude 1 edge (Line 1 / end) no
+  longer ends at the side of Loft 1 along Line 2 where it was picked; it is rounded from end
+  to end, 100 mm", with the door to put it right. Before, it followed in silence (a block
+  100 × 40 × 20 with a 10 × 10 Loft notch moved 12 mm inward: the Fillet's round 9.657 to
+  21.460 mm³, the Chamfer's bevel 22.5 to 50, a sketch line's 3 mm extrusion 1620 to 3600).
+  The same on a tapered Loft (10 × 12 to 10 × 8) and on a conical one (along Circle 1).
+- A flat side of a Loft carries a sketch: Sketch on Face on the sloping side of a Loft from
+  a 20 × 20 square to a 10 × 10 one, 20 high, takes it, and a 4 × 4 square there extruded 3
+  is 48 mm³.
+- An edge between a Loft's sides or at its end is a named edge: a Hole placed 3 and 2 from
+  two edges of the Loft's top lands at (−3, −2); a Linear Pattern takes its direction from
+  one; a Fillet or Chamfer of 1 on the edge between two sides of a Loft of equal 10 × 10
+  squares takes 4.292 and 10 mm³, and the pick is saved with its names.
+- A Fillet on a piece of a Loft's edge between a side and an end face follows the whole edge
+  when the cut that split it moves off, and says so (a 10 × 10 Loft, a slot cut across its
+  top front edge, the left piece filleted 1: 1969.142 mm³; the slot moved back: 1937.854, the
+  whole edge rounded), as it does on an Extrude.
+- A side is named only where one of its edges lies on that line of the first section. A
+  long thin rectangle lofted to a small square, either way round, has each side on its own
+  line.
+- A side keeps its line however the section's rectangle was drawn (from any corner, either
+  way round) and when another line of it is deleted and drawn again: a Fillet and a Sketch
+  on Face on the side along Line 2 of a Loft from 20 × 14 to 10 × 8 stay on that side, the
+  Fillet at 3399.051 mm³ and the sketch's extrusion at 48. Deleting Line 2 itself, or drawing
+  the whole rectangle again, says the side is gone; it never lands on another side. Two equal
+  sections made unequal keep each reference on its side.
+- A reference to a Loft's side (a Fillet, a Chamfer, a Shell's open face, a Hole on the face
+  or from its edges, a pattern's direction or axis, a Sketch on Face, a sketch line taken from
+  its edge) is saved with the side's name and opens on the same side, even after the Loft
+  has moved. The same holds on a copy of a Loft, its sides and its end faces: a Linear or
+  Circular Pattern's copy, a Mirror's image, copies apart or joined, a copy of a copy, a Loft
+  joined to a block and repeated as a feature. In v0.34.4 a Fillet or Chamfer on a Loft's
+  side was held by its point alone, so a move could put it on another edge at once (a
+  10 × 10 × 20 Loft moved 10 mm: the filleted body's centre from y 9.961 to 10.039), and a
+  pick on a copy's end face opened at its stored point, saying that its old loft name did
+  not identify a section.
+- A copy in a Linear Pattern of two directions is called by its row and column, in the
+  words of the pattern's own panel: "Selected the side of Loft 1, the copy in row 2, column 2
+  of Linear Pattern 1 along Line 2". So for every feature's faces and edges in a grid, in
+  the selection, in a finish's Properties and in the words saved with a pick. Before, the
+  same copy was "copy 202" (its place in the file, row times 200 plus column, counted from
+  1); one direction, a circular pattern and a Mirror keep their words ("copy 3 of Linear
+  Pattern 1", "the copy of Mirror 1").
+- A copy in a row that is taken away keeps its place in its words (N-359). A 2 × 2 grid with
+  a Chamfer on the copy in row 2, column 2, then Second direction turned off: the notice,
+  Properties and the reopened file say "Loft 1, the copy in row 2, column 2 of Linear
+  Pattern 1 edge (section cap / Line 2) is gone", and the same after Undo and Redo. Before,
+  it was "copy 202 of Linear Pattern 1", a copy the pattern never had. A copy of the first
+  row is "copy 2" while the pattern has one direction and "the copy in row 1, column 2"
+  with two; so after a count is lowered below the copy's place, and through a Mirror of the
+  grid.
+- A bore of a Hole at a sketch's points is called by its point, by the name Edit Sketch gives
+  that point (N-367): two bores on a Loft's side, the second's rim selected, read "Selected
+  edge at Loft 1 Line 2 / Hole 1 at Point 4 wall", and so in a Chamfer's Properties, in the
+  words saved with the pick and in its notice when the point is deleted ("… / Hole 1 at
+  Point 1 wall is gone"). Before, the same rim was "Hole 1, copy 5 of Hole 1" (the point's
+  number plus one, a copy that was never made), and the first bore's "copy 2". A point keeps
+  its number when another is deleted or added. A Hole's bore in a pattern or a mirror says
+  both: "Hole 1 at Point 4, copy 2 of Circular Pattern 1"; on a Box drilled at the points
+  of a 202-point sketch, the three bores that cut are "Hole 1 at Point 1", "at Point 2" and
+  "at Point 201" (before: copy 2, copy 3 and copy 202). Where the program has no number
+  for a copy that the window shows, it says none. What kind of repeat a feature is is read
+  in one place, for the words, the committed body and the preview alike.
+- A sketch's free point is called by the same name in every sentence: the Delete message
+  and a Hole's refusal ("Point 9 of Sketch 1 is not over the part") now give the number
+  Edit Sketch gives the point. Before, they counted the free points still there, so the
+  same point had two numbers: in the v0.31 demo, the fifth point on the plate's top is
+  "Point 13 at (0, 0)" in Properties and was "Deleted Point 5" when deleted; it is now
+  "Deleted Point 13". On a sketch whose lines were taken from the face's edges, the first
+  point added is Point 9 in both.
+- A pick on a bore saved by the build before this one keeps "copy 5 of Hole 1" in the words
+  saved with it; the file opens with nothing said, the selection and Properties say "Hole 1
+  at Point 4", and a Save writes the stored words again as they were until the edge is
+  picked again.
+
+**Still open** (Loft and Sweep names)
+
+- A body the program builds as triangles has no face names: a Sweep along a bent path, a
+  Loft of three sections, a Loft between different outlines (a square to a circle or a
+  triangle), a drafted rectangle. A Fillet or Chamfer whose edge ends at one follows a move
+  in silence: the Fillet's round 9.697 to 21.550 mm³, the Chamfer's bevel 22.5 to 50.
+- A file saved before this version stays silent until the edge is picked again: in review
+  AL's `loft-start.solid`, Chamfer 1 goes from 78228.771 to 76450 mm³ without a word;
+  once its edge is picked again, the same move says "no longer ends at the side of Loft 1
+  along Line 4".
+- A Loft whose sections are picked in another order names its sides from the other first
+  section: a reference to one of its sides is then said to be gone.
+- A pick on a Loft's side saved by v0.34.4 or before was kept as a point, and it stays a
+  point until picked again: when the Loft moves, a Fillet held by its point can land on
+  another edge (in a 10 × 10 × 20 Loft moved 10 mm, the filleted body's centre goes from
+  y 9.961 to 10.039).
+- A pick on a grid's copy saved by v0.34.4 or before keeps "copy 202" in the words saved
+  with it, and a Save writes them again as they are until the face is picked again. The
+  window makes its words from the document and says the row and column where it shows a
+  pick's words; a Hole on such a copy's end face, saved by v0.34.4, shows none.
+- A Hole's own sentence about a copy too close to another still counts a grid by its place in
+  the file. A Hole of 2 on a plate, in a Linear Pattern of 2 × 2 whose columns are 0.0001
+  apart: the copy in row 2, column 2 "is 0.0001 mm from copy 201, closer than two bores can
+  be told apart: it is left out"; in 3 × 3, "from copy 401"; for Holes on two sketch points,
+  "from point 1 of copy 201". The copy it was left out for is the copy in row 2, column 1
+  (row 3, column 1). The sentence's own copy is named by the window by its row and column,
+  and a copy off the part says no number ("lands off the part and removes nothing").
+  Measured on the build's words, not repaired here (`copysay1`). The same for a Hole's own
+  sentences about the bores of its sketch's points, which call the bore at Point 4 "point
+  5" (read from the code, not met on a window).
+- A pattern or a mirror deleted alone, when a Fillet or Chamfer had its edge on one of its
+  copies: the notice that the pick is gone says the edge without the pattern ("edge at
+  Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if it had been on the original.
+- The block cut by a conical Loft (100 × 40 × 20, the Loft from radius 6 to 4.5 across it)
+  reads a little above the value calculated by hand, as one part in two places: before the
+  Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
+  12 mm inward, 78262.9622 against 78262.9611.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new

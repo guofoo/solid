@@ -297,7 +297,10 @@ impl Document {
         let solid = self.recipe_using(body, true, &mut sources)?;
         let mut tag = self.new_feature_tag("Mirror");
         tag.set_display_up([0.,1.,0.]);
-        let usage = Self::mirror_plane_use(&input, self.default_whole_repeat(body), solid, 0., true, Some(tag.item), self.feature_seed(body));
+        let whole = self.default_whole_repeat(body);
+        // The kind `mirror_on_plane` commits, read through the one maker (N-367).
+        tag.repeat = Kind::Mirror { source: body, whole_body: whole, plane: Plane3::Yz, offset: 0., keep: true }.repeat_kind();
+        let usage = Self::mirror_plane_use(&input, whole, solid, 0., true, Some(tag.item), self.feature_seed(body));
         Some(self.on_reference_plane(plane, None, usage, &mut sources)?.tagged(tag))
     }
 

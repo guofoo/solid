@@ -1,0 +1,12 @@
+build 0 1s cargo build --release --offline -p solid -p solid-remote-client
+guards 0 134s cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines:: tests::toolbar_wrap::
+sketch 0 150s cargo test --release --offline -p solid -- sketch_ui:: sketch_tools:: sketch_copies::
+demos 0 71s tools/gate/demos.sh demos/v0.3.sh demos/v0.8.sh demos/v0.10.sh demos/v0.12.sh demos/v0.33.sh
+wrap 101 133s cargo test --release --offline -p solid -- tests::toolbar_wrap::every_toolbar_button tests::toolbar_wrap::a_click_at_each
+caption3 101 15s cargo test --release --offline -p solid -- tests::toolbar_wrap::within_a_mode fillet_first_rounds
+room3 101 13s cargo test --release --offline -p solid -- tests::toolbar_wrap::within_a_mode the_size_field_gives_way
+hint3 101 9s cargo test --release --offline -p solid -- fillet_first_rounds
+hold3 101 9s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_view_does_not_move
+words 101 7s cargo test --release --offline -p solid -- tests::toolbar_wrap::the_face_sketch_words
+restored 0 7s cargo test --release --offline -p solid -- fillet_first_rounds the_size_field_gives_way tests::toolbar_wrap::the_view_does_not_move tests::toolbar_wrap::the_face_sketch_words toolbar_buttons_dispatch_each_operation
+rebuilt 0 0s cargo build --release --offline -p solid -p solid-remote-client
