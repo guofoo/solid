@@ -584,6 +584,7 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
     };
     let mut outline = old.clone();
     if matches!(outline, Outline::Path { .. }) {
+        if index != 0 { return "The outline has changed. Pick it again.".into(); }
         outline = match sketch_tools::parse_path(text) {
             Ok(path) => path,
             Err(reason) => return reason,
@@ -606,10 +607,22 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
     if outline == old {
         return "Outline unchanged".into();
     }
-    match doc.try_sketch_set(id, key, outline) {
+    let wanted = sketch_ui::outline_fields(&outline);
+    // A Centre edit is a translation. Compare both coordinates and both
+    // extents. Corners is one field containing the whole ordered path.
+    let edit = doc.sketch_outline_field(id, key, &outline, |actual| {
+        let fields = sketch_ui::outline_fields(actual);
+        if index < 2 { fields == wanted } else { fields.get(index) == wanted.get(index) }
+    });
+    match edit {
         Ok(true) => "Updated outline".into(),
-        Ok(false) => "The constraints kept the outline at its current values".into(),
-        Err(reason) => outline_error(reason),
+        result => {
+            let (label, value) = &sketch_ui::outline_fields(&old)[index];
+            let unit = if matches!(old, Outline::Path { .. }) { "" } else { " mm" };
+            let holds = sketch(doc, id).unwrap().field_holds(Some(key), None);
+            let reason = result.err().map(outline_error).unwrap_or_default();
+            fields::stays(&format!("{label} stays {value}{unit}"), &holds, &reason)
+        }
     }
 }
 
@@ -961,7 +974,7 @@ mod tests {
         doc.revolve(sketch_id, 360.).unwrap();
         // Centre u 0 puts the rectangle across the axis (seen on the window).
         let message = edit_outline(&mut doc, sketch_id, key, 0, "0");
-        assert_eq!(message, REVOLVE_SIDE);
+        assert!(message.contains(REVOLVE_SIDE) && message.contains("Centre u stays 10 mm"), "{message}");
         assert!(!message.contains("u side"), "{message}");
     }
 

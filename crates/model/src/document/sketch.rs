@@ -16,6 +16,7 @@ mod topology;
 mod sections;
 mod fillet;
 mod loops;
+mod fields;
 mod names;
 mod relations;
 mod centre_rectangle;
@@ -794,6 +795,16 @@ impl Document {
         preference: Option<SketchEdit<'_>>,
         edit: impl FnOnce(&mut Sketch, &mut SketchIds) -> Result<T, String>,
     ) -> Result<(T, bool), String> {
+        self.edit_sketch_checked(id, preference, edit, |_, _| Ok(()))
+    }
+
+    fn edit_sketch_checked<T>(
+        &mut self,
+        id: ItemId,
+        preference: Option<SketchEdit<'_>>,
+        edit: impl FnOnce(&mut Sketch, &mut SketchIds) -> Result<T, String>,
+        accept: impl FnOnce(&Sketch, &Sketch) -> Result<(), String>,
+    ) -> Result<(T, bool), String> {
         let prior = self.sketch(id).ok_or("The selected item is not a sketch.")?;
         let mut sketch = prior.clone();
         let mut ids = self.sketch_next_ids(id, &sketch);
@@ -856,6 +867,9 @@ impl Document {
         if let Some(settled) = sketch.settle(&still) {
             if checks(&sketch, &settled).is_err() { sketch = solved; }
         }
+        // A typed value is a condition on the stored pose, including settling. Check
+        // before touching the document, the undo stack or any of its allocators.
+        accept(prior, &sketch)?;
         // Removed curves lose their source names in the same undo step.
         let removed: Vec<_> = sketch.part_curves.iter().enumerate().filter(|(_,r)|sketch.curve(r.0).is_none()).map(|(i,_)|i).collect();
         for &i in removed.iter().rev() {
@@ -906,18 +920,7 @@ impl Document {
     }
     /// Retype a loop. Ok(false) means the constraints kept the current geometry.
     pub fn try_sketch_set(&mut self, sketch: ItemId, id: OutlineId, outline: Outline) -> Result<bool, String> {
-        if self.sketch(sketch).is_some_and(|s| s.outlines.iter().find(|r| r.0 == id)
-            .is_some_and(|r| r.1.iter().any(|&c| s.is_part_curve(c)))) {
-            return Err("This outline follows the part. Release the reference before changing its size.".into());
-        }
-        outline.check_input_coordinates(self.sketch_outline(sketch, id).as_ref())?;
-        let preference = self.sketch(sketch).and_then(|s| {
-            if !matches!(outline,Outline::Circle {..}) { return None; }
-            let (_,edges)=s.outlines.iter().find(|(key,_)| *key==id)?;
-            let [curve]=edges[..] else { return None };
-            Some(SketchEdit::RetypeCircle(curve,s.curve(curve)?.center()?))
-        });
-        self.edit_sketch(sketch, preference, |s, ids| s.set_outline(id, &outline, ids)).map(|(_, changed)| changed)
+        self.set_outline_checked(sketch, id, &outline, false, |_| true)
     }
     pub fn sketch_remove(&mut self, sketch: ItemId, id: OutlineId) -> bool {
         self.try_sketch_remove(sketch, id).unwrap_or(false)

@@ -1,0 +1,510 @@
+//! N-352. The 184 entries of the by-hand grid. Each starts with a fresh
+//! document. All three Returns enter through the window's text input.
+use super::*;
+use crate::dimensions::Pick;
+use solid_engine::{Constraint, Curve, Outline, SketchGeometry, P2};
+use solid_model::{SketchPatternLayout, SketchRowDirection};
+mod documents;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Entry {
+    Width,
+    Height,
+    RectU,
+    RectV,
+    PointU,
+    PointV,
+    Corners,
+    CircleU,
+    CircleV,
+    Diameter,
+    RowX,
+    RowY,
+    SlotWidth,
+    SlotLength,
+    SlotShift,
+}
+use Entry::*;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Hold {
+    Free,
+    Origin,
+    Held,
+    Converted,
+    On,
+    Horizontal,
+    Vertical,
+    Own,
+    Opposite,
+    Equal,
+    Mirror,
+    Full,
+    Centre,
+    Loose,
+    LooseOrigin,
+    Along,
+    Span,
+    Rim,
+    Radius,
+    Drawn,
+}
+use Hold::*;
+
+const HOLDS: [Hold; 12] = [Free, Origin, Held, Converted, On, Horizontal, Vertical, Own, Opposite, Equal, Mirror, Full];
+
+#[derive(Debug, Clone, Copy)]
+struct Case {
+    field: Entry,
+    hold: Hold,
+    overlap: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Outcome {
+    Reached,
+    Refused,
+}
+use Outcome::*;
+
+impl Case {
+    fn new(field: Entry, hold: Hold) -> Self {
+        Self { field, hold, overlap: false }
+    }
+
+    fn vertical(self) -> bool {
+        matches!(self.field, Height | RectV | PointV | CircleV | RowY)
+    }
+
+    fn part(self) -> bool {
+        matches!(self.hold, Converted | On | Along)
+    }
+    fn first(self) -> u32 {
+        if self.part() {
+            3
+        } else if self.hold == Centre {
+            2
+        } else {
+            1
+        }
+    }
+    fn side(self) -> u32 {
+        1 + u32::from(self.vertical() && !self.circle()) + u32::from(self.part())
+    }
+    fn circle(self) -> bool {
+        matches!(self.field, CircleU | CircleV | Diameter)
+    }
+    fn row(self) -> bool {
+        matches!(self.field, RowX | RowY)
+    }
+    fn slot(self) -> bool {
+        matches!(self.field, SlotWidth | SlotLength | SlotShift)
+    }
+
+    fn start(self) -> P2 {
+        match self.hold {
+            Origin | Full | Converted | LooseOrigin | Drawn => [0., 0.],
+            Centre => [-20., -10.],
+            On | Along if self.vertical() != (self.hold == Along) => [20., 0.],
+            On | Along => [0., 15.],
+            _ => [10., 10.],
+        }
+    }
+    fn height(self) -> f64 {
+        if self.hold == Equal {
+            40.
+        } else {
+            20.
+        }
+    }
+
+    fn input(self) -> String {
+        let [x, y] = self.start();
+        let h = self.height();
+        match self.field {
+            Width => 60.,
+            Height => h + 20.,
+            RectU => x + if self.overlap { 60. } else { 30. },
+            RectV => y + if self.overlap { 30. } else { h / 2. + 10. },
+            PointU => x + 8.,
+            PointV => y + 8.,
+            CircleU => x + 10.,
+            CircleV => y + 10.,
+            Diameter => 30.,
+            RowX => 85.,
+            RowY => 75.,
+            Corners => return format!("{},{y}; {},{y}; {},{}; {x},{}", x + 8., x + 40., x + 40., y + h, y + h),
+            SlotWidth => return "0,-8; 40,-8; 48,0 ~ 40,8; 0,8; -8,0 ~ 0,-8".into(),
+            SlotLength => return "0,-6; 60,-6; 66,0 ~ 60,6; 0,6; -6,0 ~ 0,-6".into(),
+            SlotShift => return "10,-6; 50,-6; 56,0 ~ 50,6; 10,6; 4,0 ~ 10,-6".into(),
+        }
+        .to_string()
+    }
+
+    fn expected(self) -> Outcome {
+        match (self.field, self.hold) {
+            (Width | Height, Origin | Held | Converted | On | Equal | LooseOrigin | Span)
+            | (RectU | RectV, Origin | Held | Converted | On | Full | Mirror | Centre | LooseOrigin | Drawn)
+            | (PointU | PointV, Origin | Held | Converted | On | Full | Loose | Vertical)
+            | (PointU, Horizontal)
+            | (CircleU | CircleV, Origin | Held | Converted | On | Full | Rim)
+            | (Diameter, Rim | Radius)
+            | (SlotWidth | SlotShift, _) => Refused,
+            (Corners, Free | Horizontal | Vertical) => Reached,
+            (Corners, _) => Refused,
+            _ => Reached,
+        }
+    }
+
+    fn key(self) -> LiveId {
+        match self.field {
+            Width | Diameter => live_id!(param2),
+            Height => live_id!(param3),
+            RectV | CircleV | PointV => live_id!(param1),
+            RowX => live_id!(copy_spacing),
+            RowY => live_id!(copy_second_spacing),
+            _ => live_id!(param0),
+        }
+    }
+
+    fn type_value(self, app: &mut App, cx: &mut Cx) {
+        let input = app.ui.text_input(cx, &[self.key()]);
+        let text = self.input();
+        input.set_text(cx, &text);
+        if self.row() {
+            // The 24 recipe controls have their own Apply Row, outside Properties.
+            let button = app.ui.button(cx, ids!(copy_apply));
+            let actions = cx
+                .capture_actions(|cx| cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default())));
+            app.handle_actions(cx, &actions);
+        } else {
+            let actions = cx.capture_actions(|cx| {
+                cx.widget_action(input.widget_uid(), TextInputAction::Returned(text, Default::default()))
+            });
+            assert!(app.commit_fields(cx, Some(&actions)));
+        }
+    }
+}
+
+fn grid() -> Vec<Case> {
+    let mut cells = vec![];
+    for field in [Width, Height, RectU, RectV, PointU, PointV, Corners, CircleU, CircleV, Diameter, RowX, RowY] {
+        for hold in HOLDS {
+            let cell = Case::new(field, hold);
+            if !cell.circle() || !matches!(hold, Horizontal | Vertical | Opposite) {
+                cells.push(cell);
+            }
+        }
+        let extra: &[Hold] = match field {
+            Width | Height | RectU | RectV => &[Centre, Loose, LooseOrigin, Along, Span],
+            PointU | PointV => &[Loose, Along],
+            Corners => &[Along],
+            CircleU | CircleV => &[Along, Rim],
+            Diameter => &[Along, Rim, Radius],
+            _ => &[],
+        };
+        cells.extend(extra.iter().map(|&hold| Case::new(field, hold)));
+    }
+    cells.extend([SlotWidth, SlotLength, SlotShift].map(|field| Case::new(field, Full)));
+    cells
+}
+
+fn overlaps() -> Vec<Case> {
+    [RectU, RectV]
+        .into_iter()
+        .flat_map(|field| {
+            [Origin, Full, Own, Held, Converted, On, Drawn].map(|hold| Case { field, hold, overlap: true })
+        })
+        .collect()
+}
+
+fn point(g: &SketchGeometry, id: u32) -> P2 {
+    dimensions::lookup(&g.points, id).unwrap()
+}
+
+fn close(actual: f64, wanted: f64) {
+    assert!((actual - wanted).abs() < 0.0000005, "measured {actual}, expected {wanted}");
+}
+fn at(actual: P2, wanted: P2) {
+    close(actual[0], wanted[0]);
+    close(actual[1], wanted[1]);
+}
+
+impl Case {
+    fn check_row(self, g: &SketchGeometry) {
+        let [dx, dy] = if self.vertical() { [65., 75.] } else { [85., 55.] };
+        let mut translations = vec![];
+        for ((_, curve), offset) in g.curves.iter().rev().take(3).rev().zip([[dx, 0.], [0., dy], [dx, dy]]) {
+            let (a, b) = curve.ends().unwrap();
+            let start = self.first() + u32::from(self.vertical());
+            for (source, copy) in [(start, a), (start + 1, b)] {
+                let [x, y] = point(g, source);
+                at(point(g, copy), [x + offset[0], y + offset[1]]);
+                translations.extend([
+                    Constraint::TranslationX(source, copy, offset[0]),
+                    Constraint::TranslationY(source, copy, offset[1]),
+                ]);
+            }
+        }
+        assert_eq!(translations.len(), 12);
+        for rel in translations {
+            assert!(g.constraints.iter().any(|&(_, c)| c == rel), "{rel:?}");
+        }
+    }
+
+    fn check_holds(self, before: &Document, after: &Document, id: ItemId) {
+        let old = features::sketch(before, id).unwrap();
+        let new = features::sketch(after, id).unwrap();
+        let mut constraints = old.constraints.clone();
+        for (_, c) in &mut constraints {
+            match c {
+                Constraint::Length(edge, v) if self.field == Width && *edge % 2 == 1 => *v = 60.,
+                Constraint::Length(edge, v) if self.field == Height && *edge % 2 == 0 => *v = 40.,
+                Constraint::Diameter(1, v) if self.field == Diameter => *v = 30.,
+                _ => {}
+            }
+        }
+        if self.row() {
+            constraints.retain(|(_, c)| !matches!(c, Constraint::TranslationX(..) | Constraint::TranslationY(..)));
+            assert_eq!(constraints, new.constraints[..constraints.len()]);
+            assert_eq!(new.constraints.len(), constraints.len() + 12);
+            self.check_row(&new.geometry());
+            let SketchPatternLayout::Row { spacing, .. } = new.sketch_pattern(self.side()).unwrap().layout else {
+                panic!()
+            };
+            assert_eq!(spacing, if self.vertical() { [65., 75.] } else { [85., 55.] });
+        } else {
+            assert_eq!(new.constraints, constraints, "{self:?} lost or changed a hold");
+            let counters = |doc: &Document| {
+                doc.to_json()
+                    .split("\"next_ids\":")
+                    .skip(1)
+                    .map(|s| s.split(']').next().unwrap().to_owned())
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(counters(after), counters(before));
+            assert_eq!(new.points.len(), old.points.len());
+            assert_eq!(new.curves.len(), old.curves.len());
+            for (&(k, curve), &(j, other)) in old.curves.iter().zip(new.curves.iter()) {
+                assert_eq!((k, curve.ends(), curve.center()), (j, other.ends(), other.center()));
+            }
+        }
+        assert_eq!(new.outlines, old.outlines);
+        assert_eq!(new.part_curves, old.part_curves);
+        assert_eq!(after.item(id).unwrap().pick_names, before.item(id).unwrap().pick_names);
+        for (&(k, p), &(j, q)) in old.points.iter().zip(new.points.iter()) {
+            if self.row() && old.constraints.iter().any(|(_, c)| matches!(c,Constraint::TranslationX(_,b,_) if *b==k)) {
+                continue;
+            }
+            assert_eq!((k, old.point_datum(k)), (j, new.point_datum(j)));
+            if old.is_datum_point(k)
+                || old.is_part_point(k)
+                || old.constraints.iter().any(|&(_, c)| c == Constraint::Fix(k))
+                || self.row()
+            {
+                assert_eq!(p, q);
+            }
+        }
+    }
+
+    fn reached(self, g: &SketchGeometry) {
+        let [x, y] = self.start();
+        let h = self.height();
+        match self.field {
+            PointU => close(point(g, self.first())[0], x + 8.),
+            PointV => close(point(g, self.first())[1], y + 8.),
+            Corners => {
+                for (i, wanted) in [[x + 8., y], [x + 40., y], [x + 40., y + h], [x, y + h]].into_iter().enumerate() {
+                    at(point(g, i as u32 + 1), wanted);
+                }
+            }
+            SlotLength => {
+                for (i, wanted) in
+                    [[0., -6.], [60., -6.], [60., 6.], [0., 6.], [60., 0.], [0., 0.]].into_iter().enumerate()
+                {
+                    at(point(g, i as u32 + 1), wanted);
+                }
+            }
+            SlotShift | SlotWidth => panic!(),
+            CircleU | CircleV | Diameter => {
+                let center = match self.field {
+                    CircleU => [x + 10., y],
+                    CircleV => [x, y + 10.],
+                    _ => [x, y],
+                };
+                at(point(g, self.first()), center);
+                let Curve::Circle { radius, .. } = g.curves[usize::from(self.part())].1 else { panic!() };
+                close(radius * 2., if self.field == Diameter { 30. } else { 20. });
+            }
+            Width | Height | RectU | RectV => {
+                let p: Vec<_> = (1..=4).map(|k| point(g, k - 1 + self.first())).collect();
+                let w = if self.field == Width { 60. } else { 40. };
+                let height = if self.field == Height { h + 20. } else { h };
+                at(p[1], [p[0][0] + w, p[0][1]]);
+                at(p[2], [p[0][0] + w, p[0][1] + height]);
+                at(p[3], [p[0][0], p[0][1] + height]);
+                if matches!(self.field, RectU | RectV) {
+                    let delta = if self.overlap {
+                        if self.vertical() {
+                            20.
+                        } else {
+                            40.
+                        }
+                    } else {
+                        10.
+                    };
+                    at(p[0], if self.vertical() { [x, y + delta] } else { [x + delta, y] });
+                } else if self.hold == Full {
+                    at(p[0], [0., 0.]);
+                } else if !matches!(self.hold, Own | Opposite) {
+                    at(p[0], [x + (40. - w) / 2., y + (h - height) / 2.]);
+                }
+            }
+            RowX | RowY => {}
+        }
+    }
+
+    fn run(self) {
+        let (mut cx, mut app, id) = self.open();
+        let bytes = app.s.doc.to_json();
+        let original = Document::from_json(&bytes).unwrap();
+        let original_value = app.ui.text_input(&cx, &[self.key()]).text();
+        assert!(!original_value.is_empty(), "{self:?}");
+        let mut saved = None;
+        for attempt in 1..=3 {
+            let revision = app.s.doc.revision();
+            self.type_value(&mut app, &mut cx);
+            let bar = app.ui.label(&cx, ids!(status)).text();
+            let file = app.s.doc.to_json();
+            let read = Document::from_json(&file).unwrap();
+            let panel = app.ui.text_input(&cx, &[self.key()]).text();
+            eprintln!("{self:?} {attempt} {} -> {panel} {bar}", self.input());
+            self.check_holds(&original, &read, id);
+            if self.expected() == Refused {
+                assert_eq!(file, bytes, "{self:?} {bar}");
+                assert_eq!(revision, app.s.doc.revision());
+                assert_eq!(panel, original_value);
+                assert!(bar.contains(&format!("stays {original_value}")) && !bar.contains("Updated outline"), "{bar}");
+                let cause = match self.hold {
+                    Origin | Drawn | LooseOrigin | Centre => "Origin",
+                    Held | Converted => "Coincident",
+                    On | Rim | Along => "Point on",
+                    Full if self.slot() => "Diameter",
+                    Full if self.circle() => "Diameter",
+                    Full => "Length",
+                    Mirror => "Symmetric",
+                    Equal => "Equal",
+                    Span => "Distance",
+                    Radius => "Radius",
+                    Own | Opposite => "Length",
+                    Horizontal => "Horizontal",
+                    Vertical if matches!(self.field, PointU | PointV) => "skew",
+                    Vertical => "Vertical",
+                    Loose => "skew",
+                    Free => panic!(),
+                };
+                assert!(bar.contains(cause), "{bar}");
+            } else {
+                assert_eq!(panel, self.input(), "{self:?} {bar}");
+                self.reached(&read.sketch_geometry(id).unwrap());
+                if attempt == 1 {
+                    let receipt = match self.field {
+                        RowX | RowY => "Updated the sketch row",
+                        PointU | PointV => " at (",
+                        Width | Height if matches!(self.hold, Own | Opposite | Full) => "Length",
+                        Diameter if matches!(self.hold, Own | Full) => "Diameter",
+                        _ => "Updated outline",
+                    };
+                    assert!(bar.contains(receipt), "{bar}");
+                    saved = Some(file);
+                } else {
+                    assert_eq!(saved.as_ref(), Some(&file));
+                    assert_eq!(revision, app.s.doc.revision());
+                }
+            }
+        }
+        if self.expected() != Refused {
+            assert!(app.s.doc.undo());
+            assert_eq!(app.s.doc.sketch_geometry(id), original.sketch_geometry(id));
+        }
+        assert!(!app.s.doc.can_undo());
+    }
+}
+
+fn check(cases: Vec<Case>) {
+    let mut failures = vec![];
+    for cell in cases {
+        if std::panic::catch_unwind(|| cell.run()).is_err() {
+            failures.push(cell);
+        }
+    }
+    assert!(failures.is_empty(), "{} failed: {failures:?}", failures.len());
+}
+
+#[test]
+fn fourteen_overlaps_keep_the_ordered_points_curves_and_holds() {
+    let cases = overlaps();
+    assert_eq!(cases.len(), 14);
+    check(cases);
+}
+
+#[test]
+fn typed_values_by_hold() {
+    let cells = grid();
+    assert_eq!(cells.len() + overlaps().len(), 184);
+    check(cells);
+}
+
+#[test]
+fn by_hand_width_from_the_origin() {
+    let cell = Case::new(Width, Origin);
+    let (mut cx, mut app, id) = cell.open();
+    let mut readings = vec![];
+    for _ in 0..3 {
+        cell.type_value(&mut app, &mut cx);
+        let read = Document::from_json(&app.s.doc.to_json()).unwrap();
+        let g = read.sketch_geometry(id).unwrap();
+        at(point(&g, 1), [0., 0.]);
+        readings.push(point(&g, 2)[0]);
+    }
+    assert_eq!(readings, [40., 40., 40.]);
+    assert!(!app.s.doc.can_undo());
+}
+
+#[test]
+fn retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge() {
+    let cell = Case::new(Corners, Own);
+    let (mut cx, mut app, id) = cell.open();
+    let old = app.s.doc.sketch_geometry(id).unwrap();
+    let mut enter = |text: &str| {
+        let field = app.ui.text_input(&cx, ids!(param0));
+        field.set_text(&mut cx, text);
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(field.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
+        });
+        assert!(app.commit_fields(&mut cx, Some(&actions)));
+        (app.s.doc.sketch_geometry(id).unwrap(), app.ui.label(&cx, ids!(status)).text())
+    };
+    let (translated, bar) = enter("50,10; 90,10; 90,30; 50,30");
+    assert!(bar.contains("Updated outline"), "{bar}");
+    assert_eq!(translated.constraints, old.constraints);
+    assert_eq!(translated.curves, old.curves);
+    at(point(&translated, 1), [50., 10.]);
+    let (refused, bar) = enter("50,10; 70,10; 90,10; 90,30; 50,30");
+    assert!(bar.contains("Corners stays") && bar.contains("Length"), "{bar}");
+    assert_eq!(refused, translated);
+}
+
+#[test]
+fn a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision() {
+    let cell = Case::new(Width, Origin);
+    let (mut cx, mut app, id) = cell.open();
+    let before = app.s.doc.to_json();
+    let field = app.ui.text_input(&cx, ids!(param0));
+    field.set_text(&mut cx, "20.000002");
+    let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(), TextInputAction::KeyFocusLost));
+    assert!(app.commit_fields(&mut cx, Some(&actions)));
+    assert_eq!(before, app.s.doc.to_json(), "{id}");
+    let bar = app.ui.label(&cx, ids!(status)).text();
+    assert!(bar.contains("Centre u stays 20 mm") && bar.contains("Origin"), "{bar}");
+}

@@ -139,6 +139,20 @@ fn fixed_extrusion_status(doc: &Document, id: ItemId, depth: String) -> String {
     format!("{depth}. {effect} {}", stock.name)
 }
 
+pub(super) fn stays(value: &str, holds: &str, reason: &str) -> String {
+    let mut message = format!("{value}.");
+    if !holds.is_empty() {
+        message.push_str(&format!(" Related constraints: {holds}."));
+    }
+    if !reason.is_empty() {
+        message.push(' ');
+        message.push_str(reason);
+    } else if holds.is_empty() {
+        message.push_str(" The sketch cannot take that value.");
+    }
+    message
+}
+
 pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
     if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
     // A Revolve Cut's row edits its Revolve's Angle and Axis (decision N-093).
@@ -234,8 +248,26 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
                 return "Point no longer exists".into();
             };
+            let old = field_number(target[axis]);
             target[axis] = value;
-            dimensions::move_point(doc, id, p, target)
+            let name = features::sketch(doc, id).unwrap().point_name(p);
+            let result = if doc.sketch_state(id).is_some_and(|s| s.free_points.contains(&p)) {
+                doc.sketch_point_field(id, p, target, |at| field_number(at[axis]) == shown)
+            } else {
+                Err(format!("{name} is fully constrained"))
+            };
+            let sketch = features::sketch(doc, id).unwrap();
+            let message = match result {
+                Ok(()) => {
+                    let [u, v] = dimensions::lookup(&sketch.points, p).unwrap().map(field_number);
+                    format!("{name} at ({u}, {v})")
+                }
+                Err(reason) => stays(
+                    &format!("{name} {} stays {old} mm", ["U", "V"][axis]),
+                    &sketch.field_holds(None, Some(p)), &reason,
+                ),
+            };
+            dimensions::with_state(doc, id, message)
         }
         Field::Dimension(k) => {
             #[cfg(test)]
