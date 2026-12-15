@@ -417,7 +417,7 @@ line in `DECISIONS.md` naming the source commit.
   swapped for the platform's own. An update of the platform's solver therefore does not
   reach Solid until the pin is lifted, which is the owner's to decide.
 - **The platform's mesher is not pinned.** A body of triangles is meshed by `makepad-csg-sdf`
-  as it stands, and a figure that says "about" is held to being true to its last digit
+  (reached through `makepad-csg-graph`) as it stands, and a figure that says "about" is held to being true to its last digit
   shown, not to an earlier platform's digits (decision N-347): after the update a few such
   figures keep one digit fewer. Exact bodies are held to the digit by the table of volumes.
 - Relax's JIT (`makepad run`: run from source, edits patched into the running app) is not set up
