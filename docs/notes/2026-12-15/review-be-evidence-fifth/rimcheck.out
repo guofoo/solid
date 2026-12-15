@@ -1,0 +1,15 @@
+read-rims opened ['#1da static_text "Opened part.solid" 11,792 913x19']
+read-rims Chamfer 1 #186 static_text "1 edge picked: edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall" 1083,384 224x41 #18a static_text "10 x 10 x 20 mm, volume 1598.4 mm3" 1083,435 217x38 #18f static_text "area 1227.719 mm2, centre (-0.026, 0, 10.022)" 1083,503 217x38
+read-rims chamfer ['#1da static_text "Selected Chamfer 1" 11,792 913x19', '#186 static_text "1 edge picked: edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall" 1083,384 224x41', '#18a static_text "10 x 10 x 20 mm, volume 1598.4 mm3" 1083,435 217x38', '#18f static_text "area 1227.719 mm2, centre (-0.026, 0, 10.022)" 1083,503 217x38']
+read-rims same True
+read-rims 28632 quit 0 pgrep absent
+tag-again opened ['#1da static_text "Opened part.solid" 11,792 913x19']
+tag-again Loft 1 #1da static_text "Selected Loft 1" 11,792 913x19 #18a static_text "10 x 10 x 20 mm, volume 2000 mm3" 1083,256 217x38 #18f static_text "area 1000 mm2, centre (0, 0, 10)" 1083,324 217x19
+tag-again face ['#1da static_text "Selected flat face on Loft 1" 11,792 932x19', '#135 static_text "Selected: 1 face, 200 mm2 in all" 1083,208 227x19', '#18a static_text "10 x 10 x 20 mm, volume 2000 mm3" 1083,304 217x38', '#18f static_text "area 1000 mm2, centre (0, 0, 10)" 1083,372 217x19']
+tag-again started ['#1da static_text "Sketch fixed where the face is now. The face has no lasting name because this piece cannot be told from another. It will not follow the part. Use Replace Reference when the face can be named." 11,792 1159x19', '#18a static_text "0 closed outlines, area 0 mm2" 1083,309 217x19']
+tag-again added0 ['#1da static_text "Point added: 1 coincident" 11,792 913x19', '#18a static_text "0 closed outlines, area 0 mm2" 1083,360 217x19']
+tag-again added1 ['#1da static_text "Point added: 1 coincident" 11,792 913x19', '#18a static_text "0 closed outlines, area 0 mm2" 1083,388 217x19']
+tag-again finish ['#1da static_text "Sketch 3: 2 points. Press Hole to drill at each" 11,792 1301x19', '#18a static_text "0 closed outlines, area 0 mm2" 1083,392 217x19']
+tag-again hole ['#1da static_text "Created Hole 1: at the 2 points of sketch 3. 2 of 2 holes cut" 11,792 913x19']
+tag-again error ['#1da static_text "Created Hole 1: at the 2 points of sketch 3. 2 of 2 holes cut" 11,792 913x19']
+tag-again 28826 quit 0 pgrep absent

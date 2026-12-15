@@ -75,9 +75,12 @@ Properties. Select a side to edit Corners. Undo restores the rectangle.
 - “Related constraints” can omit the constraint that prevents the edit
   and name one that does not. The bar lists Horizontal and Vertical ties
   only when it has no other constraint to name.
-- For a slot drawn with the Slot tool, Corners refuses every typed change.
-  To lengthen the slot, place a Distance between its arc centres. Setting
-  that Distance to 60 mm can give the same shape that Corners refused.
+- Typing Corners on an outline that has copies (Offset, Mirror, Row or
+  Ring), on the outline those copies were made from, or on one with a
+  Sketch Fillet is refused where a dimension placed by hand reaches the
+  same shape. The bar says the sketch cannot take that shape and nothing
+  changes. (A slot on its own takes typed Corners. A line here said it
+  did not: that came from a fault in the review's script, decision N-364.)
 - When a sketch outline follows a part edge, a refusal gives the shape
   drawn on screen while Properties shows the stored points. The bar can
   say a corner stays at 115 mm while Properties reads 100 mm.

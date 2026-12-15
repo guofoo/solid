@@ -1,0 +1,98 @@
+#47 window "working.solid * - Solid" 0,0 1320x820
+  #4f static_text "working.solid * - Solid [remote]" offscreen
+  #5b menu_bar
+  #5e button "New" focusable 4,3 28x34 [focus,press]
+  #5f button "Open" focusable 32,3 33x34 [focus,press]
+  #60 button "Recent" focusable 64,3 42x34 [focus,press]
+  #61 button "Import STEP" focusable 107,3 75x34 [focus,press]
+  #62 button "Save" focusable 181,3 29x34 [focus,press]
+  #63 button "Save As" focusable 211,3 47x34 [focus,press]
+  #64 button "Export STL" focusable 258,3 64x34 [focus,press]
+  #65 button "Export STEP" focusable 322,3 73x34 [focus,press]
+  #67 button "Undo" focusable 397,3 34x34 [focus,press]
+  #68 button "Redo" focusable 432,3 34x34 [focus,press]
+  #6a button "Select" focusable 468,3 40x34 [focus,press]
+  #6b button "Move" focusable 508,3 35x34 [focus,press]
+  #6c button "Rotate" focusable 543,3 42x34 [focus,press]
+  #6d button "Measure" focusable 584,3 53x34 [focus,press]
+  #6f button "Duplicate" focusable 641,3 59x34 [focus,press]
+  #70 button "Delete" focusable 699,3 42x34 [focus,press]
+  #72 button "Fit" focusable 760,3 20x34 [focus,press]
+  #73 button "Front" focusable 780,3 34x34 [focus,press]
+  #74 button "Back" focusable 815,3 32x34 [focus,press]
+  #75 button "Top" focusable 847,3 25x34 [focus,press]
+  #76 button "Bottom" focusable 872,3 47x34 [focus,press]
+  #77 button "Right" focusable 919,3 34x34 [focus,press]
+  #78 button "Left" focusable 953,3 26x34 [focus,press]
+  #79 button "Iso" focusable 979,3 22x34 [focus,press]
+  #7a button "Perspective" focusable 1001,3 71x34 [focus,press]
+  #7b button "Section" focusable 1072,3 47x34 [focus,press]
+  #7c button "Shaded Edges" focusable 1119,3 85x34 [focus,press]
+  #7d button "Shaded" focusable 1204,3 47x34 [focus,press]
+  #7e button "Wireframe" focusable 1252,3 64x34 [focus,press]
+  #a6 button "Line" focusable 8,43 30x34 [focus,press]
+  #a7 button "Rectangle" focusable 40,43 63x34 [focus,press]
+  #a8 button "Circle" focusable 105,43 39x34 [focus,press]
+  #a9 button "Arc" focusable 146,43 25x34 [focus,press]
+  #aa button "Centreline" focusable 173,43 65x34 [focus,press]
+  #ab button "Slot" focusable 241,43 29x34 [focus,press]
+  #ac button "Path" focusable 271,43 32x34 [focus,press]
+  #ad button "Pick" focusable 306,43 30x34 [focus,press]
+  #ae static_text "Size" 341,49 31x22
+  #af text_field focusable,editable 377,49 110x22 [focus,set_value,set_text_selection,replace_text]
+  #b1 button "Finish Sketch" focusable 489,43 82x34 [focus,press]
+  #b2 check_box "Marks" on focusable 573,46 65x28 [focus,toggle]
+  #b3 button "Trim" focusable 640,43 32x34 [focus,press]
+  #b4 button "Centre Rectangle" focusable 674,43 105x34 [focus,press]
+  #b5 button "Point" focusable 780,43 36x34 [focus,press]
+  #b8 button "Extrude" focusable 994,43 51x34 [focus,press]
+  #b9 button "Extrude Cut" focusable 1047,43 74x34 [focus,press]
+  #ba button "Revolve" focusable 1123,43 51x34 [focus,press]
+  #bb button "Rib" focusable 1176,43 25x34 [focus,press]
+  #bc button "Sweep" focusable 1203,43 45x34 [focus,press]
+  #bd button "Loft" focusable 1249,43 28x34 [focus,press]
+  #be button "Hole" focusable 1279,43 33x34 [focus,press]
+  #c0 button "Horizontal" focusable 8,83 65x34 [focus,press]
+  #c1 button "Vertical" focusable 75,83 50x34 [focus,press]
+  #c2 button "Coincident" focusable 127,83 67x34 [focus,press]
+  #c3 button "Parallel" focusable 196,83 50x34 [focus,press]
+  #c4 button "Perpendicular" focusable 248,83 86x34 [focus,press]
+  #c5 button "Tangent" focusable 336,83 52x34 [focus,press]
+  #c6 button "Equal" focusable 390,83 38x34 [focus,press]
+  #c7 button "Fix" focusable 431,83 23x34 [focus,press]
+  #c8 button "Dimension" focusable 456,83 67x34 [focus,press]
+  #c9 button "Sketch Fillet" focusable 525,83 77x34 [focus,press]
+  #ca button "Midpoint" focusable 604,83 57x34 [focus,press]
+  #cb button "Sketch Ring" focusable 662,83 74x34 [focus,press]
+  #cc button "Sketch Row" focusable 738,83 73x34 [focus,press]
+  #cd button "Offset" focusable 813,83 41x34 [focus,press]
+  #ce button "Sketch Mirror" focusable 856,83 83x34 [focus,press]
+  #d3 button "Revolve Cut" focusable 941,83 74x34 [focus,press]
+  #1e0 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 928,789 381x22
+  #1da static_text "Selected Line 2. Press Delete to remove it" 11,792 913x19
+  #f5 static_text "Objects" 13,132 53x30
+  #fa button "Roll Back" focusable 4,750 68x22 [focus,press]
+  #f7 list 0/1 0,171 230x572 [scroll_into_view,scroll]
+    #1f6 button "Sketch 1" focusable 54,176 170x23 [focus,press]
+  #100 static_text "Properties" 1083,132 71x30
+  #12d static_text "Name" 1083,174 62x22
+  #12e text_field ="Sketch 1" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]
+  #130 static_text "Under-constrained: 2 degrees of freedom" 1083,208 224x41
+  #131 static_text "Line 2, 40 mm" 1083,261 224x22
+  #148 static_text "Top (XZ)" 1083,303 224x30
+  #14a static_text "Corners" 1083,343 62x22
+  #14b text_field ="0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,…" focusable,editable 1154,343 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1f9 button "Horizontal: Line 1" focusable 1080,375 230x22 [focus,press]
+  #1fa button "Horizontal: Line 2" focusable 1080,403 230x22 [focus,press]
+  #1fb button "Coincident: Point 6, Origin" focusable 1080,431 230x22 [focus,press]
+  #1fc button "Tangent: Line 1, Arc 1" focusable 1080,459 230x22 [focus,press]
+  #1fd button "Tangent: Arc 1, Line 2" focusable 1080,487 230x22 [focus,press]
+  #1fe button "Tangent: Line 2, Arc 2" focusable 1080,515 230x22 [focus,press]
+  #1ff button "Tangent: Arc 2, Line 1" focusable 1080,543 230x22 [focus,press]
+  #200 button "Parallel: Line 1, Line 2" focusable 1080,571 230x22 [focus,press]
+  #18a static_text "1 closed outline, area 593.097 mm2" 1083,603 217x19
+  #18d static_text 1083,645 214x20
+  #194 static_text 1083,713 217x19
+  #1c3 scroll_bar 0/0..15.2 vertical 1310,124 10x652 [set_value,scroll]
+  #fd canvas "3D view" focused 231,121 838x658
+-- 97 shown of 97 nodes, focus #fd
