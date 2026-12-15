@@ -164,3 +164,58 @@ fn the_walk_reads_every_folder_of_tests() {
     }
     assert!(!files.iter().any(|f| f.starts_with(root().join("vendor")) || f.starts_with(root().join("docs"))));
 }
+
+/// N-360, A: a typed field has one door, `App::commit_fields`, and every input that reaches it
+/// stops when it answers `FieldCommit::Refused`. Every call is in this table, by its file and the
+/// function it is in, with what the input does on Refused; a call whose answer is dropped (`let _`
+/// or the call as a bare statement), or one not in the table, fails here. The table's rows for
+/// these inputs are `edit_gate::tests::doors`.
+#[test]
+fn every_caller_of_commit_fields_stops_on_refused() {
+    const CALLERS: [(&str, &str, &str); 17] = [
+        ("app/src/actions.rs", "apply_action_batch", "the batch stops, whole"),
+        ("app/src/actions.rs", "property_actions", "Use Points is not started"),
+        ("app/src/close_prompt.rs", "request_window_close", "the window stays, no prompt"),
+        ("app/src/file_commands.rs", "allow_close", "the close or quit is not allowed"),
+        ("app/src/commands.rs", "execute_command", "the command is not run"),
+        ("app/src/main.rs", "dismiss_dimension_inspector", "the inspector stays"),
+        ("app/src/field_choices.rs", "open_field_choice", "the choices do not open"),
+        ("app/src/dimension_edit.rs", "commit", "a test: asserts Taken"),
+        ("app/src/dimension_edit.rs", "a_queued_whole_field_replacement_follows_the_pick_and_uses_the_new_field_width", "a test: asserts Taken"),
+        ("app/src/dimension_edit.rs", "committing_a_large_dimension_holds_the_old_sketch_and_publishes_one_edit", "a test: asserts Taken"),
+        ("app/src/edit_gate/tests.rs", "drive", "a test: asserts Taken"),
+        ("app/src/finish/tests.rs", "hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "a_hole_command_retires_the_previous_panel_before_another_keystroke", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "hole_offsets_have_no_editable_field_until_the_source_face_is_available", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo", "a test: asserts Nothing"),
+        ("app/src/finish/tests.rs", "reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_placement", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo", "a test: asserts not Refused"),
+    ];
+    let mut found = Vec::new();
+    let mut wrong = Vec::new();
+    for path in rust_files() {
+        let file = path.strip_prefix(root()).unwrap().to_string_lossy().replace('\\', "/");
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        if !code.contains("commit_fields(") { continue; }
+        let lines: Vec<&str> = code.lines().collect();
+        for (line, statement) in statements(&code) {
+            if !statement.contains("commit_fields(") || statement.contains("fn commit_fields(") { continue; }
+            let within = lines[..line].iter().rev().find_map(|l| {
+                let at = l.find("fn ")?;
+                let before = &l[..at];
+                (before.trim().is_empty() || before.trim_end().ends_with(')') || before.trim().starts_with("pub")).then_some(())?;
+                Some(l[at + 3..].split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap().to_string())
+            }).unwrap_or_default();
+            let call = statement.trim_start();
+            let dropped = call.starts_with("let _") || call.starts_with("self.commit_fields(") || call.starts_with("app.commit_fields(");
+            let answered = statement.contains("FieldCommit::") || statement.contains("match ");
+            if dropped || !answered { wrong.push(format!("{file}:{line} in {within}: the answer is dropped: {}", call.trim())); }
+            if !CALLERS.iter().any(|(f, w, _)| *f == file && *w == within) { wrong.push(format!("{file}:{line}: {within} calls commit_fields and is not in the table")); }
+            found.push((file.clone(), within));
+        }
+    }
+    for (file, within, _) in CALLERS {
+        if !found.iter().any(|(f, w)| f == file && w == within) { wrong.push(format!("{file}: {within} is in the table and calls no commit_fields")); }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

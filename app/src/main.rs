@@ -423,7 +423,7 @@ impl App {
 
     fn dismiss_dimension_inspector(&mut self, cx: &mut Cx) {
         if self.inspector.is_none() { return; }
-        self.commit_fields(cx, None);
+        if self.commit_fields(cx, None) == commands::FieldCommit::Refused { return; }
         if self.hold_input(deferred_input::After::DismissInspector) { return; }
         self.inspector = None;
         self.refresh_sketches(cx);

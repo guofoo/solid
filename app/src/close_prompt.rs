@@ -28,7 +28,11 @@ impl App {
         {
             return false;
         }
-        if cx.key_focus_takes_text() { self.commit_fields(cx, None); }
+        // N-360: a field's typed text refused while the sketch is checked stops the close: the
+        // window stays, with no prompt, the text and its focus kept and the bar saying why. A
+        // field in hand is asked whatever the platform says of the focus.
+        if (cx.key_focus_takes_text() || self.field_in_hand(cx).is_some())
+            && self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused { return false; }
         if self.hold_input(crate::deferred_input::After::Close(Discard::Close)) { return false; }
         if !self.s.is_modified() {
             self.clean_close = true;

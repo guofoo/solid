@@ -46,8 +46,10 @@ impl App {
             self.show_status(cx, ""); // the status names the held close while the file is written
             return false;
         }
-        if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
-            self.commit_fields(cx, None);
+        // N-360: a refused field stops the close or the quit, as at the window's Close.
+        if self.s.file.is_none() && self.s.accepts_commands() && (cx.key_focus_takes_text() || self.field_in_hand(cx).is_some())
+            && self.commit_fields(cx, None) == crate::commands::FieldCommit::Refused {
+            return false;
         }
         if self.hold_input(deferred_input::After::Close(kind)) { return false; }
         self.clean_close = self.command(cx, Command::Discard(kind));

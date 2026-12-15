@@ -1,6 +1,7 @@
 //! What `handle_actions` does: the widgets' actions (buttons, fields, the tree, the view, menus and dialogs).
 
 use super::*;
+use crate::commands::FieldCommit;
 
 pub(super) fn part_pick_body(action: &ViewportAction) -> Option<ItemId> {
     match action {
@@ -62,10 +63,14 @@ impl App {
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
             let revision = self.s.doc.revision();
-            if !fields_done && self.commit_fields(cx, Some(actions)) {
-                if let Some((command, original, selection)) = self.waiting_for_field.take() {
+            let commit = if fields_done { FieldCommit::Nothing } else { self.commit_fields(cx, Some(actions)) };
+            match commit {
+                // N-360: the batch that would take a refused field stops with it, whole.
+                FieldCommit::Refused => return,
+                FieldCommit::Taken => if let Some((command, original, selection)) = self.waiting_for_field.take() {
                     if original == revision && selection == self.s.inputs().rows() { self.execute_command(cx, command); }
-                }
+                },
+                FieldCommit::Nothing => {}
             }
             if self.input_is_held() {
                 self.defer_action_batch(cx, actions, true, tree);
@@ -592,8 +597,7 @@ impl App {
             }
         }
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
-        if clicked(&self.ui,cx,ids!(hole_points)) {
-            self.commit_fields(cx, None);
+        if clicked(&self.ui,cx,ids!(hole_points)) && self.commit_fields(cx, None) != FieldCommit::Refused {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             self.start_hole_points(cx);
         }

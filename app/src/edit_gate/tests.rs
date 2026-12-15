@@ -478,7 +478,7 @@ fn drive(app: &mut App, cx: &mut Cx, free: Free, row: Row) {
                     app.s.editor.as_ref().map(|e| e.picked.clone()), app.s.props_item, app.status_text(), app.s.sketch_panel(SKETCH).fields));
             let text = crate::fields::field_number(number(&shown).unwrap() + 2.);
             app.ui.text_input(cx, &[key]).set_text(cx, &text);
-            app.commit_fields(cx, None);
+            assert_eq!(app.commit_fields(cx, None), crate::commands::FieldCommit::Taken);
             let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
             while app.dimension_edit.is_some() {
                 assert!(std::time::Instant::now() < deadline, "waiting for the large sketch's dimension");
