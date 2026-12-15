@@ -487,3 +487,20 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
 - The grade and what it lost: the changelog's entry. The order after the tag: N-353.
 - **Running (four):** the port's whole runs (since 17:18); `rectsize1` stage 2 (Codex);
   `editwait1` round 3, `loftnames1` round 4 (Opus).
+
+## State at 20:31 by the clock: the port merged (N-354)
+
+- `port2-port-check-output.txt`: my script's whole runs on `7cdb4aa5` (17:18 to 20:27):
+  the model's whole crate 892, the facade by its package 46, the solver comparison 892;
+  none failed.
+- `main` is `0ff26606`: the trial merge `c357e0d1` merged whole. The owner's uncommitted
+  `Cargo.lock` of the main checkout is kept as
+  `.worktrees/keep/Cargo.lock.main-checkout-before-port-merge`; the merged file is that
+  file with the pinned solver's package added. Binaries of the merged tree:
+  `.worktrees/keep/main-bin-0ff26606`.
+- `chainsay1` on the merged tree: `trial/chainsay1-port` `d04536fa` in
+  `.worktrees/new/reviewP` (automatic merge; changelog piece under v0.34.6, worded as
+  review BJ's section 8 asks). Its engineer runs the reduced set of N-353 there.
+- Every trial merge is made on `main` under `.worktrees/new/` from now on (N-354).
+- **Running (three, and the fourth starting):** `rectsize1` stage 2 (Codex);
+  `editwait1` round 3, `loftnames1` round 4 (Opus); `chainsay1`'s short run (Opus).
