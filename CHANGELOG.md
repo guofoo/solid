@@ -2,7 +2,27 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.34.5 (in work, untagged)
+## v0.34.5: repairs (2026-12-14)
+
+What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new
+command. Each piece below was read and run on its branch by an engineer who did not write
+it before it merged (decision N-101). The release was cut on the day of its tag to what
+was on `main` (decision N-344): three repairs written for it are not in it, because no
+review of them was clean in time, and the grade at the end of this entry names them. The
+build was used by hand before its tag (the sixteenth by-hand session, decision N-346):
+what that found is the last list of this entry, each finding tried on v0.34.4 as well,
+and one of them is new on this build (a sentence of the status bar).
+
+The checks on `7bdec225`, on 2026-12-14 from 12:30 to 19:10, at four threads beside the
+other work and not alone on the machine (decisions N-290, N-345): 2,846 tests passed and
+none failed (8 ignored; 4 h 32 min); the kernel's facade by its package (38 passed, 10
+ignored); 34 demo scripts, each judged by its exit status and its last line; the table of
+volumes (39 bodies as recorded); the solver comparison (889 passed, 4 ignored). The tag is
+on a later commit that differs from the checked one in documents only (this entry, the
+README, the roadmap, the decisions and the notes). **The release is built on Makepad
+`15cf31c3a`, the platform as it was before the owner's update of 2026-12-10: the tree
+does not build against the platform as it is today** (decision N-187). The port has been
+read clean against this tree (decision N-350) and merges after this tag.
 
 **Release Reference keeps the size you see**
 
@@ -481,6 +501,26 @@ N-346; each is the same on v0.34.4 unless it says otherwise)
   typed straight after it is refused with "Click the first point before entering a size".
 - In a window 760 points wide the right end of the toolbar (the view buttons, Union, Cut,
   Intersect, Plane) is off the window.
+
+**Architect's grade, given on 2026-12-14 at 19:12 on this release: 84 of 100** (90
+passes; decision N-046). The grades before it: 88 on v0.34.4, 84 on v0.34.3, 81 on v0.34.2,
+75 on v0.34.1, 76 on v0.34, 83 on v0.33.5, 85 on v0.33.1, 78 on v0.32, 72 on v0.30.6, 66 on
+v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 23 of 25 (the tester's mark, on `main` before the tag) | Every piece of this entry that the sixteenth by-hand session tried held on the window: Release and Replace Reference keep the size shown, Chamfer reaches the curved wall, a failed finish names the first edge picked, the bar uses its three lines, Save with a tool in hand says what it kept, Sketch on Face takes the face clicked after its press. All 34 demo scripts pass. But the readout is not shown beside a row's notice, and a Fillet too large drops its pick on the first Return. |
+| It tells the truth | 21 of 25 (the tester's mark, on `main` before the tag) | About forty volumes, each the hand figure to every digit shown, and no work lost. But a Width typed as 60 on a rectangle held at the origin gives 50 and the bar says "Updated outline" (the same on v0.34.4, found now); and three faults that write or say a wrong thing were repaired on their branches and are not in this release, because no review of them was clean in time: an edit in Edit Sketch taken before the part's edges are checked, the side of a Loft lost when a file is read, and a Fillet's pick that says "1 edge, 8 mm" where the tangent chain rounds 141 mm. |
+| A SolidWorks user needs no guide | 16 of 20 (the tester's mark, on `main` before the tag) | As at the fifteenth session. Sketch on Face no longer wants its button twice. What now trips first: Dimension places a size and asks for no value; at 760 points wide the toolbar runs off the window; a finish's run is not shown before the click. |
+| The code can be kept | 16 of 20 | One fewer than on v0.34.4. The bar's fit is one law held by a table, a failed finish's edge is named by a rule with a test for each clause, and a volume too small to say is said as that instead of as zero. But `main` was red twice, for a day, on two merges I let through on a list of filters in place of a whole run of the app's crate (decision N-342: no such merge again without that run); the gate of Edit Sketch was built at nine doors of different depths and is being moved to one (decision N-348); the bar's fit took three pieces; and the tree is still tied to a platform that has moved: the port is clean in its review (decision N-350) and merges after this tag. |
+| The record is honest | 8 of 10 | The build was used by hand before its tag, and what that found is in this entry, each finding tried on v0.34.4 as well and said as old or new. The cut of three pieces from this release is recorded with its reason (decision N-344). But this entry runs past four hundred lines; the roadmap promised those three pieces for this release until the day of the tag; and one sentence the session found on the window ("There is more: select a marked row", said of the row that is selected) is new on this build. |
+
+The grade fell by four, two of them in what a designer found: a typed size that is not
+reached and not said, which is as old as the field. It is six short. The cheapest points
+are the three pieces already repaired and in their reviews, then the typed size
+(`rectsize1`), the words where a notice is cut (`barfit4`) and a value asked for at
+Dimension (`dimvalue1`); the code's points come back with the port merged and the gate at
+one door.
 
 ## v0.34.4: repairs (2026-12-13)
 

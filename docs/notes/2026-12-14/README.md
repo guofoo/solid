@@ -478,3 +478,12 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   17:55.
 - **Running (five):** the release check; the port's whole runs (since 17:18);
   `rectsize1` stage 2 (Codex); `editwait1` round 3, `loftnames1` round 4 (Opus).
+
+## State at 19:12 by the clock: v0.34.5 tagged, graded 84 (N-353)
+
+- The release check on `7bdec225` (12:30 to 19:10, shared): 2,846 tests, the facade 38,
+  34 demos, 39 volumes, the comparison 889; none failed. Its logs are in the session's
+  `gate/v0.34.5/`; the binaries are `.worktrees/keep/main-bin-v0.34.5`.
+- The grade and what it lost: the changelog's entry. The order after the tag: N-353.
+- **Running (four):** the port's whole runs (since 17:18); `rectsize1` stage 2 (Codex);
+  `editwait1` round 3, `loftnames1` round 4 (Opus).
