@@ -146,6 +146,26 @@ two flat end faces are its section caps, as before.
   row is "copy 2" while the pattern has one direction and "the copy in row 1, column 2"
   with two; so after a count is lowered below the copy's place, and through a Mirror of the
   grid.
+- A bore of a Hole at a sketch's points is called by its point, by the name Edit Sketch gives
+  that point (N-367): two bores on a Loft's side, the second's rim selected, read "Selected
+  edge at Loft 1 Line 2 / Hole 1 at Point 4 wall", and so in a Chamfer's Properties, in the
+  words saved with the pick and in its notice when the point is deleted ("… / Hole 1 at
+  Point 1 wall is gone"). Before, the same rim was "Hole 1, copy 5 of Hole 1" (the point's
+  number plus one, a copy that was never made), and the first bore's "copy 2". A point keeps
+  its number when another is deleted or added. A Hole's bore in a pattern or a mirror says
+  both: "Hole 1 at Point 4, copy 2 of Circular Pattern 1"; on a Box drilled at the points
+  of a 202-point sketch, the three bores that cut are "Hole 1 at Point 1", "at Point 2" and
+  "at Point 201" (before: copy 2, copy 3 and copy 202). Where the program has no number
+  for a copy that the window shows, it says none. What kind of repeat a feature is is read
+  in one place, for the words, the committed body and the preview alike.
+- A sketch's free point is called by the same name in every sentence: "Deleted Point 4" and
+  "Point 4 of Sketch 1 is not over the part" now give the point's number in Edit Sketch.
+  Before, they counted the free points still there, so after one was deleted the same point
+  was "Point 3" in these sentences and "Point 4" in Edit Sketch.
+- A pick on a bore saved by the build before this one keeps "copy 5 of Hole 1" in the words
+  saved with it; the file opens with nothing said, the selection and Properties say "Hole 1
+  at Point 4", and a Save writes the stored words again as they were until the edge is
+  picked again.
 
 **Still open** (Loft and Sweep names)
 
@@ -174,7 +194,12 @@ two flat end faces are its section caps, as before.
   "from point 1 of copy 201". The copy it was left out for is the copy in row 2, column 1
   (row 3, column 1). The sentence's own copy is named by the window by its row and column,
   and a copy off the part says no number ("lands off the part and removes nothing").
-  Measured on the build's words, not repaired here (`copysay1`).
+  Measured on the build's words, not repaired here (`copysay1`). The same for a Hole's own
+  sentences about the bores of its sketch's points, which call the bore at Point 4 "point
+  5" (read from the code, not met on a window).
+- A pattern or a mirror deleted alone, when a Fillet or Chamfer had its edge on one of its
+  copies: the notice that the pick is gone says the edge without the pattern ("edge at
+  Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if it had been on the original.
 - The block cut by a conical Loft (100 × 40 × 20, the Loft from radius 6 to 4.5 across it)
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
