@@ -1,0 +1,10 @@
+K-mirror ['10,10; 50,10; 50,30; 10,30'] 18,10; 50,10; 50,30; 10,30 => [['12,10; 48,10; 48,30; 12,30'], ['12,10; 48,10; 48,30; 12,30'], ['12,10; 48,10; 48,30; 12,30']] Updated outline
+PU-converted ['0', '0'] 8 => [['0', '0'], ['0', '0'], ['0', '0']] Point 1 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 2 can still move
+PU-on ['0', '15'] 8 => [['0', '15'], ['0', '15'], ['0', '15']] Point 1 at (0, 15), as far as the constraints allow. Sketch 2 has 3 degrees of freedom left. Point 1 can still move
+PV-converted ['0', '0'] 8 => [['0', '0'], ['0', '0'], ['0', '0']] Point 1 is fully constrained. Sketch 2 has 2 degrees of freedom left. Point 2 can still move
+PV-on ['20', '0'] 8 => [['20', '0'], ['20', '0'], ['20', '0']] Point 1 at (20, 0), as far as the constraints allow. Sketch 2 has 3 degrees of freedom left. Point 1 can still move
+CU-converted ['0', '0', '20'] 10 => [['0', '0', '20'], ['0', '0', '20'], ['0', '0', '20']] The constraints kept the outline at its current values
+CU-on ['0', '15', '20'] 10 => [['0', '15', '20'], ['0', '15', '20'], ['0', '15', '20']] Updated outline
+CV-converted ['0', '0', '20'] 10 => [['0', '0', '20'], ['0', '0', '20'], ['0', '0', '20']] The constraints kept the outline at its current values
+D-converted ['0', '0', '20'] 30 => [['0', '0', '30'], ['0', '0', '30'], ['0', '0', '30']] Updated outline
+D-on ['0', '15', '20'] 30 => [['0', '15', '30'], ['0', '15', '30'], ['0', '15', '30']] Updated outline

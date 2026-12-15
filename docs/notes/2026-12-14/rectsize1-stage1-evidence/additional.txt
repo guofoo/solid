@@ -1,0 +1,9 @@
+dimaxis-RU-center picks 2 sketch items selected
+dimaxis-RU-center 10 The driving dimension is redundant. Conflicts with Coincident: Point 5, Origin. Sketch 1 has 2 degrees of freedom left. Point 1 can still move  
+dimaxis-RV-center picks 2 sketch items selected
+dimaxis-RV-center 10 The driving dimension is redundant. Conflicts with Coincident: Point 5, Origin. Sketch 1 has 2 degrees of freedom left. Point 1 can still move  
+dim-K-along picks Picked Extrude 1 edge (Line 4 / top). Convert it, or Shift-click a sketch item for Dimension
+dim-K-along 28 Added Distance Point 1 to Line 6 = 20 mm  
+dim-D-radius 30 The driving dimension is redundant. Conflicts with Radius 1 = 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move  
+dim-RU-looseOrigin 60 Length 1 = 60 mm. Sketch 1 has 5 degrees of freedom left. Point 2 can still move [[0.0, 0.0], [60.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]] 0.0
+dim-RV-looseOrigin 40 Length 1 = 40 mm. Sketch 1 has 5 degrees of freedom left. Point 2 can still move [[0.0, 0.0], [40.0, -10.0], [40.0, 30.0], [0.0, 20.0], [0.0, 0.0]] 0.0
