@@ -1,0 +1,18 @@
+first / second	base	zero	+	-	moved	face+	direct+	mid+	in+	out+	face-	direct-	mid-	in-	out-	turn	shift
+base	coplanar	coplanar	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+zero	coplanar	coplanar	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
++	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+-	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+moved	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+face+	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+direct+	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+mid+	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+in+	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+out+	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip	flip	flip	flip	turn	origin
+face-	flip	flip	flip	flip	flip	flip	flip	flip	flip	flip	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip
+direct-	flip	flip	flip	flip	flip	flip	flip	flip	flip	flip	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip
+mid-	flip	flip	flip	flip	flip	flip	flip	flip	flip	flip	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip
+in-	flip	flip	flip	flip	flip	flip	flip	flip	flip	flip	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip
+out-	flip	flip	flip	flip	flip	flip	flip	flip	flip	flip	10 exact	10 exact	10 exact	10 exact	10 exact	flip	flip
+turn	turn	turn	turn	turn	turn	turn	turn	turn	turn	turn	flip	flip	flip	flip	flip	10 exact	turn
+shift	origin	origin	origin	origin	origin	origin	origin	origin	origin	origin	flip	flip	flip	flip	flip	turn	origin
