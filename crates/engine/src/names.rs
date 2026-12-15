@@ -189,6 +189,9 @@ pub struct NodeTag {
     /// The row lays its copies out in rows and columns: "the copy in row 2, column 2 of
     /// Linear Pattern 1" (N-349).
     pub grid: bool,
+    /// The row is a Linear Pattern: a copy past its first row is said by its row and column
+    /// whatever the pattern is now (N-359).
+    pub linear: bool,
 }
 
 impl NodeTag {
@@ -271,6 +274,7 @@ impl NodeTag {
             repeat_tool: false,
             one_copy: false,
             grid: false,
+            linear: false,
         }
     }
 }

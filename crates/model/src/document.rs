@@ -787,6 +787,7 @@ impl Document {
             label: i.name.clone(),
             one_copy: matches!(i.kind, Kind::Mirror { .. }),
             grid: matches!(i.kind, Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. }),
+            linear: i.kind.linear_pattern(),
         })
     }
 
@@ -875,6 +876,7 @@ impl Document {
                 tag.set_display_up(frames[&item.id]);
                 tag.one_copy = matches!(item.kind, Kind::Mirror { .. });
                 tag.grid = matches!(item.kind, Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. });
+                tag.linear = item.kind.linear_pattern();
                 tag
             };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));

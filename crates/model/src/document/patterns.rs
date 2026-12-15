@@ -231,6 +231,12 @@ pub(super) fn mirror_bounds(source: [P3; 2], plane: Plane3, offset: f64, keep: b
 }
 
 impl Kind {
+    /// A Linear Pattern, of one direction or two: its copies' slots are places in a grid
+    /// (N-359).
+    pub fn linear_pattern(&self) -> bool {
+        matches!(self, Self::Pattern { pattern, .. } if pattern.name() == "Linear Pattern")
+    }
+
     pub fn repeatable(&self) -> bool {
         self.whole_body() == Some(false) || matches!(self, Self::Hole { .. } | Self::Rib { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
     }

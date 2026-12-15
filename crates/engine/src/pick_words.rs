@@ -4,19 +4,25 @@ use crate::{PartDetails, PickName, SurfaceName};
 /// A repeat as its copies are named (N-294): a Mirror makes one copy, and it is "the copy of
 /// Mirror 1", with no number; a pattern numbers its copies, the original counting as copy 1:
 /// "copy 3 of Linear Pattern 1"; a pattern in two directions says where the copy stands, in
-/// the words of its own panel: "the copy in row 2, column 2 of Linear Pattern 1" (N-349).
+/// the words of its own panel: "the copy in row 2, column 2 of Linear Pattern 1" (N-349). The
+/// words come from the copy's own slot, never from what the pattern is now: a Linear Pattern's
+/// copy past its first row is in a row and a column whether the pattern has its second
+/// direction now or not (N-359).
 #[derive(Clone, Debug, PartialEq)]
 pub struct RepeatName {
     pub label: String,
     /// The repeat makes one copy (a Mirror).
     pub one_copy: bool,
-    /// The repeat lays its copies out in rows and columns (a Linear Pattern in two
+    /// The repeat lays its copies out in rows and columns now (a Linear Pattern in two
     /// directions): a copy's slot is its place in the grid ([`crate::grid_place`]).
     pub grid: bool,
+    /// The repeat is a Linear Pattern: a slot past its first row is a place in a grid, said
+    /// as one also when the pattern has only one direction now (the copy is then gone).
+    pub linear: bool,
 }
 
 impl From<String> for RepeatName {
-    fn from(label: String) -> Self { Self { label, one_copy: false, grid: false } }
+    fn from(label: String) -> Self { Self { label, one_copy: false, grid: false, linear: false } }
 }
 
 impl From<&str> for RepeatName {
@@ -123,11 +129,11 @@ pub(crate) fn copy_label<S: Into<RepeatName>>(
     let mut text = owner.to_owned();
     for (repeat, copy) in copies {
         if let Some(repeat) = name(repeat) {
-            let RepeatName { label, one_copy, grid } = repeat.into();
+            let RepeatName { label, one_copy, grid, linear } = repeat.into();
+            // `copy` counts the original as copy 1: its slot is one less.
+            let (row, column) = crate::grid_place(copy.saturating_sub(1));
             if one_copy { text.push_str(&format!(", the copy of {label}")); }
-            else if grid {
-                // `copy` counts the original as copy 1: its slot is one less.
-                let (row, column) = crate::grid_place(copy.saturating_sub(1));
+            else if grid || (linear && row > 0) {
                 text.push_str(&format!(", the copy in row {}, column {} of {label}", row + 1, column + 1));
             }
             else { text.push_str(&format!(", copy {copy} of {label}")); }
