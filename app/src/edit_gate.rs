@@ -28,9 +28,11 @@
 //! N-348: the gate is asked where an input enters the window's handling, before anything is
 //! changed, and the input is taken whole or refused whole: the view's click, pick and drag as
 //! `viewport_actions` receives them (`refuse_view_input`, which also has the view forget the
-//! press, so that the next click is a single one), a key in `sketch_key`, a field's exit and every
-//! input that would take a field's text first at the entry of the action batch
-//! (`refuse_field_entry`), the size's Return and a button's command (`dispatch_command`). A pick
+//! press, so that the next click is a single one), a key at the top of `sketch_key`
+//! (`key_input`), a field's exit and every input that would take a field's text first at the
+//! entry of the action batch (`refuse_field_entry`), the bar's Return and Apply at the top of
+//! `size_action` (`size_return_input`), a copy's Apply in `sketch_pattern_actions`, and a
+//! button's command (`dispatch_command`). A pick
 //! while a command gathers picks is that command's input (`Input::Pick`). The inner doors stay,
 //! but none of them is the first place the gate is asked.
 use super::*;
@@ -46,10 +48,10 @@ pub(crate) const UPDATING: &str = "updating...";
 
 /// Every input by which the editor can change its sketch, as it enters the window's handling.
 /// The entries: a button's or a key's command (`dispatch_command`), the view's sketch click, pick
-/// and drag (`viewport_actions`, `sketch_pick`, `pick_label`), the typed size (`size_returned`),
-/// the drawing's keys (`sketch_key`, before the tool has the key) and the fields
+/// and drag (`viewport_actions`, `sketch_pick`, `pick_label`), the bar's Return and Apply
+/// (`size_action`, `sketch_pattern_actions`), the keys (the top of `sketch_key`) and the fields
 /// (`refuse_field_entry` at the action batch's entry, `commit_fields`). The inner doors
-/// (`begin_sketch_picks`, `apply_sketch_picks`, `apply_drawing_effect`,
+/// (`size_returned`, `begin_sketch_picks`, `apply_sketch_picks`, `apply_drawing_effect`,
 /// `FieldExit::finish_displayed`, `start_dimension_edit`) ask again.
 #[derive(Clone, Copy)]
 pub(crate) enum Input {
@@ -217,6 +219,34 @@ impl App {
         if !self.refuse_unchecked_edit(cx, input) { return false; }
         self.ui.solid_viewport(cx, ids!(viewport)).forget_tap();
         true
+    }
+
+    /// What a key given to `sketch_key` would be, asked as it enters, before any of its steps
+    /// (N-348): Return takes a pick command's picks, applies a Row or Ring copy or takes the size
+    /// typed; the keys of `KEYS` are the drawing's. None for a key that is none of these (A, a
+    /// key during a drag or with Dimension in hand, Escape taking back a typed size).
+    pub(crate) fn key_input(&self, cx: &Cx, key: KeyCode) -> Option<Input> {
+        let e = self.s.editor.as_ref()?;
+        if self.s.feature_pick.is_some() { return None; }
+        let enter = matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter);
+        if enter && e.gathering_picks() { return Some(Input::Picks); }
+        if let (true, Some(tool @ (sketch_copies::CopyTool::Row | sketch_copies::CopyTool::Ring))) = (enter, e.pending_copy) {
+            return Some(Input::Command(SketchCommand::ApplyPattern(tool)));
+        }
+        if key == KeyCode::KeyA || e.drag.is_some() || e.drawing.tool == SketchTool::Dimension { return None; }
+        let typed = e.drawing.reads_field() && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty();
+        if enter && typed && e.pending_copy.is_none() { return Some(Input::TypedSize); }
+        if key == KeyCode::Escape && typed { return None; }
+        KEYS.contains(&key).then_some(Input::Key(key))
+    }
+
+    /// What the sketch bar's Return would be, asked as it enters (`size_action`, N-348): a pick
+    /// command's picks, a copy's form, or the size typed.
+    pub(crate) fn size_return_input(&self) -> Option<Input> {
+        let e = self.s.editor.as_ref()?;
+        Some(if e.gathering_picks() { Input::Picks }
+            else if let Some(tool) = e.pending_copy { Input::Command(SketchCommand::Copy(tool)) }
+            else { Input::TypedSize })
     }
 
     /// A Properties field of the editor's sketch whose typed text is in hand (not what it shows

@@ -753,6 +753,10 @@ impl App {
     }
 
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
+        // N-348: the key is asked as it enters, before any of its steps (the doors below stay).
+        if let Some(input) = self.key_input(cx, key) {
+            if self.refuse_unchecked_edit(cx, input) { return true; }
+        }
         if self.hold_input(deferred_input::After::SketchKey(key, alt)) { return true; }
         if self.s.feature_pick.is_some() && self.feature_pick_key(cx, key) { return true; }
         if key == KeyCode::Escape && (self.cancel_sketch_picks(cx) || self.cancel_sketch_pattern(cx)) { return true; }
@@ -854,6 +858,14 @@ impl App {
 
     pub(super) fn size_action(&mut self, cx: &mut Cx, actions: &Actions) {
         if self.feature_pick_actions(cx, actions) { return; }
+        // N-348: Apply of a pick command and the bar's Return are asked as they enter.
+        if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions)
+            && self.refuse_unchecked_edit(cx, edit_gate::Input::Picks) { return; }
+        if self.ui.text_input(cx, ids!(sketch_size)).returned(actions).is_some() {
+            if let Some(input) = self.size_return_input() {
+                if self.refuse_unchecked_edit(cx, input) { return; }
+            }
+        }
         if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions) && self.apply_sketch_picks(cx) { return; }
         if self.ui.button(cx, ids!(sketch_pick_cancel)).clicked(actions) && self.cancel_sketch_picks(cx) { return; }
         if self.sketch_pattern_actions(cx, actions) { return; }
