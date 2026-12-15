@@ -500,6 +500,9 @@ pub(crate) fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: 
 /// of every part, then its own row's full count where the tree shows one (N-165), then what a
 /// worker reported meanwhile. Each piece is a value, joined once when the status is written.
 pub(crate) struct EditStatus {
+    /// A refused tree click is not a selection. Keep its target only
+    /// as long as this receipt stands, for a following support press.
+    pub(crate) refused_hidden_row: Option<ItemId>,
     /// The document's revision when the receipt was written.
     pub(crate) revision: u64,
     pub(crate) answer: String,
@@ -529,7 +532,7 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
+        Self { revision, answer, refused_hidden_row: None, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }

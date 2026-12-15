@@ -134,8 +134,10 @@ impl App {
     }
 
     pub(crate) fn pick_item(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool, heading: bool) {
-        if id.is_some_and(|id| !combine::root_of(&self.s.doc, id).is_some_and(|root| root.visible || !root.is_body())) {
-            self.status(cx, "Hidden objects cannot be selected");
+        if id.is_some_and(|id| combine::root_of(&self.s.doc, id).is_none()) { return; }
+        if let Some((_, heading)) = id.and_then(|id| self.s.hidden_part(id)) {
+            self.status(cx, &format!("Show {heading} to select its rows"));
+            if let Some(edit) = &mut self.edit_status { edit.refused_hidden_row = id; }
             return;
         }
         let finished = if let Some(editor) = self.s.editor.as_ref().filter(|_| self.s.feature_pick.is_none()) {
@@ -184,3 +186,12 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+impl State {
+    /// The same visibility rule for a click and a direction to click.
+    pub(crate) fn hidden_part(&self, id: ItemId) -> Option<(ItemId, String)> {
+        let root = combine::root_of(&self.doc, id)?;
+        (root.is_body() && !root.visible)
+            .then(|| (root.id, self.doc.part_name(root.id).unwrap_or_else(|| root.name.clone())))
+    }
+}

@@ -44,13 +44,50 @@ pub(crate) struct StatusPieces {
     /// A marked feature whose own Properties are on view, never a part
     /// heading or the operands of an active tool.
     pub(crate) shown: Option<ItemId>,
+    // Only omitted owners matter. Capture their destinations with the
+    // pieces so a width or hint change can fit a different suffix.
+    hidden: std::collections::HashMap<ItemId, HiddenRow>,
     pub(crate) picking: bool,
     pub(crate) prompt: Option<&'static str>,
     pub(crate) after: Vec<String>,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+struct HiddenRow {
+    part: ItemId,
+    heading: String,
+    row: String,
+}
+
 impl StatusPieces {
-    fn closing(&self, kept: usize) -> &'static str {
+    fn closing(&self, kept: usize) -> String {
+        if self.hidden.is_empty() { return self.visible_closing(kept).into(); }
+        let mut owners = Vec::new();
+        let mut parts = Vec::new();
+        let mut here = false;
+        for &id in self.rows[kept..].iter().flat_map(|piece| &piece.owners) {
+            if Some(id) == self.shown { here = true; continue; }
+            if !owners.contains(&id) { owners.push(id); }
+            if let Some(row) = self.hidden.get(&id) {
+                if !parts.iter().any(|p: &&HiddenRow| p.part == row.part) { parts.push(row); }
+            }
+        }
+        let Some(last) = parts.pop() else { return self.visible_closing(kept).into() };
+        let mut show = last.heading.clone();
+        if !parts.is_empty() {
+            let others = parts.iter().map(|p| p.heading.as_str()).collect::<Vec<_>>().join(", ");
+            show = format!("{others} and {show}");
+        }
+        let start = if self.picking { "There is more: leave the tool, " }
+            else if here { "Read the notice in Properties, then " }
+            else { "There is more: " };
+        let what = if owners.len() == 1 { &last.row }
+            else if !parts.is_empty() && owners.iter().all(|id| self.hidden.contains_key(id)) { "their marked rows" }
+            else { "the marked rows" };
+        format!("{start}show {show}, then select {what} in the tree")
+    }
+
+    fn visible_closing(&self, kept: usize) -> &'static str {
         // A feature picker consumes a tree click as an operand (N-355).
         if self.picking { return "There is more: leave the tool, then select a marked row in the tree to read it"; }
         let Some(shown) = self.shown else { return STATUS_MORE };
@@ -69,7 +106,7 @@ impl StatusPieces {
         let more = (rows < self.rows.len()).then(|| self.closing(rows));
         let mut kept = self.rows[..rows].iter().map(|p| p.words.as_str());
         let pieces: Vec<&str> = std::iter::once(self.receipt.as_str()).chain(kept.next()).chain(self.prompt).chain(kept)
-            .chain(self.after.iter().map(String::as_str)).chain(more).collect();
+            .chain(self.after.iter().map(String::as_str)).chain(more.as_deref()).collect();
         join_status(&pieces)
     }
 }
@@ -261,7 +298,7 @@ impl App {
         crate::tests::status::composed(&edit.health, edit.earlier.iter().map(String::as_str).chain([edit.last_answer().as_str()]).chain(edit.row.iter().map(|r| r.piece.words.as_str())).chain(edit.row.as_ref().and_then(|r| r.prompt)).chain(edit.notices.iter().map(String::as_str))
             .chain(edit.events.iter().map(String::as_str)));
         let prompt = edit.row.as_ref().and_then(|r| r.prompt);
-        let rows = edit.row.iter().map(|row| row.piece.clone()).chain(edit.health.iter().cloned())
+        let rows: Vec<_> = edit.row.iter().map(|row| row.piece.clone()).chain(edit.health.iter().cloned())
             .chain(edit.notices.iter().map(|words| crate::health::RowPiece {
                 words: words.clone(), owners: edit.holds.own.into_iter().collect(),
             })).collect();
@@ -270,7 +307,11 @@ impl App {
             self.s.pending_feature_name().is_none() && self.s.inputs().parts().is_empty() &&
             !(self.s.visit.is_some() && !self.s.inputs().rows().is_empty()) &&
             (self.s.failures.contains_key(&id) || self.s.row_notice(id).is_some())).then_some(id));
-        let pieces = StatusPieces { receipt: edit.receipt(), rows, shown, picking, prompt, after: edit.events.clone() };
+        let hidden = rows.iter().flat_map(|piece| &piece.owners).filter_map(|&id| {
+            let (part, heading) = self.s.hidden_part(id)?;
+            Some((id, HiddenRow { part, heading, row: self.s.doc.item(id)?.name.clone() }))
+        }).collect();
+        let pieces = StatusPieces { receipt: edit.receipt(), rows, hidden, shown, picking, prompt, after: edit.events.clone() };
         #[cfg(test)]
         assert_eq!(pieces.joined(pieces.rows.len()), message, "the bar's pieces are not the status");
         self.show_status_keeping(cx, &message, Some(pieces));
