@@ -108,6 +108,15 @@ fn check_closing(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, size: (
         _ => None,
     };
     let p = app.status_said.1.as_ref().unwrap();
+    if matches!(panel, Panel::Operand) {
+        let id = marked[0];
+        let detail = app.s.change_notice(id).or_else(|| app.s.failure_text(id)).unwrap();
+        if !p.rows.first().is_some_and(|r| r.owners == [id] && r.words == detail) {
+            failures.push(format!("{what} {w}: expected a separate notice {detail:?} before the tool prompt, got {actual:?}"));
+            key(app, cx, KeyCode::Escape);
+            return 0;
+        }
+    }
     let owners: Vec<_> = p.rows.iter().map(|r| {
         let id = marked.iter().copied().find(|&id| {
             let name = &app.s.doc.item(id).unwrap().name;
@@ -132,7 +141,6 @@ fn check_closing(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, size: (
         let mut parts = vec![p.receipt.as_str()];
         parts.extend(p.rows[..k].iter().map(|r| r.words.as_str()));
         if matches!(panel, Panel::Operand) {
-            assert_eq!(p.rows[0].owners, [marked[0]]);
             parts.insert(1 + usize::from(k > 0), "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.");
         }
         parts.extend(p.after.iter().map(String::as_str));
