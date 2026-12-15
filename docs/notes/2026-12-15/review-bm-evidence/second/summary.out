@@ -1,0 +1,44 @@
+part expected 200 miss 0 last none, incl 199
+  press 52 of 52 late 0 []
+partSec expected 207 miss 0 last (206, "{'section_on_face': [8, 803, 52.018005, 17]}")
+  press 57 of 57 late 0 []
+plane expected 205 miss 0 last (204, "{'cancel_plane': [8, 815, 90.21333, 5]}")
+  press 56 of 56 late 0 []
+planeSec expected 226 miss 0 last (225, "{'cancel_plane': [0, 0, 0, 0]}")
+  press 61 of 61 late 0 []
+mirror expected 205 miss 0 last (204, "{'mirror_right': [8, 815, 80.42666, 5], 'cancel_mirror': [92.42666, 815, 92.75999, 5]}")
+  press 57 of 57 late 0 []
+mirrorSec expected 226 miss 0 last (225, "{'mirror_right': [0, 0, 0, 0], 'cancel_mirror': [0, 0, 0, 0]}")
+  press 62 of 62 late 0 []
+delete expected 215 miss 0 last (214, "{'delete_confirm': [86.41334, 809.1, 62.653328, 10.900024], 'delete_cancel': [153.06668,")
+  press 54 of 54 late 0 []
+deleteSec expected 244 miss 0 last (243, "{'delete_confirm': [115.41334, 798.7, 62.653328, 21.299988], 'delete_cancel': [182.06668")
+  press 59 of 59 late 0 []
+sketch expected 205 miss 0 last (204, "{'sketch_revolve_cut': [8, 789, 73.602005, 31]}")
+  press 61 of 61 late 0 []
+sketchSec expected 228 miss 0 last (227, "{'section_on_face': [105.84, 789, 52.018005, 31]}")
+  press 66 of 66 late 0 []
+faceSketch expected 228 miss 0 last (227, "{'sketch_revolve_cut': [8, 795, 73.602005, 25]}")
+  press 64 of 64 late 0 []
+faceSketchSec expected 291 miss 0 last (290, "{'section_on_face': [64.45333, 789, 52.018005, 31]}")
+  press 69 of 69 late 0 []
+fixed expected 228 miss 0 last (227, "{'sketch_revolve_cut': [8, 795, 73.602005, 25]}")
+  press 64 of 64 late 0 []
+  differences to faceSketch 0
+fixedSec expected 291 miss 0 last (290, "{'section_on_face': [64.45333, 789, 52.018005, 31]}")
+  press 69 of 69 late 0 []
+  differences to faceSketch 0
+guide expected 228 miss 0 last (227, "{'sketch_revolve_cut': [8, 795, 73.602005, 25]}")
+  press 64 of 64 late 0 []
+  differences to faceSketch 0
+guideSec expected 291 miss 0 last (290, "{'section_on_face': [64.45333, 789, 52.018005, 31]}")
+  press 69 of 69 late 0 []
+  differences to faceSketch 0
+large expected 228 miss 0 last (227, "{'sketch_revolve_cut': [8, 795, 73.602005, 25]}")
+  press 64 of 64 late 0 []
+  differences to faceSketch 0
+largeSec expected 291 miss 0 last (290, "{'section_on_face': [64.45333, 789, 52.018005, 31]}")
+  press 69 of 69 late 0 []
+  differences to faceSketch 0
+target 1207 safe 1117 measured 1199 focus Counter({'focus': 1076, 'save_doc': 18, 'sketch_marks': 10, 'section_flip': 9, 'section_plane': 4})
+[('part', ('combine_union', [8, 489, 39.528667, 34])), ('partSec', ('section_on_face', [64.45333, 585, 52.018005, 34])), ('plane', ('plane_right', [8, 563, 80.42666, 22])), ('planeSec', ('plane_right', [8, 659, 80.42666, 22])), ('mirror', ('mirror_top', [8, 563, 70.95999, 22])), ('mirrorSec', ('mirror_top', [8, 659, 70.95999, 22])), ('delete', ('delete_confirm', [172.41333, 581.5, 62.65333, 22])), ('deleteSec', ('delete_confirm', [172.41333, 677.5, 62.65333, 22])), ('sketch', ('sketch_row', [8, 557, 73.07, 34])), ('sketchSec', ('section_on_face', [64.45333, 653, 52.018005, 34])), ('faceSketch', ('sketch_revolve_cut', [8, 659, 73.602005, 34])), ('faceSketchSec', ('section_on_face', [64.45333, 755, 52.018005, 34])), ('fixed', ('sketch_revolve_cut', [8, 659, 73.602005, 34])), ('fixedSec', ('section_on_face', [64.45333, 755, 52.018005, 34])), ('guide', ('sketch_revolve_cut', [8, 659, 73.602005, 34])), ('guideSec', ('section_on_face', [64.45333, 755, 52.018005, 34])), ('large', ('sketch_revolve_cut', [8, 659, 73.602005, 34])), ('largeSec', ('section_on_face', [64.45333, 755, 52.018005, 34]))]

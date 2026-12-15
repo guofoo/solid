@@ -135,14 +135,14 @@ fn the_named_rim_of_a_mirrored_hole_keeps_its_own_location() {
     let face = body.face_names.iter().enumerate().find_map(|(index, name)| {
         let face = &body.face_info[index];
         (face.normal == Some([0., 1., 0.])
-            && name.as_ref()?.faces.iter().any(|f| f.copies().contains(&(mirror, 2))))
+            && name.as_ref()?.faces.iter().any(|f| f.slots().contains(&(mirror, 1))))
             .then_some(face)
     }).expect("named top of the reflected copy");
     let sketch = attach(&mut doc, mirror, &body, FacePick { point: face.middle, normal: face.normal.unwrap() });
     let mesh = query(&doc, sketch, &mut engine);
     let rim = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
         Some(ProjectedCurve::Circle { radius, .. }) if (radius - 5.).abs() < 1e-6
-    ) && e.name.faces.iter().any(|f| f.copies().contains(&(mirror, 2)))).unwrap();
+    ) && e.name.faces.iter().any(|f| f.slots().contains(&(mirror, 1)))).unwrap();
     let centre = rim.curve.unwrap().center().unwrap();
     let p = doc.sketch_add_point(sketch, [centre[0], centre[1] + 8.], &[]).unwrap();
     let gap = dimension(&mut doc, sketch, RoundDistanceFrom::Point(p), rim);

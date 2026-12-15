@@ -190,7 +190,7 @@ fn the_mirrored_copy_keeps_its_reference_and_rollback_can_hide_it() {
     let mut engine = MeshEngine::new();
     let edges = projected(&doc, s, &mut engine);
     let left = line(&edges, 0, 10., |e| e.source == Some(mirror) && e.unique && e.name.faces.len() == 2);
-    assert!(left.name.faces.iter().any(|face| !face.copies().is_empty()));
+    assert!(left.name.faces.iter().any(|face| !face.slots().is_empty()));
     dimension_to(&mut doc, s, p, &left, 2.);
     doc.set_shape(stock, Shape::Box { width: 24., height: 10., depth: 10. });
     assert!(close(at(&projected(&doc, s, &mut engine), p)[0], 6.));

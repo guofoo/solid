@@ -1,0 +1,203 @@
+source	line	site
+app/src/actions.rs	385	if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
+app/src/actions.rs	508	if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
+app/src/actions.rs	509	inputs.push(TreeInput::Visibility(id, visible));
+app/src/actions.rs	517	TreeInput::Context(id, ..) | TreeInput::Pick(id, ..) | TreeInput::Name(id, ..) | TreeInput::Visibility(id, ..) => id,
+app/src/actions.rs	533	TreeInput::Visibility(id, show) => { self.command(cx, Command::Visibility(id, show)); }
+app/src/actions/tests.rs	171	app.take_built(&mut cx);
+app/src/close_prompt.rs	43	self.ui.view(cx, ids!(close_prompt)).set_visible(cx, true);
+app/src/close_prompt.rs	50	self.ui.view(cx, ids!(close_prompt)).set_visible(cx, false);
+app/src/combine.rs	1122	s.doc.set_visible(cut, false);
+app/src/combine.rs	1190	s.doc.set_visible(b, false);
+app/src/combine.rs	1193	s.set_visible(abc, false);
+app/src/combine.rs	1342	s.doc.set_visible(hidden, false);
+app/src/combine.rs	1503	app.take_built(&mut cx);
+app/src/combine.rs	1582	app.take_built(&mut cx);
+app/src/combine.rs	1712	app.take_built(cx);
+app/src/commands.rs	212	self.ui.widget(cx, ids!(driving_row)).set_visible(cx, false);
+app/src/commands.rs	346	Command::SelectAll | Command::Visibility(..) | Command::Colour(..) | Command::PickHeading(..) | Command::Pick(..)
+app/src/commands.rs	508	Command::Visibility(id, visible) => {
+app/src/commands/repair.rs	269	"else if s.doc.sketch_attachment(id).is_some() { ""sketch on a face"" } else { ""sketch on a base plane"" }"
+app/src/commands/tests.rs	135	app.take_built(&mut cx);
+app/src/commands/tests.rs	234	app.take_built(&mut cx);
+app/src/deferred_input.rs	220	| Command::Visibility(id, _) | Command::Colour(id, _) => self.s.doc.item(id).is_none(),
+app/src/deferred_input.rs	729	self.take_built(cx);
+app/src/delete_question/tests.rs	168	app.take_built(cx);
+app/src/dimension_edit.rs	910	.sketch_attachment(sketch)
+app/src/disk/recovery.rs	133	self.ui.view(cx, ids!(save_conflict)).set_visible(cx, false);
+app/src/disk/recovery.rs	134	self.ui.view(cx, ids!(copy_destination)).set_visible(cx, false);
+app/src/disk/recovery.rs	149	self.ui.view(cx, ids!(copy_destination)).set_visible(cx, true);
+app/src/export.rs	362	state.install_history(crate::history::EvaluatedPart {
+app/src/export.rs	620	s.set_visible(root, false);
+app/src/export.rs	658	s.doc.set_visible(hidden, false);
+app/src/export.rs	761	s.install_history(history::EvaluatedPart {
+app/src/export/step.rs	398	doc.set_visible(pin, false);
+app/src/export/step.rs	401	doc.set_visible(pin, true);
+app/src/export/step.rs	402	doc.set_visible(hole, false);
+app/src/export/step.rs	406	doc.set_visible(hole, true);
+app/src/export/step.rs	443	state.install_history(crate::history::EvaluatedPart {
+app/src/export/step.rs	507	state.install_history(crate::history::EvaluatedPart {
+app/src/field_choices.rs	499	app.take_built(&mut cx);
+app/src/fields/tests/panels.rs	119	app.take_built(&mut cx);
+app/src/file_commands.rs	215	self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
+app/src/file_commands.rs	216	self.ui.label(cx, ids!(status)).set_visible(cx, true);
+app/src/file_commands.rs	217	self.ui.label(cx, ids!(hint)).set_visible(cx, true);
+app/src/file_commands.rs	338	self.ui.view(cx, ids!(save_conflict)).set_visible(cx, true);
+app/src/file_commands.rs	339	self.ui.view(cx, ids!(copy_destination)).set_visible(cx, false);
+app/src/file_commands.rs	373	self.ui.label(cx, ids!(status)).set_visible(cx, false);
+app/src/file_commands.rs	374	self.ui.label(cx, ids!(hint)).set_visible(cx, false);
+app/src/file_commands.rs	375	self.ui.view(cx, ids!(open_conflict)).set_visible(cx, true);
+app/src/file_commands/tests.rs	550	app.take_built(&mut cx);
+app/src/finish/edge_hole/tests.rs	69	app.take_built(&mut cx);
+app/src/finish/edge_hole/tests.rs	76	app.take_built(&mut cx);
+app/src/finish/edge_hole/tests.rs	89	app.take_built(&mut cx);
+app/src/finish/face_sketch.rs	468	assert_eq!(app.s.doc.sketch_attachment(sk).map(|a| a.target), Some(stock));
+app/src/finish/tests.rs	553	app.take_built(&mut cx);
+app/src/finish/tests.rs	708	app.take_built(&mut cx);
+app/src/finish/tests.rs	738	app.take_built(&mut cx);
+app/src/finish/tests.rs	789	app.take_built(&mut cx);
+app/src/finish/tests.rs	879	app.take_built(&mut cx);
+app/src/finish/tests.rs	1063	app.take_built(&mut cx);
+app/src/finish/tests.rs	1078	app.take_built(&mut cx);
+app/src/finish/tests.rs	1147	app.take_built(&mut cx);
+app/src/finish/tests.rs	1175	app.take_built(&mut cx);
+app/src/finish/tests.rs	1202	app.take_built(&mut cx);
+app/src/finish/tests.rs	1245	app.take_built(&mut cx);
+app/src/finish/tests.rs	1274	app.take_built(&mut cx);
+app/src/finish/tests.rs	1291	app.take_built(&mut cx);
+app/src/finish/tests.rs	1300	app.take_built(&mut cx);
+app/src/finish/tests.rs	1317	app.take_built(&mut cx);
+app/src/finish/tests.rs	1329	app.take_built(&mut cx);
+app/src/finish/tests.rs	1333	app.take_built(&mut cx);
+app/src/finish/tests.rs	1344	app.take_built(&mut cx);
+app/src/finish/tests.rs	1468	app.take_built(&mut cx);
+app/src/finish/tests.rs	1619	app.take_built(&mut cx);
+app/src/finish/tests.rs	1627	app.take_built(&mut cx);
+app/src/finish/tests.rs	1665	assert_eq!(s.doc.sketch_attachment(sk).map(|a|a.target),Some(b));
+app/src/finish/tests.rs	1721	app.take_built(&mut cx);
+app/src/finish/tests.rs	2157	app.take_built(&mut cx);
+app/src/history/failed_marks.rs	38	app.take_built(cx);
+app/src/history/lost_picks_tests.rs	23	app.take_built(cx);
+app/src/history/lost_picks_tests.rs	43	"if app.s.doc.sketch_attachment(id).is_some() || item.is_fixed_face_sketch() { ""sketch on a face"" } else { return None }"
+app/src/history/tests.rs	238	s.doc.set_visible(h, false);
+app/src/history/tests.rs	268	app.take_built(&mut cx);
+app/src/history/tests.rs	318	app.take_built(&mut cx);
+app/src/history/tests.rs	325	app.take_built(&mut cx);
+app/src/history/tests.rs	396	assert_eq!(s.doc.sketch_attachment(profile).unwrap().target, plate);
+app/src/history/tests.rs	467	s.install_history(history::EvaluatedPart {
+app/src/history/tests.rs	545	app.take_built(&mut cx);
+app/src/history/tests.rs	619	s.install_history(history::EvaluatedPart {
+app/src/history/tests.rs	698	s.install_history(answer);
+app/src/inspect_view.rs	427	state.doc.set_visible(hidden, false);
+app/src/measurement/tests.rs	337	app.take_built(&mut cx);
+app/src/measurement/tests.rs	359	app.take_built(&mut cx);
+app/src/measurement/tests.rs	377	app.take_built(&mut cx);
+app/src/measurement/tests.rs	704	app.take_built(&mut cx);
+app/src/object_list.rs	132	item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
+app/src/object_list.rs	133	item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
+app/src/part_sketch/follows_tests.rs	14	app.take_built(cx);
+app/src/parts.rs	361	app.take_built(&mut cx);
+app/src/parts.rs	434	s.set_visible(a, false);
+app/src/parts.rs	562	app.take_built(&mut cx);
+app/src/parts.rs	569	app.take_built(&mut cx);
+app/src/parts.rs	575	app.take_built(&mut cx);
+app/src/patterns/tests.rs	615	app.take_built(&mut cx);
+app/src/patterns/tests.rs	1214	s.install_history(crate::history::EvaluatedPart {
+app/src/patterns/tests.rs	1296	s.install_history(crate::history::EvaluatedPart {
+app/src/patterns/tests.rs	1411	app.take_built(&mut cx);
+app/src/patterns/tests.rs	1605	app.take_built(&mut cx);
+app/src/patterns/tests/circular_axis.rs	118	app.take_built(cx);
+app/src/patterns/tests/source_timing.rs	68	s.install_history(history);
+app/src/refresh.rs	748	let attached = self.s.editor.as_ref().filter(|e| e.on_picked_face || self.s.doc.sketch_attachment(e.id).is_some()
+app/src/refresh/tests.rs	46	app.s.doc.set_visible(hidden, false);
+app/src/refresh/tests.rs	206	app.take_built(&mut cx);
+app/src/refresh/tests.rs	214	app.take_built(&mut cx);
+app/src/refresh/tests.rs	330	app.take_built(&mut cx);
+app/src/refresh/tests/approx1.rs	66	app.take_built(cx);
+app/src/refresh/tests/approx1.rs	72	app.take_built(cx);
+app/src/refresh/tests/approx1/table.rs	133	app.take_built(cx);
+app/src/refresh/tests/approx1/table.rs	147	app.take_built(cx);
+app/src/refresh/tests/approx1/table.rs	233	command(app_, cx_, Command::Visibility(root, false));
+app/src/refresh/tests/approx1/table.rs	234	command(app_, cx_, Command::Visibility(root, true));
+app/src/refresh/tests/bar_answers/finish.rs	81	app.take_built(cx);
+app/src/refresh/tests/bar_answers/finish.rs	161	app.take_built(cx);
+app/src/refresh/tests/bar_answers/finish.rs	171	app.take_built(cx);
+app/src/refresh/tests/bar_answers/finish.rs	220	app.take_built(&mut cx);
+app/src/refresh/tests/bar_fit/readout.rs	115	app.take_built(cx);
+app/src/refresh/tests/bar_history.rs	245	app.take_built(cx);
+app/src/refresh/tests/drafts.rs	45	app.take_built(cx);
+app/src/refresh/tests/drafts.rs	140	app.take_built(&mut cx);
+app/src/refresh/tests/drafts.rs	222	app.take_built(&mut cx);
+app/src/refresh/tests/health_table.rs	310	app.command(cx, Command::Visibility(root, false));
+app/src/refresh/tests/health_table.rs	314	app.command(cx, Command::Visibility(root, true));
+app/src/refresh/tests/health_table.rs	1570	app.command(&mut cx, Command::Visibility(root, false));
+app/src/refresh/tests/health_table.rs	1644	counted(&mut app, &mut cx, &mut |app, cx| app.take_built(cx));
+app/src/refresh/tests/health_table/notices.rs	14	app.take_built(cx);
+app/src/refresh/tests/meanings.rs	49	app.take_built(cx);
+app/src/refresh/tests/orders.rs	412	if hidden { app.s.doc.set_visible(root, false); }
+app/src/refresh/tests/seed_off.rs	449	app.take_built(&mut cx);
+app/src/refresh/tests/seed_off.rs	481	app.take_built(cx);
+app/src/refresh/tests/seed_off/table.rs	50	self.app.take_built(&mut self.cx);
+app/src/refresh/tests/seed_off/table.rs	193	Command::Visibility(root, false), Command::Visibility(root, true), Command::Colour(root, [200, 40, 40]),
+app/src/refresh/tests/seed_off/table.rs	247	"Command::Visibility(..) => (""Visibility"", Drive),"
+app/src/refresh/tests/seed_off/table.rs	646	self.app.take_built(&mut self.cx);
+app/src/refresh/tests/sketch_area.rs	181	app.take_built(&mut cx);
+app/src/replacement.rs	425	app.take_built(&mut cx);
+app/src/replacement.rs	447	app.take_built(&mut cx);
+app/src/replacement.rs	450	app.take_built(&mut cx);
+app/src/replacement.rs	470	app.take_built(&mut cx);
+app/src/replies.rs	172	let mut restored_support = false;
+app/src/replies.rs	177	restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
+app/src/replies.rs	178	.any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target)));
+app/src/replies.rs	179	self.s.install_history(answer);
+app/src/replies.rs	226	if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
+app/src/replies.rs	228	self.refresh_document(cx, restored_support || (failing && self.s.doc.items().len() > combine::EAGER_DEPTH));
+app/src/replies.rs	446	self.ui.widget(cx, path).set_visible(cx, true);
+app/src/replies/tests.rs	26	app.take_built(&mut cx);
+app/src/replies/tests.rs	55	app.take_built(&mut cx);
+app/src/sections/tests.rs	312	app.take_built(&mut cx);
+app/src/sections/tests.rs	523	app.take_built(&mut cx);
+app/src/sketch_ui.rs	157	self.ui.widget(cx, ids!(hint)).set_visible(cx, false);
+app/src/state.rs	271	if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
+app/src/state.rs	297	if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
+app/src/state/tests.rs	59	s.doc.set_visible(a, false);
+app/src/state/tests.rs	201	s.doc.set_visible(hidden, false);
+app/src/state/tests.rs	219	"assert_eq!(s.set_visible(id, false), ""Hidden Part 1"");"
+app/src/state/tests.rs	221	"assert_eq!(s.set_visible(id, true), ""Shown Part 1"");"
+app/src/tests.rs	122	app.take_built(&mut cx);
+app/src/tests/new_features.rs	30	app.take_built(cx);
+app/src/tree_menu.rs	85	"entries.push(Entry(""Hide the part"", Run(Command::Visibility(root.id, false))));"
+app/src/tree_menu.rs	139	"if root.visible { ""Hide"" } else { ""Show"" },"
+app/src/tree_menu.rs	140	Run(Command::Visibility(root.id, !root.visible)),
+app/src/tree_menu.rs	383	if !self.s.menu_target_selected(target) && !matches!(entry.1, Operation::Run(Command::Visibility(..))) {
+app/src/visit/tests/body_timing.rs	339	app.s.install_history(answer);
+app/src/visit/tests/body_timing.rs	422	app.take_built(&mut cx);
+app/src/visit/tests/body_timing.rs	450	saved.sketch_attachment(edited).unwrap().target,
+app/src/visit/tests/menus/fixture.rs	9	app.s.doc.set_visible(hidden, false);
+app/src/visit/tests/repairs.rs	32	assert_eq!(document.sketch_attachment(f.points).unwrap().target, f.body);
+app/src/visit/tests/repairs.rs	168	matches!(kind, Repair::Sketch | Repair::FixedSketch) && after.sketch_attachment(id).is_none() ||
+app/src/visit/tests/savehand/inventory.rs	191	| Command::Visibility(..)
+app/src/visit/tests/savehand/part.rs	537	app.take_built(&mut cx);
+app/src/worker_failures.rs	170	app.take_built(&mut cx);
+app/src/worker_failures.rs	184	app.take_built(&mut cx);
+app/src/worker_failures.rs	226	app.take_built(&mut cx);
+app/src/worker_failures.rs	240	app.take_built(&mut cx);
+app/src/worker_failures.rs	296	app.take_built(&mut cx);
+app/src/worker_failures.rs	308	app.take_built(&mut cx);
+app/src/working_files.rs	527	.set_visible(cx, false);
+app/src/working_files.rs	528	self.ui.view(cx, ids!(recent_files)).set_visible(cx, false);
+app/src/working_files/tests.rs	239	app.take_built(&mut cx);
+demos/v0.1.1-checks.sh	380	node=$(rc ui find role=check_box nth=0 | sed -n 's/^#\([0-9a-f]*\) .*/\1/p')
+demos/v0.1.1-checks.sh	383	node=$(rc ui find role=check_box nth=0 | sed -n 's/^#\([0-9a-f]*\) .*/\1/p')
+demos/v0.19.sh	69	def toggle_visibility(self, row):
+demos/v0.19.sh	70	node = self.rc('ui', 'find', 'role=check_box', f'nth={row}')
+demos/v0.19.sh	186	w.toggle_visibility(0)
+demos/v0.19.sh	189	w.toggle_visibility(0)
+demos/v0.19.sh	190	w.toggle_visibility(1)
+demos/v0.19.sh	193	w.toggle_visibility(1)
+demos/v0.19.sh	234	w.toggle_visibility(int(cover_first))
+demos/v0.19.sh	238	w.toggle_visibility(int(cover_first))
+demos/v0.28.sh	134	w.menu(w.centre('button','Part 1'),['Rename','Hide','Delete'],'Rename','01-heading-menu')
+demos/v0.28.sh	155	w.menu((x,y),['Sketch on Face','Hole','Shell','Plane','Measure','Delete this feature','Hide the part'],'Sketch on Face','04-face-menu')
+demos/v0.28.sh	170	w.menu(w.centre('button','Fillet 1'),['Roll Back','Suppress','Rename','Delete','Hide'],'Roll Back','06-feature-menu')
+demos/v0.28.sh	236	w.menu(w.centre('button',product),['Rename','Delete','Hide'],'Rename','11-imported-menu')
