@@ -2,7 +2,7 @@
 //! the platform's solves, their iterations, their row evaluations (the iterations, at least one,
 //! times the system's rows), and the settles of a stored pose (N-119), the second ones (without
 //! the holds) among them. A test takes the count around one step of a person's.
-use makepad_csg_cad::constrain as cad;
+use solid_sketch_solver as cad;
 use std::cell::Cell;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

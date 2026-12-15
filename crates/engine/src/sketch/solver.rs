@@ -8,7 +8,7 @@ mod arc_contact;
 mod settle;
 use super::angle::{directed, wrapped};
 use super::{ConstraintId, Curve, CurveId, PointId, SketchGeometry, P2};
-use makepad_csg_cad::constrain as cad;
+use solid_sketch_solver as cad;
 use crate::solver_work::Counted;
 use std::collections::{HashMap, HashSet};
 

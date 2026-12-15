@@ -401,13 +401,25 @@ line in `DECISIONS.md` naming the source commit.
 - **Revisions.** Checked 2026-11-30: Makepad `1af3f268f`, Relax `ba05435b4`. From 2026-12-04
   17:22 to 2026-12-10 11:56 the checkouts stood at Makepad `15cf31c3a` (branch `main`) and
   Relax `dec2c5b01`: v0.34.2 was built, checked and tagged on those. Since 2026-12-10 11:56
-  they stand at Makepad `57c69fb07` (branch `work`) and Relax `044548143`, and **the tree does
-  not build against them yet** (six errors in `vendor/csg_brep_model`; decision N-187). Until
-  the port is merged, every worktree builds against a copy of the earlier revisions
-  (`.worktrees/mp-v0.34.2`, reached through the link `.worktrees/mp`), and the main checkout
-  does not build. Platform crates used:
-  `makepad-widgets`, `makepad-csg-graph`, `makepad-csg-cad` (solids, edges, the sketch solver),
-  `makepad-csg-mesh`, `makepad-strict-json`, `makepad-remote`.
+  they stand at Makepad `57c69fb07` (branch `work`) and Relax `044548143`. v0.34.3 to v0.34.5
+  were still built on `15cf31c3a`, from a copy of it (decision N-187); **since the port's
+  merge on 2026-12-14 the tree builds against the checkouts as they stand** (decisions N-325,
+  N-327, N-347, N-350). Platform crates used:
+  `makepad-widgets`, `makepad-csg-graph`, `makepad-csg-cad` (solids, edges, and `region::P2`
+  for the pinned solver below), `makepad-csg-mesh`, `makepad-strict-json`, `makepad-remote`.
+- **The sketch solver is pinned.** The engine uses `solid-sketch-solver` in
+  `vendor/csg_constrain`: a verbatim copy of Makepad `15cf31c3a`'s
+  `libs/csg/csg_cad/src/constrain.rs` and `constrain/drag.rs`, with a wrapper that takes from
+  the platform only its unchanged `region::P2`. Answers that earlier versions stored (where
+  a sketch's point stands when it follows the part, what a saved file holds after a release)
+  hang on the solver's last bits, and the platform's update changed them; the copy keeps
+  them, and the model's `follows_as_tag` and the engine's `solver_bits` fail if it is
+  swapped for the platform's own. An update of the platform's solver therefore does not
+  reach Solid until the pin is lifted, which is the owner's to decide.
+- **The platform's mesher is not pinned.** A body of triangles is meshed by `makepad-csg-sdf`
+  (reached through `makepad-csg-graph`) as it stands, and a figure that says "about" is held to being true to its last digit
+  shown, not to an earlier platform's digits (decision N-347): after the update a few such
+  figures keep one digit fewer. Exact bodies are held to the digit by the table of volumes.
 - Relax's JIT (`makepad run`: run from source, edits patched into the running app) is not set up
   here (decision N-012). An incremental release build of the app takes 10 to 40 seconds, which
   is enough for now. Cargo release builds are used for everything shown or timed.

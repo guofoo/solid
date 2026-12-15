@@ -49,7 +49,15 @@ fn check(cases: Vec<(String, Solid, f64)>) {
         if coarser > coarsest.0 { coarsest = (coarser, what.clone()); }
         if !(off <= volume.error) { failed.push(format!("{what}: {:.4} +- {:.4} does not hold {truth:.4}", volume.value, volume.error)); }
         if !((written - truth).abs() <= step) { failed.push(format!("{what}: writes {written} for {truth:.4}")); }
-        if coarser > 2. && !facet_cases::KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: written to {step} where it bears {bears:.4}")); }
+        let fault = facet_cases::kept_fault(&what);
+        // N-347. Keep checking the bound and coarseness even when no digit survives.
+        assert_eq!(written == 0., matches!(fault, Some(facet_cases::KeptFault::Unavailable)),
+            "{what}: rounded volume {written}, check KEPT_FAULTS");
+        if let Some(facet_cases::KeptFault::Step(kept)) = fault {
+            // Held as it is: written to the step it is written to now, and still coarser than the
+            // rule allows. A finer step, or a cell the rule passes, fails: the mesh is good again.
+            if step != kept || coarser <= 2. { failed.push(format!("{what}: a kept fault is written to {step} ({coarser} places coarser), not {kept} and more than 2; take it off KEPT_FAULTS")); }
+        } else if coarser > 2. && !facet_cases::KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: written to {step} where it bears {bears:.4}")); }
     }
     println!("FACETS {cells} cells; the tightest {:.2} of its bound left ({}); the coarsest {} places ({})", tightest.0, tightest.1, coarsest.0, coarsest.1);
     assert!(failed.is_empty(), "{} of {cells} cells:\n{}", failed.len(), failed.join("\n"));

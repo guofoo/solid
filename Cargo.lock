@@ -303,7 +303,7 @@ dependencies = [
  "makepad-math",
  "makepad-micro-serde",
  "makepad-objc-sys",
- "makepad-remote",
+ "makepad-remote-core",
  "makepad-studio-protocol",
  "makepad-thread-local",
  "makepad-vulkan",
@@ -432,13 +432,32 @@ dependencies = [
  "makepad-error-log",
  "makepad-live-id",
  "makepad-micro-serde",
+ "makepad-network-api",
+ "makepad-os-net",
  "makepad-thread-local",
  "makepad-windows-sys",
 ]
 
 [[package]]
+name = "makepad-network-api"
+version = "1.0.0"
+dependencies = [
+ "makepad-error-log",
+ "makepad-live-id",
+ "makepad-micro-serde",
+]
+
+[[package]]
 name = "makepad-objc-sys"
 version = "1.0.0"
+
+[[package]]
+name = "makepad-os-net"
+version = "0.1.0"
+
+[[package]]
+name = "makepad-os-video-codec"
+version = "0.1.0"
 
 [[package]]
 name = "makepad-platform"
@@ -492,6 +511,7 @@ dependencies = [
  "makepad-hal",
  "makepad-mp4-index",
  "makepad-objc-sys",
+ "makepad-os-video-codec",
  "makepad-windows-sys",
 ]
 
@@ -514,9 +534,19 @@ dependencies = [
  "makepad-base64",
  "makepad-core-util",
  "makepad-network",
+ "makepad-remote-core",
  "makepad-strict-json",
  "makepad-thread-local",
  "makepad-toml-parser",
+ "makepad-windows-sys",
+]
+
+[[package]]
+name = "makepad-remote-core"
+version = "0.1.0"
+dependencies = [
+ "makepad-core-util",
+ "makepad-thread-local",
  "makepad-windows-sys",
 ]
 
@@ -585,7 +615,7 @@ name = "makepad-script-std"
 version = "1.0.0"
 dependencies = [
  "makepad-live-id",
- "makepad-network",
+ "makepad-network-api",
  "makepad-script",
  "makepad-thread-local",
  "relax-api",
@@ -629,10 +659,6 @@ dependencies = [
 [[package]]
 name = "makepad-svg"
 version = "1.0.0"
-dependencies = [
- "makepad-html",
- "makepad-live-id",
-]
 
 [[package]]
 name = "makepad-thread-local"
@@ -883,6 +909,7 @@ dependencies = [
  "makepad-csg-math",
  "makepad-csg-mesh",
  "makepad-csg-primitives",
+ "solid-sketch-solver",
  "solid-worker",
 ]
 
@@ -899,6 +926,13 @@ name = "solid-remote-client"
 version = "0.1.0"
 dependencies = [
  "makepad-remote",
+]
+
+[[package]]
+name = "solid-sketch-solver"
+version = "0.1.0"
+dependencies = [
+ "makepad-csg-cad",
 ]
 
 [[package]]

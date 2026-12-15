@@ -1232,3 +1232,7 @@ mod revolve_cut_tests;
 mod cut_part_tests;
 
 mod sketch_inputs;
+
+#[cfg(test)]
+#[path = "features/shown_tests.rs"]
+mod shown_tests;

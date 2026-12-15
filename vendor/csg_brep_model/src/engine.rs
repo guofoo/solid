@@ -36,7 +36,7 @@ use makepad_csg_brep::topology::{brep, FaceId};
 use makepad_csg_cad::split;
 use makepad_csg_graph::edges::{EdgeFilter, EdgeKind, EdgeSel, Face, FaceName, Role};
 use makepad_csg_graph::eval::plane_frame;
-use makepad_csg_graph::{BoolMode, BrepAt, BrepEngine, BrepEntity, BrepFailure, BrepMeasure, BrepOp, BrepStep, BrepTaken, HoleKind, Key, MirrorPlane, Open, SplitPiece, SplitPins, StepNote, TriMesh};
+use makepad_csg_graph::{BoolMode, BrepAt, BrepEngine, BrepEntity, BrepFailure, BrepMeasure, BrepOp, BrepStep, BrepTaken, FilletMode, HoleKind, Key, MirrorPlane, Open, SplitPiece, SplitPins, StepNote, TriMesh};
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -1076,7 +1076,8 @@ impl Worker {
                             lists.push((*in_names[0]).clone());
                         }
                     }
-                    BrepOp::Fillet { radius: size, edges } | BrepOp::Chamfer { size, edges } => {
+                    BrepOp::Fillet { radius: size, edges, .. } | BrepOp::Chamfer { size, edges } => {
+                        refuse_unmade(op)?;
                         let ids = select_edges(&k, &mut inputs[0], edges, Some(&lists[0]), &mut Vec::new())?;
                         picked = names::picked(&k, &mut inputs[0], &lists[0], &ids)?;
                         rec.blend = Some((&picked[..], *size, matches!(op, BrepOp::Fillet { .. })));
@@ -1114,7 +1115,19 @@ impl Worker {
                         lists.push(vec![cut; names::faces_of(&slab)?.len()]);
                         inputs.push(slab);
                     }
-                    _ => {}
+                    BrepOp::BevelVertex { .. } => refuse_unmade(op)?,
+                    // The rest carry their inputs' names as they are; the generators and the
+                    // moves are named above.
+                    BrepOp::Boolean { .. }
+                    | BrepOp::Box { .. }
+                    | BrepOp::Sphere { .. }
+                    | BrepOp::Cylinder { .. }
+                    | BrepOp::Torus { .. }
+                    | BrepOp::Extrude { .. }
+                    | BrepOp::Revolve { .. }
+                    | BrepOp::Sweep { .. }
+                    | BrepOp::Loft { .. }
+                    | BrepOp::Place { .. } => {}
                 }
                 names::carry(&k, &mut out, &mut inputs, &lists, &rec)?
             }
@@ -1166,9 +1179,22 @@ impl Worker {
         let name = op_name(&step.op);
         body.map_err(|e| {
             let kind = match &step.op {
-                BrepOp::Fillet { .. } | BrepOp::Chamfer { .. } => DiagnosticKind::Finish,
+                BrepOp::Fillet { .. } | BrepOp::Chamfer { .. } | BrepOp::BevelVertex { .. } => DiagnosticKind::Finish,
                 BrepOp::Shell { .. } | BrepOp::Offset { .. } => DiagnosticKind::Shell,
-                _ => DiagnosticKind::General,
+                BrepOp::Box { .. }
+                | BrepOp::Sphere { .. }
+                | BrepOp::Cylinder { .. }
+                | BrepOp::Torus { .. }
+                | BrepOp::Extrude { .. }
+                | BrepOp::Revolve { .. }
+                | BrepOp::Sweep { .. }
+                | BrepOp::Loft { .. }
+                | BrepOp::Boolean { .. }
+                | BrepOp::Pull { .. }
+                | BrepOp::Hole { .. }
+                | BrepOp::Place { .. }
+                | BrepOp::Mirror { .. }
+                | BrepOp::Split { .. } => DiagnosticKind::General,
             };
             let e = if kind == DiagnosticKind::General { e } else { e.classify(kind) };
             match e {
@@ -1212,6 +1238,7 @@ impl Worker {
                 Ok(b)
             }
             BrepOp::Loft { sections, plane } => {
+                refuse_unmade(&step.op)?;
                 let (u, v, w) = plane_frame(*plane);
                 let list: Vec<_> = sections
                     .iter()
@@ -1237,7 +1264,8 @@ impl Worker {
                 *checked = Some(ca);
                 Ok(out)
             }
-            BrepOp::Fillet { radius, edges } => {
+            BrepOp::Fillet { radius, edges, .. } => {
+                refuse_unmade(&step.op)?;
                 let mut b = first(self)?;
                 let picked = select_edges(&self.kernel, &mut b, edges, self.input_names.as_deref().map(|n| &n[..]), &mut self.taken)?;
                 ops::fillet(&mut self.kernel, &mut b, &picked, *radius)?;
@@ -1248,6 +1276,10 @@ impl Worker {
                 let picked = select_edges(&self.kernel, &mut b, edges, self.input_names.as_deref().map(|n| &n[..]), &mut self.taken)?;
                 ops::chamfer(&mut self.kernel, &mut b, &picked, *size)?;
                 Ok(b)
+            }
+            BrepOp::BevelVertex { .. } => {
+                refuse_unmade(&step.op)?;
+                Err(BrepError::Input("a vertex bevel is not made".into()))
             }
             BrepOp::Shell { thickness, open } => {
                 let mut b = first(self)?;
@@ -1416,7 +1448,69 @@ fn names_by(op: &BrepOp) -> bool {
         BrepOp::Fillet { edges, .. } | BrepOp::Chamfer { edges, .. } => !edges.named.is_empty(),
         BrepOp::Shell { open: Open::Faces(_), .. } => true,
         BrepOp::Pull { .. } | BrepOp::Hole { on: Some(_), .. } => true,
-        _ => false,
+        BrepOp::Shell { open: Open::Closed | Open::Top | Open::Bottom, .. }
+        | BrepOp::Hole { on: None, .. }
+        | BrepOp::BevelVertex { .. }
+        | BrepOp::Box { .. }
+        | BrepOp::Sphere { .. }
+        | BrepOp::Cylinder { .. }
+        | BrepOp::Torus { .. }
+        | BrepOp::Extrude { .. }
+        | BrepOp::Revolve { .. }
+        | BrepOp::Sweep { .. }
+        | BrepOp::Loft { .. }
+        | BrepOp::Boolean { .. }
+        | BrepOp::Offset { .. }
+        | BrepOp::Place { .. }
+        | BrepOp::Mirror { .. }
+        | BrepOp::Split { .. } => false,
+    }
+}
+
+/// What the kernel here cannot make is refused in words, before an edge is selected or anything
+/// is built; it never makes something else in its place (decision N-187). It makes the round
+/// rolling-ball fillet and no other: `FilletMode::Round` without a tension, the platform's
+/// default, takes the path it always took. It bevels no vertex, and lofts only sections on
+/// planes along the loft's own plane.
+fn refuse_unmade(op: &BrepOp) -> Result<(), BrepError> {
+    match op {
+        BrepOp::Fillet { mode: FilletMode::Round, tension: None, .. } => Ok(()),
+        BrepOp::Fillet { mode: FilletMode::Round, tension: Some(t), .. } => {
+            Err(BrepError::Input(format!("fillet tension {t}: only round fillets are made, with no tension")))
+        }
+        BrepOp::Fillet { mode, tension, .. } => Err(BrepError::Input(format!(
+            "fillet mode {}{}: only round fillets are made",
+            mode.splash_name(),
+            tension.map(|t| format!(", tension {t}")).unwrap_or_default()
+        ))),
+        BrepOp::BevelVertex { size, round, vertices } => Err(BrepError::Input(format!(
+            "{} vertex bevel of {size} mm on {} named and {} picked corner(s): corner vertices are not bevelled on an exact part",
+            if *round { "round" } else { "flat" },
+            vertices.named.len(),
+            vertices.near.len()
+        ))),
+        BrepOp::Loft { sections, .. } => match sections.iter().position(|s| s.frame.is_some()) {
+            Some(i) => Err(BrepError::Input(format!(
+                "loft section {i} on a 3D frame of its own: only sections on planes along the loft's plane are made"
+            ))),
+            None => Ok(()),
+        },
+        BrepOp::Box { .. }
+        | BrepOp::Sphere { .. }
+        | BrepOp::Cylinder { .. }
+        | BrepOp::Torus { .. }
+        | BrepOp::Extrude { .. }
+        | BrepOp::Revolve { .. }
+        | BrepOp::Sweep { .. }
+        | BrepOp::Boolean { .. }
+        | BrepOp::Chamfer { .. }
+        | BrepOp::Shell { .. }
+        | BrepOp::Offset { .. }
+        | BrepOp::Pull { .. }
+        | BrepOp::Hole { .. }
+        | BrepOp::Place { .. }
+        | BrepOp::Mirror { .. }
+        | BrepOp::Split { .. } => Ok(()),
     }
 }
 
@@ -1435,6 +1529,7 @@ fn op_kind(op: &BrepOp) -> Option<&'static str> {
         BrepOp::Boolean { .. } => "booleans",
         BrepOp::Fillet { .. } => "fillets",
         BrepOp::Chamfer { .. } => "chamfers",
+        BrepOp::BevelVertex { .. } => "vertex bevels",
         BrepOp::Shell { .. } => "shells",
         BrepOp::Offset { .. } => "offsets",
         BrepOp::Pull { .. } => "pulls",
@@ -1457,7 +1552,18 @@ fn step_stage(op: &BrepOp) -> &'static str {
         BrepOp::Fillet { .. } | BrepOp::Chamfer { .. } => "step.blend",
         BrepOp::Hole { .. } => "step.hole",
         BrepOp::Mirror { .. } => "step.mirror",
-        _ => "step.other",
+        BrepOp::BevelVertex { .. }
+        | BrepOp::Box { .. }
+        | BrepOp::Sphere { .. }
+        | BrepOp::Cylinder { .. }
+        | BrepOp::Torus { .. }
+        | BrepOp::Revolve { .. }
+        | BrepOp::Sweep { .. }
+        | BrepOp::Loft { .. }
+        | BrepOp::Shell { .. }
+        | BrepOp::Offset { .. }
+        | BrepOp::Pull { .. }
+        | BrepOp::Split { .. } => "step.other",
     }
 }
 
@@ -1474,6 +1580,7 @@ fn op_name(op: &BrepOp) -> &'static str {
         BrepOp::Boolean { .. } => "boolean",
         BrepOp::Fillet { .. } => "fillet",
         BrepOp::Chamfer { .. } => "chamfer",
+        BrepOp::BevelVertex { .. } => "vertex bevel",
         BrepOp::Shell { .. } => "shell",
         BrepOp::Offset { .. } => "offset",
         BrepOp::Pull { .. } => "pull",
@@ -1583,6 +1690,13 @@ fn matches_filter(e: &EdgeInfo, f: &EdgeFilter, lo_y: f64, hi_y: f64) -> bool {
 /// The edges of `b` that `sel` picks: by its rules among the sharp edges, and by its names (a
 /// body's face names, `names`, in its face order) among all. What each name took goes in `taken`.
 pub fn select_edges(k: &Kernel, b: &mut Body, sel: &EdgeSel, names: Option<&[Names]>, taken: &mut Vec<BrepTaken>) -> Result<Vec<makepad_csg_brep::EdgeId>, BrepError> {
+    // The seams between a boolean's operands are found by the operand each face came from,
+    // which the facade does not record: refused in words, never another set of edges.
+    if let Some(i) = sel.any.iter().position(|f| f.seam) {
+        return Err(BrepError::Input(format!(
+            "edge filter {i} picks the seams between a boolean's operands: seam edges are not picked on an exact part"
+        )));
+    }
     let all = query::edges(k, b)?;
     let mut out = Vec::new();
     for (index, n) in sel.named.iter().enumerate() {

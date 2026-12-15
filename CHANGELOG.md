@@ -2,6 +2,20 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.6 (in work, untagged)
+
+**The December 10 platform update**
+
+Solid now builds on the platform updated on 2026-12-10. The sketch solver used by
+earlier versions is included in the source tree, so sketches open, follow their
+parts and save as before.
+
+The updated platform can show one fewer digit in the “about” volume of a
+shelled cone or, at large sizes, a shelled ball or torus. For one small shelled
+cone of 0.29 mm³, Properties now says “volume unavailable” where it said
+“about 0.3 mm3”. Every figure shown is true to its last digit. Exact bodies
+keep the same volumes to the last digit.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new

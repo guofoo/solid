@@ -14,6 +14,30 @@ use std::f64::consts::PI;
 /// so its triangles alone miss by little. Each still holds the truth and is written true.
 pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x10"];
 
+#[derive(Clone, Copy)]
+pub enum KeptFault {
+    Step(f64),
+    Unavailable,
+}
+
+/// On makepad 57c69fb07 the two full-size cones are written more than two places
+/// coarser than their error warrants (N-199). In csg_sdf, f748b1293 replaced
+/// `qef_vertex` with `solve_cell_qef` in libs/csg/csg_sdf/src/surface_mesh.rs.
+/// At the same triangle counts the triangles alone miss by 3.76 where they missed by
+/// 1.16 (cone shelled 1) and by 17.84 where they missed by 3.90 (cone shelled 2), and the bound
+/// reads it (9.38 -> 33.02, 36.15 -> 159.89) while the value comes nearer (0.753 -> 0.045, 3.774 ->
+/// 0.293). At a tenth scale the thin shell's 0.2863 ± 0.0741 mm³ rounds to zero, so
+/// Properties says "volume unavailable" (N-331, N-347). A finer answer must fail the tests.
+pub const KEPT_FAULTS: &[(&str, KeptFault)] = &[
+    ("a cone shelled 1, x1", KeptFault::Step(100.)),
+    ("a cone shelled 2, x1", KeptFault::Step(1000.)),
+    ("a cone shelled 0.3, x0.1", KeptFault::Unavailable),
+];
+
+pub fn kept_fault(what: &str) -> Option<KeptFault> {
+    KEPT_FAULTS.iter().find(|(name, _)| *name == what).map(|&(_, fault)| fault)
+}
+
 fn cylinder(r: f64, h: f64, at: [f64; 3]) -> Solid {
     Solid::Placed { solid: Box::new(Solid::Cylinder { radius: r, top_radius: r, height: h }), position: at, rotation: [0.; 3] }
 }

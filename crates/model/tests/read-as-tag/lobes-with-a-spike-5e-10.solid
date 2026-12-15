@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [11, 11, 1], "points": [{"id": 1, "at": [5.0, 5.0]}, {"id": 2, "at": [10.0, 0.0]}, {"id": 3, "at": [0.0, 0.0]}, {"id": 4, "at": [-5.0, 0.0]}, {"id": 5, "at": [0.0, 5e-10]}, {"id": 6, "at": [5.0, 5.0]}, {"id": 7, "at": [10.0, 10.0]}, {"id": 8, "at": [0.0, 10.0]}, {"id": 9, "at": [-5.0, 10.0]}, {"id": 10, "at": [0.0, 9.9999999995]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 5}, {"id": 5, "number": 5, "type": "line", "a": 5, "b": 6}, {"id": 6, "number": 6, "type": "line", "a": 6, "b": 7}, {"id": 7, "number": 7, "type": "line", "a": 7, "b": 8}, {"id": 8, "number": 8, "type": "line", "a": 8, "b": 9}, {"id": 9, "number": 9, "type": "line", "a": 9, "b": 10}, {"id": 10, "number": 10, "type": "line", "a": 10, "b": 1}], "constraints": [], "outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}
