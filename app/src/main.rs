@@ -244,6 +244,7 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        self.hold_toolbar_rows(cx, event);
         if self.hold_window_event(cx, event) { return; }
         self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit

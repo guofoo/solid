@@ -51,6 +51,36 @@ afterwards that makes the feature fail gets the failure's own words on the bar
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
 
+**Every toolbar button stays on a narrow window** (decision N-357, by-hand 16 finding 8)
+
+In a window narrower than about 1300 points the toolbars ran off its right edge: at
+760 points the view buttons, Perspective, Section, the display buttons, Union, Cut,
+Intersect and Plane could not be reached, and in a sketch Point, the sketch's
+Extrude to Hole and the last relation buttons as well. Now a toolbar that does not
+fit takes another row, with its buttons in the same order, and the view below gives
+up the height. At 760 points the part's toolbars take five rows and a sketch's
+seven; every button is whole and does what it does at full width. Where one row
+holds them nothing moves: at 1320 points the window is drawn as before. While a
+button is held down the rows do not change, so the view does not shift under the
+pointer; a row that the toolbar needs meanwhile comes at the release.
+
+**Still open**
+
+- The window can still be made narrower than the toolbars can serve. At 820 points
+  high every button is whole from 240 points wide in a sketch on a face, from 220
+  with the Delete question and from 200 otherwise; below that the last rows run
+  past the bottom of the window. Below about 480 points the
+  two side panels take the whole width and the view is not shown. A least width
+  for the window is proposed, not set.
+- A separator can begin a wrapped row: at 760 points Union stands 19 points from
+  the window's left edge, behind the separator that had stood before it, where
+  the other rows begin at 8.
+- In a sketch on a face whose bar reads "Pick a support edge or face", at 1320
+  points Extrude to Hole stand 3 points further left than before; they had run 3
+  points into the bar's right margin.
+- The Delete question, the recovery offer and the status bar keep one row, as
+  before.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new
