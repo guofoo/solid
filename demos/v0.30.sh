@@ -268,7 +268,7 @@ with opened(picks,'picks') as w:
     dimension(w,(28,16),(0,0))
     w.expect('Distance 1 =')
     key(w,'Escape')
-    w.expect('Dimension cancelled')
+    w.expect('Distance 1 kept at')
     w.press('Centreline')
     for a,b in [((-34,-35),(34,-35)),((-34,-13),(34,-13)),((-30,27),(15,49))]:
         point(w,*a); point(w,*b)
