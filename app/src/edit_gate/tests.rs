@@ -712,8 +712,9 @@ fn the_table_holds_every_input() {
     ];
     assert_eq!(names(&variants(include_str!("../features.rs"), "pub enum SketchCommand {")),
         listed(commands.iter().map(|c| c.0.to_owned()).collect()), "a sketch command has no place");
-    // The gate's inputs: each has its rows.
-    let inputs = ["Command", "Click", "Drag", "TypedSize", "Picks", "Delete", "Field", "Key"];
+    // The gate's inputs: each has its rows. Pick's are the sweep's pick of the view with Select in
+    // hand and the named pick cells (`entries`).
+    let inputs = ["Command", "Click", "Drag", "TypedSize", "Picks", "Delete", "Field", "Key", "Pick"];
     assert_eq!(names(&variants(include_str!("../edit_gate.rs"), "pub(crate) enum Input {")),
         listed(inputs.iter().map(|c| (*c).to_owned()).collect()), "an input of the gate has no rows");
     // The fields: those the gate calls edits have rows.
