@@ -1,0 +1,26 @@
+dimaxis-K-origin picks 2 sketch items selected
+dimaxis-K-origin 8 The driving dimension is redundant. Conflicts with Coincident: Point 1, Origin. Sketch 1 has 2 degrees of freedom left. Point 2 can still move  
+dimaxis-K-converted picks 2 sketch items selected
+dimaxis-K-converted 8 The driving dimension is redundant. Sketch 2 has 2 degrees of freedom left. Point 2 can still move  
+dimaxis-K-on picks 2 sketch items selected
+dimaxis-K-on 8 The driving dimension is redundant. Conflicts with Point on: Point 1, Line 5. Sketch 2 has 3 degrees of freedom left. Point 1 can still move  
+dimaxis-K-full picks 2 sketch items selected
+dimaxis-K-full 8 The driving dimension is redundant. Conflicts with Coincident: Point 1, Origin. Sketch 1 is fully constrained  
+dimaxis-CU-on picks 2 sketch items selected
+dimaxis-CU-on 10 The driving dimension is redundant. Conflicts with Point on: Point 1, Line 2. Sketch 2 has 2 degrees of freedom left. Circle 1 can still change radius  
+dimaxis-CU-converted picks 2 sketch items selected
+dimaxis-CU-converted 10 The driving dimension is redundant. Sketch 2 has 1 degree of freedom left. Circle 1 can still change radius  
+dimaxis-CV-on picks 2 sketch items selected
+dimaxis-CV-on 10 The driving dimension is redundant. Conflicts with Point on: Point 1, Line 2. Sketch 2 has 2 degrees of freedom left. Circle 1 can still change radius  
+dimaxis-CV-converted picks 2 sketch items selected
+dimaxis-CV-converted 10 The driving dimension is redundant. Sketch 2 has 1 degree of freedom left. Circle 1 can still change radius  
+dim-W-H 60 Length 1 = 60 mm. Sketch 1 has 6 degrees of freedom left. Point 1 can still move [[-0.0, 10.0], [60.0, 10.0], [50.0, 30.0], [10.0, 30.0]] 0.0
+dim-W-V 60 Length 1 = 60 mm. Sketch 1 has 6 degrees of freedom left. Point 1 can still move [[-10.0, 10.0], [50.0, 10.0], [50.0, 30.0], [10.0, 30.0]] 0.0
+dim-W-looseOrigin 60 Length 1 = 60 mm. Sketch 1 has 5 degrees of freedom left. Point 2 can still move [[0.0, 0.0], [60.0, 0.0], [40.0, 20.0], [0.0, 20.0], [0.0, 0.0]] 0.0
+dim-W-span 60 The driving dimension is redundant. Conflicts with Distance 1 = 40 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move  
+dim-W-center 60 Length 1 = 60 mm. Sketch 1 has 1 degree of freedom left. Point 1 can still move [[-30.0, -10.0], [30.0, -10.0], [30.0, 10.0], [-30.0, 10.0], [0.0, 0.0], [0.0, 0.0]] 0.0
+dim-H-H 40 Length 1 = 40 mm. Sketch 1 has 6 degrees of freedom left. Point 1 can still move [[10.0, 10.0], [50.0, 10.0], [50.0, 50.0], [10.0, 30.0]] 0.0
+dim-H-V 40 Length 1 = 40 mm. Sketch 1 has 6 degrees of freedom left. Point 1 can still move [[10.0, 10.0], [50.0, -0.0], [50.0, 40.0], [10.0, 30.0]] 0.0
+dim-H-looseOrigin 40 Length 1 = 40 mm. Sketch 1 has 5 degrees of freedom left. Point 2 can still move [[0.0, 0.0], [40.0, -10.0], [40.0, 30.0], [0.0, 20.0], [0.0, 0.0]] 0.0
+dim-H-span 40 The driving dimension is redundant. Conflicts with Distance 1 = 20 mm. Sketch 1 has 3 degrees of freedom left. Point 1 can still move  
+dim-H-center 40 Length 1 = 40 mm. Sketch 1 has 1 degree of freedom left. Point 1 can still move [[-20.0, -20.0], [20.0, -20.0], [20.0, 20.0], [-20.0, 20.0], [0.0, 0.0], [0.0, 0.0]] 0.0

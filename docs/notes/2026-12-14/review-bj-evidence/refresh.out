@@ -1,0 +1,223 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/app)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.85s
+     Running unittests src/main.rs (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-chainsay1/copy/target/release/build/solid/6d1ce3d47d09bb40/out/solid-6d1ce3d47d09bb40)
+
+running 8 tests
+test finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route ... FAILED
+test finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known ... FAILED
+test finish::reach_table::the_box_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::a_run_cut_by_a_notch_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::the_link_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_lug_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_plate_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_lug_says_its_run_by_every_route ... FAILED
+test finish::reach_table::the_plate_says_its_run_by_every_route ... FAILED
+test finish::reach_table::the_slot_says_its_run_by_every_route ... FAILED
+test finish::reach_table::the_link_says_its_run_by_every_route ... FAILED
+
+failures:
+
+---- finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route stdout ----
+
+thread 'finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route' (206548907) panicked at app/src/finish/reach_table.rs:413:5:
+6 of 12 cells of the body of triangles failed:
+body of triangles / ToolThenClick / Fillet: the row says Some("1 edge picked"), not the picks and ". How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"
+body of triangles / ToolThenClick / Chamfer: the row says Some("1 edge picked"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"
+body of triangles / SelectedThenTool / Fillet: the row says Some("1 edge picked"), not the picks and ". How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"
+body of triangles / SelectedThenTool / Chamfer: the row says Some("1 edge picked"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"
+body of triangles / UsePick / Fillet: the row says Some("1 edge picked"), not the picks and ". How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"
+body of triangles / UsePick / Chamfer: the row says Some("1 edge picked"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known stdout ----
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] chamfer refused by the exact kernel: chamfer: the 1 mm chamfer cannot close the corner at (0.000, 5.000, 20.000), where 4 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+
+thread 'finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known' (206548908) panicked at app/src/finish/reach_table.rs:413:5:
+10 of 12 cells of the branch failed:
+branch / ToolThenClick / Fillet: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"
+branch / ToolThenClick / Fillet: the bar still says "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / ToolThenClick / Fillet: the bar says "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / ToolThenClick / Chamfer: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"
+branch / ToolThenClick / Chamfer: the bar still says "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / ToolThenClick / Chamfer: the bar says "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / SelectedThenTool / Fillet: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"
+branch / SelectedThenTool / Fillet: the bar still says "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / SelectedThenTool / Fillet: the bar says "Created Fillet 1. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / SelectedThenTool / Chamfer: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"
+branch / SelectedThenTool / Chamfer: the bar still says "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / SelectedThenTool / Chamfer: the bar says "Created Chamfer 1. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 122.832 mm in all"
+branch / EdgesAdd / Fillet: the row says Some("2 edges picked"), not the picks and ". How far Fillet 1 runs on round the edges tangent to them is not known on an approximate body"
+branch / EdgesAdd / Chamfer: the row says Some("2 edges picked"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to them is not known on an approximate body"
+branch / EdgesTakeAway / Fillet: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"
+branch / EdgesTakeAway / Chamfer: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"
+branch / UsePick / Fillet: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Fillet 1 runs on round the edges tangent to it is not known on an approximate body"
+branch / UsePick / Chamfer: the row says Some("1 edge picked: Box 1 edge (front / top)"), not the picks and ". How far Chamfer 1 runs on round the edges tangent to it is not known on an approximate body"
+
+---- finish::reach_table::the_lug_says_its_run_by_every_route stdout ----
+[bar-longest] 184 chars, 2 lines at 1320: Picked: Extrude 1 edge (Line 1 / Line 2). Added to Fillet 2. Fillet 2: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+[bar-longest] 186 chars, 2 lines at 1320: Picked: Extrude 1 edge (Line 1 / Line 2). Added to Chamfer 1. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+
+thread 'finish::reach_table::the_lug_says_its_run_by_every_route' (206551107) panicked at app/src/finish/reach_table.rs:413:5:
+10 of 12 cells of the lug failed:
+lug / ToolThenClick / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / ToolThenClick / Fillet: "Picked: 1 edge, 8 mm. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / Line 2)") after
+lug / ToolThenClick / Fillet: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+lug / ToolThenClick / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / ToolThenClick / Chamfer: "Picked: 1 edge, 8 mm. Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / Line 2)") after
+lug / ToolThenClick / Chamfer: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+lug / SelectedThenTool / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / SelectedThenTool / Fillet: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+lug / SelectedThenTool / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / SelectedThenTool / Chamfer: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+lug / EdgesAdd / Fillet: the row says "2 edges picked", not the run Fillet 2 runs on from them round the edges tangent to them: 8 edges, 181.115 mm in all
+lug / EdgesAdd / Fillet: "Picked: 2 edges, 48 mm. Fillet 2 runs on from them round the edges tangent to them: 8 edges, 181.115 mm in all" before, Some("2 edges picked") after
+lug / EdgesAdd / Fillet: the build ran FinishRun { owner: 5, picked: 2, edges: 8, length: 181.1150381399643 }, the row says Some(2), by hand 8
+lug / EdgesAdd / Chamfer: the row says "2 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 8 edges, 181.115 mm in all
+lug / EdgesAdd / Chamfer: "Picked: 2 edges, 48 mm. Chamfer 1 runs on from them round the edges tangent to them: 8 edges, 181.115 mm in all" before, Some("2 edges picked") after
+lug / EdgesAdd / Chamfer: the build ran FinishRun { owner: 5, picked: 2, edges: 8, length: 181.1150381399643 }, the row says Some(2), by hand 8
+lug / EdgesTakeAway / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / EdgesTakeAway / Fillet: "Picked: 1 edge, 8 mm. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / Line 2)") after
+lug / EdgesTakeAway / Fillet: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+lug / EdgesTakeAway / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / EdgesTakeAway / Chamfer: "Picked: 1 edge, 8 mm. Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / Line 2)") after
+lug / EdgesTakeAway / Chamfer: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+lug / UsePick / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / UsePick / Fillet: "Picked: 1 edge, 8 mm. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / Line 2)") after
+lug / UsePick / Fillet: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+lug / UsePick / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / Line 2)", not the run Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all
+lug / UsePick / Chamfer: "Picked: 1 edge, 8 mm. Chamfer 1 runs on from it round the edges tangent to it: 7 edges, 141.115 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / Line 2)") after
+lug / UsePick / Chamfer: the build ran FinishRun { owner: 5, picked: 1, edges: 7, length: 141.1150381399643 }, the row says Some(1), by hand 7
+
+---- finish::reach_table::the_plate_says_its_run_by_every_route stdout ----
+
+thread 'finish::reach_table::the_plate_says_its_run_by_every_route' (206551800) panicked at app/src/finish/reach_table.rs:413:5:
+10 of 12 cells of the plate r8 failed:
+plate r8 / ToolThenClick / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / ToolThenClick / Fillet: "Picked: 1 edge, 64 mm. Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+plate r8 / ToolThenClick / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+plate r8 / ToolThenClick / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / ToolThenClick / Chamfer: "Picked: 1 edge, 64 mm. Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+plate r8 / ToolThenClick / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+plate r8 / SelectedThenTool / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / SelectedThenTool / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+plate r8 / SelectedThenTool / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / SelectedThenTool / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+plate r8 / EdgesAdd / Fillet: the row says "2 edges picked", not the run Fillet 1 runs on from them round the edges tangent to them: 16 edges, 452.531 mm in all
+plate r8 / EdgesAdd / Fillet: "Picked: 2 edges, 128 mm. Fillet 1 runs on from them round the edges tangent to them: 16 edges, 452.531 mm in all" before, Some("2 edges picked") after
+plate r8 / EdgesAdd / Fillet: the build ran FinishRun { owner: 3, picked: 2, edges: 16, length: 452.5309649414265 }, the row says Some(2), by hand 16
+plate r8 / EdgesAdd / Chamfer: the row says "2 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 16 edges, 452.531 mm in all
+plate r8 / EdgesAdd / Chamfer: "Picked: 2 edges, 128 mm. Chamfer 1 runs on from them round the edges tangent to them: 16 edges, 452.531 mm in all" before, Some("2 edges picked") after
+plate r8 / EdgesAdd / Chamfer: the build ran FinishRun { owner: 3, picked: 2, edges: 16, length: 452.5309649414265 }, the row says Some(2), by hand 16
+plate r8 / EdgesTakeAway / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / EdgesTakeAway / Fillet: "Picked: 1 edge, 64 mm. Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+plate r8 / EdgesTakeAway / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+plate r8 / EdgesTakeAway / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / EdgesTakeAway / Chamfer: "Picked: 1 edge, 64 mm. Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+plate r8 / EdgesTakeAway / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+plate r8 / UsePick / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / UsePick / Fillet: "Picked: 1 edge, 64 mm. Fillet 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+plate r8 / UsePick / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+plate r8 / UsePick / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all
+plate r8 / UsePick / Chamfer: "Picked: 1 edge, 64 mm. Chamfer 1 runs on from it round the edges tangent to it: 8 edges, 226.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+plate r8 / UsePick / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 8, length: 226.26548247071324 }, the row says Some(1), by hand 8
+
+---- finish::reach_table::the_slot_says_its_run_by_every_route stdout ----
+
+thread 'finish::reach_table::the_slot_says_its_run_by_every_route' (206554199) panicked at app/src/finish/reach_table.rs:413:5:
+10 of 12 cells of the slot failed:
+slot / ToolThenClick / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / ToolThenClick / Fillet: "Picked: 1 edge, 40 mm. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+slot / ToolThenClick / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+slot / ToolThenClick / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / ToolThenClick / Chamfer: "Picked: 1 edge, 40 mm. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+slot / ToolThenClick / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+slot / SelectedThenTool / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / SelectedThenTool / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+slot / SelectedThenTool / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / SelectedThenTool / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+slot / EdgesAdd / Fillet: the row says "2 edges picked", not the run Fillet 1 runs on from them round the edges tangent to them: 8 edges, 260.531 mm in all
+slot / EdgesAdd / Fillet: "Picked: 2 edges, 80 mm. Fillet 1 runs on from them round the edges tangent to them: 8 edges, 260.531 mm in all" before, Some("2 edges picked") after
+slot / EdgesAdd / Fillet: the build ran FinishRun { owner: 3, picked: 2, edges: 8, length: 260.5309645298002 }, the row says Some(2), by hand 8
+slot / EdgesAdd / Chamfer: the row says "2 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 8 edges, 260.531 mm in all
+slot / EdgesAdd / Chamfer: "Picked: 2 edges, 80 mm. Chamfer 1 runs on from them round the edges tangent to them: 8 edges, 260.531 mm in all" before, Some("2 edges picked") after
+slot / EdgesAdd / Chamfer: the build ran FinishRun { owner: 3, picked: 2, edges: 8, length: 260.5309645298002 }, the row says Some(2), by hand 8
+slot / EdgesTakeAway / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / EdgesTakeAway / Fillet: "Picked: 1 edge, 40 mm. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+slot / EdgesTakeAway / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+slot / EdgesTakeAway / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / EdgesTakeAway / Chamfer: "Picked: 1 edge, 40 mm. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+slot / EdgesTakeAway / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+slot / UsePick / Fillet: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / UsePick / Fillet: "Picked: 1 edge, 40 mm. Fillet 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+slot / UsePick / Fillet: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+slot / UsePick / Chamfer: the row says "1 edge picked: Extrude 1 edge (Line 1 / top)", not the run Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all
+slot / UsePick / Chamfer: "Picked: 1 edge, 40 mm. Chamfer 1 runs on from it round the edges tangent to it: 4 edges, 130.265 mm in all" before, Some("1 edge picked: Extrude 1 edge (Line 1 / top)") after
+slot / UsePick / Chamfer: the build ran FinishRun { owner: 3, picked: 1, edges: 4, length: 130.2654822649001 }, the row says Some(1), by hand 4
+
+---- finish::reach_table::the_link_says_its_run_by_every_route stdout ----
+
+thread 'finish::reach_table::the_link_says_its_run_by_every_route' (206551080) panicked at app/src/finish/reach_table.rs:413:5:
+10 of 12 cells of the link failed:
+link / ToolThenClick / Fillet: the row says "2 edges picked", not the run Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / ToolThenClick / Fillet: "Picked: 2 edges, 140 mm. Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all" before, Some("2 edges picked") after
+link / ToolThenClick / Fillet: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+link / ToolThenClick / Chamfer: the row says "2 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / ToolThenClick / Chamfer: "Picked: 2 edges, 140 mm. Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all" before, Some("2 edges picked") after
+link / ToolThenClick / Chamfer: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+link / SelectedThenTool / Fillet: the row says "2 edges picked", not the run Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / SelectedThenTool / Fillet: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+link / SelectedThenTool / Chamfer: the row says "2 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / SelectedThenTool / Chamfer: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+link / EdgesAdd / Fillet: the row says "3 edges picked", not the run Fillet 1 runs on from them round the edges tangent to them: 8 edges, 430.796 mm in all
+link / EdgesAdd / Fillet: "Picked: 3 edges, 210 mm. Fillet 1 runs on from them round the edges tangent to them: 8 edges, 430.796 mm in all" before, Some("3 edges picked") after
+link / EdgesAdd / Fillet: the build ran FinishRun { owner: 9, picked: 3, edges: 8, length: 430.79644679470033 }, the row says Some(3), by hand 8
+link / EdgesAdd / Chamfer: the row says "3 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 8 edges, 430.796 mm in all
+link / EdgesAdd / Chamfer: "Picked: 3 edges, 210 mm. Chamfer 1 runs on from them round the edges tangent to them: 8 edges, 430.796 mm in all" before, Some("3 edges picked") after
+link / EdgesAdd / Chamfer: the build ran FinishRun { owner: 9, picked: 3, edges: 8, length: 430.79644679470033 }, the row says Some(3), by hand 8
+link / EdgesTakeAway / Fillet: the row says "2 edges picked", not the run Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / EdgesTakeAway / Fillet: "Picked: 2 edges, 140 mm. Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all" before, Some("2 edges picked") after
+link / EdgesTakeAway / Fillet: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+link / EdgesTakeAway / Chamfer: the row says "2 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / EdgesTakeAway / Chamfer: "Picked: 2 edges, 140 mm. Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all" before, Some("2 edges picked") after
+link / EdgesTakeAway / Chamfer: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+link / UsePick / Fillet: the row says "2 edges picked", not the run Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / UsePick / Fillet: "Picked: 2 edges, 140 mm. Fillet 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all" before, Some("2 edges picked") after
+link / UsePick / Fillet: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+link / UsePick / Chamfer: the row says "2 edges picked", not the run Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all
+link / UsePick / Chamfer: "Picked: 2 edges, 140 mm. Chamfer 1 runs on from them round the edges tangent to them: 4 edges, 215.398 mm in all" before, Some("2 edges picked") after
+link / UsePick / Chamfer: the build ran FinishRun { owner: 9, picked: 2, edges: 4, length: 215.39822339735016 }, the row says Some(2), by hand 4
+
+
+failures:
+    finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route
+    finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known
+    finish::reach_table::the_link_says_its_run_by_every_route
+    finish::reach_table::the_lug_says_its_run_by_every_route
+    finish::reach_table::the_plate_says_its_run_by_every_route
+    finish::reach_table::the_slot_says_its_run_by_every_route
+
+test result: FAILED. 2 passed; 6 failed; 0 ignored; 0 measured; 1350 filtered out; finished in 97.78s
+
+error: test failed, to rerun pass `-p solid --bin solid`

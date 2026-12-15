@@ -1,0 +1,54 @@
+dim-W-origin 60 Length 1 = 60 mm. Sketch 1 has 1 degree of freedom left. Point 3 can still move [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [-0.0, 20.0], [0.0, 0.0]] 0.0
+dim-W-held 60 Length 1 = 60 mm. Sketch 1 has 1 degree of freedom left. Point 3 can still move [[10.0, 10.0], [70.0, 10.0], [70.0, 30.0], [10.0, 30.0], [10.0, 10.0]] 0.0
+dim-W-converted 60 Length 1 = 60 mm. Sketch 2 has 1 degree of freedom left. Point 3 can still move [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [-0.0, 20.0], [100.0, 0.0], [0.0, 0.0]] 0.0
+dim-W-on 60 Length 1 = 60 mm. Sketch 2 has 2 degrees of freedom left. Point 1 can still move [[-0.0, 15.0], [60.0, 15.0], [60.0, 35.0], [-0.0, 35.0], [0.0, 0.0], [0.0, 60.0]] 0.0
+dim-W-equal 60 Length 1 = 60 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[10.0, 10.0], [70.0, 10.0], [70.0, 70.0], [10.0, 70.0]] 0.0
+dim-W-mirror 60 Length 1 = 60 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0], [30.0, 10.0], [30.0, 30.0]] 0.0
+dim-W-full 60 The driving dimension is redundant. Conflicts with Length 1 = 40 mm. Sketch 1 is fully constrained  
+dim-H-origin 40 Length 1 = 40 mm. Sketch 1 has 1 degree of freedom left. Point 2 can still move [[0.0, 0.0], [40.0, 0.0], [40.0, 40.0], [0.0, 40.0], [0.0, 0.0]] 0.0
+dim-H-held 40 Length 1 = 40 mm. Sketch 1 has 1 degree of freedom left. Point 2 can still move [[10.0, 10.0], [50.0, 10.0], [50.0, 50.0], [10.0, 50.0], [10.0, 10.0]] 0.0
+dim-H-converted 40 Length 1 = 40 mm. Sketch 2 has 1 degree of freedom left. Point 2 can still move [[0.0, 0.0], [40.0, -0.0], [40.0, 40.0], [0.0, 40.0], [100.0, 0.0], [0.0, 0.0]] 0.0
+dim-H-on 40 Length 1 = 40 mm. Sketch 2 has 2 degrees of freedom left. Point 1 can still move [[20.0, -0.0], [60.0, -0.0], [60.0, 40.0], [20.0, 40.0], [100.0, 0.0], [0.0, 0.0]] 0.0
+dim-H-equal 60 Length 1 = 60 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[-10.0, 10.0], [50.0, 10.0], [50.0, 70.0], [-10.0, 70.0]] 0.0
+dim-H-mirror 40 Length 1 = 40 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[10.0, 0.0], [50.0, 0.0], [50.0, 40.0], [10.0, 40.0], [10.0, 20.0], [50.0, 20.0]] 0.0
+dim-H-full 40 The driving dimension is redundant. Conflicts with Length 2 = 20 mm. Sketch 1 is fully constrained  
+dim-RU-origin 60 Length 1 = 60 mm. Sketch 1 has 1 degree of freedom left. Point 3 can still move [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [-0.0, 20.0], [0.0, 0.0]] 0.0
+dim-RU-held 60 Length 1 = 60 mm. Sketch 1 has 1 degree of freedom left. Point 3 can still move [[10.0, 10.0], [70.0, 10.0], [70.0, 30.0], [10.0, 30.0], [10.0, 10.0]] 0.0
+dim-RU-converted 60 Length 1 = 60 mm. Sketch 2 has 1 degree of freedom left. Point 3 can still move [[0.0, 0.0], [60.0, 0.0], [60.0, 20.0], [-0.0, 20.0], [100.0, 0.0], [0.0, 0.0]] 0.0
+dim-RU-on 60 Length 1 = 60 mm. Sketch 2 has 2 degrees of freedom left. Point 1 can still move [[-0.0, 15.0], [60.0, 15.0], [60.0, 35.0], [-0.0, 35.0], [0.0, 0.0], [0.0, 60.0]] 0.0
+dim-RU-equal 60 Length 1 = 60 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[10.0, 10.0], [70.0, 10.0], [70.0, 70.0], [10.0, 70.0]] 0.0
+dim-RU-mirror 60 Length 1 = 60 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[0.0, 10.0], [60.0, 10.0], [60.0, 30.0], [0.0, 30.0], [30.0, 10.0], [30.0, 30.0]] 0.0
+dim-RU-full 60 The driving dimension is redundant. Conflicts with Length 1 = 40 mm. Sketch 1 is fully constrained  
+dim-RV-origin 40 Length 1 = 40 mm. Sketch 1 has 1 degree of freedom left. Point 2 can still move [[0.0, 0.0], [40.0, 0.0], [40.0, 40.0], [0.0, 40.0], [0.0, 0.0]] 0.0
+dim-RV-held 40 Length 1 = 40 mm. Sketch 1 has 1 degree of freedom left. Point 2 can still move [[10.0, 10.0], [50.0, 10.0], [50.0, 50.0], [10.0, 50.0], [10.0, 10.0]] 0.0
+dim-RV-converted 40 Length 1 = 40 mm. Sketch 2 has 1 degree of freedom left. Point 2 can still move [[0.0, 0.0], [40.0, -0.0], [40.0, 40.0], [0.0, 40.0], [100.0, 0.0], [0.0, 0.0]] 0.0
+dim-RV-on 40 Length 1 = 40 mm. Sketch 2 has 2 degrees of freedom left. Point 1 can still move [[20.0, -0.0], [60.0, -0.0], [60.0, 40.0], [20.0, 40.0], [100.0, 0.0], [0.0, 0.0]] 0.0
+dim-RV-equal 60 Length 1 = 60 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[-10.0, 10.0], [50.0, 10.0], [50.0, 70.0], [-10.0, 70.0]] 0.0
+dim-RV-mirror 40 Length 1 = 40 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[10.0, 0.0], [50.0, 0.0], [50.0, 40.0], [10.0, 40.0], [10.0, 20.0], [50.0, 20.0]] 0.0
+dim-RV-full 40 The driving dimension is redundant. Conflicts with Length 2 = 20 mm. Sketch 1 is fully constrained  
+dim-K-origin picks 2 sketch items selected
+dim-K-origin 8 The driving dimension is redundant. Sketch 1 has 2 degrees of freedom left. Point 2 can still move  
+dim-K-held picks 2 sketch items selected
+dim-K-held 18 The driving dimension is redundant. Conflicts with Fix: Point 5, Coincident: Point 1, Point 5. Sketch 1 has 2 degrees of freedom left. Point 2 can still move  
+dim-K-converted picks 2 sketch items selected
+dim-K-converted 8 The driving dimension is redundant. Sketch 2 has 2 degrees of freedom left. Point 2 can still move  
+dim-K-on picks 2 sketch items selected
+dim-K-on 8 The driving dimension is redundant. Sketch 2 has 3 degrees of freedom left. Point 1 can still move  
+dim-K-own picks 2 sketch items selected
+dim-K-own 18 Distance Point 1 to Vertical axis = 18 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[18.0, 10.0], [58.0, 10.0], [58.0, 30.0], [18.0, 30.0], [0.0, -1.0], [0.0, 1.0]] 0.0
+dim-K-opposite picks 2 sketch items selected
+dim-K-opposite 18 Distance Point 1 to Vertical axis = 18 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[18.0, 10.0], [58.0, 10.0], [58.0, 30.0], [18.0, 30.0], [0.0, -1.0], [0.0, 1.0]] 0.0
+dim-K-equal picks 2 sketch items selected
+dim-K-equal 18 Distance Point 1 to Vertical axis = 18 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[18.0, 12.666667], [52.666667, 12.666667], [52.666667, 47.333333], [18.0, 47.333333], [0.0, -1.0], [0.0, 1.0]] 0.0
+dim-K-mirror picks 2 sketch items selected
+dim-K-mirror 18 Distance Point 1 to Vertical axis = 18 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move [[18.0, 10.0], [42.0, 10.0], [42.0, 30.0], [18.0, 30.0], [30.0, 10.0], [30.0, 30.0], [0.0, -1.0], [0.0, 1.0]] 0.0
+dim-K-full picks 2 sketch items selected
+dim-K-full 8 The driving dimension is redundant. Sketch 1 is fully constrained  
+dimaxis-CU-on picks 2 sketch items selected
+dimaxis-CU-on 10 The driving dimension is redundant. Conflicts with Point on: Point 1, Line 2. Sketch 2 has 2 degrees of freedom left. Circle 1 can still change radius  
+dimaxis-CU-converted picks Picked Extrude 1 edge (Line 4 / top). Convert it, or Shift-click a sketch item for Dimension
+dimaxis-CU-converted 10 The driving dimension is redundant.  
+dimaxis-CV-on picks 2 sketch items selected
+dimaxis-CV-on 10 The driving dimension is redundant. Conflicts with Point on: Point 1, Line 2. Sketch 2 has 2 degrees of freedom left. Circle 1 can still change radius  
+dimaxis-CV-converted picks 2 sketch items selected
+dimaxis-CV-converted 10 The driving dimension is redundant. Sketch 2 has 1 degree of freedom left. Circle 1 can still change radius  
