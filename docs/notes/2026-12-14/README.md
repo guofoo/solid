@@ -446,3 +446,12 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   (16,328 s); the facade since 17:03; then the demos, the volumes, the comparison.
 - **Running (five):** the release check; the port's whole runs (since 17:18); review BJ
   of `chainsay1` (Codex); review BG of `port2`, `editwait1` round 3 (Opus).
+
+## State at 17:37 by the clock: review BG of `port2` clean (N-350); `loftnames1` round 4 started
+
+- `review-bg-port2.md`, `review-bg-evidence/`: clean by N-101; 54 documents the same on
+  both platforms to the digit and the byte; the app's whole crate none failed.
+- `loftnames1` round 4: its engineer resumed at 17:37 in `.worktrees/reviewB`.
+- **Running (five):** the release check (the facade since 17:03); the port's whole runs
+  (since 17:18); review BJ of `chainsay1` (Codex); `editwait1` round 3, `loftnames1`
+  round 4 (Opus).
