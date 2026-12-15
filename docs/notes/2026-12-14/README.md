@@ -530,3 +530,17 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   engineer in `.worktrees/new/reviewP`, branch `dimvalue1`.
 - **Running (five):** `rectsize1` stage 2, `barfit4` stage 2 (Codex); `editwait1` round 3,
   `loftnames1` round 4, `dimvalue1` stage 1 (Opus).
+
+## State at 21:15 by the clock: `loftnames1` round 4 in, its fourth read started on the new `main`
+
+- `loftnames1-round4-handback-opus.md`: a grid's copy by its row and column for every
+  feature (head `7937a914`); a table of 555 cells, 285 failing with the ordinal back;
+  engine 463, model 902, the app's crate 1,355, 39 volumes, 34 demos, on the old
+  platform.
+- The trial on `main` after the port: `trial/loftnames1-port` `7cae589f` in
+  `.worktrees/new/trialA` (automatic; the facade's change is the branch's own).
+- `review-be-loftnames1-fourth-read-message.md`: the same Codex reviewer; the class it
+  found, everything its third read held replayed on the new platform, the facade by its
+  package.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, review BE (Codex);
+  `editwait1` round 3, `dimvalue1` stage 1 (Opus).
