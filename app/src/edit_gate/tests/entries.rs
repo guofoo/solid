@@ -43,19 +43,23 @@ thread_local! {
     static CLOCK: std::cell::Cell<f64> = const { std::cell::Cell::new(0.) };
 }
 
-/// A press of the window at `at` (mm) as the platform gives it to the view: `Event::MouseDown`,
-/// at its place and time, `after` seconds after the last press. The view counts it (its count of
-/// taps, N-360); the press's hit and its click need a drawn view, so the caller gives the click
-/// the view would send. Whether the view takes the press as the second of a double click.
+/// A press of the window at `at` (mm) as the platform gives it to the view: `Event::MouseDown`
+/// at its place and time, `after` seconds after the last press. The view counts every press it
+/// hears (its count of taps, N-360). The press comes marked as handled, so the view makes no hit
+/// of it: a hit captures the press, and only the platform's own loop lets a capture go (a test
+/// window that is drawn would keep it, and every build would wait for the release); and the
+/// view's camera is not the test's projection. The caller gives the click the view would send
+/// at the test's place. Whether the view takes the press as the second of a double click.
 pub(super) fn press_view(app: &mut App, cx: &mut Cx, at: P2, after: f64) -> bool {
     let time = CLOCK.with(|c| { c.set(c.get() + after); c.get() });
     let px = dimensions::Projects::project(&Projection, at).unwrap();
     let window_id = app.ui.window(cx, ids!(main_window)).window_id().unwrap();
-    let event = Event::MouseDown(MouseDownEvent {
-        abs: dvec2(px[0], px[1]), button: MouseButton::PRIMARY, window_id, modifiers: Default::default(),
-        handled: Default::default(), time,
+    let view = app.ui.widget(cx, ids!(viewport));
+    let handled = std::cell::Cell::new(view.area());
+    let down = Event::MouseDown(MouseDownEvent {
+        abs: dvec2(px[0], px[1]), button: MouseButton::PRIMARY, window_id, modifiers: Default::default(), handled, time,
     });
-    app.ui.widget(cx, ids!(viewport)).handle_event(cx, &event, &mut Scope::empty());
+    view.handle_event(cx, &down, &mut Scope::empty());
     app.ui.solid_viewport(cx, ids!(viewport)).last_press_second()
 }
 
@@ -102,8 +106,23 @@ pub(super) fn press(app: &mut App, cx: &mut Cx, button: &[LiveId], field: Option
     app.handle_actions(cx, &actions);
 }
 
-/// Text typed into a field: it has the focus and the text, and says it changed.
+/// The window drawn as the platform draws it (a test window of 1400 by 900 points): its widgets
+/// have their places, so a key focus given names the widget that has it (`in_hand`).
+pub(super) fn draw(app: &mut App, cx: &mut Cx) {
+    for window in cx.windows.id_iter().collect::<Vec<_>>() {
+        let geom = &mut cx.windows[window].window_geom;
+        geom.inner_size = dvec2(1400., 900.);
+        geom.dpi_factor = 1.;
+    }
+    cx.redraw_all();
+    let event = Event::Draw(std::mem::take(&mut cx.new_draw_event));
+    app.handle_event(cx, &event);
+}
+
+/// Text typed into a field: the window drawn, the field given the focus and the text, and it
+/// says it changed.
 pub(super) fn type_into(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str) {
+    draw(app, cx);
     let input = app.ui.text_input(cx, path);
     input.set_key_focus(cx);
     input.set_text(cx, text);
@@ -172,20 +191,36 @@ pub(super) fn length_field(app: &mut App, cx: &mut Cx) -> LiveId {
 
 /// What is in hand (N-348 (a)), the file apart: the tool and its draft, the selection and a
 /// command's gathered picks, the command, a copy waiting, a reference being chosen, a drag, the
-/// size typed in the bar, every field's text, the support edges picked.
+/// size typed in the bar, every field's text, the support edges picked; and (N-360) the widget
+/// the key focus is given to and the view's count of taps.
 pub(super) fn in_hand(app: &App, cx: &Cx) -> String {
     let e = app.s.editor.as_ref().unwrap();
     let fields: Vec<String> = app.s.shown_fields.iter().map(|(k, _, shown)| format!("{:?}/{shown:?}", app.ui.text_input(cx, &[*k]).text())).collect();
-    format!("{:?} {} picks {:?} command {:?} copy {:?} reference {} drag {} size {:?} fields {fields:?} sources {}",
+    let taps = app.ui.solid_viewport(cx, ids!(viewport)).taps().map(|t| t.count());
+    format!("{:?} {} picks {:?} command {:?} copy {:?} reference {} drag {} size {:?} fields {fields:?} sources {} focus {} taps {taps:?}",
         e.drawing.tool, e.drawing.draft_for_tests(), e.picked, e.pick_session.as_ref().map(|s| s.command()), e.pending_copy,
-        e.choosing_reference, e.drag.is_some(), app.ui.text_input(cx, ids!(sketch_size)).text(), e.source_picks.len())
+        e.choosing_reference, e.drag.is_some(), app.ui.text_input(cx, ids!(sketch_size)).text(), e.source_picks.len(), focus(app, cx))
 }
 
-/// Whether a field has the focus, as the platform will give it (a test window draws nothing, so
-/// a focus given is the next focus).
+/// The widget the key focus is given to, as the platform will give it (the next focus): a
+/// field by what it shows, the size bar, the view, nothing, or another widget. A widget not drawn
+/// since it was shown has no place, and a focus given to it reads as nothing.
+pub(super) fn focus(app: &App, cx: &Cx) -> String {
+    let next = cx.next_key_focus();
+    if next.is_empty() { return "none".into(); }
+    if let Some((_, _, shown)) = app.s.shown_fields.iter().find(|(k, ..)| app.ui.text_input(cx, &[*k]).area() == next) {
+        return format!("the field showing {shown:?}");
+    }
+    let named: [(&[LiveId], &str); 3] = [(ids!(sketch_size), "size"), (ids!(viewport), "view"), (ids!(close_cancel), "prompt's Cancel")];
+    named.iter().find(|(path, _)| app.ui.widget(cx, path).area() == next).map_or("another widget".into(), |(_, name)| (*name).into())
+}
+
+/// Whether a field has the focus, as the platform will give it (the next focus: a test window
+/// is drawn by `draw`, but the platform's loop, which moves the focus, does not run). A field
+/// with no place (not drawn) has not.
 pub(super) fn focused(app: &App, cx: &Cx, key: LiveId) -> bool {
     let area = app.ui.text_input(cx, &[key]).area();
-    cx.has_key_focus(area) || cx.next_key_focus() == area
+    !area.is_empty() && (cx.has_key_focus(area) || cx.next_key_focus() == area)
 }
 
 pub(super) fn refused_now() -> bool {
