@@ -143,21 +143,22 @@ fn follow(source: &str, label: &str, size: (u32, f64), hide: u8, after: bool, st
     if tool {
         key(&mut app, cx, KeyCode::Escape);
     }
-    for &id in missing
-        .iter()
-        .filter(|&&id| Some(id) == current)
-        .chain(missing.iter().filter(|&&id| Some(id) != current))
-    {
-        if Some(id) != current {
-            if hidden(id) {
-                show_part(&mut app, cx, &mut target, id, true);
-            }
-            click(&mut app, cx, id, false, false, 1);
-        }
+    let verify = |app: &App, cx: &Cx, id| {
         let notice = app.s.change_notice(id).unwrap();
         if app.s.props_item != Some(id) || !app.ui.label(cx, ids!(selection_note)).text().contains(&notice) {
             return Err(format!("following {got:?} missed {notice}"));
         }
+        Ok(())
+    };
+    if let Some(id) = current.filter(|id| missing.contains(id)) {
+        verify(&app, cx, id)?;
+    }
+    for &id in missing.iter().filter(|&&id| hidden(id)) {
+        show_part(&mut app, cx, &mut target, id, true);
+    }
+    for &id in missing.iter().filter(|&&id| Some(id) != current) {
+        click(&mut app, cx, id, false, false, 1);
+        verify(&app, cx, id)?;
     }
     Ok(missing.len())
 }
