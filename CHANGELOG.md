@@ -23,7 +23,7 @@ them. Solid now says so before the build: in the panel of the tool, of Edges and
 Use Pick, and in the receipt when the feature is made at once. On the lug, one
 vertical edge clicked reads "Picked: 1 edge, 8 mm. Fillet 2 runs on from it round
 the edges tangent to it: 7 edges, 141.115 mm in all", and Return answers "Created
-Fillet 2. Fillet 2 runs on from it round the edges tangent to it: 7 edges, 141.115
+Fillet 2, which runs on round the edges tangent to the pick: 7 edges, 141.115
 mm in all" (17344.726 mm³, as by hand). The feature's row says the run as soon as
 the build answers, with no second click. Where the run is only the picks, as on a
 box edge, the words are unchanged on an exact body. If the exact build cannot make
@@ -34,19 +34,35 @@ receipt of the creation had given a run. A radius edited afterwards that makes
 the feature fail gets the failure's own words on the bar (the width there and the
 radius it would need), and no run.
 
+**Where to read the rest of the status** (decision N-355)
+
+When the status bar runs out of room, it tells you which notices you can read
+in Properties and when to select another marked row in the tree. A Union of
+bodies that do not touch and a Mirror that adds nothing now carry a notice
+mark too.
+
+Finish Sketch shows how much of the sketch is still free to move. You get the
+same reading when you leave by clicking another row. It stays while Solid
+checks the part, until your next action. A sketch on a face keeps the other
+rows’ notices when Solid finds the face.
+
+A new Fillet or Chamfer gives its name once. At 760 points wide, the Chamfer
+on the part with three failed Fillets now leaves room to say what happened
+to all three.
+
 **Still open**
 
+- When you leave a sketch by starting a feature such as Extrude, the bar
+  gives the feature’s instructions. Select the sketch to read its remaining
+  degrees of freedom in Properties.
 - The edges of the run are not lit in the view before Return; only the picks are.
 - A feature put in earlier in the tree can make a later Fillet or Chamfer run
   further when the part is built again, and nothing says that it changed. Under
   Roll Back, a Fillet put in before Fillet 1 made Fillet 1 run on from 1 edge to 5
   at Roll Forward (17352.74 mm³): its row gave the new run, and the bar said only
   "Rolled forward to the whole part".
-- In a window 760 points wide the longer receipt leaves the bar less room: the
-  hint for turning the view is cut short or left out, and with three failed
-  features on show the third notice gives way to "There is more: select a marked
-  row in the tree to read it". All three rows stay marked. At 1000 and 1320
-  points all three are shown.
+- In a narrow window, long receipts can still shorten or hide the hint
+  for turning the view.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
