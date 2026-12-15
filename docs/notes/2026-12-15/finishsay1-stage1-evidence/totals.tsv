@@ -1,0 +1,18 @@
+tool	cells	T	S	armed	direct	lost	cancel	other	created	failed	words	clear
+Fillet	26	17	9	9	2	8	0	0	7	0	0	18
+Chamfer	27	17	10	9	2	8	0	0	8	0	0	19
+Shell	30	16	14	17	3	5	0	0	5	0	0	25
+Hole	22	12	10	5	4	0	0	0	11	2	0	20
+Extrude	11	6	5	0	3	0	0	5	2	1	0	10
+Extrude Cut	18	10	8	10	3	5	0	0	0	0	1	12
+Revolve	9	5	4	5	3	1	0	0	0	0	0	8
+Revolve Cut	11	6	5	5	4	2	0	0	0	0	0	9
+Sweep	14	7	7	4	5	1	0	0	4	0	1	12
+Loft	10	5	5	3	5	2	0	0	0	0	2	6
+Rib	16	9	7	10	2	4	0	0	0	0	1	11
+Mirror	14	9	5	4	4	2	0	3	1	0	0	12
+Linear Pattern	21	17	4	10	3	1	0	3	4	0	2	18
+Circular Pattern	21	17	4	13	2	0	0	5	1	0	1	20
+Plane	12	8	4	4	4	1	1	1	1	0	1	10
+Sketch on Face	6	3	3	6	0	0	0	0	0	0	0	6
+All	268	164	104	114	49	40	1	17	44	3	9	216
