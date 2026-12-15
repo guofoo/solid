@@ -1,5 +1,6 @@
 //! Collect feature operands before handing the existing command worker a request.
 use super::*;
+use crate::finish::Obstacle;
 use patterns::{PatternStart, PatternTool};
 use solid_viewport::Part;
 
@@ -38,17 +39,20 @@ impl FeaturePicker {
         }
     }
 
-    fn needs_picks(self, state: &State) -> bool {
+    fn needs_picks(self, state: &State) -> Result<bool, Obstacle> {
         let rows = state.inputs().rows();
-        match self {
+        Ok(match self {
             // Fillet and Chamfer act at once only on picked edges. With a part, a feature's row
             // or nothing selected the tool opens and asks (smalls1 item 1: Chamfer pressed with
             // a new Box still selected bevelled all 12 edges at once); Return then takes every
             // edge of the part.
             Self::Finish(Finish::Fillet | Finish::Chamfer) =>
                 rows.len() <= 1 && !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Edge(_))),
-            Self::Finish(Finish::SketchOnFace) => state.doc.remaining_item_ids() > 0
-                && state.sketch_support().is_err(),
+            Self::Finish(Finish::SketchOnFace) => {
+                if state.doc.remaining_item_ids() == 0 { return Ok(false); }
+                state.sketch_support()?;
+                false
+            }
             Self::Finish(Finish::Shell) => rows.len() <= 1 &&
                 !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Face(_))),
             Self::Pattern(PatternTool::Mirror) => rows.is_empty() ||
@@ -62,7 +66,7 @@ impl FeaturePicker {
             Self::Hole => state.inputs().parts().is_empty() && (rows.is_empty() ||
                 matches!(rows, [id] if state.bodies.contains_key(id) || state.doc.item(*id).is_some_and(|item| item.is_body()))),
             _ => rows.is_empty() && state.inputs().parts().is_empty(),
-        }
+        })
     }
 
     pub(crate) fn prompt(self) -> &'static str {
@@ -179,8 +183,18 @@ impl App {
             self.end_visit(cx);
             self.s.feature_pick = None;
         }
-        let Some(tool) = request.filter(|tool| tool.needs_picks(&self.s)) else { return false; };
-        self.begin_feature_pick_with_note(cx, tool, omissions);
+        let Some(tool) = request else { return false; };
+        let reason = match tool.needs_picks(&self.s) {
+            Ok(false) => return false,
+            Ok(true) => None,
+            Err(Obstacle::Empty) => self.edit_status.as_ref()
+                .filter(|edit| edit.revision == self.s.doc.revision())
+                .and_then(|edit| edit.refused_hidden_row)
+                .and_then(|id| self.s.hidden_part(id))
+                .map(|(_, name)| Obstacle::Hidden(name)),
+            Err(reason) => Some(reason),
+        };
+        self.open_picker(cx, tool, omissions, reason);
         true
     }
 
@@ -189,6 +203,10 @@ impl App {
     }
 
     pub(crate) fn begin_feature_pick_with_note(&mut self, cx: &mut Cx, tool: FeaturePicker, omissions: &str) {
+        self.open_picker(cx, tool, omissions, None);
+    }
+
+    fn open_picker(&mut self, cx: &mut Cx, tool: FeaturePicker, omissions: &str, reason: Option<Obstacle>) {
         self.begin_visit(false);
         self.s.choose_tool(Tool::Select);
         // A finish that still needs its first edge or face starts an empty operand list.
@@ -220,7 +238,8 @@ impl App {
         self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
         self.remember_form(cx, &[live_id!(feature_pick_value), live_id!(feature_pick_count)]);
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, &crate::refresh::join_status(&[&tool.next_pick_words(&self.s), omissions]));
+        let words = reason.map(Obstacle::words).unwrap_or_else(|| tool.next_pick_words(&self.s));
+        self.status(cx, &crate::refresh::join_status(&[&words, omissions]));
         self.document_changed(cx);
     }
 
@@ -230,9 +249,9 @@ impl App {
         if !self.s.picking_sketch_support() { return false; }
         match command {
             Command::Part(Some(hit), _) => {
-                let answer = self.s.take_tool_part(Some(hit), false);
+                self.s.take_tool_part(Some(hit), false);
                 if self.s.inputs().parts() != [hit] {
-                    self.status(cx, &answer);
+                    self.status(cx, &self.s.unavailable_support(hit.body).words());
                     return true;
                 }
             }
@@ -243,7 +262,7 @@ impl App {
         }
         if let Err(reason) = self.s.sketch_support() {
             self.s.take_tool_row(None, false, false);
-            self.status(cx, &reason);
+            self.status(cx, &reason.words());
         } else {
             self.s.feature_pick = None;
             self.execute_command(cx, Command::Finish(Finish::SketchOnFace));
@@ -616,12 +635,12 @@ mod hole_first {
                 s.doc.set_suppressed(hole, suppressed);
                 s.rollback = (state == "rolled back to the plate").then_some(hole);
                 s.set_input_rows(selection.clone());
-                assert!(FeaturePicker::Hole.needs_picks(&s), "{state}{above}");
+                assert!(FeaturePicker::Hole.needs_picks(&s).unwrap(), "{state}{above}");
             }
         }
         let sketch = s.doc.add_sketch(solid_engine::Plane::Xy);
         s.set_input_rows(vec![sketch]);
-        assert!(!FeaturePicker::Hole.needs_picks(&s), "a sketch with points is used at once");
+        assert!(!FeaturePicker::Hole.needs_picks(&s).unwrap(), "a sketch with points is used at once");
     }
 }
 

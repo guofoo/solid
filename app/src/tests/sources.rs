@@ -164,3 +164,41 @@ fn the_walk_reads_every_folder_of_tests() {
     }
     assert!(!files.iter().any(|f| f.starts_with(root().join("vendor")) || f.starts_with(root().join("docs"))));
 }
+
+/// Only the exhaustive obstacle match may write a refused support.
+/// The tool's initial cue is shared with the picker and has no diagnosis.
+#[test]
+fn one_place_says_why_a_sketch_support_was_refused() {
+    let directory = root().join("app/src");
+    let maker = directory.join("finish/support.rs");
+    let support = std::fs::read_to_string(&maker).unwrap();
+    let start = support.find("pub(crate) fn words(").unwrap();
+    let end = start + support[start..].find("\n    }").unwrap();
+    let words = &support[start..end];
+    assert!(words.contains("match self {") && !words.contains("_ =>"));
+    // Every literal used by the match is also forbidden elsewhere, so
+    // additions to the obstacle list automatically extend the guard.
+    let phrases: Vec<_> = words.split('"').skip(1).step_by(2).filter(|s| s.len() > 10).collect();
+    assert!(!phrases.is_empty());
+    for file in rust_files().into_iter().filter(|p| p.starts_with(&directory)) {
+        let relative = file.strip_prefix(&directory).unwrap();
+        if relative.iter().any(|part| part == "tests" || part == "tests.rs")
+            || relative.to_string_lossy().ends_with("_tests.rs") { continue; }
+        let mut text = std::fs::read_to_string(&file).unwrap();
+        if file == maker { text.replace_range(start..end, ""); }
+        let code = without_comments(&text);
+        if file == maker {
+            assert!(!code.contains('"'), "a support diagnosis is written outside Obstacle::words");
+        }
+        if relative == Path::new("commands/picking.rs") {
+            for function in ["fn needs_picks(", "fn accept_sketch_support(", "fn feature_pick_command("] {
+                let body = code.split_once(function).unwrap().1.split_once("\n    }").unwrap().0;
+                assert!(!body.contains('"'), "{function} must pass the obstacle to the shared writer");
+            }
+        }
+        assert!(!code.contains(concat!("pick a flat face of ", "a part of its own")), "{}", file.display());
+        for phrase in &phrases {
+            assert!(!code.contains(phrase), "{} repeats {phrase:?}", file.display());
+        }
+    }
+}

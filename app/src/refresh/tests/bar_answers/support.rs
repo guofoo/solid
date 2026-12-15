@@ -421,6 +421,35 @@ enum Order {
     Press,
     Pick,
     Clear,
+    BeforeReplacement,
+}
+
+#[test]
+fn a_click_before_replacement_with_no_selected_body_asks_to_wait() {
+    let mut failures = vec![];
+    during_rebuild(Order::BeforeReplacement, &mut failures);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn several_rows_do_not_identify_one_face() {
+    let (mut cx, mut app) = orders::opened_as_saved(measured_part!("pair"));
+    round(&mut app, &mut cx);
+    let before = app.s.doc.to_json();
+    click(&mut app, &mut cx, 1, false, false, 1);
+    click(&mut app, &mut cx, 2, false, true, 1);
+    press(&mut app, &mut cx, ids!(sketch_on_face));
+    let mut failures = vec![];
+    check(
+        &mut app,
+        &mut cx,
+        "two rows",
+        &before,
+        "More than one item is selected. Click one flat face or one plane.",
+        true,
+        &mut failures,
+    );
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 fn during_rebuild(order: Order, failures: &mut Vec<String>) {
@@ -433,7 +462,7 @@ fn during_rebuild(order: Order, failures: &mut Vec<String>) {
     type_field(&mut app, cx, Field::Size(0), "2.8", true);
     let before = app.s.doc.to_json();
     assert!(app.s.root_builds.pending.contains(&id));
-    if matches!(order, Order::Clear) {
+    if matches!(order, Order::Clear | Order::BeforeReplacement) {
         key(&mut app, cx, KeyCode::Escape);
     }
     if !matches!(order, Order::Pick) {
@@ -471,14 +500,18 @@ fn during_rebuild(order: Order, failures: &mut Vec<String>) {
     for kind in ANSWERS {
         app.s.gate_release(kind);
     }
-    let stale = matches!(order, Order::Press);
+    let answer = match order {
+        Order::Press => REBUILT,
+        Order::BeforeReplacement => "Wait for the selected body to rebuild, then try the command again",
+        Order::Clear | Order::Pick => LINE,
+    };
     check(
         &mut app,
         cx,
         &format!("{order:?}"),
         &before,
-        if stale { REBUILT } else { LINE },
-        stale,
+        answer,
+        answer != LINE,
         failures,
     );
 }

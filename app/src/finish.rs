@@ -1,5 +1,7 @@
 //! The finishing commands validate against the selected root's local geometry.
 use super::*;
+mod support;
+pub(crate) use support::Obstacle;
 use solid_engine::{
     compose_placements, placement_matrix, sketch_placement_on_face, BuildError, FacePick, Job, PickName, Solid, P2, P3,
 };
@@ -298,11 +300,15 @@ impl State {
     }
 
     fn require_built_input(&self, body: ItemId) -> Result<(), String> {
+        self.built_input(body).map_err(Obstacle::words)
+    }
+
+    fn built_input(&self, body: ItemId) -> Result<(), Obstacle> {
         if let Some(reason) = self.failure_text(body).filter(|_| !self.history.has_body(body)) {
-            return Err(format!("The selected body could not be built: {reason}"));
+            return Err(Obstacle::Failed(reason));
         }
         if self.bodies.get(&body).is_some_and(|b| !b.current) {
-            return Err("Wait for the selected body to rebuild, then try the command again".into());
+            return Err(Obstacle::Rebuilding);
         }
         Ok(())
     }
@@ -312,23 +318,15 @@ impl State {
         Some(FacePick { point: pick.point, normal: body.mesh.flat_face_normal(pick.mesh_hit().part)? })
     }
 
-    pub(crate) fn sketch_support(&self) -> Result<(), String> {
-        if let Some(id) = self.selected_plane() {
-            return self.plane_frame(id).map(|_| ()).ok_or_else(|| crate::planes::WAIT_FOR_PLANE.into());
-        }
-        self.picked_face(Finish::SketchOnFace).map(|_| ())
-    }
-
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
         let need = match tool {
             Finish::Shell => "Pick flat faces to leave open on one part of its own",
             Finish::Hole => "Pick a flat or cylindrical face for the hole on a part of its own, or select a sketch with points",
-            Finish::SketchOnFace => "To sketch on a face, pick a flat face of a part of its own",
+            Finish::SketchOnFace => return self.sketch_face().map_err(Obstacle::words),
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
         if let [id] = self.inputs().rows() {
-            let target = if tool == Finish::SketchOnFace { self.inputs().parts().first().map(|p|p.body) } else {None};
-            self.require_built_input(target.or_else(||self.repair_input()).unwrap_or(*id))?;
+            self.require_built_input(self.repair_input().unwrap_or(*id))?;
         }
         let [pick] = self.inputs().parts() else {
             if tool == Finish::Hole && self.inputs().parts().is_empty() && self.inputs().rows().len() == 1

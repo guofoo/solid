@@ -1,0 +1,134 @@
+//! N-372. The press and the click get the same diagnosis. A missing
+//! selection on entry just asks for the first pick.
+use super::*;
+
+#[derive(Debug)]
+pub(crate) enum Obstacle {
+    Empty,
+    Several,
+    Curved { name: Option<String>, origin: String },
+    Edge(String),
+    Row(String),
+    Heading(String),
+    Sketch(String),
+    Hidden(String),
+    Rolled(String),
+    Failed(String),
+    Rebuilding,
+    Plane,
+    Changed,
+    Lost,
+    Replaced,
+    DuringSolve,
+    Unavailable(String),
+}
+
+impl Obstacle {
+    pub(crate) fn words(self) -> String {
+        use Obstacle::*;
+        let prompt = crate::commands::picking::FeaturePicker::Finish(Finish::SketchOnFace).prompt();
+        match self {
+            Empty => format!("No face here. {prompt}"),
+            Several => "More than one item is selected. Click one flat face or one plane.".into(),
+            Curved { name, origin } => {
+                let mut name = name.unwrap_or_else(|| format!("That face {origin}"));
+                if let Some(initial) = name.get_mut(..1) {
+                    initial.make_ascii_uppercase();
+                }
+                format!("{name} is curved. {prompt}")
+            }
+            Edge(name) => format!("You picked {name}. Click inside a flat face."),
+            Row(name) => format!("You clicked the {name} row. {prompt}"),
+            Heading(name) => format!("{name} is a heading. {prompt}"),
+            Sketch(name) => format!("{name} is a sketch. {prompt}"),
+            Hidden(name) => format!("{name} is hidden. Show {name}, then click a flat face."),
+            Rolled(name) => format!("{name} is rolled back. Roll forward, then click a flat face."),
+            Failed(reason) => format!("The selected body could not be built: {reason}"),
+            Rebuilding => "Wait for the selected body to rebuild, then try the command again".into(),
+            Plane => "Wait for the plane, or repair its face with Use Pick".into(),
+            Changed => "The body changed. Pick a flat face again.".into(),
+            Lost => "The face is no longer selected. Click a flat face.".into(),
+            Unavailable(name) => format!("{name} is not displayed separately. Click a face on the displayed part."),
+            DuringSolve => "The displayed part changed while solving the sketch. Pick it again".into(),
+            Replaced => "The displayed part changed while it was being rebuilt. Pick it again".into(),
+        }
+    }
+}
+
+impl State {
+    pub(crate) fn unavailable_support(&self, id: ItemId) -> Obstacle {
+        if let Some((_, name)) = self.hidden_part(id) {
+            return Obstacle::Hidden(name);
+        }
+        let Some(item) = self.doc.item(id) else {
+            return Obstacle::Changed;
+        };
+        if self.rolled_rows().contains(&id) {
+            return Obstacle::Rolled(item.name.clone());
+        }
+        if self.doc.parent_of(id).is_some() {
+            return Obstacle::Unavailable(item.name.clone());
+        }
+        self.built_input(id).err().unwrap_or(Obstacle::Changed)
+    }
+
+    pub(crate) fn sketch_support(&self) -> Result<(), Obstacle> {
+        if let Some(id) = self.selected_plane() {
+            return self.plane_frame(id).map(|_| ()).ok_or(Obstacle::Plane);
+        }
+        self.sketch_face().map(|_| ())
+    }
+
+    pub(super) fn sketch_face(&self) -> Result<(ItemId, FacePick), Obstacle> {
+        let input = self.inputs();
+        let hit = match input.parts() {
+            [hit] => Some(hit),
+            [] => None,
+            _ => return Err(Obstacle::Several),
+        };
+        let id = match (hit, input.rows()) {
+            (Some(hit), _) => hit.body,
+            (None, [id]) => *id,
+            (None, []) => return Err(Obstacle::Empty),
+            (None, _) => return Err(Obstacle::Several),
+        };
+        if let Some((_, name)) = self.hidden_part(id) {
+            return Err(Obstacle::Hidden(name));
+        }
+        let item = self.doc.item(id).ok_or(Obstacle::Lost)?;
+        if self.rolled_rows().contains(&id) {
+            return Err(Obstacle::Rolled(item.name.clone()));
+        }
+        if item.is_body() {
+            self.built_input(id)?;
+        }
+        let Some(hit) = hit else {
+            if input.heading_ids().contains(&id) {
+                return Err(Obstacle::Heading(
+                    self.doc.part_name(id).unwrap_or_else(|| item.name.clone()),
+                ));
+            }
+            return Err(if features::sketch(&self.doc, id).is_some() {
+                Obstacle::Sketch(item.name.clone())
+            } else {
+                Obstacle::Row(item.name.clone())
+            });
+        };
+        if matches!(hit.part, Part::Edge(_)) {
+            let name = self.part_words(hit).map_err(|_| Obstacle::Changed)?;
+            return Err(Obstacle::Edge(name));
+        }
+        if let Some(face) = self.flat_pick(hit) {
+            return Ok((id, face));
+        }
+        let (item, mesh) = self.pickable_body(id).map_err(|_| Obstacle::Changed)?;
+        let pick = self
+            .doc
+            .picked_surface(item, mesh, hit.mesh_hit())
+            .map_err(|_| Obstacle::Changed)?;
+        Err(Obstacle::Curved {
+            name: pick.details.description.map(str::to_owned),
+            origin: pick.origin,
+        })
+    }
+}
