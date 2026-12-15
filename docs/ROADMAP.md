@@ -3,7 +3,7 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-15, 15:05): v0.1 to v0.34 are done and tagged, with repair releases through
+**Status (2026-12-15, 15:04): v0.1 to v0.34 are done and tagged, with repair releases through
 v0.34.5 (2026-12-14). The architect's grade of v0.34.5 is 84 of 100 (90 passes; 88 on
 v0.34.4), given after the sixteenth by-hand session: every piece held and about forty
 volumes were right, and it found a typed size that is not reached and not said. No new
