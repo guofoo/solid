@@ -1,4 +1,4 @@
-# Review BK's short check of rectsize1 at `b4f9f20c` (the same Opus reviewer; 2026-12-15, 00:53 to 01:00)
+# Review BK's short check of rectsize1 at `b4f9f20c` (the same Opus reviewer; 2026-12-15, started 00:53, about two minutes)
 
 The reviewer's last message, as received.
 
