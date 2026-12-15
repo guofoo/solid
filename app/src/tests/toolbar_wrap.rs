@@ -453,42 +453,6 @@ fn the_view_does_not_move_while_a_pointer_is_held() {
     assert_eq!((after.pos.y, after.pos.y + after.size.y), (before.pos.y + 34., VIEW_BOTTOM), "after the release the bar takes its row");
 }
 
-/// Nor while a line is being drawn: in a face sketch at the window's 1320 the bar holds one row
-/// with "Size", and from the line's first corner the field's caption says "Length / angle",
-/// which needs two. The view keeps its rectangle from the first corner to the line's end
-/// (the second corner is placed where the first was aimed), and the bar takes its rows after.
-#[test]
-fn the_view_does_not_move_while_a_line_is_drawn() {
-    let (mut cx, mut app) = open(State::FaceSketch(1));
-    let cx = &mut cx;
-    let mut target = UiCheckTarget::new(cx);
-    let view = |app: &App, cx: &Cx| app.ui.widget(cx, ids!(viewport)).area().rect(cx);
-    app.command(cx, Command::Sketch(SketchCommand::Tool(SketchTool::Line)));
-    draw(&mut target, &mut app, cx, 1320.);
-    let before = view(&app, cx);
-    assert_eq!(before.pos.y, 121., "one row each with \"Size\"");
-    let corner = before.pos + dvec2(before.size.x * 0.3, before.size.y * 0.3);
-    for (point, time) in [(corner, 1.)] {
-        // The actions come back as the window's loop gives them: an event of their own.
-        let down = mouse(&mut app, cx, point, true, time);
-        app.handle_event(cx, &Event::Actions(down));
-        let up = mouse(&mut app, cx, point, false, time + 0.05);
-        app.handle_event(cx, &Event::Actions(up));
-    }
-    assert!(app.s.editor.as_ref().unwrap().drawing.in_progress(), "{}", app.status_text());
-    assert_eq!(app.ui.label(cx, ids!(sketch_size_label)).text(), "Length / angle");
-    draw(&mut target, &mut app, cx, 1320.);
-    assert_eq!(view(&app, cx), before, "the view moved after the line's first corner");
-    let extrude = app.ui.widget(cx, ids!(sketch_extrude)).area().rect(cx);
-    assert!(extrude.pos.y >= 77., "the caption gives the bar a second row, held under it: Extrude at {extrude:?}");
-    let key = Event::KeyDown(KeyEvent { key_code: KeyCode::Escape, ..Default::default() });
-    let actions = cx.capture_actions(|cx| app.handle_event(cx, &key));
-    app.handle_event(cx, &Event::Actions(actions));
-    assert!(!app.s.editor.as_ref().unwrap().drawing.in_progress(), "{}", app.status_text());
-    draw(&mut target, &mut app, cx, 1320.);
-    assert_eq!(view(&app, cx), before, "with \"Size\" again the bar holds one row");
-}
-
 /// The words of a face sketch's bar change as the part's edges are checked: they alone never
 /// move a button or the view, at any width (the demos of v0.3, v0.8, v0.10 and v0.12 click in
 /// the view while they change).
@@ -550,4 +514,162 @@ fn a_pick_in_the_view_at_760_lands_on_what_is_drawn_there() {
         assert_eq!(picked, picks, "a click at {point:?} ({}): {}", if picks { "on the circle" } else { "where it was drawn at 1320" }, app.status_text());
         draw(&mut target, &mut app, cx, 760.);
     }
+}
+
+/// What a person can change within a mode without leaving it (N-370): the tool in hand, the
+/// selection, a gesture's stand.
+#[derive(Clone, Copy, Debug)]
+enum Within {
+    /// The mode as it opens: the part's Select, the sketch's Line, nothing selected.
+    AsOpened,
+    PartTool(&'static str),
+    PartSelected(&'static str),
+    Tool(SketchTool),
+    Arc,
+    /// A gesture's stand: Line's first corner, a line between corners (two corners), Circle's
+    /// centre, Rectangle's first corner.
+    LineCorner,
+    LineBetween,
+    CircleCentre,
+    RectangleCorner,
+    /// Sketch Fillet picking its corner (the field takes a radius).
+    FilletPicking,
+    /// A Sketch Row or Ring waiting for its fields (the size field gives way to them).
+    Copy(crate::sketch_copies::CopyTool),
+    /// The sketch's circle selected, with Pick and with Line in hand.
+    CircleSelected(SketchTool),
+}
+
+const PART_TOOLS: [&str; 4] = ["tool_select", "tool_move", "tool_rotate", "tool_measure"];
+
+fn within_list(mode: State) -> Vec<Within> {
+    use crate::sketch_copies::CopyTool;
+    let mut list = vec![Within::AsOpened];
+    if mode == State::Part {
+        list.extend(PART_TOOLS.map(Within::PartTool));
+        list.extend(PART_TOOLS.map(Within::PartSelected));
+        return list;
+    }
+    list.extend([SketchTool::Line, SketchTool::Rectangle, SketchTool::Circle, SketchTool::Centreline, SketchTool::Slot,
+        SketchTool::Path, SketchTool::Pick, SketchTool::Dimension, SketchTool::CentreRectangle, SketchTool::Trim,
+        SketchTool::Point].map(Within::Tool));
+    list.extend([Within::Arc, Within::LineCorner, Within::LineBetween, Within::CircleCentre, Within::RectangleCorner,
+        Within::FilletPicking, Within::Copy(CopyTool::Row), Within::Copy(CopyTool::Ring),
+        Within::CircleSelected(SketchTool::Pick), Within::CircleSelected(SketchTool::Line)]);
+    list
+}
+
+/// Clicks in the view at 1320 as the window's loop gives them: the press, its actions as an
+/// event of their own, the release and its actions.
+fn view_click(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, at: Vec2d, time: f64) {
+    draw(target, app, cx, 1320.);
+    let down = mouse(app, cx, at, true, time);
+    app.handle_event(cx, &Event::Actions(down));
+    let up = mouse(app, cx, at, false, time + 0.05);
+    app.handle_event(cx, &Event::Actions(up));
+}
+
+/// The mode opened, with a part in it for Part and a circle in the sketch, then the change
+/// made as a person makes it. Says what it reached, so that a cell cannot pass on a change
+/// that did not happen.
+fn open_within(mode: State, within: Within) -> (Cx, App, UiCheckTarget, String) {
+    let (mut cx_owned, mut app) = open(mode);
+    let cx = &mut cx_owned;
+    let mut target_owned = UiCheckTarget::new(cx);
+    let target = &mut target_owned;
+    let mut part = None;
+    if mode == State::Part {
+        part = Some(built_box(&mut app, cx));
+        app.pick(cx, None, false);
+    } else {
+        let id = app.s.editor.as_ref().unwrap().id;
+        app.s.doc.sketch_add(id, solid_engine::Outline::Circle { center: [0., 0.], radius: 10. }).unwrap();
+        app.document_changed(cx);
+    }
+    draw(target, &mut app, cx, 1320.);
+    let view = app.ui.widget(cx, ids!(viewport)).area().rect(cx);
+    let spot = |fx: f64, fy: f64| view.pos + dvec2(view.size.x * fx, view.size.y * fy);
+    let tool = |app: &mut App, cx: &mut Cx, t| { app.command(cx, Command::Sketch(SketchCommand::Tool(t))); };
+    match within {
+        Within::AsOpened => {}
+        Within::PartTool(id) => press(&mut app, cx, &[LiveId::from_str(id)]),
+        Within::PartSelected(id) => {
+            app.pick(cx, part, false);
+            press(&mut app, cx, &[LiveId::from_str(id)]);
+        }
+        Within::Tool(t) => tool(&mut app, cx, t),
+        Within::Arc => {
+            tool(&mut app, cx, SketchTool::Line);
+            app.command(cx, Command::Sketch(SketchCommand::Arc));
+        }
+        Within::LineCorner | Within::LineBetween => {
+            tool(&mut app, cx, SketchTool::Line);
+            view_click(&mut app, cx, target, spot(0.2, 0.2), 1.);
+            if matches!(within, Within::LineBetween) { view_click(&mut app, cx, target, spot(0.35, 0.2), 3.); }
+        }
+        Within::CircleCentre => {
+            tool(&mut app, cx, SketchTool::Circle);
+            view_click(&mut app, cx, target, spot(0.2, 0.2), 1.);
+        }
+        Within::RectangleCorner => {
+            tool(&mut app, cx, SketchTool::Rectangle);
+            view_click(&mut app, cx, target, spot(0.2, 0.2), 1.);
+        }
+        Within::FilletPicking => { app.command(cx, Command::Sketch(SketchCommand::Fillet)); }
+        Within::Copy(copy) => { app.command(cx, Command::Sketch(SketchCommand::Copy(copy))); }
+        Within::CircleSelected(t) => {
+            tool(&mut app, cx, SketchTool::Pick);
+            let on = app.ui.solid_viewport(cx, ids!(viewport)).window_point_for_test([0., 10.]).unwrap();
+            view_click(&mut app, cx, target, on, 1.);
+            if t != SketchTool::Pick { tool(&mut app, cx, t); }
+        }
+    }
+    let reached = match &app.s.editor {
+        None => format!("tool {:?}, selected {:?}", app.s.tool, app.s.tree_selection()),
+        Some(e) => format!("tool {:?}, corners {}, picked {:?}, pick session {:?}, copy {:?}", e.drawing.tool,
+            e.drawing.in_progress(), e.picked, e.pick_session.as_ref().map(|s| s.command()), e.pending_copy),
+    };
+    (cx_owned, app, target_owned, reached)
+}
+
+/// N-370: within one mode (a part, a sketch, a sketch on a part) and one width, the toolbar's
+/// rows and every control's place are the same whatever tool is in hand, whatever is selected
+/// and wherever a gesture stands. Each cell: a mode, a width, a change within the mode; it
+/// fails on any control or the view standing elsewhere than in the mode as it opened.
+#[test]
+fn within_a_mode_the_rows_do_not_change_with_the_tool_the_selection_or_a_gesture() {
+    let modes = [State::Part, State::Sketch, State::FaceSketch(1)];
+    let (mut cells, mut failed) = (0, 0);
+    let mut reached_all = Vec::new();
+    for mode in modes {
+        let mut frames: Vec<(Vec<(String, Rect)>, Rect)> = Vec::new();
+        for within in within_list(mode) {
+            let (mut cx, mut app, mut target, reached) = open_within(mode, within);
+            let cx = &mut cx;
+            reached_all.push(format!("{mode:?} {within:?}: {reached}"));
+            let mut own: Vec<(Vec<(String, Rect)>, Rect)> = Vec::new();
+            for width in widths() {
+                draw(&mut target, &mut app, cx, width as f64);
+                let drawn: Vec<(String, Rect)> = controls(&app, cx).iter().map(|c| (c.name(), c.rect)).collect();
+                own.push((drawn, app.ui.widget(cx, ids!(viewport)).area().rect(cx)));
+            }
+            if matches!(within, Within::AsOpened) { frames = own; continue; }
+            for (width, (got, mode_own)) in widths().zip(own.iter().zip(&frames)) {
+                cells += 1;
+                if got == mode_own { continue; }
+                failed += 1;
+                let what = if got.0.len() != mode_own.0.len() {
+                    format!("{} controls where the mode has {}", got.0.len(), mode_own.0.len())
+                } else {
+                    got.0.iter().zip(&mode_own.0).find(|(a, b)| a != b)
+                        .map(|(a, b)| format!("{} at {:?}, the mode's {:?}", a.0, a.1, b.1))
+                        .unwrap_or_else(|| format!("the view at {:?}, the mode's {:?}", got.1, mode_own.1))
+                };
+                eprintln!("FAIL within {mode:?} {within:?} at {width}: {what}");
+            }
+        }
+    }
+    eprintln!("[within] {}", reached_all.join("\n[within] "));
+    eprintln!("within cells {cells}, failed {failed}");
+    assert_eq!(failed, 0, "{failed} of {cells} cells");
 }

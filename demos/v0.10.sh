@@ -391,10 +391,7 @@ sketch_note() {
     demo_label sketch_status
 }
 
-# The view is read where it is at each click: a sketch's toolbars can take another row when the
-# window does not hold their buttons (toolwrap1), as with Circle's "Diameter" in a sketch on a part.
 view_click() {
-    find_view
     click $(vxy "$1" "$2")
 }
 

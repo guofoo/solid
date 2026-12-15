@@ -38,11 +38,12 @@ impl App {
                 features::sketch(&self.s.doc, e.id).is_some_and(|s| s.is_legacy_row_curve(*curve)))
         });
         self.ui.widget(cx, ids!(legacy_row_note)).set_visible(cx, legacy_row);
-        // Keep a refused compact entry available for correction.
+        // Keep a refused compact entry available for correction. Otherwise the size field gives
+        // way to the pattern's own fields: it keeps its place on the bar (N-370: within a mode
+        // the toolbar's rows do not change) and takes no keys, and its hint points to the panel.
         let size = self.ui.text_input(cx, ids!(sketch_size));
         let show_size = pattern.is_none() || !size.text().trim().is_empty();
-        self.ui.widget(cx, ids!(sketch_size_label)).set_visible(cx, show_size);
-        self.ui.widget(cx, ids!(sketch_size)).set_visible(cx, show_size);
+        if size.is_read_only() == show_size { size.set_is_read_only(cx, !show_size); }
         if let Some(e) = &mut self.s.editor {
             if e.shown_pattern != editing {
                 if e.shown_pattern.map(|(id, _)| id) != editing.map(|(id, _)| id) {

@@ -71,11 +71,17 @@ impl App {
         let Some(e) = &self.s.editor else { self.sync_pick_command(cx); return; };
         let arc = e.drawing.arc_armed();
         let sizing_line = e.drawing.takes_line_size();
-        let caption = if sizing_line { "Length / angle" } else if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
+        // The caption stays "Size" and keeps its room whatever the tool (N-370): what the field
+        // takes is said in its hint, which costs no width. A field that gives way to a pattern's
+        // own fields (`sync_pattern_fields`) points to them.
+        let fillet = e.pick_session.as_ref().is_some_and(|s| s.command() == picking::PickCommand::Fillet);
         let input = self.ui.text_input(cx, ids!(sketch_size));
-        let hint = if sizing_line { "20 or 20 45deg" } else { "40 20 or 12.5" };
+        let hint = if input.is_read_only() { "in the panel" }
+            else if fillet { "radius: 3" }
+            else if sizing_line { "20 or 20 45deg" }
+            else if e.drawing.tool == SketchTool::Circle { "diameter: 12.5" }
+            else { "40 20 or 12.5" };
         if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
-        self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, caption);
         for (path, tool) in [
             (ids!(sketch_trim), SketchTool::Trim),
             (ids!(sketch_point), SketchTool::Point),

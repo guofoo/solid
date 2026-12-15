@@ -119,14 +119,20 @@ Extrude to Hole and the last relation buttons as well. Now a toolbar that does n
 fit takes another row, with its buttons in the same order, and the view below gives
 up the height. At 760 points the part's toolbars take five rows and a sketch's
 seven; every button is whole and does what it does at full width. Where one row
-holds them nothing moves: at 1320 points the window is drawn as before. While a
-button is held down, and while a line, a rectangle or another shape is being drawn
-in a sketch, the rows do not change, so the view does not shift under the pointer
-or between the clicks of one shape; a row that a toolbar needs meanwhile comes at
-the release or when the shape is done. In a sketch on a part, the words about the
-part's edges ("Checking support edges", "Pick a support edge or face" and the
-others) keep a place of their own beside the tools, and a longer sentence takes
-two lines there: the words changing as the edges are checked move nothing.
+holds them nothing moves: at 1320 points the window is drawn as before.
+
+Within a part, a sketch or a sketch on a part, the toolbars keep their rows and
+every button its place whatever tool is in hand, whatever is selected and wherever
+a shape being drawn stands (decision N-370). The caption beside the sketch's size
+field stays "Size": what the field takes is in its grey hint, "diameter: 12.5" with
+Circle, "radius: 3" while Sketch Fillet picks its corner, "20 or 20 45deg" between a
+line's corners. While a Sketch Row or Ring asks for its own fields the size field
+stays where it is, takes no keys and says "in the panel" (it had left the bar). In a
+sketch on a part, the words about the part's edges ("Checking support edges", "Pick
+a support edge or face" and the others) keep a place of their own beside the tools,
+and a longer sentence takes two lines there. While a button is held down the rows do
+not change, so the view does not shift under the pointer; a row that a toolbar needs
+meanwhile (the reference buttons that a lost curve brings) comes at the release.
 
 **Still open**
 
@@ -144,14 +150,11 @@ two lines there: the words changing as the edges are checked move nothing.
   points into the bar's right margin.
 - The Delete question, the recovery offer and the status bar keep one row, as
   before.
-- In a sketch on a part at 1320 points, choosing Circle (the field's caption
-  becomes "Diameter") gives the sketch's toolbar a second row, and the view moves
-  down 34 points until another tool is chosen; at 1320 the toolbar had run off the
-  window's right edge there, Hole first. While a line is drawn the caption reads
-  "Length / angle", which needs the same row: it is held back until the line is
-  done, and meanwhile Extrude to Hole are under the first row, out of reach. The
-  demos of v0.3, v0.8, v0.10 and v0.12 now read where the view is at each click,
-  and v0.12 takes its picture of the hole after Circle is chosen.
+- The hint that says what the size field takes shows only while the field is
+  empty: once a number is typed, nothing beside it says whether Circle's number
+  is a diameter (the bar's sentence for Circle does not say it either).
+- Section, and the Mirror, Plane and Delete questions, still bring a bar of their
+  own under the toolbars and move the view down by its rows, as before.
 
 ## v0.34.5: repairs (2026-12-14)
 

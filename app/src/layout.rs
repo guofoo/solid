@@ -217,6 +217,8 @@ script_mod! {
                             sketch_slot := ModeButton{text: "Slot" draw_icon.svg: crate_resource("self:resources/icons/sketch.slot.svg")}
                             sketch_path := ModeButton{text: "Path" draw_icon.svg: crate_resource("self:resources/icons/sketch.chain.svg")}
                             sketch_pick := ModeButton{text: "Pick" draw_icon.svg: crate_resource("self:resources/icons/sketch.pick.svg")}
+                            // The caption stays "Size" in every tool (N-370); what the field
+                            // takes is in its hint (`sync_sketch_tools`).
                             sketch_size_label := Label{text: "Size"}
                             sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
                             finish_sketch := ToolbarButton{text: "Finish Sketch" draw_icon.svg: crate_resource("self:resources/icons/tool.accept.svg")}
@@ -567,34 +569,18 @@ pub(crate) const WRAPPING_BARS: [&[LiveId]; 6] = [
 ];
 
 impl App {
-    /// The view does not move under a held pointer (N-330), nor while a sketch's gesture is
-    /// being drawn. A toolbar's rows can change meanwhile: the reference buttons come with a
-    /// lost curve, and the size field's caption changes with the gesture ("Length / angle"
-    /// from a line's first corner). So from a press, or a gesture's first corner, until the
-    /// release and the gesture's end, every wrapping toolbar on the window keeps the height it
-    /// was drawn with (a row it gains meanwhile is clipped under it); then it takes the rows
-    /// it needs. This is the press's half, before the window handles the event.
+    /// The view does not move under a held pointer (N-330). Within a mode and a width the rows
+    /// do not change (N-370), but the mode can change while a button is down: a worker's answer
+    /// can bring the reference buttons of a lost curve into a sketch's relation bar. So from a
+    /// press to its release every wrapping toolbar on the window keeps the height it was drawn
+    /// with (a row it gains meanwhile is clipped under it), and at the release it takes the
+    /// rows it needs.
     pub(crate) fn hold_toolbar_rows(&mut self, cx: &mut Cx, event: &Event) {
-        match event {
-            Event::MouseDown(_) => {
-                self.pointer_held = true;
-                self.set_toolbar_rows_held(cx, true);
-            }
-            Event::MouseUp(_) => self.pointer_held = false,
-            _ => {}
-        }
-    }
-
-    /// The other half, after the window handled an event: the rows stay held while the pointer
-    /// is down or a gesture is being drawn, and are let go when neither is.
-    pub(crate) fn settle_toolbar_rows(&mut self, cx: &mut Cx) {
-        let drawing = self.s.editor.as_ref().is_some_and(|e| e.drawing.in_progress());
-        self.set_toolbar_rows_held(cx, self.pointer_held || drawing);
-    }
-
-    fn set_toolbar_rows_held(&mut self, cx: &mut Cx, held: bool) {
-        if self.toolbar_rows_held == held { return; }
-        self.toolbar_rows_held = held;
+        let held = match event {
+            Event::MouseDown(_) => true,
+            Event::MouseUp(_) => false,
+            _ => return,
+        };
         for path in WRAPPING_BARS {
             let bar = self.ui.view(cx, path);
             let height = match held {
