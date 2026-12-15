@@ -72,10 +72,17 @@ Properties. Select a side to edit Corners. Undo restores the rectangle.
 
 **Still open**
 
-- The bar can list several related constraints without isolating which
-  one prevents the edit. Equal partners and sizes edited through an
-  existing dimension can still move linked geometry without naming
-  every move.
+- “Related constraints” can omit the constraint that prevents the edit
+  and name one that does not. The bar lists Horizontal and Vertical ties
+  only when it has no other constraint to name.
+- For a slot drawn with the Slot tool, Corners refuses every typed change.
+  To lengthen the slot, place a Distance between its arc centres. Setting
+  that Distance to 60 mm can give the same shape that Corners refused.
+- When a sketch outline follows a part edge, a refusal gives the shape
+  drawn on screen while Properties shows the stored points. The bar can
+  say a corner stays at 115 mm while Properties reads 100 mm.
+- Equal partners and sizes edited through an existing dimension can
+  still move linked geometry without naming every move.
 
 ## v0.34.5: repairs (2026-12-14)
 

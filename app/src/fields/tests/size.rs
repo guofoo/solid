@@ -1,4 +1,4 @@
-//! N-352. The 184 entries of the by-hand grid. Each starts with a fresh
+//! N-352 and N-361. The 184 by-hand entries and 32 corner cases each start with a fresh
 //! document. All three Returns enter through the window's text input.
 use super::*;
 use crate::dimensions::Pick;
@@ -27,6 +27,42 @@ enum Entry {
 use Entry::*;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+enum Corner {
+    BottomLeft,
+    BottomRight,
+    TopLeft,
+    TopRight,
+}
+use Corner::*;
+
+impl Corner {
+    // In point ID order. Crossing one axis also reverses the winding.
+    fn points(self, [left, bottom, right, top]: [f64; 4]) -> [P2; 4] {
+        let bl = [left, bottom];
+        let br = [right, bottom];
+        let tl = [left, top];
+        let tr = [right, top];
+        match self {
+            BottomLeft => [bl, br, tr, tl],
+            BottomRight => [br, bl, tl, tr],
+            TopLeft => [tl, tr, br, bl],
+            TopRight => [tr, tl, bl, br],
+        }
+    }
+
+    fn check(self, g: &SketchGeometry, bounds: [f64; 4]) {
+        for (i, wanted) in self.points(bounds).into_iter().enumerate() {
+            let id = i as u32 + 1;
+            let actual = point(g, id);
+            assert!(
+                (0..2).all(|axis| (actual[axis] - wanted[axis]).abs() < 0.0000005),
+                "Point {id} at {actual:?}, expected {wanted:?}"
+            );
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Hold {
     Free,
     Origin,
@@ -48,6 +84,7 @@ enum Hold {
     Rim,
     Radius,
     Drawn,
+    Point1 { corner: Corner, fixed: bool },
 }
 use Hold::*;
 
@@ -145,6 +182,8 @@ impl Case {
 
     fn expected(self) -> Outcome {
         match (self.field, self.hold) {
+            (Width | Height, Point1 { fixed: true, .. }) => Moved,
+            (RectU | RectV, Point1 { fixed: true, .. }) => Refused,
             (Width | Height, Origin | Held | Converted | On | LooseOrigin) | (Diameter, Rim) => Moved,
             (PointU | PointV, Loose | Vertical) | (PointU, Horizontal) => BecamePath,
             (Width | Height, Span)
@@ -196,6 +235,13 @@ fn grid() -> Vec<Case> {
             let cell = Case::new(field, hold);
             if !cell.circle() || !matches!(hold, Horizontal | Vertical | Opposite) {
                 cells.push(cell);
+            }
+        }
+        if matches!(field, Width | Height | RectU | RectV) {
+            for corner in [BottomLeft, BottomRight, TopLeft, TopRight] {
+                for fixed in [false, true] {
+                    cells.push(Case::new(field, Point1 { corner, fixed }));
+                }
             }
         }
         let extra: &[Hold] = match field {
@@ -341,6 +387,20 @@ impl Case {
                 close(radius * 2., if self.field == Diameter { 30. } else { 20. });
             }
             Width | Height | RectU | RectV => {
+                if let Point1 { corner, fixed } = self.hold {
+                    let bounds = match (self.field, fixed, corner) {
+                        (Width, false, _) => [0., 10., 60., 30.],
+                        (Height, false, _) => [10., 0., 50., 40.],
+                        (RectU, false, _) => [20., 10., 60., 30.],
+                        (RectV, false, _) => [10., 20., 50., 40.],
+                        (Width, true, BottomLeft | TopLeft) => [10., 10., 70., 30.],
+                        (Width, true, BottomRight | TopRight) => [-10., 10., 50., 30.],
+                        (Height, true, BottomLeft | BottomRight) => [10., 10., 50., 50.],
+                        (Height, true, TopLeft | TopRight) => [10., -10., 50., 30.],
+                        _ => unreachable!(),
+                    };
+                    return corner.check(g, bounds);
+                }
                 let p: Vec<_> = (1..=4).map(|k| point(g, k - 1 + self.first())).collect();
                 let square = self.hold == Equal && matches!(self.field, Width | Height);
                 let w = if self.field == Width || square { 60. } else { 40. };
@@ -379,7 +439,12 @@ impl Case {
             }
             return "0,-6; 40,-6; 46,0 ~ 40,6; 0,6; -6,0 ~ 0,-6".into();
         }
-        if self.circle() {
+        if let Point1 { corner, fixed } = self.hold {
+            corner.check(g, [10., 10., 50., 30.]);
+            let length = if self.vertical() { Constraint::Length(1, 40.) } else { Constraint::Length(2, 20.) };
+            assert!(g.constraints.iter().any(|&(_, c)| c == length));
+            assert_eq!(g.constraints.iter().any(|&(_, c)| c == Constraint::Fix(1)), fixed);
+        } else if self.circle() {
             at(point(g, self.first()), [x, y]);
             let Curve::Circle { radius, .. } = g.curves[usize::from(self.part())].1 else { panic!() };
             close(radius, 10.);
@@ -461,6 +526,7 @@ impl Case {
                     Own | Opposite => "Length",
                     Horizontal => "Horizontal",
                     Vertical => "Vertical",
+                    Point1 { .. } => "Fix: Point 1",
                     Free | Loose => panic!(),
                 };
                 assert!(bar.contains(cause), "{bar}");
@@ -476,13 +542,16 @@ impl Case {
                         Held => "fixed",
                         Converted => "on the part",
                         On | Rim => "Point on",
+                        Point1 { .. } => "Fix: Point 1",
                         _ => panic!(),
                     };
                     let [x, y] = self.start();
-                    let [u, v] = match self.field {
-                        Width => [x + 30., y + 10.],
-                        Height => [x + 20., y + 20.],
-                        Diameter => [15., 10.],
+                    let [u, v] = match (self.field, self.hold) {
+                        (Width, Point1 { corner: BottomRight | TopRight, .. }) => [20., 20.],
+                        (Height, Point1 { corner: TopLeft | TopRight, .. }) => [30., 10.],
+                        (Width, _) => [x + 30., y + 10.],
+                        (Height, _) => [x + 20., y + 20.],
+                        (Diameter, _) => [15., 10.],
                         _ => panic!(),
                     };
                     assert!(
@@ -513,6 +582,9 @@ impl Case {
         if self.expected() != Refused {
             assert!(app.s.doc.undo());
             assert_eq!(app.s.doc.sketch_geometry(id), original.sketch_geometry(id));
+            if matches!(self.hold, Point1 { .. }) {
+                assert_eq!(app.s.doc.to_json(), bytes, "{self:?} Undo");
+            }
             if self.expected() == BecamePath {
                 let key = features::sketch(&original, id).unwrap().outlines[0].0;
                 assert_eq!(
@@ -546,10 +618,10 @@ fn fourteen_overlaps_keep_the_ordered_points_curves_and_holds() {
 fn typed_values_by_hold() {
     let cells = grid();
     let all: Vec<_> = cells.iter().copied().chain(overlaps()).collect();
-    assert_eq!(all.len(), 184);
+    assert_eq!(all.len(), 216);
     assert_eq!(
         [Reached, Moved, BecamePath, Refused].map(|outcome| all.iter().filter(|c| c.expected() == outcome).count()),
-        [103, 11, 5, 65]
+        [119, 19, 5, 73]
     );
     check(cells);
 }

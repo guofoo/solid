@@ -64,6 +64,26 @@ impl Case {
         let [x, y] = self.start();
         let h = self.height();
         let rect = Outline::Rect { center: [x + 20., y + h / 2.], size: [40., h] };
+        if let Point1 { corner, fixed } = self.hold {
+            // Drag Point 1 across neither, one or both axes of Point 3.
+            // All four end at the same bounds, with different corner IDs.
+            let (center, target) = match corner {
+                BottomLeft => ([30., 20.], [10., 10.]),
+                BottomRight => ([-10., 20.], [50., 10.]),
+                TopLeft => ([30., 0.], [10., 30.]),
+                TopRight => ([-10., 0.], [50., 30.]),
+            };
+            doc.sketch_add(id, Outline::Rect { center, size: [40., 20.] }).unwrap();
+            doc.sketch_move_point(id, 1, target).unwrap();
+            // A real dimension to preserve, perpendicular to the field so
+            // Width and Height still go through the outline editor.
+            let length = if self.vertical() { Constraint::Length(1, 40.) } else { Constraint::Length(2, 20.) };
+            doc.sketch_constrain(id, length).unwrap();
+            if fixed {
+                doc.sketch_constrain(id, Constraint::Fix(1)).unwrap();
+            }
+            return;
+        }
         if self.hold == Drawn {
             doc.sketch_add_with(id, rect, &[Draw::Origin(0), Draw::Length(0, 40.), Draw::Length(1, 20.)]).unwrap();
             return;
