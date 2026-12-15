@@ -12,3 +12,11 @@ The work continues from `docs/notes/2026-12-14/` (its README has the states up t
   (`trial/rectsize1-port` in `.worktrees/new/reviewP`, the branch that merges).
 - **Running (five):** `barfit4` stage 2, `rectsize1`'s test (Codex); `toolwrap1`,
   `loftnames1` round 5, `editwait1` round 4 (Opus).
+
+## State at 00:56 by the clock: `rectsize1` merged (N-362)
+
+- `rectsize1-stage2c-handback-codex.md`: the test for the crossed rectangle, on the trial
+  (`b4f9f20c`); `review-bk-rectsize1-short-check.md`: the reviewer's cut again, clean.
+- `main` is `c3e6a333` (the merge) and the commit of this state after it.
+- **Running (four):** `barfit4` stage 2 (Codex); `toolwrap1`, `loftnames1` round 5,
+  `editwait1` round 4 (Opus). A place is free; the next reviews go to Codex.
