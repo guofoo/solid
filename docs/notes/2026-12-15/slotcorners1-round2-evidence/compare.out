@@ -1,0 +1,13 @@
+grid baseline 702 changed 484
+grid 702 702 Counter({'equal': 391, 'both-stay': 135, 'new-reach': 83, 'changed': 52, 'now-refused': 41})
+both-stay Counter({'base': 73, 'circle': 14, 'topology': 12, 'control': 10, 'rim': 4, 'Angles': 4, 'Rim': 4, 'Round': 3, 'Diameter': 2, 'Sides': 2, 'Contact': 2, 'Axis': 2, 'Fillet': 2, 'fillet': 1})
+changed Counter({'Sides': 7, 'Angles': 7, 'Round': 7, 'Contact': 7, 'Axis': 7, 'Rim': 7, 'Fillet': 7, 'rim': 3})
+equal Counter({'base': 143, 'circle': 56, 'tools': 40, 'Sides': 18, 'Angles': 18, 'Round': 18, 'Contact': 18, 'Axis': 18, 'Rim': 18, 'Fillet': 18, 'rim': 13, 'Diameter': 8, 'driver': 2, 'fixed': 1, 'triangle': 1, 'slanted': 1})
+new-reach Counter({'tools': 17, 'Sides': 9, 'Angles': 9, 'Round': 9, 'Contact': 9, 'Axis': 9, 'Rim': 9, 'Fillet': 9, 'fillet': 3})
+now-refused Counter({'Sides': 6, 'Contact': 6, 'Axis': 6, 'Fillet': 6, 'Round': 5, 'topology': 4, 'Angles': 4, 'Rim': 4})
+side baseline 55 changed 22
+side 55 55 Counter({'new-reach': 21, 'equal': 20, 'both-stay': 12, 'now-refused': 2})
+both-stay Counter({'dimseed/wide': 1, 'edgeseed/five': 1, 'originseed/shift': 1, 'ring3/wide': 1, 'ring3/same': 1, 'ring3-exact/dimtuple': 1, 'slant/same': 1, 'slot-offset-r1/r1': 1, 'slot-origin/shift': 1, 'through/radius': 1, 'through/offaxis': 1, 'through/over': 1})
+equal Counter({'arcfillet/wide': 1, 'circlerow/d': 1, 'drag/drag': 1, 'filletdrag/drag': 1, 'offset-flip-w38-dim/dim': 1, 'offset-flip-w40-dim/dim': 1, 'offset-flip-w44-dim/dim': 1, 'point/p': 1, 'rectrow/h': 1, 'rectrow/w': 1, 'ring3-dim/dim': 1, 'rowapply/apply': 1, 'shared2-dim/dim': 1, 'slanted-slot/moved': 1, 'slot-offset-r1-dim/dim': 1, 'through/vertex': 1, 'through/flipped': 1, 'through/sub': 1, 'triangle/scaled': 1, 'triangle-dim/dim': 1})
+new-reach Counter({'copyofcopy/wide': 1, 'dimseed/taller': 1, 'offset-flip-w38/w38': 1, 'offset-flip-w38-before/w38': 1, 'offset-flip-w38-trial-more/w38-3': 1, 'offset-flip-w38-trial-more/w38-2': 1, 'offset-flip-w38-trial-more/w38': 1, 'offset-flip-w44/w44': 1, 'offset-move/moved': 1, 'offset-move-again/moved': 1, 'offset-move-seed/moved': 1, 'originseed/wide': 1, 'overseed/onto': 1, 'overseed-offset/onto': 1, 'ring3-exact/seed': 1, 'row-far/far': 1, 'row2/wide': 1, 'shared2/wide': 1, 'slant/wide': 1, 'twofillets/wide': 1, 'twokinds/wide': 1})
+now-refused Counter({'edgecount/five': 1, 'edgecount/arc': 1})

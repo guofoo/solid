@@ -164,3 +164,135 @@ fn the_walk_reads_every_folder_of_tests() {
     }
     assert!(!files.iter().any(|f| f.starts_with(root().join("vendor")) || f.starts_with(root().join("docs"))));
 }
+
+/// N-360, A: a typed field has one door, `App::commit_fields`, and every input that reaches it
+/// stops when it answers `FieldCommit::Refused`. Every call is in this table, by its file and the
+/// function it is in, with what the input does on Refused; a call whose answer is dropped (`let _`
+/// or the call as a bare statement), or one not in the table, fails here. The table's rows for
+/// these inputs are `edit_gate::tests::doors`.
+#[test]
+fn every_caller_of_commit_fields_stops_on_refused() {
+    const CALLERS: [(&str, &str, &str); 22] = [
+        ("app/src/actions.rs", "apply_action_batch", "the batch stops, whole"),
+        ("app/src/actions.rs", "property_actions", "Use Points is not started"),
+        ("app/src/close_prompt.rs", "request_window_close", "the window stays, no prompt"),
+        ("app/src/file_commands.rs", "allow_close", "the close or quit is not allowed"),
+        ("app/src/commands.rs", "execute_command", "the command is not run"),
+        ("app/src/main.rs", "dismiss_dimension_inspector", "the inspector stays"),
+        ("app/src/field_choices.rs", "open_field_choice", "the choices do not open"),
+        ("app/src/dimension_edit.rs", "commit", "a test: asserts Taken"),
+        ("app/src/dimension_edit.rs", "a_queued_whole_field_replacement_follows_the_pick_and_uses_the_new_field_width", "a test: asserts Taken"),
+        ("app/src/dimension_edit.rs", "committing_a_large_dimension_holds_the_old_sketch_and_publishes_one_edit", "a test: asserts Taken"),
+        ("app/src/edit_gate/tests.rs", "drive", "a test: the row stops"),
+        ("app/src/dimension_edit.rs", "large_outline_and_point_fields_use_the_sketch_worker", "a test: asserts Taken"),
+        ("app/src/fields/tests/size.rs", "type_value", "a test: asserts Taken, a refusal of the grid's kind (\"stays ...\") included"),
+        ("app/src/fields/tests/size.rs", "retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge", "a test: asserts Taken"),
+        ("app/src/fields/tests/size.rs", "a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision", "a test: asserts Taken"),
+        ("app/src/fields/tests/size.rs", "enter", "a test: the row fails on Refused after the answer"),
+        ("app/src/finish/tests.rs", "hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "a_hole_command_retires_the_previous_panel_before_another_keystroke", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "hole_offsets_have_no_editable_field_until_the_source_face_is_available", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo", "a test: asserts Nothing"),
+        ("app/src/finish/tests.rs", "reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_placement", "a test: asserts not Refused"),
+        ("app/src/finish/tests.rs", "typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo", "a test: asserts not Refused"),
+    ];
+    let mut found = Vec::new();
+    let mut wrong = Vec::new();
+    for path in rust_files() {
+        let file = path.strip_prefix(root()).unwrap().to_string_lossy().replace('\\', "/");
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        if !code.contains("commit_fields(") { continue; }
+        let lines: Vec<&str> = code.lines().collect();
+        for (line, statement) in statements(&code) {
+            if !statement.contains("commit_fields(") || statement.contains("fn commit_fields(") { continue; }
+            let within = lines[..line].iter().rev().find_map(|l| {
+                let at = l.find("fn ")?;
+                let before = &l[..at];
+                (before.trim().is_empty() || before.trim_end().ends_with(')') || before.trim().starts_with("pub")).then_some(())?;
+                Some(l[at + 3..].split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap().to_string())
+            }).unwrap_or_default();
+            let call = statement.trim_start();
+            let dropped = call.starts_with("let _") || call.starts_with("self.commit_fields(") || call.starts_with("app.commit_fields(");
+            let answered = statement.contains("FieldCommit::") || statement.contains("match ");
+            if dropped || !answered { wrong.push(format!("{file}:{line} in {within}: the answer is dropped: {}", call.trim())); }
+            if !CALLERS.iter().any(|(f, w, _)| *f == file && *w == within) { wrong.push(format!("{file}:{line}: {within} calls commit_fields and is not in the table")); }
+            found.push((file.clone(), within));
+        }
+    }
+    for (file, within, _) in CALLERS {
+        if !found.iter().any(|(f, w)| f == file && w == within) { wrong.push(format!("{file}: {within} is in the table and calls no commit_fields")); }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// N-366: one door, by the guard. Every place outside the tests that applies a field's exit (a
+/// call of `start_field_edit`, `enter_field`, `finish_displayed` or `hold_field_exits`) is in this
+/// table, by its file and function, as one of three: the door itself (`commit_fields`); reached
+/// only behind the door (the caller that asked it is named); or a route of its own, which asks the
+/// door's verdict (`refuse_field_in_hand`, `refuse_typed_exit`, `refuse_field_entry`) before its
+/// first such call. An applier not in the table, or an own route that does not ask first, fails
+/// here. The own routes' rows are `edit_gate::tests::doors` (Save, Save with a tool in hand, a
+/// dialog's answer, a feature's reply, a held exit).
+#[test]
+fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first() {
+    #[derive(PartialEq)]
+    enum Kind { Door, Behind, Own }
+    const APPLIES: [&str; 4] = ["start_field_edit(", "enter_field(", "finish_displayed(", "hold_field_exits("];
+    const ASKS: [&str; 3] = ["refuse_field_in_hand(", "refuse_typed_exit(", "refuse_field_entry("];
+    let table: [(&str, &str, Kind, &str); 7] = [
+        ("app/src/commands.rs", "commit_fields", Kind::Door, "the door: each typed exit asked at `refuse_field`; held exits at `hold_field_exits`"),
+        ("app/src/panel_text.rs", "start_field_edit", Kind::Behind, "its every caller is a row of this table, each asked before it"),
+        ("app/src/save_hand.rs", "enter_save_field", Kind::Behind, "`dispatch_command`'s Save (a key, a menu, the button) asks `refuse_field_in_hand` before `save_in_hand`, its one caller"),
+        ("app/src/field_choices.rs", "choose_field_value", Kind::Behind, "`open_field_choice` asks `commit_fields` about a draft already typed before the choices open. A sketch's Measure as (`AxisMeasure`) and Measure to (`RoundMeasure`) have choices: the choice made is a new Return, which `finish_displayed`'s own check (N-323) holds while the edges are checked, writing nothing and saying the check"),
+        ("app/src/replies.rs", "commit_reply_field", Kind::Own, "Save (`write_document`), a file dialog's answer, a feature's reply (`ready_for_reply`)"),
+        ("app/src/deferred_input.rs", "apply_deferred_field", Kind::Own, "a held exit replayed: refused, its text goes back into the field"),
+        ("app/src/deferred_input.rs", "defer_action_batch", Kind::Own, "a batch held while input is held: refused whole, as `apply_action_batch` refuses it"),
+    ];
+    let mut found = Vec::new();
+    let mut wrong = Vec::new();
+    let mut holds = false;
+    for path in rust_files() {
+        let file = path.strip_prefix(root()).unwrap().to_string_lossy().replace('\\', "/");
+        let name = path.file_name().unwrap().to_string_lossy();
+        if file.contains("/tests/") || name == "tests.rs" || name.ends_with("_tests.rs") { continue; }
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        if !APPLIES.iter().any(|a| code.contains(a)) { continue; }
+        let lines: Vec<&str> = code.lines().collect();
+        for (line, statement) in statements(&code) {
+            let Some(call) = APPLIES.iter().find(|a| statement.contains(**a)) else { continue };
+            if statement.contains(&format!("fn {call}")) { continue; }
+            let (start, within) = lines[..line].iter().enumerate().rev().find_map(|(at_line, l)| {
+                let at = l.find("fn ")?;
+                let before = &l[..at];
+                (before.trim().is_empty() || before.trim_end().ends_with(')') || before.trim().starts_with("pub")).then_some(())?;
+                Some((at_line, l[at + 3..].split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap().to_string()))
+            }).unwrap_or_default();
+            let Some((_, _, kind, _)) = table.iter().find(|(f, w, ..)| *f == file && *w == within) else {
+                wrong.push(format!("{file}:{line}: {within} applies a field's exit ({call}) and is not in the table"));
+                continue;
+            };
+            let before = lines[start..line - 1].join(" ");
+            if *kind == Kind::Own && !ASKS.iter().any(|a| before.contains(a)) {
+                wrong.push(format!("{file}:{line}: {within} is its own route and applies a field's exit ({call}) before it asks the door's verdict"));
+            }
+            if *kind == Kind::Door && *call != "hold_field_exits(" && !before.contains("refuse_field(") {
+                wrong.push(format!("{file}:{line}: the door applies an exit ({call}) before the gate"));
+            }
+            if *call == "hold_field_exits(" { holds = true; }
+            found.push((file.clone(), within));
+        }
+    }
+    // The door's held branch and the held routes go through `hold_field_exits`, which asks the
+    // gate for each typed exit before it holds one.
+    let deferred = code_alone(&std::fs::read_to_string(root().join("app/src/deferred_input.rs")).unwrap());
+    let body = deferred.split("fn hold_field_exits(").nth(1).and_then(|b| b.split("
+    }
+").next()).unwrap_or_default();
+    if holds && !(body.contains("refuse_typed_exit(") && body.find("refuse_typed_exit(") < body.find("hold_input(")) {
+        wrong.push("hold_field_exits holds an exit before it asks the gate".into());
+    }
+    for (file, within, ..) in table {
+        if !found.iter().any(|(f, w)| f == file && w == within) { wrong.push(format!("{file}: {within} is in the table and applies no field's exit")); }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

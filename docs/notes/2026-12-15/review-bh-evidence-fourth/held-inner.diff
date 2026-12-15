@@ -1,0 +1,13 @@
+--- a/app/src/deferred_input.rs
++++ b/app/src/deferred_input.rs
+@@ -789,10 +789,6 @@
+             {
+                 continue;
+             }
+-            if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+-                refused = true;
+-                continue;
+-            }
+             // Once captured, the queue owns this value. An earlier queued Save
+             // must see its own revision, even if this widget still shows a later Return.
+             self.end_panel_input(cx, key, &exit);

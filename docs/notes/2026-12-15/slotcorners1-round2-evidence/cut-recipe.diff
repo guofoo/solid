@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch/fields.rs b/crates/model/src/document/sketch/fields.rs
+index f16a824a..7f5053cd 100644
+--- a/crates/model/src/document/sketch/fields.rs
++++ b/crates/model/src/document/sketch/fields.rs
+@@ -59,7 +59,7 @@ impl Document {
+                         if matches!(outline, Outline::Path { .. })
+                             && (candidate.constraints != prior.constraints
+                                 || candidate.datums != prior.datums
+-                                || !prior.keeps_recipe(candidate, id))
++                                )
+                         {
+                             return Err("Changing those corners would remove or change a constraint.".into());
+                         }

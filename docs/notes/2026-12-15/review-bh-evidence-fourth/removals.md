@@ -1,0 +1,15 @@
+## Each closure removed
+
+I used my own diffs against a private archive of 84242704 and a separate target after the whole run. `change-runs.py` applies each with `git apply`, runs it and reverses with `git apply -R`, checking the original bytes and comparing the relevant source directories. See `archives.out`, each named diff and matching output. The failures below are on content or source, never a deadline.
+
+| Change | Failing rows and evidence |
+|---|---|
+| A, `door` | 6/16 when the field verdict cannot return Refused. Extrude clean goes on, showing 12. Close clean and Quit clean allow exit. Close unsaved Cancel and Save prompt and lose focus. Quit unsaved arms discard. Both guards still pass. |
+| `dropped` | Close alone discards the result. All three Close rows fail as above and the caller guard reports the discarded answer at close_prompt.rs:35. |
+| `dialog` | Without the check in commit_reply_field, Dialog clean and unsaved fail, 2/16. The answer refresh shows 12 and 16 respectively. The applier guard flags all three calls. The feature Reply row waits for the draft and never needs this path. |
+| `held-entry`, `held-inner`, `held` | Removing just defer_action_batch's entry or just hold_field_exits' test fails the applier guard for that function but 0/16 behavioral rows. Removing the held closing as a unit fails both guard checks and both Held rows, 2/16. The exit is in the queue and the bar still says Length 1 = 12 or 16. |
+| `replay` | Only apply_deferred_field's check removed. Applier guard red at the edit and finish calls, 0/16 behavioral rows. Both private window pairs above failed on focus, text and disk. |
+| B, `count` | I reconstructed the prior view rule using a platform-style 1,2,3,1 cycle for all presses and resetting the local accumulator on refusal. The headless route has no platform tap sequence to read. In **each** of Line after Undo, Line after Redo and Dimension label, 5/36 fail with immediate (refused, accepted) pairs (2,2), (2,3), (1,4), (2,4), (4,4). At (2,2) Undo gives 9/3675 for 8/3600, Redo 9/4275 for 8/4200 and the label 3600 for 5400. Four more named rows lose the tap in hand, 0 for 1, closing click and Size 19 after Undo and Redo. The viewport test gets the third double instead of the second. |
+| `order` | Removed only `if ordered && seed.rectangle` in loops.rs. `typed_values_by_hold` fails 18 non-overlap Point1 cases. For each of bottom right, top left and top right, Width and Height fail both fixed settings and RectU and RectV fail fixed=false. First mismatch at size.rs:57 is Point 1 near (0,10) for (60,10). The fourteen overlaps and the new 60-cell part table still pass. |
+
+The first eight commands below are the requested intact trial. The build reused the existing target and finished within one date second. The whole command includes 1390 passed and 2 ignored in the binary, plus 7 passed and 2 ignored in integration tests. Subsequent rows identify comparison builds, diagnostic builds and intentional failures. The 34 demos include v0.31, run unchanged through the gate.

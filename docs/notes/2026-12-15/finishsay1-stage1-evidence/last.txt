@@ -1,0 +1,21 @@
+Face30S unresolved plane Selected Plane 1. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a fl => Click a flat face or a plane to start a sketch on it. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+Face30T unresolved plane  => Wait for the plane, or repair its face with Use Pick. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+Face31S absent solid Selected Extrude 1. Cannot build this sketch because two outlines overlap. => Click a flat face or a plane to start a sketch on it. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown
+Face31T absent solid  => The selected body could not be built: Cannot build this sketch because two outlines overlap. Extrude 1 failed. Cannot build this sketch because two outlines overlap. No
+Face32S failed sketch row Selected Sketch 3. Sketch 3: Extrude 1 edge (Line 1 / end) is gone. Press Edit Sket => Click a flat face or a plane to start a sketch on it. Sketch 3 failed. 1 feature waits for it
+Face32T failed sketch row  => Selected Sketch 3. Sketch on Face cancelled. Sketch 3: Extrude 1 edge (Line 1 / end) is gone. Press Edit Sketch, click the lost curve, then press Delete to remove it
+Face33S nested face Selected the top of Extrude 1 => Line: click the corners. Return closes the outline
+Face33T nested face  => Line: click the corners. Return closes the outline
+axis Vertical axis Vertical axis cannot be the axis: the outline must lie on one side of the axis it turns about (the sketch's vertical axis). Choose another
+plainunder Vertical axis Created Revolve 1 about Vertical axis
+170 True For Extrude Cut, select an unused sketch with a closed outline and a part of its own. Press Return or Apply to cut the part, or pick the part if several could be cut.
+159 True Thickness must be positive. Press Return or Apply to build the rib.
+162 True Depth must be positive. Press Return or Apply to cut the selected part.
+163 True "abc" is not a number. Press Return or Apply to cut the selected part.
+160 True "abc" is not a number. Press Return or Apply to build the rib.
+plane Front Picked: the front of Box 1. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face ['Properties', 'Picked: 1 face, 600 mm2 in all']
+plane Top The two plane faces are no longer parallel. ['Properties', 'Nothing selected. Add a shape from the toolbar, or click one to select it.']
+Nothing to undo
+plane edge Nothing selected. Plane cancelled ['Properties', 'Nothing selected. Add a shape from the toolbar, or click one to select it.']
+open Opened case.solid. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown
+Selected Extrude 1. Cannot build this sketch because two outlines overlap.

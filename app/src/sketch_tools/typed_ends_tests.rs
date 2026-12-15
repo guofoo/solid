@@ -260,6 +260,15 @@ fn join_cell(target: Target, keep: Keep, by_click: bool) {
     let angle = matches!(keep, Keep::Both | Keep::Angle);
     let left = if triangle { 2 } else { 0 };
     assert_eq!(app.s.doc.sketch_state(id).unwrap().freedom, left + length as usize + angle as usize);
+    // A sketch that now follows a corner of the part takes the line once it is checked
+    // against the part (N-323).
+    if crate::features::sketch(&app.s.doc, id).is_some_and(|s| !s.part_curves.is_empty()) {
+        app.document_changed(&mut cx);
+        if app.s.unchecked_editor().is_some() {
+            crate::refresh::tests::round(&mut app, &mut cx);
+            assert!(app.s.unchecked_editor().is_none(), "the sketch's check arrives");
+        }
+    }
     line_tool(&mut cx, &mut app);
     click(&mut cx, &mut app, start);
     let pointer = [start[0] + 15., start[1] + 10.];

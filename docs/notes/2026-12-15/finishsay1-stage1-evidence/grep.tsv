@@ -1,0 +1,228 @@
+actions.rs:374	Finding support edges. Click again when ready, or hold Alt to draw freely.
+actions.rs:559	Choose one side for Up to Face or Up to Next.
+actions.rs:591	Press Use Pick, then click the new flat face on the input to place the hole
+commands/picking/cancel.rs:5	Hole tool closed. Click a part or sketch to select it.
+commands/picking.rs:70	Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+commands/picking.rs:71	Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.
+commands/picking.rs:72	Click a flat face or a plane to start a sketch on it.
+commands/picking.rs:73	Pick flat faces to leave open on one body. Press Return or Apply.
+commands/picking.rs:74	Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+commands/picking.rs:75	Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+commands/picking.rs:76	Pick the body or feature to copy. Press Return or Apply to choose its axis.
+commands/picking.rs:77	Pick the Rib line sketch and its body. Press Return or Apply.
+commands/picking.rs:78	Pick an unused closed sketch in the tree to revolve it.
+commands/picking.rs:79	Pick an unused closed sketch in the tree to cut a revolve from the part.
+commands/picking.rs:80	Click a flat or cylindrical face to drill there, or pick a sketch with points
+commands/picking.rs:81	Pick an unused closed sketch. Pick the part too if several parts could be cut. Press Return or Apply.
+commands/picking.rs:82	Pick the closed profile and one path for Sweep. Press Return or Apply.
+commands/picking.rs:83	Pick two or more closed sketch sections for Loft. Press Return or Apply.
+commands/picking.rs:94	Pick a reference plane or flat face to mirror across. Press Return or Apply.
+commands/picking.rs:95	Pick a direction edge, or press Return or Apply to use the default direction.
+commands/picking.rs:96	Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.
+commands/picking.rs:97	Pick the part for the rib. Press Return or Apply.
+commands/picking.rs:98	Pick the open sketch for the rib. Press Return or Apply.
+commands/picking.rs:100	Press Return or Apply to cut the part, or pick the part if several could be cut.
+commands/picking.rs:101	Pick the unused closed sketch to cut from. Press Return or Apply.
+commands/picking.rs:105	Pick the sketch path for Sweep. Press Return or Apply.
+commands/picking.rs:107	Pick the closed profile for Sweep. Press Return or Apply.
+commands/picking.rs:110	Press Return or Apply to make the Sweep.
+commands/picking.rs:112	Pick another section or press Return or Apply to make the Loft.
+commands/picking.rs:389	Pick a flat face or reference plane to mirror across.
+commands/picking.rs:539	Enter Front, Top or Right, or pick a mirror plane
+commands/picking.rs:548	Count must be a whole number from 2 to 200
+commands/picking.rs:557	Enter nonzero spacing of at least 0.000001 mm
+commands/picking.rs:561	Enter a sweep of at most 360 degrees with distinct copy angles
+commands/repair.rs:30	. Shift-click to add a reference, then press Return or Use Pick
+deferred_input.rs:816	The edited field is no longer displayed. Select it and enter the value again
+dimensions/tool.rs:5	Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+dimensions/tool.rs:114	Pick a point or a parallel line and a centreline.
+dimensions/tool.rs:145	Click to place the label, across the axis for Diameter or on the near side for Radius.
+dimensions/tool.rs:167	Dimension: pick a different support edge or click empty space to measure this one.
+dimensions/tool.rs:175	Dimension: click a sketch point, a parallel edge, or empty space for length.
+dimensions/tool.rs:176	Dimension: click another round edge for a centre distance, a sketch point or line, or empty space for size.
+dimensions/tool.rs:192	Dimension: click a different point or line
+dimensions/tool.rs:207	Dimension: click another point, a line or a support edge
+dimensions/tool.rs:208	Dimension: click a point or line
+dimensions/tool.rs:214	Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as.
+dimensions/tool.rs:225	Dimension: click another point, a line or a support edge
+dimensions/tool.rs:234	Dimension: click a point or line
+dimensions/tool.rs:242	Dimension: click another line, a point, a support edge or empty space for length.
+disk/recovery.rs:153	Enter a new filename or a full path
+disk/recovery.rs:159	Enter a new filename or a full path
+edge_edit.rs:314	Select one Fillet or Chamfer, then press Edges
+export/step.rs:70	only approximate geometry is available
+export/step.rs:248	{}. The part without {them} could not be written either: {why}
+extrusion_ends/pick.rs:25	Click the flat face to extrude up to
+extrusion_ends.rs:39	End must be Blind, Mid Plane, Through All, Up to Face or Up to Next.
+extrusion_ends.rs:40	End must be Blind, Mid Plane, Up to Face or Up to Next.
+extrusion_ends.rs:41	End must be Blind or Mid Plane.
+features/sketch_inputs.rs:49	{name} needs one connected open path for Rib. Draw or repair the path.
+features.rs:38	Extrude makes a separate body. Shift-click a body first to add or cut
+features.rs:97	Enter Vertical axis, Horizontal axis or the name of a loose line of this sketch
+features.rs:494	Select an unused sketch with a closed outline
+features.rs:497	Select an unused sketch with a closed outline
+features.rs:508	For Revolve Cut, select an unused sketch with a closed outline
+features.rs:511	Revolve Cut needs an axis. Press Revolve Cut to choose one
+features.rs:522	To revolve, select an unused sketch with a closed outline
+features.rs:529	Revolve needs an axis. Press Revolve to choose one
+features.rs:562	The outline must lie on one side of the axis it turns about (the sketch's vertical axis)
+features.rs:574	A revolved outline must stay on one side of its axis.
+field_number.rs:21	cannot add or subtract quantities of different kinds
+fields.rs:178	Choose Centre, Nearest side, or Farthest side.
+fields.rs:211	Rib thickness must be positive
+fields.rs:310	Angle must be greater than zero and at most 360 degrees
+fields.rs:336	Density must be greater than zero
+fields.rs:422	Press Use Pick, then click the new flat face on the input to place the hole
+fields.rs:430	An edge distance must be zero or greater.
+file_commands.rs:429	Closed without waiting for {path}; the recovery copy could not be written ({e}), and quitting lost {lost}
+file_commands.rs:432	Closed without waiting for {path}; the recovery copy was not confirmed, and quitting may have lost {lost}
+finish/face_sketch.rs:49	This face has no lasting name. Pick a flat face on an exact body.
+finish/face_sketch.rs:138	The body changed. Pick a flat face again.
+finish/face_sketch.rs:149	Pick a flat face, then try again.
+finish/hole_points.rs:31	Select the sketch and the part to drill (Shift-click the part), then press Hole
+finish/hole_points.rs:56	{name} has no points. Edit it and add points with the Point tool, or pick a flat face for a single hole
+finish/hole_spec.rs:41	Choose Simple, Counterbore, Countersink or Tapped
+finish/hole_spec.rs:76	A {kind} needs a flat face to seat on. Make it a Simple or Tapped hole, or place the hole on a flat face.
+finish/radial_hole.rs:167	From end must be zero or greater. Use Other end to measure from the opposite end.
+finish.rs:230	Feature sizes must be greater than zero
+finish.rs:265	Select one finishing feature
+finish.rs:267	Select one finishing feature
+finish.rs:280	Select one finishing feature
+finish.rs:287	Select one finishing feature
+finish.rs:324	Pick flat faces to leave open on one part of its own
+finish.rs:325	Pick a flat or cylindrical face for the hole on a part of its own, or select a sketch with points
+finish.rs:326	To sketch on a face, pick a flat face of a part of its own
+finish.rs:336	Hole needs a selected flat or cylindrical face, or a sketch with points. Click the face, then press Hole
+finish.rs:348	Pick edges on one body, or select the body for all sharp edges. Choose a part of its own
+finish.rs:445	Select a failed or suppressed finishing feature
+finish.rs:446	Select a failed or suppressed finishing feature
+finish.rs:450	Select a failed or suppressed finishing feature
+finish.rs:452	Pick the replacement face or edges first
+finish.rs:462	Select a Fillet or a Chamfer
+finish.rs:466	Select a Fillet or a Chamfer
+finish.rs:498	Pick shell openings on one part
+finish.rs:499	Every shell opening must be a flat face
+finish.rs:759	test finish job builds one body
+history.rs:174	Select one feature in the tree to roll back
+inspect_view.rs:116	Section Plane must be Front, Top or Right
+inspect_view.rs:123	Section Offset must be a number
+inspect_view.rs:147	Pick a flat face for Section
+inspect_view.rs:276	Wait for the plane, or repair it with Use Pick
+part_sketch.rs:39	Part references need an exact support body. This sketch is fixed. Convert, dimensions and snaps to the part need a named face.
+part_sketch.rs:40	Finish the sketch, then press Replace Reference and pick a named flat face.
+part_sketch.rs:42	Part references need an exact support body. Wait for exact geometry or choose another body.
+part_sketch.rs:133	This face has an edge without a unique name. Pick individual edges.
+part_sketch.rs:197	Pick one replacement support edge.
+part_sketch.rs:229	Picked {}. Convert it, or Shift-click a sketch item for Dimension
+part_sketch.rs:286	Pick a referenced curve, point or dimension.
+part_sketch.rs:290	This geometry has several part references. Pick the curve or relation you want.
+part_sketch.rs:297	Shift-click one replacement support edge.
+part_sketch.rs:348	Pick two parallel edges, two round edges, or a sketch item and one support edge.
+part_sketch.rs:366	Pick one sketch point or line and one support edge.
+part_sketch.rs:381	Pick a sketch point or line to dimension to the rim.
+part_sketch.rs:386	Pick a point or line and a round edge parallel to the sketch plane.
+part_sketch.rs:398	Pick a parallel sketch line or one of its endpoints.
+part_sketch.rs:405	Pick a sketch point, circle or straight line.
+parts.rs:99	Pick a visible part of its own
+parts.rs:128	Hole can drill on a cylinder. Shell and Sketch on Face need flat faces
+parts.rs:240	The right button offers Select Other, for a face or an edge behind it.
+patterns/attached.rs:23	{name} can be repeated where it stands only with every feature shown. Roll forward, then press {} again
+patterns/attached.rs:25	{name} cannot be repeated where it stands in its part. {} repeats a Hole, an Extrude Cut or Rib from a sketch on the part, or a whole part: select one of those
+patterns.rs:51	Pick a flat face or a reference plane, or choose Front, Top or Right for Mirror
+patterns.rs:388	Pick a different flat face to set the mirror plane
+patterns.rs:439	Circular Pattern of {name}: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z
+patterns.rs:561	For {}, select a part of its own
+patterns.rs:569	Select a body of its own and one plane for Mirror
+patterns.rs:606	Pick one round face or edge for the axis. {question}
+patterns.rs:608	Pick one part to set the plane or direction
+patterns.rs:620	The picked part is no longer available. Pick again or select the body.
+patterns.rs:748	Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now
+patterns.rs:749	Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+patterns.rs:914	{one}, {two} and {three} repeat
+patterns.rs:1198	Plane must be Front, Top or Right
+patterns.rs:1206	Offset must be a finite number
+patterns.rs:1224	Enter X, Y or Z to replace the picked axis
+patterns.rs:1229	Enter X, Y or Z to replace the picked edge
+patterns.rs:1250	Spacing must be a finite, nonzero number
+patterns.rs:1260	{label} must be a finite number
+patterns.rs:1264	Angle must be greater than zero and at most 360 degrees
+patterns.rs:1273	Count must be a whole number from 2 to 200
+patterns.rs:1305	The pattern now has one direction.
+patterns.rs:1323	test pattern job builds one body
+planes.rs:57	Plane must be Front, Top or Right
+planes.rs:80	Plane distance must be a finite number
+planes.rs:192	A plane needs a flat face, or two parallel flat faces: this face is round. A plane through a round face's axis is not made yet: pick a flat face, or a base plane
+planes.rs:193	Wait for the plane, or repair its face with Use Pick
+planes.rs:194	Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.
+planes.rs:272	Pick one or two flat faces for a plane
+planes.rs:290	{picked}. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face
+planes.rs:317	Pick one or two flat faces for a plane
+planes.rs:340	Pick one or two flat faces for a plane
+planes.rs:365	A plane needs a named flat face on an exact body
+planes.rs:369	A plane needs a named flat face on an exact body
+recovery.rs:137	the recovery copy is read-only
+revolve_axis.rs:56	{command} needs an axis: {sketch_name} has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press {command}
+revolve_axis.rs:58	{command} needs an axis: {sketch_name} has {} centrelines. Choose one from the list, or Vertical axis or Horizontal axis
+save_hand.rs:81	Click the flat face to extrude up to
+save_hand.rs:183	{name} was still being made and is not in the file.
+save_hand.rs:230	{name} is still open and is not in the file.
+sections.rs:47	at least one section candidate
+sections.rs:82	Sweep needs a profile sketch and a path sketch: Shift-click them in the list
+sections.rs:83	Loft needs two or more sketches: Shift-click them in the list
+selection/panel.rs:51	Nothing selected. Add a shape from the toolbar, or click one to select it.
+selection/topology.rs:50	Click the new named flat face
+sketch_copies/panel.rs:65	Pick curves to copy or free-standing points. For Line, pick the direction line last.
+sketch_copies/panel.rs:66	Pick curves or free-standing points, then the centre point. Count includes the original.
+sketch_copies/panel.rs:67	Shift-click curves to copy or free-standing points. For Line, pick the direction line last.
+sketch_copies/panel.rs:68	Shift-click curves or free-standing points, then the centre point. Count includes the original.
+sketch_copies/panel.rs:131	Enter a Second Count of at least 2, or turn off Second direction.
+sketch_copies.rs:17	Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return
+sketch_copies.rs:18	Pick curves or free-standing points, then pick a sketch axis or centreline, or pick a straight mirror line last
+sketch_copies.rs:19	Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last
+sketch_copies.rs:20	Pick curves or free-standing points, then pick the origin or a curve point as the centre. Choose Apply Ring
+sketch_copies.rs:38	Count must be a whole number from 2 to 200
+sketch_copies.rs:44	Enter a whole count, spacing and direction, for example 5 8 X or 5, 8, X
+sketch_copies.rs:94	The origin is a datum. Pick a free-standing point or curve to copy.
+sketch_copies.rs:133	Pick the direction line last, after the points or curves to copy
+sketch_copies.rs:138	Pick the direction line last, after the points or curves to copy
+sketch_copies.rs:139	Enter X, Y or Line for the row direction
+sketch_copies.rs:151	Count must be a whole number from 2 to 200
+sketch_tools/next.rs:106	An outline needs at least three corners. Choose another length or angle
+sketch_tools/next.rs:109	That corner is already in this chain. Choose a different length or angle.
+sketch_tools/next.rs:293	A line outline needs at least three corners
+sketch_tools/next.rs:448	A click here places nothing: move the pointer farther from the corner, zoom in, or type a length
+sketch_tools/next.rs:512	Enter a positive length, or a length and angle from the horizontal axis, such as 20 45
+sketch_tools/path.rs:118	The unfinished path was not saved. Add a segment or press Escape to drop it.
+sketch_tools/path.rs:119	The unfinished outline was not saved. Close it or press Escape to keep an open path.
+sketch_tools/path.rs:120	The unfinished outline was not saved. Add a segment or press Escape to drop it.
+sketch_tools/path.rs:121	The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.
+sketch_tools/path.rs:139	Draw at least one line or arc for the path.
+sketch_tools/path.rs:244	The end could not join and was placed where typed
+sketch_tools/relations.rs:112	The length of {name}, {} mm, follows from the close and was not added
+sketch_tools/relations.rs:333	The closing side is {} and was not squared
+sketch_tools/relations.rs:613	. The {one} follows from the join and was not added
+sketch_tools/relations.rs:614	. The {a} and {b} follow from the join and were not added
+sketch_tools/relations.rs:618	. The {one} could not be held with the join and was not added
+sketch_tools/relations.rs:619	. The {a} and {b} could not be held with the join and were not added
+sketch_tools/relations.rs:1257	Kept as an open path. An outline must be closed to extrude
+sketch_tools.rs:354	A line outline needs at least three corners
+sketch_tools.rs:569	Expected two finite coordinates at '{s}', for example 10 20 or 10,20
+sketch_ui/picking.rs:102	Pick curves or free-standing points to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.
+sketch_ui/picking.rs:103	Enter the signed distance in Size and press Return to offset the chain.
+sketch_ui/picking.rs:105	Pick curves to copy or free-standing points. For Line, pick the direction line last. Press Return or Apply Row.
+sketch_ui/picking.rs:106	Pick more curves or free-standing points to copy, or press Return or Apply Ring.
+sketch_ui/picking.rs:107	Pick the curves or free-standing points to copy around the centre.
+sketch_ui/picking.rs:108	Pick more seeds, then click the origin or a curve point as the centre.
+sketch_ui/picking.rs:109	Pick curves or free-standing points to copy, then click the origin or a curve point as the centre.
+sketch_ui/picking.rs:113	Click a line to make it horizontal, or click two points to put them level.
+sketch_ui/picking.rs:114	Click a line to make it vertical, or click two points to put one above the other.
+sketch_ui/picking.rs:119	Click the first of two lines or two round curves.
+sketch_ui/picking.rs:121	Click another point or a curve to make them coincident.
+sketch_ui/picking.rs:123	Click a point or a curve for the Coincident relation.
+sketch_ui/picking.rs:126	Click a point or a line for the Midpoint relation.
+sketch_ui/picking.rs:130	Click a line or another round curve to make them tangent.
+sketch_ui/picking.rs:131	Click a line or a round curve for the Tangent relation, or first the point where they touch.
+sketch_ui/picking.rs:132	Click a point or a curve to fix it where it is.
+sketch_ui/picking.rs:266	The sketch changed. Start the command and pick its geometry again.
+sketch_ui.rs:573	{n} {}. A click here puts the last corner {words}, and ends the line
+working_files.rs:288	only Recent work reaches the Recent thread

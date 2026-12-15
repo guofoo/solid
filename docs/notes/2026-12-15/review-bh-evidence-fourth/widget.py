@@ -1,0 +1,38 @@
+from along import *
+def run(build,kind,refused):
+    name='rerun-'+build+'-'+kind+'-'+str(refused)
+    with window(name,source=base('marked',0),binary=r/'main'/'target/release' if build=='main' else None) as w:
+        edit(w)
+        if build=='main':w.settle()
+        else:opened(w)
+        act(w,'Length 1 = 12 mm');w.change('12','14');w.key('Escape')
+        act(w,'Line')
+        a,b,c=(440,210),(473,232),(537,220)
+        timed(w,*a,20);timed(w,*b,21);timed(w,*c,22)
+        if kind=='far':timed(w,508,276,22.1)
+        if kind=='widget':timed(w,646,58,22.1)
+        snap(w,'before')
+        w.rc('key','c=KeyZ','logo=1','wait=1')
+        if refused:timed(w,560,274,22.18)
+        u=snap(w,'during')
+        say('REFUSAL',name,checking in u,state(u))
+        if build=='main':w.settle()
+        else:opened(w)
+        t=22+{'half':.5,'below':.499,'above':.501}.get(kind,.3)
+        timed(w,c[0]+{'four':4,'five':5}.get(kind,0),c[1],t)
+        t2=snap(w,'last',True)
+        if kind=='third':timed(w,*c,22.4);snap(w,'third',True)
+        timed(w,*a,24)
+        w.key('Escape');act(w,'Finish Sketch')
+        sk=save(w,'disk')
+        pick(w,'Extrude 3')
+        u=wait(w.ui,lambda t:settled(t) and ('volume ' in t or 'failed' in t),'body')
+        snap(w,'body',True,u)
+        say('RESULT',name,len(sk['curves']),re.findall('volume [0-9.]+ mm3',u),status(t2),digest(w.path))
+        return w.path.read_bytes()
+for bld in sys.argv[1:]:
+    for k in ['widget']:
+        try:
+            control=run(bld,k,False)
+            if bld=='trial':say('MATCH',k,control==run(bld,k,True))
+        except Exception:traceback.print_exc()

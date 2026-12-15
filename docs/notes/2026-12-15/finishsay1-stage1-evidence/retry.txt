@@ -1,0 +1,26 @@
+26 True For Extrude Cut, select an unused sketch with a closed outline and a part of its own. Pick the unused closed sketch to cut from. Press Return or Apply.
+36 True Select a line sketch and its body for Rib. Pick the open sketch for the rib. Press Return or Apply.
+38 True For Mirror, select a part of its own. Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+40 True For Linear Pattern, select a part of its own. Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+42 True For Circular Pattern, select a part of its own. Pick the body or feature to copy. Press Return or Apply to choose its axis.
+57 True Depth must be positive. Press Return or Apply to cut the part, or pick the part if several could be cut.
+58 True "abc" is not a number. Press Return or Apply to cut the part, or pick the part if several could be cut.
+60 True Thickness must be positive. Pick the part for the rib. Press Return or Apply.
+61 True "abc" is not a number. Pick the part for the rib. Press Return or Apply.
+66 True Count must be a whole number from 2 to 200. Pick a direction edge, or press Return or Apply to use the default direction.
+73 True Count must be a whole number from 2 to 200. Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.
+105 True Sketch 7 has no path. Press Return or Apply to make the Sweep.
+110 True Rib needs one open line or one connected chain of lines. Press Return or Apply to build the rib.
+113 True For Mirror, select a part of its own. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+114 True For Linear Pattern, select a part of its own. Pick a direction edge, or press Return or Apply to use the default direction.
+115 True For Circular Pattern, select a part of its own. Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.
+116 True Pick edges on one body, or select the body for all sharp edges. Choose a part of its own. Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.
+117 True Pick edges on one body, or select the body for all sharp edges. Choose a part of its own. Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.
+Fillet Created Fillet 2
+Fillet Radius 5.5 mm. Fillet 2 failed. The face of Extrude 2 is 5 mm wide beside this edge, edge at Extrude 1 top / Extrude 2 Line 6. A 5.5 mm fillet needs 5.5 mm. Showing Fillet 1 {'name': 'Fillet 2', 'param0': '5.5', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'}
+Fillet Undo edit to Fillet 2. Selected Fillet 2
+Chamfer Created Chamfer 1
+Chamfer Size 5.5 mm. Chamfer 1 failed. The face of Extrude 2 is 5 mm wide beside this edge, edge at Extrude 1 top / Extrude 2 Line 6. A 5.5 mm chamfer needs 5.5 mm. Showing Fillet 1 {'name': 'Chamfer 1', 'param0': '5.5', 'pos_x': '0', 'pos_y': '0', 'pos_z': '0', 'rot_x': '0', 'rot_y': '0', 'rot_z': '0', 'density': '1'}
+Chamfer Undo edit to Chamfer 1. Selected Chamfer 1
+The face of Earlier edit is 10 mm wide beside this edge. A 90 mm fillet needs 90 mm.
+Undo edit to Earlier edit. Nothing selected

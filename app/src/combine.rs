@@ -826,7 +826,20 @@ impl State {
                 _ => None,
             }
         });
-        self.nested_builds.prepare(bodies, |id| {
+        // N-323: a sketch that follows the part's edges, asked again for any reason but an edit
+        // of itself alone, is unchecked until the answer for this request is taken.
+        let asked_again: Vec<ItemId> = bodies.iter()
+            .filter(|(id, recipe)| keep_edges != Some(*id)
+                && match self.nested_builds.submitted.iter().flatten().find(|old| old.0 == *id) {
+                    // `prepare` forgets the final answer of a changed recipe; a recipe asked for
+                    // again unchanged after a final answer is not sent (refresh_document).
+                    Some(old) => old.1 != *recipe,
+                    None => !self.nested_builds.finalized.contains(id),
+                })
+            .map(|(id, _)| *id)
+            .filter(|&id| super::features::sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty()))
+            .collect();
+        let job = self.nested_builds.prepare(bodies, |id| {
             // Recovery has already published this row, including its measurements or reason.
             if self.history.row(id).is_some() { return; }
             if let Some(s) = self.part_sketches.get_mut(&id).filter(|_| keep_edges != Some(id)) {
@@ -836,7 +849,11 @@ impl State {
             self.nested_measures.remove(&id);
             self.hole_inputs.remove(&id);
             self.failures.remove(&id);
-        })
+        });
+        if job.is_some() {
+            self.nested_builds.unchecked.extend(asked_again.into_iter().filter(|id| self.history.row(*id).is_none()));
+        }
+        job
     }
 
     pub(super) fn plane_projection_requested(&self, id: ItemId) -> bool {
@@ -914,6 +931,11 @@ pub(super) struct BuildList {
     pub(super) revision: u64,
     pub(super) submitted: Option<Vec<(ItemId, Solid)>>,
     pub(super) requested: std::collections::HashSet<ItemId>,
+    /// N-323: sketches following the part's edges whose answer for the part as it now is has
+    /// not been taken (`State::prepare_nested`): set when one is asked again for any change
+    /// but an edit of itself alone, cleared by its final answer (a pose or a failure), by a
+    /// recovered history, or when a request no longer asks for it.
+    pub(super) unchecked: std::collections::HashSet<ItemId>,
 }
 
 impl BuildList {
@@ -923,12 +945,15 @@ impl BuildList {
         self.retrying.clear();
         self.pending.clear();
         self.finalized.clear();
+        self.unchecked.clear();
     }
 
     pub(super) fn mark_pending(&mut self, job: &Job, refines: bool) {
         self.retrying.clear();
         self.pending.clear();
         if refines { self.pending.extend(job.bodies.iter().map(|(id,_)| *id)); }
+        // What this request does not ask for gets no answer: it is not waited for.
+        self.unchecked.retain(|id| job.bodies.iter().any(|(asked, _)| asked == id));
     }
     /// Whether a preview of this body may still be taken. Once the engine has answered the
     /// body's present recipe finally (`finalized`, cleared when the recipe changes), no preview
@@ -942,6 +967,7 @@ impl BuildList {
     pub(super) fn finish(&mut self, id: ItemId) {
         self.retrying.remove(&id);
         self.pending.remove(&id);
+        self.unchecked.remove(&id);
         self.finalized.insert(id);
     }
 

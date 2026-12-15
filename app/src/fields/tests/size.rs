@@ -224,7 +224,7 @@ impl Case {
             let actions = cx.capture_actions(|cx| {
                 cx.widget_action(input.widget_uid(), TextInputAction::Returned(text, Default::default()))
             });
-            assert!(app.commit_fields(cx, Some(&actions)));
+            assert_eq!(app.commit_fields(cx, Some(&actions)), crate::commands::FieldCommit::Taken);
         }
     }
 }
@@ -657,7 +657,7 @@ fn retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge() {
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(field.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });
-        assert!(app.commit_fields(&mut cx, Some(&actions)));
+        assert_eq!(app.commit_fields(&mut cx, Some(&actions)), crate::commands::FieldCommit::Taken);
         (app.s.doc.sketch_geometry(id).unwrap(), app.ui.label(&cx, ids!(status)).text())
     };
     let (translated, bar) = enter("50,10; 90,10; 90,30; 50,30");
@@ -678,7 +678,7 @@ fn a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision() {
     let field = app.ui.text_input(&cx, ids!(param0));
     field.set_text(&mut cx, "20.000002");
     let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(), TextInputAction::KeyFocusLost));
-    assert!(app.commit_fields(&mut cx, Some(&actions)));
+    assert_eq!(app.commit_fields(&mut cx, Some(&actions)), crate::commands::FieldCommit::Taken);
     assert_eq!(before, app.s.doc.to_json(), "{id}");
     let bar = app.ui.label(&cx, ids!(status)).text();
     assert!(bar.contains("Centre u stays 20 mm") && bar.contains("Origin"), "{bar}");
@@ -708,4 +708,121 @@ fn a_size_can_grow_left_from_a_fixed_right_corner_and_cannot_grow_through_two_fi
             assert!(bar.contains("centre moved to (20, 20)") && bar.contains("Fix: Point 3"), "{bar}");
         }
     }
+}
+
+/// N-366: the editor's gate (N-360) and `rectsize1` together, on the grid's documents whose
+/// sketch follows the part's edges (Converted, On, Along). While those edges are checked, the
+/// picked outline's or point's Width, Height, U, V, Diameter or Corners is not in Properties at
+/// all (N-323, law 3: no figure of an unchecked pose; `sketch_panel`), so there is no such text
+/// to type or to refuse, and the bar says the check. After the answer the field is back, and
+/// the cell's value typed with the focus and Return, by the window and by the grid's own entry
+/// (`commit_fields`), does what the control does, which waited for the answer before it picked:
+/// the document, the bar and the field; and `commit_fields` answers Taken, a refusal of
+/// `rectsize1`'s kind ("stays ...") included: the exit was applied and the input goes on.
+#[test]
+fn while_the_edges_are_checked_no_size_is_shown_and_after_the_answer_a_typed_size_is_mains() {
+    let cells: Vec<Case> = grid().into_iter().filter(|c| c.part() && !c.row() && !c.slot()).collect();
+    let mut faults = vec![];
+    let mut kinds = vec![];
+    for &cell in &cells {
+        for window in [true, false] {
+            let name = format!("{:?} {:?} by {}", cell.field, cell.hold, if window { "the window" } else { "commit_fields" });
+            let (mut cx, mut app, id) = cell.checked();
+            let mut wrong = vec![];
+            if app.s.unchecked_editor() != Some(id) { wrong.push("the check does not run".to_string()); }
+            if app.s.editor.as_ref().map(|e| e.picked.clone()) != Some(vec![cell.picked()]) { wrong.push("the pick is not held".into()); }
+            if app.s.shown_fields.iter().any(|(k, ..)| *k == cell.key()) { wrong.push("its field is shown during the check".into()); }
+            release_all(&mut app, &mut cx);
+            let row = cell.after_answer(&mut app, &mut cx, window);
+            let (mut cx, mut control, _) = cell.checked();
+            release_all(&mut control, &mut cx);
+            let theirs = cell.after_answer(&mut control, &mut cx, window);
+            if row != theirs { wrong.push(format!("after the answer {:?} for the control's {:?}", row.1, theirs.1)); }
+            if row.3 { wrong.push("commit_fields answered Refused after the answer".into()); }
+            if !window { kinds.push(format!("{:?} {:?} {:?}: {}", cell.field, cell.hold, cell.expected(), row.1)); }
+            if !wrong.is_empty() { faults.push(format!("{name}: {}", wrong.join(", "))); }
+        }
+    }
+    eprintln!("sizes while the edges are checked: {} cells, {} faults\n{}", cells.len() * 2, faults.len(), kinds.join("\n"));
+    assert!(!cells.is_empty() && faults.is_empty(), "{}", faults.join("\n"));
+}
+
+impl Case {
+    /// The cell opened with the display worker and answered once (a pose solved against the
+    /// part, so that Properties shows the sizes), then a circle added and Undo pressed with the
+    /// answers held as the gate's table holds them (`edit_gate::tests::hold_nested`): the support
+    /// edges' check runs, run by the Undo, as review BH ran it.
+    fn checked(self) -> (Cx, App, ItemId) {
+        let (mut cx, mut app, id) = self.open();
+        assert!(self.part() && app.s.worker.is_some(), "{self:?}: answered by the display worker");
+        app.s.doc.sketch_add(id, Outline::Circle { center: [-60., -60.], radius: 3. }).unwrap();
+        app.document_changed(&mut cx);
+        release_all(&mut app, &mut cx);
+        app.s.gate_hold_all();
+        app.s.gate_release(crate::answer_gate::Answer::Display);
+        app.s.gate_release(crate::answer_gate::Answer::History);
+        assert!(app.command(&mut cx, Command::Undo), "{self:?}: Undo");
+        self.pick(&mut app, &mut cx);
+        (cx, app, id)
+    }
+
+    fn picked(self) -> Pick {
+        if matches!(self.field, PointU | PointV) { Pick::Point(self.first()) } else { Pick::Curve(self.side()) }
+    }
+
+    fn pick(self, app: &mut App, cx: &mut Cx) {
+        app.s.select_sketch(Some(self.picked()), false);
+        app.document_changed(cx);
+    }
+
+    fn shown(self, app: &App) {
+        assert!(app.s.shown_fields.iter().any(|(k, ..)| *k == self.key()), "{self:?}: its field shown; said {:?}, picks {:?}, fields {:?}",
+            app.status_text(), app.s.editor.as_ref().map(|e| e.picked.clone()), app.s.shown_fields.iter().map(|f| f.2.clone()).collect::<Vec<_>>());
+    }
+
+    /// The cell's value typed into its field with the focus, and Return: by the window
+    /// (`handle_actions`) or by the grid's entry (`commit_fields`). Whether that answered Refused
+    /// (by the window: false).
+    fn enter(self, app: &mut App, cx: &mut Cx, window: bool) -> bool {
+        draw(app, cx);
+        let input = app.ui.text_input(cx, &[self.key()]);
+        input.set_key_focus(cx);
+        let text = self.input();
+        input.set_text(cx, &text);
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(input.widget_uid(), TextInputAction::Returned(text, Default::default()))
+        });
+        if window {
+            app.handle_actions(cx, &actions);
+            return false;
+        }
+        let refused = app.commit_fields(cx, Some(&actions)) == crate::commands::FieldCommit::Refused;
+        refused
+    }
+
+    /// After the answer: the cell's outline or point picked again (the answer drops the pick,
+    /// law 4), its field shown, and the same entry. The document, the bar and the field, and what it answered.
+    fn after_answer(self, app: &mut App, cx: &mut Cx, window: bool) -> (String, String, String, bool) {
+        self.pick(app, cx);
+        self.shown(app);
+        let refused = self.enter(app, cx, window);
+        (app.s.doc.to_json(), app.status_text(), app.ui.text_input(cx, &[self.key()]).text(), refused)
+    }
+}
+
+fn release_all(app: &mut App, cx: &mut Cx) {
+    for answer in crate::answer_gate::ANSWERS { app.s.gate_release(answer); }
+    crate::refresh::tests::round(app, cx);
+}
+
+/// The window drawn (`edit_gate::tests::entries::draw`), so that a focus given names its widget.
+fn draw(app: &mut App, cx: &mut Cx) {
+    for window in cx.windows.id_iter().collect::<Vec<_>>() {
+        let geom = &mut cx.windows[window].window_geom;
+        geom.inner_size = dvec2(1400., 900.);
+        geom.dpi_factor = 1.;
+    }
+    cx.redraw_all();
+    let event = Event::Draw(std::mem::take(&mut cx.new_draw_event));
+    app.handle_event(cx, &event);
 }
