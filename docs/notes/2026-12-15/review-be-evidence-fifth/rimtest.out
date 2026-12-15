@@ -1,0 +1,21 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/private/tree/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/private/tree/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.30s
+     Running tests/rim_words.rs (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-loftnames1/fifth/private/target/release/build/solid-model/b02c112fa4808207/out/rim_words-b02c112fa4808207)
+
+running 1 test
+second of two bores, selection, Properties and file ["edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall", "edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall", "edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall"]
+
+thread 'two_sketch_holes_on_a_loft_side_have_no_fifth_rim' (217309775) panicked at crates/model/tests/rim_words.rs:24:5:
+two bores, no copy 5: ["edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall", "edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall", "edge at Loft 1 Line 2 / Hole 1, copy 5 of Hole 1 wall"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test two_sketch_holes_on_a_loft_side_have_no_fifth_rim ... FAILED
+
+failures:
+
+failures:
+    two_sketch_holes_on_a_loft_side_have_no_fifth_rim
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p solid-model --test rim_words`
