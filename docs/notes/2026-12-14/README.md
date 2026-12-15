@@ -568,3 +568,18 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   findings replayed, each mechanism taken out, a step to the side of each new door.
 - **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, reviews BE and BH (Codex);
   `toolwrap1` (Opus).
+
+## State at 22:41 by the clock: `rectsize1` in and corrected (N-358), review BK started
+
+- `rectsize1-stage2-handback-codex.md`, `rectsize1-stage2-evidence/`: one transaction in
+  the model; 184 cells with no silent miss and no hold lost; the model's whole crate
+  889 and the app's 1,362, on the old platform.
+- `rectsize1-stage2b-message.md`, `rectsize1-stage2b-handback-codex.md`: the refusal of a
+  typed point that skews an untied rectangle taken out (N-358); five cells reach again,
+  each the pointer's file byte for byte; head `fc41bf49`.
+- The trial on `main` after the port: `trial/rectsize1-port` `3953a760` in
+  `.worktrees/new/reviewP` (automatic; changelog piece under v0.34.6).
+- `review-bk-rectsize1-brief.md`: a fresh Opus reviewer; the three laws, a refusal tried
+  against a Dimension of the same value, the model's whole crate on the new platform.
+- **Running (five):** `barfit4` stage 2, reviews BE and BH (Codex); `toolwrap1`, review
+  BK (Opus).
