@@ -278,20 +278,22 @@ fn refreshing_an_edited_sketch_row_keeps_its_focused_count_and_updates_spacing()
     assert_eq!(count.text(), "5");
 }
 
-/// N-370: while a Sketch Row asks for its own fields the size field stays on the toolbar, takes
-/// no keys and points to the panel; at Cancel it takes keys again and its hint is the tool's.
+/// N-370: while a Sketch Row asks for its own fields the size field gives way to them and its
+/// room, saying where the numbers go, holds its place beside the caption; at Cancel the field
+/// is back. (Where the room stands is the toolbar table's: `tests::toolbar_wrap`.)
 #[test]
-fn the_size_field_keeps_its_place_while_a_row_asks_for_its_fields_and_comes_back_at_cancel() {
+fn the_size_field_gives_way_to_a_rows_fields_and_its_room_holds_its_place() {
     let (mut cx, mut app, _) = panel();
-    let size = app.ui.text_input(&cx, ids!(sketch_size));
-    let hint = size.empty_text();
+    let room = app.ui.label(&cx, ids!(sketch_size_room));
+    let size = app.ui.widget(&cx, ids!(sketch_size));
+    assert!(size.visible() && !room.visible());
     click(&mut app, &mut cx, ids!(sketch_row));
     assert!(app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
-    assert!(size.visible() && app.ui.widget(&cx, ids!(sketch_size_label)).visible());
-    assert!(size.is_read_only());
-    assert_eq!(size.empty_text(), "in the panel");
+    assert!(!size.visible() && room.visible());
+    assert_eq!(room.text(), "in the panel");
+    assert_eq!(app.ui.label(&cx, ids!(sketch_size_label)).text(), "Size");
+    assert!(app.ui.widget(&cx, ids!(sketch_size_label)).visible());
     click(&mut app, &mut cx, ids!(copy_cancel));
     assert!(!app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
-    assert!(!size.is_read_only());
-    assert_eq!(size.empty_text(), hint);
+    assert!(size.visible() && !room.visible());
 }

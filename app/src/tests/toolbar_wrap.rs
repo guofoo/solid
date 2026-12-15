@@ -15,6 +15,7 @@ use crate::patterns::PatternTool;
 use makepad_widgets::ui_checks::UiCheckTarget;
 use solid_engine::Engine;
 use solid_viewport::Part;
+use std::collections::BTreeMap;
 
 const HEIGHT: f64 = 820.;
 /// The narrowest width, in steps of 20, at which the toolbars hold every button whole in a
@@ -540,6 +541,9 @@ enum Within {
     CircleSelected(SketchTool),
 }
 
+/// The controls that leave a bar within a mode, each with the widget that holds its room.
+const ROOMS: [(&str, &str, &[LiveId]); 1] = [("sketch_bar", "sketch_size", ids!(sketch_size_room))];
+
 const PART_TOOLS: [&str; 4] = ["tool_select", "tool_move", "tool_rotate", "tool_measure"];
 
 fn within_list(mode: State) -> Vec<Within> {
@@ -642,15 +646,29 @@ fn within_a_mode_the_rows_do_not_change_with_the_tool_the_selection_or_a_gesture
     let (mut cells, mut failed) = (0, 0);
     let mut reached_all = Vec::new();
     for mode in modes {
-        let mut frames: Vec<(Vec<(String, Rect)>, Rect)> = Vec::new();
+        let mut frames: Vec<(BTreeMap<String, Rect>, Rect)> = Vec::new();
         for within in within_list(mode) {
             let (mut cx, mut app, mut target, reached) = open_within(mode, within);
             let cx = &mut cx;
             reached_all.push(format!("{mode:?} {within:?}: {reached}"));
-            let mut own: Vec<(Vec<(String, Rect)>, Rect)> = Vec::new();
+            let mut own: Vec<(BTreeMap<String, Rect>, Rect)> = Vec::new();
             for width in widths() {
                 draw(&mut target, &mut app, cx, width as f64);
-                let drawn: Vec<(String, Rect)> = controls(&app, cx).iter().map(|c| (c.name(), c.rect)).collect();
+                let mut drawn: BTreeMap<String, Rect> = controls(&app, cx).iter().map(|c| (c.name(), c.rect)).collect();
+                // A control that leaves the bar within the mode has its room (N-370): where the
+                // room stands, the control is counted as standing.
+                for (bar, control, room) in ROOMS {
+                    let name = format!("{bar}.{control}");
+                    let room = app.ui.widget(cx, room);
+                    if room.visible() {
+                        // A field's rectangle is read back from its drawn instance, in single
+                        // precision; a label's is not: the room's is taken to the same precision.
+                        let r = room.area().rect(cx);
+                        let single = |v: f64| v as f32 as f64;
+                        let r = Rect { pos: dvec2(single(r.pos.x), single(r.pos.y)), size: dvec2(single(r.size.x), single(r.size.y)) };
+                        assert!(drawn.insert(name.clone(), r).is_none(), "{name} and its room both shown");
+                    }
+                }
                 own.push((drawn, app.ui.widget(cx, ids!(viewport)).area().rect(cx)));
             }
             if matches!(within, Within::AsOpened) { frames = own; continue; }
@@ -658,12 +676,16 @@ fn within_a_mode_the_rows_do_not_change_with_the_tool_the_selection_or_a_gesture
                 cells += 1;
                 if got == mode_own { continue; }
                 failed += 1;
-                let what = if got.0.len() != mode_own.0.len() {
-                    format!("{} controls where the mode has {}", got.0.len(), mode_own.0.len())
+                let missing = mode_own.0.keys().find(|k| !got.0.contains_key(*k));
+                let extra = got.0.keys().find(|k| !mode_own.0.contains_key(*k));
+                let what = if let Some(name) = missing.or(extra) {
+                    format!("{name} on the window in one and not the other ({} controls where the mode has {})",
+                        got.0.len(), mode_own.0.len())
                 } else {
-                    got.0.iter().zip(&mode_own.0).find(|(a, b)| a != b)
-                        .map(|(a, b)| format!("{} at {:?}, the mode's {:?}", a.0, a.1, b.1))
-                        .unwrap_or_else(|| format!("the view at {:?}, the mode's {:?}", got.1, mode_own.1))
+                    let moved: Vec<String> = got.0.iter().filter(|(k, r)| mode_own.0[*k] != **r)
+                        .map(|(k, r)| format!("{k} at {r:?}, the mode's {:?}", mode_own.0[k])).collect();
+                    if moved.is_empty() { format!("the view at {:?}, the mode's {:?}", got.1, mode_own.1) }
+                    else { format!("{} moved: {}", moved.len(), moved.join("; ")) }
                 };
                 eprintln!("FAIL within {mode:?} {within:?} at {width}: {what}");
             }

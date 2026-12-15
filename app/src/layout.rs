@@ -218,9 +218,14 @@ script_mod! {
                             sketch_path := ModeButton{text: "Path" draw_icon.svg: crate_resource("self:resources/icons/sketch.chain.svg")}
                             sketch_pick := ModeButton{text: "Pick" draw_icon.svg: crate_resource("self:resources/icons/sketch.pick.svg")}
                             // The caption stays "Size" in every tool (N-370); what the field
-                            // takes is in its hint (`sync_sketch_tools`).
+                            // takes is in its hint (`sync_size_hint`). While a pattern's own
+                            // fields take the numbers the field leaves the bar and its room
+                            // holds its place (`sync_pattern_fields`).
                             sketch_size_label := Label{text: "Size"}
                             sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
+                            sketch_size_room := Label{visible: false width: 110 height: 22 margin: Inset{} padding: Inset{}
+                                text: "in the panel" align: Align{x: 0.0 y: 0.5}
+                                draw_text.color: #x6b7280}
                             finish_sketch := ToolbarButton{text: "Finish Sketch" draw_icon.svg: crate_resource("self:resources/icons/tool.accept.svg")}
                             sketch_marks := CheckBox{text: "Marks"}
                             sketch_trim := ModeButton{text: "Trim" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}

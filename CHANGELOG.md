@@ -127,7 +127,8 @@ a shape being drawn stands (decision N-370). The caption beside the sketch's siz
 field stays "Size": what the field takes is in its grey hint, "diameter: 12.5" with
 Circle, "radius: 3" while Sketch Fillet picks its corner, "20 or 20 45deg" between a
 line's corners. While a Sketch Row or Ring asks for its own fields the size field
-stays where it is, takes no keys and says "in the panel" (it had left the bar). In a
+gives way to them as before, and "in the panel" stands in its place beside "Size",
+where its leaving had moved Finish Sketch and the rest of the row. In a
 sketch on a part, the words about the part's edges ("Checking support edges", "Pick
 a support edge or face" and the others) keep a place of their own beside the tools,
 and a longer sentence takes two lines there. While a button is held down the rows do
