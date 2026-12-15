@@ -1,0 +1,13 @@
+diff --git a/crates/model/src/document/sketch/fields/pose.rs b/crates/model/src/document/sketch/fields/pose.rs
+index f2e5a2d5..864a6390 100644
+--- a/crates/model/src/document/sketch/fields/pose.rs
++++ b/crates/model/src/document/sketch/fields/pose.rs
+@@ -201,7 +201,7 @@ impl Sketch {
+                             })
+                     })
+             });
+-            if follower || offset {
++            if false && (follower || offset) {
+                 let name = self.constraint_name(key).unwrap_or_else(|| "A sketch relation".into());
+                 return Err(format!("{name} would change sides."));
+             }
