@@ -205,6 +205,15 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
+        self.publish_with_target(cx, text, keep, None);
+    }
+
+    pub(super) fn hidden_row_answer(&mut self, cx: &mut Cx, id: ItemId, heading: &str) {
+        let keep = self.displayed_revision != self.s.doc.revision();
+        self.publish_with_target(cx, &format!("Show {heading} to select its rows"), keep, Some(id));
+    }
+
+    fn publish_with_target(&mut self, cx: &mut Cx, text: &str, keep: bool, refused: Option<ItemId>) {
         self.end_sketch_answer(cx);
         // The cancellation said earlier in this input stays beside a later receipt: a value,
         // set after the cancellation's own words were published, left out only where the
@@ -217,6 +226,7 @@ impl App {
         let (answer, row) = self.s.split_row(text);
         let mut edit = EditStatus::new(revision, answer, keep, holds);
         edit.row = row;
+        edit.refused_hidden_row = refused;
         edit.visit = visit;
         let rows = self.s.marked_rows();
         edit.health = self.s.health_pieces(&rows, holds);

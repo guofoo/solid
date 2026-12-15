@@ -134,11 +134,12 @@ impl App {
     }
 
     pub(crate) fn pick_item(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool, heading: bool) {
-        if id.is_some_and(|id| self.s.doc.item(id).is_none()) { return; }
-        if let Some((_, heading)) = id.and_then(|id| self.s.hidden_part(id)) {
-            self.status(cx, &format!("Show {heading} to select its rows"));
-            if let Some(edit) = &mut self.edit_status { edit.refused_hidden_row = id; }
-            return;
+        if let Some(row) = id {
+            if self.s.doc.item(row).is_none() { return; }
+            if let Some((_, part)) = self.s.hidden_part(row) {
+                self.hidden_row_answer(cx, row, &part);
+                return;
+            }
         }
         let finished = if let Some(editor) = self.s.editor.as_ref().filter(|_| self.s.feature_pick.is_none()) {
             let sketch = editor.id;
