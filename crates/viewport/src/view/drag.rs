@@ -212,6 +212,15 @@ impl State {
         Drag::Orbit
     }
 
+    /// A press of the window at `at`, at the platform's `time`, as the view hears every one
+    /// (`Event::MouseDown`, wherever it lands, or a touch): whether it is the second of a
+    /// double click, by the view's count of taps.
+    pub(super) fn count_press(&mut self, time: f64, at: Vec2d) -> bool {
+        let second = self.taps.press(time, at);
+        self.last_press = Some(second);
+        second
+    }
+
     pub(super) fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
         let previous = self.last_click_body.take();
         self.double_press = second && primary && (self.sketch.is_some()
@@ -465,9 +474,77 @@ impl SolidViewport {
     }
 }
 
+/// The view's count of taps (N-360): a press is the second of a double click when it is the
+/// second of two accepted presses close in time and place, by the platform's rule
+/// (`process_tap_count`: within `TAP_COUNT_TIME` and `TAP_COUNT_DISTANCE` of the last press one
+/// more, after three a first again), counted from the press's own time and place. Where nothing
+/// is refused the count is the platform's, press for press. A press the app refused is forgotten
+/// (`forget`): the count is as it was before it, so the next press is counted against the last
+/// accepted one. The platform's `tap_count` is not read.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Taps {
+    last: Option<(f64, Vec2d)>,
+    count: u32,
+    /// The count before the last press, for `forget`; taken by it, so a second forget is none.
+    before: Option<(Option<(f64, Vec2d)>, u32)>,
+}
+
+impl Taps {
+    /// A press at `at` at the platform's `time` (s): whether it is the second of a double click.
+    pub fn press(&mut self, time: f64, at: Vec2d) -> bool {
+        use makepad_widgets::event::{TAP_COUNT_DISTANCE, TAP_COUNT_TIME};
+        self.before = Some((self.last, self.count));
+        let near = self.last.is_some_and(|(t, p)| time - t < TAP_COUNT_TIME && (at - p).length() < TAP_COUNT_DISTANCE);
+        self.count = if near && self.count < 3 { self.count + 1 } else { 1 };
+        self.last = Some((time, at));
+        self.count == 2
+    }
+
+    /// The last press was refused: it is forgotten, the count as it was before it.
+    pub fn forget(&mut self) {
+        if let Some((last, count)) = self.before.take() {
+            self.last = last;
+            self.count = count;
+        }
+    }
+
+    /// The count of the last press kept (0 before any).
+    pub fn count(&self) -> u32 {
+        self.count
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_forgotten_press_is_not_a_tap() {
+        let at = dvec2(100., 100.);
+        let presses = |taps: &mut Taps, times: &[f64]| times.iter().map(|&t| taps.press(t, at)).collect::<Vec<_>>();
+        // The platform's count, a cycle of three: a double click is its second press.
+        let mut taps = Taps::default();
+        assert_eq!(presses(&mut taps, &[0., 0.1, 0.2, 0.3, 0.4]), [false, true, false, false, true]);
+        // Two refused presses, then two accepted at once (review BH's third read): the second
+        // accepted is the double, as with no refusal.
+        let mut taps = Taps::default();
+        for t in [0., 0.1] { taps.press(t, at); taps.forget(); }
+        assert_eq!(presses(&mut taps, &[0.2, 0.3, 0.4, 0.5]), [false, true, false, false]);
+        // An accepted press, a refused one, an accepted one: the refused is forgotten, the third
+        // is the second of the two accepted.
+        let mut taps = Taps::default();
+        assert!(!taps.press(0., at));
+        assert!(taps.press(0.1, at));
+        taps.forget();
+        taps.forget();
+        assert!(taps.press(0.2, at), "a second forget is none");
+        // Past the time or the distance: a first press.
+        let mut taps = Taps::default();
+        assert!(!taps.press(0., at));
+        assert!(!taps.press(0.6, at));
+        assert!(!taps.press(0.7, at + dvec2(6., 0.)));
+        assert_eq!(taps.count(), 1);
+    }
 
     #[test]
     fn a_handle_clipped_by_its_draw_scale_cannot_be_grabbed() {

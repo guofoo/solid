@@ -556,7 +556,7 @@ fn hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside() {
     let before = app.s.doc.items().to_vec();
     let set_x = |app: &mut App, cx: &mut Cx, text: &str| {
         app.ui.text_input(cx, ids!(param2)).set_text(cx, text);
-        app.commit_fields(cx, None);
+        assert_ne!(app.commit_fields(cx, None), crate::commands::FieldCommit::Refused);
     };
     set_x(&mut app, &mut cx, "21");
     assert_eq!(app.s.doc.items(), before);
@@ -699,7 +699,7 @@ fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
     assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
     let revision = app.s.doc.revision();
     app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "8");
-    app.commit_fields(&mut cx, None);
+    assert_ne!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Refused);
     assert_eq!(app.s.doc.revision(), revision, "the previous Diameter accepted typing");
     assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Building Hole"));
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
@@ -724,7 +724,7 @@ fn hole_offsets_have_no_editable_field_until_the_source_face_is_available() {
         assert!(!app.ui.widget(&cx, path).visible());
         app.ui.text_input(&cx, path).set_text(&mut cx, "8");
     }
-    app.commit_fields(&mut cx, None);
+    assert_ne!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Refused);
     assert_eq!(app.s.doc.revision(), before);
     app.s.nested_builds.pending.insert(body);
     let preview = MeshEngine::mesh_only().build(&app.s.doc.solid_of(body).unwrap()).unwrap();
@@ -1468,7 +1468,7 @@ fn use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo() 
     app.take_built(&mut cx);
     assert!(!app.ui.text_input(&cx, ids!(param2)).text().is_empty());
     let before = app.s.doc.items().to_vec();
-    assert!(!app.commit_fields(&mut cx, None), "publishing coordinates is not typing into the fields");
+    assert_eq!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Nothing, "publishing coordinates is not typing into the fields");
     assert_eq!(app.s.doc.items(), before);
     let job = app.s.repick_job().unwrap();
     app.apply_feature_reply(&mut cx, ModifierReply::Finish(evaluate(job).into()), State::modifier_reply);
@@ -1693,7 +1693,7 @@ fn reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_pl
     let before=state.doc.to_json();
     app.s=state;
     app.refresh_panels(&mut cx);
-    app.commit_fields(&mut cx,None);
+    assert_ne!(app.commit_fields(&mut cx,None), crate::commands::FieldCommit::Refused);
     assert_eq!(app.s.doc.to_json(),before);
     assert!(!app.s.doc.is_modified());
 }
@@ -1724,7 +1724,7 @@ fn typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo()
         let values = ["0","8"];
         for axis in [first,1-first] {
             app.ui.text_input(&cx,fields[axis]).set_text(&mut cx,values[axis]);
-            app.commit_fields(&mut cx,None);
+            assert_ne!(app.commit_fields(&mut cx,None), crate::commands::FieldCommit::Refused);
             if axis == first {
                 assert_eq!(app.s.doc.items(), before);
                 assert_eq!(app.ui.text_input(&cx,fields[axis]).text(),values[axis]);

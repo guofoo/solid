@@ -232,6 +232,14 @@ impl State {
         };
         if !additive { e.source_picks.clear(); }
         select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
+        self.picked_words()
+    }
+
+    /// The bar's words for what is picked in the editor: a dimension as drawn, and while the
+    /// part's edges are being checked with no figure of the pose held (N-323, laws 3 and 4).
+    pub fn picked_words(&self) -> String {
+        let Some(e) = &self.editor else { return String::new() };
+        let Some(sk) = features::sketch(&self.doc, e.id) else { return String::new() };
         match &e.picked[..] {
             [] => "No outline selected".into(),
             // A projected edge is named as the sketch's list names it, not as a centreline
@@ -243,7 +251,9 @@ impl State {
             [Pick::Curve(c)] => format!("Selected {}. Press Delete to remove it", self.doc.sketch_curve_name(e.id, *c).unwrap()),
             [Pick::Point(p)] => format!("Selected {}", sk.point_name(*p)),
             [Pick::Datum(datum)] => format!("Selected {}", datum.name()),
-            [Pick::Label(k)] => self.doc.sketch_constraint_name(e.id, *k).unwrap(),
+            [Pick::Label(k)] => self.display_geometry(e.id).and_then(|g| lookup(&g.constraints, *k))
+                .and_then(|c| self.shown_constraint_label(e.id, *k, c))
+                .unwrap_or_else(|| self.doc.sketch_constraint_name(e.id, *k).unwrap()),
             picks => format!("{} sketch items selected", picks.len()),
         }
     }
@@ -627,12 +637,14 @@ impl State {
             return panel;
         };
         let g = self.display_geometry(id).unwrap();
+        // N-323, law 3: while the part's edges are being checked, no figure of the pose held.
+        let unchecked = self.support_unchecked(id);
         let mut names = std::collections::HashSet::new();
         panel.rows = g
             .constraints
             .iter()
             .filter_map(|&(k, c)| {
-                let mut name = self.doc.sketch_constraint_label(id, k, c)?;
+                let mut name = self.shown_constraint_label(id, k, c)?;
                 if !names.insert(name.clone()) {
                     name = format!("{name} (#{k})");
                 }
@@ -643,10 +655,12 @@ impl State {
             .picked
             .iter()
             .filter_map(|&p| match p {
+                Pick::Point(p) if unchecked => Some(format!("{} at {}", sk.point_name(p), edit_gate::UPDATING)),
                 Pick::Point(p) => {
                     let [u, v] = point(&g, p);
                     Some(format!("{} at ({}, {})", sk.point_name(p), show_number(u), show_number(v)))
                 }
+                Pick::Curve(k) if unchecked => Some(format!("{}, {}", self.doc.sketch_curve_name(id, k)?, edit_gate::UPDATING)),
                 Pick::Curve(k) => {
                     let c = lookup(&g.curves, k)?;
                     let measure = if let Some(r) = radius(&g, c) {
@@ -659,12 +673,14 @@ impl State {
                     };
                     Some(format!("{}, {measure}", self.doc.sketch_curve_name(id, k)?))
                 }
-                Pick::Label(k) => self.doc.sketch_constraint_label(id, k, lookup(&g.constraints,k)?),
+                Pick::Label(k) => self.shown_constraint_label(id, k, lookup(&g.constraints,k)?),
                 Pick::Datum(datum) => Some(datum.name().into()),
             })
             .collect::<Vec<_>>()
             .join("\n");
         panel.fields = match e.picked.as_slice() {
+            // A point's place and an outline's size are figures of the pose: not shown.
+            [Pick::Point(_)] if unchecked => Vec::new(),
             [Pick::Point(p)] => {
                 let [u, v] = point(&g, *p);
                 crate::fields::shown::point(u, v)
@@ -685,10 +701,11 @@ impl State {
                 }
                 fields
             }
+            _ if unchecked && e.picked_outline(&self.doc).is_some() => Vec::new(),
             _ => {
                 let o = e
                     .picked_outline(&self.doc)
-                    .and_then(|key| self.doc.sketch_outline(id, key));
+                    .and_then(|key| self.shown_outline(id, key));
                 sketch_ui::params(self.doc.item(id).unwrap(), o.as_ref())
             }
         };

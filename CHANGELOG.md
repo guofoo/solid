@@ -110,6 +110,83 @@ Properties. Select a side to edit Corners. Undo restores the rectangle.
 - Equal partners and sizes edited through an existing dimension can
   still move linked geometry without naming every move.
 
+**Edit Sketch waits for the part's edges** (`editwait1`, N-323, N-343, N-348, N-360)
+
+When a sketch follows edges of the part and you open Edit Sketch right after opening the
+file or changing the part, the sketch is checked against the part first. The toolbar's hint
+says “Checking support edges” and Properties says “updating...” in place of figures. An input
+that would change the sketch during the check is refused whole, with “Checking support edges:
+the sketch can be changed when they are checked”, and the same input after the check does what
+it does when you wait. This holds in these cases, on the reviewers' part:
+
+- A pick that a relation is waiting for. Horizontal waiting, Line 7 clicked during the check
+  and Line 10 after it makes Line 10 alone horizontal, as waiting does (an earlier build of
+  this check made both lines horizontal and moved the triangle; Fix likewise fixed both
+  points).
+- A value typed in Properties, at every input that takes it. Length 1 typed 14 over 12 during
+  the check stays in its field with the focus when you press Return, a relation's or a copy's
+  button, Save, the window's Close or Quit, or Return while the window still works through
+  earlier input, and when Save As's dialog answers (an earlier build let the dialog's answer
+  mark the 14 as taken, and after the check the field showed 12 again); a feature's result
+  arriving waits for the field. After the check Return gives 14 mm and
+  4200 mm³, as waiting does. The window's Close during the check no longer opens the “Save
+  changes” prompt or closes the window: on a clean document an earlier build closed it and the
+  14 went with it, and with unsaved work its prompt took the focus and the 14 was written over
+  (16 and 4800 mm³ saved where waiting saves 14 and 4200). Escape in the field puts the old
+  value back.
+- The double click. A click refused during the check is not counted: the click that closes a
+  triangle, refused and clicked again at once after the check, closes it (nine curves and
+  3675 mm³; an earlier build took it as a double click, eight curves and 3600 mm³), and after
+  one, two, three or four refused clicks the second of two quick clicks is the double click,
+  as when nothing was refused (an earlier build took two refused clicks and two quick ones as
+  a single click and closed the line, nine curves and 3675 mm³ for eight and 3600, and opened
+  a dimension's value one click late).
+
+While it waits, no number of the old pose is shown as a number: a reference dimension's label
+reads “(updating...)” and a point's or a rectangle's fields are not shown. Then everything is
+redrawn from the checked sketch: the reference reads 100 mm and Release Reference keeps the
+100 mm line (3600 mm³). Editing the sketch alone does not make it wait.
+
+A sketch that follows the part's edges and is rolled back is not checked until it is built,
+so Edit Sketch on it changes nothing and says “Roll forward to change Sketch 3: its support
+edges are checked when it is built”. On v0.34.5 a distance added there took the file's place
+for the point, 5 mm where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425.
+
+This way of waiting, which refuses input while the check runs, is being replaced: the next
+design opens the sketch for editing only once the check has answered (decision N-373). Until
+then the gaps below stay as they are.
+
+**Still open in Edit Sketch while the part's edges are being checked**
+
+- A click or a key that is refused during the check can change which later click counts as
+  a double click. With Dimension in hand, a dimension's Value box can open on a single click
+  after the check, or need one click more than usual. Nothing is written until you type into
+  the box you see, so look at whether a Value box is open before you type.
+- Text put into a field by an accessibility "set value" (or the remote control's `ui type`)
+  just after Undo, while Undo still has the focus, can be replaced by the old value when the
+  check answers. Typing at the keyboard keeps it; read the field back before you press Return.
+- Every Undo and Redo in a sketch that follows the part's edges makes it wait for the check
+  again, also when only the sketch was edited.
+- A text written into a second field by the remote control's `ui type` while a value is in
+  hand shows until the panel is refreshed; the value in hand stays and is taken after the
+  check. A click or Tab into that field does not do it.
+- With a drawing tool in hand, the pointer's cue while the part's edges are being checked can
+  still name a place on the drawing as it stands (“The point goes on Line 1, at (−24, −6)”);
+  the click there is refused.
+- On a sketch rolled back that follows the part's edges, a drawing tool's cue names a place
+  of the drawing as stored (“Line 2 at (−5, 3)”); the click there is refused.
+- After the check, the cue under a pointer that has not moved since can still name the old
+  place until the pointer moves; a click there takes what is there now.
+- After a build above it has failed, a sketch that follows the part's edges is edited on the
+  geometry stored in the file (allowed for its repair, N-331).
+- A sketch's dimension changed outside Edit Sketch (from the part's own labels) while the
+  part's edges are being checked is not held back. Review BH found it writes the driver
+  typed (12 to 14) and the built body right (4200 mm³), with the points stored where the file
+  had them.
+- Edit Sketch also waits after a change that comes later in the tree than the sketch (a Hole
+  added after it, a depth changed on the Extrude made from it). The wait ends with that
+  check; nothing is lost or refused for good.
+
 ## v0.34.5: repairs (2026-12-14)
 
 What v0.34.4 left open at its close and what the fifteenth by-hand session found. No new
