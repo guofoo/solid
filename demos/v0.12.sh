@@ -146,8 +146,11 @@ print(round(vx + vw / 2 + across * k), round(vy + vh / 2 - up * k))
 PY
 }
 
-top_click() { click $(top_xy "$1" "$2" 10) "${3:-0}"; }
+# The view is read where it is at each click: a sketch's toolbars can take another row when the
+# window does not hold their buttons (toolwrap1), as with Circle's "Diameter" in a sketch on a part.
+top_click() { find_view; click $(top_xy "$1" "$2" 10) "${3:-0}"; }
 top_double_click() {
+    find_view
     set -- $(top_xy "$1" "$2" 10)
     rc mouse k=dblclick x="$1" y="$2" wait=1 >/dev/null || fail "double-click at $1 $2"
 }
@@ -318,10 +321,13 @@ click $(top_xy -7 10 8)
 press "Sketch on Face"
 find_view
 rc ui find q='role=static_text text="Sketch on the top of Plate stock"' | grep -q 'Sketch on the top of Plate stock' || fail "sketch plane is not the plate top"
-park
-frame hole-rim
 press Circle
 expect_status "Circle: click the centre"
+# Circle's "Diameter" can give the sketch's toolbar another row (toolwrap1): the hole's picture
+# is taken with the view where the circle will be drawn, so that the two pictures line up.
+find_view
+park
+frame hole-rim
 top_click -24 11
 top_click -18 11
 expect_status "Outline added: 1 coincident. Snapped to the part"

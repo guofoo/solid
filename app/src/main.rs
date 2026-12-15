@@ -130,6 +130,9 @@ pub struct App {
     #[rust]
     files: Option<working_files::Files>,
     #[rust] clean_close: bool,
+    /// A button of the pointer is down, and whether the toolbars keep their rows (`layout.rs`).
+    #[rust] pointer_held: bool,
+    #[rust] toolbar_rows_held: bool,
     /// The whole message and its pieces. Writing it invalidates the last width and hint.
     #[rust] status_said: (String, Option<refresh::StatusPieces>),
     /// Finish's whole readout survives a shorter display and a face query's answer.
@@ -245,11 +248,13 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         self.hold_toolbar_rows(cx, event);
-        if self.hold_window_event(cx, event) { return; }
-        self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
-        // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
-        // ends here when nothing of it is left (`visit.rs`).
-        self.settle_visit(cx);
+        if !self.hold_window_event(cx, event) {
+            self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
+            // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
+            // ends here when nothing of it is left (`visit.rs`).
+            self.settle_visit(cx);
+        }
+        self.settle_toolbar_rows(cx);
     }
 }
 

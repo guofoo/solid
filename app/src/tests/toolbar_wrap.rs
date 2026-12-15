@@ -427,31 +427,97 @@ fn a_click_at_each_toolbar_button_centre_does_what_the_button_does() {
     assert_eq!((cells, failed), (2 * STATES.iter().map(|s| s.count()).sum::<usize>(), 0));
 }
 
-/// The view does not move under a held pointer (N-330). In a face sketch 1310 wide the bar's
-/// words "Checking support edges" leave its buttons one row and "Pick a support edge or face"
-/// takes two: the words change while a button is held in the view, and the view keeps its
-/// rectangle until the release; then the toolbar takes its row and the view gives the height.
+/// The view does not move under a held pointer (N-330). In a face sketch 1200 wide the
+/// relation bar holds one row without the reference buttons (Convert, Replace Reference,
+/// Release Reference) and takes two with them: they come while a button is held in the view,
+/// and the view keeps its rectangle until the release; then the toolbar takes its row and the
+/// view gives the height.
 #[test]
 fn the_view_does_not_move_while_a_pointer_is_held() {
-    let (mut cx, mut app) = open(State::FaceSketch(2));
+    let (mut cx, mut app) = open(State::FaceSketch(1));
     let cx = &mut cx;
     let mut target = UiCheckTarget::new(cx);
     let view = |app: &App, cx: &Cx| app.ui.widget(cx, ids!(viewport)).area().rect(cx);
-    draw(&mut target, &mut app, cx, 1310.);
+    app.ui.view(cx, ids!(part_sketch_bar)).set_visible(cx, false);
+    draw(&mut target, &mut app, cx, 1200.);
     let before = view(&app, cx);
-    assert_eq!(before.pos.y, 121., "one row each");
     let at = before.pos + before.size * 0.5;
     mouse(&mut app, cx, at, true, 1.);
-    app.ui.label(cx, ids!(part_ready)).set_text(cx, PART_READY[1]);
-    draw(&mut target, &mut app, cx, 1310.);
+    app.ui.view(cx, ids!(part_sketch_bar)).set_visible(cx, true);
+    draw(&mut target, &mut app, cx, 1200.);
     assert_eq!(view(&app, cx), before, "the view moved under the held pointer");
-    let held: Vec<Rect> = controls(&app, cx).iter().map(|c| c.rect).collect();
     let moved = mouse(&mut app, cx, at + dvec2(0., 40.), false, 1.05);
     app.handle_actions(cx, &moved);
-    draw(&mut target, &mut app, cx, 1310.);
+    draw(&mut target, &mut app, cx, 1200.);
     let after = view(&app, cx);
-    assert_eq!((after.pos.y, after.pos.y + after.size.y), (155., VIEW_BOTTOM), "after the release the bar takes its row");
-    assert_ne!(held, controls(&app, cx).iter().map(|c| c.rect).collect::<Vec<_>>());
+    assert_eq!((after.pos.y, after.pos.y + after.size.y), (before.pos.y + 34., VIEW_BOTTOM), "after the release the bar takes its row");
+}
+
+/// Nor while a line is being drawn: in a face sketch at the window's 1320 the bar holds one row
+/// with "Size", and from the line's first corner the field's caption says "Length / angle",
+/// which needs two. The view keeps its rectangle from the first corner to the line's end
+/// (the second corner is placed where the first was aimed), and the bar takes its rows after.
+#[test]
+fn the_view_does_not_move_while_a_line_is_drawn() {
+    let (mut cx, mut app) = open(State::FaceSketch(1));
+    let cx = &mut cx;
+    let mut target = UiCheckTarget::new(cx);
+    let view = |app: &App, cx: &Cx| app.ui.widget(cx, ids!(viewport)).area().rect(cx);
+    app.command(cx, Command::Sketch(SketchCommand::Tool(SketchTool::Line)));
+    draw(&mut target, &mut app, cx, 1320.);
+    let before = view(&app, cx);
+    assert_eq!(before.pos.y, 121., "one row each with \"Size\"");
+    let corner = before.pos + dvec2(before.size.x * 0.3, before.size.y * 0.3);
+    for (point, time) in [(corner, 1.)] {
+        // The actions come back as the window's loop gives them: an event of their own.
+        let down = mouse(&mut app, cx, point, true, time);
+        app.handle_event(cx, &Event::Actions(down));
+        let up = mouse(&mut app, cx, point, false, time + 0.05);
+        app.handle_event(cx, &Event::Actions(up));
+    }
+    assert!(app.s.editor.as_ref().unwrap().drawing.in_progress(), "{}", app.status_text());
+    assert_eq!(app.ui.label(cx, ids!(sketch_size_label)).text(), "Length / angle");
+    draw(&mut target, &mut app, cx, 1320.);
+    assert_eq!(view(&app, cx), before, "the view moved after the line's first corner");
+    let extrude = app.ui.widget(cx, ids!(sketch_extrude)).area().rect(cx);
+    assert!(extrude.pos.y >= 77., "the caption gives the bar a second row, held under it: Extrude at {extrude:?}");
+    let key = Event::KeyDown(KeyEvent { key_code: KeyCode::Escape, ..Default::default() });
+    let actions = cx.capture_actions(|cx| app.handle_event(cx, &key));
+    app.handle_event(cx, &Event::Actions(actions));
+    assert!(!app.s.editor.as_ref().unwrap().drawing.in_progress(), "{}", app.status_text());
+    draw(&mut target, &mut app, cx, 1320.);
+    assert_eq!(view(&app, cx), before, "with \"Size\" again the bar holds one row");
+}
+
+/// The words of a face sketch's bar change as the part's edges are checked: they alone never
+/// move a button or the view, at any width (the demos of v0.3, v0.8, v0.10 and v0.12 click in
+/// the view while they change).
+#[test]
+fn the_face_sketch_words_never_move_a_button_or_the_view() {
+    let mut frames: Vec<Vec<(String, Vec<(String, Rect)>, Rect)>> = Vec::new();
+    for words in 0..PART_READY.len() {
+        let (mut cx, mut app) = open(State::FaceSketch(words));
+        let cx = &mut cx;
+        let mut target = UiCheckTarget::new(cx);
+        let mut frame = Vec::new();
+        for width in widths() {
+            draw(&mut target, &mut app, cx, width as f64);
+            let drawn = controls(&app, cx).iter().map(|c| (c.name(), c.rect)).collect();
+            frame.push((format!("{width}"), drawn, app.ui.widget(cx, ids!(viewport)).area().rect(cx)));
+        }
+        frames.push(frame);
+    }
+    let mut moved = Vec::new();
+    for (words, frame) in frames.iter().enumerate().skip(1) {
+        for (a, b) in frames[0].iter().zip(frame) {
+            if a != b {
+                let what = a.1.iter().zip(&b.1).find(|(x, y)| x != y).map(|(x, y)| format!("{} {:?} -> {:?}", x.0, x.1, y.1))
+                    .unwrap_or_else(|| format!("the view {:?} -> {:?}", a.2, b.2));
+                moved.push(format!("{:?} at {}: {what}", PART_READY[words], a.0));
+            }
+        }
+    }
+    assert!(moved.is_empty(), "the words moved the window against {:?}: {moved:?}", PART_READY[0]);
 }
 
 /// A pick in the view at 760 lands on what is drawn there after the view gave the height: a

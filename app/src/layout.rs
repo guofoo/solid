@@ -224,10 +224,16 @@ script_mod! {
                             sketch_trim := ModeButton{text: "Trim" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}
                             sketch_centre_rect := ModeButton{text: "Centre Rectangle" draw_icon.svg: crate_resource("self:resources/icons/sketch.rectangle.svg")}
                             sketch_point := ModeButton{text: "Point" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.coincident.svg")}
-                            // The words end the run, and nothing is after them: no padding on
-                            // their right, so the run is as wide as main's ink and a face sketch's
-                            // bar holds one row at the window's 1320 (toolwrap1).
-                            part_ready := Label{visible: false text: "" padding: Inset{left: 3 right: 0 top: 3 bottom: 3}}
+                            // The words about the part's edges change as the edges are checked,
+                            // so their room is fixed (toolwrap1): as wide as "Pick a support edge
+                            // or face" (166.25) and as high as a button. A longer sentence takes
+                            // two lines in it (a little closer than a label's lines, so that two
+                            // fit 34): the words alone never move a button or give the bar
+                            // another row, and the view stays put while they change.
+                            part_ready := Label{visible: false text: ""
+                                width: 167 height: 34 align: Align{x: 0.0 y: 0.5}
+                                draw_text.text_style.line_spacing: 1.1
+                                padding: Inset{left: 3 right: 0 top: 0 bottom: 0}}
                         }
                         feature_run := ToolRun{spacing: 2
                             sketch_extrude := ToolbarButton{text: "Extrude" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
@@ -561,17 +567,34 @@ pub(crate) const WRAPPING_BARS: [&[LiveId]; 6] = [
 ];
 
 impl App {
-    /// The view does not move under a held pointer (N-330). A toolbar's rows can change while a
-    /// button is down: the face sketch's words change when its support edges arrive, and the
-    /// reference buttons come with a lost curve. So from a press to its release every wrapping
-    /// toolbar on the window keeps the height it was drawn with (a row it gains meanwhile is
-    /// clipped under it), and at the release it takes the rows it needs.
+    /// The view does not move under a held pointer (N-330), nor while a sketch's gesture is
+    /// being drawn. A toolbar's rows can change meanwhile: the reference buttons come with a
+    /// lost curve, and the size field's caption changes with the gesture ("Length / angle"
+    /// from a line's first corner). So from a press, or a gesture's first corner, until the
+    /// release and the gesture's end, every wrapping toolbar on the window keeps the height it
+    /// was drawn with (a row it gains meanwhile is clipped under it); then it takes the rows
+    /// it needs. This is the press's half, before the window handles the event.
     pub(crate) fn hold_toolbar_rows(&mut self, cx: &mut Cx, event: &Event) {
-        let held = match event {
-            Event::MouseDown(_) => true,
-            Event::MouseUp(_) => false,
-            _ => return,
-        };
+        match event {
+            Event::MouseDown(_) => {
+                self.pointer_held = true;
+                self.set_toolbar_rows_held(cx, true);
+            }
+            Event::MouseUp(_) => self.pointer_held = false,
+            _ => {}
+        }
+    }
+
+    /// The other half, after the window handled an event: the rows stay held while the pointer
+    /// is down or a gesture is being drawn, and are let go when neither is.
+    pub(crate) fn settle_toolbar_rows(&mut self, cx: &mut Cx) {
+        let drawing = self.s.editor.as_ref().is_some_and(|e| e.drawing.in_progress());
+        self.set_toolbar_rows_held(cx, self.pointer_held || drawing);
+    }
+
+    fn set_toolbar_rows_held(&mut self, cx: &mut Cx, held: bool) {
+        if self.toolbar_rows_held == held { return; }
+        self.toolbar_rows_held = held;
         for path in WRAPPING_BARS {
             let bar = self.ui.view(cx, path);
             let height = match held {

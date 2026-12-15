@@ -61,8 +61,13 @@ fit takes another row, with its buttons in the same order, and the view below gi
 up the height. At 760 points the part's toolbars take five rows and a sketch's
 seven; every button is whole and does what it does at full width. Where one row
 holds them nothing moves: at 1320 points the window is drawn as before. While a
-button is held down the rows do not change, so the view does not shift under the
-pointer; a row that the toolbar needs meanwhile comes at the release.
+button is held down, and while a line, a rectangle or another shape is being drawn
+in a sketch, the rows do not change, so the view does not shift under the pointer
+or between the clicks of one shape; a row that a toolbar needs meanwhile comes at
+the release or when the shape is done. In a sketch on a part, the words about the
+part's edges ("Checking support edges", "Pick a support edge or face" and the
+others) keep a place of their own beside the tools, and a longer sentence takes
+two lines there: the words changing as the edges are checked move nothing.
 
 **Still open**
 
@@ -80,6 +85,14 @@ pointer; a row that the toolbar needs meanwhile comes at the release.
   points into the bar's right margin.
 - The Delete question, the recovery offer and the status bar keep one row, as
   before.
+- In a sketch on a part at 1320 points, choosing Circle (the field's caption
+  becomes "Diameter") gives the sketch's toolbar a second row, and the view moves
+  down 34 points until another tool is chosen; at 1320 the toolbar had run off the
+  window's right edge there, Hole first. While a line is drawn the caption reads
+  "Length / angle", which needs the same row: it is held back until the line is
+  done, and meanwhile Extrude to Hole are under the first row, out of reach. The
+  demos of v0.3, v0.8, v0.10 and v0.12 now read where the view is at each click,
+  and v0.12 takes its picture of the hole after Circle is chosen.
 
 ## v0.34.5: repairs (2026-12-14)
 
