@@ -102,6 +102,14 @@ two flat end faces are its section caps, as before.
   same copy was "copy 202" (its place in the file, row times 200 plus column, counted from
   1); one direction, a circular pattern and a Mirror keep their words ("copy 3 of Linear
   Pattern 1", "the copy of Mirror 1").
+- A copy in a row that is taken away keeps its place in its words (N-359). A 2 × 2 grid with
+  a Chamfer on the copy in row 2, column 2, then Second direction turned off: the notice,
+  Properties and the reopened file say "Loft 1, the copy in row 2, column 2 of Linear
+  Pattern 1 edge (section cap / Line 2) is gone", and the same after Undo and Redo. Before,
+  it was "copy 202 of Linear Pattern 1", a copy the pattern never had. A copy of the first
+  row is "copy 2" while the pattern has one direction and "the copy in row 1, column 2"
+  with two; so after a count is lowered below the copy's place, and through a Mirror of the
+  grid.
 
 **Still open** (Loft and Sweep names)
 
@@ -123,6 +131,14 @@ two flat end faces are its section caps, as before.
   with it, and a Save writes them again as they are until the face is picked again. The
   window makes its words from the document and says the row and column where it shows a
   pick's words; a Hole on such a copy's end face, saved by v0.34.4, shows none.
+- A Hole's own sentence about a copy too close to another still counts a grid by its place in
+  the file. A Hole of 2 on a plate, in a Linear Pattern of 2 × 2 whose columns are 0.0001
+  apart: the copy in row 2, column 2 "is 0.0001 mm from copy 201, closer than two bores can
+  be told apart: it is left out"; in 3 × 3, "from copy 401"; for Holes on two sketch points,
+  "from point 1 of copy 201". The copy it was left out for is the copy in row 2, column 1
+  (row 3, column 1). The sentence's own copy is named by the window by its row and column,
+  and a copy off the part says no number ("lands off the part and removes nothing").
+  Measured on the build's words, not repaired here (`copysay1`).
 - The block cut by a conical Loft (100 × 40 × 20, the Loft from radius 6 to 4.5 across it)
   reads a little above the value calculated by hand, as one part in two places: before the
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
