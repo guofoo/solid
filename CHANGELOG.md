@@ -152,8 +152,19 @@ so Edit Sketch on it changes nothing and says “Roll forward to change Sketch 3
 edges are checked when it is built”. On v0.34.5 a distance added there took the file's place
 for the point, 5 mm where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425.
 
-**Still open**
+This way of waiting, which refuses input while the check runs, is being replaced: the next
+design opens the sketch for editing only once the check has answered (decision N-373). Until
+then the gaps below stay as they are.
 
+**Still open in Edit Sketch while the part's edges are being checked**
+
+- A click or a key that is refused during the check can change which later click counts as
+  a double click. With Dimension in hand, a dimension's Value box can open on a single click
+  after the check, or need one click more than usual. Nothing is written until you type into
+  the box you see, so look at whether a Value box is open before you type.
+- Text put into a field by an accessibility "set value" (or the remote control's `ui type`)
+  just after Undo, while Undo still has the focus, can be replaced by the old value when the
+  check answers. Typing at the keyboard keeps it; read the field back before you press Return.
 - Every Undo and Redo in a sketch that follows the part's edges makes it wait for the check
   again, also when only the sketch was edited.
 - A text written into a second field by the remote control's `ui type` while a value is in

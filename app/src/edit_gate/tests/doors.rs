@@ -84,7 +84,7 @@ enum Door {
     Close,
     /// `allow_close`: Quit, by the platform's quit request.
     Quit,
-    /// Save, as its key and menu give it (`execute_command`'s Save, `save_in_hand`).
+    /// Save, as its key and menu give it (`dispatch_command`'s Save, `save_in_hand`).
     Save,
     /// Save with Dimension in hand (`enter_save_field`).
     SaveWithTool,

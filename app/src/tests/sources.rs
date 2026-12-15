@@ -242,8 +242,8 @@ fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first
     let table: [(&str, &str, Kind, &str); 7] = [
         ("app/src/commands.rs", "commit_fields", Kind::Door, "the door: each typed exit asked at `refuse_field`; held exits at `hold_field_exits`"),
         ("app/src/panel_text.rs", "start_field_edit", Kind::Behind, "its every caller is a row of this table, each asked before it"),
-        ("app/src/save_hand.rs", "enter_save_field", Kind::Behind, "`execute_command`'s Save asks `refuse_field_in_hand` before `save_in_hand`, its one caller"),
-        ("app/src/field_choices.rs", "choose_field_value", Kind::Behind, "`open_field_choice` asks `commit_fields` before the choices open; no field with choices is a sketch's"),
+        ("app/src/save_hand.rs", "enter_save_field", Kind::Behind, "`dispatch_command`'s Save (a key, a menu, the button) asks `refuse_field_in_hand` before `save_in_hand`, its one caller"),
+        ("app/src/field_choices.rs", "choose_field_value", Kind::Behind, "`open_field_choice` asks `commit_fields` about a draft already typed before the choices open. A sketch's Measure as (`AxisMeasure`) and Measure to (`RoundMeasure`) have choices: the choice made is a new Return, which `finish_displayed`'s own check (N-323) holds while the edges are checked, writing nothing and saying the check"),
         ("app/src/replies.rs", "commit_reply_field", Kind::Own, "Save (`write_document`), a file dialog's answer, a feature's reply (`ready_for_reply`)"),
         ("app/src/deferred_input.rs", "apply_deferred_field", Kind::Own, "a held exit replayed: refused, its text goes back into the field"),
         ("app/src/deferred_input.rs", "defer_action_batch", Kind::Own, "a batch held while input is held: refused whole, as `apply_action_batch` refuses it"),
