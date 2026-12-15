@@ -1,0 +1,484 @@
+//! N-372. Click the displayed mesh via its viewport actions and press
+//! the actual toolbar buttons. Never install a selection or a tool.
+use super::*;
+use solid_viewport::Part;
+
+fn view(app: &mut App, cx: &mut Cx, hit: Option<PickedPart>, additive: bool) {
+    let viewport = app.ui.solid_viewport(cx, ids!(viewport)).widget_uid();
+    let actions = cx.capture_actions(|cx| {
+        cx.widget_action(
+            viewport,
+            ViewportAction::Pick {
+                id: hit.map(|p| p.body),
+                additive,
+            },
+        );
+        if let Some(PickedPart {
+            body,
+            part,
+            point,
+            normal,
+        }) = hit
+        {
+            cx.widget_action(
+                viewport,
+                ViewportAction::PickPart {
+                    body,
+                    part,
+                    point,
+                    normal,
+                    additive,
+                },
+            );
+        }
+    });
+    app.handle_actions(cx, &actions);
+}
+
+fn returned(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str) {
+    let input = app.ui.text_input(cx, path);
+    input.set_key_focus(cx);
+    input.set_text(cx, text);
+    let actions = cx.capture_actions(|cx| {
+        cx.widget_action(
+            input.widget_uid(),
+            TextInputAction::Returned(text.to_string(), Default::default()),
+        )
+    });
+    app.handle_actions(cx, &actions);
+}
+
+#[test]
+fn first_loft_section() {
+    let (mut cx, mut app) = orders::opened_as_saved(BOX);
+    round(&mut app, &mut cx);
+    press(&mut app, &mut cx, ids!(loft));
+    key(&mut app, &mut cx, KeyCode::ReturnKey);
+    assert_eq!(app.status_text(), "Pick the first closed sketch section for Loft.");
+}
+
+#[test]
+fn nonzero_spacing_receipt() {
+    let (mut cx, mut app) = orders::opened_as_saved(BOX);
+    round(&mut app, &mut cx);
+    press(&mut app, &mut cx, ids!(linear_pattern));
+    click(&mut app, &mut cx, 1, false, false, 1);
+    returned(&mut app, &mut cx, ids!(feature_pick_value), "0.000001");
+    returned(&mut app, &mut cx, ids!(feature_pick_count), "3");
+    finish_pending(&mut app, &mut cx);
+    assert_eq!(
+        app.status_text(),
+        "Linear Pattern 1: 3 of Box 1 along X, 0.000001 mm apart"
+    );
+}
+
+fn finish_pending(app: &mut App, cx: &mut Cx) {
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.pending_face_sketch.is_some()
+        || app.pending_plane.is_some()
+        || app.s.pending_feature_name().is_some()
+        || app.input_is_held()
+        || !quiet(app)
+    {
+        assert!(
+            std::time::Instant::now() < end,
+            "waiting for the feature and its display: {}",
+            app.status_text()
+        );
+        app.handle_signal(cx);
+        std::thread::yield_now();
+    }
+}
+
+#[test]
+fn new_midplane_on_perpendicular_faces() {
+    let (mut cx, mut app) = orders::opened_as_saved(BOX);
+    round(&mut app, &mut cx);
+    press(&mut app, &mut cx, ids!(add_plane));
+    for normal in [[0., 0., 1.], [0., 1., 0.]] {
+        let (i, face) = app.s.bodies[&1]
+            .mesh
+            .face_info
+            .iter()
+            .enumerate()
+            .find(|(_, f)| f.normal == Some(normal))
+            .unwrap();
+        let hit = PickedPart {
+            body: 1,
+            part: Part::Face(i as u32),
+            point: face.middle,
+            normal,
+        };
+        view(&mut app, &mut cx, Some(hit), true);
+    }
+    finish_pending(&mut app, &mut cx);
+    assert_eq!(app.status_text(), "The two plane faces are not parallel.");
+}
+
+use crate::answer_gate::{AnswerGate, ANSWERS};
+const LINE: &str = "Line: click the corners. Return closes the outline";
+const FIXED: &str="Sketch fixed where the face is now. The face has no lasting name because its body is built from triangles. It will not follow the part. Use Replace Reference when the face can be named.";
+const PROMPT: &str = "Click a flat face or a plane to start a sketch on it.";
+const REBUILT: &str = "The displayed part changed while it was being rebuilt. Pick it again";
+
+#[derive(Clone, Copy, Debug)]
+enum Target {
+    Face(&'static str),
+    Edge(&'static str),
+    Row(&'static str),
+    Heading,
+    Miss,
+    Rolled,
+    TopBeforeRoll,
+}
+use Target::*;
+
+fn named(app: &App, name: &str) -> ItemId {
+    app.s.doc.items().iter().find(|i| i.name == name).unwrap().id
+}
+
+fn mesh_pick(app: &App, name: &str, edge: bool) -> PickedPart {
+    let mut available = vec![];
+    for root in app.s.doc.roots() {
+        let body = root.id;
+        let Some(b) = app.s.bodies.get(&body) else { continue };
+        let m = &b.mesh;
+        for i in 0..if edge { m.edge_info.len() } else { m.face_info.len() } {
+            let (part, point, normal) = if edge {
+                (Part::Edge(i as u32), m.edge_info[i].middle, [0.; 3])
+            } else {
+                let f = &m.face_info[i];
+                (Part::Face(i as u32), f.middle, f.normal.unwrap_or([1., 0., 0.]))
+            };
+            let hit = PickedPart {
+                body,
+                part,
+                point,
+                normal,
+            };
+            if let Ok(words) = app.s.part_words(&hit) {
+                if words == name {
+                    return hit;
+                }
+                available.push(words);
+            }
+        }
+    }
+    panic!("no {name} among {available:?}");
+}
+
+fn pick(app: &mut App, cx: &mut Cx, target: Target) {
+    match target {
+        Face(name) | Edge(name) => {
+            let hit = mesh_pick(app, name, matches!(target, Edge(_)));
+            view(app, cx, Some(hit), false);
+        }
+        Heading => click(app, cx, 1, true, false, 1),
+        Row(name) => click(app, cx, named(app, name), false, false, 1),
+        Rolled => click(app, cx, named(app, "Fillet 1"), false, false, 1),
+        TopBeforeRoll => {
+            let body = app.s.rollback_body().unwrap();
+            let (i, f) = app.s.bodies[&body]
+                .mesh
+                .face_info
+                .iter()
+                .enumerate()
+                .find(|(_, f)| f.normal == Some([0., 1., 0.]))
+                .unwrap();
+            let hit = PickedPart {
+                body,
+                part: Part::Face(i as u32),
+                point: f.middle,
+                normal: f.normal.unwrap(),
+            };
+            view(app, cx, Some(hit), false);
+        }
+        Miss => view(app, cx, None, false),
+    }
+}
+
+fn check(app: &mut App, cx: &mut Cx, label: &str, before: &str, want: &str, armed: bool, failures: &mut Vec<String>) {
+    finish_pending(app, cx);
+    let mut target = UiCheckTarget::new(cx);
+    let bar = draw(app, cx, &mut target, 760);
+    let open = want == LINE || want == FIXED;
+    let correct = if open {
+        bar == want
+    } else {
+        bar == want || bar.starts_with(&format!("{}. ", want.trim_end_matches('.')))
+    };
+    if !correct
+        || app.s.picking_sketch_support() != armed
+        || app.ui.button(cx, ids!(sketch_on_face)).open() != armed
+        || app.s.editor.is_some() != open
+        || (!open && app.s.doc.to_json() != before)
+    {
+        failures.push(format!(
+            "{label}: got {bar:?}, expected {want:?}, picker={}, editor={}, changed={}",
+            app.s.picking_sketch_support(),
+            app.s.editor.is_some(),
+            app.s.doc.to_json() != before
+        ));
+    }
+}
+
+// The targets of the 29 pairs in the measurement. Names come from the
+// actual hit on the built mesh. The expected words are independent literals.
+#[test]
+fn supports_on_both_routes() {
+    let cases = [
+        ("front", BOX, Face("the front of Box 1"), LINE),
+        ("rollback", measured_part!("a-done"), TopBeforeRoll, LINE),
+        ("plane", measured_part!("plane"), Row("Plane 1"), LINE),
+        ("hidden plane", measured_part!("planeoff"), Row("Plane 1"), LINE),
+        ("top", measured_part!("cylinder"), Face("the top of Cylinder 1"), LINE),
+        ("nested", measured_part!("a-done"), Face("the top of Extrude 1"), LINE),
+        (
+            "import",
+            measured_part!("import"),
+            Face("the imported face 4 of bracket"),
+            LINE,
+        ),
+        (
+            "triangle",
+            measured_part!("approx"),
+            Face("flat face on Fillet 1"),
+            FIXED,
+        ),
+        (
+            "cone",
+            measured_part!("cone"),
+            Face("the wall of Cone 1"),
+            "The wall of Cone 1 is curved.",
+        ),
+        (
+            "frustum",
+            measured_part!("frustum"),
+            Face("the imported face 1 of replay-cone"),
+            "The imported face 1 of replay-cone is curved.",
+        ),
+        (
+            "cylinder",
+            measured_part!("cylinder"),
+            Face("the wall of Cylinder 1"),
+            "The wall of Cylinder 1 is curved.",
+        ),
+        (
+            "sphere",
+            measured_part!("sphere"),
+            Face("the wall of Sphere 1"),
+            "The wall of Sphere 1 is curved.",
+        ),
+        (
+            "fillet",
+            measured_part!("a-done"),
+            Face("the blend of Fillet 1"),
+            "The blend of Fillet 1 is curved.",
+        ),
+        (
+            "hole",
+            measured_part!("a-done"),
+            Face("the wall of Hole 1, copy 2 of Linear Pattern 1"),
+            "The wall of Hole 1, copy 2 of Linear Pattern 1 is curved.",
+        ),
+        (
+            "curved triangles",
+            measured_part!("approx"),
+            Face("curved face on Fillet 1"),
+            "That face on Fillet 1 is curved.",
+        ),
+        ("hidden view", measured_part!("hidden"), Miss, "No face here."),
+        ("empty", BOX, Miss, "No face here."),
+        (
+            "hidden row",
+            measured_part!("hidden"),
+            Row("Box 1"),
+            "Part 1 is hidden. Show Part 1, then click a flat face.",
+        ),
+        (
+            "rolled",
+            measured_part!("a-done"),
+            Rolled,
+            "Fillet 1 is rolled back. Roll forward, then click a flat face.",
+        ),
+        (
+            "edge",
+            BOX,
+            Edge("Box 1 edge (front / top)"),
+            "You picked Box 1 edge (front / top). Click inside a flat face.",
+        ),
+        (
+            "corner",
+            BOX,
+            Edge("Box 1 edge (front / top)"),
+            "You picked Box 1 edge (front / top). Click inside a flat face.",
+        ),
+        (
+            "rim",
+            measured_part!("a-done"),
+            Edge("edge at Extrude 1 top / Fillet 1 blend"),
+            "You picked edge at Extrude 1 top / Fillet 1 blend. Click inside a flat face.",
+        ),
+        (
+            "sketch",
+            measured_part!("plainunder"),
+            Row("Sketch 6"),
+            "Sketch 6 is a sketch.",
+        ),
+        (
+            "failed sketch",
+            measured_part!("lost"),
+            Row("Sketch 3"),
+            "Sketch 3 is a sketch.",
+        ),
+        ("heading", BOX, Heading, "Part 1 is a heading."),
+        ("body", BOX, Row("Box 1"), "You clicked the Box 1 row."),
+        (
+            "failed",
+            measured_part!("F"),
+            Row("Fillet 2"),
+            "You clicked the Fillet 2 row.",
+        ),
+        (
+            "plane lost",
+            measured_part!("badplane"),
+            Row("Plane 1"),
+            "Wait for the plane, or repair its face with Use Pick",
+        ),
+        (
+            "unbuilt",
+            measured_part!("badbody"),
+            Row("Extrude 1"),
+            "The selected body could not be built: Cannot build this sketch because two outlines overlap.",
+        ),
+    ];
+    let mut failures = vec![];
+    let mut cells = 0;
+    for (case, source, target, expected) in cases {
+        for first in [true, false] {
+            let (mut cx, mut app) = orders::opened_as_saved(source);
+            let cx = &mut cx;
+            round(&mut app, cx);
+            if matches!(target, Rolled | TopBeforeRoll) {
+                let id = named(&app, "Fillet 1");
+                click(&mut app, cx, id, false, false, 1);
+                press(&mut app, cx, ids!(roll_back));
+                settle(&mut app, cx);
+            }
+            let before = app.s.doc.to_json();
+            if first {
+                press(&mut app, cx, ids!(sketch_on_face));
+            }
+            pick(&mut app, cx, target);
+            if !first {
+                press(&mut app, cx, ids!(sketch_on_face));
+            }
+            let cancel = first && matches!(target, Row("Sketch 6" | "Sketch 3"));
+            let want = match target {
+                Row(name) if cancel => format!("Selected {name}. Sketch on Face cancelled"),
+                Miss if !first => PROMPT.to_string(),
+                _ if expected.ends_with("is curved.")
+                    || expected.ends_with("is a sketch.")
+                    || expected.ends_with("heading.")
+                    || expected.ends_with(" row.")
+                    || matches!(target, Miss) =>
+                {
+                    format!("{expected} {PROMPT}")
+                }
+                _ => expected.to_string(),
+            };
+            let armed = !(cancel || expected == LINE || expected == FIXED);
+            check(
+                &mut app,
+                cx,
+                &format!("{case} tool-first={first}"),
+                &before,
+                &want,
+                armed,
+                &mut failures,
+            );
+            cells += 1;
+        }
+    }
+    eprintln!("support {cells} cells, {} faults", failures.len());
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn rebuilding_on_both_routes() {
+    let mut cells = 0;
+    let mut failures = vec![];
+    for order in [Order::Press, Order::Pick, Order::Clear] {
+        during_rebuild(order, &mut failures);
+        cells += 1;
+    }
+    eprintln!("support {cells} cells, {} faults", failures.len());
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Order {
+    Press,
+    Pick,
+    Clear,
+}
+
+fn during_rebuild(order: Order, failures: &mut Vec<String>) {
+    let (mut cx, mut app) = orders::opened_as_saved(measured_part!("lc2"));
+    let cx = &mut cx;
+    round(&mut app, cx);
+    let id = named(&app, "Chamfer 1");
+    click(&mut app, cx, id, false, false, 1);
+    app.s.gate = Some(AnswerGate::holding_all());
+    type_field(&mut app, cx, Field::Size(0), "2.8", true);
+    let before = app.s.doc.to_json();
+    assert!(app.s.root_builds.pending.contains(&id));
+    if matches!(order, Order::Clear) {
+        key(&mut app, cx, KeyCode::Escape);
+    }
+    if !matches!(order, Order::Pick) {
+        press(&mut app, cx, ids!(sketch_on_face));
+    }
+    // A cleared selection lets the press through. In the measured
+    // successful ordering the new mesh is displayed before the hit.
+    if matches!(order, Order::Clear) {
+        for kind in ANSWERS {
+            app.s.gate_release(kind);
+        }
+        finish_pending(&mut app, cx);
+    }
+    let (i, f) = app.s.bodies[&id]
+        .mesh
+        .face_info
+        .iter()
+        .enumerate()
+        .filter(|(_, f)| f.normal == Some([0., 1., 0.]))
+        .max_by(|a, b| a.1.area.total_cmp(&b.1.area))
+        .unwrap();
+    let hit = PickedPart {
+        body: id,
+        part: Part::Face(i as u32),
+        point: f.middle,
+        normal: f.normal.unwrap(),
+    };
+    view(&mut app, cx, Some(hit), false);
+    if matches!(order, Order::Pick) {
+        press(&mut app, cx, ids!(sketch_on_face));
+    }
+    if matches!(order, Order::Press) {
+        assert!(app.held_part_picks(), "{}", app.status_text());
+    }
+    for kind in ANSWERS {
+        app.s.gate_release(kind);
+    }
+    let stale = matches!(order, Order::Press);
+    check(
+        &mut app,
+        cx,
+        &format!("{order:?}"),
+        &before,
+        if stale { REBUILT } else { LINE },
+        stale,
+        failures,
+    );
+}

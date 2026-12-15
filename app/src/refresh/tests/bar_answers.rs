@@ -6,6 +6,13 @@ use makepad_widgets::ui_checks::UiCheckTarget;
 
 mod finish;
 
+macro_rules! measured_part {
+    ($name:literal) => { include_str!(concat!("../../../../../docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/", $name, ".solid.unchecked")) };
+}
+
+mod support;
+mod hidden;
+
 const WINDOWS: [u32; 3] = [760, 1000, 1320];
 
 macro_rules! part {
