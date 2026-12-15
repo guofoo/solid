@@ -556,3 +556,15 @@ Kept by the architect at every pause (AGENTS.md, rule 12). Earlier: `../2026-12-
   finding 8); a fresh Opus engineer in `.worktrees/new/trialB`.
 - **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, review BE's fourth read
   (Codex); `editwait1` round 3, `toolwrap1` (Opus).
+
+## State at 22:24 by the clock: `editwait1` round 3 in, its third read started on the new `main`
+
+- `editwait1-round3-handback-opus.md`: picks, fields and clicks refused whole where they
+  enter (head `93df360b`); 41 named cells and a sweep of 1003; the three put-backs fail
+  on content; the app's whole crate 1,371 passed and 34 demos, on the old platform.
+- The trial on `main` after the port: `trial/editwait1-port` `7702fd1f` in
+  `.worktrees/new/trialC` (one conflict, the changelog).
+- `review-bh-editwait1-third-read-message.md`: the same Codex reviewer; its three
+  findings replayed, each mechanism taken out, a step to the side of each new door.
+- **Running (five):** `rectsize1` stage 2, `barfit4` stage 2, reviews BE and BH (Codex);
+  `toolwrap1` (Opus).
