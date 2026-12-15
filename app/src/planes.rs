@@ -431,7 +431,7 @@ impl App {
                 prior.map_or(0., |p| p.offset),
             ),
             [a, b] => {
-                if let Err(error) = a.frame.reference(0., Some(b.frame)) {
+                if let Err(error) = a.frame.midway(b.frame) {
                     self.status(cx, &error.message);
                     return;
                 }
