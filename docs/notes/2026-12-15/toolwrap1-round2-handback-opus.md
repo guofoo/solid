@@ -124,3 +124,20 @@ I have started none of these again, and I am waiting for your word.
 - Final runs: `/private/tmp/claude-501/s/283008210176/scratchpad/toolwrap1/final/`
 - Take-outs, with their diffs: `/private/tmp/claude-501/s/283008210176/scratchpad/toolwrap1/putback2/`
 - The red run: `/private/tmp/claude-501/s/283008210176/scratchpad/toolwrap1/within-red.log`
+
+---
+
+## The two runs at the head, handed back at 12:27 (kept as it came)
+
+toolwrap1 at 999069f9: both runs you asked for are green. Each ran with `CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=4`, offline, as a task I could stop, one after the other from 12:06:02 to 12:26:44.
+
+- **`tools/gate/demos.sh` (all demos):** last line "demos: 34 passed, 0 did not". Exit 0, 1025 s. Every demo passed, v0.33 included.
+- **`tools/gate/volumes.sh`:** exit 0, 217 s. Its last line is "volumes: 291.1 s of CPU (user and system, the whole test process)". Its first line is the verdict: "volumes: 39 bodies compared, 0 not compared, all as recorded". In between it lists the features that needed more than the first 5 s of CPU (the pillow, cover and knob parts); that list is information, not a failure.
+- I did not start the app's whole crate.
+- The tree is clean (`git status --short` is empty) and nothing in it changed.
+- I started no hidden window in this step; the only one I started earlier was ended with `quit` and is gone.
+- pgrep shows no process of mine running.
+
+Logs:
+- `/private/tmp/claude-501/s/283008210176/scratchpad/toolwrap1/final/demos-head.log`
+- `/private/tmp/claude-501/s/283008210176/scratchpad/toolwrap1/final/volumes-head.log`
