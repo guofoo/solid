@@ -222,12 +222,24 @@ fn every_omission_leads_to_the_whole_notice() {
             let (mut cx, mut app) = orders::opened_as_saved(&doc.to_json());
             round(&mut app, &mut cx);
             let what = format!("{kind}/{count}");
-            for &id in &marked {
-                let row = app.s.tree_rows().into_iter().find(|r| !r.heading && r.id == id).unwrap();
-                assert!(app.s.change_notice(id).or_else(|| app.s.failure_text(id)).is_some(), "{what}: {row:?}");
-                if row.name == app.s.doc.item(id).unwrap().name { failures.push(format!("{what}: {} unmarked", row.name)); }
-            }
             let mut target = UiCheckTarget::new(&mut cx);
+            let tree = app.ui.widget(&cx, ids!(object_list));
+            target.draw(&mut cx, &tree, dvec2(230., 900.));
+            let list = tree.portal_list(&cx, ids!(list));
+            for &id in &marked {
+                let (index, row) = app.s.tree_rows().into_iter().enumerate().find(|(_, r)| !r.heading && r.id == id).unwrap();
+                assert!(app.s.change_notice(id).or_else(|| app.s.failure_text(id)).is_some(), "{what}: {row:?}");
+                let (_, widget) = list.get_item(index).unwrap();
+                let button = widget.button(&cx, ids!(name)).text();
+                let mark = widget.label(&cx, ids!(notice_mark));
+                let name = &app.s.doc.item(id).unwrap().name;
+                if matches!(kind, "apart" | "ineffective" | "empty cut" | "split cut" | "repeat" | "loose repeat") && id == first {
+                    assert_eq!(&button, name, "{what}: keep the accessible row name");
+                }
+                if &button == name && !(mark.visible() && mark.text() == "(notice)" && mark.area().rect(&cx).size.x > 0.) {
+                    failures.push(format!("{what}: {name} unmarked"));
+                }
+            }
             for size in widths {
                 let check = |app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, panel, failures: &mut Vec<_>| {
                     check_closing(app, cx, target, size, &marked, panel, &what, failures)
