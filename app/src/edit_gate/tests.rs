@@ -1016,3 +1016,5 @@ fn a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward() {
 
 /// N-348: the table that enters where the window's inputs enter.
 mod entries;
+mod doors;
+mod doubles;

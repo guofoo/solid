@@ -212,11 +212,14 @@ impl State {
         Drag::Orbit
     }
 
-    /// A press as the platform counts it (`tap_count`): the view's own count decides whether it
-    /// is the second of a double click (`Taps`).
-    pub(super) fn pointer_press(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, tap_count: u32) {
-        let second = self.taps.press(tap_count);
-        self.pointer_tap_down(at, primary, shift, pan, second);
+    /// A press of the window at `at`, at the platform's `time`, as the view hears every one
+    /// (`Event::MouseDown`, wherever it lands, or a touch): whether it is the second of a
+    /// double click, by the view's count of taps.
+    pub(super) fn count_press(&mut self, time: f64, at: Vec2d) -> bool {
+        let count = self.platform_taps.press(time, at);
+        let second = self.taps.press(count);
+        self.last_press = Some(second);
+        second
     }
 
     pub(super) fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
@@ -479,6 +482,24 @@ impl SolidViewport {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Taps {
     counted: u32,
+}
+
+/// The platform's own count of presses (`process_tap_count`): within `TAP_COUNT_TIME` and
+/// `TAP_COUNT_DISTANCE` of the last press one more, after three a first again.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct PlatformTaps {
+    last: Option<(f64, Vec2d)>,
+    count: u32,
+}
+
+impl PlatformTaps {
+    pub(super) fn press(&mut self, time: f64, at: Vec2d) -> u32 {
+        use makepad_widgets::event::{TAP_COUNT_DISTANCE, TAP_COUNT_TIME};
+        let near = self.last.is_some_and(|(t, p)| time - t < TAP_COUNT_TIME && (at - p).length() < TAP_COUNT_DISTANCE);
+        self.count = if near && self.count < 3 { self.count + 1 } else { 1 };
+        self.last = Some((time, at));
+        self.count
+    }
 }
 
 impl Taps {

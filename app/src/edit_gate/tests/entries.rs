@@ -4,8 +4,8 @@
 //! the table above could not see, because it entered behind them: it set the picks itself and
 //! gave the view's click as `double: false`. Here every input is given, and every state made,
 //! through the entry the window uses: a button pressed (with the focus of a field in hand lost in
-//! the same batch, as the platform reports it), a click of the view with the view's own count of
-//! taps (`SolidViewportRef::press_tap`, the rule a press in the view applies), the view's pick as
+//! the same batch, as the platform reports it), a click of the view whose press the view itself
+//! counts (`press_view`: the platform's `Event::MouseDown`, at its time), the view's pick as
 //! `viewport_actions` hands it to `sketch_pick`, a label clicked, a key in `sketch_key`, a field's
 //! exit and the size bar's Return as their text inputs report them.
 //!
@@ -38,35 +38,61 @@ const AXIS: P2 = [0., 52.];
 /// A circle added for Tangent, clear of the rest: its right-hand point.
 const ROUND: P2 = [-41., 33.];
 
-/// The view's own count of taps for a press the platform counts `count` (2: at the last press's
-/// place, within the double-click time).
-fn tap(app: &App, cx: &mut Cx, count: u32) -> bool {
-    app.ui.solid_viewport(cx, ids!(viewport)).press_tap(count)
+thread_local! {
+    /// The platform's clock for the presses a test gives (s): each press comes after the last.
+    static CLOCK: std::cell::Cell<f64> = const { std::cell::Cell::new(0.) };
 }
 
-/// A click of the view at `at` (mm), as the view gives it: hovered, then clicked, `double` as
-/// the view's count of taps takes a press the platform counts `count`.
+/// A press of the window at `at` (mm) as the platform gives it to the view: `Event::MouseDown`,
+/// at its place and time, `after` seconds after the last press. The view counts it (its count of
+/// taps, N-360); the press's hit and its click need a drawn view, so the caller gives the click
+/// the view would send. Whether the view takes the press as the second of a double click.
+pub(super) fn press_view(app: &mut App, cx: &mut Cx, at: P2, after: f64) -> bool {
+    let time = CLOCK.with(|c| { c.set(c.get() + after); c.get() });
+    let px = dimensions::Projects::project(&Projection, at).unwrap();
+    let window_id = app.ui.window(cx, ids!(main_window)).window_id().unwrap();
+    let event = Event::MouseDown(MouseDownEvent {
+        abs: dvec2(px[0], px[1]), button: MouseButton::PRIMARY, window_id, modifiers: Default::default(),
+        handled: Default::default(), time,
+    });
+    app.ui.widget(cx, ids!(viewport)).handle_event(cx, &event, &mut Scope::empty());
+    app.ui.solid_viewport(cx, ids!(viewport)).last_press_second()
+}
+
+/// Seconds between two presses the platform counts as one click after another (well inside its
+/// double-click time), and a pause past it.
+pub(super) const AT_ONCE: f64 = 0.1;
+pub(super) const PAUSE: f64 = 2.;
+
+/// The view's count of taps for a press at `at`: `count` 1 is a press after a pause, 2 a press
+/// at once after the last (which the platform counts as its second when it was at this place).
+fn tap(app: &mut App, cx: &mut Cx, at: P2, count: u32) -> bool {
+    press_view(app, cx, at, if count >= 2 { AT_ONCE } else { PAUSE })
+}
+
+/// A click of the view at `at` (mm), as the view gives it: hovered, pressed (the platform's
+/// press, which the view counts) and clicked, `double` as the view takes the press.
 pub(super) fn view_click(app: &mut App, cx: &mut Cx, at: P2, count: u32) {
     viewport(app, cx, ViewportAction::SketchHover { point: at, snap: Snap::Free, reach: REACH });
-    let double = tap(app, cx, count);
+    let double = tap(app, cx, at, count);
     viewport(app, cx, ViewportAction::SketchClick { point: at, raw: at, reach: REACH, snap: Snap::Free, additive: false, double });
 }
 
 /// A pick of the view at `at` (mm), as `viewport_actions` hands the view's pick to `sketch_pick`.
 fn view_pick(app: &mut App, cx: &mut Cx, at: P2, count: u32, additive: bool) {
-    let double = tap(app, cx, count);
+    let double = tap(app, cx, at, count);
     let px = dimensions::Projects::project(&Projection, at).unwrap();
     app.sketch_pick(cx, px, None, additive, double, &Projection);
 }
 
 /// A label of the drawing clicked, as the view reports it.
-fn label_click(app: &mut App, cx: &mut Cx, id: u32) {
+pub(super) fn label_click(app: &mut App, cx: &mut Cx, id: u32) {
     viewport(app, cx, ViewportAction::LabelClick { id: u64::from(id), additive: false, plane_hit: None });
 }
 
 /// A button pressed. A field that holds typed text loses the focus in the same batch, as the
 /// platform reports a press elsewhere (`field`).
-fn press(app: &mut App, cx: &mut Cx, button: &[LiveId], field: Option<LiveId>) {
+pub(super) fn press(app: &mut App, cx: &mut Cx, button: &[LiveId], field: Option<LiveId>) {
     let uid = app.ui.button(cx, button).widget_uid();
     let field = field.map(|key| app.ui.text_input(cx, &[key]).widget_uid());
     let actions = cx.capture_actions(|cx| {
@@ -77,7 +103,7 @@ fn press(app: &mut App, cx: &mut Cx, button: &[LiveId], field: Option<LiveId>) {
 }
 
 /// Text typed into a field: it has the focus and the text, and says it changed.
-fn type_into(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str) {
+pub(super) fn type_into(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str) {
     let input = app.ui.text_input(cx, path);
     input.set_key_focus(cx);
     input.set_text(cx, text);
@@ -86,7 +112,7 @@ fn type_into(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str) {
 }
 
 /// A field's Return (the numpad's Enter is reported the same), as its text input reports it.
-fn returned(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
+pub(super) fn returned(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
     let input = app.ui.text_input(cx, path);
     let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::Returned(input.text(), Default::default())));
     app.handle_actions(cx, &actions);
@@ -127,18 +153,18 @@ fn button_of(command: SketchCommand) -> &'static [LiveId] {
     }
 }
 
-fn command(app: &mut App, cx: &mut Cx, command: SketchCommand) {
+pub(super) fn command(app: &mut App, cx: &mut Cx, command: SketchCommand) {
     let field = typed_field(app, cx);
     press(app, cx, button_of(command), field);
 }
 
 /// The Properties field whose text is typed (not what it shows from the document), if any.
-fn typed_field(app: &App, cx: &Cx) -> Option<LiveId> {
+pub(super) fn typed_field(app: &App, cx: &Cx) -> Option<LiveId> {
     app.s.shown_fields.iter().find(|(key, _, shown)| app.ui.text_input(cx, &[*key]).text() != *shown).map(|(key, ..)| *key)
 }
 
 /// Length 1's Value field, shown once its label is picked.
-fn length_field(app: &mut App, cx: &mut Cx) -> LiveId {
+pub(super) fn length_field(app: &mut App, cx: &mut Cx) -> LiveId {
     app.refresh_panels(cx);
     app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(LENGTH_1)).map(|(k, ..)| *k)
         .unwrap_or_else(|| panic!("Length 1's Value field; said {:?}", app.status_text()))
@@ -147,7 +173,7 @@ fn length_field(app: &mut App, cx: &mut Cx) -> LiveId {
 /// What is in hand (N-348 (a)), the file apart: the tool and its draft, the selection and a
 /// command's gathered picks, the command, a copy waiting, a reference being chosen, a drag, the
 /// size typed in the bar, every field's text, the support edges picked.
-fn in_hand(app: &App, cx: &Cx) -> String {
+pub(super) fn in_hand(app: &App, cx: &Cx) -> String {
     let e = app.s.editor.as_ref().unwrap();
     let fields: Vec<String> = app.s.shown_fields.iter().map(|(k, _, shown)| format!("{:?}/{shown:?}", app.ui.text_input(cx, &[*k]).text())).collect();
     format!("{:?} {} picks {:?} command {:?} copy {:?} reference {} drag {} size {:?} fields {fields:?} sources {}",
@@ -157,12 +183,12 @@ fn in_hand(app: &App, cx: &Cx) -> String {
 
 /// Whether a field has the focus, as the platform will give it (a test window draws nothing, so
 /// a focus given is the next focus).
-fn focused(app: &App, cx: &Cx, key: LiveId) -> bool {
+pub(super) fn focused(app: &App, cx: &Cx, key: LiveId) -> bool {
     let area = app.ui.text_input(cx, &[key]).area();
     cx.has_key_focus(area) || cx.next_key_focus() == area
 }
 
-fn refused_now() -> bool {
+pub(super) fn refused_now() -> bool {
     edit_gate::REFUSED_WITH.with(|r| r.borrow_mut().take()).is_some()
 }
 
@@ -217,12 +243,12 @@ fn waiting(relation: SketchCommand, step: Step, round: bool) -> (Cx, App) {
     (cx, app)
 }
 
-fn length_of(app: &App) -> f64 {
+pub(super) fn length_of(app: &App) -> f64 {
     dimensions::value(lookup(&features::sketch(&app.s.doc, SKETCH).unwrap().constraints, LENGTH_1).unwrap()).unwrap()
 }
 
 /// Escape, Finish Sketch, the part built: the file, and Extrude 3's volume.
-fn done(app: &mut App, cx: &mut Cx) -> (String, f64) {
+pub(super) fn done(app: &mut App, cx: &mut Cx) -> (String, f64) {
     app.sketch_key(cx, KeyCode::Escape, false);
     let (file, _, volume) = finished(app, cx);
     (file, volume)
@@ -344,7 +370,7 @@ fn a_refused_pick_given_again_after_the_answer_is_the_controls() {
 
 /// Review BH's second finding's start: Sketch 3 in Edit Sketch at once (the check runs from
 /// Open), Length 1's label picked and 14 typed over 12.
-fn typed(large: bool) -> (Cx, App, LiveId) {
+pub(super) fn typed(large: bool) -> (Cx, App, LiveId) {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     app.s.doc = Document::from_json(if large { LARGE } else { LOSS }).unwrap();
     app.s.worker = Some(display_worker());
@@ -362,7 +388,7 @@ fn typed(large: bool) -> (Cx, App, LiveId) {
 }
 
 /// The large sketch's Value goes to the sketch worker (`start_dimension_edit`): its answer taken.
-fn settle_field(app: &mut App, cx: &mut Cx) {
+pub(super) fn settle_field(app: &mut App, cx: &mut Cx) {
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.dimension_edit.is_some() {
         assert!(std::time::Instant::now() < deadline, "waiting for the large sketch's dimension");
@@ -462,7 +488,7 @@ fn a_refused_field_exit_keeps_the_typed_text_and_takes_it_after_the_answer() {
 
 /// A Line of `corners` drawn after the check (with Length 1 made 14, for Redo undone); then Undo
 /// or Redo pressed: the check runs, the draft in hand, and `size` typed in the bar.
-fn drawn(step: Step, corners: &[P2], size: Option<&str>) -> (Cx, App) {
+pub(super) fn drawn(step: Step, corners: &[P2], size: Option<&str>) -> (Cx, App) {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     app.s.doc = Document::from_json(LOSS).unwrap();
     app.s.worker = Some(display_worker());

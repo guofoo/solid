@@ -26,6 +26,10 @@ pub(super) struct State {
     pub(super) double_press: bool,
     /// The view's count of taps, which forgets a refused press (`Taps`).
     pub(super) taps: Taps,
+    /// The platform's count of every press the view hears (`PlatformTaps`).
+    pub(super) platform_taps: PlatformTaps,
+    /// Whether the last press heard is the second of a double click.
+    pub(super) last_press: Option<bool>,
     pub(super) last_click_body: Option<u64>,
     pub(super) shown: Vec<Shown>,
     pub(super) selection: Vec<u64>,

@@ -47,11 +47,15 @@ impl SolidViewportRef {
         if let Some(mut inner) = self.borrow_mut() { inner.state.taps.forget(); }
     }
 
-    /// A press the platform counts `tap_count`, through the view's own count of taps: whether the
-    /// view takes it as a double click (`Taps::press`, as a press in the view does). For a test
-    /// that gives the app the view's click.
-    pub fn press_tap(&self, tap_count: u32) -> bool {
-        self.borrow_mut().is_some_and(|mut inner| inner.state.taps.press(tap_count))
+    /// Whether the last press the view heard is the second of a double click (for tests, which
+    /// give the view the platform's press, `Event::MouseDown`).
+    pub fn last_press_second(&self) -> bool {
+        self.borrow().is_some_and(|inner| inner.state.last_press == Some(true))
+    }
+
+    /// The view's count of taps as it stands (for tests: what is in hand).
+    pub fn taps(&self) -> Option<Taps> {
+        self.borrow().map(|inner| inner.state.taps)
     }
 
     pub fn end_press(&self, cx: &mut Cx) {

@@ -30,6 +30,7 @@ mod camera;
 use camera::{window_ray, window_xy};
 mod drag;
 pub use drag::{Taps, Tool};
+use drag::PlatformTaps;
 use drag::{Drag, Handle, HandleLayer, HANDLE_DEPTH_SCALE, HANDLE_LAYERS, HANDLE_REACH};
 mod draw;
 use draw::{
