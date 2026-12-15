@@ -1,0 +1,16 @@
+53247 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.3.MLjKx1/output/bracket.solid
+54705 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.3.MLjKx1/output/bracket.solid
+55186 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.8.N9YfHi/output/plate.solid
+57135 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.8.N9YfHi/output/plate.solid
+57507 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.10.QmnLBt/output/parts.solid
+60780 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.10.QmnLBt/output/parts.solid
+61562 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.12.j5ZoLN/output/plate.solid
+62834 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.12.j5ZoLN/output/plate.solid
+64975 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /Users/edwardtan/git/solid-new/.worktrees/new/trialB/samples/plate.solid
+65257 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /Users/edwardtan/git/solid-new/.worktrees/new/trialB/samples/plate.solid
+66081 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /private/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.33.l9kphc/output/save-Line.solid
+66232 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /private/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.33.l9kphc/output/save-Path.solid
+66372 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /private/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.33.l9kphc/output/fillet-trim-parallel.solid
+67043 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /private/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.33.l9kphc/output/vent-grid.solid
+69143 /Users/edwardtan/git/solid-new/.worktrees/new/trialB/target/release/solid --remote /private/var/folders/jc/crb52tzx581g0jnxmdw0c87r0000gn/T/solid-gate-demos.ZVOORA/v0.33.l9kphc/output/boss-hole-mirror.solid
+gone ['53247', '54705', '55186', '57135', '57507', '60780', '61562', '62834', '64975', '65257', '66081', '66232', '66372', '67043', '69143']

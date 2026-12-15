@@ -1,0 +1,72 @@
+held False (21.918667, 60.0) [('add_box', 'Box')] [231, 121, 278, 658] Ready
+left up False [('view_fit', 'Fit')] [231, 189, 278, 590] Added Box 1 [('name', 'Box 1', 'Box 1', 'focusable,editable')]
+held True (21.918667, 60.0) [('add_box', 'Box')] [231, 121, 278, 658] Ready
+right up True [('view_fit', 'Fit')] [231, 189, 278, 590] Ready
+left up True [('view_fit', 'Fit')] [231, 189, 278, 590] Ready []
+before key (124.615666, 94.0) [231, 257, 278, 522] [('sketch_circle', 'Circle')] Line: click the corners. Return closes the outline
+after undo [231, 257, 278, 522] [('sketch_circle', 'Circle')] Sketch 1 is as it was opened. Finish Sketch before undoing earlier steps
+after up [231, 257, 278, 522] [('sketch_circle', 'Circle')] Circle: click the centre
+after widen [231, 121, 838, 658] Circle: click the centre
+face Selected the top of Box 1 [231, 121, 838, 658] moved []
+face narrow Selected the top of Box 1 [231, 189, 278, 590] moved []
+face wide Selected the top of Box 1 [231, 121, 838, 658] moved []
+fillet Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. [231, 121, 838, 658] moved []
+fillet picked Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. [231, 121, 838, 658] moved []
+fillet resize Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply. [231, 189, 265, 590] moved []
+chamfer Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. [231, 121, 838, 658] moved []
+chamfer picked Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. [231, 121, 838, 658] moved []
+chamfer resize Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply. [231, 189, 265, 590] moved []
+shell Pick flat faces to leave open on one body. Press Return or Apply. [231, 121, 838, 658] moved []
+shell picked Picked: the top of Box 1. Pick flat faces to leave open on one body. Press Return or Apply. [231, 121, 838, 658] moved []
+shell resize Picked: the top of Box 1. Pick flat faces to leave open on one body. Press Return or Apply. [231, 189, 265, 590] moved []
+hole Click a flat or cylindrical face to drill there, or pick a sketch with points [231, 121, 838, 658] moved []
+hole picked Created Hole 1. Click a flat or cylindrical face to drill there, or pick a sketch with points [231, 121, 838, 658] moved []
+hole resize Created Hole 1. Click a flat or cylindrical face to drill there, or pick a sketch with points [231, 189, 265, 590] moved []
+mirror Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply. [231, 121, 838, 658] moved []
+mirror picked Nothing selected. Mirror cancelled [231, 121, 838, 658] moved []
+mirror resize Nothing selected. Mirror cancelled [231, 189, 265, 590] moved []
+linear_pattern Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply. [231, 121, 838, 658] moved []
+linear_pattern picked Nothing selected. Linear Pattern cancelled [231, 121, 838, 658] moved []
+linear_pattern resize Nothing selected. Linear Pattern cancelled [231, 189, 265, 590] moved []
+circular_pattern Pick the body or feature to copy. Press Return or Apply to choose its axis. [231, 121, 838, 658] moved []
+circular_pattern picked Nothing selected. Circular Pattern cancelled [231, 121, 838, 658] moved []
+circular_pattern resize Nothing selected. Circular Pattern cancelled [231, 189, 265, 590] moved []
+loft Pick another closed sketch section for Loft. [231, 121, 838, 658] moved []
+loft picked Nothing selected. Loft cancelled [231, 121, 838, 658] moved []
+loft resize Nothing selected. Loft cancelled [231, 189, 265, 590] moved []
+tool_measure Pick the first point to measure [231, 121, 838, 658] moved []
+tool_measure picked Pick the first point to measure [231, 121, 838, 658] moved []
+tool_measure resize Pick the first point to measure [231, 189, 265, 590] moved []
+multi Selected 2 objects: Sphere 1, Box 1 [231, 121, 838, 658] moved []
+checks [('shown', [6, 180, 12, 12], ''), ('shown', [6, 270, 12, 12], '')]
+visibility Hidden Part 1 [231, 121, 838, 658] moved []
+rollback Rolled back to before Mirror 1. Roll Forward shows the whole part True [231, 121, 838, 630]
+rollback narrow Rolled back to before Mirror 1. Roll Forward shows the whole part True [231, 189, 278, 562]
+sideRect Selected Line 3. Press Delete to remove it fields [('sketch_size', ''), ('name', 'Sketch 1'), ('param0', '20'), ('param1', '10'), ('param2', '40'), ('param3', '20')] moved []
+sideCorner Selected Point 3 fields [('sketch_size', ''), ('name', 'Sketch 1'), ('param0', '40'), ('param1', '20')] moved []
+firstParallel Selected Line 3. Click the second line to add the relation. fields [('sketch_size', ''), ('name', 'Sketch 1'), ('param0', '20'), ('param1', '10'), ('param2', '40'), ('param3', '20')] moved []
+parallelResize Selected Line 3. Click the second line to add the relation. fields [('sketch_size', ''), ('name', 'Sketch 1'), ('param0', '20'), ('param1', '10'), ('param2', '40'), ('param3', '20')] moved []
+parallelWide Selected Line 3. Click the second line to add the relation. fields [('sketch_size', ''), ('name', 'Sketch 1'), ('param0', '20'), ('param1', '10'), ('param2', '40'), ('param3', '20')] moved []
+dimension Dimension added. Sketch 1 has 1 degree of freedom left. Point 3 can still move fields [('sketch_size', ''), ('name', 'Sketch 1'), ('param0', '40')] moved []
+old 1320 sketch_front (269.56234, 60.0) [] Line: click the corners. Return closes the outline -> Line: click the corners. Return closes the outline
+old 1320 finish_sketch (529.933675, 60.0) [('sketch_on_face', 'Sketch on Face')] Removed empty Sketch 1 -> Click a flat face or a plane to start a sketch on it.
+old 1320 sketch_on_face (508.192715, 60.0) [('finish_sketch', 'Finish Sketch')] Line: click the corners. Return closes the outline -> Removed empty Sketch 1
+old 760 sketch_front (269.56234, 94.0) [] Line: click the corners. Return closes the outline -> Line: click the corners. Return closes the outline
+old 760 finish_sketch (529.933675, 94.0) [('sketch_on_face', 'Sketch on Face')] Removed empty Sketch 1 -> Click a flat face or a plane to start a sketch on it.
+old 760 sketch_on_face (508.192715, 94.0) [('finish_sketch', 'Finish Sketch')] Line: click the corners. Return closes the outline -> Removed empty Sketch 1
+old 240 sketch_front (47.2836725, 298.0) [('sketch_centreline', 'Centreline')] Line: click the corners. Return closes the outline -> Centreline: click the first end
+old 240 finish_sketch (161.247, 332.0) [('sketch_on_face', 'Sketch on Face')] Removed empty Sketch 1 -> Click a flat face or a plane to start a sketch on it.
+old 240 sketch_on_face (134.241342, 332.0) [('finish_sketch', 'Finish Sketch')] Line: click the corners. Return closes the outline -> Removed empty Sketch 1
+old 480 sketch_front (47.2836725, 196.0) [('sketch_size', '')] Line: click the corners. Return closes the outline -> Line: click the corners. Return closes the outline
+old 480 finish_sketch (161.247, 196.0) [('sketch_right', 'Sketch Right')] Removed empty Sketch 1 -> Line: click the corners. Return closes the outline
+old 480 sketch_on_face (285.914042, 196.0) [('sketch_trim', 'Trim')] Line: click the corners. Return closes the outline -> Trim: click the piece to remove, between the places where curves meet
+old 480 finish_sketch (161.247, 196.0) [('sketch_right', 'Sketch Right')] Removed empty Sketch 1 -> Line: click the corners. Return closes the outline
+old 1000 sketch_front (269.56234, 94.0) [] Line: click the corners. Return closes the outline -> Line: click the corners. Return closes the outline
+old 1000 finish_sketch (529.933675, 94.0) [('sketch_on_face', 'Sketch on Face')] Removed empty Sketch 1 -> Click a flat face or a plane to start a sketch on it.
+old 1000 sketch_on_face (508.192715, 94.0) [('finish_sketch', 'Finish Sketch')] Line: click the corners. Return closes the outline -> Removed empty Sketch 1
+old 747 sketch_front (269.56234, 94.0) [] Line: click the corners. Return closes the outline -> Line: click the corners. Return closes the outline
+old 747 finish_sketch (529.933675, 94.0) [('sketch_on_face', 'Sketch on Face')] Removed empty Sketch 1 -> Click a flat face or a plane to start a sketch on it.
+old 747 sketch_on_face (508.192715, 94.0) [('finish_sketch', 'Finish Sketch')] Line: click the corners. Return closes the outline -> Removed empty Sketch 1
+old 1319 sketch_front (269.56234, 60.0) [] Line: click the corners. Return closes the outline -> Line: click the corners. Return closes the outline
+old 1319 finish_sketch (529.933675, 60.0) [('sketch_on_face', 'Sketch on Face')] Removed empty Sketch 1 -> Click a flat face or a plane to start a sketch on it.
+old 1319 sketch_on_face (508.192715, 60.0) [('finish_sketch', 'Finish Sketch')] Line: click the corners. Return closes the outline -> Removed empty Sketch 1
