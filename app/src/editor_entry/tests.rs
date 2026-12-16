@@ -685,3 +685,34 @@ fn bs_reenter_after_cancelled_recovery() {
     assert!(!features::sketch(&saved, id).unwrap().is_part_curve(5));
     assert_eq!(dimensions::lookup(&saved.sketch_geometry(id).unwrap().points, 2).unwrap()[0], 22.5);
 }
+
+#[test]
+fn bs3_unchanged_stock() {
+    let guide = GUIDE.replace(r#""next_id": 8"#,r#""next_id": 9"#);
+    let (parts, end) = guide.rsplit_once(']').unwrap();
+    let source = format!("{parts}, {}]{end}",r#"{"id": 8, "name": "Box 1", "position": [15, 3, 1], "rotation": [0.0, 0.0, 0.0], "color": [204, 176, 136], "visible": true, "shape": {"type": "box", "width": 5.0, "height": 5.0, "depth": 5.0}}"#);
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = Document::from_json(&source).unwrap();
+    app.s.worker = Some(display_worker());
+    app.s.gate = Some(AnswerGate::holding_all());
+    app.document_changed(&mut cx);
+    settle(&mut app,&mut cx);
+    row(&mut app,&mut cx,6,1);
+    settle(&mut app,&mut cx);
+    let before=app.s.nested_builds.revision;
+    request(&mut app,&mut cx,Toolbar,6,7);
+    settle(&mut app,&mut cx);
+    assert_eq!(app.s.editor.as_ref().map(|e|e.id),Some(6));
+    assert_eq!(app.s.nested_builds.revision-before,0,"extra nested jobs");
+}
+
+#[test]
+fn bs3_shown_end() {
+    let (mut cx,mut app)=pending();
+    transition::key(&mut app,&mut cx,KeyCode::Escape);
+    app.receipt(&mut cx, "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid");
+    let full=app.status_text();
+    assert!(full.ends_with("Edit Sketch cancelled"));
+    let shown=app.bar_shows(&mut cx,&full,None,461.);
+    assert!(shown.contains("Edit Sketch cancelled"),"shown {shown}");
+}
