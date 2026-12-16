@@ -181,6 +181,73 @@ fn not_made(maker: Maker, state: State) -> Option<&'static str> {
     }
 }
 
+/// How the bar names the dimension at its placement.
+#[derive(Clone, Copy, Debug)]
+enum Says {
+    /// The bar begins with the name and its value (the ask, or a double click's selection).
+    First,
+    /// One too many: "… Conflicts with <name> = …".
+    Conflicts,
+    /// A reference by the tool: "Added <name> = … (reference)".
+    Added,
+    /// The bar does not name it, and why.
+    Unnamed(&'static str),
+}
+
+/// What each maker must make on the table's own drawing, written by hand (N-386, N-389): the kind
+/// of relation and its name as the bar shows it, per state where the state's drawing changes the
+/// name. Never read from what was made: a relation of the wrong kind must fail here.
+fn expected(maker: Maker, state: State) -> (Kind, &'static str, Says) {
+    use self::Kind as K;
+    use self::Says::*;
+    use self::Shape as S;
+    use self::State::*;
+    const PICKS_REFERENCE: Says = Unnamed("a reference by picks is received as \"Dimension added (reference)\", as on main (law 7 asks nothing)");
+    let says = |state: State, route: Route| match state {
+        Free | Last | Unreachable => First,
+        Over => Conflicts,
+        Reference => if route == Route::Tool { Added } else { PICKS_REFERENCE },
+    };
+    let Maker::Made(shape, route) = maker else {
+        return match state {
+            Reference => (K::Length, "Length 2", First),
+            _ => (K::Length, "Length 1", First),
+        };
+    };
+    match (shape, state) {
+        (S::Line, Reference) => (K::Length, "Length 3", says(state, route)),
+        (S::Line, _) => (K::Length, "Length 1", says(state, route)),
+        // Two points of the part's rear edge: received as "Dimension added (reference)" by both routes.
+        (S::Points, Reference) => (K::Distance, "Distance 1", PICKS_REFERENCE),
+        (S::Points, _) => (K::Distance, "Distance 1", says(state, route)),
+        (S::PointLine, Free | Unreachable) => (K::DistanceToLine, "Distance Point 13 to Line 2", says(state, route)),
+        (S::PointLine, Last | Over) => (K::DistanceToLine, "Distance Point 5 to Line 1", says(state, route)),
+        (S::PointLine, Reference) => (K::DistanceToLine, "Distance Point 7 to Extrude 1 edge (Line 1 / end)", says(state, route)),
+        (S::Gap, Reference) => match route {
+            Route::Tool => (K::DistanceToLine, "Distance Point 11 to Extrude 1 edge (Line 3 / end)", Added),
+            Route::Picks => (K::DistanceToLine, "Distance Point 5 to Extrude 1 edge (Line 3 / end)", PICKS_REFERENCE),
+        },
+        (S::Gap, _) => (K::DistanceToLine, "Distance Point 1 to Line 2", says(state, route)),
+        // The tool's label placed across the centreline makes the diameter; picks and then the
+        // command have no label to place and make the radius. One too many is the tool's diameter
+        // placed first, by both routes.
+        (S::AcrossCentreline, Unreachable) if route == Route::Tool => (K::DiameterToLine, "Diameter 2", First),
+        (S::AcrossCentreline, Over) => (K::DiameterToLine, "Diameter 1", Conflicts),
+        (S::AcrossCentreline, _) if route == Route::Tool => (K::DiameterToLine, "Diameter 1", First),
+        (S::AcrossCentreline, Free | Unreachable) => (K::DistanceToLine, "Radius Point 13 to Line 5", First),
+        (S::AcrossCentreline, _) => (K::DistanceToLine, "Radius Point 3 to Line 2", First),
+        (S::Arc, _) => (K::Radius, "Radius 1", says(state, route)),
+        (S::Lines, _) => (K::Angle, "Angle 1", says(state, route)),
+        (S::Circle, Unreachable) => (K::Diameter, "Diameter 2", First),
+        (S::Circle, _) => (K::Diameter, "Diameter 1", says(state, route)),
+        (S::ToAxis, Free | Unreachable) => (K::DistanceToLine, "Distance Point 13 to Horizontal axis", First),
+        (S::ToAxis, _) => (K::DistanceToLine, "Distance Point 3 to Horizontal axis", says(state, route)),
+        (S::ToPartEdge, Over) => (K::DistanceToLine, "Distance Point 11 to Extrude 1 edge (Line 3 / end)",
+            Unnamed("one too many on a part edge is refused as on main, whose sentence names it \"Distance Point 11 to Line 8\" by the tool and not at all by picks")),
+        (S::ToPartEdge, _) => (K::DistanceToLine, "Distance Point 11 to Extrude 1 edge (Line 3 / end)", says(state, route)),
+    }
+}
+
 // --- The documents. ---
 
 /// The part of review BH's guide: Sketch 3 on Extrude 1's top face, with the front and rear edges
@@ -689,7 +756,10 @@ fn place(win: &mut Win, shape: Shape, route: Route, ids: &Ids, state: State) {
     if win.bar().starts_with("Click to place the label") {
         let p = ops[0].1;
         let q = ops[1].1;
-        win.click([0.5 * (p[0] + q[0]), p[1] + 10.], None, false, false);
+        // Across a centreline the label goes on its far side, which makes the diameter; on the
+        // point's side it would make the radius (`axis_dimension_measure`).
+        let x = if shape == Shape::AcrossCentreline { q[0] + 0.5 * (q[0] - p[0]) } else { 0.5 * (p[0] + q[0]) };
+        win.click([x, p[1] + 10.], None, false, false);
     }
 }
 
@@ -712,6 +782,8 @@ fn seen(win: &Win) -> Seen {
 struct Outcome {
     /// The dimension the cell is about: the one placed, or the one there already.
     target: Option<u32>,
+    /// The kind of relation the target is, as made.
+    kind: Option<Kind>,
     label: String,
     shown: String,
     state_note: String,
@@ -770,6 +842,7 @@ fn run(maker: Maker, state: State, key: Key) -> Outcome {
             .or_else(|| (state == State::Over).then(|| before.iter().map(|d| d.0).max()).flatten()),
     };
     let label = target.and_then(|k| doc.sketch_constraint_name(win.sketch, k)).unwrap_or_default();
+    let kind = target.and_then(|k| features::sketch(doc, win.sketch).and_then(|sk| lookup(&sk.constraints, k)).and_then(kind_of));
     let placed_value = target.and_then(|k| lookup(&now, k));
     let shown = placed_value.map(crate::fields::full_number).unwrap_or_default();
     let state_note = state_note(doc, win.sketch);
@@ -801,7 +874,7 @@ fn run(maker: Maker, state: State, key: Key) -> Outcome {
     };
     let saved = target.and_then(|k| lookup(&after_dims, k));
     let drawn = target.and_then(|k| crate::edit_gate::tests_drawn_label(u64::from(k)));
-    Outcome { target, label, shown, state_note, placed, after, saved, placed_value, before, placed_dims, after_dims, drawn, route, next_line: ids.l4 }
+    Outcome { target, kind, label, shown, state_note, placed, after, saved, placed_value, before, placed_dims, after_dims, drawn, route, next_line: ids.l4 }
 }
 
 // --- The laws, as each cell expects them. ---
@@ -811,11 +884,28 @@ const ASK: &str = "Type its value and press Return, or Escape to keep";
 fn near(a: Option<f64>, b: f64) -> bool { a.is_some_and(|a| (a - b).abs() < 1e-6) }
 
 /// What the cell found against what the laws say: one line per fault.
-fn judge(_maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
+fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
     let mut f = Vec::new();
     let mut check = |ok: bool, what: String| if !ok { f.push(what) };
     let (name, rhs) = o.label.split_once(" = ").unwrap_or((o.label.as_str(), ""));
+    // What was made against what the maker must make, written by hand.
+    let (kind, wanted, says) = expected(maker, state);
+    check(o.kind == Some(kind), format!("made a {:?}, not a {kind:?}", o.kind));
+    check(name == wanted, format!("made {name:?}, not {wanted:?}"));
+    let bar = &o.placed.bar;
+    let answered_at_once = state == State::Reference && key == Key::DigitsBeforeFrame;
+    match says {
+        Says::Unnamed(_) => {}
+        // Digits typed before the frame are answered at once: the reference names itself.
+        Says::First | Says::Added if answered_at_once =>
+            check(bar.starts_with(&format!("{wanted} is a reference dimension")), format!("the bar says {bar:?}, not {wanted:?} as a reference")),
+        Says::First => check(bar.starts_with(&format!("{wanted} = ")), format!("the bar names {bar:?}, not {wanted:?} first")),
+        Says::Conflicts => check(bar.contains(&format!("Conflicts with {wanted} = ")), format!("the bar says {bar:?}, not a conflict with {wanted:?}")),
+        Says::Added => check(bar.starts_with(&format!("Added {wanted} = ")), format!("the bar says {bar:?}, not \"Added {wanted} = …\"")),
+    }
     let rhs = rhs.trim_end_matches(" (reference)");
+    // The value 12 as the bar writes it: a diameter about a centreline carries its sign.
+    let twelve = format!("{name} = {}12", if rhs.starts_with('Ø') { "Ø" } else { "" });
     let picked_alone = |s: &Seen| o.target.is_some_and(|k| s.picked == [Pick::Label(k)]);
     let asks = matches!(state, State::Free | State::Last | State::Unreachable);
     let reach = matches!(state, State::Free | State::Last);
@@ -836,7 +926,7 @@ fn judge(_maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
         let typed12 = |f: &mut Vec<String>, law: &str, s: &Seen, prefix_only: bool| {
             if reach {
                 if !near(o.saved, 12.) { f.push(format!("{law}: saved {:?}, not 12", o.saved)); }
-                if !s.bar.starts_with(&format!("{name} = 12")) { f.push(format!("{law}: the bar says {:?}, not {name} = 12 first", s.bar)); }
+                if !s.bar.starts_with(&twelve) { f.push(format!("{law}: the bar says {:?}, not {twelve} first", s.bar)); }
             } else {
                 if !near(o.saved, v) { f.push(format!("{law}: saved {:?}, not the placed {v}", o.saved)); }
                 let stays = format!("{name} stays {rhs}");
@@ -919,7 +1009,7 @@ fn judge(_maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             Key::SaveTyped => {
                 typed12(&mut f, "law 6 (typed)", &o.after, true);
                 f.retain(|l| !l.contains("first"));
-                let words = if reach { format!("{name} = 12") } else { format!("{name} stays {rhs}") };
+                let words = if reach { twelve.clone() } else { format!("{name} stays {rhs}") };
                 if !o.after.bar.contains(&words) || !o.after.bar.contains("Saved") {
                     f.push(format!("law 6 (typed): Save says {:?}, not {words:?} and Saved", o.after.bar));
                 }
@@ -971,6 +1061,13 @@ fn the_table_holds_every_maker_state_and_key() {
     // the five shapes the part has no edges for, by two routes.
     assert_eq!(cells - skipped, (21 * 5 - 1 - 2 - 5 * 2) * 15, "cells made");
     for &m in &makers { for &s in &STATES { if let Maker::Made(shape, _) = m { assert_eq!(kind_of_shape_constraint(shape), Some(shape.kind())); } let _ = (m, s); } }
+    // Every made cell has its kind and name written by hand, and a bar that does not name it says why.
+    for &m in &makers { for s in STATES {
+        if not_made(m, s).is_some() { continue; }
+        let (_, name, says) = expected(m, s);
+        assert!(!name.is_empty() && !name.contains(" = "), "{m:?} {s:?}: {name:?}");
+        if let Says::Unnamed(why) = says { assert!(!why.is_empty(), "{m:?} {s:?}"); }
+    } }
 }
 
 /// The constraint a shape writes, as `kind_of` reads it (a check that the shapes' kinds are the
@@ -1226,3 +1323,5 @@ fn escape_and_digits_on_the_canvas_go_to_an_open_ask() {
     win.key(KeyCode::ReturnKey, false);
     assert!(win.bar().starts_with("Length 1 = 12 mm"), "{}", win.bar());
 }
+
+
