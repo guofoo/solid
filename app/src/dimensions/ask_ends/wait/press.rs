@@ -415,3 +415,80 @@ fn same_place_across_return() {
     }
     report("same place", made, red)
 }
+
+// A circle press leaves Size. Its blur starts a second solve. The
+// physical mouse has already come up when it moves on to Save.
+#[test]
+fn move_to_save_after_the_circles_release() {
+    let m = fixed(64);
+    let mut red = vec![];
+    let mut made = 0;
+    for &source in Typed::ALL {
+        for tab in [false, true] {
+            made += 1;
+            catch(format!("{source:?} tab={tab}"), &mut red, || {
+                let run = |held| {
+                    let mut w = distance(&m);
+                    send(&mut w, source, "12", held, tab);
+                    press(&mut w, Field(Typed::Size, 2));
+                    w.key(KeyCode::KeyA, true);
+                    w.type_text("40");
+                    press(&mut w, Curve);
+                    if held {
+                        let deadline =
+                            std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+                        while !w
+                            .app
+                            .dimension_edit
+                            .as_ref()
+                            .and_then(|e| e.submitted.as_ref())
+                            .is_some_and(|(_, _, s)| s == "40")
+                        {
+                            assert!(
+                                std::time::Instant::now() < deadline,
+                                "waiting for the circle press to send 40"
+                            );
+                            assert!(w.app.input_is_held(), "the click ended without sending 40");
+                            w.event(Event::Signal);
+                            std::thread::yield_now();
+                        }
+                    }
+                    let abs = w
+                        .app
+                        .ui
+                        .widget(&w.cx, ids!(save_doc))
+                        .area()
+                        .rect(&w.cx)
+                        .center();
+                    let window_id = w
+                        .app
+                        .ui
+                        .window(&w.cx, ids!(main_window))
+                        .window_id()
+                        .unwrap();
+                    w.event(Event::MouseMove(MouseMoveEvent {
+                        abs,
+                        window_id,
+                        time: 101.,
+                        modifiers: Default::default(),
+                        handled: Default::default(),
+                        lock_delta: Default::default(),
+                    }));
+                    mouse_at(&mut w, abs, MouseButton::PRIMARY, 102., false);
+                    finish(&mut w, true)
+                };
+                let Trial(a, one, x) = run(false);
+                let Trial(b, two, y) = run(true);
+                let mut f = vec![];
+                let want = vec![(4, 40.), (5, 2.)];
+                check(&mut f, "after disk", &a.disk, &want);
+                check(&mut f, "during disk", &b.disk, &want);
+                check(&mut f, "orders", b, a);
+                check(&mut f, "carets", y, x);
+                check(&mut f, "same file", one == two, true);
+                f
+            });
+        }
+    }
+    report("circle then Save", made, red)
+}
