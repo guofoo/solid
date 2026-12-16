@@ -723,7 +723,7 @@ fn a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face(
     assert!(mesh.exact);
     assert!((mesh.volume - (3840. - 24. * PI)).abs() < 1e-5);
     let off_body = engine.build(&recipe(vec![top(-3.), top(30.)])).unwrap_err();
-    assert!(off_body.message.contains("Hole copy 2"), "{}", off_body.message);
+    assert!(off_body.message.contains("Copy 2 does not land"), "{}", off_body.message);
 }
 
 #[test]

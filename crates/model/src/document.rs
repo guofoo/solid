@@ -728,7 +728,9 @@ impl Document {
         // A stored text names something only if it has a letter or a number (N-259): a
         // zero-width space, punctuation or a no-break space alone is said as no description.
         if !text.chars().any(char::is_alphanumeric) { text.clear(); }
-        let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten()).any(|f| self.item(f.item).is_none());
+        // An owner is the face's row or a repeat it is a copy of (copysay1).
+        let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten())
+            .any(|f| self.item(f.item).is_none() || f.slots().iter().any(|&(repeat, _)| self.item(repeat).is_none()));
         SavedPick { text, owner_removed, edge: pick.faces.len() != 1 }
     }
 
@@ -745,6 +747,11 @@ impl Document {
     /// curve and the sketch, never from words (N-223).
     pub(crate) fn face_words(&self, pick: &solid_engine::PickName, face: &solid_engine::SurfaceName, saved_curve: Option<&str>,
         face_up: Option<f64>, absent: Option<&str>) -> Option<solid_engine::FaceWords> {
+        // A copy of a repeat that is no longer in the document (Delete's "only" answer: copysay1)
+        // has no words now: its kind went with it and the file keeps only its label, so the pick
+        // is said from the words saved with it while the repeat stood, marked as removed
+        // ([`Document::saved_pick`]), never as the original it no longer is.
+        if face.slots().iter().any(|&(repeat, _)| self.item(repeat).is_none()) { return None; }
         let owner = self.item(face.item);
         let label = match owner {
             Some(item) => item.name.clone(),
@@ -936,14 +943,14 @@ impl Document {
                             input.place(source)
                         } else if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
                             self.on_reference_plane(link.plane, Some(item.id),
-                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep, tagged.then_some(item.id), self.feature_seed(input.id)), sources)?
+                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep, tagged.then_some(item.id), self.feature_seed(input.id), &item.name), sources)?
                         } else {
                             {
                             // The engine repeats a placed input only under its seed's tag, so a
                             // repeat about a picked line (the one whose input is placed) is always
                             // built in a tagged recipe: a pick name makes the recipe tagged.
                             assert!(tagged || name.is_none(), "{} has a pick but its recipe has no tags", item.name);
-                            item.kind.repeated_by(input, source, name, tagged.then_some(item.id), self.feature_seed(input.id))?
+                            item.kind.repeated_by(input, source, name, tagged.then_some(item.id), self.feature_seed(input.id), &item.name)?
                         }
                         };
                         let solid = if tagged {solid.tagged(tag_for())} else {solid};

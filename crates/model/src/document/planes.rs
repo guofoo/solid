@@ -300,7 +300,7 @@ impl Document {
         let whole = self.default_whole_repeat(body);
         // The kind `mirror_on_plane` commits, read through the one maker (N-367).
         tag.repeat = Kind::Mirror { source: body, whole_body: whole, plane: Plane3::Yz, offset: 0., keep: true }.repeat_kind();
-        let usage = Self::mirror_plane_use(&input, whole, solid, 0., true, Some(tag.item), self.feature_seed(body));
+        let usage = Self::mirror_plane_use(&input, whole, solid, 0., true, Some(tag.item), self.feature_seed(body), &tag.label);
         Some(self.on_reference_plane(plane, None, usage, &mut sources)?.tagged(tag))
     }
 
@@ -335,6 +335,7 @@ impl Document {
         keep: bool,
         owner: Option<u64>,
         seed: ItemId,
+        label: &str,
     ) -> SketchPlaneUse {
         let repeat = Repeat {
             operation: RepeatOperation::Mirror {
@@ -346,6 +347,9 @@ impl Document {
             rotation: input.rotation,
             whole_body,
             seed: (!whole_body).then_some(seed),
+            // The kind `mirror_on_plane` commits, read through the one maker (N-367).
+            name: solid_engine::RepeatName { label: label.into(),
+                kind: Kind::Mirror { source: seed, whole_body, plane: Plane3::Yz, offset, keep }.repeat_kind() },
         };
         SketchPlaneUse::Mirror {
             source: Box::new(source),

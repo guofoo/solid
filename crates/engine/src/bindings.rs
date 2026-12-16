@@ -762,6 +762,7 @@ impl Bindings {
                 if let Some(ids) = self.sketch_hole_points.take() {
                     if matches!(**solid, Solid::Holes { .. }) && tag.hole_instances.is_empty() {
                         tag.hole_instances = ids.into_iter().map(|id| vec![(tag.item, id)]).collect();
+                        tag.instance_kinds = vec![(tag.item, crate::RepeatName { label: tag.label.clone(), kind: tag.repeat })];
                     }
                 }
                 if let Some(legacy) = tag.legacy.take() {
@@ -1601,15 +1602,22 @@ fn land(
             .or_else(|| paths.get(i)?.last().map(|p| p.1))
             .unwrap_or(i as u32)
     };
-    let labels: Vec<_> = (0..count)
-        .map(|i| {
-            if i == 0 {
-                label.to_owned()
-            } else {
-                format!("Hole copy {}", i + 1)
-            }
+    // Each entry as its notices name it (copysay1): from where it stands in each row it lies in,
+    // by the same match as a pick's words. An explicit array, which no feature owns, is a row of
+    // drills in the order given, counted as a pattern in one direction counts its copies; a
+    // repeat the document did not tag has no kind, and its copies are said without a number.
+    let kinds = tag.map_or(&[][..], |t| &t.instance_kinds[..]);
+    let untagged = |kind| crate::RepeatName { label: String::new(), kind };
+    let name_of = |item: u64| kinds.iter().find(|(id, _)| *id == item).map_or_else(|| untagged(crate::RepeatKind::Uncounted), |(_, n)| n.clone());
+    let names: Vec<crate::EntryName> = (0..count)
+        .map(|i| match paths.get(i) {
+            Some(path) => crate::EntryName::new(label, path.iter().map(|&(item, slot)| (name_of(item), slot))),
+            None if explicit => crate::EntryName::new(label, [(untagged(crate::RepeatKind::LinearRow), i as u32)]),
+            None if repeated => crate::EntryName::new(label, [(untagged(crate::RepeatKind::Uncounted), slot(i))]),
+            None => crate::EntryName::new(label, []),
         })
         .collect();
+    let labels: Vec<String> = names.iter().map(crate::EntryName::inside).collect();
     let mut row = HoleRow {
         stock,
         mesh: &mesh,
@@ -1625,12 +1633,8 @@ fn land(
     let mut round_seeds = Vec::new();
     let mut next_supports = Vec::new();
     let prior_ends = std::mem::take(ends);
-    let mut slot_start = 0;
     for (i, (&at, hits)) in axes.iter().zip(&lines).enumerate() {
         crate::mesh_engine::check_cancelled(stop)?;
-        if slot(i) != slot(slot_start) {
-            slot_start = i;
-        }
         let support = layout.supports.get(i).copied().unwrap_or(common);
         let seed_reach = prior_ends
             .get(i)
@@ -1668,13 +1672,7 @@ fn land(
             }
         }
         round_seeds.push(round_seed);
-        let sketch_row = !repeated && layout.sketch_points;
-        let position = slot(i) + 1;
-        let location = match (sketch_row, layout.points.get(i).copied().flatten()) {
-            (true, _) => format!("point {position}"),
-            (false, Some(p)) => format!("point {p} of copy {position}"),
-            _ => format!("copy {position}"),
-        };
+        let location = labels[i].clone();
         let candidate = Candidate {
             index: i,
             own_sketch_point: layout.sketch_points && original,
@@ -1710,7 +1708,7 @@ fn land(
                 measured,
             }) => {
                 if explicit && kind == crate::LeftOutKind::OffPart {
-                    return Err(crate::finish::copy_misses(i));
+                    return Err(crate::finish::copy_misses(&names[i]));
                 }
                 next_supports.push(support);
                 ends.push(seed_reach.unwrap_or_default());
@@ -1730,7 +1728,7 @@ fn land(
                         .copied()
                         .filter(|(id, _)| *id != hole && *id != owner)
                         .collect(),
-                    seed_ordinal: i - slot_start + 1,
+                    name: names[i].clone(),
                     hole,
                     kind,
                     proof,

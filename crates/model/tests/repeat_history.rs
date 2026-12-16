@@ -121,7 +121,7 @@ fn retrying_the_stock_keeps_an_intersection_with_the_union_of_copies() {
     };
     let row = Repeat { operation: RepeatOperation::Pattern {
         step: PatternStep::Linear([1., 0., 0.]), count: 2,
-    }, position: [0.; 3], rotation: [0.; 3], whole_body: false, seed: None };
+    }, position: [0.; 3], rotation: [0.; 3], whole_body: false, seed: None, name: solid_engine::RepeatName { label: "Pattern 1".into(), kind: solid_engine::RepeatKind::Uncounted } };
     // Intersect the bracket with a 3 x 2 x 2 tool. Intersecting with its
     // two overlapping cubes one at a time would keep only their 1 mm overlap.
     exact(&display::final_mesh(row.solid_for(intersection, Some(42)).unwrap()), 12.);

@@ -79,10 +79,10 @@ impl crate::Solid {
     }
 }
 
-pub(crate) fn copy_misses(index: usize) -> BuildError {
+pub(crate) fn copy_misses(entry: &crate::EntryName) -> BuildError {
     BuildError::new(format!(
-        "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
-        index + 1
+        "{} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
+        entry.subject()
     ))
 }
 

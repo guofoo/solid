@@ -185,6 +185,9 @@ pub struct NodeTag {
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
+    /// The name and kind of each row an entry of `hole_instances` lies in (the Hole's own, for
+    /// its sketch's points, and each repeat's), by which its notices name it (copysay1).
+    pub(crate) instance_kinds: Vec<(u64, crate::RepeatName)>,
     pub(crate) repeat_tool: bool,
     /// What kind of repeat the row is (N-367), from the document's one maker
     /// (`solid_model::Kind::repeat_kind`); a tag the document did not make is
@@ -269,6 +272,7 @@ impl NodeTag {
             prior_hole: None,
             copy_axes: vec![],
             hole_instances: vec![],
+            instance_kinds: vec![],
             repeat_tool: false,
             repeat: crate::RepeatKind::Uncounted,
         }

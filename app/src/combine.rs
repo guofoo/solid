@@ -1003,8 +1003,8 @@ mod tests {
     #[test]
     fn selecting_a_partly_cut_hole_row_names_its_omission_once() {
         for (file, copy) in [
-            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid"), "The copy turned 180°"),
-            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid"), "The mirrored copy"),
+            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid"), "At copy 2, Drill at Point 1"),
+            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid"), "At the mirrored copy, Drill at Point 1"),
         ] {
             let mut state = State::default();
             state.doc = solid_model::Document::from_json(file).unwrap();
@@ -1033,9 +1033,10 @@ mod tests {
         state.accept_body(root, Ok(mesh));
         let (caption, words) = state.copies_cut(root).unwrap();
         assert_eq!(caption, "4 of 8 cut");
-        for point in 1..=4 {
-            let drill = format!("At the mirrored copy, the hole at point {point} of its seed row");
-            assert_eq!(words.matches(&drill).count(), 1, "{words}");
+        // Each drill of the seed row by where it stands in the mirrors under this one (copysay1).
+        for drill in ["Hole 1", "Hole 1 in the copy of Mirror 1", "Hole 1 in the copy of Mirror 2", "Hole 1 in the copy of Mirror 1 in the copy of Mirror 2"] {
+            let drill = format!("At the mirrored copy, {drill} lands");
+            assert_eq!(words.split(". ").filter(|s| s.starts_with(&drill)).count(), 1, "{drill}: {words}");
         }
     }
 
@@ -1049,9 +1050,10 @@ mod tests {
         let result = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT);
         state.accept_measure(mirror, result);
         let (_, words) = state.copies_cut(mirror).unwrap();
-        for position in ["the seed position", "the mirrored copy"] {
-            let hole = format!("At {position}, the hole at point 6 of its seed row (sketch point 2)");
-            assert_eq!(words.matches(&hole).count(), 1, "{words}");
+        // The bore at sketch point 2 of the pattern's third copy, at the mirror's original and in
+        // its copy, by the same words (copysay1).
+        for hole in ["Hole 1 at Point 2 in copy 3 of Linear Pattern 1 ", "At the mirrored copy, Hole 1 at Point 2 in copy 3 of Linear Pattern 1 "] {
+            assert_eq!(words.split(". ").filter(|s| s.starts_with(hole)).count(), 1, "{hole}: {words}");
         }
     }
 
