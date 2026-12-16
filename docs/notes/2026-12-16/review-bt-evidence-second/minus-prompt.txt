@@ -1,0 +1,107 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-finishsay1/round3/head/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 3 warnings (3 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 23.21s
+     Running unittests src/main.rs (target/release/build/solid/a90f96128f82fbaf/out/solid-a90f96128f82fbaf)
+
+running 1 test
+[bar-longest] 53 chars, 1 lines at 1320: Click a flat face or a plane to start a sketch on it.
+[bar-longest] 65 chars, 1 lines at 1320: Rolled back to before Fillet 1. Roll Forward shows the whole part
+[bar-longest] 91 chars, 1 lines at 1320: You clicked the Linear Pattern 1 row. Click a flat face or a plane to start a sketch on it.
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[bar-longest] 185 chars, 2 lines at 1320: Sketch fixed where the face is now. The face has no lasting name because its body is built from triangles. It will not follow the part. Use Replace Reference when the face can be named.
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+cone tool-first=true followed => Line: click the corners. Return closes the outline
+cone tool-first=false followed => Line: click the corners. Return closes the outline
+frustum tool-first=true followed => Line: click the corners. Return closes the outline
+frustum tool-first=false followed => Line: click the corners. Return closes the outline
+cylinder tool-first=true followed => Line: click the corners. Return closes the outline
+cylinder tool-first=false followed => Line: click the corners. Return closes the outline
+sphere tool-first=true followed => Line: click the corners. Return closes the outline
+sphere tool-first=false followed => Line: click the corners. Return closes the outline
+fillet tool-first=true followed => Line: click the corners. Return closes the outline
+test refresh::tests::bar_answers::support::supports_on_both_routes has been running for over 60 seconds
+fillet tool-first=false followed => Line: click the corners. Return closes the outline
+hole tool-first=true followed => Line: click the corners. Return closes the outline
+hole tool-first=false followed => Line: click the corners. Return closes the outline
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+curved triangles tool-first=true followed => Sketch fixed where the face is now. The face has no lasting name because its body is built from triangles. It will not follow the part. Use Replace Reference when the face can be named.
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+[solid-engine] fillet refused by the exact kernel: fillet: the 2 mm fillet cannot close the corner at (0.000, 5.000, 20.000), where 2 of the selected edges meet (Fillet Corner Error: Unable to Make Topology)
+curved triangles tool-first=false followed => Sketch fixed where the face is now. The face has no lasting name because its body is built from triangles. It will not follow the part. Use Replace Reference when the face can be named.
+hidden view tool-first=true followed => Line: click the corners. Return closes the outline
+hidden view tool-first=false followed => Line: click the corners. Return closes the outline
+empty tool-first=true followed => Line: click the corners. Return closes the outline
+empty tool-first=false followed => Line: click the corners. Return closes the outline
+hidden row tool-first=true Shown Part 1. Sketch on Face cancelled
+hidden row tool-first=true followed => Line: click the corners. Return closes the outline
+hidden row tool-first=false Shown Part 1. Sketch on Face cancelled
+hidden row tool-first=false followed => Line: click the corners. Return closes the outline
+rolled tool-first=true Rolled forward to the whole part. Sketch on Face cancelled
+rolled tool-first=true followed => Line: click the corners. Return closes the outline
+rolled tool-first=false Rolled forward to the whole part. Sketch on Face cancelled
+rolled tool-first=false followed => Line: click the corners. Return closes the outline
+edge tool-first=true followed => Line: click the corners. Return closes the outline
+edge tool-first=false followed => Line: click the corners. Return closes the outline
+corner tool-first=true followed => Line: click the corners. Return closes the outline
+corner tool-first=false followed => Line: click the corners. Return closes the outline
+rim tool-first=true followed => Line: click the corners. Return closes the outline
+rim tool-first=false followed => Line: click the corners. Return closes the outline
+sketch tool-first=false followed => Line: click the corners. Return closes the outline
+failed sketch tool-first=false followed => Line: click the corners. Return closes the outline
+heading tool-first=true followed => Line: click the corners. Return closes the outline
+heading tool-first=false followed => Line: click the corners. Return closes the outline
+body tool-first=true followed => Line: click the corners. Return closes the outline
+body tool-first=false followed => Line: click the corners. Return closes the outline
+failed tool-first=true followed => Line: click the corners. Return closes the outline
+failed tool-first=false followed => Line: click the corners. Return closes the outline
+plane lost tool-first=true Click the new flat face. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+plane lost tool-first=true followed => Line: click the corners. Return closes the outline
+plane lost tool-first=false Click the new flat face. Plane 1 failed. Plane 1: the side of Extrude 1 along Curve 999 is gone. Pick a flat face
+plane lost tool-first=false followed => Line: click the corners. Return closes the outline
+[bar-longest] 192 chars, 2 lines at 1320: The selected body could not be built: Cannot build this sketch because two outlines overlap. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown
+unbuilt tool-first=true followed => Line: click the corners. Return closes the outline
+unbuilt tool-first=false followed => Line: click the corners. Return closes the outline
+support 58 cells, 2 faults
+
+thread 'refresh::tests::bar_answers::support::supports_on_both_routes' (265441234) panicked at app/src/refresh/tests/bar_answers/support.rs:477:5:
+unbuilt tool-first=true: got "The selected body could not be built: Cannot build this sketch because two outlines overlap. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown", expected "The selected body could not be built: Cannot build this sketch because two outlines overlap. Click a flat face or a plane to start a sketch on it. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown", picker=true, editor=false, changed=false
+unbuilt tool-first=false: got "The selected body could not be built: Cannot build this sketch because two outlines overlap. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown", expected "The selected body could not be built: Cannot build this sketch because two outlines overlap. Click a flat face or a plane to start a sketch on it. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown", picker=true, editor=false, changed=false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::bar_answers::support::supports_on_both_routes ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::bar_answers::support::supports_on_both_routes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1445 filtered out; finished in 94.38s
+
+error: test failed, to rerun pass `-p solid --bin solid`

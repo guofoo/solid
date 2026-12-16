@@ -1,0 +1,20 @@
+--- a/app/src/commands.rs
++++ b/app/src/commands.rs
+@@ -61,7 +61,7 @@
+         let mut ended = false;
+         let mut refused = false;
+         let mut cancel_dimension = false;
+-        for (key, field, _) in self.s.shown_fields.clone() {
++        for (key, field, shown) in self.s.shown_fields.clone() {
+             let input = self.ui.text_input(cx, &[key]);
+             let exit = if let Some(actions) = actions {
+                 if input.escaped(actions) {
+@@ -84,7 +84,7 @@
+             // batch's own entry, `refuse_field_entry`, asks first; this is for the other callers,
+             // which stop on the answer, N-360).
+             let typed = !matches!(exit, FieldExit::Escape);
+-            if typed && !self.s.panel_text.edited(key) {
++            if typed && input.text() == shown { self.end_panel_input(key);
+                 if exit.focuses_view() { self.ui.widget(cx, ids!(viewport)).set_key_focus(cx); }
+                 continue;
+             }
