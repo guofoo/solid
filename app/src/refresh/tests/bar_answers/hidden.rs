@@ -2,7 +2,7 @@
 //! Part 1 owns the pattern. Part 2, when present, owns the Union.
 use super::*;
 
-fn show_part(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, id: ItemId, shown: bool) {
+pub(super) fn show_part(app: &mut App, cx: &mut Cx, target: &mut UiCheckTarget, id: ItemId, shown: bool) {
     let tree = app.ui.object_list(cx, ids!(object_list));
     target.draw(cx, &app.ui.widget(cx, ids!(object_list)), dvec2(230., 900.));
     let list = tree.portal_list(cx, ids!(list));

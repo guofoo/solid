@@ -15,7 +15,10 @@ pub(crate) enum Obstacle {
     Rolled(String),
     Failed(String),
     Rebuilding,
-    Plane,
+    RebuildingSupport,
+    BuildingPlane(String),
+    LostPlane(String),
+    UnavailablePlane(String),
     Changed,
     Lost,
     Replaced,
@@ -41,11 +44,14 @@ impl Obstacle {
             Row(name) => format!("You clicked the {name} row. {prompt}"),
             Heading(name) => format!("{name} is a heading. {prompt}"),
             Sketch(name) => format!("{name} is a sketch. {prompt}"),
-            Hidden(name) => format!("{name} is hidden. Show {name}, then click a flat face."),
-            Rolled(name) => format!("{name} is rolled back. Roll forward, then click a flat face."),
+            Hidden(name) => format!("{name} is hidden. Show {name}, then press Sketch on Face and click a flat face."),
+            Rolled(name) => format!("{name} is rolled back. Roll forward, then press Sketch on Face and click a flat face."),
             Failed(reason) => format!("The selected body could not be built: {reason}"),
             Rebuilding => "Wait for the selected body to rebuild, then try the command again".into(),
-            Plane => "Wait for the plane, or repair its face with Use Pick".into(),
+            RebuildingSupport => "Wait for the selected body to rebuild, then click a flat face.".into(),
+            BuildingPlane(name) => format!("{name} is being built. Wait for it, then click it again."),
+            LostPlane(name) => format!("{name} lost its reference. Press Escape, select {name} and press Use Pick."),
+            UnavailablePlane(name) => format!("{name} is unavailable. Click another plane or a flat face."),
             Changed => "The body changed. Pick a flat face again.".into(),
             Lost => "The face is no longer selected. Click a flat face.".into(),
             Unavailable(name) => format!("{name} is not displayed separately. Click a face on the displayed part."),
@@ -69,12 +75,24 @@ impl State {
         if self.doc.parent_of(id).is_some() {
             return Obstacle::Unavailable(item.name.clone());
         }
-        self.built_input(id).err().unwrap_or(Obstacle::Changed)
+        self.built_input(id, Obstacle::RebuildingSupport).err().unwrap_or(Obstacle::Changed)
+    }
+
+    pub(crate) fn unavailable_plane(&self, id: ItemId) -> Obstacle {
+        let Some(item) = self.doc.item(id) else { return Obstacle::Changed };
+        let name = item.name.clone();
+        if self.nested_builds.pending.contains(&id) {
+            Obstacle::BuildingPlane(name)
+        } else if self.lost_reference(id) {
+            Obstacle::LostPlane(name)
+        } else {
+            Obstacle::UnavailablePlane(name)
+        }
     }
 
     pub(crate) fn sketch_support(&self) -> Result<(), Obstacle> {
         if let Some(id) = self.selected_plane() {
-            return self.plane_frame(id).map(|_| ()).ok_or(Obstacle::Plane);
+            return self.plane_frame(id).map(|_| ()).ok_or_else(|| self.unavailable_plane(id));
         }
         self.sketch_face().map(|_| ())
     }
@@ -100,7 +118,7 @@ impl State {
             return Err(Obstacle::Rolled(item.name.clone()));
         }
         if item.is_body() {
-            self.built_input(id)?;
+            self.built_input(id, Obstacle::RebuildingSupport)?;
         }
         let Some(hit) = hit else {
             if input.heading_ids().contains(&id) {

@@ -497,7 +497,7 @@ impl App {
 
     pub(super) fn start_plane_sketch(&mut self, cx: &mut Cx, plane: ItemId) {
         let Some(frame) = self.s.plane_frame(plane) else {
-            self.status(cx, &crate::finish::Obstacle::Plane.words());
+            self.status(cx, &self.s.unavailable_plane(plane).words());
             return;
         };
         let Some(id) = self.s.doc.add_sketch_on_plane(plane) else {

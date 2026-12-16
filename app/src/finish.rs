@@ -300,15 +300,15 @@ impl State {
     }
 
     fn require_built_input(&self, body: ItemId) -> Result<(), String> {
-        self.built_input(body).map_err(Obstacle::words)
+        self.built_input(body, Obstacle::Rebuilding).map_err(Obstacle::words)
     }
 
-    fn built_input(&self, body: ItemId) -> Result<(), Obstacle> {
+    fn built_input(&self, body: ItemId, waiting: Obstacle) -> Result<(), Obstacle> {
         if let Some(reason) = self.failure_text(body).filter(|_| !self.history.has_body(body)) {
             return Err(Obstacle::Failed(reason));
         }
         if self.bodies.get(&body).is_some_and(|b| !b.current) {
-            return Err(Obstacle::Rebuilding);
+            return Err(waiting);
         }
         Ok(())
     }
