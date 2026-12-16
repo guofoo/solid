@@ -1,0 +1,30 @@
+crates/model/tests/dimensions.rs:64:    assert_eq!(d.sketch_constraint_name(s, w).unwrap(), "Length 2 = 80 mm");
+crates/model/tests/dimensions.rs:65:    assert_eq!(d.sketch_constraint_name(s, 1).unwrap(), "Horizontal: Line 1");
+crates/model/tests/dimensions.rs:310:    assert_eq!(d.sketch_constraint_name(s, k).unwrap(), "Distance 1 = 72.111026 mm");
+crates/model/tests/dimensions.rs:315:    assert_eq!(d.sketch_constraint_name(s, a).unwrap(), "Angle 1 = 90°");
+crates/model/tests/dimensions.rs:320:        "Distance 1 = 72.111026 mm, Angle 1 = 90°, Length 1 = 40 mm, Length 2 = 70 mm."));
+crates/model/tests/fully_fixed_edits.rs:6:const MAIN_12_MINUS: &str = "Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Parallel: Line 5, Line 1.";
+crates/model/tests/fully_fixed_edits.rs:12:/// sentence is false: Angle 1 = 0°, Angle 5 = 162° and Parallel: Line 5, Line 1 cannot all hold,
+crates/model/tests/fully_fixed_edits.rs:13:/// and with any one of them left out the other two can, so Length 7 = 3 mm plays no part.
+crates/model/tests/fully_fixed_edits.rs:87:    let named: Vec<(u32, String)> = g.constraints.iter().filter_map(|(id, _)| doc.sketch_constraint_name(sketch, *id).map(|n| (*id, n))).collect();
+crates/model/tests/part_references.rs:227:    let label = doc.sketch_constraint_name(sk, dim).unwrap();
+crates/model/tests/plane_projections.rs:278:    assert_eq!(doc.sketch_constraint_name(1, 23).unwrap(), "Radius Point 6 to Line 1 = 15 mm");
+crates/model/tests/plane_projections.rs:279:    assert!(doc.sketch_constraint_name(3, 2).unwrap().starts_with("Distance "));
+crates/model/tests/plane_projections.rs:281:    assert!(doc.sketch_constraint_name(1, 23).unwrap().starts_with("Diameter "));
+crates/model/tests/round_part_dimensions.rs:60:    let label = doc.sketch_constraint_name(sketch, gap).unwrap();
+crates/model/tests/round_part_dimensions.rs:64:    let label = doc.sketch_constraint_name(sketch, gap).unwrap();
+crates/model/tests/round_part_dimensions.rs:107:    let name = doc.sketch_constraint_name(sketch, label).unwrap();
+crates/model/tests/round_part_dimensions.rs:150:    let words = doc.sketch_constraint_name(sketch, gap).unwrap();
+crates/model/tests/sketch_more.rs:99:    assert_eq!(old.sketch_constraint_name(s, legacy).unwrap(), "Radius 1 = 2 mm");
+crates/model/tests/sketch_more.rs:324:    assert_eq!(result, "Trimmed Line 1 between Line 2 and Line 3. Removed Length 1 = 30 mm (the length of Line 1, which was cut).");
+crates/model/tests/sketch_review.rs:155:    assert_eq!(d.sketch_constraint_name(s, dim).as_deref(), Some("Length 1 = 10 mm"));
+crates/model/tests/sketch_review.rs:238:    assert_eq!(d.sketch_constraint_name(s, dim).as_deref(), Some("Radius 2 = 3 mm"));
+crates/model/tests/sketch_review.rs:243:        assert_eq!(doc.sketch_constraint_name(s, dim).as_deref(), Some("Radius 2 = 3 mm"));
+crates/model/tests/sketch_tools.rs:237:    for (constraint, name) in [(Fix(2), "Fix: Point 2"), (Distance(2, 3, 10.), "Distance 1 = 10 mm")] {
+crates/model/tests/sketch_tools.rs:244:        assert_eq!(d.sketch_constraint_name(s, c).as_deref(), Some(name));
+crates/model/tests/sketch_tools.rs:954:    let name = doc.sketch_constraint_name(sketch, driver).unwrap();
+crates/model/tests/trim_meetings/bystanders.rs:354:            let name = d.sketch_constraint_name(s, k).unwrap();
+crates/model/tests/trim_meetings/review_t.rs:320:    assert!(receipt.contains("Diameter 1 = 20 mm (Arc 1 went whole: it met nothing between its ends)"), "{receipt}");
+crates/model/tests/trim_meetings/review_t.rs:421:    assert!(receipt.contains("Length 1 = 10 mm (the length of Line 2, which was cut)"), "{receipt}");
+crates/model/tests/trim_meetings/trim_table.rs:292:        for (k, label) in [(diameter, "Diameter 1 = 20 mm "), (horizontal, "Horizontal: Line 1 "), (length, "Length 1 = 40 mm ")] {
+crates/model/tests/trim_meetings/trim_table.rs:311:        if !receipt.contains("Length 1 = 40 mm (the length of Line 1, which was cut)") && !whole_gone {
