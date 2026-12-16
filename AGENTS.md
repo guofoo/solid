@@ -21,10 +21,10 @@ Set by the owner on 2026-11-30.
   reviewers and by-hand testers together, with a release check counting as one. Seven to
   nine at once on this machine's 18 cores made every job two to three times slower. What
   is waiting waits for a place; nothing running is stopped to make one.
-- **The workers are a mix of Codex agents and Claude subagents** (owner, 2026-12-11,
-  decision N-186, which lifts N-124's stop on Codex and replaces N-184's every worker on
-  Fable 5.2): about half of each within the cap, reached as places come free. No worker
-  runs on Fable 5.2.
+- **Every worker is a Codex agent** (owner, 2026-12-15, decision N-404, which replaces
+  N-186's mix of Codex agents and Claude subagents): engineers, reviewers and by-hand
+  testers alike. No Claude subagent is started or resumed. The main session stays the
+  architect.
 - **Each worker's share of the machine is four threads** (decision N-195, 2026-12-12): every
   cargo command a worker runs, the demo and volume scripts included, has
   `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` in its environment. The cap counts
@@ -35,12 +35,10 @@ Set by the owner on 2026-11-30.
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
   2026-12-01, decision N-037). A Codex agent builds, tests, launches the app's window hidden,
   runs the demo scripts and commits on its own branch.
-- **Claude subagents** run Opus 5.5 at high effort or above (decision N-186), and do the
-  same work in the same way. An agent cannot change its model: one started on another
-  model is not resumed, and a fresh agent takes its branch, briefed from its brief, its
-  commits and a note of where it stopped. A review is given to an agent of the other kind than the one that wrote the code
-  where that is possible, and otherwise to an engineer of the same kind who wrote none of
-  it and starts without its author's context.
+- **A branch a Claude subagent was working on** is taken by a fresh Codex agent, briefed
+  from its brief, its commits and a note of where it stopped (decision N-404). A review
+  is given to a Codex agent who wrote none of the code and starts without its author's
+  context: a session of its own, never the engineer's resumed.
 - **Codex model**: `gpt-6.3-astra` at high effort or above (owner, 2026-12-11, decision
   N-186; it replaces `gpt-6.2-sol` and `gpt-6.2-astra`).
 - **The kernel is reviewed by the architect.** A change under `vendor/csg_brep` or
@@ -62,8 +60,8 @@ Set by the owner on 2026-11-30.
   one side of it, with a description of the other side.
 - **A repair is reviewed before it merges, and no new feature starts until a review comes
   back clean** (owner, 2026-12-03, decision N-101). A branch that repairs a reviewer's or a
-  tester's finding is read and run, on the branch, by an engineer who did not write it
-  (of the other kind where a place allows), before the architect merges it. What that
+  tester's finding is read and run, on the branch, by an engineer who did not write it,
+  before the architect merges it. What that
   reviewer finds goes back to the same engineer on the same branch. A review is clean
   when it confirms no loss of work and no wrong part or number. Until one is, the batch
   is repairs only. When several branches are ready at once,
