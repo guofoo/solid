@@ -1046,7 +1046,7 @@ impl App {
                 if let Field::Outline(outline, index @ (2 | 3)) = target {
                     features::sketch(&self.s.doc, item.id)
                         .and_then(|sketch| sketch.outline_size_dimension(outline, index - 2))
-                        .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::full_number(value)))
+                        .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::field_number(value)))
                 } else {
                     (target, value.clone())
                 }

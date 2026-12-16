@@ -953,7 +953,7 @@ fn snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_t
 
 #[test]
 fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius() {
-    for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5), (60., "2.51234567", 2.51234567)] {
+    for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5), (60., "2.51234567", 2.512346)] {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
         let id = s.inputs().rows()[0];

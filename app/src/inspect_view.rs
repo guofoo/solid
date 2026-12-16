@@ -13,34 +13,13 @@ enum SectionField {
     Offset,
 }
 
-// Keep the full plane equation in both cases. A projected or dragged
-// offset is an editable coordinate. A typed one repeats the input.
-#[derive(Clone, Copy)]
-enum Offset {
-    Geometry(f64),
-    Typed(f64),
-}
-
-impl Offset {
-    fn value(self) -> f64 {
-        match self { Self::Geometry(v) | Self::Typed(v) => v }
-    }
-
-    fn text(self) -> String {
-        match self {
-            Self::Geometry(v) => crate::fields::geometry_field(v),
-            Self::Typed(v) => crate::fields::shown::section_offset(v),
-        }
-    }
-}
-
 pub(super) struct SectionSettings {
     enabled: bool,
     plane: Plane3,
     face_normal: Option<V3>,
     reference_name: Option<String>,
-    offset: Offset,
-    drag_start: Offset,
+    offset: f64,
+    drag_start: f64,
     flipped: bool,
     initialized: bool,
     pub(super) picking_face: bool,
@@ -53,8 +32,8 @@ impl Default for SectionSettings {
             plane: Plane3::Xy,
             face_normal: None,
             reference_name: None,
-            offset: Offset::Geometry(0.),
-            drag_start: Offset::Geometry(0.),
+            offset: 0.,
+            drag_start: 0.,
             flipped: false,
             initialized: false,
             picking_face: false,
@@ -70,7 +49,7 @@ impl State {
     pub(super) fn toggle_section(&mut self) {
         if !self.section.initialized {
             self.section.offset =
-                Offset::Geometry(selection_pivot(self.scene_bodies().iter()).unwrap_or_default()[2]);
+                selection_pivot(self.scene_bodies().iter()).unwrap_or_default()[2];
             self.section.initialized = true;
         }
         self.section.enabled = !self.section.enabled;
@@ -99,17 +78,17 @@ impl State {
             .ok_or("Section needs a flat face")?;
         self.section.face_normal = Some(face.normal);
         self.section.reference_name = None;
-        self.section.offset = Offset::Geometry(dot(face.normal, face.point));
+        self.section.offset = dot(face.normal, face.point);
         self.section.flipped = false;
         Ok(())
     }
 
     fn drag_section(&mut self, by: f64) -> bool {
-        let offset = self.section.offset.value() + if self.section.flipped { -by } else { by };
-        if self.view_section().is_none() || !offset.is_finite() || offset == self.section.offset.value() {
+        let offset = self.section.offset + if self.section.flipped { -by } else { by };
+        if self.view_section().is_none() || !offset.is_finite() || offset == self.section.offset {
             return false;
         }
-        self.section.offset = Offset::Geometry(offset);
+        self.section.offset = offset;
         true
     }
 }
@@ -126,7 +105,7 @@ impl SectionSettings {
                     if self.face_normal.is_some() { "Face".into() } else { patterns::plane_name(self.plane).into() }
                 })
             }
-            SectionField::Offset => self.offset.text(),
+            SectionField::Offset => crate::fields::shown::section_offset(self.offset),
         }
     }
 
@@ -140,10 +119,10 @@ impl SectionSettings {
                 format!("Section Plane {}", self.field_text(field))
             }
             SectionField::Offset => {
-                self.offset = Offset::Typed(read_value(text, Quantity::Length)
-                    .map_err(|error| error.explain(text, || "Section Offset must be a number".into()))?);
+                self.offset = read_value(text, Quantity::Length)
+                    .map_err(|error| error.explain(text, || "Section Offset must be a number".into()))?;
                 // The receipt says the number as the field shows it (review AS, 6).
-                format!("Section Offset {} mm", self.offset.text())
+                format!("Section Offset {} mm", crate::fields::field_number(self.offset))
             }
         })
     }
@@ -155,7 +134,7 @@ impl SectionSettings {
             Plane3::Yz => 0,
         }));
         Section {
-            point: scale(normal, self.offset.value()),
+            point: scale(normal, self.offset),
             normal: if self.flipped {
                 scale(normal, -1.)
             } else {
@@ -295,7 +274,7 @@ impl App {
         let (_, _, normal) = frame.axes();
         self.s.section.face_normal = Some(normal);
         self.s.section.reference_name = Some(self.s.doc.item(id).unwrap().name.clone());
-        self.s.section.offset = Offset::Geometry(dot(normal, frame.position));
+        self.s.section.offset = dot(normal, frame.position);
         self.s.section.flipped = false;
         self.s.end_section_face();
         self.sync_section(cx);
@@ -444,7 +423,7 @@ mod tests {
         assert!(state.view_section().is_none());
         state.toggle_section();
         assert_eq!(state.section.plane, Plane3::Xy);
-        assert_eq!(state.section.offset.value(), 37.5);
+        assert_eq!(state.section.offset, 37.5);
         let cut = state.view_section().unwrap();
         assert_eq!(cut.point, [0., 0., 37.5]);
         assert_eq!(cut.normal, [0., 0., 1.]);
@@ -494,13 +473,13 @@ mod tests {
             cx.widget_action(offset.widget_uid(), TextInputAction::Returned(typed.into(), Default::default()));
         });
         app.handle_actions(&mut cx, &actions);
-        assert_eq!(offset.text(), typed);
-        assert_eq!(app.status_text(), "Section Offset 21.88121718 mm");
+        assert_eq!(offset.text(), "21.881217");
+        assert_eq!(app.status_text(), "Section Offset 21.881217 mm");
         app.s.section.begin_drag();
         app.move_section(&mut cx, 1.);
         assert_eq!(offset.text(), "22.881217");
         app.restore_section_drag(&mut cx);
-        assert_eq!(offset.text(), typed);
+        assert_eq!(offset.text(), "21.881217");
         assert_eq!(app.s.doc.revision(), revision);
         assert!(app.s.inputs().rows().is_empty());
         assert!(app.s.doc.undo());
@@ -554,13 +533,13 @@ mod tests {
                 section.edit(SectionField::Offset, input),
                 Err("Section Offset must be a number".into())
             );
-            assert_eq!(section.offset.value(), -2.34567);
+            assert_eq!(section.offset, -2.34567);
         }
         assert_eq!(
             section.edit(SectionField::Offset, "1e999"),
             Err("'1e999': the result is not finite".into()),
         );
-        assert_eq!(section.offset.value(), -2.34567);
+        assert_eq!(section.offset, -2.34567);
         assert_eq!(section.edit(SectionField::Offset, "2 mm"), Ok("Section Offset 2 mm".into()));
         assert_eq!(section.edit(SectionField::Offset, "1in - 2mm"), Ok("Section Offset 23.4 mm".into()));
     }
@@ -568,7 +547,7 @@ mod tests {
     #[test]
     fn the_section_is_world_aligned_and_flip_leaves_its_point_in_place() {
         let mut section = SectionSettings {
-            offset: Offset::Geometry(-7.),
+            offset: -7.,
             ..Default::default()
         };
         for (plane, point, normal) in [

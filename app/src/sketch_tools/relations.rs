@@ -109,7 +109,7 @@ impl CloseNote {
         let CloseNote::Traded { side, length } = self else { unreachable!() };
         let name = line(side).unwrap_or_else(|| format!("side {}", side + 1));
         // The value as typed, every digit (N-169, 3: "20.00001 mm").
-        format!("The length of {name}, {} mm, follows from the close and was not added", crate::fields::full_number(length))
+        format!("The length of {name}, {} mm, follows from the close and was not added", crate::fields::field_number(length))
     }
 }
 

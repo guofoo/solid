@@ -19,26 +19,13 @@ pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
     format!("{name} at ({x}, {y})")
 }
 
-/// The shortest decimal that reads back as the stored value. A field
-/// and every sentence repeating it must agree, even below the floor.
-pub(crate) fn field_number(v: f64) -> String {
-    if v == 0. { "0".into() } else { v.to_string() }
-}
-
-pub(crate) use field_number as full_number;
-
-/// Coordinates and extents edited through the geometry (N-178, N-352).
-/// Keep the six editable places, including when comparing a requested
-/// position with the solver's answer. Below half a thousandth the ordinary
-/// reading already has that precision and applies the model floor.
-pub(crate) fn geometry_field(v: f64) -> String {
-    if below_half_thousandth(v) { show_number(v) } else { field_number(without_noise(v)) }
-}
+// Constraint names in the model and their Value fields use the same digits.
+pub(crate) use solid_model::field_number;
 
 /// Fields made outside a row kind's own builder. The table of fields
 /// reaches these too (review AJ F2).
 pub(crate) mod shown {
-    use super::{field_number, geometry_field};
+    use super::field_number;
 
     /// A part's or an attached sketch's placement: X, Y, Z, then the three rotations.
     pub(crate) fn placement(position: [f64; 3], rotation: [f64; 3]) -> [String; 6] {
@@ -50,7 +37,7 @@ pub(crate) mod shown {
     /// A Hole on a flat face: its distances from two edges, or its X and Y on the face.
     pub(crate) fn hole_place(uv: Option<[f64; 2]>, edges: bool) -> [(&'static str, String); 2] {
         let labels = if edges { ["Edge 1", "Edge 2"] } else { ["X", "Y"] };
-        [0, 1].map(|i| (labels[i], uv.map(|v| geometry_field(v[i])).unwrap_or_default()))
+        [0, 1].map(|i| (labels[i], uv.map(|v| field_number(v[i])).unwrap_or_default()))
     }
 
     /// A Hole on a round face: From end and Angle.
@@ -65,7 +52,7 @@ pub(crate) mod shown {
 
     /// A sketch point picked: U and V.
     pub(crate) fn point(u: f64, v: f64) -> Vec<(&'static str, String)> {
-        vec![("U", geometry_field(u)), ("V", geometry_field(v))]
+        vec![("U", field_number(u)), ("V", field_number(v))]
     }
 
     /// The section view's Offset.
@@ -245,18 +232,18 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
                 return "Point no longer exists".into();
             };
-            let old = geometry_field(target[axis]);
+            let old = field_number(target[axis]);
             target[axis] = value;
             let name = features::sketch(doc, id).unwrap().point_name(p);
             let result = if doc.sketch_state(id).is_some_and(|s| s.free_points.contains(&p)) {
-                doc.sketch_point_field(id, p, target, |at| geometry_field(at[axis]) == geometry_field(value))
+                doc.sketch_point_field(id, p, target, |at| field_number(at[axis]) == field_number(value))
             } else {
                 Err(format!("{name} is fully constrained"))
             };
             let sketch = features::sketch(doc, id).unwrap();
             let message = match result {
                 Ok(became_path) => {
-                    let [u, v] = dimensions::lookup(&sketch.points, p).unwrap().map(geometry_field);
+                    let [u, v] = dimensions::lookup(&sketch.points, p).unwrap().map(field_number);
                     let mut message = format!("{name} at ({u}, {v})");
                     if became_path {
                         message.push_str(". The outline is no longer a rectangle, so Width and Height are gone from Properties.");

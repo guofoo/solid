@@ -12,10 +12,12 @@ fn numbers_show_without_trailing_zeros() {
         assert_eq!(show_number(-v), if expected == "0" { "0".to_string() } else { format!("-{expected}") });
     }
     assert_eq!(show_number(-0.), "0");
-    for value in [f64::from_bits(1), f64::MIN_POSITIVE, 1e-20, 1e-9, 0.000001, 0.0001, 1.23456789] {
-        for v in [value, -value] {
-            assert_eq!(field_number(v).parse::<f64>().unwrap(), v);
-        }
+    for (value, expected) in [
+        (f64::from_bits(1), "0"), (1e-20, "0"), (0.0000009, "0"), (0.000001, "0.000001"),
+        (0.0001, "0.0001"), (1.23456789, "1.234568"), (1e20, "100000000000000000000"),
+    ] {
+        assert_eq!(field_number(value), expected);
+        assert_eq!(field_number(-value), if expected == "0" { "0".into() } else { format!("-{expected}") });
     }
     assert_eq!(show_number(1.0004), "1");
     assert_eq!(show_number(-3.25), "-3.25");
@@ -25,11 +27,12 @@ fn numbers_show_without_trailing_zeros() {
 fn leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history() {
     let mut doc = Document::new();
     let id = doc.add(ShapeKind::Cylinder);
-    commit_field(&mut doc, id, Field::Size(0), "15", "12.34567").unwrap();
+    commit_field(&mut doc, id, Field::Size(0), "15", "12.34567891").unwrap();
     let stored = doc.item(id).unwrap().shape().unwrap().params()[0].1;
     let revision = doc.revision();
-    assert_eq!(stored, 12.34567);
-    let shown = show_number(stored);
+    assert_eq!(stored, 12.34567891);
+    let shown = field_number(stored);
+    assert_eq!(shown, "12.345679");
     assert!(commit_field(&mut doc, id, Field::Size(0), &shown, &shown).is_none());
     let mut reopened = Document::from_json(&doc.to_json()).unwrap();
     assert!(commit_field(&mut reopened, id, Field::Size(0), &shown, &shown).is_none());
@@ -104,15 +107,15 @@ mod dimensions_from_geometry {
     }
 
     #[test]
-    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit() {
+    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_uses_six_places() {
         assert_eq!(without_noise(19.999999998), 20.);
         assert_eq!(without_noise(12.345678912), 12.345679);
         assert_eq!(without_noise(-3.2500004), -3.25);
         assert_eq!(without_noise(0.0000004), 0.0000004, "a size that would round to 0 keeps its own value");
-        assert_eq!(full_number(19.98765432109), "19.98765432109");
-        assert_eq!(full_number(20.), "20");
-        assert_eq!(full_number(0.0000004), "0.0000004");
-        assert_eq!(full_number(-0.), "0");
+        assert_eq!(field_number(19.98765432109), "19.987654");
+        assert_eq!(field_number(20.), "20");
+        assert_eq!(field_number(0.0000004), "0");
+        assert_eq!(field_number(-0.), "0");
     }
 
     #[test]
@@ -159,12 +162,14 @@ mod dimensions_from_geometry {
     fn a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before() {
         let (mut s, id) = short_rectangle();
         let k = press(&mut s, &[Pick::Curve(1)]);
-        commit_field(&mut s.doc, id, Field::Dimension(k), "20", "19.98765432109").unwrap();
+        let receipt = commit_field(&mut s.doc, id, Field::Dimension(k), "20", "19.98765432109").unwrap();
+        assert!(receipt.contains("19.987654 mm"), "{receipt}");
+        assert_eq!(s.doc.sketch_constraint_name(id, k).as_deref(), Some("Length 1 = 19.987654 mm"));
         assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.98765432109));
         assert!(s.doc.to_json().contains("19.98765432109"));
-        // Its edit field shows every digit stored; its label three decimals.
+        // Value and its label show six places. The document keeps every digit.
         s.editor.as_mut().unwrap().picked = vec![Pick::Label(k)];
-        assert_eq!(s.sketch_panel(id).fields, vec![("Value", "19.98765432109".to_string())]);
+        assert_eq!(s.sketch_panel(id).fields, vec![("Value", "19.987654".to_string())]);
         // The top side is fixed by the bottom: neither 19.988 nor the measure can drive it.
         let revision = s.doc.revision();
         s.editor.as_mut().unwrap().picked = vec![Pick::Curve(3)];
@@ -318,7 +323,7 @@ fn a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open() 
 }
 
 /// smalls1 item 4: every panel field that shows a length or an angle shows the stored number
-/// in the shortest text that reads back as it, without trailing zeros.
+/// to six decimal places, without trailing zeros (N-396).
 /// The list of fields is made from the rows of real documents, every number of each row's kind
 /// set to the value (the match on `Kind` has no catch-all), by the panel's own builders.
 #[test]
@@ -326,9 +331,9 @@ fn every_length_and_angle_field_shows_the_stored_number() {
     use solid_model::{Item, Kind, PatternKind};
     let values = [20., 20.00002, 20.0004, 19.9996, 0.1 + 0.2, 1e-6, 1e-7, 123456.789012];
     let expected = |v: f64| match v {
-        v if v == 0.1 + 0.2 => "0.30000000000000004",
+        v if v == 0.1 + 0.2 => "0.3",
         v if v == 1e-6 => "0.000001",
-        v if v == 1e-7 => "0.0000001",
+        v if v == 1e-7 => "0",
         0. => "0",
         0.3 => "0.3",
         20.00002 => "20.00002",
@@ -426,30 +431,24 @@ fn every_length_and_angle_field_shows_the_stored_number() {
             }
         }
     }
-    // Solved extents and projected coordinates are editable to the model's
-    // six places. Neither the solver tail nor a sub-floor offset is stored input.
-    let geometry = |v| if v == 0.1 + 0.2 { 0.3 } else if v == 1e-7 { 0. } else { v };
     // The picked outlines of a sketch: a rectangle's and a circle's sizes.
     for v in values {
         let item = Item { kind: Kind::Sketch(solid_model::Sketch::new(solid_engine::Plane::Xy)), ..documents[1].items()[0].clone() };
-        check("a picked rectangle".into(), crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Rect { center: [v, v], size: [v, v] })), geometry(v), &mut wrong);
+        check("a picked rectangle".into(), crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Rect { center: [v, v], size: [v, v] })), v, &mut wrong);
         let circle = crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Circle { center: [v, v], radius: v / 2. }));
-        check("a picked circle".into(), circle, geometry(v), &mut wrong);
+        check("a picked circle".into(), circle, v, &mut wrong);
     }
-    // The fields made outside a row kind's builder (review AJ F2): a placement, a Hole's place
+    // The fields made outside a row kind's builder (review AJ F2): a Hole's place
     // on a flat face and on a round face, a picked sketch point, the section's Offset.
     for v in values {
-        let placement = crate::fields::shown::placement([v; 3], [v; 3]);
-        let captions = ["X", "Y", "Z", "Rotation X", "Rotation Y", "Rotation Z"];
-        check("a placement".into(), captions.into_iter().zip(placement).collect(), v, &mut wrong);
         for edges in [false, true] {
-            check(format!("a Hole's place, by edges {edges}"), crate::fields::shown::hole_place(Some([v, v]), edges).to_vec(), geometry(v), &mut wrong);
+            check(format!("a Hole's place, by edges {edges}"), crate::fields::shown::hole_place(Some([v, v]), edges).to_vec(), v, &mut wrong);
         }
         check("a Hole on a round face".into(), crate::fields::shown::radial_hole(v, v).to_vec(), v, &mut wrong);
         let words = crate::fields::shown::radial_angle_words(v, "local −Z");
         let angle = words.strip_prefix("Angle ").and_then(|w| w.split_once('°')).map(|w| w.0.to_owned()).unwrap_or_default();
         check("a round face's Angle sentence".into(), vec![("Angle", angle)], v, &mut wrong);
-        check("a picked sketch point".into(), crate::fields::shown::point(v, v), geometry(v), &mut wrong);
+        check("a picked sketch point".into(), crate::fields::shown::point(v, v), v, &mut wrong);
         check("the section".into(), vec![("Offset", crate::fields::shown::section_offset(v))], v, &mut wrong);
     }
     assert!(wrong.is_empty(), "{} of {cells} fields wrong:\n{}", wrong.len(), wrong.join("\n"));
@@ -501,5 +500,5 @@ fn the_centred_hole_does_not_show_projection_roundoff_as_an_offset() {
     assert_eq!(point_words("Point 2", [-12., -4.262300161e-15]), "Point 2 at (-12, 0)");
     assert_eq!(point_words("Point 2", [-12., 1e-7]), "Point 2 at (-12, 0)");
     assert_eq!(show_number(0.000001), "0.000001");
-    assert_ne!(field_number(-3.673940397e-16), "0");
+    assert_eq!(field_number(-3.673940397e-16), "0");
 }

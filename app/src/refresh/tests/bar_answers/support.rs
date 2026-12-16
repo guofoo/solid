@@ -39,6 +39,7 @@ fn returned(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str) {
     let input = app.ui.text_input(cx, path);
     input.set_key_focus(cx);
     input.set_text(cx, text);
+    assert_eq!(input.text(), text);
     let actions = cx.capture_actions(|cx| {
         cx.widget_action(
             input.widget_uid(),
@@ -83,7 +84,7 @@ fn nonzero_spacing_receipt() {
         (BOX, "Box 1", "the picked edge"),
         (radial.as_str(), "Hole 1", "the cylinder axis"),
     ] {
-        for typed in ["0.000001", "4.12345678"] {
+        for (typed, expected) in [("0.000001", "0.000001"), ("4.12345678", "4.123457")] {
             let (mut cx, mut app) = orders::opened_as_saved(part);
             round(&mut app, &mut cx);
             let id = named(&app, seed);
@@ -107,7 +108,7 @@ fn nonzero_spacing_receipt() {
             let pending = (seed == "Hole 1").then(|| app.s.pending_pattern.as_ref().unwrap().cylinder_spacing_words());
             finish_pending(&mut app, &mut cx);
             let receipt = app.status_text();
-            let want = format!("Linear Pattern 1: 3 of {seed} along {direction}, {typed} mm apart");
+            let want = format!("Linear Pattern 1: 3 of {seed} along {direction}, {expected} mm apart");
             let row = app.s.tree_rows().into_iter().find(|r| !r.heading && r.name.starts_with("Linear Pattern 1"));
             let field = app.ui.text_input(&cx, ids!(param1)).text();
             eprintln!("{want} => {receipt}, row {:?}, spacing {field}", row.as_ref().map(|r| &r.name));
@@ -118,7 +119,7 @@ fn nonzero_spacing_receipt() {
                 _ => ("Linear Pattern 1", want.as_str()),
             };
             if pending.as_deref().is_some_and(|s| s != want) || !receipt.starts_with(final_words.1)
-                || field != typed || caption != Some(final_words.0) {
+                || field != expected || caption != Some(final_words.0) {
                 wrong.push(format!("{want}: got {pending:?}, {receipt}, {caption:?}, spacing {field}"));
             }
         }
@@ -568,4 +569,47 @@ fn during_rebuild(order: Order, failures: &mut Vec<String>) {
         answer != LINE,
         failures,
     );
+}
+
+#[test]
+fn circular_sweep_beside_its_field() {
+    let (mut cx, mut app) = orders::opened_as_saved(BOX);
+    round(&mut app, &mut cx);
+    press(&mut app, &mut cx, ids!(circular_pattern));
+    pick(&mut app, &mut cx, Row("Box 1"));
+    returned(&mut app, &mut cx, ids!(feature_pick_value), "120.12345678");
+    returned(&mut app, &mut cx, ids!(feature_pick_count), "4");
+    press(&mut app, &mut cx, ids!(axis_y));
+    finish_pending(&mut app, &mut cx);
+    let field = app.ui.text_input(&cx, ids!(param4)).text();
+    assert_eq!(field, "120.123457");
+    assert!(app.status_text().starts_with(&format!(
+        "Circular Pattern 1: 4 of Box 1 about Y through the world origin, over {field} degrees"
+    )), "{}", app.status_text());
+}
+
+#[test]
+fn rib_thickness_beside_its_field() {
+    use solid_engine::{Plane, Segment};
+    let mut doc = Document::new();
+    let section = doc.add_sketch(Plane::Xy);
+    let corners = [[60., 0.], [60., 6.], [6., 6.], [6., 60.], [0., 60.], [0., 0.]];
+    doc.sketch_add_path(section, [0.; 2], &corners.map(|to| Segment::Line { to }), &[]).unwrap();
+    let stock = doc.extrude(section, 80.).unwrap();
+    doc.set_extrude(stock, 80., true);
+    let path = doc.add_sketch(Plane::Xy);
+    doc.sketch_add_path(path, [6., 36.], &[Segment::Line { to: [36., 6.] }], &[]).unwrap();
+    let (mut cx, mut app) = orders::opened_as_saved(&doc.to_json());
+    round(&mut app, &mut cx);
+    press(&mut app, &mut cx, ids!(rib));
+    click(&mut app, &mut cx, path, false, false, 1);
+    click(&mut app, &mut cx, stock, false, false, 1);
+    returned(&mut app, &mut cx, ids!(feature_pick_value), "7");
+    finish_pending(&mut app, &mut cx);
+    assert!(app.status_text().starts_with("Rib 1:"), "{}", app.status_text());
+    returned(&mut app, &mut cx, ids!(param0), "7.12345678");
+    finish_pending(&mut app, &mut cx);
+    let field = app.ui.text_input(&cx, ids!(param0)).text();
+    assert_eq!(field, "7.123457");
+    assert_eq!(app.status_text(), format!("Thickness {field} mm"));
 }

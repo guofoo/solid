@@ -990,7 +990,7 @@ fn square_already_is_square_as_the_words_show_it() {
                 _ => d.place([0., 0.], 0.1, place),
             };
             let receipt = d.commit(&mut doc, id, effect);
-            let note = format!(". The length of Line {}, {} mm, follows from the close and was not added", j + 1, crate::fields::full_number(segments[j].length));
+            let note = format!(". The length of Line {}, {} mm, follows from the close and was not added", j + 1, crate::fields::field_number(segments[j].length));
             let want_end = match (case.inside, close) {
                 (true, _) => note.clone(),
                 (false, Close::Return) => case.not_squared.to_owned(),
@@ -1791,7 +1791,7 @@ fn n181_a_length_gives_way_only_on_a_side_that_runs_back_and_a_hair_only_where_i
                 let made: Vec<String> = [(horizontal, "horizontal"), (vertical, "vertical"), (lengths, "length dimension"), (angles, "angle dimension"), (origin as usize, "coincident with the origin")]
                     .into_iter().filter(|(k, _)| *k > 0).map(|(k, name)| format!("{k} {name}")).collect();
                 let sentence = match (gives, close) {
-                    (Some(j), _) => format!(". The length of Line {j}, {} mm, follows from the close and was not added", crate::fields::full_number(sides[j - 1].0)),
+                    (Some(j), _) => format!(". The length of Line {j}, {} mm, follows from the close and was not added", crate::fields::field_number(sides[j - 1].0)),
                     (None, Close::Return) => {
                         let off = (dx.abs() / dy.abs()).atan().to_degrees();
                         format!(". The closing side is {} and was not squared", if off.abs() >= 0.0005 { format!("{} degrees off vertical", n(off)) }

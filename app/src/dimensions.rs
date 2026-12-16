@@ -688,7 +688,7 @@ impl State {
                 let mut fields = lookup(&g.constraints, *k)
                     .filter(|c| !sk.is_reference_dimension(*c))
                     .and_then(value)
-                    .map(|v| vec![("Value", crate::fields::full_number(v))])
+                    .map(|v| vec![("Value", crate::fields::field_number(v))])
                     .unwrap_or_default();
                 if !fields.is_empty() {
                     if let Some(diameter) = self.doc.sketch_axis_measure(id, *k) {

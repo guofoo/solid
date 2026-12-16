@@ -10,6 +10,7 @@ macro_rules! measured_part {
     ($name:literal) => { include_str!(concat!("../../../../../docs/notes/2026-12-15/finishsay1-stage1-evidence/parts/", $name, ".solid.unchecked")) };
 }
 
+mod numbers;
 mod support;
 mod hidden;
 
@@ -23,7 +24,7 @@ const BOX: &str = part!("none");
 const FAILED: &str = part!("F");
 const THREE: &str = part!("FFF");
 
-fn click(app: &mut App, cx: &mut Cx, id: ItemId, heading: bool, shift: bool, taps: u32) {
+pub(super) fn click(app: &mut App, cx: &mut Cx, id: ItemId, heading: bool, shift: bool, taps: u32) {
     let tree = app.ui.object_list(cx, ids!(object_list));
     let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, heading))).unwrap();
     let uid = tree.portal_list(cx, ids!(list)).widget_uid();

@@ -514,7 +514,7 @@ fn a_combination_shows_which_density_its_mass_uses_in_both_orders() {
         assert_eq!(app.s.doc.item(id).unwrap().density,grams/2.);
         apply_field(&mut app.s.doc,id,Field::Density,"3.12345678");
         assert!(app.s.combination_density_notice(id).unwrap().starts_with(
-            &format!("Union 1 takes {base_name}'s density, 3.12345678 g/cm³")));
+            &format!("Union 1 takes {base_name}'s density, 3.123457 g/cm³")));
     }
 }
 
