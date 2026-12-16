@@ -69,9 +69,11 @@ faces are not parallel when you first pick them.
 
 Fields show up to six decimal places. Type the displayed number over
 itself and press Return, Tab or click away to replace the more precise
-value with the number you typed. Leaving a field untouched or pressing
-Escape keeps the old value. A Hole on a cylinder stores From end and
-Angle to six decimal places.
+value with the number you typed. If you undo the typing in the field
+or erase what you added to get back to the original text, the stored
+value stays as it was. Backspace at the start and Delete at the end
+with nothing selected leave it alone too. Escape cancels the edit.
+A Hole on a cylinder stores From end and Angle to six decimal places.
 
 The bar gives the same spacing as the Linear Pattern field, even at
 0.000001 mm. Point coordinates and circle diameters in Properties agree
@@ -79,13 +81,24 @@ with their fields. Measurements use three decimal places, or up to six
 when three would hide a small difference. Values smaller than 0.000001
 in either direction appear as zero.
 
-When a Circular Pattern reads 360 degrees, the bar, tree and Properties
-say whether the copies run around a full circle or the sweep stops short
-with the last copy at its end. Solid also distinguishes full and partial
-turns, small drafts and cone shapes when rounding hides the difference.
+When a Circular Pattern reads 360 degrees, its creation and angle
+messages, tree caption and Properties say whether the copies run
+around a full circle or the sweep stops short with the last copy at
+its end. The bar shortens long names to make room for those words.
+The fields’ answers also distinguish full and partial turns, small
+drafts and cone shapes when rounding hides the difference.
 
 **Still open**
 
+- Directions shorten long names in the middle. Two hidden parts with
+  names alike at both ends can read alike there. Widen the tree to
+  read the full names before showing a part.
+- A Revolve Cut’s creation message can say “Cut 1 cuts 360 degrees
+  about Horizontal axis” without saying whether the turn is full.
+  A refused value can say “it stays 10” without saying which shape
+  that rounded number represents.
+- Bore spacings of 0.0001496 and 0.0001504 mm both read 0.00015 mm.
+  Check the count and notice to see how many holes were cut.
 - At the minimum width of 483 points, with two parts hidden and a
   56-character part name, the last line can cut off the directions for
   reading the remaining notices.
