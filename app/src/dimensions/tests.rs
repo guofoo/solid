@@ -1839,3 +1839,41 @@ fn a_free_point_and_a_line_picked_together_go_in_one_delete_and_come_back_in_one
     assert_eq!(back.curves.len(), before.curves.len());
     assert_eq!(s.doc.sketch_hole_points(id).len(), 1, "one Undo brings both back");
 }
+
+#[test]
+fn picked_point_and_circle_repeat_their_editable_numbers() {
+    // Convert first: the radian cell supplies its value in degrees as a
+    // coordinate/diameter. Neither length control itself accepts radians.
+    let mut wrong = vec![];
+    for (typed, want) in [
+        ("0.3in", "7.62"), ("0.7 in", "17.78"), ("0.1+0.2", "0.3"),
+        ("1in/3", "8.466667"), ("1rad", "57.29578"), ("12.3456789", "12.345679"),
+        ("0.000001", "0.000001"), ("0.0000009", "0"), ("2.123456789", "2.123457"),
+    ] {
+        let number = read_value(typed, if typed == "1rad" { Quantity::Angle } else { Quantity::Length }).unwrap();
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.inputs().rows()[0];
+        let p = s.doc.sketch_add_point(id, [number, -20.], &[]).unwrap();
+        s.select_sketch(Some(P(p)), false);
+        let panel = s.sketch_panel(id);
+        assert_eq!(panel.fields[0].1, want);
+        if panel.picked != format!("Point 1 at ({want}, -20)") {
+            wrong.push(format!("{typed} field {want}: {}", panel.picked));
+        }
+        if let Err(reason) = s.doc.try_sketch_add(id, Outline::Circle { center: [0., 0.], radius: number * 0.5 }) {
+            assert!(number <= 0.000001, "{typed}: {reason}");
+            assert_eq!(reason, "The outline encloses no usable area");
+            eprintln!("{typed} circle refused: {reason}");
+            continue;
+        }
+        s.select_sketch(Some(C(1)), false);
+        let panel = s.sketch_panel(id);
+        assert!(panel.fields.contains(&("Diameter", want.into())), "{:?}", panel.fields);
+        if panel.picked != format!("Circle 1, diameter {want} mm") {
+            wrong.push(format!("{typed} field {want}: {}", panel.picked));
+        }
+    }
+    eprintln!("picked fields: 18 cells, {} faults", wrong.len());
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

@@ -257,7 +257,7 @@ fn check(app: &mut App, cx: &mut Cx, label: &str, before: &str, want: &str, arme
     let mut target = UiCheckTarget::new(cx);
     let bar = draw(app, cx, &mut target, 760);
     let open = want == LINE || want == FIXED;
-    let correct = if open {
+    let correct = if open || label.starts_with("unbuilt ") {
         bar == want
     } else {
         bar == want || bar.starts_with(&format!("{}. ", want.trim_end_matches('.')))
@@ -410,7 +410,7 @@ fn supports_on_both_routes() {
             "unbuilt",
             measured_part!("badbody"),
             Row("Extrude 1"),
-            "The selected body could not be built: Cannot build this sketch because two outlines overlap.",
+            "The selected body could not be built: Cannot build this sketch because two outlines overlap. Click a flat face or a plane to start a sketch on it. Extrude 1 failed. Cannot build this sketch because two outlines overlap. Nothing of Part 2 is shown",
         ),
     ];
     let mut failures = vec![];
@@ -729,4 +729,162 @@ fn rib_thickness_beside_its_field() {
     let field = app.ui.text_input(&cx, ids!(param0)).text();
     assert_eq!(field, "7.123457");
     assert_eq!(app.status_text(), format!("Thickness {field} mm"));
+}
+
+// Every direction with a name goes through the window's own three-line fit.
+// Include an unbroken wide name: clipping at the last word is no substitute
+// for keeping both identifying ends of the name.
+#[test]
+fn every_named_direction_keeps_its_step() {
+    use crate::finish::Obstacle::*;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let mut target = UiCheckTarget::new(&mut cx);
+    let mut faults = vec![];
+    let mut cells = 0;
+    for length in [20, 56, 72, 118] {
+        let name = format!("Left{}#832", "W".repeat(length - 8));
+        for (why, step) in [
+            (Hidden(name.clone()), "then press Sketch on Face and click a flat face."),
+            (Rolled(name.clone()), "Roll forward, then press Sketch on Face and click a flat face."),
+            (LostPlane(name.clone()), "and press Use Pick."),
+            (BuildingPlane(name.clone()), "Click its row again when it is ready."),
+            (UnavailablePlane(name.clone()), "Click another plane or a flat face."),
+            (Unavailable(name.clone()), "Click a face on the displayed part."),
+            (Curved { name: None, origin: format!("of {name}") }, PROMPT),
+            (Curved { name: Some(name.clone()), origin: String::new() }, PROMPT),
+            (Edge(format!("an edge of {name}")), "Click inside a flat face."),
+            (Heading(name.clone()), PROMPT),
+            (Row(name.clone()), PROMPT),
+            (Sketch(name.clone()), PROMPT),
+        ] {
+            let words = why.words();
+            app.status(&mut cx, &words);
+            for width in [483, 600, 760, 1320] {
+                cells += 1;
+                let bar = draw(&mut app, &mut cx, &mut target, width);
+                if bar != words || !bar.ends_with(step) || !bar.contains("#832") || !bar.contains("Left") {
+                    faults.push(format!("{width} x {length}, wanted {step:?}, got {bar:?}"));
+                }
+            }
+        }
+    }
+    eprintln!("named directions: {cells} cells, {} faults", faults.len());
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
+
+// The seed spans X=70..130, Z=-20..20. At 120 degrees the far corner
+// contributes 130*sin(60)+20*cos(60) to Z and 130/2+20*sin(60) to -X.
+// With the last copy on the first, only two boxes contribute volume.
+#[test]
+fn sweep_words_identify_the_built_arrangement() {
+    let mut wrong = vec![];
+    for edit in [false, true] {
+        for (typed, number, arrangement, size) in [
+            ("359.9999996", "360", "stops short", "260 x 10 x 40 mm, volume 48000 mm3"),
+            ("360", "360", "full circle", "212.321 x 10 x 245.167 mm, volume 72000 mm3"),
+            ("360.0000004", "", "", ""),
+            ("359.999999", "359.999999", "", "260 x 10 x 40 mm, volume 48000 mm3"),
+            ("120", "120", "", "212.321 x 10 x 142.583 mm, volume 72000 mm3"),
+        ] {
+            let (mut cx, mut app) = orders::opened_as_saved(BOX);
+            let cx = &mut cx;
+            round(&mut app, cx);
+            click(&mut app, cx, 1, false, false, 1);
+            type_field(&mut app, cx, Field::Position(0), "100", true);
+            finish_pending(&mut app, cx);
+            key(&mut app, cx, KeyCode::Escape);
+            press(&mut app, cx, ids!(circular_pattern));
+            pick(&mut app, cx, Row("Box 1"));
+            returned(&mut app, cx, ids!(feature_pick_value), if edit { "180" } else { typed });
+            returned(&mut app, cx, ids!(feature_pick_count), "3");
+            if !edit && number.is_empty() {
+                let bar = app.status_text();
+                if !bar.contains("at most 360 degrees") || app.s.doc.items().len() != 1 {
+                    wrong.push(format!("create {typed}: {bar}"));
+                }
+                continue;
+            }
+            press(&mut app, cx, ids!(axis_y));
+            finish_pending(&mut app, cx);
+            if edit {
+                returned(&mut app, cx, ids!(param4), typed);
+                finish_pending(&mut app, cx);
+            }
+            let bar = app.status_text();
+            let field = app.ui.text_input(cx, ids!(param4)).text();
+            if number.is_empty() {
+                if field != "180" || !bar.contains("at most 360 degrees") {
+                    wrong.push(format!("edit {typed}: {field} {bar}"));
+                }
+                continue;
+            }
+            let item = app.s.doc.item(2).unwrap();
+            let row = app.s.tree_rows().into_iter().find(|r| r.id == 2 && !r.heading).unwrap().name;
+            let panel = app.ui.label(cx, ids!(size_heading)).text();
+            let built = app.s.measure(item);
+            if field != number || !bar.contains(&format!("{number} degrees")) || size != built
+                || ![bar.as_str(), &row, &panel].iter().all(|s| s.contains(arrangement))
+            {
+                wrong.push(format!("edit={edit} {typed}: {bar} | {row} | {panel} | {field} | {built}"));
+            }
+        }
+    }
+    eprintln!("sweep: 10 cells, {} faults", wrong.len());
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn thresholds_in_other_size_fields() {
+    use solid_engine::{Outline, Plane};
+    let mut doc = Document::new();
+    let mut profile = |center| {
+        let id = doc.add_sketch(Plane::Xy);
+        doc.sketch_add(id, Outline::Rect { center, size: [4., 5.] }).unwrap();
+        id
+    };
+    let a = profile([12., 10.]);
+    let b = profile([20., 30.]);
+    let turn = doc.revolve(a, 90.).unwrap();
+    let boss = doc.extrude(b, 10.).unwrap();
+    let cone = doc.add(ShapeKind::Cone);
+    doc.set_shape(cone, Shape::Cone { radius: 10., top_radius: 2., height: 20. });
+    let (mut cx, mut app) = orders::opened_as_saved(&doc.to_json());
+    let mut faults = vec![];
+    for (id, index, typed, shown, side) in [
+        (turn, 0, "359.9999996", "360", "partial turn"),
+        (turn, 0, "360", "360", "full turn"),
+        (boss, 1, "0.0000009", "0", "positive draft"),
+        (boss, 1, "-0.0000009", "0", "negative draft"),
+        (boss, 1, "0", "0", "no draft"),
+        (cone, 1, "0.0000009", "0", "flat top"),
+        (cone, 1, "0", "0", "pointed"),
+        (cone, 1, "9.9999996", "10", "narrows"),
+        (cone, 1, "10", "10", "cylindrical"),
+        (cone, 1, "10.0000004", "10", "widens"),
+    ] {
+        finish_pending(&mut app, &mut cx);
+        click(&mut app, &mut cx, id, false, false, 1);
+        let key = app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Size(index)).unwrap().0;
+        use crate::refresh::tests::field_numbers::intent::{type_and_leave, Leave};
+        type_and_leave(&mut app, &mut cx, key, &[typed], Leave::Return);
+        finish_pending(&mut app, &mut cx);
+        let item = app.s.doc.item(id).unwrap();
+        let actual = match &item.kind {
+            solid_model::Kind::Revolve { angle, .. } => *angle,
+            solid_model::Kind::Extrude { draft, .. } => *draft,
+            solid_model::Kind::Shape(Shape::Cone { top_radius, .. }) => *top_radius,
+            _ => unreachable!(),
+        };
+        let row = app.s.tree_rows().into_iter().find(|r| r.id == id && !r.heading).unwrap().name;
+        let panel = app.ui.label(&cx, ids!(size_heading)).text();
+        let field = &app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Size(index)).unwrap().2;
+        let bar = app.status_text();
+        if actual != typed.parse::<f64>().unwrap() || field != shown || !bar.contains(shown)
+            || ![bar.as_str(), &panel, &row].iter().all(|s| s.contains(side))
+        {
+            faults.push(format!("{typed} expected {side}: {bar} | {panel} | {row} | {field} | {actual}"));
+        }
+    }
+    eprintln!("thresholds: 10 cells, {} faults", faults.len());
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
 }

@@ -150,3 +150,5 @@ fn every_number_field_says_its_value_as_it_shows_it_accepted_or_refused() {
     assert!(fields >= 128 && kinds.len() >= 16, "only {fields} number fields reached");
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+pub(super) mod intent;
