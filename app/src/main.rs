@@ -134,6 +134,8 @@ pub struct App {
     /// The mouse buttons down, as the window saw their presses and releases: while any is,
     /// the toolbars keep their rows (`App::hold_toolbar_rows`).
     #[rust] buttons_down: MouseButton,
+    #[cfg(test)]
+    #[rust] window_releases: usize,
     /// The whole message and its pieces. Writing it invalidates the last width and hint.
     #[rust] status_said: (String, Option<refresh::StatusPieces>),
     /// Finish's whole readout survives a shorter display and a face query's answer.
@@ -272,6 +274,8 @@ impl AppMain for App {
 
 impl App {
     fn dispatch_on_window(&mut self, cx: &mut Cx, event: &Event) {
+        #[cfg(test)]
+        if matches!(event, Event::MouseUp(_)) { self.window_releases += 1; }
         // A release can belong to the click that just finished the sketch.
         // A new press, including one that writes no status, ends its answer.
         if self.sketch_readout.is_some() || self.pending_sketch_hint.is_some() {

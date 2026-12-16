@@ -524,6 +524,9 @@ pub(super) struct Win {
     clock: f64,
     pub(super) withhold: bool,
     pub(super) framed: bool,
+    // N-423 control window. Makepad still counts every mouse tap.
+    pub(super) ignore_presses: bool,
+    pub(super) ignore_keys: bool,
     /// Inputs after which the window held an edit solved on the sketch worker (N-393).
     pub(super) worker_seen: usize,
 }
@@ -549,7 +552,7 @@ impl Win {
         app.pick(&mut cx, Some(made.sketch), false);
         assert!(app.command(&mut cx, crate::Command::Sketch(SketchCommand::Edit)));
         if made.part { release_all(&mut app, &mut cx); }
-        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, framed: false, worker_seen: 0 };
+        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, framed: false, ignore_presses: false, ignore_keys: false, worker_seen: 0 };
         win.draw();
         win
     }
@@ -580,6 +583,17 @@ impl Win {
     }
 
     pub(super) fn event(&mut self, event: Event) {
+        if self.ignore_presses {
+            match &event {
+                Event::MouseDown(_) | Event::TouchUpdate(_) => self.ignore_keys = true,
+                _ => {}
+            }
+            if matches!(event, Event::MouseDown(_) | Event::MouseUp(_) | Event::TouchUpdate(_))
+                || self.ignore_keys && matches!(event, Event::KeyDown(_) | Event::KeyUp(_) | Event::TextInput(_)) {
+                self.draw();
+                return;
+            }
+        }
         let actions = self.cx.capture_actions(|cx| self.app.handle_event(cx, &event));
         self.settle(actions);
         self.after_input();

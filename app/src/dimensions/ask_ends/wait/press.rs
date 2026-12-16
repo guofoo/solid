@@ -1,5 +1,6 @@
-//! N-417. Press the drawn window. A pair differs only in whether the
-//! worker's answer is delivered before or after the following input.
+//! N-423. Each press is made at the same place and time in a settled
+//! control that takes nothing and in the window waiting for an answer.
+//! Keep the old settled actions too, with their original hand figures.
 use super::*;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -206,7 +207,7 @@ fn press(w: &mut Win, place: Place) {
     );
     if place == Menu {
         mouse(w, at, MouseButton::SECONDARY);
-        if !w.withhold {
+        if !w.withhold && !w.ignore_presses {
             assert!(w.app.open_menu_target(&w.cx).is_some(), "menu did not open")
         }
         w.key(KeyCode::Escape, false);
@@ -215,11 +216,12 @@ fn press(w: &mut Win, place: Place) {
     }
 }
 
-fn run(m: &Made, source: Typed, text: &str, place: Place, next: Next, held: bool) -> Trial {
+fn run(m: &Made, source: Typed, text: &str, place: Place, next: Next, order: Order) -> Trial {
     let mut w = distance(m);
-    send(&mut w, source, text, held, false);
+    send(&mut w, source, text, order == Waiting, false);
+    w.ignore_presses = order == Ignored;
     press(&mut w, place);
-    if !held {
+    if order == Settled {
         release(&mut w)
     }
     match next {
@@ -239,7 +241,7 @@ fn run(m: &Made, source: Typed, text: &str, place: Place, next: Next, held: bool
     }
     release(&mut w);
     assert!(w.app.open_menu_target(&w.cx).is_none());
-    finish(&mut w, next == Write)
+    finish(&mut w, order == Settled && next == Write)
 }
 
 fn another() -> Made {
@@ -322,12 +324,14 @@ fn table(group: usize) {
                         &mut red,
                         || {
                             let doc = if target == Other { &other } else { &m };
-                            let Trial(a, one, x) = run(doc, source, text, target, next, false);
-                            let Trial(b, two, y) = run(doc, source, text, target, next, true);
                             let mut f = vec![];
-                            let want = disk(source, text, target, next);
-                            check(&mut f, "after disk", &a.disk, &want);
-                            check(&mut f, "during disk", &b.disk, &want);
+                            let a = run(doc, source, text, target, next, Settled).0;
+                            check(
+                                &mut f,
+                                "settled disk",
+                                &a.disk,
+                                &disk(source, text, target, next),
+                            );
                             if target == Relation && text == "12" && next == Stop {
                                 check(
                                     &mut f,
@@ -336,9 +340,21 @@ fn table(group: usize) {
                                     &format!("{}. Vertical: Line 1", refused("12", 64)),
                                 );
                             }
-                            check(&mut f, "orders", b, a);
-                            check(&mut f, "carets", y, x);
-                            check(&mut f, "same file", one == two, true);
+                            let mut want = kept(text);
+                            if target == Other {
+                                want = vec![(3, 2.), (5, want[0].1)];
+                            }
+                            let note = if target == Menu || !matches!(next, Stop | Write) {
+                                KEYS
+                            } else {
+                                CLICK
+                            };
+                            f.extend(compare(
+                                run(doc, source, text, target, next, Ignored),
+                                run(doc, source, text, target, next, Waiting),
+                                Some(note),
+                                want,
+                            ));
                             f
                         },
                     );
@@ -361,98 +377,401 @@ fn third() {
     table(2)
 }
 
-// Return separates these two presses. The platform can still count the
-// second one as a double click when both are made at the same point.
-// The times are input data. Only withholding the answer controls delivery.
+fn bn_field(w: &Win, source: Typed) -> DVec2 {
+    let key = if source == Typed::Size {
+        live_id!(sketch_size)
+    } else {
+        w.value_key().unwrap()
+    };
+    w.app
+        .ui
+        .text_input(&w.cx, &[key])
+        .area()
+        .rect(&w.cx)
+        .center()
+}
+
+fn bn_motion(w: &mut Win, kind: &str, p: DVec2, time: f64, pan: bool) {
+    use makepad_widgets::makepad_platform::studio::{RemoteMouseDown, RemoteMouseUp, StudioToApp};
+    let window_id = w
+        .app
+        .ui
+        .window(&w.cx, ids!(main_window))
+        .window_id()
+        .unwrap();
+    let button = MouseButton::PRIMARY;
+    let modifiers = KeyModifiers {
+        shift: pan,
+        ..Default::default()
+    };
+    match kind {
+        "down" => {
+            w.cx.dispatch_studio_msg(
+                StudioToApp::MouseDown(RemoteMouseDown {
+                    x: p.x,
+                    y: p.y,
+                    time,
+                    button_raw_bits: button.bits(),
+                    ..Default::default()
+                }),
+                window_id,
+                DVec2::default(),
+            );
+            w.event(Event::MouseDown(MouseDownEvent {
+                abs: p,
+                button,
+                window_id,
+                modifiers,
+                handled: Default::default(),
+                time,
+            }));
+        }
+        "move" => w.event(Event::MouseMove(MouseMoveEvent {
+            abs: p,
+            window_id,
+            modifiers,
+            handled: Default::default(),
+            time,
+            lock_delta: Default::default(),
+        })),
+        "lost" => w.event(Event::WindowLostFocus(window_id)),
+        "got" => w.event(Event::WindowGotFocus(window_id)),
+        "up" => {
+            w.event(Event::MouseUp(MouseUpEvent {
+                abs: p,
+                button,
+                window_id,
+                modifiers,
+                time,
+            }));
+            w.cx.dispatch_studio_msg(
+                StudioToApp::MouseUp(RemoteMouseUp {
+                    x: p.x,
+                    y: p.y,
+                    time,
+                    button_raw_bits: button.bits(),
+                    ..Default::default()
+                }),
+                window_id,
+                DVec2::default(),
+            );
+        }
+        _ => unreachable!(),
+    }
+}
+fn bn_camera(w: &Win) -> Vec<Option<[f64; 2]>> {
+    let view = w.app.ui.solid_viewport(&w.cx, ids!(viewport));
+    [[0., 0.], [10., 0.], [0., 10.]]
+        .into_iter()
+        .map(|p| view.project_sketch_point(p))
+        .collect()
+}
+// N-423 control. Deliver to Makepad only, i.e. return immediately
+// at the window boundary, with no app events, widgets or queue entries.
+fn platform_only(w: &mut Win, abs: DVec2, time: f64) {
+    use makepad_widgets::makepad_platform::studio::{RemoteMouseDown, RemoteMouseUp, StudioToApp};
+    let window = w
+        .app
+        .ui
+        .window(&w.cx, ids!(main_window))
+        .window_id()
+        .unwrap();
+    let button_raw_bits = MouseButton::PRIMARY.bits();
+    w.cx.dispatch_studio_msg(
+        StudioToApp::MouseDown(RemoteMouseDown {
+            x: abs.x,
+            y: abs.y,
+            time,
+            button_raw_bits,
+            ..Default::default()
+        }),
+        window,
+        DVec2::default(),
+    );
+    w.draw();
+    w.cx.dispatch_studio_msg(
+        StudioToApp::MouseUp(RemoteMouseUp {
+            x: abs.x,
+            y: abs.y,
+            time: time + 0.01,
+            button_raw_bits,
+            ..Default::default()
+        }),
+        window,
+        DVec2::default(),
+    );
+    w.draw();
+}
+
 #[test]
-fn same_place_across_return() {
+fn bn_five_before() {
     let m = fixed(64);
     let mut red = vec![];
-    let mut made = 0;
     for source in [Typed::Size, Typed::Value] {
-        for split in [false, true] {
-            made += 1;
+        for pos in [5., 14.] {
+            catch(format!("{source:?} {pos}"), &mut red, || {
+                let mut trials = vec![];
+                for held in [false, true] {
+                    let mut w = distance(&m);
+                    edit(&mut w, source, "12");
+                    let begin = bn_field(&w, source);
+                    let key = if source == Typed::Size {
+                        live_id!(sketch_size)
+                    } else {
+                        w.value_key().unwrap()
+                    };
+                    let rect = w.app.ui.text_input(&w.cx, &[key]).area().rect(&w.cx);
+                    let dest = dvec2(rect.pos.x + pos, begin.y);
+                    bn_motion(&mut w, "down", begin, 98., false);
+                    assert_eq!(w.value_text().as_deref(), Some("12"));
+                    assert_eq!(w.size_text(), "12");
+                    w.withhold = held;
+                    ask::ENDS.with(|e| e.borrow_mut().clear());
+                    w.key(KeyCode::ReturnKey, false);
+                    bn_motion(&mut w, "move", dest, 100., false);
+                    bn_motion(&mut w, "up", dest, 100.02, false);
+                    let early = carets(&w);
+                    w.type_text("40");
+                    assert_eq!(w.app.dimension_edit.is_some(), held);
+                    let Trial(a, b, c) = finish(&mut w, false);
+                    eprintln!("BN-BEFORE {source:?} {pos} {held} early={early:?} {a:?} {c:?}");
+                    assert_eq!(a.disk, [(4, if pos == 5. { 4012. } else { 402. })]);
+                    trials.push((early, a, b, c))
+                }
+                assert_eq!(trials[0], trials[1]);
+                vec![]
+            });
+        }
+    }
+    report("pre-send drag", 4, red);
+}
+
+#[test]
+fn bn_five_wheel() {
+    use makepad_widgets::makepad_platform::event::{ScrollEvent, ScrollPhase};
+    let m = fixed(64);
+    let mut red = vec![];
+    for dx in [0., 60., 141., 282.] {
+        catch(format!("{dx}"), &mut red, || {
+            let mut trials = vec![];
+            for held in [false, true] {
+                let mut w = distance(&m);
+                w.canvas();
+                w.key(KeyCode::KeyQ, false);
+                assert!(w.app.s.editor.as_ref().unwrap().drawing.tool == SketchTool::Pick);
+                let label = bn_field(&w, Typed::Value);
+                assert!(label.x > 0.);
+                send(&mut w, Typed::Value, "12", held, false);
+                let window_id = w
+                    .app
+                    .ui
+                    .window(&w.cx, ids!(main_window))
+                    .window_id()
+                    .unwrap();
+                let [x, y] = w
+                    .app
+                    .ui
+                    .solid_viewport(&w.cx, ids!(viewport))
+                    .project_sketch_point([-20., -26.])
+                    .unwrap();
+                let p = dvec2(x, y);
+                let q = dvec2(x + dx, y);
+                if held {
+                    bn_motion(&mut w, "down", p, 100., false);
+                    bn_motion(&mut w, "move", q, 100.05, false);
+                } else {
+                    platform_only(&mut w, p, 100.);
+                }
+                w.event(Event::Scroll(ScrollEvent {
+                    window_id,
+                    scroll: dvec2(0., 120.),
+                    abs: q,
+                    modifiers: Default::default(),
+                    handled_x: Default::default(),
+                    handled_y: Default::default(),
+                    is_mouse: true,
+                    time: 100.1,
+                    phase: ScrollPhase::None,
+                }));
+                if held {
+                    bn_motion(&mut w, "move", p + dvec2(34., 35.), 100.15, false);
+                    bn_motion(&mut w, "up", p + dvec2(44., 46.), 100.20, false);
+                }
+                assert_eq!(w.app.dimension_edit.is_some(), held);
+                release(&mut w);
+                let camera = bn_camera(&w);
+                let mut first = (observe(&w), carets(&w));
+                if held {
+                    first.0.bar = first
+                        .0
+                        .bar
+                        .strip_prefix(&format!("{CLICK} "))
+                        .unwrap()
+                        .to_owned();
+                }
+                // The wheel is live. Its own words depend on when the refusal arrives.
+                assert!(
+                    first.0.bar.contains("Zoomed view") || first.0.bar.contains("stays 42.059482")
+                );
+                first.0.bar.clear();
+                let q = bn_field(&w, Typed::Size);
+                mouse_at(&mut w, q, MouseButton::PRIMARY, 104., false);
+                let Trial(a, b, c) = finish(&mut w, false);
+                eprintln!(
+                    "BN-WHEEL {dx} {held} {first:?} {camera:?} {:?} {c:?}",
+                    a.disk
+                );
+                assert_eq!(a.disk, kept("12"));
+                trials.push((first, camera, b, c));
+            }
+            assert_eq!(trials[0], trials[1]);
+            vec![]
+        });
+    }
+    report("wheel", 4, red);
+}
+
+#[test]
+fn retry_at_the_same_place() {
+    let m = fixed(64);
+    let mut red = vec![];
+    for field in [Typed::Size, Typed::Value] {
+        for (time, count) in [(100.1, 1), (102., 1), (100.1, 2)] {
             catch(
-                format!("{source:?} release_after_answer={split}"),
+                format!("{field:?} time={time} prior={count}"),
                 &mut red,
                 || {
-                    pair(corrected(source, "12", source, false, Nothing), |held| {
+                    let run = |held| {
                         let mut w = distance(&m);
-                        let key = if source == Typed::Size {
-                            live_id!(sketch_size)
+                        send(&mut w, field, "12", held, false);
+                        let at = bn_field(&w, field);
+                        for i in 0..count {
+                            let t = 100. + i as f64 * 0.04;
+                            if held {
+                                mouse_at(&mut w, at, MouseButton::PRIMARY, t, false);
+                            } else {
+                                platform_only(&mut w, at, t);
+                            }
+                        }
+                        release(&mut w);
+                        let before = observe(&w);
+                        let pos = carets(&w);
+                        mouse_at(&mut w, at, MouseButton::PRIMARY, time, false);
+                        let retry = carets(&w);
+                        let selected = if field == Typed::Size {
+                            retry.size
                         } else {
-                            w.value_key().unwrap()
+                            retry.value.unwrap()
                         };
-                        let pos = w
-                            .app
-                            .ui
-                            .text_input(&w.cx, &[key])
-                            .area()
-                            .rect(&w.cx)
-                            .center();
-                        mouse_at(&mut w, pos, MouseButton::PRIMARY, 100., false);
-                        w.key(KeyCode::KeyA, true);
-                        w.type_text("12");
-                        assert_eq!(w.size_text(), "12");
-                        assert_eq!(w.value_text().as_deref(), Some("12"));
-                        ask::ENDS.with(|ends| ends.borrow_mut().clear());
-                        w.withhold = held;
-                        w.key(KeyCode::ReturnKey, false);
-                        assert_eq!(w.app.dimension_edit.is_some(), held);
-                        mouse_at(
-                            &mut w,
-                            pos,
-                            MouseButton::PRIMARY,
-                            if held { 100.1 } else { 102. },
-                            split,
-                        );
+                        assert_eq!(selected, if time == 102. { (2, 2) } else { (0, 2) });
+                        assert_eq!(w.bar(), refused("12", 64));
                         w.type_text("40");
-                        finish(&mut w, false)
-                    })
+                        let mut trial = finish(&mut w, false);
+                        trial.0.screen.insert(0, before);
+                        trial.2.splice(0..0, [pos, retry]);
+                        trial
+                    };
+                    compare(
+                        run(false),
+                        run(true),
+                        Some(CLICK),
+                        vec![(4, if time == 102. { 1240. } else { 40. })],
+                    )
                 },
             );
         }
     }
-    report("same place", made, red)
+    report("retry", 6, red)
 }
 
-// A circle press leaves Size. Its blur starts a second solve. The
-// physical mouse has already come up when it moves on to Save.
+// BN 5. The click before Return and every later tap have identical
+// timestamps in both orders. A split delivers the answer before mouse-up.
+fn across_return(split: bool) {
+    let m = fixed(64);
+    let mut red = vec![];
+    let mut made = 0;
+    for field in [Typed::Size, Typed::Value] {
+        for delay in [0.1, 2.] {
+            for count in 1..=if split { 1 } else { 3 } {
+                made += 1;
+                catch(
+                    format!("{field:?} delay={delay} count={count}"),
+                    &mut red,
+                    || {
+                        let run = |held| {
+                            let mut w = distance(&m);
+                            let p = bn_field(&w, field);
+                            mouse_at(&mut w, p, MouseButton::PRIMARY, 100., false);
+                            w.key(KeyCode::KeyA, true);
+                            w.type_text("12");
+                            assert_eq!(
+                                (w.size_text(), w.value_text()),
+                                ("12".into(), Some("12".into()))
+                            );
+                            ask::ENDS.with(|e| e.borrow_mut().clear());
+                            w.withhold = held;
+                            w.key(KeyCode::ReturnKey, false);
+                            assert_eq!(w.app.dimension_edit.is_some(), held);
+                            for i in 0..count {
+                                let t = 100. + delay + 0.09 * i as f64;
+                                if held {
+                                    mouse_at(&mut w, p, MouseButton::PRIMARY, t, split);
+                                } else {
+                                    platform_only(&mut w, p, t);
+                                }
+                            }
+                            let before = if split {
+                                Some((observe(&w), carets(&w)))
+                            } else {
+                                None
+                            };
+                            if held || split {
+                                w.type_text("40");
+                            }
+                            let mut trial = finish(&mut w, false);
+                            if let Some((screen, pos)) = before {
+                                trial.0.screen.insert(0, screen);
+                                trial.2.insert(0, pos);
+                            }
+                            trial
+                        };
+                        compare(
+                            run(false),
+                            run(true),
+                            Some(if split { CLICK } else { KEYS }),
+                            if split { vec![(4, 40.)] } else { kept("12") },
+                        )
+                    },
+                );
+            }
+        }
+    }
+    report("across Return", made, red)
+}
+#[test]
+fn same_place_across_return() {
+    across_return(true)
+}
+#[test]
+fn bn_five_quick() {
+    across_return(false)
+}
+
 #[test]
 fn move_to_save_after_the_circles_release() {
     let m = fixed(64);
     let mut red = vec![];
-    let mut made = 0;
     for &source in Typed::ALL {
         for tab in [false, true] {
-            made += 1;
             catch(format!("{source:?} tab={tab}"), &mut red, || {
-                let run = |held| {
+                let run = |order| {
                     let mut w = distance(&m);
-                    send(&mut w, source, "12", held, tab);
+                    send(&mut w, source, "12", order == Waiting, tab);
+                    w.ignore_presses = order == Ignored;
                     press(&mut w, Field(Typed::Size, 2));
                     w.key(KeyCode::KeyA, true);
                     w.type_text("40");
                     press(&mut w, Curve);
-                    if held {
-                        let deadline =
-                            std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-                        while !w
-                            .app
-                            .dimension_edit
-                            .as_ref()
-                            .and_then(|e| e.submitted.as_ref())
-                            .is_some_and(|(_, _, s)| s == "40")
-                        {
-                            assert!(
-                                std::time::Instant::now() < deadline,
-                                "waiting for the circle press to send 40"
-                            );
-                            assert!(w.app.input_is_held(), "the click ended without sending 40");
-                            w.event(Event::Signal);
-                            std::thread::yield_now();
-                        }
-                    }
                     let abs = w
                         .app
                         .ui
@@ -460,35 +779,395 @@ fn move_to_save_after_the_circles_release() {
                         .area()
                         .rect(&w.cx)
                         .center();
+                    bn_motion(&mut w, "move", abs, 101., false);
+                    mouse_at(&mut w, abs, MouseButton::PRIMARY, 102., false);
+                    finish(&mut w, order == Settled)
+                };
+                assert_eq!(run(Settled).0.disk, [(4, 40.), (5, 2.)]);
+                compare(run(Ignored), run(Waiting), Some(KEYS), kept("12"))
+            });
+        }
+    }
+    report("circle then Save", 6, red)
+}
+
+#[test]
+fn correction_before_the_first_press() {
+    let m = fixed(64);
+    let mut red = vec![];
+    for &source in Typed::ALL {
+        for during in [true, false] {
+            catch(
+                format!("{source:?} click_during={during}"),
+                &mut red,
+                || {
+                    let run = |held| {
+                        let mut w = distance(&m);
+                        send(&mut w, source, "12", held, false);
+                        w.type_text("40");
+                        if during {
+                            w.ignore_presses = !held;
+                            press(&mut w, Curve);
+                            w.ignore_presses = false;
+                        }
+                        release(&mut w);
+                        let first = observe(&w);
+                        let pos = carets(&w);
+                        assert_eq!(first.size, "40");
+                        point(&mut w, ROUND);
+                        let mut trial = finish(&mut w, false);
+                        trial.0.screen.insert(0, first);
+                        trial.2.insert(0, pos);
+                        trial
+                    };
+                    compare(
+                        run(false),
+                        run(true),
+                        during.then_some(CLICK),
+                        vec![(4, 40.), (5, 2.)],
+                    )
+                },
+            );
+        }
+    }
+    report("correction before press", 6, red)
+}
+
+#[test]
+fn refused_release_does_not_reach_the_window() {
+    let mut w = distance(&fixed(64));
+    send(&mut w, Typed::Size, "12", true, false);
+    let button = w
+        .app
+        .ui
+        .widget(&w.cx, ids!(view_fit))
+        .area()
+        .rect(&w.cx)
+        .center();
+    let before = w.app.window_releases;
+    bn_motion(&mut w, "down", button, 100., false);
+    release(&mut w);
+    let answer = (observe(&w), carets(&w));
+    bn_motion(&mut w, "move", button, 100.1, false);
+    bn_motion(&mut w, "up", button, 100.2, false);
+    assert_eq!(w.app.window_releases, before, "refused mouse-up dispatched");
+    assert_eq!((observe(&w), carets(&w)), answer);
+    mouse_at(&mut w, button, MouseButton::PRIMARY, 102., false);
+    assert_eq!(w.app.window_releases, before + 1);
+    assert!(w.bar().contains("Fit to view"), "{}", w.bar());
+    assert_eq!(finish(&mut w, false).0.disk, kept("12"));
+}
+
+#[test]
+fn bn_five_cpu() {
+    let m = fixed(200);
+    let mut red = vec![];
+    for value in ["12", "44"] {
+        for keys in [false, true] {
+            catch(format!("{value} keys={keys}"), &mut red, || {
+                let mut w = distance(&m);
+                send(&mut w, Typed::Size, value, true, false);
+                assert_eq!(w.bar(), "Solving sketch");
+                press(&mut w, Field(Typed::Size, 2));
+                let mut f = vec![];
+                check(&mut f, "wait", w.bar(), WAIT);
+                if keys {
+                    w.type_text("40");
+                }
+                assert!(w.app.dimension_edit.is_some());
+                check(&mut f, "still waiting", w.bar(), WAIT);
+                release(&mut w);
+                let answer = if value == "12" {
+                    refused("12", 200)
+                } else {
+                    "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius".into()
+                };
+                let note = if keys { KEYS } else { CLICK };
+                check(&mut f, "answer", w.bar(), format!("{note} {answer}"));
+                w.draw();
+                check(&mut f, "draw", w.bar(), format!("{note} {answer}"));
+                w.key(KeyCode::ArrowRight, false);
+                check(&mut f, "next key", w.bar(), answer);
+                check(&mut f, "disk", finish(&mut w, false).0.disk, kept(value));
+                f
+            });
+        }
+    }
+    report("note", 4, red)
+}
+
+// The fifth row moves either because the list scrolls or because a
+// pattern above the row gets its checking notice when the edit lands.
+#[test]
+fn bn_five_tree() {
+    use makepad_widgets::makepad_platform::event::{ScrollEvent, ScrollPhase};
+    use solid_engine::Plane;
+    use solid_model::{Axis, PatternKind};
+    let mut red = vec![];
+    for scroll in [true, false] {
+        catch(format!("scroll={scroll}"), &mut red, || {
+            let mut doc = Document::new();
+            let sketch = doc.add_sketch(Plane::Xy);
+            doc.sketch_add(
+                sketch,
+                Outline::Circle {
+                    center: [0., 0.],
+                    radius: 7.,
+                },
+            )
+            .unwrap();
+            doc.sketch_constrain_dimension(sketch, Constraint::Diameter(1, 14.), None)
+                .unwrap();
+            for i in 0..63 {
+                let x = 20. + i as f64;
+                doc.sketch_add_curve(
+                    sketch,
+                    solid_model::LooseCurve::Line {
+                        a: solid_model::SketchPoint::At([x, 1.]),
+                        b: solid_model::SketchPoint::At([x, 2.]),
+                    },
+                )
+                .unwrap();
+            }
+            if !scroll {
+                let seed = doc.extrude(sketch, 5.).unwrap();
+                doc.pattern(
+                    seed,
+                    PatternKind::Linear {
+                        axis: Axis::Y,
+                        spacing: 50.,
+                        count: 2,
+                    },
+                )
+                .unwrap();
+            }
+            let ids: Vec<_> = (2..=35).map(|_| doc.add_sketch(Plane::Xy)).collect();
+            let target = ids[3];
+            let m = Made {
+                json: doc.to_json(),
+                sketch,
+                ids: Default::default(),
+                part: !scroll,
+            };
+            let run = |held| {
+                let mut w = window(&m);
+                w.press_label(1, false);
+                w.press_label(1, true);
+                assert_eq!(w.value_text().as_deref(), Some("14"));
+                if !scroll {
+                    w.app.s.gate_hold_all();
+                }
+                let location = |w: &Win| {
+                    let tree = w.app.ui.object_list(&w.cx, ids!(object_list));
+                    let i = (0..20)
+                        .find(|&i| tree.target(i) == Some((target, false)))
+                        .unwrap();
+                    let button = tree
+                        .portal_list(&w.cx, ids!(list))
+                        .get_item(i)
+                        .unwrap()
+                        .1
+                        .button(&w.cx, ids!(name));
+                    assert_eq!(button.text(), "Sketch 5");
+                    button.area().rect(&w.cx).center()
+                };
+                let at = location(&w);
+                send(&mut w, Typed::Value, "32", held, false);
+                if held {
+                    assert_eq!(location(&w), at);
+                    mouse(&mut w, at, MouseButton::PRIMARY);
+                } else {
+                    platform_only(&mut w, at, 100.);
+                }
+                if scroll {
                     let window_id = w
                         .app
                         .ui
                         .window(&w.cx, ids!(main_window))
                         .window_id()
                         .unwrap();
-                    w.event(Event::MouseMove(MouseMoveEvent {
-                        abs,
+                    w.event(Event::Scroll(ScrollEvent {
                         window_id,
-                        time: 101.,
+                        scroll: dvec2(0., 151.),
+                        abs: at,
                         modifiers: Default::default(),
-                        handled: Default::default(),
-                        lock_delta: Default::default(),
+                        handled_x: Default::default(),
+                        handled_y: Default::default(),
+                        is_mouse: true,
+                        time: 100.1,
+                        phase: ScrollPhase::None,
                     }));
-                    mouse_at(&mut w, abs, MouseButton::PRIMARY, 102., false);
-                    finish(&mut w, true)
-                };
-                let Trial(a, one, x) = run(false);
-                let Trial(b, two, y) = run(true);
-                let mut f = vec![];
-                let want = vec![(4, 40.), (5, 2.)];
-                check(&mut f, "after disk", &a.disk, &want);
-                check(&mut f, "during disk", &b.disk, &want);
-                check(&mut f, "orders", b, a);
-                check(&mut f, "carets", y, x);
-                check(&mut f, "same file", one == two, true);
-                f
-            });
-        }
+                }
+                if held {
+                    press(&mut w, Name);
+                    w.key(KeyCode::KeyA, true);
+                    w.event(Event::TextInput(TextInputEvent {
+                        input: "Wanted5".into(),
+                        ..Default::default()
+                    }));
+                }
+                release(&mut w);
+                if !scroll {
+                    assert!(
+                        location(&w).y > at.y,
+                        "checking notice did not move Sketch 5"
+                    );
+                    for answer in crate::answer_gate::ANSWERS {
+                        w.app.s.gate_release(answer);
+                    }
+                    crate::refresh::tests::round(&mut w.app, &mut w.cx);
+                    w.draw();
+                } else {
+                    let list = w
+                        .app
+                        .ui
+                        .object_list(&w.cx, ids!(object_list))
+                        .portal_list(&w.cx, ids!(list));
+                    assert!(list.first_id() > 0, "wheel did not scroll");
+                }
+                let trial = finish(&mut w, false);
+                let file = Document::from_json(std::str::from_utf8(&trial.1).unwrap()).unwrap();
+                for (i, id) in ids.iter().enumerate() {
+                    assert_eq!(file.item(*id).unwrap().name, format!("Sketch {}", i + 2));
+                }
+                trial
+            };
+            compare(run(false), run(true), Some(KEYS), vec![(1, 32.)])
+        });
     }
-    report("circle then Save", made, red)
+    report("tree movement", 2, red)
+}
+
+#[test]
+fn bn_five_no_frame() {
+    let mut w = distance(&fixed(64));
+    send(&mut w, Typed::Size, "12", true, false);
+    press(&mut w, Field(Typed::Size, 2));
+    w.framed = false;
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while w.app.dimension_edit.is_some() {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "awaiting worker reply"
+        );
+        w.event(Event::Signal);
+        std::thread::yield_now();
+    }
+    w.type_text("40");
+    assert_eq!(w.size_text(), "40", "a refused press should need no frame");
+    w.framed = true;
+    assert_eq!(finish(&mut w, false).0.disk, [(4, 40.)]);
+}
+
+#[test]
+fn bn_five_motion() {
+    let m = fixed(64);
+    let mut red = vec![];
+    let cases = [
+        "orbit",
+        "pan",
+        "off",
+        "release",
+        "loss",
+        "loss_up",
+        "up_loss",
+        "touch",
+        "twice",
+        "before",
+        "loss_between",
+    ];
+    for kind in cases {
+        catch(kind.into(), &mut red, || {
+            let run = |held| {
+                let mut w = distance(&m);
+                let ui = &w.app.ui;
+                let fit = ui.widget(&w.cx, ids!(view_fit)).area().rect(&w.cx).center();
+                let blank =
+                    ui.widget(&w.cx, ids!(viewport)).area().rect(&w.cx).center() + dvec2(180., 70.);
+                let size = bn_field(&w, Typed::Size);
+                let pan = kind == "pan";
+                let p = match kind {
+                    "orbit" | "pan" => blank,
+                    "before" | "twice" | "touch" => size,
+                    _ => fit,
+                };
+                if kind == "before" {
+                    edit(&mut w, Typed::Size, "12");
+                    bn_motion(&mut w, "down", p, 99., false);
+                    assert_eq!(w.size_text(), "12");
+                    ask::ENDS.with(|e| e.borrow_mut().clear());
+                    w.withhold = held;
+                    w.key(KeyCode::ReturnKey, false);
+                } else {
+                    send(&mut w, Typed::Size, "12", held, false);
+                }
+                assert_eq!(w.app.dimension_edit.is_some(), held);
+                let camera = bn_camera(&w);
+                if kind == "touch" {
+                    if held {
+                        w.touch(p, false);
+                        w.type_text("40");
+                    }
+                } else if kind == "twice" {
+                    if held {
+                        mouse_at(&mut w, p, MouseButton::PRIMARY, 100., false);
+                        w.type_text("40");
+                        mouse_at(&mut w, fit, MouseButton::PRIMARY, 101., false);
+                    } else {
+                        platform_only(&mut w, p, 100.);
+                        platform_only(&mut w, fit, 101.);
+                    }
+                } else {
+                    if kind != "before" {
+                        if held {
+                            bn_motion(&mut w, "down", p, 100., pan);
+                        } else {
+                            platform_only(&mut w, p, 100.);
+                        }
+                    }
+                    if kind == "release" || kind == "loss_between" {
+                        release(&mut w);
+                    }
+                    if matches!(kind, "loss" | "loss_up" | "loss_between") {
+                        bn_motion(&mut w, "lost", p, 100.01, pan);
+                        bn_motion(&mut w, "got", p, 100.02, pan);
+                    }
+                    if held || kind == "before" {
+                        let end = if matches!(kind, "orbit" | "pan" | "off" | "before") {
+                            bn_motion(&mut w, "move", p + dvec2(14., 10.), 100.03, pan);
+                            bn_motion(&mut w, "move", p + dvec2(40., 24.), 100.04, pan);
+                            p + dvec2(50., 33.)
+                        } else {
+                            p
+                        };
+                        if kind != "loss" {
+                            bn_motion(&mut w, "up", end, 100.05, pan);
+                        }
+                    }
+                    if kind == "up_loss" {
+                        bn_motion(&mut w, "lost", p, 100.07, pan);
+                        bn_motion(&mut w, "got", p, 100.08, pan);
+                    }
+                }
+                assert_eq!(camera, bn_camera(&w));
+                release(&mut w);
+                assert_eq!(camera, bn_camera(&w));
+                let first = observe(&w);
+                let pos = carets(&w);
+                let p = bn_field(&w, Typed::Size);
+                mouse_at(&mut w, p, MouseButton::PRIMARY, 104., false);
+                let mut trial = finish(&mut w, false);
+                trial.0.screen.insert(0, first);
+                trial.2.insert(0, pos);
+                trial
+            };
+            let note = match kind {
+                "before" => None,
+                "twice" | "touch" => Some(KEYS),
+                _ => Some(CLICK),
+            };
+            compare(run(false), run(true), note, kept("12"))
+        });
+    }
+    report("motion", cases.len(), red)
 }

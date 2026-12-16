@@ -1,7 +1,7 @@
-//! N-408. Each row is two independent windows. Only delivery of the
-//! solver signal changes. Presses go through the drawn widgets, including
+//! N-408, N-422 and N-423. Keep the original settled controls. Compare
+//! the wait with a settled window that ignores presses and later keys. Presses go through the drawn widgets, including
 //! the Size and Value fields. No pick, focus change or action is injected.
-//! KeyDown (including Escape) waits for a dimension answer. No key
+//! Before a refused press, KeyDown waits for a dimension answer. No key
 //! cancels this solve. The Kept rows check that Escape still keeps 10.
 use super::*;
 
@@ -190,18 +190,59 @@ fn carets(w: &Win) -> Carets {
 }
 struct Trial(Seen, Vec<u8>, Vec<Carets>);
 
-fn pair(want: Seen, run: impl Fn(bool) -> Trial) -> Vec<String> {
-    let Trial(after, file, a) = run(false);
-    let Trial(during, queued, b) = run(true);
+const WAIT: &str = "Solving sketch. Click not taken. Please click again.";
+const CLICK: &str = "Your click while the sketch was solving was not taken.";
+const KEYS: &str =
+    "Your click while the sketch was solving was not taken, nor was what you typed after it.";
+
+#[derive(Clone, Copy, PartialEq)]
+enum Order {
+    Settled,
+    Ignored,
+    Waiting,
+}
+use Order::*;
+
+fn compare(
+    mut control: Trial,
+    waited: Trial,
+    note: Option<&str>,
+    disk: Vec<(u32, f64)>,
+) -> Vec<String> {
     let mut f = vec![];
-    check(&mut f, "after", &after, &want);
-    check(&mut f, "during", &during, &want);
-    check(&mut f, "orders", during, after);
-    check(&mut f, "carets", b, a);
-    check(&mut f, "same file", file == queued, true);
+    if let Some(note) = note {
+        let first = &mut control.0.screen[0].bar;
+        *first = format!("{note} {first}");
+    }
+    check(&mut f, "control disk", &control.0.disk, &disk);
+    check(&mut f, "wait disk", &waited.0.disk, &disk);
+    check(&mut f, "screen", waited.0, control.0);
+    check(&mut f, "carets", waited.2, control.2);
+    check(&mut f, "same file", waited.1 == control.1, true);
     f
 }
+
+fn pair(
+    want: Seen,
+    note: Option<&str>,
+    disk: Vec<(u32, f64)>,
+    run: impl Fn(Order) -> Trial,
+) -> Vec<String> {
+    let mut f = vec![];
+    let settled = run(Settled);
+    check(&mut f, "settled", &settled.0, &want);
+    let control = if note.is_none() && disk == want.disk {
+        settled
+    } else {
+        run(Ignored)
+    };
+    f.extend(compare(control, run(Waiting), note, disk));
+    f
+}
+
 fn release(w: &mut Win) {
+    w.ignore_presses = false;
+    w.ignore_keys = false;
     w.withhold = false;
     w.after_input();
     w.draw();
@@ -283,7 +324,7 @@ fn send(w: &mut Win, source: Typed, text: &str, held: bool, tab: bool) {
 }
 fn correction(
     m: &Made,
-    held: bool,
+    order: Order,
     source: Typed,
     text: &str,
     where_to: Typed,
@@ -291,7 +332,8 @@ fn correction(
     then: Then,
 ) -> Trial {
     let mut w = distance(m);
-    send(&mut w, source, text, held, false);
+    send(&mut w, source, text, order == Waiting, false);
+    w.ignore_presses = order == Ignored;
     match where_to {
         Typed::Value => {
             let key = w.value_key().unwrap();
@@ -305,9 +347,13 @@ fn correction(
     }
     w.type_text(if where_to == Typed::Canvas { "8" } else { "40" });
     follow(&mut w, then);
-    finish(&mut w, matches!(then, Save | Shortcut))
+    finish(
+        &mut w,
+        matches!(then, Save | Shortcut)
+            && (order == Settled || where_to == Typed::Canvas && then == Shortcut),
+    )
 }
-fn gesture(m: &Made, held: bool, field: Typed, typed: bool, end: Result<End, Target>) -> Trial {
+fn gesture(m: &Made, order: Order, field: Typed, typed: bool, end: Result<End, Target>) -> Trial {
     let undo = !typed && end == Ok(End::Undone);
     let mut w = if undo { distance(m) } else { window(m) };
     if !undo {
@@ -330,16 +376,17 @@ fn gesture(m: &Made, held: bool, field: Typed, typed: bool, end: Result<End, Tar
         } else {
             "10.0"
         },
-        held,
+        order == Waiting,
         false,
     );
+    w.ignore_presses = order == Ignored;
     if typed {
         edit(&mut w, field, "14");
     } else {
         let label = if undo { 4 } else { 1 };
         w.press_label(label, false);
         w.press_label(label, true);
-        if !held {
+        if order != Waiting {
             w.draw();
         }
         if field == Typed::Size {
@@ -386,7 +433,7 @@ fn gesture(m: &Made, held: bool, field: Typed, typed: bool, end: Result<End, Tar
         Err(Target::Button) => hit(&mut w, ids!(view_fit)),
         Err(Target::TreeRow) => row(&mut w),
     }
-    finish(&mut w, end == Ok(End::TakenBySave))
+    finish(&mut w, order == Settled && end == Ok(End::TakenBySave))
 }
 const MISS:&str="Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.";
 const LENGTH: &str = "Sketch 1 has 193 degrees of freedom left. Circle 2 can still change radius";
@@ -566,8 +613,21 @@ fn corrections() {
                             format!("{source:?} {text} {dest:?} all={all} {then:?}"),
                             &mut red,
                             || {
-                                pair(corrected(source, text, dest, all, then), |held| {
-                                    correction(&m, held, source, text, dest, all, then)
+                                let want = corrected(source, text, dest, all, then);
+                                let note = if dest != Typed::Canvas {
+                                    Some(KEYS)
+                                } else if matches!(then, Empty | Circle | Save) {
+                                    Some(CLICK)
+                                } else {
+                                    None
+                                };
+                                let disk = if note.is_some() {
+                                    kept(text)
+                                } else {
+                                    want.disk.clone()
+                                };
+                                pair(want, note, disk, |order| {
+                                    correction(&m, order, source, text, dest, all, then)
                                 })
                             },
                         );
@@ -736,9 +796,33 @@ fn gestures() {
                     &m
                 };
                 catch(format!("{field:?} {end:?} typed={typed}"), &mut red, || {
-                    pair(gesture_result(field, typed, end), |held| {
-                        gesture(doc, held, field, typed, end)
-                    })
+                    let note = match end {
+                        Ok(End::TakenByCommand) => None, // Close and Cancel still work.
+                        Ok(End::Answered | End::Kept | End::TakenBySave | End::Deleted) => {
+                            Some(KEYS)
+                        }
+                        _ if typed => Some(KEYS),
+                        _ => Some(CLICK),
+                    };
+                    let disk = if !typed && end == Ok(End::Undone) {
+                        kept("12")
+                    } else {
+                        vec![(1, 10.), (2, 20.)]
+                    };
+                    let mut f = vec![];
+                    check(
+                        &mut f,
+                        "settled",
+                        gesture(doc, Settled, field, typed, end).0,
+                        gesture_result(field, typed, end),
+                    );
+                    f.extend(compare(
+                        gesture(doc, Ignored, field, typed, end),
+                        gesture(doc, Waiting, field, typed, end),
+                        note,
+                        disk,
+                    ));
+                    f
                 });
             }
         }
@@ -757,10 +841,11 @@ enum Sequence {
     FieldCircle,
 }
 
-fn sequence(m: &Made, held: bool, tab: bool, seq: Sequence) -> Trial {
+fn sequence(m: &Made, order: Order, tab: bool, seq: Sequence) -> Trial {
     use Sequence::*;
     let mut w = distance(m);
-    send(&mut w, Typed::Size, "12", held, tab);
+    send(&mut w, Typed::Size, "12", order == Waiting, tab);
+    w.ignore_presses = order == Ignored;
     if matches!(seq, FieldSpace | FieldCircle) {
         edit(&mut w, Typed::Size, "40");
     }
@@ -853,7 +938,18 @@ fn review_bn_three() {
             for seq in [Blank, EightAfter, EightHeld, FieldSpace, FieldCircle] {
                 made += 1;
                 catch(format!("{n} tab={tab} {seq:?}"), &mut red, || {
-                    pair(sequence_result(n, seq), |held| sequence(&m, held, tab, seq))
+                    let note = if matches!(seq, Blank | EightAfter) {
+                        CLICK
+                    } else {
+                        KEYS
+                    };
+                    let mut disk = kept("12");
+                    if !matches!(seq, FieldCircle) {
+                        disk.push((5, 2.));
+                    }
+                    pair(sequence_result(n, seq), Some(note), disk, |order| {
+                        sequence(&m, order, tab, seq)
+                    })
                 });
             }
         }
@@ -889,83 +985,74 @@ fn an_ended_ask_owns_only_its_receipt() {
     assert_eq!(saved(&w), [(4, 44.)]);
 }
 
+fn kept(text: &str) -> Vec<(u32, f64)> {
+    vec![(4, if text == "12" { 42.059482 } else { 44. })]
+}
+
 #[test]
 fn bn_framed_insertion() {
-    let mut unequal = Vec::new();
+    let m = fixed(200);
+    let mut red = vec![];
     for sender in [Typed::Size, Typed::Value] {
-        let m = fixed(200);
         for all in [true, false] {
-            let mut files = Vec::new();
-            for held in [false, true] {
-                let mut w = distance(&m);
-                send(&mut w, sender, "12", held, false);
-                w.draw();
-                let key = if sender == Typed::Size {
-                    live_id!(sketch_size)
-                } else {
-                    w.value_key().unwrap()
+            catch(format!("{sender:?} all={all}"), &mut red, || {
+                let run = |order| {
+                    let mut w = distance(&m);
+                    send(&mut w, sender, "12", order == Waiting, false);
+                    w.draw();
+                    w.ignore_presses = order == Ignored;
+                    let key = if sender == Typed::Size {
+                        live_id!(sketch_size)
+                    } else {
+                        w.value_key().unwrap()
+                    };
+                    hit(&mut w, &[key]);
+                    if all {
+                        w.key(KeyCode::KeyA, true);
+                    }
+                    w.type_text("40");
+                    assert_eq!(w.app.dimension_edit.is_some(), order == Waiting);
+                    finish(&mut w, false)
                 };
-                hit(&mut w, &[key]);
-                assert_eq!(w.app.dimension_edit.is_some(), held);
-                if all {
-                    w.key(KeyCode::KeyA, true)
-                }
-                w.type_text("40");
-                assert_eq!(w.app.dimension_edit.is_some(), held);
-                let Trial(seen, bytes, positions) = finish(&mut w, false);
-                eprintln!("BN insert {sender:?} all={all} held={held} {seen:?}");
-                files.push((bytes, seen, positions));
-            }
-            if files[0] != files[1] || files[0].1.disk != [(4, if all { 40. } else { 1240. })] {
-                unequal.push((sender, all));
-            }
-            eprintln!(
-                "BN insert {sender:?} all={all} equal={}",
-                files[0] == files[1]
-            );
+                assert_eq!(run(Settled).0.disk, [(4, if all { 40. } else { 1240. })]);
+                compare(run(Ignored), run(Waiting), Some(KEYS), kept("12"))
+            });
         }
     }
-    assert!(
-        unequal.is_empty(),
-        "reading or disk mismatch for {unequal:?}"
-    );
+    report("framed insertion", 4, red)
 }
 
 #[test]
 fn bn_framed_row() {
     let m = fixed(200);
-    let mut unequal = Vec::new();
+    let mut red = vec![];
     for sender in [Typed::Size, Typed::Value] {
         for redraw in [false, true] {
-            let mut files = Vec::new();
-            for held in [false, true] {
-                let mut w = distance(&m);
-                send(&mut w, sender, "12", held, false);
-                row(&mut w);
-                if redraw {
-                    w.draw();
-                }
-                assert_eq!(w.app.dimension_edit.is_some(), held);
-                release(&mut w);
-                let middle = (observe(&w), carets(&w));
-                w.type_text("40");
-                let Trial(seen, bytes, positions) = finish(&mut w, false);
-                eprintln!("BN sketch button {sender:?} draw={redraw} held={held} {middle:?} {seen:?}");
-                files.push((bytes, seen, positions, middle));
-            }
-            if files[0] != files[1] || files[0].1.disk != [(4, 42.059482)] {
-                unequal.push((sender, redraw));
-            }
-            eprintln!(
-                "BN sketch button {sender:?} draw={redraw} equal={}",
-                files[0] == files[1]
-            );
+            catch(format!("{sender:?} draw={redraw}"), &mut red, || {
+                let run = |order| {
+                    let mut w = distance(&m);
+                    send(&mut w, sender, "12", order == Waiting, false);
+                    w.ignore_presses = order == Ignored;
+                    row(&mut w);
+                    if redraw {
+                        w.draw();
+                    }
+                    assert_eq!(w.app.dimension_edit.is_some(), order == Waiting);
+                    release(&mut w);
+                    let middle = observe(&w);
+                    let pos = carets(&w);
+                    w.type_text("40");
+                    let mut trial = finish(&mut w, false);
+                    trial.0.screen.insert(0, middle);
+                    trial.2.insert(0, pos);
+                    trial
+                };
+                assert_eq!(run(Settled).0.disk, kept("12"));
+                compare(run(Ignored), run(Waiting), Some(CLICK), vec![(4, 40.)])
+            });
         }
     }
-    assert!(
-        unequal.is_empty(),
-        "reading or disk mismatch for {unequal:?}"
-    );
+    report("framed row", 4, red)
 }
 
 mod press;

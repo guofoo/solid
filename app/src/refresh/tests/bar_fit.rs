@@ -379,3 +379,29 @@ fn the_status_keeps_grouped_numbers_whole() {
         assert_eq!(cap_status(&number, |s| s.chars().count() <= 3), "…");
     }
 }
+
+#[test]
+fn ask_wait_note_widths() {
+    let (mut cx, app) = crate::tests::widget_tree_without_a_window();
+    let kept = "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius";
+    let reached = "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius";
+    let mut red = vec![];
+    for (window, width) in readout::measured([1320, 760, 483]) {
+        for words in ["Solving sketch. Click not taken. Please click again.".to_owned(),
+            kept.to_owned(), reached.to_owned(),
+            format!("Your click while the sketch was solving was not taken. {kept}"),
+            format!("Your click while the sketch was solving was not taken, nor was what you typed after it. {kept}"),
+            format!("Your click while the sketch was solving was not taken. {reached}"),
+            format!("Your click while the sketch was solving was not taken, nor was what you typed after it. {reached}")] {
+            let lines = app.bar_lines(&mut cx, &words, width);
+            let shown = app.bar_shows(&mut cx, &words, None, width);
+            eprintln!("FIT {window} {width} {lines} lines: {words:?} -> {shown:?}");
+            judge(&app, &mut cx, &words, None, &shown, width).unwrap();
+            let must_show = words.split_once(". Conflicts with").map_or(words.as_str(), |(verdict, _)| verdict);
+            if !shown.starts_with(must_show) || (window != 483 && shown != words) {
+                red.push((window,lines,shown));
+            }
+        }
+    }
+    assert!(red.is_empty(), "bar did not fit {red:?}");
+}
