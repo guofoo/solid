@@ -326,9 +326,26 @@ A sketch saved as fixed stays fixed.
 - An exact Loft can join two circles, two rectangles with parallel sides, or identical
   outlines directly in line. A new pair starts at the lower coordinate along the main
   axis perpendicular to the sketches. A saved Loft keeps its section order.
-- Three or more sections, a circle to a rectangle, rectangles turned relative to each
-  other, and slots or D shapes of different sizes or shifted out of line still give
-  approximate bodies. Properties says why.
+- Three or more sections, a circle to a rectangle, rectangles whose sides are not
+  parallel (a quarter turn is exact; 45 degrees is not), and slots or D shapes of
+  different sizes or shifted out of line still give approximate bodies. Properties
+  says why.
+
+**Still open** (Loft between sketches)
+
+- When two sketches are picked for a new Loft before the app has checked what each of
+  them stands on (right after a file opens, or right after a change upstream), the
+  order of the two sections can come out the other way round than for the same picks
+  a moment later. The body and its volume are the same; which cap is the first
+  section's, and so the names of the sides, follow the order (`loftorder1`, N-398).
+- A finish on a body that is still approximate (a Loft from a circle to a rectangle,
+  or of three sections) can show a volume with more digits than it holds: a Shell on
+  an approximate Loft read "about 5738.99 mm³" where the exact build of the same shape
+  gives 5012.094. And a Chamfer on an approximate body is cut with the same setback
+  on both faces, where on an exact body the setback follows the angle between them,
+  so one saved Chamfer is two slightly different shapes by whether its body is exact
+  (10891.782 against 10888.945 mm³ on a tapered block). As before this change
+  (`aboutdigits1`, N-400).
 
 **A Loft's sides have names** (`loftnames1`, decisions N-315, N-319, N-349)
 
