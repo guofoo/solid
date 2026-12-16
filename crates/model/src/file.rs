@@ -776,6 +776,9 @@ fn read_document(root: &Value) -> Result<(Document, bool), String> {
         }
     }
     names::restore_cap_outlines(&mut items, &indices, &mut open_notes);
+    for (entry, item) in entries.iter().zip(&mut items) {
+        names::read_removed_repeats(entry, item, &indices, &mut open_notes);
+    }
     let mut doc = Document::with_items(items, next_id);
     doc.part_numbers=part_numbers;
     doc.remember_part_numbers();

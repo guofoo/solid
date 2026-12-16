@@ -1,11 +1,13 @@
 //! File version 13. Persist document IDs and generating roles, never kernel indices.
 use super::{quoted, Kind, Value};
 use solid_engine::{PickName, RepeatKind, RepeatName, SurfaceName};
+use std::collections::{HashMap, HashSet};
 
 pub(super) const SINCE: u64 = 13;
 
 // File spellings are independent of enum discriminants. Read and write
-// use the same closed list, including the unnumbered fallback.
+// use the same closed list, including the unnumbered fallback. Adding a
+// repeat kind still requires a new document version (N-418).
 fn repeat_key(kind: RepeatKind) -> &'static str {
     match kind {
         RepeatKind::Uncounted => "uncounted",
@@ -144,6 +146,59 @@ fn read_surface(v: &Value) -> Option<SurfaceName> {
     Some(face)
 }
 
+/// N-421. Read the optional words only once the picks, including their
+/// ends, and the live rows are known. No error here can discard a pick.
+pub(super) fn read_removed_repeats(
+    entry: &Value,
+    item: &mut super::Item,
+    live: &HashMap<u64, usize>,
+    notes: &mut Vec<String>,
+) {
+    if item.pick_names.is_empty() { return; }
+    let Some(raw) = entry.get("pick_names").and_then(Value::as_arr) else { return };
+    let mut omitted = false;
+    for (value, pick) in raw.iter().zip(&mut item.pick_names) {
+        let Some(pick) = pick else { continue };
+        let Some(records) = value.get("removed_repeats") else { continue };
+        let Some(entries) = records.as_arr() else {
+            omitted = true;
+            continue;
+        };
+        let slots: HashSet<_> = crate::document::repeat_slots(pick).collect();
+        let mut seen = HashSet::new();
+        for entry in entries {
+            let Some([id, label, key]) = entry.as_arr() else {
+                omitted = true;
+                continue;
+            };
+            let Some(id) = id.as_u64() else {
+                omitted = true;
+                continue;
+            };
+            // Neither entry can speak for a repeated id, in either order.
+            if !seen.insert(id) {
+                pick.removed_repeats.remove(&id);
+                omitted = true;
+                continue;
+            }
+            let kind = RepeatKind::ALL.into_iter().find(|&k| Some(repeat_key(k)) == key.as_str());
+            let (Some(label), Some(kind)) = (label.as_str(), kind) else {
+                omitted = true;
+                continue;
+            };
+            if live.contains_key(&id) || !slots.contains(&id)
+                || pick.removed_owners.get(&id).map(String::as_str) != Some(label) {
+                omitted = true;
+                continue;
+            }
+            pick.removed_repeats.insert(id, RepeatName { label: label.to_owned(), kind });
+        }
+    }
+    if omitted {
+        notes.push(format!("{} has a removed repeat record that could not be used. Save will leave it out", item.name));
+    }
+}
+
 pub(super) fn read(
     item: &Value,
     kind: &Kind,
@@ -210,19 +265,6 @@ pub(super) fn read(
                 for pair in removed.as_arr().ok_or_else(bad)? {
                     let [id,label] = pair.as_arr().ok_or_else(bad)? else { return Err(bad()) };
                     name.removed_owners.insert(id.as_u64().ok_or_else(bad)?,label.as_str().ok_or_else(bad)?.to_owned());
-                }
-            }
-            if let Some(repeats) = v.get("removed_repeats") {
-                for entry in repeats.as_arr().ok_or_else(bad)? {
-                    let [id, label, key] = entry.as_arr().ok_or_else(bad)? else { return Err(bad()) };
-                    let id = id.as_u64().ok_or_else(bad)?;
-                    let label = label.as_str().ok_or_else(bad)?.to_owned();
-                    let key = key.as_str().ok_or_else(bad)?;
-                    let kind = RepeatKind::ALL.into_iter().find(|&k| repeat_key(k) == key).ok_or_else(bad)?;
-                    if name.removed_owners.get(&id) != Some(&label)
-                        || name.removed_repeats.insert(id, RepeatName { label, kind }).is_some() {
-                        return Err(bad());
-                    }
                 }
             }
             if let Some(ends) = v.get("ends") {
@@ -320,8 +362,7 @@ pub(super) fn read(
 
 /// Earlier version-13 extrusions named a cap without identifying its island.
 /// The single-outline case has one possible owner; ambiguous old picks retain their point.
-pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::collections::HashMap<u64, usize>, notes: &mut Vec<String>) {
-    use std::collections::HashMap;
+pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &HashMap<u64, usize>, notes: &mut Vec<String>) {
     let owners: HashMap<_, _> = items.iter().filter_map(|item| {
         let Kind::Extrude { sketch, .. } = item.kind else { return None };
         let Kind::Sketch(sketch) = &items[*indices.get(&sketch)?].kind else { return None };

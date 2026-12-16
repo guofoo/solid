@@ -521,13 +521,15 @@ impl Document {
 }
 
 /// What a saved pick holds that words made now cannot give ([`Document::saved_pick`]): its
-/// visible text, without a stored mark, and whether an owner of it is removed.
+/// visible text and whether an owner of it is removed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SavedPick {
-    /// The text saved with the pick, trimmed, any "(owner removed)" at its end taken off.
+    /// The returned sentence in full, or the cleaned legacy description.
     pub text: String,
     /// An owner of the pick is not in the document.
     pub owner_removed: bool,
+    /// The sentence already marks the missing row at its name.
+    pub(crate) inline: bool,
     /// The pick is of an edge (or a corner), not of one face.
     pub(crate) edge: bool,
 }
@@ -535,7 +537,7 @@ pub struct SavedPick {
 impl SavedPick {
     pub(crate) const MARK: &'static str = "(owner removed)";
 
-    fn mark(&self) -> &'static str { if self.owner_removed { " (owner removed)" } else { "" } }
+    fn mark(&self) -> &'static str { if self.owner_removed && !self.inline { " (owner removed)" } else { "" } }
 
     fn none(&self) -> &'static str { if self.edge { "the edge saved with no description" } else { "the face saved with no description" } }
 

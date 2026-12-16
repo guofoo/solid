@@ -38,6 +38,13 @@ use solid_engine::{placement_matrix, BoolMode, FacePick, Plane3, Solid};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+/// Repeats named by a pick, including a border or either end of an edge.
+/// SurfaceName::slots walks the parents and leaves out originals.
+pub(crate) fn repeat_slots(pick: &solid_engine::PickName) -> impl Iterator<Item = ItemId> + '_ {
+    pick.faces.iter().chain(pick.ends.iter().flatten())
+        .flat_map(|face| face.slots()).map(|(id, _)| id)
+}
+
 /// Names an item for as long as its document lives. Never reused within a document.
 pub type ItemId = u64;
 
@@ -702,21 +709,48 @@ impl Document {
         self.pick_words(pick, Some(normal[1]))
     }
 
-    /// A pick's words: made now from the document, or else said from what was saved with it
-    /// ([`Document::saved_pick`]): its visible text, or that it was saved with none, and the
-    /// mark "(owner removed)" once where an owner is gone (N-223, N-238, N-254).
+    /// Speak from the rows whenever possible. A missing repeat kind can
+    /// leave only the sentence stored with the pick.
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
-        let face = |face: &solid_engine::SurfaceName, saved_curve: Option<&str>| self.face_words(pick, face, saved_curve, face_up, None, None);
-        pick.words(face).unwrap_or_else(|| self.saved_pick(pick).words())
+        self.words_from_rows(pick, face_up, None).unwrap_or_else(|| self.saved_pick(pick).words())
     }
 
-    /// What a saved pick holds that words made now cannot give, as two facts (review AL's
-    /// fifth read, N-254): the visible text stored with it, trimmed, with every stored mark
-    /// "(owner removed)" taken out wherever it stands (a pick described while its owner was
-    /// gone carries it); and whether an owner of the pick is removed, from the document, not
-    /// from the text. A text with no letter or number names nothing and is no description. Every caller says a saved pick from these two, never from
-    /// the stored text itself.
+    fn words_from_rows(
+        &self,
+        pick: &solid_engine::PickName,
+        face_up: Option<f64>,
+        leaving: Option<&HashSet<ItemId>>,
+    ) -> Option<String> {
+        // A single face can be qualified by a piece beside another face.
+        // The maker normally omits unknown borders. Here even that clause
+        // must survive a trip through an older reader.
+        if pick.faces.len() == 1 && !pick.ends.is_empty() && self.has_returned_sentence(pick) { return None; }
+        pick.words(|face, curve| self.face_words(pick, face, curve, face_up, None, leaving))
+    }
+
+    /// An older Save drops the kinds but keeps the owners. Recognise our
+    /// sentence by a missing slot's whole recorded name and its inline
+    /// mark (N-421). The name itself can contain either kind of mark.
+    fn has_returned_sentence(&self, pick: &solid_engine::PickName) -> bool {
+        if pick.removed_owners.is_empty() { return false; }
+        repeat_slots(pick).any(|id| {
+            if self.item(id).is_some() || pick.removed_repeats.contains_key(&id) { return false; }
+            let Some(label) = pick.removed_owners.get(&id) else { return false };
+            if label.is_empty() { return false; }
+            let marked = format!("{label} (removed)");
+            pick.description.match_indices(&marked).any(|(at, _)| {
+                at == 0 || pick.description[..at].ends_with(char::is_whitespace)
+            })
+        })
+    }
+
+    /// Preserve a returned sentence whole. Only legacy text needs the
+    /// N-254 cleaning and a separate mark from the state of the document.
     pub fn saved_pick(&self, pick: &solid_engine::PickName) -> SavedPick {
+        let edge = pick.faces.len() != 1;
+        if self.has_returned_sentence(pick) {
+            return SavedPick { text: pick.description.clone(), owner_removed: true, inline: true, edge };
+        }
         // The mark is taken out wherever it stands, every time it stands (N-267: a zero-width
         // space after it left it at no end), and nothing else (N-275, review AL's eighth read,
         // finding 3: a sign, a unit or a symbol beside it is kept): what is either side of it is
@@ -728,7 +762,7 @@ impl Document {
         // A stored text names something only if it has a letter or a number (N-259): a
         // zero-width space, punctuation or a no-break space alone is said as no description.
         if !text.chars().any(char::is_alphanumeric) { text.clear(); }
-        SavedPick { text, owner_removed: self.pick_owner_removed(pick), edge: pick.faces.len() != 1 }
+        SavedPick { text, owner_removed: self.pick_owner_removed(pick), inline: false, edge }
     }
 
     /// An owner is the face's row or a repeat it is a copy of.
@@ -741,7 +775,7 @@ impl Document {
     /// (an owner gone and recorded nowhere): then only the text stored with the pick is known,
     /// and it is of no known form (N-223).
     pub(crate) fn pick_words_now(&self, pick: &solid_engine::PickName) -> Option<String> {
-        pick.words(|face, saved_curve| self.face_words(pick, face, saved_curve, None, None, None))
+        self.words_from_rows(pick, None, None)
     }
 
     /// One face's words for a pick's description. A face along a sketch curve its sketch no
@@ -842,7 +876,7 @@ impl Document {
             for slot in 0..self.items[at].pick_names.len() {
                 let Some(pick) = &self.items[at].pick_names[slot] else { continue };
                 let mut faces: Vec<_> = pick.faces.iter().chain(pick.ends.iter().flatten()).collect();
-                let slots: HashSet<_> = faces.iter().flat_map(|face| face.slots()).map(|(id, _)| id).collect();
+                let slots: HashSet<_> = repeat_slots(pick).collect();
                 let mut changed = None;
                 while let Some(face) = faces.pop() {
                     faces.extend(&face.parents);
@@ -851,11 +885,16 @@ impl Document {
                     let Some(row) = self.repeat_name(id) else { continue };
                     let name = changed.get_or_insert_with(|| pick.clone());
                     name.removed_owners.insert(id, row.label.clone());
-                    if slots.contains(&id) { name.removed_repeats.insert(id, row); }
+                    if slots.contains(&id) {
+                        name.removed_repeats.insert(id, row);
+                    } else {
+                        // A fresh owner entry supersedes even a stale pair.
+                        name.removed_repeats.remove(&id);
+                    }
                 }
                 let Some(mut name) = changed else { continue };
                 if !slots.is_empty() {
-                    let words = name.words(|f, curve| self.face_words(&name, f, curve, None, None, Some(removed)));
+                    let words = self.words_from_rows(&name, None, Some(removed));
                     if let Some(words) = words { name.description = words; }
                 }
                 self.items[at].pick_names[slot] = Some(name);
