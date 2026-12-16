@@ -657,13 +657,14 @@ impl State {
             .filter_map(|&p| match p {
                 Pick::Point(p) if unchecked => Some(format!("{} at {}", sk.point_name(p), edit_gate::UPDATING)),
                 Pick::Point(p) => {
-                    Some(crate::fields::point_words(&sk.point_name(p), point(&g, p)))
+                    let [u, v] = point(&g, p).map(crate::fields::field_number);
+                    Some(format!("{} at ({u}, {v})", sk.point_name(p)))
                 }
                 Pick::Curve(k) if unchecked => Some(format!("{}, {}", self.doc.sketch_curve_name(id, k)?, edit_gate::UPDATING)),
                 Pick::Curve(k) => {
                     let c = lookup(&g.curves, k)?;
                     let measure = if let Some(r) = radius(&g, c) {
-                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm",show_number(2.*r)) }
+                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm", crate::fields::field_number(2.*r)) }
                         else { format!("radius {} mm", show_number(r)) }
                     } else {
                         let [a, b] = g.dimension_ends(k)?;
