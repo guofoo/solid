@@ -1961,3 +1961,13 @@ fn a_row_whose_edge_ends_elsewhere_says_so_on_its_row_and_in_its_notice() {
         }
     }
 }
+
+impl Pending {
+    /// The cylinder's creation words, before the Hole's copy report replaces them.
+    pub(crate) fn cylinder_spacing_words(&self) -> String {
+        let Stage::Feature(creation @ Creation::AlongCylinder { .. }, _) = &self.stage else {
+            panic!("expected a row of holes along the cylinder");
+        };
+        creation.status("Linear Pattern 1", "Hole 1")
+    }
+}

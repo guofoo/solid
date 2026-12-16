@@ -60,8 +60,10 @@ the part to show before you select the row. It also tells you when to leave
 a tool or read a notice already in Properties.
 
 Loft asks for the first section until you have picked one. Plane says two
-faces are not parallel when you first pick them. Small nonzero values stay
-visible, including a Linear Pattern spaced 0.000001 mm apart.
+faces are not parallel when you first pick them. Solid repeats the full number you
+entered, including a Linear Pattern spaced 0.000001 mm apart. Measurements
+keep up to six decimals when three would hide a small difference. Readings
+smaller than 0.000001 in either direction appear as zero.
 
 **Still open**
 

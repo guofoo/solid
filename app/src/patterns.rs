@@ -204,17 +204,17 @@ impl Creation {
             Self::OnFace(_) => format!("{name}: {source} across the picked face, keeping the original"),
             Self::AboutPick { count, .. } => format!("{name}: {count} of {source} about the picked axis"),
             Self::AlongCylinder { spacing, count, .. } => format!(
-                "{name}: {count} of {source} along the cylinder axis, {} mm apart", show_number(spacing)
+                "{name}: {count} of {source} along the cylinder axis, {} mm apart", crate::fields::field_number(spacing)
             ),
             Self::LinearEdge { spacing, count, .. } => format!(
-                "{name}: {count} of {source} along the picked edge, {} mm apart", show_number(spacing)
+                "{name}: {count} of {source} along the picked edge, {} mm apart", crate::fields::field_number(spacing)
             ),
             Self::Linear { axis, spacing, count } => {
-                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
+                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", crate::fields::field_number(spacing),)
             }
             Self::Circular { axis, on_axis, angle, count } => {
                 let mut message = format!(
-                    "{name}: {count} of {source} about {axis:?} through the world origin, over {angle} degrees",
+                    "{name}: {count} of {source} about {axis:?} through the world origin, over {} degrees", crate::fields::field_number(angle),
                 );
                 if on_axis {
                     message.push_str(&format!(

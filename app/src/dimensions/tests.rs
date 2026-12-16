@@ -953,7 +953,7 @@ fn snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_t
 
 #[test]
 fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius() {
-    for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5)] {
+    for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5), (60., "2.51234567", 2.51234567)] {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
         let id = s.inputs().rows()[0];
@@ -962,8 +962,8 @@ fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radi
         s.select_sketch(Some(P(1)), false);
         let before = s.doc.sketch_geometry(id);
         let msg = s.sketch_fillet(size);
-        assert_eq!(msg, format!("Corner rounded at {} mm. Change Value to resize it", show_number(want)));
-        assert_eq!(s.sketch_panel(id).fields, [("Value", show_number(want))]);
+        assert_eq!(msg, format!("Corner rounded at {want} mm. Change Value to resize it"));
+        assert_eq!(s.sketch_panel(id).fields, [("Value", want.to_string())]);
         assert!(s.doc.undo());
         assert_eq!(s.doc.sketch_geometry(id), before);
     }

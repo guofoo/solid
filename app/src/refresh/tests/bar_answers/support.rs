@@ -57,19 +57,73 @@ fn first_loft_section() {
     assert_eq!(app.status_text(), "Pick the first closed sketch section for Loft.");
 }
 
+fn radial_stock() -> String {
+    use solid_engine::Engine;
+    let mut doc = Document::new();
+    let cylinder = doc.add(solid_model::ShapeKind::Cylinder);
+    doc.set_shape(cylinder, solid_model::Shape::Cylinder { radius: 10., height: 40. });
+    doc.set_position(cylinder, [0.; 3]);
+    let stock = solid_engine::MeshEngine::new().build(&doc.tagged_solid_of(cylinder).unwrap()).unwrap();
+    let point = [10., -10., 0.];
+    let normal = [1., 0., 0.];
+    let face = stock.face_at(point, normal).unwrap();
+    let pick = stock.cylinder_hole_pick(solid_engine::MeshHit {
+        part: solid_engine::MeshPart::Face(face), point, normal,
+    }).unwrap().unwrap();
+    doc.hole_on_cylinder(cylinder, pick, 2.).unwrap();
+    doc.to_json()
+}
+
 #[test]
 fn nonzero_spacing_receipt() {
-    let (mut cx, mut app) = orders::opened_as_saved(BOX);
-    round(&mut app, &mut cx);
-    press(&mut app, &mut cx, ids!(linear_pattern));
-    click(&mut app, &mut cx, 1, false, false, 1);
-    returned(&mut app, &mut cx, ids!(feature_pick_value), "0.000001");
-    returned(&mut app, &mut cx, ids!(feature_pick_count), "3");
-    finish_pending(&mut app, &mut cx);
-    assert_eq!(
-        app.status_text(),
-        "Linear Pattern 1: 3 of Box 1 along X, 0.000001 mm apart"
-    );
+    let radial = radial_stock();
+    let mut wrong = Vec::new();
+    for (part, seed, direction) in [
+        (BOX, "Box 1", "X"),
+        (BOX, "Box 1", "the picked edge"),
+        (radial.as_str(), "Hole 1", "the cylinder axis"),
+    ] {
+        for typed in ["0.000001", "4.12345678"] {
+            let (mut cx, mut app) = orders::opened_as_saved(part);
+            round(&mut app, &mut cx);
+            let id = named(&app, seed);
+            press(&mut app, &mut cx, ids!(linear_pattern));
+            click(&mut app, &mut cx, id, false, false, 1);
+            if direction == "the picked edge" {
+                pick(&mut app, &mut cx, Edge("Box 1 edge (front / top)"));
+            }
+            if seed == "Hole 1" {
+                let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+                while app.s.cylinder_hole_guide(id).is_none() {
+                    assert!(std::time::Instant::now() < end, "waiting for the cylinder guide");
+                    app.handle_signal(&mut cx);
+                    std::thread::yield_now();
+                }
+            }
+            returned(&mut app, &mut cx, ids!(feature_pick_value), typed);
+            returned(&mut app, &mut cx, ids!(feature_pick_count), "3");
+            // For a Hole, Solid replaces the creation sentence with the count cut.
+            // Read the actual pending creation as well as the final words.
+            let pending = (seed == "Hole 1").then(|| app.s.pending_pattern.as_ref().unwrap().cylinder_spacing_words());
+            finish_pending(&mut app, &mut cx);
+            let receipt = app.status_text();
+            let want = format!("Linear Pattern 1: 3 of {seed} along {direction}, {typed} mm apart");
+            let row = app.s.tree_rows().into_iter().find(|r| !r.heading && r.name.starts_with("Linear Pattern 1"));
+            let field = app.ui.text_input(&cx, ids!(param1)).text();
+            eprintln!("{want} => {receipt}, row {:?}, spacing {field}", row.as_ref().map(|r| &r.name));
+            let caption = row.as_ref().map(|r| r.name.as_str());
+            let final_words = match (seed, typed) {
+                ("Hole 1", "0.000001") => ("Linear Pattern 1 (1 of 3 cut)", "Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 1 of 3 holes cut"),
+                ("Hole 1", _) => ("Linear Pattern 1 (3 of 3 cut)", "Linear Pattern 1: 2 copies of Hole 1. Tick Whole body to copy the part. 3 of 3 holes cut"),
+                _ => ("Linear Pattern 1", want.as_str()),
+            };
+            if pending.as_deref().is_some_and(|s| s != want) || !receipt.starts_with(final_words.1)
+                || field != typed || caption != Some(final_words.0) {
+                wrong.push(format!("{want}: got {pending:?}, {receipt}, {caption:?}, spacing {field}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 fn finish_pending(app: &mut App, cx: &mut Cx) {

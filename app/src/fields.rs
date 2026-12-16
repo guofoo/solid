@@ -2,63 +2,43 @@
 
 use super::*;
 
-/// Three decimals unless that would erase a nonzero measurement. Use the
-/// same finer precision as a drill clearance, including for sub-nanometre gaps.
+/// N-387. Computed readings below the modelling floor are zero. Keep
+/// three decimals unless that would hide a measurable difference.
 pub(crate) fn show_number(v: f64) -> String {
-    let mut text = format!("{v:.3}");
-    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
-        text.pop();
-    }
-    keep_nonzero(v, text)
+    if v.abs() < solid_engine::SMALLEST_LENGTH { return "0".into(); }
+    let text = if below_half_thousandth(v) { format!("{v:.6}") } else { format!("{v:.3}") };
+    text.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
 // The original three-decimal tolerance is also used for construction
 // decisions (N-181) and copy names. A finer label must not move a point.
 pub(crate) fn below_half_thousandth(v: f64) -> bool { v.abs() < 0.0005 }
 
-/// A calculated component can retain a few units of floating-point
-/// roundoff after projection, integration or a change of frame. Only
-/// discard those residuals at the scale of the calculation. Never use
-/// this on a supplied value, or erase a modelling step at a large scale.
-pub(crate) fn computed_component(value: f64, scale: f64) -> f64 {
-    let roundoff = 16. * f64::EPSILON * scale.abs().max(1.);
-    if value.abs() <= roundoff && value.abs() < solid_engine::SMALLEST_LENGTH { 0. } else { value }
-}
-
-pub(crate) fn computed_pair([x, y]: [f64; 2]) -> [f64; 2] {
-    [computed_component(x, y), computed_component(y, x)]
-}
-
 pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
-    let [x, y] = computed_pair(point).map(show_number);
+    let [x, y] = point.map(show_number);
     format!("{name} at ({x}, {y})")
 }
 
-fn keep_nonzero(v: f64, rounded: String) -> String {
-    if rounded == "0" || rounded == "-0" { solid_engine::drill_measure(v) } else { rounded }
-}
-
-/// A length or an angle in a panel's field: the stored number in the shortest text that reads
-/// back as the same stored number, to six decimals unless that would erase it, with no trailing zeros (smalls1
-/// item 4: "20" for 20, "20.00002" for 20.00002, "19.9996" for 19.9996, where the field read
-/// "20" for all three). The one function for every such field, and for every sentence about a
-/// field's value, accepted or refused (review AS, 6: "it stays 12.346" beside 12.34567).
+/// The shortest decimal that reads back as the stored value. A field
+/// and every sentence repeating it must agree, even below the floor.
 pub(crate) fn field_number(v: f64) -> String {
-    let shortest = format!("{v}");
-    let decimals = shortest.split_once('.').map_or(0, |(_, d)| d.len());
-    let text = if decimals <= 6 && !shortest.contains('e') { shortest } else {
-        let mut text = format!("{v:.6}");
-        while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) { text.pop(); }
-        text
-    };
-    keep_nonzero(v, text)
+    if v == 0. { "0".into() } else { v.to_string() }
 }
 
-/// The fields a panel shows that are not made by a row kind's own builder, each by
-/// [`field_number`], so that the table of fields reaches them all (review AJ F2: twelve such
-/// sites could go back to three decimals with the table green).
+pub(crate) use field_number as full_number;
+
+/// Coordinates and extents edited through the geometry (N-178, N-352).
+/// Keep the six editable places, including when comparing a requested
+/// position with the solver's answer. Below half a thousandth the ordinary
+/// reading already has that precision and applies the model floor.
+pub(crate) fn geometry_field(v: f64) -> String {
+    if below_half_thousandth(v) { show_number(v) } else { field_number(without_noise(v)) }
+}
+
+/// Fields made outside a row kind's own builder. The table of fields
+/// reaches these too (review AJ F2).
 pub(crate) mod shown {
-    use super::field_number;
+    use super::{field_number, geometry_field};
 
     /// A part's or an attached sketch's placement: X, Y, Z, then the three rotations.
     pub(crate) fn placement(position: [f64; 3], rotation: [f64; 3]) -> [String; 6] {
@@ -70,8 +50,7 @@ pub(crate) mod shown {
     /// A Hole on a flat face: its distances from two edges, or its X and Y on the face.
     pub(crate) fn hole_place(uv: Option<[f64; 2]>, edges: bool) -> [(&'static str, String); 2] {
         let labels = if edges { ["Edge 1", "Edge 2"] } else { ["X", "Y"] };
-        let uv = uv.map(super::computed_pair);
-        [0, 1].map(|i| (labels[i], uv.map(|v| field_number(v[i])).unwrap_or_default()))
+        [0, 1].map(|i| (labels[i], uv.map(|v| geometry_field(v[i])).unwrap_or_default()))
     }
 
     /// A Hole on a round face: From end and Angle.
@@ -86,7 +65,7 @@ pub(crate) mod shown {
 
     /// A sketch point picked: U and V.
     pub(crate) fn point(u: f64, v: f64) -> Vec<(&'static str, String)> {
-        vec![("U", field_number(u)), ("V", field_number(v))]
+        vec![("U", geometry_field(u)), ("V", geometry_field(v))]
     }
 
     /// The section view's Offset.
@@ -97,12 +76,6 @@ pub(crate) mod shown {
 /// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
 pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
     show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
-}
-
-/// A stored number in full, as a person edits it: every digit the file holds, where the
-/// labels show three decimals ([`show_number`]).
-pub(crate) fn full_number(v: f64) -> String {
-    if v == 0. { "0".into() } else { format!("{v}") }
 }
 
 /// A measure of the geometry without the solver's noise: rounded to the model's smallest
@@ -231,7 +204,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
     if let Field::Size(index) = field {
         if let solid_model::Kind::Rib {flipped,..} = item.kind {
             return match read_value(text,Quantity::Length) {
-                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {t} mm")}
+                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {} mm", field_number(t))}
                 Ok(_) => "Rib thickness must be positive".into(), Err(e)=>e.message(text)
             };
         }
@@ -272,18 +245,18 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
                 return "Point no longer exists".into();
             };
-            let old = field_number(target[axis]);
+            let old = geometry_field(target[axis]);
             target[axis] = value;
             let name = features::sketch(doc, id).unwrap().point_name(p);
             let result = if doc.sketch_state(id).is_some_and(|s| s.free_points.contains(&p)) {
-                doc.sketch_point_field(id, p, target, |at| field_number(at[axis]) == shown)
+                doc.sketch_point_field(id, p, target, |at| geometry_field(at[axis]) == geometry_field(value))
             } else {
                 Err(format!("{name} is fully constrained"))
             };
             let sketch = features::sketch(doc, id).unwrap();
             let message = match result {
                 Ok(became_path) => {
-                    let [u, v] = dimensions::lookup(&sketch.points, p).unwrap().map(field_number);
+                    let [u, v] = dimensions::lookup(&sketch.points, p).unwrap().map(geometry_field);
                     let mut message = format!("{name} at ({u}, {v})");
                     if became_path {
                         message.push_str(". The outline is no longer a rectangle, so Width and Height are gone from Properties.");

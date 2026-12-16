@@ -7,10 +7,14 @@ fn numbers_show_without_trailing_zeros() {
     assert_eq!(show_number(0.125), "0.125");
     assert_eq!(show_number(-0.0001), "-0.0001");
     assert_eq!(show_number(-0.), "0");
-    for value in [f64::from_bits(1), f64::MIN_POSITIVE, 1e-20, 1e-9, 0.000001, 0.0001] {
+    for (v, expected) in [(0.0000005, "0"), (0.000001, "0.000001"), (0.0004, "0.0004"),
+        (0.0005, "0.001"), (0.00012349, "0.000123")] {
+        assert_eq!(show_number(v), expected, "{v}");
+        assert_eq!(show_number(-v), if expected == "0" { "0".to_string() } else { format!("-{expected}") });
+    }
+    for value in [f64::from_bits(1), f64::MIN_POSITIVE, 1e-20, 1e-9, 0.000001, 0.0001, 1.23456789] {
         for v in [value, -value] {
-            assert_eq!(show_number(v).parse::<f64>().unwrap().signum(), v.signum());
-            assert_ne!(show_number(v).parse::<f64>().unwrap(), 0.);
+            assert_eq!(field_number(v).parse::<f64>().unwrap(), v);
         }
     }
     assert_eq!(show_number(1.0004), "1");
@@ -314,16 +318,19 @@ fn a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open() 
 }
 
 /// smalls1 item 4: every panel field that shows a length or an angle shows the stored number
-/// in the shortest text that reads back as it, to six decimals unless that would erase it, without trailing zeros.
+/// in the shortest text that reads back as it, without trailing zeros.
 /// The list of fields is made from the rows of real documents, every number of each row's kind
 /// set to the value (the match on `Kind` has no catch-all), by the panel's own builders.
 #[test]
 fn every_length_and_angle_field_shows_the_stored_number() {
     use solid_model::{Item, Kind, PatternKind};
-    let values = [20., 20.00002, 20.0004, 19.9996, 0.1 + 0.2, 1e-7, 123456.789012];
+    let values = [20., 20.00002, 20.0004, 19.9996, 0.1 + 0.2, 1e-6, 1e-7, 123456.789012];
     let expected = |v: f64| match v {
-        v if v == 0.1 + 0.2 => "0.3",
+        v if v == 0.1 + 0.2 => "0.30000000000000004",
+        v if v == 1e-6 => "0.000001",
         v if v == 1e-7 => "0.0000001",
+        0. => "0",
+        0.3 => "0.3",
         20.00002 => "20.00002",
         20.0004 => "20.0004",
         19.9996 => "19.9996",
@@ -377,7 +384,8 @@ fn every_length_and_angle_field_shows_the_stored_number() {
             // a count is not a length.
             if text.parse::<f64>().is_err() || caption == "Count" { continue; }
             cells += 1;
-            if text != expected(v) { wrong.push(format!("{what}, {caption} = {v}: {text:?}, expected {:?}", expected(v))); }
+            let want = expected(v);
+            if text != want { wrong.push(format!("{what}, {caption} = {v}: {text:?}, expected {want:?}")); }
         }
     };
     // Every shape a part can start as, beside the rows of the documents.
@@ -418,12 +426,15 @@ fn every_length_and_angle_field_shows_the_stored_number() {
             }
         }
     }
+    // Solved extents and projected coordinates are editable to the model's
+    // six places. Neither the solver tail nor a sub-floor offset is stored input.
+    let geometry = |v| if v == 0.1 + 0.2 { 0.3 } else if v == 1e-7 { 0. } else { v };
     // The picked outlines of a sketch: a rectangle's and a circle's sizes.
     for v in values {
         let item = Item { kind: Kind::Sketch(solid_model::Sketch::new(solid_engine::Plane::Xy)), ..documents[1].items()[0].clone() };
-        check("a picked rectangle".into(), crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Rect { center: [v, v], size: [v, v] })), v, &mut wrong);
+        check("a picked rectangle".into(), crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Rect { center: [v, v], size: [v, v] })), geometry(v), &mut wrong);
         let circle = crate::sketch_ui::params(&item, Some(&solid_engine::Outline::Circle { center: [v, v], radius: v / 2. }));
-        check("a picked circle".into(), circle, v, &mut wrong);
+        check("a picked circle".into(), circle, geometry(v), &mut wrong);
     }
     // The fields made outside a row kind's builder (review AJ F2): a placement, a Hole's place
     // on a flat face and on a round face, a picked sketch point, the section's Offset.
@@ -432,13 +443,13 @@ fn every_length_and_angle_field_shows_the_stored_number() {
         let captions = ["X", "Y", "Z", "Rotation X", "Rotation Y", "Rotation Z"];
         check("a placement".into(), captions.into_iter().zip(placement).collect(), v, &mut wrong);
         for edges in [false, true] {
-            check(format!("a Hole's place, by edges {edges}"), crate::fields::shown::hole_place(Some([v, v]), edges).to_vec(), v, &mut wrong);
+            check(format!("a Hole's place, by edges {edges}"), crate::fields::shown::hole_place(Some([v, v]), edges).to_vec(), geometry(v), &mut wrong);
         }
         check("a Hole on a round face".into(), crate::fields::shown::radial_hole(v, v).to_vec(), v, &mut wrong);
         let words = crate::fields::shown::radial_angle_words(v, "local −Z");
         let angle = words.strip_prefix("Angle ").and_then(|w| w.split_once('°')).map(|w| w.0.to_owned()).unwrap_or_default();
         check("a round face's Angle sentence".into(), vec![("Angle", angle)], v, &mut wrong);
-        check("a picked sketch point".into(), crate::fields::shown::point(v, v), v, &mut wrong);
+        check("a picked sketch point".into(), crate::fields::shown::point(v, v), geometry(v), &mut wrong);
         check("the section".into(), vec![("Offset", crate::fields::shown::section_offset(v))], v, &mut wrong);
     }
     assert!(wrong.is_empty(), "{} of {cells} fields wrong:\n{}", wrong.len(), wrong.join("\n"));
@@ -486,9 +497,9 @@ mod size;
 fn the_centred_hole_does_not_show_projection_roundoff_as_an_offset() {
     let pair = |uv| shown::hole_place(Some(uv), false);
     assert_eq!(pair([0., -3.673940397e-16]), [("X", "0".into()), ("Y", "0".into())]);
-    assert_eq!(pair([40., -1e-7])[1].1, "-0.0000001");
+    assert_eq!(pair([40., -1e-7])[1].1, "0");
     assert_eq!(point_words("Point 2", [-12., -4.262300161e-15]), "Point 2 at (-12, 0)");
-    assert_eq!(point_words("Point 2", [-12., 1e-7]), "Point 2 at (-12, 0.0000001)");
-    assert_eq!(show_number(computed_component(0.000001, 1e12)), "0.000001");
+    assert_eq!(point_words("Point 2", [-12., 1e-7]), "Point 2 at (-12, 0)");
+    assert_eq!(show_number(0.000001), "0.000001");
     assert_ne!(field_number(-3.673940397e-16), "0");
 }

@@ -915,12 +915,11 @@ pub(super) fn body_params(state: &State, item: &solid_model::Item) -> Vec<(&'sta
 }
 
 /// A picked path's Corners field: each coordinate written as every length field writes it
-/// ([`crate::fields::field_number`]; smalls1 item 10a: "60,0.000000000000000024000478382742..."
+/// ([`crate::fields::geometry_field`]; smalls1 item 10a: "60,0.000000000000000024000478382742..."
 /// where the corner is at (60, 0)). The corners are taken to the field's digits, then written
 /// and read back by the sketch tools' own `path_text` and `parse_path`.
 fn corners_text(o: &Outline) -> String {
-    let shown = |v: f64| crate::fields::field_number(v).parse::<f64>().unwrap_or(v);
-    let pair = |p| crate::fields::computed_pair(p).map(shown);
+    let pair = |p: solid_engine::P2| p.map(|v| crate::fields::geometry_field(v).parse().unwrap_or(v));
     let Outline::Path { start, segments } = o else { return sketch_tools::path_text(o) };
     sketch_tools::path_text(&Outline::Path { start: pair(*start), segments: segments.iter().map(|s| match *s {
         solid_engine::Segment::Line { to } => solid_engine::Segment::Line { to: pair(to) },
@@ -931,15 +930,15 @@ fn corners_text(o: &Outline) -> String {
 pub(super) fn outline_fields(o: &Outline) -> Vec<(&'static str, String)> {
     match o {
         Outline::Rect { center, size } => vec![
-            ("Centre u", crate::fields::field_number(center[0])),
-            ("Centre v", crate::fields::field_number(center[1])),
-            ("Width", crate::fields::field_number(size[0])),
-            ("Height", crate::fields::field_number(size[1])),
+            ("Centre u", crate::fields::geometry_field(center[0])),
+            ("Centre v", crate::fields::geometry_field(center[1])),
+            ("Width", crate::fields::geometry_field(size[0])),
+            ("Height", crate::fields::geometry_field(size[1])),
         ],
         Outline::Circle { center, radius } => vec![
-            ("Centre u", crate::fields::field_number(center[0])),
-            ("Centre v", crate::fields::field_number(center[1])),
-            ("Diameter", crate::fields::field_number(*radius * 2.)),
+            ("Centre u", crate::fields::geometry_field(center[0])),
+            ("Centre v", crate::fields::geometry_field(center[1])),
+            ("Diameter", crate::fields::geometry_field(*radius * 2.)),
         ],
         Outline::Path { .. } => vec![("Corners", corners_text(o))],
     }

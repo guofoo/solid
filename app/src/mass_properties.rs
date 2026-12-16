@@ -63,9 +63,7 @@ impl BodyMeasures {
 
     fn area_and_centre(self, world: &M34) -> String {
         let area = show_within(self.area.value, Some(self.area.error));
-        let scale = self.size.into_iter().fold(0., f64::max);
-        let [x, y, z] = apply(world, self.centre.0)
-            .map(|c| show_within(crate::fields::computed_component(c, scale), Some(self.centre.1)));
+        let [x, y, z] = apply(world, self.centre.0).map(|c| show_within(c, Some(self.centre.1)));
         if self.exact {
             format!("area {area} mm2, centre ({x}, {y}, {z})")
         } else {
@@ -81,13 +79,13 @@ impl State {
         let (first, rest) = inputs.split_first()?;
         let base = self.doc.item(*first)?;
         if result.density != base.density {
-            return Some(format!("{} uses its own density, {} g/cm³", result.name, show_number(result.density)));
+            return Some(format!("{} uses its own density, {} g/cm³", result.name, crate::fields::field_number(result.density)));
         }
         let others: Vec<_> = rest.iter().filter_map(|id| self.doc.item(*id))
             .filter(|i| i.density != base.density)
-            .map(|i| format!("{}'s {} g/cm³ is not used", i.name, show_number(i.density))).collect();
+            .map(|i| format!("{}'s {} g/cm³ is not used", i.name, crate::fields::field_number(i.density))).collect();
         (!others.is_empty()).then(|| format!("{} takes {}'s density, {} g/cm³; {}",
-            result.name, base.name, show_number(base.density), others.join("; ")))
+            result.name, base.name, crate::fields::field_number(base.density), others.join("; ")))
     }
 
     /// The measures of the body the panel shows for `item`: the one its sizes and volume are
@@ -514,6 +512,9 @@ fn a_combination_shows_which_density_its_mass_uses_in_both_orders() {
         assert_eq!(app.ui.label(&cx,ids!(body_mass)).text(),"Mass 6 g");
         assert!(app.s.doc.undo());
         assert_eq!(app.s.doc.item(id).unwrap().density,grams/2.);
+        apply_field(&mut app.s.doc,id,Field::Density,"3.12345678");
+        assert!(app.s.combination_density_notice(id).unwrap().starts_with(
+            &format!("Union 1 takes {base_name}'s density, 3.12345678 g/cm³")));
     }
 }
 

@@ -874,8 +874,8 @@ impl State {
         e.last_fillet = Some((k, radius));
         e.picked = vec![Pick::Label(k)];
         if corners.len() > 1 {
-            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), show_number(radius));
+            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), crate::fields::field_number(radius));
         }
-        format!("Corner rounded at {} mm. Change Value to resize it", show_number(radius))
+        format!("Corner rounded at {} mm. Change Value to resize it", crate::fields::field_number(radius))
     }
 }
