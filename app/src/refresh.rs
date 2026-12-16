@@ -515,6 +515,51 @@ impl App {
         (height(shown) - height("Ready")).max(0.)
     }
 
+    // N-429. Fit whole rows first. When even the shortest form is
+    // too long, reserve the cancellation before spending any remaining
+    // space on the reply. A direction to Properties may follow the end.
+    fn fit_entry_end(&self, said: &str, fitted: &str, end: &str, mut fits: impl FnMut(&str) -> bool) -> String {
+        let (before, direction) = fitted.rsplit_once(end).expect("the bar keeps the entry end after the rows");
+        let lost_first_row = before.is_empty() && !said.starts_with(end);
+        if !lost_first_row && fits(fitted) { return fitted.to_owned(); }
+        // If the reply was itself the first health row, keep its beginning.
+        let before = if lost_first_row { said.strip_suffix(end).unwrap() } else { before };
+        let reply = before.trim_end();
+        let with_end = |text: &str| join_status(&[text, end]);
+        let mut short = reply.to_owned();
+        if !fits(&with_end(reply)) {
+            // Use the actual file name even when the receipt also has a
+            // note. A slash in a face description is not a path.
+            let saved = self.s.path.as_deref().and_then(|p| p.to_str()).filter(|p| reply.contains(p))
+                .or_else(|| reply.strip_prefix("Saved ")?.strip_suffix('.'));
+            if let Some((path, name)) = saved.and_then(|p| Some((p, p.rsplit_once('/')?.1))) {
+                let compact = editor_entry::short_name(path, 1 + name.chars().count());
+                short = reply.replace(path, &compact);
+                if !fits(&with_end(&short)) {
+                    short = reply.replace(path, &format!("…/{name}"));
+                }
+            } else {
+                for item in self.s.doc.items() {
+                    if item.name.chars().count() > 36 && short.contains(&item.name) {
+                        short = short.replace(&item.name, &editor_entry::short_name(&item.name, 10));
+                    }
+                }
+                // A previous name may already have left the document.
+                for word in reply.split_whitespace().filter(|w| w.chars().count() > 36) {
+                    short = short.replace(word, &editor_entry::short_name(word, 10));
+                }
+            }
+        }
+        let mut shown = with_end(&short);
+        if !fits(&shown) {
+            let cut = cap_status(&short, |text| fits(&format!("{text} {end}")));
+            shown = format!("{cut} {end}");
+            if !fits(&shown) { return end.to_owned(); }
+        }
+        let directed = format!("{shown}{direction}");
+        if fits(&directed) { directed } else { shown }
+    }
+
     /// What the bar shows of a status at this width of its text, the one place the bar's text
     /// is made: the rows' pieces fitted to three lines of the bar's own font ([`fit_status`]),
     /// then the last step ([`cap_status`]); whole where the width is not known.
@@ -524,7 +569,10 @@ impl App {
             Some(inner) if width > 0. => {
                 let mut fits = |text: &str| inner.draw_text.layout(cx, 0., 0., Some(width as f32), true, Align::default(), text).rows.len() <= STATUS_LINES;
                 let fitted = fit_status(said, pieces, &mut fits);
-                cap_status(&fitted, &mut fits)
+                match self.entry_end.map(editor_entry::End::words).filter(|end| said.ends_with(end)) {
+                    Some(end) => self.fit_entry_end(said, &fitted, end, &mut fits),
+                    None => cap_status(&fitted, &mut fits),
+                }
             }
             _ => said.to_owned(),
         };

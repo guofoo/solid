@@ -864,9 +864,21 @@ impl State {
             || self.rolled_rows().contains(&id) {
             return false;
         }
-        let submitted = self.nested_builds.submitted.iter().flatten().find(|r| r.0 == id);
-        let current = self.doc.item(id).and_then(|item| self.nested_recipe(item, &self.history.omitted_items()));
-        submitted.map(|r| &r.1) != current.as_ref()
+        // No pick candidates in this query. The model includes all
+        // followed owners even when the visible-body list is empty.
+        let current = self.doc.sketch_projection_query(id, &[], &self.rolled_rows(), &self.history.omitted_items());
+        let submitted = self.nested_builds.submitted.iter().flatten().find(|r| r.0 == id).map(|r| &r.1);
+        match (submitted, current.as_ref()) {
+            (Some(Solid::OnPlane(old)), Some(Solid::OnPlane(now))) => {
+                // A previous request may itself have included extra pick
+                // candidates. Compare in owner order, including omissions,
+                // source revision and placement, only for the linked edges.
+                let Some(links) = &now.references else { return old != now };
+                let followed = old.stocks.iter().filter(|s| links.sources.iter().any(|&(_, owner)| owner == s.owner));
+                old.frame != now.frame || followed.ne(&now.stocks)
+            }
+            (old, new) => old != new,
+        }
     }
 
     pub(super) fn plane_projection_requested(&self, id: ItemId) -> bool {

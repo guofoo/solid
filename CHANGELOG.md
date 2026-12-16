@@ -238,7 +238,7 @@ whatever another button does.
 - Section, and the Mirror, Plane and Delete questions, still bring a bar of their
   own under the toolbars and move the view down by its rows, as before.
 
-**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382, N-403, N-414)
+**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382, N-403, N-414, N-429)
 
 Press Edit Sketch as soon as you open a file or change a part. If the sketch needs its
 edges checked, you stay in the part and the bar names the sketch. You can still turn the
@@ -251,7 +251,8 @@ the bar tells you what to do with it and why Edit Sketch was cancelled. Escape
 closes a menu first, then puts back any text you were changing. Each takes one
 press. With neither in the way, Escape cancels Edit Sketch. If you're saving,
 the save goes ahead. The bar says “Edit Sketch cancelled” beside the save result
-or a message about the build, until your next action.
+or a message about the build, until your next action. In a narrow window a long
+path shortens in the middle so you can still read the file name and the cancellation.
 
 The sketch opens when its answer is ready and you've finished what you were doing.
 If a feature failed and the part was rebuilt without it, the sketch checks the

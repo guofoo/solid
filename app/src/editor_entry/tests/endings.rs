@@ -313,8 +313,9 @@ impl Fit {
                 let whole = shown.matches(end).count() == 1;
                 let begins = shown.starts_with(first);
                 let filename = file.is_none() || shown.contains("/part.solid");
+                let name = !shown.contains("Roooo") || shown.contains("Tail");
                 let lines = app.bar_lines(cx, &shown, width);
-                if !whole || !begins || !filename || lines > 3 {
+                if !whole || !begins || !filename || !name || lines > 3 {
                     self.red.push(format!("{window} {} {end:?} got {shown:?}", variant.len()));
                 }
                 self.count += 1;

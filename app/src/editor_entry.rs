@@ -14,6 +14,14 @@ choices!(Answer, Free, Waiting, Solved, Lost, Rolled);
 
 choices!(End, Document, Edited, Tool, Selection, Escape);
 
+/// Shorten the middle only. A path can need more than the usual
+/// ten characters at the end to retain the entire file name.
+pub(super) fn short_name(name: &str, tail: usize) -> String {
+    let len = name.chars().count();
+    if len <= 26 + tail { return name.to_owned(); }
+    format!("{}…{}", name.chars().take(25).collect::<String>(), name.chars().skip(len - tail).collect::<String>())
+}
+
 impl End {
     pub(super) fn words(self) -> &'static str {
         match self {
@@ -284,12 +292,7 @@ impl App {
             self.entry_end = Some(reason);
         }
         let name = &self.s.doc.item(id).unwrap().name;
-        let len = name.chars().count();
-        let name = if len > 36 {
-            format!("{}…{}", name.chars().take(25).collect::<String>(), name.chars().skip(len - 10).collect::<String>())
-        } else {
-            name.clone()
-        };
+        let name = short_name(name, 10);
         self.s.entry = Some(Request {
             document: self.s.doc.identity(),
             revision: self.s.doc.revision(),
