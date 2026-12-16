@@ -14,9 +14,9 @@
 //!
 //! **One text (law B).** While the ask is open there is one typed text, held by its Value field.
 //! The bar's Size field shows the same text: what is typed in Size is typed into Value
-//! (`ask_mirror`), Size taking the focus shows what Value holds typed, and every exit of either
-//! field is the ask's exit with that one text (`ask_exit`). At the ask's opening and at its end
-//! Size is emptied and Value shows the stored value.
+//! (`ask_exit`), Size taking the focus shows what Value holds typed, and every exit of either
+//! field is the ask's exit with that one text (`ask_exit`). Size supplies any draft at
+//! opening. Only the end clears it. A refusal restores both copies and the sender's selection.
 //!
 //! **The number whole (law C).** The ask's sentences (the ask, reached, kept, stays) give the
 //! stored number as the Value field does (`whole_label`); the label drawn in the view keeps its
@@ -93,7 +93,7 @@ thread_local! {
 /// whose answer is said at the head of the click's own.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Waiting {
-    Answer(Ask),
+    Answer(Ask, Source),
     Said(Ask),
 }
 
@@ -114,21 +114,26 @@ impl Said {
     }
 }
 
+/// Single formatting choice for the Value row and every sentence about it (N-405).
+pub(crate) fn value_text(number: f64) -> String {
+    crate::fields::full_number(number)
+}
+
 /// A dimension's label with its figure as the Value field shows it, the stored number whole
 /// (law C): "Length 1 = 12.3456789 mm" where the drawn label rounds it to 12.346. The name, the
 /// sign before the figure (Ø) and the unit after it are the label's.
-pub(crate) fn whole_label(label: &str, v: f64) -> String {
+fn whole_label(label: &str, number: &str) -> String {
     let Some((name, rest)) = label.split_once(" = ") else { return label.into() };
     let start = rest.find(|c: char| c.is_ascii_digit() || c == '-').unwrap_or(0);
     let end = rest[start..].find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-')).map_or(rest.len(), |e| start + e);
-    format!("{name} = {}{}{}", &rest[..start], crate::fields::full_number(v), &rest[end..])
+    format!("{name} = {}{}{}", &rest[..start], number, &rest[end..])
 }
 
 /// A dimension's label, its stored number whole.
 fn whole_name(doc: &Document, id: ItemId, k: u32) -> Option<String> {
     let label = doc.sketch_constraint_name(id, k)?;
     let v = features::sketch(doc, id).and_then(|sk| lookup(&sk.constraints, k)).and_then(value)?;
-    Some(whole_label(&label, v))
+    Some(whole_label(&label, &value_text(v)))
 }
 
 /// What holds a dimension: the relations and dimensions of the sketch on its points and curves
@@ -158,10 +163,20 @@ pub(crate) fn dimension_holds(sk: &solid_model::Sketch, k: u32) -> String {
     holds.join(", ")
 }
 
+/// The answer to a dimension value, made once at the edit, before its
+/// caller (including Save) can publish it or append another command's words.
+pub(crate) fn receipt(doc: &Document, id: ItemId, k: u32, refusal: Option<&str>) -> String {
+    let words = match refusal {
+        Some(reason) => stays(doc, id, k, reason),
+        None => whole_name(doc, id, k).expect("the dimension just edited"),
+    };
+    with_state(doc, id, words)
+}
+
 /// N-352's second sentence for a dimension's typed value that is not taken: the value it stays
 /// at, whole (law C), what holds it, and why ("Length 1 stays 10 mm. Related constraints: ….
 /// Refused: …"). A reference dimension keeps its own words.
-pub(crate) fn stays(doc: &Document, id: ItemId, k: u32, reason: &str) -> String {
+fn stays(doc: &Document, id: ItemId, k: u32, reason: &str) -> String {
     let Some(sk) = features::sketch(doc, id) else { return reason.into() };
     if lookup(&sk.constraints, k).is_none_or(|c| sk.is_reference_dimension(c)) { return reason.into(); }
     let Some(label) = whole_name(doc, id, k) else { return reason.into() };
@@ -174,7 +189,7 @@ impl App {
 
     /// The Value field of the open ask, as Properties shows it.
     fn ask_field(&self) -> Option<(Ask, LiveId)> {
-        let ask = self.ask?;
+        let ask = self.ask()?;
         if self.s.props_item != Some(ask.sketch) { return None; }
         let key = self.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(ask.label))?.0;
         Some((ask, key))
@@ -183,6 +198,23 @@ impl App {
     /// Whether `field` is the open ask's Value field.
     pub(crate) fn ask_owns(&self, field: Field) -> bool {
         self.ask.is_some_and(|a| self.s.props_item == Some(a.sketch) && field == Field::Dimension(a.label))
+    }
+
+    /// The current click can replace the bar with another ask. A label's
+    /// first click also carries its receipt over to the second. Other targets
+    /// break that pair. The ordinary answer still takes ask_said in publish_answer.
+    pub(crate) fn click_receipt(&mut self, target: Click) -> Option<String> {
+        let prior = self.ask_receipt.take();
+        let current = || self.ask_said.as_ref().map(|said| said.receipt.clone());
+        match target {
+            Click::LabelOnce => {
+                self.ask_receipt = current();
+                self.ask_receipt.clone()
+            }
+            Click::LabelTwice => prior.or_else(current),
+            Click::Curve | Click::Button => current(),
+            Click::TreeRow | Click::Empty => None,
+        }
     }
 
     /// The one end of an ask (law A): taken out of its place, then what its reason does. The
@@ -260,21 +292,48 @@ impl App {
         if self.s.support_unchecked(id) { return; }
         let Some(label) = self.s.shown_constraint_label(id, k, c) else { return };
         self.ask = Some(Ask { sketch: id, label: k });
-        self.clear_size(cx);
-        let asked = format!("{}. {ASK} {}", whole_label(&label, v), crate::fields::full_number(v));
+        let stored = value_text(v);
+        let name = whole_label(&label, &stored);
+        let draft = self.ui.text_input(cx, ids!(sketch_size)).text();
+        let asked = if draft.is_empty() {
+            format!("{name}. {ASK} {stored}")
+        } else {
+            // This is an edit of the rendered Value, never its stored baseline.
+            if let Some((_, key)) = self.ask_field() {
+                self.ui.text_input(cx, &[key]).set_text(cx, &draft);
+            }
+            format!("{name}. Size has “{draft}”. Press Return to use it, or Escape to keep {stored}")
+        };
         let words = with_state(&self.s.doc, id, receipt.map_or(asked.clone(), |r| format!("{}. {asked}", r.trim_end_matches('.'))));
         self.status(cx, &words);
     }
 
-    /// The ask's receipt (law C): an answer that begins with its dimension's label, rounded,
-    /// begins with it whole.
-    pub(crate) fn ask_words(&self, ask: Ask, words: String) -> String {
-        let Some(label) = self.s.doc.sketch_constraint_name(ask.sketch, ask.label) else { return words };
-        let Some(whole) = whole_name(&self.s.doc, ask.sketch, ask.label) else { return words };
-        match words.strip_prefix(&label) {
-            Some(rest) => format!("{whole}{rest}"),
-            None => words,
+    /// Resolve the sender before Return or Tab gives focus to the canvas. Canvas
+    /// digits are handed on to Value at the first digit.
+    pub(crate) fn ask_source(&self, cx: &Cx, key: LiveId) -> Source {
+        if cx.has_key_focus(self.ui.text_input(cx, ids!(sketch_size)).area()) {
+            Source::Size
+        } else if cx.has_key_focus(self.ui.text_input(cx, &[key]).area()) {
+            Source::Value
+        } else {
+            Source::Canvas
         }
+    }
+
+    // Both kinds of completion run this after Properties has been refreshed.
+    // Do not change shown_fields: the stored number is still the old one.
+    fn retry_ask(&mut self, cx: &mut Cx, source: Source, text: &str) {
+        let Some((_, key)) = self.ask_field() else { return };
+        let value = self.ui.text_input(cx, &[key]);
+        let size = self.ui.text_input(cx, ids!(sketch_size));
+        value.set_text(cx, text);
+        size.set_text(cx, text);
+        let sender = match source {
+            Source::Size => size,
+            Source::Value | Source::Canvas => value,
+        };
+        sender.set_key_focus(cx);
+        if let Some(mut field) = sender.borrow_mut() { field.select_all(cx); };
     }
 
     /// Whether an answer is the ask's value reached: it begins with the dimension's name and
@@ -290,7 +349,7 @@ impl App {
     /// the text stays in Value, selected, with the focus, and the ask stays open. Escape keeps the
     /// value. A blur with a typed text is a click's (or a command's, `by_click` false): the ask
     /// ends and the click's own answer begins with what became of the text.
-    pub(crate) fn ask_answered(&mut self, cx: &mut Cx, key: LiveId, exit: &FieldExit, shown: &str, said: Option<&str>, by_click: bool) {
+    pub(crate) fn ask_answered(&mut self, cx: &mut Cx, source: Source, exit: &FieldExit, shown: &str, said: Option<&str>, by_click: bool) {
         let Some(ask) = self.ask else { return };
         match exit {
             FieldExit::Escape => { self.end_ask(cx, AskEnd::Kept); }
@@ -303,12 +362,7 @@ impl App {
                 }
                 self.end_ask(cx, AskEnd::Answered);
             }
-            FieldExit::Return(text) => {
-                let input = self.ui.text_input(cx, &[key]);
-                input.set_text(cx, text);
-                input.set_key_focus(cx);
-                if let Some(mut field) = input.borrow_mut() { field.select_all(cx); };
-            }
+            FieldExit::Return(text) => self.retry_ask(cx, source, text),
             // Nothing typed: the ask stays open while its dimension is selected alone (the focus
             // gone to a button that takes no value, law 4).
             FieldExit::Blur(text) if text == shown => {}
@@ -322,10 +376,10 @@ impl App {
     /// The ask's text taken by an exit whose value goes to the sketch worker (`commit_fields`
     /// after `start_field_edit`): Return or Tab wait for its answer; a click or a command end the
     /// ask now and the answer is said at the head of the click's. What the worker's edit carries.
-    pub(crate) fn ask_on_worker(&mut self, cx: &mut Cx, exit: &FieldExit, by_click: bool) -> Option<Waiting> {
+    pub(crate) fn ask_on_worker(&mut self, cx: &mut Cx, source: Source, exit: &FieldExit, by_click: bool) -> Option<Waiting> {
         let ask = self.ask?;
         match exit {
-            FieldExit::Return(_) => Some(Waiting::Answer(ask)),
+            FieldExit::Return(_) => Some(Waiting::Answer(ask, source)),
             FieldExit::Blur(_) => {
                 self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
                 Some(Waiting::Said(ask))
@@ -338,16 +392,18 @@ impl App {
     /// is said and the value is in): reached, the ask ends (law A, the worker's path) and its
     /// receipt names the value whole (law C); refused, the ask stays open. An answer to a click's
     /// text heads the click's own answer, which the window gives after it (law 5).
-    pub(crate) fn ask_worker_answer(&mut self, cx: &mut Cx, waiting: Waiting, message: &str) {
+    pub(crate) fn ask_worker_answer(&mut self, cx: &mut Cx, waiting: Waiting, message: &str, text: &str) {
         match waiting {
-            Waiting::Answer(ask) => {
-                if self.ask != Some(ask) || !self.reached(ask, Some(message)) { return; }
-                let whole = self.ask_words(ask, message.to_owned());
-                if whole != message { self.status(cx, &whole); }
-                self.end_ask(cx, AskEnd::Answered);
+            Waiting::Answer(ask, source) => {
+                if self.ask != Some(ask) { return; }
+                if self.reached(ask, Some(message)) {
+                    self.end_ask(cx, AskEnd::Answered);
+                } else {
+                    self.retry_ask(cx, source, text);
+                }
             }
             Waiting::Said(ask) => {
-                self.ask_said = Some(Said::new(&self.ask_words(ask, message.to_owned())));
+                self.ask_said = Some(Said::new(message));
                 self.show_stored(cx, ask);
             }
         }
@@ -392,13 +448,13 @@ impl App {
         let value = self.ui.text_input(cx, &[key]);
         let size = self.ui.text_input(cx, ids!(sketch_size));
         let focused = |input: &TextInputRef, cx: &Cx| cx.has_key_focus(input.area());
-        let typed = |text: &str| if text.trim().is_empty() { shown.to_owned() } else { text.trim().to_owned() };
+        let typed = |text: &str| if text.is_empty() { shown.to_owned() } else { text.to_owned() };
         if let Some(text) = size.changed(actions) { value.set_text(cx, &typed(&text)); }
-        if let Some(text) = value.changed(actions) { size.set_text(cx, if text == shown { "" } else { &text }); }
+        if let Some(text) = value.changed(actions) { size.set_text(cx, &text); }
         let size_focus = actions.filter_widget_actions_cast::<TextInputAction>(size.widget_uid()).any(|a| matches!(a, TextInputAction::KeyFocus));
         if size_focus {
             let text = value.text();
-            size.set_text(cx, if text == shown { "" } else { &text });
+            if text != shown { size.set_text(cx, &text); }
             if let Some(mut field) = size.borrow_mut() { field.select_all(cx); };
         }
         if value.escaped(actions) || size.escaped(actions) { return Some(FieldExit::Escape); }
@@ -431,13 +487,12 @@ impl App {
         }
         if self.s.file.is_some() || self.s.editor.is_none() { return false; }
         let field = self.ask_field();
-        let in_value = field.is_some_and(|(_, key)| cx.has_key_focus(self.ui.text_input(cx, &[key]).area()));
-        let in_size = field.is_some() && cx.has_key_focus(self.ui.text_input(cx, ids!(sketch_size)).area());
-        let canvas = !cx.key_focus_takes_text();
+        let source = field.map(|(_, key)| self.ask_source(cx, key));
+        let canvas = !cx.key_focus_takes_text() && source != Some(Source::Value);
         match event {
-            Event::KeyDown(k) if k.key_code == KeyCode::Tab && !k.modifiers.shift && (in_value || in_size) => self.ask_take(cx),
-            Event::KeyDown(k) if k.key_code == KeyCode::Escape && canvas && !in_value => self.ask_kept(cx),
-            Event::TextInput(t) if canvas && !in_value && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => {
+            Event::KeyDown(k) if k.key_code == KeyCode::Tab && !k.modifiers.shift && matches!(source, Some(Source::Value | Source::Size)) => self.ask_take(cx),
+            Event::KeyDown(k) if k.key_code == KeyCode::Escape && canvas => self.ask_kept(cx),
+            Event::TextInput(t) if canvas && t.input.starts_with(|c: char| c.is_ascii_digit() || c == '.') => {
                 let Some((_, key)) = field else { return self.reference_key(cx) };
                 let input = self.ui.text_input(cx, &[key]);
                 input.set_text(cx, &t.input);
@@ -446,7 +501,7 @@ impl App {
                 if let Some(mut text) = input.borrow_mut() { text.move_cursor_text_end(cx, false); };
                 true
             }
-            Event::KeyDown(k) if matches!(k.key_code, KeyCode::ReturnKey | KeyCode::NumpadEnter) && canvas && !in_value => self.reference_key(cx),
+            Event::KeyDown(k) if matches!(k.key_code, KeyCode::ReturnKey | KeyCode::NumpadEnter) && canvas => self.reference_key(cx),
             _ => false,
         }
     }

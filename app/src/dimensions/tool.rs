@@ -265,7 +265,7 @@ impl State {
 }
 
 impl App {
-    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &impl super::Projects, at: P2, receipt: Option<String>) {
+    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &impl super::Projects, at: P2, on_label: bool) {
         let pick = self
             .s
             .editor
@@ -274,6 +274,13 @@ impl App {
             .and_then(|g| hit_projected(&g, at, |p| projection.project(p)));
         let revision = self.s.doc.revision();
         let datum = hit_datum_projected(at, |p| projection.project(p));
+        let receipt = self.click_receipt(if on_label {
+            ask::Click::LabelOnce
+        } else if pick.is_some() || datum.is_some() {
+            ask::Click::Curve
+        } else {
+            ask::Click::Empty
+        });
         let message = self
             .s
             .dimension_click(pick, projection.hit(at), datum, false);

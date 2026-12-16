@@ -248,13 +248,18 @@ impl App {
             self.status(cx, &message);
             return;
         }
-        let receipt = self.ask_said.as_ref().map(|said| said.receipt.clone());
-        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-        if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
+        let receipt = self.click_receipt(dimensions::ask::Click::Button);
+        // Picking first places a dimension without changing tools. Its ask
+        // owns the standing Size text. A reference leaves it untouched.
+        let placing = matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension));
+        if !placing {
+            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+            if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
+        }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
-        if matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension)) { self.open_ask(cx, receipt); }
+        if placing { self.open_ask(cx, receipt); }
     }
 
     pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {

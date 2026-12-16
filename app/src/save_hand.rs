@@ -79,20 +79,18 @@ impl App {
                 let revision = self.s.doc.revision();
                 let exit = FieldExit::Blur(text);
                 // N-393, law A: Save takes the open ask's text, and the ask ends.
-                let ask = self.ask().filter(|_| self.ask_owns(field));
+                let asking = self.ask_owns(field);
                 if self.enter_field(cx, key, id, field, &shown, &exit) {
                     if self.s.end_face_target() == Some(id) {
                         entry.words.push("Click the flat face to extrude up to".into());
                     } else {
                         entry.solving = Some((revision, shown));
                     }
-                    if ask.is_some() { self.end_ask(cx, crate::dimensions::ask::AskEnd::TakenBySave); }
+                    if asking { self.end_ask(cx, crate::dimensions::ask::AskEnd::TakenBySave); }
                     break;
                 }
                 let draft = self.s.hole_draft;
                 let message = exit.finish_displayed(&mut self.s, id, field, &shown);
-                // Law C: the ask's receipt names the value whole.
-                let message = match ask { Some(ask) => message.map(|words| self.ask_words(ask, words)), None => message };
                 entry.words.extend(message);
                 // A different spelling of the same value can also leave the
                 // revision alone. Retain the field's own answer either way.
@@ -101,7 +99,7 @@ impl App {
                 }
                 // Re-publish the rendered value, just as for an ordinary blur.
                 self.document_changed(cx);
-                if ask.is_some() { self.end_ask(cx, crate::dimensions::ask::AskEnd::TakenBySave); }
+                if asking { self.end_ask(cx, crate::dimensions::ask::AskEnd::TakenBySave); }
                 break;
             }
         }

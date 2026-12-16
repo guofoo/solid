@@ -436,7 +436,7 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
-**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393)
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405)
 
 Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
 where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
@@ -448,6 +448,10 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 
 - Keys typed straight after the click are kept for the value, even before the field has the
   focus (two runs in thirteen lost them before).
+- If Size already contains 18 when you place a 10 mm length, both fields show 18.
+  The bar tells you the length is still 10 mm. Press Return to use 18 or Escape
+  to keep 10. A reference dimension leaves Size alone. Changing tools still
+  clears Size, so take Dimension before typing.
 - While a dimension asks there is one text for it: what you type in the bar's size field shows
   in the value in Properties as you type, and what you type in Properties or on the canvas
   shows in the size field. Return or Tab in either takes it. When the dimension stops asking,
@@ -460,10 +464,12 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   Save or a click.
 - The bar names the value whole in the ask and in what follows it: 12.3456789 is “Length 1 =
   12.3456789 mm”, “kept at 12.3456789 mm” or “stays 12.3456789 mm”; the label drawn on the
-  sketch keeps three decimals.
+  sketch keeps three decimals. Save and Cmd-S give the same full number, even
+  when Solid solves a large sketch in the background.
 - Tab takes the value as Return does. A value the sketch cannot take changes nothing: the bar
   says the value the dimension stays at and the constraints around it (“Length 1 stays 10 mm.
-  Related constraints: …”), and your text stays selected to type again.
+  Related constraints: …”). Both fields keep your entry. It stays selected in
+  the field where you pressed Return or Tab, ready to correct, on large sketches too.
 - Escape keeps the value as placed and leaves the tool in hand; a second Escape puts the tool
   down (or clears the picks).
 - A click elsewhere first takes what you typed, and the bar starts with what became of it
@@ -487,8 +493,6 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 
 - The sentence for a value the sketch cannot take lists the constraints near the dimension,
   not the one that holds it (as for other sizes typed in a sketch).
-- On a large sketch (64 curves or constraints or more), whose values are solved apart, a value
-  that cannot be reached is not left in the field, selected, to type again.
 - A distance to a round edge of the part asks as the others do; the test table does not hold
   it, because its part has no round edge (it was tried once in the window).
 - Listed with the decision and not changed here: a placing click that lands on an axis can
@@ -497,11 +501,9 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   click with “Click the first point…”.
 - A size typed in a sketch and not ended with Return is still applied by Finish Sketch with
   the sketch's summary and no word of what became of the outline (N-369).
-- Listed with N-393 and not changed here: a size typed in the bar's field when no dimension
-  asks is still pending at Save or at a click; on a large sketch a value of zero that is
-  refused is put back as 10 with the canvas holding the focus; an ordinary receipt where no
-  dimension asks still gives three decimals; a reference dimension made by picks is received
-  as “Dimension added (reference)”.
+- With no dimension asking, Size can still be pending after Save or a click.
+  Other receipts outside the prompt can still round to three decimals.
+  A reference dimension made by picks still says “Dimension added (reference)”.
 - A diameter across a centreline is made with the Dimension tool, its label placed across the
   line (N-391); a dimension across a centreline made from picks is a radius.
 

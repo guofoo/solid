@@ -157,10 +157,6 @@ pub struct App {
     /// What the first click of a gesture took from an ask, for the ask its double click opens.
     #[rust]
     ask_receipt: Option<String>,
-    /// The batch of actions in hand holds the open ask's Size field (law B of N-393): the bar's own
-    /// Size handling leaves it alone, also when the batch is replayed after the worker's answer.
-    #[rust]
-    ask_size_batch: bool,
     #[rust]
     replacements: Option<replacement::Mailbox>,
     #[rust]

@@ -119,8 +119,15 @@ impl App {
         let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
             return false;
         };
-        if text == shown || !features::sketch(&self.s.doc, id).is_some_and(large) {
-            return false;
+        use dimensions::ask::EditPath;
+        let path = if text != shown && features::sketch(&self.s.doc, id).is_some_and(large) {
+            EditPath::Worker
+        } else {
+            EditPath::AtOnce
+        };
+        match path {
+            EditPath::AtOnce => return false,
+            EditPath::Worker => {}
         }
         // Refused by the editor's gate in `finish_displayed` (N-323).
         if self.s.edit_refusal(crate::edit_gate::Input::Field(visible_field)).is_some() {
@@ -259,7 +266,9 @@ impl App {
                     } else {
                         self.refresh_selection_panels(cx);
                     }
-                    if let Some(waiting) = pending.ask { self.ask_worker_answer(cx, waiting, &message); }
+                    if let (Some(waiting), Some((_, _, text))) = (pending.ask, pending.submitted) {
+                        self.ask_worker_answer(cx, waiting, &message, &text);
+                    }
                 }
                 Err(exit) => {
                     self.status(

@@ -888,7 +888,7 @@ impl App {
         if !self.input_is_held() {
             return false;
         }
-        self.defer_action_batch(cx, actions, fields_done, None);
+        self.defer_action_batch(cx, actions, fields_done, None, false);
         true
     }
 
@@ -898,17 +898,23 @@ impl App {
         actions: &Actions,
         fields_done: bool,
         tree: Option<Vec<actions::TreeInput>>,
+        size_taken: bool,
     ) {
         // N-366: a batch held while a field's typed text is in hand and the gate is closed is
         // refused whole, as its entry refuses it when input is not held (`apply_action_batch`).
         if !fields_done && self.refuse_field_entry(cx, actions) {
             return;
         }
+        // Size's Return already submitted the ask. Do not replay that
+        // action as a drawing command after the solve, even if a focus
+        // change has delivered another batch in the meantime.
+        let taken = size_taken.then(|| self.ui.text_input(cx, ids!(sketch_size)).widget_uid());
         let mut owned = Vec::new();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let mut meshes = Vec::new();
         for action in actions {
             if let Some(widget) = action.downcast_ref::<WidgetAction>() {
+                if Some(widget.widget_uid) == taken { continue; }
                 if let Some(action) = widget.action.downcast_ref::<ViewportAction>() {
                     match action {
                         // What the pointer rests on is said again at its next move.
