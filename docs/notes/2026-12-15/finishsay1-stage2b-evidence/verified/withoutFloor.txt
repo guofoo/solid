@@ -1,0 +1,63 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/port1/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.38s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 3 tests
+
+thread 'fields::tests::numbers_show_without_trailing_zeros' (233475231) panicked at app/src/fields/tests.rs:11:9:
+assertion `left == right` failed: 0.0000009
+  left: "0.000001"
+ right: "0"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'fields::tests::the_centred_hole_does_not_show_projection_roundoff_as_an_offset' (233475232) panicked at app/src/fields/tests.rs:499:5:
+assertion `left == right` failed
+  left: [("X", "0"), ("Y", "-0")]
+ right: [("X", "0"), ("Y", "0")]
+test fields::tests::the_centred_hole_does_not_show_projection_roundoff_as_an_offset ... FAILED
+test fields::tests::numbers_show_without_trailing_zeros ... FAILED
+test measurement::tests::overlapping_coplanar_faces_touch_regardless_of_where_each_was_clicked ... ok
+
+failures:
+
+failures:
+    fields::tests::numbers_show_without_trailing_zeros
+    fields::tests::the_centred_hole_does_not_show_projection_roundoff_as_an_offset
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 1408 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid --bin solid`

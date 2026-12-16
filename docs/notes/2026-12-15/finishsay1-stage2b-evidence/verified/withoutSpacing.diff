@@ -1,0 +1,21 @@
+diff --git a/app/src/patterns.rs b/app/src/patterns.rs
+index da3579dc..9e284e5f 100644
+--- a/app/src/patterns.rs
++++ b/app/src/patterns.rs
+@@ -204,13 +204,13 @@ impl Creation {
+             Self::OnFace(_) => format!("{name}: {source} across the picked face, keeping the original"),
+             Self::AboutPick { count, .. } => format!("{name}: {count} of {source} about the picked axis"),
+             Self::AlongCylinder { spacing, count, .. } => format!(
+-                "{name}: {count} of {source} along the cylinder axis, {} mm apart", crate::fields::field_number(spacing)
++                "{name}: {count} of {source} along the cylinder axis, {} mm apart", show_number(spacing)
+             ),
+             Self::LinearEdge { spacing, count, .. } => format!(
+-                "{name}: {count} of {source} along the picked edge, {} mm apart", crate::fields::field_number(spacing)
++                "{name}: {count} of {source} along the picked edge, {} mm apart", show_number(spacing)
+             ),
+             Self::Linear { axis, spacing, count } => {
+-                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", crate::fields::field_number(spacing),)
++                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
+             }
+             Self::Circular { axis, on_axis, angle, count } => {
+                 let mut message = format!(

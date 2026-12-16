@@ -1,0 +1,2 @@
+panels matched whole 21 status heights by lines Counter({1: 123, 3: 20, 2: 4})
+quit and JSON traces 32
