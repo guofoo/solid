@@ -169,10 +169,11 @@ fn receipt(text: &str) -> (f64, &'static str, &'static str) {
        _=>unreachable!()
     }
 }
-fn answer(text: &str, path: Path, by: SendBy) -> String {
+fn answer(text: &str, path: Path, by: SendBy, pick: bool) -> String {
     let (_, stored, words) = receipt(text);
     let tail=match by{
         SendBy::Return|SendBy::Tab=>String::new(),
+        SendBy::Click if pick => ". No outline selected".into(),
         SendBy::Click=>". Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.".into(),
         SendBy::Save|SendBy::Shortcut if text!=stored=>format!(". Kept {stored}. Saved <file>"),
         SendBy::Save|SendBy::Shortcut=>". Saved <file>".into(),
@@ -225,7 +226,15 @@ fn opening(w: &Win, path: Path, blocked: bool, standing: bool, f: &mut Vec<Strin
     );
 }
 
-fn submit(w: &mut Win, path: Path, source: Typed, text: &str, by: SendBy, f: &mut Vec<String>) {
+fn submit(
+    w: &mut Win,
+    path: Path,
+    source: Typed,
+    text: &str,
+    by: SendBy,
+    pick: bool,
+    f: &mut Vec<String>,
+) {
     check(f, "typed Value", w.value_text().as_deref(), Some(text));
     check(f, "typed Size", w.size_text(), text);
     w.worker_seen = 0;
@@ -241,7 +250,7 @@ fn submit(w: &mut Win, path: Path, source: Typed, text: &str, by: SendBy, f: &mu
         expected,
     );
     check(f, "worker_seen", w.worker_seen > 0, path == Path::Worker);
-    check(f, "answer", bar(w), answer(text, path, by));
+    check(f, "answer", bar(w), answer(text, path, by, pick));
     check(
         f,
         "Value",
@@ -325,7 +334,7 @@ fn every_opening_source_draft_send_and_path() {
                                     }
                                 }
                                 w.type_text(text);
-                                submit(&mut w, path, source, text, by, &mut f);
+                                submit(&mut w, path, source, text, by, false, &mut f);
                                 f
                             },
                         );
@@ -425,7 +434,15 @@ fn pending_size_at_each_opening() {
                             }
                             check(&mut f, "tool change file", disk(&w), vec![10.]);
                         } else {
-                            submit(&mut w, path, Typed::Value, "18", by, &mut f);
+                            submit(
+                                &mut w,
+                                path,
+                                Typed::Value,
+                                "18",
+                                by,
+                                matches!(before, PicksFirst | DoubleClick),
+                                &mut f,
+                            );
                         }
                     } else {
                         w.key(KeyCode::Escape, false);
