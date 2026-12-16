@@ -315,6 +315,11 @@ fn submit(
 
 // A selected label in Pick leaves the canvas listening and the ask open.
 fn label(m: &Made, standing: &str) -> Win {
+    let mut w = placed_length(m, standing);
+    w.press_label(2, false);
+    w
+}
+fn placed_length(m: &Made, standing: &str) -> Win {
     let mut w = Win::open(m);
     w.click([25., 20.], None, false, false);
     if !standing.is_empty() {
@@ -323,7 +328,6 @@ fn label(m: &Made, standing: &str) -> Win {
     }
     w.press(ids!(sketch_dimension));
     w.draw();
-    w.press_label(2, false);
     w
 }
 
@@ -334,7 +338,14 @@ fn letters(w: &mut Win, draft: &str, by: SendBy, f: &mut Vec<String>) {
     check(f, "before", w.value_text().as_deref(), Some("10"));
     check(f, "before Size", w.size_text(), draft);
     w.worker_seen = 0;
+    ask::ENDS.with(|e| e.borrow_mut().clear());
     by.send(w);
+    let ends = match by {
+        SendBy::Save | SendBy::Shortcut => vec![End::TakenBySave],
+        SendBy::Click => vec![End::Deselected],
+        SendBy::Return | SendBy::Tab | SendBy::Command => vec![],
+    };
+    check(f, "ends", ask::ENDS.with(|e| e.borrow().clone()), ends);
     let words = match by {
         SendBy::Return => "A line outline needs at least three corners",
         SendBy::Tab => label,
@@ -392,6 +403,18 @@ fn canvas(m: &Made, path: Path, standing: bool, text: &str, by: SendBy) -> Vec<S
             Some("18"),
         );
         check(&mut f, "standing Size", w.size_text(), "18");
+        let (name, stored, number) = if blocked {
+            ("Distance", "42.059482", 42.059482)
+        } else {
+            ("Length", "10", 10.)
+        };
+        check(&mut f,"opening bar",bar(&w),format!("{name} 1 = {stored} mm. Size has “18”. Press Return to use it, or Escape to keep {stored}. {}",state(path,blocked)));
+        check(
+            &mut f,
+            "stored before frame",
+            now(&w).into_iter().map(|(_, v)| v).collect::<Vec<_>>(),
+            vec![number],
+        );
         check(&mut f, "focus at first key", w.focus(), "view");
         w.type_text(text);
         w.draw();
@@ -399,10 +422,14 @@ fn canvas(m: &Made, path: Path, standing: bool, text: &str, by: SendBy) -> Vec<S
     } else {
         let mut w = if blocked {
             let mut w = open_specimen(m, true, false);
+            opening(&w, path, true, false, &mut f);
             w.canvas();
             w
         } else {
-            label(m, "")
+            let mut w = placed_length(m, "");
+            opening(&w, path, false, false, &mut f);
+            w.press_label(2, false);
+            w
         };
         check(&mut f, "canvas", w.focus(), "view");
         check(&mut f, "ask", w.app.ask().is_some(), true);

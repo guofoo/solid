@@ -784,3 +784,31 @@ fn review_bn_three() {
     }
     report("BN wait", made, red);
 }
+
+// Unit check of the receipt callback in isolation. Separate its delivery
+// from the panel refresh so a write of the stored number cannot pass just
+// because Properties happens to have published the same text.
+#[test]
+fn an_ended_ask_owns_only_its_receipt() {
+    let mut w = distance(&fixed(64));
+    edit(&mut w, Typed::Size, "40");
+    w.withhold = true;
+    hit(&mut w, ids!(view_fit));
+    let receipt = w.app.dimension_edit.as_mut().unwrap().ask.take().unwrap();
+    assert!(w.app.ask().is_none());
+    release(&mut w);
+    edit(&mut w, Typed::Value, "44");
+    assert_eq!(w.value_text().as_deref(), Some("44"));
+    let words = format!("Distance 1 = 40 mm. {DIST}");
+    w.app.ask_worker_answer(&mut w.cx, receipt, &words, "40");
+    assert_eq!(w.app.ask_said.as_ref().unwrap().words, words);
+    assert_eq!(w.focus(), "Value");
+    assert_eq!(
+        w.value_text().as_deref(),
+        Some("44"),
+        "the receipt wrote over the next edit"
+    );
+    assert_eq!(w.size_text(), "");
+    w.save();
+    assert_eq!(saved(&w), [(4, 44.)]);
+}
