@@ -629,3 +629,13 @@ fn a_straight_offset_follows_either_tangent_rim() {
     assert_eq!(cases.len(), 70);
     group(cases);
 }
+
+#[test]
+fn the_rim_window_is_editing_the_checked_cylinder_before_its_first_click() {
+    let w = Window::on_cylinder();
+    let s = &w.app.s;
+    assert_eq!(s.editor.as_ref().map(|e| e.id), Some(w.id), "{}", w.app.status_text());
+    assert!(s.entry.is_none() && s.nested_builds.finalized.contains(&w.id));
+    assert!(s.part_sketches.contains_key(&w.id) && s.unchecked_editor().is_none());
+    assert!(w.app.ui.view(&w.cx, ids!(sketch_bar)).visible());
+}
