@@ -31,7 +31,14 @@ impl Window {
         app.s.doc.attach_sketch(id, stock, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
         app.s.part_sketches.insert(id, crate::part_sketch::Support::on_face(&mesh, &name, frame).unwrap());
         app.s.set_input_rows(vec![id]);
+        // The local mesh describes the face. Only the display worker
+        // answers the entry request, at the end of a window dispatch.
+        app.s.worker = Some(crate::replies::display_worker());
+        app.s.gate = Some(crate::answer_gate::AnswerGate::holding_all());
+        app.document_changed(&mut cx);
         assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
+        release_all(&mut app, &mut cx);
+        app.handle_event(&mut cx, &Event::Signal);
         Self { cx, app, id }
     }
 
