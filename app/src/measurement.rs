@@ -15,6 +15,23 @@ pub(super) enum Tool {
     Measure,
 }
 
+impl Tool {
+    /// Every tool of the part, in the top bar's order; the bar's buttons are shown open from
+    /// this list.
+    pub(super) const ALL: [Tool; 4] = [Tool::Select, Tool::Move, Tool::Rotate, Tool::Measure];
+
+    /// The top bar's button that takes this tool: a match with no default arm, so that a tool
+    /// added here has a button before it compiles.
+    pub(super) fn button(self) -> &'static [LiveId] {
+        match self {
+            Tool::Select => ids!(tool_select),
+            Tool::Move => ids!(tool_move),
+            Tool::Rotate => ids!(tool_rotate),
+            Tool::Measure => ids!(tool_measure),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Hit {
     pub body: ItemId,

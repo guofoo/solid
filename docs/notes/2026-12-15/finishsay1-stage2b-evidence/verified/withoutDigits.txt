@@ -1,0 +1,224 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/new/port1/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.75s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 5 tests
+
+thread 'fields::tests::numbers_show_without_trailing_zeros' (233477843) panicked at app/src/fields/tests.rs:17:13:
+assertion `left == right` failed
+  left: 1.234568
+ right: 1.23456789
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test fields::tests::numbers_show_without_trailing_zeros ... FAILED
+
+thread 'patterns::tests::converted_angles_and_fractional_lengths_use_the_field_precision_in_status' (233477846) panicked at app/src/patterns/tests.rs:1323:5:
+assertion `left == right` failed
+  left: "Angle 57.29578 degrees"
+ right: "Angle 57.29577951308232 degrees"
+test patterns::tests::converted_angles_and_fractional_lengths_use_the_field_precision_in_status ... FAILED
+
+thread 'dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius' (233477841) panicked at app/src/dimensions/tests.rs:965:9:
+assertion `left == right` failed
+  left: "Corner rounded at 2.512346 mm. Change Value to resize it"
+ right: "Corner rounded at 2.51234567 mm. Change Value to resize it"
+test dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius ... FAILED
+
+thread 'fields::tests::every_length_and_angle_field_shows_the_stored_number' (233477842) panicked at app/src/fields/tests.rs:455:5:
+144 of 1257 fields wrong:
+Extrude 1 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Plane 1 (Plane), Distance = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Chamfer 1 (Chamfer), Size = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Fillet 1 (Fillet), Radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Shell 1 (Shell), Thickness = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Union 1 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 1 (Pattern), Centre X = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 1 (Pattern), Centre Y = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 1 (Pattern), Centre Z = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 1 (Pattern), Angle = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 4 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 4 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 2 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Chamfer 1 (Chamfer), Size = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 5 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 5 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 3 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Revolve 1 (Revolve), Angle = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Fillet 1 (Fillet), Radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 1 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 2 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Circular Pattern 1 (Pattern), Centre X = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Circular Pattern 1 (Pattern), Centre Y = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Circular Pattern 1 (Pattern), Centre Z = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Circular Pattern 1 (Pattern), Angle = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Plane 1 (Plane), Distance = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Fillet 1 (Fillet), Radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Shell 1 (Shell), Thickness = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Union 1 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 1 (Mirror), Offset = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 2 (Pattern), Centre X = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 2 (Pattern), Centre Y = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 2 (Pattern), Centre Z = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 2 (Pattern), Angle = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 4 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 4 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 2 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Chamfer 1 (Chamfer), Size = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 5 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 5 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 3 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 1 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Fillet 1 (Fillet), Radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Shell 1 (Shell), Thickness = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 2 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Union 1 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 1 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 1 (Mirror), Offset = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Mirror 2 (Pattern), Spacing = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 3 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 4 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 4 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 2 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Chamfer 1 (Chamfer), Size = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Counterbore { diameter: 0.30000000000000004, depth: 0.30000000000000004 }, Bore depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Sink diameter = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Hole 2 (Hole), Countersink { diameter: 0.30000000000000004, angle: 0.30000000000000004 }, Angle (deg) = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 5 (Extrude), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Extrude 5 (Extrude), Draft = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cut 3 (Combine), end, Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Box 1 (Shape), Width = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Box 1 (Shape), Height = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Box 1 (Shape), Depth = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cylinder 1 (Shape), Radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cylinder 1 (Shape), Height = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cone 1 (Shape), Radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cone 1 (Shape), Top radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Cone 1 (Shape), Height = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Sphere 1 (Shape), Radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+Torus 1 (Shape), Tube radius = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a placement, X = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a placement, Y = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a placement, Z = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a placement, Rotation X = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a placement, Rotation Y = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a placement, Rotation Z = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a Hole on a round face, From end = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a Hole on a round face, Angle = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+a round face's Angle sentence, Angle = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+the section, Offset = 0.30000000000000004: "0.3", expected "0.30000000000000004"
+test fields::tests::every_length_and_angle_field_shows_the_stored_number ... FAILED
+[bar-longest] 90 chars, 1 lines at 1320: Union 1 of 2 bodies. Union 1 takes Box 1's density, 1 g/cm³; Box 2's 8 g/cm³ is not used
+
+thread 'mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders' (233477844) panicked at app/src/mass_properties.rs:516:9:
+assertion failed: app.s.combination_density_notice(id).unwrap().starts_with(&format!("Union 1 takes {base_name}'s density, 3.12345678 g/cm³"))
+test mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders ... FAILED
+
+failures:
+
+failures:
+    dimensions::tests::sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius
+    fields::tests::every_length_and_angle_field_shows_the_stored_number
+    fields::tests::numbers_show_without_trailing_zeros
+    mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders
+    patterns::tests::converted_angles_and_fractional_lengths_use_the_field_precision_in_status
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 1406 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `-p solid --bin solid`
