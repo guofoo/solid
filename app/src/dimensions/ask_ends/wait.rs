@@ -65,7 +65,10 @@ fn name_area(w: &Win) -> Area {
     let i = (0..10)
         .find(|&i| tree.target(i) == Some((w.sketch, false)))
         .unwrap();
-    list.get_item(i).unwrap().1.button(&w.cx, ids!(name)).area()
+    // Scrolling can take the sketch row out of the instantiated list.
+    list.get_item(i).map_or(Area::Empty, |(_, item)| {
+        item.button(&w.cx, ids!(name)).area()
+    })
 }
 fn row(w: &mut Win) {
     let at = name_area(w).rect(&w.cx).center();

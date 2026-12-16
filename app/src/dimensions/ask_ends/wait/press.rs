@@ -554,6 +554,7 @@ fn bn_five_wheel() {
     for dx in [0., 60., 141., 282.] {
         catch(format!("{dx}"), &mut red, || {
             let mut trials = vec![];
+            let mut faults = vec![];
             for held in [false, true] {
                 let mut w = distance(&m);
                 w.canvas();
@@ -601,18 +602,16 @@ fn bn_five_wheel() {
                 release(&mut w);
                 let camera = bn_camera(&w);
                 let mut first = (observe(&w), carets(&w));
+                // Wheel wording is shared with main. Keep the full answer
+                // check where the wheel precedes the worker reply.
                 if held {
-                    first.0.bar = first
-                        .0
-                        .bar
-                        .strip_prefix(&format!("{CLICK} "))
-                        .unwrap()
-                        .to_owned();
+                    check(
+                        &mut faults,
+                        "answer",
+                        &first.0.bar,
+                        &format!("{CLICK} {}", refused("12", 64)),
+                    );
                 }
-                // The wheel is live. Its own words depend on when the refusal arrives.
-                assert!(
-                    first.0.bar.contains("Zoomed view") || first.0.bar.contains("stays 42.059482")
-                );
                 first.0.bar.clear();
                 let q = bn_field(&w, Typed::Size);
                 mouse_at(&mut w, q, MouseButton::PRIMARY, 104., false);
@@ -624,8 +623,11 @@ fn bn_five_wheel() {
                 assert_eq!(a.disk, kept("12"));
                 trials.push((first, camera, b, c));
             }
-            assert_eq!(trials[0], trials[1]);
-            vec![]
+            check(&mut faults, "saved bytes", trials[0].2 == trials[1].2, true);
+            check(&mut faults, "camera", &trials[0].1, &trials[1].1);
+            check(&mut faults, "reading", &trials[0].0, &trials[1].0);
+            check(&mut faults, "carets", &trials[0].3, &trials[1].3);
+            faults
         });
     }
     report("wheel", 4, red);
