@@ -1,6 +1,6 @@
 //! N-357: the table of "Dimension asks for its value".
 //!
-//! Makers by states by keys, each list generated from the program's own closed lists:
+//! Makers by states by keys. These fixture lists cover the following cases:
 //!
 //! - **Makers.** The kinds are the driving dimensions `sketch_set_dimension` takes (`KINDS`,
 //!   read from `Constraint` by `kind_of`, a match with no catch-all, so a new dimension has to be
@@ -8,7 +8,7 @@
 //!   first then the Dimension command), with a distance to an axis, to a part edge and a double
 //!   click on a label. A distance to a line is made two ways (a point and a line; two parallel
 //!   lines, law 8). A distance to a rim needs a round edge of the part, and the table's part has
-//!   none: its row is counted as not made, with that reason.
+//!   none. It is outside the maker count.
 //! - **States.** Free; the last freedom (the dimension takes the sketch's one freedom left); one
 //!   too many (the same dimension is there already); reference (every operand a part edge);
 //!   unreachable (the operand that moves runs on a circle of 0.5 mm, so 12 cannot be reached);
@@ -626,6 +626,7 @@ impl Win {
                 '0' => KeyCode::Key0, '1' => KeyCode::Key1, '2' => KeyCode::Key2, '3' => KeyCode::Key3,
                 '4' => KeyCode::Key4, '5' => KeyCode::Key5, '6' => KeyCode::Key6, '7' => KeyCode::Key7,
                 '8' => KeyCode::Key8, '9' => KeyCode::Key9,
+                '-' => KeyCode::Minus, '/' => KeyCode::Slash, 'a' => KeyCode::KeyA, 'b' => KeyCode::KeyB, 'c' => KeyCode::KeyC,
                 '.' => KeyCode::Period, other => panic!("no key for {other}"),
             };
             let press = KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 0. };
@@ -892,8 +893,7 @@ struct Outcome {
     /// The kind of relation the target is, as made.
     kind: Option<Kind>,
     label: String,
-    shown: String,
-    state_note: String,
+
     placed: Seen,
     after: Seen,
     /// The target's value as saved (the file Save wrote, or the document as it would be written).
@@ -956,8 +956,7 @@ fn run(maker: Maker, state: State, key: Key) -> Outcome {
     let label = target.and_then(|k| doc.sketch_constraint_name(win.sketch, k)).unwrap_or_default();
     let kind = target.and_then(|k| features::sketch(doc, win.sketch).and_then(|sk| lookup(&sk.constraints, k)).and_then(kind_of));
     let placed_value = target.and_then(|k| lookup(&now, k));
-    let shown = placed_value.map(crate::fields::full_number).unwrap_or_default();
-    let state_note = state_note(doc, win.sketch);
+
     let placed = seen(&win);
     let placed_dims = dims(&Document::from_json(&win.app.s.doc.to_json()).unwrap(), win.sketch);
     let mut saved_file = false;
@@ -989,10 +988,14 @@ fn run(maker: Maker, state: State, key: Key) -> Outcome {
     let worker_seen = win.worker_seen;
     // Law A: whatever ended the ask, a digit on the canvas does what it did before it, and Save
     // writes the value the end left.
+    // Save takes a pending edit. After that end the extra digit must leave it alone.
+    if matches!(key,Key::None|Key::Digits) || state == State::Unreachable && matches!(key,Key::DigitsReturn|Key::DigitsBeforeFrame|Key::SizeReturn|Key::SizeAfterDigits) {
+        win.save();
+    }
     win.type_text("4");
     win.save();
     let epilogue = target.and_then(|k| lookup(&dims(&Document::from_json(&std::fs::read_to_string(&win.path).unwrap()).unwrap(), win.sketch), k));
-    Outcome { target, kind, label, shown, state_note, placed, after, saved, placed_value, before, placed_dims, after_dims, drawn, route, next_line: ids.l4, worker_seen, epilogue }
+    Outcome { target, kind, label, placed, after, saved, placed_value, before, placed_dims, after_dims, drawn, route, next_line: ids.l4, worker_seen, epilogue }
 }
 
 // --- The laws, as each cell expects them. ---
@@ -1001,14 +1004,85 @@ const ASK: &str = "Type its value and press Return, or Escape to keep";
 
 fn near(a: Option<f64>, b: f64) -> bool { a.is_some_and(|a| (a - b).abs() < 1e-6) }
 
+/// The dimensions of the fixtures above, in millimetres (or degrees). The
+/// shallow arc has chord 20 and sagitta 5. The sloping line has slope 3/4.
+/// In Over the previous dimension was placed by the tool, even for Picks.
+fn figure(maker: Maker, state: State) -> (&'static str, &'static str) {
+    use self::Shape::*;
+    match (maker, state) {
+        (Maker::DoubleClick, State::Reference) => ("45","45"),
+        (Maker::Made(Line | Points, _), State::Reference) => ("55","55"),
+        (Maker::Made(PointLine | Gap, _), State::Reference) => ("40","40"),
+        (Maker::Made(AcrossCentreline, Route::Tool), _) | (Maker::Made(AcrossCentreline, _), State::Over) => ("40","40"),
+        (Maker::Made(Arc, _), State::Last | State::Over) => ("12.5","12.5"),
+        (Maker::Made(Line | Arc, _), _) | (Maker::DoubleClick, _) => ("10","10"),
+        (Maker::Made(Lines, _), _) => ("36.869898","36.87"),
+        (Maker::Made(Points | PointLine | Gap | AcrossCentreline | Circle | ToAxis | ToPartEdge, _), _) => ("20","20"),
+    }
+}
+
+fn freedom_words(maker: Maker, state: State) -> String {
+    use self::Shape::*;
+    use self::State::*;
+    let shape = match maker { Maker::Made(s, _) => s, Maker::DoubleClick => Line };
+    let n = match (shape, state) {
+        (ToPartEdge, Last | Over) => return "Sketch 3 is fully constrained".into(),
+        (_, Last | Over) => return "Sketch 1 is fully constrained".into(),
+        (_, Reference) | (ToPartEdge, Unreachable) => return "Sketch 3 has 6 degrees of freedom left. Point 1 can still move".into(),
+        (ToPartEdge, Free) => return "Sketch 3 has 7 degrees of freedom left. Point 1 can still move".into(),
+        (ToPartEdge, Worker) => return "Sketch 3 has 178 degrees of freedom left. Circle 1 can still change radius".into(),
+        (Gap, Worker) => 199, (_, Worker) => 200,
+        (Gap, Free) => 28, (_, Free) => 29,
+        (Line | Points | Arc, Unreachable) => 26,
+        (PointLine | AcrossCentreline, Unreachable) => 24,
+        (Gap, Unreachable) => 23, (Lines, Unreachable) => 22,
+        (Circle, Unreachable) => 27, (ToAxis, Unreachable) => 28,
+    };
+    let hint = match (shape, state) {
+        (Arc, Unreachable) => "Arc 1 can still turn about its centre",
+        (Arc, _) => "Arc 1 still has a free centre",
+        (Circle, _) => "Arc 1 can still change radius",
+        _ => "Circle 1 can still change radius",
+    };
+    format!("Sketch 1 has {n} degrees of freedom left. {hint}")
+}
+
+#[test]
+fn reference_placements_leave_standing_size_alone() {
+    for route in ROUTES {
+        let made = document(Maker::Made(Shape::Line,route),State::Reference);
+        let mut w = Win::open(&made);
+        if route == Route::Tool { w.press(ids!(sketch_dimension)); }
+        let at = w.on(REAR);
+        w.click(at,None,false,false);
+        w.click_size();
+        w.type_text("18");
+        assert_eq!(w.size_text(),"18");
+        match route {
+            Route::Tool => w.click([at[0],at[1]-8.],None,false,false),
+            Route::Picks => w.press(ids!(sketch_dimension)),
+        }
+        w.draw();
+        let after = (w.app.ask().is_some(),w.size_text(),w.value_text());
+        w.save();
+        let file = Document::from_json(&std::fs::read_to_string(&w.path).unwrap()).unwrap();
+        assert_eq!(lookup(&dims(&file,w.sketch),8),Some(55.));
+        assert_eq!(after,(false,"18".into(),None),"{route:?}");
+    }
+}
+
 /// What the cell found against what the laws say: one line per fault.
 fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
     let mut f = Vec::new();
     let mut check = |ok: bool, what: String| if !ok { f.push(what) };
-    let (name, rhs) = o.label.split_once(" = ").unwrap_or((o.label.as_str(), ""));
+    let name = o.label.split(" = ").next().unwrap();
     // What was made against what the maker must make, written by hand.
     let (kind, wanted, says) = expected(maker, state);
     // The worker's state is judged as the free state, and on its path.
+    let (shown,drawn) = figure(maker,state);
+    let note = freedom_words(maker,state);
+    let v = shown.parse::<f64>().unwrap();
+    check(near(o.placed_value,v),format!("placed {:?}, expected {shown}",o.placed_value));
     let worker = state == State::Worker;
     let state = if worker { State::Free } else { state };
     check(o.kind == Some(kind), format!("made a {:?}, not a {kind:?}", o.kind));
@@ -1024,18 +1098,14 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
         Says::Conflicts => check(bar.contains(&format!("Conflicts with {wanted} = ")), format!("the bar says {bar:?}, not a conflict with {wanted:?}")),
         Says::Added => check(bar.starts_with(&format!("Added {wanted} = ")), format!("the bar says {bar:?}, not \"Added {wanted} = …\"")),
     }
-    let rhs = rhs.trim_end_matches(" (reference)");
-    // The value 12 as the bar writes it: a diameter about a centreline carries its sign.
-    let twelve = format!("{name} = {}12", if rhs.starts_with('Ø') { "Ø" } else { "" });
+    let sign = if kind == self::Kind::DiameterToLine { "Ø" } else { "" };
+    let unit = if kind == self::Kind::Angle { "°" } else { " mm" };
+    let twelve = format!("{wanted} = {sign}12{unit}");
     let picked_alone = |s: &Seen| o.target.is_some_and(|k| s.picked == [Pick::Label(k)]);
     let asks = matches!(state, State::Free | State::Last | State::Unreachable);
     let reach = matches!(state, State::Free | State::Last);
-    let v = o.placed_value.unwrap_or(f64::NAN);
-    // Law C (N-393): the ask's sentences give the stored value whole, as its Value field does.
-    let unit = if rhs.ends_with('°') { "°" } else { " mm" };
-    let sign = if rhs.starts_with('Ø') { "Ø" } else { "" };
-    let whole = format!("{sign}{}{unit}", o.shown);
-    let ask_words = format!("{name} = {whole}. {ASK} {}.", o.shown);
+    let whole = format!("{sign}{shown}{unit}");
+    let ask_words = format!("{wanted} = {whole}. {ASK} {shown}. {note}");
     let tool_route = o.route == Some(Route::Tool);
     let tool_in_hand = if tool_route { Some(SketchTool::Dimension) } else { Some(SketchTool::Pick) };
     if asks {
@@ -1043,10 +1113,10 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
         check(o.target.is_some(), format!("law 1: nothing placed; said {:?}", o.placed.bar));
         check(picked_alone(&o.placed), format!("law 1: not selected alone at the placement: {:?}", o.placed.picked));
         check(o.placed.focus == "Value", format!("law 1: the focus at the placement is with {}", o.placed.focus));
-        check(o.placed.bar.starts_with(&ask_words) && o.placed.bar.contains(&o.state_note),
-            format!("law 1: at the placement the bar says {:?}, not {ask_words:?} and then {:?}", o.placed.bar, o.state_note));
+        check(o.placed.bar == ask_words,
+            format!("law 1: at the placement the bar says {:?}, expected {ask_words:?}", o.placed.bar));
         if key != Key::DigitsBeforeFrame {
-            check(o.placed.value_text.as_deref() == Some(o.shown.as_str()), format!("law 1: Value shows {:?}", o.placed.value_text));
+            check(o.placed.value_text.as_deref() == Some(shown), format!("law 1: Value shows {:?}", o.placed.value_text));
         }
         let typed12 = |f: &mut Vec<String>, law: &str, s: &Seen, prefix_only: bool| {
             if reach {
@@ -1054,7 +1124,7 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
                 if !s.bar.starts_with(&twelve) { f.push(format!("{law}: the bar says {:?}, not {twelve} first", s.bar)); }
             } else {
                 if !near(o.saved, v) { f.push(format!("{law}: saved {:?}, not the placed {v}", o.saved)); }
-                let stays = format!("{name} stays {whole}");
+                let stays = format!("{wanted} stays {whole}");
                 if !s.bar.starts_with(&stays) { f.push(format!("{law}: the bar says {:?}, not {stays:?} first", s.bar)); }
             }
             if prefix_only { return; }
@@ -1072,7 +1142,7 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             Key::None => {
                 check(near(o.saved, v), format!("law 1: saved {:?}", o.saved));
                 // The drawing's figure, as the label's words round it.
-                let figure = rhs.trim_end_matches(" mm").trim_end_matches('°').trim_start_matches('Ø');
+                let figure = drawn;
                 check(o.drawn.as_deref().is_some_and(|d| d.contains(figure)), format!("law 1: the drawn label is {:?}, not {figure}", o.drawn));
             }
             Key::Digits => {
@@ -1093,14 +1163,14 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             Key::Return | Key::Tab => {
                 let law = if key == Key::Tab { "law 3 (Tab)" } else { "law 3 (Return)" };
                 check(near(o.saved, v), format!("{law}: saved {:?}", o.saved));
-                let reached = format!("{name} = {whole}");
+                let reached = format!("{wanted} = {whole}");
                 check(o.after.bar.starts_with(&reached), format!("{law}: the bar says {:?}, not {reached:?} first", o.after.bar));
                 check(o.after.focus == "view", format!("{law}: the focus is with {}", o.after.focus));
                 check(picked_alone(&o.after), format!("{law}: not selected alone: {:?}", o.after.picked));
                 check(o.after.tool == tool_in_hand, format!("{law}: the tool in hand is {:?}", o.after.tool));
             }
             Key::Escape => {
-                let kept = format!("{name} kept at {whole}");
+                let kept = format!("{wanted} kept at {whole}");
                 check(near(o.saved, v), format!("law 4: saved {:?}", o.saved));
                 check(o.after.bar.starts_with(&kept), format!("law 4: the first Escape says {:?}, not {kept:?}", o.after.bar));
                 check(o.after.focus == "view", format!("law 4: the focus is with {}", o.after.focus));
@@ -1137,8 +1207,8 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             }
             Key::SaveTyped => {
                 typed12(&mut f, "law 6 (typed)", &o.after, true);
-                f.retain(|l| !l.contains("first"));
-                let words = if reach { twelve.clone() } else { format!("{name} stays {whole}") };
+
+                let words = if reach { twelve.clone() } else { format!("{wanted} stays {whole}") };
                 if !o.after.bar.contains(&words) || !o.after.bar.contains("Saved") {
                     f.push(format!("law 6 (typed): Save says {:?}, not {words:?} and Saved", o.after.bar));
                 }
@@ -1155,9 +1225,10 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
         }
         // Law A (N-393): after an end, a digit on the canvas reaches no dimension and Save writes
         // the value the end left. The ask stays open only with nothing taken, or a value refused.
-        let open = matches!(key, Key::None | Key::Digits)
-            || !reach && matches!(key, Key::DigitsReturn | Key::DigitsBeforeFrame | Key::SizeReturn | Key::SizeAfterDigits);
-        if !open && o.epilogue != o.saved { f.push(format!("law A: after the end a digit on the canvas and Save wrote {:?}, not {:?}", o.epilogue, o.saved)); }
+
+        let sent = matches!(key, Key::DigitsReturn | Key::DigitsBeforeFrame | Key::SizeReturn | Key::SizeAfterDigits | Key::ClickTyped | Key::SaveTyped);
+        let expected = if reach && (sent || key == Key::Digits) { 12. } else { v };
+        if !near(o.epilogue, expected) { f.push(format!("law A: after the end a digit and Save wrote {:?}, expected {expected}", o.epilogue)); }
     } else if state == State::Over {
         // One too many: refused as now, on each route; nothing asks, and no key changes the file.
         check(o.placed.bar.contains("redundant"), format!("one too many: the placement says {:?}", o.placed.bar));
@@ -1176,8 +1247,8 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             check(o.after.bar.contains("measures the part"), format!("law 7: {key:?} after a reference says {:?}", o.after.bar));
         }
     }
-    if (state == State::Over || state == State::Reference) && o.epilogue != o.saved {
-        f.push(format!("law A: a digit on the canvas and Save wrote {:?}, not {:?}", o.epilogue, o.saved));
+    if (state == State::Over || state == State::Reference) && !near(o.epilogue,v) {
+        f.push(format!("law A: a digit on the canvas and Save wrote {:?}, expected {v}", o.epilogue));
     }
     f
 }
@@ -1465,6 +1536,3 @@ fn escape_and_digits_on_the_canvas_go_to_an_open_ask() {
     win.key(KeyCode::ReturnKey, false);
     assert!(win.bar().starts_with("Length 1 = 12 mm"), "{}", win.bar());
 }
-
-
-

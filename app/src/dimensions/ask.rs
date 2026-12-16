@@ -39,36 +39,48 @@ pub(crate) struct Ask {
     pub label: u32,
 }
 
-/// Why an ask ended (N-393, law A): a closed list, matched by `end_ask` with no default arm.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum AskEnd {
-    /// Return or Tab, the value reached: at once, or by the sketch worker's answer.
-    Answered,
-    /// Escape: the value kept as it is.
-    Kept,
-    /// The typed text taken by a click elsewhere (a field's blur in the click's batch).
-    TakenByClick,
-    /// The typed text taken by Save.
-    TakenBySave,
-    /// The typed text taken by a command that takes the fields first (a close of the window, a
-    /// menu's command).
-    TakenByCommand,
-    /// The dimension no longer selected alone.
-    Deselected,
-    /// The dimension deleted.
-    Deleted,
-    /// The dimension undone (or redone) away.
-    Undone,
-    /// The sketch left.
-    SketchLeft,
-    /// Another dimension's ask opened.
-    AnotherAsk,
+// Declare each closed list once. Adding a variant extends its table and requires a
+// decision in the exhaustive matches for both the dispatch and the table's inputs.
+macro_rules! choices {
+    ($name:ident { $($(#[$attr:meta])* $choice:ident),+ $(,)? }) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub(crate) enum $name { $($(#[$attr])* $choice),+ }
+        #[cfg(test)]
+        impl $name {
+            pub(crate) const ALL: &'static [Self] = &[$(Self::$choice),+];
+        }
+    };
 }
 
-/// Every reason, for the table that reaches each through the window.
-#[cfg(test)]
-pub(crate) const ASK_ENDS: [AskEnd; 10] = [AskEnd::Answered, AskEnd::Kept, AskEnd::TakenByClick, AskEnd::TakenBySave,
-    AskEnd::TakenByCommand, AskEnd::Deselected, AskEnd::Deleted, AskEnd::Undone, AskEnd::SketchLeft, AskEnd::AnotherAsk];
+choices! { EditPath { AtOnce, Worker } }
+choices! { Source { Value, Size, Canvas } }
+choices! { Click { Empty, Curve, LabelOnce, LabelTwice, Button, TreeRow } }
+
+choices! {
+    AskEnd {
+        /// Return or Tab, the value reached: at once, or by the sketch worker's answer.
+        Answered,
+        /// Escape: the value kept as it is.
+        Kept,
+        /// The typed text taken by a click elsewhere (a field's blur in the click's batch).
+        TakenByClick,
+        /// The typed text taken by Save.
+        TakenBySave,
+        /// The typed text taken by a command that takes the fields first (a close of the window, a
+        /// menu's command).
+        TakenByCommand,
+        /// The dimension no longer selected alone.
+        Deselected,
+        /// The dimension deleted.
+        Deleted,
+        /// The dimension undone (or redone) away.
+        Undone,
+        /// The sketch left.
+        SketchLeft,
+        /// Another dimension's ask opened.
+        AnotherAsk,
+    }
+}
 
 #[cfg(test)]
 thread_local! {
