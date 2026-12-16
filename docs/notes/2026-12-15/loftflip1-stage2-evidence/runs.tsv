@@ -1,0 +1,30 @@
+Tue Dec 15 16:53:18 PST 2026	reopen-base	1	13	python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/stage2/read.py before
+Tue Dec 15 16:53:56 PST 2026	reopen-main	0	23	python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/stage2/read.py main
+Tue Dec 15 16:59:30 PST 2026	red	101	688	cargo test --release --offline -p solid-model --test loft_grids -- --nocapture
+Tue Dec 15 16:59:36 PST 2026	red-engine	101	2	cargo test --release --offline -p solid-engine --test loft_frames
+Tue Dec 15 16:59:53 PST 2026	stored-main	0	17	cargo test --release --offline -p solid-model --test loft_grids stored_reversed -- --nocapture
+Tue Dec 15 17:00:02 PST 2026	first-engine	101	4	cargo test --release --offline -p solid-engine --test loft_frames
+Tue Dec 15 17:00:20 PST 2026	first-probes	0	11	cargo test --release --offline -p solid-engine --test loft_frames
+Tue Dec 15 17:00:34 PST 2026	first-build	0	14	cargo build --release --offline -p solid -p solid-remote-client
+Tue Dec 15 17:01:26 PST 2026	reopen-first	0	46	python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/stage2/read.py first
+Tue Dec 15 17:03:57 PST 2026	windows1	0	55	python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/stage2/windows.py 1
+Tue Dec 15 17:06:21 PST 2026	first-table	0	347	cargo test --release --offline -p solid-model --test loft_grids -- --nocapture
+Tue Dec 15 17:06:33 PST 2026	points	0	5	cargo test --release --offline -p solid-model --test loft_grids old_points -- --nocapture
+Tue Dec 15 17:07:29 PST 2026	bounds	0	7	cargo test --release --offline -p solid-engine --test loft_frames
+Tue Dec 15 17:07:38 PST 2026	without-words-0	101	3	cargo test --release --offline -p solid-engine --test loft_frames why_a_loft_still_needs_triangles -- --exact
+Tue Dec 15 17:07:44 PST 2026	without-words-1	101	5	cargo test --release --offline -p solid-engine --test loft_frames why_a_loft_still_needs_triangles -- --exact
+Tue Dec 15 17:07:50 PST 2026	without-words-2	101	6	cargo test --release --offline -p solid-engine --test loft_frames why_a_loft_still_needs_triangles -- --exact
+Tue Dec 15 17:07:57 PST 2026	without-words-3	101	6	cargo test --release --offline -p solid-engine --test loft_frames why_a_loft_still_needs_triangles -- --exact
+Tue Dec 15 17:08:02 PST 2026	without-words-4	101	4	cargo test --release --offline -p solid-engine --test loft_frames why_a_loft_still_needs_triangles -- --exact
+Tue Dec 15 17:14:19 PST 2026	without-engine	101	377	cargo test --release --offline -p solid-model --test loft_grids -- --nocapture
+Tue Dec 15 17:14:49 PST 2026	final-build	0	23	cargo build --release --offline -p solid -p solid-remote-client
+Tue Dec 15 17:14:54 PST 2026	reopen-final	1	5	python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/stage2/read.py verified
+Tue Dec 15 17:16:03 PST 2026	reopen-all	0	60	python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/stage2/read.py final
+Tue Dec 15 17:17:02 PST 2026	windows-final	0	59	python3 -u /private/tmp/claude-501/s/283008210176/scratchpad/codex/loftflip1/stage2/windows.py Final
+Tue Dec 15 17:31:21 PST 2026	final-table	0	859	cargo test --release --offline -p solid-model --test loft_grids -- --nocapture
+Tue Dec 15 17:39:13 PST 2026	final-engine	0	472	cargo test --release --offline -p solid-engine --no-fail-fast
+Tue Dec 15 19:32:05 PST 2026	final-model	0	6772	cargo test --release --offline -p solid-model --no-fail-fast
+Tue Dec 15 19:33:29 PST 2026	final-guards	0	84	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+Tue Dec 15 19:38:13 PST 2026	final-features	0	284	cargo test --release --offline -p solid -- patterns:: finish:: features::
+Tue Dec 15 19:40:37 PST 2026	final-volumes	0	144	tools/gate/volumes.sh
+Tue Dec 15 19:56:08 PST 2026	final-demos	0	931	tools/gate/demos.sh
