@@ -368,8 +368,66 @@ pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]
     if closed { Err(BuildError::new("The wall is too thick to leave a cavity. Reduce its thickness.")) } else { Ok(()) }
 }
 
+// A positive integral depends on the origin on an open surface. Weld
+// coincident seams in the local frame at the planar offset tolerance.
+// Every edge must have one use each way on its own connected sheet.
+fn closed(shell: &TriMesh) -> bool {
+    use std::collections::{HashMap, HashSet};
+    let origin = shell.bounding_box().min;
+    let mut ids = HashMap::new();
+    let welded: Vec<_> = shell.vertices.iter().map(|&p| {
+        let v = p - origin;
+        let key = [v.x, v.y, v.z].map(|x| (x / EPS).round() as i64);
+        let next = ids.len();
+        *ids.entry(key).or_insert(next)
+    }).collect();
+    let mut edges = HashMap::with_capacity(shell.triangles.len() * 3);
+    let mut contacts = HashSet::new();
+    let mut extra = Vec::new();
+    for (i, tri) in shell.triangles.iter().enumerate() {
+        let [a, b, c] = tri.map(|i| welded[i as usize]);
+        for (u, v) in [(a,b), (b,c), (c,a)] {
+            if u == v { return false; }
+            if let Some(previous) = edges.insert((u,v), i) {
+                contacts.insert((u.min(v), u.max(v)));
+                extra.push((u,v,previous));
+            }
+        }
+    }
+    if edges.is_empty() || edges.keys().any(|&(a,b)| !edges.contains_key(&(b,a))) { return false; }
+    if contacts.is_empty() { return true; }
+
+    // Two posts touching along a line have two distinct topological
+    // edges there. Connect triangles across ordinary edges only. A
+    // duplicate use within either sheet is still non-manifold.
+    fn root(parent: &mut [usize], mut i: usize) -> usize {
+        while parent[i] != i {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        i
+    }
+    let mut parent: Vec<_> = (0..shell.triangles.len()).collect();
+    for (&(a,b), &i) in &edges {
+        if a < b && !contacts.contains(&(a,b)) {
+            let u = root(&mut parent, i);
+            let v = root(&mut parent, edges[&(b,a)]);
+            parent[u] = v;
+        }
+    }
+    for (a,b) in contacts {
+        extra.extend([(a,b,edges[&(a,b)]), (b,a,edges[&(b,a)])]);
+    }
+    let mut uses = HashSet::new();
+    extra.into_iter().all(|(a,b,i)| uses.insert((a,b,root(&mut parent,i))))
+        && uses.iter().all(|&(a,b,sheet)| uses.contains(&(b,a,sheet)))
+}
+
 /// Compare in a local frame so translating a thin shell does not change the result.
 pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
+    if !closed(shell) {
+        return Err(BuildError::new("The shell walls do not close. Change the thickness or choose another opening."));
+    }
     let origin = source.bounding_box().min;
     let volume = |mesh: &TriMesh| mesh.triangles.iter().map(|t| {
         let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);

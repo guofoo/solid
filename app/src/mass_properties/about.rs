@@ -242,25 +242,18 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
             bad.push(format!("{name} carry A {} < {strips}", a.error));
         }
     }
+    let size = m.shown_size(miss);
     let lines = read(d, id, m);
     println!("ROW {name} {}", lines.join(" | "));
-    let size_step = |i| {
-        let s = lines[0].split_whitespace().nth(i).unwrap();
-        if s.contains('.') {
-            0.001
-        } else {
-            1.
-        }
-    };
     let numbers: Vec<f64> = lines
         .iter()
         .flat_map(|l| l.split([' ', '(', ')', ',']))
         .filter_map(|s| s.parse().ok())
         .collect();
     let steps = [
-        size_step(1),
-        size_step(3),
-        size_step(5),
+        shown_step(size[0].error),
+        shown_step(size[1].error),
+        shown_step(size[2].error),
         shown_step(v.error),
         shown_step(v.error / 1000.),
         shown_step(a.error),
@@ -283,6 +276,9 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
         assert!(matches!(numbers.len(), 3 | 6), "{lines:?}");
     } else {
         assert_eq!(numbers.len(), 9, "{name} {lines:?}");
+    }
+    if numbers[..3].iter().any(|&x| x <= 0.) {
+        bad.push(format!("{name} nonpositive width"));
     }
     if name == "R2Stock" && !lines[0].starts_with("about 60 x 80 x 60 mm,") {
         bad.push(format!("{name} bare size"));
@@ -503,4 +499,38 @@ fn wall_sweep() {
         }
     }
     verify(bad);
+}
+
+// A cut can leave a row of new vertices on one chord. Their neighbours
+// alone miss the sag. The ring has height 2 sqrt(12²-4²), the torus
+// segment is 2 sqrt(15²-12²) across. A nearly collapsed Loft section
+// instead made a sliver report an enormous radius and all widths zero.
+#[test]
+fn size_between_facets_and_on_slivers() {
+    for (file, id, truth) in [
+        (
+            "docs/notes/2026-12-05/review-w-work/parts/ball-bore.solid",
+            3,
+            [24., 2. * 128_f64.sqrt(), 24.],
+        ),
+        (
+            "docs/notes/2026-12-05/review-w-work/parts/torus-plane-x-12.solid",
+            4,
+            [3., 6., 18.],
+        ),
+        ("crates/model/tests/shown-as-tag/loft.solid", 3, [17., 7., 20.]),
+    ] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(file);
+        let d = Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let m = MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap()).unwrap();
+        let size = m.shown_size(d.sketch_miss(id));
+        let [line, _, _] = read(d, id, m);
+        for (i, n) in [1, 3, 5].into_iter().enumerate() {
+            let x: f64 = line.split_whitespace().nth(n).unwrap().parse().unwrap();
+            assert!(
+                x > 0. && (x - truth[i]).abs() <= shown_step(size[i].error),
+                "{file} {line}"
+            );
+        }
+    }
 }

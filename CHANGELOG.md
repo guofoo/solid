@@ -4,6 +4,24 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34.6 (in work, untagged)
 
+**Measurements on approximate bodies** (N-412)
+
+After a Fillet or Chamfer, Properties allows for how much material the
+finish changed. A copy or a later cut keeps that allowance. The sizes
+also say only as much as the triangles can tell us. If the volume is
+unavailable, you can still read the area when it is known. A Shell whose
+walls do not close asks you to change the thickness or the opening.
+
+**Still open**
+
+- At an edge other than a right angle, an approximate Chamfer sets Size
+  back along each face. An exact Chamfer sets back Size / tan(α/2), where
+  α is the angle inside the part. The same file can change shape when
+  the exact build finishes. Tracked as `chamfersize1`.
+- A Fillet or Chamfer on an approximate body can stop short where the
+  body widens at the end of the edge, leaving a corner uncut.
+- A Shell on a round approximate body can be thicker at the open rim.
+
 **The December 10 platform update**
 
 Solid now builds on the platform updated on 2026-12-10. The sketch solver used by

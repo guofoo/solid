@@ -16,7 +16,7 @@ pub(super) struct BodyMeasures {
     /// them (N-162).
     pub(super) unheld_ends: Vec<solid_engine::UnheldEnd>,
     pub(super) reason: Option<String>,
-    size: P3,
+    size: [solid_engine::Bounded; 3],
     /// The volume, area and centre the window writes, each with how far it can be off (N-088):
     /// all from one body, the engine's `Mesh::shown_*` (the one place that decides the digits).
     pub(super) volume: solid_engine::Bounded,
@@ -28,12 +28,11 @@ impl BodyMeasures {
     /// The measures of `mesh`, a body built from sketches that miss their own dimensions by up
     /// to `sketch_miss` mm (`Document::sketch_miss`).
     pub(super) fn from_mesh(mesh: &Mesh, sketch_miss: f64) -> Self {
-        let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min, mesh.max].map(|p| p.map(f64::from)));
         Self {
             exact: mesh.exact, hole_counts: mesh.hole_counts.clone(), finish_runs: mesh.finish_runs.clone(), combination: mesh.combination, left_out: mesh.left_out.clone(),
             unheld_ends: mesh.unheld_ends.clone(),
             reason: mesh.approximation_reason().map(str::to_owned),
-            size: std::array::from_fn(|i| hi[i] - lo[i]),
+            size: mesh.shown_size(sketch_miss),
             volume: mesh.shown_volume(sketch_miss),
             area: mesh.shown_area(sketch_miss),
             centre: mesh.shown_centre(sketch_miss),
@@ -48,7 +47,14 @@ impl BodyMeasures {
     }
 
     pub(super) fn size_and_volume(&self) -> String {
-        let [x, y, z] = self.size.map(show_number);
+        let [x, y, z] = self.size.map(|side| {
+            let width = side.shown();
+            if !self.exact && (!side.error.is_finite() || !width.is_finite() || width <= 0.) {
+                "unavailable".into()
+            } else {
+                show_number(width)
+            }
+        });
         if !self.has_volume() {
             let prefix = if self.exact { "" } else { "about " };
             return format!("{prefix}{x} x {y} x {z} mm, volume unavailable");
@@ -61,11 +67,21 @@ impl BodyMeasures {
         }
     }
 
+    fn has_area(&self) -> bool {
+        let area = self.area.shown();
+        self.area.error.is_finite() && area.is_finite() && area >= solid_engine::shown_step(0.) / 2.
+    }
+
     fn area_and_centre(self, world: &M34) -> String {
         let area = show_within(self.area.value, Some(self.area.error));
+        if !self.has_volume() || !self.centre.1.is_finite() {
+            return format!("about {area} mm2 (approximate)");
+        }
         let [x, y, z] = apply(world, self.centre.0).map(|c| show_within(c, Some(self.centre.1)));
         if self.exact {
             format!("area {area} mm2, centre ({x}, {y}, {z})")
+        } else if !self.has_area() {
+            format!("area unavailable, centre ({x}, {y}, {z}) (approximate)")
         } else {
             format!("about {area} mm2, centre ({x}, {y}, {z}) (approximate)")
         }
@@ -112,6 +128,9 @@ impl State {
         if !grams.is_finite() { return Some("Mass is outside the display range".into()); }
         let error = Some(measures.volume.error / 1000. * item.density.abs());
         let (value, error, unit) = if grams > 1000. { (grams / 1000., error.map(|e| e / 1000.), "kg") } else { (grams, error, "g") };
+        if !exact && error.is_some_and(|e| !e.is_finite() || solid_engine::rounded_within(value, e) < 0.0005) {
+            return None;
+        }
         Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_within(value, error)))
     }
 
@@ -119,7 +138,10 @@ impl State {
         if self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) {
             return None;
         }
-        let measures = self.shown_measures(item).filter(BodyMeasures::has_volume)?;
+        let measures = self.shown_measures(item)?;
+        if !measures.has_volume() && (measures.exact || !measures.has_area()) {
+            return None;
+        }
         Some(measures.area_and_centre(&self.doc.world_matrix(item.id)))
     }
 }

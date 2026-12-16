@@ -102,6 +102,8 @@ pub(crate) struct Walls {
 /// the mesh is made (`display::facet_shortfall`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Facets {
+    pub(crate) finish: crate::finish_spread::FinishSpread,
+    pub(crate) sag: P3,
     pub(crate) sides: [FacetSide; 2],
     pub(crate) walls: Walls,
     pub(crate) area: f64,
@@ -113,7 +115,7 @@ impl Facets {
     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
         let [a, b] = [self.sides[0].shortfall(centre, 1.), self.sides[1].shortfall(centre, -1.)];
         let w = -self.walls.offset;
-        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread)
+        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread + self.finish.volume)
     }
 }
 
@@ -275,6 +277,19 @@ impl Mesh {
         Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
+    /// Widths in the body's own frame. Two ends can each miss by a
+    /// facet's sag and the sketch miss. Use the original double bounds.
+    pub fn shown_size(&self, sketch_miss: f64) -> [Bounded; 3] {
+        let [lo, hi] = self.exact_bounds.unwrap_or(self.facet_bounds);
+        let facets = self.facets.unwrap_or_default();
+        std::array::from_fn(|i| Bounded {
+            value: hi[i] - lo[i],
+            error: if self.exact { 0. } else {
+                2. * (facets.sag[i] + sketch_miss.max(self.projected_miss)) + facets.finish.span[i]
+            },
+        })
+    }
+
     /// The area (mm2) as the window writes it, with how far it can be off ([`Mesh::shown_volume`]).
     pub fn shown_area(&self, sketch_miss: f64) -> Bounded {
         let (_, from_sketch) = self.sketch_spread(sketch_miss);
@@ -282,7 +297,7 @@ impl Mesh {
             return Bounded { value: self.area, error: error + from_sketch };
         }
         let facets = self.facets.unwrap_or_default();
-        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
+        Bounded { value: self.area + facets.area, error: facets.area_size + facets.finish.area + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
     /// The centre of mass (mm) as the window writes it, with how far each coordinate can be off:

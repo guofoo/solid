@@ -20,6 +20,7 @@ pub use edge_set::{same_edge_name, LostAs, NamedEdge, StoredEdge, UnheldEnd};
 mod exact;
 mod exact_cost;
 mod digits;
+mod finish_spread;
 pub use digits::{rounded_within, shown_step, Bounded};
 pub use exact_cost::{exact_cost, ExactCost};
 #[doc(hidden)]

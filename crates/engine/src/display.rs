@@ -183,7 +183,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     let planar: Vec<bool> = mesh.face_of.iter().map(|&f| mesh.face_info.get(f as usize).is_some_and(|f| f.normal.is_some())).collect();
         // A Shell's cavity that the kernel made on a grid: the wall it was hollowed by, per triangle.
     let wall: Vec<f64> = origin.iter().map(|&i| crate::topology::cavity_wall(source.tag(i))).collect();
-    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals, &planar, &wall));
+    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals, &planar, &wall, mesh.facet_bounds));
     Ok(mesh)
 }
 
@@ -201,7 +201,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
 /// facet's, linear in between, so the area it adds, half the mean square slope times the area,
 /// is at most `A/2 max |t_i|^2`: half of that is added, and all of it is its error (a sphere's
 /// facets, measured, fall short by nearly all of it). A flat facet, whose corner normals are its own, adds nothing.
-fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: &[bool], wall: &[f64]) -> crate::digits::Facets {
+fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: &[bool], wall: &[f64], bounds: [V; 2]) -> crate::digits::Facets {
     // A triangle in the plane of a flat face it borders is flat too, though it was counted in
     // the round face beside it (a sliver along a fillet's tangent line): grown edge by edge.
     let mut planar = planar.to_vec();
@@ -229,6 +229,12 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: 
     }
     let planar = &planar[..];
     let mut f = crate::digits::Facets::default();
+    // A cut can end on a chord. The cut pieces' neighbours then
+    // tell us little about the original chord. Keep at least the
+    // normal estimate up to a full five-degree facet of body radius.
+    let diagonal = sub(bounds[1], bounds[0]);
+    let chord_sag = dot(diagonal, diagonal).sqrt()
+        * (1. - (std::f64::consts::PI / f64::from(crate::mesh_engine::ROUND_SEGMENTS)).cos());
     let corner = |t: usize| -> ([V; 3], [V; 3]) { (triangles[t].map(|i| points[i as usize]), std::array::from_fn(|i| normals[t * 3 + i])) };
     let own = |p: &[V; 3]| unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
     let flat = |t: usize| {
@@ -295,6 +301,12 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: 
     // from where the wall puts it.
     let (repeated, repeated_wall, walls) = cavity_walls(points, triangles, wall);
     f.walls = walls;
+    // A displaced cavity patch of area A can account for as much
+    // as A * wall of unexplained volume. Count wholly unmatched
+    // patches in full and the measured share of the others.
+    if let Some(t) = wall.iter().copied().filter(|t| *t > 0.).reduce(f64::min) {
+        f.area_size += (walls.offset.abs() + walls.spread) / t;
+    }
     let walled = |t: usize| wall.get(t).is_some_and(|w| *w > 0.);
     for t in 0..triangles.len() {
         if planar.get(t).copied().unwrap_or(false) || walled(t) { continue; }
@@ -354,7 +366,8 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: 
             }
         }
         let steepest = tilt.iter().map(|t| dot(*t, *t)).fold(0., f64::max).sqrt().min(1.);
-        let standoff = area * radius * (1. - (1. - steepest * steepest).sqrt());
+        let sag = radius * (1. - (1. - steepest * steepest).sqrt());
+        let standoff = area * sag;
         // What the facets beside it say: the surface bends across an edge by the angle between
         // the two facets, so over the narrower of them it stands off at most its width times
         // that angle over 8, across each of its edges, summed so that a surface curved both ways
@@ -412,6 +425,21 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: 
             }
             // A corner with no facet round it that turns smoothly from this one tells nothing.
             if !slopes.is_empty() { leans.push((p[k], slopes)); }
+        }
+        // On a sliver, nearly equal normals along the long edge can
+        // imply an enormous radius for the turn across the short one.
+        // From each corner the largest departure allowed by its tangent
+        // planes occurs at a vertex (each slope is linear). The tightest
+        // of these envelopes also bounds the sag over the whole facet.
+        let reach = leans.iter().map(|(corner, slopes)| {
+            slopes.iter().flat_map(|s| p.iter().map(move |v| dot(sub(*v, *corner), *s).abs())).fold(0., f64::max)
+        }).fold(sag, f64::min).max(sag.min(chord_sag));
+        // Only a facet that can reach a supporting plane can move it.
+        // Project its sag onto each axis and credit the gap to the plane.
+        for axis in 0..3 {
+            let gap = p.iter().map(|v| (bounds[1][axis] - v[axis]).min(v[axis] - bounds[0][axis]))
+                .fold(f64::INFINITY, f64::min);
+            f.sag[axis] = f.sag[axis].max(reach * facet[axis].abs() - gap);
         }
         const SAMPLES: usize = 8;
         let (mut sum, mut count) = (0f64, 0usize);
