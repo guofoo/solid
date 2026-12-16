@@ -522,6 +522,7 @@ pub(super) struct Win {
     pub(super) path: PathBuf,
     pub(super) sketch: ItemId,
     clock: f64,
+    pub(super) withhold: bool,
     /// Inputs after which the window held an edit solved on the sketch worker (N-393).
     pub(super) worker_seen: usize,
 }
@@ -547,7 +548,7 @@ impl Win {
         app.pick(&mut cx, Some(made.sketch), false);
         assert!(app.command(&mut cx, crate::Command::Sketch(SketchCommand::Edit)));
         if made.part { release_all(&mut app, &mut cx); }
-        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., worker_seen: 0 };
+        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, worker_seen: 0 };
         win.draw();
         win
     }
@@ -586,9 +587,10 @@ impl Win {
     /// After an input: an edit the window gave the sketch worker is counted and its answer waited
     /// for, as the window waits for it (its signal, then the input it held given back), until
     /// nothing is held; up to the gate's wait (N-078).
-    fn after_input(&mut self) {
+    pub(super) fn after_input(&mut self) {
         if self.app.dimension_edit.is_none() { return; }
         self.worker_seen += 1;
+        if self.withhold { return; }
         let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while self.app.dimension_edit.is_some() || self.app.input_is_held() {
             assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker's answer and the input it held");
@@ -627,9 +629,11 @@ impl Win {
                 '4' => KeyCode::Key4, '5' => KeyCode::Key5, '6' => KeyCode::Key6, '7' => KeyCode::Key7,
                 '8' => KeyCode::Key8, '9' => KeyCode::Key9,
                 '-' => KeyCode::Minus, '/' => KeyCode::Slash, 'a' => KeyCode::KeyA, 'b' => KeyCode::KeyB, 'c' => KeyCode::KeyC,
-                '.' => KeyCode::Period, other => panic!("no key for {other}"),
+                'f' => KeyCode::KeyF, 'q' => KeyCode::KeyQ, ' ' => KeyCode::Space,
+                '+' => KeyCode::Equals, '(' => KeyCode::Key9, ')' => KeyCode::Key0,
+                ',' => KeyCode::Comma, '.' => KeyCode::Period, other => panic!("no key for {other}"),
             };
-            let press = KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 0. };
+            let press = KeyEvent { key_code, modifiers: KeyModifiers { shift: matches!(c, '+' | '(' | ')'), ..Default::default() }, is_repeat: false, time: 0. };
             self.event(Event::KeyDown(press.clone()));
             self.event(Event::TextInput(TextInputEvent { input: c.to_string(), ..Default::default() }));
             self.event(Event::KeyUp(press));
@@ -687,7 +691,20 @@ impl Win {
         self.draw();
         let view = self.app.ui.solid_viewport(&self.cx, ids!(viewport));
         let plate = view.label_plate(u64::from(id)).unwrap_or_else(|| panic!("label {id} is not drawn: {}", self.bar()));
-        let at = plate.center();
+        self.touch(plate.center(), quick);
+    }
+
+    pub(super) fn touch(&mut self, at: DVec2, quick: bool) {
+        self.stroke(at, at, quick);
+    }
+
+    // A press in the canvas released outside it gives the view focus without picking.
+    pub(super) fn canvas(&mut self) {
+        let rect = self.app.ui.widget(&self.cx, ids!(viewport)).area().rect(&self.cx);
+        self.stroke(rect.pos + dvec2(2., 30.), rect.pos + dvec2(-2., 30.), false);
+    }
+
+    fn stroke(&mut self, at: DVec2, end: DVec2, quick: bool) {
         self.clock += if quick { 0.1 } else { 2. };
         let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
         // A press the platform delivers whole: a touch, whose finger it releases after its end
@@ -695,7 +712,7 @@ impl Win {
         use makepad_widgets::makepad_draw::event::TouchState;
         for (state, time) in [(TouchState::Start, self.clock), (TouchState::Stop, self.clock + 0.01)] {
             use makepad_widgets::makepad_draw::event::{TouchPoint, TouchUpdateEvent};
-            let touch = || TouchPoint { state, abs: at, time, uid: 1, rotation_angle: 0., force: 0., radius: dvec2(1., 1.),
+            let touch = || TouchPoint { state, abs: if state == TouchState::Start { at } else { end }, time, uid: 1, rotation_angle: 0., force: 0., radius: dvec2(1., 1.),
                 handled: std::cell::Cell::new(Area::Empty), sweep_lock: std::cell::Cell::new(Area::Empty) };
             self.event(Event::TouchUpdate(TouchUpdateEvent { time, window_id, modifiers: Default::default(), touches: vec![touch()] }));
             self.cx.fingers.process_touch_update_end(&[touch()]);

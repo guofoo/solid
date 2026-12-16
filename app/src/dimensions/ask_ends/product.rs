@@ -16,7 +16,19 @@ fn specimen(worker: bool, blocked: bool) -> Made {
         doc.sketch_constrain_many(s, &[c]).unwrap();
     }
     if worker {
-        fill_to_worker(&mut doc, s);
+        // Keep the label clear of the line even at Fit on the larger sketch.
+        let mut i = 0;
+        while !crate::dimension_edit::large(crate::features::sketch(&doc, s).unwrap()) {
+            doc.sketch_add(
+                s,
+                Outline::Circle {
+                    center: [-36. + 3. * f64::from(i % 9), -36. + 3. * f64::from(i / 9)],
+                    radius: 1.,
+                },
+            )
+            .unwrap();
+            i += 1;
+        }
     }
     Made {
         json: doc.to_json(),
@@ -43,10 +55,6 @@ fn open_specimen(m: &Made, blocked: bool, standing: bool) -> Win {
     w
 }
 // N-405. Each receipt, independently of the implementation, on the same two sketches.
-// A digit on the canvas goes to Value. A minus or a letter does not start an edit there.
-// With a standing draft, leaving the fields for the canvas takes it (law 5), so there
-// is no such open ask. These are the only skipped combinations.
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SendBy {
     Return,
@@ -157,6 +165,17 @@ fn state(path: Path, blocked: bool) -> &'static str {
 // origin below 20 is possible. Its tip starts at (20,37), sqrt(1769) mm.
 fn receipt(text: &str) -> (f64, &'static str, &'static str) {
     match text {
+       "3" | " 3" | "+3" | "(3)" | "03" => (3.,"3","Length 1 = 3 mm"),
+       ".3" | ",3" => (0.3,"0.3","Length 1 = 0.3 mm"),
+       "13" => (13.,"13","Length 1 = 13 mm"),
+       "23" => (23.,"23","Length 1 = 23 mm"),
+       "33" => (33.,"33","Length 1 = 33 mm"),
+       "43" => (43.,"43","Length 1 = 43 mm"),
+       "53" => (53.,"53","Length 1 = 53 mm"),
+       "63" => (63.,"63","Length 1 = 63 mm"),
+       "73" => (73.,"73","Length 1 = 73 mm"),
+       "83" => (83.,"83","Length 1 = 83 mm"),
+       "93" => (93.,"93","Length 1 = 93 mm"),
        "14"=>(14.,"14","Length 1 = 14 mm"),
        "18"=>(18.,"18","Length 1 = 18 mm"),
        "0"=>(10.,"10","Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = 0 mm"),
@@ -169,13 +188,16 @@ fn receipt(text: &str) -> (f64, &'static str, &'static str) {
        _=>unreachable!()
     }
 }
+fn refused(text: &str) -> bool {
+    matches!(text, "0" | "-3" | "abc" | "1/0" | "12")
+}
 fn answer(text: &str, path: Path, by: SendBy, pick: bool) -> String {
     let (_, stored, words) = receipt(text);
     let tail=match by{
         SendBy::Return|SendBy::Tab=>String::new(),
         SendBy::Click if pick => ". No outline selected".into(),
         SendBy::Click=>". Nothing to dimension here. Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.".into(),
-        SendBy::Save|SendBy::Shortcut if text!=stored=>format!(". Kept {stored}. Saved <file>"),
+        SendBy::Save|SendBy::Shortcut if refused(text)=>format!(". Kept {stored}. Saved <file>"),
         SendBy::Save|SendBy::Shortcut=>". Saved <file>".into(),
         SendBy::Command=>". Close cancelled".into()
     };
@@ -241,7 +263,7 @@ fn submit(
     super::ask::ENDS.with(|v| v.borrow_mut().clear());
     by.send(w);
     let (value, stored, _) = receipt(text);
-    let retry = by.reason() == End::Answered && stored != text;
+    let retry = by.reason() == End::Answered && refused(text);
     let expected = if retry { vec![] } else { vec![by.reason()] };
     check(
         f,
@@ -291,11 +313,112 @@ fn submit(
     check(f, "file", disk(w), vec![value]);
 }
 
+// A selected label in Pick leaves the canvas listening and the ask open.
+fn label(m: &Made, standing: &str) -> Win {
+    let mut w = Win::open(m);
+    w.click([25., 20.], None, false, false);
+    if !standing.is_empty() {
+        w.click_size();
+        w.type_text(standing);
+    }
+    w.press(ids!(sketch_dimension));
+    w.draw();
+    w.press_label(2, false);
+    w
+}
+
+// Letters alone leave the ask untouched. The key or command that follows
+// acts on the selection, with no edit to send to either solver.
+fn letters(w: &mut Win, draft: &str, by: SendBy, f: &mut Vec<String>) {
+    let label = "Length 1 = 10 mm";
+    check(f, "before", w.value_text().as_deref(), Some("10"));
+    check(f, "before Size", w.size_text(), draft);
+    w.worker_seen = 0;
+    by.send(w);
+    let words = match by {
+        SendBy::Return => "A line outline needs at least three corners",
+        SendBy::Tab => label,
+        SendBy::Click => "No outline selected",
+        SendBy::Save | SendBy::Shortcut => "Saved <file>",
+        SendBy::Command => "Close cancelled",
+    };
+    check(f, "bar", bar(w), words);
+    check(f, "focus", w.focus(), "view");
+    check(
+        f,
+        "Value",
+        w.value_text().as_deref(),
+        (by != SendBy::Click).then_some("10"),
+    );
+    check(
+        f,
+        "Size",
+        w.size_text(),
+        if matches!(by, SendBy::Return | SendBy::Tab | SendBy::Command) {
+            draft
+        } else {
+            ""
+        },
+    );
+    check(f, "worker", w.worker_seen, 0);
+    if !by.saves() {
+        w.save();
+    }
+    check(f, "disk", disk(w), vec![10.]);
+}
+
+fn canvas(m: &Made, path: Path, standing: bool, text: &str, by: SendBy) -> Vec<String> {
+    let mut f = vec![];
+    let blocked = text == "12";
+    if standing {
+        // Type immediately after placement, before the frame giving Value
+        // the focus. These keys (even letters) belong to the selected Value.
+        let mut w = Win::open(m);
+        w.press(ids!(sketch_dimension));
+        w.click_size();
+        w.type_text("18");
+        for p in if blocked {
+            [[20., 37.], [0., 0.]]
+        } else {
+            [[25., 20.], [25., 12.]]
+        } {
+            w.click(p, None, false, false);
+        }
+        check(&mut f, "awaiting Value", w.app.dimension_value_focus, true);
+        check(
+            &mut f,
+            "standing Value",
+            w.value_text().as_deref(),
+            Some("18"),
+        );
+        check(&mut f, "standing Size", w.size_text(), "18");
+        check(&mut f, "focus at first key", w.focus(), "view");
+        w.type_text(text);
+        w.draw();
+        submit(&mut w, path, Typed::Canvas, text, by, false, &mut f);
+    } else {
+        let mut w = if blocked {
+            let mut w = open_specimen(m, true, false);
+            w.canvas();
+            w
+        } else {
+            label(m, "")
+        };
+        check(&mut f, "canvas", w.focus(), "view");
+        check(&mut f, "ask", w.app.ask().is_some(), true);
+        w.type_text(text);
+        if text == "abc" {
+            letters(&mut w, "", by, &mut f);
+        } else {
+            submit(&mut w, path, Typed::Canvas, text, by, !blocked, &mut f);
+        }
+    }
+    f
+}
 #[test]
 fn every_opening_source_draft_send_and_path() {
     let mut red = Vec::new();
     let mut made = 0;
-    let mut omitted = 0;
     for &path in Path::ALL {
         let free = specimen(path == Path::Worker, false);
         let held = specimen(path == Path::Worker, true);
@@ -303,37 +426,20 @@ fn every_opening_source_draft_send_and_path() {
             for &source in Typed::ALL {
                 for text in INPUTS {
                     for &by in End::ALL.iter().copied().flat_map(sends) {
-                        if source == Typed::Canvas && (standing || matches!(text, "abc" | "-3")) {
-                            omitted += 1;
-                            continue;
-                        }
                         made += 1;
                         catch(
                             format!("{path:?} standing={standing} {source:?} {text} {by:?}"),
                             &mut red,
                             || {
-                                let mut f = vec![];
                                 let blocked = text == "12";
-                                let mut w = open_specimen(
-                                    if blocked { &held } else { &free },
-                                    blocked,
-                                    standing,
-                                );
-                                opening(&w, path, blocked, standing, &mut f);
-                                match source {
-                                    Typed::Size => w.click_size(),
-                                    Typed::Value => (),
-                                    Typed::Canvas => {
-                                        w.press(ids!(view_fit));
-                                        let view = w.app.ui.widget(&w.cx, ids!(viewport)).area();
-                                        let blur = w.focus_to(view);
-                                        if !blur.is_empty() {
-                                            w.event(Event::Actions(blur));
-                                        }
-                                        check(&mut f, "canvas before typing", w.focus(), "view");
-                                    }
+                                let m = if blocked { &held } else { &free };
+                                if source == Typed::Canvas {
+                                    return canvas(m, path, standing, text, by);
                                 }
-                                w.type_text(text);
+                                let mut f = vec![];
+                                let mut w = open_specimen(m, blocked, standing);
+                                opening(&w, path, blocked, standing, &mut f);
+                                type_in(&mut w, source, text);
                                 submit(&mut w, path, source, text, by, false, &mut f);
                                 f
                             },
@@ -343,10 +449,142 @@ fn every_opening_source_draft_send_and_path() {
             }
         }
     }
-    eprintln!("product omitted {omitted} canvas inputs");
     report("product", made, red);
 }
 
+// The other reachable order: leaving an unchanged draft takes nothing.
+// Even a single label click now leaves Size standing and the canvas free.
+#[test]
+fn equal_standing_draft() {
+    let mut red = vec![];
+    let mut made = 0;
+    for &path in Path::ALL {
+        let free = specimen(path == Path::Worker, false);
+        let held = specimen(path == Path::Worker, true);
+        for text in INPUTS {
+            for &by in End::ALL.iter().copied().flat_map(sends) {
+                made += 1;
+                catch(format!("{path:?} {text} {by:?}"), &mut red, || {
+                    let mut f = vec![];
+                    let blocked = text == "12";
+                    let mut w = if blocked {
+                        let mut w = Win::open(&held);
+                        w.press(ids!(sketch_dimension));
+                        w.click_size();
+                        w.type_text("42.059482");
+                        w.click([20., 37.], None, false, false);
+                        w.click([0., 0.], None, false, false);
+                        w.draw();
+                        w.canvas();
+                        w
+                    } else {
+                        label(&free, "10")
+                    };
+                    let stored = if blocked { "42.059482" } else { "10" };
+                    check(&mut f, "standing Size", w.size_text(), stored);
+                    check(
+                        &mut f,
+                        "standing Value",
+                        w.value_text().as_deref(),
+                        Some(stored),
+                    );
+                    check(&mut f, "canvas", w.focus(), "view");
+                    check(&mut f, "ask", w.app.ask().is_some(), true);
+                    w.type_text(text);
+                    if text == "abc" {
+                        letters(&mut w, stored, by, &mut f);
+                    } else {
+                        submit(&mut w, path, Typed::Canvas, text, by, !blocked, &mut f);
+                    }
+                    f
+                });
+            }
+        }
+    }
+    report("equal draft", made, red);
+}
+
+#[test]
+fn printable_starters() {
+    use crate::field_number::{read_value, Quantity};
+    let m = specimen(false, false);
+    let mut red = vec![];
+    for c in ' '..='~' {
+        let mut w = label(&m, "");
+        let event = Event::TextInput(TextInputEvent {
+            input: c.to_string(),
+            ..Default::default()
+        });
+        let took = w.app.ask_window_event(&mut w.cx, &event);
+        let reads = ["3", "3)"]
+            .iter()
+            .any(|suffix| read_value(&format!("{c}{suffix}"), Quantity::Length).is_ok());
+        if reads != took {
+            red.push(format!(
+                "RED first U+{:04X}: {c:?} reader {reads}, canvas {took}",
+                c as u32
+            ));
+        }
+    }
+    report("printable", 95, red);
+}
+
+#[test]
+fn first_key() {
+    let mut red = vec![];
+    let mut made = 0;
+    for &path in Path::ALL {
+        let m = specimen(path == Path::Worker, false);
+        for keys in [
+            "03", "13", "23", "33", "43", "53", "63", "73", "83", "93", ".3", ",3", "-3", "+3",
+            "(3)", " 3", "f3", "q3", "a3",
+        ] {
+            made += 1;
+            catch(format!("{path:?} {keys:?}"), &mut red, || {
+                let mut f = vec![];
+                let mut w = label(&m, "");
+                let letter = keys.starts_with(char::is_alphabetic);
+                let mut typed = String::new();
+                for c in keys.chars() {
+                    w.type_text(&c.to_string());
+                    if c.is_alphabetic() {
+                        check(&mut f, "letter", w.size_text(), "");
+                        check(
+                            &mut f,
+                            "command",
+                            bar(&w),
+                            match c {
+                                'f' => "Fit to view",
+                                'q' => "Pick: click an outline to edit it",
+                                _ => "Length 1 = 10 mm",
+                            },
+                        );
+                    } else {
+                        typed.push(c);
+                        check(
+                            &mut f,
+                            "prefix Value",
+                            w.value_text().as_deref(),
+                            Some(typed.as_str()),
+                        );
+                        check(&mut f, "prefix Size", w.size_text(), typed.as_str());
+                    }
+                }
+                submit(
+                    &mut w,
+                    path,
+                    Typed::Canvas,
+                    if letter { "3" } else { keys },
+                    SendBy::Return,
+                    true,
+                    &mut f,
+                );
+                f
+            });
+        }
+    }
+    report("first key", made, red);
+}
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Before {
     LineTool,
