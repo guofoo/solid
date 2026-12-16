@@ -277,21 +277,13 @@ fn picked_face_and_selection_total() {
             .build(&s.doc.tagged_solid_of(i).unwrap())
             .unwrap();
         s.accept_body(i, Ok(m.clone()));
-        let pick = |area: f64| {
-            let (index, face) = m
-                .face_info
-                .iter()
-                .enumerate()
-                .find(|(_, f)| (f.area - area).abs() < 1e-7)
-                .unwrap();
-            PickedPart {
-                body: i,
-                part: Surface::Face(index as u32),
-                point: face.middle,
-                normal: face.normal.unwrap(),
-            }
+        let pick = |point, normal| PickedPart {
+            body: i,
+            part: Surface::Face(m.face_at(point, normal).unwrap()),
+            point,
+            normal,
         };
-        let hit = pick(20. * (12. - r));
+        let hit = pick([0., 24., 0.], [0., 1., 0.]);
         s.pick_part(Some(hit), false);
         let text = s.part_caption(&hit).unwrap().0;
         let all = s.picked_note().unwrap();
@@ -304,8 +296,9 @@ fn picked_face_and_selection_total() {
         if r == 1. {
             // Large rear face (480) plus the narrow bevel (20√2).
             // 508.284 at a combined step of 1000 still has a digit.
-            let large = pick(480.);
-            let small = pick(20. * 2_f64.sqrt());
+            let large = pick([0., 12., -6.], [0., 0., -1.]);
+            let c = std::f64::consts::FRAC_1_SQRT_2;
+            let small = pick([0., 23.5, 5.5], [0., c, c]);
             s.pick_part(Some(large), false);
             s.pick_part(Some(small), true);
             for (got, want) in [
