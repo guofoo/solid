@@ -39,9 +39,11 @@ fn fixture(way: Entry, outcome: Answer, order: Order) -> (Document, ItemId, Item
     let recovery = order == Recovery;
     let guide = if recovery {
         GUIDE.replace(r#""next_id": 8"#,r#""next_id": 9"#)
-            .replace(r#"{"id": 6, "name": "Sketch 3""#,r#"{"id": 8, "name": "Fillet 1", "fillet":{"source":5,"radius":200.0,"edges":[[50,0,20]]},"suppressed":false,"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}, {"id": 6, "name": "Sketch 3""#)
+            .replace(r#"{"id": 6, "name": "Sketch 3""#,r#"{"id": 8, "name": "Fillet 1", "fillet":{"source":5,"radius":200.0,"edges":[]},"suppressed":false,"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}, {"id": 6, "name": "Sketch 3""#)
             .replace("[[5, 5, 5], [6, 7, 5]]","[[5, 5, 8], [6, 7, 8]]")
-    } else { GUIDE.to_owned() };
+    } else {
+        GUIDE.to_owned()
+    };
     let mut d = if way == Points {
         let (body, _) = guide.rsplit_once(", {\"id\": 7, \"name\": \"Extrude 3\"").unwrap();
         Document::from_json(&format!("{body}]}}")).unwrap()
@@ -59,7 +61,7 @@ fn fixture(way: Entry, outcome: Answer, order: Order) -> (Document, ItemId, Item
     }
     let parent = if way == Points {
         d.sketch_add_point(6, [-20., 0.], &[]).unwrap();
-        d.hole_at_sketch_points_from(if recovery {8} else {5}, 6, Default::default(), 3., None, None).unwrap()
+        d.hole_at_sketch_points_from(if recovery { 8 } else { 5 }, 6, Default::default(), 3., None, None).unwrap()
     } else {
         7
     };
@@ -113,7 +115,10 @@ fn request(app: &mut App, cx: &mut Cx, way: Entry, id: ItemId, parent: ItemId) {
             row(app, cx, id, 1);
             button(app, cx, ids!(edit_sketch));
         }
-        Row => row(app, cx, id, 2),
+        Row => {
+            row(app, cx, id, 1);
+            row(app, cx, id, 2);
+        }
         Name => {
             draw(app, cx);
             let tree = app.ui.object_list(cx, ids!(object_list));
@@ -121,12 +126,16 @@ fn request(app: &mut App, cx: &mut Cx, way: Entry, id: ItemId, parent: ItemId) {
             let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, false))).unwrap();
             let (_, widget) = list.get_item(index).expect("drawn sketch row");
             let uid = widget.button(cx, ids!(name)).widget_uid();
-            tree.second_name_press(id);
-            actions(app, cx, |cx| {
-                cx.group_widget_actions(list.widget_uid(), widget.widget_uid(), |cx| {
-                    cx.widget_action(uid, ButtonAction::Clicked(Default::default()))
-                })
-            });
+            for second in [false, true] {
+                if second {
+                    tree.second_name_press(id);
+                }
+                actions(app, cx, |cx| {
+                    cx.group_widget_actions(list.widget_uid(), widget.widget_uid(), |cx| {
+                        cx.widget_action(uid, ButtonAction::Clicked(Default::default()))
+                    })
+                });
+            }
         }
         SketchMenu | FeatureMenu => {
             let target = if way == SketchMenu { id } else { parent };
@@ -201,10 +210,10 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
     let (doc, id, parent) = fixture(way, outcome, order);
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.s.doc = doc;
-    let stale_support = order == OldAnswer && matches!(outcome,Free|Rolled);
+    let stale_support = order == OldAnswer && matches!(outcome, Free | Rolled);
     if order == OldAnswer && !stale_support {
         if outcome == Waiting {
-            app.s.doc.sketch_add_point(id,[23.,11.],&[]).unwrap();
+            app.s.doc.sketch_add_point(id, [23., 11.], &[]).unwrap();
         } else {
             app.s.doc.sketch_move_point(3, 1, [0., -20.]).unwrap();
         }
@@ -213,10 +222,10 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
     app.s.gate = Some(AnswerGate::holding_all());
     app.document_changed(&mut cx);
     if stale_support {
-        wait(&mut app,Mail::Nested);
+        wait(&mut app, Mail::Nested);
         if outcome == Free {
-            app.s.doc.release_part_edge(id,5).unwrap();
-            app.s.doc.release_part_edge(id,6).unwrap();
+            app.s.doc.release_part_edge(id, 5).unwrap();
+            app.s.doc.release_part_edge(id, 6).unwrap();
             app.document_changed(&mut cx);
         }
     }
@@ -239,18 +248,20 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
     // leaves the part on screen for another input before settlement.
     let immediate = matches!(outcome, Free | Rolled);
     let hold = immediate && order != Before;
-    let key = KeyEvent {key_code:KeyCode::KeyA, modifiers:Default::default(), is_repeat:false,time:1.};
-    if hold { app.handle_event(&mut cx,&Event::KeyDown(key)); }
+    let key = KeyEvent { key_code: KeyCode::KeyA, modifiers: Default::default(), is_repeat: false, time: 1. };
+    if hold {
+        app.handle_event(&mut cx, &Event::KeyDown(key));
+    }
     let before = app.s.doc.to_json();
     request(&mut app, &mut cx, way, id, parent);
     assert_eq!(app.s.doc.to_json(), before, "entry edited the file");
     if order != Before {
         assert!(part(&app, &cx) && app.status_text().contains(WAIT), "waiting: {}", app.status_text());
-        if outcome == Waiting && matches!(order,During|After|Selection|File|Escape|Twice) {
-            wait(&mut app,Mail::Nested);
+        if outcome == Waiting && matches!(order, During | After | Selection | File | Escape | Twice) {
+            wait(&mut app, Mail::Nested);
             app.s.gate_release(Mail::Nested);
-            app.handle_event(&mut cx,&Event::Signal);
-            assert!(app.s.failures.contains_key(&id) && part(&app,&cx),"waiting for recovery");
+            app.handle_event(&mut cx, &Event::Signal);
+            assert!(app.s.failures.contains_key(&id) && part(&app, &cx), "waiting for recovery");
         }
         match order {
             During => {
@@ -258,7 +269,13 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
                 mouse(&mut app, &mut cx, true);
                 assert_eq!(app.ui.solid_viewport(&cx, ids!(viewport)).taps().unwrap().count(), 1);
                 settle(&mut app, &mut cx);
-                if !immediate {assert!(app.s.nested_builds.finalized.contains(&id));}
+                if !immediate {
+                    // A failed Hole can publish its positions in the final
+                    // part history. nested_job then retires that row.
+                    assert!(app.s.nested_builds.finalized.contains(&id) || app.s.history.row(id).is_some());
+                    let expected = if outcome == Lost { Lost } else { Solved };
+                    assert_eq!(app.s.entry_answer(id), expected);
+                }
                 assert!(part(&app, &cx), "opened under a press");
                 mouse(&mut app, &mut cx, false);
             }
@@ -273,7 +290,9 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
                     app.s.gate_release_some(Mail::Nested, 2);
                 }
                 app.handle_event(&mut cx, &Event::Signal);
-                if !immediate { assert!(app.s.nested_builds.pending.contains(&id), "the final answer is still held"); }
+                if !immediate {
+                    assert!(app.s.nested_builds.pending.contains(&id), "the final answer is still held");
+                }
                 assert!(part(&app, &cx) && app.status_text().contains(WAIT), "early reply");
                 app.s.gate.as_mut().unwrap().withheld.clear();
             }
@@ -311,7 +330,9 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
                     _ => unreachable!(),
                 };
                 assert!(part(&app, &cx) && app.status_text().contains(why), "cancel: {}", app.status_text());
-                if hold {app.handle_event(&mut cx,&Event::KeyUp(key));}
+                if hold {
+                    app.handle_event(&mut cx, &Event::KeyUp(key));
+                }
                 settle(&mut app, &mut cx);
                 assert!(part(&app, &cx), "opened after cancellation");
                 return;
@@ -326,9 +347,9 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
             Before => unreachable!(),
         }
         if hold {
-            settle(&mut app,&mut cx);
-            assert!(part(&app,&cx),"opened with key held");
-            app.handle_event(&mut cx,&Event::KeyUp(key));
+            settle(&mut app, &mut cx);
+            assert!(part(&app, &cx), "opened with key held");
+            app.handle_event(&mut cx, &Event::KeyUp(key));
         }
         settle(&mut app, &mut cx);
     }
@@ -412,7 +433,13 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
     editor.picked = vec![dimensions::Pick::Curve(5)];
     button(&mut app, &mut cx, ids!(release_edge));
     let saved = Document::from_json(&app.s.doc.save_snapshot().into_document().to_json()).unwrap();
-    assert_eq!(point(&saved), 22.5);
+    assert_eq!(
+        point(&saved),
+        22.5,
+        "after Release Reference: {} unchanged {}",
+        app.status_text(),
+        before == saved.to_json()
+    );
     assert!(!features::sketch(&saved, id).unwrap().is_part_curve(5));
     button(&mut app, &mut cx, ids!(finish_sketch));
     settle(&mut app, &mut cx);
@@ -430,9 +457,11 @@ fn entry_by_answer_by_input_order() {
         for &answer in Answer::ALL {
             for &order in Order::ALL {
                 total += 1;
-                let excluded = match (answer,order) {
-                    (Free, Preview|Recovery) => Some("no support job can preview or recover edges for a free sketch"),
-                    (Rolled, Preview|Recovery) => Some("rollback removes this row from the build, so no current support preview or recovery is due"),
+                let excluded = match (answer, order) {
+                    (Free, Preview | Recovery) => Some("no support job can preview or recover edges for a free sketch"),
+                    (Rolled, Preview | Recovery) => Some(
+                        "rollback removes this row from the build, so no current support preview or recovery is due",
+                    ),
                     _ => None,
                 };
                 if let Some(reason) = excluded {
@@ -593,3 +622,8 @@ fn free_needs_no_worker_and_a_long_name_keeps_escape() {
 }
 
 mod transition;
+
+#[test]
+fn a_recovered_projection_opens_at_the_built_point() {
+    cell(Toolbar, Solved, Recovery);
+}

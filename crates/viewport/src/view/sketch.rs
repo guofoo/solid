@@ -295,6 +295,21 @@ impl SolidViewportRef {
         out
     }
 
+    /// A press and release at a platform time, with a label plate placed
+    /// by the test instead of a GPU layout. Use the view's own count.
+    #[doc(hidden)]
+    pub fn timed_click_for_test(&self, abs: Vec2d, time: f64, label: Option<u64>) -> Vec<ViewportAction> {
+        let Some(mut inner) = self.borrow_mut() else { return Vec::new() };
+        if let Some(id) = label {
+            inner.state.label_plates = vec![(id, Rect { pos: abs - dvec2(10., 5.), size: dvec2(20., 10.) })];
+        }
+        let second = inner.state.count_press(time, abs);
+        inner.state.pointer_tap_down(abs, true, false, false, second);
+        let mut out = Vec::new();
+        inner.state.pointer_up(abs, abs, false, true, &mut |a| out.push(a));
+        out
+    }
+
     /// For the app's tests: where a point of the sketch plane shows in the window.
     #[doc(hidden)]
     pub fn window_point_for_test(&self, p: [f64; 2]) -> Option<Vec2d> {

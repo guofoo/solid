@@ -232,3 +232,133 @@ fn waiting_words_last_exactly_as_long_as_the_request() {
     assert_eq!(cells,27);
     assert!(faults.is_empty(),"{}",faults.join("\n"));
 }
+
+// A document behind the view's own click counter. Move a label plate,
+// or move the sketch under the same point, between two native times.
+#[test]
+fn two_presses_in_the_document_view() {
+    let mut faults = Vec::new();
+    let mut cells = 0;
+    for target in ["label", "line", "stock"] {
+        // Cross the editor boundary towards the target of the second press.
+        let boundary = if target == "stock" { "back" } else { "answer" };
+        for change in ["same", "key", boundary, "moved"] {
+            let stock = target == "stock";
+            let (mut cx, mut app) = if stock {
+                let (mut cx, mut app) = widget_tree_without_a_window();
+                app.s.doc = Document::from_json(FACE).unwrap();
+                app.s.worker = Some(display_worker());
+                app.s.gate = Some(AnswerGate::holding_all());
+                app.document_changed(&mut cx);
+                request(&mut app, &mut cx, Toolbar, 2, 1);
+                (cx, app)
+            } else {
+                pending()
+            };
+            let view = app.ui.solid_viewport(&cx, ids!(viewport));
+            draw(&mut app, &mut cx);
+            let bounds = app.ui.widget(&cx, ids!(viewport)).area().rect(&cx);
+            let point = if stock { bounds.center() + dvec2(8., 4.) } else { bounds.pos + dvec2(45., 45.) };
+            let original = app.s.doc.save_snapshot().into_document().to_json();
+            let click = |app: &mut App, cx: &mut Cx, time, plate| {
+                let events = view.timed_click_for_test(point, time, plate);
+                let mut observed = None;
+                for event in &events {
+                    match event {
+                        ViewportAction::Inspect(_) => observed = Some(true),
+                        ViewportAction::Pick { id, .. } if id.is_some() => observed = Some(false),
+                        ViewportAction::SketchPick { double, .. } | ViewportAction::SketchClick { double, .. } => {
+                            observed = Some(*double)
+                        }
+                        _ => {}
+                    }
+                }
+                actions(app, cx, |cx| {
+                    for action in events {
+                        cx.widget_action(view.widget_uid(), action)
+                    }
+                });
+                observed
+            };
+            if change != "answer" {
+                if target == "stock" && change != "back" {
+                    key(&mut app, &mut cx, KeyCode::Escape);
+                }
+                settle(&mut app, &mut cx);
+                if target == "line" {
+                    button(&mut app, &mut cx, ids!(sketch_line));
+                }
+            }
+            draw(&mut app, &mut cx);
+            let plate = (target == "label" && !stock).then_some(6);
+            let first = click(&mut app, &mut cx, 1000., plate);
+            match change {
+                "answer" => {
+                    request(&mut app, &mut cx, Toolbar, 6, 7);
+                    settle(&mut app, &mut cx);
+                    if target == "line" {
+                        button(&mut app, &mut cx, ids!(sketch_line));
+                    }
+                }
+                "key" => {
+                    if target == "stock" {
+                        key(&mut app, &mut cx, KeyCode::KeyW);
+                    } else {
+                        if target == "label" {
+                            button(&mut app, &mut cx, ids!(sketch_line));
+                        } else {
+                            key(&mut app, &mut cx, KeyCode::Escape);
+                        }
+                        key(&mut app, &mut cx, KeyCode::Escape);
+                        if target == "line" {
+                            button(&mut app, &mut cx, ids!(sketch_line));
+                        }
+                    }
+                }
+                "back" => button(&mut app, &mut cx, ids!(finish_sketch)),
+                "moved" if target != "label" => view.standard_view(&mut cx, solid_viewport::StandardView::Back),
+                _ => {}
+            }
+            draw(&mut app, &mut cx);
+            let second =
+                click(&mut app, &mut cx, 1000.2, if change == "moved" && target == "label" { Some(7) } else { plate });
+            let saved = app.s.doc.save_snapshot().into_document().to_json() == original;
+            let editor = app.s.editor.as_ref().map(|e| e.id);
+            let rows = app.s.inputs().rows().to_vec();
+            let picked = app.s.editor.as_ref().map(|e| e.picked.as_slice()).unwrap_or_default();
+            let expected = match (target,change) {
+                ("stock","same")=>"Box 1: click a dimension to edit it. Escape closes the dimensions",
+                ("stock","key")=>"Move: drag an arrow, or drag the body over the ground. Alt turns snapping off",
+                ("stock","back")=>"Selected the top of Box 1",
+                ("stock","moved")=>"Selected the back of Box 1",
+                ("label","moved")=>"Length 2 = 100 mm (reference)",
+                ("label",_)=>"Length 1 = 12 mm",
+                ("line","moved")=>"2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length",
+                ("line",_)=>"1 corner. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length",
+                _=>unreachable!()
+            };
+            let selection = if target == "label" {
+                picked == [dimensions::Pick::Label(if change == "moved" { 7 } else { 6 })]
+            } else {
+                picked.is_empty()
+            };
+            // In Move the handle consumes the click. The first click at
+            // an empty place in the part before entry has no hit either.
+            let wanted = if stock && change == "key" { None } else { Some(change == "same") };
+            if first == Some(true)
+                || second != wanted
+                || !saved
+                || !selection
+                || rows != [if stock { 1 } else { 6 }]
+                || editor != (!stock).then_some(6)
+                || app.status_text() != expected
+            {
+                faults.push(format!("{target} {change} {first:?} {second:?} saved {saved} editor {editor:?} rows {rows:?} picked {picked:?} {:?}",app.status_text()));
+            }
+            cells += 1;
+        }
+    }
+    eprintln!("T document view {cells}, {} red", faults.len());
+    assert_eq!(cells, 12);
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
