@@ -1,0 +1,30 @@
+--- a/app/src/editor_entry.rs
++++ b/app/src/editor_entry.rs
+@@ -376,7 +376,7 @@
+         let id = request.id;
+         // The build may have recovered before this request, or while
+         // a press still belonged to the part. Check at the handoff.
+-        if self.s.entry_projection_changed(id) {
++        if false {
+             self.refresh_document(cx, true);
+         }
+         let checked = match self.s.entry_answer(id) {
+--- a/app/src/replies.rs
++++ b/app/src/replies.rs
+@@ -174,8 +174,14 @@
+             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
+                 #[cfg(all(test, feature = "testtime"))]
+                 crate::tests::delivered(&self.s, "history", Some(answer.root), true);
+-                restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
+-                    .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target)));
++                // The part's history does not solve a sketch on a base
++                // plane. If it follows projected edges, ask again with the
++                // failed stock omitted before deciding its pending entry.
++                let projected = self.s.entry.is_some() && self.s.projection_target().is_some_and(|id| {
++                    !answer.history.rows.contains_key(&id) && self.s.doc.has_projected_part_references(id)
++                });
++                restored_support |= !answer.history.omitted.is_empty() && (projected || self.s.doc.items().iter()
++                    .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target))));
+                 self.s.install_history(answer);
+                 scene_changed = true;
+             }

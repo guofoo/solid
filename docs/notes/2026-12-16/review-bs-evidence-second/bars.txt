@@ -1,0 +1,110 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.82s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 43 tests
+test finish::reach_table::all_three_failures_stay_on_the_bar_after_the_stack_chamfer ... ok
+test finish::reach_table::a_body_of_triangles_says_its_picks_and_no_run_by_every_route ... ok
+test finish::reach_table::a_branch_the_kernel_will_not_round_says_its_reach_then_that_it_is_not_known ... ok
+test finish::reach_table::the_box_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::a_run_cut_by_a_notch_says_its_picks_alone_by_every_route has been running for over 60 seconds
+test finish::reach_table::a_run_cut_by_a_notch_says_its_picks_alone_by_every_route ... ok
+test finish::reach_table::the_link_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_lug_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_plate_says_its_run_by_every_route has been running for over 60 seconds
+test finish::reach_table::the_lug_says_its_run_by_every_route ... ok
+test finish::reach_table::the_plate_says_its_run_by_every_route ... ok
+test finish::reach_table::the_link_says_its_run_by_every_route ... ok
+test finish::reach_table::the_slot_says_its_run_by_every_route ... ok
+test refresh::tests::bar_answers::finish::selecting_a_failed_row_keeps_its_piece_after_the_face_answer ... ok
+test refresh::tests::bar_answers::every_omission_leads_to_the_whole_notice ... ok
+test refresh::tests::bar_fit::a_panel_sentence_of_more_than_two_lines_is_shown_whole ... ok
+test refresh::tests::bar_fit::a_prompt_of_more_than_three_lines_keeps_its_beginning_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_receipt_of_more_than_three_lines_keeps_its_first_words_and_ends_in_an_ellipsis ... ok
+test refresh::tests::bar_fit::a_tree_caption_of_forty_letters_ends_with_an_ellipsis_on_its_one_line ... ok
+test refresh::tests::bar_fit::every_kind_of_status_takes_at_most_three_lines_at_every_width ... ok
+test refresh::tests::bar_fit::readout::dragging_the_constrained_corner_keeps_the_canvas_in_place ... ok
+test refresh::tests::bar_fit::readout::finish_and_face_answer_share_at_most_three_rows ... ok
+test refresh::tests::bar_fit::readout::first_draw_keeps_numbers_whole ... ok
+test refresh::tests::bar_fit::readout::the_ellipsis_cannot_turn_fourteen_into_one ... ok
+test refresh::tests::bar_fit::the_637_characters_take_three_lines_at_900_wide ... ok
+test refresh::tests::bar_fit::the_bar_leaves_out_whole_rows_pieces_and_never_cuts_inside_one ... ok
+test refresh::tests::bar_fit::the_hint_takes_what_the_status_leaves_of_the_bars_line ... ok
+test refresh::tests::bar_fit::the_linear_pattern_after_count_9_gives_its_notice_as_a_rows_piece_at_900 ... ok
+test refresh::tests::bar_fit::the_panel_says_how_far_a_fillet_runs_whether_its_part_builds_or_fails ... ok
+test refresh::tests::bar_fit::the_reversed_brackets_sketch_4_gives_its_notice_as_a_rows_piece_at_900 ... ok
+test refresh::tests::bar_fit::the_status_keeps_grouped_numbers_whole ... ok
+test refresh::tests::bar_history::finish_face_answers_and_interruptions_ignore_the_previous_companion ... ok
+test refresh::tests::bar_history::the_same_message_hint_and_width_give_the_same_bar ... ok
+test refresh::tests::bar_answers::finish::middle has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::narrow has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::wide has been running for over 60 seconds
+test tests::toolbar_wrap::a_click_at_each_toolbar_button_centre_does_what_the_button_does has been running for over 60 seconds
+test refresh::tests::bar_answers::finish::middle ... ok
+test tests::toolbar_wrap::a_pick_in_the_view_at_760_lands_on_what_is_drawn_there ... ok
+test tests::toolbar_wrap::every_child_of_the_column_above_the_view_is_a_bar_of_the_table ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_recent ... ok
+test refresh::tests::bar_answers::finish::narrow ... ok
+test refresh::tests::bar_answers::finish::wide ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_the_offer_and_recent ... ok
+test tests::toolbar_wrap::the_face_sketch_words_never_move_a_button_or_the_view ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_from_the_least_width_with_the_recovery_offer ... ok
+test tests::toolbar_wrap::the_view_does_not_move_until_the_last_button_is_up ... ok
+test tests::toolbar_wrap::every_toolbar_button_is_whole_on_the_window_from_the_least_width ... ok
+test tests::toolbar_wrap::within_a_mode_the_rows_do_not_change_with_the_tool_the_selection_or_a_gesture ... ok
+test tests::toolbar_wrap::the_stacks_are_every_set_of_bars_that_can_stand_together ... ok
+test tests::toolbar_wrap::a_click_at_each_toolbar_button_centre_does_what_the_button_does ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 1409 filtered out; finished in 680.56s
+
+     Running tests/sketch_latency.rs (target/release/build/solid/20457b0742050663/out/sketch_latency-20457b0742050663)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/a262ef9e9cb8dc3d/out/sketch_parity-a262ef9e9cb8dc3d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/57b7983fd3170d6f/out/step_exchange-57b7983fd3170d6f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+

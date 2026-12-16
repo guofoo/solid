@@ -1,0 +1,154 @@
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:121:1
+    |
+121 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.40s
+     Running unittests src/main.rs (target/release/build/solid/10fe08cddc95ded0/out/solid-10fe08cddc95ded0)
+
+running 21 tests
+[bar-longest] 14 chars, 1 lines at 1320: Selected Cut 2
+[bar-longest] 62 chars, 1 lines at 1320: Rolled back to before Cut 2. Roll Forward shows the whole part
+[bar-longest] 79 chars, 1 lines at 1320: Roll forward to change Sketch 3: its support edges are checked when it is built
+[bar-longest] 449 chars, 3 lines at 1320: Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 458 chars, 3 lines at 1320: Selected Sketch 3. The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+[bar-longest] 499 chars, 4 lines at 1320: Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+test edit_gate::tests::a_sketch_edited_alone_finished_and_opened_again_does_not_wait ... ok
+edit gate field doors: row Button clean Nothing
+test edit_gate::tests::backspace_takes_a_corner_back_while_the_edges_are_checked ... ok
+[bar-longest] 507 chars, 4 lines at 1320: Sketch 3: 1 closed outline. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+test edit_gate::tests::a_rolled_back_sketch_that_follows_the_part_says_to_roll_forward ... ok
+edit gate field doors: row Extrude clean Nothing
+[bar-longest] 518 chars, 4 lines at 1320: Sketch 3: 1 closed outline and 1 path. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+edit gate field doors: row Close clean Nothing
+edit gate field doors: row Close unsaved Cancel
+edit gate field doors: row Close unsaved Save
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"window 0: the app closes it at /Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/widgets/core/src/window.rs:1326:32","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/window.rs","byte_start":0,"byte_end":0,"line_start":965,"line_end":965,"column_start":12,"column_end":16,"is_primary":true,"text":[]}],"children":[]}}
+edit gate field doors: row Quit clean Nothing
+{"reason":"makepad-error-log","message":{"message":"the app keeps running: Cx::cancel_quit at app/src/main.rs:426:20","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs","byte_start":0,"byte_end":0,"line_start":1668,"line_end":1668,"column_start":8,"column_end":12,"is_primary":true,"text":[]}],"children":[]}}
+[bar-longest] 578 chars, 4 lines at 1320: Kept as an open path. An outline must be closed to extrude. Sketch 3: 1 closed outline and 1 path. Its feature uses this sketch. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+edit gate field doors: row Quit unsaved Nothing
+{"reason":"makepad-error-log","message":{"message":"the app keeps running: Cx::cancel_quit at app/src/main.rs:426:20","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs","byte_start":0,"byte_end":0,"line_start":1668,"line_end":1668,"column_start":8,"column_end":12,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"the app keeps running: Cx::cancel_quit at app/src/main.rs:426:20","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs","byte_start":0,"byte_end":0,"line_start":1668,"line_end":1668,"column_start":8,"column_end":12,"is_primary":true,"text":[]}],"children":[]}}
+{"reason":"makepad-error-log","message":{"message":"the app keeps running: Cx::cancel_quit at app/src/main.rs:426:20","level":"log","spans":[{"file_name":"/Users/edwardtan/git/solid-new/.worktrees/new/mp/makepad/platform/src/cx_api.rs","byte_start":0,"byte_end":0,"line_start":1668,"line_end":1668,"column_start":8,"column_end":12,"is_primary":true,"text":[]}],"children":[]}}
+edit gate field doors: row Save clean Nothing
+edit gate field doors: row Save unsaved Nothing
+edit gate field doors: row SaveWithTool clean Nothing
+edit gate field doors: row SaveWithTool unsaved Nothing
+edit gate field doors: row Dialog clean Nothing
+edit gate field doors: row Dialog unsaved Nothing
+edit gate field doors: row Reply clean Nothing
+edit gate field doors: row Held clean Nothing
+edit gate field doors: row Held unsaved Nothing
+edit gate field doors: 16 rows, 0 faults
+test edit_gate::tests::doors::a_typed_field_is_refused_at_every_door_that_takes_it ... ok
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand has been running for over 60 seconds
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension has been running for over 60 seconds
+edit gate doubles label with Dimension: 36 cells, 0 faults
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_label_with_dimension ... ok
+test edit_gate::tests::doubles::the_platform_count_is_the_platforms ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo has been running for over 60 seconds
+edit gate doubles Line end after Redo: 36 cells, 0 faults
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_redo ... ok
+edit gate taps: 4 cells, 0 faults
+test edit_gate::tests::entries::a_refused_click_is_not_a_tap_and_the_retry_at_once_is_a_single_click ... ok
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo has been running for over 60 seconds
+edit gate doubles Line end after Undo: 36 cells, 0 faults
+test edit_gate::tests::doubles::a_double_click_is_two_accepted_presses_line_end_after_undo ... ok
+edit gate drafts: 28 cells, 0 faults
+test edit_gate::tests::a_refusal_keeps_the_draft_in_hand ... ok
+edit gate fields: 22 cells, 0 faults
+test edit_gate::tests::entries::a_refused_field_exit_keeps_the_typed_text_and_takes_it_after_the_answer ... ok
+edit gate retried picks: 11 cells, 0 faults
+test edit_gate::tests::entries::a_refused_pick_given_again_after_the_answer_is_the_controls ... ok
+edit gate picks: 4 cells, 0 faults
+test edit_gate::tests::entries::a_refused_pick_leaves_the_selection_and_the_next_pick_writes_one_relation ... ok
+edit gate sweep Tool(Line): 28 inputs, 26 refused, 0 faults
+edit gate sweep Tool(Rectangle): 28 inputs, 26 refused, 0 faults
+edit gate sweep Tool(Centreline): 27 inputs, 25 refused, 0 faults
+edit gate sweep Tool(Circle): 28 inputs, 26 refused, 0 faults
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 has been running for over 60 seconds
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 has been running for over 60 seconds
+edit gate sweep Tool(Slot): 27 inputs, 25 refused, 0 faults
+edit gate sweep Tool(Dimension): 25 inputs, 22 refused, 0 faults
+edit gate sweep Tool(Path): 27 inputs, 25 refused, 0 faults
+edit gate sweep Tool(Pick): 26 inputs, 23 refused, 0 faults
+edit gate sweep Tool(Trim): 24 inputs, 22 refused, 0 faults
+edit gate sweep Tool(Point): 24 inputs, 22 refused, 0 faults
+edit gate sweep SecondSlot: 28 inputs, 26 refused, 0 faults
+edit gate sweep Tool(CentreRectangle): 28 inputs, 26 refused, 0 faults
+edit gate sweep Through: 27 inputs, 25 refused, 0 faults
+edit gate sweep TangentArc: 27 inputs, 25 refused, 0 faults
+edit gate sweep MoreLine: 28 inputs, 26 refused, 0 faults
+edit gate sweep Arc: 27 inputs, 25 refused, 0 faults
+edit gate sweep Multiple: 26 inputs, 23 refused, 0 faults
+edit gate sweep Typed: 28 inputs, 25 refused, 0 faults
+edit gate sweep MorePath: 27 inputs, 25 refused, 0 faults
+edit gate sweep Property: 27 inputs, 27 refused, 0 faults
+edit gate sweep Dragging: 23 inputs, 18 refused, 0 faults
+edit gate sweep Fillet: 27 inputs, 25 refused, 0 faults
+edit gate sweep Converting: 27 inputs, 25 refused, 0 faults
+edit gate sweep Replacing: 26 inputs, 24 refused, 0 faults
+edit gate sweep Rel(Perpendicular): 28 inputs, 26 refused, 0 faults
+edit gate sweep Rel(Parallel): 28 inputs, 26 refused, 0 faults
+edit gate sweep Rel(Horizontal): 28 inputs, 26 refused, 0 faults
+edit gate sweep Rel(Vertical): 28 inputs, 26 refused, 0 faults
+edit gate sweep Rel(Fix): 27 inputs, 25 refused, 0 faults
+edit gate sweep Rel(Coincident): 28 inputs, 26 refused, 0 faults
+edit gate sweep Rel(Tangent): 28 inputs, 26 refused, 0 faults
+edit gate sweep Rel(Equal): 28 inputs, 26 refused, 0 faults
+edit gate sweep Copy(Ring): 28 inputs, 28 refused, 0 faults
+edit gate sweep lane 3: 241 cells, 0 faults
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_3 ... ok
+edit gate sweep Copy(Row): 28 inputs, 28 refused, 0 faults
+edit gate sweep lane 2: 242 cells, 0 faults
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_2 ... ok
+test edit_gate::tests::picks_tools_undo_redo_and_finish_stay_available_while_the_edges_are_checked ... ok
+edit gate sweep Rel(Midpoint): 28 inputs, 26 refused, 0 faults
+edit gate figures: 15 cells, 0 faults
+test edit_gate::tests::no_figure_of_an_unchecked_pose_is_said_and_the_solved_one_comes_without_a_pick ... ok
+edit gate rows: 43
+test edit_gate::tests::the_table_holds_every_input ... ok
+edit gate sweep Copy(Mirror): 28 inputs, 26 refused, 0 faults
+edit gate sweep lane 1: 244 cells, 0 faults
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_1 ... ok
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is has been running for over 60 seconds
+edit gate sweep Copy(Offset): 28 inputs, 26 refused, 0 faults
+edit gate sweep lane 0: 276 cells, 0 faults
+test edit_gate::tests::entries::the_sweep_by_the_windows_entries_0 ... ok
+edit gate table: 258 cells, 0 faults
+test edit_gate::tests::the_editor_takes_an_edit_only_on_a_pose_solved_against_the_part_as_it_now_is ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 1431 filtered out; finished in 912.65s
+

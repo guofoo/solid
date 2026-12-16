@@ -1,0 +1,170 @@
+START next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement pid 77281 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement wait part Checking support edges for Sketch 3. Esc cancels
+STATE next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement instant part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site…
+STATE next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement end part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site…
+FILE 204 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement pid 77281 exit 0 gone True
+START next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 77441 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised wait part Checking support edges for Sketch 3. Esc cancels
+STATE next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised instant part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit…
+STATE next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised end part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised/part.solid. Edit…
+FILE 181 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised pid 77441 exit 0 gone True
+START next0 Factory mezzanine east handrail assembly third flight drawing pid 77537 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next0 Factory mezzanine east handrail assembly third flight drawing wait part Checking support edges for Sketch 3. Esc cancels
+STATE next0 Factory mezzanine east handrail assembly third flight drawing instant part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing/part.solid. Edit Sketch cancelled
+STATE next0 Factory mezzanine east handrail assembly third flight drawing end part Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing/part.solid. Edit Sketch cancelled. The rest is…
+FILE 159 {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT next0 Factory mezzanine east handrail assembly third flight drawing pid 77537 exit 0 gone True
+START next483 pid 77686 width 483 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next483 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next483 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next483 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y486 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y500 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y515 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y536 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y550 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y565 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y580 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y470 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y455 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y440 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y425 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y410 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 y395 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next483 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next483 pid 77686 exit 0 gone True
+START next510 pid 77890 width 510 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next510 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next510 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next510 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y486 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y500 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y515 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y536 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y550 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y565 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y580 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y470 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y455 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y440 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y425 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y410 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 y395 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next510 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next510 pid 77890 exit 0 gone True
+START next540 pid 78035 width 540 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next540 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next540 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next540 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next540 y486 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next540 y500 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next540 y515 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next540 y536 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next540 y550 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next540 y565 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next540 y580 part Under the pointer: Extrude 1 edge (start / Line 3). Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then…
+STATE next540 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next540 pid 78035 exit 0 gone True
+START next570 pid 78146 width 570 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next570 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next570 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next570 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next570 y486 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next570 y500 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next570 y515 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next570 y536 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next570 y550 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next570 y565 part Under the pointer: Extrude 1 edge (Line 3 / end). Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a…
+STATE next570 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next570 pid 78146 exit 0 gone True
+START next600 pid 78290 width 600 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next600 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next600 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next600 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next600 y486 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next600 y500 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next600 y515 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next600 y536 part Under the pointer: Extrude 1 edge (start / Line 3). Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the…
+STATE next600 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next600 pid 78290 exit 0 gone True
+START next640 pid 78531 width 640 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next640 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next640 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next640 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next640 y486 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next640 y500 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next640 y515 part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next640 y536 part Under the pointer: Extrude 1 edge (Line 3 / end). Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next640 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next640 pid 78531 exit 0 gone True
+START next760 pid 78724 width 760 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next760 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next760 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next760 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next760 y486 part Under the pointer: Extrude 1 edge (Line 3 / end). Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next760 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next760 pid 78724 exit 0 gone True
+START next1000 pid 78856 width 1000 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next1000 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next1000 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next1000 steady part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next1000 y486 part Under the pointer: the end of Extrude 1, a face; this tool picks edges. Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next1000 off part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+QUIT next1000 pid 78856 exit 0 gone True
+START next1320 pid 79094 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE next1320 wait part Checking support edges for Sketch 3. Esc cancels
+STATE next1320 tool part Fillet: click the edges. Return takes every edge of Part 2. Edit Sketch cancelled. Another tool is active
+STATE next1320 steady part Fillet: click the edges. Return takes every edge of Part 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+STATE next1320 y486 part Under the pointer: the end of Extrude 1, a face; this tool picks edges. Fillet: click the edges. Return takes every edge of Part 2. The right button offers Select Other, for a face or an edge behind it. Edit Sketch cancelled. Another tool is active. There is more: leave the tool, then select a marked row in the tree to read it
+STATE next1320 off part Fillet: click the edges. Return takes every edge of Part 2. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled. Another tool is active
+QUIT next1320 pid 79094 exit 0 gone True
+START nexthold pid 79295 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE nexthold wait part Checking support edges for Sketch 3. Esc cancels
+STATE nexthold end part Edit Sketch cancelled
+STATE nexthold plain_key part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+QUIT nexthold pid 79295 exit 0 gone True
+START nextearly pid 79435 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE nextearly wait part Checking support edges for Sketch 3. Esc cancels
+STATE nextearly end part Edit Sketch cancelled
+STATE nextearly next part 
+STATE nextearly late part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+QUIT nextearly pid 79435 exit 0 gone True
+START nextagain pid 79633 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE nextagain wait part Checking support edges for Sketch 3. Esc cancels
+STATE nextagain end part Edit Sketch cancelled
+STATE nextagain next part Checking support edges for Sketch 3. Esc cancels
+STATE nextagain second part Edit Sketch cancelled
+STATE nextagain late part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+QUIT nextagain pid 79633 exit 0 gone True
+START nextredo pid 79824 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE nextredo wait part Checking support edges for Sketch 3. Esc cancels. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+STATE nextredo end part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+STATE nextredo redo part Redo edit to Extrude 1. Selected Sketch 3
+STATE nextredo late part Redo edit to Extrude 1. Selected Sketch 3. Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow
+height {'sketch': 1, 'height': 22.0, 'both': False, 'draft': 0.0}
+QUIT nextredo pid 79824 exit 0 gone True
+START nextsection pid 80043 width 1320 bin /Users/edwardtan/git/solid-new/.worktrees/new/trialD/target/release
+READBACK 20 22
+STATE nextsection wait part Checking support edges for Sketch 3. Esc cancels
+STATE nextsection toggle part Checking support edges for Sketch 3. Esc cancels. Section on
+STATE nextsection end part Edit Sketch cancelled
+STATE nextsection late part Sketch 3: The edge Extrude 1 edge (Line 1 / end) no longer ends at the side of Extrude 2 along Circle 1 where it was picked; the edge is 100 mm now. Edit Sketch, click its line, press Replace Reference and click the same edge to keep it as it is now. The edge Extrude 1 edge (Line 3 / end) has split; the line follows the piece nearer where it was, 55 mm now. Edit Sketch, click its line, press Replace Reference and click the piece it should follow. Edit Sketch cancelled
+QUIT nextsection pid 80043 exit 0 gone True

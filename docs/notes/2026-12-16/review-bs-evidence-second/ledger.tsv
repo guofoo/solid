@@ -1,0 +1,20 @@
+build	1797452371	1797452371	0	0		cargo build --release --offline -p solid -p solid-remote-client
+busy	1797452604	1797452920	316	101	0/1/0	cargo test --release --offline -p solid --bin solid -- bs_escape_while_save_owns_status --nocapture
+report	1797452920	1797452950	30	101	0/1/0	cargo test --release --offline -p solid --bin solid -- every_end_with_every_bar_reply --nocapture
+skip	1797452950	1797452961	11	101	0/1/0	cargo test --release --offline -p solid --bin solid -- bs_reenter_after_cancelled_recovery --nocapture
+live	1797452961	1797452972	11	101	0/1/0	cargo test --release --offline -p solid --bin solid -- bs_reenter_after_cancelled_recovery --nocapture
+reader	1797452972	1797452983	11	101	0/1/0	cargo test --release --offline -p solid --bin solid -- every_reader_of_a_tap_count --nocapture
+build-new	1797453068	1797453085	17	0		cargo build --release --offline -p solid -p solid-remote-client
+build-old	1797453090	1797453323	233	0		cargo build --release --offline -p solid -p solid-remote-client
+probe-new	1797453670	1797453683	13	101	0/2/0	cargo test --release --offline -p solid --bin solid -- bs3_ --nocapture
+probe-old	1797453683	1797453729	46	0	1/0/0	cargo test --release --offline -p solid --bin solid -- bs3_ --nocapture
+owners-new	1797453729	1797453735	6	0		cargo build --release --offline -p solid -p solid-remote-client
+owners-old	1797453736	1797453743	7	0		cargo build --release --offline -p solid -p solid-remote-client
+entry	1797457075	1797458090	1015	0	24/0/0	cargo test --release --offline -p solid --bin solid -- editor_entry:: --nocapture
+gate	1797458090	1797459003	913	0	21/0/0	cargo test --release --offline -p solid --bin solid -- edit_gate:: --nocapture
+fields	1797459003	1797459120	117	0	53/0/0	cargo test --release --offline -p solid -- fields::
+bars	1797459120	1797459802	682	0	43/0/0	cargo test --release --offline -p solid -- bar_answers:: bar_fit:: bar_history:: finish::reach_table:: tests::toolbar_wrap::
+held	1797459802	1797459945	143	0	277/0/0	cargo test --release --offline -p solid -- sketch_tools::
+guards	1797459945	1797460066	121	0	40/0/0	cargo test --release --offline -p solid -- tests::seam:: tests::clocks:: tests::temp_places:: tests::sources:: tests::new_features:: tests::window:: tests::demo_lines::
+viewport	1797460066	1797460068	2	0	142/0/0	cargo test --release --offline -p solid-viewport
+demos	1797460068	1797460704	636	0	demos: 13 passed, 0 did not	tools/gate/demos.sh demos/v0.3.sh demos/v0.5.sh demos/v0.8.sh demos/v0.10.sh demos/v0.12.sh demos/v0.14.sh demos/v0.17.sh demos/v0.19.sh demos/v0.22.sh demos/v0.28.sh demos/v0.31.sh demos/v0.33.sh demos/v0.34.sh

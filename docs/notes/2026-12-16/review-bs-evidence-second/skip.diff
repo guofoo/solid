@@ -1,0 +1,11 @@
+--- a/app/src/editor_entry.rs
++++ b/app/src/editor_entry.rs
+@@ -376,7 +376,7 @@
+         let id = request.id;
+         // The build may have recovered before this request, or while
+         // a press still belonged to the part. Check at the handoff.
+-        if self.s.entry_projection_changed(id) {
++        if false {
+             self.refresh_document(cx, true);
+         }
+         let checked = match self.s.entry_answer(id) {
