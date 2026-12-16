@@ -11,6 +11,8 @@ pub(super) use tool::TOOL_HINT;
 mod tests;
 #[cfg(test)]
 mod ask_table;
+#[cfg(test)]
+mod ask_ends;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pick {

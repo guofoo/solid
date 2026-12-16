@@ -11,7 +11,11 @@
 //!   none: its row is counted as not made, with that reason.
 //! - **States.** Free; the last freedom (the dimension takes the sketch's one freedom left); one
 //!   too many (the same dimension is there already); reference (every operand a part edge);
-//!   unreachable (the operand that moves runs on a circle of 0.5 mm, so 12 cannot be reached).
+//!   unreachable (the operand that moves runs on a circle of 0.5 mm, so 12 cannot be reached);
+//!   the worker's (N-393): the free state's drawing with small free circles added until the
+//!   sketch has `dimension_edit::LARGE_SKETCH` curves, so that a typed value is solved on the
+//!   sketch worker and its answer comes back later (the table knows it took that path because the
+//!   window held a worker's edit, `App::dimension_edit`, after the input: `Win::worker_seen`).
 //! - **Keys.** The nine of the measurement (nothing, digits, digits and Return, Return, Tab,
 //!   Escape, a click on empty canvas, a click on the next line, 12 and Return in the Size field),
 //!   Escape twice, Save with digits typed and with nothing typed, digits typed before the frame
@@ -157,8 +161,8 @@ fn makers() -> Vec<Maker> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum State { Free, Last, Over, Reference, Unreachable }
-const STATES: [State; 5] = [State::Free, State::Last, State::Over, State::Reference, State::Unreachable];
+enum State { Free, Last, Over, Reference, Unreachable, Worker }
+const STATES: [State; 6] = [State::Free, State::Last, State::Over, State::Reference, State::Unreachable, State::Worker];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Key {
@@ -198,13 +202,15 @@ enum Says {
 /// of relation and its name as the bar shows it, per state where the state's drawing changes the
 /// name. Never read from what was made: a relation of the wrong kind must fail here.
 fn expected(maker: Maker, state: State) -> (Kind, &'static str, Says) {
+    // The worker's state is the free state's drawing, with circles after it.
+    let state = if state == State::Worker { State::Free } else { state };
     use self::Kind as K;
     use self::Says::*;
     use self::Shape as S;
     use self::State::*;
     const PICKS_REFERENCE: Says = Unnamed("a reference by picks is received as \"Dimension added (reference)\", as on main (law 7 asks nothing)");
     let says = |state: State, route: Route| match state {
-        Free | Last | Unreachable => First,
+        Free | Last | Unreachable | Worker => First,
         Over => Conflicts,
         Reference => if route == Route::Tool { Added } else { PICKS_REFERENCE },
     };
@@ -215,6 +221,7 @@ fn expected(maker: Maker, state: State) -> (Kind, &'static str, Says) {
         };
     };
     match (shape, state) {
+        (_, Worker) => unreachable!("judged as the free state"),
         (S::Line, Reference) => (K::Length, "Length 3", says(state, route)),
         (S::Line, _) => (K::Length, "Length 1", says(state, route)),
         // Two points of the part's rear edge: received as "Dimension added (reference)" by both routes.
@@ -264,10 +271,10 @@ const REFERENCE_LENGTH: u32 = 7;
 
 /// The plain sketch's geometry by name.
 #[derive(Clone, Copy, Default, Debug)]
-struct Ids { l1: u32, l2: u32, l3: u32, l4: u32, circle: u32, arc: u32, point: u32, centreline: u32 }
+pub(super) struct Ids { pub(super) l1: u32, pub(super) l2: u32, l3: u32, l4: u32, pub(super) circle: u32, arc: u32, point: u32, centreline: u32 }
 
 /// A document and what the cell needs of it.
-struct Made { json: String, sketch: ItemId, ids: Ids, part: bool }
+pub(super) struct Made { pub(super) json: String, pub(super) sketch: ItemId, pub(super) ids: Ids, pub(super) part: bool }
 
 fn line_ends(doc: &Document, sketch: ItemId, curve: u32) -> (u32, u32) {
     match lookup(&doc.sketch_geometry(sketch).unwrap().curves, curve) {
@@ -280,11 +287,11 @@ fn centre(doc: &Document, sketch: ItemId, curve: u32) -> u32 {
     lookup(&doc.sketch_geometry(sketch).unwrap().curves, curve).and_then(Curve::center).unwrap()
 }
 
-fn new_curve(doc: &Document, sketch: ItemId, known: &[u32]) -> u32 {
+pub(super) fn new_curve(doc: &Document, sketch: ItemId, known: &[u32]) -> u32 {
     doc.sketch_geometry(sketch).unwrap().curves.iter().map(|c| c.0).find(|k| !known.contains(k)).unwrap()
 }
 
-fn curve_ids(doc: &Document, sketch: ItemId) -> Vec<u32> {
+pub(super) fn curve_ids(doc: &Document, sketch: ItemId) -> Vec<u32> {
     doc.sketch_geometry(sketch).unwrap().curves.iter().map(|c| c.0).collect()
 }
 
@@ -295,11 +302,11 @@ fn line(doc: &mut Document, sketch: ItemId, a: P2, b: P2) -> u32 {
 /// Where the plain sketch's geometry is drawn; the last-freedom sketches move a few of them so
 /// that their relations hold as drawn.
 #[derive(Clone, Copy)]
-struct Places { l3_end: P2, arc_through: P2, point: P2, centreline: (P2, P2) }
-const FREE_PLACES: Places = Places { l3_end: [-20., 35.], arc_through: [30., -30.], point: [50., 20.], centreline: ([70., -50.], [70., 50.]) };
+pub(super) struct Places { l3_end: P2, arc_through: P2, point: P2, centreline: (P2, P2) }
+pub(super) const FREE_PLACES: Places = Places { l3_end: [-20., 35.], arc_through: [30., -30.], point: [50., 20.], centreline: ([70., -50.], [70., 50.]) };
 
 /// A sketch on Top of a new document with the geometry wanted (the next line, L4, always).
-fn plain(want: &[&str], places: Places) -> (Document, ItemId, Ids) {
+pub(super) fn plain(want: &[&str], places: Places) -> (Document, ItemId, Ids) {
     let mut doc = Document::new();
     let s = doc.add_sketch(Plane::Xy);
     let mut ids = Ids::default();
@@ -362,8 +369,24 @@ fn guide_with_point(at: P2) -> (Document, u32) {
     (doc, p)
 }
 
+/// Small free circles, out of the way of every click, added until the sketch is solved on the
+/// sketch worker (`dimension_edit::large`): N-393's state whose answer comes from the worker.
+pub(super) fn fill_to_worker(doc: &mut Document, s: ItemId) {
+    let mut i = 0;
+    while !crate::dimension_edit::large(features::sketch(doc, s).unwrap()) {
+        doc.sketch_add(s, Outline::Circle { center: [150. + 4. * f64::from(i % 16), 150. + 4. * f64::from(i / 16)], radius: 1. }).unwrap();
+        i += 1;
+    }
+}
+
 /// The document of a cell, before its placement.
 fn document(maker: Maker, state: State) -> Made {
+    if state == State::Worker {
+        let made = document(maker, State::Free);
+        let mut doc = Document::from_json(&made.json).unwrap();
+        fill_to_worker(&mut doc, made.sketch);
+        return Made { json: doc.to_json(), ..made };
+    }
     let shape = match maker { Maker::Made(shape, _) => Some(shape), Maker::DoubleClick => None };
     if state == State::Reference {
         return Made { json: GUIDE.into(), sketch: GUIDE_SKETCH, ids: Ids { l4: CENTRELINE, ..Default::default() }, part: true };
@@ -478,7 +501,7 @@ fn document(maker: Maker, state: State) -> Made {
             if maker == Maker::DoubleClick { length_on_l1(&mut doc, s, &ids); }
             (doc, s, ids)
         }
-        State::Reference => unreachable!(),
+        State::Reference | State::Worker => unreachable!(),
     };
     Made { json: doc.to_json(), sketch: s, ids, part: false }
 }
@@ -492,13 +515,15 @@ impl Projects for Projection {
     fn hit(&self, at: [f64; 2]) -> Option<([f64; 2], f64)> { Some(([(at[0] - 400.) / 4., (400. - at[1]) / 4.], 2.)) }
 }
 
-struct Win {
-    cx: Cx,
-    app: App,
+pub(super) struct Win {
+    pub(super) cx: Cx,
+    pub(super) app: App,
     _place: crate::tests::temp_place::TempPlace,
-    path: PathBuf,
-    sketch: ItemId,
+    pub(super) path: PathBuf,
+    pub(super) sketch: ItemId,
     clock: f64,
+    /// Inputs after which the window held an edit solved on the sketch worker (N-393).
+    pub(super) worker_seen: usize,
 }
 
 fn release_all(app: &mut App, cx: &mut Cx) {
@@ -507,7 +532,7 @@ fn release_all(app: &mut App, cx: &mut Cx) {
 }
 
 impl Win {
-    fn open(made: &Made) -> Win {
+    pub(super) fn open(made: &Made) -> Win {
         let place = crate::tests::temp_place::TempPlace::new("ask-table");
         let path = place.join("cell.solid");
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
@@ -522,7 +547,7 @@ impl Win {
         app.pick(&mut cx, Some(made.sketch), false);
         assert!(app.command(&mut cx, crate::Command::Sketch(SketchCommand::Edit)));
         if made.part { release_all(&mut app, &mut cx); }
-        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0. };
+        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., worker_seen: 0 };
         win.draw();
         win
     }
@@ -552,13 +577,31 @@ impl Win {
         panic!("the window did not settle");
     }
 
-    fn event(&mut self, event: Event) {
+    pub(super) fn event(&mut self, event: Event) {
         let actions = self.cx.capture_actions(|cx| self.app.handle_event(cx, &event));
         self.settle(actions);
+        self.after_input();
+    }
+
+    /// After an input: an edit the window gave the sketch worker is counted and its answer waited
+    /// for, as the window waits for it (its signal, then the input it held given back), until
+    /// nothing is held; up to the gate's wait (N-078).
+    fn after_input(&mut self) {
+        if self.app.dimension_edit.is_none() { return; }
+        self.worker_seen += 1;
+        let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while self.app.dimension_edit.is_some() || self.app.input_is_held() {
+            assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker's answer and the input it held");
+            let actions = self.cx.capture_actions(|cx| { self.app.handle_signal(cx); self.app.replay_deferred_input(cx); });
+            self.settle(actions);
+            // A placement in the replayed input gives Value the focus at the next frame.
+            if self.app.dimension_value_focus { self.draw(); }
+            std::thread::yield_now();
+        }
     }
 
     /// The window drawn, as a test window of 1400 by 900 points.
-    fn draw(&mut self) {
+    pub(super) fn draw(&mut self) {
         for window in self.cx.windows.id_iter().collect::<Vec<_>>() {
             let geom = &mut self.cx.windows[window].window_geom;
             geom.inner_size = dvec2(1400., 900.);
@@ -566,21 +609,23 @@ impl Win {
         }
         self.cx.redraw_all();
         let event = Event::Draw(std::mem::take(&mut self.cx.new_draw_event));
-        self.event(event);
+        let actions = self.cx.capture_actions(|cx| self.app.handle_event(cx, &event));
+        self.settle(actions);
     }
 
-    fn key(&mut self, key_code: KeyCode, logo: bool) {
+    pub(super) fn key(&mut self, key_code: KeyCode, logo: bool) {
         let press = KeyEvent { key_code, modifiers: KeyModifiers { logo, ..Default::default() }, is_repeat: false, time: 0. };
         self.event(Event::KeyDown(press.clone()));
         self.event(Event::KeyUp(press));
     }
 
     /// Text typed a key at a time: the key goes down, its character is typed, the key comes up.
-    fn type_text(&mut self, text: &str) {
+    pub(super) fn type_text(&mut self, text: &str) {
         for c in text.chars() {
             let key_code = match c {
-                '0' => KeyCode::Key0, '1' => KeyCode::Key1, '2' => KeyCode::Key2, '4' => KeyCode::Key4,
-                '5' => KeyCode::Key5, '6' => KeyCode::Key6,
+                '0' => KeyCode::Key0, '1' => KeyCode::Key1, '2' => KeyCode::Key2, '3' => KeyCode::Key3,
+                '4' => KeyCode::Key4, '5' => KeyCode::Key5, '6' => KeyCode::Key6, '7' => KeyCode::Key7,
+                '8' => KeyCode::Key8, '9' => KeyCode::Key9,
                 '.' => KeyCode::Period, other => panic!("no key for {other}"),
             };
             let press = KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 0. };
@@ -592,7 +637,7 @@ impl Win {
 
     /// The key focus moved to `area` as a press there moves it; what the move made (a field's
     /// blur) is handed back, for the batch it belongs to.
-    fn focus_to(&mut self, area: Area) -> ActionsBuf {
+    pub(super) fn focus_to(&mut self, area: Area) -> ActionsBuf {
         self.cx.set_key_focus(area);
         let prev = self.cx.key_focus();
         self.cx.action(());
@@ -607,7 +652,7 @@ impl Win {
     /// blur goes first, in its own batch), the view counts the press, and its pick is handed to
     /// `sketch_pick` as the view hands it. A blur the gate refuses gives the field its focus back
     /// and ends the view's press (`refuse_field`): then no pick comes.
-    fn click(&mut self, at: P2, label: Option<u32>, additive: bool, quick: bool) {
+    pub(super) fn click(&mut self, at: P2, label: Option<u32>, additive: bool, quick: bool) {
         let view = self.app.ui.widget(&self.cx, ids!(viewport)).area();
         let blur = self.focus_to(view);
         self.settle(blur);
@@ -624,36 +669,82 @@ impl Win {
         let double = self.app.ui.solid_viewport(&self.cx, ids!(viewport)).last_press_second();
         let actions = self.cx.capture_actions(|cx| self.app.sketch_pick(cx, px, label.map(u64::from), additive, double, &Projection));
         self.settle(actions);
+        self.after_input();
+    }
+
+    /// A label pressed where the view draws it, through the window as a person presses it
+    /// (N-393): the press goes to the view, which takes the key focus (a field's blur goes
+    /// first, and what it takes is drawn again), then the release, whose pick the view hands to
+    /// the app with the label it finds there. A quick second press is a double click. A label
+    /// drawn over its curve is the curve's on a single press, as on `main`; the double click opens
+    /// the label (the view keeps the first press's label).
+    pub(super) fn press_label(&mut self, id: u32, quick: bool) {
+        // The frame a person sees before pressing: the plates as drawn now.
+        self.draw();
+        let view = self.app.ui.solid_viewport(&self.cx, ids!(viewport));
+        let plate = view.label_plate(u64::from(id)).unwrap_or_else(|| panic!("label {id} is not drawn: {}", self.bar()));
+        let at = plate.center();
+        self.clock += if quick { 0.1 } else { 2. };
+        let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
+        // A press the platform delivers whole: a touch, whose finger it releases after its end
+        // (`process_touch_update_end`), as a mouse's is released by the platform's own loop.
+        use makepad_widgets::makepad_draw::event::TouchState;
+        for (state, time) in [(TouchState::Start, self.clock), (TouchState::Stop, self.clock + 0.01)] {
+            use makepad_widgets::makepad_draw::event::{TouchPoint, TouchState, TouchUpdateEvent};
+            let touch = || TouchPoint { state, abs: at, time, uid: 1, rotation_angle: 0., force: 0., radius: dvec2(1., 1.),
+                handled: std::cell::Cell::new(Area::Empty), sweep_lock: std::cell::Cell::new(Area::Empty) };
+            self.event(Event::TouchUpdate(TouchUpdateEvent { time, window_id, modifiers: Default::default(), touches: vec![touch()] }));
+            self.cx.fingers.process_touch_update_end(&[touch()]);
+        }
+    }
+
+    /// A row of the tree clicked: a field that holds the focus loses it in the same batch as the
+    /// row's pick, as the tree delivers it.
+    pub(super) fn tree_row(&mut self, item: ItemId) {
+        let blur = self.focus_to(Area::Empty);
+        let actions = self.cx.capture_actions(|cx| self.app.apply_action_batch(cx, &blur, false, Some(vec![crate::actions::TreeInput::Pick(item, false, false, false)])));
+        self.settle(actions);
+        self.after_input();
+    }
+
+    /// The window's close asked for (a command that takes the fields' text first), and its
+    /// question answered with Cancel.
+    pub(super) fn close_and_cancel(&mut self) {
+        let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
+        self.event(Event::WindowCloseRequested(WindowCloseRequestedEvent { window_id, accept_close: std::rc::Rc::new(std::cell::Cell::new(true)) }));
+        if self.app.close_prompt.is_some() { self.press(ids!(close_cancel)); }
     }
 
     /// A toolbar button pressed: a field that holds the focus loses it in the same batch.
-    fn press(&mut self, button: &[LiveId]) {
+    pub(super) fn press(&mut self, button: &[LiveId]) {
         let mut actions = self.focus_to(Area::Empty);
         let uid = self.app.ui.button(&self.cx, button).widget_uid();
         actions.extend(self.cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default()))));
         self.settle(actions);
+        self.after_input();
     }
 
     /// The Size field clicked: the field takes the focus.
-    fn click_size(&mut self) {
+    pub(super) fn click_size(&mut self) {
         let area = self.app.ui.text_input(&self.cx, ids!(sketch_size)).area();
         let blur = self.focus_to(area);
         self.settle(blur);
+        self.after_input();
     }
 
-    fn save(&mut self) {
+    pub(super) fn save(&mut self) {
         self.key(KeyCode::KeyS, true);
         crate::tests::wait_for_file(&mut self.cx, &mut self.app);
     }
 
-    fn geometry(&self) -> solid_engine::SketchGeometry {
+    pub(super) fn geometry(&self) -> solid_engine::SketchGeometry {
         self.app.s.display_geometry(self.sketch).unwrap()
     }
 
-    fn point(&self, id: u32) -> P2 { lookup(&self.geometry().points, id).unwrap() }
+    pub(super) fn point(&self, id: u32) -> P2 { lookup(&self.geometry().points, id).unwrap() }
 
     /// A place on a curve: a third along a line, the top of a circle, the middle of an arc.
-    fn on(&self, curve: u32) -> P2 {
+    pub(super) fn on(&self, curve: u32) -> P2 {
         let g = self.geometry();
         let at = |p| lookup(&g.points, p).unwrap();
         match lookup(&g.curves, curve).unwrap() {
@@ -670,21 +761,21 @@ impl Win {
         }
     }
 
-    fn picked(&self) -> Vec<Pick> { self.app.s.editor.as_ref().map(|e| e.picked.clone()).unwrap_or_default() }
-    fn tool(&self) -> Option<SketchTool> { self.app.s.editor.as_ref().map(|e| e.drawing.tool) }
-    fn bar(&self) -> String { self.app.status_text() }
+    pub(super) fn picked(&self) -> Vec<Pick> { self.app.s.editor.as_ref().map(|e| e.picked.clone()).unwrap_or_default() }
+    pub(super) fn tool(&self) -> Option<SketchTool> { self.app.s.editor.as_ref().map(|e| e.drawing.tool) }
+    pub(super) fn bar(&self) -> String { self.app.status_text() }
 
     /// The Value field of a dimension, if Properties shows it.
-    fn value_key(&self) -> Option<LiveId> {
+    pub(super) fn value_key(&self) -> Option<LiveId> {
         self.app.s.shown_fields.iter().find(|(_, f, _)| matches!(f, Field::Dimension(_))).map(|(k, ..)| *k)
     }
 
-    fn value_text(&self) -> Option<String> {
+    pub(super) fn value_text(&self) -> Option<String> {
         self.value_key().map(|k| self.app.ui.text_input(&self.cx, &[k]).text())
     }
 
     /// The widget the key focus is with.
-    fn focus(&self) -> &'static str {
+    pub(super) fn focus(&self) -> &'static str {
         let focus = self.cx.key_focus();
         if focus.is_empty() { return "none"; }
         if self.value_key().is_some_and(|k| self.app.ui.text_input(&self.cx, &[k]).area() == focus) { return "Value"; }
@@ -693,11 +784,11 @@ impl Win {
         "another widget"
     }
 
-    fn size_text(&self) -> String { self.app.ui.text_input(&self.cx, ids!(sketch_size)).text() }
+    pub(super) fn size_text(&self) -> String { self.app.ui.text_input(&self.cx, ids!(sketch_size)).text() }
 }
 
 /// The values of the sketch's dimensions, by id, in a document.
-fn dims(doc: &Document, sketch: ItemId) -> Vec<(u32, f64)> {
+pub(super) fn dims(doc: &Document, sketch: ItemId) -> Vec<(u32, f64)> {
     features::sketch(doc, sketch).unwrap().constraints.iter().filter_map(|&(k, c)| Some((k, value(c)?))).collect()
 }
 
@@ -800,10 +891,15 @@ struct Outcome {
     route: Option<Route>,
     /// The line a click on the next line picks.
     next_line: u32,
+    /// Inputs after which the window held an edit on the sketch worker.
+    worker_seen: usize,
+    /// N-393, law A: after the key, a digit typed on the canvas and a Save; the target's value in
+    /// the file then.
+    epilogue: Option<f64>,
 }
 
 /// The empty canvas, clear of the sketches and of the part.
-const EMPTY: P2 = [-70., -60.];
+pub(super) const EMPTY: P2 = [-70., -60.];
 
 fn run(maker: Maker, state: State, key: Key) -> Outcome {
     let made = document(maker, state);
@@ -874,7 +970,13 @@ fn run(maker: Maker, state: State, key: Key) -> Outcome {
     };
     let saved = target.and_then(|k| lookup(&after_dims, k));
     let drawn = target.and_then(|k| crate::edit_gate::tests_drawn_label(u64::from(k)));
-    Outcome { target, kind, label, shown, state_note, placed, after, saved, placed_value, before, placed_dims, after_dims, drawn, route, next_line: ids.l4 }
+    let worker_seen = win.worker_seen;
+    // Law A: whatever ended the ask, a digit on the canvas does what it did before it, and Save
+    // writes the value the end left.
+    win.type_text("4");
+    win.save();
+    let epilogue = target.and_then(|k| lookup(&dims(&Document::from_json(&std::fs::read_to_string(&win.path).unwrap()).unwrap(), win.sketch), k));
+    Outcome { target, kind, label, shown, state_note, placed, after, saved, placed_value, before, placed_dims, after_dims, drawn, route, next_line: ids.l4, worker_seen, epilogue }
 }
 
 // --- The laws, as each cell expects them. ---
@@ -890,6 +992,9 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
     let (name, rhs) = o.label.split_once(" = ").unwrap_or((o.label.as_str(), ""));
     // What was made against what the maker must make, written by hand.
     let (kind, wanted, says) = expected(maker, state);
+    // The worker's state is judged as the free state, and on its path.
+    let worker = state == State::Worker;
+    let state = if worker { State::Free } else { state };
     check(o.kind == Some(kind), format!("made a {:?}, not a {kind:?}", o.kind));
     check(name == wanted, format!("made {name:?}, not {wanted:?}"));
     let bar = &o.placed.bar;
@@ -910,7 +1015,11 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
     let asks = matches!(state, State::Free | State::Last | State::Unreachable);
     let reach = matches!(state, State::Free | State::Last);
     let v = o.placed_value.unwrap_or(f64::NAN);
-    let ask_words = format!("{}. {ASK} {}.", o.label, o.shown);
+    // Law C (N-393): the ask's sentences give the stored value whole, as its Value field does.
+    let unit = if rhs.ends_with('°') { "°" } else { " mm" };
+    let sign = if rhs.starts_with('Ø') { "Ø" } else { "" };
+    let whole = format!("{sign}{}{unit}", o.shown);
+    let ask_words = format!("{name} = {whole}. {ASK} {}.", o.shown);
     let tool_route = o.route == Some(Route::Tool);
     let tool_in_hand = if tool_route { Some(SketchTool::Dimension) } else { Some(SketchTool::Pick) };
     if asks {
@@ -929,7 +1038,7 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
                 if !s.bar.starts_with(&twelve) { f.push(format!("{law}: the bar says {:?}, not {twelve} first", s.bar)); }
             } else {
                 if !near(o.saved, v) { f.push(format!("{law}: saved {:?}, not the placed {v}", o.saved)); }
-                let stays = format!("{name} stays {rhs}");
+                let stays = format!("{name} stays {whole}");
                 if !s.bar.starts_with(&stays) { f.push(format!("{law}: the bar says {:?}, not {stays:?} first", s.bar)); }
             }
             if prefix_only { return; }
@@ -965,13 +1074,14 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             Key::Return | Key::Tab => {
                 let law = if key == Key::Tab { "law 3 (Tab)" } else { "law 3 (Return)" };
                 check(near(o.saved, v), format!("{law}: saved {:?}", o.saved));
-                check(o.after.bar.starts_with(&o.label), format!("{law}: the bar says {:?}, not {:?} first", o.after.bar, o.label));
+                let reached = format!("{name} = {whole}");
+                check(o.after.bar.starts_with(&reached), format!("{law}: the bar says {:?}, not {reached:?} first", o.after.bar));
                 check(o.after.focus == "view", format!("{law}: the focus is with {}", o.after.focus));
                 check(picked_alone(&o.after), format!("{law}: not selected alone: {:?}", o.after.picked));
                 check(o.after.tool == tool_in_hand, format!("{law}: the tool in hand is {:?}", o.after.tool));
             }
             Key::Escape => {
-                let kept = format!("{name} kept at {rhs}");
+                let kept = format!("{name} kept at {whole}");
                 check(near(o.saved, v), format!("law 4: saved {:?}", o.saved));
                 check(o.after.bar.starts_with(&kept), format!("law 4: the first Escape says {:?}, not {kept:?}", o.after.bar));
                 check(o.after.focus == "view", format!("law 4: the focus is with {}", o.after.focus));
@@ -1009,7 +1119,7 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
             Key::SaveTyped => {
                 typed12(&mut f, "law 6 (typed)", &o.after, true);
                 f.retain(|l| !l.contains("first"));
-                let words = if reach { twelve.clone() } else { format!("{name} stays {rhs}") };
+                let words = if reach { twelve.clone() } else { format!("{name} stays {whole}") };
                 if !o.after.bar.contains(&words) || !o.after.bar.contains("Saved") {
                     f.push(format!("law 6 (typed): Save says {:?}, not {words:?} and Saved", o.after.bar));
                 }
@@ -1019,6 +1129,16 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
                 check(o.after.bar.contains("Saved") && !o.after.bar.contains("stays"), format!("law 6: a plain Save says {:?}", o.after.bar));
             }
         }
+        // The path (N-393): a typed value taken goes to the sketch worker in the worker's state
+        // and is settled at once in the others.
+        if matches!(key, Key::DigitsReturn | Key::DigitsBeforeFrame | Key::SizeReturn | Key::SizeAfterDigits | Key::ClickTyped | Key::SaveTyped) {
+            if (o.worker_seen > 0) != worker { f.push(format!("the path: {} inputs held a worker's edit in the {} state", o.worker_seen, if worker { "worker's" } else { "free or small" })); }
+        }
+        // Law A (N-393): after an end, a digit on the canvas reaches no dimension and Save writes
+        // the value the end left. The ask stays open only with nothing taken, or a value refused.
+        let open = matches!(key, Key::None | Key::Digits)
+            || !reach && matches!(key, Key::DigitsReturn | Key::DigitsBeforeFrame | Key::SizeReturn | Key::SizeAfterDigits);
+        if !open && o.epilogue != o.saved { f.push(format!("law A: after the end a digit on the canvas and Save wrote {:?}, not {:?}", o.epilogue, o.saved)); }
     } else if state == State::Over {
         // One too many: refused as now, on each route; nothing asks, and no key changes the file.
         check(o.placed.bar.contains("redundant"), format!("one too many: the placement says {:?}", o.placed.bar));
@@ -1036,6 +1156,9 @@ fn judge(maker: Maker, state: State, key: Key, o: &Outcome) -> Vec<String> {
         if matches!(key, Key::Digits | Key::DigitsReturn | Key::Return | Key::DigitsBeforeFrame) {
             check(o.after.bar.contains("measures the part"), format!("law 7: {key:?} after a reference says {:?}", o.after.bar));
         }
+    }
+    if (state == State::Over || state == State::Reference) && o.epilogue != o.saved {
+        f.push(format!("law A: a digit on the canvas and Save wrote {:?}, not {:?}", o.epilogue, o.saved));
     }
     f
 }
@@ -1055,11 +1178,11 @@ fn the_table_holds_every_maker_state_and_key() {
     // part edge by 2 routes, and the double click.
     assert_eq!(makers.len(), 8 * 2 + 2 * 2 + 1);
     let cells = makers.len() * STATES.len() * KEYS.len();
-    assert_eq!(cells, 21 * 5 * 15);
+    assert_eq!(cells, 21 * 6 * 15);
     let skipped: usize = makers.iter().flat_map(|&m| STATES.map(|s| (m, s))).filter(|&(m, s)| not_made(m, s).is_some()).count() * KEYS.len();
     // Not made: the double click's one too many; the part edge's reference; the reference of
     // the five shapes the part has no edges for, by two routes.
-    assert_eq!(cells - skipped, (21 * 5 - 1 - 2 - 5 * 2) * 15, "cells made");
+    assert_eq!(cells - skipped, (21 * 6 - 1 - 2 - 5 * 2) * 15, "cells made");
     for &m in &makers { for &s in &STATES { if let Maker::Made(shape, _) = m { assert_eq!(kind_of_shape_constraint(shape), Some(shape.kind())); } let _ = (m, s); } }
     // Every made cell has its kind and name written by hand, and a bar that does not name it says why.
     for &m in &makers { for s in STATES {
@@ -1323,5 +1446,6 @@ fn escape_and_digits_on_the_canvas_go_to_an_open_ask() {
     win.key(KeyCode::ReturnKey, false);
     assert!(win.bar().starts_with("Length 1 = 12 mm"), "{}", win.bar());
 }
+
 
 
