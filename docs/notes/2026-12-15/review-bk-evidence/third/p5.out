@@ -1,0 +1,50 @@
+T:trial
+   dia: Dimension added. Sketch 1 has 6 degrees of freedom left. Point 1 can still move
+   tangent: Tangent added. Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch
+  [trial] T-sized-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The edit requires other points to move.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0)} 
+     after {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0)}
+     refused: title clean True
+   dia: Dimension added. Sketch 1 has 6 degrees of freedom left. Point 1 can still move
+   tangent: Tangent added. Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch
+  [trial] T-sized-wide: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The edit requires other points to move.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0)} 
+     after {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (30.0000032, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0)}
+     refused: title clean True
+   dia: Dimension added. Sketch 1 has 6 degrees of freedom left. Point 1 can still move
+   tangent: Tangent added. Sketch 1 has 5 degrees of freedom left. Point 1 can still move. Two outlines overlap: Extrude will refuse this sketch
+   tangent2: Tangent added. Sketch 1 has 7 degrees of freedom left. Point 1 can still move
+  [trial] T-sized-l2-down: typed '10,5; 50,5; 50,30; 10,30'
+     before '10,8; 50,8; 50,28; 10,28' after '10,8; 50,8; 50,28; 10,28'
+     bar1 'Corners stay at 10,8; 50,8; 50,28; 10,28. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Tangent: Circle 1, Line 1. The edit requires other points to move.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 8.0, 50.0, 28.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (52.0, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0), 15: (60.0, -30.0), 16: (60.0, 10.0)} 
+     after {1: (10.0, 8.0), 2: (50.0, 8.0), 3: (50.0, 28.0), 4: (10.0, 28.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 8.0), 9: (-50.0, 8.0), 10: (-50.0, 28.0), 11: (-10.0, 28.0), 12: (52.0, 0.0), 13: (-1.0, 0.0), 14: (1.0, 0.0), 15: (60.0, -30.0), 16: (60.0, 10.0)}
+     refused: title clean True
+   offset: Created 1 linked sketch curve
+  [trial] T-lone-offset-wide: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Parallel: Line 1, Line 10, Distance Point 12 to Line 1 = 5 mm, Perpendicular: Line 1, Line 11, Perpendicular: Line 1, Line 12. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (10.0, 15.0), 13: (50.0, 15.0)} 
+     after {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (10.0, 15.0), 13: (50.0, 15.0)}
+     refused: title clean True
+   offset: Created 1 linked sketch curve
+  [trial] T-lone-offset-down: typed '10,0; 50,0; 50,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5, Parallel: Line 1, Line 10, Distance Point 12 to Line 1 = 5 mm, Perpendicular: Line 1, Line 11, Perpendicular: Line 1, Line 12. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (10.0, 15.0), 13: (50.0, 15.0)} 
+     after {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (10.0, 15.0), 13: (50.0, 15.0)}
+     refused: title clean True

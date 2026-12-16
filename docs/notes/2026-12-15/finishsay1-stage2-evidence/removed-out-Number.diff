@@ -1,0 +1,15 @@
+diff --git a/app/src/fields.rs b/app/src/fields.rs
+index 86676ac5..14c4fc5b 100644
+--- a/app/src/fields.rs
++++ b/app/src/fields.rs
+@@ -34,8 +34,8 @@ pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
+     format!("{name} at ({x}, {y})")
+ }
+ 
+-fn keep_nonzero(v: f64, rounded: String) -> String {
+-    if rounded == "0" || rounded == "-0" { solid_engine::drill_measure(v) } else { rounded }
++fn keep_nonzero(_v: f64, rounded: String) -> String {
++    if rounded == "-0" { "0".into() } else { rounded }
+ }
+ 
+ /// A length or an angle in a panel's field: the stored number in the shortest text that reads

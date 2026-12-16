@@ -1,0 +1,324 @@
+  after offset : Created 4 linked sketch curves
+  [trial] s01-offset-line-copy: typed '-5,5; 65,5; 65,35; -5,35'
+     before '5,5; 55,5; 55,35; 5,35' after '-5,5; 65,5; 65,35; -5,35'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (-5.0, 5.0, 65.0, 35.0)
+     r-files equal True 1
+     undo==start True
+  after offset : Created 4 linked sketch curves
+  [trial] s02-offset-slot-seed: typed '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14' after '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, 9.0, 60.0, 20.0)
+     r-files equal True 1
+     undo==start True
+  after mirror : Created 4 linked sketch curves
+  [trial] s03-mirror-line-seed: typed '0,10; 60,10; 60,30; 0,30'
+     before '10,10; 50,10; 50,30; 10,30' after '0,10; 60,10; 60,30; 0,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (0.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+  after mirror : Created 4 linked sketch curves
+  [trial] s04-mirror-slot-copy: typed '0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14'
+     before '-10,14; -50,14; -56,20 ~ -50,26; -10,26; -4,20 ~ -10,14' after '0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, 0.0, 60.0, 60.0)
+     r-files equal True 1
+     undo==start True
+  after row : Created 4 linked sketch curves
+  [trial] s05-row-line-copy: typed '0,55; 60,55; 60,75; 0,75'
+     before '10,55; 50,55; 50,75; 10,75' after '0,55; 60,55; 60,75; 0,75'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (0.0, 55.0, 60.0, 75.0)
+     r-files equal True 1
+     undo==start True
+  after row : Created 4 linked sketch curves
+  [trial] s06-row-slot-seed: typed '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14' after '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, 20.0, 60.0, 59.0)
+     r-files equal True 1
+     undo==start True
+  after ring : Created 4 linked sketch curves
+  [trial] s07-ring-line-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-70.0, -30.0, 0.0, 0.0)
+     r-files equal True 1
+     undo==start True
+  after ring : Created 4 linked sketch curves
+  [trial] s08-ring-slot-copy: typed '0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14'
+     before '-10,-14; -50,-14; -56,-20 ~ -50,-26; -10,-26; -4,-20 ~ -10,-14' after '0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, -14.0, 60.0, 20.0)
+     r-files equal True 1
+     undo==start True
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  [trial] s09-fillet-54: typed '0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30'
+     before '10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30' after '0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 54.0, 30.0) copy bounds None
+     r-files equal True 1
+     undo==start True
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  [trial] s10-fillet-60: typed '-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30'
+     before '10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30' after '-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (-4.285714, 10.0, 55.714286, 30.0) copy bounds None
+     r-files equal True 1
+     undo==start True
+  [trial] s11-offset-copy-move: typed '35,5; 85,5; 85,35; 35,35'
+     before '5,5; 55,5; 55,35; 5,35' after '35,5; 85,5; 85,35; 35,35'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (40.0, 10.0, 80.0, 30.0) copy bounds (35.0, 5.0, 85.0, 35.0)
+     r-files equal True 1
+     undo==start True
+  [trial] s12-offset-copy-38: typed '11,5; 49,5; 49,35; 11,35'
+     before '5,5; 55,5; 55,35; 5,35' after '11,5; 49,5; 49,35; 11,35'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (16.0, 10.0, 44.0, 30.0) copy bounds (11.0, 5.0, 49.0, 35.0)
+     r-files equal True 1
+     undo==start True
+  [trial] s13-offset-copy-onto: typed '10,10; 50,10; 50,30; 10,30'
+     before '5,5; 55,5; 55,35; 5,35' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (15.0, 15.0, 45.0, 25.0) copy bounds (10.0, 10.0, 50.0, 30.0)
+     r-files equal True 1
+     undo==start True
+  [trial] s14-inward-copy-50: typed '5,15; 55,15; 55,25; 5,25'
+     before '15,15; 45,15; 45,25; 15,25' after '5,15; 55,15; 55,25; 5,25'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (5.0, 15.0, 55.0, 25.0)
+     r-files equal True 1
+     undo==start True
+  [trial] s15-twofillets: typed '10,15; 11.464466,11.464466 ~ 15,10; 70,10; 70,25; 68.535534,28.535534 ~ 65,30; 10,30'
+     before '10,15; 11.464466,11.464466 ~ 15,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30' after '10,15; 11.464466,11.464466 ~ 15,10; 70,10; 70,25; 68.535534,28.535534 ~ 65,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (15.0, 15.0, 70.0, 30.0)
+     r-files equal True 1
+     undo==start True
+  [trial] s16-arcfillet: typed '10,10; 70,10; 80,20 ~ 70,30; 14,30; 11.171573,28.828427 ~ 10,26'
+     before '10,10; 50,10; 60,20 ~ 50,30; 14,30; 11.171573,28.828427 ~ 10,26' after '10,10; 70,10; 80,20 ~ 70,30; 14,30; 11.171573,28.828427 ~ 10,26'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0000001, 10.0, 70.0, 29.9999999) copy bounds (10.0000001, 20.0, 70.0, 29.9999999)
+     r-files equal True 1
+     undo==start True
+  [trial] s17-slanted-slot: typed '22.892308,4.938462; 57.892308,24.938462; 60.061538,32.892308 ~ 52.107692,35.061538; 17.107692,15.061538; 14.938462,7.107692 ~ 22.892308,4.938462'
+     before '12.892308,4.938462; 47.892308,24.938462; 50.061538,32.892308 ~ 42.107692,35.061538; 7.107692,15.061538; 4.938462,7.107692 ~ 12.892308,4.938462' after '22.892308,4.938462; 57.892308,24.938462; 60.061538,32.892308 ~ 52.107692,35.061538; 17.107692,15.061538; 14.938462,7.107692 ~ 22.892308,4.938462'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (17.1076925, 4.9384617, 57.8923075, 35.0615383) copy bounds None
+     r-files equal True 1
+     undo==start True
+  [trial] s18-triangle: typed '0,0; 60,0; 30,51.961524'
+     before '0,0; 40,0; 20,34.641016' after '0,0; 60,0; 30,51.961524'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 0.0, 59.9999999, 51.9615241) copy bounds None
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [trial] s19-rowofmirror-rowcopy: typed '-10,55; -70,55; -70,75; -10,75'
+     before '-10,55; -50,55; -50,75; -10,75' after '-10,55; -70,55; -70,75; -10,75'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [trial] s20-mirrorofoffset-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (5.0, 5.0, 75.0, 35.0)
+     r-files equal True 1
+     undo==start True
+  after offset : Created 4 linked sketch curves
+  [r2] s01-offset-line-copy: typed '-5,5; 65,5; 65,35; -5,35'
+     before '5,5; 55,5; 55,35; 5,35' after '-5,5; 65,5; 65,35; -5,35'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (-5.0, 5.0, 65.0, 35.0)
+     r-files equal True 1
+     undo==start True
+  after offset : Created 4 linked sketch curves
+  [r2] s02-offset-slot-seed: typed '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14' after '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, 9.0, 60.0, 20.0)
+     r-files equal True 1
+     undo==start True
+  after mirror : Created 4 linked sketch curves
+  [r2] s03-mirror-line-seed: typed '0,10; 60,10; 60,30; 0,30'
+     before '10,10; 50,10; 50,30; 10,30' after '0,10; 60,10; 60,30; 0,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (0.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+  after mirror : Created 4 linked sketch curves
+  [r2] s04-mirror-slot-copy: typed '0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14'
+     before '-10,14; -50,14; -56,20 ~ -50,26; -10,26; -4,20 ~ -10,14' after '0,14; -60,14; -66,20 ~ -60,26; 0,26; 6,20 ~ 0,14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, 0.0, 60.0, 60.0)
+     r-files equal True 1
+     undo==start True
+  after row : Created 4 linked sketch curves
+  [r2] s05-row-line-copy: typed '0,55; 60,55; 60,75; 0,75'
+     before '10,55; 50,55; 50,75; 10,75' after '0,55; 60,55; 60,75; 0,75'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (0.0, 55.0, 60.0, 75.0)
+     r-files equal True 1
+     undo==start True
+  after row : Created 4 linked sketch curves
+  [r2] s06-row-slot-seed: typed '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     before '10,14; 50,14; 56,20 ~ 50,26; 10,26; 4,20 ~ 10,14' after '0,14; 60,14; 66,20 ~ 60,26; 0,26; -6,20 ~ 0,14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, 20.0, 60.0, 59.0)
+     r-files equal True 1
+     undo==start True
+  after ring : Created 4 linked sketch curves
+  [r2] s07-ring-line-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-70.0, -30.0, 0.0, 0.0)
+     r-files equal True 1
+     undo==start True
+  after ring : Created 4 linked sketch curves
+  [r2] s08-ring-slot-copy: typed '0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14'
+     before '-10,-14; -50,-14; -56,-20 ~ -50,-26; -10,-26; -4,-20 ~ -10,-14' after '0,-14; -60,-14; -66,-20 ~ -60,-26; 0,-26; 6,-20 ~ 0,-14'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 14.0, 60.0, 26.0) copy bounds (0.0, -14.0, 60.0, 20.0)
+     r-files equal True 1
+     undo==start True
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  [r2] s09-fillet-54: typed '0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30'
+     before '10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30' after '0,10; 54,10; 54,25; 52.535534,28.535534 ~ 49,30; 0,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 54.0, 30.0) copy bounds None
+     r-files equal True 1
+     undo==start True
+  after fillet : Corner rounded at 5 mm. Change Value to resize it
+  [r2] s10-fillet-60: typed '-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30'
+     before '10,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30' after '-4.285714,10; 55.714286,10; 55.714286,25; 54.24982,28.535534 ~ 50.714286,30; -4.285714,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (-4.285714, 10.0, 55.714286, 30.0) copy bounds None
+     r-files equal True 1
+     undo==start True
+  [r2] s11-offset-copy-move: typed '35,5; 85,5; 85,35; 35,35'
+     before '5,5; 55,5; 55,35; 5,35' after '35,5; 85,5; 85,35; 35,35'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (40.0, 10.0, 80.0, 30.0) copy bounds (35.0, 5.0, 85.0, 35.0)
+     r-files equal True 1
+     undo==start True
+  [r2] s12-offset-copy-38: typed '11,5; 49,5; 49,35; 11,35'
+     before '5,5; 55,5; 55,35; 5,35' after '11,5; 49,5; 49,35; 11,35'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (16.0, 10.0, 44.0, 30.0) copy bounds (11.0, 5.0, 49.0, 35.0)
+     r-files equal True 1
+     undo==start True
+  [r2] s13-offset-copy-onto: typed '10,10; 50,10; 50,30; 10,30'
+     before '5,5; 55,5; 55,35; 5,35' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (15.0, 15.0, 45.0, 25.0) copy bounds (10.0, 10.0, 50.0, 30.0)
+     r-files equal True 1
+     undo==start True
+  [r2] s14-inward-copy-50: typed '5,15; 55,15; 55,25; 5,25'
+     before '15,15; 45,15; 45,25; 15,25' after '5,15; 55,15; 55,25; 5,25'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 10.0, 60.0, 30.0) copy bounds (5.0, 15.0, 55.0, 25.0)
+     r-files equal True 1
+     undo==start True
+  [r2] s15-twofillets: typed '10,15; 11.464466,11.464466 ~ 15,10; 70,10; 70,25; 68.535534,28.535534 ~ 65,30; 10,30'
+     before '10,15; 11.464466,11.464466 ~ 15,10; 50,10; 50,25; 48.535534,28.535534 ~ 45,30; 10,30' after '10,15; 11.464466,11.464466 ~ 15,10; 70,10; 70,25; 68.535534,28.535534 ~ 65,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (15.0, 15.0, 70.0, 30.0)
+     r-files equal True 1
+     undo==start True
+  [r2] s16-arcfillet: typed '10,10; 70,10; 80,20 ~ 70,30; 14,30; 11.171573,28.828427 ~ 10,26'
+     before '10,10; 50,10; 60,20 ~ 50,30; 14,30; 11.171573,28.828427 ~ 10,26' after '10,10; 70,10; 80,20 ~ 70,30; 14,30; 11.171573,28.828427 ~ 10,26'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0000001, 10.0, 70.0, 29.9999999) copy bounds (10.0000001, 20.0, 70.0, 29.9999999)
+     r-files equal True 1
+     undo==start True
+  [r2] s17-slanted-slot: typed '22.892308,4.938462; 57.892308,24.938462; 60.061538,32.892308 ~ 52.107692,35.061538; 17.107692,15.061538; 14.938462,7.107692 ~ 22.892308,4.938462'
+     before '12.892308,4.938462; 47.892308,24.938462; 50.061538,32.892308 ~ 42.107692,35.061538; 7.107692,15.061538; 4.938462,7.107692 ~ 12.892308,4.938462' after '22.892308,4.938462; 57.892308,24.938462; 60.061538,32.892308 ~ 52.107692,35.061538; 17.107692,15.061538; 14.938462,7.107692 ~ 22.892308,4.938462'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (17.1076925, 4.9384617, 57.8923075, 35.0615383) copy bounds None
+     r-files equal True 1
+     undo==start True
+  [r2] s18-triangle: typed '0,0; 60,0; 30,51.961524'
+     before '0,0; 40,0; 20,34.641016' after '0,0; 60,0; 30,51.961524'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (0.0, 0.0, 59.9999999, 51.9615241) copy bounds None
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [r2] s19-rowofmirror-rowcopy: typed '-10,55; -70,55; -70,75; -10,75'
+     before '-10,55; -50,55; -50,75; -10,75' after '-10,55; -70,55; -70,75; -10,75'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     r-files equal True 1
+     undo==start True
+    Created 4 linked sketch curves
+  [r2] s20-mirrorofoffset-seed: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (5.0, 5.0, 75.0, 35.0)
+     r-files equal True 1
+     undo==start True
+s01-offset-line-copy | starts equal True | r1 equal True | undo equal True
+s02-offset-slot-seed | starts equal True | r1 equal True | undo equal True
+s03-mirror-line-seed | starts equal True | r1 equal True | undo equal True
+s04-mirror-slot-copy | starts equal True | r1 equal True | undo equal True
+s05-row-line-copy | starts equal True | r1 equal True | undo equal True
+s06-row-slot-seed | starts equal True | r1 equal True | undo equal True
+s07-ring-line-seed | starts equal True | r1 equal True | undo equal True
+s08-ring-slot-copy | starts equal True | r1 equal True | undo equal True
+s09-fillet-54 | starts equal True | r1 equal True | undo equal True
+s10-fillet-60 | starts equal True | r1 equal True | undo equal True
+s11-offset-copy-move | starts equal True | r1 equal True | undo equal True
+s12-offset-copy-38 | starts equal True | r1 equal True | undo equal True
+s13-offset-copy-onto | starts equal True | r1 equal True | undo equal True
+s14-inward-copy-50 | starts equal True | r1 equal True | undo equal True
+s15-twofillets | starts equal True | r1 equal True | undo equal True
+s16-arcfillet | starts equal True | r1 equal True | undo equal True
+s17-slanted-slot | starts equal True | r1 equal True | undo equal True
+s18-triangle | starts equal True | r1 equal True | undo equal True
+s19-rowofmirror-rowcopy | starts equal True | r1 equal True | undo equal True
+s20-mirrorofoffset-seed | starts equal True | r1 equal True | undo equal True

@@ -1,0 +1,47 @@
+routes:trial
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [trial] R-U-seed: U=70 bar 'Point 2 at (70, 10). Sketch 1 has 7 degrees of freedom left. Point 1 can still move'
+     unchanged False kept True points {1: (10.0, 10.0), 2: (70.0, 10.0), 3: (70.0, 30.0), 4: (10.0, 30.0), 5: (-5.0, 10.0), 6: (-5.0, 60.0), 7: (-20.0, 10.0), 8: (-80.0, 10.0), 9: (-80.0, 30.0), 10: (-20.0, 30.0)}
+     undo==start True
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [trial] R-V-seed: V=50 bar 'Point 4 at (10, 50). Sketch 1 has 7 degrees of freedom left. Point 1 can still move'
+     unchanged False kept True points {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 50.0), 4: (10.0, 50.0), 5: (-5.0, 10.0), 6: (-5.0, 60.0), 7: (-20.0, 10.0), 8: (-60.0, 10.0), 9: (-60.0, 50.0), 10: (-20.0, 50.0)}
+     undo==start True
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [trial] R-U-copy: U=-80 bar 'Point 8 at (-80, 10). Sketch 1 has 7 degrees of freedom left. Point 1 can still move'
+     unchanged False kept True points {1: (10.0, 10.0), 2: (70.0, 10.0), 3: (70.0, 30.0), 4: (10.0, 30.0), 5: (-5.0, 10.0), 6: (-5.0, 60.0), 7: (-20.0, 10.0), 8: (-80.0, 10.0), 9: (-80.0, 30.0), 10: (-20.0, 30.0)}
+     undo==start True
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [trial] R-Length-seed: Length 60 bar 'Length 1 = 60 mm. Sketch 1 has 6 degrees of freedom left. Point 1 can still move'
+     points {1: (0.0, 10.0), 2: (60.0, 10.0), 3: (60.0, 30.0), 4: (0.0, 30.0), 5: (-5.0, 10.0), 6: (-5.0, 60.0), 7: (-10.0, 10.0), 8: (-70.0, 10.0), 9: (-70.0, 30.0), 10: (-10.0, 30.0)}
+     kept False
+    Centreline added: 1 vertical
+    Created 4 linked sketch curves
+  [trial] R-Length-copy: Length 60 bar 'Length 1 = 60 mm. Sketch 1 has 6 degrees of freedom left. Point 1 can still move'
+     points {1: (0.0, 10.0), 2: (60.0, 10.0), 3: (60.0, 30.0), 4: (0.0, 30.0), 5: (-5.0, 10.0), 6: (-5.0, 60.0), 7: (-10.0, 10.0), 8: (-70.0, 10.0), 9: (-70.0, 30.0), 10: (-10.0, 30.0)}
+     kept False
+L:trial
+   line: Lines branch at a point. The outline is open at 1 point
+  [trial] L-coinc-line-U: typed '10,10; 70,10; 70,30; 10,30'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 70,10; 70,30; 10,30'
+     bar1 'Updated outline'
+     file==start after each Return: [False, False, False] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 70.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (80.0, 50.0)} 
+     after {1: (10.0, 10.0), 2: (70.0, 10.0), 3: (70.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-70.0, 10.0), 10: (-70.0, 30.0), 11: (-10.0, 30.0), 12: (80.0, 50.0)}
+     r-files equal True 1
+     undo==start True
+   line: Lines branch at a point. The outline is open at 1 point
+  [trial] L-coinc-hline-V: typed '10,10; 50,10; 50,40; 10,40'
+     before '10,10; 50,10; 50,30; 10,30' after '10,10; 50,10; 50,30; 10,30'
+     bar1 'Corners stay at 10,10; 50,10; 50,30; 10,30. Related constraints: Symmetric: Points 1 and 8 about Line 5, Symmetric: Points 2 and 9 about Line 5, Symmetric: Points 3 and 10 about Line 5, Symmetric: Points 4 and 11 about Line 5. The sketch cannot take that shape.'
+     file==start after each Return: [True, True, True] | relations/datums/ids/outlines kept True
+     seed bounds (10.0, 10.0, 50.0, 30.0) copy bounds (-10.0, 0.0, 0.0, 60.0)
+     start {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (80.0, 30.0)} 
+     after {1: (10.0, 10.0), 2: (50.0, 10.0), 3: (50.0, 30.0), 4: (10.0, 30.0), 5: (0.0, 0.0), 6: (0.0, 60.0), 7: (0.0, 0.0), 8: (-10.0, 10.0), 9: (-50.0, 10.0), 10: (-50.0, 30.0), 11: (-10.0, 30.0), 12: (80.0, 30.0)}
+     refused: title clean True
+  ERROR L:trial AssertionError('Tangent')
