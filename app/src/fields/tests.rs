@@ -6,12 +6,12 @@ fn numbers_show_without_trailing_zeros() {
     assert_eq!(show_number(12.5), "12.5");
     assert_eq!(show_number(0.125), "0.125");
     assert_eq!(show_number(-0.0001), "-0.0001");
-    assert_eq!(show_number(-0.), "0");
-    for (v, expected) in [(0.0000005, "0"), (0.000001, "0.000001"), (0.0004, "0.0004"),
+    for (v, expected) in [(0.0000009, "0"), (0.0000005, "0"), (0.000001, "0.000001"), (0.0004, "0.0004"),
         (0.0005, "0.001"), (0.00012349, "0.000123")] {
         assert_eq!(show_number(v), expected, "{v}");
         assert_eq!(show_number(-v), if expected == "0" { "0".to_string() } else { format!("-{expected}") });
     }
+    assert_eq!(show_number(-0.), "0");
     for value in [f64::from_bits(1), f64::MIN_POSITIVE, 1e-20, 1e-9, 0.000001, 0.0001, 1.23456789] {
         for v in [value, -value] {
             assert_eq!(field_number(v).parse::<f64>().unwrap(), v);
