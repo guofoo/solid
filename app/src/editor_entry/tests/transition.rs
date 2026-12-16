@@ -3,7 +3,7 @@
 use super::*;
 use crate::commands::picking::FeaturePicker;
 
-fn key(app: &mut App, cx: &mut Cx, key_code: KeyCode) {
+pub(super) fn key(app: &mut App, cx: &mut Cx, key_code: KeyCode) {
     let key = KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 1. };
     app.handle_event(cx, &Event::KeyDown(key));
     while !cx.new_actions.is_empty() {
@@ -473,28 +473,31 @@ fn two_presses_in_the_document_view() {
 
 #[test]
 fn bs_escape_while_save_owns_status() {
-    let (mut cx,mut app)=pending();
-    let place=crate::tests::temp_place::TempPlace::new("bs-escape");
-    let path=place.join("piece.solid");
-    app.s.path=Some(path.clone());
+    let (mut cx, mut app) = pending();
+    let place = crate::tests::temp_place::TempPlace::new("bs-escape");
+    let path = place.join("piece.solid");
+    app.s.path = Some(path.clone());
     assert!(app.command(&mut cx, Command::Save));
     assert!(app.s.file.is_some() && app.s.entry.is_some());
-    eprintln!("during save {:?}",app.status_text());
-    let escape=KeyEvent {key_code:KeyCode::Escape,modifiers:Default::default(),is_repeat:false,time:1.};
-    app.handle_event(&mut cx,&Event::KeyDown(escape));
+    eprintln!("during save {:?}", app.status_text());
+    let escape = KeyEvent { key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 1. };
+    app.handle_event(&mut cx, &Event::KeyDown(escape));
     assert!(app.s.entry.is_none());
-    let pressed=app.status_text();
+    let pressed = app.status_text();
     eprintln!("key down {pressed:?}");
-    app.handle_event(&mut cx,&Event::KeyUp(escape));
-    let released=app.status_text();
+    app.handle_event(&mut cx, &Event::KeyUp(escape));
+    let released = app.status_text();
     eprintln!("key up {released:?}");
-    crate::tests::wait_for_file(&mut cx,&mut app);
-    let saved=app.status_text();
+    crate::tests::wait_for_file(&mut cx, &mut app);
+    let saved = app.status_text();
     eprintln!("saved {saved:?}");
     assert!(path.exists());
-    settle(&mut app,&mut cx);
-    let late=app.status_text();
+    settle(&mut app, &mut cx);
+    let late = app.status_text();
     eprintln!("late {late:?}");
-    assert!(app.s.entry.is_none() && part(&app,&cx));
-    assert!([pressed,released,saved,late].iter().any(|s|s.contains("Edit Sketch cancelled")), "no cancellation shown");
+    assert!(app.s.entry.is_none() && part(&app, &cx));
+    assert_eq!(pressed, "Saving ... Edit Sketch cancelled");
+    assert_eq!(released, pressed);
+    assert_eq!(saved, format!("Saved {}. Edit Sketch cancelled", path.display()));
+    assert!(late.ends_with("Edit Sketch cancelled"));
 }
