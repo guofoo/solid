@@ -129,6 +129,7 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
     let mut rows = vec![row(stock, "Box 1", "", ""), row(root, "Hole 1", "sketch_points", "")];
     assert_eq!(d.item(root).unwrap().kind.repeat_kind(), RepeatKind::SketchPoints);
     let (mut x, mut z) = (-10., 0.);
+    let mut mirrors = 0;
     for &kind in kinds {
         let (name, key, phrase) = match kind {
             RepeatKind::LinearRow => {
@@ -170,9 +171,16 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
                 ("Linear Pattern 1", "linear_grid", "the copy in row 2, column 2 of")
             }
             RepeatKind::Mirror => {
-                root = d.mirror_with_mode(root, Plane3::Yz, 0., true, false).unwrap();
-                x = -x;
-                ("Mirror 1", "mirror", "the copy of")
+                mirrors += 1;
+                if mirrors == 1 {
+                    root = d.mirror_with_mode(root, Plane3::Yz, 0., true, false).unwrap();
+                    x = -x;
+                    ("Mirror 1", "mirror", "the copy of")
+                } else {
+                    root = d.mirror_with_mode(root, Plane3::Xy, -4., true, false).unwrap();
+                    z = -8. - z;
+                    ("Mirror 2", "mirror", "the copy of")
+                }
             }
             RepeatKind::Circular => {
                 root = d
@@ -201,7 +209,9 @@ fn drawing(kinds: &[RepeatKind], whole: bool, dimension: bool) -> (Document, Hol
         .edge_name(body.edge_at(at).expect("the bore rim") as usize)
         .unwrap();
     let holder = if dimension {
-        let face = body.face_at([0., top, z - 12.], [0., 1., 0.]).unwrap();
+        // Keep the support on the stock even for the second mirror at z = -24.
+        let support_z = if z < 0. { 0. } else { z - 12. };
+        let face = body.face_at([0., top, support_z], [0., 1., 0.]).unwrap();
         let (name, grid, plane) = body.sketch_support(face as usize).unwrap();
         let frame = body.resolve_sketch_plane(&name, &grid, plane).unwrap();
         let id = d.add_sketch(plane);
@@ -273,9 +283,12 @@ fn panel(doc: &Document, id: ItemId, engine: &mut MeshEngine) -> [String; 4] {
 }
 
 fn expected(book: &Ledger) -> [String; 4] {
-    let edge = book.edge();
+    expected_edge(&book.edge(), book.failed())
+}
+
+fn expected_edge(edge: &str, failed: bool) -> [String; 4] {
     let line = format!("1 edge picked: {edge}");
-    if !book.failed() {
+    if !failed {
         return [String::new(), "Chamfer 1".into(), String::new(), line];
     }
     let why = format!("Chamfer 1: {edge} is gone. The saved pick needs a replacement.");
@@ -310,8 +323,17 @@ impl Table {
         }
     }
 
-    fn read(&mut self, d: &Document, holder: Holder, book: &Ledger, at: &str, engine: &mut MeshEngine) {
+    fn read(
+        &mut self,
+        d: &Document,
+        holder: Holder,
+        book: &Ledger,
+        at: &str,
+        engine: &mut MeshEngine,
+        files: &mut Files,
+    ) {
         let file = d.to_json();
+        files.check(d, &file, holder, book, at, engine);
         // Compare the entire arrays of every pick on the drawing,
         // including the absence of a key before a loss.
         for (key, repeats) in [("removed_owners", false), ("removed_repeats", true)] {
@@ -371,6 +393,7 @@ impl Table {
         depth: usize,
         path: &str,
         engine: &mut MeshEngine,
+        files: &mut Files,
     ) {
         if depth == 4 {
             return;
@@ -406,14 +429,14 @@ impl Table {
                 }
                 self.events[depth] += 1;
                 let path = format!("{path} {action} {}", row.id);
-                self.read(&d, holder, &next, &path, engine);
+                self.read(&d, holder, &next, &path, engine, files);
                 assert!(d.undo());
-                self.read(&d, holder, book, &format!("{path} Undo"), engine);
+                self.read(&d, holder, book, &format!("{path} Undo"), engine, files);
                 assert!(d.redo());
-                self.read(&d, holder, &next, &format!("{path} Redo"), engine);
+                self.read(&d, holder, &next, &format!("{path} Redo"), engine, files);
                 let back = Document::from_json(&d.to_json()).unwrap();
-                self.read(&back, holder, &next, &format!("{path} reopened"), engine);
-                self.walk(&d, holder, &next, name, depth + 1, &path, engine);
+                self.read(&back, holder, &next, &format!("{path} reopened"), engine, files);
+                self.walk(&d, holder, &next, name, depth + 1, &path, engine, files);
             }
         }
     }
@@ -435,6 +458,7 @@ fn every_order_of_renames_and_losses_speaks_from_the_rows() {
         (vec![Mirror, LinearRow], false),
         (vec![LinearRow], true),
     ]);
+    let mut files = Files::new();
     let mut total = Table::default();
     for (kinds, whole) in cases {
         for dimension in [false, true] {
@@ -443,7 +467,7 @@ fn every_order_of_renames_and_losses_speaks_from_the_rows() {
             for &name in NAMES {
                 let path = format!("{kinds:?}, whole {whole}, {holder:?}, {name:?}");
                 let mut t = Table::default();
-                t.walk(&doc, holder, &book, name, 0, &path, &mut engine);
+                t.walk(&doc, holder, &book, name, 0, &path, &mut engine, &mut files);
                 println!("{path}: {:?} events, {} of {} wrong", t.events, t.wrong, t.cells);
                 assert!(t.events.iter().all(|&n| n > 0));
                 if name == NAMES[0] && t.wrong > 0 {
@@ -455,6 +479,7 @@ fn every_order_of_renames_and_losses_speaks_from_the_rows() {
             }
         }
     }
+    files.finish();
     assert_eq!(
         total.wrong,
         0,
@@ -463,4 +488,238 @@ fn every_order_of_renames_and_losses_speaks_from_the_rows() {
         total.cells,
         total.examples.join("\n")
     );
+}
+
+// Every distinct state in the walk goes through the real disk writer twice.
+// Compare the in-memory names separately: an unchanged file can reuse its
+// original bytes even if a reader accidentally forgot part of a pick.
+struct Files {
+    dir: crate::tests::temp_place::TempPlace,
+    seen: HashSet<String>,
+    written: Table,
+    returned: Table,
+    returns: usize,
+}
+
+impl Files {
+    fn new() -> Self {
+        Self {
+            dir: crate::tests::temp_place::TempPlace::new("copy-records"),
+            seen: HashSet::new(),
+            written: Table::default(),
+            returned: Table::default(),
+            returns: 0,
+        }
+    }
+
+    fn check(&mut self, d: &Document, file: &str, holder: Holder, book: &Ledger, at: &str, engine: &mut MeshEngine) {
+        if self.seen.contains(file) {
+            return;
+        }
+        self.seen.insert(file.to_string());
+        let path = self.dir.join("state.solid");
+        d.prepare_save(&path).unwrap().write().unwrap();
+        let mut back = Document::open(&path).unwrap();
+        self.written.compare(
+            at,
+            "opening",
+            &format!("{:?} {:?}", back.open_notes(), back.unknown_fields()),
+            "[] None",
+        );
+        let same = d.items().iter().all(|item| {
+            back.item(item.id)
+                .is_some_and(|other| item.pick_names == other.pick_names)
+        });
+        self.written
+            .compare(at, "pick records", if same { "equal" } else { "changed" }, "equal");
+        back.save(&path).unwrap();
+        self.written
+            .compare(at, "second save", &std::fs::read_to_string(&path).unwrap(), file);
+
+        let records = book.records(true, matches!(holder, Holder::Dimension(..)));
+        if records.is_empty() {
+            return;
+        }
+        self.returns += 1;
+        let mut old = file.to_owned();
+        for array in records.split('|') {
+            old = old.replacen(&format!(",\"removed_repeats\":{array}"), "", 1);
+        }
+        assert!(!old.contains("\"removed_repeats\""));
+        let returned = Document::from_json(&old).unwrap();
+        self.returned.compare(at, "older Save", &returned.to_json(), &old);
+        // Do not use the live ledger to update a sentence that the older
+        // build left without a kind, even if the next event is another loss.
+        read_return(&mut self.returned, &returned, holder, &book.saved, at, engine);
+    }
+
+    fn finish(&self) {
+        println!(
+            "{} distinct files, {} returns, written {}/{}, returned {}/{} wrong",
+            self.seen.len(),
+            self.returns,
+            self.written.wrong,
+            self.written.cells,
+            self.returned.wrong,
+            self.returned.cells
+        );
+        assert_eq!(
+            self.written.wrong + self.returned.wrong,
+            0,
+            "{}\n{}",
+            self.written.examples.join("\n"),
+            self.returned.examples.join("\n")
+        );
+    }
+}
+
+fn read_return(t: &mut Table, d: &Document, holder: Holder, saved: &str, at: &str, engine: &mut MeshEngine) {
+    let (id, slot) = match holder {
+        Holder::Chamfer(id) => {
+            // Rebuild the returned file. Never reuse the pre-return answer.
+            for ((field, got), want) in ["notice", "caption", "Properties", "picked edge"]
+                .into_iter()
+                .zip(panel(d, id, engine))
+                .zip(expected_edge(saved, true))
+            {
+                t.compare(at, field, &got, &want);
+            }
+            (id, 0)
+        }
+        Holder::Dimension(id, label) => {
+            t.compare(
+                at,
+                "dimension",
+                &d.sketch_constraint_name(id, label).unwrap_or_default(),
+                &format!("Distance Point 1 to the centre of {saved} = 9 mm"),
+            );
+            (id, 1)
+        }
+    };
+    let pick = d.item(id).unwrap().pick_names[slot].as_ref().unwrap();
+    t.compare(at, "raw description", &pick.description, saved);
+    t.compare(at, "returned pick", &d.pick_description(pick), saved);
+}
+
+#[test]
+fn an_older_save_freezes_the_sentence_through_a_rename_and_another_loss() {
+    use RepeatKind::*;
+    let mut t = Table::default();
+    let mut engine = MeshEngine::new();
+    for kinds in [&[LinearRow, Mirror][..], &[Mirror, LinearRow], &[LinearRow]] {
+        let whole = kinds.len() == 1;
+        for dimension in [false, true] {
+            let (start, holder, mut book) = drawing(kinds, whole, dimension);
+            let first = if whole { 1 } else { 3 };
+            for &label in NAMES {
+                let mut d = start.build_snapshot();
+                let row = &mut book.rows[first];
+                d.rename_row(row.id, label).unwrap();
+                row.name = label.into();
+                row.left = true;
+                assert!(d.release(row.id));
+                let saved = book.edge();
+                let mut old = d.to_json();
+                for array in book.records(true, dimension).split('|') {
+                    old = old.replacen(&format!(",\"removed_repeats\":{array}"), "", 1);
+                }
+                assert!(!old.contains("\"removed_repeats\""));
+                let mut back = Document::from_json(&old).unwrap();
+                let id = book.rows[2].id;
+                back.rename_row(id, "New row name").unwrap();
+                read_return(&mut t, &back, holder, &saved, "rename", &mut engine);
+                assert!(back.release(id));
+                read_return(&mut t, &back, holder, &saved, "later loss", &mut engine);
+                let twice = Document::from_json(&back.to_json()).unwrap();
+                read_return(&mut t, &twice, holder, &saved, "reopened", &mut engine);
+            }
+        }
+    }
+    assert_eq!(t.cells, 3 * 9 * 3 * (6 + 3));
+    assert_eq!(
+        t.wrong,
+        0,
+        "{} of {} wrong\n{}",
+        t.wrong,
+        t.cells,
+        t.examples.join("\n")
+    );
+}
+
+#[test]
+fn three_repeats_and_a_mirror_of_a_mirror() {
+    use RepeatKind::*;
+    let mut files = Files::new();
+    let mut engine = MeshEngine::new();
+    let mut t = Table::default();
+    for kinds in [&[LinearRow, Mirror, Mirror][..], &[Mirror, Mirror]] {
+        for dimension in [false, true] {
+            let (mut d, holder, mut book) = drawing(kinds, false, dimension);
+            for i in (2..book.rows.len()).rev() {
+                let id = book.rows[i].id;
+                let before = book.clone();
+                assert!(d.release(id));
+                book.rows[i].left = true;
+                book.saved = book.edge();
+                t.read(&d, holder, &book, "outer loss", &mut engine, &mut files);
+                assert!(d.undo());
+                t.read(&d, holder, &before, "Undo", &mut engine, &mut files);
+                assert!(d.redo());
+                t.read(&d, holder, &book, "Redo", &mut engine, &mut files);
+                d = Document::from_json(&d.to_json()).unwrap();
+                t.read(&d, holder, &book, "reopened", &mut engine, &mut files);
+            }
+        }
+    }
+    files.finish();
+    assert_eq!(
+        t.wrong,
+        0,
+        "{} of {} wrong\n{}",
+        t.wrong,
+        t.cells,
+        t.examples.join("\n")
+    );
+}
+
+#[test]
+fn an_original_and_a_copy_on_the_same_finish_keep_separate_records() {
+    let (mut d, holder, book) = drawing(&[RepeatKind::LinearRow, RepeatKind::Mirror], false, false);
+    let Holder::Chamfer(id) = holder else { unreachable!() };
+    let mirror = book.rows[3].id;
+    let row = book.rows[2].id;
+    let body = MeshEngine::new().build(&d.tagged_solid_of(mirror).unwrap()).unwrap();
+    let points = vec![[-12., 5., 16.], [8., 5., 16.]];
+    let picks = points
+        .iter()
+        .map(|&p| body.edge_name(body.edge_at(p).unwrap() as usize))
+        .collect();
+    assert!(d.apply_repick(id, &solid_model::FinishPick::Edges(points), picks));
+    let dir = crate::tests::temp_place::TempPlace::new("original-and-copy");
+    let path = dir.join("pair.solid");
+    for (index, target) in [mirror, row].into_iter().enumerate() {
+        assert!(d.release(target));
+        let linear = if index == 0 {
+            "Linear Pattern 1"
+        } else {
+            "Linear Pattern 1 (removed)"
+        };
+        let first = format!("edge at Box 1 top / Hole 1 at Point 4, copy 3 of {linear} wall");
+        let second =
+            format!("edge at Box 1 top / Hole 1 at Point 4, copy 3 of {linear}, the copy of Mirror 1 (removed) wall");
+        d.save(&path).unwrap();
+        let before = d.to_json();
+        d = Document::open(&path).unwrap();
+        assert!(d.open_notes().is_empty());
+        d.save(&path).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
+        let picks = &d.item(id).unwrap().pick_names;
+        assert_eq!(picks.len(), 2);
+        for (slot, want) in [first, second].into_iter().enumerate() {
+            let pick = picks[slot].as_ref().unwrap();
+            assert_eq!(d.pick_description(pick), want);
+            assert_eq!(pick.removed_repeats.contains_key(&mirror), slot == 1);
+            assert_eq!(pick.removed_repeats.contains_key(&row), index == 1);
+        }
+    }
 }

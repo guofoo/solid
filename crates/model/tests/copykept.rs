@@ -606,3 +606,8 @@ fn records_outlive_two_losses_and_overrule_the_saved_sentence() {
     }
     t.end(12);
 }
+
+#[path = "support/temp_place.rs"]
+mod temp_place;
+#[path = "copykept/records.rs"]
+mod records;
