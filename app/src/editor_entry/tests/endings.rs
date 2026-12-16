@@ -270,22 +270,24 @@ struct Fit {
 }
 
 const WIDTHS: [u32; 5] = [483, 600, 760, 1000, 1320];
-fn path(n: usize) -> String {
-    let base="/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement";
+// Recorded status text for font layout only. The real file operation
+// in deliver() uses its own TempPlace.
+fn saved(n: usize) -> String {
+    let base = "Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-gatefew1/round3/w/next0 Factory mezzanine east handrail assembly third flight drawing 2026 December revised after site measurement";
     let name = "/part.solid";
     let full = format!("{base}{}", " machined surface finish inspection".repeat(3));
-    let result = format!("{}{name}", &full[..n - name.len()]);
-    assert_eq!(result.len(), n);
+    let result = format!("{}{name}", &full[.."Saved ".len() + n - name.len()]);
+    assert_eq!(result.len(), "Saved ".len() + n);
     result
 }
 
 impl Fit {
     fn check(&mut self, app: &App, cx: &mut Cx, reply: &str, end: &str) {
         let parts = crate::refresh::tests::status_pieces(app);
-        let file = reply.strip_prefix("Saved ");
+        let file = reply.starts_with("Saved ");
         let row = ["Box 1", "Sketch 1", "Base", "Hole 1", "Fillet 1"].into_iter().find(|name| reply.contains(name));
-        let (old, variants) = if let Some(file) = file {
-            (file, [60, 159, 181, 204, 260].map(path).to_vec())
+        let (old, variants) = if file {
+            (reply, [60, 159, 181, 204, 260].map(saved).to_vec())
         } else if let Some(name) = row {
             (name, [20, 118].map(|n| format!("R{}Tail", "o".repeat(n - 5))).to_vec())
         } else {
@@ -312,7 +314,7 @@ impl Fit {
                 let first = new.split_whitespace().next().unwrap_or("");
                 let whole = shown.matches(end).count() == 1;
                 let begins = shown.starts_with(first);
-                let filename = file.is_none() || shown.contains("/part.solid");
+                let filename = !file || shown.contains("/part.solid");
                 let name = !shown.contains("Roooo") || shown.contains("Tail");
                 let lines = app.bar_lines(cx, &shown, width);
                 if !whole || !begins || !filename || !name || lines > 3 {
@@ -348,10 +350,10 @@ fn reviewers_paths_as_shown() {
     let mut red = 0;
     for length in [181, 204] {
         for fixture in ["step0", "next0"] {
-            let file = path(length).replace("next0", fixture);
-            app.receipt(&mut cx, &format!("Saved {file}"));
+            let receipt = saved(length).replace("next0", fixture);
+            app.receipt(&mut cx, &receipt);
             let said = app.status_text();
-            assert_eq!(said, format!("Saved {file}. Edit Sketch cancelled"));
+            assert_eq!(said, format!("{receipt}. Edit Sketch cancelled"));
             for w in WIDTHS {
                 let shown = app.bar_shows(
                     &mut cx,
