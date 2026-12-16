@@ -286,8 +286,12 @@ fn refused_shell_names_the_body_in_properties_on_every_selection() {
         let status=app.ui.label(&cx,ids!(status)).text();
         let measure=app.ui.label(&cx,ids!(measure)).text();
         assert!(measure.contains("10906.667"),"{measure}");
-        if !status.contains("Showing Loft 1") || !status.contains("do not close") {
-            missing.push(format!("{selection} {status}"));
+        // The repair directions can move to Properties at small widths.
+        // The name still tells the reader whose volume the panel gives.
+        let (said, pieces) = app.status_said.clone();
+        let narrow = app.bar_shows(&mut cx, &said, pieces.as_ref(), 348.);
+        if !status.contains("Showing Loft 1") || !status.contains("do not close") || !narrow.contains("Showing Loft 1") {
+            missing.push(format!("{selection} {status} / narrow: {narrow}"));
         }
     }
     assert!(missing.is_empty(),"{}",missing.join("\n"));
