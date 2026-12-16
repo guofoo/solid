@@ -271,7 +271,10 @@ impl App {
 }
 
 #[cfg(test)]
-pub(crate) mod tests {
+pub(crate) use tests::circle_sketch;
+
+#[cfg(test)]
+mod tests {
     use super::*;
     use crate::deferred_input::After;
 

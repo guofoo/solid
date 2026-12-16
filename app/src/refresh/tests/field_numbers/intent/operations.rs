@@ -201,7 +201,7 @@ fn seed(road: Road) -> Seed {
             }
         }
         Diameter => {
-            doc = crate::dimension_edit::tests::circle_sketch(64);
+            doc = crate::dimension_edit::circle_sketch(64);
             doc.sketch_set_dimension(1, 1, 2.123456789).unwrap();
             (1, Field::Dimension(1), "2.123457")
         }
@@ -314,10 +314,18 @@ impl Table {
         send(&mut self.app, &mut self.cx, event)
     }
     fn select(&mut self, a: usize, b: usize) {
-        let mut s = self.input.selection();
-        s.anchor.index = a;
-        s.cursor.index = b;
-        self.input.set_selection(&mut self.cx, s);
+        use a11y_tree::{ActionArg, ActionRequest, ActionResult, Actions, NodeId};
+        let request = ActionRequest {
+            req: 0,
+            node: NodeId::widget(self.input.widget_uid().0),
+            action: Actions::SET_TEXT_SELECTION,
+            arg: ActionArg::Range(a as u32, b as u32),
+        };
+        let mut field = self.input.borrow_mut().unwrap();
+        assert_eq!(
+            field.handle_action(&mut self.cx, &request, &mut Scope::empty()),
+            ActionResult::Handled
+        );
     }
     fn all(&mut self) {
         self.send(key(KeyCode::KeyA, primary(false)))
