@@ -54,19 +54,31 @@ Sketch on Face now tells you what you picked. For example, if you click
 the wall of a cylinder, the bar says it is curved and asks for a flat face
 or a plane. You get the same explanation if you select the wall first.
 If a part changes while Solid rebuilds it, the bar asks you to pick again.
+If you need to show the part or roll forward, the bar tells you to
+press Sketch on Face again afterward.
+If a plane has lost its reference, the bar points you to Use Pick.
 
 When a notice won’t fit and its row belongs to a hidden part, the bar names
 the part to show before you select the row. It also tells you when to leave
 a tool or read a notice already in Properties.
 
 Loft asks for the first section until you have picked one. Plane says two
-faces are not parallel when you first pick them. Solid repeats the full number you
-entered, including a Linear Pattern spaced 0.000001 mm apart. Measurements
-keep up to six decimals when three would hide a small difference. Readings
-smaller than 0.000001 in either direction appear as zero.
+faces are not parallel when you first pick them.
+
+Fields show up to six decimal places as before. The file keeps every
+digit. The bar now gives the same spacing as the Linear Pattern field,
+even at 0.000001 mm. Measurements use three decimal places, or up to
+six when three would hide a small difference. Values smaller than
+0.000001 in either direction appear as zero.
 
 **Still open**
 
+- At the minimum width of 483 points, with two parts hidden and a
+  56-character part name, the last line can cut off the directions for
+  reading the remaining notices.
+- Hiding a part can make its notice disappear from the bar.
+- The bar can say “That face of Cone 1 is curved” until the exact
+  face name arrives.
 - If you select a failed Chamfer while Solid is rebuilding its inputs,
   the bar can keep saying “Checking the input to Chamfer 1” after Properties
   shows the failure. Select the row again to update the bar.
@@ -90,6 +102,10 @@ smaller than 0.000001 in either direction appear as zero.
 - On a body that stays a body of triangles (a circle revolved about a line), Edges
   still says that the exact body is being built and to click again. v0.34.5 does
   the same.
+
+**Later**
+
+- Choose how many decimal places Solid displays.
 
 **Typing a size in a sketch keeps its constraints** (`rectsize1`, decisions N-352, N-358)
 
