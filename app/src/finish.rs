@@ -305,7 +305,11 @@ impl State {
 
     fn built_input(&self, body: ItemId, waiting: Obstacle) -> Result<(), Obstacle> {
         if let Some(reason) = self.failure_text(body).filter(|_| !self.history.has_body(body)) {
-            return Err(Obstacle::Failed(reason));
+            return Err(if matches!(waiting, Obstacle::RebuildingSupport) {
+                Obstacle::FailedSupport(reason)
+            } else {
+                Obstacle::Failed(reason)
+            });
         }
         if self.bodies.get(&body).is_some_and(|b| !b.current) {
             return Err(waiting);

@@ -25,6 +25,18 @@ pub(crate) const STATUS_MORE: &str = "There is more: select a marked row in the 
 pub(crate) const STATUS_LINES: usize = 3;
 /// What ends a status the bar cuts in its last step (N-283, ruling 3).
 pub(crate) const STATUS_CUT: &str = "…";
+
+/// Keep the identifying ends of a name and leave the direction intact.
+/// Two occurrences, even in wide letters, must fit the 483-point bar.
+pub(crate) fn direction_name(name: &str, repeated: bool) -> String {
+    let (start, end) = if repeated { (18, 8) } else { (32, 14) };
+    if name.chars().count() <= start + end + 1 {
+        return name.to_owned();
+    }
+    let first = name.char_indices().nth(start).unwrap().0;
+    let last = name.char_indices().rev().nth(end - 1).unwrap().0;
+    format!("{}{STATUS_CUT}{}", &name[..first], &name[last..])
+}
 /// The bar's spacing between its widgets (`Bar` in `layout.rs`).
 const BAR_SPACING: f64 = 4.;
 /// The status's sides beyond its text: its padding (3 and 3) and its ground's margin (1).
