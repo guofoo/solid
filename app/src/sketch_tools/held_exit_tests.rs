@@ -183,7 +183,9 @@ fn cell(source: &str, first: Act, other: ItemId, kind: &str) {
                 let tail = match kind {
                     "row" => "Selected Sketch 1. Edit Sketch cancelled. The selection changed".into(),
                     "Undo" => undo.into(),
-                    "two" => format!("{undo}. Saved <file>"),
+                    // N-414. Both presses were already queued when Undo
+                    // ended the request. The save reply comes first.
+                    "two" => "Undo edit to Sketch 1. Selected Sketch 1. Saved <file>. Edit Sketch cancelled. The part was edited".into(),
                     "Save" => format!("Saved <file>. {pick}"),
                     "again" => format!("Selected Sketch 2. {pick}"),
                     "tool" | "Escape" | "another" => pick.to_owned(),
