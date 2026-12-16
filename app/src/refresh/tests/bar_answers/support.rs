@@ -576,7 +576,7 @@ fn during_rebuild(order: Order, failures: &mut Vec<String>) {
     }
     let answer = match order {
         Order::Press => REBUILT,
-        Order::BeforeReplacement => "Wait for the selected body to rebuild, then click a flat face.",
+        Order::BeforeReplacement => "The selected body was rebuilding. Click a flat face when it is ready.",
         Order::Clear | Order::Pick => LINE,
     };
     check(
@@ -678,7 +678,10 @@ fn a_plane_still_building_can_be_clicked_when_ready() {
         }
         finish_pending(&mut app, &mut cx);
         assert!(app.s.plane_frame(id).is_some());
-        assert!(words.starts_with("Plane 1 is being built. Wait for it, then click it again."), "{words}");
+        // The first answer can still be on the bar after the worker
+        // finishes. It must describe the click, not claim work continues.
+        assert!(!app.status_text().contains("is being built"), "{}", app.status_text());
+        assert!(words.starts_with("Plane 1 was still being built. Click its row again when it is ready."), "{words}");
         pick(&mut app, &mut cx, Row("Plane 1"));
         finish_pending(&mut app, &mut cx);
         assert!(app.s.editor.is_some(), "{}", app.status_text());
