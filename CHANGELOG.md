@@ -455,10 +455,12 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 - With the dimension asking and the canvas in focus, typing -3 shows the minus
   in both fields. A length keeps its old value and the bar tells you why.
   You can also start with a plus, a decimal point or comma, or a parenthesis.
-- You can correct a value while a large sketch is still solving. If the first
-  value is refused, clicking elsewhere takes your correction first, just as
-  it does after the answer arrives. Click empty space and the focus goes to
-  the canvas. A digit typed there no longer sets the next circle’s diameter.
+- You can correct a value while a large sketch is still solving. Solid
+  answers first, then takes your clicks and keys in order. If 12 is refused,
+  click at its end and type 40 to get 1240. Select it first to get 40.
+  A click away takes your correction before moving on. Clicking in the
+  tree keeps later digits out of the refused dimension. Clicking empty
+  space on the canvas keeps them out of the next circle’s diameter.
 - While a dimension asks there is one text for it: what you type in the bar's size field shows
   in the value in Properties as you type, and what you type in Properties or on the canvas
   shows in the size field. Return or Tab in either takes it. When the dimension stops asking,
@@ -499,6 +501,13 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 
 **Still open with a new dimension**
 
+- Double-clicking the same label twice in quick succession and then typing
+  digits can leave the value unchanged.
+- Turning the wheel while a value is being refused can leave either
+  “Zoomed view” or the refusal in the bar.
+- Click Size, select all, type a value and press Tab. Repeating those
+  steps quickly can leave the first value pending. The bar says “Finish
+  the sketch first” and the file is unchanged.
 - The sentence for a value the sketch cannot take lists the constraints near the dimension,
   not the one that holds it (as for other sizes typed in a sketch).
 - A distance to a round edge of the part asks as the others do; the test table does not hold

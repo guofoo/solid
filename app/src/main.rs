@@ -259,6 +259,7 @@ impl AppMain for App {
         // N-393, law A: an ask whose dimension is gone, unselected or out of the edited sketch
         // ends before anything typed can reach it, and again once the event has done its work.
         self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
+        if self.hold_ask_pointer(cx, event) { return; }
         self.hold_toolbar_rows(cx, event);
         if self.hold_window_event(cx, event) { return; }
         self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
@@ -270,7 +271,7 @@ impl AppMain for App {
 }
 
 impl App {
-    fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
+    fn dispatch_on_window(&mut self, cx: &mut Cx, event: &Event) {
         // A release can belong to the click that just finished the sketch.
         // A new press, including one that writes no status, ends its answer.
         if self.sketch_readout.is_some() || self.pending_sketch_hint.is_some() {
@@ -436,13 +437,13 @@ impl App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
-        self.hold_press_focus(cx, event);
         // The bar's width is known once it is drawn, and changes with the window's.
         if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
             self.focus_dimension_value(cx);
             self.replay_deferred_input(cx);
         }
+        if matches!(event, Event::Draw(_)) { self.press_frame_drawn(cx); }
         if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))
