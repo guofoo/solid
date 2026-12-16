@@ -1,4 +1,4 @@
-//! The text last published to a panel control, scoped to the value it edits.
+//! Edit state bound to the value each panel control edits.
 use super::*;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -129,6 +129,52 @@ pub(crate) struct PanelText {
     pub(crate) form: HashMap<LiveId, (String, String)>,
     texts: HashMap<LiveId, (Binding, std::cell::Cell<bool>)>,
     pub(crate) meaning: Meaning,
+    solved: Option<SolvedOutline>,
+}
+
+// A constrained outline stores the solved points. A second solve with
+// identical targets can move them by roundoff or reject the former
+// solution. Remember the actual numbers accepted for this revision,
+// never a rounded reading of its geometry.
+struct SolvedOutline {
+    document: u64,
+    revision: u64,
+    owner: ItemId,
+    field: Field,
+    target: Target,
+}
+
+#[derive(PartialEq)]
+enum Target {
+    Length(f64),
+    Corners(solid_engine::Outline),
+}
+
+impl Target {
+    fn parse(text: &str) -> Option<Self> {
+        if text.contains(';') {
+            sketch_tools::parse_path(text).ok().map(Self::Corners)
+        } else {
+            read_value(text, Quantity::Length).ok().map(Self::Length)
+        }
+    }
+}
+
+impl State {
+    pub(crate) fn remember_outline(&mut self, owner: ItemId, field: Field, text: &str) {
+        if !matches!(field, Field::Outline(..)) { return; }
+        self.panel_text.solved = Target::parse(text).map(|target| SolvedOutline {
+            document: self.doc.identity(), revision: self.doc.revision(), owner, field, target,
+        });
+    }
+
+    pub(crate) fn already_solved(&self, owner: ItemId, field: Field, text: &str) -> bool {
+        self.panel_text.solved.as_ref().is_some_and(|last| {
+            last.document == self.doc.identity() && last.revision == self.doc.revision()
+                && last.owner == owner && last.field == field
+                && Target::parse(text).as_ref() == Some(&last.target)
+        })
+    }
 }
 
 impl PanelText {

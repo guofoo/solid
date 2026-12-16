@@ -815,7 +815,7 @@ impl App {
         let binding = self.s.props_item.map(|id| self.s.panel_text.property(id, path[0], field));
         self.publish_panel_text(cx, path, binding, &text);
         // Hole coordinates can arrive after their empty fields were shown.
-        // Blur and command replies must compare against the latest published value.
+        // The panel must carry the latest value even when a draft covers it.
         self.s.shown_fields.retain(|(key, _, _)| *key != path[0]);
         self.s.shown_fields.push((path[0], field, text));
     }

@@ -124,6 +124,7 @@ impl App {
             return false;
         }
         debug_assert!(self.dimension_edit.is_none());
+        if self.s.already_solved(owner, visible_field, text) { return false; }
         let submitted = (owner, visible_field, text.clone());
         let text = text.clone();
         let pose = use_pose.then(|| self.s.display_pose(id)).flatten();
@@ -248,6 +249,9 @@ impl App {
                     }
                     self.status(cx, &message);
                     if edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit)) {
+                        if let Some((owner, field, text)) = pending.submitted {
+                            self.s.remember_outline(owner, field, &text);
+                        }
                         self.prepared_dimension_display = prepared;
                         self.document_changed(cx);
                     } else {

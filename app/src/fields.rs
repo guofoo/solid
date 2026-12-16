@@ -385,7 +385,20 @@ impl FieldExit {
         if !matches!(self, Self::Escape) {
             if let Some(words) = state.edit_refusal(crate::edit_gate::Input::Field(field)) { return Some(words.into()); }
         }
-        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_) | Field::RoundMeasure(_)) {
+        if let (Field::Outline(..), Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            if state.already_solved(id, field, text) {
+                return Some("Outline unchanged".into());
+            }
+            let before = state.doc.revision();
+            let apply = |doc: &mut Document| apply_field(doc, id, field, text);
+            let answer = match state.display_pose(id) {
+                Some(pose) => state.doc.edit_on_part(id, Some(&pose), |doc| Ok(apply(doc))).unwrap_or_else(|e| e),
+                None => apply(&mut state.doc),
+            };
+            if state.doc.revision() != before { state.remember_outline(id, field, text); }
+            return Some(answer);
+        }
+        if matches!(field, Field::Point(..) | Field::Dimension(_) | Field::RoundMeasure(_)) {
             if let Some(pose) = state.display_pose(id) {
                 return state
                     .doc

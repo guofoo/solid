@@ -472,7 +472,7 @@ impl Case {
 
     // N-358. A coordinate can move a corner away from an untied side,
     // just as a drag can. Check the actual panel shape on the reopened file.
-    fn check_point_outline(self, doc: &Document, id: ItemId, bar: &str) {
+    fn check_point_outline(self, doc: &Document, id: ItemId, bar: &str, first: bool) {
         let key = features::sketch(doc, id).unwrap().outlines[0].0;
         let outline = doc.sketch_outline(id, key).unwrap();
         if self.expected() == BecamePath {
@@ -484,7 +484,7 @@ impl Case {
             assert!(matches!(outline, Outline::Path { .. }), "{outline:?}");
             assert_eq!(sketch_ui::outline_fields(&outline), vec![("Corners", format!("{u},{v}; 50,10; 50,30; 10,30"))]);
             let receipt = format!("Point 1 at ({u}, {v}). The outline is no longer a rectangle, so Width and Height are gone from Properties.");
-            assert!(bar.contains(&receipt), "{bar}");
+            assert_eq!(bar.contains(&receipt), first, "{bar}");
         } else {
             assert!(matches!(outline, Outline::Rect { .. }), "{self:?} {outline:?}");
             assert!(!bar.contains("no longer a rectangle"), "{bar}");
@@ -535,9 +535,11 @@ impl Case {
                 assert_eq!(panel, self.input(), "{self:?} {bar}");
                 self.reached(&read.sketch_geometry(id).unwrap());
                 if matches!(self.field, PointU | PointV) {
-                    self.check_point_outline(&read, id, &bar);
+                    self.check_point_outline(&read, id, &bar, attempt == 1);
                 }
-                if self.expected() == Moved {
+                let repeated = attempt > 1 && app.s.shown_fields.iter().any(|(key, field, _)|
+                    *key == self.key() && matches!(field, Field::Outline(..)));
+                if self.expected() == Moved && !repeated {
                     let hold = match self.hold {
                         Origin | LooseOrigin => "Origin",
                         Held => "fixed",
@@ -563,6 +565,7 @@ impl Case {
                     );
                 }
                 let receipt = match self.field {
+                    _ if repeated => "Outline unchanged",
                     _ if self.expected() == Moved => "centre moved",
                     RowX | RowY if attempt > 1 => "already has these settings",
                     RowX | RowY => "Updated the sketch row",
@@ -632,16 +635,20 @@ fn by_hand_width_from_the_origin() {
     let cell = Case::new(Width, Origin);
     let (mut cx, mut app, id) = cell.open();
     let mut readings = vec![];
-    for _ in 0..3 {
+    for attempt in 0..3 {
         cell.type_value(&mut app, &mut cx);
+        let bar = app.ui.label(&cx, ids!(status)).text();
+        if attempt == 0 {
+            assert!(bar.contains("centre moved to (30, 10)") && bar.contains("Origin"), "{bar}");
+        } else {
+            assert_eq!(bar, "Outline unchanged");
+        }
         let read = Document::from_json(&app.s.doc.to_json()).unwrap();
         let g = read.sketch_geometry(id).unwrap();
         at(point(&g, 1), [0., 0.]);
         readings.push(point(&g, 2)[0]);
     }
     assert_eq!(readings, [60., 60., 60.]);
-    let bar = app.ui.label(&cx, ids!(status)).text();
-    assert!(bar.contains("centre moved to (30, 10)") && bar.contains("Origin"), "{bar}");
     assert!(app.s.doc.undo());
     assert!(!app.s.doc.can_undo());
 }

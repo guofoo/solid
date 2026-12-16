@@ -453,7 +453,9 @@ impl Trial {
             for (r, wanted) in radii.into_iter().zip(&self.radii) {
                 close(r, *wanted);
             }
-            if self.moved() {
+            if n > 1 && self.shape != Shape::Point {
+                assert_eq!(bar, "Outline unchanged");
+            } else if self.moved() {
                 let center = if self.field == Width { "(30, 10)" } else { "(20, 20)" };
                 assert!(bar.contains(&format!("centre moved to {center}")) && bar.contains("Origin"), "{bar}");
             } else if self.shape == Shape::Point {
