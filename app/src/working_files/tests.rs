@@ -83,6 +83,46 @@ pub(crate) fn recover_offered(cx: &mut Cx, app: &mut App) {
 pub(crate) fn let_go(app: &mut App) {
     orphan(app);
 }
+/// toolwrap1 (N-383): a window as a person finds it, with working files under `root`: when
+/// `offer`, the recovery of `offered` (a saved part, changed and lost) is offered; when `recent`
+/// has rows, Recent was pressed and shows them, the first the latest (each a saved part under
+/// `root`).
+pub(crate) fn window_with_offer_and_recent(root: &Path, offered: &str, offer: bool, recent: &[&str]) -> (Cx, App) {
+    if offer {
+        let path = root.join(offered);
+        Document::new().save(&path).unwrap();
+        let (mut cx, mut writer) = start(root);
+        writer.open_from(&mut cx, path);
+        wait_for_file(&mut cx, &mut writer);
+        writer.s.doc.add(ShapeKind::Cone);
+        tick(&mut cx, &mut writer);
+        orphan(&mut writer);
+    }
+    let (mut cx, mut app) = start(root);
+    app.scan_first_files();
+    if offer {
+        until(&mut cx, &mut app, |a| !a.files.as_ref().unwrap().offers.is_empty());
+    }
+    if !recent.is_empty() {
+        for name in recent.iter().rev() {
+            let path = root.join(name);
+            if !path.exists() {
+                Document::new().save(&path).unwrap();
+            }
+            app.files.as_ref().unwrap().queue(Work::Remember(path));
+        }
+        let uid = app.ui.widget(&cx, ids!(recent_doc)).widget_uid();
+        let actions = cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default())));
+        app.handle_actions(&mut cx, &actions);
+        let names: Vec<String> = recent.iter().map(|n| n.to_string()).collect();
+        until(&mut cx, &mut app, |a| {
+            let files = a.files.as_ref().unwrap();
+            let shown: Vec<String> = files.recent.iter().map(|e| e.path.file_name().unwrap().to_string_lossy().into_owned()).collect();
+            files.showing_recent && shown == names
+        });
+    }
+    (cx, app)
+}
 
 fn copies(root: &Path) -> Vec<PathBuf> {
     fs::read_dir(root.join("recovery"))
