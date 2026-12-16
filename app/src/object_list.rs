@@ -40,6 +40,7 @@ script_mod! {
                     max_lines: 1 text_overflow: TextOverflow.Ellipsis}
             }
         }
+        construction := Label{visible: false width: Fit height: Fit draw_text.color: #x46556a}
         notice_mark := Label{visible: false width: Fit height: Fit text: "(notice)" draw_text.color: #x884210}
         }
         View{width: Fill height: Fit padding: Inset{left: 50 right: 6}
@@ -74,7 +75,7 @@ pub struct ObjectRow {
     pub id: u64,
     pub name: String,
     pub notice: bool,
-    /// The second line of the caption, independent of the selectable name.
+    /// The construction beside the caption, independent of the selectable name.
     pub construction: &'static str,
     pub build_note: Option<&'static str>,
     pub depth: usize,
@@ -129,9 +130,11 @@ impl Widget for ObjectList {
                         content.walk.height = Size::Fixed(if row.bar { 27. } else { 30. });
                     }
                     let note = item.label(cx, ids!(build_note));
-                    let caption = row.build_note.unwrap_or(row.construction);
-                    note.set_text(cx, caption);
-                    note.set_visible(cx, !caption.is_empty());
+                    note.set_text(cx, row.build_note.unwrap_or_default());
+                    note.set_visible(cx, row.build_note.is_some());
+                    let construction = item.label(cx, ids!(construction));
+                    construction.set_text(cx, row.construction);
+                    construction.set_visible(cx, !row.construction.is_empty());
                     item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
                     let mut name = item.button(cx, ids!(name));

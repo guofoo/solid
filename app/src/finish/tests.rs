@@ -2049,13 +2049,13 @@ fn the_exact_from_end_readout_updates_an_old_value_without_replacing_typed_text(
     app.s.set_input_rows(vec![hole]);
     app.document_changed(&mut cx);
     app.s.accept_measure(cylinder, Ok(stock));
-    for text in ["9.999", "12+3"] {
+    for typed in [None, Some("9.999"), Some("12+3")] {
         app.show_field(&mut cx, ids!(param2), crate::fields::Field::Size(2), "9.999".into());
         let field = app.ui.text_input(&cx, ids!(param2));
         field.set_key_focus(&mut cx);
-        app.type_into_field(&field, &mut cx, text);
+        if let Some(text) = typed { app.type_into_field(&field, &mut cx, text); }
         app.refresh_measure(&mut cx);
-        assert_eq!(field.text(), if text == "9.999" { "10" } else { text });
+        assert_eq!(field.text(), typed.unwrap_or("10"));
     }
 }
 

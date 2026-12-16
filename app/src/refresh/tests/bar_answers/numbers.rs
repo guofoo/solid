@@ -74,10 +74,22 @@ fn conversions_beside_the_receipt() {
         if panel != expected || value != expected || receipt != format!("{label} {expected} {unit}") {
             faults.push(format!("{typed}: {panel}, {value}, {receipt}, expected {expected}"));
         }
+        use crate::refresh::tests::field_numbers::intent::{type_and_leave, Leave};
         let before = app.s.doc.to_json();
-        type_field(&mut app, &mut cx, field, &value, true);
+        let key = *key;
+        type_and_leave(&mut app, &mut cx, key, &[], Leave::Return);
         round(&mut app, &mut cx);
         assert_eq!(before, app.s.doc.to_json());
+        type_and_leave(&mut app, &mut cx, key, &[&value], Leave::Return);
+        round(&mut app, &mut cx);
+        let item = app.s.doc.item(1).unwrap();
+        let stored = match field {
+            Size(i) => item.shape().unwrap().params()[i].1,
+            Position(i) => item.position[i],
+            Rotation(i) => item.rotation[i],
+            _ => unreachable!(),
+        };
+        assert_eq!(stored, expected.parse::<f64>().unwrap(), "{typed}");
     }
     assert!(faults.is_empty(), "{} of 8: {faults:#?}", faults.len());
 }
