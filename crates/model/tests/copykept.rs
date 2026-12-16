@@ -444,3 +444,30 @@ fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
     }
     t.end((3 * 9 + 2) * 3 * 6);
 }
+
+// Tripwire for a command bypassing Removal. The content tests above and the
+// direct primitive test in document.rs cover what happens inside it.
+#[test]
+fn only_the_removal_primitive_shortens_the_live_item_list() {
+    use std::{fs, path::Path};
+    fn inspect(path: &Path, sites: &mut Vec<String>) {
+        if path.is_dir() {
+            for entry in fs::read_dir(path).unwrap() { inspect(&entry.unwrap().path(), sites); }
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            let source = fs::read_to_string(path).unwrap();
+            let compact: String = source.split_whitespace().collect();
+            for op in ["retain", "remove", "swap_remove", "truncate", "pop", "clear", "drain", "split_off", "splice"] {
+                for _ in compact.match_indices(&format!(".items.{op}")) {
+                    sites.push(format!("{} {op}", path.file_name().unwrap().to_string_lossy()));
+                }
+            }
+        }
+    }
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut sites = vec![];
+    inspect(&src.join("document.rs"), &mut sites);
+    inspect(&src.join("document"), &mut sites);
+    sites.sort();
+    // swap_remove extracts one completed sketch from a disposable worker copy.
+    assert_eq!(sites, ["document.rs retain", "document.rs swap_remove"]);
+}
