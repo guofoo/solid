@@ -517,6 +517,8 @@ pub(crate) struct EditStatus {
     pub(crate) holds: crate::health::Holds,
     /// The words of a tool the command left ("Fillet cancelled"), after the command's own.
     pub(crate) visit: Option<String>,
+    /// Whose figures Properties shows for a failed selection.
+    pub(crate) stock: Option<String>,
     pub(crate) health: Vec<crate::health::RowPiece>,
     /// The receipt's own row's full count, as the tree shows it (N-165, point 4).
     pub(crate) notices: Vec<String>,
@@ -529,7 +531,7 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
+        Self { revision, answer, earlier: Vec::new(), view_answer: None, edit, holds, idle_words: None, visit: None, stock: None, health: Vec::new(), notices: Vec::new(), row: None, events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }
@@ -543,7 +545,7 @@ impl EditStatus {
 
     pub(crate) fn last_answer(&self) -> String {
         let hint = (self.holds.hint && !self.follows()).then_some(crate::health::DELETE_HINT);
-        refresh::join_status(&[Some(self.answer.as_str()), self.idle_words.as_deref(), hint, self.visit.as_deref()].into_iter().flatten().collect::<Vec<_>>())
+        refresh::join_status(&[Some(self.answer.as_str()), self.idle_words.as_deref(), hint, self.visit.as_deref(), self.stock.as_deref()].into_iter().flatten().collect::<Vec<_>>())
     }
 
     pub(crate) fn message(&self) -> String {
