@@ -523,6 +523,7 @@ pub(super) struct Win {
     pub(super) sketch: ItemId,
     clock: f64,
     pub(super) withhold: bool,
+    pub(super) framed: bool,
     /// Inputs after which the window held an edit solved on the sketch worker (N-393).
     pub(super) worker_seen: usize,
 }
@@ -548,7 +549,7 @@ impl Win {
         app.pick(&mut cx, Some(made.sketch), false);
         assert!(app.command(&mut cx, crate::Command::Sketch(SketchCommand::Edit)));
         if made.part { release_all(&mut app, &mut cx); }
-        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, worker_seen: 0 };
+        let mut win = Win { cx, app, _place: place, path, sketch: made.sketch, clock: 0., withhold: false, framed: false, worker_seen: 0 };
         win.draw();
         win
     }
@@ -588,6 +589,7 @@ impl Win {
     /// for, as the window waits for it (its signal, then the input it held given back), until
     /// nothing is held; up to the gate's wait (N-078).
     pub(super) fn after_input(&mut self) {
+        if self.framed { self.draw(); }
         if self.app.dimension_edit.is_none() { return; }
         self.worker_seen += 1;
         if self.withhold { return; }
@@ -597,7 +599,7 @@ impl Win {
             let actions = self.cx.capture_actions(|cx| { self.app.handle_signal(cx); self.app.replay_deferred_input(cx); });
             self.settle(actions);
             // A placement in the replayed input gives Value the focus at the next frame.
-            if self.app.dimension_value_focus { self.draw(); }
+            if self.app.dimension_value_focus || self.framed && self.app.dimension_edit.is_none() { self.draw(); }
             std::thread::yield_now();
         }
     }

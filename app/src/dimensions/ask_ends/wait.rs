@@ -5,6 +5,12 @@
 //! cancels this solve. The Kept rows check that Escape still keeps 10.
 use super::*;
 
+fn window(m: &Made) -> Win {
+    let mut w = Win::open(m);
+    w.framed = true;
+    w
+}
+
 fn fixed(n: usize) -> Made {
     use solid_engine::{Plane, Segment};
     let mut doc = Document::new();
@@ -93,7 +99,19 @@ fn observe(w: &Win) -> Reading {
         } else if w.cx.has_key_focus(name_area(w)) {
             "Sketch row"
         } else {
-            let mut focus = "unknown";
+            let mut focus = if w
+                .cx
+                .has_key_focus(w.app.ui.text_input(&w.cx, ids!(name)).area())
+            {
+                "Name"
+            } else if w
+                .cx
+                .has_key_focus(w.app.ui.widget(&w.cx, ids!(roll_back)).area())
+            {
+                "Roll Back"
+            } else {
+                "unknown"
+            };
             w.app
                 .ui
                 .widget(&w.cx, ids!(constraint_rows))
@@ -148,15 +166,38 @@ fn expected(r: Reading, disk: Vec<(u32, f64)>) -> Seen {
         disk,
     }
 }
-struct Trial(Seen, Vec<u8>);
+type Range = (usize, usize);
+#[derive(Debug, PartialEq)]
+struct Carets {
+    // Distinguish focus on unnamed panel backgrounds as well.
+    focus_rect: Option<(DVec2, DVec2)>,
+    size: Range,
+    value: Option<Range>,
+}
+fn carets(w: &Win) -> Carets {
+    let selection = |k| {
+        let s = w.app.ui.text_input(&w.cx, &[k]).selection();
+        (s.start().index, s.end().index)
+    };
+    Carets {
+        focus_rect: (!w.cx.key_focus().is_empty()).then(|| {
+            let r = w.cx.key_focus().rect(&w.cx);
+            (r.pos, r.size)
+        }),
+        size: selection(live_id!(sketch_size)),
+        value: w.value_key().map(selection),
+    }
+}
+struct Trial(Seen, Vec<u8>, Vec<Carets>);
 
 fn pair(want: Seen, run: impl Fn(bool) -> Trial) -> Vec<String> {
-    let Trial(after, file) = run(false);
-    let Trial(during, queued) = run(true);
+    let Trial(after, file, a) = run(false);
+    let Trial(during, queued, b) = run(true);
     let mut f = vec![];
     check(&mut f, "after", &after, &want);
     check(&mut f, "during", &during, &want);
     check(&mut f, "orders", during, after);
+    check(&mut f, "carets", b, a);
     check(&mut f, "same file", file == queued, true);
     f
 }
@@ -183,7 +224,7 @@ fn edit(w: &mut Win, field: Typed, text: &str) {
     w.type_text(text);
 }
 fn distance(m: &Made) -> Win {
-    let mut w = Win::open(m);
+    let mut w = window(m);
     hit(&mut w, ids!(sketch_dimension));
     point(&mut w, [20., 37.]);
     point(&mut w, [0., 0.]);
@@ -216,10 +257,15 @@ fn follow(w: &mut Win, then: Then) {
 fn finish(w: &mut Win, save: bool) -> Trial {
     release(w);
     let obs = observe(w);
+    let pos = carets(w);
     if !save {
         w.save();
     }
-    Trial(expected(obs, saved(w)), std::fs::read(&w.path).unwrap())
+    Trial(
+        expected(obs, saved(w)),
+        std::fs::read(&w.path).unwrap(),
+        vec![pos],
+    )
 }
 fn send(w: &mut Win, source: Typed, text: &str, held: bool, tab: bool) {
     if source == Typed::Canvas {
@@ -241,21 +287,29 @@ fn correction(
     source: Typed,
     text: &str,
     where_to: Typed,
+    all: bool,
     then: Then,
 ) -> Trial {
     let mut w = distance(m);
     send(&mut w, source, text, held, false);
-    edit(
-        &mut w,
-        where_to,
-        if where_to == Typed::Canvas { "8" } else { "40" },
-    );
+    match where_to {
+        Typed::Value => {
+            let key = w.value_key().unwrap();
+            hit(&mut w, &[key])
+        }
+        Typed::Size => hit(&mut w, ids!(sketch_size)),
+        Typed::Canvas => (),
+    }
+    if all {
+        w.key(KeyCode::KeyA, true);
+    }
+    w.type_text(if where_to == Typed::Canvas { "8" } else { "40" });
     follow(&mut w, then);
     finish(&mut w, matches!(then, Save | Shortcut))
 }
 fn gesture(m: &Made, held: bool, field: Typed, typed: bool, end: Result<End, Target>) -> Trial {
     let undo = !typed && end == Ok(End::Undone);
-    let mut w = if undo { distance(m) } else { Win::open(m) };
+    let mut w = if undo { distance(m) } else { window(m) };
     if !undo {
         if !matches!(end,Err(t) if t!=Target::Curve) {
             hit(&mut w, ids!(sketch_dimension));
@@ -349,7 +403,7 @@ fn circle(n: usize, standing: bool) -> String {
     format!("Diameter 1 = 2 mm. {action} 2. Sketch 1 has {} degrees of freedom left. Circle 2 can still change radius",3*(n-1)-1)
 }
 
-fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
+fn corrected(source: Typed, sent: &str, dest: Typed, all: bool, then: Then) -> Seen {
     // A reached Return closes the ask. Size then belongs to the drawing,
     // Value edits the old selection, and a bare digit reaches neither.
     let size = dest == Typed::Size;
@@ -359,14 +413,25 @@ fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
     } else {
         "Value"
     };
-    let mut disk = vec![(4, 40.)];
+    // The middle of the field is past two digits. Entering Size from
+    // Value selects the draft. Re-entering the sender places the caret.
+    let (digits, number) = match (sent, dest, source, all) {
+        ("44", Typed::Value, _, false) => ("4440", 4440.),
+        ("12", Typed::Value, _, false) | ("12", Typed::Size, Typed::Size, false) => ("1240", 1240.),
+        _ => ("40", 40.),
+    };
+    let mut disk = vec![(4, number)];
     let screen = if sent == "44" {
         if size || bare {
             disk[0].1 = 44.;
         }
-        let value = if size || bare { "44" } else { "40" };
+        let value = if size || bare { "44" } else { digits };
         let draft = if size { "40" } else { "" };
-        let words = format!("Distance 1 = 44 mm. {DIST}");
+        let words = if all && bare {
+            "Finish the sketch first".to_owned()
+        } else {
+            format!("Distance 1 = 44 mm. {DIST}")
+        };
         let ends = vec![End::Answered];
         match then {
             Nothing => want(
@@ -400,7 +465,11 @@ fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
                     draft,
                     focus,
                     4,
-                    format!("Distance 1 = {value} mm. {DIST}"),
+                    if all && bare {
+                        words
+                    } else {
+                        format!("Distance 1 = {value} mm. {DIST}")
+                    },
                     ends,
                 )
             }
@@ -420,7 +489,7 @@ fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
                 let words = if size || bare {
                     "Saved <file>".into()
                 } else {
-                    format!("Distance 1 = 40 mm. {DIST}. Saved <file>")
+                    format!("Distance 1 = {digits} mm. {DIST}. Saved <file>")
                 };
                 want(value, draft, "view", 4, words, ends)
             }
@@ -431,11 +500,12 @@ fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
         if bare {
             disk[0].1 = 42.059482;
         }
-        let draft = if bare { "8" } else { "40" };
+        let draft = if bare { "8" } else { digits };
+        let taken = format!("Distance 1 = {digits} mm");
         let receipt = if bare {
             "Distance 1 stays 42.059482 mm"
         } else {
-            "Distance 1 = 40 mm"
+            &taken
         };
         let words = if bare {
             refused("8", 64)
@@ -445,7 +515,7 @@ fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
         match then {
             Nothing => want(draft, draft, focus, 4, refused("12", 64), vec![]),
             Return | Tab if bare => want("8", "8", focus, 4, words, vec![]),
-            Return | Tab => want("40", "", "view", 4, words, vec![End::Answered]),
+            Return | Tab => want(digits, "", "view", 4, words, vec![End::Answered]),
             Empty => want(
                 "",
                 "",
@@ -468,7 +538,7 @@ fn corrected(source: Typed, sent: &str, dest: Typed, then: Then) -> Seen {
             Save | Shortcut => {
                 let kept = if bare { ". Kept 42.059482" } else { "" };
                 want(
-                    if bare { "42.059482" } else { "40" },
+                    if bare { "42.059482" } else { digits },
                     "",
                     "view",
                     4,
@@ -489,17 +559,19 @@ fn corrections() {
     for &source in Typed::ALL {
         for text in ["12", "44"] {
             for &dest in Typed::ALL {
-                for then in FOLLOW {
-                    made += 1;
-                    catch(
-                        format!("{source:?} {text} {dest:?} {then:?}"),
-                        &mut red,
-                        || {
-                            pair(corrected(source, text, dest, then), |held| {
-                                correction(&m, held, source, text, dest, then)
-                            })
-                        },
-                    );
+                for all in [true, false] {
+                    for then in FOLLOW {
+                        made += 1;
+                        catch(
+                            format!("{source:?} {text} {dest:?} all={all} {then:?}"),
+                            &mut red,
+                            || {
+                                pair(corrected(source, text, dest, all, then), |held| {
+                                    correction(&m, held, source, text, dest, all, then)
+                                })
+                            },
+                        );
+                    }
                 }
             }
         }
@@ -705,14 +777,17 @@ fn sequence(m: &Made, held: bool, tab: bool, seq: Sequence) -> Trial {
     }
     release(&mut w);
     let mut screen = vec![observe(&w)];
+    let mut pos = vec![carets(&w)];
     if matches!(seq, EightAfter) {
         w.type_text("8");
         screen.push(observe(&w));
+        pos.push(carets(&w));
     }
     if !matches!(seq, FieldCircle) {
         follow(&mut w, Circle);
         release(&mut w);
         screen.push(observe(&w));
+        pos.push(carets(&w));
     }
     w.save();
     Trial(
@@ -721,6 +796,7 @@ fn sequence(m: &Made, held: bool, tab: bool, seq: Sequence) -> Trial {
             disk: saved(&w),
         },
         std::fs::read(&w.path).unwrap(),
+        pos,
     )
 }
 fn sequence_result(n: usize, seq: Sequence) -> Seen {
@@ -812,3 +888,84 @@ fn an_ended_ask_owns_only_its_receipt() {
     w.save();
     assert_eq!(saved(&w), [(4, 44.)]);
 }
+
+#[test]
+fn bn_framed_insertion() {
+    let mut unequal = Vec::new();
+    for sender in [Typed::Size, Typed::Value] {
+        let m = fixed(200);
+        for all in [true, false] {
+            let mut files = Vec::new();
+            for held in [false, true] {
+                let mut w = distance(&m);
+                send(&mut w, sender, "12", held, false);
+                w.draw();
+                let key = if sender == Typed::Size {
+                    live_id!(sketch_size)
+                } else {
+                    w.value_key().unwrap()
+                };
+                hit(&mut w, &[key]);
+                assert_eq!(w.app.dimension_edit.is_some(), held);
+                if all {
+                    w.key(KeyCode::KeyA, true)
+                }
+                w.type_text("40");
+                assert_eq!(w.app.dimension_edit.is_some(), held);
+                let Trial(seen, bytes, positions) = finish(&mut w, false);
+                eprintln!("BN insert {sender:?} all={all} held={held} {seen:?}");
+                files.push((bytes, seen, positions));
+            }
+            if files[0] != files[1] || files[0].1.disk != [(4, if all { 40. } else { 1240. })] {
+                unequal.push((sender, all));
+            }
+            eprintln!(
+                "BN insert {sender:?} all={all} equal={}",
+                files[0] == files[1]
+            );
+        }
+    }
+    assert!(
+        unequal.is_empty(),
+        "reading or disk mismatch for {unequal:?}"
+    );
+}
+
+#[test]
+fn bn_framed_row() {
+    let m = fixed(200);
+    let mut unequal = Vec::new();
+    for sender in [Typed::Size, Typed::Value] {
+        for redraw in [false, true] {
+            let mut files = Vec::new();
+            for held in [false, true] {
+                let mut w = distance(&m);
+                send(&mut w, sender, "12", held, false);
+                row(&mut w);
+                if redraw {
+                    w.draw();
+                }
+                assert_eq!(w.app.dimension_edit.is_some(), held);
+                release(&mut w);
+                let middle = (observe(&w), carets(&w));
+                w.type_text("40");
+                let Trial(seen, bytes, positions) = finish(&mut w, false);
+                eprintln!("BN row {sender:?} draw={redraw} held={held} {middle:?} {seen:?}");
+                files.push((bytes, seen, positions, middle));
+            }
+            if files[0] != files[1] || files[0].1.disk != [(4, 42.059482)] {
+                unequal.push((sender, redraw));
+            }
+            eprintln!(
+                "BN row {sender:?} draw={redraw} equal={}",
+                files[0] == files[1]
+            );
+        }
+    }
+    assert!(
+        unequal.is_empty(),
+        "reading or disk mismatch for {unequal:?}"
+    );
+}
+
+mod press;
