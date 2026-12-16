@@ -245,7 +245,22 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
     let size = m.shown_size(miss);
     let lines = read(d, id, m);
     println!("CASE {name} {}", lines.join(" | "));
-    let numbers: Vec<f64> = lines
+    let mut readings = lines.clone();
+    // N-425. A missing coordinate must be the one whose step spans
+    // that axis. Keep the three slots aligned for the numerical checks.
+    let hidden = size.map(|side| shown_step(c) >= side.value);
+    if name != "R2Shell" {
+        if hidden == [true; 3] {
+            if !lines[2].contains("centre unavailable") {
+                bad.push(format!("{name} centre should be unavailable: {}",lines[2]));
+            } else {
+                readings[2] = lines[2].replace("centre unavailable", "centre (NaN, NaN, NaN)");
+            }
+        } else {
+            readings[2] = lines[2].replace("unavailable", "NaN");
+        }
+    }
+    let numbers: Vec<f64> = readings
         .iter()
         .flat_map(|l| l.split([' ', '(', ')', ',']))
         .filter_map(|s| s.parse().ok())
@@ -288,6 +303,10 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
         if unavailable && (i == 3 || i == 4) {
             continue;
         }
+        if i >= 6 && hidden[i-6] {
+            if !n.is_nan() && hidden != [true; 3] {bad.push(format!("{name} {} must be withheld", labels[i]));}
+            continue;
+        }
         if !n.is_finite() || (n - truth[i]).abs() > steps[i] + 1e-8 {
             bad.push(format!("{name} {} {n} vs {} step {}", labels[i], truth[i], steps[i]));
         }
@@ -327,6 +346,15 @@ fn interpolated_lofts_and_exact_twins() {
                 let name = format!("{}{k}{op:?}", if round { "R" } else { "F" });
                 let (d, id) = p.make(op, false, false, false, 2.);
                 let twin = exact(&d, id);
+                if !round && k == 1. {
+                    let expected = p.volume(op, twin.volume);
+                    let step = shown_step(twin.shown_volume(d.sketch_miss(id)).error);
+                    let [line, mass, note] = read(d, id, twin.clone());
+                    println!("TWIN {op:?} {line} | {mass} | {note}");
+                    let shown: f64 = line.split_once("volume ").unwrap().1.split_whitespace().next().unwrap().parse().unwrap();
+                    assert!((shown-expected).abs() <= step, "{op:?} {line} vs {expected}");
+                    assert!(mass.starts_with("Mass ") && note.starts_with("area ") && note.contains("centre ("));
+                }
                 let (d, id) = p.make(op, true, false, false, 2.);
                 let m = MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap()).unwrap();
                 if op == Shell && !closed(&m) {
@@ -480,6 +508,7 @@ fn wall_sweep() {
             let (d, id) = p.make(Shell, true, false, false, t);
             match MeshEngine::mesh_only().build(&d.tagged_solid_of(id).unwrap()) {
                 Ok(m) => {
+                    if matches!(j, 11 | 16) { bad.push(format!("{name} expected refusal")); }
                     if !closed(&m) {
                         bad.push(format!("{name} open"));
                     }
@@ -493,7 +522,10 @@ fn wall_sweep() {
                         "{}",
                         e.message
                     );
-                    assert_ne!(j, 20, "the closed twin must still build");
+                    // Only 1.1 and 1.6 (times scale) leave open walls on the 26-triangle stock.
+                    if !matches!(j, 11 | 16) || !e.message.contains("close") {
+                        bad.push(format!("{name} unexpected refusal: {}", e.message));
+                    }
                 }
             }
         }
@@ -534,3 +566,5 @@ fn size_between_facets_and_on_slivers() {
         }
     }
 }
+
+mod digits;

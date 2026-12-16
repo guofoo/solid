@@ -265,3 +265,30 @@ fn every_omission_leads_to_the_whole_notice() {
     eprintln!("closing: {cells} cells, {visits} visits, {} faults", failures.len());
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+#[test]
+fn refused_shell_names_the_body_in_properties_on_every_selection() {
+    use std::sync::Arc;
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    app.s.doc=Document::from_json(include_str!("../../../../docs/notes/2026-12-15/review-bq-evidence/parts/m-rect-top-shell.solid.unchecked")).unwrap();
+    let root=app.s.doc.roots().into_iter().find(|i| i.is_body()).unwrap().id;
+    let history=app.s.doc.build_history(root,&mut MeshEngine::mesh_only(),&||false).unwrap();
+    let view=Some(Arc::new(crate::view_mesh(history.rows[&root].mesh.as_ref().unwrap())));
+    app.s.install_history(crate::history::EvaluatedPart{
+        root,revision:app.s.root_builds.revision,document:app.s.doc.revision(),history,view,
+    });
+    let mut missing=vec![];
+    for selection in 1..=8 {
+        app.s.set_input_rows(vec![root]);
+        app.refresh_panels(&mut cx);
+        let words=app.s.gesture_status();
+        app.status(&mut cx,&words);
+        let status=app.ui.label(&cx,ids!(status)).text();
+        let measure=app.ui.label(&cx,ids!(measure)).text();
+        assert!(measure.contains("10906.667"),"{measure}");
+        if !status.contains("Showing Loft 1") || !status.contains("do not close") {
+            missing.push(format!("{selection} {status}"));
+        }
+    }
+    assert!(missing.is_empty(),"{}",missing.join("\n"));
+}
