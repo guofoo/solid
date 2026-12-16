@@ -437,3 +437,6 @@ pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), Buil
     if material > 0. && material < volume(source) { return Ok(()); }
     Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
 }
+
+#[cfg(test)]
+mod seams;
