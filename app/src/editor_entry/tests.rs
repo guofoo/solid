@@ -548,3 +548,5 @@ fn free_needs_no_worker_and_a_long_name_keeps_escape() {
         }
     }
 }
+
+mod transition;

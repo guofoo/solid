@@ -965,3 +965,41 @@ fn a_click_without_a_move_does_not_tell_the_same_place_again() {
     s.sketch.as_mut().unwrap().pointer = None;
     assert!(s.sketch_rehover().is_none());
 }
+
+#[test]
+fn two_presses_on_one_label_or_outline() {
+    let mut red=vec![];
+    for label in [false,true] {
+        for change in ["same","moved","key","enter","return"] {
+            let mut s=viewport();
+            let plane=planes()[0];
+            s.enter_sketch(plane);
+            let at=window(&s,plane.origin);
+            let click=|s:&mut State,time,label:bool,id:u64| {
+                s.point_dragging=label;
+                s.label_picking=label;
+                s.label_plates=vec![(id,Rect {pos:at-dvec2(10.,5.),size:dvec2(20.,10.)})];
+                let second=s.count_press(time,at);
+                s.pointer_tap_down(at,true,false,false,second);
+                let mut result=None;
+                s.pointer_up(at,at,false,true,&mut |a|match a {
+                    ViewportAction::SketchPick {label:Some(n),double,..} if n==id=>result=Some(double),
+                    ViewportAction::SketchClick {double,..}=>result=Some(double),
+                    _=>{}
+                });
+                result
+            };
+            assert_eq!(click(&mut s,1000.,if change=="key" {!label} else {label},42),Some(false));
+            match change {
+                "enter"=>s.enter_sketch(plane),
+                "return"=>{s.leave_sketch();s.enter_sketch(plane);}
+                "moved" if !label=>s.camera.target=[20.,0.,0.],
+                _=>{}
+            }
+            let second=click(&mut s,1000.2,label,if change=="moved" {43} else {42});
+            if second!=Some(change=="same") {red.push((label,change,second));}
+        }
+    }
+    eprintln!("T sketch 10, {} red",red.len());
+    assert!(red.is_empty(),"{red:?}");
+}

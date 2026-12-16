@@ -1,0 +1,234 @@
+//! N-403. The second action carries the platform's count even when the
+//! same screen point now belongs to another row.
+use super::*;
+use crate::commands::picking::FeaturePicker;
+
+fn key(app: &mut App, cx: &mut Cx, key_code: KeyCode) {
+    let key = KeyEvent { key_code, modifiers: Default::default(), is_repeat: false, time: 1. };
+    app.handle_event(cx, &Event::KeyDown(key));
+    while !cx.new_actions.is_empty() {
+        let batch = std::mem::take(&mut cx.new_actions);
+        app.handle_event(cx, &Event::Actions(batch));
+    }
+    app.handle_event(cx, &Event::KeyUp(key));
+}
+
+fn tree(app: &mut App, cx: &mut Cx, way: Entry, id: ItemId, second: bool) -> bool {
+    use crate::actions::TreeInput;
+    draw(app,cx);
+    let tree = app.ui.object_list(cx, ids!(object_list));
+    let list = tree.portal_list(cx, ids!(list));
+    let index = (0..app.s.tree_rows().len()).find(|&i| tree.target(i) == Some((id, false))).unwrap();
+    let (_, widget) = list.get_item(index).unwrap();
+    let uid = widget.button(cx, ids!(name)).widget_uid();
+    let batch = cx.capture_actions(|cx| if way == Row {
+        cx.widget_action(list.widget_uid(), PortalListAction::ItemClicked {
+            item_id:Some(index), abs:dvec2(163.,545.), taps:if second {2} else {1}, modifiers:Default::default()
+        })
+    } else {
+        assert_eq!(way,Name);
+        if second { tree.second_name_press(id); }
+        cx.group_widget_actions(list.widget_uid(), widget.widget_uid(), |cx| {
+            cx.widget_action(uid, ButtonAction::Clicked(Default::default()))
+        });
+    });
+    let inputs=app.read_tree_actions(cx,&batch);
+    let double=match inputs.as_slice() {
+        [TreeInput::Pick(_,_,_,d)|TreeInput::Name(_,_,_,d)]=>*d,
+        _=>panic!("one tree click"),
+    };
+    app.input_scope(cx,|app,cx|app.apply_action_batch(cx,&batch,false,Some(inputs)));
+    double
+}
+
+choices!(Change, Same, AnswerHere, Wrapped, Back, Key, Moved, Across);
+#[test]
+fn two_presses_on_the_same_thing() {
+    use Change::*;
+    let mut faults = vec![];
+    let mut cells = 0;
+    for &way in Entry::ALL.iter().filter(|&&w| matches!(w, Row | Name)) {
+        for &change in Change::ALL {
+            let (mut cx,mut app) = widget_tree_without_a_window();
+            app.s.doc = Document::from_json(FACE).unwrap();
+            let other=app.s.doc.add_sketch(solid_engine::Plane::Xy);
+            app.s.worker=Some(display_worker());
+            app.s.gate=Some(AnswerGate::holding_all());
+            app.document_changed(&mut cx);
+            request(&mut app,&mut cx,Toolbar,2,1);
+            let saved = |app: &App| app.s.doc.save_snapshot().into_document().to_json();
+            let before = saved(&app);
+            if change == Back {
+                settle(&mut app,&mut cx);
+            } else if !matches!(change,AnswerHere|Wrapped) {
+                key(&mut app,&mut cx,KeyCode::Escape);
+                settle(&mut app,&mut cx);
+            }
+            tree(&mut app,&mut cx,way,2,false);
+            match change {
+                AnswerHere|Wrapped => settle(&mut app,&mut cx),
+                Back => button(&mut app,&mut cx,ids!(finish_sketch)),
+                Key => key(&mut app,&mut cx,KeyCode::KeyW),
+                Same|Moved|Across => {}
+            }
+            let target = if matches!(change,Wrapped|Moved) { other } else { 2 };
+            let landing = if change == Across { if way == Name {Row} else {Name} } else { way };
+            let double=tree(&mut app,&mut cx,landing,target,true);
+            settle(&mut app,&mut cx);
+            let (editor, words) = match change {
+                Same => (Some(2),"Pick: click an outline to edit it"),
+                AnswerHere => (Some(2),"Pick: click an outline to edit it"),
+                Wrapped => (None,"Sketch 1: 2 paths, no closed outline. Selected Sketch 2"),
+                Moved => (None,"Selected Sketch 2"),
+                Back|Key|Across => (None,"Selected Sketch 1"),
+            };
+            let actual = app.s.editor.as_ref().map(|e|e.id);
+            if double!=(change==Same) || actual != editor || app.s.inputs().rows()!=[target] || app.status_text()!=words || saved(&app)!=before {
+                faults.push(format!("{way:?} {change:?} double {double} editor {actual:?} rows {:?} bar {:?} unchanged {}",app.s.inputs().rows(),app.status_text(),saved(&app)==before));
+            }
+            cells+=1;
+        }
+    }
+    eprintln!("T tree {cells}, {} red",faults.len());
+    assert_eq!(cells,14);
+    assert!(faults.is_empty(),"{}",faults.join("\n"));
+}
+
+choices!(Layer, Menu, Typed, Focus, Delete, Request);
+#[test]
+fn escape_ends_only_the_innermost() {
+    use Layer::*;
+    let mut faults = vec![];
+    let mut cells=0;
+    for &layer in Layer::ALL {
+        for presses in 1..=2 {
+            let (mut cx,mut app) = pending();
+            let before = app.s.doc.to_json();
+            draw(&mut app,&mut cx);
+            let name = app.s.shown_fields.iter().find(|(_,f,_)| *f==fields::Field::Name).unwrap().0;
+            let field = app.ui.text_input(&cx,&[name]);
+            match layer {
+                Menu => app.open_tree_menu(&mut cx,dvec2(55.,177.),tree_menu::Target::Row(6,false)),
+                Typed|Focus => {
+                    field.set_key_focus(&mut cx);
+                    cx.dispatch_injected("entry test",&Event::Signal);
+                    cx.set_key_focus_takes_text(field.area(), true);
+                    assert!(cx.key_focus_takes_text());
+                    if layer == Typed {
+                        field.set_text(&mut cx,"Sketch 3b");
+                        actions(&mut app,&mut cx,|cx|cx.widget_action(field.widget_uid(),TextInputAction::Changed(field.text())));
+                    }
+                }
+                Delete => {app.command(&mut cx,Command::Delete); assert!(app.s.delete_question.is_some());}
+                Request => {}
+            }
+            for _ in 0..presses {
+                key(&mut app,&mut cx,KeyCode::Escape);
+                cx.dispatch_injected("entry test",&Event::Signal);
+            }
+            let expected = match (layer,presses) {
+                (Menu,1) => "Checking support edges for Sketch 3. Esc cancels. Menu closed",
+                (Typed|Focus,1) => "Checking support edges for Sketch 3. Esc cancels. Edit cancelled",
+                (Delete,1) => "Checking support edges for Sketch 3. Esc cancels. Delete cancelled. Nothing was deleted",
+                (Request,2) => "Nothing selected",
+                _ => "Edit Sketch cancelled",
+            };
+            let live=layer!=Request && presses==1;
+            let bar=app.status_text();
+            let restored=!matches!(layer,Typed|Focus) || field.text()=="Sketch 3" && !cx.key_focus_takes_text();
+            let right=app.s.entry.is_some()==live && !app.tree_menu_open(&cx) && app.s.delete_question.is_none() && restored;
+            settle(&mut app,&mut cx);
+            if !right || bar!=expected || app.s.editor.is_some()!=live || app.s.doc.to_json()!=before {
+                faults.push(format!("{layer:?} {presses} bar {bar:?} right {right} restored {restored} opened {}",app.s.editor.is_some()));
+            }
+            cells+=1;
+        }
+    }
+    eprintln!("E {cells}, {} red",faults.len());
+    assert_eq!(cells,10);
+    assert!(faults.is_empty(),"{}",faults.join("\n"));
+}
+
+fn pick_words(tool: FeaturePicker) -> &'static str {
+    use patterns::PatternTool::*;
+    use sections::Sections::*;
+    match tool {
+        FeaturePicker::Finish(Finish::Fillet) => "Fillet: click the edges. Return takes every edge of Part 2",
+        FeaturePicker::Finish(Finish::Chamfer) => "Chamfer: click the edges. Return takes every edge of Part 2",
+        FeaturePicker::Finish(Finish::Shell) => "Pick flat faces to leave open on one body. Press Return or Apply.",
+        FeaturePicker::Finish(Finish::SketchOnFace) => "Click a flat face or a plane to start a sketch on it.",
+        FeaturePicker::Hole => "Click a flat or cylindrical face to drill there, or pick a sketch with points",
+        FeaturePicker::Rib => "Pick the part for the rib. Press Return or Apply.",
+        FeaturePicker::Cut => "Press Return or Apply to cut the part, or pick the part if several could be cut.",
+        FeaturePicker::Revolve => "Pick an unused closed sketch in the tree to revolve it.",
+        FeaturePicker::RevolveCut => "Pick an unused closed sketch in the tree to cut a revolve from the part.",
+        FeaturePicker::Sections(Sweep) => "Pick the sketch path for Sweep. Press Return or Apply.",
+        FeaturePicker::Sections(Loft) => "Pick another closed sketch section for Loft.",
+        FeaturePicker::Pattern(Linear) => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",
+        FeaturePicker::Pattern(Circular) => "Pick the body or feature to copy. Press Return or Apply to choose its axis.",
+        FeaturePicker::Pattern(Mirror) => "Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.",
+        FeaturePicker::Finish(Finish::Hole)|FeaturePicker::Sections(Rib) => unreachable!(),
+    }
+}
+
+#[test]
+fn waiting_words_last_exactly_as_long_as_the_request() {
+    let mut faults=vec![];
+    let mut cells=0;
+    let mut check=|label:String, app:&App, words:String, live:bool| {
+        cells+=1;
+        if app.status_text()!=words || app.s.entry.is_some()!=live {
+            faults.push(format!("{label} live {} got {:?} expected {words:?}",app.s.entry.is_some(),app.status_text()));
+        }
+    };
+    let ended = |words:&str| format!("{words}{} Edit Sketch cancelled. Another tool is active",if words.ends_with('.') {""} else {"."});
+    for tool in Tool::ALL {
+        let (mut cx,mut app)=pending();
+        button(&mut app,&mut cx,tool.button());
+        let words=match tool {
+            Tool::Move=>"Move: drag an arrow, or drag the body over the ground. Alt turns snapping off",
+            Tool::Rotate=>"Rotate: drag a ring. Alt turns snapping off",
+            Tool::Measure=>"Pick the first point to measure",
+            Tool::Select=>"Select: click a body to select it",
+        };
+        let live=tool==Tool::Select;
+        check(format!("{tool:?}"),&app,if live {format!("{WAIT}. {words}")} else {ended(words)},live);
+    }
+    let mut pickers=vec![];
+    for &(path,cmd) in App::TOOLBAR_COMMANDS {
+        let Some(tool)=FeaturePicker::from_command(cmd) else { continue };
+        if pickers.contains(&tool) { continue; }
+        pickers.push(tool);
+        let (mut cx,mut app)=pending();
+        // Where the selected sketch is already an operand, exercise the
+        // start of the picker itself, without submitting a feature build.
+        if matches!(cmd,Command::Finish(Finish::Fillet|Finish::Chamfer|Finish::Shell|Finish::SketchOnFace)) {
+            button(&mut app,&mut cx,path);
+        } else {
+            app.input_scope(&mut cx,|app,cx| app.begin_feature_pick(cx,tool));
+        }
+        check(format!("{cmd:?}"),&app,ended(pick_words(tool)),false);
+    }
+    assert_eq!(pickers.len(),14);
+    for action in ["selection","edit","file","escape","fit","orbit","save","answer","plane"] {
+        let (mut cx,mut app)=pending();
+        let place=crate::tests::temp_place::TempPlace::new("entry-words");
+        let path=place.join("piece.solid");
+        let (words,live)=match action {
+            "selection"=>{row(&mut app,&mut cx,1,1);("Selected Sketch 1. Edit Sketch cancelled. The selection changed".into(),false)}
+            "edit"=>{app.command(&mut cx,Command::Visibility(5,false));("Hidden Part 1. Edit Sketch cancelled. The part was edited".into(),false)}
+            "file"=>{app.input_scope(&mut cx,|app,cx|{app.replace_document(cx,Document::new());app.document_changed(cx);app.status(cx,"New document");});("New document. Edit Sketch cancelled. The document changed".into(),false)}
+            "escape"=>{key(&mut app,&mut cx,KeyCode::Escape);("Edit Sketch cancelled".into(),false)}
+            "fit"=>{app.command(&mut cx,Command::Fit);(format!("{WAIT}. Fit to view when the part is shown"),true)}
+            "orbit"=>{let uid=app.ui.solid_viewport(&cx,ids!(viewport)).widget_uid();actions(&mut app,&mut cx,|cx|cx.widget_action(uid,ViewportAction::Navigated("Orbited view")));(format!("{WAIT}. Orbited view"),true)}
+            "save"=>{app.s.path=Some(path.clone());app.command(&mut cx,Command::Save);crate::tests::wait_for_file(&mut cx,&mut app);assert!(path.exists());(format!("{WAIT}. Saved {}",path.display()),true)}
+            "answer"=>{settle(&mut app,&mut cx);("Pick: click an outline to edit it".into(),false)}
+            "plane"=>{app.command(&mut cx,Command::Plane);(ended("Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels."),false)}
+            _=>unreachable!(),
+        };
+        check(action.into(),&app,words,live);
+    }
+    eprintln!("W {cells}, {} red",faults.len());
+    assert_eq!(cells,27);
+    assert!(faults.is_empty(),"{}",faults.join("\n"));
+}
