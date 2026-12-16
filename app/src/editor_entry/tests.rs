@@ -14,7 +14,7 @@ const ROLLED: &str = include_str!("../../../docs/notes/2026-12-14/review-bh-evid
 const FACE: &str = include_str!("../../../docs/notes/2026-12-05/review-t-work/face-click.solid");
 const WAIT: &str = "Checking support edges for Sketch 3. Esc cancels";
 
-fn fixture(way: Entry, outcome: Answer) -> (Document, ItemId, ItemId) {
+fn fixture(way: Entry, outcome: Answer, order: Order) -> (Document, ItemId, ItemId) {
     if outcome == Waiting {
         // The face of a failed Fillet becomes available through recovery of its Box.
         let text = FACE.replace("\"next_id\": 3", "\"next_id\": 4")
@@ -34,24 +34,32 @@ fn fixture(way: Entry, outcome: Answer) -> (Document, ItemId, ItemId) {
         };
         return (doc, 2, parent);
     }
+    // Put a failing Fillet on the stock followed by both curves. Only
+    // recovery of Cut 1 can now say if those curves survived.
+    let recovery = order == Recovery;
+    let guide = if recovery {
+        GUIDE.replace(r#""next_id": 8"#,r#""next_id": 9"#)
+            .replace(r#"{"id": 6, "name": "Sketch 3""#,r#"{"id": 8, "name": "Fillet 1", "fillet":{"source":5,"radius":200.0,"edges":[[50,0,20]]},"suppressed":false,"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}, {"id": 6, "name": "Sketch 3""#)
+            .replace("[[5, 5, 5], [6, 7, 5]]","[[5, 5, 8], [6, 7, 8]]")
+    } else { GUIDE.to_owned() };
     let mut d = if way == Points {
-        let (body, _) = GUIDE.rsplit_once(", {\"id\": 7, \"name\": \"Extrude 3\"").unwrap();
+        let (body, _) = guide.rsplit_once(", {\"id\": 7, \"name\": \"Extrude 3\"").unwrap();
         Document::from_json(&format!("{body}]}}")).unwrap()
     } else {
-        Document::from_json(if outcome == Rolled { ROLLED } else { GUIDE }).unwrap()
+        Document::from_json(if outcome == Rolled { ROLLED } else { &guide }).unwrap()
     };
     if outcome == Lost {
         assert!(d.sketch_remove(1, 1));
         d.sketch_add(1, solid_engine::Outline::Circle { center: [0., 0.], radius: 60. }).unwrap();
     }
-    if outcome == Free {
+    if outcome == Free && order != OldAnswer {
         d.release_part_edge(6, 5).unwrap();
         d.release_part_edge(6, 6).unwrap();
         assert!(!d.sketch_has_support(6));
     }
     let parent = if way == Points {
         d.sketch_add_point(6, [-20., 0.], &[]).unwrap();
-        d.hole_at_sketch_points_from(5, 6, Default::default(), 3., None, None).unwrap()
+        d.hole_at_sketch_points_from(if recovery {8} else {5}, 6, Default::default(), 3., None, None).unwrap()
     } else {
         7
     };
@@ -190,15 +198,28 @@ impl dimensions::Projects for Projection {
 }
 
 fn cell(way: Entry, outcome: Answer, order: Order) {
-    let (doc, id, parent) = fixture(way, outcome);
+    let (doc, id, parent) = fixture(way, outcome, order);
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.s.doc = doc;
-    if order == OldAnswer {
-        app.s.doc.sketch_move_point(3, 1, [0., -20.]).unwrap();
+    let stale_support = order == OldAnswer && matches!(outcome,Free|Rolled);
+    if order == OldAnswer && !stale_support {
+        if outcome == Waiting {
+            app.s.doc.sketch_add_point(id,[23.,11.],&[]).unwrap();
+        } else {
+            app.s.doc.sketch_move_point(3, 1, [0., -20.]).unwrap();
+        }
     }
     app.s.worker = Some(display_worker());
     app.s.gate = Some(AnswerGate::holding_all());
     app.document_changed(&mut cx);
+    if stale_support {
+        wait(&mut app,Mail::Nested);
+        if outcome == Free {
+            app.s.doc.release_part_edge(id,5).unwrap();
+            app.s.doc.release_part_edge(id,6).unwrap();
+            app.document_changed(&mut cx);
+        }
+    }
     if outcome == Rolled {
         row(&mut app, &mut cx, if way == Points { parent } else { 8 }, 1);
         assert!(app.command(&mut cx, Command::RollBack));
@@ -207,33 +228,37 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
     if order == Before {
         settle(&mut app, &mut cx);
     }
-    if order == OldAnswer {
+    if order == OldAnswer && !stale_support {
         wait(&mut app, Mail::Nested);
         let previous = app.s.nested_builds.revision;
-        app.s.doc.sketch_move_point(3, 1, [0., 0.]).unwrap();
+        assert!(app.s.doc.undo());
         app.document_changed(&mut cx);
         assert_ne!(previous, app.s.nested_builds.revision);
     }
+    // Free and rolled results need no mail. A held key nevertheless
+    // leaves the part on screen for another input before settlement.
+    let immediate = matches!(outcome, Free | Rolled);
+    let hold = immediate && order != Before;
+    let key = KeyEvent {key_code:KeyCode::KeyA, modifiers:Default::default(), is_repeat:false,time:1.};
+    if hold { app.handle_event(&mut cx,&Event::KeyDown(key)); }
     let before = app.s.doc.to_json();
     request(&mut app, &mut cx, way, id, parent);
     assert_eq!(app.s.doc.to_json(), before, "entry edited the file");
-    if outcome == Rolled {
-        assert!(
-            part(&app, &cx) && app.status_text().to_lowercase().contains("roll forward"),
-            "rolled: {}",
-            app.status_text()
-        );
-        return;
-    }
     if order != Before {
         assert!(part(&app, &cx) && app.status_text().contains(WAIT), "waiting: {}", app.status_text());
+        if outcome == Waiting && matches!(order,During|After|Selection|File|Escape|Twice) {
+            wait(&mut app,Mail::Nested);
+            app.s.gate_release(Mail::Nested);
+            app.handle_event(&mut cx,&Event::Signal);
+            assert!(app.s.failures.contains_key(&id) && part(&app,&cx),"waiting for recovery");
+        }
         match order {
             During => {
                 draw(&mut app, &mut cx);
                 mouse(&mut app, &mut cx, true);
                 assert_eq!(app.ui.solid_viewport(&cx, ids!(viewport)).taps().unwrap().count(), 1);
                 settle(&mut app, &mut cx);
-                assert!(app.s.nested_builds.finalized.contains(&id));
+                if !immediate {assert!(app.s.nested_builds.finalized.contains(&id));}
                 assert!(part(&app, &cx), "opened under a press");
                 mouse(&mut app, &mut cx, false);
             }
@@ -248,7 +273,7 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
                     app.s.gate_release_some(Mail::Nested, 2);
                 }
                 app.handle_event(&mut cx, &Event::Signal);
-                assert!(app.s.nested_builds.pending.contains(&id), "the final answer is still held");
+                if !immediate { assert!(app.s.nested_builds.pending.contains(&id), "the final answer is still held"); }
                 assert!(part(&app, &cx) && app.status_text().contains(WAIT), "early reply");
                 app.s.gate.as_mut().unwrap().withheld.clear();
             }
@@ -286,6 +311,7 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
                     _ => unreachable!(),
                 };
                 assert!(part(&app, &cx) && app.status_text().contains(why), "cancel: {}", app.status_text());
+                if hold {app.handle_event(&mut cx,&Event::KeyUp(key));}
                 settle(&mut app, &mut cx);
                 assert!(part(&app, &cx), "opened after cancellation");
                 return;
@@ -299,7 +325,20 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
             After => {}
             Before => unreachable!(),
         }
+        if hold {
+            settle(&mut app,&mut cx);
+            assert!(part(&app,&cx),"opened with key held");
+            app.handle_event(&mut cx,&Event::KeyUp(key));
+        }
         settle(&mut app, &mut cx);
+    }
+    if outcome == Rolled {
+        assert!(
+            part(&app, &cx) && app.status_text().to_lowercase().contains("roll forward"),
+            "rolled: {}",
+            app.status_text()
+        );
+        return;
     }
     assert!(
         app.ui.view(&cx, ids!(sketch_bar)).visible() && app.s.editor.as_ref().map(|e| e.id) == Some(id),
@@ -312,6 +351,9 @@ fn cell(way: Entry, outcome: Answer, order: Order) {
     }
     assert!(app.s.unchecked_editor().is_none());
     assert_eq!(app.s.doc.to_json(), before, "opening wrote a pose");
+    if order == Recovery && outcome != Waiting {
+        assert!(app.s.history.omitted_items().contains(&8));
+    }
     if outcome == Lost {
         assert!(app.s.build_failure(id).is_some_and(|e| e.is_lost_curve()));
         assert!(
@@ -388,12 +430,13 @@ fn entry_by_answer_by_input_order() {
         for &answer in Answer::ALL {
             for &order in Order::ALL {
                 total += 1;
-                let applies = match answer {
-                    Free | Rolled => order == Before,
-                    Solved | Lost => order != Recovery,
-                    Waiting => order == Recovery,
+                let excluded = match (answer,order) {
+                    (Free, Preview|Recovery) => Some("no support job can preview or recover edges for a free sketch"),
+                    (Rolled, Preview|Recovery) => Some("rollback removes this row from the build, so no current support preview or recovery is due"),
+                    _ => None,
                 };
-                if !applies {
+                if let Some(reason) = excluded {
+                    eprintln!("excluded {way:?} {answer:?} {order:?}: {reason}");
                     continue;
                 }
                 made += 1;
@@ -405,7 +448,7 @@ fn entry_by_answer_by_input_order() {
         }
     }
     eprintln!("entry table: {total} combinations, {made} applicable, {} red", red.len());
-    assert_eq!((total, made), (300, 126));
+    assert_eq!((total, made), (300, 276));
     assert!(red.is_empty(), "{red:?}");
 }
 
@@ -529,7 +572,7 @@ fn a_ready_answer_waits_for_held_input() {
 #[test]
 fn free_needs_no_worker_and_a_long_name_keeps_escape() {
     for answer in [Free, Solved] {
-        let (mut doc, id, parent) = fixture(Toolbar, answer);
+        let (mut doc, id, parent) = fixture(Toolbar, answer, Before);
         doc.rename(id, &"Long sketch name ".repeat(8));
         let (mut cx, mut app) = widget_tree_without_a_window();
         app.s.doc = doc;
