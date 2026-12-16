@@ -306,9 +306,12 @@ fn the_window_leaves_finger_state_to_makepad() {
     for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app"))) {
         let code = code_alone(&std::fs::read_to_string(&path).unwrap());
         let compact: String = code.split_whitespace().collect();
-        if [".fingers", "CxFingers", "process_touch_update_end"].iter().any(|name| compact.contains(name)) {
+        // Build replies may ask whether Makepad has a capture. Leave
+        // the state itself and the end of each touch to Makepad.
+        let rest = compact.replace("cx.fingers.any_areas_captured()", "");
+        if [".fingers", "CxFingers", "process_touch_update_end"].iter().any(|name| rest.contains(name)) {
             bad.push(path);
         }
     }
-    assert!(bad.is_empty(), "window accesses Makepad finger state in {bad:?}");
+    assert!(bad.is_empty(), "only cx.fingers.any_areas_captured() is allowed in the app, check {bad:?}");
 }

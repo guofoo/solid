@@ -27,8 +27,10 @@ impl App {
             .is_some_and(|edit| edit.ask.is_some())
     }
 
-    pub(super) fn pointer_down(&self) -> bool {
-        !self.buttons_down.is_empty() || !self.presses.touches.is_empty()
+    // Only a mouse press already given to the window owns mouse moves.
+    // Touch moves are filtered separately by ID.
+    fn pointer_down(&self) -> bool {
+        !self.buttons_down.is_empty()
     }
 
     pub(super) fn field_down(&self) -> bool {
@@ -70,7 +72,7 @@ impl App {
                 }
             }
             Event::MouseMove(_)
-                if !self.presses.refused.is_empty() && self.buttons_down.is_empty() =>
+                if !self.presses.refused.is_empty() && !self.pointer_down() =>
             {
                 return Err(())
             }

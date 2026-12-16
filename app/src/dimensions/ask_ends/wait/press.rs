@@ -835,6 +835,45 @@ fn correction_before_the_first_press() {
     report("correction before press", 6, red)
 }
 
+// The independent display answer can arrive before either the sketch
+// answer or mouse-up. A refused down must not hold it for release.
+#[test]
+fn a_refused_press_does_not_delay_a_display_reply() {
+    use crate::answer_gate::Answer::Display;
+    let mut m = fixed(64);
+    let mut doc = Document::from_json(&m.json).unwrap();
+    let body = doc.add(solid_model::ShapeKind::Box);
+    m.json = doc.to_json();
+    m.part = true;
+    let run = |held| {
+        let mut w = distance(&m);
+        w.app.s.gate_hold_all();
+        w.app.rebuild_part(&mut w.cx, body);
+        send(&mut w, Typed::Size, "12", held, false);
+        let p = bn_field(&w, Typed::Size);
+        w.ignore_presses = !held;
+        bn_motion(&mut w, "down", p, 100., false);
+        let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while w.app.s.gate_has_all(Display) == Some(false) {
+            crate::tests::worker_notice::wait(end, format_args!("the box display answer"));
+        }
+        assert_eq!(w.app.s.gate_has_all(Display), Some(true));
+        assert!(!w.app.s.bodies[&body].current);
+        w.app.s.gate_release(Display);
+        if held {
+            w.app.hold_reply_signal(&mut w.cx);
+            assert!(w.app.waiting_for_ask());
+        } else {
+            w.app.service_model_replies(&mut w.cx);
+        }
+        assert!(w.app.s.bodies[&body].current, "display still waiting for up");
+        bn_motion(&mut w, "up", p, 100.1, false);
+        finish(&mut w, false)
+    };
+    let faults = compare(run(false), run(true), Some(CLICK), kept("12"));
+    assert!(faults.is_empty(), "{faults:?}");
+}
+
 #[test]
 fn refused_release_does_not_reach_the_window() {
     let mut w = distance(&fixed(64));

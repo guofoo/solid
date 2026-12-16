@@ -456,7 +456,7 @@ impl App {
         if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))
-            || matches!(event, Event::Actions(_)) && !self.pointer_down() && self.s.accepts_commands()) {
+            || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {
             SignalToUI::set_ui_signal();
         }
     }
