@@ -97,16 +97,31 @@ use Next::*;
 const NEXT: [Next; 7] = [Stop, Digits, Replace, Erase, RightFive, Enter, Write];
 
 fn mouse(w: &mut Win, abs: DVec2, button: MouseButton) {
+    mouse_at(w, abs, button, 100., false)
+}
+
+fn mouse_at(w: &mut Win, abs: DVec2, button: MouseButton, time: f64, split: bool) {
+    use makepad_widgets::makepad_platform::studio::{RemoteMouseDown, RemoteMouseUp, StudioToApp};
     let window_id = w
         .app
         .ui
         .window(&w.cx, ids!(main_window))
         .window_id()
         .unwrap();
-    let time = 100.;
-    // Model the platform's native press and its retirement after MouseUp.
-    let idle = w.cx.fingers.clone();
-    w.cx.fingers.first_mouse_button = Some((button, window_id));
+    // As in Makepad's Button tests. The test Cx has an empty handler.
+    // Let the platform count taps before giving the event to the window,
+    // then retire its captures after the window has handled the release.
+    w.cx.dispatch_studio_msg(
+        StudioToApp::MouseDown(RemoteMouseDown {
+            x: abs.x,
+            y: abs.y,
+            time,
+            button_raw_bits: button.bits(),
+            ..Default::default()
+        }),
+        window_id,
+        DVec2::default(),
+    );
     w.event(Event::MouseDown(MouseDownEvent {
         abs,
         button,
@@ -115,6 +130,9 @@ fn mouse(w: &mut Win, abs: DVec2, button: MouseButton) {
         handled: Default::default(),
         time,
     }));
+    if split {
+        release(w);
+    }
     w.event(Event::MouseUp(MouseUpEvent {
         abs,
         button,
@@ -122,7 +140,17 @@ fn mouse(w: &mut Win, abs: DVec2, button: MouseButton) {
         modifiers: Default::default(),
         time: time + 0.01,
     }));
-    w.cx.fingers = idle;
+    w.cx.dispatch_studio_msg(
+        StudioToApp::MouseUp(RemoteMouseUp {
+            x: abs.x,
+            y: abs.y,
+            time: time + 0.01,
+            button_raw_bits: button.bits(),
+            ..Default::default()
+        }),
+        window_id,
+        DVec2::default(),
+    );
 }
 fn press(w: &mut Win, place: Place) {
     let ui = &w.app.ui;
@@ -331,4 +359,59 @@ fn second() {
 #[test]
 fn third() {
     table(2)
+}
+
+// Return separates these two presses. The platform can still count the
+// second one as a double click when both are made at the same point.
+// The times are input data. Only withholding the answer controls delivery.
+#[test]
+fn same_place_across_return() {
+    let m = fixed(64);
+    let mut red = vec![];
+    let mut made = 0;
+    for source in [Typed::Size, Typed::Value] {
+        for split in [false, true] {
+            made += 1;
+            catch(
+                format!("{source:?} release_after_answer={split}"),
+                &mut red,
+                || {
+                    pair(corrected(source, "12", source, false, Nothing), |held| {
+                        let mut w = distance(&m);
+                        let key = if source == Typed::Size {
+                            live_id!(sketch_size)
+                        } else {
+                            w.value_key().unwrap()
+                        };
+                        let pos = w
+                            .app
+                            .ui
+                            .text_input(&w.cx, &[key])
+                            .area()
+                            .rect(&w.cx)
+                            .center();
+                        mouse_at(&mut w, pos, MouseButton::PRIMARY, 100., false);
+                        w.key(KeyCode::KeyA, true);
+                        w.type_text("12");
+                        assert_eq!(w.size_text(), "12");
+                        assert_eq!(w.value_text().as_deref(), Some("12"));
+                        ask::ENDS.with(|ends| ends.borrow_mut().clear());
+                        w.withhold = held;
+                        w.key(KeyCode::ReturnKey, false);
+                        assert_eq!(w.app.dimension_edit.is_some(), held);
+                        mouse_at(
+                            &mut w,
+                            pos,
+                            MouseButton::PRIMARY,
+                            if held { 100.1 } else { 102. },
+                            split,
+                        );
+                        w.type_text("40");
+                        finish(&mut w, false)
+                    })
+                },
+            );
+        }
+    }
+    report("same place", made, red)
 }

@@ -596,6 +596,9 @@ impl Win {
         let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while self.app.dimension_edit.is_some() || self.app.input_is_held() {
             assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker's answer and the input it held");
+            // A replayed press can start another solve on blur. Its layout
+            // and any live capture have to survive that frame too.
+            if self.framed && self.cx.new_draw_event.will_redraw() { self.draw(); }
             let actions = self.cx.capture_actions(|cx| { self.app.handle_signal(cx); self.app.replay_deferred_input(cx); });
             self.settle(actions);
             // A placement in the replayed input gives Value the focus at the next frame.
