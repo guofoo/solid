@@ -67,6 +67,9 @@ smaller than 0.000001 in either direction appear as zero.
 
 **Still open**
 
+- If you select a failed Chamfer while Solid is rebuilding its inputs,
+  the bar can keep saying “Checking the input to Chamfer 1” after Properties
+  shows the failure. Select the row again to update the bar.
 - When you leave a sketch by starting a feature such as Extrude, the bar
   gives the feature’s instructions. Select the sketch to read its remaining
   degrees of freedom in Properties.
