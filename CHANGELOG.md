@@ -442,34 +442,23 @@ two flat end faces are its section caps, as before.
   copy turned 120°"). A drill inside a nested
   repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
   Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
-- A pattern or a mirror removed alone (Remove Feature, or "Delete … only"), when something
-  had its pick on one of its copies (a Fillet's or Chamfer's edge, a Shell's or a Hole's face,
-  a sketch or a plane on a face): the notice and Properties say the pick as the copy was
-  called at that moment, marked as removed: "edge at Extrude 1 end / Hole 1 at Point 4, copy 2
-  of Linear Pattern 1 wall (owner removed) is gone". Before, the pattern's words were dropped
-  ("edge at Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if the edge had been on the
-  original. The words are written at the removal, with the pattern's kind and its name as
-  they then are: a pattern renamed "Locating lugs" and then removed says "copy 3 of Locating
-  lugs", and a grid opened from a v0.34.5 file, whose saved words said "copy 202", says "the
-  copy in row 2, column 2 of Linear Pattern 1". Nothing new is saved in the file. Undo brings
-  the pattern back with the words as they were; Redo, Save and reopen say the same notice.
-- A file whose pattern was removed by an earlier version shows the copy as that version saved
-  it: its kind is not in the file, and saved words are not read for a number. A v0.34.5 grid
-  removed by v0.34.5 still says "Extrude 1, copy 202 of Linear Pattern 1 edge (Line 2 / end)
-  (owner removed)".
-- The check that no source puts a number after "copy", "row" or "column" outside the one
-  maker is a tripwire: it catches "copy {n}", "copy #{n}", "copy: {n}", "copy number {n}" and a
-  fragment such as "copy " to be joined; it does not see a word and a number joined in pieces,
-  a constant or a helper that returns the word, an ordinal, a plural, a number in brackets, or
-  another noun for a copy. The tables of whole sentences are what hold the law.
-- Still open: the line under the Chamfer's edge count in Properties gives the saved words
-  without the mark ("1 edge picked: edge at Extrude 1 end / Hole 1 at Point 4, copy 2 of
-  Linear Pattern 1 wall"), as it does for any pick whose owner is removed; the notice
-  beside it says the mark.
-- Still open, on `main` too (review BP, "Original picks"; queued as a repair of its own): a
-  finish, a sketch on a face, a Hole or a Shell on the *original* of a pattern or a mirror
-  fails when the pattern or mirror is removed alone, though the original is still there
-  ("edge at Box 1 top / Hole 1 at Point 4 wall is gone", "the end of Extrude 1 is gone").
+- When you remove a pattern or mirror alone, a pick on a copy keeps the name it had
+  at that moment. Rename the pattern “Locating lugs” and remove it, and the Chamfer
+  notice still says “copy 3 of Locating lugs”. Remove a 2 × 2 grid from a v0.34.5 file
+  and the notice says “the copy in row 2, column 2 of Linear Pattern 1”, even if the
+  file called it “copy 202”. A dimension to a copied bore also names the missing copy.
+  Undo restores the pattern and the previous saved words. Redo, Save and reopen keep
+  the new wording. The file format is unchanged.
+- If an earlier version already removed the pattern, only the words it saved remain.
+  You may still see “copy 202” in those files.
+- The source check is a tripwire. It catches spellings such as “copy: {n}” and
+  “row: {n}”. It can miss a word and number joined in pieces, a constant, a helper
+  that supplies the word, an ordinal or a plural. The tests check what the notices say.
+- **Still open** — The picked-edge line in Properties shows the saved words without
+  “(owner removed)”. The failure notice beside it includes the mark.
+- **Still open on `main` too** — Removing a pattern or mirror alone can break a finish,
+  a sketch on a face, a Hole or a Shell on the *original*, even though the original
+  is still there. The notice may say “the end of Extrude 1 is gone”.
 
 ## v0.34.5: repairs (2026-12-14)
 
