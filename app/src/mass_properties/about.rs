@@ -244,7 +244,7 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
     }
     let size = m.shown_size(miss);
     let lines = read(d, id, m);
-    println!("ROW {name} {}", lines.join(" | "));
+    println!("CASE {name} {}", lines.join(" | "));
     let numbers: Vec<f64> = lines
         .iter()
         .flat_map(|l| l.split([' ', '(', ')', ',']))
