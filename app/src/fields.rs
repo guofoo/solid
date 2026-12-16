@@ -325,6 +325,8 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
     }
 }
 
+/// A submitted edit or a cancellation. An untouched control never
+/// submits, so replay does not need its former display text.
 #[derive(Clone)]
 pub(crate) enum FieldExit {
     Return(String),
@@ -337,14 +339,11 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
-    pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+    pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field) -> Option<String> {
         if state.editor.as_ref().is_some_and(|editor| {
             matches!(field, Field::Position(_) | Field::Rotation(_))
                 || editor.id != id && matches!(field, Field::Size(_) | Field::ExtrusionEnd)
         }) {
-            return None;
-        }
-        if matches!(&self, Self::Blur(text) if text == shown) {
             return None;
         }
         // The editor's gate for every field (N-323): nothing is taken, the field shows again
@@ -356,15 +355,15 @@ impl FieldExit {
             if let Some(pose) = state.display_pose(id) {
                 return state
                     .doc
-                    .edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field, shown)))
+                    .edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field)))
                     .unwrap_or_else(Some);
             }
         }
         if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            return (shown != text).then(|| extrusion_ends::edit_end(&mut state.doc, id, text, None));
+            return Some(extrusion_ends::edit_end(&mut state.doc, id, text, None));
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            if state.doc.cylinder_hole(id).is_some() && text != shown {
+            if state.doc.cylinder_hole(id).is_some() {
                 let Some(guide) = state.cylinder_hole_guide(id) else {
                     return Some("Wait for the cylindrical Hole’s input before changing its position".into());
                 };
@@ -375,7 +374,6 @@ impl FieldExit {
             &mut state.doc,
             id,
             field,
-            shown,
             state.shown_hole_face.as_ref(),
             &mut state.hole_draft,
         )
@@ -386,7 +384,6 @@ impl FieldExit {
         doc: &mut Document,
         id: ItemId,
         field: Field,
-        shown: &str,
         face: Option<&finish::HoleFace>,
         draft: &mut Option<(ItemId, u64, [f64; 2])>,
     ) -> Option<String> {
@@ -395,15 +392,11 @@ impl FieldExit {
         }
         if let (Some(face), Field::Size(i @ (0..=1 | 4..=7)), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
             if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
-                return (shown != text).then(|| finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
+                return Some(finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
             }
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if let solid_model::Kind::Hole { at, sketch, .. } = doc.item(id)?.kind {
-                if shown == text {
-                    return None;
-                }
-
                 if sketch.is_some() {
                     return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
                 }
@@ -465,19 +458,15 @@ impl FieldExit {
                 });
             }
         }
-        self.finish(doc, id, field, shown)
+        self.finish(doc, id, field)
     }
 
-    pub(crate) fn finish(self, doc: &mut Document, id: ItemId, field: Field, shown: &str) -> Option<String> {
+    pub(crate) fn finish(self, doc: &mut Document, id: ItemId, field: Field) -> Option<String> {
         match self {
             Self::Escape => Some("Edit cancelled".into()),
-            Self::Return(text) | Self::Blur(text) => commit_field(doc, id, field, shown, &text),
+            Self::Return(text) | Self::Blur(text) => Some(apply_field(doc, id, field, &text)),
         }
     }
-}
-
-pub(crate) fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text: &str) -> Option<String> {
-    (text != shown).then(|| apply_field(doc, id, field, text))
 }
 
 /// The status (decision N-137): the last command's own words (its receipt), then the health

@@ -365,7 +365,7 @@ impl Window {
     }
     fn enter(&mut self, key: LiveId, text: &str) {
         let input = self.app.ui.text_input(&self.cx, &[key]);
-        input.set_text(&mut self.cx, text);
+        self.app.type_into_field(&input, &mut self.cx, text);
         let actions = self.cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });

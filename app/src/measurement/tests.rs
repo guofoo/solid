@@ -351,7 +351,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         assert!(app.s.measurement.overlay().is_some());
         let offset = app.ui.text_input(&cx, ids!(section_offset));
         offset.set_key_focus(&mut cx);
-        offset.set_text(&mut cx, "-");
+        app.type_into_field(&offset, &mut cx, "-");
         let revision = app.s.doc.revision();
         let deadline = Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.doc.revision() == revision || !app.ui.widget(&cx, ids!(mass_note)).visible() {

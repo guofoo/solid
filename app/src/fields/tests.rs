@@ -25,22 +25,30 @@ fn numbers_show_without_trailing_zeros() {
 
 #[test]
 fn leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history() {
-    let mut doc = Document::new();
-    let id = doc.add(ShapeKind::Cylinder);
-    commit_field(&mut doc, id, Field::Size(0), "15", "12.34567891").unwrap();
-    let stored = doc.item(id).unwrap().shape().unwrap().params()[0].1;
-    let revision = doc.revision();
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Cylinder);
+    apply_field(&mut app.s.doc, id, Field::Size(0), "12.34567891");
+    let stored = app.s.doc.item(id).unwrap().shape().unwrap().params()[0].1;
+    let revision = app.s.doc.revision();
     assert_eq!(stored, 12.34567891);
-    let shown = field_number(stored);
-    assert_eq!(shown, "12.345679");
-    assert!(commit_field(&mut doc, id, Field::Size(0), &shown, &shown).is_none());
-    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
-    assert!(commit_field(&mut reopened, id, Field::Size(0), &shown, &shown).is_none());
-    assert!(!reopened.is_modified());
-    assert!(!reopened.can_undo());
-    assert_eq!(doc.revision(), revision);
-    assert!(doc.undo());
-    assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 15.0);
+    app.s.set_input_rows(vec![id]);
+    app.document_changed(&mut cx);
+    let leave = |app: &mut App, cx: &mut Cx| {
+        let input = app.ui.text_input(cx, ids!(param0));
+        assert_eq!(input.text(), "12.345679");
+        let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::KeyFocusLost));
+        app.handle_actions(cx, &actions);
+    };
+    leave(&mut app, &mut cx);
+    assert_eq!(app.s.doc.revision(), revision);
+    let saved = app.s.doc.to_json();
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.item(id).unwrap().shape().unwrap().params()[0].1, 15.0);
+    app.s.doc = Document::from_json(&saved).unwrap();
+    app.document_changed(&mut cx);
+    leave(&mut app, &mut cx);
+    assert!(!app.s.doc.is_modified());
+    assert!(!app.s.doc.can_undo());
 }
 
 #[test]
@@ -63,15 +71,14 @@ fn return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view() 
     let id = doc.add(ShapeKind::Cylinder);
     let submit = FieldExit::Return("22.54321".into());
     assert!(submit.focuses_view());
-    submit.finish(&mut doc, id, Field::Size(0), "15");
+    submit.finish(&mut doc, id, Field::Size(0));
     assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 22.54321);
     let revision = doc.revision();
     let shown = show_number(22.54321);
     assert!(FieldExit::Escape.focuses_view());
-    assert_eq!(FieldExit::Escape.finish(&mut doc, id, Field::Size(0), &shown).as_deref(), Some("Edit cancelled"));
+    assert_eq!(FieldExit::Escape.finish(&mut doc, id, Field::Size(0)).as_deref(), Some("Edit cancelled"));
     let blur = FieldExit::Blur(shown.clone());
     assert!(!blur.focuses_view());
-    assert!(blur.finish(&mut doc, id, Field::Size(0), &shown).is_none());
     assert_eq!(doc.revision(), revision);
 }
 
@@ -162,7 +169,7 @@ mod dimensions_from_geometry {
     fn a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before() {
         let (mut s, id) = short_rectangle();
         let k = press(&mut s, &[Pick::Curve(1)]);
-        let receipt = commit_field(&mut s.doc, id, Field::Dimension(k), "20", "19.98765432109").unwrap();
+        let receipt = apply_field(&mut s.doc, id, Field::Dimension(k), "19.98765432109");
         assert!(receipt.contains("19.987654 mm"), "{receipt}");
         assert_eq!(s.doc.sketch_constraint_name(id, k).as_deref(), Some("Length 1 = 19.987654 mm"));
         assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.98765432109));

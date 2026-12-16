@@ -50,7 +50,7 @@ fn receipt(item: &solid_model::Item, field: Field) -> (&'static str, &'static st
 fn commit(app: &mut App, cx: &mut Cx, key: LiveId, text: &str) -> Vec<String> {
     let input = app.ui.text_input(cx, &[key]);
     input.set_key_focus(cx);
-    input.set_text(cx, text);
+    app.type_into_field(&input, cx, text);
     assert_eq!(input.text(), text);
     crate::tests::status::written();
     let uid = input.widget_uid();

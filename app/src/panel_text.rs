@@ -127,11 +127,21 @@ pub(crate) struct PanelText {
     // A form's initial values and those last accepted by Save. Neither
     // belongs to the document until the user applies the form.
     pub(crate) form: HashMap<LiveId, (String, String)>,
-    texts: HashMap<LiveId, (Binding, String)>,
+    texts: HashMap<LiveId, (Binding, std::cell::Cell<bool>)>,
     pub(crate) meaning: Meaning,
 }
 
 impl PanelText {
+    /// Only a change event touches the bound value. The characters can
+    /// end up identical after replacing the selection or undoing typing.
+    pub(crate) fn edited(&self, key: LiveId) -> bool {
+        self.texts.get(&key).is_some_and(|(_, edited)| edited.get())
+    }
+
+    pub(crate) fn touch(&self, key: LiveId) {
+        if let Some((_, edited)) = self.texts.get(&key) { edited.set(true); }
+    }
+
     pub(crate) fn is_draft(
         &self,
         cx: &Cx,
@@ -144,7 +154,7 @@ impl PanelText {
             && self
                 .texts
                 .get(&key)
-                .is_some_and(|(old, baseline)| *old == binding && input.text() != *baseline)
+                .is_some_and(|(old, edited)| *old == binding && edited.get())
     }
 
     pub(crate) fn forget_pattern(&mut self) {
@@ -163,6 +173,43 @@ impl PanelText {
 }
 
 impl App {
+    // A full replacement by an accessibility client can be accepted
+    // without emitting Changed when it replaces text with itself. Use
+    // the same widget's verdict here and in deferred_input's replay.
+    pub(crate) fn panel_replacement(&self, cx: &mut Cx, event: &Event) -> bool {
+        use a11y_tree::{Actions as A, ActionResult};
+        let Event::A11yAction(request) = event else { return false };
+        if !matches!(request.action, A::SET_VALUE | A::REPLACE_TEXT) { return false; }
+        let uid = cx.a11y.action_owner(request.node).uid();
+        for &key in self.s.panel_text.texts.keys() {
+            let input = self.ui.text_input(cx, &[key]);
+            if input.widget_uid().0 != uid { continue; }
+            let Some(mut field) = input.borrow_mut() else { return false };
+            let result = field.handle_action(cx, request, &mut Scope::empty());
+            if result == ActionResult::Handled { self.s.panel_text.touch(key); }
+            cx.a11y.record_action(request.req, result);
+            return true;
+        }
+        false
+    }
+
+    pub(crate) fn note_panel_changes(&self, cx: &Cx, actions: &Actions) {
+        for action in actions.iter().filter_map(|a| a.downcast_ref::<WidgetAction>()) {
+            if matches!(action.action.downcast_ref::<TextInputAction>(), Some(TextInputAction::Changed(_))) {
+                self.touch_panel_input(cx, action.widget_uid.0);
+            }
+        }
+    }
+
+    pub(crate) fn touch_panel_input(&self, cx: &Cx, uid: u64) {
+        for &key in self.s.panel_text.texts.keys() {
+            if self.ui.text_input(cx, &[key]).widget_uid().0 == uid {
+                self.s.panel_text.touch(key);
+                break;
+            }
+        }
+    }
+
     /// A refresh can advance the committed value in shown_fields while the user
     /// still owns the widget's text, caret and selection. A re-bound widget
     /// always takes its new owner's value.
@@ -181,7 +228,7 @@ impl App {
             self.s
                 .panel_text
                 .texts
-                .insert(path[0], (binding, value.to_owned()));
+                .insert(path[0], (binding, Default::default()));
         } else {
             self.s.panel_text.texts.remove(&path[0]);
         }
@@ -206,40 +253,29 @@ impl App {
         })
     }
 
-    /// Return, Escape or blur ended this draft. A later keystroke can already
-    /// be waiting behind the submitted value when a dimension solves.
-    pub(crate) fn end_panel_input(&mut self, cx: &Cx, key: LiveId, exit: &FieldExit) {
-        if let Some((_, baseline)) = self.s.panel_text.texts.get_mut(&key) {
-            let current = self.ui.text_input(cx, &[key]).text();
-            match exit {
-                FieldExit::Escape => *baseline = current,
-                FieldExit::Return(text) | FieldExit::Blur(text) if current == *text => {
-                    *baseline = current
-                }
-                _ => {}
-            }
-        }
+    /// The exit now owns the edit. A later keystroke, even on the
+    /// same binding while the first one solves, starts a fresh edit.
+    pub(crate) fn end_panel_input(&self, key: LiveId) {
+        if let Some((_, edited)) = self.s.panel_text.texts.get(&key) { edited.set(false); }
     }
 
     pub(crate) fn start_field_edit(
         &mut self, cx: &mut Cx,
-        key: LiveId, owner: ItemId, field: Field,
-        shown: &str, exit: &FieldExit,
+        key: LiveId, owner: ItemId, field: Field, exit: &FieldExit,
     ) -> bool {
-        if matches!(exit, FieldExit::Return(text) | FieldExit::Blur(text) if text != shown) { self.end_visit(cx); }
-        self.enter_field(cx, key, owner, field, shown, exit)
+        if !matches!(exit, FieldExit::Escape) { self.end_visit(cx); }
+        self.enter_field(cx, key, owner, field, exit)
     }
 
     // Save uses the same blur and solve as an ordinary click without ending a visit.
     pub(crate) fn enter_field(
-        &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field,
-        shown: &str, exit: &FieldExit,
+        &mut self, cx: &mut Cx, key: LiveId, owner: ItemId, field: Field, exit: &FieldExit,
     ) -> bool {
-        if field == Field::ExtrusionEnd && self.start_end_pick(cx, key, owner, shown, exit)
-            || self.defer_hole_coordinate(owner, key, field, shown, exit)
+        self.end_panel_input(key);
+        if field == Field::ExtrusionEnd && self.start_end_pick(cx, owner, exit)
+            || self.defer_hole_coordinate(owner, key, field, exit)
         { return true; }
-        self.end_panel_input(cx, key, exit);
-        self.start_dimension_edit(cx, owner, field, shown, exit)
+        self.start_dimension_edit(cx, owner, field, exit)
     }
 
     pub(crate) fn forget_hidden_properties(&mut self) {

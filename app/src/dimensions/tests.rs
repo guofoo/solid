@@ -811,6 +811,7 @@ fn returning_the_value_field_commits_or_restores_the_document_value_and_reports_
     app.document_changed(&mut cx);
     let enter = |cx: &mut Cx, app: &mut App, text: &str| {
         let field = app.ui.text_input(cx, ids!(param0));
+        app.type_into_field(&field, cx, text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(
                 field.widget_uid(),

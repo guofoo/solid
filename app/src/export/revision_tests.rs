@@ -135,7 +135,7 @@ fn step_reply_commits_the_displayed_property_before_checking_the_revision() {
         assert!(Instant::now() < limit);
         app.show_export_dialog_when_ready(&mut cx);
     }
-    app.ui.text_input(&cx, ids!(name)).set_text(&mut cx, "Current part");
+    app.type_into_field(&app.ui.text_input(&cx, ids!(name)), &mut cx, "Current part");
     app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected {
         id: id!(dialog), path: path.clone(),
     })]);

@@ -318,8 +318,8 @@ impl App {
         for (path, field) in SECTION_FIELDS {
             let text = self.ui.text_input(cx, path).text();
             let shown = self.s.section.field_text(field);
-            if text == shown { continue; }
-            self.end_panel_input(cx, path[0], &FieldExit::Blur(text.clone()));
+            if !self.s.panel_text.edited(path[0]) { continue; }
+            self.end_panel_input(path[0]);
             let answer = self.s.section.edit(field, &text)
                 .unwrap_or_else(|_| crate::save_hand::kept(&shown));
             self.sync_section(cx);
@@ -330,7 +330,6 @@ impl App {
     }
 
     fn apply_section_field(&mut self, cx: &mut Cx, field: SectionField, text: &str) {
-        if text == self.s.section.field_text(field) { return; }
         match self.s.section.edit(field,text) {
             Ok(message) => { self.sync_section(cx); self.view_status(cx,&message); }
             Err(reason) => self.status(cx,&reason),
@@ -358,12 +357,13 @@ impl App {
             } else {
                 continue;
             };
-            self.end_panel_input(cx, path[0], &exit);
+            let edited = self.s.panel_text.edited(path[0]);
+            self.end_panel_input(path[0]);
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if let FieldExit::Return(text) | FieldExit::Blur(text) = exit {
-                self.apply_section_field(cx, field, &text);
+                if edited { self.apply_section_field(cx, field, &text); }
             }
             self.publish_panel_text(cx, path, Some(panel_text::Binding::Section), &self.s.section.field_text(field));
         }
@@ -468,7 +468,7 @@ mod tests {
         let offset = app.ui.text_input(&cx, ids!(section_offset));
         assert_eq!(offset.text(), "21.881217");
         let typed = "21.88121718";
-        offset.set_text(&mut cx, typed);
+        app.type_into_field(&offset, &mut cx, typed);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(offset.widget_uid(), TextInputAction::Returned(typed.into(), Default::default()));
         });
@@ -625,6 +625,7 @@ mod tests {
         assert!(strip.visible());
         assert_eq!(plane.text(), "Front");
         assert_eq!(offset.text(), "0");
+        app.type_into_field(&plane, &mut cx, "TOP");
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(
                 plane.widget_uid(),
@@ -633,7 +634,7 @@ mod tests {
         });
         app.handle_actions(&mut cx, &actions);
         assert_eq!(plane.text(), "Top");
-        offset.set_text(&mut cx, "NaN");
+        app.type_into_field(&offset, &mut cx, "NaN");
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(offset.widget_uid(), TextInputAction::KeyFocusLost)
         });
@@ -643,7 +644,7 @@ mod tests {
             app.ui.widget(&cx, ids!(status)).text(),
             "Section Offset must be a number"
         );
-        offset.set_text(&mut cx, "2");
+        app.type_into_field(&offset, &mut cx, "2");
         let actions = cx
             .capture_actions(|cx| cx.widget_action(offset.widget_uid(), TextInputAction::Escaped));
         app.handle_actions(&mut cx, &actions);

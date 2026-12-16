@@ -420,6 +420,7 @@ impl App {
             if self.start_line_entry(cx, &text.input) { return; }
         }
         self.match_event(cx, event);
+        if self.panel_replacement(cx, event) { return; }
         self.ui.handle_event(cx, event, &mut Scope::empty());
         // The bar's width is known once it is drawn, and changes with the window's.
         if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }

@@ -213,7 +213,7 @@ impl Case {
     fn type_value(self, app: &mut App, cx: &mut Cx) {
         let input = app.ui.text_input(cx, &[self.key()]);
         let text = self.input();
-        input.set_text(cx, &text);
+        app.type_into_field(&input, cx, &text);
         if self.row() {
             // The 24 recipe controls have their own Apply Row, outside Properties.
             let button = app.ui.button(cx, ids!(copy_apply));
@@ -653,7 +653,7 @@ fn retyping_corners_preserves_slots_and_refuses_to_discard_a_held_edge() {
     let old = app.s.doc.sketch_geometry(id).unwrap();
     let mut enter = |text: &str| {
         let field = app.ui.text_input(&cx, ids!(param0));
-        field.set_text(&mut cx, text);
+        app.type_into_field(&field, &mut cx, text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(field.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });
@@ -676,7 +676,7 @@ fn a_miss_smaller_than_a_micron_still_matters_at_the_fields_precision() {
     let (mut cx, mut app, id) = cell.open();
     let before = app.s.doc.to_json();
     let field = app.ui.text_input(&cx, ids!(param0));
-    field.set_text(&mut cx, "20.000002");
+    app.type_into_field(&field, &mut cx, "20.000002");
     let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(), TextInputAction::KeyFocusLost));
     assert_eq!(app.commit_fields(&mut cx, Some(&actions)), crate::commands::FieldCommit::Taken);
     assert_eq!(before, app.s.doc.to_json(), "{id}");
@@ -788,7 +788,7 @@ impl Case {
         let input = app.ui.text_input(cx, &[self.key()]);
         input.set_key_focus(cx);
         let text = self.input();
-        input.set_text(cx, &text);
+        app.type_into_field(&input, cx, &text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text, Default::default()))
         });

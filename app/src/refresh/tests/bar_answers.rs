@@ -48,7 +48,7 @@ fn type_field(app: &mut App, cx: &mut Cx, field: Field, value: &str, enter: bool
     let key = app.s.shown_fields.iter().find(|(_, f, _)| *f == field).unwrap().0;
     let input = app.ui.text_input(cx, &[key]);
     input.set_key_focus(cx);
-    input.set_text(cx, value);
+    app.type_into_field(&input, cx, value);
     let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), if enter {
         TextInputAction::Returned(value.to_owned(), Default::default())
     } else { TextInputAction::KeyFocusLost }));

@@ -171,10 +171,9 @@ impl App {
             self.command(cx, Command::UsePick);
             return;
         }
-        let shown = shown.to_owned();
         let exit = FieldExit::Return(value);
-        if self.start_field_edit(cx, key, id, field, &shown, &exit) { return; }
-        if let Some(message) = exit.finish_displayed(&mut self.s, id, field, &shown) {
+        if self.start_field_edit(cx, key, id, field, &exit) { return; }
+        if let Some(message) = exit.finish_displayed(&mut self.s, id, field) {
             self.field_answer(cx, &message);
             self.document_changed(cx);
         }

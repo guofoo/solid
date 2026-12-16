@@ -366,10 +366,9 @@ impl App {
     // Planar and radial Hole coordinates can be typed while their input is
     // rebuilding. Commit them in order on the current coordinate frame.
     pub(super) fn defer_hole_coordinate(&mut self, owner: ItemId, key: LiveId, field: Field,
-        shown: &str, exit: &FieldExit) -> bool
+        exit: &FieldExit) -> bool
     {
-        let (FieldExit::Return(text) | FieldExit::Blur(text)) = exit else { return false };
-        if text == shown || !self.hole_coordinate_pending(owner, field) { return false; }
+        if matches!(exit, FieldExit::Escape) || !self.hole_coordinate_pending(owner, field) { return false; }
         self.hold_input_until_edit_answers();
         self.hold_input(After::Field(owner, key, field, exit.clone()));
         SignalToUI::set_ui_signal();
@@ -535,6 +534,7 @@ impl App {
                     request.action,
                     a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT
                 ) {
+                    self.s.panel_text.touch(key);
                     // A queued pick can move focus to the canvas. Typing into this
                     // field after that pick gives it the following Return or Escape.
                     input.set_key_focus(cx);
@@ -792,7 +792,7 @@ impl App {
         };
         let mut held = false;
         let mut refused = false;
-        for (key, field, shown) in self.s.shown_fields.clone() {
+        for (key, field, _) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
                 if input.escaped(actions) {
@@ -807,19 +807,16 @@ impl App {
             } else {
                 FieldExit::Blur(input.text())
             };
-            if matches!(&exit, FieldExit::Blur(text) if *text == shown ||
-                self.dimension_edit.as_ref().and_then(|p| p.submitted.as_ref()).is_some_and(|p| p.0 == owner &&
-                    p.1 == field && p.2 == *text))
-            {
+            if !matches!(exit, FieldExit::Escape) && !self.s.panel_text.edited(key) {
                 continue;
             }
-            if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+            if self.refuse_typed_exit(cx, key, field, &exit) {
                 refused = true;
                 continue;
             }
             // Once captured, the queue owns this value. An earlier queued Save
             // must see its own revision, even if this widget still shows a later Return.
-            self.end_panel_input(cx, key, &exit);
+            self.end_panel_input(key);
             held |= self.hold_input(After::Field(owner, key, field, exit));
         }
         if refused { commands::FieldCommit::Refused } else if held { commands::FieldCommit::Taken } else { commands::FieldCommit::Nothing }
@@ -833,14 +830,9 @@ impl App {
         field: Field,
         exit: FieldExit,
     ) {
-        let shown = self
-            .s
-            .shown_fields
-            .iter()
-            .find(|(k, current, _)| *k == key && *current == field)
-            .filter(|_| self.s.props_item == Some(owner))
-            .map(|(_, _, shown)| shown.clone());
-        let Some(shown) = shown else {
+        if self.s.props_item != Some(owner)
+            || !self.s.shown_fields.iter().any(|(k, current, _)| *k == key && *current == field)
+        {
             if self.replaying_drawing() && matches!(exit, FieldExit::Escape) { return; }
             self.unapplied(
                 cx,
@@ -850,17 +842,17 @@ impl App {
         };
         // N-366: replayed while the gate is closed, a typed exit is refused and goes back into
         // its field.
-        if self.refuse_typed_exit(cx, key, field, &exit, &shown) {
+        if self.refuse_typed_exit(cx, key, field, &exit) {
             return;
         }
         let cancel_dimension = matches!((&exit, field), (FieldExit::Escape, Field::Dimension(_)));
         if exit.focuses_view() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
-        if self.start_field_edit(cx, key, owner, field, &shown, &exit) {
+        if self.start_field_edit(cx, key, owner, field, &exit) {
             return;
         }
-        if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {
+        if let Some(message) = exit.finish_displayed(&mut self.s, owner, field) {
             // The receipt's own row (N-165, point 4); a rename has none (N-175 (2)).
             self.s.receipt_holds.set(crate::health::Holds { own: crate::health::Holds::field_own(field, owner), ..self.s.receipt_holds.get() });
             self.field_answer(cx, &message);

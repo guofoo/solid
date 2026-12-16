@@ -573,6 +573,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     };
     let field = |cx: &mut Cx, app: &mut App, path: &[LiveId], text: &str| {
         let input = app.ui.text_input(cx, path);
+        app.type_into_field(&input, cx, text);
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
         });

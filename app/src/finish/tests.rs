@@ -555,7 +555,7 @@ fn hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside() {
     assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "3");
     let before = app.s.doc.items().to_vec();
     let set_x = |app: &mut App, cx: &mut Cx, text: &str| {
-        app.ui.text_input(cx, ids!(param2)).set_text(cx, text);
+        app.type_into_field(&app.ui.text_input(cx, ids!(param2)), cx, text);
         assert_ne!(app.commit_fields(cx, None), crate::commands::FieldCommit::Refused);
     };
     set_x(&mut app, &mut cx, "21");
@@ -698,7 +698,7 @@ fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
     app.refresh_panels(&mut cx);
     assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
     let revision = app.s.doc.revision();
-    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "8");
+    app.type_into_field(&app.ui.text_input(&cx, ids!(param0)), &mut cx, "8");
     assert_ne!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Refused);
     assert_eq!(app.s.doc.revision(), revision, "the previous Diameter accepted typing");
     assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Building Hole"));
@@ -722,7 +722,7 @@ fn hole_offsets_have_no_editable_field_until_the_source_face_is_available() {
     let before = app.s.doc.revision();
     for path in [ids!(param2), ids!(param3)] {
         assert!(!app.ui.widget(&cx, path).visible());
-        app.ui.text_input(&cx, path).set_text(&mut cx, "8");
+        app.type_into_field(&app.ui.text_input(&cx, path), &mut cx, "8");
     }
     assert_ne!(app.commit_fields(&mut cx, None), crate::commands::FieldCommit::Refused);
     assert_eq!(app.s.doc.revision(), before);
@@ -1195,7 +1195,7 @@ fn a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request() {
     let close = Command::Discard(Discard::Close);
     assert!(!app.command(&mut cx, close));
     // The already-rendered field is committed by the reply, which retries the original command.
-    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "48");
+    app.type_into_field(&app.ui.text_input(&cx, ids!(param0)), &mut cx, "48");
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.inputs().rows() == [plate] {
         assert!(std::time::Instant::now() < until);
@@ -1295,7 +1295,7 @@ fn hole_panel_replies_follow_the_selected_hole_its_input_and_its_revision() {
 
     app.s.hole_inputs.insert(body, good);
     app.refresh_panels(&mut cx);
-    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "7.5");
+    app.type_into_field(&app.ui.text_input(&cx, ids!(param0)), &mut cx, "7.5");
     drain_hole_worker(&cx, &app);
     app.take_built(&mut cx);
     assert!(app.s.shown_hole_face.is_some());
@@ -1316,7 +1316,7 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     drain_hole_worker(&cx, &app);
     app.take_built(&mut cx);
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
-    app.ui.text_input(&cx, ids!(param2)).set_text(&mut cx, "7.25");
+    app.type_into_field(&app.ui.text_input(&cx, ids!(param2)), &mut cx, "7.25");
     let previous = app.s.hole_inputs[&body].clone();
     app.s.nested_worker = Some(display_worker());
     app.s.nested_builds.pending.insert(body);
@@ -1350,7 +1350,7 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     let (_, field, committed) = app.s.shown_fields.iter()
         .find(|(key, _, _)| *key == live_id!(param2)).unwrap().clone();
     assert_eq!(committed, "3");
-    assert_eq!(FieldExit::Return(x).finish_displayed(&mut app.s, hole, field, &committed).as_deref(), Some("X 7.25 mm"));
+    assert_eq!(FieldExit::Return(x).finish_displayed(&mut app.s, hole, field).as_deref(), Some("X 7.25 mm"));
 }
 
 #[test]
@@ -1723,7 +1723,7 @@ fn typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo()
         let fields = [ids!(param2),ids!(param3)];
         let values = ["0","8"];
         for axis in [first,1-first] {
-            app.ui.text_input(&cx,fields[axis]).set_text(&mut cx,values[axis]);
+            app.type_into_field(&app.ui.text_input(&cx,fields[axis]), &mut cx,values[axis]);
             assert_ne!(app.commit_fields(&mut cx,None), crate::commands::FieldCommit::Refused);
             if axis == first {
                 assert_eq!(app.s.doc.items(), before);
@@ -1830,13 +1830,13 @@ fn editing_a_legacy_bores_size_anchors_its_resolved_centre_in_the_same_undo_step
     s.hole_inputs.insert(1, mesh);
     s.shown_hole_face = s.hole_face(2);
     assert!(s.shown_hole_face.is_some());
-    for (index, shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "Through All", "through")] {
-        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
+    for (index, _shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "Through All", "through")] {
+        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index));
         assert_eq!(s.doc.to_json(), before);
         assert!(!s.doc.can_undo());
     }
-    for (index, shown, text) in [(0, "5", "7"), (1, "Through All", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
-        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
+    for (index, _shown, text) in [(0, "5", "7"), (1, "Through All", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
+        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index));
         let hole = s.doc.item(2).unwrap();
         let Some(anchor) = hole.pick_names[0].as_ref().unwrap().anchor() else { panic!("edited bore still has a face offset") };
         for (a,b) in anchor.into_iter().zip([6., 5., 2.]) { assert!((a-b).abs() < 1e-8); }
@@ -1858,7 +1858,7 @@ fn a_size_edit_without_a_resolved_face_never_anchors_the_stored_click() {
     state.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
     let original = state.doc.to_json();
     assert!(state.shown_hole_face.is_none());
-    FieldExit::Return("7".into()).finish_displayed(&mut state, 2, Field::Size(0), "5");
+    FieldExit::Return("7".into()).finish_displayed(&mut state, 2, Field::Size(0));
     let item = state.doc.item(2).unwrap();
     assert!(matches!(item.kind, Kind::Hole { diameter: 7., .. }));
     let pick = item.pick_names[0].as_ref().unwrap();
@@ -2053,7 +2053,7 @@ fn the_exact_from_end_readout_updates_an_old_value_without_replacing_typed_text(
         app.show_field(&mut cx, ids!(param2), crate::fields::Field::Size(2), "9.999".into());
         let field = app.ui.text_input(&cx, ids!(param2));
         field.set_key_focus(&mut cx);
-        field.set_text(&mut cx, text);
+        app.type_into_field(&field, &mut cx, text);
         app.refresh_measure(&mut cx);
         assert_eq!(field.text(), if text == "9.999" { "10" } else { text });
     }
@@ -2123,7 +2123,7 @@ fn typed_radial_coordinates_survive_an_input_rebuild_and_the_next_return() {
     for (key, text) in [(live_id!(param2),"15"),(live_id!(param3),"90")] {
         let input = app.ui.text_input(&cx, &[key]);
         input.set_key_focus(&mut cx);
-        input.set_text(&mut cx, text);
+        app.type_into_field(&input, &mut cx, text);
         let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
             TextInputAction::Returned(text.into(), Default::default())));
         app.handle_actions(&mut cx, &actions);
@@ -2159,7 +2159,7 @@ fn a_planar_hole_offset_return_and_save_wait_for_the_refined_coordinates() {
         let field = app.ui.text_input(&cx, ids!(param2));
         assert_eq!(field.text(), "3");
         field.set_key_focus(&mut cx);
-        field.set_text(&mut cx, "7.25");
+        app.type_into_field(&field, &mut cx, "7.25");
         app.pending_hole_fields = None;
         app.refresh_panels(&mut cx);
         assert!(app.hole_coordinate_pending(hole, Field::Size(2)));
