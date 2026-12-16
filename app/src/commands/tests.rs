@@ -31,14 +31,20 @@ fn toolbar_buttons_dispatch_each_operation_and_report_why_a_command_cannot_run()
     let (mut cx, mut app) = widget_tree_without_a_window();
     let save_as = app.ui.button(&cx, ids!(save_as)).widget_uid();
     let tree = cx.widget_tree();
-    let names = |row: WidgetRef| {
-        let mut names = Vec::new();
+    // A toolbar's buttons in order, in its runs too (toolwrap1: a toolbar's buttons stand in
+    // runs that wrap; the top toolbar is the parent of the run that holds Save As).
+    fn buttons(row: &WidgetRef, names: &mut Vec<String>) {
         row.children(&mut |_, child| {
             if child.borrow::<Button>().is_some() { names.push(child.text()); }
+            else if child.visible() && child.borrow::<View>().is_some() { buttons(&child, names); }
         });
+    }
+    let names = |row: WidgetRef| {
+        let mut names = Vec::new();
+        buttons(&row, &mut names);
         names
     };
-    assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
+    assert_eq!(names(tree.widget(tree.parent_of(tree.parent_of(save_as).unwrap()).unwrap())), [
         "New", "Open", "Recent", "Import STEP", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
         "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
         "Shaded Edges", "Shaded", "Wireframe",

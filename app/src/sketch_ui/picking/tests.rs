@@ -63,7 +63,9 @@ fn fillet_first_rounds_four_corners_in_four_clicks_with_one_undo_each() {
     let original = app.s.doc.to_json();
     let fillet = SketchCommand::Fillet;
     press(&mut app, &mut cx, fillet);
-    assert_eq!(app.ui.label(&cx, ids!(sketch_size_label)).text(), "Radius");
+    // The caption keeps "Size" and its room (N-370); the field's hint says it takes a radius.
+    assert_eq!(app.ui.label(&cx, ids!(sketch_size_label)).text(), "Size");
+    assert_eq!(app.ui.text_input(&cx, ids!(sketch_size)).empty_text(), "radius: 3");
     assert!(!app.ui.widget(&cx, ids!(sketch_pick_apply)).visible());
     app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "8");
     assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));

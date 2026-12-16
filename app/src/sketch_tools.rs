@@ -20,6 +20,17 @@ pub enum SketchTool {
     Point,
 }
 
+impl SketchTool {
+    /// Every tool of the sketch, in the sketch bar's order: each has its button
+    /// (`App::sketch_tool_button`, a match with no default arm), and the bar's buttons are
+    /// shown open from this list.
+    pub const ALL: [SketchTool; 11] = [
+        SketchTool::Line, SketchTool::Rectangle, SketchTool::Circle, SketchTool::Centreline, SketchTool::Slot,
+        SketchTool::Path, SketchTool::Pick, SketchTool::Trim, SketchTool::CentreRectangle, SketchTool::Point,
+        SketchTool::Dimension,
+    ];
+}
+
 #[derive(Debug, PartialEq)]
 pub enum Effect {
     Preview,

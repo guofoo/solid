@@ -359,9 +359,6 @@ impl App {
             self.ui.label(cx, ids!(sketch_pick_help)).set_text(cx, self.sketch_pick_prompt().unwrap_or_default());
             self.ui.widget(cx, ids!(sketch_pick_apply)).set_visible(cx, !cmd.immediate());
         }
-        if command == Some(PickCommand::Fillet) {
-            self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, "Radius");
-        }
     }
 }
 
