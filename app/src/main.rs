@@ -92,7 +92,7 @@ mod actions;
 #[cfg(test)]
 mod tests;
 use state::{BuiltBody, Asked, Discard, Closing, Interaction, Command, FileResult, Elsewhere, PendingFile, FileOperation, State};
-use fields::{show_number, show_within, Field, FieldExit, EditStatus};
+use fields::{show_number, Field, FieldExit, EditStatus};
 #[cfg(test)]
 use fields::apply_field;
 use replies::{display_worker, ensure_build_worker, view_mesh};

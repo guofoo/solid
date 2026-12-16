@@ -372,6 +372,22 @@ pub fn rounded_within(value: f64, error: f64) -> f64 {
     (value / step).round() * step
 }
 
+impl Bounded {
+    /// N-425. A positive measure has to survive rounding, including the
+    /// writer's final three decimal places. For a centre coordinate zero
+    /// is meaningful, but a step spanning the entire axis is not.
+    /// Pass the unrounded span on that axis for a coordinate only.
+    pub fn readable(self, axis_span: Option<f64>) -> Option<f64> {
+        let value = self.shown();
+        if !self.error.is_finite() || !value.is_finite() { return None; }
+        let kept = match axis_span {
+            Some(span) => shown_step(self.error) < span,
+            None => value >= shown_step(0.) / 2.,
+        };
+        kept.then_some(value)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

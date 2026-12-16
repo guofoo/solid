@@ -69,10 +69,10 @@ pub(crate) mod shown {
     pub(crate) fn section_offset(offset: f64) -> String { field_number(offset) }
 }
 
-/// A measure of an exact body that can be off by `error` (mm, mm2, mm3, g): written only to the
-/// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
-pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
-    show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
+/// A body or face measure, or a centre coordinate with its axis span.
+/// The engine decides whether the written step leaves a digit (N-425).
+pub(crate) fn measure_text(measure: solid_engine::Bounded, span: Option<f64>) -> Option<String> {
+    measure.readable(span).map(show_number)
 }
 
 /// A stored number in full, as a person edits it: every digit the file holds, where the

@@ -117,15 +117,16 @@ impl State {
             }
             PartGeometry::Face(face) => {
                 // Written as the panel writes a body's numbers (N-088): to what the body bears.
-                let area = match hit.mesh_hit().part {
-                    solid_engine::MeshPart::Face(i) => mesh.shown_face_area(i, self.doc.sketch_miss(item.id))
-                        .map_or_else(|| show_number(face.area), |a| crate::show_within(a.value, Some(a.error))),
-                    _ => show_number(face.area),
-                };
+                let measure = match hit.mesh_hit().part {
+                    solid_engine::MeshPart::Face(i) => mesh.shown_face_area(i, self.doc.sketch_miss(item.id)),
+                    _ => None,
+                }.unwrap_or(solid_engine::Bounded { value: face.area, error: 0. });
+                let area = crate::fields::measure_text(measure, None)
+                    .map_or_else(|| "area unavailable".into(), |n| format!("{qualifier}{n} mm2"));
                 if face.normal.is_some() {
-                    (format!("Flat face {origin}, {qualifier}{area} mm2"), "Shell, Hole or Sketch on Face")
+                    (format!("Flat face {origin}, {area}"), "Shell, Hole or Sketch on Face")
                 } else {
-                    (format!("Curved face {origin}, {qualifier}{area} mm2"), "Hole can drill on a cylinder. Shell and Sketch on Face need flat faces")
+                    (format!("Curved face {origin}, {area}"), "Hole can drill on a cylinder. Shell and Sketch on Face need flat faces")
                 }
             }
         };
@@ -215,7 +216,14 @@ impl State {
             if n > 0 {
                 let suffix = if n == 1 { "" } else { "s" };
                 let qualifier = if approximate { "about " } else { "" };
-                let figure = crate::show_within(total, error);
+                let figure = if let Some(error) = error {
+                    let measure = solid_engine::Bounded { value: total, error };
+                    let Some(text) = crate::fields::measure_text(measure, None) else {
+                        parts.push(format!("{n} {noun}{suffix}, area unavailable"));
+                        continue;
+                    };
+                    text
+                } else { show_number(total) };
                 parts.push(match &reach {
                     Some((name, reach)) if noun == "edge" => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit}. {}", reach.words(name, n)),
                     _ => format!("{n} {noun}{suffix}, {qualifier}{figure} {unit} in all"),

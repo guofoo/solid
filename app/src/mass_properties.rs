@@ -1,6 +1,6 @@
 //! The mesh-derived measurements shown in the properties panel.
-use crate::{show_number, show_within, State};
-use solid_engine::{Mesh, P3};
+use crate::{fields::measure_text, show_number, State};
+use solid_engine::{Bounded, Mesh, P3};
 use solid_model::Item;
 use solid_viewport::math::{apply, M34};
 
@@ -42,49 +42,44 @@ impl BodyMeasures {
     // If the error bound leaves no significant digit, neither a zero
     // volume nor a mass or centre derived from it describes the solid.
     fn has_volume(&self) -> bool {
-        let shown = self.volume.shown();
-        self.volume.error.is_finite() && shown.is_finite() && shown >= solid_engine::shown_step(0.) / 2.
+        self.volume.readable(None).is_some()
     }
 
     pub(super) fn size_and_volume(&self) -> String {
-        let [x, y, z] = self.size.map(|side| {
-            let width = side.shown();
-            if !self.exact && (!side.error.is_finite() || !width.is_finite() || width <= 0.) {
-                "unavailable".into()
-            } else {
-                show_number(width)
-            }
-        });
-        if !self.has_volume() {
-            let prefix = if self.exact { "" } else { "about " };
-            return format!("{prefix}{x} x {y} x {z} mm, volume unavailable");
-        }
-        let volume = show_number(self.volume.shown());
-        if self.exact {
-            format!("{x} x {y} x {z} mm, volume {volume} mm3")
-        } else {
-            format!("about {x} x {y} x {z} mm, about {volume} mm3")
-        }
+        let [x, y, z] = self.size.map(|side| measure_text(side, None).unwrap_or_else(|| "unavailable".into()));
+        let prefix = if self.exact { "" } else { "about " };
+        let volume = match measure_text(self.volume, None) {
+            Some(value) if self.exact => format!("volume {value} mm3"),
+            Some(value) => format!("about {value} mm3"),
+            None => "volume unavailable".into(),
+        };
+        format!("{prefix}{x} x {y} x {z} mm, {volume}")
     }
 
     fn has_area(&self) -> bool {
-        let area = self.area.shown();
-        self.area.error.is_finite() && area.is_finite() && area >= solid_engine::shown_step(0.) / 2.
+        self.area.readable(None).is_some()
     }
 
     fn area_and_centre(self, world: &M34) -> String {
-        let area = show_within(self.area.value, Some(self.area.error));
-        if !self.has_volume() || !self.centre.1.is_finite() {
-            return format!("about {area} mm2 (approximate)");
+        let suffix = if self.exact { "" } else { " (approximate)" };
+        let area = match measure_text(self.area, None) {
+            Some(value) if self.exact => format!("area {value} mm2"),
+            Some(value) => format!("about {value} mm2"),
+            None => "area unavailable".into(),
+        };
+        if !self.has_volume() { return format!("{area}{suffix}"); }
+        // Centre coordinates are in world axes. Project the unrounded
+        // body box into that same frame, without its translation.
+        let point = apply(world, self.centre.0);
+        let coordinates = [0, 1, 2].map(|i| {
+            let span = (0..3).map(|j| world[i][j].abs() * self.size[j].value).sum();
+            measure_text(Bounded { value: point[i], error: self.centre.1 }, Some(span))
+        });
+        if coordinates.iter().all(Option::is_none) {
+            return format!("{area}, centre unavailable{suffix}");
         }
-        let [x, y, z] = apply(world, self.centre.0).map(|c| show_within(c, Some(self.centre.1)));
-        if self.exact {
-            format!("area {area} mm2, centre ({x}, {y}, {z})")
-        } else if !self.has_area() {
-            format!("area unavailable, centre ({x}, {y}, {z}) (approximate)")
-        } else {
-            format!("about {area} mm2, centre ({x}, {y}, {z}) (approximate)")
-        }
+        let [x, y, z] = coordinates.map(|v| v.unwrap_or_else(|| "unavailable".into()));
+        format!("{area}, centre ({x}, {y}, {z}){suffix}")
     }
 }
 
@@ -126,12 +121,10 @@ impl State {
         // The mass carries no more digits than the volume it is made from.
         let grams = (volume / 1000.) * item.density;
         if !grams.is_finite() { return Some("Mass is outside the display range".into()); }
-        let error = Some(measures.volume.error / 1000. * item.density.abs());
-        let (value, error, unit) = if grams > 1000. { (grams / 1000., error.map(|e| e / 1000.), "kg") } else { (grams, error, "g") };
-        if !exact && error.is_some_and(|e| !e.is_finite() || solid_engine::rounded_within(value, e) < 0.0005) {
-            return None;
-        }
-        Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_within(value, error)))
+        let error = measures.volume.error / 1000. * item.density.abs();
+        let (value, error, unit) = if grams > 1000. { (grams / 1000., error / 1000., "kg") } else { (grams, error, "g") };
+        let mass = measure_text(Bounded { value, error }, None)?;
+        Some(format!("Mass {}{mass} {unit}", if exact { "" } else { "about " }))
     }
 
     pub(super) fn mass_note(&self, item: &Item) -> Option<String> {
@@ -592,34 +585,33 @@ fn a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volu
         assert!(!line.contains("about") && !line.contains("approximate"), "{line} beside {measure}");
     }
     let grams = exact.volume / 1000. * 7.85;
-    assert_eq!(s.body_mass(&item).unwrap(), format!("Mass {} g", show_within(grams, exact.volume_error().map(|e| e / 1000. * 7.85))));
-}
-
-/// The four measures the window writes for a body built from triangles (review I, finding 6;
-/// N-088): each says "about", and volume, mass, area and centre all come from the one body,
-/// written to the digits its facets bear out.
-#[cfg(test)]
-fn the_four_measures_of_triangles(s: &crate::State, id: solid_model::ItemId, mesh: &Mesh, density: f64) {
-    let item = s.doc.item(id).unwrap().clone();
-    let measure = s.measure(&item);
-    let volume = mesh.shown_volume(0.);
-    assert!(measure.contains(&format!("about {} mm3", show_within(volume.value, Some(volume.error)))), "{measure}");
-    let mass = s.body_mass(&item).unwrap();
-    let grams = volume.value / 1000. * density;
-    assert_eq!(mass, format!("Mass about {} g", show_within(grams, Some(volume.error / 1000. * density))), "beside {measure}");
-    // The mass and the volume written agree to the steps they are written to.
-    let written: f64 = mass.split(' ').nth(2).unwrap().parse().unwrap();
-    let step = solid_engine::shown_step(volume.error / 1000. * density) / density * 1000.;
-    assert!((written / density * 1000. - volume.value).abs() <= step, "{mass} beside {measure}");
-    let note = s.mass_note(&item).unwrap();
-    let area = mesh.shown_area(0.);
-    assert!(note.starts_with(&format!("about {} mm2, centre (", show_within(area.value, Some(area.error)))), "{note}");
-    assert!(note.ends_with("(approximate)"), "{note}");
+    assert_eq!(s.body_mass(&item).unwrap(), format!("Mass {} g", show_number(solid_engine::rounded_within(grams, exact.volume_error().unwrap() / 1000. * 7.85))));
 }
 
 #[cfg(test)]
 #[test]
 fn every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body() {
+    /// The four measures the window writes for a body built from triangles (review I, finding 6;
+    /// N-088): each says "about", and volume, mass, area and centre all come from the one body,
+    /// written to the digits its facets bear out.
+    fn the_four_measures_of_triangles(s: &crate::State, id: solid_model::ItemId, mesh: &Mesh, density: f64) {
+        let item = s.doc.item(id).unwrap().clone();
+        let measure = s.measure(&item);
+        let volume = mesh.shown_volume(0.);
+        assert!(measure.contains(&format!("about {} mm3", show_number(volume.shown()))), "{measure}");
+        let mass = s.body_mass(&item).unwrap();
+        let grams = volume.value / 1000. * density;
+        assert_eq!(mass, format!("Mass about {} g", show_number(solid_engine::rounded_within(grams, volume.error / 1000. * density))), "beside {measure}");
+        // The mass and the volume written agree to the steps they are written to.
+        let written: f64 = mass.split(' ').nth(2).unwrap().parse().unwrap();
+        let step = solid_engine::shown_step(volume.error / 1000. * density) / density * 1000.;
+        assert!((written / density * 1000. - volume.value).abs() <= step, "{mass} beside {measure}");
+        let note = s.mass_note(&item).unwrap();
+        let area = mesh.shown_area(0.);
+        assert!(note.starts_with(&format!("about {} mm2, centre (", show_number(area.shown()))), "{note}");
+        assert!(note.ends_with("(approximate)"), "{note}");
+    }
+
     use crate::*;
     use solid_engine::Engine;
     use std::f64::consts::PI;
