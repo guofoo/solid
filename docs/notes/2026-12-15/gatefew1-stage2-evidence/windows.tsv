@@ -1,0 +1,25 @@
+part	way	step	reads	through first read CPU cs	through open CPU cs	point	mm
+guide	toolbar	file	59	1	67	2.x	22.5
+guide	toolbar	changed	40	2	32	2.x	22.5
+guide	row	file	58	1	66	2.x	22.5
+guide	row	changed	24	1	31	2.x	22.5
+guide	name	file	55	2	65	2.x	22.5
+guide	name	changed	13	1	27	2.x	22.5
+guide	sketch	file	24	12	64	2.x	22.5
+guide	sketch	changed	20	2	32	2.x	22.5
+guide	feature	file	46	2	67	2.x	22.5
+guide	feature	changed	31	2	31	2.x	22.5
+guide	points	file	51	1	78	2.x	22.5
+guide	points	changed	42	2	34	2.x	22.5
+stair	toolbar	file	3399	2	3213	1.y	150.0
+stair	toolbar	changed	2508	1	2786	1.y	151.0
+stair	row	file	3430	1	4098	1.y	150.0
+stair	row	changed	2009	2	2798	1.y	151.0
+stair	name	file	4003	1	4462	1.y	150.0
+stair	name	changed	2821	1	2778	1.y	151.0
+stair	sketch	file	3854	2	3589	1.y	150.0
+stair	sketch	changed	2401	1	2573	1.y	151.0
+stair	feature	file	8501	8	4583	1.y	150.0
+stair	feature	changed	4618	18	2297	1.y	151.0
+stair	points	file	2721	1	2972	2.x	125.0
+stair	points	changed	1241	2	1518	2.x	126.0
