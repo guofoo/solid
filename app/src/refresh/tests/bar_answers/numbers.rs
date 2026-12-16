@@ -93,3 +93,97 @@ fn conversions_beside_the_receipt() {
     }
     assert!(faults.is_empty(), "{} of 8: {faults:#?}", faults.len());
 }
+
+#[test]
+fn every_construction_word_survives_the_bar() {
+    use solid_engine::{Outline, Plane};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let mut target = UiCheckTarget::new(&mut cx);
+    let (mut count, mut wrong) = (0, 0);
+    for length in [20, 56, 72, 118, 150] {
+        let source = format!("B{}4321", "W".repeat(length - 5));
+        let name = format!("P{}1234", "W".repeat(length - 5));
+        let mut checks = vec![];
+        for (angle, side) in [(359.9999996, "stops short"), (360., "full circle")] {
+            for (route, words) in State::sweep_receipts(&name, &source, angle) {
+                let number = if route != "repeat" {
+                    "360 degrees"
+                } else if angle == 360. {
+                    "1 copy"
+                } else {
+                    "2 copies"
+                };
+                checks.push((route, words, number, side));
+            }
+        }
+        let mut doc = Document::new();
+        let mut rect = |x| {
+            let id = doc.add_sketch(Plane::Xy);
+            doc.sketch_add(
+                id,
+                Outline::Rect {
+                    center: [x, 10.],
+                    size: [4., 5.],
+                },
+            )
+            .unwrap();
+            id
+        };
+        let a = rect(12.);
+        let b = rect(24.);
+        let turn = doc.revolve(a, 90.).unwrap();
+        let boss = doc.extrude(b, 10.).unwrap();
+        let cone = doc.add(ShapeKind::Cone);
+        for (id, index, typed, number, side) in [
+            (turn, 0, "359.9999996", "Angle 360 degrees", "partial turn"),
+            (turn, 0, "360", "Angle 360 degrees", "full turn"),
+            (boss, 1, "0.0000009", "Draft 0 degrees", "positive draft"),
+            (boss, 1, "-0.0000009", "Draft 0 degrees", "negative draft"),
+            (boss, 1, "0", "Draft 0 degrees", "no draft"),
+            (cone, 1, "0", "Top radius 0 mm", "pointed"),
+            (cone, 0, "10", "Radius 10 mm", "pointed"),
+            (cone, 1, "0.0000009", "Top radius 0 mm", "flat top"),
+            (cone, 0, "10", "Radius 10 mm", "flat top"),
+            (cone, 1, "9.9999996", "Top radius 10 mm", "narrows"),
+            (cone, 1, "10", "Top radius 10 mm", "cylindrical"),
+            (cone, 1, "10.0000004", "Top radius 10 mm", "widens"),
+            (cone, 0, "10.0000004", "Radius 10 mm", "cylindrical"),
+            (cone, 0, "10", "Radius 10 mm", "widens"),
+            (cone, 0, "10.00000049", "Radius 10 mm", "narrows"),
+        ] {
+            if id == cone && index == 1 {
+                doc.set_shape(
+                    cone,
+                    Shape::Cone {
+                        radius: 10.,
+                        top_radius: 2.,
+                        height: 20.,
+                    },
+                );
+            }
+            doc.rename(id, &name);
+            let words = crate::fields::apply_field(&mut doc, id, Field::Size(index), typed);
+            checks.push(("size", words, number, side));
+        }
+        for (route, words, number, side) in checks {
+            assert!(
+                words.contains(number) && words.contains(&format!("({side})")),
+                "{route} {number} {side}: {words}"
+            );
+            app.status(&mut cx, &words);
+            for width in [483, 600, 760, 1320] {
+                let bar = draw(&mut app, &mut cx, &mut target, width);
+                if width == 483 && length == 150 {
+                    eprintln!("FITTED {route} {bar}");
+                }
+                count += 1;
+                if !bar.contains(number) || !bar.contains(&format!("({side})")) {
+                    eprintln!("CUT {length} {width} {route} {bar}");
+                    wrong += 1;
+                }
+            }
+        }
+    }
+    eprintln!("construction {count} cells {wrong} faults");
+    assert_eq!(wrong, 0);
+}

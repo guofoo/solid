@@ -1972,3 +1972,105 @@ impl Pending {
         creation.status("Linear Pattern 1", "Hole 1")
     }
 }
+
+// N-428. Use the actual creation sentences and the worker's alternative
+// for an array of holes. Only the source can be renamed before insertion.
+impl State {
+    pub(crate) fn sweep_receipts(
+        name: &str,
+        source: &str,
+        angle: f64,
+    ) -> Vec<(&'static str, String)> {
+        let mut rows = Vec::new();
+        for (route, creation) in [
+            (
+                "world",
+                Creation::Circular {
+                    axis: Axis::Y,
+                    on_axis: false,
+                    angle,
+                    count: 3,
+                },
+            ),
+            (
+                "centred",
+                Creation::Circular {
+                    axis: Axis::Y,
+                    on_axis: true,
+                    angle,
+                    count: 3,
+                },
+            ),
+            (
+                "picked",
+                Creation::AboutPick {
+                    name: PickName::new(vec![], "axis".into()),
+                    angle,
+                    count: 3,
+                },
+            ),
+        ] {
+            rows.push((route, creation.status(name, source)));
+        }
+        for (route, mut pattern, index) in [
+            (
+                "world edit",
+                PatternKind::Circular {
+                    axis: Axis::Y,
+                    center: [0.; 3],
+                    angle,
+                    count: 3,
+                },
+                4,
+            ),
+            (
+                "picked edit",
+                PatternKind::CircularPick { angle, count: 3 },
+                1,
+            ),
+        ] {
+            rows.push((
+                route,
+                edit_pattern(&mut pattern, index, &angle.to_string()).unwrap(),
+            ));
+        }
+        let mut state = State::default();
+        let plate = state.doc.add(ShapeKind::Box);
+        state.doc.set_shape(
+            plate,
+            Shape::Box {
+                width: 100.,
+                height: 10.,
+                depth: 80.,
+            },
+        );
+        let hole = state
+            .doc
+            .hole(
+                plate,
+                4.,
+                None,
+                solid_engine::FacePick {
+                    point: [25., 5., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        state.doc.rename(hole, source);
+        state.set_input_rows(vec![hole]);
+        // Two copies means one repeat. A near-full sweep puts it back
+        // on the seed, so use three for the partial sweep.
+        let tool = PatternTool::Circular;
+        let started = state.build_pattern(
+            tool,
+            world_for_test(tool),
+            Some(PatternStart {
+                count: if angle == 360. { 2 } else { 3 },
+                step: Some(angle),
+            }),
+            None,
+        );
+        rows.push(("repeat", finish_pattern(&mut state, started)));
+        rows
+    }
+}

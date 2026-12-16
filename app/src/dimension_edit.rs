@@ -271,7 +271,7 @@ impl App {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::deferred_input::After;
 
@@ -279,7 +279,7 @@ mod tests {
         circle_sketch(LARGE_SKETCH)
     }
 
-    fn circle_sketch(count: usize) -> Document {
+    pub(crate) fn circle_sketch(count: usize) -> Document {
         use std::fmt::Write as _;
         let mut points = String::new();
         let mut curves = String::new();

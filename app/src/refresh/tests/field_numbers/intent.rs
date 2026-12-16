@@ -2,6 +2,8 @@
 //! Save goes through the file worker. In particular a Returned action alone
 //! cannot tell retyping the shown number from leaving a selection untouched.
 use super::*;
+
+mod operations;
 use crate::tests::temp_place::TempPlace;
 use makepad_widgets::ui_checks::UiCheckTarget;
 
