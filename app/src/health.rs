@@ -177,8 +177,23 @@ impl State {
         #[cfg(test)]
         SENTENCES.with(|n| n.set(n.get() + 1));
         let name = |id: ItemId| self.doc.item(id).map_or(String::new(), |i| i.name.clone());
-        // The receipt says this part's one failure itself (a failed row selected): nothing to add.
-        if causes.len() == 1 && held == Some(causes[0]) { return None; }
+        // A selected failure already gave its reason. When Properties
+        // measures the stock, still identify it from the current history
+        // (N-425), whether the selection or the build answered first.
+        if causes.len() == 1 && held == Some(causes[0]) {
+            let id = causes[0];
+            if self.properties_row() != Some((id, false)) { return None; }
+            let history = self.history.part_containing(id)?;
+            history.rows.get(&id)?.mesh.as_ref()?;
+            let shown = Self::shown_row(&self.doc, id, history)?;
+            if shown.id == id { return None; }
+            // A nested row or a hidden part need not be the body on screen.
+            return Some(if part == id && self.doc.item(part)?.visible {
+                format!("Showing {}", shown.name)
+            } else {
+                format!("Properties measures {}", shown.name)
+            });
+        }
         // The receipt said this part's one failure and its reason (a command's words): the rest
         // of the sentence is said, the waiting counted by the row's name (N-301).
         let words_said = causes.len() == 1 && said == Some(causes[0]);

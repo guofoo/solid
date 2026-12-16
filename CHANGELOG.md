@@ -11,9 +11,21 @@ finish changed. A copy or a later cut keeps that allowance. The sizes
 also say only as much as the triangles can tell us. If the volume is
 unavailable, you can still read the area when it is known. A Shell whose
 walls do not close asks you to change the thickness or the opening.
+A short edge on a small part no longer makes a closed Shell fail.
+When a failed selection leaves the previous body in Properties, the
+status bar names that body.
+
+If rounding would turn a positive measurement into zero, Solid leaves
+it out or says it is unavailable. The centre can keep some coordinates
+even when others are unavailable, as on a thin plate.
 
 **Still open**
 
+- After a Fillet or Chamfer on an approximate body, Solid allows for
+  the whole change the finish made. That can cost useful digits. An area
+  of 6996.076 mm² can read “about 10000 mm2” and a volume of 5750 mm³
+  can read “about 5800 mm3”. A face uses the whole body's allowance
+  and often has no area figure left.
 - At an edge other than a right angle, an approximate Chamfer sets Size
   back along each face. An exact Chamfer sets back Size / tan(α/2), where
   α is the angle inside the part. The same file can change shape when
