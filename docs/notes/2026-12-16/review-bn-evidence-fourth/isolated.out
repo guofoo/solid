@@ -1,0 +1,3 @@
+1797425824 04:57:04 insert cargo test --release --offline -p solid -- ask_ends::wait::bn_four_ --nocapture
+1797425850 04:57:30 insert status 0 red 0 by key {} by state {} ['test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1471 filtered out; finished in 18.29s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s']
+insert restored clean

@@ -1,0 +1,5 @@
+1182 quit; distinct pids 1176
+not confirmed set()
+remaining pids set()
+Counter({'r4': 643, 'phys': 139, 'base': 98, 'real': 47, 'checkmain': 34, 'checkthird': 34, 'verify': 26, 'multibase': 24, 'multi': 24, 'baseline': 20, 'precision': 16, 'finalbase': 14, 'final': 14, 'traverse': 10, 'serial': 3, 'focus': 3, 'menumain': 2, 'menubranch': 2, 'burst2': 1, 'r4twoSave': 1, 'r4newCircle': 1, 'burst9': 1, 'burst5': 1, 'r4twoBad': 1, 'r4sizecross': 1, 'picks': 1, 'hand': 1, 'r4sizeEnter': 1, 'burst11': 1, 'burst1': 1, 'burst12': 1, 'burst7': 1, 'burst3': 1, 'burst6': 1, 'burst4': 1, 'burst8': 1, 'r4valueCross': 1, 'r4sizeHold': 1, 'burst10': 1, 'r4stale': 1, 'burst0': 1, 'gapT': 1, 'gapP': 1, 'r4sizeMore': 1, 'r4twoBlur': 1, 'size': 1, 'reject': 1})
+Counter({'fields': 8233, 'saves': 1224}) no final save [] verify [('final-early-menu', 'Distance 1 stays 42.059482 mm. Refused'), ('final-late-menu', 'Distance 1 stays 42.059482 mm. Refused')]

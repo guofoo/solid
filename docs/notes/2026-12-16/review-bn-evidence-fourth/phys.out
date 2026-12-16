@@ -1,0 +1,968 @@
+phys-diameter {'step': 'placed', 'bar': 'Diameter 1 = 20 mm. Type its value and press Return, or Escape to keep 20. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Diameter 1 = 20 mm', 'focus': 'Value', 'value': '20', 'sel': '0..2', 'size': ''}
+phys-diameter {'step': 'canvas', 'bar': 'Selected Circle 1. Press Delete to remove it', 'pick': 'Circle 1, diameter 20 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-diameter {'step': 'sign', 'bar': 'Selected Circle 1. Press Delete to remove it', 'pick': 'Circle 1, diameter 20 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-diameter {'step': 'digit', 'bar': 'Selected Circle 1. Press Delete to remove it', 'pick': 'Circle 1, diameter 20 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-diameter {'step': 'answer', 'bar': 'A line outline needs at least three corners', 'pick': 'Circle 1, diameter 20 mm', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-diameter saved Saved <file> [[('diameter', 20.0)]]
+phys-angle {'step': 'placed', 'bar': 'Angle 1 = 36.869898°. Type its value and press Return, or Escape to keep 36.869898. Sketch 1 has 6 degrees of freedom left. Point 1 can still move', 'pick': 'Angle 1 = 36.87°', 'focus': 'Value', 'value': '36.869898', 'sel': '0..9', 'size': ''}
+phys-angle {'step': 'label', 'bar': 'Angle 1 = 36.87°', 'pick': 'Angle 1 = 36.87°', 'focus': 'viewport', 'value': '36.869898', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-angle {'step': 'minus', 'bar': 'Angle 1 = 36.87°', 'pick': 'Angle 1 = 36.87°', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-angle {'step': 'three', 'bar': 'Angle 1 = 36.87°', 'pick': 'Angle 1 = 36.87°', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-angle {'step': 'answer', 'bar': 'Angle 1 = -3°. Sketch 1 has 6 degrees of freedom left. Point 1 can still move. Line 2 moved 9.829851 mm to make room for Angle 1. Fix it to hold it.', 'pick': 'Angle 1 = -3°', 'focus': 'viewport', 'value': '-3', 'sel': None, 'size': ''}
+phys-angle saved Saved <file> [[('angle', -3.0)]]
+phys-ref- {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-ref- {'step': 'key', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-ref- saved Saved <file> [[('length', 120.0)]]
+phys-ref3 {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-ref3 {'step': 'key', 'bar': 'Length 1 is a reference dimension: it measures the part. Change the part to change its size', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-ref3 saved Saved <file> [[('length', 120.0)]]
+phys-ref. {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+REJECTED Period {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-ref. {'step': 'key', 'bar': 'Length 1 is a reference dimension: it measures the part. Change the part to change its size', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-ref. saved Saved <file> [[('length', 120.0)]]
+phys-refenter {'step': 'reference', 'bar': 'Added Length 1 = 120 mm (reference)', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-refenter {'step': 'key', 'bar': 'Length 1 is a reference dimension: it measures the part. Change the part to change its size', 'pick': 'Length 1 = 120 mm (reference)', 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-refenter saved Saved <file> [[('length', 120.0)]]
+phys-arc {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '12', 'sel': '2..2', 'size': '12'}
+phys-arc {'step': 'ReturnKey', 'bar': 'Length 1 = 12 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 12 mm', 'focus': 'viewport', 'value': '12', 'sel': None, 'size': ''}
+phys-arc {'step': 'began', 'bar': '2 corners. A click here places nothing: move the pointer farther from the corner, zoom in, or type a length', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-arc {'step': 'arc', 'bar': 'Arc tangent to Line 2: click its end', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-arc {'step': 'next', 'bar': 'Arc radius 8 mm, joined and tangent to Line 2', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-arc saved Saved <file> [[('length', 12.0)]]
+phys-padFalse-3 {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-padFalse-3 {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED NumpadSubtract {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED NumpadSubtract {"err":"bad key code NumpadSubtract"}
+
+phys-padFalse-3 {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+REJECTED Numpad3 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED Numpad3 {"err":"bad key code Numpad3"}
+
+phys-padFalse-3 {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+{"ok":1,"f":33}
+
+phys-padFalse-3 {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+phys-padFalse-3 saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-padFalse.3 {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-padFalse.3 {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED NumpadDecimal {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED NumpadDecimal {"err":"bad key code NumpadDecimal"}
+
+phys-padFalse.3 {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+REJECTED Numpad3 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED Numpad3 {"err":"bad key code Numpad3"}
+
+phys-padFalse.3 {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.3', 'sel': '2..2', 'size': '.3'}
+{"ok":1,"f":34}
+
+phys-padFalse.3 {'step': 'answer', 'bar': 'Length 1 = 0.3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.3 mm', 'focus': 'viewport', 'value': '0.3', 'sel': None, 'size': ''}
+phys-padFalse.3 saved Saved <file> [[('length', 0.3)]]
+phys-padTrue-3 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-padTrue-3 {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-padTrue-3 {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED NumpadSubtract {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED NumpadSubtract {"err":"bad key code NumpadSubtract"}
+
+phys-padTrue-3 {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+REJECTED Numpad3 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED Numpad3 {"err":"bad key code Numpad3"}
+
+phys-padTrue-3 {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+{"ok":1,"f":28}
+
+phys-padTrue-3 {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+phys-padTrue-3 saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-padTrue.3 {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-padTrue.3 {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-padTrue.3 {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED NumpadDecimal {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED NumpadDecimal {"err":"bad key code NumpadDecimal"}
+
+phys-padTrue.3 {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+REJECTED Numpad3 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+REJECTED Numpad3 {"err":"bad key code Numpad3"}
+
+phys-padTrue.3 {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.3', 'sel': '2..2', 'size': '.3'}
+{"ok":1,"f":28}
+
+phys-padTrue.3 {'step': 'answer', 'bar': 'Length 1 = 0.3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.3 mm', 'focus': 'viewport', 'value': '0.3', 'sel': None, 'size': ''}
+phys-padTrue.3 saved Saved <file> [[('length', 0.3)]]
+phys-minusFalseReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusFalseReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusFalseReturnKey {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusFalseReturnKey {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusFalseReturnKey {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+phys-minusFalseReturnKey saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-minusFalseTab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusFalseTab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusFalseTab {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusFalseTab {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusFalseTab {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+phys-minusFalseTab saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-minusFalseclick {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusFalseclick {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusFalseclick {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusFalseclick {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusFalseclick {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-minusFalseclick saved Saved <file> [[('length', 10.0)]]
+phys-minusFalseSave {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusFalseSave {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusFalseSave {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusFalseSave {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusFalseSave first Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-minusFalseSave {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/phys-minusFalseSave/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-minusFalseSave saved Saved <file> [[('length', 10.0)]]
+phys-minusFalsecmd {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusFalsecmd {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusFalsecmd {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusFalsecmd {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusFalsecmd {'step': 'cmdsaved', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/phys-minusFalsecmd/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-minusFalsecmd cmdsaved [[10.0]]
+phys-minusFalsecmd saved Saved <file> [[('length', 10.0)]]
+phys-minusTrueReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-minusTrueReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusTrueReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusTrueReturnKey {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusTrueReturnKey {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusTrueReturnKey {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-minusTrueReturnKey saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-minusTrueTab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-minusTrueTab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusTrueTab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusTrueTab {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusTrueTab {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusTrueTab {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '0..2', 'size': '-3'}
+phys-minusTrueTab saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-minusTrueclick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-minusTrueclick {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusTrueclick {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusTrueclick {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusTrueclick {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusTrueclick {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-minusTrueclick saved Saved <file> [[('length', 10.0)]]
+phys-minusTrueSave {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-minusTrueSave {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusTrueSave {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusTrueSave {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusTrueSave {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusTrueSave first Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-minusTrueSave {'step': 'answer', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/phys-minusTrueSave/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-minusTrueSave saved Saved <file> [[('length', 10.0)]]
+phys-minusTruecmd {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-minusTruecmd {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-minusTruecmd {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Minus {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-minusTruecmd {'step': 'sign', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-', 'sel': '1..1', 'size': '-'}
+phys-minusTruecmd {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '-3', 'sel': '2..2', 'size': '-3'}
+phys-minusTruecmd {'step': 'cmdsaved', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. Length must be finite and positive. Conflicts with Length 1 = -3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved /private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/fourth/windows/phys-minusTruecmd/part.solid', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-minusTruecmd cmdsaved [[10.0]]
+phys-minusTruecmd saved Saved <file> [[('length', 10.0)]]
+phys-tool-FalseblankQ {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankQ {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankQ {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankQ {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankQ {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankQ saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankPick {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankPick {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankPick {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankPick {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankPick {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankPick saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankQesc {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankQesc {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankQesc {'step': 'end', 'bar': 'A line outline needs at least three corners', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-FalseblankW {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankW {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankW {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankW {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankW {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankW saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankMove {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankMove {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankMove {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_move', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankMove {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankMove {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankMove saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankE {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankE {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankE {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankE {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankE {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankE saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankRotate {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankRotate {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankRotate {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_rotate', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankRotate {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankRotate {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankRotate saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankA {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankA {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankA {'step': 'tool', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankA {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankA saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankShiftA {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankShiftA {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankShiftA {'step': 'tool', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankShiftA {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankShiftA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankShiftA saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankF {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankF {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankF {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankF {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankF {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankF saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalseblankFit {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-FalseblankFit {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankFit {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalseblankFit {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalseblankFit {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalseblankFit saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsetypedQ {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedQ {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14q', 'sel': '3..3', 'size': '14q'}
+phys-tool-FalsetypedQ {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14q3', 'sel': '4..4', 'size': '14q3'}
+phys-tool-FalsetypedQ {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14q3': q is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14q3', 'sel': '0..4', 'size': '14q3'}
+phys-tool-FalsetypedQ saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14q3': q is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsetypedPick {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedPick {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-FalsetypedPick {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-FalsetypedPick {'step': 'end', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-FalsetypedPick saved Saved <file> [[('length', 14.0)]]
+phys-tool-FalsetypedQesc {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsetypedQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsetypedQesc {'step': 'end', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsetypedQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-FalsetypedW {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedW {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14w', 'sel': '3..3', 'size': '14w'}
+phys-tool-FalsetypedW {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14w3', 'sel': '4..4', 'size': '14w3'}
+phys-tool-FalsetypedW {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14w3': w is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14w3', 'sel': '0..4', 'size': '14w3'}
+phys-tool-FalsetypedW saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14w3': w is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsetypedMove {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedMove {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_move', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedMove {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_move', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedMove {'step': 'end', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_move', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedMove saved Saved <file> [[('length', 14.0)]]
+phys-tool-FalsetypedE {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedE {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14e', 'sel': '3..3', 'size': '14e'}
+phys-tool-FalsetypedE {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14e3', 'sel': '4..4', 'size': '14e3'}
+phys-tool-FalsetypedE {'step': 'end', 'bar': 'Length 1 = 14000 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 14000 mm', 'focus': 'viewport', 'value': '14000', 'sel': None, 'size': ''}
+phys-tool-FalsetypedE saved Saved <file> [[('length', 14000.0)]]
+phys-tool-FalsetypedRotate {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedRotate {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_rotate', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedRotate {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_rotate', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedRotate {'step': 'end', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_rotate', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedRotate saved Saved <file> [[('length', 14.0)]]
+phys-tool-FalsetypedA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14a', 'sel': '3..3', 'size': '14a'}
+phys-tool-FalsetypedA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14a3', 'sel': '4..4', 'size': '14a3'}
+phys-tool-FalsetypedA {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14a3': a is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14a3', 'sel': '0..4', 'size': '14a3'}
+phys-tool-FalsetypedA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14a3': a is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsetypedShiftA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedShiftA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14A', 'sel': '3..3', 'size': '14A'}
+phys-tool-FalsetypedShiftA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14A3', 'sel': '4..4', 'size': '14A3'}
+phys-tool-FalsetypedShiftA {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14A3': A is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14A3', 'sel': '0..4', 'size': '14A3'}
+phys-tool-FalsetypedShiftA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14A3': A is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsetypedF {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedF {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14f', 'sel': '3..3', 'size': '14f'}
+phys-tool-FalsetypedF {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14f3', 'sel': '4..4', 'size': '14f3'}
+phys-tool-FalsetypedF {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14f3': f is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14f3', 'sel': '0..4', 'size': '14f3'}
+phys-tool-FalsetypedF saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14f3': f is not a unit. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsetypedFit {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-FalsetypedFit {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Fit to view', 'pick': 'Length 1 = 14 mm', 'focus': 'view_fit', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedFit {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Fit to view', 'pick': 'Length 1 = 14 mm', 'focus': 'view_fit', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedFit {'step': 'end', 'bar': 'Fit to view', 'pick': 'Length 1 = 14 mm', 'focus': 'view_fit', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-FalsetypedFit saved Saved <file> [[('length', 14.0)]]
+phys-tool-FalsesameQ {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameQ {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsesameQ {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameQ {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameQ saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesamePick {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesamePick {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsesamePick {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesamePick {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesamePick saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameQesc {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsesameQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsesameQesc {'step': 'end', 'bar': 'A line outline needs at least three corners', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsesameQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-FalsesameW {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameW {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameW {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameW {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameW saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameMove {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameMove {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_move', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameMove {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameMove {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameMove saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameE {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameE {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameE {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameE {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameE saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameRotate {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameRotate {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_rotate', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameRotate {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameRotate {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameRotate saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameA {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameA {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameA saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameShiftA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameShiftA {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameShiftA {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameShiftA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameShiftA saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameF {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameF {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameF {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameF {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameF saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsesameFit {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-FalsesameFit {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-FalsesameFit {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsesameFit {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsesameFit saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsefocusedQ {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'q', 'sel': '1..1', 'size': 'q'}
+phys-tool-FalsefocusedQ {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'q3', 'sel': '2..2', 'size': 'q3'}
+phys-tool-FalsefocusedQ {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "q3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'q3', 'sel': '0..2', 'size': 'q3'}
+phys-tool-FalsefocusedQ saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "q3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsefocusedPick {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedPick {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsefocusedPick {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedPick saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsefocusedQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedQesc {'step': 'end', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-FalsefocusedW {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'w', 'sel': '1..1', 'size': 'w'}
+phys-tool-FalsefocusedW {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'w3', 'sel': '2..2', 'size': 'w3'}
+phys-tool-FalsefocusedW {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "w3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'w3', 'sel': '0..2', 'size': 'w3'}
+phys-tool-FalsefocusedW saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "w3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsefocusedMove {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_move', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedMove {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsefocusedMove {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedMove saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsefocusedE {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'e', 'sel': '1..1', 'size': 'e'}
+phys-tool-FalsefocusedE {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'e3', 'sel': '2..2', 'size': 'e3'}
+phys-tool-FalsefocusedE {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "e3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'e3', 'sel': '0..2', 'size': 'e3'}
+phys-tool-FalsefocusedE saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "e3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsefocusedRotate {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_rotate', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedRotate {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsefocusedRotate {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedRotate saved Saved <file> [[('length', 3.0)]]
+phys-tool-FalsefocusedA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'a', 'sel': '1..1', 'size': 'a'}
+phys-tool-FalsefocusedA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'a3', 'sel': '2..2', 'size': 'a3'}
+phys-tool-FalsefocusedA {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "a3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'a3', 'sel': '0..2', 'size': 'a3'}
+phys-tool-FalsefocusedA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "a3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsefocusedShiftA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'A', 'sel': '1..1', 'size': 'A'}
+phys-tool-FalsefocusedShiftA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'A3', 'sel': '2..2', 'size': 'A3'}
+phys-tool-FalsefocusedShiftA {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "A3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'A3', 'sel': '0..2', 'size': 'A3'}
+phys-tool-FalsefocusedShiftA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "A3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsefocusedF {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'f', 'sel': '1..1', 'size': 'f'}
+phys-tool-FalsefocusedF {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'f3', 'sel': '2..2', 'size': 'f3'}
+phys-tool-FalsefocusedF {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "f3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'f3', 'sel': '0..2', 'size': 'f3'}
+phys-tool-FalsefocusedF saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "f3" is not a number. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-FalsefocusedFit {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedFit {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-FalsefocusedFit {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-FalsefocusedFit saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankQ {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankQ {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankQ {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankQ {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankQ {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankQ {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankQ saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankPick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankPick {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankPick {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankPick {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankPick {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankPick {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankPick saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankQesc {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankQesc {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankQesc {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankQesc {'step': 'end', 'bar': 'A line outline needs at least three corners', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-TrueblankW {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankW {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankW {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankW {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankW {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankW {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankW saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankMove {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankMove {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankMove {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankMove {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_move', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankMove {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankMove {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankMove saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankE {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankE {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankE {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankE {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankE {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankE {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankE saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankRotate {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankRotate {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankRotate {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankRotate {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_rotate', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankRotate {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankRotate {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankRotate saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankA {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankA {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankA {'step': 'tool', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankA {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankA saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankShiftA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankShiftA {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankShiftA {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankShiftA {'step': 'tool', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankShiftA {'step': 'digit', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankShiftA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankShiftA saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankF {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankF {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankF {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankF {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankF {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankF {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankF saved Saved <file> [[('length', 3.0)]]
+phys-tool-TrueblankFit {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TrueblankFit {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-tool-TrueblankFit {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankFit {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TrueblankFit {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TrueblankFit {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TrueblankFit saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruetypedQ {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedQ {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedQ {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14q', 'sel': '3..3', 'size': '14q'}
+phys-tool-TruetypedQ {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14q3', 'sel': '4..4', 'size': '14q3'}
+phys-tool-TruetypedQ {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14q3': q is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14q3', 'sel': '0..4', 'size': '14q3'}
+phys-tool-TruetypedQ saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14q3': q is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruetypedPick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedPick {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedPick {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedPick {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedPick {'step': 'end', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedPick saved Saved <file> [[('length', 14.0)]]
+phys-tool-TruetypedQesc {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedQesc {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruetypedQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruetypedQesc {'step': 'end', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruetypedQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-TruetypedW {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedW {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedW {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14w', 'sel': '3..3', 'size': '14w'}
+phys-tool-TruetypedW {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14w3', 'sel': '4..4', 'size': '14w3'}
+phys-tool-TruetypedW {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14w3': w is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14w3', 'sel': '0..4', 'size': '14w3'}
+phys-tool-TruetypedW saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14w3': w is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruetypedMove {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedMove {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedMove {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_move', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedMove {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_move', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedMove {'step': 'end', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_move', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedMove saved Saved <file> [[('length', 14.0)]]
+phys-tool-TruetypedE {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedE {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedE {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14e', 'sel': '3..3', 'size': '14e'}
+phys-tool-TruetypedE {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14e3', 'sel': '4..4', 'size': '14e3'}
+phys-tool-TruetypedE {'step': 'end', 'bar': 'Length 1 = 14000 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 14000 mm', 'focus': 'viewport', 'value': '14000', 'sel': None, 'size': ''}
+phys-tool-TruetypedE saved Saved <file> [[('length', 14000.0)]]
+phys-tool-TruetypedRotate {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedRotate {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedRotate {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_rotate', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedRotate {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_rotate', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedRotate {'step': 'end', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 14 mm', 'focus': 'tool_rotate', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedRotate saved Saved <file> [[('length', 14.0)]]
+phys-tool-TruetypedA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14a', 'sel': '3..3', 'size': '14a'}
+phys-tool-TruetypedA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14a3', 'sel': '4..4', 'size': '14a3'}
+phys-tool-TruetypedA {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14a3': a is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14a3', 'sel': '0..4', 'size': '14a3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruetypedA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14a3': a is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruetypedShiftA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedShiftA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedShiftA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14A', 'sel': '3..3', 'size': '14A'}
+phys-tool-TruetypedShiftA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14A3', 'sel': '4..4', 'size': '14A3'}
+phys-tool-TruetypedShiftA {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14A3': A is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14A3', 'sel': '0..4', 'size': '14A3'}
+phys-tool-TruetypedShiftA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14A3': A is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruetypedF {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedF {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedF {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14f', 'sel': '3..3', 'size': '14f'}
+phys-tool-TruetypedF {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14f3', 'sel': '4..4', 'size': '14f3'}
+phys-tool-TruetypedF {'step': 'end', 'bar': "Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14f3': f is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius", 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14f3', 'sel': '0..4', 'size': '14f3'}
+phys-tool-TruetypedF saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. '14f3': f is not a unit. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruetypedFit {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruetypedFit {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '14', 'sel': '2..2', 'size': '14'}
+phys-tool-TruetypedFit {'step': 'tool', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Fit to view', 'pick': 'Length 1 = 14 mm', 'focus': 'view_fit', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedFit {'step': 'digit', 'bar': 'Length 1 = 14 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Fit to view', 'pick': 'Length 1 = 14 mm', 'focus': 'view_fit', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedFit {'step': 'end', 'bar': 'Fit to view', 'pick': 'Length 1 = 14 mm', 'focus': 'view_fit', 'value': '14', 'sel': None, 'size': ''}
+phys-tool-TruetypedFit saved Saved <file> [[('length', 14.0)]]
+phys-tool-TruesameQ {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameQ {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameQ {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruesameQ {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameQ {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameQ saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesamePick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesamePick {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesamePick {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruesamePick {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesamePick {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesamePick saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameQesc {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameQesc {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruesameQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruesameQesc {'step': 'end', 'bar': 'A line outline needs at least three corners', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruesameQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-TruesameW {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameW {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameW {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameW {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameW {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameW saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameMove {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameMove {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameMove {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_move', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameMove {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameMove {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameMove saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameE {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameE {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameE {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameE {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameE {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameE saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameRotate {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameRotate {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameRotate {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_rotate', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameRotate {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameRotate {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameRotate saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameA {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameA {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameA saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameShiftA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameShiftA {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameShiftA {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameShiftA {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameShiftA {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameShiftA saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameF {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameF {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameF {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameF {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameF {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameF saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruesameFit {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruesameFit {'step': 'typed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '2..2', 'size': '10'}
+phys-tool-TruesameFit {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': '10'}
+phys-tool-TruesameFit {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruesameFit {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruesameFit saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruefocusedQ {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedQ {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'q', 'sel': '1..1', 'size': 'q'}
+phys-tool-TruefocusedQ {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'q3', 'sel': '2..2', 'size': 'q3'}
+phys-tool-TruefocusedQ {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "q3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'q3', 'sel': '0..2', 'size': 'q3'}
+phys-tool-TruefocusedQ saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "q3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruefocusedPick {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedPick {'step': 'tool', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedPick {'step': 'digit', 'bar': 'Pick: click an outline to edit it', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruefocusedPick {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruefocusedPick saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruefocusedQesc {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedQesc {'step': 'tool', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedQesc {'step': 'digit', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedQesc {'step': 'end', 'bar': 'Length 1 kept at 10 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedQesc saved Saved <file> [[('length', 10.0)]]
+phys-tool-TruefocusedW {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedW {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'w', 'sel': '1..1', 'size': 'w'}
+phys-tool-TruefocusedW {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'w3', 'sel': '2..2', 'size': 'w3'}
+phys-tool-TruefocusedW {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "w3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'w3', 'sel': '0..2', 'size': 'w3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedW saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "w3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruefocusedMove {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedMove {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_move', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedMove {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruefocusedMove {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruefocusedMove saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruefocusedE {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedE {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'e', 'sel': '1..1', 'size': 'e'}
+phys-tool-TruefocusedE {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'e3', 'sel': '2..2', 'size': 'e3'}
+phys-tool-TruefocusedE {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "e3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'e3', 'sel': '0..2', 'size': 'e3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedE saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "e3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruefocusedRotate {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedRotate {'step': 'tool', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'tool_rotate', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedRotate {'step': 'digit', 'bar': 'Finish the sketch first', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruefocusedRotate {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruefocusedRotate saved Saved <file> [[('length', 3.0)]]
+phys-tool-TruefocusedA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'a', 'sel': '1..1', 'size': 'a'}
+phys-tool-TruefocusedA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'a3', 'sel': '2..2', 'size': 'a3'}
+phys-tool-TruefocusedA {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "a3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'a3', 'sel': '0..2', 'size': 'a3'}
+phys-tool-TruefocusedA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "a3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruefocusedShiftA {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedShiftA {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'A', 'sel': '1..1', 'size': 'A'}
+phys-tool-TruefocusedShiftA {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'A3', 'sel': '2..2', 'size': 'A3'}
+phys-tool-TruefocusedShiftA {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "A3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'A3', 'sel': '0..2', 'size': 'A3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedShiftA saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "A3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruefocusedF {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedF {'step': 'tool', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'f', 'sel': '1..1', 'size': 'f'}
+phys-tool-TruefocusedF {'step': 'digit', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'f3', 'sel': '2..2', 'size': 'f3'}
+phys-tool-TruefocusedF {'step': 'end', 'bar': 'Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "f3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': 'f3', 'sel': '0..2', 'size': 'f3'}
+SAVE? {'step': 'saved', 'bar': 'Saving ...', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedF saved Length 1 stays 10 mm. Related constraints: Horizontal: Line 1. "f3" is not a number. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. Kept 10. Saved <file> [[('length', 10.0)]]
+phys-tool-TruefocusedFit {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-tool-TruefocusedFit {'step': 'tool', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'view_fit', 'value': '10', 'sel': None, 'size': ''}
+phys-tool-TruefocusedFit {'step': 'digit', 'bar': 'Fit to view', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '3', 'sel': '1..1', 'size': '3'}
+phys-tool-TruefocusedFit {'step': 'end', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-tool-TruefocusedFit saved Saved <file> [[('length', 3.0)]]
+phys-start-False(2+1)ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False(2+1)ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Key9 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+phys-start-False(2+1)ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)ReturnKey {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+phys-start-False(2+1)ReturnKey {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+REJECTED Key0 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)ReturnKey {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+phys-start-False(2+1)ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-False(2+1)ReturnKey saved Saved <file> [[('length', 3.0)]]
+phys-start-False(2+1)Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False(2+1)Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Key9 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+phys-start-False(2+1)Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)Tab {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+phys-start-False(2+1)Tab {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+REJECTED Key0 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)Tab {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+phys-start-False(2+1)Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-False(2+1)Tab saved Saved <file> [[('length', 3.0)]]
+phys-start-False(2+1)click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False(2+1)click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Key9 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+phys-start-False(2+1)click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)click {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+phys-start-False(2+1)click {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+REJECTED Key0 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False(2+1)click {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+phys-start-False(2+1)click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-False(2+1)click saved Saved <file> [[('length', 3.0)]]
+phys-start-False,5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False,5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Comma {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False,5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+phys-start-False,5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+phys-start-False,5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-False,5ReturnKey saved Saved <file> [[('length', 0.5)]]
+phys-start-False,5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False,5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Comma {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False,5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+phys-start-False,5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+phys-start-False,5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-False,5Tab saved Saved <file> [[('length', 0.5)]]
+phys-start-False,5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False,5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Comma {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False,5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+phys-start-False,5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+phys-start-False,5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-False,5click saved Saved <file> [[('length', 0.5)]]
+phys-start-False+3ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False+3ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False+3ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+phys-start-False+3ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+phys-start-False+3ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-False+3ReturnKey saved Saved <file> [[('length', 3.0)]]
+phys-start-False+3Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False+3Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False+3Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+phys-start-False+3Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+phys-start-False+3Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-False+3Tab saved Saved <file> [[('length', 3.0)]]
+phys-start-False+3click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False+3click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False+3click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+phys-start-False+3click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+phys-start-False+3click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-False+3click saved Saved <file> [[('length', 3.0)]]
+phys-start-Falsespace7ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-Falsespace7ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-start-Falsespace7ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+phys-start-Falsespace7ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+phys-start-Falsespace7ReturnKey {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+phys-start-Falsespace7ReturnKey saved Saved <file> [[('length', 7.0)]]
+phys-start-Falsespace7Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-Falsespace7Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-start-Falsespace7Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+phys-start-Falsespace7Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+phys-start-Falsespace7Tab {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+phys-start-Falsespace7Tab saved Saved <file> [[('length', 7.0)]]
+phys-start-Falsespace7click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-Falsespace7click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-start-Falsespace7click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+phys-start-Falsespace7click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+phys-start-Falsespace7click {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-Falsespace7click saved Saved <file> [[('length', 7.0)]]
+phys-start-False.5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False.5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Period {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False.5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+phys-start-False.5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+phys-start-False.5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-False.5ReturnKey saved Saved <file> [[('length', 0.5)]]
+phys-start-False.5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False.5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Period {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False.5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+phys-start-False.5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+phys-start-False.5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-False.5Tab saved Saved <file> [[('length', 0.5)]]
+phys-start-False.5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 2 degrees of freedom left. Point 1 can still move', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-False.5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Period {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-False.5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+phys-start-False.5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+phys-start-False.5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 2 degrees of freedom left. Point 1 can still move. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-False.5click saved Saved <file> [[('length', 0.5)]]
+phys-start-True(2+1)ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True(2+1)ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True(2+1)ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Key9 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+phys-start-True(2+1)ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)ReturnKey {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+phys-start-True(2+1)ReturnKey {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+REJECTED Key0 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)ReturnKey {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+phys-start-True(2+1)ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-True(2+1)ReturnKey saved Saved <file> [[('length', 3.0)]]
+phys-start-True(2+1)Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True(2+1)Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True(2+1)Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Key9 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+phys-start-True(2+1)Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)Tab {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+phys-start-True(2+1)Tab {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+REJECTED Key0 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)Tab {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+phys-start-True(2+1)Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-True(2+1)Tab saved Saved <file> [[('length', 3.0)]]
+phys-start-True(2+1)click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True(2+1)click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True(2+1)click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Key9 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(', 'sel': '1..1', 'size': '('}
+phys-start-True(2+1)click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2', 'sel': '2..2', 'size': '(2'}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)click {'step': 'key2', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+', 'sel': '3..3', 'size': '(2+'}
+phys-start-True(2+1)click {'step': 'key3', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1', 'sel': '4..4', 'size': '(2+1'}
+REJECTED Key0 {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True(2+1)click {'step': 'key4', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '(2+1)', 'sel': '5..5', 'size': '(2+1)'}
+phys-start-True(2+1)click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True(2+1)click saved Saved <file> [[('length', 3.0)]]
+phys-start-True,5ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True,5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True,5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Comma {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True,5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+phys-start-True,5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+phys-start-True,5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-True,5ReturnKey saved Saved <file> [[('length', 0.5)]]
+phys-start-True,5Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True,5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True,5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Comma {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True,5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+phys-start-True,5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+phys-start-True,5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-True,5Tab saved Saved <file> [[('length', 0.5)]]
+phys-start-True,5click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True,5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True,5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Comma {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True,5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',', 'sel': '1..1', 'size': ','}
+phys-start-True,5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ',5', 'sel': '2..2', 'size': ',5'}
+phys-start-True,5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True,5click saved Saved <file> [[('length', 0.5)]]
+phys-start-True+3ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True+3ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True+3ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True+3ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+phys-start-True+3ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+phys-start-True+3ReturnKey {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-True+3ReturnKey saved Saved <file> [[('length', 3.0)]]
+phys-start-True+3Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True+3Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True+3Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True+3Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+phys-start-True+3Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+phys-start-True+3Tab {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 3 mm', 'focus': 'viewport', 'value': '3', 'sel': None, 'size': ''}
+phys-start-True+3Tab saved Saved <file> [[('length', 3.0)]]
+phys-start-True+3click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True+3click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True+3click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Equals {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True+3click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+', 'sel': '1..1', 'size': '+'}
+phys-start-True+3click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '+3', 'sel': '2..2', 'size': '+3'}
+phys-start-True+3click {'step': 'answer', 'bar': 'Length 1 = 3 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True+3click saved Saved <file> [[('length', 3.0)]]
+phys-start-Truespace7ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-Truespace7ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-Truespace7ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-start-Truespace7ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+phys-start-Truespace7ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+phys-start-Truespace7ReturnKey {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+phys-start-Truespace7ReturnKey saved Saved <file> [[('length', 7.0)]]
+phys-start-Truespace7Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-Truespace7Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-Truespace7Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-start-Truespace7Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+phys-start-Truespace7Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+phys-start-Truespace7Tab {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 7 mm', 'focus': 'viewport', 'value': '7', 'sel': None, 'size': ''}
+phys-start-Truespace7Tab saved Saved <file> [[('length', 7.0)]]
+phys-start-Truespace7click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-Truespace7click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-Truespace7click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+phys-start-Truespace7click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' ', 'sel': '1..1', 'size': ' '}
+phys-start-Truespace7click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': ' 7', 'sel': '2..2', 'size': ' 7'}
+phys-start-Truespace7click {'step': 'answer', 'bar': 'Length 1 = 7 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-Truespace7click saved Saved <file> [[('length', 7.0)]]
+phys-start-True.5ReturnKey {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True.5ReturnKey {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True.5ReturnKey {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Period {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True.5ReturnKey {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+phys-start-True.5ReturnKey {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+phys-start-True.5ReturnKey {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-True.5ReturnKey saved Saved <file> [[('length', 0.5)]]
+phys-start-True.5Tab {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True.5Tab {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True.5Tab {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Period {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True.5Tab {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+phys-start-True.5Tab {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+phys-start-True.5Tab {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 0.5 mm', 'focus': 'viewport', 'value': '0.5', 'sel': None, 'size': ''}
+phys-start-True.5Tab saved Saved <file> [[('length', 0.5)]]
+phys-start-True.5click {'step': 'initial', 'bar': 'Pick: click an outline to edit it', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True.5click {'step': 'placed', 'bar': 'Length 1 = 10 mm. Type its value and press Return, or Escape to keep 10. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '10', 'sel': '0..2', 'size': ''}
+phys-start-True.5click {'step': 'canvas', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'viewport', 'value': '10', 'sel': None, 'size': ''}
+REJECTED Period {"err":"unknown parameter \"no_text\"; known: t, c, k, shift, ctrl, alt, logo, w, wait, if_user_seq"}
+
+phys-start-True.5click {'step': 'key0', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.', 'sel': '1..1', 'size': '.'}
+phys-start-True.5click {'step': 'key1', 'bar': 'Length 1 = 10 mm', 'pick': 'Length 1 = 10 mm', 'focus': 'Value', 'value': '.5', 'sel': '2..2', 'size': '.5'}
+phys-start-True.5click {'step': 'answer', 'bar': 'Length 1 = 0.5 mm. Sketch 1 has 191 degrees of freedom left. Circle 1 can still change radius. No outline selected', 'pick': None, 'focus': 'viewport', 'value': None, 'sel': None, 'size': ''}
+phys-start-True.5click saved Saved <file> [[('length', 0.5)]]
