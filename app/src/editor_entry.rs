@@ -12,6 +12,20 @@ macro_rules! choices {
 choices!(Entry, Toolbar, Row, Name, SketchMenu, FeatureMenu, Points);
 choices!(Answer, Free, Waiting, Solved, Lost, Rolled);
 
+choices!(End, Document, Edited, Tool, Selection, Escape);
+
+impl End {
+    fn words(self) -> &'static str {
+        match self {
+            Self::Document => "Edit Sketch cancelled. The document changed",
+            Self::Edited => "Edit Sketch cancelled. The part was edited",
+            Self::Tool => "Edit Sketch cancelled. Another tool is active",
+            Self::Selection => "Edit Sketch cancelled. The selection changed",
+            Self::Escape => "Edit Sketch cancelled",
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests;
 
@@ -119,20 +133,20 @@ impl State {
             .or_else(|| self.entry.as_ref().filter(|p| self.entry_ended(p).is_none()).map(|p| p.id))
     }
 
-    fn entry_ended(&self, request: &Request) -> Option<&'static str> {
+    fn entry_ended(&self, request: &Request) -> Option<End> {
         if self.doc.identity() != request.document {
-            Some("Edit Sketch cancelled. The document changed")
+            Some(End::Document)
         } else if self.doc.revision() != request.revision {
-            Some("Edit Sketch cancelled. The part was edited")
-        } else if self.inputs().rows() != [request.id] || self.properties_row() != Some((request.id, false)) {
-            Some("Edit Sketch cancelled. The selection changed")
+            Some(End::Edited)
         } else if self.editor.is_some()
             || self.tool != request.tool
             || self.visit.is_some()
             || self.section_face_pending()
             || self.pending_feature_name().is_some()
         {
-            Some("Edit Sketch cancelled. Another tool is active")
+            Some(End::Tool)
+        } else if self.inputs().rows() != [request.id] || self.properties_row() != Some((request.id, false)) {
+            Some(End::Selection)
         } else {
             None
         }
@@ -179,15 +193,39 @@ pub(crate) struct Press {
     keys: Vec<KeyCode>,
     touches: Vec<u64>,
     releasing: bool,
+    tree: Option<(Entry, ItemId, bool)>,
+    unclaimed: bool,
 }
 
 impl Press {
+    /// A native count measures place and time, not what was there.
+    /// A pair consumes the first click. Count three may be the second
+    /// press on a row whose first press was the platform's second.
+    pub(super) fn second_on(&mut self, way: Entry, id: ItemId, heading: bool, count: u32) -> bool {
+        self.unclaimed = false;
+        let target = (way, id, heading);
+        let second = count > 1 && self.tree == Some(target);
+        self.tree = (!second).then_some(target);
+        second
+    }
+
+    fn down(&mut self) {
+        // The previous press did not end in a tree action.
+        if self.unclaimed {
+            self.tree = None;
+        }
+        self.unclaimed = true;
+    }
+
     pub(super) fn observe(&mut self, event: &Event) {
         self.releasing = false;
         match event {
             Event::KeyDown(k) if !k.is_repeat => self.keys.push(k.key_code),
             Event::KeyUp(k) => self.keys.retain(|key| *key != k.key_code),
-            Event::MouseDown(m) => self.mouse.push(m.button),
+            Event::MouseDown(m) => {
+                self.down();
+                self.mouse.push(m.button);
+            }
             Event::MouseUp(m) => {
                 self.mouse.retain(|b| *b != m.button);
                 self.releasing = true;
@@ -195,7 +233,10 @@ impl Press {
             Event::TouchUpdate(t) => {
                 for p in &t.touches {
                     match p.state {
-                        TouchState::Start => self.touches.push(p.uid),
+                        TouchState::Start => {
+                            self.down();
+                            self.touches.push(p.uid);
+                        }
                         TouchState::Stop | TouchState::Cancel => {
                             self.touches.retain(|u| *u != p.uid);
                             self.releasing = true;
@@ -216,6 +257,21 @@ impl Press {
 }
 
 impl App {
+    pub(super) fn click_mode(&self) -> impl PartialEq + use<> {
+        (
+            self.s.doc.identity(),
+            self.s.tool,
+            self.s.editor.as_ref().map(|e| (e.id, e.drawing.tool)),
+            self.s.feature_pick.map(|p| p.tool),
+            self.s.visit.is_some(),
+        )
+    }
+
+    pub(super) fn change_click_mode(&mut self, cx: &Cx) {
+        self.entry_press.tree = None;
+        self.ui.solid_viewport(cx, ids!(viewport)).forget_click_target();
+    }
+
     pub(super) fn request_editor(&mut self, cx: &mut Cx, drawing: SketchTool) {
         let [id] = self.s.inputs().rows()[..] else {
             return self.status(cx, "Select a sketch in the tree to edit it");
@@ -225,7 +281,7 @@ impl App {
         }
         if let Some(entry) = &self.s.entry {
             let Some(reason) = self.s.entry_ended(entry) else { return };
-            self.visit_notice = Some(reason.into());
+            self.visit_notice = Some(reason.words().into());
         }
         let name = &self.s.doc.item(id).unwrap().name;
         let len = name.chars().count();
@@ -257,11 +313,30 @@ impl App {
         }
     }
 
+    /// Give the key to exactly one owner. A text widget publishes its
+    /// Escape action later, after this dispatch.
+    pub(super) fn escape_entry(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if matches!(event, Event::KeyDown(k) if k.is_repeat) {
+            return true;
+        }
+        if self.tree_menu_open(cx) {
+            self.close_tree_menu(cx);
+            self.status(cx, "Menu closed");
+        } else if self.entry_dialog(cx) || cx.key_focus_takes_text() {
+            return false;
+        } else {
+            self.s.entry = None;
+            self.status(cx, End::Escape.words());
+        }
+        true
+    }
+
     pub(super) fn entry_dialog(&self, cx: &Cx) -> bool {
         self.tree_menu_open(cx)
             || self.close_prompt.is_some()
             || self.s.open_elsewhere.is_some()
             || self.s.asked.is_some()
+            || self.s.delete_question.is_some()
             || self.inspector.is_some()
             || self.s.confirm_discard.is_some()
     }
@@ -270,7 +345,7 @@ impl App {
     pub(super) fn settle_entry(&mut self, cx: &mut Cx) {
         let Some(request) = &self.s.entry else { return };
         if let Some(why) = self.s.entry_ended(request) {
-            return self.cancel_entry(cx, why);
+            return self.cancel_entry(cx, why.words());
         }
         if self.entry_press.releasing {
             SignalToUI::set_ui_signal();

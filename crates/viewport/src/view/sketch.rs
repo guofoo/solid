@@ -95,7 +95,6 @@ pub(super) struct SketchMode {
     saved_camera: OrbitCamera,
     pub(super) points: Vec<[f64; 2]>,
     pub(super) pointer: Option<(Vec2d, bool)>,
-    pub(super) last_pick_label: Option<u64>,
     /// The view as it was when what is under the pointer was last told (a hover or a click):
     /// when it changes under a still pointer, that is told again (`sketch_rehover`).
     pub(super) seen: Option<ViewKey>,
@@ -331,6 +330,7 @@ impl State {
     fn clear_clicks(&mut self) {
         self.taps = Default::default();
         self.last_press = None;
+        self.last_target = None;
         self.double_press = false;
     }
 
@@ -345,7 +345,6 @@ impl State {
             saved_camera,
             points: Vec::new(),
             pointer: None,
-            last_pick_label: None,
             seen: None,
         });
         self.hover = None;

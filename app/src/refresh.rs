@@ -338,32 +338,39 @@ impl App {
             (Some(file), _) => (file.operation.message(), None),
             (None, _) => (text, pieces),
         };
-        let mut pieces = pieces;
-        let text = if let Some(entry) = &self.s.entry {
-            if let Some(parts) = &mut pieces {
-                parts.receipt = join_status(&[&entry.wait, &parts.receipt]);
-            }
-            join_status(&[entry.wait.as_str(), text])
-        } else { text.to_owned() };
         self.ui.widget(cx, ids!(hint)).set_visible(cx, self.sketch_readout.is_none() && !self.s.measuring());
-        self.write_status_keeping(cx, &text, pieces);
+        self.write_status_keeping(cx, text, pieces);
     }
 
     fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
         #[cfg(test)]
         crate::tests::status::check(text);
         // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).
-        #[cfg(test)]
-        tests::bar_fit::check(self, cx, text, pieces.as_ref());
         self.pick_hover.base = None;
         self.status_said = (text.to_owned(), pieces);
+        #[cfg(test)]
+        {
+            let (said, pieces) = &*self.bar_content();
+            tests::bar_fit::check(self, cx, said, pieces.as_ref());
+        }
         self.status_fitted = None;
         self.refit_bar(cx);
     }
 
     /// The status as said, whole: what the bar shows, before any cut to its three lines.
     pub(crate) fn status_text(&self) -> String {
-        self.status_said.0.clone()
+        self.bar_content().0.clone()
+    }
+
+    /// Only the bar gets the prefix. A command keeping its receipt or a
+    /// hover keeping its base can never keep a request alive in words.
+    fn bar_content(&self) -> std::borrow::Cow<'_, (String, Option<StatusPieces>)> {
+        let Some(request) = &self.s.entry else { return std::borrow::Cow::Borrowed(&self.status_said) };
+        let (text, mut pieces) = self.status_said.clone();
+        if let Some(parts) = &mut pieces {
+            parts.receipt = join_status(&[&request.wait, &parts.receipt]);
+        }
+        std::borrow::Cow::Owned((join_status(&[&request.wait, &text]), pieces))
     }
 
     /// A status write invalidates the fit. Installing the sketch readout
@@ -414,7 +421,7 @@ impl App {
     /// Only after fitting the status can we offer the hint what remains (N-283).
     fn fit_bar(&self, cx: &mut Cx, hint: Option<&str>, share: f64) -> BarFit {
         let width = share - 1.;
-        let (said, pieces) = &self.status_said;
+        let (said, pieces) = &*self.bar_content();
         let status = self.bar_shows(cx, said, pieces.as_ref(), width);
         let lift = self.status_lift(cx, &status, width);
         let hint = hint.and_then(|hint| if lift > 0. { Some(0.) } else { self.hint_room(cx, &status, hint, share) });

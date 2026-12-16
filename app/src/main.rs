@@ -255,11 +255,9 @@ impl AppMain for App {
         if self.hold_window_event(cx, event) { return; }
         self.input_scope(cx, |app, cx| {
             let escape = app.s.entry.is_some() && matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape);
-            // Let a field or popup handle its own Escape as well.
-            if !escape || app.entry_dialog(cx) || cx.key_focus_takes_text() {
+            if !escape || !app.escape_entry(cx, event) {
                 app.dispatch_window_event(cx, event);
             }
-            if escape && app.s.entry.is_some() { app.cancel_entry(cx, "Edit Sketch cancelled"); }
         });
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
         // ends here when nothing of it is left (`visit.rs`).

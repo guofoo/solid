@@ -483,7 +483,7 @@ impl App {
     }
 
     /// The object list's rows: menus, picks and the visibility boxes.
-    pub(super) fn read_tree_actions(&self, cx: &Cx, actions: &Actions) -> Vec<TreeInput> {
+    pub(super) fn read_tree_actions(&mut self, cx: &Cx, actions: &Actions) -> Vec<TreeInput> {
         // A name button or a tap on the rest of a row selects it. The checkbox only toggles visibility.
         let object_list = self.ui.object_list(cx, ids!(object_list));
         let list = object_list.portal_list(cx, ids!(list));
@@ -494,7 +494,8 @@ impl App {
             }
             if let PortalListAction::ItemClicked { item_id: Some(index), modifiers, taps, .. } = action {
                 if let Some((id, heading)) = object_list.target(index) {
-                    inputs.push(TreeInput::Pick(id, heading, modifiers.shift, taps == 2));
+                    let twice = self.entry_press.second_on(editor_entry::Entry::Row, id, heading, taps);
+                    inputs.push(TreeInput::Pick(id, heading, modifiers.shift, twice));
                 }
             }
         }
@@ -503,7 +504,8 @@ impl App {
                 continue;
             };
             if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
-                inputs.push(TreeInput::Name(id, heading, modifiers.shift, object_list.name_double_clicked(id)));
+                let twice = self.entry_press.second_on(editor_entry::Entry::Name, id, heading, object_list.name_press_count(id));
+                inputs.push(TreeInput::Name(id, heading, modifiers.shift, twice));
             }
             if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
                 inputs.push(TreeInput::Visibility(id, visible));

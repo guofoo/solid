@@ -238,7 +238,7 @@ whatever another button does.
 - Section, and the Mirror, Plane and Delete questions, still bring a bar of their
   own under the toolbars and move the view down by its rows, as before.
 
-**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382)
+**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382, N-403)
 
 Press Edit Sketch as soon as you open a file or change a part. If the sketch needs its
 edges checked, you stay in the part and the bar names the sketch. You can still turn the
@@ -246,9 +246,17 @@ part, zoom or save. Pressing Edit Sketch again asks just once. Escape cancels. S
 something else, changing the part, switching tools or opening another file ends the
 request. Edit points on a Hole waits the same way.
 
+The bar says which sketch is waiting until the wait ends. Start another tool and
+the bar tells you what to do with it and why Edit Sketch was cancelled. Escape
+closes a menu first, then puts back any text you were changing. Each takes one
+press. With neither in the way, Escape cancels Edit Sketch.
+
 The sketch opens when its answer is ready and you've finished what you were doing.
-A click you started in the part belongs to the part. The sketch's first click is a new
-click. On the reviewers' part the first distance is 22.5 mm, the diameter across the
+If a feature failed and the part was rebuilt without it, the sketch checks the
+edges of that rebuilt part. A click you started in the part belongs to the part.
+The first click after entering or leaving a sketch always starts fresh. If the
+rows move under the pointer, a second click on another row selects it once.
+Double-click the same row or name to edit it. On the reviewers' part the first distance is 22.5 mm, the diameter across the
 centreline is 75 mm and releasing the reference leaves a solid of 3600 mm³.
 
 Inside a sketch an Undo or Redo can still start another check. While that check runs,

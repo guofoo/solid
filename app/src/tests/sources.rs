@@ -324,3 +324,39 @@ fn only_checked_entry_makes_an_editor() {
     assert!(compact.contains("}fnmake_editor(&mutself,checked:Checked,"));
     assert!(!compact.contains("pub(super)fnmake_editor("));
 }
+
+/// N-403 tripwire, not a Rust parser. The tree reads Makepad's two counts
+/// only here and passes both through second_on. The other occurrences
+/// supply synthetic counts or inspect the viewport in tests.
+#[test]
+fn every_reader_of_a_tap_count_is_known() {
+    let mut readers = Vec::new();
+    let src = root().join("app/src");
+    for path in rust_files().into_iter().filter(|p| p.starts_with(&src)) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let hits = code
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .filter(|word| {
+                matches!(*word, "tap_count" | "taps" | "last_press_second" | "second_on" | "name_press_count")
+            })
+            .count();
+        if hits > 0 {
+            readers.push((path.strip_prefix(&src).unwrap().to_owned(), hits));
+        }
+    }
+    assert_eq!(
+        readers,
+        [
+            ("actions.rs", 5),
+            ("edit_gate/tests/entries.rs", 3),
+            ("editor_entry/tests/transition.rs", 1),
+            ("editor_entry/tests.rs", 4),
+            ("editor_entry.rs", 1),
+            ("object_list/rows.rs", 1),
+            ("object_list.rs", 1),
+            ("refresh/tests/bar_answers/finish.rs", 1),
+            ("refresh/tests/bar_answers.rs", 3),
+        ]
+        .map(|(name, count)| (PathBuf::from(name), count))
+    );
+}
