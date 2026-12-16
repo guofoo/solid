@@ -1,0 +1,139 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-copysay1/third/cuts/crates/model)
+warning: unused imports: `Constraint` and `Plane3`
+   --> crates/model/tests/bp_probe.rs:749:5
+    |
+749 |     Constraint, Engine, FacePick, Mesh, MeshEngine, Plane3, ProjectedCurve, ProjectedEdge,
+    |     ^^^^^^^^^^                                      ^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/model/tests/bp_probe.rs:802:9
+    |
+802 |     let mut cells = 0;
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `cells`
+   --> crates/model/tests/bp_probe.rs:802:9
+    |
+802 |     let mut cells = 0;
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_cells`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `state`
+   --> crates/model/tests/bp_probe.rs:803:9
+    |
+803 |     for state in ["current", "old", "renamed"] {
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: fields `extrude`, `sketch`, `groove`, `cut2`, and `fillet` are never read
+   --> crates/model/tests/bp_probe.rs:610:29
+    |
+610 | struct Block { d: Document, extrude: ItemId, sketch: ItemId, groove: ItemId, box2: ItemId, cut2: ItemId, fillet: ItemId }
+    |        -----                ^^^^^^^          ^^^^^^          ^^^^^^                        ^^^^          ^^^^^^
+    |        |
+    |        fields in this struct
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `xy` is never used
+   --> crates/model/tests/bp_probe.rs:780:4
+    |
+780 | fn xy(mesh: &Mesh, point: u32) -> P2 {
+    |    ^^
+
+warning: function `near` is never used
+   --> crates/model/tests/bp_probe.rs:785:4
+    |
+785 | fn near(a: f64, b: f64) {
+    |    ^^^^
+
+warning: `solid-model` (test "bp_probe") generated 7 warnings (run `cargo fix --test "bp_probe" -p solid-model` to apply 4 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.08s
+     Running tests/bp_probe.rs (target/release/build/solid-model/ef9174e5a30c3b21/out/bp_probe-ef9174e5a30c3b21)
+
+running 7 tests
+test extra_rims::review_bp_extra_rim ... DRAW rim-before 
+RIM Distance Point 1 to the centre of edge at Box 1 top / Hole 1, copy 2 of Locating lugs (removed) wall = 9 mm
+DRAW rim-after 
+ok
+test review_bp_extra_ends ... END before PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {}, removed_repeats: {}, ends: [[SurfaceName { item: 3, role: "wall", curve: None, parents: [SurfaceName { item: 4, role: "instance 0", curve: None, parents: [] }] }], [SurfaceName { item: 3, role: "wall", curve: None, parents: [SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None }
+DRAW end-before 
+DRAW end-after Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+END after [Some(PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 1", curve: None, parents: [] }] }], description: "Extrude 1 edge (Line 1 / end)", removed_owners: {4: "Grooves"}, removed_repeats: {4: RepeatName { label: "Grooves", kind: LinearRow }}, ends: [[SurfaceName { item: 3, role: "wall", curve: None, parents: [SurfaceName { item: 4, role: "instance 0", curve: None, parents: [] }] }], [SurfaceName { item: 3, role: "wall", curve: None, parents: [SurfaceName { item: 4, role: "instance 1", curve: None, parents: [] }] }]], split_junction: false, piece_beside: None, curve_labels: [Some("Line 1"), None], location: None })]
+ok
+test review_bp_extra_failed ... DRAW lower Chamfer 1: edge at Box 1 top / Ports, copy 2 of Locating lugs (removed) wall is gone. The saved pick needs a replacement.
+DRAW shrink The hole axis no longer meets the body. | Chamfer 1: edge at Box 1 top / Ports, copy 2 of Locating lugs (removed) wall is not there because Ports failed
+ok
+test review_bp_extra_group ... PLAN both Ok("Delete Linear Pattern 1 and Mirror 1 and what is built on them: Chamfer 1? Linear Pattern 1 and Mirror 1 cannot go alone: Mirror 1 repeats it")
+BOTH both Err("Linear Pattern 1 was not deleted: Mirror 1 repeats it. Delete Mirror 1 first")
+DELETE Ok(([3], "Deleted 3 rows: Linear Pattern 1, Mirror 1 and Chamfer 1"))
+DRAW both 
+PLAN reversed Ok("Delete Mirror 1 and Linear Pattern 1 and what is built on them: Chamfer 1? Mirror 1 and Linear Pattern 1 cannot go alone: Mirror 1 repeats it")
+BOTH reversed Err("Linear Pattern 1 was not deleted: Mirror 1 repeats it. Delete Mirror 1 first")
+DELETE Ok(([3], "Deleted 3 rows: Linear Pattern 1, Mirror 1 and Chamfer 1"))
+DRAW reversed 
+DRAW group Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Lugs (removed), the copy of Mirror 1 (removed) wall is gone. The saved pick needs a replacement.
+DRAW re-remove Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Second (removed) wall is gone. The saved pick needs a replacement.
+DRAW reuse Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall is gone. The saved pick needs a replacement.
+DUP [11]
+DRAW duplicate Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall is gone. The saved pick needs a replacement. | Chamfer 1 copy: edge at Box 2 top / Hole 2, the copy of Mirror 1 (removed) at Point 4, copy 3 of Linear Pattern 2 wall is gone. The saved pick needs a replacement.
+DRAW partial Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Lugs (removed), the copy of Mirror 1 (removed) wall is gone. The saved pick needs a replacement.
+CONFLICT false
+REDO true
+DRAW conflict Chamfer 1: edge at Box 1 top / Hole 1 at Point 4, copy 3 of Linear Pattern 1, the copy of Mirror 1 (removed) wall is gone. The saved pick needs a replacement.
+ok
+test review_bp_extra_holders ... DRAW Fillet-before 
+DRAW Fillet-gone Fillet 1: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+HELD Fillet Some("Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end)")
+DRAW Fillet-renamed Fillet 1: Ports, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+DRAW Chamfer-before 
+DRAW Chamfer-gone Chamfer 1: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+HELD Chamfer Some("Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end)")
+DRAW Chamfer-renamed Chamfer 1: Ports, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. The saved pick needs a replacement.
+DRAW Shell-before 
+DRAW Shell-gone Shell 1: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. The saved pick needs a replacement.
+HELD Shell Some("the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+DRAW Shell-renamed Shell 1: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. The saved pick needs a replacement.
+DRAW Hole-before 
+DRAW Hole-gone Hole 1: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. The saved pick needs a replacement.
+HELD Hole Some("the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+DRAW Hole-renamed Hole 1: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. The saved pick needs a replacement.
+DRAW Sketch-before 
+DRAW Sketch-all Sketch 2: the top of Extrude 1 (removed), the copy in row 2, column 2 of Locating lugs (removed) is gone. | Extrude 2 waits for Sketch 2, which failed: Sketch 2: the top of Extrude 1 (removed), the copy in row 2, column 2 of Locating lugs (removed) is gone.
+DRAW Sketch-gone Sketch 2: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face.
+HELD Sketch Some("the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+DRAW Sketch-renamed Sketch 2: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face.
+DRAW Plane-before 
+DRAW Plane-all Plane 1: the top of Extrude 1 (removed), the copy in row 2, column 2 of Locating lugs (removed) is gone. | Extrude 2 waits for Sketch 2, which failed: Plane 1: the top of Extrude 1 (removed), the copy in row 2, column 2 of Locating lugs (removed) is gone.
+DRAW Plane-gone Plane 1: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: Plane 1: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face.
+HELD Plane Some("the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+DRAW Plane-renamed Plane 1: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face. | Extrude 2 waits for Sketch 2, which failed: Plane 1: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face.
+DRAW UpToFace-before 
+DRAW UpToFace-gone Up to Face: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face and set End to Up to Face again.
+HELD UpToFace Some("the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+DRAW UpToFace-renamed Up to Face: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. Pick a flat face and set End to Up to Face again.
+DRAW Direction-before 
+DRAW Direction-gone Pattern: Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. Choose X, Y or Z in Direction, or recreate the pattern with another edge.
+HELD Direction Some("Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end)")
+DRAW Direction-renamed Pattern: Ports, the copy in row 2, column 2 of Locating lugs (removed) edge (Line 2 / end) is gone. Choose X, Y or Z in Direction, or recreate the pattern with another edge.
+DRAW MirrorFace-before 
+DRAW MirrorFace-gone Mirror: the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed) is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+HELD MirrorFace Some("the end of Extrude 1, the copy in row 2, column 2 of Locating lugs (removed)")
+DRAW MirrorFace-renamed Mirror: the end of Ports, the copy in row 2, column 2 of Locating lugs (removed) is gone. Choose Front, Top or Right in Plane, or recreate the mirror with another face.
+ok
+test review_bp_extra_ordinary ... DRAW ordinary Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends. The saved pick needs a replacement.
+ok
+test review_bp_extra_stray ... DRAW Plane-extra 
+EXTRA Plane Err("This Solid document is damaged: item 1 needs a name for each of its plane faces.")
+DRAW Sketch-extra 
+EXTRA Sketch Ok(0)
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 6.80s
+

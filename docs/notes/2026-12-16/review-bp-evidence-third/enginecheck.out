@@ -1,0 +1,29 @@
+nick-head 1797444571 exit=0 seconds=6
+[solid-engine] exact volume=24031.709 triangles=7752 time_ms=1686.246 process_cpu_ms=1682.5
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 4.38s
+
+nick-main 1797444596 exit=0 seconds=25
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 5.09s
+
+[solid-engine] kernel endedlib-head 1797444601 exit=0 seconds=5
+test exact::finish_width::tests::the_engines_figure_is_the_facades_for_every_shape_of_root ... ok
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... ok
+
+test result: ok. 148 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.37s
+
+lib-main 1797444607 exit=0 seconds=5
+test exact::finish_width::tests::the_engines_figure_is_the_facades_for_every_shape_of_root ... ok
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... ok
+
+test result: ok. 148 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.47s
+
+fileextra 1797444611 exit=0 seconds=4
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 3.91s
+
