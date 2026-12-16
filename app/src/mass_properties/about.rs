@@ -210,12 +210,47 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
     let v = m.shown_volume(miss);
     let a = m.shown_area(miss);
     let c = m.shown_centre(miss).1;
+    // The panel must also carry the cut through a hole, even if that hole
+    // already made the readout coarse enough to pass the comparison.
+    if name.starts_with("carry") {
+        let p = Part {
+            round: name.starts_with("carryR"),
+            k: 1.,
+        };
+        let build = |op| {
+            let (part, root) = p.make(op, true, false, false, 2.);
+            MeshEngine::mesh_only()
+                .build(&part.tagged_solid_of(root).unwrap())
+                .unwrap()
+        };
+        let base = build(Stock);
+        let fillet = build(Fillet);
+        let copies = if name.ends_with("Pattern") {
+            3.
+        } else if name.ends_with("Mirror") {
+            2.
+        } else {
+            1.
+        };
+        let loss = (base.volume - fillet.volume).abs() * copies;
+        if v.error + 1e-8 < loss {
+            bad.push(format!("{name} carry V {} < {loss}", v.error));
+        }
+        // Net change in area is a lower bound on the replaced strips for these convex cuts.
+        let strips = (base.area - fillet.area).abs() * copies;
+        if a.error + 1e-8 < strips {
+            bad.push(format!("{name} carry A {} < {strips}", a.error));
+        }
+    }
     let lines = read(d, id, m);
     println!("ROW {name} {}", lines.join(" | "));
     let size_step = |i| {
         let s = lines[0].split_whitespace().nth(i).unwrap();
-        s.split_once('.')
-            .map_or(1., |(_, tail)| 10f64.powi(-(tail.len() as i32)))
+        if s.contains('.') {
+            0.001
+        } else {
+            1.
+        }
     };
     let numbers: Vec<f64> = lines
         .iter()
@@ -239,6 +274,9 @@ fn check(name: &str, d: Document, id: ItemId, m: Arc<Mesh>, truth: [f64; 9], bad
     let mut numbers = numbers;
     if unavailable {
         assert!(lines[1].is_empty());
+        if numbers.len() == 3 {
+            bad.push(format!("{name} missing area"));
+        }
         if numbers.len() == 4 {
             numbers.splice(3..3, [0., 0.]);
         }
