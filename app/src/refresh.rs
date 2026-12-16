@@ -28,8 +28,9 @@ pub(crate) const STATUS_CUT: &str = "…";
 
 /// Keep the identifying ends of a name and leave the direction intact.
 /// Two occurrences, even in wide letters, must fit the 483-point bar.
-pub(crate) fn direction_name(name: &str, repeated: bool) -> String {
-    let (start, end) = if repeated { (18, 8) } else { (32, 14) };
+pub(crate) fn direction_name(name: &str, room: usize) -> String {
+    let end = room * 3 / 10;
+    let start = room - end;
     if name.chars().count() <= start + end + 1 {
         return name.to_owned();
     }

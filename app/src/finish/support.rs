@@ -40,24 +40,24 @@ impl Obstacle {
                 if let Some(initial) = name.get_mut(..1) {
                     initial.make_ascii_uppercase();
                 }
-                format!("{} is curved. {prompt}", direction_name(&name, false))
+                format!("{} is curved. {prompt}", direction_name(&name, 46))
             }
-            Edge(name) => format!("You picked {name}. Click inside a flat face.", name = direction_name(&name, false)),
-            Row(name) => format!("You clicked the {name} row. {prompt}", name = direction_name(&name, false)),
-            Heading(name) => format!("{name} is a heading. {prompt}", name = direction_name(&name, false)),
-            Sketch(name) => format!("{name} is a sketch. {prompt}", name = direction_name(&name, false)),
-            Hidden(name) => format!("{name} is hidden. Show {name}, then press Sketch on Face and click a flat face.", name = direction_name(&name, true)),
-            Rolled(name) => format!("{name} is rolled back. Roll forward, then press Sketch on Face and click a flat face.", name = direction_name(&name, false)),
+            Edge(name) => format!("You picked {name}. Click inside a flat face.", name = direction_name(&name, 46)),
+            Row(name) => format!("You clicked the {name} row. {prompt}", name = direction_name(&name, 35)),
+            Heading(name) => format!("{name} is a heading. {prompt}", name = direction_name(&name, 35)),
+            Sketch(name) => format!("{name} is a sketch. {prompt}", name = direction_name(&name, 35)),
+            Hidden(name) => format!("{name} is hidden. Show {name}, then press Sketch on Face and click a flat face.", name = direction_name(&name, 26)),
+            Rolled(name) => format!("{name} is rolled back. Roll forward, then press Sketch on Face and click a flat face.", name = direction_name(&name, 35)),
             FailedSupport(reason) => format!("The selected body could not be built: {}. {prompt}", reason.trim_end_matches('.')),
             Failed(reason) => format!("The selected body could not be built: {reason}"),
             Rebuilding => "Wait for the selected body to rebuild, then try the command again".into(),
             RebuildingSupport => "The selected body was rebuilding. Click a flat face when it is ready.".into(),
-            BuildingPlane(name) => format!("{name} was still being built. Click its row again when it is ready.", name = direction_name(&name, false)),
-            LostPlane(name) => format!("{name} lost its reference. Press Escape, select {name} and press Use Pick.", name = direction_name(&name, true)),
-            UnavailablePlane(name) => format!("{name} is unavailable. Click another plane or a flat face.", name = direction_name(&name, false)),
+            BuildingPlane(name) => format!("{name} was still being built. Click its row again when it is ready.", name = direction_name(&name, 35)),
+            LostPlane(name) => format!("{name} lost its reference. Press Escape, select {name} and press Use Pick.", name = direction_name(&name, 26)),
+            UnavailablePlane(name) => format!("{name} is unavailable. Click another plane or a flat face.", name = direction_name(&name, 35)),
             Changed => "The body changed. Pick a flat face again.".into(),
             Lost => "The face is no longer selected. Click a flat face.".into(),
-            Unavailable(name) => format!("{name} is not displayed separately. Click a face on the displayed part.", name = direction_name(&name, false)),
+            Unavailable(name) => format!("{name} is not displayed separately. Click a face on the displayed part.", name = direction_name(&name, 35)),
             DuringSolve => "The displayed part changed while solving the sketch. Pick it again".into(),
             Replaced => "The displayed part changed while it was being rebuilt. Pick it again".into(),
         }
