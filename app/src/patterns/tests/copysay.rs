@@ -119,11 +119,34 @@ fn cases() -> Vec<Case> {
             words: vec![format!("At copy 2, Hole 1 at Point 1 is 0.000100499 mm from Hole 1 at Point 1, {CLOSE}"),
                 format!("At copy 2, Hole 1 at Point 4 is 0.000100499 mm from Hole 1 at Point 4, {CLOSE}")],
             make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Circular { axis: Axis::Z, center: [0., -100., 0.], angle: tiny_turn(), count: 2 }).unwrap() } },
+        // Round 2 (N-397): what the first brief asked for that the 19 did not hold.
+        Case { kind: "Hole at a sketch's points in a Mirror", notice: "too close", caption: "2 of 4 cut",
+            // Mirrored across x = 0.00005, Point 1 (x -10) lands at 10.0001 and Point 4 (x 10) at -9.9999.
+            words: vec![close("At the mirrored copy, Hole 1 at Point 1", "Hole 1 at Point 4"),
+                close("At the mirrored copy, Hole 1 at Point 4", "Hole 1 at Point 1")],
+            make: |s| { let h = sketch_hole(s, None); s.doc.mirror_with_mode(h, Plane3::Yz, 0.00005, true, false).unwrap() } },
+        Case { kind: "Hole at a sketch's points in a Circular Pattern", notice: "off the part", caption: "2 of 4 cut",
+            words: vec![off("At copy 2, Hole 1 at Point 1"), off("At copy 2, Hole 1 at Point 4")],
+            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Circular { axis: Axis::Z, center: [0., -100., 0.], angle: 180., count: 2 }).unwrap() } },
+        Case { kind: "Hole at a sketch's points in a Linear Pattern", notice: "too close", caption: "2 of 4 cut",
+            words: vec![close("At copy 2, Hole 1 at Point 1", "Hole 1 at Point 1"), close("At copy 2, Hole 1 at Point 4", "Hole 1 at Point 4")],
+            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 0.0001, count: 2 }).unwrap() } },
+        Case { kind: "Hole at a sketch's points in a Linear Pattern", notice: "where another cut", caption: "2 of 4 cut",
+            words: vec![lands("At copy 2, Hole 1 at Point 1", "Hole 1 at Point 1"), lands("At copy 2, Hole 1 at Point 4", "Hole 1 at Point 4")],
+            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::Z, spacing: 30., count: 2 }).unwrap() } },
+        Case { kind: "Hole at a sketch's points in a Linear Pattern", notice: "off the part", caption: "2 of 4 cut",
+            words: vec![off("At copy 2, Hole 1 at Point 1"), off("At copy 2, Hole 1 at Point 4")],
+            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 200., count: 2 }).unwrap() } },
+        // Points that coincide under a repeat: a step of 20 puts copy 2's Point 1 (x -10 + 20)
+        // on the seed's Point 4 (x 10).
+        Case { kind: "Hole at a sketch's points in a Linear Pattern, points coinciding", notice: "where another cut", caption: "3 of 4 cut",
+            words: vec![lands("At copy 2, Hole 1 at Point 1", "Hole 1 at Point 4")],
+            make: |s| { let h = sketch_hole(s, None); s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 20., count: 2 }).unwrap() } },
     ]
 }
 
-/// The table: 19 arrangements by three readings (the caption, Properties' words, the status
-/// notice), 57 cells, each against the sentences typed above. A Hole's own row has no cell where
+/// The table: 25 arrangements by three readings (the caption, Properties' words, the status
+/// notice), 75 cells, each against the sentences typed above. A Hole's own row has no cell where
 /// an entry lands in another's cut: two points at one place are drilled once.
 #[test]
 fn every_notice_about_an_entry_names_it_as_a_picks_words_do() {
@@ -145,6 +168,6 @@ fn every_notice_about_an_entry_names_it_as_a_picks_words_do() {
         let notice = s.change_notice(row).unwrap_or_default();
         if !notice.starts_with(&words) { faults.push(format!("{at}, the status: {notice:?}, typed {words:?}")); }
     }
-    assert_eq!(cells, 57, "the table's size");
+    assert_eq!(cells, 75, "the table's size");
     assert!(faults.is_empty(), "{} of {cells} cells say otherwise:\n{}", faults.len(), faults.join("\n"));
 }

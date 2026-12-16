@@ -749,8 +749,9 @@ impl Document {
         face_up: Option<f64>, absent: Option<&str>) -> Option<solid_engine::FaceWords> {
         // A copy of a repeat that is no longer in the document (Delete's "only" answer: copysay1)
         // has no words now: its kind went with it and the file keeps only its label, so the pick
-        // is said from the words saved with it while the repeat stood, marked as removed
-        // ([`Document::saved_pick`]), never as the original it no longer is.
+        // is said from the words saved with it, which the maker wrote as the repeat left
+        // (N-397, `keep_departed_copies_words`), marked as removed ([`Document::saved_pick`]),
+        // never as the original it no longer is.
         if face.slots().iter().any(|&(repeat, _)| self.item(repeat).is_none()) { return None; }
         let owner = self.item(face.item);
         let label = match owner {
@@ -1683,7 +1684,7 @@ impl Document {
         let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
-        self.structure_changed();
+        self.restored();
         self.legacy_picks = observed;
         for m in step.motions.iter().rev() { self.note_sketch_motion(m, true); }
         self.note_revolved_history(&step.items);
@@ -1699,7 +1700,7 @@ impl Document {
         let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
-        self.structure_changed();
+        self.restored();
         self.legacy_picks = observed;
         for m in &step.motions { self.note_sketch_motion(m, false); }
         self.note_revolved_history(&step.items);
@@ -1888,7 +1889,41 @@ impl Document {
 
     fn structure_changed(&mut self) {
         self.reindex();
+        self.keep_departed_copies_words();
         self.changed();
+    }
+
+    /// Undo and Redo put back a whole state, saved words included: nothing is written.
+    fn restored(&mut self) {
+        self.reindex();
+        self.changed();
+    }
+
+    /// N-397: when a repeat leaves while a pick on one of its copies stays, the words kept for
+    /// that pick are the one maker's, with the repeat's kind and name as they were the moment
+    /// before it left. Every way a row leaves the document ends here (the index is remade only
+    /// here), so no way can leave the words behind; the state before is the one the command
+    /// recorded for Undo before it changed anything. A pick with an owner already gone before is
+    /// left as it was saved, and so is a file that arrives with the repeat already gone: its
+    /// kind is not in the file (the format does not change) and saved words are never parsed.
+    fn keep_departed_copies_words(&mut self) {
+        let Some(before) = self.group_start.as_ref().or_else(|| self.undo.back()).map(|step| &step.items) else { return };
+        let was: HashSet<ItemId> = before.iter().map(|i| i.id).collect();
+        let left = |id: ItemId| was.contains(&id) && !self.index.locations.contains_key(&id);
+        let faces = |pick: &solid_engine::PickName| pick.faces.iter().chain(pick.ends.iter().flatten()).cloned().collect::<Vec<_>>();
+        let departs = |pick: &solid_engine::PickName| faces(pick).iter().any(|f| f.slots().iter().any(|&(repeat, _)| left(repeat)));
+        let holders: Vec<(usize, usize)> = self.items.iter().enumerate().flat_map(|(at, item)| {
+            item.pick_names.iter().enumerate().filter(|(_, p)| p.as_ref().is_some_and(departs)).map(move |(slot, _)| (at, slot))
+        }).collect();
+        if holders.is_empty() { return; }
+        let then = Self::with_items(before.clone(), self.next_id);
+        for (at, slot) in holders {
+            let Some(pick) = self.items[at].pick_names[slot].as_ref() else { continue };
+            if faces(pick).iter().any(|f| then.item(f.item).is_none()) { continue; }
+            if let Some(words) = then.pick_words_now(pick) {
+                if let Some(pick) = self.items[at].pick_names[slot].as_mut() { pick.description = words; }
+            }
+        }
     }
 
     /// Call after changing the items.
@@ -2045,4 +2080,40 @@ fn transform_bounds(position: [f64; 3], rotation: [f64; 3], [min, max]: [[f64; 3
 pub enum RowName {
     Heading(ItemId),
     Item(ItemId),
+}
+
+/// N-397's closure: a repeat taken out by a way no command has yet, by the lowest means there is
+/// (the step recorded, the row taken from the list, what used it given its input, the index
+/// remade), with none of the commands that take rows out today. The words kept for the pick on
+/// its copy are still the maker's at that moment, because every way ends where the index is
+/// remade.
+#[cfg(test)]
+mod a_way_not_yet_written {
+    use super::*;
+    use solid_engine::{Engine, MeshEngine, Outline, Plane};
+
+    #[test]
+    fn a_row_taken_out_by_a_way_not_yet_written_keeps_its_copys_words() {
+        let mut d = Document::new();
+        let s = d.add_sketch_placed(Plane::Xy, [0.; 3], [0.; 3]).unwrap();
+        d.try_sketch_add(s, Outline::Rect { center: [0.; 2], size: [10., 10.] }).unwrap();
+        let stock = d.extrude(s, 20.).unwrap();
+        let row = d.pattern(stock, PatternKind::Linear { axis: Axis::X, spacing: 30., count: 2 }).unwrap();
+        let m = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
+        let mut pick = m.edge_name(m.edge_at([35., 0., 20.]).expect("the copy's edge") as usize).expect("a named edge");
+        pick.description = "words saved long ago".into();
+        let chamfer = d.chamfer(row, 0.5, vec![[35., 0., 20.]]).unwrap();
+        d.set_pick_names(chamfer, vec![Some(pick)]);
+        d.rename_row(row, "Locating lugs").unwrap();
+        d.record();
+        d.items.retain(|i| i.id != row);
+        for item in &mut d.items {
+            for input in item.input_ids_mut() { if *input == row { *input = stock; } }
+        }
+        d.structure_changed();
+        assert!(d.item(row).is_none());
+        let kept = d.item(chamfer).unwrap().pick_names[0].as_ref().unwrap();
+        assert_eq!(kept.description, "Extrude 1, copy 2 of Locating lugs edge (Line 2 / end)");
+        assert_eq!(d.pick_description(kept), "Extrude 1, copy 2 of Locating lugs edge (Line 2 / end) (owner removed)");
+    }
 }

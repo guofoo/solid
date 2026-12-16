@@ -442,18 +442,34 @@ two flat end faces are its section caps, as before.
   copy turned 120°"). A drill inside a nested
   repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
   Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
-- A pattern or a mirror deleted alone ("Delete … only"), when a Fillet or Chamfer had its
-  edge on one of its copies: the notice and Properties say the edge as it was named while
-  the pattern stood, marked as removed: "edge at Extrude 1 end / Hole 1 at Point 4, copy 2
-  of Linear Pattern 1 wall (owner removed) is gone". Before, the pattern's words were
-  dropped ("edge at Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if the edge had
-  been on the original. The words are the ones saved with the pick; nothing new is saved
-  in the file. Undo brings the pattern and the Chamfer back; Redo, Save and reopen say the
-  same notice.
+- A pattern or a mirror removed alone (Remove Feature, or "Delete … only"), when something
+  had its pick on one of its copies (a Fillet's or Chamfer's edge, a Shell's or a Hole's face,
+  a sketch or a plane on a face): the notice and Properties say the pick as the copy was
+  called at that moment, marked as removed: "edge at Extrude 1 end / Hole 1 at Point 4, copy 2
+  of Linear Pattern 1 wall (owner removed) is gone". Before, the pattern's words were dropped
+  ("edge at Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if the edge had been on the
+  original. The words are written at the removal, with the pattern's kind and its name as
+  they then are: a pattern renamed "Locating lugs" and then removed says "copy 3 of Locating
+  lugs", and a grid opened from a v0.34.5 file, whose saved words said "copy 202", says "the
+  copy in row 2, column 2 of Linear Pattern 1". Nothing new is saved in the file. Undo brings
+  the pattern back with the words as they were; Redo, Save and reopen say the same notice.
+- A file whose pattern was removed by an earlier version shows the copy as that version saved
+  it: its kind is not in the file, and saved words are not read for a number. A v0.34.5 grid
+  removed by v0.34.5 still says "Extrude 1, copy 202 of Linear Pattern 1 edge (Line 2 / end)
+  (owner removed)".
+- The check that no source puts a number after "copy", "row" or "column" outside the one
+  maker is a tripwire: it catches "copy {n}", "copy #{n}", "copy: {n}", "copy number {n}" and a
+  fragment such as "copy " to be joined; it does not see a word and a number joined in pieces,
+  a constant or a helper that returns the word, an ordinal, a plural, a number in brackets, or
+  another noun for a copy. The tables of whole sentences are what hold the law.
 - Still open: the line under the Chamfer's edge count in Properties gives the saved words
   without the mark ("1 edge picked: edge at Extrude 1 end / Hole 1 at Point 4, copy 2 of
   Linear Pattern 1 wall"), as it does for any pick whose owner is removed; the notice
   beside it says the mark.
+- Still open, on `main` too (review BP, "Original picks"; queued as a repair of its own): a
+  finish, a sketch on a face, a Hole or a Shell on the *original* of a pattern or a mirror
+  fails when the pattern or mirror is removed alone, though the original is still there
+  ("edge at Box 1 top / Hole 1 at Point 4 wall is gone", "the end of Extrude 1 is gone").
 
 ## v0.34.5: repairs (2026-12-14)
 

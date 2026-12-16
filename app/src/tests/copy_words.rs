@@ -3,12 +3,20 @@
 //! `crates/engine/src/pick_words.rs`, and the forms made from it there (a pick's words, a
 //! sentence's subject, inside a sentence). Three reads in a row found a number in the words for a
 //! pick that is nowhere on the part, each by a route that made its own words from an instance's
-//! number. This guard reads the sources for the word, not for one spelling: outside tests, a
-//! string that could put a number after "copy", "row" or "column" (anywhere), or "point" or
-//! "hole" in the engine (where instances are), by a placeholder after it or as a fragment to be
-//! joined ([`guarded`]), is one of those listed below with its reason, and a grid's slot is read
-//! into a row and a column (`grid_place`) only in the listed places. Each listed string must
-//! still be where the list says, so the list cannot rot.
+//! number. This guard is a tripwire, and no more (N-397): no reading of source text closes that
+//! class; the law is held by the tables, which compare whole sentences by kind. It reads the
+//! sources for the word, not for one spelling: outside tests, a string that could put a number
+//! after "copy", "row" or "column" (anywhere), or "point" or "hole" in the engine (where
+//! instances are), by a placeholder after it or as a fragment to be joined ([`guarded`]), is one
+//! of those listed below with its reason, and a grid's slot is read into a row and a column
+//! (`grid_place`) only in the listed places. Each listed string must still be where the list
+//! says, so the list cannot rot.
+//!
+//! What it does not see (review BP passed it with each): a word and a number joined in pieces
+//! (a constant "the copy" pushed onto a string and a number after it, `push_str` or `write!`),
+//! a constant or a helper that returns the word, an ordinal ("the {n}th copy"), a plural
+//! ("copies {n}"), a number in brackets or parentheses after the word ("copy ({n})"), and
+//! another noun for a copy ("instance", "item", "position", "entry").
 use std::path::{Path, PathBuf};
 
 /// Where a number is put after one of the guarded words, and why it may be.
@@ -25,6 +33,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("crates/engine/src/pick_words.rs", "the hole of {label} at Point {p}", "an instance with its repeat's name: another feature's bore by its point's id"),
     ("crates/engine/src/pick_words.rs", " at Point {p}", "an instance in a pick's words: a Hole's bore by its point's id"),
     // Not an instance's number.
+    ("app/src/file_commands.rs", "{saving} Could not write the recovery copy: {e}. {ending} now loses {lost}. \\\n                 {again} again to close without waiting", "an error's text after a colon (N-397: the colon joins again, and this is the one string it finds)"),
     ("app/src/recovery.rs", "Could not inspect recovery copy {}. {e}", "a folder's path"),
     ("crates/engine/src/bindings.rs", "Hole", "a Hole's label where no tag gives one"),
     ("crates/engine/src/mesh_engine.rs", "The {} mm diameter hole {} could not be drilled in this body.", "a depth: \"through the body\" or \"6 mm deep\""),
@@ -135,14 +144,14 @@ fn words(path: &str) -> &'static [&'static str] {
 /// Whether a literal could name a copy by a number (copysay1: it reads for the word, not for one
 /// spelling): it holds one of the guarded words, as a word and not as a placeholder's name, and
 /// either a placeholder follows it, past spaces and signs that join a number to a word ("#",
-/// "-", "№") and a word that says one ("number", "no", "nr"): "copy {}", "copy #{}", "copy
-/// number {n}", "row {r}"; or the word ends a fragment to be joined: nothing but signs after it,
+/// "-", "№", ":") and a word that says one ("number", "no", "nr"): "copy {}", "copy #{}", "copy
+/// number {n}", "copy: {n}", "row {r}"; or the word ends a fragment to be joined: nothing but signs after it,
 /// and nothing before it ("copy", which `format!("{word} {number}")` completes) or a space or a
 /// joining sign after it ("copy ", "Hole copy #", which `+ &n.to_string()` completes).
 fn guarded(path: &str, literal: &str) -> bool {
     let lower: Vec<char> = literal.to_lowercase().chars().collect();
     let n = lower.len();
-    let joining = |c: char| c.is_whitespace() || matches!(c, '#' | '-' | '\u{2116}');
+    let joining = |c: char| c.is_whitespace() || matches!(c, '#' | '-' | ':' | '\u{2116}');
     let skip = |mut k: usize| { while k < n && joining(lower[k]) { k += 1; } k };
     let starts = |k: usize, w: &str| {
         let w: Vec<char> = w.chars().collect();
@@ -210,10 +219,10 @@ fn the_guard_finds_a_number_after_copy_where_it_is_not_listed() {
     assert!(guarded("crates/engine/src/x.rs", "point {p}") && !guarded("app/src/x.rs", "Point {p}"));
     assert!(!guarded("app/src/x.rs", "copy 2 of Linear Pattern 1") && !guarded("app/src/x.rs", "{copy}"));
     // copysay1: the word, not the spelling.
-    for caught in ["copy #{}", "copy", "copy ", "Copy number {n}", "copy no. {}", "Hole copy #", "row - {}"] {
+    for caught in ["copy #{}", "copy", "copy ", "Copy number {n}", "copy no. {}", "Hole copy #", "row - {}", "copy: {n}", "row: {n}", "the recovery copy: {e}"] {
         assert!(guarded("app/src/x.rs", caught), "{caught}");
     }
-    for passed in ["Sketch Row", "{} copy", "Could not write the recovery copy. {e}", "the recovery copy: {e}", "the copy of Mirror 1", "At the mirrored copy, {drill} lands"] {
+    for passed in ["Sketch Row", "{} copy", "Could not write the recovery copy. {e}", "the copy of Mirror 1", "At the mirrored copy, {drill} lands"] {
         assert!(!guarded("app/src/x.rs", passed), "{passed}");
     }
 }
