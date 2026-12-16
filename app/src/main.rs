@@ -421,7 +421,7 @@ impl App {
         }
         self.match_event(cx, event);
         if self.panel_replacement(cx, event) { return; }
-        self.ui.handle_event(cx, event, &mut Scope::empty());
+        self.dispatch_panel_event(cx, event);
         // The bar's width is known once it is drawn, and changes with the window's.
         if matches!(event, Event::Draw(_)) { self.refit_bar(cx); }
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {

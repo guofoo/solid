@@ -16,7 +16,10 @@ pub(crate) enum Leave {
 }
 
 fn deliver(app: &mut App, cx: &mut Cx, widget: &WidgetRef, event: Event) {
-    let actions = cx.capture_actions(|cx| widget.handle_event(cx, &event, &mut Scope::empty()));
+    let actions = cx.capture_actions(|cx| match event {
+        Event::TextInput(_) => app.handle_event(cx, &event),
+        _ => widget.handle_event(cx, &event, &mut Scope::empty()),
+    });
     app.handle_actions(cx, &actions);
 }
 

@@ -522,10 +522,7 @@ impl App {
                     .shown_fields
                     .iter()
                     .any(|(visible, _, _)| *visible == key)
-                    && input.borrow_mut().is_some_and(|mut field| {
-                        field.handle_action(cx, &request, &mut Scope::empty())
-                            == a11y_tree::ActionResult::Handled
-                    });
+                    && self.apply_panel_request(cx, key, &request) == a11y_tree::ActionResult::Handled;
                 if !result {
                     if !drawing || matches!(request.action, a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT) {
                         self.unapplied(cx, &format!("The edited field changed while {}. Enter the value again", self.waited_for()));
@@ -534,7 +531,6 @@ impl App {
                     request.action,
                     a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT
                 ) {
-                    self.s.panel_text.touch(key);
                     // A queued pick can move focus to the canvas. Typing into this
                     // field after that pick gives it the following Return or Escape.
                     input.set_key_focus(cx);

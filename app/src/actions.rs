@@ -34,7 +34,6 @@ pub(crate) const SWATCHES: [[u8; 3]; 8] = [
 impl App {
     /// What `handle_actions` does.
     pub(crate) fn apply_actions(&mut self, cx: &mut Cx, actions: &Actions) {
-        self.note_panel_changes(cx, actions);
         if self.hold_action_batch(cx, actions, false) { return; }
         self.apply_action_batch(cx, actions, false, None);
     }

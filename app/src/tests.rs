@@ -145,16 +145,3 @@ mod temp_places;
 mod demo_lines;
 
 pub(crate) mod status;
-
-// set_text publishes a value without a user edit. Synthetic field tests
-// must also deliver the change that Makepad emits on typing, before any
-// Return, worker reply or blur. field_numbers::intent drives the widget.
-impl App {
-    pub(crate) fn type_into_field(&self, input: &TextInputRef, cx: &mut Cx, text: &str) {
-        input.set_text(cx, text);
-        let changes = cx.capture_actions(|cx| {
-            cx.widget_action(input.widget_uid(), TextInputAction::Changed(text.into()))
-        });
-        self.note_panel_changes(cx, &changes);
-    }
-}

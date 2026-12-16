@@ -127,7 +127,7 @@ pub(crate) struct PanelText {
     // A form's initial values and those last accepted by Save. Neither
     // belongs to the document until the user applies the form.
     pub(crate) form: HashMap<LiveId, (String, String)>,
-    texts: HashMap<LiveId, (Binding, std::cell::Cell<bool>)>,
+    texts: HashMap<LiveId, PanelValue>,
     pub(crate) meaning: Meaning,
     solved: Option<SolvedOutline>,
 }
@@ -177,15 +177,37 @@ impl State {
     }
 }
 
+// N-428. A Changed action can mean an empty deletion. A successful
+// replacement can also be silent. Decide while the operation is known,
+// before Save, a worker or the next event can collect the field.
+struct PanelValue {
+    binding: Binding,
+    given: String,
+    edited: std::cell::Cell<bool>,
+}
+
+impl PanelValue {
+    fn change(&self, before: &str, after: &str, inserted: bool) {
+        if !inserted && before == after { return; }
+        self.edited.set(inserted || after != self.given);
+    }
+}
+
+// A full-state IME sync replaces the middle between the common prefix
+// and suffix. A selection-only sync produces no Changed action.
+fn sync_inserts(before: &str, after: &str) -> bool {
+    let prefix: usize = before.chars().zip(after.chars())
+        .take_while(|(a, b)| a == b).map(|(c, _)| c.len_utf8()).sum();
+    !before[prefix..].ends_with(&after[prefix..])
+}
+
 impl PanelText {
-    /// Only a change event touches the bound value. The characters can
-    /// end up identical after replacing the selection or undoing typing.
     pub(crate) fn edited(&self, key: LiveId) -> bool {
-        self.texts.get(&key).is_some_and(|(_, edited)| edited.get())
+        self.texts.get(&key).is_some_and(|value| value.edited.get())
     }
 
     pub(crate) fn touch(&self, key: LiveId) {
-        if let Some((_, edited)) = self.texts.get(&key) { edited.set(true); }
+        if let Some(value) = self.texts.get(&key) { value.edited.set(true); }
     }
 
     pub(crate) fn is_draft(
@@ -200,12 +222,12 @@ impl PanelText {
             && self
                 .texts
                 .get(&key)
-                .is_some_and(|(old, edited)| *old == binding && edited.get())
+                .is_some_and(|value| value.binding == binding && value.edited.get())
     }
 
     pub(crate) fn forget_pattern(&mut self) {
         self.texts
-            .retain(|_, (binding, _)| !matches!(binding, Binding::SketchPattern(..)));
+            .retain(|_, value| !matches!(value.binding, Binding::SketchPattern(..)));
     }
 
     pub(crate) fn forget(&mut self, key: LiveId) {
@@ -219,41 +241,68 @@ impl PanelText {
 }
 
 impl App {
-    // A full replacement by an accessibility client can be accepted
-    // without emitting Changed when it replaces text with itself. Use
-    // the same widget's verdict here and in deferred_input's replay.
+    /// Observe the focused control's own change alongside the event that
+    /// caused it. The original actions still reach the normal event loop.
+    pub(crate) fn dispatch_panel_event(&self, cx: &mut Cx, event: &Event) {
+        let dispatch = |cx: &mut Cx| self.ui.handle_event(cx, event, &mut Scope::empty());
+        if matches!(event, Event::TextInput(_) | Event::TextRangeReplace(_)
+            | Event::TextCut(_) | Event::KeyDown(_)) && cx.key_focus_takes_text()
+        {
+            for (&key, value) in &self.s.panel_text.texts {
+                let input = self.ui.text_input(cx, &[key]);
+                if !cx.has_key_focus(input.area()) { continue; }
+                let before = input.text();
+                return cx.map_actions(dispatch, |_, actions| {
+                    if let Some(after) = input.changed(&actions) {
+                        let inserted = match event {
+                            Event::TextInput(t) if t.full_state_sync.is_some() => sync_inserts(&before, &after),
+                            Event::TextInput(t) => !t.input.is_empty(),
+                            Event::TextRangeReplace(t) => !t.text.is_empty(),
+                            // A cut, Backspace, Delete, Undo or Redo.
+                            _ => false,
+                        };
+                        value.change(&before, &after, inserted);
+                    }
+                    actions
+                });
+            }
+        }
+        dispatch(cx);
+    }
+
+    // Accessibility replacements, including replay after a solve, can
+    // replace the selection with itself without emitting Changed.
+    pub(crate) fn apply_panel_request(
+        &self, cx: &mut Cx, key: LiveId, request: &a11y_tree::ActionRequest,
+    ) -> a11y_tree::ActionResult {
+        use a11y_tree::{ActionArg, ActionResult};
+        let input = self.ui.text_input(cx, &[key]);
+        let before = input.text();
+        let Some(mut field) = input.borrow_mut() else { return ActionResult::Unhandled };
+        let result = field.handle_action(cx, request, &mut Scope::empty());
+        drop(field);
+        if result == ActionResult::Handled {
+            if let (Some(value), ActionArg::Text(text) | ActionArg::Replace(_, _, text)) =
+                (self.s.panel_text.texts.get(&key), &request.arg)
+            {
+                value.change(&before, &input.text(), !text.is_empty());
+            }
+        }
+        result
+    }
+
     pub(crate) fn panel_replacement(&self, cx: &mut Cx, event: &Event) -> bool {
-        use a11y_tree::{Actions as A, ActionResult};
+        use a11y_tree::Actions as A;
         let Event::A11yAction(request) = event else { return false };
         if !matches!(request.action, A::SET_VALUE | A::REPLACE_TEXT) { return false; }
         let uid = cx.a11y.action_owner(request.node).uid();
         for &key in self.s.panel_text.texts.keys() {
-            let input = self.ui.text_input(cx, &[key]);
-            if input.widget_uid().0 != uid { continue; }
-            let Some(mut field) = input.borrow_mut() else { return false };
-            let result = field.handle_action(cx, request, &mut Scope::empty());
-            if result == ActionResult::Handled { self.s.panel_text.touch(key); }
+            if self.ui.text_input(cx, &[key]).widget_uid().0 != uid { continue; }
+            let result = self.apply_panel_request(cx, key, request);
             cx.a11y.record_action(request.req, result);
             return true;
         }
         false
-    }
-
-    pub(crate) fn note_panel_changes(&self, cx: &Cx, actions: &Actions) {
-        for action in actions.iter().filter_map(|a| a.downcast_ref::<WidgetAction>()) {
-            if matches!(action.action.downcast_ref::<TextInputAction>(), Some(TextInputAction::Changed(_))) {
-                self.touch_panel_input(cx, action.widget_uid.0);
-            }
-        }
-    }
-
-    pub(crate) fn touch_panel_input(&self, cx: &Cx, uid: u64) {
-        for &key in self.s.panel_text.texts.keys() {
-            if self.ui.text_input(cx, &[key]).widget_uid().0 == uid {
-                self.s.panel_text.touch(key);
-                break;
-            }
-        }
     }
 
     /// A refresh can advance the committed value in shown_fields while the user
@@ -274,7 +323,7 @@ impl App {
             self.s
                 .panel_text
                 .texts
-                .insert(path[0], (binding, Default::default()));
+                .insert(path[0], PanelValue { binding, given: value.into(), edited: Default::default() });
         } else {
             self.s.panel_text.texts.remove(&path[0]);
         }
@@ -302,7 +351,7 @@ impl App {
     /// The exit now owns the edit. A later keystroke, even on the
     /// same binding while the first one solves, starts a fresh edit.
     pub(crate) fn end_panel_input(&self, key: LiveId) {
-        if let Some((_, edited)) = self.s.panel_text.texts.get(&key) { edited.set(false); }
+        if let Some(value) = self.s.panel_text.texts.get(&key) { value.edited.set(false); }
     }
 
     pub(crate) fn start_field_edit(
@@ -328,7 +377,7 @@ impl App {
         self.s
             .panel_text
             .texts
-            .retain(|key, (binding, _)| match binding {
+            .retain(|key, value| match &value.binding {
                 Binding::Property(id, field, _) => {
                     self.s.props_item == Some(*id)
                         && self
@@ -339,5 +388,19 @@ impl App {
                 }
                 _ => true,
             });
+    }
+}
+
+#[cfg(test)]
+impl App {
+    pub(crate) fn type_into_field(&self, input: &TextInputRef, cx: &mut Cx, text: &str) {
+        let before = input.text();
+        input.set_text(cx, text);
+        for (&key, value) in &self.s.panel_text.texts {
+            if self.ui.text_input(cx, &[key]).widget_uid() == input.widget_uid() {
+                value.change(&before, text, !text.is_empty());
+                break;
+            }
+        }
     }
 }
