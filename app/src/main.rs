@@ -76,6 +76,7 @@ mod fields;
 mod panel_text;
 mod dimension_edit;
 mod edit_gate;
+mod ask_input;
 mod deferred_input;
 mod refresh;
 mod health;
@@ -134,6 +135,7 @@ pub struct App {
     /// The mouse buttons down, as the window saw their presses and releases: while any is,
     /// the toolbars keep their rows (`App::hold_toolbar_rows`).
     #[rust] buttons_down: MouseButton,
+    #[rust] presses: ask_input::Presses,
     #[cfg(test)]
     #[rust] window_releases: usize,
     /// The whole message and its pieces. Writing it invalidates the last width and hint.
@@ -258,13 +260,17 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        let filtered = match self.filter_ask_input(cx, event) {
+            Ok(filtered) => filtered,
+            Err(()) => return,
+        };
+        let event = filtered.as_ref().unwrap_or(event);
         // N-393, law A: an ask whose dimension is gone, unselected or out of the edited sketch
         // ends before anything typed can reach it, and again once the event has done its work.
         self.ask_check(cx, dimensions::ask::AskEnd::Deleted);
-        if self.hold_ask_pointer(cx, event) { return; }
         self.hold_toolbar_rows(cx, event);
         if self.hold_window_event(cx, event) { return; }
-        self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
+        self.input_scope(cx, |app, cx| app.dispatch_on_window(cx, event));
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
         // ends here when nothing of it is left (`visit.rs`).
         self.settle_visit(cx);
@@ -447,11 +453,10 @@ impl App {
             self.focus_dimension_value(cx);
             self.replay_deferred_input(cx);
         }
-        if matches!(event, Event::Draw(_)) { self.press_frame_drawn(cx); }
         if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))
-            || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {
+            || matches!(event, Event::Actions(_)) && !self.pointer_down() && self.s.accepts_commands()) {
             SignalToUI::set_ui_signal();
         }
     }

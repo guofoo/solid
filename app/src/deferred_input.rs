@@ -1,6 +1,5 @@
 //! Preserve document-dependent input while an asynchronous dimension edit owns the revision.
 use super::*;
-use makepad_widgets::makepad_draw::event::CxFingers;
 use std::collections::VecDeque;
 
 pub(super) enum After {
@@ -13,8 +12,6 @@ pub(super) enum After {
     Save(PathBuf, WriteMode, SaveRequest),
     FileDialog(FileDialogAction),
     Event(Event),
-    PressFrame,
-    Pointer(Event, Option<Box<CxFingers>>),
     TextAction(LiveId, a11y_tree::ActionRequest),
     Focus(DeferredFocus),
     Actions(DeferredActions),
@@ -117,8 +114,6 @@ pub(super) struct DeferredInput {
     replaying: bool,
     before_backlog: usize,
     settling_focus: bool,
-    waiting_for_frame: bool,
-    mouse: Option<Box<CxFingers>>,
     waiting_for_edit: bool,
     answers: Vec<String>,
     receipts: Vec<usize>,
@@ -320,7 +315,7 @@ impl App {
     }
 
     pub(super) fn replay_deferred_input(&mut self, cx: &mut Cx) -> usize {
-        if self.deferred_input.settling_focus || self.deferred_input.waiting_for_frame
+        if self.deferred_input.settling_focus
             || self.deferred_input.waiting_for_edit
         {
             return 0;
@@ -338,7 +333,7 @@ impl App {
             }
             let next = self.deferred_input.queue.pop_front().unwrap();
             self.apply_deferred_input(cx, next);
-            if self.deferred_input.settling_focus || self.deferred_input.waiting_for_frame {
+            if self.deferred_input.settling_focus {
                 break;
             }
             self.collect_answer(cx);
@@ -479,11 +474,6 @@ impl App {
             {
                 self.unapplied(cx, "The sketch key no longer applies");
             }
-            After::PressFrame => {
-                self.deferred_input.waiting_for_frame = true;
-                cx.redraw_all();
-            }
-            After::Pointer(event, mouse) => self.replay_pointer(cx, event, mouse),
             After::Event(event) => {
                 if let Event::A11yAction(action) = &event {
                     let area = cx
@@ -500,7 +490,7 @@ impl App {
                         return;
                     }
                 }
-                let actions = cx.capture_actions(|cx| self.dispatch_window_event(cx, &event));
+                let actions = cx.capture_actions(|cx| self.dispatch_on_window(cx, &event));
                 if !actions.is_empty() {
                     self.apply_actions(cx, &actions);
                 } else if !drawing && matches!(&event, Event::A11yAction(action) if matches!(action.action,
@@ -680,9 +670,8 @@ impl App {
                     After::Event(Event::A11yAction(action))
                 }
             }
-            // An ask's press already owns its focus move. The frame that
-            // focuses a newly opened Value during replay also belongs to
-            // that click. Neither is a new input at the back of the queue.
+            // A drag that began before Return keeps its own focus.
+            // A frame focusing Value also belongs to the original action.
             Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus)
                 && !self.waiting_for_ask()
                 && !self.deferred_input.settling_focus => {
@@ -751,82 +740,6 @@ impl App {
         };
         self.deferred_input.queue.push_back(input);
         true
-    }
-
-    fn waiting_for_ask(&self) -> bool {
-        self.dimension_edit.as_ref().is_some_and(|edit| edit.ask.is_some())
-    }
-
-    // N-417. Do not split a press into actions and guesses about what it
-    // focused. Give the original event to the window on the layout drawn
-    // after the answer. A release whose down already reached the widgets
-    // stays with that press (its actions still wait in the usual queue).
-    pub(super) fn hold_ask_pointer(&mut self, cx: &Cx, event: &Event) -> bool {
-        if !self.input_is_held() { return false; }
-        let queue = &self.deferred_input.queue;
-        // A down can have run and started another solve on blur. A
-        // move past its queued up must not turn that click into a drag.
-        let mouse_queued = || queue.iter().any(|item| matches!(item,
-            After::Pointer(Event::MouseDown(_) | Event::MouseMove(_) | Event::MouseUp(_), _)));
-        let (event, start, mouse) = match event {
-            Event::MouseDown(e) if self.waiting_for_ask() || mouse_queued() => {
-                // Return separates the first press from the one that
-                // entered the sender, even when Makepad counted both
-                // as a double click. Further taps keep their count.
-                let mut fingers = if mouse_queued() { cx.fingers.clone() } else { CxFingers::default() };
-                fingers.first_mouse_button = Some((e.button, e.window_id));
-                (Event::MouseDown(e.clone()), true, Some(Box::new(fingers)))
-            }
-            Event::MouseMove(e) if mouse_queued() => (Event::MouseMove(e.clone()), false, None),
-            Event::MouseUp(e) if mouse_queued() => (Event::MouseUp(e.clone()), false, None),
-            Event::TouchUpdate(e) => {
-                let start = e.touches.iter().any(|p| p.state == TouchState::Start);
-                let queued = queue.iter().any(|item| matches!(item, After::Pointer(Event::TouchUpdate(_), _)));
-                if !queued && !(start && self.waiting_for_ask()) { return false; }
-                (Event::TouchUpdate(e.clone()), start, None)
-            }
-            _ => return false,
-        };
-        if start { self.hold_input(After::PressFrame); }
-        self.hold_input(After::Pointer(event, mouse))
-    }
-
-    pub(super) fn press_frame_drawn(&mut self, cx: &mut Cx) {
-        if std::mem::take(&mut self.deferred_input.waiting_for_frame) {
-            self.replay_deferred_input(cx);
-        }
-    }
-
-    fn replay_pointer(&mut self, cx: &mut Cx, event: Event, mouse: Option<Box<CxFingers>>) {
-        if mouse.is_some() { self.deferred_input.mouse = mouse; }
-        self.hold_toolbar_rows(cx, &event);
-        self.dispatch_window_event(cx, &event);
-        if let Event::TouchUpdate(t) = event { cx.fingers.process_touch_update_end(&t.touches); }
-        // Let the platform send the blur and the widget's actions together,
-        // ahead of the next queued press or key.
-        self.deferred_input.settling_focus = true;
-        cx.action(ResumeInput);
-    }
-
-    // Makepad has already retired a mouse digit that came up during
-    // the solve. Keep the replay's captures separate from live input.
-    // Draw must see them too: a blur can start another solve between
-    // down and up, and the draw then moves captures to the new areas.
-    pub(super) fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
-        if matches!(event, Event::MouseDown(_) | Event::MouseMove(_) | Event::MouseUp(_) |
-            Event::Draw(_) | Event::WindowLostFocus(_))
-        {
-            if let Some(mut fingers) = self.deferred_input.mouse.take() {
-                std::mem::swap(&mut cx.fingers, &mut fingers);
-                self.dispatch_on_window(cx, event);
-                std::mem::swap(&mut cx.fingers, &mut fingers);
-                if !matches!(event, Event::MouseUp(_) | Event::WindowLostFocus(_)) {
-                    self.deferred_input.mouse = Some(fingers);
-                }
-                return;
-            }
-        }
-        self.dispatch_on_window(cx, event);
     }
 
     fn deferred_focus(&self, cx: &Cx, area: Area) -> DeferredFocus {

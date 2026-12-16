@@ -610,8 +610,7 @@ impl Win {
         let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while self.app.dimension_edit.is_some() || self.app.input_is_held() {
             assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker's answer and the input it held");
-            // A replayed press can start another solve on blur. Its layout
-            // and any live capture have to survive that frame too.
+            // Keep the layout current between answers and earlier queued keys.
             if self.framed && self.cx.new_draw_event.will_redraw() { self.draw(); }
             let actions = self.cx.capture_actions(|cx| { self.app.handle_signal(cx); self.app.replay_deferred_input(cx); });
             self.settle(actions);
@@ -726,15 +725,14 @@ impl Win {
     fn stroke(&mut self, at: DVec2, end: DVec2, quick: bool) {
         self.clock += if quick { 0.1 } else { 2. };
         let window_id = self.app.ui.window(&self.cx, ids!(main_window)).window_id().unwrap();
-        // A press the platform delivers whole: a touch, whose finger it releases after its end
-        // (`process_touch_update_end`), as a mouse's is released by the platform's own loop.
+        // Retire this test touch after its final event, as the platform does.
         use makepad_widgets::makepad_draw::event::TouchState;
         for (state, time) in [(TouchState::Start, self.clock), (TouchState::Stop, self.clock + 0.01)] {
             use makepad_widgets::makepad_draw::event::{TouchPoint, TouchUpdateEvent};
             let touch = || TouchPoint { state, abs: if state == TouchState::Start { at } else { end }, time, uid: 1, rotation_angle: 0., force: 0., radius: dvec2(1., 1.),
                 handled: std::cell::Cell::new(Area::Empty), sweep_lock: std::cell::Cell::new(Area::Empty) };
             self.event(Event::TouchUpdate(TouchUpdateEvent { time, window_id, modifiers: Default::default(), touches: vec![touch()] }));
-            self.cx.fingers.process_touch_update_end(&[touch()]);
+            if state == TouchState::Stop { self.cx.release_touch_captures(1); }
         }
     }
 

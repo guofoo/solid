@@ -140,7 +140,7 @@ impl App {
     pub(crate) fn take_built(&mut self, cx: &mut Cx) {
         if self.input_is_held() { return; }
         // Leave replies in their generation-checked queues until the release actions have run.
-        self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
+        self.builds_waiting_for_release = self.pointer_down() || !self.s.accepts_commands();
         if self.builds_waiting_for_release { return; }
         let mut failures = self.s.take_command_worker_failures();
         if !failures.is_empty() { self.refresh_selection_panels(cx); }
@@ -260,7 +260,7 @@ impl App {
     /// Keep the displayed generation if a queued part pick still refers to it.
     pub(super) fn take_independent_display(&mut self, cx: &mut Cx) {
         if self.s.file.as_ref().is_some_and(|file| file.operation != FileOperation::Save) || self.s.open_elsewhere.is_some()
-            || self.held_part_picks() || cx.fingers.any_areas_captured() || !self.s.accepts_commands()
+            || self.held_part_picks() || self.pointer_down() || !self.s.accepts_commands()
         {
             return;
         }

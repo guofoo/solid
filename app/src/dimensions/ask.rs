@@ -25,6 +25,11 @@
 //! **Law 5.** A click elsewhere takes the typed text first (`AskEnd::TakenByClick`); its own answer
 //! begins with what became of it (`Said`), and where the click opens the next ask, that ask's
 //! sentence begins with it.
+//!
+//! **Law S (N-422, N-423).** During the ask's worker wait Solid takes
+//! neither a new press nor keys after it. Earlier keys wait as before.
+//! A gesture already in a field keeps its selection across the answer.
+//! Makepad still counts taps. The bar names ignored input before the answer.
 use super::*;
 use crate::commands::FieldCommit;
 use crate::fields::{Field, FieldExit};
@@ -195,6 +200,11 @@ impl App {
         Some((ask, key))
     }
 
+    pub(crate) fn on_ask_field(&self, cx: &Cx, at: DVec2) -> bool {
+        self.ask_field().is_some_and(|(_, key)| [key,live_id!(sketch_size)].iter()
+            .any(|id| self.ui.text_input(cx, &[*id]).area().rect(cx).contains(at)))
+    }
+
     /// Whether `field` is the open ask's Value field.
     pub(crate) fn ask_owns(&self, field: Field) -> bool {
         self.ask.is_some_and(|a| self.s.props_item == Some(a.sketch) && field == Field::Dimension(a.label))
@@ -231,7 +241,9 @@ impl App {
         if !solving { self.show_stored(cx, ask); }
         match reason {
             // The value reached, or kept: the canvas has the focus, the tool still in hand.
-            AskEnd::Answered => self.ui.widget(cx, ids!(viewport)).set_key_focus(cx),
+            AskEnd::Answered => if !self.presses.field_moved {
+                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            },
             AskEnd::Kept => {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
                 if let Some(label) = whole_name(&self.s.doc, ask.sketch, ask.label) {
@@ -328,6 +340,7 @@ impl App {
         let size = self.ui.text_input(cx, ids!(sketch_size));
         value.set_text(cx, text);
         size.set_text(cx, text);
+        if self.presses.field_moved { return; }
         let sender = match source {
             Source::Size => size,
             Source::Value | Source::Canvas => value,
@@ -379,7 +392,20 @@ impl App {
     pub(crate) fn ask_on_worker(&mut self, cx: &mut Cx, source: Source, exit: &FieldExit, by_click: bool) -> Option<Waiting> {
         let ask = self.ask?;
         match exit {
-            FieldExit::Return(_) => Some(Waiting::Answer(ask, source)),
+            FieldExit::Return(_) => {
+                // If Return interrupts a press, give the drag the same
+                // starting anchor as a refusal delivered before its move.
+                // Once the pointer moves, only the field owns the selection.
+                if self.field_down() {
+                    if let Some((_, key)) = self.ask_field() {
+                        let key = if source == Source::Size { live_id!(sketch_size) } else { key };
+                        let sender = self.ui.text_input(cx, &[key]);
+                        sender.set_key_focus(cx);
+                        if let Some(mut field) = sender.borrow_mut() { field.select_all(cx); };
+                    }
+                }
+                Some(Waiting::Answer(ask, source))
+            },
             FieldExit::Blur(_) => {
                 self.end_ask(cx, if by_click { AskEnd::TakenByClick } else { AskEnd::TakenByCommand });
                 Some(Waiting::Said)

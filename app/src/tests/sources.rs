@@ -299,3 +299,16 @@ fn every_place_that_applies_a_fields_exit_is_the_door_behind_it_or_asks_it_first
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+#[test]
+fn the_window_leaves_finger_state_to_makepad() {
+    let mut bad = Vec::new();
+    for path in rust_files().into_iter().filter(|p| p.starts_with(root().join("app"))) {
+        let code = code_alone(&std::fs::read_to_string(&path).unwrap());
+        let compact: String = code.split_whitespace().collect();
+        if [".fingers", "CxFingers", "process_touch_update_end"].iter().any(|name| compact.contains(name)) {
+            bad.push(path);
+        }
+    }
+    assert!(bad.is_empty(), "window accesses Makepad finger state in {bad:?}");
+}

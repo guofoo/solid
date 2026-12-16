@@ -347,6 +347,21 @@ impl App {
     }
 
     fn write_status_keeping(&mut self, cx: &mut Cx, text: &str, pieces: Option<StatusPieces>) {
+        // N-423. Leave the answer itself alone. Fit the note as the
+        // first part of the receipt so a narrow bar never loses it.
+        let prefixed;
+        let (text, pieces) = match self.press_note() {
+            Some(wait) if self.waiting_for_ask() => (wait, None),
+            Some(note) => {
+                let pieces = pieces.map(|mut p| {
+                    p.receipt = join_status(&[note, &p.receipt]);
+                    p
+                });
+                prefixed = join_status(&[note, text]);
+                (prefixed.as_str(), pieces)
+            }
+            None => (text, pieces),
+        };
         #[cfg(test)]
         crate::tests::status::check(text);
         // Every status a test writes is read at the bar's widths (smalls2 A, rule 3).

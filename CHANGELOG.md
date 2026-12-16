@@ -436,7 +436,7 @@ two flat end faces are its section caps, as before.
   Chamfer, as made, 79131.481101 mm³ against 79131.480531 (0.0006 over); with the Loft moved
   12 mm inward, 78262.9622 against 78262.9611.
 
-**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408)
+**A new dimension asks for its value** (`dimvalue1`, decisions N-357, N-381, N-385, N-391, N-393, N-405, N-408, N-422, N-423)
 
 Place a dimension and type its value: click a line of 10 mm with Dimension in hand, click
 where its label goes, then type 12 and press Return. The line is 12 mm and the bar says
@@ -455,12 +455,11 @@ only “Dimension added”, and with picks first the keys went nowhere.)
 - With the dimension asking and the canvas in focus, typing -3 shows the minus
   in both fields. A length keeps its old value and the bar tells you why.
   You can also start with a plus, a decimal point or comma, or a parenthesis.
-- You can correct a value while a large sketch is still solving. Solid
-  answers first, then takes your clicks and keys in order. If 12 is refused,
-  click at its end and type 40 to get 1240. Select it first to get 40.
-  A click away takes your correction before moving on. Clicking in the
-  tree keeps later digits out of the refused dimension. Clicking empty
-  space on the canvas keeps them out of the next circle’s diameter.
+- While Solid works out a dimension’s value, you can still type a correction.
+  If you click before the answer arrives, Solid ignores the click and anything
+  you type after it until the answer arrives. The bar tells you to click again.
+  What you typed before the click still counts. Two quick clicks in the same
+  place still count as a double click.
 - While a dimension asks there is one text for it: what you type in the bar's size field shows
   in the value in Properties as you type, and what you type in Properties or on the canvas
   shows in the size field. Return or Tab in either takes it. When the dimension stops asking,
@@ -516,6 +515,8 @@ only “Dimension added”, and with picks first the keys went nowhere.)
   place a distance to the axis instead of a length; a semicircle with both ends fixed can
   answer its radius as redundant; nine drawing tools answer a number typed after their last
   click with “Click the first point…”.
+- During an ordinary sketch edit outside a dimension prompt, choosing Line
+  and clicking three times while the sketch solves can add no segments.
 - A size typed in a sketch and not ended with Return is still applied by Finish Sketch with
   the sketch's summary and no word of what became of the outline (N-369).
 - With no dimension asking, Size can still be pending after Save or a click.

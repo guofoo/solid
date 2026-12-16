@@ -1093,6 +1093,10 @@ fn bn_five_motion() {
                     "before" | "twice" | "touch" => size,
                     _ => fit,
                 };
+                // Window deactivation is live. A blur before refusal is
+                // the viewport's, after refusal it is the sender's. Keep
+                // the system event on the same side in both windows.
+                let pending = held || matches!(kind, "loss" | "loss_up" | "up_loss");
                 if kind == "before" {
                     edit(&mut w, Typed::Size, "12");
                     bn_motion(&mut w, "down", p, 99., false);
@@ -1101,9 +1105,9 @@ fn bn_five_motion() {
                     w.withhold = held;
                     w.key(KeyCode::ReturnKey, false);
                 } else {
-                    send(&mut w, Typed::Size, "12", held, false);
+                    send(&mut w, Typed::Size, "12", pending, false);
                 }
-                assert_eq!(w.app.dimension_edit.is_some(), held);
+                assert_eq!(w.app.dimension_edit.is_some(), pending);
                 let camera = bn_camera(&w);
                 if kind == "touch" {
                     if held {

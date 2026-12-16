@@ -279,6 +279,7 @@ impl App {
                 }
             }
         }
+        self.presses.field_moved = false;
     }
 }
 

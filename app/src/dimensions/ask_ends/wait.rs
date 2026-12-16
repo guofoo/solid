@@ -800,7 +800,9 @@ fn gestures() {
                 };
                 catch(format!("{field:?} {end:?} typed={typed}"), &mut red, || {
                     let note = match end {
-                        Ok(End::TakenByCommand) => None, // Close and Cancel still work.
+                        // Only the untouched case sends Escape after delivery.
+                        // Closing a clean document has no Cancel to click.
+                        Ok(End::TakenByCommand) if !typed => None,
                         Ok(End::Answered | End::Kept | End::TakenBySave | End::Deleted) => {
                             Some(KEYS)
                         }
