@@ -1,0 +1,10 @@
+probeMenuFalseplane 61634 [89.81333, 433, 80.91999, 22] (130.273325, 444.0) [('Right', [111.533325, 431, 51, 22])] Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.
+hit probeMenuFalseplane Section Plane Right Right True []
+probeMenuFalsefaceSketch 62051 [108.533325, 785.39996, 55, 22] (136.033325, 796.39996) [('Right', [111.533325, 782.39996, 51, 22])] Recent documents
+hit probeMenuFalsefaceSketch Recent documents Front True []
+probeMenuFalsesketch 62779 [92.96267, 708.39996, 73.602, 34] (129.76367, 725.39996) [('Front', [111.533325, 704.39996, 51, 22])] Recent documents
+hit probeMenuFalsesketch Recent documents Front True []
+probeMenuTrueplane 63296 [89.81333, 201, 80.91999, 22] (130.273325, 212.0) [('Top', [111.533325, 208, 51, 22])] Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.
+hit probeMenuTrueplane Section Plane Top Top True []
+probeMenuTruefaceSketch 63756 [108.533325, 516.39996, 55, 22] (136.033325, 527.39996) [] Recent documents
+probeMenuTruesketch 64389 [0, 0, 0, 0] (0.0, 0.0) [] Recent documents
