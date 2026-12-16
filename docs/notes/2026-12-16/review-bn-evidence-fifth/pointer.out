@@ -1,0 +1,90 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/fifth/crates/engine)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/fifth/crates/viewport)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/fifth/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/fifth/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 46.40s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 2 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+[bar-longest] 214 chars, 2 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+BN insert Size all=true held=false Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN sketch button Size draw=false held=false (Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: None, size: (0, 0), value: Some((0, 1)) }) Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN insert Size all=true held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Size all=true equal=true
+BN sketch button Size draw=false held=true (Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 2), value: Some((0, 1)) }) Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN sketch button Size draw=false equal=false
+BN insert Size all=false held=false Seen { screen: [Reading { value: Some("1240"), size: "1240", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 1240.0)] }
+BN sketch button Size draw=true held=false (Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: None, size: (0, 0), value: Some((0, 1)) }) Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "none", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN insert Size all=false held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Size all=false equal=false
+BN sketch button Size draw=true held=true (Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 2), value: Some((0, 1)) }) Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN sketch button Size draw=true equal=false
+BN insert Value all=true held=false Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Value all=true held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Value all=true equal=true
+BN sketch button Value draw=false held=false (Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 54.0, y: 176.0 }, Vec2d { x: 170.0, y: 26.0 })), size: (0, 0), value: Some((0, 2)) }) Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN insert Value all=false held=false Seen { screen: [Reading { value: Some("1240"), size: "1240", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 1240.0)] }
+BN sketch button Value draw=false held=true (Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }) Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN sketch button Value draw=false equal=false
+BN insert Value all=false held=true Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN insert Value all=false equal=false
+
+thread 'dimensions::ask_ends::wait::bn_framed_insertion' (263567509) panicked at app/src/dimensions/ask_ends/wait.rs:928:5:
+reading or disk mismatch for [(Size, false), (Value, false)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dimensions::ask_ends::wait::bn_framed_insertion ... FAILED
+BN sketch button Value draw=true held=false (Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 54.0, y: 176.0 }, Vec2d { x: 170.0, y: 26.0 })), size: (0, 0), value: Some((0, 2)) }) Seen { screen: [Reading { value: Some("42.059482"), size: "", focus: "Sketch row", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }], disk: [(4, 42.059482)] }
+BN sketch button Value draw=true held=true (Reading { value: Some("12"), size: "12", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }) Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] }
+BN sketch button Value draw=true equal=false
+
+thread 'dimensions::ask_ends::wait::bn_framed_row' (263567510) panicked at app/src/dimensions/ask_ends/wait.rs:965:5:
+reading or disk mismatch for [(Size, false), (Size, true), (Value, false), (Value, true)]
+test dimensions::ask_ends::wait::bn_framed_row ... FAILED
+
+failures:
+
+failures:
+    dimensions::ask_ends::wait::bn_framed_insertion
+    dimensions::ask_ends::wait::bn_framed_row
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 1476 filtered out; finished in 14.95s
+
+error: test failed, to rerun pass `-p solid --bin solid`

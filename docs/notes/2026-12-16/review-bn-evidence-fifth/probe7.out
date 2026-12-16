@@ -1,0 +1,418 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-dimvalue1/isolated/fifth/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 3 warnings (1 duplicate)
+warning: `solid` (bin "solid" test) generated 4 warnings (3 duplicates) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.31s
+     Running unittests src/main.rs (target/release/build/solid/d002554deb92cec9/out/solid-d002554deb92cec9)
+
+running 6 tests
+[bar-longest] 17 chars, 1 lines at 1320: Selected Sketch 1
+[bar-longest] 33 chars, 1 lines at 1320: Pick: click an outline to edit it
+[bar-longest] 129 chars, 1 lines at 1320: Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.
+[bar-longest] 163 chars, 2 lines at 1320: Distance 1 = 42.059482 mm. Type its value and press Return, or Escape to keep 42.059482. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER edit_ns=28870834 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28980875
+[bar-longest] 214 chars, 2 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER edit_ns=28504208 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BN-NODRAW held=true reading=Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }
+BNWORKER entire_ns=28569792
+BNWORKER edit_ns=29260833 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29308708
+BNWORKER edit_ns=8861917 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9667666
+BNWORKER edit_ns=8552584 Distance 1 = 4012 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9359500
+BNWORKER edit_ns=28929792 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28968125
+[bar-longest] 228 chars, 2 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Orbited view
+BN-NODRAW after [(4, 1240.0)]
+test dimensions::ask_ends::wait::press::bn_five_no_frame ... ok
+BN-BEFORE Size 5 false early=Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) } Seen { screen: [Reading { value: Some("4012"), size: "4012", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 4012.0)] } [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BN-MOTION orbit false camera_changed_before=true changed_after=true camera=[Some([757.3185838416238, 489.29265877301304]), Some([821.4315208336463, 482.2193751086602]), Some([757.3185838416238, 422.0965925671767])] first=(Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Orbited view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Orbited view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=29789166 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29866209
+BNWORKER edit_ns=28823042 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28859041
+BNWORKER edit_ns=8654667 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER edit_ns=28714375 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28751875
+BNWORKER entire_ns=9420250
+BNWORKER edit_ns=8487875 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9284292
+BN-BEFORE Size 5 true early=Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 2), value: Some((0, 1)) } Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] } [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BN-TAP Size 0.1 1 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BNWORKER edit_ns=28593667 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28646458
+BN-MOTION orbit true camera_changed_before=false changed_after=true camera=[Some([757.3185838416238, 489.29265877301304]), Some([821.4315208336463, 482.2193751086602]), Some([757.3185838416238, 422.0965925671767])] first=(Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Orbited view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Orbited view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BN-SOLVE 12 Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (2, 2), value: Some((0, 1)) } Solving sketch
+BNWORKER edit_ns=28879833 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28938291
+BNWORKER edit_ns=29198042 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29236875
+BNWORKER edit_ns=8432792 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9204166
+BNWORKER edit_ns=15146459 Distance 1 = 402 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=16086542
+BNWORKER edit_ns=29773250 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29813166
+BN-TAP Size 0.1 1 true [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }]
+BN-BEFORE Size 14 false early=Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 1), value: Some((0, 1)) } Seen { screen: [Reading { value: Some("402"), size: "402", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 402.0)] } [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BNWORKER edit_ns=29748333 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29812875
+BN-MOTION pan false camera_changed_before=true changed_after=true camera=[Some([813.0880845893391, 529.9607699608894]), Some([882.6957841982337, 529.9607699608894]), Some([813.0880845893391, 460.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Panned view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Panned view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=30508667 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30590542
+BNWORKER edit_ns=30182583 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30222208
+BNWORKER edit_ns=8975292 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9787458
+BNWORKER edit_ns=9409542 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10330291
+BN-BEFORE Size 14 true early=Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (1, 2), value: Some((0, 1)) } Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] } [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BN-TAP Size 2 1 false [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }]
+BNWORKER edit_ns=30656542 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30711417
+BNWORKER edit_ns=31219458 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31287083
+BN-MOTION pan true camera_changed_before=false changed_after=true camera=[Some([813.0880845893391, 529.9607699608894]), Some([882.6957841982337, 529.9607699608894]), Some([813.0880845893391, 460.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Panned view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Panned view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=30790208 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30850625
+BNWORKER edit_ns=30873250 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30939875
+BNWORKER edit_ns=9505667 Distance 1 = 4012 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10369959
+BNWORKER edit_ns=9611792 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10543083
+BN-TAP Size 2 1 true [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }]
+BN-BEFORE Value 5 false early=Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 0)) } Seen { screen: [Reading { value: Some("4012"), size: "4012", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 4012.0)] } [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=31008458 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31085792
+BNWORKER edit_ns=30658000 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30711500
+BN-MOTION off false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=30720167 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30774542
+BNWORKER edit_ns=30928208 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30996166
+BNWORKER edit_ns=9458500 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10340791
+BNWORKER edit_ns=9532125 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10424167
+BN-TAP Size 2 2 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BN-BEFORE Value 5 true early=Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) } Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] } [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=32685125 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32755750
+BNWORKER edit_ns=32261792 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32337125
+BN-MOTION off true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=31738167 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31797334
+BNWORKER edit_ns=31448416 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31516458
+BNWORKER edit_ns=10228834 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=11200083
+BNWORKER edit_ns=16190541 Distance 1 = 402 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=17122000
+BN-TAP Size 2 2 true [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BN-BEFORE Value 14 false early=Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) } Seen { screen: [Reading { value: Some("402"), size: "402", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 402.0)] } [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=33226958 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=33293625
+BNWORKER edit_ns=32582208 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32659334
+BN-MOTION release false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=32531333 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32601875
+BNWORKER edit_ns=31780125 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31835500
+BNWORKER edit_ns=9518083 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10484875
+BNWORKER edit_ns=10171541 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=11124666
+BN-TAP Size 2 3 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BN-BEFORE Value 14 true early=Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((1, 2)) } Seen { screen: [Reading { value: Some("40"), size: "40", focus: "Value", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }], disk: [(4, 40.0)] } [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+
+thread 'dimensions::ask_ends::wait::press::bn_five_before' (263779808) panicked at app/src/dimensions/ask_ends/wait/press.rs:686:5:
+pre-held mismatch [(Size, 5.0), (Size, 14.0), (Value, 5.0), (Value, 14.0)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dimensions::ask_ends::wait::press::bn_five_before ... FAILED
+BNWORKER edit_ns=33208417 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=33274709
+BNWORKER edit_ns=33045125 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=33106833
+BNWORKER edit_ns=32401417 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32451584
+BN-MOTION release true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=9901625 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10881042
+BNWORKER edit_ns=33677458 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=33745166
+BNWORKER edit_ns=990248000 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=990308667
+BN-SOLVED 12 Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }
+BN-TAP Size 2 3 true [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BNWORKER edit_ns=35179916 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=35255167
+BN-WHEEL 0 false (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Point 32 at (-12, -34), on Point 10, at (-12, -34). Sketch 1 has 187 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([740.1294840565454, 526.7735702267637]), Some([798.2409562510221, 526.7735702267637]), Some([740.1294840565454, 468.6323322585901])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+BNWORKER edit_ns=35250333 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=35310375
+BNWORKER edit_ns=34072375 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=34134750
+BNWORKER edit_ns=36385666 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=36473208
+BN-MOTION loss false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=10354666 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=11385250
+BN-TAP Size 0.1 2 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BNWORKER edit_ns=33935083 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=34003083
+BNWORKER edit_ns=32369500 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32434500
+[bar-longest] 314 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Point 32 at (-14, -32). Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BN-WHEEL 0 true (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Point 32 at (-12, -34), on Point 10, at (-12, -34). Sketch 1 has 187 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([740.1294840565454, 526.7735702267637]), Some([798.2409562510221, 526.7735702267637]), Some([740.1294840565454, 468.6323322585901])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+BNWORKER edit_ns=32839042 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32893834
+BNWORKER edit_ns=32047833 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32111750
+BNWORKER edit_ns=9494708 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10454500
+BNWORKER edit_ns=32832334 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32918291
+BN-TAP Size 0.1 2 true [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }]
+BN-MOTION loss true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BN-SOLVE 44 Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (2, 2), value: Some((0, 1)) } Solving sketch
+BNWORKER edit_ns=31753458 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31807917
+BNWORKER edit_ns=32988417 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=33052959
+[bar-longest] 384 chars, 3 lines at 1320: Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Point 32 at (-12, -26). Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. The point goes on Point 34, at (-12, -26); hold Alt to place it free
+BN-WHEEL 60 false (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Point 32 at (-15, -34), on Circle 7, at (-15, -34) (the nearest of 2 alike). Sketch 1 has 188 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([750.0132713718691, 526.7735702267637]), Some([808.1247435663457, 526.7735702267637]), Some([750.0132713718691, 468.6323322585901])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+BNWORKER edit_ns=31915167 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31973084
+BNWORKER edit_ns=32538000 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32591500
+BNWORKER edit_ns=9442666 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10448334
+BN-TAP Size 0.1 3 false [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }]
+BNWORKER edit_ns=32335458 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32409417
+BN-MOTION loss_up false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=202422334 Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=208323250
+BN-SOLVED 44 Reading { value: Some("44"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }
+BNWORKER edit_ns=32372459 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32432958
+BNWORKER edit_ns=31769083 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31831792
+BNWORKER edit_ns=32458125 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32530000
+BN-WHEEL 60 true (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Orbited view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([747.0069804049728, 517.5274821400491]), Some([802.1967027355226, 510.9479093184775]), Some([747.0069804049728, 463.27887497849633])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+BNWORKER edit_ns=10142041 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=11067792
+BNWORKER edit_ns=33845541 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=33897083
+BN-TAP Size 0.1 3 true [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }]
+BNWORKER edit_ns=32447750 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32515625
+BN-MOTION loss_up true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=32891375 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32961584
+BNWORKER edit_ns=31548875 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31631667
+BNWORKER edit_ns=9366333 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10272833
+BNWORKER edit_ns=32358958 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32426208
+BN-TAP Value 0.1 1 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BN-WHEEL 141 false (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Point 32 at (-16, -34), on Point 9, at (-16, -34). Sketch 1 has 187 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([763.3563842475561, 526.7735702267637]), Some([821.4678564420327, 526.7735702267637]), Some([763.3563842475561, 468.6323322585901])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+BNWORKER edit_ns=31146583 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31198625
+BNWORKER edit_ns=30833791 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30882917
+BN-MOTION up_loss false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BN-SOLVE 12 Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (2, 2), value: Some((0, 1)) } Solving sketch
+BNWORKER edit_ns=30668625 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30720333
+BNWORKER edit_ns=31523417 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31572625
+BNWORKER edit_ns=9462375 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10384000
+BN-TAP Value 0.1 1 true [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((4, 4)) }]
+BNWORKER edit_ns=31270208 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31347708
+BNWORKER edit_ns=30968917 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31027917
+BN-WHEEL 141 true (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Point 31 at (-16, -34), on Point 9, at (-16, -34). Sketch 1 has 187 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([763.3563842475561, 526.7735702267637]), Some([821.4678564420327, 526.7735702267637]), Some([763.3563842475561, 468.6323322585901])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+BNWORKER edit_ns=30788250 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30836500
+BN-MOTION up_loss true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=31243417 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31316666
+BNWORKER edit_ns=9376208 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10291750
+BN-TAP Value 2 1 false [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((4, 4)) }]
+BNWORKER edit_ns=31109333 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31166125
+BNWORKER edit_ns=30794209 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30846666
+BNWORKER edit_ns=30975125 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31030459
+BNWORKER edit_ns=9548416 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10481750
+BN-WHEEL 282 false (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Point 32 at (-20, -34), on Point 8, at (-20, -34). Sketch 1 has 187 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([786.5832844385668, 526.7735702267637]), Some([844.6947566330434, 526.7735702267637]), Some([786.5832844385668, 468.6323322585901])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+BN-MOTION touch false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("1240"), size: "1240", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }) next=(Reading { value: Some("1240"), size: "1240", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }) disk=[(4, 1240.0)]
+BNWORKER edit_ns=32659625 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=32722041
+BNWORKER edit_ns=10224000 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=11167375
+BN-TAP Value 2 1 true [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((4, 4)) }]
+BNWORKER edit_ns=31807500 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31859833
+BNWORKER edit_ns=31866250 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31923042
+BNWORKER edit_ns=10164167 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=11063042
+BN-MOTION touch true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("1240"), size: "1240", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }) next=(Reading { value: Some("1240"), size: "1240", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (4, 4), value: Some((0, 1)) }) disk=[(4, 1240.0)]
+BNWORKER edit_ns=31507375 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31568375
+BNWORKER edit_ns=33433209 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=33490166
+BN-WHEEL 282 true (Reading { value: Some("42.059482"), size: "", focus: "view", picks: [Label(4)], bar: "Point 30 at (-20, -34), on Point 8, at (-20, -34). Sketch 1 has 187 degrees of freedom left. Circle 1 can still change radius. Two outlines overlap: Extrude will refuse this sketch", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (0, 0), value: Some((0, 2)) }) [Some([786.5832844385668, 526.7735702267637]), Some([844.6947566330434, 526.7735702267637]), Some([786.5832844385668, 468.6323322585901])] [(4, 42.059482)] [Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 2)) }]
+
+thread 'dimensions::ask_ends::wait::press::bn_five_wheel' (263780574) panicked at app/src/dimensions/ask_ends/wait/press.rs:723:5:
+wheel file mismatch [60.0, 141.0, 282.0]
+test dimensions::ask_ends::wait::press::bn_five_wheel ... FAILED
+BNWORKER edit_ns=9947500 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10830125
+BN-TAP Value 2 2 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=30911042 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30987000
+BNWORKER edit_ns=9463000 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10339208
+BN-MOTION twice false camera_changed_before=true changed_after=true camera=[Some([695.4039545558414, 800.042563130022]), Some([700.5505779423574, 800.042563130022]), Some([695.4039545558414, 794.8959397435061])] first=(Reading { value: Some("1240"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("1240"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 1240.0)]
+BNWORKER edit_ns=30591292 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30664375
+BNWORKER edit_ns=9299291 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10245084
+BN-TAP Value 2 2 true [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=31040375 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31096708
+BNWORKER edit_ns=9487083 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10338542
+BN-MOTION twice true camera_changed_before=false changed_after=true camera=[Some([695.4039545558414, 800.042563130022]), Some([700.5505779423574, 800.042563130022]), Some([695.4039545558414, 794.8959397435061])] first=(Reading { value: Some("1240"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("1240"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 1240.0)]
+BNWORKER edit_ns=31501500 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=31552208
+BNWORKER edit_ns=9502041 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=10366208
+BN-TAP Value 2 3 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=30003208 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30056334
+BNWORKER edit_ns=29825625 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29900291
+BNWORKER edit_ns=29387833 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29441667
+BN-MOTION before false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 2), value: Some((0, 1)) }) next=(Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BNWORKER edit_ns=8916083 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9743417
+BN-TAP Value 2 3 true [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=980667750 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=980753333
+BN-SOLVED 12 Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }
+BNWORKER edit_ns=29749916 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29818042
+BNWORKER edit_ns=29540875 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=29594209
+BNWORKER edit_ns=30023792 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=30074541
+BNWORKER edit_ns=8890875 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9676833
+BN-MOTION before true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 2), value: Some((0, 1)) }) next=(Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (2, 2), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BN-TAP Value 0.1 2 false [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BNWORKER edit_ns=28736625 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28789000
+BNWORKER edit_ns=27920083 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=27960417
+BNWORKER edit_ns=8501667 Distance 1 = 40 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9269959
+BNWORKER edit_ns=28147875 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28194875
+BN-TAP Value 0.1 2 true [(4, 40.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((2, 2)) }]
+BN-MOTION loss_between false camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius. Fit to view", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+BN-SOLVE 44 Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (2, 2), value: Some((0, 1)) } Solving sketch
+BNWORKER edit_ns=28606375 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28668542
+BNWORKER edit_ns=8486667 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9254375
+BNWORKER edit_ns=28848583 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28892792
+BN-TAP Value 0.1 3 false [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((4, 4)) }]
+BNWORKER edit_ns=28086709 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28139334
+BN-MOTION loss_between true camera_changed_before=false changed_after=false camera=[Some([763.0880845893392, 496.9607699608895]), Some([832.6957841982337, 496.9607699608895]), Some([763.0880845893392, 427.353070351995])] first=(Reading { value: Some("42.059482"), size: "", focus: "Fit", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 840.3206787109375, y: 3.0 }, Vec2d { x: 20.0, y: 34.0 })), size: (0, 0), value: Some((0, 1)) }) next=(Reading { value: Some("42.059482"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius", ends: [TakenByClick] }, Carets { focus_rect: Some((Vec2d { x: 376.6866760253906, y: 49.0 }, Vec2d { x: 110.0, y: 22.0 })), size: (0, 0), value: Some((0, 1)) }) disk=[(4, 42.059482)]
+
+thread 'dimensions::ask_ends::wait::press::bn_five_motion' (263779810) panicked at app/src/dimensions/ask_ends/wait/press.rs:637:5:
+motion mismatch ["loss_between"]
+test dimensions::ask_ends::wait::press::bn_five_motion ... FAILED
+BNWORKER edit_ns=170336500 Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=175103375
+BN-SOLVED 44 Reading { value: Some("44"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }
+BNWORKER edit_ns=28319625 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=28361916
+BNWORKER edit_ns=8533625 Distance 1 = 1240 mm. Sketch 1 has 189 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=9377542
+BN-TAP Value 0.1 3 true [(4, 1240.0)] [Carets { focus_rect: Some((Vec2d { x: 1234.0, y: 362.3999938964844 }, Vec2d { x: 156.0, y: 22.0 })), size: (0, 0), value: Some((4, 4)) }]
+
+thread 'dimensions::ask_ends::wait::press::bn_five_quick' (263780035) panicked at app/src/dimensions/ask_ends/wait/press.rs:529:5:
+nonidentical orders [(Size, 0.1, 1), (Value, 0.1, 1)]
+test dimensions::ask_ends::wait::press::bn_five_quick ... FAILED
+BN-SOLVE 12 Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (2, 2), value: Some((0, 1)) } Solving sketch
+BNWORKER edit_ns=873968792 Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=874039417
+BN-SOLVED 12 Reading { value: Some("12"), size: "12", focus: "Size", picks: [Label(4)], bar: "Distance 1 stays 42.059482 mm. Refused: the constraints cannot all hold. Conflicts with Vertical: Line 1, Fix: Point 1, Distance 1 = 12 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [] }
+BN-SOLVE 44 Carets { focus_rect: Some((Vec2d { x: 231.0, y: 121.0 }, Vec2d { x: 918.0, y: 738.0 })), size: (2, 2), value: Some((0, 1)) } Solving sketch
+BNWORKER edit_ns=164964917 Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius
+BNWORKER entire_ns=169288333
+BN-SOLVED 44 Reading { value: Some("44"), size: "", focus: "Size", picks: [Label(4)], bar: "Distance 1 = 44 mm. Sketch 1 has 597 degrees of freedom left. Circle 1 can still change radius", ends: [Answered] }
+test dimensions::ask_ends::wait::press::bn_five_cpu ... ok
+
+failures:
+
+failures:
+    dimensions::ask_ends::wait::press::bn_five_before
+    dimensions::ask_ends::wait::press::bn_five_motion
+    dimensions::ask_ends::wait::press::bn_five_quick
+    dimensions::ask_ends::wait::press::bn_five_wheel
+
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 1478 filtered out; finished in 5.39s
+
+error: test failed, to rerun pass `-p solid --bin solid`
