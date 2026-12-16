@@ -728,10 +728,13 @@ impl Document {
         // A stored text names something only if it has a letter or a number (N-259): a
         // zero-width space, punctuation or a no-break space alone is said as no description.
         if !text.chars().any(char::is_alphanumeric) { text.clear(); }
-        // An owner is the face's row or a repeat it is a copy of (copysay1).
-        let owner_removed = pick.faces.iter().chain(pick.ends.iter().flatten())
-            .any(|f| self.item(f.item).is_none() || f.slots().iter().any(|&(repeat, _)| self.item(repeat).is_none()));
-        SavedPick { text, owner_removed, edge: pick.faces.len() != 1 }
+        SavedPick { text, owner_removed: self.pick_owner_removed(pick), edge: pick.faces.len() != 1 }
+    }
+
+    /// An owner is the face's row or a repeat it is a copy of.
+    fn pick_owner_removed(&self, pick: &solid_engine::PickName) -> bool {
+        pick.faces.iter().chain(pick.ends.iter().flatten())
+            .any(|f| self.item(f.item).is_none() || f.slots().iter().any(|&(repeat, _)| self.item(repeat).is_none()))
     }
 
     /// The words of a stored pick made now from the document, or none where they cannot be
@@ -750,7 +753,7 @@ impl Document {
         // A copy of a repeat that is no longer in the document (Delete's "only" answer: copysay1)
         // has no words now: its kind went with it and the file keeps only its label, so the pick
         // is said from the words saved with it, which the maker wrote as the repeat left
-        // (N-397, `keep_departed_copies_words`), marked as removed ([`Document::saved_pick`]),
+        // (N-397, `remember_removed_names`), marked as removed ([`Document::saved_pick`]),
         // never as the original it no longer is.
         if face.slots().iter().any(|&(repeat, _)| self.item(repeat).is_none()) { return None; }
         let owner = self.item(face.item);
@@ -798,9 +801,49 @@ impl Document {
         pick.description = self.pick_description(pick);
     }
 
+    /// Every removal is a splice (the placed child takes the feature's slot)
+    /// or a deletion of a set of rows. Staged commands call this on their own
+    /// document. Undo and Redo exchange complete states, including these words.
+    fn take_rows_out(&mut self, how: Removal<'_>) {
+        let one;
+        let removed = match how {
+            Removal::Splice { row, .. } => {
+                one = HashSet::from([row]);
+                &one
+            }
+            Removal::Delete(rows) => rows,
+        };
+        self.remember_removed_names(removed);
+        self.items.retain_mut(|item| match how {
+            Removal::Splice { source, .. } => item.id != source,
+            Removal::Delete(rows) => {
+                if rows.contains(&item.id) { return false; }
+                if let Kind::Combine { inputs, .. } = &mut item.kind {
+                    inputs.retain(|id| !rows.contains(id));
+                }
+                true
+            }
+        });
+    }
+
+    /// Capture each surviving copy pick while all its owners are still here
+    /// (N-397). A group's Undo snapshot may predate a rename or the repeat
+    /// itself. Leave earlier losses alone: only the file knows their words.
     fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
         let labels: HashMap<_,_> = self.items.iter().filter(|i|removed.contains(&i.id))
             .map(|i|(i.id,i.name.clone())).collect();
+        for at in 0..self.items.len() {
+            if removed.contains(&self.items[at].id) { continue; }
+            for slot in 0..self.items[at].pick_names.len() {
+                let Some(pick) = &self.items[at].pick_names[slot] else { continue };
+                let mut faces = pick.faces.iter().chain(pick.ends.iter().flatten());
+                if !faces.any(|f| f.slots().iter().any(|(id, _)| labels.contains_key(id))) { continue; }
+                if self.pick_owner_removed(pick) { continue; }
+                if let Some(words) = self.pick_words_now(pick) {
+                    self.items[at].pick_names[slot].as_mut().unwrap().description = words;
+                }
+            }
+        }
         for name in self.items.iter_mut().flat_map(|i|i.pick_names.iter_mut().flatten()) {
             let mut faces: Vec<_> = name.faces.iter().chain(name.ends.iter().flatten()).collect();
             while let Some(f) = faces.pop() {
@@ -1251,16 +1294,7 @@ impl Document {
             return Vec::new();
         }
         self.record();
-        self.remember_removed_names(&removed);
-        self.items.retain_mut(|item| {
-            if removed.contains(&item.id) {
-                return false;
-            }
-            if let Kind::Combine { inputs, .. } = &mut item.kind {
-                inputs.retain(|id| !removed.contains(id));
-            }
-            true
-        });
+        self.take_rows_out(Removal::Delete(&removed));
         self.structure_changed();
         ids.iter().copied().filter(|id| removed.remove(id)).collect()
     }
@@ -1684,7 +1718,7 @@ impl Document {
         let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
-        self.restored();
+        self.structure_changed();
         self.legacy_picks = observed;
         for m in step.motions.iter().rev() { self.note_sketch_motion(m, true); }
         self.note_revolved_history(&step.items);
@@ -1700,7 +1734,7 @@ impl Document {
         let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
-        self.restored();
+        self.structure_changed();
         self.legacy_picks = observed;
         for m in &step.motions { self.note_sketch_motion(m, false); }
         self.note_revolved_history(&step.items);
@@ -1889,41 +1923,7 @@ impl Document {
 
     fn structure_changed(&mut self) {
         self.reindex();
-        self.keep_departed_copies_words();
         self.changed();
-    }
-
-    /// Undo and Redo put back a whole state, saved words included: nothing is written.
-    fn restored(&mut self) {
-        self.reindex();
-        self.changed();
-    }
-
-    /// N-397: when a repeat leaves while a pick on one of its copies stays, the words kept for
-    /// that pick are the one maker's, with the repeat's kind and name as they were the moment
-    /// before it left. Every way a row leaves the document ends here (the index is remade only
-    /// here), so no way can leave the words behind; the state before is the one the command
-    /// recorded for Undo before it changed anything. A pick with an owner already gone before is
-    /// left as it was saved, and so is a file that arrives with the repeat already gone: its
-    /// kind is not in the file (the format does not change) and saved words are never parsed.
-    fn keep_departed_copies_words(&mut self) {
-        let Some(before) = self.group_start.as_ref().or_else(|| self.undo.back()).map(|step| &step.items) else { return };
-        let was: HashSet<ItemId> = before.iter().map(|i| i.id).collect();
-        let left = |id: ItemId| was.contains(&id) && !self.index.locations.contains_key(&id);
-        let faces = |pick: &solid_engine::PickName| pick.faces.iter().chain(pick.ends.iter().flatten()).cloned().collect::<Vec<_>>();
-        let departs = |pick: &solid_engine::PickName| faces(pick).iter().any(|f| f.slots().iter().any(|&(repeat, _)| left(repeat)));
-        let holders: Vec<(usize, usize)> = self.items.iter().enumerate().flat_map(|(at, item)| {
-            item.pick_names.iter().enumerate().filter(|(_, p)| p.as_ref().is_some_and(departs)).map(move |(slot, _)| (at, slot))
-        }).collect();
-        if holders.is_empty() { return; }
-        let then = Self::with_items(before.clone(), self.next_id);
-        for (at, slot) in holders {
-            let Some(pick) = self.items[at].pick_names[slot].as_ref() else { continue };
-            if faces(pick).iter().any(|f| then.item(f.item).is_none()) { continue; }
-            if let Some(words) = then.pick_words_now(pick) {
-                if let Some(pick) = self.items[at].pick_names[slot].as_mut() { pick.description = words; }
-            }
-        }
     }
 
     /// Call after changing the items.
@@ -2082,11 +2082,15 @@ pub enum RowName {
     Item(ItemId),
 }
 
-/// N-397's closure: a repeat taken out by a way no command has yet, by the lowest means there is
-/// (the step recorded, the row taken from the list, what used it given its input, the index
-/// remade), with none of the commands that take rows out today. The words kept for the pick on
-/// its copy are still the maker's at that moment, because every way ends where the index is
-/// remade.
+/// The two ways a command can shorten the item list. In a splice the
+/// caller replaces the row with its placed source immediately afterwards.
+#[derive(Clone, Copy)]
+enum Removal<'a> {
+    Splice { row: ItemId, source: ItemId },
+    Delete(&'a HashSet<ItemId>),
+}
+
+/// Exercise the common primitive directly, outside any existing command.
 #[cfg(test)]
 mod a_way_not_yet_written {
     use super::*;
@@ -2106,7 +2110,7 @@ mod a_way_not_yet_written {
         d.set_pick_names(chamfer, vec![Some(pick)]);
         d.rename_row(row, "Locating lugs").unwrap();
         d.record();
-        d.items.retain(|i| i.id != row);
+        d.take_rows_out(Removal::Delete(&HashSet::from([row])));
         for item in &mut d.items {
             for input in item.input_ids_mut() { if *input == row { *input = stock; } }
         }
