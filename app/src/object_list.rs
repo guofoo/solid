@@ -74,6 +74,8 @@ pub struct ObjectRow {
     pub id: u64,
     pub name: String,
     pub notice: bool,
+    /// The second line of the caption, independent of the selectable name.
+    pub construction: &'static str,
     pub build_note: Option<&'static str>,
     pub depth: usize,
     pub heading: bool,
@@ -127,8 +129,9 @@ impl Widget for ObjectList {
                         content.walk.height = Size::Fixed(if row.bar { 27. } else { 30. });
                     }
                     let note = item.label(cx, ids!(build_note));
-                    note.set_text(cx, row.build_note.unwrap_or_default());
-                    note.set_visible(cx, row.build_note.is_some());
+                    let caption = row.build_note.unwrap_or(row.construction);
+                    note.set_text(cx, caption);
+                    note.set_visible(cx, !caption.is_empty());
                     item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
                     let mut name = item.button(cx, ids!(name));

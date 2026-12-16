@@ -427,7 +427,7 @@ impl State {
     }
 
     pub(super) fn size_heading(&self, item: &Item) -> String {
-        match &item.kind {
+        let heading = match &item.kind {
             Kind::Sketch(_) if item.plane_link.is_some() => item.plane_link.and_then(|link| self.doc.item(link.plane))
                 .map_or_else(|| "Sketch on a plane".into(), |plane| format!("Sketch on {}", plane.name)),
             Kind::Sketch(s) if s.attachment.is_some() => {
@@ -480,7 +480,8 @@ impl State {
             Kind::Plane(_) => "Reference plane".into(),
             Kind::Rib { .. } => "Rib (mm)".into(),
             Kind::Combine { mode, inputs, .. } => format!("{mode:?} of {} bodies", inputs.len()),
-        }
+        };
+        crate::fields::qualified(heading, crate::fields::construction(&item.kind))
     }
 
     pub(super) fn measure_readout(&self, item: &Item) -> MeasureReadout {

@@ -123,7 +123,7 @@ fn each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_pl
                     source: body,
                     pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 6 },
                 },
-                "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees",
+                "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees (full circle)",
             ),
             PatternTool::Mirror => (
                 Kind::Mirror { whole_body: true, source: body, plane: Plane3::Yz, offset: 0., keep: true },
@@ -172,7 +172,7 @@ fn a_cylinder_centered_on_the_axis_gets_a_pattern_and_a_notice_about_the_copies(
     s.set_input_rows(vec![body]);
     let (id, message) = create(&mut s, PatternTool::Circular);
     assert_eq!(s.doc.inputs_of(id)[0].id, body);
-    assert_eq!(message, "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees. Copies turn in place about the middle of Cylinder 1. Move the body off the axis, or move the centre in the properties");
+    assert_eq!(message, "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees (full circle). Copies turn in place about the middle of Cylinder 1. Move the body off the axis, or move the centre in the properties");
 }
 
 #[test]

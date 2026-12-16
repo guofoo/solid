@@ -22,6 +22,39 @@ pub(crate) fn point_words(name: &str, point: [f64; 2]) -> String {
 // Constraint names in the model and their Value fields use the same digits.
 pub(crate) use solid_model::field_number;
 
+/// N-415. The model chooses these constructions before display rounding.
+/// The same words belong beside the tree name, the size fields and the
+/// receipt for the controlling number. Ordinary unambiguous sizes need none.
+pub(crate) fn construction(kind: &solid_model::Kind) -> &'static str {
+    use solid_model::{Kind, PatternKind, Shape};
+    match kind {
+        Kind::Pattern { pattern: PatternKind::Circular { angle, .. }
+            | PatternKind::CircularPick { angle, .. }, .. } => sweep_note(*angle),
+        Kind::Revolve { angle, .. } if field_number(*angle) == "360" =>
+            if *angle == 360. { "full turn" } else { "partial turn" },
+        Kind::Extrude { draft, .. } if field_number(*draft) == "0" =>
+            if *draft == 0. { "no draft" } else if *draft > 0. { "positive draft" } else { "negative draft" },
+        Kind::Shape(Shape::Cone { radius, top_radius, .. }) => {
+            if *top_radius == 0. { "pointed" }
+            else if field_number(*top_radius) == field_number(*radius) {
+                if top_radius == radius { "cylindrical" } else if top_radius > radius { "widens" } else { "narrows" }
+            } else if field_number(*top_radius) == "0" { "flat top" }
+            else { "" }
+        }
+        _ => "",
+    }
+}
+
+pub(crate) fn sweep_note(angle: f64) -> &'static str {
+    if field_number(angle) != "360" { "" }
+    else if angle == 360. { "full circle" }
+    else { "stops short" }
+}
+
+pub(crate) fn qualified(words: String, note: &str) -> String {
+    if note.is_empty() { words } else { format!("{words} ({note})") }
+}
+
 /// Fields made outside a row kind's own builder. The table of fields
 /// reaches these too (review AJ F2).
 pub(crate) mod shown {
@@ -280,7 +313,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             if matches!(item.kind, solid_model::Kind::Extrude { .. }) {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
-                        Ok(()) => format!("Draft {shown} degrees"),
+                        Ok(()) => qualified(format!("Draft {shown} degrees"), construction(&doc.item(id).unwrap().kind)),
                         Err(reason) => reason,
                     };
                 }
@@ -294,7 +327,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
                     return "Angle must be greater than zero and at most 360 degrees".into();
                 }
                 doc.set_revolve(id, value);
-                return format!("Angle {shown} degrees");
+                return qualified(format!("Angle {shown} degrees"), construction(&doc.item(id).unwrap().kind));
             }
             let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
             let (caption, old) = primitive.params()[i];
@@ -302,7 +335,8 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
                 return format!("{caption} cannot be \"{text}\"; it stays {}", field_number(old));
             };
             doc.set_shape(id, shape);
-            format!("{caption} {shown} mm")
+            let words = format!("{caption} {shown} mm");
+            if i < 2 { qualified(words, construction(&doc.item(id).unwrap().kind)) } else { words }
         }
         Field::Position(i) => {
             let mut p = item.position;

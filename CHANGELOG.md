@@ -57,6 +57,8 @@ If a part changes while Solid rebuilds it, the bar asks you to pick again.
 If you need to show the part or roll forward, the bar tells you to
 press Sketch on Face again afterward.
 If a plane has lost its reference, the bar points you to Use Pick.
+A failed build still leaves the next pick on the bar. Long names give
+way in the middle so you can read the whole instruction.
 
 When a notice won’t fit and its row belongs to a hidden part, the bar names
 the part to show before you select the row. It also tells you when to leave
@@ -65,11 +67,22 @@ a tool or read a notice already in Properties.
 Loft asks for the first section until you have picked one. Plane says two
 faces are not parallel when you first pick them.
 
-Fields show up to six decimal places as before. The file keeps every
-digit. The bar now gives the same spacing as the Linear Pattern field,
-even at 0.000001 mm. Measurements use three decimal places, or up to
-six when three would hide a small difference. Values smaller than
-0.000001 in either direction appear as zero.
+Fields show up to six decimal places. Type the displayed number over
+itself and press Return, Tab or click away to replace the more precise
+value with the number you typed. Leaving a field untouched or pressing
+Escape keeps the old value. A Hole on a cylinder stores From end and
+Angle to six decimal places.
+
+The bar gives the same spacing as the Linear Pattern field, even at
+0.000001 mm. Point coordinates and circle diameters in Properties agree
+with their fields. Measurements use three decimal places, or up to six
+when three would hide a small difference. Values smaller than 0.000001
+in either direction appear as zero.
+
+When a Circular Pattern reads 360 degrees, the bar, tree and Properties
+say whether the copies run around a full circle or the sweep stops short
+with the last copy at its end. Solid also distinguishes full and partial
+turns, small drafts and cone shapes when rounding hides the difference.
 
 **Still open**
 

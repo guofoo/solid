@@ -819,11 +819,11 @@ fn sweep_words_identify_the_built_arrangement() {
                 continue;
             }
             let item = app.s.doc.item(2).unwrap();
-            let row = app.s.tree_rows().into_iter().find(|r| r.id == 2 && !r.heading).unwrap().name;
+            let row = app.s.tree_rows().into_iter().find(|r| r.id == 2 && !r.heading).unwrap().construction;
             let panel = app.ui.label(cx, ids!(size_heading)).text();
             let built = app.s.measure(item);
             if field != number || !bar.contains(&format!("{number} degrees")) || size != built
-                || ![bar.as_str(), &row, &panel].iter().all(|s| s.contains(arrangement))
+                || ![bar.as_str(), row, &panel].iter().all(|s| s.contains(arrangement))
             {
                 wrong.push(format!("edit={edit} {typed}: {bar} | {row} | {panel} | {field} | {built}"));
             }
@@ -875,12 +875,28 @@ fn thresholds_in_other_size_fields() {
             solid_model::Kind::Shape(Shape::Cone { top_radius, .. }) => *top_radius,
             _ => unreachable!(),
         };
-        let row = app.s.tree_rows().into_iter().find(|r| r.id == id && !r.heading).unwrap().name;
+        // Annulus pi*(14²-10²)*5, prism 4*5*10, cone pi*10²*20/3
+        // and frustum pi*20*(100+10r+r²)/3. The very short turn, the
+        // drafted rectangles and tiny top are approximate meshes here.
+        let size = match side {
+            "partial turn" => "about 28 x 5 x 28 mm, about 1508 mm3",
+            "full turn" => "28 x 5 x 28 mm, volume 1507.964 mm3",
+            "positive draft" | "negative draft" => "about 4 x 5 x 10 mm, about 200 mm3",
+            "no draft" => "4 x 5 x 10 mm, volume 200 mm3",
+            "flat top" => "about 20 x 20 x 20 mm, about 2100 mm3",
+            "pointed" => "20 x 20 x 20 mm, volume 2094.395 mm3",
+            "narrows" | "cylindrical" => "20 x 20 x 20 mm, volume 6283.185 mm3",
+            "widens" => "20 x 20 x 20 mm, volume 6283.186 mm3",
+            _ => unreachable!(),
+        };
+        let built = app.s.measure(item);
+        assert!(built.starts_with(size), "{typed}: {built}");
+        let row = app.s.tree_rows().into_iter().find(|r| r.id == id && !r.heading).unwrap().construction;
         let panel = app.ui.label(&cx, ids!(size_heading)).text();
         let field = &app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Size(index)).unwrap().2;
         let bar = app.status_text();
         if actual != typed.parse::<f64>().unwrap() || field != shown || !bar.contains(shown)
-            || ![bar.as_str(), &panel, &row].iter().all(|s| s.contains(side))
+            || ![bar.as_str(), &panel, row].iter().all(|s| s.contains(side))
         {
             faults.push(format!("{typed} expected {side}: {bar} | {panel} | {row} | {field} | {actual}"));
         }

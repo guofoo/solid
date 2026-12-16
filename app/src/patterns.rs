@@ -202,7 +202,10 @@ impl Creation {
         match *self {
             Self::OnPlane(_) => format!("{name}: {source} across the picked plane, keeping the original"),
             Self::OnFace(_) => format!("{name}: {source} across the picked face, keeping the original"),
-            Self::AboutPick { count, .. } => format!("{name}: {count} of {source} about the picked axis"),
+            Self::AboutPick { count, angle, .. } => crate::fields::qualified(
+                format!("{name}: {count} of {source} about the picked axis, over {} degrees", crate::fields::field_number(angle)),
+                crate::fields::sweep_note(angle),
+            ),
             Self::AlongCylinder { spacing, count, .. } => format!(
                 "{name}: {count} of {source} along the cylinder axis, {} mm apart", crate::fields::field_number(spacing)
             ),
@@ -216,6 +219,7 @@ impl Creation {
                 let mut message = format!(
                     "{name}: {count} of {source} about {axis:?} through the world origin, over {} degrees", crate::fields::field_number(angle),
                 );
+                message = crate::fields::qualified(message, crate::fields::sweep_note(angle));
                 if on_axis {
                     message.push_str(&format!(
                         ". Copies turn in place about the middle of {source}. Move the body off the axis, or move the centre in the properties",
@@ -1085,7 +1089,9 @@ impl State {
                             _ => 1,
                         };
                         let copies = if copies == 1 { "1 copy".to_owned() } else { format!("{copies} copies") };
-                        message = format!("{}: {copies} of {source}. Tick Whole body to copy the part", feature.name);
+                        let what = crate::fields::qualified(format!("{}: {copies} of {source}", feature.name),
+                            crate::fields::construction(&feature.kind));
+                        message = format!("{what}. Tick Whole body to copy the part");
                     }
                 }
                 if self.doc.is_hole_repeater(id) {
@@ -1272,7 +1278,7 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
             let value = read_value(text, Quantity::Angle).map_err(|error| error.explain(text, || message.into()))?;
             if !(0. < value && value <= SWEEP) { return Err(message.into()); }
             *angle = value;
-            format!("Angle {} degrees", crate::fields::field_number(*angle))
+            crate::fields::qualified(format!("Angle {} degrees", crate::fields::field_number(*angle)), crate::fields::sweep_note(*angle))
         }
         (Linear { count, .. } | LinearEdge { count, .. } | LinearCylinder { count, .. } | LinearGrid { count, .. } | CircularPick { count, .. }, 2)
         | (Circular { count, .. }, 5)
