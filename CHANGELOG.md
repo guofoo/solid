@@ -333,8 +333,9 @@ two flat end faces are its section caps, as before.
   grid: "At the copy in row 2, column 2, Hole 1 at Point 1 is 0.0001 mm from Hole 1 at
   Point 1 in the copy in row 2, column 1" (before: "the hole at point 1 is 0.0001 mm from
   point 1 of copy 201"). The copy nearest the original is "from Hole 1" (before: "from copy
-  1"). A copy of a Circular Pattern is its number, as the panel counts it: "Copy 3 lands
-  where Hole 1 has already cut" (before: "The copy turned 120°"). A drill inside a nested
+  1"). A copy of a Circular Pattern is its number, as the panel counts it: in a pattern of
+  six about the Hole's own axis, "Copy 3 lands where Hole 1 has already cut" (before: "The
+  copy turned 120°"). A drill inside a nested
   repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
   Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
 - A pattern or a mirror deleted alone ("Delete … only"), when a Fillet or Chamfer had its
@@ -343,7 +344,12 @@ two flat end faces are its section caps, as before.
   of Linear Pattern 1 wall (owner removed) is gone". Before, the pattern's words were
   dropped ("edge at Extrude 1 end / Hole 1 at Point 4 wall is gone"), as if the edge had
   been on the original. The words are the ones saved with the pick; nothing new is saved
-  in the file.
+  in the file. Undo brings the pattern and the Chamfer back; Redo, Save and reopen say the
+  same notice.
+- Still open: the line under the Chamfer's edge count in Properties gives the saved words
+  without the mark ("1 edge picked: edge at Extrude 1 end / Hole 1 at Point 4, copy 2 of
+  Linear Pattern 1 wall"), as it does for any pick whose owner is removed; the notice
+  beside it says the mark.
 
 ## v0.34.5: repairs (2026-12-14)
 
