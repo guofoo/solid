@@ -1,0 +1,67 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/mut/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/mut/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/review-aboutdigits1/mut/app)
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 34 more
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `makepad_os`
+   --> app/src/main.rs:120:1
+    |
+120 | app_main!(App);
+    | ^^^^^^^^^^^^^^
+    |
+    = note: using a cfg inside a macro will use the cfgs from the destination crate and not the ones from the defining crate
+    = help: try referring to `$crate::app_main` crate for guidance on how handle this unexpected cfg
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `$crate::app_main` which comes from the expansion of the macro `app_main` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `field`
+  --> app/src/refresh/tests/field_numbers.rs:63:23
+   |
+63 |             for (key, field) in numeric {
+   |                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 4 warnings (1 duplicate) (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.96s
+     Running unittests src/main.rs (target/release/build/solid/a997794e00d9c73f/out/solid-a997794e00d9c73f)
+
+running 1 test
+CASE carryFPattern about 110 x 40 x 15 mm, about 32700 mm3 | Mass about 32.7 g | about 10000 mm2, centre (40, 24, 0) (approximate)
+CASE carryFMirror about 70 x 40 x 15 mm, about 21800 mm3 | Mass about 21.8 g | about 7000 mm2, centre (20, 24, 0) (approximate)
+CASE carryFCut about 30 x 40 x 15 mm, about 10300 mm3 | Mass about 10.3 g | about 4000 mm2, centre (0, 24, 0) (approximate)
+CASE carryFHole about 30 x 40 x 15 mm, about 10100 mm3 | Mass about 10.1 g | about 4000 mm2, centre (0, 24, 0) (approximate)
+CASE carryFUnion about 30 x 50 x 15 mm, about 11100 mm3 | Mass about 11.1 g | about 4000 mm2, centre (0, 24, 0) (approximate)
+CASE carryFChamfer about 30 x 40 x 15 mm, about 10900 mm3 | Mass about 10.9 g | about 3000 mm2, centre (0, 24, 0) (approximate)
+CASE carryRPattern about 110 x 40 x 30 mm, about 50000 mm3 | Mass about 50 g | about 11000 mm2, centre (0, 0, 0) (approximate)
+CASE carryRMirror about 70 x 40 x 30 mm, about 40000 mm3 | Mass about 40 g | about 8000 mm2, centre (0, 0, 0) (approximate)
+CASE carryRCut about 30 x 40 x 30 mm, about 20000 mm3 | Mass about 20 g | about 4000 mm2, centre (0, 20, 0) (approximate)
+CASE carryRHole about 30 x 40 x 30 mm, about 20000 mm3 | Mass about 20 g | about 4000 mm2, centre (0, 20, 0) (approximate)
+CASE carryRUnion about 30 x 50 x 30 mm, about 20000 mm3 | Mass about 20 g | about 4000 mm2, centre (0, 20, 0) (approximate)
+CASE carryRChamfer about 30 x 40 x 30 mm, about 20000 mm3 | Mass about 20 g | about 4000 mm2, centre (0, 20, 0) (approximate)
+
+thread 'mass_properties::about::carried_by_each_operation' (264490564) panicked at app/src/mass_properties/about.rs:312:5:
+1 bad cells
+carryFPattern carry V 11.246562506568276 < 33.6965022835393
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test mass_properties::about::carried_by_each_operation ... FAILED
+
+failures:
+
+failures:
+    mass_properties::about::carried_by_each_operation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 13.72s
+
+error: test failed, to rerun pass `-p solid --bin solid`
