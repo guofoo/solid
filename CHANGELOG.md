@@ -137,24 +137,32 @@ leaves the sketch unchanged. Undo restores a successful edit in one step.
 **Every toolbar button stays on a narrow window** (decision N-357, by-hand 16 finding 8)
 
 In a window narrower than about 1300 points the toolbars ran off its right edge: at
-760 points the view buttons, Perspective, Section, the display buttons, Union, Cut,
-Intersect and Plane could not be reached, and in a sketch Point, the sketch's
-Extrude to Hole and the last relation buttons as well. Now a toolbar that does not
+760 points Fit and Union were cut at the edge, and Front and the view buttons after
+it, Perspective, Section, the display buttons, Cut, Intersect and Plane were off the
+window; in a sketch Point, the sketch's Extrude to Hole and the last relation buttons
+as well. Now a toolbar that does not
 fit takes another row, with its buttons in the same order, and the view below gives
 up the height. At 760 points the part's toolbars take five rows and a sketch's
 seven; every button is whole and does what it does at full width. Where one row
-holds them nothing moves: at 1320 points the window is drawn as before. From 483
-points wide, where the view begins to be shown (the two side panels and their lines
-take 482), in the window as it opens (820 points high, its title bar counted), every
-button, check box and field of every set of bars that can stand together is whole and
-can be pressed: a part's, a sketch's and a sketch on a face's toolbars, each with
-Section on or off; in a part the Plane, Mirror and Delete questions, the Delete
-question at the longest a tracked part asks (Cut 1 of the by-hand bushing: three
-answers under 155 characters); and the recovery offer above any of them, for a
-document named machined-cover-plate-revision-two.solid. The Recent list, at its
-ten rows, is whole and can be pressed there too, but above some of those sets it
-pushes the view, and under the recovery offer some buttons, off the window (below)
-(decisions N-376, N-383).
+holds them the buttons keep their places: at 1320 points the seven states checked
+against the window as it was are drawn as before, but for three points in a sketch
+on a face (below).
+The longer sentences about the part's edges are not among those seven: with "Part
+references need an exact support body" or "Fixed sketch: no snaps or dimensions to
+the part" the sentence now takes two lines and the sketch's Extrude to Hole stand
+further left, with Hole, which was off the window, on it. From 483 points wide,
+where the view begins to be shown (the two side panels and their lines take 482),
+in the window as it opens (820 points high, its title bar counted) and with the
+Recent list closed, every button, check box and field of the sets of bars that were
+checked is whole and can be pressed: a part's, a sketch's and a sketch on a face's
+toolbars, each with Section on or off; in a part the Plane and Mirror questions and
+two Delete questions (Box 1 with its Mirror: two answers; Cut 1 of the by-hand
+bushing: three answers under 153 characters); and the recovery offer above any of
+them, for a document named machined-cover-plate-revision-two.solid. A longer Delete
+question is not covered: it can push all its answers off the window (below). The
+Recent list, at its ten rows, is whole and can be pressed there too, but above some
+of those sets it pushes the view, and under the recovery offer some buttons, off the
+window (below) (decisions N-376, N-383, N-390).
 
 Within a part, a sketch or a sketch on a part, the toolbars keep their rows and
 every button its place whatever tool is in hand, whatever is selected and wherever
@@ -196,7 +204,20 @@ whatever another button does.
   up to 579 points, and also the Delete question's answers (up to 501), Cancel
   Mirror (491), and in a sketch on a face with Section, Flip (497) and On Face
   (515). Closing Recent (pressing Recent again, or opening a document) brings them
-  back.
+  back. Of these, the single row had drawn the view in every case, shown the Delete
+  question's answers whole, and shown Flip whole from 490 points; Cancel Mirror and
+  On Face were already cut at the side at these widths.
+- A Delete question longer than the bushing's can lose its answers. With Cut 1,
+  Cut 2, Fillet 1 and Chamfer 1 of the by-hand bushing selected (207 characters),
+  Section on and the recovery offer up, all three answers are off the window from
+  483 to 489 points wide and whole from 491, where the single row showed them at
+  483; without the offer, or with Section off, they fit at 483. With Circular
+  Pattern 1 selected as well (227 characters) they are off the window at 483 before
+  this change too. The answers stand at the middle of the question's height, so a
+  taller question pushes them down.
+- In a sketch, choosing a plane in Section's list leaves the field at Front (in a
+  part it changes), and Escape that closes that list also cancels a Mirror
+  question. Both as before this change.
 - After a mouse button's release that the window never sees, the toolbars keep their
   rows until that button is clicked again in the window or the window loses the
   focus; if the window is made narrower meanwhile, buttons can be cut.
