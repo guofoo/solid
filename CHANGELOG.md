@@ -211,6 +211,21 @@ then the gaps below stay as they are.
   added after it, a depth changed on the Extrude made from it). The wait ends with that
   check; nothing is lost or refused for good.
 
+**Loft between sketches on different grids** (`loftflip1`, decision N-363)
+
+Two parallel sketches can now make the same exact Loft when one grid is turned, faces
+the other way or starts off to one side. This includes a sketch on Top and a Plane
+above Top, and a Plane made from the back of a part. Two circles of diameter 16 and
+30 mm, 40 mm apart, give 17132.152 mm³. A Plane or a new sketch can use either cap.
+A sketch saved as fixed stays fixed.
+
+- An exact Loft can join two circles, two rectangles with parallel sides, or identical
+  outlines directly in line. A new pair starts at the lower coordinate along the main
+  axis perpendicular to the sketches. A saved Loft keeps its section order.
+- Three or more sections, a circle to a rectangle, rectangles turned relative to each
+  other, and slots or D shapes of different sizes or shifted out of line still give
+  approximate bodies. Properties says why.
+
 **A Loft's sides have names** (`loftnames1`, decisions N-315, N-319, N-349)
 
 A side of a Loft is now called by the line of the first section it rises from: "the side of
@@ -304,8 +319,8 @@ two flat end faces are its section caps, as before.
   AL's `loft-start.solid`, Chamfer 1 goes from 78228.771 to 76450 mm³ without a word;
   once its edge is picked again, the same move says "no longer ends at the side of Loft 1
   along Line 4".
-- A Loft whose sections are picked in another order names its sides from the other first
-  section: a reference to one of its sides is then said to be gone.
+- Changing a stored Loft's first section changes the side names. A reference to a side
+  of the old first section is then said to be gone.
 - A pick on a Loft's side saved by v0.34.4 or before was kept as a point, and it stays a
   point until picked again: when the Loft moves, a Fillet held by its point can land on
   another edge (in a 10 × 10 × 20 Loft moved 10 mm, the filleted body's centre goes from

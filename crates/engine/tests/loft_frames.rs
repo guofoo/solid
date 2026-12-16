@@ -141,5 +141,9 @@ fn parallel_rectangles_need_not_follow_either_grid() {
         let mesh = build([at(0., 0., path(1.)), second]);
         assert!(mesh.exact, "{:?}", mesh.approximation_reason());
         assert!((mesh.volume - 14000.).abs() < 0.0005);
+        let [lo, hi] = mesh.exact_bounds.unwrap();
+        for (actual, expected) in lo.into_iter().chain(hi).zip([-22., -20., 0., 22., 20., 30.]) {
+            assert!((actual - expected).abs() < 1e-6, "{lo:?} {hi:?}");
+        }
     }
 }

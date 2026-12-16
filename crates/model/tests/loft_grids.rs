@@ -649,3 +649,80 @@ fn two_sections_on_every_pair_of_sketch_grids() {
         [14160, 8550, 480, 0, 0, 0, 0, 0]
     );
 }
+
+// The old mesh-only finish wrote a point without a name. Each test
+// distinguishes the rims by the volume removed. At distance z from an end
+// the untrimmed radius is r+kz, k=+/-7/40. The fillet arc of radius t has
+// centre (r+t(k-sqrt(1+k^2)),t), tangent at z=t(1-k/sqrt(1+k^2)).
+// Integrate pi times radius squared to there, using the arc (t=2) or
+// the chord between tangencies (t=1) in place of the straight wall.
+#[test]
+fn old_points_finish_their_own_rim_and_a_fixed_sketch_stays_fixed() {
+    use solid_model::FixedFace;
+    let mut d = Document::new();
+    let ids = [(8., 0., 0.), (15., -40., 180.)].map(|(radius, z, y)| {
+        let id = d.add_sketch(Plane::Xy);
+        d.set_rotation(id, [0., y, 0.]);
+        d.set_position(id, [0., 0., z]);
+        d.try_sketch_add(
+            id,
+            Outline::Circle {
+                center: [0., 0.],
+                radius,
+            },
+        )
+        .unwrap();
+        id
+    });
+    let loft = d.loft(&ids).unwrap();
+    let mut engine = MeshEngine::new();
+    for (point, volumes) in [
+        ([-8., 0., 0.], [17104.795530, 17115.181897]),
+        ([-15., 0., -40.], [17017.324415, 17068.435913]),
+    ] {
+        for (fillet, volume) in [true, false].into_iter().zip(volumes) {
+            let mut part = Document::from_json(&d.to_json()).unwrap();
+            let id = if fillet {
+                part.fillet(loft, 2., vec![point])
+            } else {
+                part.chamfer(loft, 1., vec![point])
+            }
+            .unwrap();
+            let saved = part.to_json();
+            let reopened = Document::from_json(&saved).unwrap();
+            let mesh = engine
+                .build(&reopened.tagged_solid_of(id).unwrap())
+                .unwrap();
+            assert!(
+                mesh.exact && (mesh.volume - volume).abs() < 0.0005,
+                "{point:?} {fillet} {}",
+                mesh.volume
+            );
+            assert_eq!(reopened.to_json(), saved);
+        }
+    }
+    let fixed = d
+        .add_face_sketch_placed(
+            Plane::Xy,
+            [0.; 3],
+            [0.; 3],
+            Some((FixedFace::Triangles, loft)),
+        )
+        .unwrap();
+    d.try_sketch_add(
+        fixed,
+        Outline::Circle {
+            center: [0.; 2],
+            radius: 2.,
+        },
+    )
+    .unwrap();
+    let mut reopened = Document::from_json(&d.to_json()).unwrap();
+    reopened.set_position(loft, [0., 0., 5.]);
+    let Kind::Sketch(sketch) = &reopened.item(fixed).unwrap().kind else {
+        unreachable!()
+    };
+    assert_eq!(sketch.fixed_face, Some(FixedFace::Triangles));
+    assert!(sketch.attachment.is_none());
+    assert_eq!(reopened.section(fixed).unwrap().frame.position, [0.; 3]);
+}
