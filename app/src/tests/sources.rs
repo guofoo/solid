@@ -173,7 +173,7 @@ fn the_walk_reads_every_folder_of_tests() {
 /// these inputs are `edit_gate::tests::doors`.
 #[test]
 fn every_caller_of_commit_fields_stops_on_refused() {
-    const CALLERS: [(&str, &str, &str); 23] = [
+    const CALLERS: [(&str, &str, &str); 24] = [
         ("app/src/actions.rs", "apply_action_batch", "the batch stops, whole"),
         ("app/src/actions.rs", "property_actions", "Use Points is not started"),
         ("app/src/close_prompt.rs", "request_window_close", "the window stays, no prompt"),
