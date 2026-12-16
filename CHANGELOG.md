@@ -474,20 +474,25 @@ two flat end faces are its section caps, as before.
   copy turned 120°"). A drill inside a nested
   repeat is named by each repeat it lies in ("At the mirrored copy, Hole 1 in the copy of
   Mirror 1 lands in the opening …"; before: "the hole at point 2 of its seed row").
-- When you remove a pattern or mirror alone, a pick on a copy keeps the name it had
-  at that moment. Rename the pattern “Locating lugs” and remove it, and the Chamfer
-  notice still says “copy 3 of Locating lugs”. Remove a 2 × 2 grid from a v0.34.5 file
-  and the notice says “the copy in row 2, column 2 of Linear Pattern 1”, even if the
-  file called it “copy 202”. A dimension to a copied bore also names the missing copy.
-  Undo restores the pattern and the previous saved words. Redo, Save and reopen keep
-  the new wording. The file format is unchanged.
-- If an earlier version already removed the pattern, only the words it saved remain.
-  You may still see “copy 202” in those files.
+- When a picked copy disappears, the notice and the picked-edge line put
+  “(removed)” beside each missing name. Remove a mirror, rename the pattern
+  inside it “Locating lugs”, then remove the pattern. The Chamfer now says
+  “Hole 1 at Point 4, copy 3 of Locating lugs (removed), the copy of Mirror 1
+  (removed) wall is gone.” A name like “Rails (owner removed) East” stays intact.
+  If you remove the Hole from a pattern of the whole part, the copy still
+  follows a change to the pattern’s name.
+- Remove a 2 × 2 grid from a v0.34.5 file and the pick says “the copy in row 2,
+  column 2 of Linear Pattern 1 (removed)”, even if the file called it “copy 202”.
+  A dimension to a copied bore also names the missing copy. Undo brings the
+  row back. Redo, Save and reopen keep the names. Older versions open the
+  file but warn that saving it will drop the new information about removed copies.
+- **Still open** — If an older version already removed a repeat without keeping
+  its kind, only the sentence saved with the pick remains. You can still see
+  “copy 202” and a single “(owner removed)” at the end of the sentence.
+  Renaming or removing another row in that chain cannot update the old sentence.
 - The source check is a tripwire. It catches spellings such as “copy: {n}” and
   “row: {n}”. It can miss a word and number joined in pieces, a constant, a helper
   that supplies the word, an ordinal or a plural. The tests check what the notices say.
-- **Still open** — The picked-edge line in Properties shows the saved words without
-  “(owner removed)”. The failure notice beside it includes the mark.
 - **Still open on `main` too** — Removing a pattern or mirror alone can break a finish,
   a sketch on a face, a Hole or a Shell on the *original*, even though the original
   is still there. The notice may say “the end of Extrude 1 is gone”.
