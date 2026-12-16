@@ -9,7 +9,7 @@
 //! is read after the removal, after Undo, after Redo and after a save and reopen, the notice and
 //! the words Properties is fed, against sentences typed here.
 use solid_engine::{Engine, FacePick, MeshEngine, Outline, PickName, Plane, Plane3};
-use solid_model::{Axis, Document, ItemId, PatternDirection, PatternKind, PlaneFace, PlaneSupport, ReferencePlane};
+use solid_model::{Axis, CombineMode, Document, ExtrusionEnd, ItemId, Kind, PatternDirection, PatternKind, PlaneFace, PlaneSupport, ReferencePlane};
 use std::collections::HashSet;
 
 /// Review BP's first sequence: the sixth read's v0.34.5 file (a 10 x 10 x 20 Extrude in a grid
@@ -105,9 +105,7 @@ fn notices(d: &Document) -> String {
         let Some(h) = d.build_history(root, &mut MeshEngine::new(), &|| false) else { continue };
         let mut rows: Vec<_> = h.rows.iter().filter_map(|(id, r)| r.reason().map(|s| (*id, s.to_owned()))).collect();
         rows.sort();
-        for (id, why) in rows {
-            if let Some(item) = d.item(id) { out.push(format!("{}: {why}", item.name)); }
-        }
+        out.extend(rows.into_iter().map(|(_, why)| why));
     }
     out.join(" | ")
 }
@@ -146,21 +144,24 @@ impl Table {
 /// after the removal read back (with the words it stores). `never` is a phrase no reading may hold.
 fn after_leaving(t: &mut Table, cell: &str, d: &mut Document, holder: ItemId, now: &str, never: &str, before: &solid_model::Item) {
     let removed = format!("{now} (owner removed)");
-    t.has(cell, "the notice, removed", &notices(d), &removed, never);
+    let gone = format!("{removed} is gone.");
+    t.has(cell, "the notice, removed", &notices(d), &gone, never);
     t.eq(cell, "Properties, removed", shown(d, holder), &removed);
-    let file = d.to_json();
+
     assert!(d.undo(), "{cell}: Undo");
+    t.eq(cell, "the notice, undo", Some(notices(d)), "");
     t.eq(cell, "Properties, undo", shown(d, holder), now);
-    t.eq(cell, "the row, undo (saved words as they were)", Some(format!("{:?}", d.item(holder))), &format!("{:?}", Some(before)));
+    t.cells += 1;
+    if d.item(holder) != Some(before) { t.faults.push(format!("{cell}: Undo changed the row or its saved words")); }
     assert!(d.redo(), "{cell}: Redo");
-    t.has(cell, "the notice, redo", &notices(d), &removed, never);
+    t.has(cell, "the notice, redo", &notices(d), &gone, never);
     t.eq(cell, "Properties, redo", shown(d, holder), &removed);
-    let back = Document::from_json(&file).unwrap();
-    t.has(cell, "the notice, reopened", &notices(&back), &removed, never);
+    let back = Document::from_json(&d.to_json()).unwrap();
+    t.has(cell, "the notice, reopened", &notices(&back), &gone, never);
     t.eq(cell, "Properties, reopened", shown(&back, holder), &removed);
     t.eq(cell, "stored, reopened", stored(&back, holder), now);
 }
-const AFTER: usize = 9;
+const AFTER: usize = 10;
 
 /// The reviewer's two sequences, as cells, and a file that arrives with its repeat already gone.
 #[test]
@@ -195,40 +196,35 @@ fn review_bps_two_sequences_say_the_copy_as_it_was_called_when_its_repeat_left()
         // `legacy-back/part.solid`): the grid gone, the words as v0.34.5 saved them.
         let d = Document::from_json(LEGACY_REMOVED).unwrap();
         let old = "Extrude 1, copy 202 of Linear Pattern 1 edge (Line 2 / end)";
+        let back = Document::from_json(&d.to_json()).unwrap();
+        t.eq(cell, "saved again", stored(&back, 5), old);
         t.eq(cell, "Properties", shown(&d, 5), &format!("{old} (owner removed)"));
         t.has(cell, "the notice", &notices(&d), &format!("Chamfer 1: {old} (owner removed) is gone"), "");
     }
-    t.end(2 * (1 + AFTER) + 2);
+    t.end(2 * (1 + AFTER) + 3);
 }
 
-/// The ways a repeat leaves the document while a pick on one of its copies stays: the model's
-/// commands that take rows out, each as the window reaches it. A row leaves the document only
-/// through `structure_changed`, where the words are written; `Way::ALL` is checked against this
-/// list by an exhaustive match, and the unit test `a_row_taken_out_by_a_way_not_yet_written_keeps_its_copys_words`
-/// takes a repeat out by the lowest means there is, with none of these commands.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Way {
-    /// Remove Feature on the repeat (`Document::release`).
-    RemoveFeature,
-    /// Delete, the "only" answer (`Document::delete_rows`, the repeat alone).
-    DeleteOnly,
-    /// Delete where nothing asks (`Document::delete_unasked`).
-    DeleteUnasked,
-    /// Delete of the whole part the repeat is in, by its heading (`Document::delete_rows` with
-    /// the heading): a pick held by a row of another part stays.
-    DeletePart,
-    /// Delete with what is built on it (`Document::delete_planned`, the plan's answer to take
-    /// it all): what stands on the copy is built on the repeat and goes with it.
-    DeleteAll,
+// Emit each list and its enum together. A command or holder needs a drawing and
+// an expected outcome in the exhaustive matches below.
+macro_rules! cases {
+    ($name:ident { $($case:ident),+ }) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        enum $name { $($case),+ }
+        impl $name { const ALL: &'static [Self] = &[$(Self::$case),+]; }
+    };
 }
+
+// release splices a feature, delete_rows can splice or remove a tree, and
+// delete_planned also takes the dependants. Exercise the unasked wrapper
+// directly as a model call. The window asks when there is a dependant.
+cases!(Way { RemoveFeature, DeleteOnly, DeleteUnasked, DeletePart, DeleteAll });
 
 impl Way {
-    const ALL: [Way; 5] = [Way::RemoveFeature, Way::DeleteOnly, Way::DeleteUnasked, Way::DeletePart, Way::DeleteAll];
     fn command(self) -> &'static str {
         match self {
             Way::RemoveFeature => "Remove Feature",
             Way::DeleteOnly => "Delete, only the repeat",
-            Way::DeleteUnasked => "Delete, nothing asked",
+            Way::DeleteUnasked => "delete_unasked directly",
             Way::DeletePart => "Delete the part",
             Way::DeleteAll => "Delete with what is built on it",
         }
@@ -243,16 +239,28 @@ impl Way {
     }
 }
 
-/// Every kind of row that saves a pick (`Item::pick_names`): a finish's edges, a Shell's faces, a
-/// Hole's face, a sketch's support face and a plane's face.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Holder { Fillet, Chamfer, Shell, Hole, Sketch, Plane }
+// The kinds admitted by file/names.rs for Item::pick_names. Draft is
+// an Extrude parameter. A sketch can also keep projected edges past slot 0.
+cases!(Holder { Fillet, Chamfer, Shell, Hole, Sketch, Plane, UpToFace, Direction, MirrorFace });
 
 impl Holder {
-    const ALL: [Holder; 6] = [Holder::Fillet, Holder::Chamfer, Holder::Shell, Holder::Hole, Holder::Sketch, Holder::Plane];
-    fn edge(self) -> bool { matches!(self, Holder::Fillet | Holder::Chamfer) }
-    /// Whether the holder is a row of the repeat's own part (it goes when the part goes).
-    fn in_part(self) -> bool { !matches!(self, Holder::Sketch | Holder::Plane) }
+    fn of(kind: &Kind) -> Option<Self> {
+        Some(match kind {
+            Kind::Fillet { .. } => Self::Fillet,
+            Kind::Chamfer { .. } => Self::Chamfer,
+            Kind::Shell { .. } => Self::Shell,
+            Kind::Hole { .. } => Self::Hole,
+            Kind::Sketch(_) => Self::Sketch,
+            Kind::Plane(_) => Self::Plane,
+            Kind::Combine { .. } => Self::UpToFace,
+            Kind::Pattern { .. } => Self::Direction,
+            Kind::Mirror { .. } => Self::MirrorFace,
+            Kind::Imported(_) | Kind::Shape(_) | Kind::Extrude { .. } | Kind::Rib { .. }
+            | Kind::Sweep { .. } | Kind::Loft { .. } | Kind::Revolve { .. } => return None,
+        })
+    }
+    fn edge(self) -> bool { matches!(self, Self::Fillet | Self::Chamfer | Self::Direction) }
+    fn in_part(self) -> bool { !matches!(self, Self::Sketch | Self::Plane) }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -305,6 +313,19 @@ fn made(repeat: Repeat, holder: Holder, saved: Saved) -> (Document, ItemId, Item
         Holder::Chamfer => d.chamfer(row, 0.5, vec![edge]).unwrap(),
         Holder::Shell => d.shell_faces(row, 1., vec![at]).unwrap(),
         Holder::Hole => d.hole(row, 4., Some(6.), at).unwrap(),
+        Holder::Direction => {
+            let line = m.straight_edge_name(m.edge_at(edge).unwrap() as usize).unwrap();
+            d.pattern_on_edge(row, 80., 2, line).unwrap()
+        }
+        Holder::MirrorFace => d.mirror_on_face(row, m.face_name(f).unwrap().clone()).unwrap(),
+        Holder::UpToFace => {
+            let k = d.add_sketch_placed(Plane::Xy, [0.; 3], [0.; 3]).unwrap();
+            d.try_sketch_add(k, Outline::Circle { center: [face[0], face[1]], radius: 2. }).unwrap();
+            let tool = d.extrude(k, 10.).unwrap();
+            let cut = d.combine(CombineMode::Cut, &[row, tool]).unwrap();
+            d.set_extrusion_end(cut, ExtrusionEnd::UpToFace, m.face_name(f).cloned()).unwrap();
+            cut
+        }
         Holder::Sketch => {
             let (name, grid, plane) = m.sketch_support(f).unwrap();
             let frame = m.resolve_sketch_plane(&name, &grid, plane).unwrap();
@@ -317,6 +338,7 @@ fn made(repeat: Repeat, holder: Holder, saved: Saved) -> (Document, ItemId, Item
             d.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(PlaneFace { target: row, grid, plane }), offset: 1. }, vec![name]).unwrap()
         }
     };
+    assert_eq!(Holder::of(&d.item(holder_id).unwrap().kind), Some(holder));
     // A part of its own stands on the sketch or the plane, so that its notice says the pick.
     if !holder.in_part() {
         let k = if holder == Holder::Plane { d.add_sketch_on_plane(holder_id).unwrap() } else { holder_id };
@@ -354,14 +376,11 @@ fn leave(d: &mut Document, way: Way, row: ItemId) -> Result<(), String> {
 
 #[test]
 fn a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder() {
-    // The list of ways is closed by the compiler: a way added to the enum is in `ALL` or this
-    // match does not see it.
-    for way in Way::ALL { match way { Way::RemoveFeature | Way::DeleteOnly | Way::DeleteUnasked | Way::DeletePart | Way::DeleteAll => {} } }
-    for holder in Holder::ALL { match holder { Holder::Fillet | Holder::Chamfer | Holder::Shell | Holder::Hole | Holder::Sketch | Holder::Plane => {} } }
+    assert_eq!((Way::ALL.len(), Holder::ALL.len()), (5, 9));
     let mut t = Table { cells: 0, faults: vec![] };
     let mut gone_with = 0;
-    for way in Way::ALL {
-        for holder in Holder::ALL {
+    for &way in Way::ALL {
+        for &holder in Holder::ALL {
             for repeat in [Repeat::Grid, Repeat::Mirror] {
                 for saved in [Saved::Current, Saved::EarlierVersion, Saved::RenamedSince] {
                     let cell = format!("{}, {holder:?} on {repeat:?}'s copy, saved {saved:?}", way.command());
@@ -388,10 +407,40 @@ fn a_repeat_leaving_writes_its_copys_words_as_they_are_then_for_every_holder() {
             }
         }
     }
-    // Delete the part takes the four holders of its own part with it, and Delete with what is
-    // built on it all six, in both repeats and all three states: (4 + 6) x 2 x 3 = 60
-    // arrangements with no pick left.
-    assert_eq!(gone_with, 60, "the holders that go with the repeat");
-    let arrangements = Way::ALL.len() * Holder::ALL.len() * 2 * 3 - gone_with;
-    t.end(Way::ALL.len() * Holder::ALL.len() * 2 * 3 + arrangements * AFTER);
+    // Seven in-part holders go with the part. All nine go with the plan.
+    assert_eq!(gone_with, (7 + 9) * 2 * 3);
+    let drawings = Way::ALL.len() * Holder::ALL.len() * 2 * 3;
+    t.end(drawings + (drawings - gone_with) * AFTER);
+}
+
+#[test]
+fn a_group_keeps_the_name_at_removal_even_if_undo_goes_back_further() {
+    let mut t = Table { cells: 0, faults: vec![] };
+    for &way in Way::ALL {
+        if !way.keeps(Holder::Sketch) { continue; }
+        for &holder in Holder::ALL {
+            if !way.keeps(holder) { continue; }
+            for saved in [Saved::Current, Saved::EarlierVersion, Saved::RenamedSince] {
+                let cell = format!("group, {}, {holder:?}, {saved:?}", way.command());
+                let (mut d, row, id) = made(Repeat::Grid, holder, saved);
+                let before = d.to_json();
+                d.begin_group();
+                d.rename_row(row, "Stops").unwrap();
+                leave(&mut d, way, row).unwrap();
+                d.end_group();
+                let now = words(Repeat::Grid, holder.edge(), "Stops");
+                let gone = format!("{now} (owner removed)");
+                t.eq(&cell, "saved on removal", stored(&d, id), &now);
+                t.eq(&cell, "Properties", shown(&d, id), &gone);
+                t.has(&cell, "notice", &notices(&d), &format!("{gone} is gone."), "");
+                assert!(d.undo());
+                t.eq(&cell, "Undo, the whole file", Some(d.to_json()), &before);
+                assert!(d.redo());
+                t.eq(&cell, "Redo", shown(&d, id), &gone);
+                let back = Document::from_json(&d.to_json()).unwrap();
+                t.eq(&cell, "reopened", stored(&back, id), &now);
+            }
+        }
+    }
+    t.end((3 * 9 + 2) * 3 * 6);
 }
