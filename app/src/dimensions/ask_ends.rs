@@ -158,6 +158,14 @@ fn end_cell(path: Path, end: End, typed: Typed) -> Vec<String> {
     }
     // Law A: a digit on the canvas reaches no dimension, and Save writes the value the end left.
     if win.focus() == "Value" && end != End::AnotherAsk { f.push(format!("the focus is with Value after the end")); }
+    // An ask is not found again: its dimension selected again alone opens nothing (only a
+    // placement or a double click asks, law 1), and a digit and Save below leave it as it was.
+    if end == End::Deselected {
+        win.press(ids!(sketch_pick));
+        win.select_label(length);
+        if win.picked() != [Pick::Label(length)] { f.push(format!("selecting Length 1 again picked {:?}", win.picked())); }
+        if win.bar().contains(ASK) { f.push(format!("selecting Length 1 again asks: {:?}", win.bar())); }
+    }
     if end != End::AnotherAsk {
         win.type_text("4");
         win.save();
@@ -165,6 +173,7 @@ fn end_cell(path: Path, end: End, typed: Typed) -> Vec<String> {
         if !near(lookup(&file, length), value) { f.push(format!("a digit on the canvas and Save wrote Length 1 = {:?}, not {value:?}", lookup(&file, length))); }
     }
     // Law B: a second placement and Return in Size keep its placed value.
+    if end == End::Deselected { win.click(EMPTY, None, false, false); }
     if end != End::SketchLeft {
         let at = win.on(made.ids.l2);
         match place_at(&mut win, at) {

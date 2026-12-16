@@ -718,6 +718,19 @@ impl Win {
         if self.app.close_prompt.is_some() { self.press(ids!(close_cancel)); }
     }
 
+    /// A dimension selected alone by its label, as the view's label click selects it (a label
+    /// drawn across its own line is not taken by a click there, which picks the line).
+    pub(super) fn select_label(&mut self, id: u32) {
+        let view = self.app.ui.widget(&self.cx, ids!(viewport)).area();
+        let blur = self.focus_to(view);
+        self.settle(blur);
+        self.after_input();
+        let uid = self.app.ui.widget(&self.cx, ids!(viewport)).widget_uid();
+        let actions = self.cx.capture_actions(|cx| cx.widget_action(uid, ViewportAction::LabelClick { id: u64::from(id), additive: false, plane_hit: None }));
+        self.settle(actions);
+        self.after_input();
+    }
+
     /// A toolbar button pressed: a field that holds the focus loses it in the same batch.
     pub(super) fn press(&mut self, button: &[LiveId]) {
         let mut actions = self.focus_to(Area::Empty);
