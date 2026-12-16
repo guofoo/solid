@@ -171,6 +171,12 @@ fn settle(app: &mut App, cx: &mut Cx) {
     app.handle_event(cx, &Event::Signal);
     crate::refresh::tests::round(app, cx);
     app.handle_event(cx, &Event::Signal);
+    // Deliver the projection that the final dispatch can request on
+    // discovering that recovery changed the stock under the first one.
+    if app.s.entry.is_some() && !app.s.nested_builds.pending.is_empty() {
+        crate::refresh::tests::round(app, cx);
+        app.handle_event(cx, &Event::Signal);
+    }
 }
 
 fn mouse(app: &mut App, cx: &mut Cx, down: bool) {

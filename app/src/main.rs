@@ -187,6 +187,7 @@ pub struct App {
     edit_status: Option<EditStatus>,
     #[rust] visit_notice: Option<String>,
     #[rust] in_input: bool,
+    #[rust] entry_end: Option<editor_entry::End>,
     #[rust] entry_press: editor_entry::Press,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
@@ -251,6 +252,16 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         self.entry_press.observe(event);
+        // Replies, focus changes and the release of the cancelling press
+        // all belong to the same answer. Only new input retires it.
+        if self.entry_end.is_some() && match event {
+            Event::MouseUp(_) => false,
+            Event::KeyDown(k) => !k.is_repeat,
+            Event::TouchUpdate(t) => t.touches.iter().any(|p| matches!(p.state, TouchState::Start)),
+            _ => self.input_interaction(cx, event).is_some(),
+        } {
+            self.clear_entry_end(cx);
+        }
         self.hold_toolbar_rows(cx, event);
         if self.hold_window_event(cx, event) { return; }
         self.input_scope(cx, |app, cx| {

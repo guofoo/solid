@@ -174,14 +174,8 @@ impl App {
             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
                 #[cfg(all(test, feature = "testtime"))]
                 crate::tests::delivered(&self.s, "history", Some(answer.root), true);
-                // The part's history does not solve a sketch on a base
-                // plane. If it follows projected edges, ask again with the
-                // failed stock omitted before deciding its pending entry.
-                let projected = self.s.entry.is_some() && self.s.projection_target().is_some_and(|id| {
-                    !answer.history.rows.contains_key(&id) && self.s.doc.has_projected_part_references(id)
-                });
-                restored_support |= !answer.history.omitted.is_empty() && (projected || self.s.doc.items().iter()
-                    .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target))));
+                restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
+                    .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target)));
                 self.s.install_history(answer);
                 scene_changed = true;
             }

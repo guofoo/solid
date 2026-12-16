@@ -15,7 +15,7 @@ choices!(Answer, Free, Waiting, Solved, Lost, Rolled);
 choices!(End, Document, Edited, Tool, Selection, Escape);
 
 impl End {
-    fn words(self) -> &'static str {
+    pub(super) fn words(self) -> &'static str {
         match self {
             Self::Document => "Edit Sketch cancelled. The document changed",
             Self::Edited => "Edit Sketch cancelled. The part was edited",
@@ -281,7 +281,7 @@ impl App {
         }
         if let Some(entry) = &self.s.entry {
             let Some(reason) = self.s.entry_ended(entry) else { return };
-            self.visit_notice = Some(reason.words().into());
+            self.entry_end = Some(reason);
         }
         let name = &self.s.doc.item(id).unwrap().name;
         let len = name.chars().count();
@@ -303,14 +303,20 @@ impl App {
         self.status(cx, "");
     }
 
-    pub(super) fn cancel_entry(&mut self, cx: &mut Cx, why: &str) {
+    fn cancel_entry(&mut self, cx: &mut Cx, why: End) {
         self.s.entry = None;
-        if let Some(edit) = self.edit_status.as_mut() {
-            edit.visit = Some(refresh::join_status(&[edit.visit.as_deref().unwrap_or(""), why]));
-            self.show_edit_status(cx);
+        self.entry_end = Some(why);
+        if why == End::Escape || self.edit_status.is_none() {
+            self.status(cx, "");
         } else {
-            self.status(cx, why);
+            self.show_edit_status(cx);
         }
+    }
+
+    pub(super) fn clear_entry_end(&mut self, cx: &mut Cx) {
+        self.entry_end = None;
+        self.status_fitted = None;
+        self.refit_bar(cx);
     }
 
     /// Give the key to exactly one owner. A text widget publishes its
@@ -325,8 +331,7 @@ impl App {
         } else if self.entry_dialog(cx) || cx.key_focus_takes_text() {
             return false;
         } else {
-            self.s.entry = None;
-            self.status(cx, End::Escape.words());
+            self.cancel_entry(cx, End::Escape);
         }
         true
     }
@@ -345,7 +350,7 @@ impl App {
     pub(super) fn settle_entry(&mut self, cx: &mut Cx) {
         let Some(request) = &self.s.entry else { return };
         if let Some(why) = self.s.entry_ended(request) {
-            return self.cancel_entry(cx, why.words());
+            return self.cancel_entry(cx, why);
         }
         if self.entry_press.releasing {
             SignalToUI::set_ui_signal();
@@ -369,6 +374,11 @@ impl App {
             return;
         }
         let id = request.id;
+        // The build may have recovered before this request, or while
+        // a press still belonged to the part. Check at the handoff.
+        if self.s.entry_projection_changed(id) {
+            self.refresh_document(cx, true);
+        }
         let checked = match self.s.entry_answer(id) {
             Answer::Waiting => return,
             Answer::Rolled => {

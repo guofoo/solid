@@ -327,35 +327,44 @@ fn only_checked_entry_makes_an_editor() {
 
 /// N-403 tripwire, not a Rust parser. The tree reads Makepad's two counts
 /// only here and passes both through second_on. The other occurrences
-/// supply synthetic counts or inspect the viewport in tests.
+/// supply synthetic counts, or count and consume presses in the view.
 #[test]
 fn every_reader_of_a_tap_count_is_known() {
     let mut readers = Vec::new();
     let src = root().join("app/src");
-    for path in rust_files().into_iter().filter(|p| p.starts_with(&src)) {
+    let viewport = root().join("crates/viewport/src");
+    for path in rust_files().into_iter().filter(|p| p.starts_with(&src) || p.starts_with(&viewport)) {
         let code = code_alone(&std::fs::read_to_string(&path).unwrap());
         let hits = code
             .split(|c: char| !c.is_alphanumeric() && c != '_')
             .filter(|word| {
-                matches!(*word, "tap_count" | "taps" | "last_press_second" | "second_on" | "name_press_count")
+                matches!(*word, "tap_count" | "taps" | "last_press_second" | "second_on" | "name_press_count"
+                    | "last_press" | "double_press" | "count_press")
             })
             .count();
         if hits > 0 {
-            readers.push((path.strip_prefix(&src).unwrap().to_owned(), hits));
+            readers.push((path.strip_prefix(root()).unwrap().to_owned(), hits));
         }
     }
     assert_eq!(
         readers,
         [
-            ("actions.rs", 5),
-            ("edit_gate/tests/entries.rs", 3),
-            ("editor_entry/tests/transition.rs", 1),
-            ("editor_entry/tests.rs", 4),
-            ("editor_entry.rs", 1),
-            ("object_list/rows.rs", 1),
-            ("object_list.rs", 1),
-            ("refresh/tests/bar_answers/finish.rs", 1),
-            ("refresh/tests/bar_answers.rs", 3),
+            ("app/src/actions.rs", 5),
+            ("app/src/edit_gate/tests/entries.rs", 3),
+            ("app/src/editor_entry/tests/transition.rs", 1),
+            ("app/src/editor_entry/tests.rs", 4),
+            ("app/src/editor_entry.rs", 1),
+            ("app/src/object_list/rows.rs", 1),
+            ("app/src/object_list.rs", 1),
+            ("app/src/refresh/tests/bar_answers/finish.rs", 1),
+            ("app/src/refresh/tests/bar_answers.rs", 3),
+            ("crates/viewport/src/view/drag.rs", 31),
+            ("crates/viewport/src/view/events.rs", 2),
+            ("crates/viewport/src/view/parts/tests.rs", 3),
+            ("crates/viewport/src/view/reference.rs", 5),
+            ("crates/viewport/src/view/sketch/tests.rs", 1),
+            ("crates/viewport/src/view/sketch.rs", 4),
+            ("crates/viewport/src/view/state.rs", 3),
         ]
         .map(|(name, count)| (PathBuf::from(name), count))
     );

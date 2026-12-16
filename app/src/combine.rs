@@ -856,6 +856,19 @@ impl State {
         job
     }
 
+    // A final nested answer belongs to its submitted recipe. Recovery
+    // can change the stock (omissions) without changing document revision.
+    // History owns a row it solved itself. A rolled row cannot be submitted.
+    pub(super) fn entry_projection_changed(&self, id: ItemId) -> bool {
+        if !self.doc.has_projected_part_references(id) || self.history.row(id).is_some()
+            || self.rolled_rows().contains(&id) {
+            return false;
+        }
+        let submitted = self.nested_builds.submitted.iter().flatten().find(|r| r.0 == id);
+        let current = self.doc.item(id).and_then(|item| self.nested_recipe(item, &self.history.omitted_items()));
+        submitted.map(|r| &r.1) != current.as_ref()
+    }
+
     pub(super) fn plane_projection_requested(&self, id: ItemId) -> bool {
         self.nested_builds.submitted.iter().flatten()
             .any(|(sketch, recipe)| *sketch == id && matches!(recipe, Solid::OnPlane(_)))

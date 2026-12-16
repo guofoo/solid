@@ -39,6 +39,15 @@ impl App {
     }
 
     pub(super) fn apply_action_batch(&mut self, cx: &mut Cx, actions: &Actions, fields_done: bool, tree: Option<Vec<TreeInput>>) {
+        // A widget can be activated directly, without a raw press.
+        if self.entry_end.is_some() && actions.iter().filter_map(|a| a.as_widget_action()).any(|a| {
+            matches!(a.cast::<ButtonAction>(), ButtonAction::Clicked(_))
+                || matches!(a.cast::<ViewportAction>(), ViewportAction::Pick { .. } | ViewportAction::PickSurface { .. }
+                    | ViewportAction::PickPart { .. } | ViewportAction::Inspect(_) | ViewportAction::Context { .. })
+                || matches!(a.cast::<PortalListAction>(), PortalListAction::ItemClicked { .. } | PortalListAction::ItemContextMenu { .. })
+        }) {
+            self.clear_entry_end(cx);
+        }
         if self.close_prompt_actions(cx, actions) { return; }
         // N-348: a field's typed text in hand while the editor's gate is closed: its exit, and
         // every input here that would take it first, are refused whole, before anything else.

@@ -238,7 +238,7 @@ whatever another button does.
 - Section, and the Mirror, Plane and Delete questions, still bring a bar of their
   own under the toolbars and move the view down by its rows, as before.
 
-**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382, N-403)
+**Edit Sketch waits for the part's edges** (`editwait1`, `gatefew1`, N-323, N-343, N-348, N-360, N-382, N-403, N-414)
 
 Press Edit Sketch as soon as you open a file or change a part. If the sketch needs its
 edges checked, you stay in the part and the bar names the sketch. You can still turn the
@@ -249,11 +249,14 @@ request. Edit points on a Hole waits the same way.
 The bar says which sketch is waiting until the wait ends. Start another tool and
 the bar tells you what to do with it and why Edit Sketch was cancelled. Escape
 closes a menu first, then puts back any text you were changing. Each takes one
-press. With neither in the way, Escape cancels Edit Sketch.
+press. With neither in the way, Escape cancels Edit Sketch. If you're saving,
+the save goes ahead. The bar says “Edit Sketch cancelled” beside the save result
+or a message about the build, until your next action.
 
 The sketch opens when its answer is ready and you've finished what you were doing.
 If a feature failed and the part was rebuilt without it, the sketch checks the
-edges of that rebuilt part. A click you started in the part belongs to the part.
+edges of that rebuilt part, even if you cancelled Edit Sketch and asked again
+after the rebuild. A click you started in the part belongs to the part.
 The first click after entering or leaving a sketch always starts fresh. If the
 rows move under the pointer, a second click on another row selects it once.
 Double-click the same row or name to edit it. On the reviewers' part the first distance is 22.5 mm, the diameter across the
@@ -298,6 +301,11 @@ edges are checked when it is built”. On v0.34.5 a distance added there took th
 for the point, 5 mm where the part gives 22.5, and Cut 2 built 76023.806 mm³ for 75269.425.
 
 **Still open in Edit Sketch while the part's edges are being checked**
+
+- After a Fillet on one named edge or a Shell fails and the part is rebuilt
+  without it, Release Reference can say “The edit changed more than this sketch,
+  and was not made”. Nothing changes and the reference stays. Changing the part's
+  size first lets you release the reference.
 
 - If the worker checking the edges stops, Edit Sketch can keep waiting in the part.
   Escape cancels the request. There is no Retry button.

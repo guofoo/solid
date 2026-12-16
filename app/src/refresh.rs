@@ -362,15 +362,26 @@ impl App {
         self.bar_content().0.clone()
     }
 
-    /// Only the bar gets the prefix. A command keeping its receipt or a
-    /// hover keeping its base can never keep a request alive in words.
+    /// Only the bar gets the request and its end. Neither belongs to
+    /// a receipt that a file operation or a worker can replace.
     fn bar_content(&self) -> std::borrow::Cow<'_, (String, Option<StatusPieces>)> {
-        let Some(request) = &self.s.entry else { return std::borrow::Cow::Borrowed(&self.status_said) };
-        let (text, mut pieces) = self.status_said.clone();
-        if let Some(parts) = &mut pieces {
-            parts.receipt = join_status(&[&request.wait, &parts.receipt]);
+        if self.s.entry.is_none() && self.entry_end.is_none() {
+            return std::borrow::Cow::Borrowed(&self.status_said);
         }
-        std::borrow::Cow::Owned((join_status(&[&request.wait, &text]), pieces))
+        let (mut text, mut pieces) = self.status_said.clone();
+        if let Some(request) = &self.s.entry {
+            text = join_status(&[&request.wait, &text]);
+            if let Some(parts) = &mut pieces {
+                parts.receipt = join_status(&[&request.wait, &parts.receipt]);
+            }
+        }
+        if let Some(end) = self.entry_end {
+            text = join_status(&[&text, end.words()]);
+            if let Some(parts) = &mut pieces {
+                parts.after.push(end.words().into());
+            }
+        }
+        std::borrow::Cow::Owned((text, pieces))
     }
 
     /// A status write invalidates the fit. Installing the sketch readout
